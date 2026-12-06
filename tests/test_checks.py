@@ -175,6 +175,8 @@ def gap(text):
 READING = "The decisions an implementer must read: `PX-D1`, `PX-D2`."
 BOTH = "The service stops cleanly."
 
+NO_CODE_ON = ("dq-design.toml", None, "schema = 1\n\n[checks]\nno_code_reason = true\n")
+
 # kinds -> edits that must make them appear. An edit is (path, old, new); old must occur exactly once. ("CRLF") rewrites
 # the file with CRLF line endings; old None creates the file.
 CASES = {
@@ -182,6 +184,13 @@ CASES = {
     "coverage-unknown": [(IMPL, "| `PX-D3` | none |", "| `PX-D77` | none | x |\n| `PX-D3` | none |")],
     "coverage-unknown-item": [(IMPL, "| `PX-D3` | none | no code", "| `PX-D3` | `PX-I77` | no code")],
     "coverage-row": [(IMPL, "| `PX-D3` | none | no code", "| `PX-D3` | soon | no code")],
+    # off by default: the case switches the group on in dq-design.toml
+    "coverage-none-reason": [NO_CODE_ON, (IMPL, "| `PX-D3` | none | no code: spelling, proposed |",
+                                          "| `PX-D3` | none | spelling, proposed |")],
+    "coverage-none-reason#empty": [NO_CODE_ON, (IMPL, "| `PX-D3` | none | no code: spelling, proposed |",
+                                                "| `PX-D3` | none | no code: |")],
+    "coverage-none-reason#bare": [NO_CODE_ON, (IMPL, "| `PX-D3` | none | no code: spelling, proposed |",
+                                               "| `PX-D3` | none |  |")],
     "coverage-mismatch": [(IMPL, "| `PX-D2` | `PX-I2` |", "| `PX-D2` | `PX-I1` |")],
     "coverage-tests": [(IMPL, "| `PX-D1` | `PX-I1` | `px_d1_*` |", "| `PX-D1` | `PX-I1` | `px_d9_*` |")],
     "covers-unknown": [(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2`, `PX-D88`")],
@@ -241,6 +250,14 @@ CASES = {
 # (what a check deliberately ignores), so that tightening a regex cannot start flagging them.
 EVIDENCE = "- *Evidence:* `core/src/start.rs`, `core/tests/px_i1.rs` (1 test)."
 QUIET = {
+    # The no-code reason check: the forms healthly writes pass, and the check is silent while it is off.
+    "no-code reason: a qualifier between 'no code' and the colon is fine": [
+        NO_CODE_ON, (IMPL, "| `PX-D3` | none | no code: spelling, proposed |",
+                     "| `PX-D3` | none | No code in `PX`: spelling, proposed |")],
+    "no-code reason: a row that names an item needs none": [
+        NO_CODE_ON, (IMPL, "| `PX-D2` | `PX-I2` |", "| `PX-D2` | `PX-I2` |")],
+    "no-code reason: off by default, a bare 'none' passes": [
+        (IMPL, "| `PX-D3` | none | no code: spelling, proposed |", "| `PX-D3` | none | spelling, proposed |")],
     # The path check: what is a file of the repository, and what is not.
     "paths: a bare name, a partial path, a brace set and a folder of the repo all exist": [
         (IMPL, EVIDENCE, "- *Evidence:* `start.rs`, `src/start.rs`, `tests/px_i1.rs`, `core/{src/start,tests/px_i1}.rs`, "
@@ -677,6 +694,7 @@ CONFIG_ERRORS = [
 CHECK_SWITCHES = [
     ("coverage-missing", '[checks]\ndisable_kinds = ["coverage-missing"]\n'),
     ("gap-untracked", "[checks]\nknown_gaps = false\n"),
+    ("coverage-none-reason", "[checks]\nno_code_reason = false\n"),
     ("approved-text-changed", "[checks]\napproval_guard = false\n"),
     ("source-unknown-ref", "[checks]\nsource = false\n"),
     ("manual-stub", "[checks]\nmanual = false\n"),

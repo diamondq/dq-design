@@ -30,7 +30,8 @@ relative to the project root and use `/`; `docs`-relative ones are named as such
   [source]     roots (the folders, relative to the project root, scanned for code and tests), skip_dirs (folder names not
                entered), languages (the adapters in the languages package: rust, python, wit, java)
   [output]     html, markdown, json, baseline
-  [checks]     approval_guard, manual, source, known_gaps, layout (each a group of finding kinds, on by default), and
+  [checks]     approval_guard, manual, source, known_gaps, layout (each a group of finding kinds, on by default),
+               no_code_reason (a 'none' row of the Coverage table must say "no code: <reason>"; off by default), and
                disable_kinds (single finding kinds to turn off)
 """
 import json
@@ -76,6 +77,7 @@ CHECK_GROUPS = {
     "source": ["source-unknown-ref", "source-superseded-ref", "test-not-a-test", "test-ignored", "coverage-tests"],
     "known_gaps": ["gap-untracked", "gap-target-unknown", "gap-target-finished", "gap-target-self"],
     "layout": ["folder-unlisted", "id-gap", "line-endings", "status-stale"],
+    "no_code_reason": ["coverage-none-reason"],
 }
 OTHER_KINDS = [
     "coverage-missing", "coverage-unknown", "coverage-unknown-item", "coverage-row", "coverage-mismatch",
@@ -108,7 +110,7 @@ DEFAULTS = {
         "baseline": "docs/design-baseline.txt",
     },
     "checks": {"approval_guard": True, "manual": True, "source": True, "known_gaps": True, "layout": True,
-               "disable_kinds": []},
+               "no_code_reason": False, "disable_kinds": []},
 }
 
 

@@ -70,7 +70,9 @@ Owner: DiamondQ Consulting Inc. (abbreviated dq). License: Apache 2.0. Standard 
   `docs/STATUS.md`, `target/docs-overview.*`. `DOCS` and `REPO` come from `__file__` (lines 61-62).
 - Fixed grammar (lines 66-88): ids `[A-Z]{2,3}-[DQR]n` and `-In`; `TAGS` status vocabularies; `SUMMARY_RE`; README layer
   headings `## X: name`, subsystem rows `` | `XX-` | name | `folder` | ``, and a mermaid block with a narrow syntax.
-- `manual_checks` (~330): assumes a `manual/` folder and `<!-- covers: ... -->` blocks (healthly PS-D21).
+- `manual_checks` (~330): assumes a `manual/` folder, `<!-- covers: ... -->` blocks (healthly PS-D21) and the stub marker
+  `<!-- stub -->` (healthly PS-D27, approved 2026-12-06; the `manual-stub` finding: a `done` item whose `Manual:` page
+  carries the marker). The docstring and the `manual-*` kinds also name "PS-D21".
 - Approval guard (`approval_guard`): compares approved decisions with git HEAD; the bypass is `HEALTHLY_ALLOW_APPROVED_EDIT=1`.
 - Uses `git` (blame with `.git-blame-ignore-revs`, log, ls-files).
 - `tests/test_checks.py` builds a Rust-shaped fixture repo (`core/src/*.rs`, `px_d1_*` tests), copies the scripts into it
@@ -168,7 +170,9 @@ change plus the matching `checks-baseline.txt` update in healthly).
    doing this (each belongs to a later step): the README parsing and the layer/subsystem wording in the HTML and
    Markdown output (step 7); `{"KE"} if x in ("KS", "KH")` in the `layer-direction` check and
    `r.startswith("tools")` in `folder-unlisted` (healthly specifics, step 8); the section names `Reading list`,
-   `Coverage`, `Known gaps`, `Deviations` and the field names `Covers`, `Depends on items`, `Evidence` (step 10);
+   `Coverage`, `Known gaps`, `Deviations` and the field names `Covers`, `Depends on items`, `Evidence` and `Manual:`
+   (`Manual:` is read by the manual check, PS-D21, see step 8; `Api:` is a healthly deliverable field the code does not
+   read) (step 10);
    `manual/` (step 8); the command in the hints (still `python docs/build-overview.py`). Messages print the default word of
    a status role, not the project's.
    Original text of the step: docs dir, top-level files to ignore, names of
@@ -192,8 +196,13 @@ change plus the matching `checks-baseline.txt` update in healthly).
 7. **README layout**: either document the required format (layer headings, subsystem table, mermaid block) with its limits,
    or make it configurable. Add an example tree.
 8. **Make the policy features optional modules**: the approval guard (its bypass variable name becomes configurable instead
-   of `HEALTHLY_ALLOW_APPROVED_EDIT`), `manual_checks` (the `manual/` folder and covers blocks), and the fixed
-   `TOP_LEVEL` list.
+   of `HEALTHLY_ALLOW_APPROVED_EDIT`), `manual_checks` (the `manual/` folder, the covers blocks and the stub marker), and
+   the fixed `TOP_LEVEL` list. The manual part must cover everything healthly's PS-D21 and PS-D27 specify: the folder
+   name, the `covers:` block syntax, the `<!-- stub -->` marker and the `manual-stub` finding (a `done` item whose
+   `Manual:` page carries the marker), each configurable or documented, with the project-neutral wording replacing the
+   "PS-D21" in the docstring. Once this is done and documented here (step 10), healthly should add a decision that
+   supersedes PS-D21 and PS-D27 by pointing at dq-design's documentation (healthly's decisions are approved and are never
+   edited).
 9. **Tests per language**: parameterise the fixture repo so each adapter gets its own cases; keep the false-positive cases.
 10. **Documentation of the conventions.** healthly's `docs/IMPLEMENTATION.md` describes the status tags, the `Summary:`
     line and the working rules; a generic tool needs its own version of that (what an item is, the tag vocabulary, the

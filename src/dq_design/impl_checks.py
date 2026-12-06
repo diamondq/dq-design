@@ -22,6 +22,8 @@ is not checked: build_order() below derives it from the items' "Depends on items
 Kinds, grouped:
   coverage          coverage-missing, coverage-unknown, coverage-unknown-item, coverage-row, coverage-mismatch,
                     coverage-tests, covers-unknown, covers-superseded, done-covers-proposed
+  no-code reason    coverage-none-reason (off by default, switch [checks] no_code_reason: a 'none' row of the Coverage
+                    table must say "no code: <reason>")
   items             item-summary, item-evidence, evidence-missing-path, deliverable-missing-path (a done item's
                     Evidence and Deliverables name only files that exist), item-deviations, item-manual, depends-unknown,
                     depends-unfinished, depends-cycle, blocked-by-finished, blocked-by-unknown, header-status
@@ -47,6 +49,9 @@ from collections import OrderedDict, defaultdict
 from . import config, languages
 
 FIELD_RE = re.compile(r"^- \*([A-Za-z ]+):\*\s*(.*)$")
+# What a 'none' row of the Coverage table must say in its last column: "no code: <reason>", where a qualifier may sit
+# between 'no code' and the colon ("no code in KD: ...", "no code here: ...").
+NO_CODE_RE = re.compile(r"^no code\b[^:]*:\s*\S", re.I)
 # A sentence that talks about replacement may cite a superseded decision (or a dropped or folded question).
 # Deliberately narrow: common words such as "was" or "old" would excuse most stale citations.
 HISTORY_WORDS = re.compile(
@@ -757,6 +762,9 @@ def run(ctx):
                 ids = [i for i in expand(r["items"]) if MI in i]
                 if not ids and not re.search(r"\bnone\b", r["items"], re.I):
                     adv("coverage-row", "%s:%d: the row of %s names no item and not 'none'" % (f, r["line"], d))
+                elif not ids and not NO_CODE_RE.match(r["tests"]):
+                    adv("coverage-none-reason", "%s:%d: the row of %s says 'none' without 'no code: <reason>'"
+                        % (f, r["line"], d))
                 for i in ids:
                     listed.add(i)
                     if i not in items:

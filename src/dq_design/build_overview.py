@@ -687,8 +687,8 @@ def render_html(model, out_path, stale_days):
          "<style>%s</style><body>" % CSS,
          "<h1>%s design overview</h1>" % html.escape(NAME),
          '<div class="sub">%d layers, %d subsystems. Generated from <code>docs/</code> by '
-         "<code>docs/build-overview.py</code>.</div>"
-         % (len(layers), sum(len(l["subsystems"]) for l in layers)),
+         "<code>docs/build-overview.py</code> on %s.</div>"
+         % (len(layers), sum(len(l["subsystems"]) for l in layers), time.strftime("%Y-%m-%d %H:%M %Z")),
          "<table><thead><tr><th class=name rowspan=2>Layer / subsystem</th><th rowspan=2>Prefix</th>"]
     for n, (title, fields) in enumerate(COLUMNS, 1):
         h.append('<th class="grp g g%d" colspan="%d">%s</th>' % (n, len(fields), title))

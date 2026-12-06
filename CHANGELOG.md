@@ -7,6 +7,13 @@ minor version and is off by default.
 
 ## Unreleased
 
+- New finding kind `coverage-none-reason`, in a new `[checks]` group `no_code_reason` that is **off by default**. When on,
+  a Coverage row that lists no item (`| PX-D3 | none | ... |`) must say `no code: <reason>` in its last column (a
+  qualifier may sit before the colon: `no code in KD: ...`), so a decision with no coding effect states why. A project
+  that turns it on may need to reword rows or baseline the findings.
+
+- The HTML overview header now shows the date and time it was generated (local time, with the time zone).
+
 - `--name NAME` sets the project name shown in the HTML and Markdown titles and the root row. It defaults to the name of
   the `--root` folder; it used to be the hard-coded text "healthly".
 - Baseline format 2. `docs/checks-baseline.txt` now starts with `# dq-design baseline format: 2`, and an entry is the finding's
