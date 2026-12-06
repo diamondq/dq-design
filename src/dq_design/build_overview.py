@@ -70,6 +70,8 @@ import re
 import subprocess
 import sys
 import time
+import urllib.parse
+import urllib.request
 from collections import OrderedDict
 
 from . import config, impl_checks
@@ -680,6 +682,28 @@ def edge_text(e):
     return "%s %s %s%s" % (e["from"], arrow, e["to"], " (%s)" % html.escape(e["label"]) if e["label"] else "")
 
 
+def tool_origin():
+    """Which dq-design made the page: 'dq-design v0.1.0' for a pinned tag or release, 'dq-design 0.1.0 (editable,
+    C:/path)' for an editable install, 'dq-design 0.1.0 (git <commit>)' for an untagged git install, and the source folder
+    when it runs from a checkout that is not installed."""
+    from importlib import metadata
+    try:
+        dist = metadata.distribution("dq-design")
+        direct = json.loads(dist.read_text("direct_url.json") or "{}")
+    except (metadata.PackageNotFoundError, ValueError):
+        return "dq-design (from %s)" % os.path.dirname(os.path.abspath(__file__)).replace("\\", "/")
+    version = dist.version
+    if direct.get("dir_info", {}).get("editable"):
+        url = direct.get("url", "")
+        path = urllib.request.url2pathname(urllib.parse.urlsplit(url).path) if url.startswith("file:") else url
+        return "dq-design %s (editable, %s)" % (version, path.replace("\\", "/"))
+    vcs = direct.get("vcs_info")
+    if vcs:
+        ref, commit = vcs.get("requested_revision"), vcs.get("commit_id", "")[:7]
+        return "dq-design %s" % ref if ref else "dq-design %s (git %s)" % (version, commit)
+    return "dq-design %s" % version
+
+
 def render_html(model, out_path, stale_days):
     layers, prefixes = model["layers"], {s["prefix"] for l in model["layers"] for s in l["subsystems"]}
     out_dir = os.path.dirname(os.path.abspath(out_path))
@@ -688,8 +712,9 @@ def render_html(model, out_path, stale_days):
          "<style>%s</style><body>" % CSS,
          "<h1>%s design overview</h1>" % html.escape(NAME),
          '<div class="sub">%d layers, %d subsystems. Generated from <code>docs/</code> by '
-         "<code>docs/build-overview.py</code> on %s.</div>"
-         % (len(layers), sum(len(l["subsystems"]) for l in layers), time.strftime("%Y-%m-%d %H:%M %Z")),
+         "<code>%s</code> on %s.</div>"
+         % (len(layers), sum(len(l["subsystems"]) for l in layers), html.escape(tool_origin()),
+            time.strftime("%Y-%m-%d %H:%M %Z")),
          "<table><thead><tr><th class=name rowspan=2>Layer / subsystem</th><th rowspan=2>Prefix</th>"]
     for n, (title, fields) in enumerate(COLUMNS, 1):
         h.append('<th class="grp g g%d" colspan="%d">%s</th>' % (n, len(fields), title))

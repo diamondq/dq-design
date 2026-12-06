@@ -407,6 +407,8 @@ class Checks(unittest.TestCase):
             page = fh.read()
         self.assertIn("<h1>Acme &lt;1&gt; design overview</h1>", page)
         self.assertNotIn("healthly", page + text)
+        self.assertNotIn("build-overview.py", page)
+        self.assertRegex(page, r"by <code>dq-design[^<]*</code> on ")
 
     def test_every_check_fires(self):
         specs = [(k, e) for k, e in CASES.items()] + [("problem:" + k, e) for k, e in PROBLEMS.items()]
