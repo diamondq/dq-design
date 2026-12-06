@@ -1,0 +1,167 @@
+# TODO: extracting and generalising healthly's design tooling
+
+This file is the hand-off from the session that started the work. It is self-contained: read it, then continue at
+"Phase A, step 3". Line numbers refer to the initial commit `c6bcf77` of this repo (they will drift).
+
+## Goal
+
+`dq-design` manages a project's *design mechanism*: a tree of design docs (decisions, questions, research, implementation
+items, each with a status tag), a status overview built from it (HTML, Markdown, JSON), cross-file consistency checks, a
+findings ratchet, and checks that code and tests only cite decisions that exist. It started as three files in the
+`healthly` repo (`C:\DQGitHub\healthly\docs\build-overview.py`, `impl_checks.py`, `test_checks.py`). The aim is a generic
+tool other projects can use, in any language (not only Rust), while healthly keeps working at every step.
+
+Owner: DiamondQ Consulting Inc. (abbreviated dq). License: Apache 2.0. Standard library only (keep it that way).
+
+## Ground rules
+
+- **Healthly must keep working at every step.** Never leave healthly's `python docs/build-overview.py --strict` broken until
+  the switch in Phase A, step 5, and after the switch never leave healthly on a broken release.
+- **Do not change behaviour during the extraction** (Phase A). Behaviour changes belong to Phase B, one at a time, each
+  verified by the golden run.
+- **Never commit on your own initiative.** Stage, show the result, propose a commit message, stop. Commits are
+  GPG-signed and need the user's passphrase. No `Co-Authored-By` trailer or other AI attribution in commit messages. Write
+  the message to a file and use `git commit -F <file>` (no heredocs or multi-line quoted text in shell commands).
+- LF line endings in every text file. The executable is `python`, not `python3`.
+- Search only under `C:\DQGitHub` or `C:\DQConsulting`, never the whole drive.
+- healthly's own `CLAUDE.md` forbids touching approved decisions in its docs (a guard enforces it). Do not set
+  `HEALTHLY_ALLOW_APPROVED_EDIT`; that is for the user.
+
+## Where things are
+
+| What | Where |
+|---|---|
+| This repo | `C:\DQGitHub\dq-design` (commit `c6bcf77`: verbatim copy, packaging, Apache 2.0) |
+| Layout | `src/dq_design/build_overview.py` (was `build-overview.py`), `src/dq_design/impl_checks.py`, `tests/test_checks.py` |
+| Packaging | `pyproject.toml`: setuptools >= 77, `requires-python >= 3.11`, console script `dq-design = dq_design.build_overview:main` (does not run yet, see step 3) |
+| Dev environment | `.venv` in this repo (git-ignored), `pip install -e .` already done; recreate if needed |
+| Source project | `C:\DQGitHub\healthly`, copied at healthly commit `cb3601e18cc3cf6964fc87afe71034f74b8b4d5e` |
+| Snapshot tools | `C:\DQGitHub\dq-design-work\snapshot.py` and `compare.py` (outside any repo; see below) |
+| Baseline snapshot | `C:\DQGitHub\dq-design-work\snap\old\` (old tool on healthly `cb3601e`: exit 0, 0 problems, 0 findings) |
+
+### The snapshot tools
+
+- `python snapshot.py LABEL -- <tool command>` runs a tool with healthly as the working directory and saves its outputs
+  (`overview.html`, `status.md`, `overview.json`, stdout, stderr, exit code, commit) under `snap/LABEL/`. It appends
+  `-o`, `--markdown`, `--json` (all pointing into the snapshot folder, so nothing is written into healthly) and
+  `--strict` itself. It refuses a dirty repo (`--allow-dirty` overrides) and removes `HEALTHLY_ALLOW_APPROVED_EDIT`
+  from the environment.
+- `python compare.py A B` compares two snapshots, normalising only the run date and the "N days" ages. It refuses to
+  compare snapshots of different commits. Exit 0 = identical.
+- Use label `new` for the new tool so that relative links in the outputs match those of `old`.
+- If healthly's HEAD has moved since `cb3601e`, re-take `old` with the old script first (it still exists in healthly until
+  step 5): `python snapshot.py old -- python docs/build-overview.py`.
+- Known weakness: the baseline has zero findings, so it does not exercise the finding messages. See step 4.
+
+## What the code is coupled to (inventory, from the analysis)
+
+**Rust or language specific** (`impl_checks.py` unless noted):
+- `SRC_EXT = (".rs", ".py", ".wit")` (line ~200) and `SOURCE_EXT` (~370): hard-coded source extensions.
+- `scan_source()` (~206): scans only the top-level folders `core` and `tools`; skips `target`, `node_modules`, `.git`.
+- `FN_RE` (`fn` or `def`): Rust and Python only. A Rust test is a fn under an attribute containing `test` (so `#[test]`,
+  `#[tokio::test]`); in Python every `def` counts as a test. `BARE_IGNORE_RE` finds `#[ignore]` without a reason.
+- `DECISION_FN_RE = ^([a-z]{2,3})_d(\d+)_`: test names like `pc_d5_...` carry the decision id.
+- `NOT_A_PATH` (~373) excludes `target/`; `build_overview.py` `LOCATION_RE` (~868) strips `:line` for `.md`, `.rs`, `.py`.
+
+**healthly specific**:
+- Labels: "healthly" in `build_overview.py` lines ~614, 616, 629, 744, 750.
+- `TOP_LEVEL` (line 64): `README.md`, `IMPLEMENTATION.md`, `MIGRATION.md`, `pre-coding-checklist.md`, `STATUS.md`.
+- Fixed layout: `docs/`, `<folder>/design.md`, `<folder>/implementation.md`, `history/` ignored, `docs/checks-baseline.txt`,
+  `docs/STATUS.md`, `target/docs-overview.*`. `DOCS` and `REPO` come from `__file__` (lines 61-62).
+- Fixed grammar (lines 66-88): ids `[A-Z]{2,3}-[DQR]n` and `-In`; `TAGS` status vocabularies; `SUMMARY_RE`; README layer
+  headings `## X: name`, subsystem rows `` | `XX-` | name | `folder` | ``, and a mermaid block with a narrow syntax.
+- `manual_checks` (~330): assumes a `manual/` folder and `<!-- covers: ... -->` blocks (healthly PS-D21).
+- Approval guard (`approval_guard`): compares approved decisions with git HEAD; the bypass is `HEALTHLY_ALLOW_APPROVED_EDIT=1`.
+- Uses `git` (blame with `.git-blame-ignore-revs`, log, ls-files).
+- `tests/test_checks.py` builds a Rust-shaped fixture repo (`core/src/*.rs`, `px_d1_*` tests), copies the scripts into it
+  by their old names (line ~305) and runs `docs/build-overview.py` there (lines ~311, 320).
+
+**Already generic**: counting and percentages, heat colours, blocker ranking, Tarjan build order, the HTML/Markdown/JSON
+renderers, the ratchet (fingerprint, partition, `--update-baseline`).
+
+## Phase A: extraction (healthly keeps working; no behaviour change)
+
+1. DONE: snapshot of the old tool's output for healthly (outside this repo).
+2. DONE: this repo created, files copied verbatim, packaging and Apache 2.0 added (commit `c6bcf77`).
+3. **Root and import seam. NEXT.** Only this, nothing else:
+   - `--root` (default: git top level of the current directory) replaces the `__file__`-derived `DOCS`/`REPO`
+     (docs dir = `<root>/docs` for now). Default output paths keep their meaning (`<root>/target/...`, `docs/STATUS.md`,
+     `docs/checks-baseline.txt`).
+   - Package-relative imports (`from . import impl_checks`); the `impl_checks` calls that take `repo`/`docs` stay as they are.
+   - Add `src/dq_design/__main__.py` so `python -m dq_design` works.
+   - Make `tests/test_checks.py` work from this layout: build the fixture repo, then run the package (`python -m dq_design
+     --root <fixture>`) instead of copying the scripts under their old names. Same cases, same expectations.
+   - Add the Apache 2.0 header to the source files (optional; confirm with the user).
+   - Run the tests (wrap in a time limit); they must all pass.
+4. **Golden run.** Install editable into healthly's checks path or run via `python -m dq_design` with `--root C:\DQGitHub\healthly`
+   and `python snapshot.py new -- python -m dq_design`, then `python compare.py old new`. Must be identical. Because the
+   baseline has zero findings, also add a golden case with deliberately broken docs (a copy of healthly's `docs/` with a few
+   injected mistakes, or the `test_checks.py` fixtures) so finding messages and the ratchet are covered; compare old script
+   and new package on it.
+5. **Tag `v0.1.0`** ("healthly's tooling, unchanged"; ask the user to commit and tag), then **switch healthly** (a healthly
+   change the user commits):
+   - delete `docs/build-overview.py`, `docs/impl_checks.py`, `docs/test_checks.py` there;
+   - find and update healthly's pre-commit hook (it runs `test_checks.py`; `.git/hooks` has only samples, so look for
+     `core.hooksPath` or a hooks folder in the repo) and anything that says `python docs/build-overview.py`:
+     healthly `CLAUDE.md`, `docs/IMPLEMENTATION.md`, `docs/README.md`, `docs/pre-coding-checklist.md`;
+   - decide the bootstrap for a fresh clone: a pinned requirement plus one documented setup command, or a zipapp
+     (`python -m zipapp`) so the hook needs nothing installed;
+   - during Phase B develop against an editable install (`pip install -e ..\dq-design`) and pin healthly to a tag only at
+     checkpoints.
+
+## Phase B: generalise (one step at a time; each must keep the golden run identical for healthly)
+
+Rough order. Each step ends with the package's tests green and `compare.py old new` identical (or a deliberate, documented
+change plus the matching `checks-baseline.txt` update in healthly).
+
+1. **Labels and project name.** Replace the hard-coded "healthly" strings with a project-name setting (from `--root`'s
+   folder name or config).
+2. **Fix the finding fingerprint and the baseline format early.** The ratchet fingerprints findings as kind plus message
+   text, so rewording a message makes every baselined finding look new. Make the fingerprint stable (kind plus stable
+   fields), add a version header to `checks-baseline.txt`, and say in release notes whenever a kind or message changes.
+3. **Config file `dq-design.toml`** (via `tomllib`, with `schema = 1`): docs dir, top-level files to ignore, names of
+   `design.md` / `implementation.md` / `history/`, project name, ID grammar (prefix regex, kind letters), status vocabularies,
+   implementation statuses, output paths, which optional checks are on. Defaults reproduce today's behaviour exactly.
+4. **Language adapters** for the source scan. An interface (extensions, find test functions, find ignored/skipped tests,
+   decision-id naming rule), with a Rust adapter and a Python adapter that reproduce today's behaviour, then a third
+   language (Java `@Test`/`@Disabled` or JS/TS `it(`/`test(`/`.skip`) to prove the abstraction. Source roots (now `core`,
+   `tools`) and skipped folders (now `target`, `node_modules`, `.git`) become config. In Python, "every def is a test" is
+   wrong for ordinary code: use a naming rule or the framework's marker.
+5. **Generalise the test-name convention** (`pc_d5_*` is lowercase with underscores; Java is camelCase, JS uses strings):
+   a configurable pattern per adapter that yields the id.
+6. **Parameterise the evidence/deliverable path checks**: `SOURCE_EXT`, the `target/` exclusion in `NOT_A_PATH`, the
+   `LOCATION_RE` suffixes, the OS-path heuristics (`/proc`, ...).
+7. **README layout**: either document the required format (layer headings, subsystem table, mermaid block) with its limits,
+   or make it configurable. Add an example tree.
+8. **Make the policy features optional modules**: the approval guard (its bypass variable name becomes configurable instead
+   of `HEALTHLY_ALLOW_APPROVED_EDIT`), `manual_checks` (the `manual/` folder and covers blocks), and the fixed
+   `TOP_LEVEL` list.
+9. **Tests per language**: parameterise the fixture repo so each adapter gets its own cases; keep the false-positive cases.
+10. **Documentation of the conventions.** healthly's `docs/IMPLEMENTATION.md` describes the status tags, the `Summary:`
+    line and the working rules; a generic tool needs its own version of that (what an item is, the tag vocabulary, the
+    Summary format, traceability rules), shipped with the package or in a docs folder here.
+11. **CLI and packaging** (the original "step 8"):
+    - subcommands over one model: `build`, `check [--strict]`, `baseline update [--allow-new]`, `init`; keep the old flags
+      (`--strict`, `--stale-days`, `--baseline`, `-o`, `--markdown`, `--json`);
+    - `init` writes a starter config and a skeleton docs tree;
+    - version the JSON output (`"format": 1`) and keep additions backward compatible;
+    - `.pre-commit-hooks.yaml` so consumers get it with one line;
+    - a single-file zipapp as a release artifact;
+    - CI on Linux and Windows (line endings, path separators, git availability), plus a golden job that runs the package
+      against a pinned healthly commit;
+    - semver and a changelog that says which finding kinds changed (a new check is a minor bump and off by default);
+    - optional: a Maven `exec` step in healthly's `verify` (healthly wraps Cargo in a Maven reactor);
+    - PyPI only if someone outside asks; otherwise a tagged git dependency.
+
+## Open decisions for the user
+
+- Confirm the Python floor 3.11 (set in `pyproject.toml`; it keeps `tomllib` available). If an older Python must be
+  supported, `tomli` becomes the single dependency or the config moves to JSON.
+- Apache license headers in each source file, and a `NOTICE` file: neither is required; not added yet.
+- Confirm that healthly's own licence (if any) does not conflict with relicensing these files as Apache 2.0.
+- Where the repo is hosted (no remote yet) and whether to preserve healthly's history for the three files
+  (`git filter-repo` is not installed; the history stays in healthly).
+- Should the snapshot tools in `dq-design-work` move into this repo (for example `tools/`) once the golden run becomes a CI
+  job? They are outside any repo today.
+- Bootstrap for a fresh healthly clone after the switch: pinned requirement versus zipapp.
+- Distribution: tagged git dependency (the default) versus an internal or public package index.
