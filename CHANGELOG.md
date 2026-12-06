@@ -42,6 +42,8 @@ minor version and is off by default.
   the page's links open those pages. In the overview every id the docs define is a link that opens its file's page at
   the id's definition, highlighted. A page is rewritten only when its source file or dq-design's renderer changed, and
   one whose source is gone is removed. No finding kind or subject changed.
+- The HTML overview's blocker rankings ("Decide next" and the list below it) no longer have a "Defined at" column; the
+  blocker links to its definition. `STATUS.md` and the JSON are unchanged. No finding kind or subject changed.
 
 ## 0.2.0 (2026-12-06)
 

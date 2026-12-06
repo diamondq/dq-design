@@ -923,16 +923,15 @@ def render_html(model, out_path, stale_days):
 
 
 def rank_table_html(blockers, empty, ids):
-    """`ids` escapes a text and links the ids in it (`ids_html`)."""
+    """`ids` escapes a text and links the ids in it (`ids_html`). No "Defined at" column: a defined blocker links to
+    its definition (OV-D13)."""
     if not blockers:
         return '<div class="mute">%s</div>' % html.escape(empty)
     h = ['<table class="rank"><thead><tr><th class="l">Blocker</th><th class="l">Kind</th><th>Blocks</th>'
-         '<th class="l">Items</th><th class="l">Defined at</th></tr></thead><tbody>']
+         '<th class="l">Items</th></tr></thead><tbody>']
     for b in blockers:
-        h.append('<tr><td class="l"><b>%s</b></td><td class="l">%s</td><td>%d</td><td class="l">%s</td>'
-                 '<td class="l"><code>%s</code></td></tr>' % (
-                     ids(b["id"]), b["kind"], len(b["items"]), ids(", ".join(b["items"])),
-                     html.escape(b["where"] or "")))
+        h.append('<tr><td class="l"><b>%s</b></td><td class="l">%s</td><td>%d</td><td class="l">%s</td></tr>' % (
+                     ids(b["id"]), b["kind"], len(b["items"]), ids(", ".join(b["items"]))))
     h.append("</tbody></table>")
     return "".join(h)
 

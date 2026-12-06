@@ -54,3 +54,6 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   file and the renderer (the code of `copies.py`, markdown-it-py's version, the docs folder, the copies folder and the
   id patterns), and a build leaves a copy whose stamp still matches alone. A copy whose source is gone is removed. The
   renderer's own code is in the stamp, not only dq-design's version, so an editable install also refreshes its copies.
+- **OV-D13** *(approved 2026-12-06)* The HTML page's blocker rankings ("Decide next" and "Other things implementation
+  items wait on") have no "Defined at" column: a blocker the docs define already links to its definition (`OV-D11`).
+  `STATUS.md`, whose ids are not links, keeps the column, and the JSON keeps `where`.

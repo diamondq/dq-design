@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D8`, `OV-D11`, `OV-D12`, `MI-D7`, `TR-D13`.
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D8`, `OV-D11` to `OV-D13`, `MI-D7`, `TR-D13`.
 
 ## Seams
 
@@ -132,6 +132,20 @@ Summary: OV-I8 Status: done Blocked By: Desc: A build rewrites only the copies w
 - *Depends on items:* `OV-I7`
 - *Evidence:* `tests/test_checks.py` passes; healthly's 110 copies: 110 written on the first build, 0 on the second
 
+### OV-I9 No "Defined at" column in the HTML blocker rankings
+
+Summary: OV-I9 Status: done Blocked By: Desc: The HTML page's blocker rankings drop the Defined at column; STATUS.md and the JSON keep it.
+
+- *Covers:* `OV-D13`
+- *Deliverables:*
+  - Code: `src/dq_design/build_overview.py` (`rank_table_html`)
+  - Unit tests: `tests/test_checks.py` (`test_blocker_table_has_no_defined_at_column_in_html`)
+  - Manual: `none: CHANGELOG.md (Unreleased)`
+- *Done when:*
+  - the fixture's HTML page has a blocker ranking without "Defined at", and its `STATUS.md` still has the column
+- *Depends on items:* `OV-I6`
+- *Evidence:* `tests/test_checks.py` passes
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -146,3 +160,4 @@ Summary: OV-I8 Status: done Blocked By: Desc: A build rewrites only the copies w
 | `OV-D8` | `OV-I5` | `test_links_to_other_files_open_in_a_new_tab` |
 | `OV-D11` | `OV-I6`, `OV-I7` | `test_ids_link_to_their_definition_in_a_rendered_copy`, `test_copy_renders_the_docs_markdown` |
 | `OV-D12` | `OV-I8` | `test_copies_are_rewritten_only_when_stale` |
+| `OV-D13` | `OV-I9` | `test_blocker_table_has_no_defined_at_column_in_html` |

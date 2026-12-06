@@ -1441,6 +1441,17 @@ class OverviewTests(unittest.TestCase):
             self.assertEqual(len(letters), len(set(letters)), "%s: %s" % (title, [l for _, l in fields]))
         self.assertEqual((LABEL_MEANS["later"], LABEL_MEANS["cancelled"]), ("deferred", "dropped"))
 
+    def test_blocker_table_has_no_defined_at_column_in_html(self):
+        """OV-D13: the HTML blocker ranking links the blocker instead of naming where it is defined; STATUS.md, whose
+        ids are not links, keeps the column."""
+        from dq_design.build_overview import md_rank, rank_table_html
+        blockers = [{"id": "PX-Q2", "kind": "question", "items": ["PX-I2"], "where": "design/px/design.md:15"}]
+        page = rank_table_html(blockers, "", lambda t: '<a href="#">%s</a>' % html.escape(t))
+        self.assertIn('<a href="#">PX-Q2</a>', page)
+        self.assertNotIn("Defined at", page)
+        self.assertNotIn("design.md:15", page)
+        self.assertIn("| Defined at |", md_rank(blockers, "")[0])
+
 
 class ExampleTests(unittest.TestCase):
     def test_the_minimal_example_tree_checks_clean_and_has_a_diagram(self):
