@@ -99,6 +99,10 @@ def configure(cfg):
     PREFIX_RE = re.compile(r"\b%s\b" % P)
     ITEM_CANON = cfg.status_canon("implementation")
     DECISION_CANON = cfg.status_canon("decision")
+    global SOURCE_EXT, NOT_A_PATH
+    SOURCE_EXT = tuple(cfg.evidence_ext)
+    ignored = "".join("|(^|/)%s/" % re.escape(d) for d in cfg.evidence_ignore_dirs)
+    NOT_A_PATH = re.compile(r"[*<>()=:;$@|\[\]\\]|^-|^/|^\.\w+$|://|\s" + ignored)
 
 
 def expand(text):
@@ -394,10 +398,10 @@ def manual_checks(items, repo):
 
 # ------------------------------------------------------------------------------------- paths of done items
 
-SOURCE_EXT = (".rs", ".py", ".wit", ".md", ".sh", ".ps1")
-# Not a repository path: a pattern, a type path, a command, a flag, a URL; an OS path (/proc/...); a bare extension
-# (.wit); build output (target/ is ignored by git, so it is not there to check).
-NOT_A_PATH = re.compile(r"[*<>()=:;$@|\[\]\\]|^-|^/|^\.\w+$|://|\s|(^|/)target/")
+# SOURCE_EXT (the extensions that make a bare token a path) and NOT_A_PATH are built by configure() from [evidence].
+# NOT_A_PATH matches what is not a repository path: a pattern, a type path, a command, a flag, a URL; an OS path
+# (/proc/...); a bare extension (.wit); an ignored folder such as build output (target/ is ignored by git, so it is not
+# there to check).
 
 
 def repo_files(repo):

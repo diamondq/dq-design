@@ -32,6 +32,9 @@ relative to the project root and use `/`; `docs`-relative ones are named as such
                matched at the start of a function name, with the named groups `prefix` and `number`, that says which
                decision a test is named after; default `^(?P<prefix>[a-z]{2,3})_d(?P<number>[0-9]+)_`, built from [ids];
                the prefix is compared upper-cased, e.g. `^(?P<prefix>[a-z]{2,3})D(?P<number>[0-9]+)` for `pcD5Starts`)
+  [evidence]   extensions (a backticked token with one of these extensions counts as a file path in an item's Evidence and
+               Deliverables, and `name.ext:12` positions are stripped from messages), ignore_dirs (folder names whose
+               paths are not checked, e.g. build output that git ignores)
   [output]     html, markdown, json, baseline
   [checks]     approval_guard, manual, source, known_gaps, layout (each a group of finding kinds, on by default),
                no_code_reason (a 'none' row of the Coverage table must say "no code: <reason>"; off by default), and
@@ -106,6 +109,7 @@ DEFAULTS = {
     "status": STATUS_DEFAULTS,
     "source": {"roots": ["core", "tools"], "skip_dirs": ["target", "node_modules", ".git"],
                "languages": ["rust", "python", "wit"], "test_name": ""},
+    "evidence": {"extensions": [".rs", ".py", ".wit", ".md", ".sh", ".ps1"], "ignore_dirs": ["target"]},
     "output": {
         "html": "target/design-overview.html",
         "markdown": "docs/STATUS.md",
@@ -203,6 +207,13 @@ def _validate(data):
             raise ConfigError("[source] test_name is not a valid regex: %s" % e)
         if not {"prefix", "number"} <= set(rx.groupindex):
             raise ConfigError("[source] test_name needs the named groups (?P<prefix>...) and (?P<number>...)")
+    ev = data["evidence"]
+    for e in ev["extensions"]:
+        if not re.fullmatch(r"\.\w+", e):
+            raise ConfigError("[evidence] extensions entries look like '.rs', not %r" % e)
+    for d in ev["ignore_dirs"]:
+        if not d or "/" in d or "\\" in d:
+            raise ConfigError("[evidence] ignore_dirs entries must be plain folder names, not %r" % d)
     try:
         languages.by_extension(src["languages"])
     except ValueError as e:
@@ -228,6 +239,8 @@ def _merge(user, where):
     data["checks"]["disable_kinds"] = []
     for key in ("roots", "skip_dirs", "languages"):
         data["source"][key] = list(DEFAULTS["source"][key])
+    for key in ("extensions", "ignore_dirs"):
+        data["evidence"][key] = list(DEFAULTS["evidence"][key])
     for table, body in user.items():
         if table == "schema":
             continue
@@ -274,6 +287,9 @@ class Config:
     skip_dirs = property(lambda self: list(self.data["source"]["skip_dirs"]))
     languages = property(lambda self: list(self.data["source"]["languages"]))
     test_name = property(lambda self: self.data["source"]["test_name"])
+    # [evidence]
+    evidence_ext = property(lambda self: list(self.data["evidence"]["extensions"]))
+    evidence_ignore_dirs = property(lambda self: list(self.data["evidence"]["ignore_dirs"]))
     # [output]
     html = property(lambda self: self.data["output"]["html"])
     markdown = property(lambda self: self.data["output"]["markdown"])

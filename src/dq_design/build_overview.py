@@ -153,6 +153,9 @@ def configure(cfg):
         r"\b%s-[%s%s%s%s]\d*\b" % (P, KD, KQ, KR, KI) +      # an item id, or a prefix and kind
         r"|\b%s_%s\d+_\w+" % (PL, dl) +                       # a test function named after a decision
         r"|[\w.{},/\\-]*[\w}]\.(?:md|rs|py|wit|txt|json|toml|yml|yaml)\b")  # a file path
+    global LOCATION_RE
+    LOCATION_RE = re.compile(r"\s*\([\w./\-]+\.\w+:\d+\)" +
+                             "".join(r"|(?<=%s):\d+" % re.escape(e) for e in cfg.evidence_ext))
     SUBJECT_EXTRA = {"layer-direction": re.compile(r"\b%s\b" % P)}  # two bare prefixes: "KX depends on PX"
 
 
@@ -969,7 +972,7 @@ BASELINE_HEADER = (
     "# `python docs/build-overview.py --update-baseline`; do not edit by hand.\n"
     "# A finding listed here is tolerated. A finding not listed fails the build, and so does a listed one that is gone\n"
     "# (remove it with --update-baseline). The file can only shrink: adding to it needs --allow-new.\n")
-LOCATION_RE = re.compile(r"\s*\([\w./\\-]+\.\w+:\d+\)|(?<=\.md):\d+|(?<=\.rs):\d+|(?<=\.py):\d+")
+# LOCATION_RE (a :line position after a file name) is built from the settings by configure().
 
 
 # SUBJECT_RE and SUBJECT_EXTRA (what a message is about; kinds whose messages name subjects of another shape) are built

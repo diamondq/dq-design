@@ -7,6 +7,12 @@ minor version and is off by default.
 
 ## Unreleased
 
+- `[evidence]` table: `extensions` (default `.rs .py .wit .md .sh .ps1`; a backticked token with one of them counts as a
+  file path in Evidence and Deliverables, and a `:line` after one is stripped from a message's subjects) and `ignore_dirs`
+  (default `target`; paths under these folders are not checked). Defaults keep today's checks. Small change: the `:line`
+  stripping used to cover only `.md`, `.rs` and `.py`; it now covers every listed extension, so a baseline entry for a
+  `.wit`, `.sh` or `.ps1` position may need `--update-baseline`. No finding kind changes.
+
 - `[source] test_name`: a regex with the named groups `prefix` and `number` that says which decision a test function is
   named after (default: the snake-case rule `pc_d5_...`, built from `[ids]`, so nothing changes without it). One rule for
   the project, for every language. Small widening: a Coverage cell's `name*` is now checked when the name matches the rule

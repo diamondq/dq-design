@@ -749,7 +749,7 @@ class ConfigTests(unittest.TestCase):
         r = sh(self.variant, PY, "-m", "dq_design", "--root", self.variant, "--show-config", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         shown, written = tomllib.loads(r.stdout), tomllib.loads(VARIANT_TOML)
-        for table in ("checks", "source"):  # the file does not set these
+        for table in ("checks", "source", "evidence"):  # the file does not set these
             self.assertEqual(shown.pop(table), config.default_config().data[table])
         self.assertEqual(shown, written)
 
@@ -937,6 +937,17 @@ class LanguageTests(unittest.TestCase):
         self.assertEqual(rc, 1, err)
         self.assertTrue(any("src/lib/mod.rs:1 names PX-D99" in m for m in msgs), msgs)
         self.assertFalse(any("PX-D98" in m for m in msgs), msgs)
+
+    def test_the_evidence_path_rules_come_from_the_config(self):
+        ev = (IMPL, EVIDENCE, "- *Evidence:* `core/src/start.rs`, `Nope.java`, `out/gen/x.rs` (1 test).")
+        # by default a bare `Nope.java` is not taken for a path (.java is not listed) and out/ is checked
+        rc, msgs, err = self.messages(self.copy([ev]))
+        self.assertTrue(any("out/gen/x.rs" in m for m in msgs), msgs)
+        self.assertFalse(any("Nope.java" in m for m in msgs), msgs)
+        toml = '[evidence]\nextensions = [".rs", ".java"]\nignore_dirs = ["out"]\n'
+        rc, msgs, err = self.messages(self.copy([ev], toml))
+        self.assertTrue(any("Nope.java" in m for m in msgs), msgs)
+        self.assertFalse(any("out/gen/x.rs" in m for m in msgs), msgs)
 
 
 if __name__ == "__main__":
