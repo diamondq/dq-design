@@ -1,7 +1,7 @@
 # TODO: extracting and generalising healthly's design tooling
 
-This file is the hand-off from the session that started the work. It is self-contained: read it, then continue at
-"Phase A, step 3". Line numbers refer to the initial commit `c6bcf77` of this repo (they will drift).
+This file is the hand-off from the session that started the work. It is self-contained. Phases A and B are done; the
+next work is Phase C (change items), still being designed. Line numbers refer to the initial commit `c6bcf77` of this repo (they will drift).
 
 ## Goal
 
@@ -275,6 +275,42 @@ change plus the matching `checks-baseline.txt` update in healthly).
     - semver and a changelog that says which finding kinds changed (a new check is a minor bump and off by default);
     - (moved to healthly, done there) a Maven `exec` step in healthly's build;
     - PyPI only if someone outside asks; otherwise a tagged git dependency.
+
+## Phase C: change items (requests that drive the design)
+
+Discussed with the user 2026-12-06. A new kind of item, above the four existing ones: a request from outside the design
+that the design must answer. It covers two cases with one kind: an idea someone records, and (later) a ticket from an
+issue tracker. Changes spawn questions, decisions, research and implementation items; those stay what they are.
+Agreed so far:
+
+- **Name and letter:** *change*, `C` (a "change request"). Not "proposal" (clashes with the decision status
+  `proposed`), not "issue" or "request" (`I` and `R` are taken). The word and letter are configurable like the others.
+- **One numbering for the whole project.** The id carries a fixed project prefix, not the scope: `P-C12`. A change's
+  scope moves (an idea starts project-wide and narrows to a subsystem), and an id never changes, so the scope cannot be
+  part of the id. The project prefix is a setting (`[ids] project_prefix`, default `P`). A single capital never clashes
+  with a subsystem prefix (two or three capitals); the id parser and `dangling-ref` must accept it for changes only.
+- **Scope is a field:** `project`, a layer letter, or a subsystem prefix (`Scope: PC`). Unknown scope is a finding.
+  The overview groups changes by scope: a project row, one per layer, one per subsystem (and maybe the heat map).
+- **One file per change**, `docs/changes/C12.md` (folder name a setting). Change files live only in that one folder
+  (decided by the user 2026-12-06): there is a single, project-level numbering, so a single folder. Each file is shaped like an implementation item: a heading
+  `# P-C12 Title`, one Summary line (`Summary: P-C12 Status: accepted Scope: PC Desc: ...`), fields `Spawned:` (the ids
+  it led to) and `Outcome:` (what was done, or why not), then free text. One file each keeps a future sync simple.
+- **Statuses** (roles): `open` (raised, not looked at), `accepted` (design work spawned), `deferred` /
+  `deferred until XX-Qn`, `done`, `rejected`, `folded into P-Cn` (duplicate).
+- **Links live on the change** (`Spawned:`), so no existing item needs a new field.
+- **Checks** (a new `[checks] changes` group, off by default per the semver rule in step 11): spawned id unknown; `done`
+  change with an unfinished spawned item; `accepted` change that spawned nothing; `deferred until` a finished item;
+  `rejected` or `done` with an empty `Outcome:`; unknown scope; the usual id-gap and duplicate checks for `P-C`.
+- **Tickets are not part of Phase C**, but the design must allow them. Later, an optional `Ticket: github#123` field
+  links a change to a tracker issue, and a separate `dq-design sync github|gitlab` command (stdlib `urllib`; the checker
+  itself never touches the network) imports tickets one way: the tracker owns title, body and open/closed; the docs own
+  scope, status and links. Still to decide then: whether every ticket is imported or only labelled ones (most are bugs
+  that only need an implementation item), and whether local ideas keep their own `C` numbers or are filed in the tracker.
+
+- **Overview** (decided by the user 2026-12-06): a new super column *Changes*. The super columns are ordered Changes,
+  Questions, Research, Decisions, Implementations. The Changes super column has at least the columns open, accepted,
+  done, deferred and rejected (folded changes can be counted without a column of their own). Each row (project, layer,
+  subsystem) counts the changes whose scope is that row.
 
 ## Open decisions for the user
 
