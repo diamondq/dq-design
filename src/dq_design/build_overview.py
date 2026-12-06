@@ -549,16 +549,21 @@ def build():
             "change_files": change_files}
 
 
+# The column labels are display text, not status words: "later" counts the deferred items and "cancelled" the dropped
+# implementation items. Within a group every label starts with a different letter, because a narrow HTML page shows only
+# that letter (with the label and its status word as a tooltip).
 COLUMNS = [
-    ("Changes", [("c_open", "open"), ("c_accepted", "accepted"), ("c_done", "done"), ("c_deferred", "deferred"),
+    ("Changes", [("c_open", "open"), ("c_accepted", "accepted"), ("c_done", "done"), ("c_deferred", "later"),
                  ("c_rejected", "rejected")]),
-    ("Questions", [("q_settled", "settled"), ("q_open", "open"), ("q_deferred", "deferred")]),
-    ("Research", [("r_done", "done"), ("r_todo", "todo"), ("r_deferred", "deferred")]),
-    ("Decisions", [("d_approved", "approved"), ("d_proposed", "proposed"), ("d_deferred", "deferred"),
+    ("Questions", [("q_settled", "settled"), ("q_open", "open"), ("q_deferred", "later")]),
+    ("Research", [("r_done", "done"), ("r_todo", "todo"), ("r_deferred", "later")]),
+    ("Decisions", [("d_approved", "approved"), ("d_proposed", "proposed"), ("d_deferred", "later"),
                                   ("d_superseded", "superseded")]),
     ("Implementation", [("i_done", "done"), ("i_active", "active"), ("i_todo", "todo"),
-                        ("i_blocked", "blocked"), ("i_dropped", "dropped")]),
+                        ("i_blocked", "blocked"), ("i_dropped", "cancelled")]),
 ]
+# What a label that is not the status word counts, for the tooltip.
+LABEL_MEANS = {"later": "deferred", "cancelled": "dropped", "active": "in progress"}
 N_COLS = 2 + sum(len(f) for _, f in COLUMNS) + 3
 # Which fields get a colour when non-zero (a zero cell is never highlighted). The three that wait on
 # a person get a light yellow background; a blocked implementation item gets red text.
@@ -580,6 +585,8 @@ th.grp.g3{background:#f6ead6;border-bottom-color:#b9822f}
 th.grp.g4{background:#ece0f3;border-bottom-color:#8a5aa8}
 th.grp.g5{background:#f3e3e3;border-bottom-color:#a85a5a}
 .own{color:#59636e;font-weight:400}
+th .short{display:none}#overview.narrow th .full{display:none}#overview.narrow th .short{display:inline}
+#overview.narrow th[title]{cursor:help}
 td.g,th.g{border-left:2px solid #8c959f}
 td.c,th.c{text-align:center}tr.root td{font-weight:700;background:#eef2f6;border-top:2px solid #59636e}
 tr.layer td{font-weight:600;background:#f6f8fa}
@@ -773,14 +780,16 @@ def render_html(model, out_path, stale_days):
          "<code>%s</code> on %s.</div>"
          % (len(layers), sum(len(l["subsystems"]) for l in layers), html.escape(tool_origin()),
             time.strftime("%Y-%m-%d %H:%M %Z")),
-         "<table><thead><tr><th class=name rowspan=2>Layer / subsystem</th><th rowspan=2>Prefix</th>"]
+         '<table id="overview"><thead><tr><th class=name rowspan=2>Layer / subsystem</th><th rowspan=2>Prefix</th>']
     for n, (title, fields) in enumerate(COLUMNS, 1):
         h.append('<th class="grp g g%d" colspan="%d">%s</th>' % (n, len(fields), title))
     h.append("<th class=g rowspan=2>Implemented</th><th rowspan=2>Last change</th>"
              "<th rowspan=2>Oldest waiting</th></tr><tr>")
-    for _, fields in COLUMNS:
+    for title, fields in COLUMNS:
         for i, (_, label) in enumerate(fields):
-            h.append('<th class="c g">%s</th>' % label if i == 0 else '<th class="c">%s</th>' % label)
+            tip = "%s: %s" % (title, label) + (" (%s)" % LABEL_MEANS[label] if label in LABEL_MEANS else "")
+            h.append('<th class="%s" title="%s"><span class="full">%s</span><span class="short">%s</span></th>'
+                     % ("c g" if i == 0 else "c", html.escape(tip), label, label[0]))
     h.append("</tr></thead><tbody>")
     h.append(row("root", "All of " + html.escape(NAME), "", model["root"], model["root_stale"], stale_days,
                  own=model["root_own"]))
@@ -822,7 +831,9 @@ def render_html(model, out_path, stale_days):
              "Yellow cell = work waiting on a person (change open, research todo, question open, "
              "decision proposed; only shown when above zero). Red = blocked implementation item. Click any of "
              "these numbers to list the items (for a blocked one, what it waits on). &middot; = zero. &ldquo;Implemented&rdquo; is done / "
-             "(done + active + todo + blocked), dropped items excluded. A subsystem with no "
+             "(done + active + todo + blocked), cancelled (dropped) items excluded. &ldquo;later&rdquo; counts "
+             "the deferred items. On a narrow window the column headers show their first letter; hover for the "
+             "name. A subsystem with no "
              "<code>implementation.md</code> shows no items rather than 0%%.<br>&ldquo;Last change&rdquo; is "
              "the newest commit touching the subsystem's design.md or implementation.md. &ldquo;Oldest "
              "waiting&rdquo; is the oldest open question, proposed decision or research todo, dated by the "
@@ -861,6 +872,10 @@ def render_html(model, out_path, stale_days):
              % "; ".join(edge_text(e) for e in model["diagram"]["edges"]))
     h.append("<script>document.addEventListener('click',function(e){var a=e.target.closest('a.tog');"
              "if(!a)return;e.preventDefault();var r=document.getElementById(a.dataset.t);r.hidden=!r.hidden;});"
+             # When the table would be wider than the window, the column headers show only their first letter.
+             "function fit(){var t=document.getElementById('overview'),d=document.documentElement;"
+             "t.classList.remove('narrow');if(d.scrollWidth>d.clientWidth)t.classList.add('narrow');}"
+             "window.addEventListener('resize',fit);fit();"
              "</script>")
     return "\n".join(h)
 
@@ -921,6 +936,7 @@ def render_markdown(model, out_path, stale_days):
     o = ["# %s design status" % NAME, "",
          "Generated by `python -m dq_design` from the docs on %s. Do not edit by hand." % time.strftime("%Y-%m-%d"),
          "", "C = changes, Q = questions, R = research, D = decisions, I = implementation items. "
+         "later = deferred, cancelled = dropped. "
          "Implemented = done / (done + active + todo + blocked). A change counts in the row of its scope and in every "
          "row above it; in a layer or the top row, (n) is how many are scoped to that row itself.", "",
          "| Layer / subsystem | Prefix | " + " | ".join(short) + " | Implemented | Last change | Oldest waiting |",

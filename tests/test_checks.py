@@ -1331,6 +1331,16 @@ class PackagingTests(unittest.TestCase):
                         self.assertNotIn(b"\r\n", fh.read(), os.path.join(dirpath, f))
 
 
+class OverviewTests(unittest.TestCase):
+    def test_the_column_labels_of_a_group_start_with_different_letters(self):
+        # A narrow page shows only the first letter of each column header.
+        from dq_design.build_overview import COLUMNS, LABEL_MEANS
+        for title, fields in COLUMNS:
+            letters = [label[0] for _, label in fields]
+            self.assertEqual(len(letters), len(set(letters)), "%s: %s" % (title, [l for _, l in fields]))
+        self.assertEqual((LABEL_MEANS["later"], LABEL_MEANS["cancelled"]), ("deferred", "dropped"))
+
+
 class ExampleTests(unittest.TestCase):
     def test_the_minimal_example_tree_checks_clean_and_has_a_diagram(self):
         tmp = tempfile.mkdtemp(prefix="dq-example-")
