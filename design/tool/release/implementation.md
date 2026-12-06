@@ -117,9 +117,9 @@ Summary: TR-I7 Status: done Blocked By: Desc: The package declares markdown-it-p
 
 | Decision | Item | Test names |
 |---|---|---|
-| `TR-D2` | none | no code: `pyproject.toml` already says 3.11; approve the decision or change it (`TR-Q1`) |
+| `TR-D2` | none | no code: `pyproject.toml` already says 3.11 |
 | `TR-D3` | `TR-I1` | none |
-| `TR-D4` | none | no code: how releases are published (`TR-Q2`) |
+| `TR-D4` | none | no code: how releases are published |
 | `TR-D5` | `TR-I4`, `TR-I5` | none |
 | `TR-D6` | `TR-I4` | none |
 | `TR-D8` | `TR-I3` | none |

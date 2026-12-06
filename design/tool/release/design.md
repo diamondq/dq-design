@@ -9,11 +9,11 @@ The package, its licence, its releases, its CI, and how projects (healthly first
 
 - **TR-D1** *(superseded by TR-D13)* Standard library only; the package has no runtime dependency. Test helpers
   (pytest, pytest-xdist) are an optional extra.
-- **TR-D2** *(proposed)* Python 3.11 is the floor (`requires-python >= 3.11` in `pyproject.toml`), because it has
+- **TR-D2** *(approved 2026-12-06; settles TR-Q1)* Python 3.11 is the floor (`requires-python >= 3.11` in `pyproject.toml`), because it has
   `tomllib`. Supporting an older Python would make `tomli` a second dependency, or move the configuration to JSON.
 - **TR-D3** *(approved 2026-12-06)* Apache License 2.0, owner DiamondQ Consulting Inc. (abbreviated dq); every source
   file carries the Apache header.
-- **TR-D4** *(proposed)* Releases are distributed as tagged git dependencies
+- **TR-D4** *(approved 2026-12-06; settles TR-Q2)* Releases are distributed as tagged git dependencies
   (`dq-design @ git+https://github.com/diamondq/dq-design.git@vX.Y.Z`); a package index (PyPI) only if someone outside
   asks.
 - **TR-D5** *(approved 2026-12-06)* Semantic versions. A new check is a minor version and is off by default. Every
@@ -49,8 +49,8 @@ The package, its licence, its releases, its CI, and how projects (healthly first
 
 ## Questions
 
-- **TR-Q1** *(open proposed by TR-D2)* Is Python 3.11 the right floor, or must an older Python be supported?
-- **TR-Q2** *(open proposed by TR-D4)* Tagged git dependency, or an internal or public package index?
+- **TR-Q1** *(settled by TR-D2)* Is Python 3.11 the right floor, or must an older Python be supported?
+- **TR-Q2** *(settled by TR-D4)* Tagged git dependency, or an internal or public package index?
 - **TR-Q3** *(open)* A `NOTICE` file: wanted? It is not required by the licence.
 - **TR-Q4** *(open)* Does healthly's own licence (if any) conflict with relicensing the extracted files as Apache 2.0?
 - **TR-Q5** *(open)* Phase B is over: drop the snapshot tools in `C:\DQGitHub\dq-design-work` now?
