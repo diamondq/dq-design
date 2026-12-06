@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D8`, `OV-D10`, `MI-D7`.
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D8`, `OV-D11`, `OV-D12`, `MI-D7`, `TR-D13`.
 
 ## Seams
 
@@ -86,20 +86,51 @@ Summary: OV-I5 Status: done Blocked By: Desc: Links from the HTML overview to de
 
 ### OV-I6 Ids link to their definition
 
-Summary: OV-I6 Status: done Blocked By: Desc: Every defined id on the HTML page links to its definition, in an HTML copy of its file written next to the page.
+Summary: OV-I6 Status: done Blocked By: Desc: Every defined id on the HTML page links to its definition in the copy of its file.
 
-- *Covers:* `OV-D10`
+- *Covers:* `OV-D11`
 - *Deliverables:*
-  - Code: `src/dq_design/build_overview.py` (`build`, `copy_html`, `write_copies`, `ids_html`, `link`, `render_html`,
-    `rank_table_html`)
-  - Unit tests: `tests/test_checks.py` (`test_ids_link_to_their_definition_in_an_html_copy`)
+  - Code: `src/dq_design/build_overview.py` (`build`, `copy_href`, `ids_html`, `link`, `render_html`, `rank_table_html`)
+  - Unit tests: `tests/test_checks.py` (`test_ids_link_to_their_definition_in_a_rendered_copy`)
   - Manual: `none: CHANGELOG.md (Unreleased)`
 - *Done when:*
-  - every link of the fixture's overview to a file opens a copy holding the file's text unchanged, and every id
-    link's anchor is on the line that defines the id
+  - every link of the fixture's overview to a file opens its copy, and every id link's anchor is on the element that
+    defines the id
 - *Depends on items:* `OV-I5`
-- *Evidence:* `tests/test_checks.py` passes. First built with text fragments (commit `ae1bc18`), which `OV-D10` replaced:
-  Chromium ignores them in a plain-text file (checked in Orca's browser).
+- *Evidence:* `tests/test_checks.py` passes. First built with text fragments (commit `ae1bc18`), which a plain-text
+  copy replaced (commit `bc9b938`, Chromium ignores text fragments in a plain-text file), which the rendered copies of
+  `OV-I7` replaced.
+
+### OV-I7 Rendered copies of the docs
+
+Summary: OV-I7 Status: done Blocked By: Desc: build renders every Markdown file of the docs folder to HTML next to the page, with an anchor on each id's definition.
+
+- *Covers:* `OV-D11`
+- *Deliverables:*
+  - Code: `src/dq_design/copies.py` (`render`, `write_copies`), `src/dq_design/build_overview.py` (`write_copies`,
+    `configure`)
+  - Unit tests: `tests/test_checks.py` (`test_copy_renders_the_docs_markdown`)
+  - Manual: `none: CHANGELOG.md (Unreleased)`
+- *Done when:*
+  - a copy renders tables, lists nested by two spaces and `<placeholder>` text, has the anchors on the definitions,
+    and rewrites its links
+- *Depends on items:* `OV-I6`, `TR-I7`
+- *Evidence:* `tests/test_checks.py` passes; dq-design's own copies checked in Orca's browser (`#OV-I5` and `#TR-Q4`
+  scroll to and highlight their heading and list item)
+
+### OV-I8 Copies rewritten only when stale
+
+Summary: OV-I8 Status: done Blocked By: Desc: A build rewrites only the copies whose source or renderer changed, and removes those whose source is gone.
+
+- *Covers:* `OV-D12`
+- *Deliverables:*
+  - Code: `src/dq_design/copies.py` (`stamp_base`, `write_copies`)
+  - Unit tests: `tests/test_checks.py` (`test_copies_are_rewritten_only_when_stale`)
+  - Manual: `none: CHANGELOG.md (Unreleased)`
+- *Done when:*
+  - a second build of an unchanged tree writes no copy, a changed source rewrites only its copy, a removed one loses it
+- *Depends on items:* `OV-I7`
+- *Evidence:* `tests/test_checks.py` passes; healthly's 110 copies: 110 written on the first build, 0 on the second
 
 ## Coverage
 
@@ -113,4 +144,5 @@ Summary: OV-I6 Status: done Blocked By: Desc: Every defined id on the HTML page 
 | `OV-D6` | `OV-I3` | `tests/test_checks.py` |
 | `OV-D7` | `OV-I4` | none: checked by eye |
 | `OV-D8` | `OV-I5` | `test_links_to_other_files_open_in_a_new_tab` |
-| `OV-D10` | `OV-I6` | `test_ids_link_to_their_definition_in_an_html_copy` |
+| `OV-D11` | `OV-I6`, `OV-I7` | `test_ids_link_to_their_definition_in_a_rendered_copy`, `test_copy_renders_the_docs_markdown` |
+| `OV-D12` | `OV-I8` | `test_copies_are_rewritten_only_when_stale` |

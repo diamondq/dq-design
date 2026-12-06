@@ -71,7 +71,6 @@ import html
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import time
@@ -79,7 +78,7 @@ import urllib.parse
 import urllib.request
 from collections import OrderedDict
 
-from . import config, impl_checks
+from . import config, copies, impl_checks
 
 # The project root and its docs folder; set by set_root() before anything reads them.
 REPO = None
@@ -140,7 +139,12 @@ def configure(cfg):
     TAG_RE = re.compile(r"^\*\((%s)\b([^)]*)\)\*" % config.alt(w for k in ("decision", "question", "research")
                                                           for w in cfg.status_words(k)))
     ID_ANY = re.compile(r"%s-[%s%s%s]\d+" % (P, KD, KQ, KR))
-    global ID_LINK_RE, CHANGE_ID_RE  # every id the HTML page turns into a link (OV-D10): items of all kinds, and changes
+    # Where the rendered copies put an id's anchor (OV-D11): a definition's list item starts with `**XX-Dn**`, an item's
+    # heading with its id.
+    global COPY_DEF_RE, ITEM_HEAD_RE
+    COPY_DEF_RE = re.compile(r"^\*\*(%s)\*\*" % ID_ANY.pattern)
+    ITEM_HEAD_RE = re.compile(r"^((?:%s)-%s\d+)\b" % (P, KI))
+    global ID_LINK_RE, CHANGE_ID_RE  # every id the HTML page turns into a link (OV-D11): items of all kinds, and changes
     CHANGE_ID_RE = re.compile(r"%s-%s\d+" % (re.escape(cfg.project_prefix), cfg.letter("change")))
     ID_LINK_RE = re.compile(r"\b(?:(?:%s)-[%s%s%s%s]\d+|%s)\b" % (P, KD, KQ, KR, KI, CHANGE_ID_RE.pattern))
     SETTLES_RE = re.compile(r"\bsettles (%s-%s\d+)" % (P, KQ))
@@ -548,7 +552,7 @@ def build():
     for layer in layers:
         for s in layer["subsystems"]:
             s["changes"] = [c for c in changes if c["scope"] == s["prefix"]]
-    defined = {**seen_design, **seen_impl, **seen_change}  # id -> the file that defines it (OV-D10)
+    defined = {**seen_design, **seen_impl, **seen_change}  # id -> the file that defines it (OV-D11)
     return {"layers": layers, "root": root, "root_own": root_own, "root_stale": root_stale, "blocked": blocked,
             "blockers": blockers, "diagram": diagram, "seen": seen_design, "changes": changes,
             "change_files": change_files, "defined": defined}
@@ -688,7 +692,7 @@ def row(cls, label_html, prefix_html, c, stale, stale_days, toggle=None, own=Non
 
 
 def copies_dir(out_path):
-    """The folder of the HTML copies of the docs, next to the page: `design-overview.files/` (OV-D10)."""
+    """The folder of the HTML copies of the docs, next to the page: `design-overview.files/` (OV-D11)."""
     return os.path.splitext(os.path.abspath(out_path))[0] + ".files"
 
 
@@ -699,14 +703,14 @@ def copy_href(path, files, anchor=None):
 
 
 def link(path, text, files):
-    # OV-D8: a link to another file opens in a new tab, so the overview stays open; OV-D10: it opens the HTML copy.
+    # OV-D8: a link to another file opens in a new tab, so the overview stays open; OV-D11: it opens the rendered copy.
     return '<a href="%s" target="_blank" rel="noopener">%s</a>' % (html.escape(copy_href(path, files)),
                                                                     html.escape(text))
 
 
 def ids_html(text, defined, files):
     """`text` escaped, with every defined id in it a link to its definition in the HTML copy of its file, opening in
-    a new tab (OV-D8, OV-D10). An id nothing defines stays text."""
+    a new tab (OV-D8, OV-D11). An id nothing defines stays text."""
     def sub(m):
         path = defined.get(m.group(0))
         if path is None:
@@ -716,54 +720,11 @@ def ids_html(text, defined, files):
     return ID_LINK_RE.sub(sub, html.escape(text))
 
 
-COPY_CSS = """body{margin:0;font:13px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;color:#1b1f24;background:#fff}
-.src{padding:.5rem 1rem;color:#59636e;border-bottom:1px solid #d1d9e0;font-family:system-ui,sans-serif}
-pre{margin:0;padding:1rem;white-space:pre-wrap;font:inherit}
-[id]{scroll-margin-top:30vh}:target{background:#fff3b0}"""
-
-
-def copy_html(path):
-    """An HTML copy of one docs file (OV-D10): the text unchanged, in a <pre>, with an anchor named after each id on
-    the line that defines it, so a link can open the file at a definition. A decision, question or research topic is
-    defined on its `- **XX-Dn**` line; an item by its Summary line, and the anchor is on the heading above it (blank
-    lines between them are allowed)."""
-    lines = read_lines(os.path.join(REPO, path))
-    anchors = {}
-    for n, line in enumerate(lines):
-        m = ITEM_RE.match(line)
-        if m:
-            anchors.setdefault(n, "%s-%s%s" % (m.group(1), m.group(2), m.group(3)))
-            continue
-        m = SUMMARY_RE.match(line)
-        if m:
-            at = n - 1
-            while at >= 0 and not lines[at].strip():
-                at -= 1
-            at = at if at >= 0 and lines[at].startswith("#") else n
-            anchors.setdefault(at, "%s-%s%s" % (m.group(1), KI, m.group(2)))
-    body = "\n".join('<span id="%s">%s</span>' % (anchors[n], html.escape(l)) if n in anchors else html.escape(l)
-                     for n, l in enumerate(lines))
-    return ("<!DOCTYPE html><html lang=en><meta charset=utf-8><title>%s</title><style>%s</style><body>"
-            '<div class="src">%s &mdash; a copy made by dq-design for the overview; edit the file itself</div>'
-            "<pre>%s</pre></body></html>\n" % (html.escape(path), COPY_CSS, html.escape(path), body))
-
-
-def write_copies(model, out_path):
-    """Writes the HTML copy of every docs file the page links to, into a fresh copies folder (OV-D10)."""
+def write_copies(out_path):
+    """Brings the rendered copies of the docs next to the page up to date (OV-D11, OV-D12; `copies.py`)."""
     folder = copies_dir(out_path)
-    if os.path.isdir(folder):
-        shutil.rmtree(folder)
-    paths = set(model["defined"].values())
-    for layer in model["layers"]:
-        for s in layer["subsystems"]:
-            paths.update(p for p in (s["design"], s["impl"]) if p)
-    paths.update(c["file"] for c in model["changes"])
-    for path in sorted(paths):
-        target = os.path.join(folder, *path.split("/")) + ".html"
-        os.makedirs(os.path.dirname(target), exist_ok=True)
-        with open(target, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(copy_html(path))
-    print("wrote %d copies in %s" % (len(paths), folder))
+    written, kept, removed = copies.write_copies(REPO, CFG.docs, folder, COPY_DEF_RE, ITEM_HEAD_RE)
+    print("copies in %s: %d written, %d unchanged, %d removed" % (folder, written, kept, removed))
 
 
 def blocker_label(ref, prefixes):
@@ -1417,7 +1378,7 @@ def main(argv=None):
     writes = args.command in (None, "build")  # `check` and `baseline update` leave the pages alone
     if writes:
         write(args.output, render_html(model, args.output, args.stale_days))
-        write_copies(model, args.output)
+        write_copies(args.output)
     status_path = at(cfg.markdown)
     if writes and args.markdown:
         write(args.markdown, render_markdown(model, args.markdown, args.stale_days))

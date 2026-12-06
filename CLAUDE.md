@@ -7,7 +7,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 `dq-design` manages a project's design mechanism: a tree of design docs (decisions, questions, research, implementation
 items, each with a status tag), a status overview built from it (HTML, Markdown, JSON), cross-file consistency checks, a
 findings ratchet (`design-baseline.txt`), and checks that code and tests only cite decisions that exist. It was
-extracted from the `healthly` repo (`C:\DQGitHub\healthly`) and generalised. Standard library only: keep it that way.
+extracted from the `healthly` repo (`C:\DQGitHub\healthly`) and generalised. One runtime dependency, `markdown-it-py`
+(`TR-D13`, for the HTML copies of the docs); everything else is standard library, and a new dependency needs a decision.
 Python >= 3.11, Apache 2.0, owner DiamondQ Consulting Inc.
 
 **dq-design tracks its own design with itself.** Start at `design/STATUS.md` (the overview) and `design/README.md`
@@ -65,10 +66,11 @@ proposing a commit.
 
 The executable is `python` (not `python3`). A git-ignored `.venv` with an editable install exists; recreate with
 `python -m venv .venv` and `.venv\Scripts\pip install -e ".[test]"` if needed (the `test` extra is pytest and
-pytest-xdist, for running the tests in parallel; the package itself stays standard library only).
+pytest-xdist, for running the tests in parallel; the package itself needs only `markdown-it-py`).
 
 - Tests in parallel (about 30 seconds; wrap in a time limit): `.venv\Scripts\python -m pytest -n auto -q`
-- Tests with the standard library only (about 70 seconds): `python -m unittest discover -s tests -v`
+- Tests without pytest (about 70 seconds; the Python used needs `markdown-it-py`):
+  `python -m unittest discover -s tests -v`
 - One test: `python -m unittest discover -s tests -v -k <test_name>` (or `.venv\Scripts\python -m pytest -k <test_name>`)
 - Run the tool: `python -m dq_design --root <repo> --strict` (`--root` defaults to the git top level of the current
   directory). The tests run the package from `src/` via `PYTHONPATH`, whatever is installed.
@@ -81,6 +83,8 @@ pytest-xdist, for running the tests in parallel; the package itself stays standa
 - `src/dq_design/impl_checks.py`: the cross-file checks. `run(ctx)` is the entry point; it parses implementation items,
   scans source and tests (`scan_source`), checks cited paths/decision ids, `manual_checks`, and `approval_guard` (compares
   approved decisions to git HEAD).
+- `src/dq_design/copies.py`: the HTML copies of the docs that the overview links to (`OV-D11`), rendered with
+  markdown-it-py, with an anchor on each id's definition, rewritten only when stale (`OV-D12`).
 - `src/dq_design/config.py`: `dq-design.toml` (defaults, validation, `--show-config` dump). Both modules above call
   their own `configure(cfg)` (from `set_root`) to build their regexes, status tables and file names from it; at import they
   are configured with the defaults. The checks work with the *default word of each status role* ("approved", "superseded

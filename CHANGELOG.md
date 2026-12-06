@@ -36,10 +36,12 @@ minor version and is off by default.
   each layer, and a top-level `changes` list.
 - The HTML overview opens its links to design, implementation and change files in a new tab, so the overview stays
   open. No finding kind or subject changed.
-- `build` writes, next to the HTML overview, an HTML copy of every docs file the page links to
-  (`design-overview.files/`, rewritten on each build), and the page's links open those copies. In the overview every
-  id the docs define is a link that opens the copy of its file at the id's definition. No finding kind or subject
-  changed.
+- **A runtime dependency: `markdown-it-py`** (`>=3,<5`). A project that pins dq-design gets it from pip with the pin;
+  nothing needs adding to its own requirements.
+- `build` renders every Markdown file of the docs folder to HTML next to the overview (`design-overview.files/`), and
+  the page's links open those pages. In the overview every id the docs define is a link that opens its file's page at
+  the id's definition, highlighted. A page is rewritten only when its source file or dq-design's renderer changed, and
+  one whose source is gone is removed. No finding kind or subject changed.
 
 ## 0.2.0 (2026-12-06)
 

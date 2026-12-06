@@ -3,7 +3,8 @@
 Manages a project's design. Builds a status overview (HTML, Markdown, JSON) of a design-docs tree and runs
 consistency checks over it: every decision, question and research item has a status tag, implementation items have
 `Summary:` lines, ids cited in code and tests exist, and so on. Changes (ideas and requests, one file each) record why
-the design work exists and what it led to. Standard library only, Python 3.11 or later.
+the design work exists and what it led to. Python 3.11 or later; one dependency, `markdown-it-py`, which renders the
+design docs as HTML pages for the overview to link to.
 
 Copyright 2026 DiamondQ Consulting Inc. Licensed under the Apache License, Version 2.0 (see `LICENSE`).
 
@@ -47,14 +48,14 @@ subsystems, `design/changes/` the ideas and requests, and `design/history/TODO.m
 ```
 pyproject.toml, LICENSE, CHANGELOG.md, dq-design.toml (this repository's own settings)
 src/dq_design/    build_overview.py (CLI, model, renderers, ratchet), impl_checks.py (the checks), config.py,
-                  languages/ (one adapter per language)
+                  copies.py (the docs rendered as HTML), languages/ (one adapter per language)
 tests/            test_checks.py (fixture repositories, one case per finding kind, per language, per setting)
 docs/             the conventions
 design/           dq-design's own design tree
 examples/minimal/ an example design tree
 ```
 
-Run the tests with `python -m unittest discover -s tests` (standard library only), or in parallel with
+Run the tests with `python -m unittest discover -s tests` (needs only `markdown-it-py`), or in parallel with
 `pip install -e ".[test]"` and `python -m pytest -n auto`.
 
 The module is `build_overview` because a file name with a hyphen cannot be imported.

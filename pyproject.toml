@@ -11,10 +11,12 @@ requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "DiamondQ Consulting Inc." }]
-dependencies = []
+# TR-D13: markdown-it-py renders the HTML copies of the docs next to the overview page.
+dependencies = ["markdown-it-py>=3,<5"]
 
 [project.optional-dependencies]
-# Only to run the tests in parallel (`python -m pytest -n auto`); `python -m unittest discover -s tests` needs nothing.
+# Only to run the tests in parallel (`python -m pytest -n auto`); `python -m unittest discover -s tests` needs only the
+# dependencies above.
 test = ["pytest>=8", "pytest-xdist>=3"]
 
 [project.scripts]

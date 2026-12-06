@@ -32,7 +32,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   text of descriptions), opening in a new tab (`OV-D8`). The link scrolls to the definition with a text fragment
   (`#:~:text=`, with `-` written `%2D`): `**XX-Dn**` for a decision, question or research topic, `Summary: XX-In`
   for an item, which only the definition contains; a change links to its file. An id that nothing defines stays text.
-- **OV-D10** *(approved 2026-12-06)* Replaces `OV-D9`, whose text fragments Chromium browsers ignore in plain-text
+- **OV-D10** *(superseded by OV-D11)* Replaces `OV-D9`, whose text fragments Chromium browsers ignore in plain-text
   files. With the HTML page, `build` writes an HTML copy of every docs file the page links to, in a folder next to the
   page named after it (`design-overview.files/`, the file's path inside it with `.html` added; the folder is rewritten
   on each build). A copy is the file's text unchanged in a `<pre>`, with an anchor named after each id on the line
@@ -40,3 +40,17 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   the page to a file opens its copy, in a new tab (`OV-D8`). Every id of a decision, question, research topic,
   implementation item or change that the docs define is such a link wherever it appears (lists, tables, the text of
   descriptions), to `#<id>` in the copy (a change to its copy). An id that nothing defines stays text.
+- **OV-D11** *(approved 2026-12-06)* Replaces `OV-D10`: the copies are rendered, not plain text. With the HTML page,
+  `build` writes an HTML rendering of every Markdown file of the docs folder, made with markdown-it-py (`TR-D13`;
+  CommonMark with tables, raw HTML shown as text), into a folder next to the page named after it
+  (`design-overview.files/`, each file at its path in the repository with `.html` added). The anchor of an id is on the
+  element that defines it: the list item of a decision, question or research topic (`- **XX-Dn**`), the heading of an
+  implementation item (`### XX-In`); every other heading gets a GitHub-style slug. In a copy, a link to another Markdown
+  file of the docs folder opens that file's copy, and any other relative link the original file. Every link of the
+  page to a file opens its copy, in a new tab (`OV-D8`), and every id of a decision, question, research topic,
+  implementation item or change that the docs define is such a link wherever it appears (lists, tables, the text of
+  descriptions), to `#<id>` in the copy (a change to its copy). An id that nothing defines stays text.
+- **OV-D12** *(approved 2026-12-06)* A copy is rewritten only when it is stale: its first line holds a stamp made from its source
+  file and the renderer (the code of `copies.py`, markdown-it-py's version, the docs folder, the copies folder and the
+  id patterns), and a build leaves a copy whose stamp still matches alone. A copy whose source is gone is removed. The
+  renderer's own code is in the stamp, not only dq-design's version, so an editable install also refreshes its copies.

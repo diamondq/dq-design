@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TR-D1` to `TR-D12`.
+The decisions an implementer must read, in order, and nothing else: `TR-D2` to `TR-D13`.
 
 ## Seams
 
@@ -19,7 +19,7 @@ The decisions an implementer must read, in order, and nothing else: `TR-D1` to `
 
 Summary: TR-I1 Status: done Blocked By: Desc: An installable package with no dependencies, under Apache 2.0, copied verbatim from healthly.
 
-- *Covers:* `TR-D1`, `TR-D3`, `TR-D11`
+- *Covers:* `TR-D3`, `TR-D11`
 - *Deliverables:*
   - Packaging: `pyproject.toml`, `LICENSE`
   - Manual: `none: README.md`
@@ -98,11 +98,25 @@ Summary: TR-I6 Status: done Blocked By: Desc: dq-design's design lives in design
 - *Depends on items:* nothing
 - *Evidence:* `dq-design.toml`, `design/README.md`, `design/history/TODO.md`
 
+### TR-I7 The markdown-it-py dependency
+
+Summary: TR-I7 Status: done Blocked By: Desc: The package declares markdown-it-py, CI installs it, and the docs no longer say standard library only.
+
+- *Covers:* `TR-D13`
+- *Deliverables:*
+  - Packaging: `pyproject.toml` (`dependencies`), `.github/workflows/test.yml`
+  - Docs: `README.md`, `CLAUDE.md`
+  - Manual: `none: CHANGELOG.md (Unreleased)`
+- *Done when:*
+  - `pip install -e .` brings in markdown-it-py, and the tests pass with it
+- *Depends on items:* `TR-I1`
+- *Evidence:* `tests/test_checks.py` passes in `.venv` (markdown-it-py 4.3.0); the comparison of the four libraries is
+  in `TR-D13`
+
 ## Coverage
 
 | Decision | Item | Test names |
 |---|---|---|
-| `TR-D1` | `TR-I1` | none: CI installs nothing but the package |
 | `TR-D2` | none | no code: `pyproject.toml` already says 3.11; approve the decision or change it (`TR-Q1`) |
 | `TR-D3` | `TR-I1` | none |
 | `TR-D4` | none | no code: how releases are published (`TR-Q2`) |
@@ -113,3 +127,4 @@ Summary: TR-I6 Status: done Blocked By: Desc: dq-design's design lives in design
 | `TR-D10` | `TR-I2` | none |
 | `TR-D11` | `TR-I1` | none |
 | `TR-D12` | `TR-I6` | none |
+| `TR-D13` | `TR-I7` | none: the tests import it |

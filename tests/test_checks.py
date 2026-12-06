@@ -14,7 +14,7 @@
 # limitations under the License.
 """Self-tests of the design checks (dq_design.build_overview and dq_design.impl_checks).
 
-Run:  python -m unittest discover -s tests   (stdlib unittest only; about a minute)
+Run:  python -m unittest discover -s tests   (unittest; the package needs markdown-it-py; about a minute)
 
 A small fixture repository (a design, an implementation file, sources, a manual page and a git history) passes every
 check. Each test then breaks it in one way and asserts that the check meant for that fault reports it. A second table (QUIET) holds harmless changes that must not be reported, which
@@ -476,35 +476,75 @@ class Checks(unittest.TestCase):
             if 'href="#"' in a:
                 self.assertNotIn("target=", a)
 
-    def test_ids_link_to_their_definition_in_an_html_copy(self):
-        """OV-D10: every link to a file opens its HTML copy, which holds the file's text unchanged; an id links to an
-        anchor on the line that defines it (a decision's own line, an item's heading)."""
+    def test_ids_link_to_their_definition_in_a_rendered_copy(self):
+        """OV-D11: every link to a file opens its rendered copy; an id links to the element that defines it (a
+        decision's list item, an item's heading)."""
         out = os.path.join(self.base, "..")
         with open(os.path.join(out, "status.html"), encoding="utf-8") as fh:
             page = fh.read()
         links = [(h, t) for h, t in re.findall(r'<a href="([^"]*)"[^>]*>([^<]*)</a>', page) if h != "#"]
-        anchored = {t for h, t in links if "#" in h}
-        self.assertTrue(any("-D" in t for t in anchored), links)
+        self.assertTrue(any("-D" in t for h, t in links if "#" in h), links)
         with open(os.path.join(out, "status.files", "design", "platform", "example", "implementation.md.html"),
                   encoding="utf-8") as fh:
-            items = re.findall(r'<span id="(PX-I\d+)">([^\n]*)</span>\n+Summary: \1 ', fh.read())
-        self.assertTrue(items)
-        self.assertTrue(all(line.startswith("### " + ident) for ident, line in items), items)
+            self.assertIn('<h3 id="PX-I1">PX-I1 Start</h3>', fh.read())
         for href, text in links:
             path, _, anchor = urllib.parse.unquote(html.unescape(href)).partition("#")
-            self.assertTrue(path.startswith("status.files/") and path.endswith(".html"), href)
+            self.assertTrue(path.startswith("status.files/") and path.endswith(".md.html"), href)
+            self.assertTrue(os.path.exists(os.path.join(self.base, path[len("status.files/"):-len(".html")])), href)
             with open(os.path.join(out, path), encoding="utf-8") as fh:
                 copy = fh.read()
-            source = os.path.join(self.base, path[len("status.files/"):-len(".html")])
-            with open(source, encoding="utf-8") as fh:
-                text_of_source = fh.read()
-            pre = re.search(r"<pre>(.*)</pre>", copy, re.S).group(1)
-            self.assertEqual(html.unescape(re.sub(r"</?span[^>]*>", "", pre)), text_of_source)
+            self.assertIn("<main>", copy)
             if anchor:
                 self.assertEqual(anchor, text)
-                line = re.search(r'<span id="%s">([^\n]*)</span>' % re.escape(anchor), copy).group(1)
-                self.assertTrue(line.startswith("- **%s**" % anchor) or (line.startswith("#") and anchor in line),
-                                line)
+                self.assertRegex(copy, r'<li id="%s">(?:\s*<p>)?<strong>%s</strong>|<h\d id="%s">%s\b'
+                                 % ((re.escape(anchor),) * 4))
+
+    def test_copy_renders_the_docs_markdown(self):
+        """OV-D11: a copy renders tables, lists nested by two spaces and <placeholders> as text, puts the anchors on
+        definitions, and points links to the copies of docs files or to the original of anything else."""
+        from dq_design import build_overview, copies
+        text = ("# A file\n\n## Decisions\n\n- **PX-D1** *(approved 2026-12-01)* Use `<id>` and <n> here.\n"
+                "  - nested\n\n### PX-I2 An item\n\nSummary: PX-I2 Status: todo Blocked By: Desc: x\n\n"
+                "| a | b |\n|---|---|\n| 1 | 2 |\n\n"
+                "[other](../other/design.md#decisions), [conv](../../../docs/conventions.md), [web](https://x.y/)\n")
+        out = copies.render(text, "design/platform/example/design.md", "design", "../../../../repo/design/platform/example",
+                            build_overview.COPY_DEF_RE, build_overview.ITEM_HEAD_RE)
+        self.assertIn('<li id="PX-D1"><strong>PX-D1</strong>', out)
+        self.assertIn('<h3 id="PX-I2">PX-I2 An item</h3>', out)
+        self.assertIn('<h2 id="decisions">', out)
+        self.assertIn("<table>", out)
+        self.assertRegex(out, r"(?s)<li id=\"PX-D1\">.*<ul>\s*<li>nested</li>")
+        self.assertIn("<code>&lt;id&gt;</code> and &lt;n&gt; here", out)
+        self.assertIn('href="../other/design.md.html#decisions"', out)
+        self.assertIn('href="../../../../repo/design/platform/example/../../../docs/conventions.md"', out)
+        self.assertIn('href="https://x.y/"', out)
+
+    def test_copies_are_rewritten_only_when_stale(self):
+        """OV-D12: a build leaves a copy alone while its source and the renderer are unchanged, rewrites it when the
+        source changes, and removes the copy of a file that is gone."""
+        root = self.copy()
+        page = os.path.join(root, "..", "c.html")
+
+        def build():
+            r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", page, env=PKG_ENV)
+            m = re.search(r"(\d+) written, (\d+) unchanged, (\d+) removed", r.stdout)
+            self.assertTrue(m, r.stdout + r.stderr)
+            return tuple(int(n) for n in m.groups())
+
+        written, kept, removed = build()
+        self.assertTrue(written > 0 and kept == 0 and removed == 0, (written, kept, removed))
+        self.assertEqual(build(), (0, written, 0))
+        copy = os.path.join(root, "..", "c.files", *DES.split("/")) + ".html"
+        before = os.path.getmtime(copy)
+        with open(os.path.join(root, DES), "a", encoding="utf-8", newline="\n") as fh:
+            fh.write("\nMore text.\n")
+        self.assertEqual(build(), (1, written - 1, 0))
+        with open(copy, encoding="utf-8") as fh:
+            self.assertIn("More text.", fh.read())
+        self.assertGreaterEqual(os.path.getmtime(copy), before)
+        os.remove(os.path.join(root, C3))
+        self.assertEqual(build(), (0, written - 1, 1))
+        self.assertFalse(os.path.exists(os.path.join(root, "..", "c.files", *C3.split("/")) + ".html"))
 
     @classmethod
     def case_runs(cls):

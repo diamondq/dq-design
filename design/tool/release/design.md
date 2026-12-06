@@ -7,10 +7,10 @@ The package, its licence, its releases, its CI, and how projects (healthly first
 
 ## Decisions
 
-- **TR-D1** *(approved 2026-12-06)* Standard library only; the package has no runtime dependency. Test helpers
+- **TR-D1** *(superseded by TR-D13)* Standard library only; the package has no runtime dependency. Test helpers
   (pytest, pytest-xdist) are an optional extra.
 - **TR-D2** *(proposed)* Python 3.11 is the floor (`requires-python >= 3.11` in `pyproject.toml`), because it has
-  `tomllib`. Supporting an older Python would make `tomli` the one dependency, or move the configuration to JSON.
+  `tomllib`. Supporting an older Python would make `tomli` a second dependency, or move the configuration to JSON.
 - **TR-D3** *(approved 2026-12-06)* Apache License 2.0, owner DiamondQ Consulting Inc. (abbreviated dq); every source
   file carries the Apache header.
 - **TR-D4** *(proposed)* Releases are distributed as tagged git dependencies
@@ -39,6 +39,13 @@ The package, its licence, its releases, its CI, and how projects (healthly first
 - **TR-D12** *(approved 2026-12-06)* dq-design tracks its own design with itself, in `design/`, run from the source
   tree (`python -m dq_design check --strict`), not from a release, so the docs and the code move together. The user
   documentation in `docs/` is the manual the manual checks read.
+- **TR-D13** *(approved 2026-12-06)* Replaces `TR-D1`. The package has one runtime dependency, `markdown-it-py`
+  (`>=3,<5` in `pyproject.toml`), which renders the HTML copies of the docs (`OV-D11`); a project that pins dq-design
+  gets it from pip with the pin. Everything else stays standard library, and another dependency needs a decision. Test
+  helpers (pytest, pytest-xdist) are an optional extra. It was chosen over Python-Markdown, mistune and cmarkgfm by
+  rendering the 145 docs files of healthly and dq-design with each: it was the only one to render the lists nested by two
+  spaces, every table and `<placeholder>` text correctly with no extra code, at about 4 ms a file. cmarkgfm was about 15
+  times faster but is compiled code and drops or hides the placeholders.
 
 ## Questions
 
