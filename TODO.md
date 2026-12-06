@@ -242,8 +242,9 @@ change plus the matching `checks-baseline.txt` update in healthly).
     `IMPLEMENTATION.md` (items and ids, status tags, the approval guard, the implementation file and what each part
     feeds, the Summary line, Known gaps, manual pages, traceability, cross-references, the baseline and ratchet, working
     rules), written against what the code checks; the README is updated and points at it. Wording-only changes in the
-    code (see `CHANGELOG.md`). Not done: the default `top_level_ignore` still lists healthly's `IMPLEMENTATION.md` and
-    `MIGRATION.md` (changing it changes healthly's run; do it with step 11, with healthly's config); the messages that
+    code (see `CHANGELOG.md`). The default `top_level_ignore` keeps `IMPLEMENTATION.md` and `MIGRATION.md`: decided with
+    the user 2026-12-06 that they belong to the design mechanism, not to healthly; `docs/conventions.md` now says what each
+    default file is. Not done: the messages that
     name `python docs/build-overview.py` (step 11, the CLI); a worked example of an `implementation.md` in
     `examples/minimal/` (that tree has no implementation file yet). Original text: **Documentation of the conventions.** healthly's `docs/IMPLEMENTATION.md` describes the status tags, the `Summary:`
     line and the working rules; a generic tool needs its own version of that (what an item is, the tag vocabulary, the
@@ -254,18 +255,23 @@ change plus the matching `checks-baseline.txt` update in healthly).
     (Linux and Windows, Python 3.11 and 3.13; green on GitHub; `checkout` and `setup-python` are at v7, which run on Node 24); the hint messages no longer name the old
     script. Release 0.2.0 is prepared (version in `pyproject.toml`, dated `CHANGELOG.md` with "Upgrading from 0.1.0",
     hook example at `v0.2.0`); the user commits, tags `v0.2.0` (signed) and pushes it, then healthly gets a
-    `dq-design.toml` and the pin `@v0.2.0` in `docs/requirements.txt`. Not done: the golden CI job against a pinned
-    healthly commit (CI needs access to healthly); a try of the hook with real `pre-commit`; the optional Maven step; the
-    default `top_level_ignore` (step 10). Original list:
+    `dq-design.toml` and the pin `@v0.2.0` in `docs/requirements.txt`. Dropped (user, 2026-12-06): the golden CI job against a
+    pinned healthly commit; dq-design has no requirement against healthly. Healthly checks a new release itself, when it bumps
+    its pin (its `--strict` run and hook). Deferred (user, 2026-12-06): the pre-commit framework. Healthly keeps its own git hook
+    (`.githooks/pre-commit`) and its editable install, which work; the framework builds its own environment and would
+    not use the editable install. `.pre-commit-hooks.yaml` stays in the repo, untested. If taken up later: first add the
+    baseline-growth notice to `check` (healthly's hook prints lines added to the baseline), then try it with
+    `pre-commit try-repo` on a throwaway healthly branch. The Maven step is healthly's own work, not
+    dq-design's (done there 2026-12-06: a `design-check` exec step in the root `pom.xml`, plus Python in its CI). The default
+    `top_level_ignore` stays as it is (step 10). Original list:
     - subcommands over one model: `build`, `check [--strict]`, `baseline update [--allow-new]`, `init`; keep the old flags
       (`--strict`, `--stale-days`, `--baseline`, `-o`, `--markdown`, `--json`);
     - `init` writes a starter config and a skeleton docs tree;
     - version the JSON output (`"format": 1`) and keep additions backward compatible;
     - `.pre-commit-hooks.yaml` so consumers get it with one line;
-    - CI on Linux and Windows (line endings, path separators, git availability), plus a golden job that runs the package
-      against a pinned healthly commit;
+    - CI on Linux and Windows (line endings, path separators, git availability); no golden job against healthly (dropped);
     - semver and a changelog that says which finding kinds changed (a new check is a minor bump and off by default);
-    - optional: a Maven `exec` step in healthly's `verify` (healthly wraps Cargo in a Maven reactor);
+    - (moved to healthly, done there) a Maven `exec` step in healthly's build;
     - PyPI only if someone outside asks; otherwise a tagged git dependency.
 
 ## Open decisions for the user
@@ -276,7 +282,7 @@ change plus the matching `checks-baseline.txt` update in healthly).
 - Confirm that healthly's own licence (if any) does not conflict with relicensing these files as Apache 2.0.
 - Where the repo is hosted (no remote yet) and whether to preserve healthly's history for the three files
   (`git filter-repo` is not installed; the history stays in healthly).
-- Should the snapshot tools in `dq-design-work` move into this repo (for example `tools/`) once the golden run becomes a CI
-  job? They are outside any repo today.
+- The snapshot tools in `dq-design-work` stay outside any repo: the golden run is not becoming a CI job, and they are tied
+  to healthly. Drop them once Phase B is over.
 - (Decided: the bootstrap stays the pinned requirement in `docs/requirements.txt`; no zipapp.)
 - Distribution: tagged git dependency (the default) versus an internal or public package index.

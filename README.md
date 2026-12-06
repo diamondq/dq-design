@@ -20,7 +20,7 @@ python -m dq_design baseline update            # rewrite the baseline (adding to
 project's settings go in `dq-design.toml` in the root (`--show-config` prints the effective ones). The findings go to
 stderr; `--json` writes the model and the findings as JSON (`"format": 1`).
 
-As a pre-commit hook: see the comment at the top of `.pre-commit-hooks.yaml`.
+As a hook for the pre-commit framework (not yet tried): see the comment at the top of `.pre-commit-hooks.yaml`.
 
 ## Documentation
 

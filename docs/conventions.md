@@ -21,6 +21,12 @@ Items may sit in `design.md` and in any other Markdown file of a subsystem's fol
 the files in `[layout] top_level_ignore` and the README. An item belongs to the subsystem its prefix names, wherever it is
 written.
 
+The files directly in the docs folder that the tool does not read as items are, by default, the README (the subsystem
+tables and diagram, see `readme-format.md`), `IMPLEMENTATION.md` (the project's own working rules and conventions, the
+project's copy of this document), `MIGRATION.md` (a map from old ids and files to the current ones, for a project that
+renumbered or moved its docs) and `STATUS.md` (the generated overview). A project that has none of them loses nothing; a
+project that keeps another such file (a checklist, say) adds its name to `top_level_ignore`.
+
 ## Items and ids
 
 An item has an id `<prefix>-<kind letter><number>`: `PC-D5` is decision 5 of the subsystem whose prefix is `PC`. The
