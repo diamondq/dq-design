@@ -36,8 +36,10 @@ minor version and is off by default.
   each layer, and a top-level `changes` list.
 - The HTML overview opens its links to design, implementation and change files in a new tab, so the overview stays
   open. No finding kind or subject changed.
-- In the HTML overview every id the docs define is a link that opens the file at the id's definition (a browser text
-  fragment, `#:~:text=`). No finding kind or subject changed.
+- `build` writes, next to the HTML overview, an HTML copy of every docs file the page links to
+  (`design-overview.files/`, rewritten on each build), and the page's links open those copies. In the overview every
+  id the docs define is a link that opens the copy of its file at the id's definition. No finding kind or subject
+  changed.
 
 ## 0.2.0 (2026-12-06)
 

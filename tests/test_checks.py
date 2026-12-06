@@ -22,6 +22,7 @@ pins what each check deliberately ignores. A check whose
 regex or logic stops working fails here instead of going quiet. test_every_kind_has_a_test fails when impl_checks.py can
 report a kind that no test breaks the fixture for, so a new check brings its test with it.
 """
+import html
 import json
 import os
 import re
@@ -475,19 +476,35 @@ class Checks(unittest.TestCase):
             if 'href="#"' in a:
                 self.assertNotIn("target=", a)
 
-    def test_ids_link_to_their_definition(self):
-        """OV-D9: an id on the page links to the line that defines it, by a text fragment."""
-        with open(os.path.join(self.base, "..", "status.html"), encoding="utf-8") as fh:
+    def test_ids_link_to_their_definition_in_an_html_copy(self):
+        """OV-D10: every link to a file opens its HTML copy, which holds the file's text unchanged; an id links to an
+        anchor on the line that defines it (a decision's own line, an item's heading)."""
+        out = os.path.join(self.base, "..")
+        with open(os.path.join(out, "status.html"), encoding="utf-8") as fh:
             page = fh.read()
-        links = re.findall(r'<a href="([^"]*)"[^>]*>([^<]*)</a>', page)
-        frags = {text: href for href, text in links if "#:~:text=" in href}
-        self.assertTrue(frags, links)
-        for text, href in frags.items():
-            path, frag = href.split("#:~:text=")
-            self.assertNotIn("-", frag)  # a dash in a text fragment is a delimiter
-            self.assertIn(urllib.parse.unquote(frag), ("**%s**" % text, "Summary: %s" % text))
-            with open(os.path.join(self.base, "..", path), encoding="utf-8") as fh:
-                self.assertIn(urllib.parse.unquote(frag), fh.read())
+        links = [(h, t) for h, t in re.findall(r'<a href="([^"]*)"[^>]*>([^<]*)</a>', page) if h != "#"]
+        anchored = {t for h, t in links if "#" in h}
+        self.assertTrue(any("-D" in t for t in anchored), links)
+        with open(os.path.join(out, "status.files", "design", "platform", "example", "implementation.md.html"),
+                  encoding="utf-8") as fh:
+            items = re.findall(r'<span id="(PX-I\d+)">([^\n]*)</span>\n+Summary: \1 ', fh.read())
+        self.assertTrue(items)
+        self.assertTrue(all(line.startswith("### " + ident) for ident, line in items), items)
+        for href, text in links:
+            path, _, anchor = urllib.parse.unquote(html.unescape(href)).partition("#")
+            self.assertTrue(path.startswith("status.files/") and path.endswith(".html"), href)
+            with open(os.path.join(out, path), encoding="utf-8") as fh:
+                copy = fh.read()
+            source = os.path.join(self.base, path[len("status.files/"):-len(".html")])
+            with open(source, encoding="utf-8") as fh:
+                text_of_source = fh.read()
+            pre = re.search(r"<pre>(.*)</pre>", copy, re.S).group(1)
+            self.assertEqual(html.unescape(re.sub(r"</?span[^>]*>", "", pre)), text_of_source)
+            if anchor:
+                self.assertEqual(anchor, text)
+                line = re.search(r'<span id="%s">([^\n]*)</span>' % re.escape(anchor), copy).group(1)
+                self.assertTrue(line.startswith("- **%s**" % anchor) or (line.startswith("#") and anchor in line),
+                                line)
 
     @classmethod
     def case_runs(cls):

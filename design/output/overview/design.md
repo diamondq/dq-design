@@ -27,8 +27,16 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
 - **OV-D8** *(approved 2026-12-06)* In the HTML page, every link that leads to another file (a subsystem's design
   file, its implementation file, a change file) opens in a new tab (`target="_blank" rel="noopener"`), so the overview
   is never navigated away from. Links within the page (the toggles that show a cell's items) are unchanged.
-- **OV-D9** *(approved 2026-12-06)* In the HTML page, every id of a decision, question, research topic, implementation
+- **OV-D9** *(superseded by OV-D10)* In the HTML page, every id of a decision, question, research topic, implementation
   item or change that the docs define is a link to where it is defined, wherever it appears (lists, tables and the
   text of descriptions), opening in a new tab (`OV-D8`). The link scrolls to the definition with a text fragment
   (`#:~:text=`, with `-` written `%2D`): `**XX-Dn**` for a decision, question or research topic, `Summary: XX-In`
   for an item, which only the definition contains; a change links to its file. An id that nothing defines stays text.
+- **OV-D10** *(approved 2026-12-06)* Replaces `OV-D9`, whose text fragments Chromium browsers ignore in plain-text
+  files. With the HTML page, `build` writes an HTML copy of every docs file the page links to, in a folder next to the
+  page named after it (`design-overview.files/`, the file's path inside it with `.html` added; the folder is rewritten
+  on each build). A copy is the file's text unchanged in a `<pre>`, with an anchor named after each id on the line
+  that defines it: a decision's, question's or research topic's `- **XX-Dn**` line, an item's heading. Every link of
+  the page to a file opens its copy, in a new tab (`OV-D8`). Every id of a decision, question, research topic,
+  implementation item or change that the docs define is such a link wherever it appears (lists, tables, the text of
+  descriptions), to `#<id>` in the copy (a change to its copy). An id that nothing defines stays text.

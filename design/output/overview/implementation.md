@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D9`, `MI-D7`.
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D8`, `OV-D10`, `MI-D7`.
 
 ## Seams
 
@@ -86,17 +86,20 @@ Summary: OV-I5 Status: done Blocked By: Desc: Links from the HTML overview to de
 
 ### OV-I6 Ids link to their definition
 
-Summary: OV-I6 Status: done Blocked By: Desc: Every defined id on the HTML page links to its definition with a text fragment.
+Summary: OV-I6 Status: done Blocked By: Desc: Every defined id on the HTML page links to its definition, in an HTML copy of its file written next to the page.
 
-- *Covers:* `OV-D9`
+- *Covers:* `OV-D10`
 - *Deliverables:*
-  - Code: `src/dq_design/build_overview.py` (`build`, `id_href`, `ids_html`, `render_html`, `rank_table_html`)
-  - Unit tests: `tests/test_checks.py` (`test_ids_link_to_their_definition`)
+  - Code: `src/dq_design/build_overview.py` (`build`, `copy_html`, `write_copies`, `ids_html`, `link`, `render_html`,
+    `rank_table_html`)
+  - Unit tests: `tests/test_checks.py` (`test_ids_link_to_their_definition_in_an_html_copy`)
   - Manual: `none: CHANGELOG.md (Unreleased)`
 - *Done when:*
-  - every text fragment in the fixture's overview names text found in the linked file, with no bare `-`
+  - every link of the fixture's overview to a file opens a copy holding the file's text unchanged, and every id
+    link's anchor is on the line that defines the id
 - *Depends on items:* `OV-I5`
-- *Evidence:* `tests/test_checks.py` passes
+- *Evidence:* `tests/test_checks.py` passes. First built with text fragments (commit `ae1bc18`), which `OV-D10` replaced:
+  Chromium ignores them in a plain-text file (checked in Orca's browser).
 
 ## Coverage
 
@@ -110,4 +113,4 @@ Summary: OV-I6 Status: done Blocked By: Desc: Every defined id on the HTML page 
 | `OV-D6` | `OV-I3` | `tests/test_checks.py` |
 | `OV-D7` | `OV-I4` | none: checked by eye |
 | `OV-D8` | `OV-I5` | `test_links_to_other_files_open_in_a_new_tab` |
-| `OV-D9` | `OV-I6` | `test_ids_link_to_their_definition` |
+| `OV-D10` | `OV-I6` | `test_ids_link_to_their_definition_in_an_html_copy` |

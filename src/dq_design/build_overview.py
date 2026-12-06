@@ -71,6 +71,7 @@ import html
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -139,9 +140,9 @@ def configure(cfg):
     TAG_RE = re.compile(r"^\*\((%s)\b([^)]*)\)\*" % config.alt(w for k in ("decision", "question", "research")
                                                           for w in cfg.status_words(k)))
     ID_ANY = re.compile(r"%s-[%s%s%s]\d+" % (P, KD, KQ, KR))
-    global ID_LINK_RE  # every id the HTML page turns into a link (OV-D9): items of all kinds, and changes
-    ID_LINK_RE = re.compile(r"\b(?:(?:%s)-[%s%s%s%s]\d+|%s-%s\d+)\b"
-                            % (P, KD, KQ, KR, KI, re.escape(cfg.project_prefix), cfg.letter("change")))
+    global ID_LINK_RE, CHANGE_ID_RE  # every id the HTML page turns into a link (OV-D10): items of all kinds, and changes
+    CHANGE_ID_RE = re.compile(r"%s-%s\d+" % (re.escape(cfg.project_prefix), cfg.letter("change")))
+    ID_LINK_RE = re.compile(r"\b(?:(?:%s)-[%s%s%s%s]\d+|%s)\b" % (P, KD, KQ, KR, KI, CHANGE_ID_RE.pattern))
     SETTLES_RE = re.compile(r"\bsettles (%s-%s\d+)" % (P, KQ))
     # Per kind letter: the counter of each status (by the default word of its role), the words the project writes, and
     # the translation of a written word to the default word that the checks work with.
@@ -547,10 +548,7 @@ def build():
     for layer in layers:
         for s in layer["subsystems"]:
             s["changes"] = [c for c in changes if c["scope"] == s["prefix"]]
-    # OV-D9: where each id is defined, and the text there that only its definition has (a citation is in backticks).
-    defined = {i: (p, "**%s**" % i) for i, p in seen_design.items()}
-    defined.update((i, (p, "Summary: %s" % i)) for i, p in seen_impl.items())
-    defined.update((i, (p, None)) for i, p in seen_change.items())  # a change is its own file
+    defined = {**seen_design, **seen_impl, **seen_change}  # id -> the file that defines it (OV-D10)
     return {"layers": layers, "root": root, "root_own": root_own, "root_stale": root_stale, "blocked": blocked,
             "blockers": blockers, "diagram": diagram, "seen": seen_design, "changes": changes,
             "change_files": change_files, "defined": defined}
@@ -689,34 +687,83 @@ def row(cls, label_html, prefix_html, c, stale, stale_days, toggle=None, own=Non
     return "".join(out)
 
 
-def link(href, text, out_dir):
-    # OV-D8: a link to another file opens in a new tab, so the overview stays open.
-    return '<a href="%s" target="_blank" rel="noopener">%s</a>' % (
-        html.escape(os.path.relpath(os.path.join(REPO, href), out_dir).replace("\\", "/")),
-        html.escape(text))
+def copies_dir(out_path):
+    """The folder of the HTML copies of the docs, next to the page: `design-overview.files/` (OV-D10)."""
+    return os.path.splitext(os.path.abspath(out_path))[0] + ".files"
 
 
-def id_href(ident, defined, out_dir):
-    """The link to where an id is defined, or None for an id the docs do not define (OV-D9). A text fragment
-    (`#:~:text=`) scrolls the browser to the definition; inside one, `-` is a delimiter and must be %2D."""
-    where = defined.get(ident)
-    if where is None:
-        return None
-    path, text = where
-    href = os.path.relpath(os.path.join(REPO, path), out_dir).replace("\\", "/")
-    if text:
-        href += "#:~:text=" + urllib.parse.quote(text, safe="").replace("-", "%2D")
-    return href
+def copy_href(path, files, anchor=None):
+    """The link from the page to the HTML copy of a docs file (a path relative to the repository), and to an anchor
+    in it. `files` is the name of the copies folder, which sits next to the page."""
+    return "%s/%s.html%s" % (files, urllib.parse.quote(path), "#" + anchor if anchor else "")
 
 
-def ids_html(text, defined, out_dir):
-    """`text` escaped, with every defined id in it a link to its definition, opening in a new tab (OV-D8, OV-D9)."""
+def link(path, text, files):
+    # OV-D8: a link to another file opens in a new tab, so the overview stays open; OV-D10: it opens the HTML copy.
+    return '<a href="%s" target="_blank" rel="noopener">%s</a>' % (html.escape(copy_href(path, files)),
+                                                                    html.escape(text))
+
+
+def ids_html(text, defined, files):
+    """`text` escaped, with every defined id in it a link to its definition in the HTML copy of its file, opening in
+    a new tab (OV-D8, OV-D10). An id nothing defines stays text."""
     def sub(m):
-        href = id_href(m.group(0), defined, out_dir)
-        if href is None:
+        path = defined.get(m.group(0))
+        if path is None:
             return m.group(0)
+        href = copy_href(path, files, None if CHANGE_ID_RE.fullmatch(m.group(0)) else m.group(0))
         return '<a href="%s" target="_blank" rel="noopener">%s</a>' % (html.escape(href), m.group(0))
     return ID_LINK_RE.sub(sub, html.escape(text))
+
+
+COPY_CSS = """body{margin:0;font:13px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;color:#1b1f24;background:#fff}
+.src{padding:.5rem 1rem;color:#59636e;border-bottom:1px solid #d1d9e0;font-family:system-ui,sans-serif}
+pre{margin:0;padding:1rem;white-space:pre-wrap;font:inherit}
+[id]{scroll-margin-top:30vh}:target{background:#fff3b0}"""
+
+
+def copy_html(path):
+    """An HTML copy of one docs file (OV-D10): the text unchanged, in a <pre>, with an anchor named after each id on
+    the line that defines it, so a link can open the file at a definition. A decision, question or research topic is
+    defined on its `- **XX-Dn**` line; an item by its Summary line, and the anchor is on the heading above it (blank
+    lines between them are allowed)."""
+    lines = read_lines(os.path.join(REPO, path))
+    anchors = {}
+    for n, line in enumerate(lines):
+        m = ITEM_RE.match(line)
+        if m:
+            anchors.setdefault(n, "%s-%s%s" % (m.group(1), m.group(2), m.group(3)))
+            continue
+        m = SUMMARY_RE.match(line)
+        if m:
+            at = n - 1
+            while at >= 0 and not lines[at].strip():
+                at -= 1
+            at = at if at >= 0 and lines[at].startswith("#") else n
+            anchors.setdefault(at, "%s-%s%s" % (m.group(1), KI, m.group(2)))
+    body = "\n".join('<span id="%s">%s</span>' % (anchors[n], html.escape(l)) if n in anchors else html.escape(l)
+                     for n, l in enumerate(lines))
+    return ("<!DOCTYPE html><html lang=en><meta charset=utf-8><title>%s</title><style>%s</style><body>"
+            '<div class="src">%s &mdash; a copy made by dq-design for the overview; edit the file itself</div>'
+            "<pre>%s</pre></body></html>\n" % (html.escape(path), COPY_CSS, html.escape(path), body))
+
+
+def write_copies(model, out_path):
+    """Writes the HTML copy of every docs file the page links to, into a fresh copies folder (OV-D10)."""
+    folder = copies_dir(out_path)
+    if os.path.isdir(folder):
+        shutil.rmtree(folder)
+    paths = set(model["defined"].values())
+    for layer in model["layers"]:
+        for s in layer["subsystems"]:
+            paths.update(p for p in (s["design"], s["impl"]) if p)
+    paths.update(c["file"] for c in model["changes"])
+    for path in sorted(paths):
+        target = os.path.join(folder, *path.split("/")) + ".html"
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        with open(target, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(copy_html(path))
+    print("wrote %d copies in %s" % (len(paths), folder))
 
 
 def blocker_label(ref, prefixes):
@@ -802,10 +849,10 @@ def tool_origin():
 
 def render_html(model, out_path, stale_days):
     layers, prefixes = model["layers"], {s["prefix"] for l in model["layers"] for s in l["subsystems"]}
-    out_dir = os.path.dirname(os.path.abspath(out_path))
+    files = urllib.parse.quote(os.path.basename(copies_dir(out_path)))  # the copies folder, next to the page
 
     def ids(text):
-        return ids_html(text, model["defined"], out_dir)
+        return ids_html(text, model["defined"], files)
     h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8><meta http-equiv=refresh content=15>"
          "<title>%s design overview</title>" % html.escape(NAME),
          "<style>%s</style><body>" % CSS,
@@ -832,16 +879,15 @@ def render_html(model, out_path, stale_days):
         h.append(row("layer", "%s: %s" % (layer["letter"], html.escape(layer["name"])), "",
                      layer["total"], layer["stale"], stale_days, own=layer["own"]))
         for s in layer["subsystems"]:
-            name = link(s["design"], s["name"], out_dir) if s["design"] else html.escape(s["name"])
+            name = link(s["design"], s["name"], files) if s["design"] else html.escape(s["name"])
             if s["impl"]:
-                name += ' <code>(<a href="%s" target="_blank" rel="noopener">impl</a>)</code>' % html.escape(
-                    os.path.relpath(os.path.join(REPO, s["impl"]), out_dir).replace("\\", "/"))
+                name += " <code>(%s)</code>" % link(s["impl"], "impl", files)
             cls = "sub" if s["impl"] else "sub notstarted"
             details = OrderedDict()  # field -> list items (html)
             opened = [c for c in s["changes"] if c["status"] == "open"]
             if opened:
                 details["c_open"] = ['<li><code>%s</code> %s &mdash; %s</li>' % (
-                    ids(c["id"]), link(c["file"], c["title"] or c["id"], out_dir), ids(c["desc"])) for c in opened]
+                    ids(c["id"]), link(c["file"], c["title"] or c["id"], files), ids(c["desc"])) for c in opened]
             if s["blocked"]:
                 details["i_blocked"] = [
                     "<li><code>%s</code> waits on %s &mdash; %s</li>" % (
@@ -885,7 +931,7 @@ def render_html(model, out_path, stale_days):
         for c in live:
             h.append('<tr><td class="l"><code>%s</code> %s</td><td class="l">%s</td><td class="l">%s</td>'
                      '<td class="l">%s</td><td class="l">%s</td></tr>' % (
-                         ids(c["id"]), link(c["file"], c["title"] or c["id"], out_dir),
+                         ids(c["id"]), link(c["file"], c["title"] or c["id"], files),
                          ids((c["status"] + " " + c["detail"]).strip()), html.escape(c["scope"]),
                          ids(", ".join(c["spawned"])), ids(c["desc"])))
         h.append("</tbody></table>")
@@ -1371,6 +1417,7 @@ def main(argv=None):
     writes = args.command in (None, "build")  # `check` and `baseline update` leave the pages alone
     if writes:
         write(args.output, render_html(model, args.output, args.stale_days))
+        write_copies(model, args.output)
     status_path = at(cfg.markdown)
     if writes and args.markdown:
         write(args.markdown, render_markdown(model, args.markdown, args.stale_days))
