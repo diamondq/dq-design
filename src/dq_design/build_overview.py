@@ -139,6 +139,9 @@ def configure(cfg):
     TAG_RE = re.compile(r"^\*\((%s)\b([^)]*)\)\*" % config.alt(w for k in ("decision", "question", "research")
                                                           for w in cfg.status_words(k)))
     ID_ANY = re.compile(r"%s-[%s%s%s]\d+" % (P, KD, KQ, KR))
+    global ID_LINK_RE  # every id the HTML page turns into a link (OV-D9): items of all kinds, and changes
+    ID_LINK_RE = re.compile(r"\b(?:(?:%s)-[%s%s%s%s]\d+|%s-%s\d+)\b"
+                            % (P, KD, KQ, KR, KI, re.escape(cfg.project_prefix), cfg.letter("change")))
     SETTLES_RE = re.compile(r"\bsettles (%s-%s\d+)" % (P, KQ))
     # Per kind letter: the counter of each status (by the default word of its role), the words the project writes, and
     # the translation of a written word to the default word that the checks work with.
@@ -544,9 +547,13 @@ def build():
     for layer in layers:
         for s in layer["subsystems"]:
             s["changes"] = [c for c in changes if c["scope"] == s["prefix"]]
+    # OV-D9: where each id is defined, and the text there that only its definition has (a citation is in backticks).
+    defined = {i: (p, "**%s**" % i) for i, p in seen_design.items()}
+    defined.update((i, (p, "Summary: %s" % i)) for i, p in seen_impl.items())
+    defined.update((i, (p, None)) for i, p in seen_change.items())  # a change is its own file
     return {"layers": layers, "root": root, "root_own": root_own, "root_stale": root_stale, "blocked": blocked,
             "blockers": blockers, "diagram": diagram, "seen": seen_design, "changes": changes,
-            "change_files": change_files}
+            "change_files": change_files, "defined": defined}
 
 
 # The column labels are display text, not status words: "later" counts the deferred items and "cancelled" the dropped
@@ -689,6 +696,29 @@ def link(href, text, out_dir):
         html.escape(text))
 
 
+def id_href(ident, defined, out_dir):
+    """The link to where an id is defined, or None for an id the docs do not define (OV-D9). A text fragment
+    (`#:~:text=`) scrolls the browser to the definition; inside one, `-` is a delimiter and must be %2D."""
+    where = defined.get(ident)
+    if where is None:
+        return None
+    path, text = where
+    href = os.path.relpath(os.path.join(REPO, path), out_dir).replace("\\", "/")
+    if text:
+        href += "#:~:text=" + urllib.parse.quote(text, safe="").replace("-", "%2D")
+    return href
+
+
+def ids_html(text, defined, out_dir):
+    """`text` escaped, with every defined id in it a link to its definition, opening in a new tab (OV-D8, OV-D9)."""
+    def sub(m):
+        href = id_href(m.group(0), defined, out_dir)
+        if href is None:
+            return m.group(0)
+        return '<a href="%s" target="_blank" rel="noopener">%s</a>' % (html.escape(href), m.group(0))
+    return ID_LINK_RE.sub(sub, html.escape(text))
+
+
 def blocker_label(ref, prefixes):
     return "%s (%s)" % (ref, blocker_kind(ref, prefixes))
 
@@ -773,6 +803,9 @@ def tool_origin():
 def render_html(model, out_path, stale_days):
     layers, prefixes = model["layers"], {s["prefix"] for l in model["layers"] for s in l["subsystems"]}
     out_dir = os.path.dirname(os.path.abspath(out_path))
+
+    def ids(text):
+        return ids_html(text, model["defined"], out_dir)
     h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8><meta http-equiv=refresh content=15>"
          "<title>%s design overview</title>" % html.escape(NAME),
          "<style>%s</style><body>" % CSS,
@@ -808,16 +841,16 @@ def render_html(model, out_path, stale_days):
             opened = [c for c in s["changes"] if c["status"] == "open"]
             if opened:
                 details["c_open"] = ['<li><code>%s</code> %s &mdash; %s</li>' % (
-                    c["id"], link(c["file"], c["title"] or c["id"], out_dir), html.escape(c["desc"])) for c in opened]
+                    ids(c["id"]), link(c["file"], c["title"] or c["id"], out_dir), ids(c["desc"])) for c in opened]
             if s["blocked"]:
                 details["i_blocked"] = [
                     "<li><code>%s</code> waits on %s &mdash; %s</li>" % (
-                        b["id"], ", ".join("<b>%s</b>" % html.escape(blocker_label(r, prefixes))
-                                           for r in b["blocked_by"]), html.escape(b["desc"]))
+                        ids(b["id"]), ", ".join("<b>%s</b>" % ids(blocker_label(r, prefixes))
+                                                for r in b["blocked_by"]), ids(b["desc"]))
                     for b in s["blocked"]]
             for f in ("q_open", "d_proposed", "r_todo"):
                 lis = ['<li><code>%s</code> <span class="mute">(%s:%d)</span> %s</li>' % (
-                    w["ident"], html.escape(w["path"]), w["line"], html.escape(w["text"]))
+                    ids(w["ident"]), html.escape(w["path"]), w["line"], ids(w["text"]))
                     for w in s["waiting"] if w["field"] == f]
                 if lis:
                     details[f] = lis
@@ -852,18 +885,18 @@ def render_html(model, out_path, stale_days):
         for c in live:
             h.append('<tr><td class="l"><code>%s</code> %s</td><td class="l">%s</td><td class="l">%s</td>'
                      '<td class="l">%s</td><td class="l">%s</td></tr>' % (
-                         c["id"], link(c["file"], c["title"] or c["id"], out_dir),
-                         html.escape((c["status"] + " " + c["detail"]).strip()), html.escape(c["scope"]),
-                         html.escape(", ".join(c["spawned"])), html.escape(c["desc"])))
+                         ids(c["id"]), link(c["file"], c["title"] or c["id"], out_dir),
+                         ids((c["status"] + " " + c["detail"]).strip()), html.escape(c["scope"]),
+                         ids(", ".join(c["spawned"])), ids(c["desc"])))
         h.append("</tbody></table>")
 
     waiting = [b for b in model["blockers"] if b["waiting"]]
     other = [b for b in model["blockers"] if not b["waiting"]]
     h.append("<h2>Decide next: what blocks the most implementation items</h2>")
-    h.append(rank_table_html(waiting, "Nothing blocked waits on a person."))
+    h.append(rank_table_html(waiting, "Nothing blocked waits on a person.", ids))
     if other:
         h.append("<h2>Other things implementation items wait on</h2>")
-        h.append(rank_table_html(other, ""))
+        h.append(rank_table_html(other, "", ids))
 
     h.append("<h2>Dependency view: completion by subsystem</h2>")
     h.append('<div class="hm">%s</div>' % "".join(heat_html(g) for g in model["diagram"]["groups"]))
@@ -882,7 +915,8 @@ def render_html(model, out_path, stale_days):
     return "\n".join(h)
 
 
-def rank_table_html(blockers, empty):
+def rank_table_html(blockers, empty, ids):
+    """`ids` escapes a text and links the ids in it (`ids_html`)."""
     if not blockers:
         return '<div class="mute">%s</div>' % html.escape(empty)
     h = ['<table class="rank"><thead><tr><th class="l">Blocker</th><th class="l">Kind</th><th>Blocks</th>'
@@ -890,7 +924,7 @@ def rank_table_html(blockers, empty):
     for b in blockers:
         h.append('<tr><td class="l"><b>%s</b></td><td class="l">%s</td><td>%d</td><td class="l">%s</td>'
                  '<td class="l"><code>%s</code></td></tr>' % (
-                     html.escape(b["id"]), b["kind"], len(b["items"]), html.escape(", ".join(b["items"])),
+                     ids(b["id"]), b["kind"], len(b["items"]), ids(", ".join(b["items"])),
                      html.escape(b["where"] or "")))
     h.append("</tbody></table>")
     return "".join(h)

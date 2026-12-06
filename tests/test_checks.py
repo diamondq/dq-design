@@ -31,6 +31,7 @@ import sys
 import tempfile
 import tomllib
 import unittest
+import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -473,6 +474,20 @@ class Checks(unittest.TestCase):
         for a in anchors:
             if 'href="#"' in a:
                 self.assertNotIn("target=", a)
+
+    def test_ids_link_to_their_definition(self):
+        """OV-D9: an id on the page links to the line that defines it, by a text fragment."""
+        with open(os.path.join(self.base, "..", "status.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        links = re.findall(r'<a href="([^"]*)"[^>]*>([^<]*)</a>', page)
+        frags = {text: href for href, text in links if "#:~:text=" in href}
+        self.assertTrue(frags, links)
+        for text, href in frags.items():
+            path, frag = href.split("#:~:text=")
+            self.assertNotIn("-", frag)  # a dash in a text fragment is a delimiter
+            self.assertIn(urllib.parse.unquote(frag), ("**%s**" % text, "Summary: %s" % text))
+            with open(os.path.join(self.base, "..", path), encoding="utf-8") as fh:
+                self.assertIn(urllib.parse.unquote(frag), fh.read())
 
     @classmethod
     def case_runs(cls):

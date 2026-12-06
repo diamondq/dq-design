@@ -27,3 +27,8 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
 - **OV-D8** *(approved 2026-12-06)* In the HTML page, every link that leads to another file (a subsystem's design
   file, its implementation file, a change file) opens in a new tab (`target="_blank" rel="noopener"`), so the overview
   is never navigated away from. Links within the page (the toggles that show a cell's items) are unchanged.
+- **OV-D9** *(approved 2026-12-06)* In the HTML page, every id of a decision, question, research topic, implementation
+  item or change that the docs define is a link to where it is defined, wherever it appears (lists, tables and the
+  text of descriptions), opening in a new tab (`OV-D8`). The link scrolls to the definition with a text fragment
+  (`#:~:text=`, with `-` written `%2D`): `**XX-Dn**` for a decision, question or research topic, `Summary: XX-In`
+  for an item, which only the definition contains; a change links to its file. An id that nothing defines stays text.
