@@ -1,0 +1,316 @@
+# Copyright 2026 DiamondQ Consulting Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""The configuration of a project: `dq-design.toml` in the project root (or the file named by --config).
+
+Every setting has a default; with no file the tool behaves as the defaults say. A file must start with `schema = 1`. An
+unknown table or key, a value of the wrong type or an invalid value is an error (ConfigError), never ignored. Paths are
+relative to the project root and use `/`; `docs`-relative ones are named as such below.
+
+  [project]    name (default: the root folder's name), docs (the design-docs folder), readme (the file in docs with the layer
+               headings, subsystem tables and diagram), stale_days
+  [layout]     design_file, implementation_file, history_dir (files under it are registered but not counted),
+               top_level_ignore (file names directly in docs that are not read as items; the readme and the Markdown output
+               file are always ignored too)
+  [ids]        prefix (a regex without groups for the subsystem prefix), decision / question / research / implementation
+               (the letter of each kind of id: PC-D5 is decision 5 of subsystem PC)
+  [status.K]   one table per kind (decision, question, research, implementation): the status words a project writes, each
+               mapped to the role it plays. A table you give replaces the default table of that kind. The roles are fixed
+               (see STATUS_DEFAULTS); a role with no word can never be used.
+  [output]     html, markdown, json, baseline
+  [checks]     approval_guard, manual, source, known_gaps, layout (each a group of finding kinds, on by default), and
+               disable_kinds (single finding kinds to turn off)
+"""
+import json
+import os
+import re
+import tomllib
+
+SCHEMA = 1
+CONFIG_NAME = "dq-design.toml"
+KINDS = ("decision", "question", "research", "implementation")
+
+# The status words of the default vocabulary and the role each plays. The roles are what the checks understand; a project
+# may spell them differently ([status.K]) but cannot add a role.
+STATUS_DEFAULTS = {
+    "decision": {"proposed": "proposed", "approved": "approved", "deferred": "deferred", "superseded by": "superseded"},
+    "question": {"open": "open", "open proposed by": "open-proposed", "deferred": "deferred", "settled by": "settled",
+                 "folded into": "folded", "dropped": "dropped"},
+    "research": {"todo": "todo", "deferred": "deferred", "done": "done"},
+    "implementation": {"todo": "todo", "blocked": "blocked", "in progress": "active", "done": "done",
+                       "dropped": "dropped"},
+}
+# The counter each role adds to (see FIELDS in build_overview.py).
+COUNTERS = {
+    "decision": {"proposed": "d_proposed", "approved": "d_approved", "deferred": "d_deferred",
+                 "superseded": "d_superseded"},
+    "question": {"open": "q_open", "open-proposed": "q_open", "deferred": "q_deferred", "settled": "q_settled",
+                 "folded": "q_settled", "dropped": "q_settled"},
+    "research": {"todo": "r_todo", "deferred": "r_deferred", "done": "r_done"},
+    "implementation": {"todo": "i_todo", "blocked": "i_blocked", "active": "i_active", "done": "i_done",
+                       "dropped": "i_dropped"},
+}
+# The checks and the code refer to a status by the default word of its role; a project's word is translated at the edge.
+CANON_WORD = {k: {role: word for word, role in table.items()} for k, table in STATUS_DEFAULTS.items()}
+
+# The finding kinds that a switch in [checks] turns off. Every other kind is always on (disable_kinds can turn one off).
+CHECK_GROUPS = {
+    "approval_guard": ["approved-text-changed", "approved-removed", "approved-reopened", "approved-undated-new",
+                       "approved-date-invalid"],
+    "manual": ["manual-no-covers", "manual-covers-missing", "manual-covers-unknown", "manual-stub", "manual-early",
+               "item-manual"],
+    "source": ["source-unknown-ref", "source-superseded-ref", "test-not-a-test", "test-ignored", "coverage-tests"],
+    "known_gaps": ["gap-untracked", "gap-target-unknown", "gap-target-finished", "gap-target-self"],
+    "layout": ["folder-unlisted", "id-gap", "line-endings", "status-stale"],
+}
+OTHER_KINDS = [
+    "coverage-missing", "coverage-unknown", "coverage-unknown-item", "coverage-row", "coverage-mismatch",
+    "covers-unknown", "covers-superseded", "done-covers-proposed",
+    "item-summary", "item-evidence", "evidence-missing-path", "deliverable-missing-path", "item-deviations",
+    "depends-unknown", "depends-unfinished", "depends-cycle", "blocked-by-finished", "blocked-by-unknown",
+    "header-status",
+    "dangling-ref", "cites-superseded", "cites-closed", "reading-unknown", "reading-superseded", "reading-missing",
+    "settled-superseded", "settled-unapproved", "settled-wrong-kind", "settled-no-settler", "open-proposed-stale",
+    "done-open-question", "layer-direction",
+]
+ALL_KINDS = sorted(set(OTHER_KINDS).union(*CHECK_GROUPS.values()))
+
+DEFAULTS = {
+    "project": {"name": "", "docs": "docs", "readme": "README.md", "stale_days": 14},
+    "layout": {
+        "design_file": "design.md",
+        "implementation_file": "implementation.md",
+        "history_dir": "history",
+        "top_level_ignore": ["README.md", "IMPLEMENTATION.md", "MIGRATION.md", "STATUS.md"],
+    },
+    "ids": {"prefix": "[A-Z]{2,3}", "decision": "D", "question": "Q", "research": "R", "implementation": "I"},
+    "status": STATUS_DEFAULTS,
+    "output": {
+        "html": "target/design-overview.html",
+        "markdown": "docs/STATUS.md",
+        "json": "target/design-overview.json",
+        "baseline": "docs/design-baseline.txt",
+    },
+    "checks": {"approval_guard": True, "manual": True, "source": True, "known_gaps": True, "layout": True,
+               "disable_kinds": []},
+}
+
+
+def alt(words):
+    """A regex alternation of literal words, the longest first so that 'open proposed by' wins over 'open'."""
+    return "|".join(re.escape(w) for w in sorted(set(words), key=lambda w: (-len(w), w)))
+
+
+def lower_regex(rx):
+    """A regex with its letters lower-cased and its escapes (\\d, \\w, ...) left alone: '[A-Z]{2,3}' -> '[a-z]{2,3}'.
+    Test names carry the lower-cased prefix (pc_d5_...)."""
+    return re.sub(r"\\.|[A-Z]", lambda m: m.group(0) if m.group(0).startswith("\\") else m.group(0).lower(), rx)
+
+
+class ConfigError(Exception):
+    """A config file that cannot be used; the message names the file and the key."""
+
+
+def _check_type(where, value, default):
+    if isinstance(default, bool):
+        ok = isinstance(value, bool)
+    elif isinstance(default, int):
+        ok = isinstance(value, int) and not isinstance(value, bool)
+    elif isinstance(default, list):
+        ok = isinstance(value, list) and all(isinstance(v, str) for v in value)
+    else:
+        ok = isinstance(value, str)
+    if not ok:
+        want = {bool: "true or false", int: "an integer", list: "a list of strings", str: "a string"}[type(default)]
+        raise ConfigError("%s must be %s" % (where, want))
+
+
+def _rel_path(where, value):
+    if not value or value != value.strip():
+        raise ConfigError("%s must be a non-empty path" % where)
+    if os.path.isabs(value) or value.startswith("/") or re.match(r"^[A-Za-z]:", value):
+        raise ConfigError("%s must be relative to the project root, not %r" % (where, value))
+    if "\\" in value:
+        raise ConfigError("%s must use / as the separator: %r" % (where, value))
+    if ".." in value.split("/"):
+        raise ConfigError("%s must stay inside the project root: %r" % (where, value))
+
+
+def _validate(data):
+    """Raises ConfigError when the merged settings cannot be used."""
+    p, lay, ids, out = data["project"], data["layout"], data["ids"], data["output"]
+    _rel_path("[project] docs", p["docs"])
+    _rel_path("[project] readme", p["readme"])
+    if p["stale_days"] < 1:
+        raise ConfigError("[project] stale_days must be at least 1")
+    for key in ("design_file", "implementation_file", "history_dir"):
+        if not lay[key] or "/" in lay[key] or "\\" in lay[key]:
+            raise ConfigError("[layout] %s must be a plain name, not %r" % (key, lay[key]))
+    if lay["design_file"] == lay["implementation_file"]:
+        raise ConfigError("[layout] design_file and implementation_file must differ")
+    for n in lay["top_level_ignore"]:
+        _rel_path("[layout] top_level_ignore entry", n)
+    try:
+        rx = re.compile(ids["prefix"])
+    except re.error as e:
+        raise ConfigError("[ids] prefix is not a valid regex: %s" % e)
+    if rx.groups:
+        raise ConfigError("[ids] prefix must not contain capturing groups (use (?:...))")
+    if rx.match(""):
+        raise ConfigError("[ids] prefix must not match the empty string")
+    letters = [ids[k] for k in KINDS]
+    for k in KINDS:
+        if not re.fullmatch(r"[A-Z]", ids[k]):
+            raise ConfigError("[ids] %s must be one capital letter, not %r" % (k, ids[k]))
+    if len(set(letters)) != len(letters):
+        raise ConfigError("[ids] the letters of the four kinds must differ: %s" % ", ".join(letters))
+    for key, value in out.items():
+        _rel_path("[output] %s" % key, value)
+    for kind, table in data["status"].items():
+        if not table:
+            raise ConfigError("[status.%s] must keep at least one status word" % kind)
+        for word, role in table.items():
+            if not word or word != word.strip() or any(c in word for c in ")*\n"):
+                raise ConfigError("[status.%s] the word %r is not usable (no ')' or '*', no edge spaces)" % (kind, word))
+            if role not in COUNTERS[kind]:
+                raise ConfigError("[status.%s] %r is mapped to %r; the roles of a %s are: %s"
+                                  % (kind, word, role, kind, ", ".join(COUNTERS[kind])))
+    for k in data["checks"]["disable_kinds"]:
+        if k not in ALL_KINDS:
+            raise ConfigError("[checks] disable_kinds names %r, which is not a finding kind" % k)
+
+
+def _merge(user, where):
+    """The defaults overridden by the user's tables; an unknown table or key is an error."""
+    data = {t: (dict(v) if t != "status" else {k: dict(w) for k, w in v.items()}) for t, v in DEFAULTS.items()}
+    data["layout"]["top_level_ignore"] = list(DEFAULTS["layout"]["top_level_ignore"])
+    data["checks"]["disable_kinds"] = []
+    for table, body in user.items():
+        if table == "schema":
+            continue
+        if table not in DEFAULTS:
+            raise ConfigError("%s: unknown table [%s]" % (where, table))
+        if not isinstance(body, dict):
+            raise ConfigError("%s: [%s] must be a table" % (where, table))
+        if table == "status":
+            for kind, words in body.items():
+                if kind not in KINDS:
+                    raise ConfigError("%s: unknown table [status.%s]; the kinds are %s" % (where, kind, ", ".join(KINDS)))
+                if not isinstance(words, dict) or not all(isinstance(r, str) for r in words.values()):
+                    raise ConfigError("%s: [status.%s] must map each status word to a role (a string)" % (where, kind))
+                data["status"][kind] = dict(words)  # replaces the default table of the kind
+            continue
+        for key, value in body.items():
+            if key not in DEFAULTS[table]:
+                raise ConfigError("%s: unknown key %s in [%s]" % (where, key, table))
+            _check_type("%s: [%s] %s" % (where, table, key), value, DEFAULTS[table][key])
+            data[table][key] = list(value) if isinstance(value, list) else value
+    return data
+
+
+class Config:
+    """The validated settings. `data` is the merged nested dict (what --show-config prints)."""
+
+    def __init__(self, data):
+        self.data = data
+
+    # [project]
+    name = property(lambda self: self.data["project"]["name"])
+    docs = property(lambda self: self.data["project"]["docs"])
+    readme = property(lambda self: self.data["project"]["readme"])
+    stale_days = property(lambda self: self.data["project"]["stale_days"])
+    # [layout]
+    design_file = property(lambda self: self.data["layout"]["design_file"])
+    implementation_file = property(lambda self: self.data["layout"]["implementation_file"])
+    history_dir = property(lambda self: self.data["layout"]["history_dir"])
+    top_level_ignore = property(lambda self: list(self.data["layout"]["top_level_ignore"]))
+    # [ids]
+    prefix = property(lambda self: self.data["ids"]["prefix"])
+    # [output]
+    html = property(lambda self: self.data["output"]["html"])
+    markdown = property(lambda self: self.data["output"]["markdown"])
+    json = property(lambda self: self.data["output"]["json"])
+    baseline = property(lambda self: self.data["output"]["baseline"])
+
+    def letter(self, kind):
+        """The letter of a kind of id: letter("decision") is "D" by default."""
+        return self.data["ids"][kind]
+
+    def status_words(self, kind):
+        """The status words of a kind, in the order of the table."""
+        return list(self.data["status"][kind])
+
+    def status_canon(self, kind):
+        """{the project's word: the default word of its role} for one kind."""
+        return {w: CANON_WORD[kind][role] for w, role in self.data["status"][kind].items()}
+
+    def disabled_kinds(self):
+        """Every finding kind that is switched off, by its group or by disable_kinds."""
+        off = set(self.data["checks"]["disable_kinds"])
+        for group, kinds in CHECK_GROUPS.items():
+            if not self.data["checks"][group]:
+                off.update(kinds)
+        return off
+
+    def enabled(self, group):
+        return self.data["checks"][group]
+
+
+def default_config():
+    return Config(_merge({}, "defaults"))
+
+
+def load(root, path=None):
+    """The config of the project at `root`: dq-design.toml there, or the file `path`; the defaults without a file."""
+    where = path or os.path.join(root, CONFIG_NAME)
+    if not os.path.exists(where):
+        if path:
+            raise ConfigError("%s does not exist" % path)
+        return default_config()
+    try:
+        with open(where, "rb") as fh:
+            user = tomllib.load(fh)
+    except tomllib.TOMLDecodeError as e:
+        raise ConfigError("%s: %s" % (where, e))
+    if user.get("schema") != SCHEMA or isinstance(user.get("schema"), bool):
+        raise ConfigError("%s: it must start with schema = %d" % (where, SCHEMA))
+    data = _merge(user, where)
+    try:
+        _validate(data)
+    except ConfigError as e:
+        raise ConfigError("%s: %s" % (where, e))
+    return Config(data)
+
+
+def _key(k):
+    return k if re.fullmatch(r"[A-Za-z0-9_-]+", k) else json.dumps(k)
+
+
+def _value(v):
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, list):
+        return "[" + ", ".join(json.dumps(x) for x in v) + "]"
+    return json.dumps(v) if isinstance(v, str) else str(v)
+
+
+def dump(cfg):
+    """The settings as the text of a dq-design.toml (what --show-config prints)."""
+    out = ["schema = %d" % SCHEMA]
+    for table, body in cfg.data.items():
+        if table == "status":
+            for kind, words in body.items():
+                out += ["", "[status.%s]" % kind] + ["%s = %s" % (_key(w), _value(r)) for w, r in words.items()]
+        else:
+            out += ["", "[%s]" % table] + ["%s = %s" % (_key(k), _value(v)) for k, v in body.items()]
+    return "\n".join(out) + "\n"

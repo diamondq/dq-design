@@ -18,7 +18,7 @@ ground rules, inventory of what is still Rust/healthly specific, and open decisi
 The executable is `python` (not `python3`). A git-ignored `.venv` with an editable install exists; recreate with
 `python -m venv .venv` and `.venv\Scripts\pip install -e .` if needed.
 
-- Tests (stdlib `unittest`, about 15 seconds; wrap in a time limit): `python -m unittest discover -s tests -v`
+- Tests (stdlib `unittest`, about 1-2 minutes; wrap in a time limit): `python -m unittest discover -s tests -v`
 - One test: `python -m unittest discover -s tests -v -k <test_name>`
 - Run the tool: `python -m dq_design --root <repo> --strict` (`--root` defaults to the git top level of the current
   directory). The tests run the package from `src/` via `PYTHONPATH`, whatever is installed.
@@ -31,16 +31,24 @@ The executable is `python` (not `python3`). A git-ignored `.venv` with an editab
 - `src/dq_design/impl_checks.py`: the cross-file checks. `run(ctx)` is the entry point; it parses implementation items,
   scans source and tests (`scan_source`), checks cited paths/decision ids, `manual_checks`, and `approval_guard` (compares
   approved decisions to git HEAD).
+- `src/dq_design/config.py`: `dq-design.toml` (defaults, validation, `--show-config` dump). Both modules above call
+  their own `configure(cfg)` (from `set_root`) to build their regexes, status tables and file names from it; at import they
+  are configured with the defaults. The checks work with the *default word of each status role* ("approved", "superseded
+  by", "in progress"): a project's own word is translated where it is read (`TAG_CANON`, `ITEM_CANON`), so never compare
+  against a project's word inside a check. A new finding kind must be added to `config.py` (`OTHER_KINDS` or a
+  `CHECK_GROUPS` entry); a test fails otherwise.
 - `tests/test_checks.py`: builds a throwaway fixture git repo (`build_base`), applies edits (`apply`), runs the tool on it
-  and asserts on the findings. Includes false-positive cases; keep them.
+  and asserts on the findings. Includes false-positive cases; keep them. `ConfigTests` runs a second fixture
+  (`build_variant`) rewritten to non-default settings, which must check clean.
 
-Much of the grammar is still hard-coded to healthly (id format `[A-Z]{2,3}-[DQR]n`, status vocabularies, README layer
-headings and mermaid block, `docs/` layout, Rust/Python source scanning). `TODO.md` lists each coupling with line numbers.
+Still hard-coded to healthly: the README layout (layer headings, subsystem table, mermaid block), Rust/Python source
+scanning, the `manual/` folder, the approval-bypass variable name, and a few leftovers listed in `TODO.md`.
 
 ## Rules specific to this repo
 
 - Phase A is a pure extraction: no behaviour change. Phase B changes go one at a time, each verified by the golden run
-  (`C:\DQGitHub\dq-design-work\snapshot.py` and `compare.py`, outside any repo; baseline in `dq-design-work\snap\old\`).
+  (`C:\DQGitHub\dq-design-work\snapshot.py` and `compare.py`, outside any repo; `snap/v010` is the released v0.1.0 on
+  healthly's current HEAD, `snap/brokenold` the old script on a broken copy; see `TODO.md`).
   Healthly must keep working at every step.
 - LF line endings in every text file.
 - healthly's own docs guard approved decisions; never set `HEALTHLY_ALLOW_APPROVED_EDIT` (that is for the user).

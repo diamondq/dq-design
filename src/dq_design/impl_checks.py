@@ -44,13 +44,9 @@ import os
 import re
 from collections import OrderedDict, defaultdict
 
-ID_RE = re.compile(r"\b([A-Z]{2,3})-([DQRI])(\d+)\b")
-# "PC-I9 to PC-I17", "`PC-D1` to `PC-D8`", "PC-D1..PC-D7" and "PC-D1 to 8"
-RANGE_RE = re.compile(r"\b([A-Z]{2,3})-([DQRI])(\d+)\W{0,3}(?:\bto\b|\.\.)\W{0,3}(?:([A-Z]{2,3})-([DQRI]))?(\d+)\b")
+from . import config
+
 FIELD_RE = re.compile(r"^- \*([A-Za-z ]+):\*\s*(.*)$")
-ROW_RE = re.compile(r"^\|\s*`([A-Z]{2,3}-D\d+)`\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|?\s*$")
-DEF_RE = re.compile(r"^\s*-\s+\*\*([A-Z]{2,3}-[DQR]\d+)\*\*")
-TEST_PREFIX_RE = re.compile(r"`?([a-z]{2,3}_d\d+_)\*")
 # A sentence that talks about replacement may cite a superseded decision (or a dropped or folded question).
 # Deliberately narrow: common words such as "was" or "old" would excuse most stale citations.
 HISTORY_WORDS = re.compile(
@@ -69,6 +65,34 @@ def sentence_at(line, pos):
     return line[start:]
 LIVE_DECISION = ("approved", "proposed")
 FINISHED = {"done", "settled by", "folded into", "dropped", "approved", "superseded by"}
+
+
+def configure(cfg):
+    """Builds the grammar of the ids and the status words from the settings. The statuses the checks work with are the
+    default words of each role ("approved", "superseded by", "in progress"); a project's own word is translated when read."""
+    global CFG, KD, KQ, KR, KI, MD, MQ, MI, ID_RE, RANGE_RE, ROW_RE, DEF_RE, TEST_PREFIX_RE, DECISION_FN_RE
+    global GUARD_ITEM_RE, GUARD_TAG_RE, ITEM_HEAD_RE, MANUAL_ID_RE, PREFIX_RE, ITEM_CANON, DECISION_CANON
+    CFG = cfg
+    KD, KQ, KR, KI = (cfg.letter(k) for k in config.KINDS)
+    MD, MQ, MI = "-" + KD, "-" + KQ, "-" + KI  # what an id of a kind contains: "PC-D5" has "-D"
+    P, every = cfg.prefix, KD + KQ + KR + KI
+    ID_RE = re.compile(r"\b(%s)-([%s])(\d+)\b" % (P, every))
+    # "PC-I9 to PC-I17", "`PC-D1` to `PC-D8`", "PC-D1..PC-D7" and "PC-D1 to 8"
+    RANGE_RE = re.compile(r"\b(%s)-([%s])(\d+)\W{0,3}(?:\bto\b|\.\.)\W{0,3}(?:(%s)-([%s]))?(\d+)\b"
+                          % (P, every, P, every))
+    ROW_RE = re.compile(r"^\|\s*`(%s-%s\d+)`\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|?\s*$" % (P, KD))
+    DEF_RE = re.compile(r"^\s*-\s+\*\*(%s-[%s%s%s]\d+)\*\*" % (P, KD, KQ, KR))
+    # Test names carry the lower-cased prefix and decision letter: pc_d5_...
+    PL, dl = config.lower_regex(P), KD.lower()
+    TEST_PREFIX_RE = re.compile(r"`?(%s_%s\d+_)\*" % (PL, dl))
+    DECISION_FN_RE = re.compile(r"^(%s)_%s(\d+)_" % (PL, dl))
+    GUARD_ITEM_RE = re.compile(r"^\s*-\s+\*\*(%s-%s\d+)\*\*\s*(.*)$" % (P, KD))
+    GUARD_TAG_RE = re.compile(r"^\*\((%s)([^)]*)\)\*\s*" % config.alt(cfg.status_words("decision")))
+    ITEM_HEAD_RE = re.compile(r"^### (%s-%s\d+)\b" % (P, KI))
+    MANUAL_ID_RE = re.compile(r"%s-[%s%s]\d+" % (P, KD, KI))
+    PREFIX_RE = re.compile(r"\b%s\b" % P)
+    ITEM_CANON = cfg.status_canon("implementation")
+    DECISION_CANON = cfg.status_canon("decision")
 
 
 def expand(text):
@@ -184,7 +208,7 @@ def parse_impl(path, summary_re):
     # Items: from each '### XX-In' heading to the next heading of level 2 or 3.
     cur = None
     for n, line in enumerate(lines, 1):
-        h = re.match(r"^### ([A-Z]{2,3}-I\d+)\b", line)
+        h = ITEM_HEAD_RE.match(line)
         if h or line.startswith("## "):
             cur = None
         if h:
@@ -198,12 +222,12 @@ def parse_impl(path, summary_re):
         first = next((l for l in body if l.strip()), "")
         it["n_summary"], it["summary_first"] = len(sums), first.startswith("Summary:")
         m = summary_re.match(sums[0]) if sums else None
-        it["status"] = m.group(3) if m else None
+        it["status"] = ITEM_CANON[m.group(3)] if m else None
         it["blocked_by"] = [b.strip() for b in m.group(4).split(",") if b.strip()] if m else []
-        it["summary_id"] = "%s-I%s" % (m.group(1), m.group(2)) if m else None
+        it["summary_id"] = "%s-%s%s" % (m.group(1), KI, m.group(2)) if m else None
         f = item_fields(body)
-        it["covers"] = [i for i in expand(f.get("covers", "")) if "-D" in i]
-        it["depends"] = [i for i in expand(f.get("depends on items", "")) if "-I" in i]
+        it["covers"] = [i for i in expand(f.get("covers", "")) if MD in i]
+        it["depends"] = [i for i in expand(f.get("depends on items", "")) if MI in i]
         it["evidence"] = re.sub(r"[\s`.*_]", "", f.get("evidence", ""))
         mm = re.search(r"\*?Manual:\*?\s*(.*)", "\n".join(body))
         it["manual"] = mm.group(1).strip().replace("`", "") if mm else None
@@ -212,7 +236,6 @@ def parse_impl(path, summary_re):
 
 SRC_EXT = (".rs", ".py", ".wit")
 FN_RE = re.compile(r"\b(?:fn|def)\s+([a-z][a-z0-9_]*)")
-DECISION_FN_RE = re.compile(r"^([a-z]{2,3})_d(\d+)_")
 BARE_IGNORE_RE = re.compile(r"#\[ignore(?:\s*=\s*\"\s*\")?\]")
 
 
@@ -336,7 +359,7 @@ def decision_text_ids(ident, tags, repo):
     for k in range(start, len(lines)):
         if k > start and (DEF_RE.match(lines[k]) or lines[k].startswith("#")):
             break
-        out.extend(i for i in expand(lines[k]) if "-Q" in i and i != ident)
+        out.extend(i for i in expand(lines[k]) if MQ in i and i != ident)
     return list(OrderedDict.fromkeys(out))
 
 
@@ -351,17 +374,17 @@ def manual_checks(items, repo):
                 text = "\n".join(read(path))
                 m = re.search(r"<!--\s*covers:\s*(.*?)-->", text, re.S)
                 pages[os.path.relpath(path, repo).replace("\\", "/")] = (
-                    set(re.findall(r"[A-Z]{2,3}-[DI]\d+", m.group(1))) if m else None, "<!-- stub -->" in text)
+                    set(MANUAL_ID_RE.findall(m.group(1))) if m else None, "<!-- stub -->" in text)
     for page, (covers, stub) in sorted(pages.items()):
         if covers is None:
             out.append(("manual-no-covers", "%s has no <!-- covers: ... --> block" % page))
             continue
         for c in sorted(covers):
-            if "-I" in c and c not in items:
+            if MI in c and c not in items:
                 out.append(("manual-covers-unknown", "%s covers %s, which does not exist" % (page, c)))
-            elif "-I" in c and items[c]["status"] == "dropped":
+            elif MI in c and items[c]["status"] == "dropped":
                 out.append(("manual-covers-unknown", "%s covers %s, which is dropped" % (page, c)))
-            elif "-I" in c and items[c]["status"] != "done":
+            elif MI in c and items[c]["status"] != "done":
                 out.append(("manual-early", "%s covers %s, which is %s (a warning, PS-D21)" % (page, c, items[c]["status"])))
     for it in items.values():
         if it["status"] != "done" or not it["manual"] or re.match(r"(generated|none)\b", it["manual"], re.I):
@@ -449,8 +472,6 @@ def tail_index(files):
 # written to the baseline: a baseline entry would tolerate them for good.
 EPHEMERAL = {"status-stale", "approved-text-changed", "approved-removed", "approved-reopened", "approved-date-invalid",
              "approved-undated-new"}
-GUARD_ITEM_RE = re.compile(r"^\s*-\s+\*\*([A-Z]{2,3}-D\d+)\*\*\s*(.*)$")
-GUARD_TAG_RE = re.compile(r"^\*\((approved|proposed|deferred|superseded by)([^)]*)\)\*\s*")
 DATE_RE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
 
 
@@ -471,7 +492,7 @@ def parse_decisions(lines):
             j += 1
         text = " ".join(" ".join(block).split())
         t = GUARD_TAG_RE.match(text)
-        out[m.group(1)] = {"word": t.group(1) if t else None, "detail": t.group(2) if t else "",
+        out[m.group(1)] = {"word": DECISION_CANON[t.group(1)] if t else None, "detail": t.group(2) if t else "",
                            "text": text[t.end():] if t else text}
     return out
 
@@ -498,7 +519,7 @@ def approval_guard(repo, docs, top_level, tags, seen):
 
     def live(path):
         r = os.path.relpath(path, docs).replace("\\", "/")
-        return r.endswith(".md") and r not in top_level and "/history/" not in "/" + r
+        return r.endswith(".md") and r not in top_level and "/%s/" % CFG.history_dir not in "/" + r
 
     # Dates, in every live file.
     now_all = {}
@@ -517,10 +538,10 @@ def approval_guard(repo, docs, top_level, tags, seen):
                     findings.append(("approved-date-invalid", "%s (%s) is approved with %s, which is not a date up to today"
                                      % (ident, now_all[ident][0], d["detail"].strip() or "no date")))
     # The changed files, against HEAD.
-    changed = git_out(repo, "diff", "HEAD", "--name-only", "--no-renames", "--", "docs")
+    changed = git_out(repo, "diff", "HEAD", "--name-only", "--no-renames", "--", CFG.docs)
     if changed is None:
         return findings, notices
-    new_files = git_out(repo, "ls-files", "--others", "--exclude-standard", "--", "docs") or ""
+    new_files = git_out(repo, "ls-files", "--others", "--exclude-standard", "--", CFG.docs) or ""
     paths = sorted({p for p in (changed + "\n" + new_files).split("\n") if p.strip()})
     head, now = {}, {}
     for p in paths:
@@ -731,8 +752,8 @@ def run(ctx):
     names = src["tests"]
     for p, im in impls.items():
         f = subs[p]["impl"]
-        live = sorted((d for d, t in tags.items() if d.startswith(p + "-D") and t["word"] in LIVE_DECISION),
-                      key=lambda d: int(d.split("D")[-1]))
+        live = sorted((d for d, t in tags.items() if d.startswith(p + MD) and t["word"] in LIVE_DECISION),
+                      key=lambda d: int(d.split(KD)[-1]))
         rows = defaultdict(list)
         for r in im["coverage"]:
             rows[r["id"]].append(r)
@@ -748,7 +769,7 @@ def run(ctx):
         for d, rs in rows.items():  # a row for another subsystem's decision is allowed (PD-I4 implements PM-D6)
             listed = set()
             for r in rs:
-                ids = [i for i in expand(r["items"]) if "-I" in i]
+                ids = [i for i in expand(r["items"]) if MI in i]
                 if not ids and not re.search(r"\bnone\b", r["items"], re.I):
                     adv("coverage-row", "%s:%d: the row of %s names no item and not 'none'" % (f, r["line"], d))
                 for i in ids:
@@ -773,9 +794,9 @@ def run(ctx):
     for p, im in impls.items():
         f = subs[p]["impl"]
         all_reading = expand(im["reading"])
-        reading = [i for i in all_reading if "-D" in i]
+        reading = [i for i in all_reading if MD in i]
         for d in all_reading:
-            if "-I" in d:
+            if MI in d:
                 if d not in items:
                     adv("reading-unknown", "%s: the reading list names %s, which does not exist" % (f, d))
             elif d not in tags:
@@ -796,7 +817,7 @@ def run(ctx):
         if not named:
             adv("settled-no-settler", "%s (%s) is settled by nothing; name the decision that settles it" % (q, t["where"]))
         for d in named:
-            if "-Q" in d or "-I" in d:
+            if MQ in d or MI in d:
                 adv("settled-wrong-kind", "%s (%s) is settled by %s, which is not a decision or research topic" % (q, t["where"], d))
         for d in t["refs"]:
             if d in tags and tags[d]["word"] == "superseded by":
@@ -818,7 +839,7 @@ def run(ctx):
     nonexistent_seen = set()
     for path in sorted(glob.glob(os.path.join(docs, "**", "*.md"), recursive=True)):
         r = os.path.relpath(path, docs).replace("\\", "/")
-        if r in ctx["top_level"] or "/history/" in "/" + r:
+        if r in ctx["top_level"] or "/%s/" % CFG.history_dir in "/" + r:
             continue
         for n, line in enumerate(read(path), 1):
             dm = DEF_RE.match(line)
@@ -828,7 +849,7 @@ def run(ctx):
                 if m.group(1) not in prefixes or ident == defined:
                     continue
                 where = "%s:%d" % (rel(path), n)
-                known = ident in items if m.group(2) == "I" else ident in seen
+                known = ident in items if m.group(2) == KI else ident in seen
                 if not known:
                     if (ident, rel(path)) not in nonexistent_seen:
                         nonexistent_seen.add((ident, rel(path)))
@@ -851,19 +872,19 @@ def run(ctx):
         m = ID_RE.match(ident)
         if m.group(1) not in prefixes:
             continue
-        known = ident in items if m.group(2) == "I" else ident in seen
+        known = ident in items if m.group(2) == KI else ident in seen
         if not known:
             if ("unknown", ident, path) not in reported:
                 reported.add(("unknown", ident, path))
                 adv("source-unknown-ref", "%s:%d names %s, which %s" % (
                     path, n, ident, "is only in history/" if ident in seen else "does not exist"))
-        elif m.group(2) == "D" and ident in tags and tags[ident]["word"] == "superseded by" \
+        elif m.group(2) == KD and ident in tags and tags[ident]["word"] == "superseded by" \
                 and not HISTORY_WORDS.search(sentence_at(line, pos)) and ("sup", ident, path) not in reported:
             reported.add(("sup", ident, path))
             adv("source-superseded-ref", "%s:%d cites %s, which is superseded" % (path, n, ident))
     for path, n, name, rust, is_test in src["decision_fns"]:
         m = DECISION_FN_RE.match(name)
-        ident = "%s-D%s" % (m.group(1).upper(), m.group(2))
+        ident = "%s-%s%s" % (m.group(1).upper(), KD, m.group(2))
         if m.group(1).upper() not in prefixes:
             continue
         if ident not in seen:
@@ -884,7 +905,7 @@ def run(ctx):
         if s["design"]:
             m = re.search(r"\*Depends on:\*(.*?)\*Used by:\*", "\n".join(read(os.path.join(repo, s["design"]))), re.S)
             if m:
-                deps[p] = {t for t in re.findall(r"\b[A-Z]{2,3}\b", m.group(1)) if t in prefixes and t != p}
+                deps[p] = {t for t in PREFIX_RE.findall(m.group(1)) if t in prefixes and t != p}
     if diagram:
         order = {l["letter"]: n for n, l in enumerate(layers)}
         layer_of = {x["prefix"]: l["letter"] for l in layers for x in l["subsystems"]}
@@ -902,12 +923,12 @@ def run(ctx):
 
     # ------------------------------------------------------------------ layout
     listed = {os.path.join(repo, s["folder"]) for s in subs.values()}
-    for path in glob.glob(os.path.join(docs, "**", "design.md"), recursive=True):
+    for path in glob.glob(os.path.join(docs, "**", CFG.design_file), recursive=True):
         d = os.path.dirname(path)
         r = os.path.relpath(d, docs).replace("\\", "/")
-        if os.path.normpath(d) not in {os.path.normpath(x) for x in listed} and "history" not in r.split("/") \
+        if os.path.normpath(d) not in {os.path.normpath(x) for x in listed} and CFG.history_dir not in r.split("/") \
                 and not r.startswith("tools"):
-            adv("folder-unlisted", "docs/%s/design.md is in no table of docs/README.md" % r)
+            adv("folder-unlisted", "%s/%s/%s is in no table of %s/%s" % (CFG.docs, r, CFG.design_file, CFG.docs, CFG.readme))
     nums = defaultdict(set)
     for ident in list(seen) + list(items):
         m = ID_RE.match(ident)
@@ -925,6 +946,9 @@ def run(ctx):
             if b"\0" not in data and b"\r\n" in data:
                 adv("line-endings", "%s has CRLF line endings (the repository uses LF)" % rel(path))
     return out
+
+
+configure(config.default_config())  # the default grammar, until the project's is built
 
 
 def normalise_status(text):

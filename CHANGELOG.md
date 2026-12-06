@@ -15,6 +15,19 @@ minor version and is off by default.
   format 1 and is still matched the old way; if it has entries, a `notice[baseline-format]` says to run `--update-baseline`,
   which rewrites it as format 2 (adding nothing, so without `--allow-new`). A baseline of a newer format than the tool reads
   is refused (exit 2). An empty or missing baseline needs no change.
+- Config file `dq-design.toml` (in the root, or `--config PATH`; `--show-config` prints the effective settings). It
+  must start with `schema = 1`; an unknown table or key, a wrong type or an invalid value stops the run with exit 2. The
+  tables: `[project]` (name, docs folder, readme file, stale_days), `[layout]` (design and implementation file names,
+  history folder, files to skip), `[ids]` (the prefix regex and the letter of each kind: decision, question, research,
+  implementation), `[status.decision|question|research|implementation]` (the status words a project writes, each mapped to
+  a fixed role; a table replaces the default one), `[output]` (html, markdown, json, baseline) and `[checks]` (the groups
+  approval_guard, manual, source, known_gaps, layout, and `disable_kinds`). The command-line options still win.
+- Changed defaults (a project that wants the old ones sets them in `[output]`, or passes the options):
+  the HTML page is `target/design-overview.html` (was `target/docs-overview.html`), the JSON is
+  `target/design-overview.json` (was `target/docs-overview.json`), the baseline is `docs/design-baseline.txt` (was
+  `docs/checks-baseline.txt`), and `pre-coding-checklist.md` is no longer in the default list of files to skip.
+- A status word that a project writes differently is translated when read; messages still print the default word of a
+  role (for example "superseded"), and a word as written when it is the one at fault.
 - No finding kind or message changed.
 
 ## 0.1.0

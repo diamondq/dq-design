@@ -152,7 +152,26 @@ change plus the matching `checks-baseline.txt` update in healthly).
    as kind plus message text, so rewording a message makes every baselined finding look new. Make the fingerprint stable
    (kind plus stable fields), add a version header to `checks-baseline.txt`, and say in release notes whenever a kind or
    message changes.
-3. **Config file `dq-design.toml`** (via `tomllib`, with `schema = 1`): docs dir, top-level files to ignore, names of
+3. DONE: **Config file `dq-design.toml`** (`config.py`; tables `[project]`, `[layout]`, `[ids]`, `[status.<kind>]`,
+   `[output]`, `[checks]`; the full list is `--show-config` and the module docstring). Decisions taken with the user: a
+   `[status.K]` table maps each word the project writes to a fixed *role* (not a counter: `open-proposed`, `folded`, ... are
+   roles of a question), and replaces the default table; the kind of implementation items is `implementation` (in `[ids]`
+   and `[status]`; "item" is the generic parent of all id kinds); config is looked up in the root only; one docs folder.
+   Defaults changed on purpose: html `target/design-overview.html`, json `target/design-overview.json`, baseline
+   `docs/design-baseline.txt` (were `docs-overview.*` and `docs/checks-baseline.txt`), and `pre-coding-checklist.md`
+   dropped from `top_level_ignore` (healthly deleted it in `e28bf8a`). Everything else reproduces today's behaviour: golden
+   identical for healthly (`snap/v010` vs `snap/new`) and the broken copy, with `--baseline docs/checks-baseline.txt` pinned
+   (the summary line prints the baseline path). Tests: `ConfigTests` (defaults, bad-config messages, kinds known to the
+   config, a variant project with non-default settings in every table that must check clean with the same counts,
+   switches). When healthly bumps past v0.1.0 it must either `git mv docs/checks-baseline.txt docs/design-baseline.txt` or
+   set `[output] baseline = "docs/checks-baseline.txt"`; its hook passes `-o` explicitly. Left hard-coded, found while
+   doing this (each belongs to a later step): the README parsing and the layer/subsystem wording in the HTML and
+   Markdown output (step 7); `{"KE"} if x in ("KS", "KH")` in the `layer-direction` check and
+   `r.startswith("tools")` in `folder-unlisted` (healthly specifics, step 8); the section names `Reading list`,
+   `Coverage`, `Known gaps`, `Deviations` and the field names `Covers`, `Depends on items`, `Evidence` (step 10);
+   `manual/` (step 8); the command in the hints (still `python docs/build-overview.py`). Messages print the default word of
+   a status role, not the project's.
+   Original text of the step: docs dir, top-level files to ignore, names of
    `design.md` / `implementation.md` / `history/`, project name, ID grammar (prefix regex, kind letters), status vocabularies,
    implementation statuses, output paths, which optional checks are on. Defaults reproduce today's behaviour exactly.
 4. **Language adapters** for the source scan. An interface (extensions, find test functions, find ignored/skipped tests,

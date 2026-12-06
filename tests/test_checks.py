@@ -29,12 +29,14 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(os.path.dirname(HERE), "src")
 sys.path.insert(0, SRC)  # the fingerprint functions are tested directly, from this checkout
+from dq_design import config  # noqa: E402
 from dq_design.build_overview import fingerprint, subjects  # noqa: E402
 PY = sys.executable
 # The package under test is run from this checkout, whatever is installed.
@@ -435,7 +437,7 @@ class Checks(unittest.TestCase):
 
     def test_ratchet(self):
         root = self.copy(CASES["coverage-missing"])
-        base = os.path.join(root, "docs", "checks-baseline.txt")
+        base = os.path.join(root, "docs", "design-baseline.txt")
         rc, kinds, _, _, err = run(root, "--strict")
         self.assertEqual(rc, 1, "a finding with no baseline is new: " + err)
         rc, _, _, _, err = run(root, "--update-baseline")
@@ -455,7 +457,7 @@ class Checks(unittest.TestCase):
 
     def test_the_baseline_has_a_format_line_and_survives_rewording(self):
         root = self.copy(CASES["coverage-missing"])
-        base = os.path.join(root, "docs", "checks-baseline.txt")
+        base = os.path.join(root, "docs", "design-baseline.txt")
         self.assertEqual(run(root, "--update-baseline", "--allow-new")[0], 0)
         with open(base, encoding="utf-8") as fh:
             text = fh.read()
@@ -482,7 +484,7 @@ class Checks(unittest.TestCase):
 
     def test_a_format_1_baseline_still_matches_and_is_upgraded(self):
         root = self.copy(CASES["coverage-missing"])
-        base = os.path.join(root, "docs", "checks-baseline.txt")
+        base = os.path.join(root, "docs", "design-baseline.txt")
         write(base, "# an old baseline\ncoverage-missing PX-D3 is not in the Coverage table of %s\n" % IMPL)
         rc, _, _, _, err = run(root, "--strict")
         self.assertEqual(rc, 0, err)
@@ -496,14 +498,14 @@ class Checks(unittest.TestCase):
 
     def test_an_empty_headerless_baseline_gives_no_notice(self):
         root = self.copy()
-        write(os.path.join(root, "docs", "checks-baseline.txt"), "# only comments\n")
+        write(os.path.join(root, "docs", "design-baseline.txt"), "# only comments\n")
         rc, _, _, _, err = run(root, "--strict")
         self.assertEqual(rc, 0, err)
         self.assertNotIn("baseline-format", err)
 
     def test_a_baseline_from_a_newer_format_is_refused(self):
         root = self.copy()
-        write(os.path.join(root, "docs", "checks-baseline.txt"), "# dq-design baseline format: 99\n")
+        write(os.path.join(root, "docs", "design-baseline.txt"), "# dq-design baseline format: 99\n")
         rc, _, _, _, err = run(root, "--strict")
         self.assertEqual(rc, 2)
         self.assertIn("format 99", err)
@@ -511,7 +513,7 @@ class Checks(unittest.TestCase):
     def test_ephemeral_findings_are_never_baselined(self):
         root = self.copy(CASES["approved-text-changed"])
         self.assertEqual(run(root, "--update-baseline", "--allow-new")[0], 0)
-        with open(os.path.join(root, "docs", "checks-baseline.txt"), encoding="utf-8") as fh:
+        with open(os.path.join(root, "docs", "design-baseline.txt"), encoding="utf-8") as fh:
             self.assertNotIn("approved-text-changed", fh.read())
         self.assertEqual(run(root, "--strict")[0], 1)
 
@@ -530,6 +532,273 @@ class Checks(unittest.TestCase):
         tested = {k.split("#")[0] for k in CASES} | {"status-stale"}
         missing = sorted(emitted - tested - UNTESTED)
         self.assertEqual(missing, [], "impl_checks.py reports these kinds and no case in CASES breaks the fixture for them")
+
+
+# ------------------------------------------------------------------------------------------------- the config file
+
+# A project whose settings differ from the defaults in every table: other folder and file names, a narrower prefix, other id
+# letters, other status words, other output paths. variant() rewrites FIXTURE to match, and the result must check clean.
+VARIANT_TOML = """schema = 1
+
+[project]
+name = "Acme"
+docs = "design"
+readme = "INDEX.md"
+stale_days = 30
+
+[layout]
+design_file = "design-notes.md"
+implementation_file = "impl.md"
+history_dir = "archive"
+top_level_ignore = ["RULES.md"]
+
+[ids]
+prefix = "[KP][XY]"
+decision = "A"
+question = "B"
+research = "C"
+implementation = "E"
+
+[status.decision]
+draft = "proposed"
+ratified = "approved"
+parked = "deferred"
+"replaced by" = "superseded"
+
+[status.question]
+raised = "open"
+"raised pending" = "open-proposed"
+parked = "deferred"
+"resolved by" = "settled"
+"merged into" = "folded"
+withdrawn = "dropped"
+
+[status.research]
+planned = "todo"
+parked = "deferred"
+finished = "done"
+
+[status.implementation]
+"to-do" = "todo"
+waiting = "blocked"
+working = "active"
+finished = "done"
+withdrawn = "dropped"
+
+[output]
+html = "out/overview.html"
+markdown = "design/STATUS-OVERVIEW.md"
+json = "out/overview.json"
+baseline = "design/baseline.txt"
+"""
+LETTERS = {"D": "A", "Q": "B", "R": "C", "I": "E"}
+TAG_WORDS = {"A": {"proposed": "draft", "approved": "ratified", "superseded by": "replaced by"},
+             "B": {"open": "raised", "settled by": "resolved by", "dropped": "withdrawn"},
+             "C": {"done": "finished", "todo": "planned"}}
+
+
+def variant(path, text):
+    """One file of FIXTURE as the project of VARIANT_TOML writes it: (new path, new text)."""
+    if path == "docs/README.md":
+        path = "design/INDEX.md"
+    elif path.startswith("docs/"):
+        path = "design/" + path[len("docs/"):]
+        path = re.sub(r"/design\.md$", "/design-notes.md", path)
+        path = re.sub(r"/implementation\.md$", "/impl.md", path)
+    text = re.sub(r"\b([A-Z]{2})-([DQRI])(\d+)", lambda m: "%s-%s%s" % (m.group(1), LETTERS[m.group(2)], m.group(3)), text)
+    text = re.sub(r"\b([a-z]{2})_d(\d+)_", r"\1_a\2_", text)  # test names carry the lower-cased decision letter
+
+    def tag(m):
+        words = TAG_WORDS[m.group(2)]
+        return m.group(1) + words.get(m.group(3), m.group(3))
+
+    text = re.sub(r"^(\s*- \*\*[A-Z]{2}-([ABC])\d+\*\* \*\()(proposed|approved|superseded by|open|settled by|dropped|done)",
+                  tag, text, flags=re.M)
+    text = text.replace("Status: done", "Status: finished").replace("Status: todo", "Status: to-do")
+    return path, text
+
+
+def build_variant(base):
+    for path, text in FIXTURE.items():
+        write(os.path.join(base, *variant(path, text)[0].split("/")), variant(path, text)[1])
+    write(os.path.join(base, "dq-design.toml"), VARIANT_TOML)
+    git(base, "init", "-q")
+    git(base, "add", "-A")
+    git(base, "commit", "-q", "-m", "fixture")
+    r = sh(base, PY, "-m", "dq_design", "--root", base, "--markdown", env=PKG_ENV)
+    assert r.returncode == 0, r.stderr
+    git(base, "add", "-A")
+    git(base, "commit", "-q", "-m", "status")
+
+
+def run_json(root, *args):
+    """Runs the tool in a copy of a fixture; returns (returncode, the JSON it wrote or None, stderr)."""
+    out = os.path.join(root, "..", "run.json")
+    if os.path.exists(out):
+        os.remove(out)
+    r = sh(root, PY, "-m", "dq_design", "--root", root, "-o", os.path.join(root, "..", "run.html"), "--json", out, *args,
+           env=PKG_ENV)
+    data = None
+    if os.path.exists(out):
+        with open(out, encoding="utf-8") as fh:
+            data = json.load(fh)
+    return r.returncode, data, r.stderr
+
+
+def counts(data):
+    return [data["root"]["counts"]] + [s["counts"] for l in data["layers"] for s in l["subsystems"]]
+
+
+CONFIG_ERRORS = [
+    ("", "schema = 1"),
+    ("schema = 2\n", "schema = 1"),
+    ("schema = 1\n[nope]\n", "unknown table [nope]"),
+    ("schema = 1\n[project]\ncolour = 1\n", "unknown key colour in [project]"),
+    ("schema = 1\n[project]\ndocs = 3\n", "must be a string"),
+    ("schema = 1\n[project]\nstale_days = true\n", "must be an integer"),
+    ("schema = 1\n[project]\nstale_days = 0\n", "at least 1"),
+    ("schema = 1\n[project]\ndocs = '/abs'\n", "relative to the project root"),
+    ("schema = 1\n[project]\ndocs = '../up'\n", "inside the project root"),
+    ("schema = 1\n[layout]\ndesign_file = 'a/b.md'\n", "plain name"),
+    ("schema = 1\n[ids]\ndecision = 'd'\n", "one capital letter"),
+    ("schema = 1\n[ids]\ndecision = 'Q'\n", "must differ"),
+    ("schema = 1\n[ids]\nprefix = '([A-Z]{2})'\n", "capturing groups"),
+    ("schema = 1\n[ids]\nprefix = '[A-Z'\n", "not a valid regex"),
+    ("schema = 1\n[status.nothing]\nx = 'y'\n", "unknown table [status.nothing]"),
+    ("schema = 1\n[status.decision]\nproposed = 'maybe'\n", "roles of a decision"),
+    ("schema = 1\n[status.decision]\n", "at least one status word"),
+    ("schema = 1\n[checks]\ndisable_kinds = ['made-up']\n", "not a finding kind"),
+    ("schema = 1\n[project\n", "dq-design.toml"),
+]
+# case of CASES -> the [checks] settings that turn its finding off
+CHECK_SWITCHES = [
+    ("coverage-missing", '[checks]\ndisable_kinds = ["coverage-missing"]\n'),
+    ("gap-untracked", "[checks]\nknown_gaps = false\n"),
+    ("approved-text-changed", "[checks]\napproval_guard = false\n"),
+    ("source-unknown-ref", "[checks]\nsource = false\n"),
+    ("manual-stub", "[checks]\nmanual = false\n"),
+    # the case adds a decision that no item covers, so that finding goes off too
+    ("id-gap", '[checks]\nlayout = false\ndisable_kinds = ["coverage-missing"]\n'),
+]
+
+
+class ConfigTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-config-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.variant = os.path.join(cls.tmp, "variant", "repo")
+        build_variant(cls.variant)
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    @classmethod
+    def copy(cls, root, edits=()):
+        cls.n += 1
+        top = os.path.join(cls.tmp, "case%d" % cls.n)
+        shutil.copytree(os.path.dirname(root), top)
+        out = os.path.join(top, "repo")
+        apply(out, edits)
+        return out
+
+    def test_the_defaults_are_the_agreed_ones(self):
+        r = sh(self.base, PY, "-m", "dq_design", "--root", self.base, "--show-config", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        shown = tomllib.loads(r.stdout)
+        self.assertEqual(shown.pop("schema"), 1)
+        self.assertEqual(shown, config.default_config().data)
+        self.assertEqual(shown["output"], {
+            "html": "target/design-overview.html", "markdown": "docs/STATUS.md",
+            "json": "target/design-overview.json", "baseline": "docs/design-baseline.txt"})
+        self.assertNotIn("pre-coding-checklist.md", shown["layout"]["top_level_ignore"])
+        self.assertEqual(shown["ids"], {"prefix": "[A-Z]{2,3}", "decision": "D", "question": "Q", "research": "R",
+                                        "implementation": "I"})
+        self.assertEqual(sorted(shown["status"]), ["decision", "implementation", "question", "research"])
+        self.assertEqual(shown["status"]["implementation"]["in progress"], "active")
+
+    def test_a_config_round_trips_through_show_config(self):
+        r = sh(self.variant, PY, "-m", "dq_design", "--root", self.variant, "--show-config", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        shown, written = tomllib.loads(r.stdout), tomllib.loads(VARIANT_TOML)
+        self.assertEqual(shown.pop("checks"), config.default_config().data["checks"])  # the file does not set [checks]
+        self.assertEqual(shown, written)
+
+    def test_a_bad_config_is_refused_with_a_message(self):
+        for text, expected in CONFIG_ERRORS:
+            root = self.copy(self.base)
+            write(os.path.join(root, "dq-design.toml"), text)
+            rc, _, _, _, err = run(root, "--strict")
+            self.assertEqual(rc, 2, "%r: %s" % (text, err))
+            self.assertIn(expected, err, text)
+            self.assertIn("error:", err)
+        root = self.copy(self.base)
+        rc, _, _, _, err = run(root, "--config", "nowhere.toml")
+        self.assertEqual(rc, 2)
+        self.assertIn("does not exist", err)
+
+    def test_every_finding_kind_is_known_to_the_config(self):
+        with open(os.path.join(SRC, "dq_design", "impl_checks.py"), encoding="utf-8") as fh:
+            src = fh.read()
+        emitted = set(re.findall(r'\(\(?"([a-z]+(?:-[a-z]+)+)"\s*,', src)) | {"evidence-missing-path",
+                                                                                "deliverable-missing-path", "status-stale"}
+        emitted -= {"newly-approved"}  # a notice, not a finding
+        self.assertEqual(sorted(emitted - set(config.ALL_KINDS)), [], "kinds the code reports that the config does not know")
+        tested = {k.split("#")[0] for k in CASES} | {"status-stale"}
+        self.assertEqual(sorted(set(config.ALL_KINDS) - tested), [], "kinds the config lists that no case breaks")
+
+    def test_the_settings_of_a_different_project_check_clean_and_count_the_same(self):
+        rc, data, err = run_json(self.variant, "--strict")
+        self.assertEqual(rc, 0, err)
+        self.assertEqual((data["problems"], data["checks"]), ([], []))
+        rc, base_data, err = run_json(self.base, "--strict")
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(counts(data), counts(base_data))
+        self.assertGreater(data["root"]["counts"]["d_approved"], 0)
+        self.assertGreater(data["root"]["counts"]["i_done"], 0)
+
+    def test_the_project_name_and_the_output_paths_come_from_the_config(self):
+        root = self.copy(self.variant)
+        r = sh(root, PY, "-m", "dq_design", "--root", root, "--strict", "--json", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(os.path.join(root, "out", "overview.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        self.assertIn("<h1>Acme design overview</h1>", page)
+        self.assertTrue(os.path.exists(os.path.join(root, "out", "overview.json")))
+        with open(os.path.join(root, "design", "STATUS-OVERVIEW.md"), encoding="utf-8") as fh:
+            self.assertIn("# Acme design status", fh.read())
+        r = sh(root, PY, "-m", "dq_design", "--root", root, "--update-baseline", "--allow-new", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(os.path.exists(os.path.join(root, "design", "baseline.txt")))
+        self.assertFalse(os.path.exists(os.path.join(root, "docs")))
+
+    def test_the_variant_needs_its_config(self):
+        root = self.copy(self.variant)
+        os.remove(os.path.join(root, "dq-design.toml"))
+        rc, _, _, _, err = run(root, "--strict")
+        self.assertEqual(rc, 1, err)
+        # Each setting counts: put the config back with one setting changed and the project no longer checks clean.
+        for old, new in [('decision = "A"', 'decision = "D"'), ('docs = "design"', 'docs = "docs"'),
+                         ('design_file = "design-notes.md"', 'design_file = "design.md"'),
+                         ('prefix = "[KP][XY]"', 'prefix = "[PQ][XY]"'),
+                         ('ratified = "approved"', 'endorsed = "approved"'),
+                         ('"to-do" = "todo"', 'todo = "todo"')]:
+            root = self.copy(self.variant)
+            write(os.path.join(root, "dq-design.toml"), VARIANT_TOML.replace(old, new))
+            rc, _, _, _, err = run(root, "--strict")
+            self.assertEqual(rc, 1, "%s -> %s: %s" % (old, new, err))
+
+    def test_a_group_or_a_kind_can_be_switched_off(self):
+        for name, toml in CHECK_SWITCHES:
+            root = self.copy(self.base, CASES[name])
+            rc, kinds, _, _, err = run(root, "--strict")
+            self.assertIn(name, kinds, "the case must fire without the switch: " + err)
+            write(os.path.join(root, "dq-design.toml"), "schema = 1\n\n" + toml)
+            rc, kinds, messages, _, err = run(root, "--strict")
+            self.assertEqual((rc, messages), (0, []), "%s: %s" % (name, err))
 
 
 if __name__ == "__main__":
