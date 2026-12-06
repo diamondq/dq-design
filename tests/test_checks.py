@@ -34,6 +34,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(os.path.dirname(HERE), "src")
+sys.path.insert(0, SRC)  # the fingerprint functions are tested directly, from this checkout
+from dq_design.build_overview import fingerprint, subjects  # noqa: E402
 PY = sys.executable
 # The package under test is run from this checkout, whatever is installed.
 PKG_ENV = {"PYTHONPATH": SRC}
@@ -450,6 +452,61 @@ class Checks(unittest.TestCase):
         self.assertIn("baseline-fixed", err)
         self.assertEqual(run(root, "--update-baseline")[0], 0, "shrinking never needs --allow-new")
         self.assertEqual(run(root, "--strict")[0], 0)
+
+    def test_the_baseline_has_a_format_line_and_survives_rewording(self):
+        root = self.copy(CASES["coverage-missing"])
+        base = os.path.join(root, "docs", "checks-baseline.txt")
+        self.assertEqual(run(root, "--update-baseline", "--allow-new")[0], 0)
+        with open(base, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertEqual(text.splitlines()[0], "# dq-design baseline format: 2")
+        self.assertIn("coverage-missing PX-D3 " + IMPL, text)
+        # A reworded message is the same finding: the entry matches on the kind and the subjects.
+        old = "coverage-missing PX-D3 " + IMPL
+        self.assertEqual(old, fingerprint("coverage-missing", "%s is not in the Coverage table of %s" % ("PX-D3", IMPL)))
+        self.assertEqual(old, fingerprint("coverage-missing", "the Coverage table of %s lacks a row for PX-D3" % IMPL))
+        self.assertEqual(old, fingerprint("coverage-missing", "%s:42: PX-D3 has no row (wording changed)" % IMPL))
+        self.assertNotEqual(old, fingerprint("coverage-missing", "the Coverage table of %s lacks PX-D4" % IMPL))
+        self.assertNotEqual(old, fingerprint("coverage-unknown", "%s is not in the Coverage table of %s" % ("PX-D3", IMPL)))
+
+    def test_every_finding_of_every_case_has_a_subject(self):
+        # A finding whose message names no id, test or path would be identified by its kind alone.
+        bare = []
+        for name, edits in CASES.items():
+            _, _, messages, _, err = run(self.copy(edits))
+            for m in messages:
+                kind, _, msg = m.partition(": ")
+                if not subjects(msg, kind):
+                    bare.append("%s: %r" % (name, m))
+        self.assertEqual(bare, [], "findings that name no id, test or path")
+
+    def test_a_format_1_baseline_still_matches_and_is_upgraded(self):
+        root = self.copy(CASES["coverage-missing"])
+        base = os.path.join(root, "docs", "checks-baseline.txt")
+        write(base, "# an old baseline\ncoverage-missing PX-D3 is not in the Coverage table of %s\n" % IMPL)
+        rc, _, _, _, err = run(root, "--strict")
+        self.assertEqual(rc, 0, err)
+        self.assertIn("notice[baseline-format]", err)
+        self.assertEqual(run(root, "--update-baseline")[0], 0, "an upgrade adds nothing, so it needs no --allow-new")
+        with open(base, encoding="utf-8") as fh:
+            self.assertIn("# dq-design baseline format: 2", fh.read())
+        rc, _, _, _, err = run(root, "--strict")
+        self.assertEqual(rc, 0, err)
+        self.assertNotIn("baseline-format", err)
+
+    def test_an_empty_headerless_baseline_gives_no_notice(self):
+        root = self.copy()
+        write(os.path.join(root, "docs", "checks-baseline.txt"), "# only comments\n")
+        rc, _, _, _, err = run(root, "--strict")
+        self.assertEqual(rc, 0, err)
+        self.assertNotIn("baseline-format", err)
+
+    def test_a_baseline_from_a_newer_format_is_refused(self):
+        root = self.copy()
+        write(os.path.join(root, "docs", "checks-baseline.txt"), "# dq-design baseline format: 99\n")
+        rc, _, _, _, err = run(root, "--strict")
+        self.assertEqual(rc, 2)
+        self.assertIn("format 99", err)
 
     def test_ephemeral_findings_are_never_baselined(self):
         root = self.copy(CASES["approved-text-changed"])

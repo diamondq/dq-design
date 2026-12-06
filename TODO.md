@@ -137,9 +137,21 @@ change plus the matching `checks-baseline.txt` update in healthly).
    `python docs/build-overview.py` (see step 5 of Phase A), which are a visible change and want their own step.
    Original text of the step: Replace the hard-coded "healthly" strings with a project-name setting (from `--root`'s
    folder name or config).
-2. **Fix the finding fingerprint and the baseline format early.** The ratchet fingerprints findings as kind plus message
-   text, so rewording a message makes every baselined finding look new. Make the fingerprint stable (kind plus stable
-   fields), add a version header to `checks-baseline.txt`, and say in release notes whenever a kind or message changes.
+2. DONE: **Fix the finding fingerprint and the baseline format early.** Baseline format 2: first line
+   `# dq-design baseline format: 2`; an entry is the kind plus the *subjects* of the message (item ids, decision-named test
+   functions, file paths without `:line`; `subjects()` in `build_overview.py`), computed from the message, so the 71
+   emit sites in `impl_checks.py` are untouched and no message changed. One kind needs an extra pattern
+   (`SUBJECT_EXTRA`: `layer-direction` names two bare prefixes); a test fails if any finding of any `CASES` entry names no
+   subject, so a new check must name an id, test or path (or get a `SUBJECT_EXTRA` entry). Known looseness: the free
+   text of a message is not part of the identity (two `gap-untracked` bullets of one item are told apart only by
+   count, and `id-gap` is just `id-gap KC-D`). A format-1 file (no format line) is still matched the old way, with
+   `notice[baseline-format]` when it has entries; `--update-baseline` upgrades it; a newer format is refused (exit 2).
+   `CHANGELOG.md` is started, with the rule that every release lists changed kinds and subjects. Golden: unchanged
+   (healthly's baseline is empty). Not done: structured findings (a `key` carried by each emit site) would be exact,
+   but touches all 71 sites; do it if the looseness bites. Original text of the step: The ratchet fingerprints findings
+   as kind plus message text, so rewording a message makes every baselined finding look new. Make the fingerprint stable
+   (kind plus stable fields), add a version header to `checks-baseline.txt`, and say in release notes whenever a kind or
+   message changes.
 3. **Config file `dq-design.toml`** (via `tomllib`, with `schema = 1`): docs dir, top-level files to ignore, names of
    `design.md` / `implementation.md` / `history/`, project name, ID grammar (prefix regex, kind letters), status vocabularies,
    implementation statuses, output paths, which optional checks are on. Defaults reproduce today's behaviour exactly.
