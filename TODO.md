@@ -251,7 +251,7 @@ change plus the matching `checks-baseline.txt` update in healthly).
 11. IN PROGRESS (uncommitted when written; tests pass): **CLI and packaging** (the original "step 8").
     Done: the commands `build`, `check`, `baseline update` and `init` (no command still means `build`, all old flags
     kept; `check` writes no page); `"format": 1` in the JSON; `.pre-commit-hooks.yaml`; `.github/workflows/test.yml`
-    (Linux and Windows, Python 3.11 and 3.13; written, not yet run on GitHub); the hint messages no longer name the old
+    (Linux and Windows, Python 3.11 and 3.13; green on GitHub for `5b94210`; its actions run on a deprecated Node 20, so bump `checkout` and `setup-python` when newer majors exist); the hint messages no longer name the old
     script. Not done: the golden CI job against a pinned healthly commit (CI needs access to healthly); the first release
     with semver (version bump, tag, dated `CHANGELOG.md`); a try of the hook with real `pre-commit`; the optional Maven
     step; the default `top_level_ignore` (step 10). Original list:
