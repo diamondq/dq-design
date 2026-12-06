@@ -94,7 +94,12 @@ renderers, the ratchet (fingerprint, partition, `--update-baseline`).
      --root <fixture>`) instead of copying the scripts under their old names. Same cases, same expectations.
    - Add the Apache 2.0 header to the source files (optional; confirm with the user).
    - Run the tests (wrap in a time limit); they must all pass.
-4. **Golden run.** Install editable into healthly's checks path or run via `python -m dq_design` with `--root C:\DQGitHub\healthly`
+4. DONE: **Golden run.** Both identical after normalising: healthly `cb3601e` (`snap/old` vs `snap/new`, 0 findings) and a
+   broken copy (`snap/brokenold` vs `snap/brokennew`: 3 problems and 9 findings of 8 kinds, including an approved-text
+   edit and a source test citing a missing decision; built by `dq-design-work\make_broken.py` into the scratch clone
+   `dq-design-work\broken-repo`, which has the old scripts in its `docs/`). Note for `snapshot.py`: put `--repo` and
+   `--allow-dirty` before the label, or argparse drops the first word of the command. The ratchet
+   (`--update-baseline`) is covered by the unit tests, not the golden run. Original text of the step: Install editable into healthly's checks path or run via `python -m dq_design` with `--root C:\DQGitHub\healthly`
    and `python snapshot.py new -- python -m dq_design`, then `python compare.py old new`. Must be identical. Because the
    baseline has zero findings, also add a golden case with deliberately broken docs (a copy of healthly's `docs/` with a few
    injected mistakes, or the `test_checks.py` fixtures) so finding messages and the ratchet are covered; compare old script
