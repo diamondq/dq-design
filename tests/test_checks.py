@@ -36,7 +36,7 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(os.path.dirname(HERE), "src")
 sys.path.insert(0, SRC)  # the fingerprint functions are tested directly, from this checkout
-from dq_design import config  # noqa: E402
+from dq_design import config, languages  # noqa: E402
 from dq_design.build_overview import fingerprint, subjects  # noqa: E402
 PY = sys.executable
 # The package under test is run from this checkout, whatever is installed.
@@ -668,6 +668,9 @@ CONFIG_ERRORS = [
     ("schema = 1\n[status.decision]\nproposed = 'maybe'\n", "roles of a decision"),
     ("schema = 1\n[status.decision]\n", "at least one status word"),
     ("schema = 1\n[checks]\ndisable_kinds = ['made-up']\n", "not a finding kind"),
+    ("schema = 1\n[source]\nlanguages = ['cobol']\n", "the adapters are"),
+    ("schema = 1\n[source]\nroots = ['/abs']\n", "relative to the project root"),
+    ("schema = 1\n[source]\nskip_dirs = ['a/b']\n", "plain folder names"),
     ("schema = 1\n[project\n", "dq-design.toml"),
 ]
 # case of CASES -> the [checks] settings that turn its finding off
@@ -724,7 +727,8 @@ class ConfigTests(unittest.TestCase):
         r = sh(self.variant, PY, "-m", "dq_design", "--root", self.variant, "--show-config", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         shown, written = tomllib.loads(r.stdout), tomllib.loads(VARIANT_TOML)
-        self.assertEqual(shown.pop("checks"), config.default_config().data["checks"])  # the file does not set [checks]
+        for table in ("checks", "source"):  # the file does not set these
+            self.assertEqual(shown.pop(table), config.default_config().data[table])
         self.assertEqual(shown, written)
 
     def test_a_bad_config_is_refused_with_a_message(self):
@@ -799,6 +803,104 @@ class ConfigTests(unittest.TestCase):
             write(os.path.join(root, "dq-design.toml"), "schema = 1\n\n" + toml)
             rc, kinds, messages, _, err = run(root, "--strict")
             self.assertEqual((rc, messages), (0, []), "%s: %s" % (name, err))
+
+
+JAVA_TESTS = """package acme;
+
+// PX-D1 is cited in a comment
+public class StartTest {
+    @Test
+    void px_d1_starts() {
+        run(1);
+    }
+
+    @Test
+    @Disabled
+    void px_d1_skipped() {}
+
+    @Test
+    @Disabled("flaky on CI")
+    void px_d1_skipped_with_reason() {}
+
+    @org.junit.jupiter.api.Test @Disabled()
+    public void px_d2_inline() {}
+
+    void px_d1_helper() {
+        return helper(2);
+    }
+
+    @ParameterizedTest
+    void px_d99_unknown(int x) {}
+}
+"""
+
+
+class LanguageTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-lang-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def copy(self, edits=(), toml=""):
+        type(self).n += 1
+        top = os.path.join(self.tmp, "case%d" % self.n)
+        shutil.copytree(os.path.dirname(self.base), top)
+        out = os.path.join(top, "repo")
+        apply(out, edits)
+        if toml:
+            write(os.path.join(out, "dq-design.toml"), "schema = 1\n\n" + toml)
+        return out
+
+    @staticmethod
+    def messages(root):
+        rc, _, msgs, problems, err = run(root, "--strict")
+        return rc, msgs + problems, err
+
+    def test_the_adapters_read_java_methods_and_annotations(self):
+        lang = languages.ADAPTERS["java"]
+        got = [(n, name, t, i) for n, name, t, i in lang.functions(JAVA_TESTS.split("\n"))]
+        self.assertEqual([g[1:] for g in got], [
+            ("px_d1_starts", True, False), ("px_d1_skipped", True, True), ("px_d1_skipped_with_reason", True, False),
+            ("px_d2_inline", True, True), ("px_d1_helper", False, False), ("px_d99_unknown", True, False)])
+
+    def test_python_comments_hold_no_function_and_every_def_is_a_test(self):
+        lang = languages.ADAPTERS["python"]
+        got = list(lang.functions(["# def not_here():", "def px_d1_a():", "    def helper():"]))
+        self.assertEqual([(g[1], g[2]) for g in got], [("px_d1_a", True), ("helper", True)])
+
+    def test_a_language_that_is_not_listed_is_not_scanned(self):
+        root = self.copy([("core/java/StartTest.java", None, JAVA_TESTS)])
+        self.assertEqual(self.messages(root)[:2], (0, []))
+
+    def test_java_tests_are_checked_when_the_language_is_listed(self):
+        root = self.copy([("core/java/StartTest.java", None, JAVA_TESTS)],
+                         '[source]\nlanguages = ["rust", "python", "wit", "java"]\n')
+        rc, msgs, err = self.messages(root)
+        self.assertEqual(rc, 1, err)
+        text = "\n".join(msgs)
+        self.assertIn("StartTest.java:12: the test px_d1_skipped is @Disabled with no reason; give one "
+                      '(@Disabled("why")) or run it', text)
+        self.assertIn("px_d2_inline is @Disabled with no reason", text)
+        self.assertNotIn("px_d1_skipped_with_reason", text)
+        self.assertIn("px_d1_helper is named after PX-D1 but has no test attribute", text)
+        self.assertIn("the function px_d99_unknown names PX-D99, which does not exist", text)
+
+    def test_the_source_roots_and_skipped_folders_come_from_the_config(self):
+        bad = ("src/lib/mod.rs", None, "// PX-D99\n")
+        root = self.copy([bad, ("core/target/x.rs", None, "// PX-D98\n")])
+        self.assertEqual(self.messages(root)[0], 0)  # src/ is not a root by default
+        root = self.copy([bad, ("src/vendor/x.rs", None, "// PX-D98\n")], '[source]\nroots = ["core", "src"]\n'
+                         'skip_dirs = ["vendor"]\n')
+        rc, msgs, err = self.messages(root)
+        self.assertEqual(rc, 1, err)
+        self.assertTrue(any("src/lib/mod.rs:1 names PX-D99" in m for m in msgs), msgs)
+        self.assertFalse(any("PX-D98" in m for m in msgs), msgs)
 
 
 if __name__ == "__main__":

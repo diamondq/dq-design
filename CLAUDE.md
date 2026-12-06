@@ -41,8 +41,8 @@ The executable is `python` (not `python3`). A git-ignored `.venv` with an editab
   and asserts on the findings. Includes false-positive cases; keep them. `ConfigTests` runs a second fixture
   (`build_variant`) rewritten to non-default settings, which must check clean.
 
-Still hard-coded to healthly: the README layout (layer headings, subsystem table, mermaid block), Rust/Python source
-scanning, the `manual/` folder, the approval-bypass variable name, and a few leftovers listed in `TODO.md`.
+Still hard-coded to healthly: the README layout (layer headings, subsystem table, mermaid block), the test-name rule
+(`DECISION_FN_RE`, step 5), the `manual/` folder, the approval-bypass variable name, and a few leftovers listed in `TODO.md`.
 
 ## Rules specific to this repo
 

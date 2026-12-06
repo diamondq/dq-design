@@ -26,6 +26,12 @@ minor version and is off by default.
   the HTML page is `target/design-overview.html` (was `target/docs-overview.html`), the JSON is
   `target/design-overview.json` (was `target/docs-overview.json`), the baseline is `docs/design-baseline.txt` (was
   `docs/checks-baseline.txt`), and `pre-coding-checklist.md` is no longer in the default list of files to skip.
+- Language adapters (the `languages` package, one module per language) for the source scan, and a `[source]` table: `roots` (default `core`, `tools`),
+  `skip_dirs` (default `target`, `node_modules`, `.git`) and `languages` (default `rust`, `python`, `wit`; `java` is new
+  and off by default: `@Test` methods, `@Disabled` / `@Ignore` with no reason). No finding kind changed. Two small
+  fixes: a `#` comment line in Python no longer counts as holding a test (it used to skip only `//` lines), and Rust
+  `fn` / Python `def` are no longer both looked for in every file. The `test-ignored` message names the language's own
+  spelling (`@Disabled("why")` for Java); the Rust message is unchanged.
 - A status word that a project writes differently is translated when read; messages still print the default word of a
   role (for example "superseded"), and a word as written when it is the one at fault.
 - No finding kind or message changed.

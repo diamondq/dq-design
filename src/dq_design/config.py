@@ -27,6 +27,8 @@ relative to the project root and use `/`; `docs`-relative ones are named as such
   [status.K]   one table per kind (decision, question, research, implementation): the status words a project writes, each
                mapped to the role it plays. A table you give replaces the default table of that kind. The roles are fixed
                (see STATUS_DEFAULTS); a role with no word can never be used.
+  [source]     roots (the folders, relative to the project root, scanned for code and tests), skip_dirs (folder names not
+               entered), languages (the adapters in the languages package: rust, python, wit, java)
   [output]     html, markdown, json, baseline
   [checks]     approval_guard, manual, source, known_gaps, layout (each a group of finding kinds, on by default), and
                disable_kinds (single finding kinds to turn off)
@@ -35,6 +37,8 @@ import json
 import os
 import re
 import tomllib
+
+from . import languages
 
 SCHEMA = 1
 CONFIG_NAME = "dq-design.toml"
@@ -95,6 +99,8 @@ DEFAULTS = {
     },
     "ids": {"prefix": "[A-Z]{2,3}", "decision": "D", "question": "Q", "research": "R", "implementation": "I"},
     "status": STATUS_DEFAULTS,
+    "source": {"roots": ["core", "tools"], "skip_dirs": ["target", "node_modules", ".git"],
+               "languages": ["rust", "python", "wit"]},
     "output": {
         "html": "target/design-overview.html",
         "markdown": "docs/STATUS.md",
@@ -176,6 +182,19 @@ def _validate(data):
         raise ConfigError("[ids] the letters of the four kinds must differ: %s" % ", ".join(letters))
     for key, value in out.items():
         _rel_path("[output] %s" % key, value)
+    src = data["source"]
+    for r in src["roots"]:
+        _rel_path("[source] roots entry", r)
+    for d in src["skip_dirs"]:
+        if not d or "/" in d or "\\" in d:
+            raise ConfigError("[source] skip_dirs entries must be plain folder names, not %r" % d)
+    for lang in src["languages"]:
+        if lang not in languages.ADAPTERS:
+            raise ConfigError("[source] languages names %r; the adapters are %s" % (lang, ", ".join(languages.ADAPTERS)))
+    try:
+        languages.by_extension(src["languages"])
+    except ValueError as e:
+        raise ConfigError("[source] languages: %s" % e)
     for kind, table in data["status"].items():
         if not table:
             raise ConfigError("[status.%s] must keep at least one status word" % kind)
@@ -195,6 +214,8 @@ def _merge(user, where):
     data = {t: (dict(v) if t != "status" else {k: dict(w) for k, w in v.items()}) for t, v in DEFAULTS.items()}
     data["layout"]["top_level_ignore"] = list(DEFAULTS["layout"]["top_level_ignore"])
     data["checks"]["disable_kinds"] = []
+    for key in ("roots", "skip_dirs", "languages"):
+        data["source"][key] = list(DEFAULTS["source"][key])
     for table, body in user.items():
         if table == "schema":
             continue
@@ -236,6 +257,10 @@ class Config:
     top_level_ignore = property(lambda self: list(self.data["layout"]["top_level_ignore"]))
     # [ids]
     prefix = property(lambda self: self.data["ids"]["prefix"])
+    # [source]
+    source_roots = property(lambda self: list(self.data["source"]["roots"]))
+    skip_dirs = property(lambda self: list(self.data["source"]["skip_dirs"]))
+    languages = property(lambda self: list(self.data["source"]["languages"]))
     # [output]
     html = property(lambda self: self.data["output"]["html"])
     markdown = property(lambda self: self.data["output"]["markdown"])

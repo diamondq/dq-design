@@ -174,7 +174,13 @@ change plus the matching `checks-baseline.txt` update in healthly).
    Original text of the step: docs dir, top-level files to ignore, names of
    `design.md` / `implementation.md` / `history/`, project name, ID grammar (prefix regex, kind letters), status vocabularies,
    implementation statuses, output paths, which optional checks are on. Defaults reproduce today's behaviour exactly.
-4. **Language adapters** for the source scan. An interface (extensions, find test functions, find ignored/skipped tests,
+4. DONE (uncommitted when written; tests pass, 28 of 28): the `languages` package has the adapters, one module each (Rust, Python, WIT, Java;
+   `functions()`, `comments`, `marker_tests`, the skip wording) and `[source]` in the config (`roots`, `skip_dirs`,
+   `languages`) feeds `scan_source`. Java proves the abstraction (`@Test`, `@Disabled` / `@Ignore`). Golden: broken copy
+   identical (`snap/brokenold` vs `snap/brokennew2`); healthly itself could not be re-taken (its HEAD is `e28bf8a` and it
+   has uncommitted edits). Two tiny deliberate fixes, in `CHANGELOG.md`. Not done: Python still treats every `def` as a
+   test (no naming rule or marker yet; a `[source]` option for it), and a JS/TS adapter (tests are strings, so it waits
+   for step 5). Original text: **Language adapters** for the source scan. An interface (extensions, find test functions, find ignored/skipped tests,
    decision-id naming rule), with a Rust adapter and a Python adapter that reproduce today's behaviour, then a third
    language (Java `@Test`/`@Disabled` or JS/TS `it(`/`test(`/`.skip`) to prove the abstraction. Source roots (now `core`,
    `tools`) and skipped folders (now `target`, `node_modules`, `.git`) become config. In Python, "every def is a test" is

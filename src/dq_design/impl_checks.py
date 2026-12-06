@@ -44,7 +44,7 @@ import os
 import re
 from collections import OrderedDict, defaultdict
 
-from . import config
+from . import config, languages
 
 FIELD_RE = re.compile(r"^- \*([A-Za-z ]+):\*\s*(.*)$")
 # A sentence that talks about replacement may cite a superseded decision (or a dropped or folded question).
@@ -234,53 +234,38 @@ def parse_impl(path, summary_re):
     return out
 
 
-SRC_EXT = (".rs", ".py", ".wit")
-FN_RE = re.compile(r"\b(?:fn|def)\s+([a-z][a-z0-9_]*)")
-BARE_IGNORE_RE = re.compile(r"#\[ignore(?:\s*=\s*\"\s*\")?\]")
-
-
 def scan_source(repo):
-    """Reads the sources under core/ and tools/ once (.rs, .py and the .wit comments). Returns
-      tests:        names of the functions that are tests (a Rust fn under a `test` attribute; every Python def);
+    """Reads the sources under the [source] roots once, with the language adapters of the languages package. Returns
+      tests:        names of the functions that are tests (what the adapter says: a Rust fn under a `test` attribute, a
+                    Java method under @Test, every Python def);
       refs:         (path, line, id, text, offset) of every decision/question/research/item id written anywhere in them;
-      decision_fns: (path, line, name, is_rust, is_test) of every function named after a decision (`pc_d5_...`);
-      ignored:      (path, line, name) of every Rust test with a bare #[ignore] (no reason)."""
+      decision_fns: (path, line, name, marker_tests, is_test) of every function named after a decision (`pc_d5_...`);
+      ignored:      (path, line, name, adapter) of every test skipped with no reason (#[ignore], @Disabled)."""
     out = {"tests": set(), "refs": [], "decision_fns": [], "ignored": []}
-    for top in ("core", "tools"):
+    adapters = languages.by_extension(CFG.languages)
+    for top in CFG.source_roots:
         for root, dirs, files in os.walk(os.path.join(repo, top)):
-            dirs[:] = [d for d in dirs if d not in ("target", "node_modules", ".git")]
+            dirs[:] = [d for d in dirs if d not in CFG.skip_dirs]
             for f in files:
-                if not f.endswith(SRC_EXT):
+                lang = adapters.get(os.path.splitext(f)[1])
+                if lang is None:
                     continue
                 full = os.path.join(root, f)
                 try:
                     lines = read(full)
                 except OSError:
                     continue
-                path, rust = os.path.relpath(full, repo).replace("\\", "/"), f.endswith(".rs")
+                path = os.path.relpath(full, repo).replace("\\", "/")
                 for n, line in enumerate(lines, 1):
                     for m in ID_RE.finditer(line):
                         out["refs"].append((path, n, "%s-%s%s" % m.groups(), line, m.start()))
-                    if f.endswith(".wit") or line.lstrip().startswith("//"):
-                        continue
-                    m = FN_RE.search(line)
-                    if not m:
-                        continue
-                    name, is_test, ignored = m.group(1), not rust, False
-                    if rust:
-                        attrs, j = [line[:m.start()]], n - 2
-                        while j >= 0 and lines[j].strip().startswith(("#[", "//")):
-                            if lines[j].strip().startswith("#["):
-                                attrs.append(lines[j])
-                            j -= 1
-                        is_test = any("test" in a for a in attrs)
-                        ignored = is_test and any(BARE_IGNORE_RE.search(a) for a in attrs)
+                for n, name, is_test, ignored in lang.functions(lines):
                     if is_test:
                         out["tests"].add(name)
                     if ignored:
-                        out["ignored"].append((path, n, name))
+                        out["ignored"].append((path, n, name, lang))
                     if DECISION_FN_RE.match(name):
-                        out["decision_fns"].append((path, n, name, rust, is_test))
+                        out["decision_fns"].append((path, n, name, lang.marker_tests, is_test))
     return out
 
 
@@ -894,9 +879,9 @@ def run(ctx):
         if rust and not is_test:
             adv("test-not-a-test", "%s:%d: %s is named after %s but has no test attribute, so it counts for nothing"
                 % (path, n, name, ident))
-    for path, n, name in src["ignored"]:
-        adv("test-ignored", "%s:%d: the test %s is #[ignore]d with no reason; give one (#[ignore = \"why\"]) or run it"
-            % (path, n, name))
+    for path, n, name, lang in src["ignored"]:
+        adv("test-ignored", "%s:%d: the test %s is %s with no reason; give one (%s) or run it"
+            % (path, n, name, lang.ignored_text, lang.ignore_fix))
 
     # A design that depends on a higher layer needs a dotted or two-way edge in the README diagram.
     diagram = ctx.get("diagram")
