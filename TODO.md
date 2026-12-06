@@ -128,7 +128,14 @@ renderers, the ratchet (fingerprint, partition, `--update-baseline`).
 Rough order. Each step ends with the package's tests green and `compare.py old new` identical (or a deliberate, documented
 change plus the matching `checks-baseline.txt` update in healthly).
 
-1. **Labels and project name.** Replace the hard-coded "healthly" strings with a project-name setting (from `--root`'s
+1. DONE: **Labels and project name.** `--name` (default: the name of the `--root` folder) replaces the hard-coded
+   "healthly" in the HTML title and heading, the Markdown title and the root row; HTML-escaped in the page. A config-file
+   setting comes with step 3. Golden: healthly's folder is named `healthly`, so its output is unchanged (`snap/v010`, the
+   installed v0.1.0 package, vs `snap/new`, both at healthly `9bb3f80`; `snap/old` is of `cb3601e` and no longer
+   comparable since healthly dropped the old scripts). The broken copy needs `--name healthly` because its folder is
+   `broken-repo` (`snap/brokenold` vs `snap/brokennew`). Not done, still open: the messages that name
+   `python docs/build-overview.py` (see step 5 of Phase A), which are a visible change and want their own step.
+   Original text of the step: Replace the hard-coded "healthly" strings with a project-name setting (from `--root`'s
    folder name or config).
 2. **Fix the finding fingerprint and the baseline format early.** The ratchet fingerprints findings as kind plus message
    text, so rewording a message makes every baselined finding look new. Make the fingerprint stable (kind plus stable

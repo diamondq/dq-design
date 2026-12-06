@@ -219,7 +219,7 @@ CASES = {
     "folder-unlisted": [("docs/platform/ghost/design.md", None, "# Ghost\n")],
     "id-gap": [(DES, "## Research", "- **PX-D5** *(proposed)* Another flag.\n\n## Research")],
     "line-endings": [(DES, "CRLF")],
-    "status-stale": [("docs/STATUS.md", "# healthly design status", "# healthly design status\n\nstale")],
+    "status-stale": [("docs/STATUS.md", "# repo design status", "# repo design status\n\nstale")],
     "layer-direction": [(KX_DES, "*Depends on:* nothing.", "*Depends on:* `PX`.")],
     "done-open-question": [(DES, "The service starts and says so.", "The service starts and says so, once PX-Q2 is answered.")],
     "source-unknown-ref": [("core/src/start.rs", "// PX-D1", "// PX-D1 and PX-D99")],
@@ -368,6 +368,24 @@ class Checks(unittest.TestCase):
     def test_clean_fixture_has_no_findings(self):
         rc, kinds, messages, problems, err = run(self.base, "--strict")
         self.assertEqual((rc, messages, problems), (0, [], []), err)
+
+    def test_project_name_defaults_to_the_root_folder_and_can_be_set(self):
+        status = os.path.join(self.base, "docs", "STATUS.md")
+        with open(status, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertIn("# repo design status", text)  # the fixture's root folder is named "repo"
+        self.assertIn("**All of repo**", text)
+        root = self.copy()
+        rc, _, _, _, err = run(root, "--name", "Acme <1>", "--markdown")
+        self.assertEqual(rc, 0, err)
+        with open(os.path.join(root, "docs", "STATUS.md"), encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertIn("# Acme <1> design status", text)
+        self.assertIn("**All of Acme <1>**", text)
+        with open(os.path.join(root, "..", "out.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        self.assertIn("<h1>Acme &lt;1&gt; design overview</h1>", page)
+        self.assertNotIn("healthly", page + text)
 
     def test_every_check_fires(self):
         specs = [(k, e) for k, e in CASES.items()] + [("problem:" + k, e) for k, e in PROBLEMS.items()]
