@@ -40,6 +40,9 @@ Kinds, grouped:
   more              done-open-question, layer-direction
   known gaps        gap-untracked, gap-target-unknown, gap-target-finished, gap-target-self (every Known gaps bullet ends
                     in [tracked: ID, ...] or [accepted: reason])
+  changes           change-summary, change-scope, change-unfinished, change-nothing-spawned, change-outcome,
+                    change-deferred-finished, change-folded (the change files of the [changes] folder; a change id that
+                    does not exist is a dangling-ref, and a gap in their numbers an id-gap)
 """
 import glob
 import os
@@ -102,6 +105,14 @@ def configure(cfg):
     PREFIX_RE = re.compile(r"\b%s\b" % P)
     ITEM_CANON = cfg.status_canon("implementation")
     DECISION_CANON = cfg.status_canon("decision")
+    # Changes: one file each in the [changes] folder, numbered for the whole project (P-C12).
+    global CHANGE_ID, CHANGE_RE, CHANGE_HEAD_RE, CHANGE_SUMMARY_RE, CHANGE_CANON
+    CHANGE_ID = r"%s-%s\d+" % (re.escape(cfg.project_prefix), cfg.letter("change"))
+    CHANGE_RE = re.compile(r"\b%s\b" % CHANGE_ID)
+    CHANGE_HEAD_RE = re.compile(r"^#\s+(%s)\b\s*(.*)$" % CHANGE_ID)
+    CHANGE_SUMMARY_RE = re.compile(r"^Summary:\s+(%s)\s+Status:\s+(%s)\b(.*?)\s+Scope:\s*(\S*)\s+Desc:\s*(.*)$"
+                                   % (CHANGE_ID, config.alt(cfg.status_words("change"))))
+    CHANGE_CANON = cfg.status_canon("change")
     global SOURCE_EXT, NOT_A_PATH
     SOURCE_EXT = tuple(cfg.evidence_ext)
     ignored = "".join("|(^|/)%s/" % re.escape(d) for d in cfg.evidence_ignore_dirs)
@@ -245,6 +256,48 @@ def parse_impl(path, summary_re):
         mm = re.search(r"\*?Manual:\*?\s*(.*)", "\n".join(body))
         it["manual"] = mm.group(1).strip().replace("`", "") if mm else None
     return out
+
+
+def change_files(docs):
+    """The change files: every .md directly in the [changes] folder of the docs, except a README.md."""
+    folder = os.path.join(docs, *CFG.changes_folder.split("/"))
+    return sorted(p for p in glob.glob(os.path.join(folder, "*.md")) if os.path.basename(p).lower() != "readme.md")
+
+
+def parse_change(path, repo):
+    """One change file: {id, title, file, line, n_summary, summary_first, summary_id, unreadable (Summary lines that do
+    not parse), status (the default word of its role, or None), detail (the tag text after the word), scope, desc,
+    spawned (ids), outcome}. The id is the one in the '# P-C12 Title' heading; None when there is no such heading."""
+    lines = read(path)
+    out = {"id": None, "title": "", "file": os.path.relpath(path, repo).replace("\\", "/"), "line": 1,
+           "n_summary": 0, "summary_first": False, "summary_id": None, "unreadable": [], "status": None,
+           "detail": "", "scope": "", "desc": "", "spawned": [], "outcome": ""}
+    start = 0
+    for n, line in enumerate(lines, 1):
+        h = CHANGE_HEAD_RE.match(line)
+        if h:
+            out["id"], out["title"], out["line"], start = h.group(1), h.group(2).strip(), n, n
+            break
+    body = lines[start:]
+    sums = [l for l in body if l.startswith("Summary:")]
+    first = next((l for l in body if l.strip()), "")
+    out["n_summary"], out["summary_first"] = len(sums), first.startswith("Summary:")
+    for s in sums:
+        m = CHANGE_SUMMARY_RE.match(s)
+        if not m:
+            out["unreadable"].append(s)
+        elif out["summary_id"] is None:
+            out["summary_id"], out["status"] = m.group(1), CHANGE_CANON[m.group(2)]
+            out["detail"], out["scope"], out["desc"] = m.group(3).strip(), m.group(4), m.group(5).strip()
+    f = item_fields(body)
+    spawned = f.get("spawned", "")
+    out["spawned"] = list(OrderedDict.fromkeys(expand(spawned) + CHANGE_RE.findall(spawned)))
+    out["outcome"] = f.get("outcome", "").strip()
+    return out
+
+
+def parse_changes(docs, repo):
+    return [parse_change(p, repo) for p in change_files(docs)]
 
 
 def scan_source(repo):
@@ -602,11 +655,61 @@ def run(ctx):
                 it["file"] = s["impl"]
                 items[it["id"]] = it
 
+    changes = OrderedDict()  # change id -> parsed change file (the first file wins; a duplicate is a problem)
+    for c in ctx.get("changes", []):
+        if c["id"] and c["id"] not in changes:
+            changes[c["id"]] = c
+
     def state(ident):
-        """'done'/'finished' words for any id: an item's status or a tag word; None when unknown."""
+        """'done'/'finished' words for any id: an item's or a change's status or a tag word; None when unknown."""
         if ident in items:
             return items[ident]["status"]
+        if ident in changes:
+            return changes[ident]["status"]
         return tags[ident]["word"] if ident in tags else None
+
+    def finished(ident):
+        return state(ident) in FINISHED or state(ident) in ("done", "dropped", "rejected")
+
+    # ------------------------------------------------------------------ changes
+    scopes = {"project"} | {l["letter"] for l in layers} | prefixes
+    for c in ctx.get("changes", []):
+        ident = c["id"] or "the change"
+        where = "%s:%d" % (c["file"], c["line"])
+        if c["id"] is None:
+            adv("change-summary", "%s has no '# %s-%s<n> Title' heading" % (c["file"], CFG.project_prefix,
+                                                                         CFG.letter("change")))
+            continue
+        if c["n_summary"] != 1:
+            adv("change-summary", "%s (%s) has %d Summary lines, not one" % (ident, where, c["n_summary"]))
+        elif not c["summary_first"]:
+            adv("change-summary", "%s (%s): the Summary line is not directly under the heading" % (ident, where))
+        elif c["summary_id"] and c["summary_id"] != c["id"]:
+            adv("change-summary", "%s (%s): the Summary line names %s" % (ident, where, c["summary_id"]))
+        if c["status"] is None:
+            continue  # an unreadable Summary line is a problem of the overview
+        if c["scope"] not in scopes:
+            adv("change-scope", "%s (%s) has the scope %r; it must be 'project', a layer letter or a subsystem prefix"
+                % (ident, where, c["scope"]))
+        refs = list(OrderedDict.fromkeys(expand(c["detail"]) + CHANGE_RE.findall(c["detail"])))
+        known = [r for r in c["spawned"] if state(r) is not None]
+        if c["status"] == "done":
+            for r in known:
+                if not finished(r):
+                    adv("change-unfinished", "%s (%s) is done but %s, which it spawned, is %s" % (ident, where, r, state(r)))
+        if c["status"] == "accepted" and not c["spawned"]:
+            adv("change-nothing-spawned", "%s (%s) is accepted but its Spawned line names nothing" % (ident, where))
+        if c["status"] in ("done", "rejected") and not re.sub(r"[\s`.*_]", "", c["outcome"]):
+            adv("change-outcome", "%s (%s) is %s with an empty Outcome line" % (ident, where, c["status"]))
+        if c["status"] == "deferred" and refs:
+            if all(state(r) is not None and finished(r) for r in refs):
+                adv("change-deferred-finished", "%s (%s) is deferred until %s, which is finished; decide it now"
+                    % (ident, where, ", ".join(refs)))
+        if c["status"] == "folded into":
+            into = CHANGE_RE.findall(c["detail"])
+            if len(into) != 1 or into[0] == c["id"] or len(refs) != 1:
+                adv("change-folded", "%s (%s) is folded into %s; name one other change" % (
+                    ident, where, c["detail"] or "nothing"))
 
     # ------------------------------------------------------------------ items
     tails = exact = None
@@ -840,10 +943,13 @@ def run(ctx):
                     "settled by it" if tags[d]["word"] == "approved" else "open or pointed at a live decision"))
 
     nonexistent_seen = set()
+    # A change file records what a change led to, so it may name an item that was superseded or closed since.
+    change_paths = {os.path.normcase(os.path.abspath(p)) for p in change_files(docs)}
     for path in sorted(glob.glob(os.path.join(docs, "**", "*.md"), recursive=True)):
         r = os.path.relpath(path, docs).replace("\\", "/")
         if r in ctx["top_level"] or "/%s/" % CFG.history_dir in "/" + r:
             continue
+        in_change = os.path.normcase(os.path.abspath(path)) in change_paths
         for n, line in enumerate(read(path), 1):
             dm = DEF_RE.match(line)
             defined = dm.group(1) if dm else None
@@ -858,13 +964,17 @@ def run(ctx):
                         nonexistent_seen.add((ident, rel(path)))
                         adv("dangling-ref", "%s names %s, which does not exist" % (where, ident))
                 elif ident in tags and tags[ident]["word"] in ("superseded by", "folded into", "dropped"):
-                    if HISTORY_WORDS.search(sentence_at(line, m.start())):
+                    if in_change or HISTORY_WORDS.search(sentence_at(line, m.start())):
                         continue
                     if tags[ident]["word"] == "superseded by":
                         adv("cites-superseded", "%s cites %s, which is superseded" % (where, ident))
                     else:
                         adv("cites-closed", "%s cites %s, which is %s; cite what replaced it" % (
                             where, ident, tags[ident]["word"]))
+            for m in CHANGE_RE.finditer(line):
+                if m.group(0) not in changes and (m.group(0), rel(path)) not in nonexistent_seen:
+                    nonexistent_seen.add((m.group(0), rel(path)))
+                    adv("dangling-ref", "%s:%d names %s, which does not exist" % (rel(path), n, m.group(0)))
 
     out.extend(manual_checks(items, repo))
 
@@ -938,6 +1048,8 @@ def run(ctx):
     for ident in list(seen) + list(items):
         m = ID_RE.match(ident)
         nums[(m.group(1), m.group(2))].add(int(m.group(3)))
+    for ident in changes:
+        nums[(CFG.project_prefix, CFG.letter("change"))].add(int(ident.rsplit(CFG.letter("change"), 1)[1]))
     for (p, k), ns in sorted(nums.items()):
         missing = [n for n in range(1, max(ns) + 1) if n not in ns]
         if missing:

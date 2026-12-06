@@ -41,6 +41,8 @@ It reads only the docs, never the code:
                             Files under history/ are ignored: nothing in them is counted or needs a tag (their
                             ids are only registered, so that live text citing one does not look dangling).
   * <folder>/implementation.md  the single-line "Summary:" of every item (dq-design docs/conventions.md).
+  * docs/changes/*.md       one change each (P-Cn, numbered for the whole project): a "# P-Cn Title" heading and a
+                            "Summary:" line with its status and scope (the project, a layer or a subsystem).
 
 Every decision, question and research item starts with one status tag right after its ID
 (the vocabulary is in dq-design docs/conventions.md, "Status tags"):
@@ -48,6 +50,8 @@ Every decision, question and research item starts with one status tag right afte
   question   *(open)*   *(open proposed by XX-Dn)*   *(deferred)*   *(deferred until XX-Rn)*   *(settled by XX-Dn, ...)*   *(folded into XX-Qn)*   *(dropped)*
   research   *(todo)*   *(deferred)*   *(deferred until XX-Dn)*   *(done: research/file.md)*
   impl item  the Status: field of its Summary line
+  change     the Status: field of its Summary line: open, accepted, deferred (until XX-Qn), done, rejected,
+             folded into P-Cn
   --baseline, --update-baseline, --allow-new
                    the ratchet. docs/design-baseline.txt lists the findings that existed when it was written. --strict
                    fails on a finding that is not listed (a new one) and on a listed one that is gone (remove it with
@@ -151,6 +155,7 @@ def configure(cfg):
     PL, dl = config.lower_regex(P), KD.lower()
     SUBJECT_RE = re.compile(
         r"\b%s-[%s%s%s%s]\d*\b" % (P, KD, KQ, KR, KI) +      # an item id, or a prefix and kind
+        r"|\b%s-%s\d*\b" % (re.escape(cfg.project_prefix), cfg.letter("change")) +  # a change id, or the change kind
         r"|\b%s_%s\d+_\w+" % (PL, dl) +                       # a test function named after a decision
         r"|[\w.{},/\\-]*[\w}]\.(?:md|rs|py|wit|txt|json|toml|yml|yaml)\b")  # a file path
     global LOCATION_RE
@@ -166,6 +171,7 @@ EDGE_RE = re.compile(r'^\s*(\w+)\s+(-\.\s+"([^"]*)"\s+\.->|-\.->|<-->)\s+(\w+)\s
 
 # The counters of one subsystem (and so of a layer and of the root, by addition).
 FIELDS = [
+    "c_open", "c_accepted", "c_done", "c_deferred", "c_rejected", "c_folded",
     "r_done", "r_todo", "r_deferred",
     "q_settled", "q_open", "q_deferred",
     "d_approved", "d_proposed", "d_deferred", "d_superseded",
@@ -173,8 +179,14 @@ FIELDS = [
 ]
 STATUS_FIELD = {"done": "i_done", "in progress": "i_active", "todo": "i_todo",
                 "blocked": "i_blocked", "dropped": "i_dropped"}
+# The counter of each change status (by the default word of its role).
+CHANGE_FIELD = {config.CANON_WORD["change"][role]: field for role, field in config.COUNTERS["change"].items()}
+# The fields counted for the scope of a row, where it differs from the row's total (see own counts in build()).
+CHANGE_FIELDS = [f for f in FIELDS if f.startswith("c_")]
 # What a blocker is waiting on a person for (as opposed to a subsystem or another item).
 WAITING_KINDS = ("open question", "proposed decision", "research todo")
+# The changes listed in the overview (the closed ones are only counted).
+LIVE_CHANGE = ("open", "accepted", "deferred")
 
 problems = []
 tags = {}         # item id -> its parsed status tag, for the reference checks
@@ -484,10 +496,34 @@ def build():
             if dated:
                 s["stale"]["oldest"] = min(dated)
     check_references(set(seen_design))
+    # Changes are counted at their scope: the project (the root row), a layer or a subsystem. A row's total holds its
+    # own changes and those of the rows under it; `own` holds only its own.
+    changes = impl_checks.parse_changes(DOCS, REPO)
+    root_own = zero()
+    layer_own = {l["letter"]: zero() for l in layers}
+    seen_change = {}
+    for c in changes:
+        for line in c["unreadable"]:
+            warn("%s: unreadable Summary line: %s" % (c["file"], line[:80]))
+        if c["id"] is None:
+            continue
+        if c["id"] in seen_change:
+            warn("%s is defined twice (%s and %s)" % (c["id"], seen_change[c["id"]], c["file"]))
+            c["duplicate"] = True
+            continue
+        seen_change[c["id"]] = c["file"]
+        if c["status"] is None:
+            continue
+        into = root_own if c["scope"] == "project" else layer_own.get(c["scope"]) or counts.get(c["scope"])
+        if into is not None:
+            into[CHANGE_FIELD[c["status"]]] += 1
     root = zero()
+    add(root, root_own)
     root_stale = {"last": None, "oldest": None}
     for layer in layers:
         layer["total"] = zero()
+        layer["own"] = layer_own[layer["letter"]]
+        add(layer["total"], layer["own"])
         layer["stale"] = {"last": None, "oldest": None}
         for s in layer["subsystems"]:
             s["c"] = counts[s["prefix"]]
@@ -504,13 +540,20 @@ def build():
     for g in diagram["groups"]:
         attach_counts(g, layer_totals, counts)
     blockers = rank_blockers(blocked, set(counts))
-    return {"layers": layers, "root": root, "root_stale": root_stale, "blocked": blocked,
-            "blockers": blockers, "diagram": diagram, "seen": seen_design}
+    change_files, changes = changes, [c for c in changes if c["id"] and not c.get("duplicate")]
+    for layer in layers:
+        for s in layer["subsystems"]:
+            s["changes"] = [c for c in changes if c["scope"] == s["prefix"]]
+    return {"layers": layers, "root": root, "root_own": root_own, "root_stale": root_stale, "blocked": blocked,
+            "blockers": blockers, "diagram": diagram, "seen": seen_design, "changes": changes,
+            "change_files": change_files}
 
 
 COLUMNS = [
-    ("Research", [("r_done", "done"), ("r_todo", "todo"), ("r_deferred", "deferred")]),
+    ("Changes", [("c_open", "open"), ("c_accepted", "accepted"), ("c_done", "done"), ("c_deferred", "deferred"),
+                 ("c_rejected", "rejected")]),
     ("Questions", [("q_settled", "settled"), ("q_open", "open"), ("q_deferred", "deferred")]),
+    ("Research", [("r_done", "done"), ("r_todo", "todo"), ("r_deferred", "deferred")]),
     ("Decisions", [("d_approved", "approved"), ("d_proposed", "proposed"), ("d_deferred", "deferred"),
                                   ("d_superseded", "superseded")]),
     ("Implementation", [("i_done", "done"), ("i_active", "active"), ("i_todo", "todo"),
@@ -519,7 +562,7 @@ COLUMNS = [
 N_COLS = 2 + sum(len(f) for _, f in COLUMNS) + 3
 # Which fields get a colour when non-zero (a zero cell is never highlighted). The three that wait on
 # a person get a light yellow background; a blocked implementation item gets red text.
-ATTENTION = {"q_open": "hl", "d_proposed": "hl", "r_todo": "hl", "i_blocked": "bad"}
+ATTENTION = {"c_open": "hl", "q_open": "hl", "d_proposed": "hl", "r_todo": "hl", "i_blocked": "bad"}
 
 CSS = """
 body{font:14px/1.45 system-ui,sans-serif;margin:2rem auto;max-width:78rem;padding:0 1rem;color:#1b1f24}
@@ -533,6 +576,8 @@ th.grp.g1{background:#dbe7f5;border-bottom-color:#4a7bb5}
 th.grp.g2{background:#e0f0e3;border-bottom-color:#4a9a5c}
 th.grp.g3{background:#f6ead6;border-bottom-color:#b9822f}
 th.grp.g4{background:#ece0f3;border-bottom-color:#8a5aa8}
+th.grp.g5{background:#f3e3e3;border-bottom-color:#a85a5a}
+.own{color:#59636e;font-weight:400}
 td.g,th.g{border-left:2px solid #8c959f}
 td.c,th.c{text-align:center}tr.root td{font-weight:700;background:#eef2f6;border-top:2px solid #59636e}
 tr.layer td{font-weight:600;background:#f6f8fa}
@@ -560,17 +605,25 @@ table.rank td.l,table.rank th.l{text-align:left;white-space:normal}
 """
 
 
-def cell(field, value, first, toggle=None):
+def own_text(field, own):
+    """' (n)' after the total of a change column of a layer or the root row, when the row's own scope has any."""
+    return " (%d)" % own[field] if own is not None and field in CHANGE_FIELDS and own[field] else ""
+
+
+def cell(field, value, first, toggle=None, own=None):
     cls = ["c", "g"] if first else ["c"]
     if value == 0:
         cls.append("z")
         return '<td class="%s">&middot;</td>' % " ".join(cls)
     if field in ATTENTION:
         cls.append(ATTENTION[field])
+    extra = own_text(field, own)
+    if extra:
+        extra = '<span class="own" title="scoped to this row itself">%s</span>' % extra
     if toggle and field in toggle:  # `toggle` maps a field to the id of the detail row its number opens
-        return '<td class="%s"><a class="tog" href="#" data-t="%s" title="show the items">%d</a></td>' % (
-            " ".join(cls), toggle[field], value)
-    return '<td class="%s">%d</td>' % (" ".join(cls), value)
+        return '<td class="%s"><a class="tog" href="#" data-t="%s" title="show the items">%d</a>%s</td>' % (
+            " ".join(cls), toggle[field], value, extra)
+    return '<td class="%s">%d%s</td>' % (" ".join(cls), value, extra)
 
 
 def percent(c):
@@ -609,11 +662,11 @@ def stale_cells(stale, stale_days):
     return last + oldest
 
 
-def row(cls, label_html, prefix_html, c, stale, stale_days, toggle=None):
+def row(cls, label_html, prefix_html, c, stale, stale_days, toggle=None, own=None):
     out = ['<tr class="%s"><td class="name">%s</td><td>%s</td>' % (cls, label_html, prefix_html)]
     for _, fields in COLUMNS:
         for i, (f, _) in enumerate(fields):
-            out.append(cell(f, c[f], i == 0, toggle))
+            out.append(cell(f, c[f], i == 0, toggle, own))
     out.append(progress(c))
     out.append(stale_cells(stale, stale_days))
     out.append("</tr>")
@@ -727,10 +780,11 @@ def render_html(model, out_path, stale_days):
         for i, (_, label) in enumerate(fields):
             h.append('<th class="c g">%s</th>' % label if i == 0 else '<th class="c">%s</th>' % label)
     h.append("</tr></thead><tbody>")
-    h.append(row("root", "All of " + html.escape(NAME), "", model["root"], model["root_stale"], stale_days))
+    h.append(row("root", "All of " + html.escape(NAME), "", model["root"], model["root_stale"], stale_days,
+                 own=model["root_own"]))
     for layer in layers:
         h.append(row("layer", "%s: %s" % (layer["letter"], html.escape(layer["name"])), "",
-                     layer["total"], layer["stale"], stale_days))
+                     layer["total"], layer["stale"], stale_days, own=layer["own"]))
         for s in layer["subsystems"]:
             name = link(s["design"], s["name"], out_dir) if s["design"] else html.escape(s["name"])
             if s["impl"]:
@@ -738,6 +792,10 @@ def render_html(model, out_path, stale_days):
                     os.path.relpath(os.path.join(REPO, s["impl"]), out_dir).replace("\\", "/"))
             cls = "sub" if s["impl"] else "sub notstarted"
             details = OrderedDict()  # field -> list items (html)
+            opened = [c for c in s["changes"] if c["status"] == "open"]
+            if opened:
+                details["c_open"] = ['<li><code>%s</code> %s &mdash; %s</li>' % (
+                    c["id"], link(c["file"], c["title"] or c["id"], out_dir), html.escape(c["desc"])) for c in opened]
             if s["blocked"]:
                 details["i_blocked"] = [
                     "<li><code>%s</code> waits on %s &mdash; %s</li>" % (
@@ -757,7 +815,9 @@ def render_html(model, out_path, stale_days):
                 h.append('<tr class="detail" id="%s" hidden><td colspan="%d"><ul>%s</ul></td></tr>'
                          % (toggle[f], N_COLS, "".join(lis)))
     h.append("</tbody></table>")
-    h.append('<div class="leg">Yellow cell = work waiting on a person (research todo, question open, '
+    h.append('<div class="leg">A change counts in the row of its scope and in every row above it; in a layer or the '
+             "top row, (n) is how many of them are scoped to that row itself. "
+             "Yellow cell = work waiting on a person (change open, research todo, question open, "
              "decision proposed; only shown when above zero). Red = blocked implementation item. Click any of "
              "these numbers to list the items (for a blocked one, what it waits on). &middot; = zero. &ldquo;Implemented&rdquo; is done / "
              "(done + active + todo + blocked), dropped items excluded. A subsystem with no "
@@ -766,6 +826,21 @@ def render_html(model, out_path, stale_days):
              "waiting&rdquo; is the oldest open question, proposed decision or research todo, dated by the "
              "commit that last changed the line that names it (so rewording a line restarts its clock). "
              "Amber when older than %d days.</div>" % stale_days)
+
+    live = [c for c in model["changes"] if c["status"] in LIVE_CHANGE]
+    h.append("<h2>Changes: open, accepted and deferred</h2>")
+    if not live:
+        h.append('<div class="mute">No change is open, accepted or deferred.</div>')
+    else:
+        h.append('<table class="rank"><thead><tr><th class="l">Change</th><th class="l">Status</th>'
+                 '<th class="l">Scope</th><th class="l">Spawned</th><th class="l">Description</th></tr></thead><tbody>')
+        for c in live:
+            h.append('<tr><td class="l"><code>%s</code> %s</td><td class="l">%s</td><td class="l">%s</td>'
+                     '<td class="l">%s</td><td class="l">%s</td></tr>' % (
+                         c["id"], link(c["file"], c["title"] or c["id"], out_dir),
+                         html.escape((c["status"] + " " + c["detail"]).strip()), html.escape(c["scope"]),
+                         html.escape(", ".join(c["spawned"])), html.escape(c["desc"])))
+        h.append("</tbody></table>")
 
     waiting = [b for b in model["blockers"] if b["waiting"]]
     other = [b for b in model["blockers"] if not b["waiting"]]
@@ -808,8 +883,8 @@ def md_link(href, text, out_dir):
     return "[%s](%s)" % (text, os.path.relpath(os.path.join(REPO, href), out_dir).replace("\\", "/"))
 
 
-def md_nums(c):
-    return ["·" if c[f] == 0 else str(c[f]) for _, fields in COLUMNS for f, _ in fields]
+def md_nums(c, own=None):
+    return ["·" if c[f] == 0 else str(c[f]) + own_text(f, own) for _, fields in COLUMNS for f, _ in fields]
 
 
 def md_stale(stale, stale_days):
@@ -819,9 +894,9 @@ def md_stale(stale, stale_days):
     return [last, oldest]
 
 
-def md_row(label, prefix, c, stale, stale_days):
+def md_row(label, prefix, c, stale, stale_days, own=None):
     pct = percent(c)
-    cells = [label, prefix] + md_nums(c) + ["no items" if pct is None else "%.0f%%" % pct] + md_stale(stale, stale_days)
+    cells = [label, prefix] + md_nums(c, own) +["no items" if pct is None else "%.0f%%" % pct] + md_stale(stale, stale_days)
     return "| " + " | ".join(cells) + " |"
 
 
@@ -840,24 +915,36 @@ def md_rank(blockers, empty):
 def render_markdown(model, out_path, stale_days):
     layers, prefixes = model["layers"], {s["prefix"] for l in model["layers"] for s in l["subsystems"]}
     out_dir = os.path.dirname(os.path.abspath(out_path))
-    short = ["R done", "R todo", "R deferred", "Q settled", "Q open", "Q deferred", "D approved", "D proposed", "D deferred", "D superseded",
-             "I done", "I active", "I todo", "I blocked", "I dropped"]
+    short = ["%s %s" % (title[0], label) for title, fields in COLUMNS for _, label in fields]
     o = ["# %s design status" % NAME, "",
          "Generated by `python -m dq_design` from the docs on %s. Do not edit by hand." % time.strftime("%Y-%m-%d"),
-         "", "R = research, Q = questions, D = decisions, I = implementation items. "
-         "Implemented = done / (done + active + todo + blocked).", "",
+         "", "C = changes, Q = questions, R = research, D = decisions, I = implementation items. "
+         "Implemented = done / (done + active + todo + blocked). A change counts in the row of its scope and in every "
+         "row above it; in a layer or the top row, (n) is how many are scoped to that row itself.", "",
          "| Layer / subsystem | Prefix | " + " | ".join(short) + " | Implemented | Last change | Oldest waiting |",
          "|---|---|" + "---:|" * (len(short) + 1) + "---|---|"]
-    o.append(md_row("**All of %s**" % NAME, "", model["root"], model["root_stale"], stale_days))
+    o.append(md_row("**All of %s**" % NAME, "", model["root"], model["root_stale"], stale_days, model["root_own"]))
     for layer in layers:
         o.append(md_row("**%s: %s**" % (layer["letter"], layer["name"]), "", layer["total"], layer["stale"],
-                        stale_days))
+                        stale_days, layer["own"]))
         for s in layer["subsystems"]:
             name = md_link(s["design"], s["name"], out_dir) if s["design"] else s["name"]
             if s["impl"]:
                 name += " ([impl](%s))" % os.path.relpath(os.path.join(REPO, s["impl"]), out_dir).replace("\\", "/")
             o.append(md_row("&nbsp;&nbsp;" + name, "`%s-`" % s["prefix"], s["c"], s["stale"], stale_days))
-    o += ["", "## Blocked items", ""]
+    o += ["", "## Changes: open, accepted and deferred", ""]
+    live = [c for c in model["changes"] if c["status"] in LIVE_CHANGE]
+    if not live:
+        o += ["No change is open, accepted or deferred.", ""]
+    else:
+        o += ["| Change | Status | Scope | Spawned | Description |", "|---|---|---|---|---|"]
+        for c in live:
+            o.append("| %s | %s | %s | %s | %s |" % (
+                md_link(c["file"], "%s %s" % (c["id"], c["title"]), out_dir), (c["status"] + " " + c["detail"]).strip(),
+                c["scope"], ", ".join("`%s`" % i for i in c["spawned"]),
+                html.escape(c["desc"], quote=False).replace("|", "\\|")))
+        o.append("")
+    o += ["## Blocked items", ""]
     any_blocked = False
     for layer in layers:
         for s in layer["subsystems"]:
@@ -933,6 +1020,11 @@ def counts_json(c):
     return d
 
 
+def own_json(own):
+    """The change counters of the changes scoped to a layer or the project itself (counts holds the roll-up)."""
+    return OrderedDict((f, own[f]) for f in CHANGE_FIELDS)
+
+
 # The JSON output's format. A reader checks it; a change that removes or renames a key or changes what a value means
 # raises it, an added key does not (readers ignore keys they do not know).
 JSON_FORMAT = 1
@@ -952,12 +1044,16 @@ def render_json(model, checks=()):
                          "design": s["design"], "implementation": s["impl"], "counts": counts_json(s["c"]),
                          "blocked": s["blocked"], **stale_json(s["stale"])})
         layers.append({"letter": layer["letter"], "name": layer["name"], "counts": counts_json(layer["total"]),
-                       **stale_json(layer["stale"]), "subsystems": subs})
+                       "own_changes": own_json(layer["own"]), **stale_json(layer["stale"]), "subsystems": subs})
     return json.dumps({
         "format": JSON_FORMAT,
         "generated": time.strftime("%Y-%m-%d"),
-        "root": {"counts": counts_json(model["root"]), **stale_json(model["root_stale"])},
+        "root": {"counts": counts_json(model["root"]), "own_changes": own_json(model["root_own"]),
+                 **stale_json(model["root_stale"])},
         "layers": layers,
+        "changes": [{"id": c["id"], "title": c["title"], "file": c["file"], "status": c["status"],
+                     "detail": c["detail"], "scope": c["scope"], "spawned": c["spawned"], "description": c["desc"]}
+                    for c in model["changes"]],
         "blockers": model["blockers"],
         "diagram": {"boxes": [box(g) for g in model["diagram"]["groups"]], "edges": model["diagram"]["edges"]},
         "problems": problems,
@@ -1222,7 +1318,7 @@ def main(argv=None):
     findings = impl_checks.run({
         "layers": model["layers"], "tags": tags, "seen": model["seen"], "summary_re": SUMMARY_RE,
         "docs": DOCS, "repo": REPO, "top_level": TOP_LEVEL,
-        "diagram": model["diagram"]})
+        "diagram": model["diagram"], "changes": model["change_files"]})
     written = args.markdown and os.path.abspath(args.markdown) == os.path.abspath(status_path)
     if not written and impl_checks.status_stale(status_path, render_markdown(model, status_path, args.stale_days)):
         findings.append(("status-stale", "%s is out of date; run python -m dq_design build --markdown" % cfg.markdown))

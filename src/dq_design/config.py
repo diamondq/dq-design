@@ -30,10 +30,13 @@ relative to the project root and use `/`; `docs`-relative ones are named as such
                <!-- covers: ID, ID -->), stub_marker (a page that carries it is a stub), ignore_files (page names that are
                not pages). The whole group of checks is switched by [checks] manual.
   [ids]        prefix (a regex without groups for the subsystem prefix), decision / question / research / implementation
-               (the letter of each kind of id: PC-D5 is decision 5 of subsystem PC)
-  [status.K]   one table per kind (decision, question, research, implementation): the status words a project writes, each
-               mapped to the role it plays. A table you give replaces the default table of that kind. The roles are fixed
-               (see STATUS_DEFAULTS); a role with no word can never be used.
+               (the letter of each kind of id: PC-D5 is decision 5 of subsystem PC), project_prefix and change (a change
+               is numbered for the whole project: P-C12 is change 12; the project prefix is capitals that the subsystem
+               prefix regex does not match)
+  [changes]    folder (the change files, relative to the docs folder; one file per change)
+  [status.K]   one table per kind (decision, question, research, implementation, change): the status words a project
+               writes, each mapped to the role it plays. A table you give replaces the default table of that kind. The
+               roles are fixed (see STATUS_DEFAULTS); a role with no word can never be used.
   [source]     roots (the folders, relative to the project root, scanned for code and tests), skip_dirs (folder names not
                entered), languages (the adapters in the languages package: rust, python, wit, java), test_name (a regex,
                matched at the start of a function name, with the named groups `prefix` and `number`, that says which
@@ -43,7 +46,7 @@ relative to the project root and use `/`; `docs`-relative ones are named as such
                Deliverables, and `name.ext:12` positions are stripped from messages), ignore_dirs (folder names whose
                paths are not checked, e.g. build output that git ignores)
   [output]     html, markdown, json, baseline
-  [checks]     approval_guard, manual, source, known_gaps, layout (each a group of finding kinds, on by default),
+  [checks]     approval_guard, manual, source, known_gaps, layout, changes (each a group of finding kinds, on by default),
                no_code_reason (a 'none' row of the Coverage table must say "no code: <reason>"; off by default), and
                disable_kinds (single finding kinds to turn off)
 """
@@ -56,7 +59,8 @@ from . import languages
 
 SCHEMA = 1
 CONFIG_NAME = "dq-design.toml"
-KINDS = ("decision", "question", "research", "implementation")
+KINDS = ("decision", "question", "research", "implementation")  # the kinds of a subsystem's ids
+STATUS_KINDS = KINDS + ("change",)  # every kind with a status table; a change is numbered for the whole project
 
 # The status words of the default vocabulary and the role each plays. The roles are what the checks understand; a project
 # may spell them differently ([status.K]) but cannot add a role.
@@ -67,6 +71,8 @@ STATUS_DEFAULTS = {
     "research": {"todo": "todo", "deferred": "deferred", "done": "done"},
     "implementation": {"todo": "todo", "blocked": "blocked", "in progress": "active", "done": "done",
                        "dropped": "dropped"},
+    "change": {"open": "open", "accepted": "accepted", "deferred": "deferred", "done": "done", "rejected": "rejected",
+               "folded into": "folded"},
 }
 # The counter each role adds to (see FIELDS in build_overview.py).
 COUNTERS = {
@@ -77,6 +83,8 @@ COUNTERS = {
     "research": {"todo": "r_todo", "deferred": "r_deferred", "done": "r_done"},
     "implementation": {"todo": "i_todo", "blocked": "i_blocked", "active": "i_active", "done": "i_done",
                        "dropped": "i_dropped"},
+    "change": {"open": "c_open", "accepted": "c_accepted", "deferred": "c_deferred", "done": "c_done",
+               "rejected": "c_rejected", "folded": "c_folded"},
 }
 # The checks and the code refer to a status by the default word of its role; a project's word is translated at the edge.
 CANON_WORD = {k: {role: word for word, role in table.items()} for k, table in STATUS_DEFAULTS.items()}
@@ -91,6 +99,8 @@ CHECK_GROUPS = {
     "known_gaps": ["gap-untracked", "gap-target-unknown", "gap-target-finished", "gap-target-self"],
     "layout": ["folder-unlisted", "id-gap", "line-endings", "status-stale"],
     "no_code_reason": ["coverage-none-reason"],
+    "changes": ["change-summary", "change-scope", "change-unfinished", "change-nothing-spawned", "change-outcome",
+                "change-deferred-finished", "change-folded"],
 }
 OTHER_KINDS = [
     "coverage-missing", "coverage-unknown", "coverage-unknown-item", "coverage-row", "coverage-mismatch",
@@ -117,7 +127,9 @@ DEFAULTS = {
     "approval": {"bypass_env": "DQ_DESIGN_ALLOW_APPROVED_EDIT"},
     "manual": {"folder": "manual", "covers_keyword": "covers", "stub_marker": "<!-- stub -->",
                "ignore_files": ["README.md", "SUMMARY.md"]},
-    "ids": {"prefix": "[A-Z]{2,3}", "decision": "D", "question": "Q", "research": "R", "implementation": "I"},
+    "ids": {"prefix": "[A-Z]{2,3}", "decision": "D", "question": "Q", "research": "R", "implementation": "I",
+            "project_prefix": "P", "change": "C"},
+    "changes": {"folder": "changes"},
     "status": STATUS_DEFAULTS,
     "source": {"roots": ["core", "tools"], "skip_dirs": ["target", "node_modules", ".git"],
                "languages": ["rust", "python", "wit"], "test_name": ""},
@@ -129,7 +141,7 @@ DEFAULTS = {
         "baseline": "docs/design-baseline.txt",
     },
     "checks": {"approval_guard": True, "manual": True, "source": True, "known_gaps": True, "layout": True,
-               "no_code_reason": False, "disable_kinds": []},
+               "changes": True, "no_code_reason": False, "disable_kinds": []},
 }
 
 
@@ -215,6 +227,15 @@ def _validate(data):
             raise ConfigError("[ids] %s must be one capital letter, not %r" % (k, ids[k]))
     if len(set(letters)) != len(letters):
         raise ConfigError("[ids] the letters of the four kinds must differ: %s" % ", ".join(letters))
+    # A change id has the project prefix, which no subsystem prefix can be, so its letter may equal another kind's.
+    if not re.fullmatch(r"[A-Z]", ids["change"]):
+        raise ConfigError("[ids] change must be one capital letter, not %r" % ids["change"])
+    if not re.fullmatch(r"[A-Z]+", ids["project_prefix"]):
+        raise ConfigError("[ids] project_prefix must be capital letters, not %r" % ids["project_prefix"])
+    if rx.fullmatch(ids["project_prefix"]):
+        raise ConfigError("[ids] project_prefix %r could be a subsystem prefix (it matches [ids] prefix)"
+                          % ids["project_prefix"])
+    _rel_path("[changes] folder", data["changes"]["folder"])
     for key, value in out.items():
         _rel_path("[output] %s" % key, value)
     src = data["source"]
@@ -278,8 +299,9 @@ def _merge(user, where):
             raise ConfigError("%s: [%s] must be a table" % (where, table))
         if table == "status":
             for kind, words in body.items():
-                if kind not in KINDS:
-                    raise ConfigError("%s: unknown table [status.%s]; the kinds are %s" % (where, kind, ", ".join(KINDS)))
+                if kind not in STATUS_KINDS:
+                    raise ConfigError("%s: unknown table [status.%s]; the kinds are %s"
+                                      % (where, kind, ", ".join(STATUS_KINDS)))
                 if not isinstance(words, dict) or not all(isinstance(r, str) for r in words.values()):
                     raise ConfigError("%s: [status.%s] must map each status word to a role (a string)" % (where, kind))
                 data["status"][kind] = dict(words)  # replaces the default table of the kind
@@ -318,6 +340,9 @@ class Config:
     manual_ignore_files = property(lambda self: list(self.data["manual"]["ignore_files"]))
     # [ids]
     prefix = property(lambda self: self.data["ids"]["prefix"])
+    project_prefix = property(lambda self: self.data["ids"]["project_prefix"])
+    # [changes]
+    changes_folder = property(lambda self: self.data["changes"]["folder"])
     # [source]
     source_roots = property(lambda self: list(self.data["source"]["roots"]))
     skip_dirs = property(lambda self: list(self.data["source"]["skip_dirs"]))

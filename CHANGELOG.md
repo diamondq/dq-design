@@ -5,6 +5,24 @@ test names and paths it names) changed, because those can change what a project'
 reworded message that keeps its kind and subjects needs no baseline change, as of baseline format 2. A new check is a
 minor version and is off by default.
 
+## Unreleased
+
+- **Changes**, a fifth kind of item (`docs/conventions.md`, "Changes"): a request the design answers (an idea now, a
+  tracker ticket later), one file each in `docs/changes/`, numbered for the whole project (`P-C12`), with a status and a
+  scope (the project, a layer or a subsystem). New settings: `[ids] project_prefix` and `change`, `[changes] folder`,
+  `[status.change]`, `[checks] changes`.
+- New finding kinds, in the group `[checks] changes`: `change-summary`, `change-scope`, `change-unfinished`,
+  `change-nothing-spawned`, `change-outcome`, `change-deferred-finished`, `change-folded`. **On by default**, an exception
+  to the rule above: they can only fire on files in the changes folder, which no project had before. `dangling-ref` and
+  `id-gap` now also report change ids (subject `P-C12`, and `P-C` for a gap); only a project that already cites such ids
+  sees new findings.
+- The overview: a Changes super column comes first, and the order is now Changes, Questions, Research, Decisions,
+  Implementation (Research and Questions swapped). A layer row and the top row show `total (own)` in the Changes
+  columns. A list of the open, accepted and deferred changes follows the table. **`STATUS.md` must be regenerated**
+  (`dq-design build --markdown`) after upgrading, or `status-stale` fires.
+- The JSON output (still format 1, keys only added): the `c_*` counters in every `counts`, `own_changes` on the root and
+  each layer, and a top-level `changes` list.
+
 ## 0.2.0 (2026-12-06)
 
 **Upgrading from 0.1.0.** Some defaults no longer carry healthly's values. A project that relied on them sets them in

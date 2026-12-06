@@ -2,7 +2,8 @@
 
 Manages a project's design. Builds a status overview (HTML, Markdown, JSON) of a design-docs tree and runs
 consistency checks over it: every decision, question and research item has a status tag, implementation items have
-`Summary:` lines, ids cited in code and tests exist, and so on. Standard library only, Python 3.11 or later.
+`Summary:` lines, ids cited in code and tests exist, and so on. Changes (ideas and requests, one file each) record why
+the design work exists and what it led to. Standard library only, Python 3.11 or later.
 
 Copyright 2026 DiamondQ Consulting Inc. Licensed under the Apache License, Version 2.0 (see `LICENSE`).
 
@@ -25,17 +26,18 @@ As a hook for the pre-commit framework (not yet tried): see the comment at the t
 ## Documentation
 
 - `docs/conventions.md`: what the tool checks: items and ids, status tags, the implementation file and its `Summary:`
-  line, manual pages, traceability from code, the baseline.
+  line, changes, manual pages, traceability from code, the baseline.
 - `docs/readme-format.md`: the layer and subsystem README, and the optional diagram.
-- `examples/minimal/`: a small tree that checks clean, with a worked `implementation.md` (one done and one blocked item).
+- `examples/minimal/`: a small tree that checks clean, with a worked `implementation.md` (one done and one blocked item)
+  and three change files (done, accepted, open).
 - `CHANGELOG.md`: every release lists the finding kinds and subjects that changed.
 
 ## Origin and state
 
 Extracted from the `healthly` repository, where it lived as `docs/build-overview.py`, `docs/impl_checks.py` and
 `docs/test_checks.py` (healthly commit `cb3601e18cc3cf6964fc87afe71034f74b8b4d5e`; the history of those files stays
-there). The extraction (Phase A) is finished and healthly uses a tagged release; the generalisation (Phase B: config file,
-language adapters, documentation, a CLI with subcommands) is under way. `TODO.md` is the hand-off with the steps and the
+there). The extraction (Phase A) and the generalisation (Phase B: config file, language adapters, documentation, a CLI
+with subcommands) are finished, and healthly uses a tagged release. Phase C adds changes (not released yet). `TODO.md` is the hand-off with the steps and the
 open decisions.
 
 ## Layout

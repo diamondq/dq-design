@@ -1,7 +1,7 @@
 # TODO: extracting and generalising healthly's design tooling
 
 This file is the hand-off from the session that started the work. It is self-contained. Phases A and B are done; the
-next work is Phase C (change items), still being designed. Line numbers refer to the initial commit `c6bcf77` of this repo (they will drift).
+next work is Phase C (change items): implemented, see its state at the end of that section. Line numbers refer to the initial commit `c6bcf77` of this repo (they will drift).
 
 ## Goal
 
@@ -298,9 +298,10 @@ Agreed so far:
 - **Statuses** (roles): `open` (raised, not looked at), `accepted` (design work spawned), `deferred` /
   `deferred until XX-Qn`, `done`, `rejected`, `folded into P-Cn` (duplicate).
 - **Links live on the change** (`Spawned:`), so no existing item needs a new field.
-- **Checks** (a new `[checks] changes` group, off by default per the semver rule in step 11): spawned id unknown; `done`
-  change with an unfinished spawned item; `accepted` change that spawned nothing; `deferred until` a finished item;
-  `rejected` or `done` with an empty `Outcome:`; unknown scope; the usual id-gap and duplicate checks for `P-C`.
+- **Checks** (a new `[checks] changes` group, **on** by default: decided by the user 2026-12-06, because they can only
+  fire on files in the changes folder, which no project had): `done` change with an unfinished spawned item; `accepted`
+  change that spawned nothing; `deferred until` a finished item; `rejected` or `done` with an empty `Outcome:`; unknown
+  scope; the usual id-gap and duplicate checks for `P-C`. An unknown spawned id is a plain `dangling-ref`.
 - **Tickets are not part of Phase C**, but the design must allow them. Later, an optional `Ticket: github#123` field
   links a change to a tracker issue, and a separate `dq-design sync github|gitlab` command (stdlib `urllib`; the checker
   itself never touches the network) imports tickets one way: the tracker owns title, body and open/closed; the docs own
@@ -309,8 +310,29 @@ Agreed so far:
 
 - **Overview** (decided by the user 2026-12-06): a new super column *Changes*. The super columns are ordered Changes,
   Questions, Research, Decisions, Implementations. The Changes super column has at least the columns open, accepted,
-  done, deferred and rejected (folded changes can be counted without a column of their own). Each row (project, layer,
-  subsystem) counts the changes whose scope is that row.
+  done, deferred and rejected (folded changes can be counted without a column of their own). The counts roll up like
+  every other column (decided by the user 2026-12-06): a row counts the changes of its scope and of every row under it,
+  and a layer row and the top row show `total (own)`, where own is the changes scoped to that row itself.
+
+**State (2026-12-06): implemented, not committed, not released.** Tests pass (47, with 123 subtests). What was built:
+
+- `config.py`: `[ids] project_prefix` (capitals the subsystem prefix regex does not match) and `change` (one capital;
+  it may equal another kind's letter, since the prefix tells them apart), `[changes] folder`, `[status.change]` (roles
+  open, accepted, deferred, done, rejected, folded), `[checks] changes`. `STATUS_KINDS` is the four kinds plus change.
+- `impl_checks.py`: `parse_changes()` (every `.md` directly in the folder except `README.md`), the seven `change-*`
+  kinds, change ids in `dangling-ref` and `id-gap`. A change file is exempt from `cites-superseded` / `cites-closed`
+  (its Spawned line is a record).
+- `build_overview.py`: counters `c_open`, `c_accepted`, `c_done`, `c_deferred`, `c_rejected`, `c_folded` (no column for
+  folded); the columns reordered; open changes are yellow and expand to a list in a subsystem row; a table of the open,
+  accepted and deferred changes in HTML and Markdown; JSON `own_changes` and `changes`. A duplicate change id and an
+  unreadable Summary line are problems.
+- Tests: the fixture has three changes (accepted for `PX`, done for the project, open for layer `P`); a case per new
+  kind, quiet cases, problem cases, config errors, the switch, and the variant project with its own change words.
+  `examples/minimal/docs/changes/` has three worked changes. `docs/conventions.md` has a "Changes" section;
+  `CHANGELOG.md` has an Unreleased entry.
+
+Next: release (a minor version, 0.3.0) and bump healthly; healthly must regenerate its `STATUS.md` (the columns moved).
+Not done, for later if wanted: open changes in "Oldest waiting", the heat map's use of changes, `init` writing a change.
 
 ## Open decisions for the user
 

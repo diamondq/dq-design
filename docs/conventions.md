@@ -2,7 +2,7 @@
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
 contract: what an item is, how a status is written, what an implementation file holds, and how code points back at the
-design. The words (`approved`, `in progress`, ...) and the id letters (`D`, `Q`, `R`, `I`) are the defaults; a project
+design. The words (`approved`, `in progress`, ...) and the id letters (`D`, `Q`, `R`, `I`, `C`) are the defaults; a project
 can spell them differently in `dq-design.toml` (see `dq-design --show-config` and the docstring of `config.py`), and the
 checks keep their meaning. A small working tree is in `examples/minimal/`; the README layout is in `readme-format.md`.
 
@@ -13,6 +13,7 @@ docs/README.md                          layers and subsystems (readme-format.md)
 docs/<folder>/<subsystem>/design.md     what and why: decisions, questions, research
 docs/<folder>/<subsystem>/implementation.md   what to build, in what order, how to know it is done (optional)
 docs/<folder>/<subsystem>/history/      preserved, superseded documents: registered, not counted, need no tags
+docs/changes/C<n>.md                    one change each: an idea or request the design answers (see "Changes")
 docs/STATUS.md                          generated Markdown overview (dq-design --markdown); never edited by hand
 ```
 
@@ -52,6 +53,8 @@ Decisions, questions and research topics are bullets starting with the id in bol
 ```
 
 Implementation items are `### PC-I1 Title` headings (see below).
+
+A fifth kind sits above these four and belongs to no subsystem: the *change* (`P-C12`, see "Changes").
 
 ## Status tags
 
@@ -212,6 +215,56 @@ Findings: `gap-untracked` (neither marker, an empty reason, or no id), `gap-targ
 target is already done or settled: close the gap by deleting the bullet, or track what is left), `gap-target-self`.
 Switch the group off with `[checks] known_gaps = false`.
 
+## Changes
+
+A change is a request from outside the design that the design must answer: an idea someone records, or (later) a
+ticket from an issue tracker. It is the reason questions, decisions, research and implementation items exist; it does
+not replace them. Changes are numbered for the whole project, with the project prefix (`[ids] project_prefix`, default
+`P`) and the change letter (`[ids] change`, default `C`): `P-C12`. The id never changes, so the scope of a change is a
+field and not part of the id: an idea that starts project-wide and narrows to one subsystem keeps its number.
+
+Each change is one file in the changes folder (`[changes] folder`, default `docs/changes/`), by convention named
+`C12.md`. A `README.md` there is not a change.
+
+```markdown
+# P-C12 Plugin support
+
+Summary: P-C12 Status: accepted Scope: PC Desc: Third parties can add commands.
+
+- *Spawned:* `PC-Q4`, `PC-D9`, `PX-R2`
+- *Outcome:* (once closed: what was done, or why not)
+
+Free text: the request, its background, the discussion.
+```
+
+- **Summary line**: exactly one, directly under the heading, naming the heading's id. `Desc:` is a one-sentence outcome.
+- **Scope**: `project`, a layer letter (`P`) or a subsystem prefix (`PC`).
+- **Status** (`[status.change]` renames them):
+
+| Status | Meaning |
+|---|---|
+| `open` | raised; nobody has looked at it |
+| `accepted` | taken on; design work is spawned and named in `Spawned` |
+| `deferred`, `deferred until XX-Qn` | not now; the second names what reopens it |
+| `done` | everything it spawned is finished; `Outcome` says what was done |
+| `rejected` | not done; `Outcome` says why |
+| `folded into P-Cn` | a duplicate of another change |
+
+- **Spawned**: the ids the change led to (any kind, other changes too). The links live on the change, so no other item
+  needs a field for it. A change file may name an item that was superseded or closed since: it is a record.
+
+Findings (the group `[checks] changes`, on by default): `change-summary` (no heading, not one Summary line, not directly
+under the heading, or naming another id), `change-scope` (the scope is not the project, a layer or a subsystem),
+`change-unfinished` (a `done` change spawned something that is not finished), `change-nothing-spawned` (an `accepted`
+change names nothing in `Spawned`), `change-outcome` (a `done` or `rejected` change with an empty `Outcome`),
+`change-deferred-finished` (deferred until something that is finished: decide it now), `change-folded` (folded into
+nothing, itself or something that is not a change). A change id that does not exist is a `dangling-ref` wherever it is
+cited, and a gap in the numbers an `id-gap`. A duplicate id or an unreadable Summary line is a problem.
+
+In the overview, the Changes columns come first. A change counts in the row of its scope and in every row above it (a
+subsystem's change counts in its layer and the top row too); a layer row and the top row add `(n)`, how many of their
+changes are scoped to that row itself. The open, accepted and deferred changes are listed below the table.
+
 ## Manual pages
 
 Checked under `[checks] manual` (on by default; switch it off if the project keeps no user manual in the repository). Each
@@ -266,7 +319,7 @@ only shrinks: `--update-baseline` refuses to add an entry without `--allow-new`,
 passes. Fix a finding rather than baselining it. An approval-guard finding is never baselined.
 
 A kind can be turned off alone (`[checks] disable_kinds`) or as a group (`[checks] approval_guard`, `manual`, `source`,
-`known_gaps`, `layout`, `no_code_reason`). `--show-config` prints the effective settings.
+`known_gaps`, `layout`, `changes`, `no_code_reason`). `--show-config` prints the effective settings.
 
 ## Working rules for an implementer (human or agent)
 

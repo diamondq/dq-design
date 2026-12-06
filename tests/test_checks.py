@@ -45,6 +45,7 @@ PKG_ENV = {"PYTHONPATH": SRC}
 DES = "docs/platform/example/design.md"
 IMPL = "docs/platform/example/implementation.md"
 KX_DES = "docs/kinds/example/design.md"
+C1, C2, C3 = "docs/changes/C1.md", "docs/changes/C2.md", "docs/changes/C3.md"
 
 FIXTURE = {
     "docs/README.md": """# Fixture docs
@@ -98,9 +99,33 @@ FIXTURE = {
 
 ## Research
 
-- **PX-R1** *(done: research/ports.md)* Port survey.
+- **PX-R1** *(done: research/ports.md)* Port survey, asked for by P-C1.
 """,
     "docs/platform/example/research/ports.md": "# Ports\n",
+    # Changes: one accepted for a subsystem, one done for the whole project, one open for a layer.
+    C1: """# P-C1 Quiet mode
+
+Summary: P-C1 Status: accepted Scope: PX Desc: The service can run without output.
+
+- *Spawned:* `PX-D3`
+- *Outcome:*
+
+Someone asked for a quiet flag.
+""",
+    C2: """# P-C2 A service that starts
+
+Summary: P-C2 Status: done Scope: project Desc: There is a service at all.
+
+- *Spawned:* `PX-D1`, `PX-I1`
+- *Outcome:* The service starts (`PX-I1`).
+""",
+    C3: """# P-C3 A second platform
+
+Summary: P-C3 Status: open Scope: P Desc: The platform layer runs somewhere else too.
+
+- *Spawned:*
+- *Outcome:*
+""",
     IMPL: """# Example: implementation
 
 *Subsystem `PX` (example). Design: `design.md`. Implementation item IDs are `PX-I<n>`.*
@@ -244,6 +269,18 @@ CASES = {
     "approved-reopened": [(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(proposed)*")],
     "approved-undated-new": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(approved)*")],
     "approved-date-invalid": [(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(approved 2999-01-01)*")],
+    "change-summary": [(C1, "Summary: P-C1 Status", "Summary: P-C2 Status")],
+    "change-summary#twice": [(C1, "- *Outcome:*", "Summary: P-C1 Status: open Scope: PX Desc: Again.\n- *Outcome:*")],
+    "change-summary#heading": [("docs/changes/C9.md", None, "# Not a change\n")],
+    "change-scope": [(C1, "Scope: PX", "Scope: ZZ")],
+    "change-unfinished": [(C1, "Status: accepted", "Status: done"), (C1, "- *Outcome:*\n", "- *Outcome:* Quiet.\n")],
+    "change-nothing-spawned": [(C1, "- *Spawned:* `PX-D3`", "- *Spawned:*")],
+    "change-outcome": [(C2, "- *Outcome:* The service starts (`PX-I1`).", "- *Outcome:*")],
+    "change-deferred-finished": [(C3, "Status: open", "Status: deferred until PX-D1")],
+    "change-folded": [(C3, "Status: open", "Status: folded into P-C3")],
+    "change-folded#subsystem": [(C3, "Status: open", "Status: folded into PX-D1")],
+    "dangling-ref#change": [(DES, BOTH, BOTH + " (see P-C9).")],
+    "id-gap#change": [("docs/changes/C5.md", None, FIXTURE[C3].replace("P-C3", "P-C5"))],
 }
 
 # Harmless changes that every check must let through: each case must leave the strict run clean. They pin the exemptions
@@ -286,6 +323,15 @@ QUIET = {
     "a known gap that is accepted with a reason": [gap("an unfinished stand-in [accepted: nobody will close it]")],
     "a known gap tracked by an open question": [gap("an unfinished stand-in [tracked: PX-Q2]")],
     "a range in the reading list": [(IMPL, READING, "The decisions an implementer must read: `PX-D1` to `PX-D2`.")],
+    # Changes.
+    "a change folded into another change": [(C3, "Status: open", "Status: folded into P-C1")],
+    "a change deferred until an open question": [(C3, "Status: open", "Status: deferred until PX-Q2")],
+    "a rejected change with an outcome": [(C1, "Status: accepted", "Status: rejected"),
+                                         (C1, "- *Outcome:*\n", "- *Outcome:* Nobody needs it.\n")],
+    "a done change whose decision was superseded is finished": [
+        D3_SUPERSEDED, (IMPL, "| `PX-D3` | none | no code: spelling, proposed |\n", ""),
+        (C1, "Status: accepted", "Status: done"), (C1, "- *Outcome:*\n", "- *Outcome:* Replaced by `PX-D1`.\n")],
+    "a README in the changes folder is not a change": [("docs/changes/README.md", None, "# Changes\n\nSee P-C1.\n")],
 }
 
 # Mistakes that are "problems" of build_overview.py itself (not impl_checks kinds): a fragment of the message.
@@ -294,6 +340,8 @@ PROBLEMS = {
     "has no status tag": [(DES, "**PX-Q2** *(open)*", "**PX-Q2**")],
     "which does not exist": [(DES, "(settled by PX-D2)", "(settled by PX-D404)")],
     "says it settles PX-Q2": [(DES, BOTH, "The service stops cleanly and settles PX-Q2.")],
+    "P-C1 is defined twice": [("docs/changes/C4.md", None, FIXTURE[C1])],
+    "unreadable Summary line": [(C3, "Status: open", "Status: pondering")],
 }
 
 # Kinds impl_checks.py can report that no case above breaks the fixture for. Keep this short: a new check brings a case.
@@ -596,6 +644,11 @@ decision = "A"
 question = "B"
 research = "C"
 implementation = "E"
+project_prefix = "W"
+change = "G"
+
+[changes]
+folder = "requests"
 
 [status.decision]
 draft = "proposed"
@@ -623,6 +676,14 @@ working = "active"
 finished = "done"
 withdrawn = "dropped"
 
+[status.change]
+new = "open"
+taken = "accepted"
+parked = "deferred"
+finished = "done"
+declined = "rejected"
+"merged into" = "folded"
+
 [output]
 html = "out/overview.html"
 markdown = "design/STATUS-OVERVIEW.md"
@@ -641,6 +702,9 @@ def variant(path, text):
         path = "design/INDEX.md"
     elif path.startswith("manual/"):
         path = "guides/" + path[len("manual/"):]
+    elif path.startswith("docs/changes/"):
+        path = "design/requests/" + path[len("docs/changes/"):]
+        text = text.replace("Status: open", "Status: new").replace("Status: accepted", "Status: taken")
     elif path.startswith("docs/"):
         path = "design/" + path[len("docs/"):]
         path = re.sub(r"/design\.md$", "/design-notes.md", path)
@@ -648,6 +712,7 @@ def variant(path, text):
     text = text.replace("manual/", "guides/").replace("<!-- covers:", "<!-- applies-to:")
     text = re.sub(r"\b([A-Z]{2})-([DQRI])(\d+)", lambda m: "%s-%s%s" % (m.group(1), LETTERS[m.group(2)], m.group(3)), text)
     text = re.sub(r"\b([a-z]{2})_d(\d+)_", r"\1_a\2_", text)  # test names carry the lower-cased decision letter
+    text = re.sub(r"\bP-C(\d+)", r"W-G\1", text)  # change ids: the project prefix and the change letter
 
     def tag(m):
         words = TAG_WORDS[m.group(2)]
@@ -716,6 +781,11 @@ CONFIG_ERRORS = [
     ("schema = 1\n[source]\nroots = ['/abs']\n", "relative to the project root"),
     ("schema = 1\n[source]\nskip_dirs = ['a/b']\n", "plain folder names"),
     ("schema = 1\n[project\n", "dq-design.toml"),
+    ("schema = 1\n[ids]\nproject_prefix = 'PX'\n", "could be a subsystem prefix"),
+    ("schema = 1\n[ids]\nproject_prefix = 'p'\n", "must be capital letters"),
+    ("schema = 1\n[ids]\nchange = 'CC'\n", "change must be one capital letter"),
+    ("schema = 1\n[status.change]\nopen = 'pending'\n", "roles of a change"),
+    ("schema = 1\n[changes]\nfolder = '../up'\n", "inside the project root"),
 ]
 # case of CASES -> the [checks] settings that turn its finding off
 CHECK_SWITCHES = [
@@ -727,6 +797,7 @@ CHECK_SWITCHES = [
     ("manual-stub", "[checks]\nmanual = false\n"),
     # the case adds a decision that no item covers, so that finding goes off too
     ("id-gap", '[checks]\nlayout = false\ndisable_kinds = ["coverage-missing"]\n'),
+    ("change-outcome", "[checks]\nchanges = false\n"),  # an Outcome is not in STATUS.md, so it stays current
 ]
 
 
@@ -764,8 +835,10 @@ class ConfigTests(unittest.TestCase):
             "json": "target/design-overview.json", "baseline": "docs/design-baseline.txt"})
         self.assertNotIn("pre-coding-checklist.md", shown["layout"]["top_level_ignore"])
         self.assertEqual(shown["ids"], {"prefix": "[A-Z]{2,3}", "decision": "D", "question": "Q", "research": "R",
-                                        "implementation": "I"})
-        self.assertEqual(sorted(shown["status"]), ["decision", "implementation", "question", "research"])
+                                        "implementation": "I", "project_prefix": "P", "change": "C"})
+        self.assertEqual(shown["changes"], {"folder": "changes"})
+        self.assertEqual(sorted(shown["status"]), ["change", "decision", "implementation", "question", "research"])
+        self.assertTrue(shown["checks"]["changes"])
         self.assertEqual(shown["status"]["implementation"]["in progress"], "active")
 
     def test_a_config_round_trips_through_show_config(self):
@@ -837,7 +910,10 @@ class ConfigTests(unittest.TestCase):
                          ('"to-do" = "todo"', 'todo = "todo"'),
                          ('folder = "guides"', 'folder = "manual"'),
                          ('covers_keyword = "applies-to"', 'covers_keyword = "covers"'),
-                         ('unlisted_dirs = ["scratch"]', 'unlisted_dirs = []')]:
+                         ('unlisted_dirs = ["scratch"]', 'unlisted_dirs = []'),
+                         ('folder = "requests"', 'folder = "changes"'),
+                         ('project_prefix = "W"', 'project_prefix = "Z"'),
+                         ('taken = "accepted"', 'take = "accepted"')]:
             root = self.copy(self.variant)
             write(os.path.join(root, "dq-design.toml"), VARIANT_TOML.replace(old, new))
             rc, _, _, _, err = run(root, "--strict")
@@ -1282,6 +1358,13 @@ class ExampleTests(unittest.TestCase):
         px = data["layers"][1]["subsystems"][0]
         self.assertEqual((px["counts"]["i_done"], px["counts"]["i_blocked"]), (1, 1))
         self.assertEqual([(b["id"], b["blocked_by"]) for b in px["blocked"]], [("PX-I2", ["PX-Q1"])])
+        # the worked change files: one done and one accepted for PX, one open for the whole project
+        self.assertEqual([(c["id"], c["status"], c["scope"]) for c in data["changes"]],
+                         [("P-C1", "done", "PX"), ("P-C2", "accepted", "PX"), ("P-C3", "open", "project")])
+        self.assertEqual((px["counts"]["c_done"], px["counts"]["c_accepted"], px["counts"]["c_open"]), (1, 1, 0))
+        self.assertEqual((data["root"]["counts"]["c_open"], data["root"]["own_changes"]["c_open"]), (1, 1))
+        self.assertEqual(data["layers"][1]["counts"]["c_done"], 1)
+        self.assertEqual(data["layers"][1]["own_changes"]["c_done"], 0)
 
 
 if __name__ == "__main__":
