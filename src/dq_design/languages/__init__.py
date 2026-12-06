@@ -23,7 +23,8 @@
                  how the language writes "skipped with no reason" and how to give one, for the `test-ignored` message
 
 An adapter with no `functions()` (WIT) is scanned for ids only. The decision id of a test is taken from its name by
-`DECISION_FN_RE` in impl_checks.py, for every language alike (a configurable rule per language is a later step).
+`DECISION_FN_RE` in impl_checks.py, built from `[source] test_name`, for every language alike (one rule for the project,
+not one per language).
 `[source] languages` in dq-design.toml picks the adapters; the default is rust, python and wit. To add a language, write
 a module with a subclass and list it in ADAPTERS below.
 """

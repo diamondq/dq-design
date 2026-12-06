@@ -28,7 +28,10 @@ relative to the project root and use `/`; `docs`-relative ones are named as such
                mapped to the role it plays. A table you give replaces the default table of that kind. The roles are fixed
                (see STATUS_DEFAULTS); a role with no word can never be used.
   [source]     roots (the folders, relative to the project root, scanned for code and tests), skip_dirs (folder names not
-               entered), languages (the adapters in the languages package: rust, python, wit, java)
+               entered), languages (the adapters in the languages package: rust, python, wit, java), test_name (a regex,
+               matched at the start of a function name, with the named groups `prefix` and `number`, that says which
+               decision a test is named after; default `^(?P<prefix>[a-z]{2,3})_d(?P<number>[0-9]+)_`, built from [ids];
+               the prefix is compared upper-cased, e.g. `^(?P<prefix>[a-z]{2,3})D(?P<number>[0-9]+)` for `pcD5Starts`)
   [output]     html, markdown, json, baseline
   [checks]     approval_guard, manual, source, known_gaps, layout (each a group of finding kinds, on by default),
                no_code_reason (a 'none' row of the Coverage table must say "no code: <reason>"; off by default), and
@@ -102,7 +105,7 @@ DEFAULTS = {
     "ids": {"prefix": "[A-Z]{2,3}", "decision": "D", "question": "Q", "research": "R", "implementation": "I"},
     "status": STATUS_DEFAULTS,
     "source": {"roots": ["core", "tools"], "skip_dirs": ["target", "node_modules", ".git"],
-               "languages": ["rust", "python", "wit"]},
+               "languages": ["rust", "python", "wit"], "test_name": ""},
     "output": {
         "html": "target/design-overview.html",
         "markdown": "docs/STATUS.md",
@@ -193,6 +196,13 @@ def _validate(data):
     for lang in src["languages"]:
         if lang not in languages.ADAPTERS:
             raise ConfigError("[source] languages names %r; the adapters are %s" % (lang, ", ".join(languages.ADAPTERS)))
+    if src["test_name"]:
+        try:
+            rx = re.compile(src["test_name"])
+        except re.error as e:
+            raise ConfigError("[source] test_name is not a valid regex: %s" % e)
+        if not {"prefix", "number"} <= set(rx.groupindex):
+            raise ConfigError("[source] test_name needs the named groups (?P<prefix>...) and (?P<number>...)")
     try:
         languages.by_extension(src["languages"])
     except ValueError as e:
@@ -263,6 +273,7 @@ class Config:
     source_roots = property(lambda self: list(self.data["source"]["roots"]))
     skip_dirs = property(lambda self: list(self.data["source"]["skip_dirs"]))
     languages = property(lambda self: list(self.data["source"]["languages"]))
+    test_name = property(lambda self: self.data["source"]["test_name"])
     # [output]
     html = property(lambda self: self.data["output"]["html"])
     markdown = property(lambda self: self.data["output"]["markdown"])

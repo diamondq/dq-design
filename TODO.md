@@ -189,7 +189,13 @@ change plus the matching `checks-baseline.txt` update in healthly).
    language (Java `@Test`/`@Disabled` or JS/TS `it(`/`test(`/`.skip`) to prove the abstraction. Source roots (now `core`,
    `tools`) and skipped folders (now `target`, `node_modules`, `.git`) become config. In Python, "every def is a test" is
    wrong for ordinary code: use a naming rule or the framework's marker.
-5. **Generalise the test-name convention** (`pc_d5_*` is lowercase with underscores; Java is camelCase, JS uses strings):
+5. DONE (uncommitted when written; tests pass, 29 of 29): **Test-name convention.** `[source] test_name` is a regex
+   with the named groups `prefix` and `number`; empty means today's `pc_d5_` rule built from `[ids]`. One rule for the
+   project, not one per adapter (do per-adapter only if a project mixes conventions). The Coverage-cell check now takes
+   any `name*` that matches the rule (small widening, in `CHANGELOG.md`). Golden: broken copy identical in findings, JSON,
+   Markdown, stdout and exit (`snap/brokenold` vs `snap/brokennew3`; the HTML differs only by the earlier refresh tag and
+   timestamp). Not done: a JS/TS adapter, where the id sits in a test string and not a function name.
+   Original text: **Generalise the test-name convention** (`pc_d5_*` is lowercase with underscores; Java is camelCase, JS uses strings):
    a configurable pattern per adapter that yields the id.
 6. **Parameterise the evidence/deliverable path checks**: `SOURCE_EXT`, the `target/` exclusion in `NOT_A_PATH`, the
    `LOCATION_RE` suffixes, the OS-path heuristics (`/proc`, ...).

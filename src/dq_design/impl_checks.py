@@ -88,9 +88,10 @@ def configure(cfg):
     ROW_RE = re.compile(r"^\|\s*`(%s-%s\d+)`\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|?\s*$" % (P, KD))
     DEF_RE = re.compile(r"^\s*-\s+\*\*(%s-[%s%s%s]\d+)\*\*" % (P, KD, KQ, KR))
     # Test names carry the lower-cased prefix and decision letter: pc_d5_...
-    PL, dl = config.lower_regex(P), KD.lower()
-    TEST_PREFIX_RE = re.compile(r"`?(%s_%s\d+_)\*" % (PL, dl))
-    DECISION_FN_RE = re.compile(r"^(%s)_%s(\d+)_" % (PL, dl))
+    # [source] test_name overrides it; the regex has the named groups `prefix` and `number`.
+    DECISION_FN_RE = re.compile(cfg.test_name or r"^(?P<prefix>%s)_%s(?P<number>\d+)_" % (config.lower_regex(P), KD.lower()))
+    # A Coverage cell names tests as a prefix and a star (`pc_d5_*`); a word before a star counts when it is a test name.
+    TEST_PREFIX_RE = re.compile(r"`?(\w+)\*")
     GUARD_ITEM_RE = re.compile(r"^\s*-\s+\*\*(%s-%s\d+)\*\*\s*(.*)$" % (P, KD))
     GUARD_TAG_RE = re.compile(r"^\*\((%s)([^)]*)\)\*\s*" % config.alt(cfg.status_words("decision")))
     ITEM_HEAD_RE = re.compile(r"^### (%s-%s\d+)\b" % (P, KI))
@@ -775,7 +776,7 @@ def run(ctx):
                 known = [i for i in ids if i in items]
                 if known and all(items[i]["status"] == "done" for i in known) and names:
                     for tp in TEST_PREFIX_RE.findall(r["tests"]):
-                        if not any(n.startswith(tp) for n in names):
+                        if DECISION_FN_RE.match(tp) and not any(n.startswith(tp) for n in names):
                             adv("coverage-tests", "%s:%d: no test named %s* exists, though %s is done"
                                 % (f, r["line"], tp, ", ".join(known)))
             # An item of this subsystem covering the decision must be listed; another subsystem's item need not be.
@@ -877,8 +878,8 @@ def run(ctx):
             adv("source-superseded-ref", "%s:%d cites %s, which is superseded" % (path, n, ident))
     for path, n, name, rust, is_test in src["decision_fns"]:
         m = DECISION_FN_RE.match(name)
-        ident = "%s-%s%s" % (m.group(1).upper(), KD, m.group(2))
-        if m.group(1).upper() not in prefixes:
+        ident = "%s-%s%s" % (m.group("prefix").upper(), KD, m.group("number"))
+        if m.group("prefix").upper() not in prefixes:
             continue
         if ident not in seen:
             adv("source-unknown-ref", "%s:%d: the function %s names %s, which does not exist" % (path, n, name, ident))

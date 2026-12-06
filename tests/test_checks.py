@@ -681,6 +681,8 @@ CONFIG_ERRORS = [
     ("schema = 1\n[ids]\ndecision = 'Q'\n", "must differ"),
     ("schema = 1\n[ids]\nprefix = '([A-Z]{2})'\n", "capturing groups"),
     ("schema = 1\n[ids]\nprefix = '[A-Z'\n", "not a valid regex"),
+    ("schema = 1\n[source]\ntest_name = '[a-z'\n", "[source] test_name is not a valid regex"),
+    ("schema = 1\n[source]\ntest_name = '^px_d(?P<number>[0-9]+)'\n", "needs the named groups"),
     ("schema = 1\n[status.nothing]\nx = 'y'\n", "unknown table [status.nothing]"),
     ("schema = 1\n[status.decision]\nproposed = 'maybe'\n", "roles of a decision"),
     ("schema = 1\n[status.decision]\n", "at least one status word"),
@@ -908,6 +910,20 @@ class LanguageTests(unittest.TestCase):
         self.assertNotIn("px_d1_skipped_with_reason", text)
         self.assertIn("px_d1_helper is named after PX-D1 but has no test attribute", text)
         self.assertIn("the function px_d99_unknown names PX-D99, which does not exist", text)
+
+    def test_the_test_name_rule_comes_from_the_config(self):
+        camel = JAVA_TESTS.replace("px_d", "pxD").replace("_", "")
+        toml = ('[source]\nlanguages = ["rust", "python", "wit", "java"]\n'
+                "test_name = '^(?P<prefix>[a-z]{2,3})D(?P<number>[0-9]+)'\n")
+        root = self.copy([("core/java/StartTest.java", None, camel)], toml)
+        rc, msgs, err = self.messages(root)
+        self.assertEqual(rc, 1, err)
+        text = "\n".join(msgs)
+        self.assertIn("pxD1helper is named after PX-D1 but has no test attribute", text)
+        self.assertIn("the function pxD99unknown names PX-D99, which does not exist", text)
+        # the default rule does not see camelCase names
+        root = self.copy([("core/java/StartTest.java", None, camel)], toml.split("test_name")[0])
+        self.assertNotIn("PX-D99", "\n".join(self.messages(root)[1]))
 
     def test_the_source_roots_and_skipped_folders_come_from_the_config(self):
         bad = ("src/lib/mod.rs", None, "// PX-D99\n")

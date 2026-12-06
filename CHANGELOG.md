@@ -7,6 +7,11 @@ minor version and is off by default.
 
 ## Unreleased
 
+- `[source] test_name`: a regex with the named groups `prefix` and `number` that says which decision a test function is
+  named after (default: the snake-case rule `pc_d5_...`, built from `[ids]`, so nothing changes without it). One rule for
+  the project, for every language. Small widening: a Coverage cell's `name*` is now checked when the name matches the rule
+  (before, only the exact shape `pc_d5_*` was), so `pc_d5_start_*` is checked too. No finding kind or subject changes.
+
 - New finding kind `coverage-none-reason`, in a new `[checks]` group `no_code_reason` that is **off by default**. When on,
   a Coverage row that lists no item (`| PX-D3 | none | ... |`) must say `no code: <reason>` in its last column (a
   qualifier may sit before the colon: `no code in KD: ...`), so a decision with no coding effect states why. A project
