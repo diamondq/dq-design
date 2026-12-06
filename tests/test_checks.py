@@ -459,6 +459,21 @@ class Checks(unittest.TestCase):
         self.assertNotIn("build-overview.py", page)
         self.assertRegex(page, r"by <code>dq-design[^<]*</code> on ")
 
+    def test_links_to_other_files_open_in_a_new_tab(self):
+        """OV-D8: every link to a file opens in a new tab; the in-page toggles do not."""
+        with open(os.path.join(self.base, "..", "status.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        anchors = re.findall(r"<a [^>]*>", page)
+        to_files = [a for a in anchors if 'href="#"' not in a]
+        self.assertTrue(any("design.md" in a for a in to_files), to_files)
+        self.assertTrue(any("implementation.md" in a for a in to_files), to_files)
+        self.assertTrue(any("changes/" in a for a in to_files), to_files)
+        for a in to_files:
+            self.assertIn('target="_blank" rel="noopener"', a)
+        for a in anchors:
+            if 'href="#"' in a:
+                self.assertNotIn("target=", a)
+
     @classmethod
     def case_runs(cls):
         """One run of every CASES and PROBLEMS entry, on 8 threads, made once and shared by the tests that need them."""

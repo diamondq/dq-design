@@ -17,10 +17,12 @@ Python >= 3.11, Apache 2.0, owner DiamondQ Consulting Inc.
 
 ### Working with the design
 
-- **New work starts as a change.** An idea or request from the user becomes `design/changes/C<n>.md` (next number,
-  status `open`, a `Scope:` of `project`, a layer letter or a subsystem prefix). When it is taken on it becomes
-  `accepted` and its `Spawned:` names the questions, decisions and items it led to; it is `done` only when all of them
-  are finished, with an `Outcome:`.
+- **A change records an idea, not every piece of work.** An idea or request the user wants recorded for later, or one
+  that still needs working out, becomes `design/changes/C<n>.md` (next number, status `open`, a `Scope:` of `project`,
+  a layer letter or a subsystem prefix). When it is taken on it becomes `accepted` and its `Spawned:` names the
+  questions, decisions and items it led to; it is `done` only when all of them are finished, with an `Outcome:`. When
+  the user asks directly for a specific decision or implementation ("this can go straight to a decision"), write the
+  decision and the item without a change.
 - **Ids:** every decision (`-D<n>`), question (`-Q<n>`), research topic (`-R<n>`) and implementation item (`-I<n>`)
   carries the prefix of its subsystem (`design/README.md`). Give a new item the next number in its subsystem; never
   renumber, reuse or delete one (retire it with a status). Every decision, question and research topic starts with a

@@ -34,6 +34,8 @@ minor version and is off by default.
   (`dq-design build --markdown`) after upgrading, or `status-stale` fires.
 - The JSON output (still format 1, keys only added): the `c_*` counters in every `counts`, `own_changes` on the root and
   each layer, and a top-level `changes` list.
+- The HTML overview opens its links to design, implementation and change files in a new tab, so the overview stays
+  open. No finding kind or subject changed.
 
 ## 0.2.0 (2026-12-06)
 

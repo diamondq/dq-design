@@ -683,7 +683,8 @@ def row(cls, label_html, prefix_html, c, stale, stale_days, toggle=None, own=Non
 
 
 def link(href, text, out_dir):
-    return '<a href="%s">%s</a>' % (
+    # OV-D8: a link to another file opens in a new tab, so the overview stays open.
+    return '<a href="%s" target="_blank" rel="noopener">%s</a>' % (
         html.escape(os.path.relpath(os.path.join(REPO, href), out_dir).replace("\\", "/")),
         html.escape(text))
 
@@ -800,7 +801,7 @@ def render_html(model, out_path, stale_days):
         for s in layer["subsystems"]:
             name = link(s["design"], s["name"], out_dir) if s["design"] else html.escape(s["name"])
             if s["impl"]:
-                name += ' <code>(<a href="%s">impl</a>)</code>' % html.escape(
+                name += ' <code>(<a href="%s" target="_blank" rel="noopener">impl</a>)</code>' % html.escape(
                     os.path.relpath(os.path.join(REPO, s["impl"]), out_dir).replace("\\", "/"))
             cls = "sub" if s["impl"] else "sub notstarted"
             details = OrderedDict()  # field -> list items (html)

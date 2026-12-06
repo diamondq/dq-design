@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D7`, `MI-D7`.
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D8`, `MI-D7`.
 
 ## Seams
 
@@ -70,6 +70,20 @@ Summary: OV-I4 Status: done Blocked By: Desc: The HTML page uses the full width,
 - *Depends on items:* `OV-I3`
 - *Evidence:* commits `64ba74a`, `ae6916a`
 
+### OV-I5 Links open in a new tab
+
+Summary: OV-I5 Status: done Blocked By: Desc: Links from the HTML overview to design, implementation and change files open in a new tab.
+
+- *Covers:* `OV-D8`
+- *Deliverables:*
+  - Code: `src/dq_design/build_overview.py` (`link`, `render_html`)
+  - Unit tests: `tests/test_checks.py` (`test_links_to_other_files_open_in_a_new_tab`)
+  - Manual: `none: CHANGELOG.md (Unreleased)`
+- *Done when:*
+  - every link to a file in the fixture's overview has `target="_blank"`, and no in-page toggle has
+- *Depends on items:* `OV-I3`
+- *Evidence:* `tests/test_checks.py` passes
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -81,3 +95,4 @@ Summary: OV-I4 Status: done Blocked By: Desc: The HTML page uses the full width,
 | `OV-D5` | `OV-I3` | `tests/test_checks.py` |
 | `OV-D6` | `OV-I3` | `tests/test_checks.py` |
 | `OV-D7` | `OV-I4` | none: checked by eye |
+| `OV-D8` | `OV-I5` | `test_links_to_other_files_open_in_a_new_tab` |

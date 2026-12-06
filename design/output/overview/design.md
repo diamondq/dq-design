@@ -24,3 +24,6 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
 - **OV-D7** *(approved 2026-12-06)* The HTML page uses the full window width. When the table is still wider than the
   window, the column headers shrink to their first letter with the name as a tooltip; for that, two column labels
   are "later" (deferred) and "cancelled" (dropped). The status words and JSON keys are unchanged.
+- **OV-D8** *(approved 2026-12-06)* In the HTML page, every link that leads to another file (a subsystem's design
+  file, its implementation file, a change file) opens in a new tab (`target="_blank" rel="noopener"`), so the overview
+  is never navigated away from. Links within the page (the toggles that show a cell's items) are unchanged.
