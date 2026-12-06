@@ -1,0 +1,21 @@
+schema = 1
+
+# dq-design tracks its own design with itself (design/README.md). Run from the source tree:
+#   python -m dq_design check --strict
+#   python -m dq_design build --markdown
+
+[project]
+name = "dq-design"
+
+[manual]
+# The user documentation is the manual: each page names the implementation items it documents.
+folder = "docs"
+# docs/conventions.md quotes the default marker, which would make it a stub (P-C11).
+stub_marker = "<!-- dq-design: stub -->"
+
+[source]
+roots = ["src", "tests"]
+languages = ["python"]
+
+[evidence]
+extensions = [".py", ".md", ".toml", ".yaml", ".yml", ".txt"]

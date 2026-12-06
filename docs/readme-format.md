@@ -1,3 +1,4 @@
+<!-- covers: MI-I2 -->
 # The docs README: layers, subsystems and the diagram
 
 The file named by `[project] readme` (default `README.md`, inside the docs folder) gives the overview its two tiers

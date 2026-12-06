@@ -1,0 +1,83 @@
+# Overview: implementation
+
+*Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
+
+*Status:* done  (as of 2026-12-06)
+
+## Reading list
+
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D7`, `MI-D7`.
+
+## Seams
+
+- *Needs:* the model (`MI`), the findings (`CX`) and their split (`CR`).
+- *Offers:* the HTML page, `STATUS.md` and the JSON.
+
+## Items
+
+### OV-I1 Renderers and project name
+
+Summary: OV-I1 Status: done Blocked By: Desc: HTML, Markdown and JSON are rendered from one model, titled with the project's name.
+
+- *Covers:* `OV-D1`, `OV-D3`
+- *Deliverables:*
+  - Code: `src/dq_design/build_overview.py`
+  - Unit tests: `tests/test_checks.py`
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - healthly's overview is identical to the one of healthly's own script (the golden run)
+- *Depends on items:* `MI-I1`
+- *Evidence:* golden run identical (Phase A step 4, Phase B step 1)
+
+### OV-I2 JSON format number
+
+Summary: OV-I2 Status: done Blocked By: Desc: The JSON output starts with "format": 1.
+
+- *Covers:* `OV-D2`
+- *Deliverables:*
+  - Code: `src/dq_design/build_overview.py` (`render_json`)
+  - Unit tests: `tests/test_checks.py`
+  - Manual: `none: CHANGELOG.md (0.2.0)`
+- *Done when:*
+  - the JSON's first key is the format
+- *Depends on items:* `OV-I1`
+- *Evidence:* released in 0.2.0; `tests/test_checks.py` passes
+
+### OV-I3 Changes in the overview
+
+Summary: OV-I3 Status: done Blocked By: Desc: The Changes columns come first, roll up with total (own), and the open, accepted and deferred changes are listed.
+
+- *Covers:* `OV-D4`, `OV-D5`, `OV-D6`
+- *Deliverables:*
+  - Code: `src/dq_design/build_overview.py`
+  - Unit tests: `tests/test_checks.py`
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - the fixture's changes are counted in their scope's row and every row above it, in HTML, Markdown and JSON
+- *Depends on items:* `OV-I1`, `MI-I3`
+- *Evidence:* `tests/test_checks.py` passes (47 tests)
+
+### OV-I4 A page that fits the window
+
+Summary: OV-I4 Status: done Blocked By: Desc: The HTML page uses the full width, and its column headers shrink to letters when the table is still too wide.
+
+- *Covers:* `OV-D7`
+- *Deliverables:*
+  - Code: `src/dq_design/build_overview.py` (`render_html`)
+  - Manual: `none: CHANGELOG.md (Unreleased)`
+- *Done when:*
+  - healthly's overview fits a laptop window without horizontal scrolling
+- *Depends on items:* `OV-I3`
+- *Evidence:* commits `64ba74a`, `ae6916a`
+
+## Coverage
+
+| Decision | Item | Test names |
+|---|---|---|
+| `OV-D1` | `OV-I1` | `tests/test_checks.py` |
+| `OV-D2` | `OV-I2` | `tests/test_checks.py` |
+| `OV-D3` | `OV-I1` | `tests/test_checks.py` |
+| `OV-D4` | `OV-I3` | `tests/test_checks.py` |
+| `OV-D5` | `OV-I3` | `tests/test_checks.py` |
+| `OV-D6` | `OV-I3` | `tests/test_checks.py` |
+| `OV-D7` | `OV-I4` | none: checked by eye |

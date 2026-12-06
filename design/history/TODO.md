@@ -1,5 +1,9 @@
 # TODO: extracting and generalising healthly's design tooling
 
+**History.** This was the hand-off file `TODO.md` until 2026-12-06, when its content moved into this design tree
+(`design/README.md`; the phases are the changes `P-C1` to `P-C3`). It is kept as the record of how each step was done
+and checked; it is not maintained. What is still in force is a decision, what is still to do is an item or a change.
+
 This file is the hand-off from the session that started the work. It is self-contained. Phases A and B are done; the
 next work is Phase C (change items): implemented, see its state at the end of that section. Line numbers refer to the initial commit `c6bcf77` of this repo (they will drift).
 

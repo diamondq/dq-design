@@ -1,0 +1,26 @@
+# Overview
+
+*Depends on:* `MI`, `MC`, `CX`, `CR`.
+*Used by:* `TC`.
+
+The status overview built from the model (`src/dq_design/build_overview.py`: `build`, `render_html`, `render_markdown`,
+`render_json`).
+
+## Decisions
+
+- **OV-D1** *(approved 2026-12-06)* One model, three renderings: an HTML page, a Markdown file (`STATUS.md` in the docs
+  folder, generated and never edited by hand; a stale one is a finding) and JSON.
+- **OV-D2** *(approved 2026-12-06)* The JSON starts with `"format": 1`. A removed or renamed key, or a changed meaning,
+  raises the number; an added key does not.
+- **OV-D3** *(approved 2026-12-06)* The project name in the titles and the root row is `--name`, else `[project] name`,
+  else the name of the root folder.
+- **OV-D4** *(approved 2026-12-06)* The super columns are, in order, Changes, Questions, Research, Decisions,
+  Implementations. Changes has at least the columns open, accepted, done, deferred and rejected; folded changes are
+  counted without a column of their own.
+- **OV-D5** *(approved 2026-12-06)* Change counts roll up like every other column: a row counts the changes of its
+  scope and of every row under it, and a layer row and the top row show `total (own)`, own being the changes scoped to
+  that row itself.
+- **OV-D6** *(approved 2026-12-06)* The open, accepted and deferred changes are listed below the table.
+- **OV-D7** *(approved 2026-12-06)* The HTML page uses the full window width. When the table is still wider than the
+  window, the column headers shrink to their first letter with the name as a tooltip; for that, two column labels
+  are "later" (deferred) and "cancelled" (dropped). The status words and JSON keys are unchanged.

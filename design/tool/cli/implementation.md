@@ -1,0 +1,55 @@
+# Command line: implementation
+
+*Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
+
+*Status:* done  (as of 2026-12-06)
+
+## Reading list
+
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D6`.
+
+## Seams
+
+- *Needs:* everything below it.
+- *Offers:* `dq-design` and `python -m dq_design`.
+
+## Items
+
+### TC-I1 Root and import seam
+
+Summary: TC-I1 Status: done Blocked By: Desc: The tool runs on any repository given by --root, as a package, instead of from inside healthly's docs folder.
+
+- *Covers:* `TC-D4`
+- *Deliverables:*
+  - Code: `src/dq_design/build_overview.py`, `src/dq_design/__main__.py`
+  - Unit tests: `tests/test_checks.py`
+  - Manual: `none: README.md`
+- *Done when:*
+  - the tests build a fixture repository and run `python -m dq_design --root <fixture>` on it
+- *Depends on items:* nothing
+- *Evidence:* Phase A step 3; `tests/test_checks.py` passes
+
+### TC-I2 Commands
+
+Summary: TC-I2 Status: done Blocked By: Desc: build, check, baseline update and init, with every earlier option still working.
+
+- *Covers:* `TC-D1`, `TC-D2`, `TC-D3`, `TC-D5`, `TC-D6`
+- *Deliverables:*
+  - Code: `src/dq_design/build_overview.py` (`main`)
+  - Unit tests: `tests/test_checks.py`
+  - Manual: `none: README.md`
+- *Done when:*
+  - `check` writes no file, `init` never overwrites, and a run without a command behaves as before
+- *Depends on items:* `TC-I1`, `MC-I1`
+- *Evidence:* released in 0.2.0; `tests/test_checks.py` passes
+
+## Coverage
+
+| Decision | Item | Test names |
+|---|---|---|
+| `TC-D1` | `TC-I2` | `tests/test_checks.py` |
+| `TC-D2` | `TC-I2` | `tests/test_checks.py` |
+| `TC-D3` | `TC-I2` | `tests/test_checks.py` |
+| `TC-D4` | `TC-I1` | `tests/test_checks.py` |
+| `TC-D5` | `TC-I2` | `tests/test_checks.py` |
+| `TC-D6` | `TC-I2` | `tests/test_checks.py` |

@@ -6,12 +6,58 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `dq-design` manages a project's design mechanism: a tree of design docs (decisions, questions, research, implementation
 items, each with a status tag), a status overview built from it (HTML, Markdown, JSON), cross-file consistency checks, a
-findings ratchet (`checks-baseline.txt`), and checks that code and tests only cite decisions that exist. It is being
+findings ratchet (`design-baseline.txt`), and checks that code and tests only cite decisions that exist. It was
 extracted from the `healthly` repo (`C:\DQGitHub\healthly`) and generalised. Standard library only: keep it that way.
 Python >= 3.11, Apache 2.0, owner DiamondQ Consulting Inc.
 
-**Read `TODO.md` first.** It is the hand-off for the extraction (Phase A) and generalisation (Phase B): current step,
-ground rules, inventory of what is still Rust/healthly specific, and open decisions. `README.md` has the state summary.
+**dq-design tracks its own design with itself.** Start at `design/STATUS.md` (the overview) and `design/README.md`
+(layers and subsystems). Decisions and questions are in `design/<layer>/<subsystem>/design.md`, work items in the
+`implementation.md` next to it, ideas and requests in `design/changes/C<n>.md`. The rules for writing them are
+`docs/conventions.md`. `design/history/TODO.md` is the old hand-off file, kept as a record and not maintained.
+
+### Working with the design
+
+- **New work starts as a change.** An idea or request from the user becomes `design/changes/C<n>.md` (next number,
+  status `open`, a `Scope:` of `project`, a layer letter or a subsystem prefix). When it is taken on it becomes
+  `accepted` and its `Spawned:` names the questions, decisions and items it led to; it is `done` only when all of them
+  are finished, with an `Outcome:`.
+- **Ids:** every decision (`-D<n>`), question (`-Q<n>`), research topic (`-R<n>`) and implementation item (`-I<n>`)
+  carries the prefix of its subsystem (`design/README.md`). Give a new item the next number in its subsystem; never
+  renumber, reuse or delete one (retire it with a status). Every decision, question and research topic starts with a
+  status tag (`*(proposed)*`, `*(approved DATE)*`, `*(open)*`, `*(settled by XX-Dn)*`, ...; the list is in
+  `docs/conventions.md`, "Status tags").
+- **Only the user approves.** Write `*(approved DATE)*` (today's date) only for a decision the user just made in this
+  conversation; never promote a `*(proposed)*` decision on your own; never edit, delete or reopen an approved one (add
+  a decision that supersedes it). `check --strict` reports these, and you never set `DQ_DESIGN_ALLOW_APPROVED_EDIT`.
+- **When the user settles a question**, add a decision to the owning subsystem's `design.md`, tagged
+  `*(approved DATE; settles XX-Qn)*`, and change the question's tag to `*(settled by XX-Dn)*`.
+- When the tool misbehaves on this repository, record it as an open change rather than working around it silently.
+
+### Implementing the design
+
+Start from the subsystem's `implementation.md` (its Reading list and Seams), not from the whole design. If the design
+is unclear or looks wrong, add an open question to `design.md`, put it in the item's `Blocked By`, and stop that item
+instead of deciding it in code. Never record a departure from the design in `implementation.md` (it has no
+"Deviations" section): a small gap that changes no behaviour goes into `design.md` as a `*(proposed)*` decision, anything
+else is an open question. The format of the file and the working rules are in `docs/conventions.md`.
+
+Every item has one single-line `Summary:` directly under its `###` heading:
+`Summary: <id> Status: <todo|blocked|in progress|done|dropped> Blocked By: <ids, comma-separated> Desc: <short outcome>`.
+`Blocked By` is empty for `todo`, `done` and `dropped`, and not empty for `blocked`. `Depends on items` is the permanent
+record of what an item is built on and is not edited when those items finish.
+
+- Ready to implement: `grep -rnE "^Summary: .* Status: (todo|in progress) Blocked By: Desc: " design/`
+- What is blocked: `grep -rn "^Summary: .* Status: blocked" design/`
+- Who waits on something: `grep -rn "Blocked By:.*\bCS-Q1\b" design/` (keep the `\b`)
+
+When you finish an item or settle a question, update its `Summary` (and its Evidence and the Coverage table) in the
+same change, then find every item whose `Blocked By` names it, remove the entry, and change `blocked` to `todo` when the
+list is empty. Do the same, without being asked, in the change that records the user's approval of a decision. Do not
+rely on memory of what is open: grep.
+
+Afterwards run, from the repository root with `PYTHONPATH=src` (so the source tree checks itself, not an installed
+release), `python -m dq_design build --markdown` and `python -m dq_design check --strict`. Both must be clean before
+proposing a commit.
 
 ## Commands
 
@@ -43,15 +89,12 @@ pytest-xdist, for running the tests in parallel; the package itself stays standa
   and asserts on the findings. Includes false-positive cases; keep them. `ConfigTests` runs a second fixture
   (`build_variant`) rewritten to non-default settings, which must check clean.
 
-Still hard-coded: the README grammar (documented in `docs/readme-format.md`), the section and field names of the
-implementation files (`Coverage`, `Covers`, `Manual:`, ... , Phase B step 10), the `python docs/build-overview.py` command
-in some messages, and a few leftovers listed in `TODO.md`.
+Still hard-coded on purpose: the README grammar and the section and field names of the implementation files (`MI-D5`).
 
 ## Rules specific to this repo
 
-- Phase A is a pure extraction: no behaviour change. Phase B changes go one at a time, each verified by the golden run
-  (`C:\DQGitHub\dq-design-work\snapshot.py` and `compare.py`, outside any repo; `snap/v010` is the released v0.1.0 on
-  healthly's current HEAD, `snap/brokenold` the old script on a broken copy; see `TODO.md`).
-  Healthly must keep working at every step.
+- Healthly must keep working with every release. A change of a finding kind or subject goes in `CHANGELOG.md` (`TR-D5`).
+  The golden run (`C:\DQGitHub\dq-design-work\snapshot.py` and `compare.py`, outside any repo; `TR-D10`) compares the
+  old and new tool on healthly when a change should not alter its output.
 - LF line endings in every text file.
 - healthly's own docs guard approved decisions; never set `HEALTHLY_ALLOW_APPROVED_EDIT` (that is for the user).

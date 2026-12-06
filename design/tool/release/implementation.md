@@ -1,0 +1,115 @@
+# Packaging and release: implementation
+
+*Subsystem `TR` (packaging and release). Design: `design.md`. Implementation item IDs are `TR-I<n>`.*
+
+*Status:* in progress  (as of 2026-12-06)
+
+## Reading list
+
+The decisions an implementer must read, in order, and nothing else: `TR-D1` to `TR-D12`.
+
+## Seams
+
+- *Needs:* the command line (`TC`).
+- *Offers:* tagged releases that healthly (and later other projects) pin.
+
+## Items
+
+### TR-I1 Package and licence
+
+Summary: TR-I1 Status: done Blocked By: Desc: An installable package with no dependencies, under Apache 2.0, copied verbatim from healthly.
+
+- *Covers:* `TR-D1`, `TR-D3`, `TR-D11`
+- *Deliverables:*
+  - Packaging: `pyproject.toml`, `LICENSE`
+  - Manual: `none: README.md`
+- *Done when:*
+  - `pip install -e .` works and every source file carries the Apache header
+- *Depends on items:* nothing
+- *Evidence:* commit `c6bcf77`; `pyproject.toml`, `LICENSE`
+
+### TR-I2 Golden runs
+
+Summary: TR-I2 Status: done Blocked By: Desc: Each behaviour change of the extraction and the generalisation was compared with the old tool on healthly and on a broken copy.
+
+- *Covers:* `TR-D10`
+- *Deliverables:*
+  - Tools: snapshot.py, compare.py and make_broken.py in `C:\DQGitHub\dq-design-work` (outside any repository)
+  - Manual: `none: tools outside the repository`
+- *Done when:*
+  - every Phase A and Phase B step has an identical (or deliberately and documentedly different) comparison
+- *Depends on items:* nothing
+- *Evidence:* the snapshots old, new, v010, brokenold and brokennew to brokennew5 in that folder (see `design/history/TODO.md`)
+
+### TR-I3 Release 0.1.0 and the healthly switch
+
+Summary: TR-I3 Status: done Blocked By: Desc: healthly runs the tagged package instead of its own copies of the scripts.
+
+- *Covers:* `TR-D8`
+- *Deliverables:*
+  - Release: tag `v0.1.0` (signed); healthly commit `9bb3f80`
+  - Manual: `none: CHANGELOG.md`
+- *Done when:*
+  - healthly's hook and `--strict` run pass with the pinned package and without the old scripts
+- *Depends on items:* `TR-I1`, `TR-I2`, `TC-I1`
+- *Evidence:* tag `v0.1.0`; healthly's docs/requirements.txt pins it
+
+### TR-I4 CI, change log and release 0.2.0
+
+Summary: TR-I4 Status: done Blocked By: Desc: Tests run on Linux and Windows in CI, the change log lists what affects a baseline, and 0.2.0 is released.
+
+- *Covers:* `TR-D5`, `TR-D6`, `TR-D9`
+- *Deliverables:*
+  - CI: `.github/workflows/test.yml`
+  - Release notes: `CHANGELOG.md`
+  - Line endings: `.gitattributes`
+  - Manual: `none: CHANGELOG.md`
+- *Done when:*
+  - CI is green on Linux and Windows, and healthly is on `v0.2.0`
+- *Depends on items:* `TR-I3`, `TC-I2`
+- *Evidence:* tag `v0.2.0`; `.github/workflows/test.yml` green on GitHub
+
+### TR-I5 Release 0.3.0 and bump healthly
+
+Summary: TR-I5 Status: todo Blocked By: Desc: Changes and the design/ default are released, and healthly runs on them.
+
+- *Covers:* `TR-D5`
+- *Deliverables:*
+  - Release: `CHANGELOG.md` (the Unreleased entry dated), `pyproject.toml` (version 0.3.0), tag `v0.3.0` (signed)
+  - healthly: `docs = "docs"` in `[project]` of its dq-design.toml, its pin at `@v0.3.0`, its STATUS.md regenerated
+  - Manual: `none: CHANGELOG.md`
+- *Done when:*
+  - healthly's `--strict` run is clean on `v0.3.0` (with `docs = "docs"` the code finds only `status-stale` there, which the regeneration clears)
+- *Depends on items:* `MI-I3`, `MI-I4`, `CX-I3`, `OV-I3`, `OV-I4`, `TR-I4`
+- *Evidence:*
+
+### TR-I6 dq-design's own design tree
+
+Summary: TR-I6 Status: done Blocked By: Desc: dq-design's design lives in design/ and checks clean with the tool run from the source tree.
+
+- *Covers:* `TR-D12`
+- *Deliverables:*
+  - Settings: `dq-design.toml`
+  - Design: `design/README.md`, `design/STATUS.md`
+  - Manual pages: `docs/conventions.md` and `docs/readme-format.md` carry covers blocks
+  - Manual: `none: the design tree is internal`
+- *Done when:*
+  - `python -m dq_design check --strict` passes on this repository with an empty baseline
+- *Depends on items:* nothing
+- *Evidence:* `dq-design.toml`, `design/README.md`, `design/history/TODO.md`
+
+## Coverage
+
+| Decision | Item | Test names |
+|---|---|---|
+| `TR-D1` | `TR-I1` | none: CI installs nothing but the package |
+| `TR-D2` | none | no code: `pyproject.toml` already says 3.11; approve the decision or change it (`TR-Q1`) |
+| `TR-D3` | `TR-I1` | none |
+| `TR-D4` | none | no code: how releases are published (`TR-Q2`) |
+| `TR-D5` | `TR-I4`, `TR-I5` | none |
+| `TR-D6` | `TR-I4` | none |
+| `TR-D8` | `TR-I3` | none |
+| `TR-D9` | `TR-I4` | none |
+| `TR-D10` | `TR-I2` | none |
+| `TR-D11` | `TR-I1` | none |
+| `TR-D12` | `TR-I6` | none |

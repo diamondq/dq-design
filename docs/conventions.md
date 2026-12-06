@@ -1,3 +1,4 @@
+<!-- covers: MI-I1, MI-I3, MI-I4, CX-I2, CX-I3, CR-I1, CR-I2, OV-I1, OV-I3 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole

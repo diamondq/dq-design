@@ -37,17 +37,20 @@ As a hook for the pre-commit framework (not yet tried): see the comment at the t
 Extracted from the `healthly` repository, where it lived as `docs/build-overview.py`, `docs/impl_checks.py` and
 `docs/test_checks.py` (healthly commit `cb3601e18cc3cf6964fc87afe71034f74b8b4d5e`; the history of those files stays
 there). The extraction (Phase A) and the generalisation (Phase B: config file, language adapters, documentation, a CLI
-with subcommands) are finished, and healthly uses a tagged release. Phase C adds changes (not released yet). `TODO.md` is the hand-off with the steps and the
-open decisions.
+with subcommands) are finished, and healthly uses a tagged release. Phase C adds changes (not released yet).
+
+dq-design tracks its own design with itself: `design/STATUS.md` is the overview, `design/README.md` the layers and
+subsystems, `design/changes/` the ideas and requests, and `design/history/TODO.md` the old hand-off file.
 
 ## Layout
 
 ```
-pyproject.toml, LICENSE, CHANGELOG.md, TODO.md
+pyproject.toml, LICENSE, CHANGELOG.md, dq-design.toml (this repository's own settings)
 src/dq_design/    build_overview.py (CLI, model, renderers, ratchet), impl_checks.py (the checks), config.py,
                   languages/ (one adapter per language)
 tests/            test_checks.py (fixture repositories, one case per finding kind, per language, per setting)
 docs/             the conventions
+design/           dq-design's own design tree
 examples/minimal/ an example design tree
 ```
 
