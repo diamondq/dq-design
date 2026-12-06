@@ -248,7 +248,13 @@ change plus the matching `checks-baseline.txt` update in healthly).
     `examples/minimal/` (that tree has no implementation file yet). Original text: **Documentation of the conventions.** healthly's `docs/IMPLEMENTATION.md` describes the status tags, the `Summary:`
     line and the working rules; a generic tool needs its own version of that (what an item is, the tag vocabulary, the
     Summary format, traceability rules), shipped with the package or in a docs folder here.
-11. **CLI and packaging** (the original "step 8"):
+11. IN PROGRESS (uncommitted when written; tests pass): **CLI and packaging** (the original "step 8").
+    Done: the commands `build`, `check`, `baseline update` and `init` (no command still means `build`, all old flags
+    kept; `check` writes no page); `"format": 1` in the JSON; `.pre-commit-hooks.yaml`; `.github/workflows/test.yml`
+    (Linux and Windows, Python 3.11 and 3.13; written, not yet run on GitHub); the hint messages no longer name the old
+    script. Not done: the golden CI job against a pinned healthly commit (CI needs access to healthly); the first release
+    with semver (version bump, tag, dated `CHANGELOG.md`); a try of the hook with real `pre-commit`; the optional Maven
+    step; the default `top_level_ignore` (step 10). Original list:
     - subcommands over one model: `build`, `check [--strict]`, `baseline update [--allow-new]`, `init`; keep the old flags
       (`--strict`, `--stale-days`, `--baseline`, `-o`, `--markdown`, `--json`);
     - `init` writes a starter config and a skeleton docs tree;

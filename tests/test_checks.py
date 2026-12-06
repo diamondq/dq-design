@@ -12,9 +12,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Self-tests of the design checks (docs/build-overview.py and docs/impl_checks.py).
+"""Self-tests of the design checks (dq_design.build_overview and dq_design.impl_checks).
 
-Run:  python docs/test_checks.py            (stdlib unittest only; about a minute)
+Run:  python -m unittest discover -s tests   (stdlib unittest only; about a minute)
 
 A small fixture repository (a design, an implementation file, sources, a manual page and a git history) passes every
 check. Each test then breaks it in one way and asserts that the check meant for that fault reports it. A second table (QUIET) holds harmless changes that must not be reported, which
@@ -288,7 +288,7 @@ QUIET = {
     "a range in the reading list": [(IMPL, READING, "The decisions an implementer must read: `PX-D1` to `PX-D2`.")],
 }
 
-# Mistakes that are "problems" of build-overview.py itself (not impl_checks kinds): a fragment of the message.
+# Mistakes that are "problems" of build_overview.py itself (not impl_checks kinds): a fragment of the message.
 PROBLEMS = {
     "is defined twice": [(DES, "- **PX-Q2** *(open)*", "- **PX-D1** *(approved)* again\n- **PX-Q2** *(open)*")],
     "has no status tag": [(DES, "**PX-Q2** *(open)*", "**PX-Q2**")],
@@ -1101,6 +1101,152 @@ class LanguageMatrixTests(unittest.TestCase):
         self.assertEqual(list(languages.ADAPTERS["wit"].functions(["interface a {", "  f: func()", "}"])), [])
 
 
+def cli(root, *args):
+    """Runs `python -m dq_design <args>` (the arguments say --root themselves when they need to)."""
+    return sh(root, PY, "-m", "dq_design", *args, env=PKG_ENV)
+
+
+class CommandTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-cmd-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    @classmethod
+    def copy(cls, edits=()):
+        cls.n += 1
+        top = os.path.join(cls.tmp, "case%d" % cls.n)
+        shutil.copytree(os.path.dirname(cls.base), top)
+        out = os.path.join(top, "repo")
+        apply(out, edits)
+        return out
+
+    def test_init_writes_a_tree_that_checks_clean_and_never_overwrites(self):
+        root = os.path.join(self.tmp, "fresh", "My Project")
+        r = cli(self.tmp, "init", "--root", root)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for path in ("dq-design.toml", "docs/README.md", "docs/example/design.md"):
+            self.assertTrue(os.path.exists(os.path.join(root, *path.split("/"))), path)
+        with open(os.path.join(root, "dq-design.toml"), encoding="utf-8") as fh:
+            self.assertEqual(tomllib.loads(fh.read())["project"], {"name": "My Project", "docs": "docs"})
+        git(root, "init", "-q")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "init")
+        r = cli(root, "build", "--root", root, "--markdown", "-o", os.path.join(self.tmp, "fresh.html"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "status")
+        r = cli(root, "check", "--root", root, "--strict")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        write(os.path.join(root, "docs", "README.md"), "mine\n")
+        r = cli(self.tmp, "init", "--root", root)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("kept", r.stdout)
+        with open(os.path.join(root, "docs", "README.md"), encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), "mine\n")
+
+    def test_init_takes_another_docs_folder_and_refuses_one_outside_the_project(self):
+        root = os.path.join(self.tmp, "other")
+        self.assertEqual(cli(self.tmp, "init", "--root", root, "--docs", "design/notes").returncode, 0)
+        self.assertTrue(os.path.exists(os.path.join(root, "design", "notes", "README.md")))
+        r = cli(root, "check", "--root", root)
+        self.assertEqual(r.returncode, 0, r.stderr)  # the config names the docs folder
+        for bad in ("../up", "/abs"):
+            self.assertEqual(cli(self.tmp, "init", "--root", os.path.join(self.tmp, "bad"), "--docs", bad).returncode, 2)
+
+    def test_check_writes_no_page_and_build_does(self):
+        root = self.copy()
+        html = os.path.join(root, "target", "design-overview.html")
+        r = cli(root, "check", "--root", root, "--strict")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse(os.path.exists(html))
+        self.assertNotIn("wrote", r.stdout)
+        r = cli(root, "build", "--root", root, "--strict")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(os.path.exists(html))
+
+    def test_check_fails_on_a_finding_only_with_strict_and_can_write_json(self):
+        root = self.copy(CASES["coverage-missing"])
+        out = os.path.join(root, "..", "check.json")
+        r = cli(root, "check", "--root", root, "--json", out)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("check[coverage-missing]", r.stderr)
+        with open(out, encoding="utf-8") as fh:
+            data = json.load(fh)
+        self.assertEqual(data["format"], 1)
+        self.assertEqual([c["kind"] for c in data["checks"]], ["coverage-missing"])
+        self.assertEqual(cli(root, "check", "--root", root, "--strict").returncode, 1)
+
+    def test_options_may_come_before_or_after_the_command(self):
+        root = self.copy(CASES["coverage-missing"])
+        before = cli(root, "--root", root, "--strict", "check")
+        after = cli(root, "check", "--root", root, "--strict")
+        self.assertEqual((before.returncode, after.returncode), (1, 1))
+        self.assertEqual(before.stderr, after.stderr)
+
+    def test_baseline_update_refuses_new_findings_without_allow_new(self):
+        root = self.copy(CASES["coverage-missing"])
+        r = cli(root, "baseline", "update", "--root", root)
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertIn("refusing to add", r.stderr)
+        r = cli(root, "baseline", "update", "--root", root, "--allow-new")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(os.path.exists(os.path.join(root, "docs", "design-baseline.txt")))
+        self.assertEqual(cli(root, "check", "--root", root, "--strict").returncode, 0)
+        self.assertFalse(os.path.exists(os.path.join(root, "target", "design-overview.html")))
+
+    def test_no_command_and_unknown_command(self):
+        root = self.copy()
+        self.assertEqual(cli(root, "--root", root, "--strict").returncode, 0)  # the old way: build
+        self.assertEqual(cli(root, "frobnicate").returncode, 2)
+        self.assertEqual(cli(root, "baseline", "--root", root).returncode, 2)  # needs `update`
+        r = cli(root, "--help")
+        self.assertEqual(r.returncode, 0)
+        for command in ("build", "check", "baseline", "init"):
+            self.assertIn(command, r.stdout)
+
+
+class PackagingTests(unittest.TestCase):
+    ROOT = os.path.dirname(HERE)
+
+    def read(self, name):
+        with open(os.path.join(self.ROOT, name), encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_the_pre_commit_hook_runs_a_command_the_package_has(self):
+        text = self.read(".pre-commit-hooks.yaml")
+        entry = re.search(r"^\s*entry:\s*(.+)$", text, re.M).group(1).split()
+        with open(os.path.join(self.ROOT, "pyproject.toml"), "rb") as fh:
+            scripts = tomllib.load(fh)["project"]["scripts"]
+        self.assertIn(entry[0], scripts)
+        self.assertIn(entry[1], ("check", "build"))
+        self.assertIn("--strict", entry)
+        self.assertRegex(text, r"(?m)^\s*pass_filenames:\s*false\s*$")
+        self.assertRegex(text, r"(?m)^\s*language:\s*python\s*$")
+
+    def test_the_console_script_points_at_main(self):
+        with open(os.path.join(self.ROOT, "pyproject.toml"), "rb") as fh:
+            target = tomllib.load(fh)["project"]["scripts"]["dq-design"]
+        module, func = target.split(":")
+        self.assertEqual(module, "dq_design.build_overview")
+        self.assertTrue(callable(getattr(sys.modules["dq_design.build_overview"], func)))
+
+    def test_every_text_file_has_lf_endings(self):
+        for dirpath, dirs, files in os.walk(self.ROOT):
+            dirs[:] = [d for d in dirs if d not in (".git", ".venv", "__pycache__", "build", "dist")
+                       and not d.endswith(".egg-info")]
+            for f in files:
+                if f.endswith((".py", ".md", ".toml", ".yaml", ".yml", ".txt")):
+                    with open(os.path.join(dirpath, f), "rb") as fh:
+                        self.assertNotIn(b"\r\n", fh.read(), os.path.join(dirpath, f))
+
+
 class ExampleTests(unittest.TestCase):
     def test_the_minimal_example_tree_checks_clean_and_has_a_diagram(self):
         tmp = tempfile.mkdtemp(prefix="dq-example-")
@@ -1120,6 +1266,8 @@ class ExampleTests(unittest.TestCase):
                env=PKG_ENV)
         with open(out, encoding="utf-8") as fh:
             data = json.load(fh)
+        self.assertEqual(data["format"], 1)
+        self.assertEqual(list(data)[0], "format")  # a reader finds the version first
         self.assertEqual([l["letter"] for l in data["layers"]], ["K", "P"])
         self.assertEqual([b["id"] for b in data["diagram"]["boxes"]], ["P", "K"])
 

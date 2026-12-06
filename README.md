@@ -9,12 +9,18 @@ Copyright 2026 DiamondQ Consulting Inc. Licensed under the Apache License, Versi
 ## Use
 
 ```
-python -m dq_design --root <repo> --strict
+python -m dq_design init                       # a starter dq-design.toml and a small docs tree
+python -m dq_design check --strict             # the findings; exit 1 on any the baseline does not allow
+python -m dq_design build --markdown           # the HTML overview, and docs/STATUS.md
+python -m dq_design baseline update            # rewrite the baseline (adding to it needs --allow-new)
 ```
 
-`--root` defaults to the git top level of the current directory. A project's settings go in `dq-design.toml` in the root
-(`--show-config` prints the effective ones). Output: an HTML overview, optionally Markdown (`--markdown`) and JSON
-(`--json`), and the findings on stderr. `--strict` fails on any finding that the baseline file does not allow.
+(`dq-design ...` does the same once the package is installed.) Without a command, `build` runs, so `python -m dq_design
+--strict` as in earlier releases still works. `--root` defaults to the git top level of the current directory. A
+project's settings go in `dq-design.toml` in the root (`--show-config` prints the effective ones). The findings go to
+stderr; `--json` writes the model and the findings as JSON (`"format": 1`).
+
+As a pre-commit hook: see the comment at the top of `.pre-commit-hooks.yaml`.
 
 ## Documentation
 

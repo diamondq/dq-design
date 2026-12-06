@@ -13,8 +13,8 @@
 # limitations under the License.
 """Consistency checks between design.md, implementation.md and the rest of the docs.
 
-Used by docs/build-overview.py (every run; see its --baseline ratchet). Each check returns findings as (kind, message)
-pairs. Every kind needs a case in docs/test_checks.py (its test_every_kind_has_a_test fails otherwise). The checks are
+Used by build_overview.py (every run; see its --baseline ratchet). Each check returns findings as (kind, message)
+pairs. Every kind needs a case in tests/test_checks.py (its test_every_kind_has_a_test fails otherwise). The checks are
 the ones docs/conventions.md describes plus a few cross-checks between
 files that state the same fact twice (the reading lists, the settled questions). The build order of the subsystems
 is not checked: build_order() below derives it from the items' "Depends on items".
