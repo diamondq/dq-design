@@ -17,8 +17,9 @@ Every setting has a default; with no file the tool behaves as the defaults say. 
 unknown table or key, a value of the wrong type or an invalid value is an error (ConfigError), never ignored. Paths are
 relative to the project root and use `/`; `docs`-relative ones are named as such below.
 
-  [project]    name (default: the root folder's name), docs (the design-docs folder), readme (the file in docs with the layer
-               headings, subsystem tables and diagram), stale_days
+  [project]    name (default: the root folder's name), docs (the design-docs folder; default "design", so that a
+               project's docs/ stays free for its documentation), readme (the file in docs with the layer headings,
+               subsystem tables and diagram), stale_days
   [layout]     design_file, implementation_file, history_dir (files under it are registered but not counted),
                top_level_ignore (file names directly in docs that are not read as items; the readme and the Markdown output
                file are always ignored too), unlisted_dirs (folders under docs, such as "tools", whose design.md need not
@@ -45,7 +46,8 @@ relative to the project root and use `/`; `docs`-relative ones are named as such
   [evidence]   extensions (a backticked token with one of these extensions counts as a file path in an item's Evidence and
                Deliverables, and `name.ext:12` positions are stripped from messages), ignore_dirs (folder names whose
                paths are not checked, e.g. build output that git ignores)
-  [output]     html, markdown, json, baseline
+  [output]     html, markdown, json, baseline (markdown and baseline default to STATUS.md and design-baseline.txt in the
+               docs folder, wherever [project] docs puts it)
   [checks]     approval_guard, manual, source, known_gaps, layout, changes (each a group of finding kinds, on by default),
                no_code_reason (a 'none' row of the Coverage table must say "no code: <reason>"; off by default), and
                disable_kinds (single finding kinds to turn off)
@@ -114,8 +116,11 @@ OTHER_KINDS = [
 ]
 ALL_KINDS = sorted(set(OTHER_KINDS).union(*CHECK_GROUPS.values()))
 
+# The [output] files that live in the docs folder: unless a project sets them, they follow [project] docs.
+IN_DOCS = {"markdown": "STATUS.md", "baseline": "design-baseline.txt"}
+
 DEFAULTS = {
-    "project": {"name": "", "docs": "docs", "readme": "README.md", "stale_days": 14},
+    "project": {"name": "", "docs": "design", "readme": "README.md", "stale_days": 14},
     "layout": {
         "design_file": "design.md",
         "implementation_file": "implementation.md",
@@ -136,9 +141,9 @@ DEFAULTS = {
     "evidence": {"extensions": [".rs", ".py", ".wit", ".md", ".sh", ".ps1"], "ignore_dirs": ["target"]},
     "output": {
         "html": "target/design-overview.html",
-        "markdown": "docs/STATUS.md",
+        "markdown": "design/STATUS.md",
         "json": "target/design-overview.json",
-        "baseline": "docs/design-baseline.txt",
+        "baseline": "design/design-baseline.txt",
     },
     "checks": {"approval_guard": True, "manual": True, "source": True, "known_gaps": True, "layout": True,
                "changes": True, "no_code_reason": False, "disable_kinds": []},
@@ -311,6 +316,9 @@ def _merge(user, where):
                 raise ConfigError("%s: unknown key %s in [%s]" % (where, key, table))
             _check_type("%s: [%s] %s" % (where, table, key), value, DEFAULTS[table][key])
             data[table][key] = list(value) if isinstance(value, list) else value
+    for key, name in IN_DOCS.items():
+        if key not in user.get("output", {}):
+            data["output"][key] = data["project"]["docs"].rstrip("/") + "/" + name
     return data
 
 

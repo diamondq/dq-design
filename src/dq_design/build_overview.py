@@ -24,7 +24,7 @@ Outputs (all rendered from the same parsed numbers):
   -o, --output     the HTML page (default target/design-overview.html): the table, with the blocked count of a
                    subsystem expandable to its items and what they wait on; a ranking of what blocks the most
                    implementation items; and the README's layer diagram as a heat map coloured by completion.
-  --markdown       the same as Markdown that renders on GitHub (default docs/STATUS.md); the heat map is the
+  --markdown       the same as Markdown that renders on GitHub (default design/STATUS.md); the heat map is the
                    README's mermaid diagram with a colour and a percentage per box.
   --json           the numbers for other tooling (default target/design-overview.json).
   (always)         the cross-file consistency checks (impl_checks.py) (every decision covered by an item, Covers
@@ -32,16 +32,16 @@ Outputs (all rendered from the same parsed numbers):
                    Known gaps bullets, ...). Findings go to stderr as "check[kind]: ...". Every run does everything:
                    with --strict a problem or a finding the baseline does not allow fails, without it they are reported.
 
-It reads only the docs, never the code:
-  * docs/README.md          the layer headings ("## P: Platform ...") and the subsystem tables
+It reads only the design docs (the folder [project] docs, default design/), never the code:
+  * design/README.md        the layer headings ("## P: Platform ...") and the subsystem tables
                             (prefix, name, folder), which give the two tiers; and the mermaid layer diagram.
-  * every other *.md under docs/  research (-R), questions (-Q) and decisions (-D), one per "- **XX-Dn**"
+  * every other *.md under design/  research (-R), questions (-Q) and decisions (-D), one per "- **XX-Dn**"
                             line, in design.md and in a subsystem's other files (wasm.md, process.md, ...).
                             An item belongs to the subsystem its prefix names, wherever it is written.
                             Files under history/ are ignored: nothing in them is counted or needs a tag (their
                             ids are only registered, so that live text citing one does not look dangling).
   * <folder>/implementation.md  the single-line "Summary:" of every item (dq-design docs/conventions.md).
-  * docs/changes/*.md       one change each (P-Cn, numbered for the whole project): a "# P-Cn Title" heading and a
+  * design/changes/*.md     one change each (P-Cn, numbered for the whole project): a "# P-Cn Title" heading and a
                             "Summary:" line with its status and scope (the project, a layer or a subsystem).
 
 Every decision, question and research item starts with one status tag right after its ID
@@ -53,7 +53,7 @@ Every decision, question and research item starts with one status tag right afte
   change     the Status: field of its Summary line: open, accepted, deferred (until XX-Qn), done, rejected,
              folded into P-Cn
   --baseline, --update-baseline, --allow-new
-                   the ratchet. docs/design-baseline.txt lists the findings that existed when it was written. --strict
+                   the ratchet. design/design-baseline.txt lists the findings that existed when it was written. --strict
                    fails on a finding that is not listed (a new one) and on a listed one that is gone (remove it with
                    --update-baseline); a missing file is an empty baseline. --update-baseline refuses to add an entry unless --allow-new is given, so the file only shrinks.
 
@@ -164,7 +164,7 @@ def configure(cfg):
     SUBJECT_EXTRA = {"layer-direction": re.compile(r"\b%s\b" % P)}  # two bare prefixes: "KX depends on PX"
 
 
-# The mermaid layer diagram in docs/README.md.
+# The mermaid layer diagram in the README of the docs folder.
 SUB_RE = re.compile(r'^\s*subgraph\s+(\w+)\["(.*)"\]\s*$')
 NODE_RE = re.compile(r'^(\s*)(\w+)\["(.*)"\]\s*$')
 EDGE_RE = re.compile(r'^\s*(\w+)\s+(-\.\s+"([^"]*)"\s+\.->|-\.->|<-->)\s+(\w+)\s*$')
@@ -776,9 +776,10 @@ def render_html(model, out_path, stale_days):
          "<title>%s design overview</title>" % html.escape(NAME),
          "<style>%s</style><body>" % CSS,
          "<h1>%s design overview</h1>" % html.escape(NAME),
-         '<div class="sub">%d layers, %d subsystems. Generated from <code>docs/</code> by '
+         '<div class="sub">%d layers, %d subsystems. Generated from <code>%s/</code> by '
          "<code>%s</code> on %s.</div>"
-         % (len(layers), sum(len(l["subsystems"]) for l in layers), html.escape(tool_origin()),
+         % (len(layers), sum(len(l["subsystems"]) for l in layers), html.escape(CFG.docs),
+            html.escape(tool_origin()),
             time.strftime("%Y-%m-%d %H:%M %Z")),
          '<table id="overview"><thead><tr><th class=name rowspan=2>Layer / subsystem</th><th rowspan=2>Prefix</th>']
     for n, (title, fields) in enumerate(COLUMNS, 1):
@@ -865,8 +866,8 @@ def render_html(model, out_path, stale_days):
 
     h.append("<h2>Dependency view: completion by subsystem</h2>")
     h.append('<div class="hm">%s</div>' % "".join(heat_html(g) for g in model["diagram"]["groups"]))
-    h.append('<div class="leg">The layer diagram of <code>docs/README.md</code>; a layer builds on the ones below '
-             "it. Colour = implemented share, from red (0%%) to green (100%%); "
+    h.append('<div class="leg">The layer diagram of <code>' + html.escape(CFG.docs + "/" + CFG.readme) +
+             "</code>; a layer builds on the ones below it. Colour = implemented share, from red (0%%) to green (100%%); "
              '<span class="key" style="background:#e3e6ea"></span> grey = no items. Exceptions to '
              "&ldquo;builds on the layer below&rdquo;: %s.</div>"
              % "; ".join(edge_text(e) for e in model["diagram"]["edges"]))
@@ -1249,7 +1250,7 @@ def add_option(p, name, top):
                        help="the HTML page (default [output] html, target/design-overview.html)")
     elif name == "markdown":
         p.add_argument("--markdown", nargs="?", const=DEFAULT, metavar="PATH", default=d(None),
-                       help="also write Markdown (default [output] markdown, docs/STATUS.md)")
+                       help="also write Markdown (default [output] markdown, STATUS.md in the docs folder)")
     elif name == "json":
         p.add_argument("--json", nargs="?", const=DEFAULT, metavar="PATH", default=d(None),
                        help="also write JSON (default [output] json, target/design-overview.json)")
@@ -1262,7 +1263,7 @@ def add_option(p, name, top):
         p.add_argument("--baseline", default=d(None), metavar="PATH",
                        help="the ratchet: findings recorded here are tolerated, a new one fails --strict, and so does a "
                             "recorded one that is gone. A missing file is an empty baseline "
-                            "(default [output] baseline, docs/design-baseline.txt)")
+                            "(default [output] baseline, design-baseline.txt in the docs folder)")
     elif name == "update-baseline":
         p.add_argument("--update-baseline", action="store_true", default=d(False),
                        help="rewrite the baseline from the current findings; refuses to add an entry without "
@@ -1287,7 +1288,7 @@ def build_parser():
             p.add_argument("action", choices=["update"], help="update: rewrite the baseline file")
         if command == "init":
             p.add_argument("--docs", default=argparse.SUPPRESS, metavar="DIR",
-                           help="the docs folder to create (default docs)")
+                           help="the design-docs folder to create (default design)")
     return ap
 
 
@@ -1296,7 +1297,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.command == "init":
         return init_project(os.path.abspath(args.root if args.root else os.getcwd()),
-                            getattr(args, "docs", "docs"), args.name)
+                            getattr(args, "docs", config.DEFAULTS["project"]["docs"]), args.name)
     if args.command == "baseline":
         args.update_baseline = True
     root = os.path.abspath(args.root if args.root else default_root())
@@ -1313,6 +1314,11 @@ def main(argv=None):
     if args.stale_days is None:
         args.stale_days = cfg.stale_days
     set_root(root, cfg)
+    if not os.path.isfile(os.path.join(DOCS, cfg.readme)):
+        print("error: %s/%s does not exist; [project] docs in %s names the design-docs folder (default %s; it was "
+              "docs before 0.3.0)" % (cfg.docs, cfg.readme, config.CONFIG_NAME, config.DEFAULTS["project"]["docs"]),
+              file=sys.stderr)
+        return 2
 
     def at(rel_path):
         return os.path.join(REPO, *rel_path.split("/"))

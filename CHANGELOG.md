@@ -7,8 +7,15 @@ minor version and is off by default.
 
 ## Unreleased
 
+- **The default docs folder is now `design/`** (was `docs/`), because many projects already keep their documentation in
+  `docs/`. `[output] markdown` and `[output] baseline` now follow `[project] docs` unless set: they default to
+  `STATUS.md` and `design-baseline.txt` in the docs folder (they were fixed at `docs/...` whatever the docs folder was).
+  `init` creates `design/` unless `--docs` says otherwise. **A project that keeps its design docs in `docs/` must add
+  `docs = "docs"` to `[project]` in `dq-design.toml`** before upgrading (or move the folder); with that line its
+  `STATUS.md` and baseline stay where they are. Without it the run stops with exit 2 and an error naming the setting
+  (a missing README in the docs folder used to be a traceback). No finding kind or subject changed.
 - **Changes**, a fifth kind of item (`docs/conventions.md`, "Changes"): a request the design answers (an idea now, a
-  tracker ticket later), one file each in `docs/changes/`, numbered for the whole project (`P-C12`), with a status and a
+  tracker ticket later), one file each in `design/changes/`, numbered for the whole project (`P-C12`), with a status and a
   scope (the project, a layer or a subsystem). New settings: `[ids] project_prefix` and `change`, `[changes] folder`,
   `[status.change]`, `[checks] changes`.
 - New finding kinds, in the group `[checks] changes`: `change-summary`, `change-scope`, `change-unfinished`,

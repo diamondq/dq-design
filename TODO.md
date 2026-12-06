@@ -331,7 +331,12 @@ Agreed so far:
   `examples/minimal/docs/changes/` has three worked changes. `docs/conventions.md` has a "Changes" section;
   `CHANGELOG.md` has an Unreleased entry.
 
-Next: release (a minor version, 0.3.0) and bump healthly; healthly must regenerate its `STATUS.md` (the columns moved).
+Also unreleased (user, 2026-12-06): the default docs folder is `design/`, not `docs/`; `[output] markdown` and
+`baseline` follow `[project] docs` unless set (see `CHANGELOG.md`).
+
+Next: release (a minor version, 0.3.0) and bump healthly; healthly must add `docs = "docs"` to `[project]` in its
+`dq-design.toml` (checked: with it, the new code finds only `status-stale` there) and regenerate its `STATUS.md` (the
+columns moved).
 Not done, for later if wanted: open changes in "Oldest waiting", the heat map's use of changes, `init` writing a change.
 
 ## Open decisions for the user

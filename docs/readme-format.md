@@ -24,8 +24,8 @@ Under a layer heading, one table row per subsystem:
 
 - Three cells: the prefix in backticks with a trailing dash, a display name, the folder in backticks.
 - The prefix must match `[ids] prefix` (default `[A-Z]{2,3}`). An item whose id has a prefix that is in no row is a problem.
-- The folder is relative to the docs folder (a leading `docs/` is accepted); the trailing slash is optional. It holds
-  `design.md` (`[layout] design_file`) and optionally `implementation.md`.
+- The folder is relative to the docs folder (a leading docs folder, such as `design/`, is accepted); the trailing slash
+  is optional. It holds `design.md` (`[layout] design_file`) and optionally `implementation.md`.
 - Header and separator rows (`| Prefix | Name | Folder |`, `|---|---|---|`) do not match and are skipped. Extra cells
   after the folder are ignored.
 - A folder with a `design.md` that is in no row is reported (`folder-unlisted`).

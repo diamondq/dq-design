@@ -42,13 +42,13 @@ PY = sys.executable
 # The package under test is run from this checkout, whatever is installed.
 PKG_ENV = {"PYTHONPATH": SRC}
 
-DES = "docs/platform/example/design.md"
-IMPL = "docs/platform/example/implementation.md"
-KX_DES = "docs/kinds/example/design.md"
-C1, C2, C3 = "docs/changes/C1.md", "docs/changes/C2.md", "docs/changes/C3.md"
+DES = "design/platform/example/design.md"
+IMPL = "design/platform/example/implementation.md"
+KX_DES = "design/kinds/example/design.md"
+C1, C2, C3 = "design/changes/C1.md", "design/changes/C2.md", "design/changes/C3.md"
 
 FIXTURE = {
-    "docs/README.md": """# Fixture docs
+    "design/README.md": """# Fixture docs
 
 ## K: Kinds
 
@@ -72,7 +72,7 @@ FIXTURE = {
 
 - **KX-D1** *(approved 2026-12-01)* A kind exists.
 """,
-    "docs/platform/other/design.md": """# Other
+    "design/platform/other/design.md": """# Other
 
 *Depends on:* `PX`.
 *Used by:* nothing.
@@ -101,7 +101,7 @@ FIXTURE = {
 
 - **PX-R1** *(done: research/ports.md)* Port survey, asked for by P-C1.
 """,
-    "docs/platform/example/research/ports.md": "# Ports\n",
+    "design/platform/example/research/ports.md": "# Ports\n",
     # Changes: one accepted for a subsystem, one done for the whole project, one open for a layer.
     C1: """# P-C1 Quiet mode
 
@@ -254,10 +254,10 @@ CASES = {
     "manual-early": [("manual/start.md", "covers: PX-I1", "covers: PX-I1, PX-I2")],
     "manual-stub": [("manual/start.md", "# Start", "<!-- stub -->\n# Start")],
     "manual-covers-unknown": [("manual/start.md", "covers: PX-I1", "covers: PX-I1, PX-I9")],
-    "folder-unlisted": [("docs/platform/ghost/design.md", None, "# Ghost\n")],
+    "folder-unlisted": [("design/platform/ghost/design.md", None, "# Ghost\n")],
     "id-gap": [(DES, "## Research", "- **PX-D5** *(proposed)* Another flag.\n\n## Research")],
     "line-endings": [(DES, "CRLF")],
-    "status-stale": [("docs/STATUS.md", "# repo design status", "# repo design status\n\nstale")],
+    "status-stale": [("design/STATUS.md", "# repo design status", "# repo design status\n\nstale")],
     "layer-direction": [(KX_DES, "*Depends on:* nothing.", "*Depends on:* `PX`.")],
     "done-open-question": [(DES, "The service starts and says so.", "The service starts and says so, once PX-Q2 is answered.")],
     "source-unknown-ref": [("core/src/start.rs", "// PX-D1", "// PX-D1 and PX-D99")],
@@ -271,7 +271,7 @@ CASES = {
     "approved-date-invalid": [(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(approved 2999-01-01)*")],
     "change-summary": [(C1, "Summary: P-C1 Status", "Summary: P-C2 Status")],
     "change-summary#twice": [(C1, "- *Outcome:*", "Summary: P-C1 Status: open Scope: PX Desc: Again.\n- *Outcome:*")],
-    "change-summary#heading": [("docs/changes/C9.md", None, "# Not a change\n")],
+    "change-summary#heading": [("design/changes/C9.md", None, "# Not a change\n")],
     "change-scope": [(C1, "Scope: PX", "Scope: ZZ")],
     "change-unfinished": [(C1, "Status: accepted", "Status: done"), (C1, "- *Outcome:*\n", "- *Outcome:* Quiet.\n")],
     "change-nothing-spawned": [(C1, "- *Spawned:* `PX-D3`", "- *Spawned:*")],
@@ -280,7 +280,7 @@ CASES = {
     "change-folded": [(C3, "Status: open", "Status: folded into P-C3")],
     "change-folded#subsystem": [(C3, "Status: open", "Status: folded into PX-D1")],
     "dangling-ref#change": [(DES, BOTH, BOTH + " (see P-C9).")],
-    "id-gap#change": [("docs/changes/C5.md", None, FIXTURE[C3].replace("P-C3", "P-C5"))],
+    "id-gap#change": [("design/changes/C5.md", None, FIXTURE[C3].replace("P-C3", "P-C5"))],
 }
 
 # Harmless changes that every check must let through: each case must leave the strict run clean. They pin the exemptions
@@ -298,7 +298,7 @@ QUIET = {
     # The path check: what is a file of the repository, and what is not.
     "paths: a bare name, a partial path, a brace set and a folder of the repo all exist": [
         (IMPL, EVIDENCE, "- *Evidence:* `start.rs`, `src/start.rs`, `tests/px_i1.rs`, `core/{src/start,tests/px_i1}.rs`, "
-                         "`docs/platform/example/`.")],
+                         "`design/platform/example/`.")],
     "paths: a pattern, a type path, a command, a flag and a bare extension are not paths": [
         (IMPL, EVIDENCE, "- *Evidence:* `core/src/start.rs`; tests `px_d1_*`, `Start::go`, `cargo test --locked`, `--quiet`, "
                          "the `.rs` files.")],
@@ -331,7 +331,7 @@ QUIET = {
     "a done change whose decision was superseded is finished": [
         D3_SUPERSEDED, (IMPL, "| `PX-D3` | none | no code: spelling, proposed |\n", ""),
         (C1, "Status: accepted", "Status: done"), (C1, "- *Outcome:*\n", "- *Outcome:* Replaced by `PX-D1`.\n")],
-    "a README in the changes folder is not a change": [("docs/changes/README.md", None, "# Changes\n\nSee P-C1.\n")],
+    "a README in the changes folder is not a change": [("design/changes/README.md", None, "# Changes\n\nSee P-C1.\n")],
 }
 
 # Mistakes that are "problems" of build_overview.py itself (not impl_checks kinds): a fragment of the message.
@@ -340,7 +340,7 @@ PROBLEMS = {
     "has no status tag": [(DES, "**PX-Q2** *(open)*", "**PX-Q2**")],
     "which does not exist": [(DES, "(settled by PX-D2)", "(settled by PX-D404)")],
     "says it settles PX-Q2": [(DES, BOTH, "The service stops cleanly and settles PX-Q2.")],
-    "P-C1 is defined twice": [("docs/changes/C4.md", None, FIXTURE[C1])],
+    "P-C1 is defined twice": [("design/changes/C4.md", None, FIXTURE[C1])],
     "unreadable Summary line": [(C3, "Status: open", "Status: pondering")],
 }
 
@@ -440,7 +440,7 @@ class Checks(unittest.TestCase):
         self.assertEqual((rc, messages, problems), (0, [], []), err)
 
     def test_project_name_defaults_to_the_root_folder_and_can_be_set(self):
-        status = os.path.join(self.base, "docs", "STATUS.md")
+        status = os.path.join(self.base, "design", "STATUS.md")
         with open(status, encoding="utf-8") as fh:
             text = fh.read()
         self.assertIn("# repo design status", text)  # the fixture's root folder is named "repo"
@@ -448,7 +448,7 @@ class Checks(unittest.TestCase):
         root = self.copy()
         rc, _, _, _, err = run(root, "--name", "Acme <1>", "--markdown")
         self.assertEqual(rc, 0, err)
-        with open(os.path.join(root, "docs", "STATUS.md"), encoding="utf-8") as fh:
+        with open(os.path.join(root, "design", "STATUS.md"), encoding="utf-8") as fh:
             text = fh.read()
         self.assertIn("# Acme <1> design status", text)
         self.assertIn("**All of Acme <1>**", text)
@@ -511,7 +511,7 @@ class Checks(unittest.TestCase):
 
     def test_ratchet(self):
         root = self.copy(CASES["coverage-missing"])
-        base = os.path.join(root, "docs", "design-baseline.txt")
+        base = os.path.join(root, "design", "design-baseline.txt")
         rc, kinds, _, _, err = run(root, "--strict")
         self.assertEqual(rc, 1, "a finding with no baseline is new: " + err)
         rc, _, _, _, err = run(root, "--update-baseline")
@@ -531,7 +531,7 @@ class Checks(unittest.TestCase):
 
     def test_the_baseline_has_a_format_line_and_survives_rewording(self):
         root = self.copy(CASES["coverage-missing"])
-        base = os.path.join(root, "docs", "design-baseline.txt")
+        base = os.path.join(root, "design", "design-baseline.txt")
         self.assertEqual(run(root, "--update-baseline", "--allow-new")[0], 0)
         with open(base, encoding="utf-8") as fh:
             text = fh.read()
@@ -559,7 +559,7 @@ class Checks(unittest.TestCase):
 
     def test_a_format_1_baseline_still_matches_and_is_upgraded(self):
         root = self.copy(CASES["coverage-missing"])
-        base = os.path.join(root, "docs", "design-baseline.txt")
+        base = os.path.join(root, "design", "design-baseline.txt")
         write(base, "# an old baseline\ncoverage-missing PX-D3 is not in the Coverage table of %s\n" % IMPL)
         rc, _, _, _, err = run(root, "--strict")
         self.assertEqual(rc, 0, err)
@@ -573,14 +573,14 @@ class Checks(unittest.TestCase):
 
     def test_an_empty_headerless_baseline_gives_no_notice(self):
         root = self.copy()
-        write(os.path.join(root, "docs", "design-baseline.txt"), "# only comments\n")
+        write(os.path.join(root, "design", "design-baseline.txt"), "# only comments\n")
         rc, _, _, _, err = run(root, "--strict")
         self.assertEqual(rc, 0, err)
         self.assertNotIn("baseline-format", err)
 
     def test_a_baseline_from_a_newer_format_is_refused(self):
         root = self.copy()
-        write(os.path.join(root, "docs", "design-baseline.txt"), "# dq-design baseline format: 99\n")
+        write(os.path.join(root, "design", "design-baseline.txt"), "# dq-design baseline format: 99\n")
         rc, _, _, _, err = run(root, "--strict")
         self.assertEqual(rc, 2)
         self.assertIn("format 99", err)
@@ -588,7 +588,7 @@ class Checks(unittest.TestCase):
     def test_ephemeral_findings_are_never_baselined(self):
         root = self.copy(CASES["approved-text-changed"])
         self.assertEqual(run(root, "--update-baseline", "--allow-new")[0], 0)
-        with open(os.path.join(root, "docs", "design-baseline.txt"), encoding="utf-8") as fh:
+        with open(os.path.join(root, "design", "design-baseline.txt"), encoding="utf-8") as fh:
             self.assertNotIn("approved-text-changed", fh.read())
         self.assertEqual(run(root, "--strict")[0], 1)
 
@@ -617,7 +617,7 @@ VARIANT_TOML = """schema = 1
 
 [project]
 name = "Acme"
-docs = "design"
+docs = "notes"
 readme = "INDEX.md"
 stale_days = 30
 
@@ -686,9 +686,9 @@ declined = "rejected"
 
 [output]
 html = "out/overview.html"
-markdown = "design/STATUS-OVERVIEW.md"
+markdown = "notes/STATUS-OVERVIEW.md"
 json = "out/overview.json"
-baseline = "design/baseline.txt"
+baseline = "notes/baseline.txt"
 """
 LETTERS = {"D": "A", "Q": "B", "R": "C", "I": "E"}
 TAG_WORDS = {"A": {"proposed": "draft", "approved": "ratified", "superseded by": "replaced by"},
@@ -698,15 +698,15 @@ TAG_WORDS = {"A": {"proposed": "draft", "approved": "ratified", "superseded by":
 
 def variant(path, text):
     """One file of FIXTURE as the project of VARIANT_TOML writes it: (new path, new text)."""
-    if path == "docs/README.md":
-        path = "design/INDEX.md"
+    if path == "design/README.md":
+        path = "notes/INDEX.md"
     elif path.startswith("manual/"):
         path = "guides/" + path[len("manual/"):]
-    elif path.startswith("docs/changes/"):
-        path = "design/requests/" + path[len("docs/changes/"):]
+    elif path.startswith("design/changes/"):
+        path = "notes/requests/" + path[len("design/changes/"):]
         text = text.replace("Status: open", "Status: new").replace("Status: accepted", "Status: taken")
-    elif path.startswith("docs/"):
-        path = "design/" + path[len("docs/"):]
+    elif path.startswith("design/"):
+        path = "notes/" + path[len("design/"):]
         path = re.sub(r"/design\.md$", "/design-notes.md", path)
         path = re.sub(r"/implementation\.md$", "/impl.md", path)
     text = text.replace("manual/", "guides/").replace("<!-- covers:", "<!-- applies-to:")
@@ -727,7 +727,7 @@ def variant(path, text):
 def build_variant(base):
     for path, text in FIXTURE.items():
         write(os.path.join(base, *variant(path, text)[0].split("/")), variant(path, text)[1])
-    write(os.path.join(base, "design", "scratch", "design-notes.md"), "# Scratch\n")  # a folder of unlisted_dirs
+    write(os.path.join(base, "notes", "scratch", "design-notes.md"), "# Scratch\n")  # a folder of unlisted_dirs
     write(os.path.join(base, "dq-design.toml"), VARIANT_TOML)
     git(base, "init", "-q")
     git(base, "add", "-A")
@@ -831,8 +831,8 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(shown.pop("schema"), 1)
         self.assertEqual(shown, config.default_config().data)
         self.assertEqual(shown["output"], {
-            "html": "target/design-overview.html", "markdown": "docs/STATUS.md",
-            "json": "target/design-overview.json", "baseline": "docs/design-baseline.txt"})
+            "html": "target/design-overview.html", "markdown": "design/STATUS.md",
+            "json": "target/design-overview.json", "baseline": "design/design-baseline.txt"})
         self.assertNotIn("pre-coding-checklist.md", shown["layout"]["top_level_ignore"])
         self.assertEqual(shown["ids"], {"prefix": "[A-Z]{2,3}", "decision": "D", "question": "Q", "research": "R",
                                         "implementation": "I", "project_prefix": "P", "change": "C"})
@@ -890,20 +890,20 @@ class ConfigTests(unittest.TestCase):
             page = fh.read()
         self.assertIn("<h1>Acme design overview</h1>", page)
         self.assertTrue(os.path.exists(os.path.join(root, "out", "overview.json")))
-        with open(os.path.join(root, "design", "STATUS-OVERVIEW.md"), encoding="utf-8") as fh:
+        with open(os.path.join(root, "notes", "STATUS-OVERVIEW.md"), encoding="utf-8") as fh:
             self.assertIn("# Acme design status", fh.read())
         r = sh(root, PY, "-m", "dq_design", "--root", root, "--update-baseline", "--allow-new", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertTrue(os.path.exists(os.path.join(root, "design", "baseline.txt")))
-        self.assertFalse(os.path.exists(os.path.join(root, "docs")))
+        self.assertTrue(os.path.exists(os.path.join(root, "notes", "baseline.txt")))
+        self.assertFalse(os.path.exists(os.path.join(root, "design")))
 
     def test_the_variant_needs_its_config(self):
         root = self.copy(self.variant)
         os.remove(os.path.join(root, "dq-design.toml"))
         rc, _, _, _, err = run(root, "--strict")
-        self.assertEqual(rc, 1, err)
+        self.assertEqual(rc, 2, err)  # its docs folder is not the default one
         # Each setting counts: put the config back with one setting changed and the project no longer checks clean.
-        for old, new in [('decision = "A"', 'decision = "D"'), ('docs = "design"', 'docs = "docs"'),
+        for old, new in [('decision = "A"', 'decision = "D"'), ('docs = "notes"', 'docs = "design"'),
                          ('design_file = "design-notes.md"', 'design_file = "design.md"'),
                          ('prefix = "[KP][XY]"', 'prefix = "[PQ][XY]"'),
                          ('ratified = "approved"', 'endorsed = "approved"'),
@@ -917,7 +917,7 @@ class ConfigTests(unittest.TestCase):
             root = self.copy(self.variant)
             write(os.path.join(root, "dq-design.toml"), VARIANT_TOML.replace(old, new))
             rc, _, _, _, err = run(root, "--strict")
-            self.assertEqual(rc, 1, "%s -> %s: %s" % (old, new, err))
+            self.assertEqual(rc, 2 if old.startswith("docs") else 1, "%s -> %s: %s" % (old, new, err))
 
     def test_the_manual_stub_marker_and_the_approval_bypass_come_from_the_config(self):
         root = self.copy(self.variant, [("guides/start.md", "# Start", "<!-- draft -->\n# Start")])
@@ -925,7 +925,7 @@ class ConfigTests(unittest.TestCase):
         self.assertIn("manual-stub", kinds, err)
         root = self.copy(self.variant, [("guides/start.md", "# Start", "<!-- stub -->\n# Start")])
         self.assertEqual(run(root, "--strict")[0], 0)  # the default marker means nothing here
-        root = self.copy(self.variant, [("design/kinds/example/design-notes.md", "A kind exists.", "A kind is edited.")])
+        root = self.copy(self.variant, [("notes/kinds/example/design-notes.md", "A kind exists.", "A kind is edited.")])
         self.assertEqual(run(root, "--strict")[0], 1)
         # the variant's prefix is [KP][XY], so its approved decision is KX-A1 in kinds/example
         rc, _, _, _, err = run(root, "--strict", env={"DQ_DESIGN_ALLOW_APPROVED_EDIT": "1"})
@@ -936,7 +936,7 @@ class ConfigTests(unittest.TestCase):
 
     def test_a_diagram_alias_lets_a_subsystem_use_another_box(self):
         diagram = "\n```mermaid\nflowchart TB\n  KE -.-> PX\n```\n"
-        edits = [("docs/README.md", "| `PY-` | Other | `platform/other/` |\n",
+        edits = [("design/README.md", "| `PY-` | Other | `platform/other/` |\n",
                   "| `PY-` | Other | `platform/other/` |\n" + diagram), CASES["layer-direction"][0]]
         root = self.copy(self.base, edits)
         rc, kinds, _, _, err = run(root, "--strict")
@@ -1215,10 +1215,10 @@ class CommandTests(unittest.TestCase):
         root = os.path.join(self.tmp, "fresh", "My Project")
         r = cli(self.tmp, "init", "--root", root)
         self.assertEqual(r.returncode, 0, r.stderr)
-        for path in ("dq-design.toml", "docs/README.md", "docs/example/design.md"):
+        for path in ("dq-design.toml", "design/README.md", "design/example/design.md"):
             self.assertTrue(os.path.exists(os.path.join(root, *path.split("/"))), path)
         with open(os.path.join(root, "dq-design.toml"), encoding="utf-8") as fh:
-            self.assertEqual(tomllib.loads(fh.read())["project"], {"name": "My Project", "docs": "docs"})
+            self.assertEqual(tomllib.loads(fh.read())["project"], {"name": "My Project", "docs": "design"})
         git(root, "init", "-q")
         git(root, "add", "-A")
         git(root, "commit", "-q", "-m", "init")
@@ -1228,11 +1228,11 @@ class CommandTests(unittest.TestCase):
         git(root, "commit", "-q", "-m", "status")
         r = cli(root, "check", "--root", root, "--strict")
         self.assertEqual(r.returncode, 0, r.stderr)
-        write(os.path.join(root, "docs", "README.md"), "mine\n")
+        write(os.path.join(root, "design", "README.md"), "mine\n")
         r = cli(self.tmp, "init", "--root", root)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("kept", r.stdout)
-        with open(os.path.join(root, "docs", "README.md"), encoding="utf-8") as fh:
+        with open(os.path.join(root, "design", "README.md"), encoding="utf-8") as fh:
             self.assertEqual(fh.read(), "mine\n")
 
     def test_init_takes_another_docs_folder_and_refuses_one_outside_the_project(self):
@@ -1241,6 +1241,20 @@ class CommandTests(unittest.TestCase):
         self.assertTrue(os.path.exists(os.path.join(root, "design", "notes", "README.md")))
         r = cli(root, "check", "--root", root)
         self.assertEqual(r.returncode, 0, r.stderr)  # the config names the docs folder
+        # The Markdown page and the baseline follow the docs folder unless [output] names them.
+        shown = tomllib.loads(cli(root, "--root", root, "--show-config").stdout)
+        self.assertEqual((shown["output"]["markdown"], shown["output"]["baseline"]),
+                         ("design/notes/STATUS.md", "design/notes/design-baseline.txt"))
+        write(os.path.join(root, "dq-design.toml"), 'schema = 1\n[project]\ndocs = "design/notes"\n'
+                                                    '[output]\nmarkdown = "STATUS.md"\n')
+        shown = tomllib.loads(cli(root, "--root", root, "--show-config").stdout)
+        self.assertEqual((shown["output"]["markdown"], shown["output"]["baseline"]),
+                         ("STATUS.md", "design/notes/design-baseline.txt"))
+        write(os.path.join(root, "dq-design.toml"), "schema = 1\n")  # the default folder, design/, has no README
+        r = cli(root, "check", "--root", root)
+        self.assertEqual(r.returncode, 2, r.stderr)
+        self.assertIn("design/README.md does not exist", r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
         for bad in ("../up", "/abs"):
             self.assertEqual(cli(self.tmp, "init", "--root", os.path.join(self.tmp, "bad"), "--docs", bad).returncode, 2)
 
@@ -1281,7 +1295,7 @@ class CommandTests(unittest.TestCase):
         self.assertIn("refusing to add", r.stderr)
         r = cli(root, "baseline", "update", "--root", root, "--allow-new")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertTrue(os.path.exists(os.path.join(root, "docs", "design-baseline.txt")))
+        self.assertTrue(os.path.exists(os.path.join(root, "design", "design-baseline.txt")))
         self.assertEqual(cli(root, "check", "--root", root, "--strict").returncode, 0)
         self.assertFalse(os.path.exists(os.path.join(root, "target", "design-overview.html")))
 

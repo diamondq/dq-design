@@ -9,15 +9,17 @@ checks keep their meaning. A small working tree is in `examples/minimal/`; the R
 ## The tree
 
 ```
-docs/README.md                          layers and subsystems (readme-format.md)
-docs/<folder>/<subsystem>/design.md     what and why: decisions, questions, research
-docs/<folder>/<subsystem>/implementation.md   what to build, in what order, how to know it is done (optional)
-docs/<folder>/<subsystem>/history/      preserved, superseded documents: registered, not counted, need no tags
-docs/changes/C<n>.md                    one change each: an idea or request the design answers (see "Changes")
-docs/STATUS.md                          generated Markdown overview (dq-design --markdown); never edited by hand
+design/README.md                        layers and subsystems (readme-format.md)
+design/<folder>/<subsystem>/design.md   what and why: decisions, questions, research
+design/<folder>/<subsystem>/implementation.md   what to build, in what order, how to know it is done (optional)
+design/<folder>/<subsystem>/history/    preserved, superseded documents: registered, not counted, need no tags
+design/changes/C<n>.md                  one change each: an idea or request the design answers (see "Changes")
+design/STATUS.md                        generated Markdown overview (dq-design --markdown); never edited by hand
 ```
 
-The folder and file names, the docs folder and the output files are settings (`[project]`, `[layout]`, `[output]`).
+The folder and file names, the docs folder and the output files are settings (`[project]`, `[layout]`, `[output]`). The
+docs folder is `design/` by default, so that a project's `docs/` stays free for its documentation; `[project] docs`
+moves it, and `STATUS.md` and the baseline move with it unless `[output]` names them.
 Items may sit in `design.md` and in any other Markdown file of a subsystem's folder (`wasm.md`, `process.md`, ...), except
 the files in `[layout] top_level_ignore` and the README. An item belongs to the subsystem its prefix names, wherever it is
 written.
@@ -106,7 +108,7 @@ off with `[checks] approval_guard = false`.
 them. If building shows that a decision is wrong or unclear, the implementer adds an open question to `design.md`, puts
 it in the item's `Blocked By`, and stops that item. A gap the design is silent on is added to `design.md` as a proposed
 decision (small, no behaviour change) or as a blocking question. There is no "Deviations" section (`item-deviations`). A worked file, with a done and a blocked item, is
-`examples/minimal/docs/platform/example/implementation.md`.
+`examples/minimal/design/platform/example/implementation.md`.
 
 ````markdown
 # <Subsystem name>: implementation
@@ -223,7 +225,7 @@ not replace them. Changes are numbered for the whole project, with the project p
 `P`) and the change letter (`[ids] change`, default `C`): `P-C12`. The id never changes, so the scope of a change is a
 field and not part of the id: an idea that starts project-wide and narrows to one subsystem keeps its number.
 
-Each change is one file in the changes folder (`[changes] folder`, default `docs/changes/`), by convention named
+Each change is one file in the changes folder (`[changes] folder`, default `design/changes/`), by convention named
 `C12.md`. A `README.md` there is not a change.
 
 ```markdown
@@ -311,7 +313,7 @@ The group is `[checks] source`.
 ## Findings, the baseline and the ratchet
 
 Every run prints `check[kind]: message` lines on stderr. `--strict` fails (exit 1) on any finding the baseline does not
-allow. The baseline (`[output] baseline`, default `docs/design-baseline.txt`) lists the findings that already existed
+allow. The baseline (`[output] baseline`, default `design/design-baseline.txt`) lists the findings that already existed
 when the tool was adopted: a finding is identified by its kind and the *subjects* of its message (item ids, test names,
 file paths without `:line`), so editing a line above it or rewording a message does not make it new. `--strict` fails
 on any finding not in the file, and on any entry in it that is no longer found (`--update-baseline` removes it). The file

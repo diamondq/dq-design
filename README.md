@@ -10,9 +10,9 @@ Copyright 2026 DiamondQ Consulting Inc. Licensed under the Apache License, Versi
 ## Use
 
 ```
-python -m dq_design init                       # a starter dq-design.toml and a small docs tree
+python -m dq_design init                       # a starter dq-design.toml and a small design/ tree
 python -m dq_design check --strict             # the findings; exit 1 on any the baseline does not allow
-python -m dq_design build --markdown           # the HTML overview, and docs/STATUS.md
+python -m dq_design build --markdown           # the HTML overview, and design/STATUS.md
 python -m dq_design baseline update            # rewrite the baseline (adding to it needs --allow-new)
 ```
 
@@ -48,7 +48,7 @@ src/dq_design/    build_overview.py (CLI, model, renderers, ratchet), impl_check
                   languages/ (one adapter per language)
 tests/            test_checks.py (fixture repositories, one case per finding kind, per language, per setting)
 docs/             the conventions
-examples/minimal/ an example docs tree
+examples/minimal/ an example design tree
 ```
 
 Run the tests with `python -m unittest discover -s tests` (standard library only), or in parallel with
