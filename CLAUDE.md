@@ -16,10 +16,12 @@ ground rules, inventory of what is still Rust/healthly specific, and open decisi
 ## Commands
 
 The executable is `python` (not `python3`). A git-ignored `.venv` with an editable install exists; recreate with
-`python -m venv .venv` and `.venv\Scripts\pip install -e .` if needed.
+`python -m venv .venv` and `.venv\Scripts\pip install -e ".[test]"` if needed (the `test` extra is pytest and
+pytest-xdist, for running the tests in parallel; the package itself stays standard library only).
 
-- Tests (stdlib `unittest`, about 1-2 minutes; wrap in a time limit): `python -m unittest discover -s tests -v`
-- One test: `python -m unittest discover -s tests -v -k <test_name>`
+- Tests in parallel (about 30 seconds; wrap in a time limit): `.venv\Scripts\python -m pytest -n auto -q`
+- Tests with the standard library only (about 70 seconds): `python -m unittest discover -s tests -v`
+- One test: `python -m unittest discover -s tests -v -k <test_name>` (or `.venv\Scripts\python -m pytest -k <test_name>`)
 - Run the tool: `python -m dq_design --root <repo> --strict` (`--root` defaults to the git top level of the current
   directory). The tests run the package from `src/` via `PYTHONPATH`, whatever is installed.
 

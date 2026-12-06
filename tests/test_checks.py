@@ -371,6 +371,7 @@ class Checks(unittest.TestCase):
         cls.base = os.path.join(cls.tmp, "base", "repo")
         build_base(cls.base)
         cls.n = 0
+        cls._case_runs = None
 
     @classmethod
     def tearDownClass(cls):
@@ -410,12 +411,18 @@ class Checks(unittest.TestCase):
         self.assertNotIn("build-overview.py", page)
         self.assertRegex(page, r"by <code>dq-design[^<]*</code> on ")
 
+    @classmethod
+    def case_runs(cls):
+        """One run of every CASES and PROBLEMS entry, on 8 threads, made once and shared by the tests that need them."""
+        if cls._case_runs is None:
+            specs = [(k, e) for k, e in CASES.items()] + [("problem:" + k, e) for k, e in PROBLEMS.items()]
+            roots = [(k, cls.copy(e)) for k, e in specs]  # copies are made one after the other (they share a counter)
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                cls._case_runs = list(pool.map(lambda kr: (kr[0], run(kr[1])), roots))
+        return cls._case_runs
+
     def test_every_check_fires(self):
-        specs = [(k, e) for k, e in CASES.items()] + [("problem:" + k, e) for k, e in PROBLEMS.items()]
-        roots = [(k, self.copy(e)) for k, e in specs]  # copies are made one after the other (they share a counter)
-        with ThreadPoolExecutor(max_workers=8) as pool:
-            results = list(pool.map(lambda kr: (kr[0], run(kr[1])), roots))
-        for key, (rc, kinds, messages, problems, err) in results:
+        for key, (rc, kinds, messages, problems, err) in self.case_runs():
             with self.subTest(check=key):
                 if key.startswith("problem:"):
                     self.assertTrue(any(key[8:] in p for p in problems), "no problem mentions %r: %s" % (key[8:], problems))
@@ -493,8 +500,9 @@ class Checks(unittest.TestCase):
     def test_every_finding_of_every_case_has_a_subject(self):
         # A finding whose message names no id, test or path would be identified by its kind alone.
         bare = []
-        for name, edits in CASES.items():
-            _, _, messages, _, err = run(self.copy(edits))
+        for name, (_, _, messages, _, _) in self.case_runs():
+            if name.startswith("problem:"):
+                continue
             for m in messages:
                 kind, _, msg = m.partition(": ")
                 if not subjects(msg, kind):

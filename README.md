@@ -49,4 +49,7 @@ docs/             the conventions
 examples/minimal/ an example docs tree
 ```
 
+Run the tests with `python -m unittest discover -s tests` (standard library only), or in parallel with
+`pip install -e ".[test]"` and `python -m pytest -n auto`.
+
 The module is `build_overview` because a file name with a hyphen cannot be imported.
