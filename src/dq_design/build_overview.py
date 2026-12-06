@@ -683,7 +683,8 @@ def edge_text(e):
 def render_html(model, out_path, stale_days):
     layers, prefixes = model["layers"], {s["prefix"] for l in model["layers"] for s in l["subsystems"]}
     out_dir = os.path.dirname(os.path.abspath(out_path))
-    h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8><title>%s design overview</title>" % html.escape(NAME),
+    h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8><meta http-equiv=refresh content=15>"
+         "<title>%s design overview</title>" % html.escape(NAME),
          "<style>%s</style><body>" % CSS,
          "<h1>%s design overview</h1>" % html.escape(NAME),
          '<div class="sub">%d layers, %d subsystems. Generated from <code>docs/</code> by '
