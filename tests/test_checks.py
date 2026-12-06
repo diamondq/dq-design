@@ -1270,6 +1270,10 @@ class ExampleTests(unittest.TestCase):
         self.assertEqual(list(data)[0], "format")  # a reader finds the version first
         self.assertEqual([l["letter"] for l in data["layers"]], ["K", "P"])
         self.assertEqual([b["id"] for b in data["diagram"]["boxes"]], ["P", "K"])
+        # the worked implementation file is read: one item done, one blocked on a question
+        px = data["layers"][1]["subsystems"][0]
+        self.assertEqual((px["counts"]["i_done"], px["counts"]["i_blocked"]), (1, 1))
+        self.assertEqual([(b["id"], b["blocked_by"]) for b in px["blocked"]], [("PX-I2", ["PX-Q1"])])
 
 
 if __name__ == "__main__":

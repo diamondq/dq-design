@@ -244,12 +244,14 @@ change plus the matching `checks-baseline.txt` update in healthly).
     rules), written against what the code checks; the README is updated and points at it. Wording-only changes in the
     code (see `CHANGELOG.md`). The default `top_level_ignore` keeps `IMPLEMENTATION.md` and `MIGRATION.md`: decided with
     the user 2026-12-06 that they belong to the design mechanism, not to healthly; `docs/conventions.md` now says what each
-    default file is. Not done: the messages that
-    name `python docs/build-overview.py` (step 11, the CLI); a worked example of an `implementation.md` in
-    `examples/minimal/` (that tree has no implementation file yet). Original text: **Documentation of the conventions.** healthly's `docs/IMPLEMENTATION.md` describes the status tags, the `Summary:`
+    default file is. The messages that name
+    `python docs/build-overview.py` were done in step 11 (the CLI). The worked `implementation.md` is done:
+    `examples/minimal/docs/platform/example/implementation.md` (a done item, a blocked item with a known gap, Coverage),
+    with a small `core/src` and `core/tests` so its paths and test names resolve; `ExampleTests` checks it clean and that
+    the items are read. Original text: **Documentation of the conventions.** healthly's `docs/IMPLEMENTATION.md` describes the status tags, the `Summary:`
     line and the working rules; a generic tool needs its own version of that (what an item is, the tag vocabulary, the
     Summary format, traceability rules), shipped with the package or in a docs folder here.
-11. IN PROGRESS (uncommitted when written; tests pass): **CLI and packaging** (the original "step 8").
+11. DONE (released as 0.2.0, tag v0.2.0; healthly is on it): **CLI and packaging** (the original "step 8").
     Done: the commands `build`, `check`, `baseline update` and `init` (no command still means `build`, all old flags
     kept; `check` writes no page); `"format": 1` in the JSON; `.pre-commit-hooks.yaml`; `.github/workflows/test.yml`
     (Linux and Windows, Python 3.11 and 3.13; green on GitHub; `checkout` and `setup-python` are at v7, which run on Node 24); the hint messages no longer name the old

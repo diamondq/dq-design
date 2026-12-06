@@ -102,7 +102,8 @@ off with `[checks] approval_guard = false`.
 `implementation.md` holds the plan, the status and the traceability, never a decision: it cites ids and the reader follows
 them. If building shows that a decision is wrong or unclear, the implementer adds an open question to `design.md`, puts
 it in the item's `Blocked By`, and stops that item. A gap the design is silent on is added to `design.md` as a proposed
-decision (small, no behaviour change) or as a blocking question. There is no "Deviations" section (`item-deviations`).
+decision (small, no behaviour change) or as a blocking question. There is no "Deviations" section (`item-deviations`). A worked file, with a done and a blocked item, is
+`examples/minimal/docs/platform/example/implementation.md`.
 
 ````markdown
 # <Subsystem name>: implementation
