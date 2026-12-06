@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dq-design"
+version = "0.1.0.dev0"
+description = "Manages a project's design: status overview and consistency checks over a design-docs tree (decisions, questions, research, implementation items)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "DiamondQ Consulting Inc." }]
+dependencies = []
+
+[project.scripts]
+# Not runnable yet: the moved code still finds the repo through __file__ and imports impl_checks as a top-level module.
+# Fixed by the "root and import seam" step; see README.md.
+dq-design = "dq_design.build_overview:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
