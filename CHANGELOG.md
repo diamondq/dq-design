@@ -17,7 +17,8 @@ minor version and is off by default.
   `id-gap` now also report change ids (subject `P-C12`, and `P-C` for a gap); only a project that already cites such ids
   sees new findings.
 - The overview: a Changes super column comes first, and the order is now Changes, Questions, Research, Decisions,
-  Implementation (Research and Questions swapped). A layer row and the top row show `total (own)` in the Changes
+  Implementation (Research and Questions swapped). The HTML page uses the full window width (it was centred at 78rem)
+  with tighter cells, long layer names wrap, and the progress bar is shorter, so the wider table still fits. A layer row and the top row show `total (own)` in the Changes
   columns. A list of the open, accepted and deferred changes follows the table. **`STATUS.md` must be regenerated**
   (`dq-design build --markdown`) after upgrading, or `status-stale` fires.
 - The JSON output (still format 1, keys only added): the `c_*` counters in every `counts`, `own_changes` on the root and

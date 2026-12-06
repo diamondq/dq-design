@@ -565,12 +565,14 @@ N_COLS = 2 + sum(len(f) for _, f in COLUMNS) + 3
 ATTENTION = {"c_open": "hl", "q_open": "hl", "d_proposed": "hl", "r_todo": "hl", "i_blocked": "bad"}
 
 CSS = """
-body{font:14px/1.45 system-ui,sans-serif;margin:2rem auto;max-width:78rem;padding:0 1rem;color:#1b1f24}
+body{font:14px/1.45 system-ui,sans-serif;margin:1.5rem 0;padding:0 1rem;color:#1b1f24}
 h1{margin:.2rem 0}h2{margin:2rem 0 .4rem;font-size:1.1rem}.sub{color:#59636e;margin-bottom:1.2rem}
-table{border-collapse:collapse;width:100%}
-th,td{padding:.28rem .5rem;border-bottom:1px solid #e3e6ea;text-align:right;white-space:nowrap}
+.leg,h2+.mute,table.rank{max-width:78rem}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:.25rem .35rem;border-bottom:1px solid #e3e6ea;text-align:right;white-space:nowrap}
 th{font-weight:600;background:#f6f8fa;position:sticky;top:0}
 td:first-child,th:first-child,td.name,th.name{text-align:left}
+td.name{white-space:normal;min-width:11rem}
 th.grp{text-align:center;border-left:2px solid #8c959f;border-bottom:3px solid #8c959f}
 th.grp.g1{background:#dbe7f5;border-bottom-color:#4a7bb5}
 th.grp.g2{background:#e0f0e3;border-bottom-color:#4a9a5c}
@@ -586,7 +588,7 @@ tr.sub td.name{padding-left:1.8rem;font-weight:400}
 tr td.hl{background:#fff8c5;color:#7d4e00;font-weight:600}
 .stale{color:#9a6700;font-weight:600}
 .ok{color:#1a7f37}
-.bar{display:inline-block;width:6rem;height:.55rem;background:#e3e6ea;border-radius:3px;vertical-align:middle;overflow:hidden}
+.bar{display:inline-block;width:4rem;height:.55rem;background:#e3e6ea;border-radius:3px;vertical-align:middle;overflow:hidden}
 .bar i{display:block;height:100%;background:#2da44e}
 .pct{display:inline-block;width:2.6rem;text-align:right;color:#59636e}
 code{color:#59636e;font-size:12px}a{color:#0969da;text-decoration:none}a:hover{text-decoration:underline}
