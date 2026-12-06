@@ -5,7 +5,19 @@ test names and paths it names) changed, because those can change what a project'
 reworded message that keeps its kind and subjects needs no baseline change, as of baseline format 2. A new check is a
 minor version and is off by default.
 
-## Unreleased
+## 0.2.0 (2026-12-06)
+
+**Upgrading from 0.1.0.** Some defaults no longer carry healthly's values. A project that relied on them sets them in
+`dq-design.toml` (or keeps passing the options):
+
+- `[output] baseline = "docs/checks-baseline.txt"` (the default is now `docs/design-baseline.txt`; or `git mv` the file),
+  and `html` / `json` if it wants `target/docs-overview.*` (the defaults are `target/design-overview.*`);
+- `[approval] bypass_env = "HEALTHLY_ALLOW_APPROVED_EDIT"` (the default is `DQ_DESIGN_ALLOW_APPROVED_EDIT`);
+- `[layout] unlisted_dirs = ["tools"]` and `diagram_aliases = ["KS=KE", "KH=KE"]` (both were hard-coded, now empty);
+- `[layout] top_level_ignore` if it keeps a file such as `pre-coding-checklist.md` that is no longer skipped by default.
+
+The baseline file is read as before (format 1 or 2). No finding kind was added, removed or renamed, except the new
+`coverage-none-reason`, which is off by default.
 
 - Commands: `dq-design build` (the HTML overview, and Markdown or JSON when asked; what a run without a command does,
   so every option of earlier releases keeps working), `check` (the findings only: no page and no Markdown is written),

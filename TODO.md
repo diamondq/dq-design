@@ -252,9 +252,11 @@ change plus the matching `checks-baseline.txt` update in healthly).
     Done: the commands `build`, `check`, `baseline update` and `init` (no command still means `build`, all old flags
     kept; `check` writes no page); `"format": 1` in the JSON; `.pre-commit-hooks.yaml`; `.github/workflows/test.yml`
     (Linux and Windows, Python 3.11 and 3.13; green on GitHub; `checkout` and `setup-python` are at v7, which run on Node 24); the hint messages no longer name the old
-    script. Not done: the golden CI job against a pinned healthly commit (CI needs access to healthly); the first release
-    with semver (version bump, tag, dated `CHANGELOG.md`); a try of the hook with real `pre-commit`; the optional Maven
-    step; the default `top_level_ignore` (step 10). Original list:
+    script. Release 0.2.0 is prepared (version in `pyproject.toml`, dated `CHANGELOG.md` with "Upgrading from 0.1.0",
+    hook example at `v0.2.0`); the user commits, tags `v0.2.0` (signed) and pushes it, then healthly gets a
+    `dq-design.toml` and the pin `@v0.2.0` in `docs/requirements.txt`. Not done: the golden CI job against a pinned
+    healthly commit (CI needs access to healthly); a try of the hook with real `pre-commit`; the optional Maven step; the
+    default `top_level_ignore` (step 10). Original list:
     - subcommands over one model: `build`, `check [--strict]`, `baseline update [--allow-new]`, `init`; keep the old flags
       (`--strict`, `--stale-days`, `--baseline`, `-o`, `--markdown`, `--json`);
     - `init` writes a starter config and a skeleton docs tree;

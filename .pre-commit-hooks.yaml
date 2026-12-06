@@ -2,7 +2,7 @@
 #
 #   repos:
 #     - repo: https://github.com/diamondq/dq-design
-#       rev: v0.1.0          # a tag of this repository
+#       rev: v0.2.0          # a tag of this repository
 #       hooks:
 #         - id: dq-design
 #           files: ^docs/    # optional: only when a commit touches the design docs
