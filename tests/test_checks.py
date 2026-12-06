@@ -1,4 +1,17 @@
 #!/usr/bin/env python
+# Copyright 2026 DiamondQ Consulting Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 """Self-tests of the design checks (docs/build-overview.py and docs/impl_checks.py).
 
 Run:  python docs/test_checks.py            (stdlib unittest only; about a minute)
@@ -20,7 +33,10 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.join(os.path.dirname(HERE), "src")
 PY = sys.executable
+# The package under test is run from this checkout, whatever is installed.
+PKG_ENV = {"PYTHONPATH": SRC}
 
 DES = "docs/platform/example/design.md"
 IMPL = "docs/platform/example/implementation.md"
@@ -302,13 +318,12 @@ def build_base(base):
     """The clean fixture repository, committed, with a current STATUS.md."""
     for path, text in FIXTURE.items():
         write(os.path.join(base, path), text)
-    for script in ("build-overview.py", "impl_checks.py"):
-        shutil.copy(os.path.join(HERE, script), os.path.join(base, "docs", script))
     git(base, "init", "-q")
     git(base, "add", "-A")
     git(base, "commit", "-q", "-m", "fixture")
     # STATUS.md is generated after the first commit, so that its "Last change" column holds a date and not "uncommitted".
-    r = sh(base, PY, "docs/build-overview.py", "-o", os.path.join(base, "..", "status.html"), "--markdown")
+    r = sh(base, PY, "-m", "dq_design", "--root", base, "-o", os.path.join(base, "..", "status.html"), "--markdown",
+           env=PKG_ENV)
     assert r.returncode == 0, r.stderr
     git(base, "add", "-A")
     git(base, "commit", "-q", "-m", "status")
@@ -317,7 +332,8 @@ def build_base(base):
 def run(root, *args, env=None):
     """Runs the build in a copy of the fixture; returns (returncode, kinds, messages, problems, stderr)."""
     out = os.path.join(root, "..", "out.json")
-    r = sh(root, PY, "docs/build-overview.py", "-o", os.path.join(root, "..", "out.html"), "--json", out, *args, env=env)
+    r = sh(root, PY, "-m", "dq_design", "--root", root, "-o", os.path.join(root, "..", "out.html"), "--json", out, *args,
+           env=dict(PKG_ENV, **(env or {})))
     data = {"checks": [], "problems": []}
     if os.path.exists(out):
         with open(out, encoding="utf-8") as fh:
@@ -432,7 +448,7 @@ class Checks(unittest.TestCase):
         self.assertEqual(rc, 0, err)
 
     def test_every_kind_has_a_test(self):
-        with open(os.path.join(HERE, "impl_checks.py"), encoding="utf-8") as fh:
+        with open(os.path.join(SRC, "dq_design", "impl_checks.py"), encoding="utf-8") as fh:
             src = fh.read()
         emitted = set(re.findall(r'\(\(?"([a-z]+(?:-[a-z]+)+)"\s*,', src))
         emitted -= {"newly-approved"}  # a notice, not a finding; test_newly_approved_is_a_notice... covers it

@@ -14,8 +14,6 @@ authors = [{ name = "DiamondQ Consulting Inc." }]
 dependencies = []
 
 [project.scripts]
-# Not runnable yet: the moved code still finds the repo through __file__ and imports impl_checks as a top-level module.
-# Fixed by the "root and import seam" step; see README.md.
 dq-design = "dq_design.build_overview:main"
 
 [tool.setuptools.packages.find]

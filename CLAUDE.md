@@ -18,14 +18,10 @@ ground rules, inventory of what is still Rust/healthly specific, and open decisi
 The executable is `python` (not `python3`). A git-ignored `.venv` with an editable install exists; recreate with
 `python -m venv .venv` and `.venv\Scripts\pip install -e .` if needed.
 
-- Tests (stdlib `unittest`, takes about a minute, so wrap in a time limit): `python -m unittest discover -v tests`
-- One test: `python -m unittest tests.test_checks.Checks.<test_name> -v` (the module may need `tests/__init__.py` or
-  `python tests/test_checks.py Checks.<test_name>`)
-- Run the tool (after TODO.md Phase A step 3): `python -m dq_design --root <repo> --strict`
-
-As of the initial commits the code does not run from this layout yet: `build_overview.py` still does `import impl_checks`
-and finds the repo through `__file__`, and `tests/test_checks.py` copies the scripts into a fixture repo under their old
-names. Fixing that is "Phase A, step 3" in `TODO.md`.
+- Tests (stdlib `unittest`, about 15 seconds; wrap in a time limit): `python -m unittest discover -s tests -v`
+- One test: `python -m unittest discover -s tests -v -k <test_name>`
+- Run the tool: `python -m dq_design --root <repo> --strict` (`--root` defaults to the git top level of the current
+  directory). The tests run the package from `src/` via `PYTHONPATH`, whatever is installed.
 
 ## Architecture
 

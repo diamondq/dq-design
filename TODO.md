@@ -83,7 +83,8 @@ renderers, the ratchet (fingerprint, partition, `--update-baseline`).
 
 1. DONE: snapshot of the old tool's output for healthly (outside this repo).
 2. DONE: this repo created, files copied verbatim, packaging and Apache 2.0 added (commit `c6bcf77`).
-3. **Root and import seam. NEXT.** Only this, nothing else:
+3. DONE (uncommitted when written; tests pass, 9 of 9): **Root and import seam.** Only this, nothing else. The Apache
+   header is on every source file. Next is step 4, the golden run.
    - `--root` (default: git top level of the current directory) replaces the `__file__`-derived `DOCS`/`REPO`
      (docs dir = `<root>/docs` for now). Default output paths keep their meaning (`<root>/target/...`, `docs/STATUS.md`,
      `docs/checks-baseline.txt`).

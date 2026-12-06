@@ -18,9 +18,10 @@ The extraction is being done in steps, each of which must leave healthly working
 
 1. Snapshot the old tool's output for healthly (done, outside this repo).
 2. **This repo: the three files copied verbatim** into `src/dq_design/` (`build_overview.py`, `impl_checks.py`) and
-   `tests/` (`test_checks.py`). Only the packaging files are new. Nothing runs yet.
-3. The root and import seam: `--root` instead of locating the repo through `__file__`, package-relative imports, and
-   `tests/` made to work from this layout. Nothing else changes.
+   `tests/` (`test_checks.py`). Only the packaging files are new.
+3. Done: the root and import seam. `--root` (default: the git top level of the current directory) instead of locating the
+   repo through `__file__`, package-relative imports, `python -m dq_design`, and `tests/` working from this layout.
+   Nothing else changed.
 4. Golden run: the package against healthly must produce the same output as the snapshot.
 5. Tag `v0.1.0` (healthly's tooling, unchanged), then switch healthly to it.
 6. Generalise (config file, language adapters, ...).
