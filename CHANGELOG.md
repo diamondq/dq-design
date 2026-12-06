@@ -7,6 +7,10 @@ minor version and is off by default.
 
 ## Unreleased
 
+- `docs/conventions.md` documents the conventions the checks enforce (healthly's `IMPLEMENTATION.md`, made
+  project-neutral). Wording only: the `item-deviations` message no longer says "rule 2", and the docstrings point at the
+  new page. No finding kind or subject changes.
+
 - The policy features are configured, not hard-coded. **A project that relied on the old hard-coded behaviour must now say
   so in `dq-design.toml`** (healthly: `[approval] bypass_env = "HEALTHLY_ALLOW_APPROVED_EDIT"`, `[layout] unlisted_dirs =
   ["tools"]`, `[layout] diagram_aliases = ["KS=KE", "KH=KE"]`):

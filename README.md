@@ -2,37 +2,45 @@
 
 Manages a project's design. Builds a status overview (HTML, Markdown, JSON) of a design-docs tree and runs
 consistency checks over it: every decision, question and research item has a status tag, implementation items have
-`Summary:` lines, ids cited in code and tests exist, and so on. Standard library only.
+`Summary:` lines, ids cited in code and tests exist, and so on. Standard library only, Python 3.11 or later.
 
 Copyright 2026 DiamondQ Consulting Inc. Licensed under the Apache License, Version 2.0 (see `LICENSE`).
 
-## Origin
+## Use
+
+```
+python -m dq_design --root <repo> --strict
+```
+
+`--root` defaults to the git top level of the current directory. A project's settings go in `dq-design.toml` in the root
+(`--show-config` prints the effective ones). Output: an HTML overview, optionally Markdown (`--markdown`) and JSON
+(`--json`), and the findings on stderr. `--strict` fails on any finding that the baseline file does not allow.
+
+## Documentation
+
+- `docs/conventions.md`: what the tool checks: items and ids, status tags, the implementation file and its `Summary:`
+  line, manual pages, traceability from code, the baseline.
+- `docs/readme-format.md`: the layer and subsystem README, and the optional diagram.
+- `examples/minimal/`: a small tree that checks clean.
+- `CHANGELOG.md`: every release lists the finding kinds and subjects that changed.
+
+## Origin and state
 
 Extracted from the `healthly` repository, where it lived as `docs/build-overview.py`, `docs/impl_checks.py` and
-`docs/test_checks.py`, at healthly commit `cb3601e18cc3cf6964fc87afe71034f74b8b4d5e`. The history of those files stays
-in healthly.
-
-## State
-
-The extraction is being done in steps, each of which must leave healthly working:
-
-1. Snapshot the old tool's output for healthly (done, outside this repo).
-2. **This repo: the three files copied verbatim** into `src/dq_design/` (`build_overview.py`, `impl_checks.py`) and
-   `tests/` (`test_checks.py`). Only the packaging files are new.
-3. Done: the root and import seam. `--root` (default: the git top level of the current directory) instead of locating the
-   repo through `__file__`, package-relative imports, `python -m dq_design`, and `tests/` working from this layout.
-   Nothing else changed.
-4. Golden run: the package against healthly must produce the same output as the snapshot.
-5. Tag `v0.1.0` (healthly's tooling, unchanged), then switch healthly to it.
-6. Generalise (config file, language adapters, ...).
+`docs/test_checks.py` (healthly commit `cb3601e18cc3cf6964fc87afe71034f74b8b4d5e`; the history of those files stays
+there). The extraction (Phase A) is finished and healthly uses a tagged release; the generalisation (Phase B: config file,
+language adapters, documentation, a CLI with subcommands) is under way. `TODO.md` is the hand-off with the steps and the
+open decisions.
 
 ## Layout
 
 ```
-pyproject.toml
-LICENSE
-src/dq_design/    build_overview.py (was build-overview.py), impl_checks.py
-tests/            test_checks.py
+pyproject.toml, LICENSE, CHANGELOG.md, TODO.md
+src/dq_design/    build_overview.py (CLI, model, renderers, ratchet), impl_checks.py (the checks), config.py,
+                  languages/ (one adapter per language)
+tests/            test_checks.py (fixture repositories, one case per finding kind, per language, per setting)
+docs/             the conventions
+examples/minimal/ an example docs tree
 ```
 
 The module is `build_overview` because a file name with a hyphen cannot be imported.

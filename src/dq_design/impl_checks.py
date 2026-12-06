@@ -15,7 +15,7 @@
 
 Used by docs/build-overview.py (every run; see its --baseline ratchet). Each check returns findings as (kind, message)
 pairs. Every kind needs a case in docs/test_checks.py (its test_every_kind_has_a_test fails otherwise). The checks are
-the ones docs/IMPLEMENTATION.md promises ("Traceability") plus a few cross-checks between
+the ones docs/conventions.md describes plus a few cross-checks between
 files that state the same fact twice (the reading lists, the settled questions). The build order of the subsystems
 is not checked: build_order() below derives it from the items' "Depends on items".
 
@@ -613,7 +613,7 @@ def run(ctx):
     for p, im in impls.items():
         f = subs[p]["impl"]
         for n in im["deviations"]:
-            adv("item-deviations", "%s:%d has a Deviations heading (rule 2: there is no such section)" % (f, n))
+            adv("item-deviations", "%s:%d has a Deviations heading (an implementation file has no such section)" % (f, n))
         statuses = [it["status"] for it in im["items"] if it["status"]]
         st = im["status"].lower()
         if statuses:
@@ -644,7 +644,7 @@ def run(ctx):
                             % (it["id"], where, CFG.manual_folder, m[:60]))
                     elif it["status"] == "done" and not os.path.exists(os.path.join(repo, path.group(0).rstrip("."))):
                         adv("item-manual", "%s (%s) is done but the page %s does not exist" % (it["id"], where, path.group(0)))
-            # Known gaps must each end in [tracked: ID, ...] or [accepted: reason] (docs/IMPLEMENTATION.md, rule 2).
+            # Known gaps must each end in [tracked: ID, ...] or [accepted: reason] (docs/conventions.md, "Known gaps").
             for text, marks in known_gaps(it["body"]):
                 head = text[:70] + ("..." if len(text) > 70 else "")
                 if not marks:

@@ -2,7 +2,7 @@
 
 The file named by `[project] readme` (default `README.md`, inside the docs folder) gives the overview its two tiers
 (layers, and the subsystems in each) and, optionally, a diagram. dq-design reads it line by line with fixed patterns;
-this page is the whole grammar. A working example is in `examples/minimal/`.
+this page is the whole grammar (the rest of the conventions are in `conventions.md`). A working example is in `examples/minimal/`.
 
 ## Layers
 

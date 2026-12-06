@@ -40,10 +40,10 @@ It reads only the docs, never the code:
                             An item belongs to the subsystem its prefix names, wherever it is written.
                             Files under history/ are ignored: nothing in them is counted or needs a tag (their
                             ids are only registered, so that live text citing one does not look dangling).
-  * <folder>/implementation.md  the single-line "Summary:" of every item (docs/IMPLEMENTATION.md).
+  * <folder>/implementation.md  the single-line "Summary:" of every item (dq-design docs/conventions.md).
 
 Every decision, question and research item starts with one status tag right after its ID
-(the vocabulary is in docs/IMPLEMENTATION.md, "Status tags"):
+(the vocabulary is in dq-design docs/conventions.md, "Status tags"):
   decision   *(proposed)*   *(approved 2026-12-03)*   *(deferred)*   *(deferred until XX-Rn)*   *(superseded by XX-Dn)*
   question   *(open)*   *(open proposed by XX-Dn)*   *(deferred)*   *(deferred until XX-Rn)*   *(settled by XX-Dn, ...)*   *(folded into XX-Qn)*   *(dropped)*
   research   *(todo)*   *(deferred)*   *(deferred until XX-Dn)*   *(done: research/file.md)*

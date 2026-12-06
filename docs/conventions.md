@@ -1,0 +1,274 @@
+# The conventions dq-design checks
+
+dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
+contract: what an item is, how a status is written, what an implementation file holds, and how code points back at the
+design. The words (`approved`, `in progress`, ...) and the id letters (`D`, `Q`, `R`, `I`) are the defaults; a project
+can spell them differently in `dq-design.toml` (see `dq-design --show-config` and the docstring of `config.py`), and the
+checks keep their meaning. A small working tree is in `examples/minimal/`; the README layout is in `readme-format.md`.
+
+## The tree
+
+```
+docs/README.md                          layers and subsystems (readme-format.md)
+docs/<folder>/<subsystem>/design.md     what and why: decisions, questions, research
+docs/<folder>/<subsystem>/implementation.md   what to build, in what order, how to know it is done (optional)
+docs/<folder>/<subsystem>/history/      preserved, superseded documents: registered, not counted, need no tags
+docs/STATUS.md                          generated Markdown overview (dq-design --markdown); never edited by hand
+```
+
+The folder and file names, the docs folder and the output files are settings (`[project]`, `[layout]`, `[output]`).
+Items may sit in `design.md` and in any other Markdown file of a subsystem's folder (`wasm.md`, `process.md`, ...), except
+the files in `[layout] top_level_ignore` and the README. An item belongs to the subsystem its prefix names, wherever it is
+written.
+
+## Items and ids
+
+An item has an id `<prefix>-<kind letter><number>`: `PC-D5` is decision 5 of the subsystem whose prefix is `PC`. The
+prefix is the one in the README table (`[ids] prefix` is its pattern, by default two or three capitals). There are four
+kinds:
+
+| Kind | Letter | What it is |
+|---|---|---|
+| decision | `D` | something settled about behaviour; text lives in `design.md` only |
+| question | `Q` | something not settled yet |
+| research | `R` | something to find out, with the findings in a file |
+| implementation item | `I` | a unit of work in `implementation.md` |
+
+Ids are stable: numbered in order of creation, never renumbered, never reused. A retired item gets a status (superseded,
+dropped), it is not deleted. A gap in the numbers is reported (`id-gap`), a duplicate id is a problem.
+
+Decisions, questions and research topics are bullets starting with the id in bold, then the status tag, then the text:
+
+```
+- **PC-D5** *(approved 2026-12-03)* The service refuses to start twice.
+- **PC-Q2** *(open)* Which port does it use?
+- **PC-R1** *(done: research/ports.md)* Port survey.
+```
+
+Implementation items are `### PC-I1 Title` headings (see below).
+
+## Status tags
+
+Every decision, question and research topic has exactly one tag, in italics, directly after its id. The words are fixed
+per kind, so "settled" is only ever said of a question. Defaults:
+
+| Kind | Tag | Meaning |
+|---|---|---|
+| decision | `*(proposed)*` | written but not approved |
+| | `*(approved 2026-12-03)*` | approved on that date |
+| | `*(deferred)*`, `*(deferred until XX-Rn)*` | chosen not to do now; the second names what reopens it |
+| | `*(superseded by XX-Dn)*` | replaced; kept so older text still resolves |
+| question | `*(open)*` | nobody has answered it |
+| | `*(open proposed by XX-Dn)*` | the proposed decision would answer it |
+| | `*(deferred)*`, `*(deferred until XX-Rn)*` | as for a decision |
+| | `*(settled by XX-Dn, XX-Dn)*` | answered; `XX-Dn to XX-Dm` names a run |
+| | `*(folded into XX-Qn)*`, `*(dropped)*` | merged into another question, or no longer asked |
+| research | `*(todo)*`, `*(deferred)*`, `*(deferred until XX-Dn)*` | not done; not now; not until |
+| | `*(done: research/file.md)*` | finished; the findings are in that file |
+
+More follows inside the tag after a `;`: `*(approved 2026-12-03; settles PC-Q10)*`. A decision that settles a question
+says `settles XX-Qn` and the question names it in `settled by`; the two must agree (`settled-*` findings). A question that
+is only partly answered stays `settled by` and ends with `Still open: ...` in its text. A deferred item that names what it
+waits on is a problem once that thing is finished ("decide it now").
+
+A project maps its own words to these roles in `[status.<kind>]`; the roles are fixed, the words are free.
+
+### Approved decisions are guarded
+
+An approved decision does not change in place. The approval guard compares the working tree with git `HEAD` and reports:
+
+| Kind | When |
+|---|---|
+| `approved-text-changed` | the text of an approved decision was edited |
+| `approved-removed` | an approved decision is gone |
+| `approved-reopened` | an approved decision went back to proposed or untagged |
+| `approved-undated-new` | a decision became approved with no date |
+| `approved-date-invalid` | an approval date is not a date, or is in the future |
+
+To change an approved decision, add a decision that supersedes it. A decision that newly becomes approved with a date is
+a `notice[newly-approved]`, so whoever commits sees every approval. The person who really means to edit an approved
+decision commits with the environment variable named by `[approval] bypass_env` set to `1`; the findings then become
+notices. Automation and agents never set it. These findings are never written to the baseline. Turn the whole group
+off with `[checks] approval_guard = false`.
+
+## The implementation file
+
+`implementation.md` holds the plan, the status and the traceability, never a decision: it cites ids and the reader follows
+them. If building shows that a decision is wrong or unclear, the implementer adds an open question to `design.md`, puts
+it in the item's `Blocked By`, and stops that item. A gap the design is silent on is added to `design.md` as a proposed
+decision (small, no behaviour change) or as a blocking question. There is no "Deviations" section (`item-deviations`).
+
+````markdown
+# <Subsystem name>: implementation
+
+*Subsystem `PC` (control). Design: `design.md`. Implementation item IDs are `PC-I<n>`.*
+
+*Status:* not started | in progress | done  (as of <date>)
+
+## Reading list
+
+The decisions an implementer must read, in order, and nothing else: `PC-D1`..`PC-D7`, `PD-D1`.
+
+## Seams
+
+- *Needs:* ...
+- *Offers:* ...
+
+## Items
+
+### PC-I1 Command model
+
+Summary: PC-I1 Status: blocked Blocked By: PM-Q3 Desc: One command model serves the console and chat.
+
+- *Covers:* `PC-D2`, `PC-D3`
+- *Deliverables:*
+  - Code: `core/src/command.rs`
+  - Unit tests: `core/tests/pc_i1.rs` (`pc_d2_*`)
+  - Api: rustdoc
+  - Manual: `manual/command.md`, or `generated`, or `none: <why>`
+  - End-to-end: `<path>` or `none: <why>`
+- *Done when:*
+  - an observable outcome, checkable by a test or a command
+- *Depends on items:* `PC-I0`, `PD-I2`
+- *Evidence:* files or test run, once done; empty before
+- *Known gaps:* (optional, see below)
+
+## Coverage
+
+| Decision | Item | Test names |
+|---|---|---|
+| `PC-D1` | none | no code: statement of intent, realised by `PC-D2` |
+| `PC-D2` | `PC-I1` | `pc_d2_*` |
+````
+
+What the checks read from it:
+
+- **Header `*Status:*`**: `not started`, `in progress` or `done`. It must agree with the items (`header-status`).
+- **Reading list**: every decision the items cover is listed, and every id listed exists and is not superseded
+  (`reading-missing`, `reading-unknown`, `reading-superseded`).
+- **Coverage**: a row for every live (approved or proposed) decision of the subsystem, `none` or the item that implements
+  it, and the test-name prefix (`coverage-missing`, `coverage-unknown`, `coverage-unknown-item`, `coverage-row`,
+  `coverage-mismatch`). A row for another subsystem's decision is allowed. With `[checks] no_code_reason = true` a `none`
+  row must say `no code: <reason>` (`coverage-none-reason`; off by default).
+- **Covers**: the decisions an item implements; they must exist, not be superseded, and a `done` item may not cover a
+  decision that is still proposed (`covers-unknown`, `covers-superseded`, `done-covers-proposed`). A `done` item whose
+  decision depends on a still-open question is reported (`done-open-question`). A decision covered in the table must be
+  in the item's `Covers` and the reverse (`coverage-mismatch`).
+- **Depends on items**: the permanent list of what the item is built on; ids must exist, may not form a circle, and an
+  unfinished one must also be in `Blocked By` (`depends-unknown`, `depends-cycle`, `depends-unfinished`). It is not
+  edited when those items finish. The build order of the subsystems shown in the overview is derived from it.
+- **Evidence** (and **Deliverables**): a `done` or `dropped` item has a non-empty Evidence (`item-evidence`). For a `done`
+  item, a file named in backticks in Evidence or Deliverables must exist (`evidence-missing-path`,
+  `deliverable-missing-path`): a path starting at a top-level entry of the repository must be exactly there, a bare or
+  partial one must match the end of some file; patterns, type paths, operating-system paths and build output are not
+  checked. `[evidence]` says which extensions make a bare token a path and which folders are not checked.
+- **Manual** (a Deliverables line, checked under `[checks] manual`): see "Manual pages".
+- **Known gaps**: see below.
+
+### The Summary line
+
+Every item has exactly one, on its own line directly under its heading, no bullet, on a single line:
+
+```
+Summary: <id> Status: <status> Blocked By: <blocked_items> Desc: <description>
+```
+
+- `<id>` is the item's own id.
+- `<status>` is `todo`, `blocked`, `in progress`, `done` or `dropped` (`[status.implementation]` renames them).
+- `<blocked_items>` is a comma-and-space list: each entry an id (`KC-Q4`, `KC-I2`) or a bare subsystem prefix (`TS`) when
+  no item of it exists yet. Empty is written as nothing: `Blocked By: Desc: ...`.
+- `<description>` is a one-sentence outcome. It never contains `Status:` or `Blocked By:`.
+
+| Status | `Blocked By` |
+|---|---|
+| `todo` | empty: ready to implement |
+| `blocked` | not empty |
+| `in progress` | empty while work goes on; not empty if work found a new dependency |
+| `done` | empty; code, tests and docs exist (see Evidence) |
+| `dropped` | empty; the reason goes in Evidence |
+
+An entry clears when an item is `done`, a question or research topic is settled or done, a decision is approved, or a bare
+subsystem gets the item that provides what is needed (the entry is then replaced by that id). An entry that names an id
+that does not exist, or one already finished, is reported (`blocked-by-unknown`, `blocked-by-finished`). A wrong number
+of Summary lines, one not directly under the heading, or one naming another id is `item-summary`. Because the line is
+regular, ordinary `grep` finds the work: `grep -rnE "^Summary: .* Status: (todo|in progress) Blocked By: Desc: "`.
+
+### Known gaps
+
+What an item leaves unfinished on purpose (a stand-in, a hook nothing calls yet). Not a place for departures from the
+design. One bullet per gap, each ending in what follows it up, so a gap on a `done` item is not lost:
+
+- `[tracked: PC-I9]`: the item, question or proposed decision that closes it (more than one is fine);
+- `[accepted: <reason>]`: nobody will close it, and why.
+
+Findings: `gap-untracked` (neither marker, an empty reason, or no id), `gap-target-unknown`, `gap-target-finished` (every
+target is already done or settled: close the gap by deleting the bullet, or track what is left), `gap-target-self`.
+Switch the group off with `[checks] known_gaps = false`.
+
+## Manual pages
+
+Checked under `[checks] manual` (on by default; switch it off if the project keeps no user manual in the repository). Each
+item that is not dropped names the manual page it changes in its `Manual:` line: a page under the `[manual] folder`, `generated`, or
+`none: <why>` (`item-manual`; a `done` item's page must exist). A page starts with a comment naming what it covers:
+
+```
+<!-- covers: PC-I1, PC-I4 -->
+```
+
+(the keyword is `[manual] covers_keyword`). A page with no such block is `manual-no-covers`; one that covers an id that
+does not exist or is dropped is `manual-covers-unknown`; one that covers an item not yet done is a `manual-early`
+warning; a `done` item whose page does not list it is `manual-covers-missing`. A page that is a placeholder carries the
+`[manual] stub_marker` (`<!-- stub -->`); a `done` item whose page still carries it is `manual-stub`.
+
+## Traceability: code points back at the design
+
+- A test is named after the decision it tests, in the project's case style: `pc_d5_pipe_denies_second_instance`. The rule
+  is `[source] test_name` (default: the lower-cased prefix and `_d<number>_`).
+- Code that exists because of a decision carries a comment with its id (`// PC-D5`, `# PC-D5`).
+- Only the folders in `[source] roots` and the languages in `[source] languages` are scanned (adapters: rust, python, wit,
+  java). What counts as a test is the language's own rule: a Rust `fn` under a `#[test]`-like attribute, a Java method
+  under `@Test`, a Python `def`; WIT holds ids only.
+
+Findings: `source-unknown-ref` (an id in a comment, doc comment or function name does not exist),
+`source-superseded-ref` (it is superseded, unless the sentence talks about the replacement), `test-not-a-test` (a
+function named after a decision is not a test, so it would satisfy a Coverage row without testing anything),
+`test-ignored` (a test is skipped with no reason: `#[ignore]` bare is a finding, `#[ignore = "needs root"]` is not; Java
+`@Disabled` likewise), `coverage-tests` (a Coverage row of a `done` item names a test prefix that matches no test).
+The group is `[checks] source`.
+
+## Cross-references
+
+- `dangling-ref`: text names an id that does not exist.
+- `cites-superseded`, `cites-closed`: text cites a superseded decision, or a dropped or folded question, outside a
+  sentence about replacement (words like "supersedes", "replaced", "formerly").
+- `settled-superseded`, `settled-unapproved`, `settled-wrong-kind`, `settled-no-settler`, `open-proposed-stale`: a
+  question's `settled by` / `open proposed by` does not name a live decision of the right status.
+- `layer-direction`: a design that depends on a subsystem in a later layer needs an edge in the README diagram
+  (`readme-format.md`).
+- `folder-unlisted`: a `design.md` in a folder that is in no README table (`[layout] unlisted_dirs` exempts some).
+- `line-endings`: a file with CRLF. `status-stale`: the generated Markdown overview is out of date.
+
+## Findings, the baseline and the ratchet
+
+Every run prints `check[kind]: message` lines on stderr. `--strict` fails (exit 1) on any finding the baseline does not
+allow. The baseline (`[output] baseline`, default `docs/design-baseline.txt`) lists the findings that already existed
+when the tool was adopted: a finding is identified by its kind and the *subjects* of its message (item ids, test names,
+file paths without `:line`), so editing a line above it or rewording a message does not make it new. `--strict` fails
+on any finding not in the file, and on any entry in it that is no longer found (`--update-baseline` removes it). The file
+only shrinks: `--update-baseline` refuses to add an entry without `--allow-new`, which an automated implementer never
+passes. Fix a finding rather than baselining it. An approval-guard finding is never baselined.
+
+A kind can be turned off alone (`[checks] disable_kinds`) or as a group (`[checks] approval_guard`, `manual`, `source`,
+`known_gaps`, `layout`, `no_code_reason`). `--show-config` prints the effective settings.
+
+## Working rules for an implementer (human or agent)
+
+1. Read the subsystem's Reading list and Seams, and nothing else first.
+2. Take the next item whose Summary says `todo` (or `in progress` with nothing in `Blocked By`), and say which decisions
+   it covers before changing code.
+3. Write code, tests and docs together; cite the decision in the test name and in a comment.
+4. Update the Summary line, the Evidence and the Coverage table in the same change, and clear the item from the
+   `Blocked By` of its dependents. Regenerate the Markdown overview and run `dq-design --strict`.
+5. If the design is silent or wrong, add a question to `design.md`, block the item and report it. Do not decide a design
+   question inside code.
+6. Propose a commit message and stop.

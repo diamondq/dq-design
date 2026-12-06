@@ -238,7 +238,14 @@ change plus the matching `checks-baseline.txt` update in healthly).
    being added to the matrix. Added unit tests for the Rust and WIT adapters (Java and Python had them). Existing
    healthly-shaped `CASES` stay as they are. No code change. Original text: parameterise the fixture repo so each
    adapter gets its own cases; keep the false-positive cases.
-10. **Documentation of the conventions.** healthly's `docs/IMPLEMENTATION.md` describes the status tags, the `Summary:`
+10. DONE (uncommitted when written): `docs/conventions.md` is the project-neutral version of healthly's
+    `IMPLEMENTATION.md` (items and ids, status tags, the approval guard, the implementation file and what each part
+    feeds, the Summary line, Known gaps, manual pages, traceability, cross-references, the baseline and ratchet, working
+    rules), written against what the code checks; the README is updated and points at it. Wording-only changes in the
+    code (see `CHANGELOG.md`). Not done: the default `top_level_ignore` still lists healthly's `IMPLEMENTATION.md` and
+    `MIGRATION.md` (changing it changes healthly's run; do it with step 11, with healthly's config); the messages that
+    name `python docs/build-overview.py` (step 11, the CLI); a worked example of an `implementation.md` in
+    `examples/minimal/` (that tree has no implementation file yet). Original text: **Documentation of the conventions.** healthly's `docs/IMPLEMENTATION.md` describes the status tags, the `Summary:`
     line and the working rules; a generic tool needs its own version of that (what an item is, the tag vocabulary, the
     Summary format, traceability rules), shipped with the package or in a docs folder here.
 11. **CLI and packaging** (the original "step 8"):
