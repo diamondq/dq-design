@@ -230,7 +230,14 @@ change plus the matching `checks-baseline.txt` update in healthly).
    "PS-D21" in the docstring. Once this is done and documented here (step 10), healthly should add a decision that
    supersedes PS-D21 and PS-D27 by pointing at dq-design's documentation (healthly's decisions are approved and are never
    edited).
-9. **Tests per language**: parameterise the fixture repo so each adapter gets its own cases; keep the false-positive cases.
+9. DONE (uncommitted when written): **Tests per language.** `LanguageMatrixTests` renders one set of scenarios
+   (`LANGUAGE_CASES`: clean citation, clean test, unknown id, superseded id, unknown decision in a function name, a helper
+   named after a decision, a bare skip, a skip with a reason, which is the false-positive case) as a source file of each
+   adapter (`render_source`) and runs the tool end to end; a case lists the languages it has no meaning for (Python has
+   no skip marker and treats every def as a test; WIT holds no functions). A test fails when an adapter is added without
+   being added to the matrix. Added unit tests for the Rust and WIT adapters (Java and Python had them). Existing
+   healthly-shaped `CASES` stay as they are. No code change. Original text: parameterise the fixture repo so each
+   adapter gets its own cases; keep the false-positive cases.
 10. **Documentation of the conventions.** healthly's `docs/IMPLEMENTATION.md` describes the status tags, the `Summary:`
     line and the working rules; a generic tool needs its own version of that (what an item is, the tag vocabulary, the
     Summary format, traceability rules), shipped with the package or in a docs folder here.

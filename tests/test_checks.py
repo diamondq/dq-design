@@ -994,6 +994,113 @@ class LanguageTests(unittest.TestCase):
         self.assertFalse(any("out/gen/x.rs" in m for m in msgs), msgs)
 
 
+# ------------------------------------------------------------------------------------- one set of cases per language
+
+def render_source(lang, cite, funcs):
+    """A source file of the language that cites the ids in `cite` in a comment and holds `funcs`, a list of (name, role).
+    Roles: test, helper (named after a decision but not a test), skip (a test skipped with no reason) and skip_reason.
+    Returns None when the language cannot express a role (Python has no skip marker and treats every def as a test)."""
+    comment = "#" if lang == "python" else "//"
+    out = ["%s %s" % (comment, " ".join(cite))] if cite else []
+    if lang == "wit":
+        return None if funcs else "\n".join(out + ["interface sample {}", ""])
+    if lang == "java":
+        out.append("public class Sample {")
+    for name, role in funcs:
+        if lang == "rust":
+            attrs = {"test": ["#[test]"], "helper": [], "skip": ["#[test]", "#[ignore]"],
+                     "skip_reason": ["#[test]", '#[ignore = "why"]']}[role]
+            out += attrs + ["fn %s() {}" % name]
+        elif lang == "python":
+            if role in ("skip", "skip_reason"):
+                return None
+            out += ["def %s():" % name, "    pass"]  # every def is a test, so `helper` is one too
+        elif lang == "java":
+            attrs = {"test": ["@Test"], "helper": [], "skip": ["@Test", "@Disabled"],
+                     "skip_reason": ["@Test", '@Disabled("why")']}[role]
+            out += ["    " + a for a in attrs] + ["    void %s() {}" % name]
+    if lang == "java":
+        out.append("}")
+    return "\n".join(out + [""])
+
+
+# case -> (ids cited in a comment, functions, the kinds that must appear (None: the run must be clean), the languages
+# for which the case has no meaning)
+LANGUAGE_CASES = {
+    "a comment citing an existing decision is clean": (["PX-D1", "PX-I2"], [], None, ()),
+    "a test named after an existing decision is clean": (["PX-D1"], [("px_d1_a", "test")], None, ("wit",)),
+    "a comment citing an unknown id": (["PX-D99"], [], {"source-unknown-ref"}, ()),
+    "a comment citing a superseded decision": (["PX-D3"], [], {"source-superseded-ref"}, ()),
+    "a test named after an unknown decision": ([], [("px_d99_a", "test")], {"source-unknown-ref"}, ("wit",)),
+    "a helper named after a decision": ([], [("px_d1_h", "helper")], {"test-not-a-test"}, ("wit", "python")),
+    "a test skipped with no reason": ([], [("px_d1_s", "skip")], {"test-ignored"}, ("wit", "python")),
+    "a test skipped with a reason is fine": ([], [("px_d1_s", "skip_reason")], None, ("wit", "python")),
+}
+ALL_LANGUAGES = '[source]\nlanguages = ["rust", "python", "wit", "java"]\n'
+LANGUAGE_EXT = {"rust": "rs", "python": "py", "wit": "wit", "java": "java"}
+
+
+class LanguageMatrixTests(unittest.TestCase):
+    """The same scenarios for every adapter, run end to end, so that a language cannot drift from the others."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-matrix-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    @classmethod
+    def copy(cls, edits):
+        cls.n += 1
+        top = os.path.join(cls.tmp, "case%d" % cls.n)
+        shutil.copytree(os.path.dirname(cls.base), top)
+        root = os.path.join(top, "repo")
+        apply(root, edits)
+        write(os.path.join(root, "dq-design.toml"), "schema = 1\n\n" + ALL_LANGUAGES)
+        return root
+
+    def test_every_language_meets_the_same_cases(self):
+        jobs = []
+        for case, (cite, funcs, expect, skip) in LANGUAGE_CASES.items():
+            for lang in LANGUAGE_EXT:
+                if lang in skip:
+                    continue
+                text = render_source(lang, cite, funcs)
+                self.assertIsNotNone(text, "%s: %s cannot express the case" % (case, lang))
+                edits = [("core/lang/Sample.%s" % LANGUAGE_EXT[lang], None, text)]
+                if "PX-D3" in cite:  # supersede PX-D3 in the design, as the CASES entry D3_SUPERSEDED does
+                    edits.append(D3_SUPERSEDED)
+                jobs.append((case, lang, expect, self.copy(edits)))
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            results = list(pool.map(lambda j: run(j[3], "--strict"), jobs))
+        for (case, lang, expect, _), (rc, kinds, messages, problems, err) in zip(jobs, results):
+            with self.subTest(case=case, language=lang):
+                if expect is None:
+                    self.assertEqual((rc, messages, problems), (0, [], []), err)
+                else:
+                    self.assertTrue(expect <= kinds, "%s: wanted %s, got %s" % (lang, sorted(expect), sorted(kinds)))
+
+    def test_every_language_that_has_tests_is_covered_by_a_case(self):
+        # a new adapter must be added to LANGUAGE_EXT (and so to every case), or it is not tested end to end
+        self.assertEqual(sorted(languages.ADAPTERS), sorted(LANGUAGE_EXT))
+
+    def test_the_rust_adapter(self):
+        lines = ["// fn not_here() {}", "#[tokio::test]", "// a comment between", "async fn px_d1_a() {}", "",
+                 "#[test]", "#[ignore]", "fn px_d1_b() {}", "#[ignore = \"slow\"]", "#[test]", "fn px_d1_c() {}", "",
+                 "fn px_d1_helper() {}"]
+        got = [g[1:] for g in languages.ADAPTERS["rust"].functions(lines)]
+        self.assertEqual(got, [("px_d1_a", True, False), ("px_d1_b", True, True), ("px_d1_c", True, False),
+                               ("px_d1_helper", False, False)])
+
+    def test_the_wit_adapter_holds_no_functions(self):
+        self.assertEqual(list(languages.ADAPTERS["wit"].functions(["interface a {", "  f: func()", "}"])), [])
+
+
 class ExampleTests(unittest.TestCase):
     def test_the_minimal_example_tree_checks_clean_and_has_a_diagram(self):
         tmp = tempfile.mkdtemp(prefix="dq-example-")
