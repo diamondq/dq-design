@@ -950,5 +950,28 @@ class LanguageTests(unittest.TestCase):
         self.assertFalse(any("out/gen/x.rs" in m for m in msgs), msgs)
 
 
+class ExampleTests(unittest.TestCase):
+    def test_the_minimal_example_tree_checks_clean_and_has_a_diagram(self):
+        tmp = tempfile.mkdtemp(prefix="dq-example-")
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        root = os.path.join(tmp, "repo")
+        shutil.copytree(os.path.join(os.path.dirname(HERE), "examples", "minimal"), root)
+        git(root, "init", "-q")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "example")
+        out = os.path.join(tmp, "out.json")
+        self.assertEqual(run(root, "--markdown")[0], 0)  # STATUS.md is generated, then committed, as in build_base
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "status")
+        rc, _, messages, problems, err = run(root, "--strict")
+        self.assertEqual((rc, messages, problems), (0, [], []), err)
+        r = sh(root, PY, "-m", "dq_design", "--root", root, "-o", os.path.join(tmp, "o.html"), "--json", out,
+               env=PKG_ENV)
+        with open(out, encoding="utf-8") as fh:
+            data = json.load(fh)
+        self.assertEqual([l["letter"] for l in data["layers"]], ["K", "P"])
+        self.assertEqual([b["id"] for b in data["diagram"]["boxes"]], ["P", "K"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

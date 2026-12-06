@@ -1,0 +1,60 @@
+# The docs README: layers, subsystems and the diagram
+
+The file named by `[project] readme` (default `README.md`, inside the docs folder) gives the overview its two tiers
+(layers, and the subsystems in each) and, optionally, a diagram. dq-design reads it line by line with fixed patterns;
+this page is the whole grammar. A working example is in `examples/minimal/`.
+
+## Layers
+
+A layer is a level-2 heading with one capital letter, a colon and a name:
+
+    ## P: Platform
+
+- The letter is `A`-`Z`, exactly one. It names the layer in the diagram (see below) and orders the layers: the first
+  heading is the lowest layer, and a layer builds on the ones before it in the file. A design that depends on a subsystem
+  in a later layer needs an edge in the diagram (`layer-direction`).
+- Any other heading is ignored. Text between the headings is ignored.
+- A subsystem row before the first layer heading is ignored.
+
+## Subsystems
+
+Under a layer heading, one table row per subsystem:
+
+    | `PX-` | Example | `platform/example/` |
+
+- Three cells: the prefix in backticks with a trailing dash, a display name, the folder in backticks.
+- The prefix must match `[ids] prefix` (default `[A-Z]{2,3}`). An item whose id has a prefix that is in no row is a problem.
+- The folder is relative to the docs folder (a leading `docs/` is accepted); the trailing slash is optional. It holds
+  `design.md` (`[layout] design_file`) and optionally `implementation.md`.
+- Header and separator rows (`| Prefix | Name | Folder |`, `|---|---|---|`) do not match and are skipped. Extra cells
+  after the folder are ignored.
+- A folder with a `design.md` that is in no row is reported (`folder-unlisted`).
+
+## The diagram (optional)
+
+A fenced block opened by exactly ```` ```mermaid ```` on its own line and closed by ```` ``` ````. Without one, the overview has
+no heat map and the `layer-direction` check does nothing. The first block is used. Only this subset of mermaid is read:
+
+    flowchart TB
+      subgraph P["Platform"]
+        PX["Example"]
+      end
+      PX -.-> KX
+      PX -. "reason" .-> KX
+      PX <--> PY
+
+- `subgraph ID["label"]` ... `end`, nested to any depth, and `ID["label"]` boxes. Ids are word characters.
+- An id that equals a layer letter (`P` above) takes that layer's totals; an id that equals a subsystem prefix without the
+  dash (`PX`) takes that subsystem's; any other group sums its children.
+- Edges are only the dotted `-.->` (optionally with a quoted label, `-. "x" .->`) and two-way `<-->`. They mark an
+  allowed dependency that points *up* the layers. Solid arrows, other node shapes (`[...]` without quotes, `(...)`),
+  `classDef` and `style` lines are passed through to the output untouched but not interpreted.
+- Everything else, including a line that does not match, is kept in the diagram text and drawn by mermaid as written.
+
+## Limits
+
+- One README, one docs folder, one level of layers (a layer cannot contain layers; nesting exists only in the diagram).
+- Layer letters are single capitals, so at most 26 layers.
+- The `layer-direction` check has two healthly-specific exceptions (`KS` and `KH` also count as `KE`); they move to the
+  config in step 8 of `TODO.md`.
+- The wording "layer" and "subsystem" is fixed in the HTML and Markdown output.
