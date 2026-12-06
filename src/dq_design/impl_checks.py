@@ -29,13 +29,13 @@ Kinds, grouped:
                     depends-unfinished, depends-cycle, blocked-by-finished, blocked-by-unknown, header-status
   references        dangling-ref, cites-superseded, cites-closed, reading-unknown, reading-superseded, reading-missing,
                     settled-superseded, settled-unapproved, settled-wrong-kind, settled-no-settler, open-proposed-stale
-  manual (PS-D21)   manual-no-covers, manual-covers-missing, manual-covers-unknown, manual-stub, manual-early
+  manual            manual-no-covers, manual-covers-missing, manual-covers-unknown, manual-stub, manual-early
   source (code to design)  source-unknown-ref, source-superseded-ref, test-not-a-test, test-ignored (every id a
                     comment, doc comment or test name in core/ and tools/ names must exist and not be superseded; a
                     function named after a decision must carry a test attribute; a bare #[ignore] needs a reason)
   approval guard    approved-text-changed, approved-removed, approved-reopened, approved-undated-new,
                     approved-date-invalid; notice newly-approved (approval_guard(): the working tree against HEAD, never
-                    baselined; HEALTHLY_ALLOW_APPROVED_EDIT=1 turns the findings into notices)
+                    baselined; [approval] bypass_env, set to 1, turns the findings into notices)
   layout            folder-unlisted, id-gap, line-endings, status-stale
   more              done-open-question, layer-direction
   known gaps        gap-untracked, gap-target-unknown, gap-target-finished, gap-target-self (every Known gaps bullet ends
@@ -76,6 +76,7 @@ def configure(cfg):
     """Builds the grammar of the ids and the status words from the settings. The statuses the checks work with are the
     default words of each role ("approved", "superseded by", "in progress"); a project's own word is translated when read."""
     global CFG, KD, KQ, KR, KI, MD, MQ, MI, ID_RE, RANGE_RE, ROW_RE, DEF_RE, TEST_PREFIX_RE, DECISION_FN_RE
+    global MANUAL_PATH_RE, MANUAL_COVERS_RE
     global GUARD_ITEM_RE, GUARD_TAG_RE, ITEM_HEAD_RE, MANUAL_ID_RE, PREFIX_RE, ITEM_CANON, DECISION_CANON
     CFG = cfg
     KD, KQ, KR, KI = (cfg.letter(k) for k in config.KINDS)
@@ -96,6 +97,8 @@ def configure(cfg):
     GUARD_TAG_RE = re.compile(r"^\*\((%s)([^)]*)\)\*\s*" % config.alt(cfg.status_words("decision")))
     ITEM_HEAD_RE = re.compile(r"^### (%s-%s\d+)\b" % (P, KI))
     MANUAL_ID_RE = re.compile(r"%s-[%s%s]\d+" % (P, KD, KI))
+    MANUAL_PATH_RE = re.compile(re.escape(cfg.manual_folder) + r"/[^\s),;]+")
+    MANUAL_COVERS_RE = re.compile(r"<!--\s*%s:\s*(.*?)-->" % re.escape(cfg.covers_keyword), re.S)
     PREFIX_RE = re.compile(r"\b%s\b" % P)
     ITEM_CANON = cfg.status_canon("implementation")
     DECISION_CANON = cfg.status_canon("decision")
@@ -359,20 +362,22 @@ def decision_text_ids(ident, tags, repo):
 
 
 def manual_checks(items, repo):
-    """PS-D21: the manual/ pages and the items that name them. A page starts with <!-- covers: ID, ID -->; a page
-    that is a stub carries <!-- stub -->. Returns (kind, message) pairs."""
+    """The manual pages (the [manual] folder) and the items that name them. A page starts with <!-- covers: ID, ID -->
+    (the keyword is [manual] covers_keyword); a page that is a stub carries the [manual] stub_marker. Returns (kind,
+    message) pairs."""
     out, pages = [], {}
-    for dp, dirs, files in os.walk(os.path.join(repo, "manual")):
+    keyword = CFG.covers_keyword
+    for dp, dirs, files in os.walk(os.path.join(repo, *CFG.manual_folder.split("/"))):
         for f in files:
-            if f.endswith(".md") and f not in ("README.md", "SUMMARY.md"):
+            if f.endswith(".md") and f not in CFG.manual_ignore_files:
                 path = os.path.join(dp, f)
                 text = "\n".join(read(path))
-                m = re.search(r"<!--\s*covers:\s*(.*?)-->", text, re.S)
+                m = MANUAL_COVERS_RE.search(text)
                 pages[os.path.relpath(path, repo).replace("\\", "/")] = (
-                    set(MANUAL_ID_RE.findall(m.group(1))) if m else None, "<!-- stub -->" in text)
+                    set(MANUAL_ID_RE.findall(m.group(1))) if m else None, CFG.stub_marker in text)
     for page, (covers, stub) in sorted(pages.items()):
         if covers is None:
-            out.append(("manual-no-covers", "%s has no <!-- covers: ... --> block" % page))
+            out.append(("manual-no-covers", "%s has no <!-- %s: ... --> block" % (page, keyword)))
             continue
         for c in sorted(covers):
             if MI in c and c not in items:
@@ -380,11 +385,11 @@ def manual_checks(items, repo):
             elif MI in c and items[c]["status"] == "dropped":
                 out.append(("manual-covers-unknown", "%s covers %s, which is dropped" % (page, c)))
             elif MI in c and items[c]["status"] != "done":
-                out.append(("manual-early", "%s covers %s, which is %s (a warning, PS-D21)" % (page, c, items[c]["status"])))
+                out.append(("manual-early", "%s covers %s, which is %s (a warning)" % (page, c, items[c]["status"])))
     for it in items.values():
         if it["status"] != "done" or not it["manual"] or re.match(r"(generated|none)\b", it["manual"], re.I):
             continue
-        for page in re.findall(r"manual/[^\s),;]+", it["manual"]):
+        for page in MANUAL_PATH_RE.findall(it["manual"]):
             page = page.rstrip(".")
             if page not in pages:
                 continue  # item-manual already reports a missing page
@@ -392,7 +397,7 @@ def manual_checks(items, repo):
             if stub:
                 out.append(("manual-stub", "%s is done but %s is a stub" % (it["id"], page)))
             if covers is not None and it["id"] not in covers:
-                out.append(("manual-covers-missing", "%s is done but the covers block of %s does not list it" % (it["id"], page)))
+                out.append(("manual-covers-missing", "%s is done but the %s block of %s does not list it" % (it["id"], keyword, page)))
     return out
 
 
@@ -504,7 +509,7 @@ def git_out(repo, *args):
 def approval_guard(repo, docs, top_level, tags, seen):
     """The approved decisions against HEAD. Returns (findings, notices), both lists of (kind, message).
     Findings: approved-text-changed (the text of an approved decision was edited: add a decision that supersedes it, or
-    set HEALTHLY_ALLOW_APPROVED_EDIT=1 when you mean to edit it), approved-removed, approved-reopened (approved back to
+    set the [approval] bypass_env variable to 1 when you mean to edit it), approved-removed, approved-reopened (approved back to
     proposed or untagged), approved-undated-new (a decision became approved with no date), approved-date-invalid (not a
     date, or in the future). Notices: newly-approved (proposed or new, now approved with a date), so that the person who
     commits sees every approval the change makes. Only files that differ from HEAD are compared."""
@@ -633,10 +638,10 @@ def run(ctx):
                 if m is None:
                     adv("item-manual", "%s (%s) has no Manual deliverable (a page, 'generated' or 'none: why')" % (it["id"], where))
                 elif not re.match(r"(generated|none)\b", m, re.I):
-                    path = re.search(r"manual/[^\s),;]+", m)
+                    path = MANUAL_PATH_RE.search(m)
                     if not path:
-                        adv("item-manual", "%s (%s): Manual names no manual/ page, 'generated' or 'none: why': %s"
-                            % (it["id"], where, m[:60]))
+                        adv("item-manual", "%s (%s): Manual names no %s/ page, 'generated' or 'none: why': %s"
+                            % (it["id"], where, CFG.manual_folder, m[:60]))
                     elif it["status"] == "done" and not os.path.exists(os.path.join(repo, path.group(0).rstrip("."))):
                         adv("item-manual", "%s (%s) is done but the page %s does not exist" % (it["id"], where, path.group(0)))
             # Known gaps must each end in [tracked: ID, ...] or [accepted: reason] (docs/IMPLEMENTATION.md, rule 2).
@@ -908,8 +913,10 @@ def run(ctx):
         order = {l["letter"]: n for n, l in enumerate(layers)}
         layer_of = {x["prefix"]: l["letter"] for l in layers for x in l["subsystems"]}
 
+        aliases = CFG.diagram_aliases  # [layout] diagram_aliases: a subsystem that may use another box of the diagram
+
         def nodes(x):
-            return {x, layer_of[x]} | ({"KE"} if x in ("KS", "KH") else set())
+            return {x, layer_of[x]} | ({aliases[x]} if x in aliases else set())
 
         edges = {(e["from"], e["to"]) for e in diagram["edges"]} | {(e["to"], e["from"]) for e in diagram["edges"] if e["mutual"]}
         for a, ds in sorted(deps.items()):
@@ -925,7 +932,7 @@ def run(ctx):
         d = os.path.dirname(path)
         r = os.path.relpath(d, docs).replace("\\", "/")
         if os.path.normpath(d) not in {os.path.normpath(x) for x in listed} and CFG.history_dir not in r.split("/") \
-                and not r.startswith("tools"):
+                and not any(r == u or r.startswith(u + "/") for u in CFG.unlisted_dirs):
             adv("folder-unlisted", "%s/%s/%s is in no table of %s/%s" % (CFG.docs, r, CFG.design_file, CFG.docs, CFG.readme))
     nums = defaultdict(set)
     for ident in list(seen) + list(items):

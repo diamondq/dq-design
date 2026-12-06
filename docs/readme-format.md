@@ -55,6 +55,6 @@ no heat map and the `layer-direction` check does nothing. The first block is use
 
 - One README, one docs folder, one level of layers (a layer cannot contain layers; nesting exists only in the diagram).
 - Layer letters are single capitals, so at most 26 layers.
-- The `layer-direction` check has two healthly-specific exceptions (`KS` and `KH` also count as `KE`); they move to the
-  config in step 8 of `TODO.md`.
+- The `layer-direction` check lets a subsystem count as another diagram box too, through `[layout] diagram_aliases`
+  (entries like `"KS=KE"`); there are none by default.
 - The wording "layer" and "subsystem" is fixed in the HTML and Markdown output.

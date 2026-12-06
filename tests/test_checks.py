@@ -443,7 +443,7 @@ class Checks(unittest.TestCase):
         self.assertNotIn("approved-undated-new", kinds)
         root = self.copy(CASES["approved-text-changed"])
         self.assertEqual(run(root, "--strict")[0], 1)
-        rc, kinds, _, _, err = run(root, "--strict", env={"HEALTHLY_ALLOW_APPROVED_EDIT": "1"})
+        rc, kinds, _, _, err = run(root, "--strict", env={"DQ_DESIGN_ALLOW_APPROVED_EDIT": "1"})
         self.assertEqual(rc, 0, err)
         self.assertIn("notice[approved-text-changed]", err)
 
@@ -570,6 +570,17 @@ design_file = "design-notes.md"
 implementation_file = "impl.md"
 history_dir = "archive"
 top_level_ignore = ["RULES.md"]
+unlisted_dirs = ["scratch"]
+diagram_aliases = ["KP=KQ"]
+
+[approval]
+bypass_env = "ACME_ALLOW_EDIT"
+
+[manual]
+folder = "guides"
+covers_keyword = "applies-to"
+stub_marker = "<!-- draft -->"
+ignore_files = ["INDEX.md"]
 
 [ids]
 prefix = "[KP][XY]"
@@ -620,10 +631,13 @@ def variant(path, text):
     """One file of FIXTURE as the project of VARIANT_TOML writes it: (new path, new text)."""
     if path == "docs/README.md":
         path = "design/INDEX.md"
+    elif path.startswith("manual/"):
+        path = "guides/" + path[len("manual/"):]
     elif path.startswith("docs/"):
         path = "design/" + path[len("docs/"):]
         path = re.sub(r"/design\.md$", "/design-notes.md", path)
         path = re.sub(r"/implementation\.md$", "/impl.md", path)
+    text = text.replace("manual/", "guides/").replace("<!-- covers:", "<!-- applies-to:")
     text = re.sub(r"\b([A-Z]{2})-([DQRI])(\d+)", lambda m: "%s-%s%s" % (m.group(1), LETTERS[m.group(2)], m.group(3)), text)
     text = re.sub(r"\b([a-z]{2})_d(\d+)_", r"\1_a\2_", text)  # test names carry the lower-cased decision letter
 
@@ -640,6 +654,7 @@ def variant(path, text):
 def build_variant(base):
     for path, text in FIXTURE.items():
         write(os.path.join(base, *variant(path, text)[0].split("/")), variant(path, text)[1])
+    write(os.path.join(base, "design", "scratch", "design-notes.md"), "# Scratch\n")  # a folder of unlisted_dirs
     write(os.path.join(base, "dq-design.toml"), VARIANT_TOML)
     git(base, "init", "-q")
     git(base, "add", "-A")
@@ -811,11 +826,40 @@ class ConfigTests(unittest.TestCase):
                          ('design_file = "design-notes.md"', 'design_file = "design.md"'),
                          ('prefix = "[KP][XY]"', 'prefix = "[PQ][XY]"'),
                          ('ratified = "approved"', 'endorsed = "approved"'),
-                         ('"to-do" = "todo"', 'todo = "todo"')]:
+                         ('"to-do" = "todo"', 'todo = "todo"'),
+                         ('folder = "guides"', 'folder = "manual"'),
+                         ('covers_keyword = "applies-to"', 'covers_keyword = "covers"'),
+                         ('unlisted_dirs = ["scratch"]', 'unlisted_dirs = []')]:
             root = self.copy(self.variant)
             write(os.path.join(root, "dq-design.toml"), VARIANT_TOML.replace(old, new))
             rc, _, _, _, err = run(root, "--strict")
             self.assertEqual(rc, 1, "%s -> %s: %s" % (old, new, err))
+
+    def test_the_manual_stub_marker_and_the_approval_bypass_come_from_the_config(self):
+        root = self.copy(self.variant, [("guides/start.md", "# Start", "<!-- draft -->\n# Start")])
+        rc, kinds, _, _, err = run(root, "--strict")
+        self.assertIn("manual-stub", kinds, err)
+        root = self.copy(self.variant, [("guides/start.md", "# Start", "<!-- stub -->\n# Start")])
+        self.assertEqual(run(root, "--strict")[0], 0)  # the default marker means nothing here
+        root = self.copy(self.variant, [("design/kinds/example/design-notes.md", "A kind exists.", "A kind is edited.")])
+        self.assertEqual(run(root, "--strict")[0], 1)
+        # the variant's prefix is [KP][XY], so its approved decision is KX-A1 in kinds/example
+        rc, _, _, _, err = run(root, "--strict", env={"DQ_DESIGN_ALLOW_APPROVED_EDIT": "1"})
+        self.assertEqual(rc, 1, "the default variable name must mean nothing here: " + err)
+        rc, _, _, _, err = run(root, "--strict", env={"ACME_ALLOW_EDIT": "1"})
+        self.assertEqual(rc, 0, err)
+        self.assertIn("notice[approved-text-changed]", err)
+
+    def test_a_diagram_alias_lets_a_subsystem_use_another_box(self):
+        diagram = "\n```mermaid\nflowchart TB\n  KE -.-> PX\n```\n"
+        edits = [("docs/README.md", "| `PY-` | Other | `platform/other/` |\n",
+                  "| `PY-` | Other | `platform/other/` |\n" + diagram), CASES["layer-direction"][0]]
+        root = self.copy(self.base, edits)
+        rc, kinds, _, _, err = run(root, "--strict")
+        self.assertIn("layer-direction", kinds, err)
+        write(os.path.join(root, "dq-design.toml"), 'schema = 1\n\n[layout]\ndiagram_aliases = ["KX=KE"]\n')
+        rc, kinds, _, _, err = run(root, "--strict")
+        self.assertNotIn("layer-direction", kinds, err)
 
     def test_a_group_or_a_kind_can_be_switched_off(self):
         for name, toml in CHECK_SWITCHES:

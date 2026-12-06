@@ -7,6 +7,21 @@ minor version and is off by default.
 
 ## Unreleased
 
+- The policy features are configured, not hard-coded. **A project that relied on the old hard-coded behaviour must now say
+  so in `dq-design.toml`** (healthly: `[approval] bypass_env = "HEALTHLY_ALLOW_APPROVED_EDIT"`, `[layout] unlisted_dirs =
+  ["tools"]`, `[layout] diagram_aliases = ["KS=KE", "KH=KE"]`):
+  - `[approval] bypass_env`: the environment variable that, set to `1`, turns the approval-guard findings into notices.
+    The default is now `DQ_DESIGN_ALLOW_APPROVED_EDIT` (it was `HEALTHLY_ALLOW_APPROVED_EDIT`).
+  - `[manual]` table: `folder` (default `manual`), `covers_keyword` (default `covers`, the `<!-- covers: ... -->` block),
+    `stub_marker` (default `<!-- stub -->`) and `ignore_files` (default `README.md`, `SUMMARY.md`). Defaults keep the
+    old behaviour. The wording of the `manual-*` messages no longer cites a healthly decision.
+  - `[layout] unlisted_dirs` (default none; was a hard-coded `tools`): folders under the docs whose `design.md` need not
+    be in a README table. An entry matches the folder and what is under it.
+  - `[layout] diagram_aliases` (default none; was a hard-coded `KS` and `KH` may use the box `KE`): entries `"KS=KE"`
+    for the `layer-direction` check.
+  No finding kind or subject changes; a project without these settings may see new `folder-unlisted` or
+  `layer-direction` findings.
+
 - `[evidence]` table: `extensions` (default `.rs .py .wit .md .sh .ps1`; a backticked token with one of them counts as a
   file path in Evidence and Deliverables, and a `:line` after one is stripped from a message's subjects) and `ignore_dirs`
   (default `target`; paths under these folders are not checked). Defaults keep today's checks. Small change: the `:line`

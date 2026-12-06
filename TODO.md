@@ -211,7 +211,18 @@ change plus the matching `checks-baseline.txt` update in healthly).
    JSON. No behaviour change, no golden run needed. Left for step 8: the `KS`/`KH`/`KE` exception in `layer-direction`;
    for later, if a project needs it: layer ids longer than one letter. Original text: either document the required
    format (layer headings, subsystem table, mermaid block) with its limits, or make it configurable. Add an example tree.
-8. **Make the policy features optional modules**: the approval guard (its bypass variable name becomes configurable instead
+8. DONE (uncommitted when written; tests pass, 33 of 33): the policy features are configured. `[approval] bypass_env`,
+   `[manual]` (`folder`, `covers_keyword`, `stub_marker`, `ignore_files`), `[layout] unlisted_dirs` and
+   `diagram_aliases`; `top_level_ignore` already existed (step 3). The `manual` and `approval_guard` groups were already
+   switchable in `[checks]`. Deliberate change, in `CHANGELOG.md`: the defaults no longer carry healthly's values, so
+   **healthly needs a `dq-design.toml`** (or keep `[output] baseline` etc. in its hook) with `[approval] bypass_env =
+   "HEALTHLY_ALLOW_APPROVED_EDIT"`, `[layout] unlisted_dirs = ["tools"]`, `[layout] diagram_aliases = ["KS=KE",
+   "KH=KE"]` before it moves past v0.1.0 (and its `HEALTHLY_ALLOW_APPROVED_EDIT` guard in `CLAUDE.md` stays valid
+   only with it). Golden: broken copy identical in Markdown, JSON, stdout, stderr and exit (`snap/brokennew4` vs
+   `snap/brokennew5`, run with `dq-design-work\golden-healthly.toml`; the HTML differs in the timestamp and one age).
+   Not done: the field name `Manual:` and the other field and section names are step 10. Healthly's follow-up
+   decision superseding PS-D21 and PS-D27 is the user's, once step 10 documents the manual checks. Original text:
+   **Make the policy features optional modules**: the approval guard (its bypass variable name becomes configurable instead
    of `HEALTHLY_ALLOW_APPROVED_EDIT`), `manual_checks` (the `manual/` folder, the covers blocks and the stub marker), and
    the fixed `TOP_LEVEL` list. The manual part must cover everything healthly's PS-D21 and PS-D27 specify: the folder
    name, the `covers:` block syntax, the `<!-- stub -->` marker and the `manual-stub` finding (a `done` item whose

@@ -1109,13 +1109,13 @@ def main():
     written = args.markdown and os.path.abspath(args.markdown) == os.path.abspath(status_path)
     if not written and impl_checks.status_stale(status_path, render_markdown(model, status_path, args.stale_days)):
         findings.append(("status-stale", "%s is out of date; run python docs/build-overview.py --markdown" % cfg.markdown))
-    # The approved decisions against HEAD. HEALTHLY_ALLOW_APPROVED_EDIT=1 (the person who commits, never an agent)
+    # The approved decisions against HEAD. [approval] bypass_env set to 1 (by the person who commits, never an agent)
     # turns these findings into notices.
     if cfg.enabled("approval_guard"):
         guard, notices = impl_checks.approval_guard(REPO, DOCS, TOP_LEVEL, tags, model["seen"])
     else:
         guard, notices = [], []
-    if os.environ.get("HEALTHLY_ALLOW_APPROVED_EDIT") == "1":
+    if os.environ.get(cfg.bypass_env) == "1":
         notices, guard = notices + guard, []
     findings += guard
     off = cfg.disabled_kinds()  # a group switched off in [checks], and single kinds in disable_kinds

@@ -21,7 +21,14 @@ relative to the project root and use `/`; `docs`-relative ones are named as such
                headings, subsystem tables and diagram), stale_days
   [layout]     design_file, implementation_file, history_dir (files under it are registered but not counted),
                top_level_ignore (file names directly in docs that are not read as items; the readme and the Markdown output
-               file are always ignored too)
+               file are always ignored too), unlisted_dirs (folders under docs, such as "tools", whose design.md need not
+               be in a README table), diagram_aliases (entries like "KS=KE": a subsystem that may also use the diagram
+               box KE for the layer-direction check; none by default)
+  [approval]   bypass_env (the environment variable that, set to 1 by the person who commits, turns the approval-guard
+               findings into notices; default DQ_DESIGN_ALLOW_APPROVED_EDIT)
+  [manual]     folder (the manual pages, relative to the project root), covers_keyword (a page starts with
+               <!-- covers: ID, ID -->), stub_marker (a page that carries it is a stub), ignore_files (page names that are
+               not pages). The whole group of checks is switched by [checks] manual.
   [ids]        prefix (a regex without groups for the subsystem prefix), decision / question / research / implementation
                (the letter of each kind of id: PC-D5 is decision 5 of subsystem PC)
   [status.K]   one table per kind (decision, question, research, implementation): the status words a project writes, each
@@ -104,7 +111,12 @@ DEFAULTS = {
         "implementation_file": "implementation.md",
         "history_dir": "history",
         "top_level_ignore": ["README.md", "IMPLEMENTATION.md", "MIGRATION.md", "STATUS.md"],
+        "unlisted_dirs": [],
+        "diagram_aliases": [],
     },
+    "approval": {"bypass_env": "DQ_DESIGN_ALLOW_APPROVED_EDIT"},
+    "manual": {"folder": "manual", "covers_keyword": "covers", "stub_marker": "<!-- stub -->",
+               "ignore_files": ["README.md", "SUMMARY.md"]},
     "ids": {"prefix": "[A-Z]{2,3}", "decision": "D", "question": "Q", "research": "R", "implementation": "I"},
     "status": STATUS_DEFAULTS,
     "source": {"roots": ["core", "tools"], "skip_dirs": ["target", "node_modules", ".git"],
@@ -175,6 +187,20 @@ def _validate(data):
         raise ConfigError("[layout] design_file and implementation_file must differ")
     for n in lay["top_level_ignore"]:
         _rel_path("[layout] top_level_ignore entry", n)
+    for n in lay["unlisted_dirs"]:
+        _rel_path("[layout] unlisted_dirs entry", n)
+    for a in lay["diagram_aliases"]:
+        if not re.fullmatch(r"\w+=\w+", a):
+            raise ConfigError("[layout] diagram_aliases entries look like 'KS=KE', not %r" % a)
+    if not re.fullmatch(r"[A-Za-z_]\w*", data["approval"]["bypass_env"]):
+        raise ConfigError("[approval] bypass_env must be an environment variable name, not %r"
+                          % data["approval"]["bypass_env"])
+    man = data["manual"]
+    _rel_path("[manual] folder", man["folder"])
+    if not re.fullmatch(r"[A-Za-z][\w-]*", man["covers_keyword"]):
+        raise ConfigError("[manual] covers_keyword must be a plain word, not %r" % man["covers_keyword"])
+    if not man["stub_marker"].strip():
+        raise ConfigError("[manual] stub_marker must not be empty")
     try:
         rx = re.compile(ids["prefix"])
     except re.error as e:
@@ -235,7 +261,9 @@ def _validate(data):
 def _merge(user, where):
     """The defaults overridden by the user's tables; an unknown table or key is an error."""
     data = {t: (dict(v) if t != "status" else {k: dict(w) for k, w in v.items()}) for t, v in DEFAULTS.items()}
-    data["layout"]["top_level_ignore"] = list(DEFAULTS["layout"]["top_level_ignore"])
+    for key in ("top_level_ignore", "unlisted_dirs", "diagram_aliases"):
+        data["layout"][key] = list(DEFAULTS["layout"][key])
+    data["manual"]["ignore_files"] = list(DEFAULTS["manual"]["ignore_files"])
     data["checks"]["disable_kinds"] = []
     for key in ("roots", "skip_dirs", "languages"):
         data["source"][key] = list(DEFAULTS["source"][key])
@@ -280,6 +308,14 @@ class Config:
     implementation_file = property(lambda self: self.data["layout"]["implementation_file"])
     history_dir = property(lambda self: self.data["layout"]["history_dir"])
     top_level_ignore = property(lambda self: list(self.data["layout"]["top_level_ignore"]))
+    unlisted_dirs = property(lambda self: list(self.data["layout"]["unlisted_dirs"]))
+    diagram_aliases = property(lambda self: dict(a.split("=") for a in self.data["layout"]["diagram_aliases"]))
+    # [approval], [manual]
+    bypass_env = property(lambda self: self.data["approval"]["bypass_env"])
+    manual_folder = property(lambda self: self.data["manual"]["folder"])
+    covers_keyword = property(lambda self: self.data["manual"]["covers_keyword"])
+    stub_marker = property(lambda self: self.data["manual"]["stub_marker"])
+    manual_ignore_files = property(lambda self: list(self.data["manual"]["ignore_files"]))
     # [ids]
     prefix = property(lambda self: self.data["ids"]["prefix"])
     # [source]
