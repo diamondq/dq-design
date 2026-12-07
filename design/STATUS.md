@@ -6,13 +6,13 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented | Last change | Oldest waiting |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| **All of dq-design** |  | 5 (1) | 2 (1) | 4 (3) | 1 (1) | 2 | 6 | · | 3 | · | · | · | 68 | · | 1 | 5 | 34 | · | 1 | · | · | 97% | 2026-12-06 (0d) | · |
+| **All of dq-design** |  | 4 (1) | 2 (1) | 4 (3) | 2 (1) | 2 | 6 | · | 3 | · | · | · | 68 | · | 1 | 5 | 34 | · | 1 | · | · | 97% | 2026-12-06 (0d) | · |
 | **M: Model** |  | · | 1 | · | · | · | · | · | 2 | · | · | · | 18 | · | · | · | 6 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | 1 | · | · | · | · | · | 2 | · | · | · | 12 | · | · | · | 4 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 6 | · | · | · | 2 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
-| **C: Checks** |  | 2 | · | · | · | · | 1 | · | 1 | · | · | · | 18 | · | · | 2 | 10 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
+| **C: Checks** |  | 1 | · | · | 1 | · | 1 | · | 1 | · | · | · | 18 | · | · | 2 | 10 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
 | &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | 1 | · | · | · | · | · | · | · | · | · | · | 8 | · | · | · | 3 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
-| &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 1 | · | · | · | · | · | 6 | · | · | 2 | 5 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
+| &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | · | · | · | 1 | · | 1 | · | · | · | · | · | 6 | · | · | 2 | 5 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 4 | · | · | · | 2 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
 | **O: Output** |  | 2 | · | · | · | 2 | · | · | · | · | · | · | 11 | · | · | 2 | 9 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | 2 | · | · | · | 2 | · | · | · | · | · | · | 11 | · | · | 2 | 9 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
@@ -24,7 +24,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Change | Status | Scope | Spawned | Description |
 |---|---|---|---|---|
-| [P-C10 JavaScript and TypeScript tests](changes/C10.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
+| [P-C10 JavaScript and TypeScript tests](changes/C10.md) | deferred | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C11 Manual markers in examples](changes/C11.md) | open | CX |  | A covers block or stub marker quoted as an example in a manual page is not taken for the page's own, and another project's ids in it are not findings. |
 | [P-C12 Wrapped items in "Waiting on a person"](changes/C12.md) | open | OV |  | The overview's lists of open questions and proposed decisions show an item's whole first sentence, not just its first line. |
 | [P-C13 STATUS.md is stale as soon as it is committed](changes/C13.md) | open | OV |  | A STATUS.md that was generated and committed together with the docs it describes still checks clean after the commit. |
