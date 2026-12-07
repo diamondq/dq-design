@@ -70,7 +70,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   column header to its page; a "later" count of the top row to the start of the page, of a layer row to that layer's
   section (`#layer-<letter>`); in a subsystem row the count opens a list of the items, like the other counts that do,
   each entry linking to its place on the page.
-- **OV-D16** *(approved 2026-12-06)* The HTML page refreshes itself every 15 seconds; a detail row that a count opened
+- **OV-D16** *(superseded by OV-D19)* The HTML page refreshes itself every 15 seconds; a detail row that a count opened
   stays open across the refreshes. The page keeps the ids of its open detail rows in the tab's `sessionStorage`, under
   a key made from the page's path, writes them on every toggle and reopens them when it loads. A new tab starts with
   every row closed, and an id the rebuilt page no longer has is ignored.
@@ -85,3 +85,19 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
 - **OV-D18** *(approved 2026-12-06)* `STATUS.md` holds nothing taken from git: its table has no "Last
   change" or "Oldest waiting" column, so a `STATUS.md` generated before a commit is still current after it. The HTML
   page and the JSON keep both.
+- **OV-D19** *(approved 2026-12-06)* Replaces `OV-D16`, whose page went blank in a viewer that runs no scripts
+  (`P-C17`). A count that lists its items is a `<label>` for a hidden checkbox in its detail row, and CSS alone shows
+  the row while the box is checked (`:has()`), so a row opens and closes without a script and nothing can navigate
+  away from the page. The HTML page and the deferred pages (`OV-D15`) refresh every 15 seconds by a script, not a
+  `<meta http-equiv=refresh>`, so a viewer that runs no scripts never refreshes them. Where the script runs, it keeps
+  the ids of the open detail rows in the tab's `sessionStorage`, under a key made from the page's path, writes them
+  on every toggle and before each refresh, and reopens them when the page loads. A new tab starts with every row
+  closed, and an id the rebuilt page no longer has is ignored.
+- **OV-D20** *(approved 2026-12-06)* Adds to `OV-D7`: when the page runs no scripts (`@media (scripting: none)`) and the
+  window is at most 1000 pixels wide, the column headers show their first letter. Where the script runs, it still
+  decides by the table's real width.
+- **OV-D21** *(approved 2026-12-06)* The deferred pages stay separate pages (`OV-D15`), but a viewer that runs no
+  scripts usually shows one file alone and cannot open them. So when the page runs no scripts
+  (`@media (scripting: none)`), every link of the overview to a deferred page (a "later" header, a "later" count of the
+  top row or a layer row, an entry of a subsystem's list) shows as plain text and cannot be clicked. CSS cannot tell
+  which app shows the page, so a browser with scripts turned off is treated the same way.

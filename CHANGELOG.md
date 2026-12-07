@@ -5,6 +5,15 @@ test names and paths it names) changed, because those can change what a project'
 reworded message that keeps its kind and subjects needs no baseline change, as of baseline format 2. A new check is a
 minor version and is off by default.
 
+## Unreleased
+
+- The HTML overview works in a viewer that runs no scripts, such as a mobile app's preview of one file (`P-C17`). A
+  count opens its detail row with CSS alone (`OV-D19`, which replaces `OV-D16`). Before, it was a link to `#` that
+  turned such a preview blank. The overview and the deferred pages refresh by a script instead of a
+  `<meta http-equiv=refresh>`, so such a viewer never refreshes them. Without scripts, a narrow window shows the
+  column headers' first letters (`OV-D20`), and links to the deferred pages show as plain text (`OV-D21`). No
+  finding kind or subject changed.
+
 ## 0.3.0 (2026-12-06)
 
 **Upgrading from 0.2.0.** A project that keeps its design docs in `docs/` adds `docs = "docs"` to `[project]` in

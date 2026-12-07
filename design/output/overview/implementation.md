@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D5`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D18`, `MI-D7`, `TR-D13`.
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D5`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D21`, `MI-D7`, `TR-D13`.
 
 ## Seams
 
@@ -169,7 +169,7 @@ Summary: OV-I10 Status: done Blocked By: Desc: Deferred changes, questions, rese
 
 Summary: OV-I11 Status: done Blocked By: Desc: The HTML page remembers its open detail rows in the tab's sessionStorage and reopens them after each refresh.
 
-- *Covers:* `OV-D16`
+- *Covers:* none
 - *Deliverables:*
   - Code: `src/dq_design/build_overview.py` (`render_html`)
   - Unit tests: `tests/test_checks.py` (`test_open_detail_rows_survive_the_refresh`)
@@ -178,7 +178,8 @@ Summary: OV-I11 Status: done Blocked By: Desc: The HTML page remembers its open 
   - the fixture's page has hidden detail rows and a script that saves the open ones to `sessionStorage` on each
     toggle and reopens them on load
 - *Depends on items:* `OV-I4`
-- *Evidence:* `tests/test_checks.py` passes
+- *Evidence:* `tests/test_checks.py` passes. It covered `OV-D16`, which `OV-D19` replaced; `OV-I14` implements the
+  replacement.
 
 ### OV-I12 Wrapped items show their first sentence
 
@@ -210,6 +211,26 @@ Summary: OV-I13 Status: done Blocked By: Desc: STATUS.md drops the Last change a
 - *Depends on items:* `OV-I1`
 - *Evidence:* `tests/test_checks.py` passes
 
+### OV-I14 The overview works without scripts
+
+Summary: OV-I14 Status: done Blocked By: Desc: Detail rows open with CSS alone, the pages refresh by script, and without scripts the headers shorten on a narrow window and links to the deferred pages show as plain text.
+
+- *Covers:* `OV-D19`, `OV-D20`, `OV-D21`
+- *Deliverables:*
+  - Code: `src/dq_design/build_overview.py` (`CSS`, `cell`, `render_html`, `render_deferred`)
+  - Unit tests: `tests/test_checks.py` (`test_open_detail_rows_survive_the_refresh`, `test_page_works_without_scripts`)
+  - Manual: `none: CHANGELOG.md (Unreleased)`
+- *Done when:*
+  - the fixture's counts are labels for hidden checkboxes in their detail rows, shown by a `:has()` rule, with no
+    `href="#"` and no `<meta http-equiv=refresh>` on any page
+  - the script saves the checked boxes to `sessionStorage` on each toggle and before its 15-second reload, and checks
+    them again on load
+  - a `scripting: none` rule shortens the headers below 1000 pixels and makes every link to a deferred page plain text
+- *Depends on items:* `OV-I10`, `OV-I11`
+- *Evidence:* `tests/test_checks.py` passes (60 tests). In Chrome on 2026-12-06, dq-design's own page opened a row
+  and kept it open across the reload. In a frame sandboxed without scripts, a row opened by its label, the headers
+  showed their first letters at 420 pixels wide, and the deferred-page links could not be clicked.
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -226,6 +247,8 @@ Summary: OV-I13 Status: done Blocked By: Desc: STATUS.md drops the Last change a
 | `OV-D13` | `OV-I9` | `test_blocker_table_has_no_defined_at_column_in_html` |
 | `OV-D14` | `OV-I10` | `test_deferred_items_are_on_pages_of_their_own` |
 | `OV-D15` | `OV-I10` | `test_deferred_items_are_on_pages_of_their_own` |
-| `OV-D16` | `OV-I11` | `test_open_detail_rows_survive_the_refresh` |
 | `OV-D17` | `OV-I12` | `test_first_sentence`, `test_wrapped_items_show_their_first_sentence` |
 | `OV-D18` | `OV-I13` | `test_status_md_generated_before_a_commit_is_current_after_it` |
+| `OV-D19` | `OV-I14` | `test_open_detail_rows_survive_the_refresh` |
+| `OV-D20` | `OV-I14` | `test_page_works_without_scripts` |
+| `OV-D21` | `OV-I14` | `test_page_works_without_scripts` |

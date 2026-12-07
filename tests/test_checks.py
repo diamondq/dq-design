@@ -462,35 +462,58 @@ class Checks(unittest.TestCase):
         self.assertRegex(page, r"by <code>dq-design[^<]*</code> on ")
 
     def test_links_to_other_files_open_in_a_new_tab(self):
-        """OV-D8: every link to a file opens in a new tab; the in-page toggles do not."""
+        """OV-D8: every link to a file opens in a new tab; the in-page toggles are labels, not links (OV-D19)."""
         with open(os.path.join(self.base, "..", "status.html"), encoding="utf-8") as fh:
             page = fh.read()
         anchors = re.findall(r"<a [^>]*>", page)
-        to_files = [a for a in anchors if 'href="#"' not in a]
-        self.assertTrue(any("design.md" in a for a in to_files), to_files)
-        self.assertTrue(any("implementation.md" in a for a in to_files), to_files)
-        self.assertTrue(any("changes/" in a for a in to_files), to_files)
-        for a in to_files:
-            self.assertIn('target="_blank" rel="noopener"', a)
+        self.assertTrue(any("design.md" in a for a in anchors), anchors)
+        self.assertTrue(any("implementation.md" in a for a in anchors), anchors)
+        self.assertTrue(any("changes/" in a for a in anchors), anchors)
         for a in anchors:
-            if 'href="#"' in a:
-                self.assertNotIn("target=", a)
+            self.assertIn('target="_blank" rel="noopener"', a)
+            self.assertNotIn('href="#', a)
 
     def test_open_detail_rows_survive_the_refresh(self):
-        """OV-D16: the page refreshes itself, its detail rows start hidden, and its script keeps the open ones in the
-        tab's sessionStorage (keyed by the page's path), saving on every toggle and reopening them on load."""
+        """OV-D19: a count is a label for a hidden checkbox in its detail row, which CSS alone shows while checked; the
+        page reloads by a script, which keeps the open rows in the tab's sessionStorage (keyed by the page's path),
+        saving on every toggle and before the reload, and checking them again on load."""
         with open(os.path.join(self.base, "..", "status.html"), encoding="utf-8") as fh:
             page = fh.read()
-        self.assertIn("<meta http-equiv=refresh content=15>", page)
-        rows = re.findall(r'<tr class="detail" id="[^"]+" hidden>', page)
+        self.assertNotIn("http-equiv=refresh", page)
+        rows = re.findall(r'<tr class="detail" id="([^"]+)"><td colspan="\d+"><input type="checkbox" class="tog" '
+                          r'id="cb-([^"]+)" autocomplete="off" hidden>', page)
         self.assertTrue(rows, "the fixture has no detail row")
+        for row_id, box in rows:
+            self.assertEqual(row_id, box)
+            self.assertIn('<label class="tog" for="cb-%s"' % row_id, page)
+        self.assertIn("tr.detail{display:none}tr.detail:has(input.tog:checked){display:table-row}", page)
         script = page[page.rindex("<script>"):]
         self.assertIn("sessionStorage", script)
         self.assertNotIn("localStorage", script)
         self.assertIn("location.pathname", script)
-        self.assertIn("r.hidden=false", script)  # the restore on load
-        self.assertIn("r.hidden=!r.hidden;save();", script)  # the save on toggle
-        self.assertLess(script.index("r.hidden=false"), script.index("addEventListener('click'"))
+        self.assertIn("b.checked=true", script)  # the restore on load
+        self.assertIn("if(e.target.matches('input.tog'))save();", script)  # the save on toggle
+        self.assertIn("setTimeout(function(){save();location.reload();},15000)", script)
+        self.assertLess(script.index("b.checked=true"), script.index("addEventListener('change'"))
+        for name in ("changes", "questions", "research", "decisions"):
+            with open(os.path.join(self.base, "..", "status-deferred-%s.html" % name), encoding="utf-8") as fh:
+                deferred = fh.read()
+            self.assertNotIn("http-equiv=refresh", deferred)
+            self.assertIn("setTimeout(function(){location.reload();},15000)", deferred)
+
+    def test_page_works_without_scripts(self):
+        """OV-D20, OV-D21: with no scripts, a narrow window shows the headers' first letters, and every link to a
+        deferred page is marked so that it shows as plain text."""
+        with open(os.path.join(self.base, "..", "status.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        self.assertIn("@media (scripting:none){a.pg{pointer-events:none;", page)
+        self.assertIn("@media (scripting:none) and (max-width:1000px){#overview th .full{display:none}"
+                      "#overview th .short{display:inline}}", page)
+        to_pages = [a for a in re.findall(r"<a [^>]*>", page) if "-deferred-" in a]
+        self.assertTrue(to_pages, "the fixture has no link to a deferred page")
+        for a in to_pages:
+            self.assertIn('class="pg"', a)
+        self.assertNotIn('class="pg"', "".join(a for a in re.findall(r"<a [^>]*>", page) if "-deferred-" not in a))
 
     def test_status_md_generated_before_a_commit_is_current_after_it(self):
         """OV-D18, P-C13: STATUS.md holds nothing taken from git, so one generated with nothing committed yet still
@@ -517,7 +540,7 @@ class Checks(unittest.TestCase):
             ("Is it exact? Today the free text is not.", "Is it exact?"),
             ("Run the check. `.pre-commit-hooks.yaml` stays.", "Run the check."),
             ("Use build_overview.py and 0.2.0 here. Then stop.", "Use build_overview.py and 0.2.0 here."),
-            ("See OV-D16. Then OV-D17.", "See OV-D16."),
+            ("See OV-D17. Then OV-D18.", "See OV-D17."),
             ("Pick one, e.g. Rust or Go. Then build.", "Pick one, e.g. Rust or Go."),
             ("A code span `x. Y` is skipped. Next.", "A code span `x. Y` is skipped."),
             ("It ends (here.) Next one.", "It ends (here.)"),
@@ -590,12 +613,12 @@ class Checks(unittest.TestCase):
         self.assertNotIn("until</span>", decisions)
         overview = page("out.html")
         for name in ("changes", "questions", "research", "decisions"):  # each later header opens its page
-            self.assertIn('<a href="out-deferred-%s.html" target="_blank" rel="noopener"><span class="full">later'
-                          % name, overview)
+            self.assertIn('<a class="pg" href="out-deferred-%s.html" target="_blank" rel="noopener">'
+                          '<span class="full">later' % name, overview)
         self.assertIn('href="out-deferred-changes.html#layer-P" target="_blank"', overview)  # the layer row
         self.assertIn('href="out-deferred-decisions.html#layer-K" target="_blank"', overview)
         # The top row's count opens the start of the page (the header is the other link).
-        self.assertEqual(overview.count('<a href="out-deferred-changes.html" target="_blank"'), 2)
+        self.assertEqual(overview.count('<a class="pg" href="out-deferred-changes.html" target="_blank"'), 2)
         self.assertIn('href="out-deferred-questions.html#PX-Q3" target="_blank"', overview)  # the subsystem's list
         listed = overview.split("<h2>Changes: open and accepted</h2>")[1].split("<h2>")[0]
         self.assertIn("Quiet mode", listed)

@@ -682,7 +682,10 @@ tr td.hl{background:#fff8c5;color:#7d4e00;font-weight:600}
 code{color:#59636e;font-size:12px}a{color:#0969da;text-decoration:none}a:hover{text-decoration:underline}
 tr.notstarted td.name a{opacity:.8}
 .leg{margin-top:1rem;color:#59636e;font-size:13px}
-a.tog{text-decoration:underline dotted;cursor:pointer}
+label.tog{color:#0969da;text-decoration:underline dotted;cursor:pointer}
+tr.detail{display:none}tr.detail:has(input.tog:checked){display:table-row}
+@media (scripting:none){a.pg{pointer-events:none;color:inherit;text-decoration:none}}
+@media (scripting:none) and (max-width:1000px){#overview th .full{display:none}#overview th .short{display:inline}}
 tr.detail td{text-align:left;white-space:normal;background:#fff5f5;padding:.4rem 1.8rem}
 tr.detail ul{margin:0;padding-left:1.2rem}
 table.rank td.l,table.rank th.l{text-align:left;white-space:normal}
@@ -693,6 +696,10 @@ table.rank td.l,table.rank th.l{text-align:left;white-space:normal}
 .hm .node span,.hm .t span{color:#1b1f24;opacity:.75;font-weight:400}
 .key{display:inline-block;width:1rem;height:.8rem;vertical-align:middle;border:1px solid #8c959f}
 """
+
+
+# A deferred page reloads itself every 15 seconds by a script, so a viewer that runs no scripts leaves it alone (OV-D19).
+RELOAD_JS = "<script>setTimeout(function(){location.reload();},15000);</script>"
 
 
 def own_text(field, own):
@@ -710,12 +717,15 @@ def cell(field, value, first, toggle=None, own=None, href=None):
     extra = own_text(field, own)
     if extra:
         extra = '<span class="own" title="scoped to this row itself">%s</span>' % extra
-    if toggle and field in toggle:  # `toggle` maps a field to the id of the detail row its number opens
-        return '<td class="%s"><a class="tog" href="#" data-t="%s" title="show the items">%d</a>%s</td>' % (
+    if toggle and field in toggle:
+        # `toggle` maps a field to the id of the detail row its number opens; the number is a label for the checkbox
+        # in that row, which CSS alone turns into showing it (OV-D19).
+        return '<td class="%s"><label class="tog" for="cb-%s" title="show the items">%d</label>%s</td>' % (
             " ".join(cls), toggle[field], value, extra)
-    if href and field in href:  # `href` maps a field to the page its number opens (OV-D15), in a new tab (OV-D8)
-        return '<td class="%s"><a href="%s" target="_blank" rel="noopener" title="list them">%d</a>%s</td>' % (
-            " ".join(cls), html.escape(href[field]), value, extra)
+    if href and field in href:  # `href` maps a field to the page its number opens (OV-D15), in a new tab (OV-D8),
+        # shown as plain text when the page runs no scripts (OV-D21)
+        return ('<td class="%s"><a class="pg" href="%s" target="_blank" rel="noopener" title="list them">%d</a>%s</td>'
+                % (" ".join(cls), html.escape(href[field]), value, extra))
     return '<td class="%s">%d%s</td>' % (" ".join(cls), value, extra)
 
 
@@ -829,7 +839,7 @@ def render_deferred(model, out_path, field, name, noun):
             deferred_entry(ids(item_id(field, it)), deferred_body(field, it, files, ids), it["refs"], model, ids,
                            item_id(field, it)) for it in items)
     title = "%s: deferred %s" % (html.escape(NAME), name)
-    h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8><meta http-equiv=refresh content=15>"
+    h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8>"
          "<title>%s</title>" % title, "<style>%s</style><body>" % CSS, "<h1>%s</h1>" % title,
          '<div class="sub">Every %s that is deferred, from <code>%s/</code>; the &ldquo;later&rdquo; column of the '
          '<a href="%s">overview</a> counts them.</div>'
@@ -857,6 +867,7 @@ def render_deferred(model, out_path, field, name, noun):
             h += part
     if not total:
         h.append('<div class="mute">No %s is deferred.</div>' % noun)
+    h.append(RELOAD_JS)
     return "\n".join(h)
 
 
@@ -980,7 +991,7 @@ def render_html(model, out_path, stale_days):
         return ids_html(text, model["defined"], files)
     # The pages of the deferred items, next to this one (OV-D15).
     pages = {f: urllib.parse.quote(os.path.basename(deferred_path(out_path, name))) for f, name, _ in DEFERRED_PAGES}
-    h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8><meta http-equiv=refresh content=15>"
+    h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8>"
          "<title>%s design overview</title>" % html.escape(NAME),
          "<style>%s</style><body>" % CSS,
          "<h1>%s design overview</h1>" % html.escape(NAME),
@@ -998,8 +1009,8 @@ def render_html(model, out_path, stale_days):
         for i, (f, label) in enumerate(fields):
             tip = "%s: %s" % (title, label) + (" (%s)" % LABEL_MEANS[label] if label in LABEL_MEANS else "")
             text = '<span class="full">%s</span><span class="short">%s</span>' % (label, label[0])
-            if f in pages:  # a "later" header opens the page of that kind's deferred items (OV-D15)
-                text = '<a href="%s" target="_blank" rel="noopener">%s</a>' % (html.escape(pages[f]), text)
+            if f in pages:  # a "later" header opens the page of that kind's deferred items (OV-D15, OV-D21)
+                text = '<a class="pg" href="%s" target="_blank" rel="noopener">%s</a>' % (html.escape(pages[f]), text)
             h.append('<th class="%s" title="%s">%s</th>' % ("c g" if i == 0 else "c", html.escape(tip), text))
     h.append("</tr></thead><tbody>")
     h.append(row("root", "All of " + html.escape(NAME), "", model["root"], model["root_stale"], stale_days,
@@ -1032,7 +1043,7 @@ def render_html(model, out_path, stale_days):
                     details[f] = lis
             for f, _, _ in DEFERRED_PAGES:  # each entry leads to its place on the kind's page (OV-D15)
                 lis = [deferred_entry(
-                    '<a href="%s#%s" target="_blank" rel="noopener">%s</a>' % (
+                    '<a class="pg" href="%s#%s" target="_blank" rel="noopener">%s</a>' % (
                         html.escape(pages[f]), urllib.parse.quote(item_id(f, it)), html.escape(item_id(f, it))),
                     deferred_body(f, it, files, ids), it["refs"], model, ids) for it in deferred_items(f, s)]
                 if lis:
@@ -1041,8 +1052,8 @@ def render_html(model, out_path, stale_days):
             h.append(row(cls, name, "<code>%s-</code>" % s["prefix"], s["c"], s["stale"], stale_days,
                          toggle or None))
             for f, lis in details.items():
-                h.append('<tr class="detail" id="%s" hidden><td colspan="%d"><ul>%s</ul></td></tr>'
-                         % (toggle[f], N_COLS, "".join(lis)))
+                h.append('<tr class="detail" id="%s"><td colspan="%d"><input type="checkbox" class="tog" id="cb-%s" '
+                         'autocomplete="off" hidden><ul>%s</ul></td></tr>' % (toggle[f], N_COLS, toggle[f], "".join(lis)))
     h.append("</tbody></table>")
     h.append('<div class="leg">A change counts in the row of its scope and in every row above it; in a layer or the '
              "top row, (n) is how many of them are scoped to that row itself. "
@@ -1089,16 +1100,17 @@ def render_html(model, out_path, stale_days):
              '<span class="key" style="background:#e3e6ea"></span> grey = no items. Exceptions to '
              "&ldquo;builds on the layer below&rdquo;: %s.</div>"
              % "; ".join(edge_text(e) for e in model["diagram"]["edges"]))
-    # OV-D16: the open detail rows are kept in the tab's sessionStorage, so the 15-second refresh reopens them.
+    # OV-D19: the open detail rows (their checked boxes) are kept in the tab's sessionStorage, written on every toggle
+    # and before the 15-second reload, and checked again on load. A viewer that runs no scripts never reloads.
     h.append("<script>var K='dq-design-open:'+location.pathname,S;"
              "try{S=window.sessionStorage;}catch(x){S=null;}"
              "function load(){try{return JSON.parse(S&&S.getItem(K)||'[]');}catch(x){return [];}}"
-             "function save(){if(!S)return;var o=[];document.querySelectorAll('tr.detail').forEach(function(r){"
-             "if(!r.hidden)o.push(r.id);});try{S.setItem(K,JSON.stringify(o));}catch(x){}}"
-             "load().forEach(function(i){var r=document.getElementById(i);if(r&&r.classList.contains('detail'))"
-             "r.hidden=false;});"
-             "document.addEventListener('click',function(e){var a=e.target.closest('a.tog');"
-             "if(!a)return;e.preventDefault();var r=document.getElementById(a.dataset.t);r.hidden=!r.hidden;save();});"
+             "function save(){if(!S)return;var o=[];document.querySelectorAll('input.tog:checked').forEach("
+             "function(b){o.push(b.closest('tr.detail').id);});try{S.setItem(K,JSON.stringify(o));}catch(x){}}"
+             "load().forEach(function(i){var b=document.getElementById('cb-'+i);if(b&&b.classList.contains('tog'))"
+             "b.checked=true;});"
+             "document.addEventListener('change',function(e){if(e.target.matches('input.tog'))save();});"
+             "setTimeout(function(){save();location.reload();},15000);"
              # When the table would be wider than the window, the column headers show only their first letter.
              "function fit(){var t=document.getElementById('overview'),d=document.documentElement;"
              "t.classList.remove('narrow');if(d.scrollWidth>d.clientWidth)t.classList.add('narrow');}"
