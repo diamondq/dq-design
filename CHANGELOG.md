@@ -18,6 +18,13 @@ minor version and is off by default.
   tracker ticket later), one file each in `design/changes/`, numbered for the whole project (`P-C12`), with a status and a
   scope (the project, a layer or a subsystem). New settings: `[ids] project_prefix` and `change`, `[changes] folder`,
   `[status.change]`, `[checks] changes`.
+- **Deferred items on pages of their own.** With the HTML overview, `build` writes four more pages next to it,
+  `<page>-deferred-changes.html`, `-questions`, `-research` and `-decisions`, each listing that kind's deferred items
+  by layer and subsystem, with what reopens an item ("until `XX-Qn`") and that item's status. The "later" column
+  headers link to them, and so do the "later" counts of the top and layer rows; a subsystem's count opens a list of
+  its items. The Changes section below the table, in the HTML page and in `STATUS.md`, is now "Changes: open and
+  accepted": deferred changes are no longer listed there, and `STATUS.md` lists no deferred item. The JSON is
+  unchanged. No finding kind or subject changed.
 - `init` also writes an example change, `changes/C1.md` (`P-C1`, open, scoped to the project), next to the example
   subsystem. No finding kind or subject changed.
 - New finding kinds, in the group `[checks] changes`: `change-summary`, `change-scope`, `change-unfinished`,

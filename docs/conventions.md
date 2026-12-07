@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, CX-I2, CX-I3, CR-I1, CR-I2, OV-I1, OV-I3 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, CX-I2, CX-I3, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -266,7 +266,10 @@ cited, and a gap in the numbers an `id-gap`. A duplicate id or an unreadable Sum
 
 In the overview, the Changes columns come first. A change counts in the row of its scope and in every row above it (a
 subsystem's change counts in its layer and the top row too); a layer row and the top row add `(n)`, how many of their
-changes are scoped to that row itself. The open, accepted and deferred changes are listed below the table.
+changes are scoped to that row itself. The open and accepted changes are listed below the table. The deferred changes,
+questions, research topics and decisions each have an HTML page of their own next to the overview
+(`design-overview-deferred-changes.html`, `-questions`, `-research`, `-decisions`), grouped by layer and subsystem;
+the "later" column headers and counts link to them. `STATUS.md` does not list deferred items.
 
 ## Manual pages
 

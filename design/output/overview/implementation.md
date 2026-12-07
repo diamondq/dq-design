@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D8`, `OV-D11` to `OV-D13`, `MI-D7`, `TR-D13`.
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D5`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `MI-D7`, `TR-D13`.
 
 ## Seams
 
@@ -47,7 +47,7 @@ Summary: OV-I2 Status: done Blocked By: Desc: The JSON output starts with "forma
 
 Summary: OV-I3 Status: done Blocked By: Desc: The Changes columns come first, roll up with total (own), and the open, accepted and deferred changes are listed.
 
-- *Covers:* `OV-D4`, `OV-D5`, `OV-D6`
+- *Covers:* `OV-D4`, `OV-D5`
 - *Deliverables:*
   - Code: `src/dq_design/build_overview.py`
   - Unit tests: `tests/test_checks.py`
@@ -55,7 +55,8 @@ Summary: OV-I3 Status: done Blocked By: Desc: The Changes columns come first, ro
 - *Done when:*
   - the fixture's changes are counted in their scope's row and every row above it, in HTML, Markdown and JSON
 - *Depends on items:* `OV-I1`, `MI-I3`
-- *Evidence:* `tests/test_checks.py` passes (47 tests)
+- *Evidence:* `tests/test_checks.py` passes (47 tests). It also listed the deferred changes, which `OV-D14` replaced
+  (`OV-I10`).
 
 ### OV-I4 A page that fits the window
 
@@ -146,6 +147,24 @@ Summary: OV-I9 Status: done Blocked By: Desc: The HTML page's blocker rankings d
 - *Depends on items:* `OV-I6`
 - *Evidence:* `tests/test_checks.py` passes
 
+### OV-I10 Deferred items on pages of their own
+
+Summary: OV-I10 Status: done Blocked By: Desc: Deferred changes, questions, research and decisions are listed on four pages of their own, linked from the later columns, and no longer below the table.
+
+- *Covers:* `OV-D14`, `OV-D15`
+- *Deliverables:*
+  - Code: `src/dq_design/build_overview.py` (`classify_items`, `build`, `cell`, `render_html`, `render_deferred`,
+    `render_markdown`)
+  - Unit tests: `tests/test_checks.py` (`test_deferred_items_are_on_pages_of_their_own`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - the fixture with a deferred change, question, research topic and decision writes the four pages with their
+    entries and anchors, the overview's later headers and counts link to them, and neither page's Changes list nor
+    `STATUS.md` lists the deferred change
+- *Depends on items:* `OV-I3`, `OV-I6`
+- *Evidence:* `tests/test_checks.py` passes (55 tests); dq-design's own build lists `P-C6` under Project and `P-C10`
+  under `CS` on the changes page, and the `CS` row's later count opens `P-C10`'s entry
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -155,9 +174,10 @@ Summary: OV-I9 Status: done Blocked By: Desc: The HTML page's blocker rankings d
 | `OV-D3` | `OV-I1` | `tests/test_checks.py` |
 | `OV-D4` | `OV-I3` | `tests/test_checks.py` |
 | `OV-D5` | `OV-I3` | `tests/test_checks.py` |
-| `OV-D6` | `OV-I3` | `tests/test_checks.py` |
 | `OV-D7` | `OV-I4` | none: checked by eye |
 | `OV-D8` | `OV-I5` | `test_links_to_other_files_open_in_a_new_tab` |
 | `OV-D11` | `OV-I6`, `OV-I7` | `test_ids_link_to_their_definition_in_a_rendered_copy`, `test_copy_renders_the_docs_markdown` |
 | `OV-D12` | `OV-I8` | `test_copies_are_rewritten_only_when_stale` |
 | `OV-D13` | `OV-I9` | `test_blocker_table_has_no_defined_at_column_in_html` |
+| `OV-D14` | `OV-I10` | `test_deferred_items_are_on_pages_of_their_own` |
+| `OV-D15` | `OV-I10` | `test_deferred_items_are_on_pages_of_their_own` |

@@ -193,8 +193,13 @@ CHANGE_FIELD = {config.CANON_WORD["change"][role]: field for role, field in conf
 CHANGE_FIELDS = [f for f in FIELDS if f.startswith("c_")]
 # What a blocker is waiting on a person for (as opposed to a subsystem or another item).
 WAITING_KINDS = ("open question", "proposed decision", "research todo")
-# The changes listed in the overview (the closed ones are only counted).
-LIVE_CHANGE = ("open", "accepted", "deferred")
+# The changes listed below the overview's table (the closed ones are only counted, the deferred ones have a page of
+# their own: OV-D14, OV-D15).
+LIVE_CHANGE = ("open", "accepted")
+# The kinds that can be deferred, each with a page of its own (OV-D15): (counter, page name, what one item is called).
+DEFERRED_PAGES = [("c_deferred", "changes", "change"), ("q_deferred", "questions", "question"),
+                  ("r_deferred", "research", "research topic"), ("d_deferred", "decisions", "decision")]
+DEFERRED_FIELDS = {f for f, _, _ in DEFERRED_PAGES}
 
 problems = []
 tags = {}         # item id -> its parsed status tag, for the reference checks
@@ -318,10 +323,11 @@ def blame_times(path):
     return [int(l.split()[1]) for l in out.split("\n") if l.startswith("author-time ")]
 
 
-def classify_items(path, counts, seen, waiting, files, history):
+def classify_items(path, counts, seen, waiting, files, history, deferred=None):
     """Counts the items (decisions, questions, research) of one markdown file. `waiting[prefix]` collects
     {ident, path, line, field, text} of every item that waits on a person: an open question, a proposed
-    decision, an undone research topic; `files[prefix]` the files that hold a subsystem's items.
+    decision, an undone research topic; `deferred[prefix]` the same, with `refs` (what reopens it), of every deferred
+    one; `files[prefix]` the files that hold a subsystem's items.
     A file under history/ is a preserved, superseded document: its ids are registered, so that live
     text can still cite them, but it is not counted and its items need no tag."""
     for lineno, line in enumerate(read_lines(path), 1):
@@ -360,6 +366,10 @@ def classify_items(path, counts, seen, waiting, files, history):
             waiting.setdefault(prefix, []).append(
                 {"ident": ident, "path": rel(path), "line": lineno, "field": field,
                  "text": rest[tag.end():].strip()})
+        elif field in DEFERRED_FIELDS and deferred is not None:
+            deferred.setdefault(prefix, []).append(
+                {"ident": ident, "path": rel(path), "line": lineno, "field": field,
+                 "text": rest[tag.end():].strip(), "refs": tags[ident]["refs"]})
 
 
 def expand_refs(text):
@@ -466,7 +476,7 @@ def build():
         for s in layer["subsystems"]:
             counts[s["prefix"]] = zero()
     seen_design, seen_impl = {}, {}
-    waiting, files = {}, {}
+    waiting, files, deferred = {}, {}, {}
     blocked = []
     # Items live in design.md and in the subsystem's other files (process.md, wasm.md, ...), so read
     # every markdown file once and attribute each item by its prefix. implementation.md holds only
@@ -475,7 +485,8 @@ def build():
         r = os.path.relpath(path, DOCS).replace("\\", "/")
         if r in TOP_LEVEL or os.path.basename(path) == CFG.implementation_file:
             continue
-        classify_items(path, counts, seen_design, waiting, files, history="/%s/" % CFG.history_dir in "/" + r)
+        classify_items(path, counts, seen_design, waiting, files, history="/%s/" % CFG.history_dir in "/" + r,
+                       deferred=deferred)
     blame = {}
     for layer in layers:
         for s in layer["subsystems"]:
@@ -495,6 +506,7 @@ def build():
             s["stale"] = {"last": last_change(own), "oldest": None}
             dated = []
             s["waiting"] = waiting.get(s["prefix"], [])
+            s["deferred"] = deferred.get(s["prefix"], [])
             for w in s["waiting"]:
                 path, n = w["path"], w["line"]
                 if path not in blame:
@@ -549,7 +561,10 @@ def build():
         attach_counts(g, layer_totals, counts)
     blockers = rank_blockers(blocked, set(counts))
     change_files, changes = changes, [c for c in changes if c["id"] and not c.get("duplicate")]
+    for c in changes:
+        c["refs"] = expand_refs(c["detail"]) if c["status"] == "deferred" else []  # "until XX-Qn" (OV-D15)
     for layer in layers:
+        layer["changes"] = [c for c in changes if c["scope"] == layer["letter"]]
         for s in layer["subsystems"]:
             s["changes"] = [c for c in changes if c["scope"] == s["prefix"]]
     defined = {**seen_design, **seen_impl, **seen_change}  # id -> the file that defines it (OV-D11)
@@ -628,7 +643,7 @@ def own_text(field, own):
     return " (%d)" % own[field] if own is not None and field in CHANGE_FIELDS and own[field] else ""
 
 
-def cell(field, value, first, toggle=None, own=None):
+def cell(field, value, first, toggle=None, own=None, href=None):
     cls = ["c", "g"] if first else ["c"]
     if value == 0:
         cls.append("z")
@@ -641,6 +656,9 @@ def cell(field, value, first, toggle=None, own=None):
     if toggle and field in toggle:  # `toggle` maps a field to the id of the detail row its number opens
         return '<td class="%s"><a class="tog" href="#" data-t="%s" title="show the items">%d</a>%s</td>' % (
             " ".join(cls), toggle[field], value, extra)
+    if href and field in href:  # `href` maps a field to the page its number opens (OV-D15), in a new tab (OV-D8)
+        return '<td class="%s"><a href="%s" target="_blank" rel="noopener" title="list them">%d</a>%s</td>' % (
+            " ".join(cls), html.escape(href[field]), value, extra)
     return '<td class="%s">%d%s</td>' % (" ".join(cls), value, extra)
 
 
@@ -680,11 +698,11 @@ def stale_cells(stale, stale_days):
     return last + oldest
 
 
-def row(cls, label_html, prefix_html, c, stale, stale_days, toggle=None, own=None):
+def row(cls, label_html, prefix_html, c, stale, stale_days, toggle=None, own=None, href=None):
     out = ['<tr class="%s"><td class="name">%s</td><td>%s</td>' % (cls, label_html, prefix_html)]
     for _, fields in COLUMNS:
         for i, (f, _) in enumerate(fields):
-            out.append(cell(f, c[f], i == 0, toggle, own))
+            out.append(cell(f, c[f], i == 0, toggle, own, href))
     out.append(progress(c))
     out.append(stale_cells(stale, stale_days))
     out.append("</tr>")
@@ -694,6 +712,95 @@ def row(cls, label_html, prefix_html, c, stale, stale_days, toggle=None, own=Non
 def copies_dir(out_path):
     """The folder of the HTML copies of the docs, next to the page: `design-overview.files/` (OV-D11)."""
     return os.path.splitext(os.path.abspath(out_path))[0] + ".files"
+
+
+def deferred_path(out_path, name):
+    """The page of one kind's deferred items, next to the page: `design-overview-deferred-questions.html` (OV-D15)."""
+    base, ext = os.path.splitext(os.path.abspath(out_path))
+    return "%s-deferred-%s%s" % (base, name, ext or ".html")
+
+
+def ref_status(ref, model):
+    """What a deferred item waits on is now: 'open', 'settled by XX-Dn', 'done', ... (OV-D15)."""
+    t = tags.get(ref)
+    if t:
+        return (t["word"] + " " + ", ".join(t["refs"])).strip()
+    if ref in impl_status:
+        return impl_status[ref]
+    c = next((c for c in model["changes"] if c["id"] == ref), None)
+    return (c["status"] or "no status") if c else "not defined"
+
+
+def deferred_entry(ident_html, body_html, refs, model, ids, li_id=None):
+    """One deferred item, in a page or a subsystem's list: its id, its text and what reopens it, with that status."""
+    until = ""
+    if refs:
+        until = ' <span class="mute">until</span> ' + ", ".join(
+            '%s <span class="mute">(%s)</span>' % (ids(r), ids(ref_status(r, model))) for r in refs)
+    return '<li%s><code>%s</code> %s%s</li>' % (' id="%s"' % html.escape(li_id) if li_id else "", ident_html,
+                                                 body_html, until)
+
+
+def deferred_items(field, holder):
+    """The deferred items of one kind that a layer (its own changes) or a subsystem holds."""
+    if field == "c_deferred":
+        return [c for c in holder.get("changes", []) if c["status"] == "deferred"]
+    return [d for d in holder.get("deferred", []) if d["field"] == field]
+
+
+def deferred_body(field, item, files, ids):
+    """The text of a deferred entry: a change's title (a link to its file) and description, another item's text."""
+    if field == "c_deferred":
+        return "%s &mdash; %s" % (link(item["file"], item["title"] or item["id"], files), ids(item["desc"]))
+    return ids(item["text"])
+
+
+def item_id(field, item):
+    return item["id"] if field == "c_deferred" else item["ident"]
+
+
+def render_deferred(model, out_path, field, name, noun):
+    """The page of one kind's deferred items (OV-D15): grouped by layer, then subsystem; the changes page starts with
+    the changes scoped to the project. Every entry is anchored by its id; every id links to its definition."""
+    files = urllib.parse.quote(os.path.basename(copies_dir(out_path)))
+
+    def ids(text):
+        return ids_html(text, model["defined"], files)
+
+    def entries(items):
+        return "<ul>%s</ul>" % "".join(
+            deferred_entry(ids(item_id(field, it)), deferred_body(field, it, files, ids), it["refs"], model, ids,
+                           item_id(field, it)) for it in items)
+    title = "%s: deferred %s" % (html.escape(NAME), name)
+    h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8><meta http-equiv=refresh content=15>"
+         "<title>%s</title>" % title, "<style>%s</style><body>" % CSS, "<h1>%s</h1>" % title,
+         '<div class="sub">Every %s that is deferred, from <code>%s/</code>; the &ldquo;later&rdquo; column of the '
+         '<a href="%s">overview</a> counts them.</div>'
+         % (noun, html.escape(CFG.docs), html.escape(urllib.parse.quote(os.path.basename(out_path))))]
+    total = 0
+    if field == "c_deferred":
+        own = [c for c in model["changes"] if c["scope"] == "project" and c["status"] == "deferred"]
+        if own:
+            total += len(own)
+            h += ['<h2 id="project">Project</h2>', entries(own)]
+    for layer in model["layers"]:
+        part = []
+        own = deferred_items(field, layer)
+        if own:
+            part.append(entries(own))
+        for s in layer["subsystems"]:
+            items = deferred_items(field, s)
+            if items:
+                part += ['<h3 id="sub-%s">%s (<code>%s-</code>)</h3>' % (
+                    html.escape(s["prefix"]), html.escape(s["name"]), html.escape(s["prefix"])), entries(items)]
+        if part:
+            total += len(own) + sum(len(deferred_items(field, s)) for s in layer["subsystems"])
+            h.append('<h2 id="layer-%s">%s: %s</h2>' % (
+                html.escape(layer["letter"]), html.escape(layer["letter"]), html.escape(layer["name"])))
+            h += part
+    if not total:
+        h.append('<div class="mute">No %s is deferred.</div>' % noun)
+    return "\n".join(h)
 
 
 def copy_href(path, files, anchor=None):
@@ -814,6 +921,8 @@ def render_html(model, out_path, stale_days):
 
     def ids(text):
         return ids_html(text, model["defined"], files)
+    # The pages of the deferred items, next to this one (OV-D15).
+    pages = {f: urllib.parse.quote(os.path.basename(deferred_path(out_path, name))) for f, name, _ in DEFERRED_PAGES}
     h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8><meta http-equiv=refresh content=15>"
          "<title>%s design overview</title>" % html.escape(NAME),
          "<style>%s</style><body>" % CSS,
@@ -829,16 +938,19 @@ def render_html(model, out_path, stale_days):
     h.append("<th class=g rowspan=2>Implemented</th><th rowspan=2>Last change</th>"
              "<th rowspan=2>Oldest waiting</th></tr><tr>")
     for title, fields in COLUMNS:
-        for i, (_, label) in enumerate(fields):
+        for i, (f, label) in enumerate(fields):
             tip = "%s: %s" % (title, label) + (" (%s)" % LABEL_MEANS[label] if label in LABEL_MEANS else "")
-            h.append('<th class="%s" title="%s"><span class="full">%s</span><span class="short">%s</span></th>'
-                     % ("c g" if i == 0 else "c", html.escape(tip), label, label[0]))
+            text = '<span class="full">%s</span><span class="short">%s</span>' % (label, label[0])
+            if f in pages:  # a "later" header opens the page of that kind's deferred items (OV-D15)
+                text = '<a href="%s" target="_blank" rel="noopener">%s</a>' % (html.escape(pages[f]), text)
+            h.append('<th class="%s" title="%s">%s</th>' % ("c g" if i == 0 else "c", html.escape(tip), text))
     h.append("</tr></thead><tbody>")
     h.append(row("root", "All of " + html.escape(NAME), "", model["root"], model["root_stale"], stale_days,
-                 own=model["root_own"]))
+                 own=model["root_own"], href=pages))
     for layer in layers:
         h.append(row("layer", "%s: %s" % (layer["letter"], html.escape(layer["name"])), "",
-                     layer["total"], layer["stale"], stale_days, own=layer["own"]))
+                     layer["total"], layer["stale"], stale_days, own=layer["own"],
+                     href={f: "%s#layer-%s" % (p, urllib.parse.quote(layer["letter"])) for f, p in pages.items()}))
         for s in layer["subsystems"]:
             name = link(s["design"], s["name"], files) if s["design"] else html.escape(s["name"])
             if s["impl"]:
@@ -861,6 +973,13 @@ def render_html(model, out_path, stale_days):
                     for w in s["waiting"] if w["field"] == f]
                 if lis:
                     details[f] = lis
+            for f, _, _ in DEFERRED_PAGES:  # each entry leads to its place on the kind's page (OV-D15)
+                lis = [deferred_entry(
+                    '<a href="%s#%s" target="_blank" rel="noopener">%s</a>' % (
+                        html.escape(pages[f]), urllib.parse.quote(item_id(f, it)), html.escape(item_id(f, it))),
+                    deferred_body(f, it, files, ids), it["refs"], model, ids) for it in deferred_items(f, s)]
+                if lis:
+                    details[f] = lis
             toggle = {f: "%s-%s" % (f, s["prefix"]) for f in details}
             h.append(row(cls, name, "<code>%s-</code>" % s["prefix"], s["c"], s["stale"], stale_days,
                          toggle or None))
@@ -874,7 +993,8 @@ def render_html(model, out_path, stale_days):
              "decision proposed; only shown when above zero). Red = blocked implementation item. Click any of "
              "these numbers to list the items (for a blocked one, what it waits on). &middot; = zero. &ldquo;Implemented&rdquo; is done / "
              "(done + active + todo + blocked), cancelled (dropped) items excluded. &ldquo;later&rdquo; counts "
-             "the deferred items. On a narrow window the column headers show their first letter; hover for the "
+             "the deferred items; its header, and its numbers in the top and layer rows, open a page that lists "
+             "them. On a narrow window the column headers show their first letter; hover for the "
              "name. A subsystem with no "
              "<code>implementation.md</code> shows no items rather than 0%%.<br>&ldquo;Last change&rdquo; is "
              "the newest commit touching the subsystem's design.md or implementation.md. &ldquo;Oldest "
@@ -883,9 +1003,9 @@ def render_html(model, out_path, stale_days):
              "Amber when older than %d days.</div>" % stale_days)
 
     live = [c for c in model["changes"] if c["status"] in LIVE_CHANGE]
-    h.append("<h2>Changes: open, accepted and deferred</h2>")
+    h.append("<h2>Changes: open and accepted</h2>")
     if not live:
-        h.append('<div class="mute">No change is open, accepted or deferred.</div>')
+        h.append('<div class="mute">No change is open or accepted.</div>')
     else:
         h.append('<table class="rank"><thead><tr><th class="l">Change</th><th class="l">Status</th>'
                  '<th class="l">Scope</th><th class="l">Spawned</th><th class="l">Description</th></tr></thead><tbody>')
@@ -992,10 +1112,10 @@ def render_markdown(model, out_path, stale_days):
             if s["impl"]:
                 name += " ([impl](%s))" % os.path.relpath(os.path.join(REPO, s["impl"]), out_dir).replace("\\", "/")
             o.append(md_row("&nbsp;&nbsp;" + name, "`%s-`" % s["prefix"], s["c"], s["stale"], stale_days))
-    o += ["", "## Changes: open, accepted and deferred", ""]
+    o += ["", "## Changes: open and accepted", ""]
     live = [c for c in model["changes"] if c["status"] in LIVE_CHANGE]
     if not live:
-        o += ["No change is open, accepted or deferred.", ""]
+        o += ["No change is open or accepted.", ""]
     else:
         o += ["| Change | Status | Scope | Spawned | Description |", "|---|---|---|---|---|"]
         for c in live:
@@ -1391,6 +1511,8 @@ def main(argv=None):
     writes = args.command in (None, "build")  # `check` and `baseline update` leave the pages alone
     if writes:
         write(args.output, render_html(model, args.output, args.stale_days))
+        for field, name, noun in DEFERRED_PAGES:  # OV-D15
+            write(deferred_path(args.output, name), render_deferred(model, args.output, field, name, noun))
         write_copies(args.output)
     status_path = at(cfg.markdown)
     if writes and args.markdown:

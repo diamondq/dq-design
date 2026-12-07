@@ -20,7 +20,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
 - **OV-D5** *(approved 2026-12-06)* Change counts roll up like every other column: a row counts the changes of its
   scope and of every row under it, and a layer row and the top row show `total (own)`, own being the changes scoped to
   that row itself.
-- **OV-D6** *(approved 2026-12-06)* The open, accepted and deferred changes are listed below the table.
+- **OV-D6** *(superseded by OV-D14)* The open, accepted and deferred changes are listed below the table.
 - **OV-D7** *(approved 2026-12-06)* The HTML page uses the full window width. When the table is still wider than the
   window, the column headers shrink to their first letter with the name as a tooltip; for that, two column labels
   are "later" (deferred) and "cancelled" (dropped). The status words and JSON keys are unchanged.
@@ -57,3 +57,16 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
 - **OV-D13** *(approved 2026-12-06)* The HTML page's blocker rankings ("Decide next" and "Other things implementation
   items wait on") have no "Defined at" column: a blocker the docs define already links to its definition (`OV-D11`).
   `STATUS.md`, whose ids are not links, keeps the column, and the JSON keeps `where`.
+- **OV-D14** *(approved 2026-12-06)* Replaces `OV-D6`: the open and accepted changes are listed below the table, in the
+  HTML page and in `STATUS.md`; the deferred ones are not (`OV-D15`). `STATUS.md` lists no deferred item anywhere, and
+  its "later" counts are plain numbers. The JSON still lists every change.
+- **OV-D15** *(approved 2026-12-06)* With the HTML page, `build` writes one page per kind that can be deferred
+  (changes, questions, research, decisions), next to the page and named after it
+  (`design-overview-deferred-changes.html`, `-questions`, `-research`, `-decisions`), each listing that kind's deferred
+  items grouped by layer, then subsystem; the changes page starts with a "Project" section for the changes scoped to
+  the project, and lists a layer's own changes under the layer. An entry has the item's id (anchored, `#<id>`, and
+  linked to its definition, `OV-D11`), its text, and what reopens it when it names something ("until `MI-Q1`"), with
+  that id linked and its current status. The overview links to the pages, opening in a new tab (`OV-D8`): each "later"
+  column header to its page; a "later" count of the top row to the start of the page, of a layer row to that layer's
+  section (`#layer-<letter>`); in a subsystem row the count opens a list of the items, like the other counts that do,
+  each entry linking to its place on the page.

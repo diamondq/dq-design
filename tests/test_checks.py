@@ -476,6 +476,54 @@ class Checks(unittest.TestCase):
             if 'href="#"' in a:
                 self.assertNotIn("target=", a)
 
+    def test_deferred_items_are_on_pages_of_their_own(self):
+        """OV-D14, OV-D15: each kind's deferred items are on a page of their own, grouped by layer and subsystem, and
+        the overview links to them; neither the Changes list nor STATUS.md lists a deferred change."""
+        root = self.copy([
+            (C3, "Status: open", "Status: deferred until PX-Q2"),  # scoped to the layer P
+            (DES, "Which port does it use?\n", "Which port does it use?\n"
+                                               "- **PX-Q3** *(deferred until PX-Q2)* Which log format?\n"),
+            (DES, "asked for by P-C1.\n", "asked for by P-C1.\n- **PX-R2** *(deferred)* Load survey.\n"),
+            (KX_DES, "A kind exists.\n", "A kind exists.\n- **KX-D2** *(deferred)* A second kind.\n"),
+        ])
+        rc, _, _, _, err = run(root, "--markdown")
+        self.assertEqual(rc, 0, err)
+        out = os.path.join(root, "..")
+
+        def page(name):
+            with open(os.path.join(out, name), encoding="utf-8") as fh:
+                return fh.read()
+        changes, questions = page("out-deferred-changes.html"), page("out-deferred-questions.html")
+        research, decisions = page("out-deferred-research.html"), page("out-deferred-decisions.html")
+        self.assertIn('<h2 id="layer-P">', changes)
+        self.assertIn('<li id="P-C3">', changes)
+        self.assertNotIn('id="project"', changes)  # no deferred change is scoped to the project
+        self.assertRegex(changes, r'until</span> <a [^>]*>PX-Q2</a> <span class="mute">\(open\)</span>')
+        self.assertIn('<h3 id="sub-PX">', questions)
+        self.assertIn('<li id="PX-Q3">', questions)
+        self.assertIn("until</span>", questions)
+        self.assertIn('<li id="PX-R2">', research)
+        self.assertIn('<h2 id="layer-K">', decisions)
+        self.assertIn('<li id="KX-D2">', decisions)
+        self.assertNotIn("until</span>", decisions)
+        overview = page("out.html")
+        for name in ("changes", "questions", "research", "decisions"):  # each later header opens its page
+            self.assertIn('<a href="out-deferred-%s.html" target="_blank" rel="noopener"><span class="full">later'
+                          % name, overview)
+        self.assertIn('href="out-deferred-changes.html#layer-P" target="_blank"', overview)  # the layer row
+        self.assertIn('href="out-deferred-decisions.html#layer-K" target="_blank"', overview)
+        # The top row's count opens the start of the page (the header is the other link).
+        self.assertEqual(overview.count('<a href="out-deferred-changes.html" target="_blank"'), 2)
+        self.assertIn('href="out-deferred-questions.html#PX-Q3" target="_blank"', overview)  # the subsystem's list
+        listed = overview.split("<h2>Changes: open and accepted</h2>")[1].split("<h2>")[0]
+        self.assertIn("Quiet mode", listed)
+        self.assertNotIn("A second platform", listed)
+        with open(os.path.join(root, "design", "STATUS.md"), encoding="utf-8") as fh:
+            status = fh.read()
+        self.assertIn("## Changes: open and accepted", status)
+        self.assertNotIn("A second platform", status)
+        self.assertNotIn("deferred-", status)
+
     def test_ids_link_to_their_definition_in_a_rendered_copy(self):
         """OV-D11: every link to a file opens its rendered copy; an id links to the element that defines it (a
         decision's list item, an item's heading)."""
