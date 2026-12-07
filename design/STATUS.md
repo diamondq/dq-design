@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **All of dq-design** |  | 5 (3) | · | 11 (5) | 2 (1) | 2 | 6 | · | 3 | 40 | · | · | 76 | · | 1 | 7 | 42 | · | · | · | · | 100% |
+| **All of dq-design** |  | 6 (4) | · | 11 (5) | 2 (1) | 2 | 6 | · | 3 | 40 | · | · | 76 | · | 1 | 7 | 42 | · | · | · | · | 100% |
 | **M: Model** |  | · | · | 1 | · | · | · | · | 2 | 23 | · | · | 18 | · | · | · | 6 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 1 | · | · | · | · | 2 | 23 | · | · | 12 | · | · | · | 4 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 6 | · | · | · | 2 | · | · | · | · | 100% |
@@ -29,6 +29,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C16 The approval guard follows moved files](changes/C16.md) | open | CX |  | A design file that is moved or renamed is compared with its HEAD copy under the old path, so a move alone makes no approval findings. |
 | [P-C19 A ready-work query over the design](changes/C19.md) | open | project |  | One read-only query answers what can be started now, what is blocked and why, and what waits on the user, from the model build already parses. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/C20.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
+| [P-C21 Name and partition the change files](changes/C21.md) | open | project |  | Change files are named `&lt;id&gt;-&lt;slug&gt;.md` under `changes/&lt;year&gt;[/&lt;source&gt;]/`, carry `Created:` and `Source:` fields, and are indexed by a generated `design/changes.md`. |
 
 ## Blocked items
 
