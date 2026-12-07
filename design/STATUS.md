@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **All of dq-design** |  | 5 (3) | · | 13 (6) | 2 (1) | 2 | 6 | · | 3 | 40 | · | · | 82 | · | 1 | 8 | 48 | · | · | · | · | 100% |
+| **All of dq-design** |  | 5 (3) | · | 13 (6) | 2 (1) | 2 | 6 | · | 3 | 40 | · | · | 83 | · | 1 | 8 | 49 | · | · | · | · | 100% |
 | **M: Model** |  | · | · | 2 | · | · | · | · | 2 | 23 | · | · | 21 | · | · | 1 | 9 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | · | · | 2 | 23 | · | · | 15 | · | · | 1 | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 6 | · | · | · | 2 | · | · | · | · | 100% |
@@ -16,9 +16,9 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 4 | · | · | · | 2 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 4 | · | 2 | · | · | · | 4 | · | · | 20 | · | · | 4 | 17 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 4 | · | 2 | · | · | · | 4 | · | · | 20 | · | · | 4 | 17 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 1 | · | · | 5 | · | · | · | · | · | 22 | · | 1 | 1 | 11 | · | · | · | · | 100% |
+| **T: Tool** |  | · | · | 1 | · | · | 5 | · | · | · | · | · | 23 | · | 1 | 1 | 12 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 1 | · | · | · | · | · | · | · | · | 7 | · | · | · | 3 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 15 | · | 1 | 1 | 8 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 16 | · | 1 | 1 | 9 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
 
@@ -54,7 +54,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 4 | `CR` | `MI` | 2 / 2 |
 | 5 | `CX` | `MC`, `MI` | 4 / 4 |
 | 6 | `TC` | `MC`, `MI` | 3 / 3 |
-| 7 | `OV` + `TR` | `CX`, `MI`, `TC` | 25 / 25 |
+| 7 | `OV` + `TR` | `CX`, `MI`, `TC` | 26 / 26 |
 
 ## Dependency view: completion by subsystem
 

@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TR-D2` to `TR-D17`.
+The decisions an implementer must read, in order, and nothing else: `TR-D2` to `TR-D18`.
 
 ## Seams
 
@@ -133,6 +133,19 @@ Summary: TR-I8 Status: done Blocked By: Desc: Split build_overview.py and impl_c
 - *Evidence:* `src/dq_design/grammar.py`, `src/dq_design/git.py`, `src/dq_design/cli.py`, `src/dq_design/model/`,
   `src/dq_design/checks/`, `src/dq_design/output/`, `pyproject.toml`, `tests/test_checks.py`
 
+### TR-I9 Release 0.3.1
+
+Summary: TR-I9 Status: done Blocked By: Desc: The named change and research files, the changes index and the script-free overview are released as 0.3.1.
+
+- *Covers:* `TR-D5`, `TR-D18`
+- *Deliverables:*
+  - Release: `CHANGELOG.md` (the Unreleased entry dated), `pyproject.toml` (version 0.3.1), tag `v0.3.1` (signed)
+  - Manual: `none: CHANGELOG.md`
+- *Done when:*
+  - `python -m dq_design check --strict` passes on this repository with `pyproject.toml` at 0.3.1 and `CHANGELOG.md` dated
+- *Depends on items:* `MI-I5`, `MI-I6`, `MI-I7`, `OV-I14`, `OV-I15`, `OV-I16`, `OV-I17`, `CX-I4`, `TR-I8`
+- *Evidence:* tag `v0.3.1`; `CHANGELOG.md` (0.3.1); `pyproject.toml` version 0.3.1
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -140,7 +153,7 @@ Summary: TR-I8 Status: done Blocked By: Desc: Split build_overview.py and impl_c
 | `TR-D2` | none | no code: `pyproject.toml` already says 3.11 |
 | `TR-D3` | `TR-I1` | none |
 | `TR-D4` | none | no code: how releases are published |
-| `TR-D5` | `TR-I4`, `TR-I5` | none |
+| `TR-D5` | `TR-I4`, `TR-I5`, `TR-I9` | none |
 | `TR-D6` | `TR-I4` | none |
 | `TR-D8` | `TR-I3` | none |
 | `TR-D9` | `TR-I4` | none |
@@ -152,3 +165,4 @@ Summary: TR-I8 Status: done Blocked By: Desc: Split build_overview.py and impl_c
 | `TR-D15` | none | no code: the licences already agree |
 | `TR-D16` | none | no code: a folder outside the repository is deleted |
 | `TR-D17` | `TR-I8` | none |
+| `TR-D18` | `TR-I9` | none |

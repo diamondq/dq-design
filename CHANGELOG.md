@@ -3,9 +3,16 @@
 Every release lists here any finding kind that was added, removed or renamed, and any message whose subjects (the ids,
 test names and paths it names) changed, because those can change what a project's `checks-baseline.txt` must hold. A
 reworded message that keeps its kind and subjects needs no baseline change, as of baseline format 2. A new check is a
-minor version and is off by default.
+minor version and is off by default; while the version is `0.x`, the minor version is the third number (`TR-D18`).
 
-## Unreleased
+## 0.3.1 (2026-12-07)
+
+**Upgrading from 0.3.0.** Run `python -m dq_design build --markdown` once and commit the new `<docs>/changes.md` and the
+regenerated `STATUS.md`, or `changes-stale` and `status-stale` fire. A change file in the old flat layout raises
+`change-file-name` and `change-created` until it is moved to `<docs>/changes/<year>/<id>-<slug>.md` with a `Created:`
+date. A `done` research topic whose findings file is still named by its slug alone raises `research-file-name` until the
+file is renamed `<id>-<slug>.md`, its first heading is `# <id> <title>`, and the `done:` tag names it. Both sets of
+finding kinds are on by default.
 
 - **Change files are named and filed after their record** (`MI-D15`, `MI-D16`, `P-C21`; `MI-D8` is superseded). A change
   file is `<id>-<slug>.md` under `changes/<year>/`, or under `changes/<year>/<tracker>/` when it was imported from a

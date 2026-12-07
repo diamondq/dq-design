@@ -63,6 +63,9 @@ The package, its licence, its releases, its CI, and how projects (healthly first
   `checks/` (`cross.py`, `source.py`, `approval.py`, `baseline.py`), `output/` (`html.py`, `markdown.py`, `json.py`,
   `copies.py`), and `languages/`. Compiled regexes and status lookup tables live in a `Grammar` object built from
   `Config` rather than module-level mutable globals, and `pyproject.toml` points `dq-design` at `dq_design.cli:main`.
+- **TR-D18** *(approved 2026-12-07)* Refines the version rule of `TR-D5` while the package is `0.x`: `0.x` is the major
+  number and `0.x.y` is the minor number, so a new check increments the third number (`0.3.0` → `0.3.1`), and `1.0.0`
+  begins ordinary semantic versioning.
 
 ## Questions
 
