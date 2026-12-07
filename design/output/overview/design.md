@@ -101,3 +101,9 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   (`@media (scripting: none)`), every link of the overview to a deferred page (a "later" header, a "later" count of the
   top row or a layer row, an entry of a subsystem's list) shows as plain text and cannot be clicked. CSS cannot tell
   which app shows the page, so a browser with scripts turned off is treated the same way.
+- **OV-D22** *(approved 2026-12-07)* Adds to `OV-D11` and `OV-D12`: in a rendered HTML copy of a Markdown file of the
+  docs folder, every id of a decision, question, research topic, implementation item or change that the docs define is
+  converted into a link to its definition (`#<id>` in that id's copy, or the change's copy, like on the overview page)
+  wherever it appears in prose and inline code, except on its own definition, inside an existing link, or in a code
+  block. An id that nothing defines stays text. The copy's staleness stamp (`OV-D12`) includes the defined-id targets
+  so adding, moving or removing a definition refreshes the copies that need it.

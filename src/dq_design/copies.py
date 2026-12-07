@@ -11,17 +11,19 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""HTML copies of the design docs, for the overview page to link to (OV-D11, OV-D12).
+"""HTML copies of the design docs, for the overview page to link to (OV-D11, OV-D12, OV-D22).
 
 Every Markdown file of the docs folder is rendered to HTML with markdown-it-py (TR-D13): CommonMark with tables, raw
 HTML shown as text (the docs write placeholders such as `<id>`). The copies go into a folder next to the page, each at
 its path in the repository with `.html` added. Each id gets an anchor on the element that defines it: the list item of a
 decision, question or research topic (`- **XX-Dn** ...`) and the heading of an implementation item (`### XX-In ...`);
 every other heading gets a GitHub-style slug. A link to another Markdown file of the docs folder opens that file's copy;
-any other relative link opens the original file.
+any other relative link opens the original file. Every defined id in prose and inline code links to its definition
+(OV-D22), except on its own definition, inside an existing link, or in a code block.
 
-A copy is rewritten only when its source or the renderer changed: its first line holds a stamp made from both, and a
-copy whose stamp still matches is left alone. Copies whose source is gone are removed.
+A copy is rewritten only when its source, the renderer, or the targets of the ids it mentions changed: its first line
+holds a stamp made from them, and a copy whose stamp still matches is left alone. Copies whose source is gone are
+removed.
 """
 import hashlib
 import html
@@ -32,6 +34,7 @@ import urllib.parse
 
 import markdown_it
 from markdown_it import MarkdownIt
+from markdown_it.token import Token
 
 CSS = """
 body{font:14px/1.5 system-ui,sans-serif;margin:0;color:#1b1f24;background:#fff}
@@ -84,50 +87,133 @@ def _href(href, path, docs, back):
     return urllib.parse.quote(posixpath.join(back, parts.path)) + frag
 
 
-def render(text, path, docs, back, def_re, item_head_re):
+def _id_href(ident, target, path, change_id_re):
+    """The relative link from the copy of `path` to the definition of `ident` in `target` (OV-D22): `#<id>` when in the
+    same file, `<rel>.html#<id>` otherwise, and without an anchor for a change."""
+    anchor = None if (change_id_re and change_id_re.fullmatch(ident)) else ident
+    if target == path and anchor:
+        return "#" + anchor
+    rel = posixpath.relpath(target, posixpath.dirname(path) or ".")
+    return urllib.parse.quote(rel) + ".html" + ("#" + anchor if anchor else "")
+
+
+def _split_ids(content, path, defined, id_link_re, change_id_re, skip_first=None):
+    """Splits `content` into text and link tokens for every defined id it contains, skipping the first match of
+    `skip_first` (the id's own definition). Returns (tokens, changed, skip_remaining)."""
+    out, pos, changed = [], 0, False
+    for m in id_link_re.finditer(content):
+        ident = m.group(0)
+        if skip_first == ident:
+            skip_first = None
+            continue
+        target = defined.get(ident)
+        if target is None:
+            continue
+        if m.start() > pos:
+            t = Token("text", "", 0)
+            t.content = content[pos:m.start()]
+            out.append(t)
+        a = Token("link_open", "a", 1)
+        a.attrSet("href", _id_href(ident, target, path, change_id_re))
+        lbl = Token("text", "", 0)
+        lbl.content = ident
+        out.extend([a, lbl, Token("link_close", "a", -1)])
+        pos = m.end()
+        changed = True
+    if not changed:
+        return None, False, skip_first
+    if pos < len(content):
+        t = Token("text", "", 0)
+        t.content = content[pos:]
+        out.append(t)
+    return out, True, skip_first
+
+
+def render(text, path, docs, back, def_re, item_head_re, defined=None, id_link_re=None, change_id_re=None):
     """The body of one copy: `text` (the Markdown of `path`) as HTML, with the anchors and links described above.
-    `def_re` matches the start of a definition's list item (`**XX-Dn**`), `item_head_re` an item's heading."""
+    `def_re` matches the start of a definition's list item (`**XX-Dn**`), `item_head_re` an item's heading. When
+    `defined` and `id_link_re` are given, every defined id in prose and inline code becomes a link to its definition
+    (OV-D22)."""
     md = renderer()
     tokens = md.parse(text)
     used = set()
+    skip_def = {}  # index of an inline token -> the id it defines, which must not link to itself
     for i, t in enumerate(tokens):
         name = None
         if t.type == "heading_open":
             content = tokens[i + 1].content
             m = item_head_re.match(content)
-            name = m.group(1) if m and m.group(1) not in used else slug(content, used)
+            if m:
+                skip_def[i + 1] = m.group(1)
+                name = m.group(1) if m.group(1) not in used else slug(content, used)
+            else:
+                name = slug(content, used)
+                if defined and change_id_re:
+                    cm = change_id_re.match(content.lstrip())
+                    if cm and defined.get(cm.group(0)) == path:
+                        skip_def[i + 1] = cm.group(0)
         elif t.type == "list_item_open":
             j = i + 1
             while j < len(tokens) and tokens[j].type == "paragraph_open":
                 j += 1
             if j < len(tokens) and tokens[j].type == "inline":
                 m = def_re.match(tokens[j].content)
-                if m and m.group(1) not in used:
-                    name = m.group(1)
+                if m:
+                    skip_def[j] = m.group(1)
+                    if m.group(1) not in used:
+                        name = m.group(1)
         if name:
             used.add(name)
             t.attrSet("id", name)
         if t.type == "inline" and t.children:
+            skip_first = skip_def.get(i)
+            link_depth = 0
+            new_children = []
             for c in t.children:
-                if c.type == "link_open" and c.attrGet("href"):
-                    c.attrSet("href", _href(c.attrGet("href"), path, docs, back))
+                if c.type == "link_open":
+                    if c.attrGet("href"):
+                        c.attrSet("href", _href(c.attrGet("href"), path, docs, back))
+                    link_depth += 1
+                    new_children.append(c)
+                elif c.type == "link_close":
+                    link_depth = max(0, link_depth - 1)
+                    new_children.append(c)
+                elif defined and id_link_re and link_depth == 0 and c.type in ("text", "code_inline"):
+                    pieces, changed, skip_first = _split_ids(
+                        c.content, path, defined, id_link_re, change_id_re, skip_first)
+                    if not changed:
+                        new_children.append(c)
+                    elif c.type == "code_inline":
+                        new_children.append(Token("code_open", "code", 1))
+                        new_children.extend(pieces)
+                        new_children.append(Token("code_close", "code", -1))
+                    else:
+                        new_children.extend(pieces)
+                else:
+                    new_children.append(c)
+            t.children = new_children
     return md.renderer.render(tokens, md.options, {})
 
 
-def stamp_base(docs, folder, def_re, item_head_re):
+def stamp_base(docs, folder, def_re, item_head_re, id_link_re=None, change_id_re=None):
     """What every copy depends on besides its own source: this renderer (its code and markdown-it-py's version), the
     docs folder, where the copies live, and the id patterns."""
     with open(__file__, "rb") as fh:
         h = hashlib.sha256(fh.read())
-    for part in (markdown_it.__version__, docs, folder, def_re.pattern, item_head_re.pattern):
+    parts = [markdown_it.__version__, docs, folder, def_re.pattern, item_head_re.pattern]
+    if id_link_re is not None:
+        parts.append(id_link_re.pattern)
+    if change_id_re is not None:
+        parts.append(change_id_re.pattern)
+    for part in parts:
         h.update(b"\0" + part.encode("utf-8"))
     return h
 
 
-def write_copies(repo, docs, folder, def_re, item_head_re):
+def write_copies(repo, docs, folder, def_re, item_head_re, defined=None, id_link_re=None, change_id_re=None):
     """Brings the copies folder up to date with every Markdown file under the docs folder (`docs`, relative to `repo`):
     writes the copies that are missing or stale, removes those whose source is gone. Returns (written, kept, removed)."""
-    base = stamp_base(docs, folder, def_re, item_head_re)
+    base = stamp_base(docs, folder, def_re, item_head_re, id_link_re, change_id_re)
     want = {}
     for dirpath, dirnames, filenames in os.walk(os.path.join(repo, *docs.split("/"))):
         dirnames.sort()
@@ -141,15 +227,20 @@ def write_copies(repo, docs, folder, def_re, item_head_re):
     for rel, src, target in sorted(want.values()):
         with open(src, "rb") as fh:
             raw = fh.read()
+        text = raw.decode("utf-8").replace("\r\n", "\n")
         h = base.copy()
         h.update(b"\0" + raw)
+        if defined is not None and id_link_re is not None:
+            # OV-D12, OV-D22: track the target of every id this file mentions so adding, moving or removing a
+            # definition refreshes the copies that need it.
+            for ident in sorted(set(id_link_re.findall(text))):
+                h.update(("\0%s=%s" % (ident, defined.get(ident) or "")).encode("utf-8"))
         first = "<!DOCTYPE html><!-- dq-design copy %s -->" % h.hexdigest()[:24]
         if os.path.exists(target):
             with open(target, encoding="utf-8") as fh:
                 if fh.readline().rstrip("\n") == first:
                     kept += 1
                     continue
-        text = raw.decode("utf-8").replace("\r\n", "\n")
         back = os.path.relpath(os.path.dirname(src), os.path.dirname(target)).replace("\\", "/")
         original = posixpath.join(back, posixpath.basename(rel))
         page = ("%s\n<html lang=en><meta charset=utf-8><meta name=viewport content=\"width=device-width\">"
@@ -157,7 +248,7 @@ def write_copies(repo, docs, folder, def_re, item_head_re):
                 '<div class="src"><a href="%s">%s</a> &mdash; rendered by dq-design for the design overview; edit '
                 "the file itself</div>\n<main>\n%s</main>\n</body></html>\n" % (
                     first, html.escape(rel), CSS, html.escape(urllib.parse.quote(original)), html.escape(rel),
-                    render(text, rel, docs, back, def_re, item_head_re)))
+                    render(text, rel, docs, back, def_re, item_head_re, defined, id_link_re, change_id_re)))
         os.makedirs(os.path.dirname(target), exist_ok=True)
         with open(target, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(page)

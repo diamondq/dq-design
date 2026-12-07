@@ -895,10 +895,11 @@ def ids_html(text, defined, files):
     return ID_LINK_RE.sub(sub, html.escape(text))
 
 
-def write_copies(out_path):
-    """Brings the rendered copies of the docs next to the page up to date (OV-D11, OV-D12; `copies.py`)."""
+def write_copies(out_path, defined):
+    """Brings the rendered copies of the docs next to the page up to date (OV-D11, OV-D12, OV-D22; `copies.py`)."""
     folder = copies_dir(out_path)
-    written, kept, removed = copies.write_copies(REPO, CFG.docs, folder, COPY_DEF_RE, ITEM_HEAD_RE)
+    written, kept, removed = copies.write_copies(
+        REPO, CFG.docs, folder, COPY_DEF_RE, ITEM_HEAD_RE, defined, ID_LINK_RE, CHANGE_ID_RE)
     print("copies in %s: %d written, %d unchanged, %d removed" % (folder, written, kept, removed))
 
 
@@ -1583,7 +1584,7 @@ def main(argv=None):
         write(args.output, render_html(model, args.output, args.stale_days))
         for field, name, noun in DEFERRED_PAGES:  # OV-D15
             write(deferred_path(args.output, name), render_deferred(model, args.output, field, name, noun))
-        write_copies(args.output)
+        write_copies(args.output, model["defined"])
     status_path = at(cfg.markdown)
     if writes and args.markdown:
         write(args.markdown, render_markdown(model, args.markdown))

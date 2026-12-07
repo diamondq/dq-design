@@ -7,6 +7,11 @@ minor version and is off by default.
 
 ## Unreleased
 
+- In the rendered HTML copies of the docs Markdown files (`design-overview.files/`), every defined id of a decision,
+  question, research topic, implementation item or change in prose and inline code is now a link to its definition
+  (`#<id>` in its copy, or the change's copy), except on its own definition, inside an existing link, or in a code
+  block (`OV-D22`). Each copy's staleness stamp tracks the targets of the ids it mentions so adding, moving or removing
+  a definition refreshes the copies that need it. No finding kind or subject changed.
 - The HTML overview works in a viewer that runs no scripts, such as a mobile app's preview of one file (`P-C17`). A
   count opens its detail row with CSS alone (`OV-D19`, which replaces `OV-D16`). Before, it was a link to `#` that
   turned such a preview blank. The overview and the deferred pages refresh by a script instead of a

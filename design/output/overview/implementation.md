@@ -2,11 +2,11 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* done  (as of 2026-12-06)
+*Status:* done  (as of 2026-12-07)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D5`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D21`, `MI-D7`, `TR-D13`.
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D5`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D22`, `MI-D7`, `TR-D13`.
 
 ## Seams
 
@@ -231,6 +231,22 @@ Summary: OV-I14 Status: done Blocked By: Desc: Detail rows open with CSS alone, 
   and kept it open across the reload. In a frame sandboxed without scripts, a row opened by its label, the headers
   showed their first letters at 420 pixels wide, and the deferred-page links could not be clicked.
 
+### OV-I15 Link defined ids in rendered copies
+
+Summary: OV-I15 Status: done Blocked By: Desc: Every defined id in a rendered HTML copy of a docs Markdown file links to its definition, and the staleness stamp tracks defined-id targets.
+
+- *Covers:* `OV-D22`
+- *Deliverables:*
+  - Code: `src/dq_design/copies.py` (`render`, `stamp_base`, `write_copies`), `src/dq_design/build_overview.py` (`write_copies`)
+  - Unit tests: `tests/test_checks.py` (`test_copy_links_defined_ids`)
+  - Manual: `none: CHANGELOG.md (Unreleased)`
+- *Done when:*
+  - a rendered copy turns defined decision, question, research, implementation item and change ids in prose and inline
+    code into relative links to their definitions (and `#<id>` for same-file targets), leaves undefined ids, code
+    blocks, existing links and an id's own definition unlinked, and refreshes copies when the defined-id map changes
+- *Depends on items:* `OV-I7`, `OV-I8`
+- *Evidence:* `tests/test_checks.py` passes (61 tests).
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -252,3 +268,4 @@ Summary: OV-I14 Status: done Blocked By: Desc: Detail rows open with CSS alone, 
 | `OV-D19` | `OV-I14` | `test_open_detail_rows_survive_the_refresh` |
 | `OV-D20` | `OV-I14` | `test_page_works_without_scripts` |
 | `OV-D21` | `OV-I14` | `test_page_works_without_scripts` |
+| `OV-D22` | `OV-I15` | `test_copy_links_defined_ids` |

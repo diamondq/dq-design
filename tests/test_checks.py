@@ -695,9 +695,98 @@ class Checks(unittest.TestCase):
         with open(copy, encoding="utf-8") as fh:
             self.assertIn("More text.", fh.read())
         self.assertGreaterEqual(os.path.getmtime(copy), before)
-        os.remove(os.path.join(root, C3))
+        ports = "design/platform/example/research/ports.md"
+        os.remove(os.path.join(root, ports))
         self.assertEqual(build(), (0, written - 1, 1))
-        self.assertFalse(os.path.exists(os.path.join(root, "..", "c.files", *C3.split("/")) + ".html"))
+        self.assertFalse(os.path.exists(os.path.join(root, "..", "c.files", *ports.split("/")) + ".html"))
+
+    def test_copy_links_defined_ids(self):
+        """OV-D22: rendered copies turn defined ids in prose and inline code into relative links to their definitions,
+        skip own definitions, existing links and code blocks, and refresh copies when a referenced definition changes."""
+        from dq_design import build_overview, copies
+        defined = {
+            "PX-D1": "design/platform/example/design.md",
+            "PX-Q1": "design/platform/example/design.md",
+            "PX-R1": "design/platform/example/design.md",
+            "PX-I1": "design/platform/example/implementation.md",
+            "P-C1": "design/changes/C1.md",
+        }
+        text = (
+            "# Example\n\n"
+            "- **PX-D1** *(approved 2026-12-01)* Settles PX-Q1, built by `PX-I1`, asked in P-C1; not PX-D99.\n"
+            "- **PX-Q1** *(settled by PX-D1)* Also see `PX-R1` and `see PX-D1, PX-I1`.\n\n"
+            "Existing link [PX-D1](../other/design.md) stays one link.\n\n"
+            "```\nPX-D1 and P-C1 in a fence\n```\n\n"
+            "    PX-D1 in an indented block\n"
+        )
+        out = copies.render(
+            text, "design/platform/example/design.md", "design", "../../../../repo/design/platform/example",
+            build_overview.COPY_DEF_RE, build_overview.ITEM_HEAD_RE,
+            defined, build_overview.ID_LINK_RE, build_overview.CHANGE_ID_RE,
+        )
+        # Own definition is not linked; references in prose and inline code are.
+        self.assertIn('<li id="PX-D1"><strong>PX-D1</strong>', out)
+        self.assertIn('<a href="#PX-Q1">PX-Q1</a>', out)
+        self.assertIn('<code><a href="implementation.md.html#PX-I1">PX-I1</a></code>', out)
+        self.assertIn('<a href="../../changes/C1.md.html">P-C1</a>', out)
+        self.assertIn('<code><a href="#PX-R1">PX-R1</a></code>', out)
+        self.assertIn('<code>see <a href="#PX-D1">PX-D1</a>, <a href="implementation.md.html#PX-I1">PX-I1</a></code>', out)
+        # Undefined id, existing link, fenced code block and indented code block stay unlinked.
+        self.assertIn("not PX-D99.", out)
+        self.assertNotIn('href="#PX-D99"', out)
+        self.assertIn('<a href="../other/design.md.html">PX-D1</a>', out)
+        self.assertNotIn('<a href="../other/design.md.html"><a ', out)
+        self.assertIn("<code>PX-D1 and P-C1 in a fence\n</code>", out)
+        self.assertIn("<code>PX-D1 in an indented block\n</code>", out)
+        # A change's own heading does not link to itself; its body links to other ids.
+        chg = copies.render(
+            "# P-C1 Quiet mode\n\nSpawned `PX-D1`.\n",
+            "design/changes/C1.md", "design", "../../../../repo/design/changes",
+            build_overview.COPY_DEF_RE, build_overview.ITEM_HEAD_RE,
+            defined, build_overview.ID_LINK_RE, build_overview.CHANGE_ID_RE,
+        )
+        self.assertIn('<h1 id="p-c1-quiet-mode">P-C1 Quiet mode</h1>', chg)
+        self.assertIn('<code><a href="../platform/example/design.md.html#PX-D1">PX-D1</a></code>', chg)
+
+        # End-to-end build and staleness stamp: adding and removing a definition refreshes only copies mentioning it.
+        root = self.copy()
+        page = os.path.join(root, "..", "links.html")
+        files_dir = os.path.join(root, "..", "links.files")
+        ports = "design/platform/example/research/ports.md"
+        with open(os.path.join(root, ports), "a", encoding="utf-8", newline="\n") as fh:
+            fh.write("\nWait for `PX-D9`.\n")
+
+        def build():
+            r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", page, env=PKG_ENV)
+            m = re.search(r"(\d+) written, (\d+) unchanged, (\d+) removed", r.stdout)
+            self.assertTrue(m, r.stdout + r.stderr)
+            return tuple(int(n) for n in m.groups())
+
+        written, _, _ = build()
+        ports_copy = os.path.join(files_dir, *ports.split("/")) + ".html"
+        impl_copy = os.path.join(files_dir, *IMPL.split("/")) + ".html"
+        with open(impl_copy, encoding="utf-8") as fh:
+            impl_html = fh.read()
+        self.assertIn('<h3 id="PX-I1">PX-I1 Start</h3>', impl_html)
+        self.assertIn('<code><a href="design.md.html#PX-D1">PX-D1</a></code>', impl_html)
+        with open(ports_copy, encoding="utf-8") as fh:
+            self.assertIn("<code>PX-D9</code>", fh.read())
+
+        # Adding PX-D9 to design.md refreshes only design.md and ports.md.
+        with open(os.path.join(root, DES), encoding="utf-8") as fh:
+            orig_des = fh.read()
+        with open(os.path.join(root, DES), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(orig_des.replace("## Questions", "- **PX-D9** *(proposed)* Added.\n\n## Questions"))
+        self.assertEqual(build(), (2, written - 2, 0))
+        with open(ports_copy, encoding="utf-8") as fh:
+            self.assertIn('<code><a href="../design.md.html#PX-D9">PX-D9</a></code>', fh.read())
+
+        # Removing PX-D9 from design.md refreshes only design.md and ports.md, turning it back into plain text.
+        with open(os.path.join(root, DES), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(orig_des)
+        self.assertEqual(build(), (2, written - 2, 0))
+        with open(ports_copy, encoding="utf-8") as fh:
+            self.assertIn("<code>PX-D9</code>", fh.read())
 
     @classmethod
     def case_runs(cls):
