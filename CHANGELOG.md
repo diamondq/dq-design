@@ -12,6 +12,11 @@ minor version and is off by default.
 - An open question, proposed decision, research todo or deferred item wrapped over several lines is shown by its whole
   first sentence in `STATUS.md`, the HTML overview and the deferred pages, not cut at the end of its first line
   (`OV-D17`). `STATUS.md` changes for every such item; the JSON is unchanged. No finding kind or subject changed.
+- **`STATUS.md` drops its "Last change" and "Oldest waiting" columns** (`OV-D18`). Both came from git, so a
+  `STATUS.md` generated before a commit was `status-stale` right after it. The file now holds nothing from git and can
+  be generated and committed together with the docs. The HTML page and the JSON keep both columns. A project's
+  committed `STATUS.md` is `status-stale` until it is regenerated once with this release. No finding kind or subject
+  changed.
 - **The default docs folder is now `design/`** (was `docs/`), because many projects already keep their documentation in
   `docs/`. `[output] markdown` and `[output] baseline` now follow `[project] docs` unless set: they default to
   `STATUS.md` and `design-baseline.txt` in the docs folder (they were fixed at `docs/...` whatever the docs folder was).

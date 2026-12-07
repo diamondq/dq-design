@@ -392,7 +392,7 @@ def build_base(base):
     git(base, "init", "-q")
     git(base, "add", "-A")
     git(base, "commit", "-q", "-m", "fixture")
-    # STATUS.md is generated after the first commit, so that its "Last change" column holds a date and not "uncommitted".
+    # STATUS.md is generated after the first commit, which no longer matters since it holds nothing from git (OV-D18).
     r = sh(base, PY, "-m", "dq_design", "--root", base, "-o", os.path.join(base, "..", "status.html"), "--markdown",
            env=PKG_ENV)
     assert r.returncode == 0, r.stderr
@@ -491,6 +491,24 @@ class Checks(unittest.TestCase):
         self.assertIn("r.hidden=false", script)  # the restore on load
         self.assertIn("r.hidden=!r.hidden;save();", script)  # the save on toggle
         self.assertLess(script.index("r.hidden=false"), script.index("addEventListener('click'"))
+
+    def test_status_md_generated_before_a_commit_is_current_after_it(self):
+        """OV-D18, P-C13: STATUS.md holds nothing taken from git, so one generated with nothing committed yet still
+        checks clean once it is committed together with the docs."""
+        root = self.copy()
+        shutil.rmtree(os.path.join(root, ".git"), onerror=lambda f, p, e: (os.chmod(p, 0o700), f(p)))
+        git(root, "init", "-q")
+        run(root, "--markdown")
+        with open(os.path.join(root, "design", "STATUS.md"), encoding="utf-8") as fh:
+            status = fh.read()
+        self.assertNotIn("Last change", status)
+        self.assertNotIn("Oldest waiting", status)
+        self.assertNotIn("uncommitted", status)
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "docs and status together")
+        rc, kinds, _, _, err = run(root, "--strict")
+        self.assertNotIn("status-stale", kinds)
+        self.assertEqual(rc, 0, (kinds, err))
 
     def test_first_sentence(self):
         """OV-D17: where the first sentence of an item's text ends."""

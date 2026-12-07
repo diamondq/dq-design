@@ -1131,16 +1131,10 @@ def md_nums(c, own=None):
     return ["·" if c[f] == 0 else str(c[f]) + own_text(f, own) for _, fields in COLUMNS for f, _ in fields]
 
 
-def md_stale(stale, stale_days):
-    last = "uncommitted" if stale["last"] is None else "%s (%dd)" % (
-        time.strftime("%Y-%m-%d", time.localtime(stale["last"])), days_ago(stale["last"]))
-    oldest = "·" if stale["oldest"] is None else "%s %dd" % (stale["oldest"][1], days_ago(stale["oldest"][0]))
-    return [last, oldest]
-
-
-def md_row(label, prefix, c, stale, stale_days, own=None):
+def md_row(label, prefix, c, own=None):
+    """A row of STATUS.md's table: counts and the implemented share, nothing taken from git (OV-D18)."""
     pct = percent(c)
-    cells = [label, prefix] + md_nums(c, own) +["no items" if pct is None else "%.0f%%" % pct] + md_stale(stale, stale_days)
+    cells = [label, prefix] + md_nums(c, own) + ["no items" if pct is None else "%.0f%%" % pct]
     return "| " + " | ".join(cells) + " |"
 
 
@@ -1156,7 +1150,7 @@ def md_rank(blockers, empty):
     return out
 
 
-def render_markdown(model, out_path, stale_days):
+def render_markdown(model, out_path):
     layers, prefixes = model["layers"], {s["prefix"] for l in model["layers"] for s in l["subsystems"]}
     out_dir = os.path.dirname(os.path.abspath(out_path))
     short = ["%s %s" % (title[0], label) for title, fields in COLUMNS for _, label in fields]
@@ -1166,17 +1160,16 @@ def render_markdown(model, out_path, stale_days):
          "later = deferred, cancelled = dropped. "
          "Implemented = done / (done + active + todo + blocked). A change counts in the row of its scope and in every "
          "row above it; in a layer or the top row, (n) is how many are scoped to that row itself.", "",
-         "| Layer / subsystem | Prefix | " + " | ".join(short) + " | Implemented | Last change | Oldest waiting |",
-         "|---|---|" + "---:|" * (len(short) + 1) + "---|---|"]
-    o.append(md_row("**All of %s**" % NAME, "", model["root"], model["root_stale"], stale_days, model["root_own"]))
+         "| Layer / subsystem | Prefix | " + " | ".join(short) + " | Implemented |",
+         "|---|---|" + "---:|" * (len(short) + 1)]
+    o.append(md_row("**All of %s**" % NAME, "", model["root"], model["root_own"]))
     for layer in layers:
-        o.append(md_row("**%s: %s**" % (layer["letter"], layer["name"]), "", layer["total"], layer["stale"],
-                        stale_days, layer["own"]))
+        o.append(md_row("**%s: %s**" % (layer["letter"], layer["name"]), "", layer["total"], layer["own"]))
         for s in layer["subsystems"]:
             name = md_link(s["design"], s["name"], out_dir) if s["design"] else s["name"]
             if s["impl"]:
                 name += " ([impl](%s))" % os.path.relpath(os.path.join(REPO, s["impl"]), out_dir).replace("\\", "/")
-            o.append(md_row("&nbsp;&nbsp;" + name, "`%s-`" % s["prefix"], s["c"], s["stale"], stale_days))
+            o.append(md_row("&nbsp;&nbsp;" + name, "`%s-`" % s["prefix"], s["c"]))
     o += ["", "## Changes: open and accepted", ""]
     live = [c for c in model["changes"] if c["status"] in LIVE_CHANGE]
     if not live:
@@ -1581,13 +1574,13 @@ def main(argv=None):
         write_copies(args.output)
     status_path = at(cfg.markdown)
     if writes and args.markdown:
-        write(args.markdown, render_markdown(model, args.markdown, args.stale_days))
+        write(args.markdown, render_markdown(model, args.markdown))
     findings = impl_checks.run({
         "layers": model["layers"], "tags": tags, "seen": model["seen"], "summary_re": SUMMARY_RE,
         "docs": DOCS, "repo": REPO, "top_level": TOP_LEVEL,
         "diagram": model["diagram"], "changes": model["change_files"]})
     written = args.markdown and os.path.abspath(args.markdown) == os.path.abspath(status_path)
-    if not written and impl_checks.status_stale(status_path, render_markdown(model, status_path, args.stale_days)):
+    if not written and impl_checks.status_stale(status_path, render_markdown(model, status_path)):
         findings.append(("status-stale", "%s is out of date; run python -m dq_design build --markdown" % cfg.markdown))
     # The approved decisions against HEAD. [approval] bypass_env set to 1 (by the person who commits, never an agent)
     # turns these findings into notices.

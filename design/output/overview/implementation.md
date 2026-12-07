@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D5`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D17`, `MI-D7`, `TR-D13`.
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D5`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D18`, `MI-D7`, `TR-D13`.
 
 ## Seams
 
@@ -195,6 +195,21 @@ Summary: OV-I12 Status: done Blocked By: Desc: Waiting and deferred items show t
 - *Depends on items:* `OV-I10`
 - *Evidence:* `tests/test_checks.py` passes
 
+### OV-I13 Nothing from git in STATUS.md
+
+Summary: OV-I13 Status: done Blocked By: Desc: STATUS.md drops the Last change and Oldest waiting columns, so one generated before a commit checks clean after it.
+
+- *Covers:* `OV-D18`
+- *Deliverables:*
+  - Code: `src/dq_design/build_overview.py` (`md_row`, `render_markdown`, `main`)
+  - Unit tests: `tests/test_checks.py` (`test_status_md_generated_before_a_commit_is_current_after_it`)
+  - Manual: `none: CHANGELOG.md (Unreleased)`
+- *Done when:*
+  - in a fixture with nothing committed, `STATUS.md` is generated, committed with the docs, and `check --strict` finds
+    no `status-stale`
+- *Depends on items:* `OV-I1`
+- *Evidence:* `tests/test_checks.py` passes
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -213,3 +228,4 @@ Summary: OV-I12 Status: done Blocked By: Desc: Waiting and deferred items show t
 | `OV-D15` | `OV-I10` | `test_deferred_items_are_on_pages_of_their_own` |
 | `OV-D16` | `OV-I11` | `test_open_detail_rows_survive_the_refresh` |
 | `OV-D17` | `OV-I12` | `test_first_sentence`, `test_wrapped_items_show_their_first_sentence` |
+| `OV-D18` | `OV-I13` | `test_status_md_generated_before_a_commit_is_current_after_it` |

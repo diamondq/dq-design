@@ -82,3 +82,6 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   by a space and a word starting with a capital letter, a digit, a backtick, `*`, `(`, `[` or a quote; never inside a
   code span, nor a `.` after `e.g`, `i.e`, `cf`, `vs` or `etc`. With no such end within 300 characters, the text is
   cut at the last space before them, with an ellipsis (`…`). The JSON carries no item text and is unchanged.
+- **OV-D18** *(approved 2026-12-06)* `STATUS.md` holds nothing taken from git: its table has no "Last
+  change" or "Oldest waiting" column, so a `STATUS.md` generated before a commit is still current after it. The HTML
+  page and the JSON keep both.
