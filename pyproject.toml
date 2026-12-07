@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dq-design"
-version = "0.2.0"
+version = "0.3.0"
 description = "Manages a project's design: status overview and consistency checks over a design-docs tree (decisions, questions, research, implementation items)."
 readme = "README.md"
 requires-python = ">=3.11"

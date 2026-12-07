@@ -5,7 +5,12 @@ test names and paths it names) changed, because those can change what a project'
 reworded message that keeps its kind and subjects needs no baseline change, as of baseline format 2. A new check is a
 minor version and is off by default.
 
-## Unreleased
+## 0.3.0 (2026-12-06)
+
+**Upgrading from 0.2.0.** A project that keeps its design docs in `docs/` adds `docs = "docs"` to `[project]` in
+`dq-design.toml` (the default is now `design/`). After upgrading, regenerate `STATUS.md` once
+(`python -m dq_design build --markdown`), or `status-stale` fires. The new `change-*` finding kinds are on by default but
+fire only on files in the changes folder.
 
 - The HTML overview keeps a detail row that a count opened open across its 15-second refresh (`OV-D16`); the open
   rows are remembered per browser tab. No finding kind or subject changed.

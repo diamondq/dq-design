@@ -2,7 +2,7 @@
 
 *Subsystem `TR` (packaging and release). Design: `design.md`. Implementation item IDs are `TR-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-06)
+*Status:* done  (as of 2026-12-06)
 
 ## Reading list
 
@@ -72,7 +72,7 @@ Summary: TR-I4 Status: done Blocked By: Desc: Tests run on Linux and Windows in 
 
 ### TR-I5 Release 0.3.0 and bump healthly
 
-Summary: TR-I5 Status: todo Blocked By: Desc: Changes and the design/ default are released, and healthly runs on them.
+Summary: TR-I5 Status: done Blocked By: Desc: Changes and the design/ default are released, and healthly runs on them.
 
 - *Covers:* `TR-D5`
 - *Deliverables:*
@@ -82,7 +82,8 @@ Summary: TR-I5 Status: todo Blocked By: Desc: Changes and the design/ default ar
 - *Done when:*
   - healthly's `--strict` run is clean on `v0.3.0` (with `docs = "docs"` the code finds only `status-stale` there, which the regeneration clears)
 - *Depends on items:* `MI-I3`, `MI-I4`, `CX-I3`, `OV-I3`, `OV-I4`, `TR-I4`
-- *Evidence:*
+- *Evidence:* tag `v0.3.0`; `CHANGELOG.md` (0.3.0); healthly's dq-design.toml has `docs = "docs"` and its
+  docs/requirements.txt pins `@v0.3.0`
 
 ### TR-I6 dq-design's own design tree
 
