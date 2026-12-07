@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TR-D2` to `TR-D15`.
+The decisions an implementer must read, in order, and nothing else: `TR-D2` to `TR-D16`.
 
 ## Seams
 
@@ -39,7 +39,8 @@ Summary: TR-I2 Status: done Blocked By: Desc: Each behaviour change of the extra
 - *Done when:*
   - every Phase A and Phase B step has an identical (or deliberately and documentedly different) comparison
 - *Depends on items:* nothing
-- *Evidence:* the snapshots old, new, v010, brokenold and brokennew to brokennew5 in that folder (see `design/history/TODO.md`)
+- *Evidence:* the results of each comparison in `design/history/TODO.md`; the tools and the snapshots (old, new,
+  v010, brokenold and brokennew to brokennew5) were deleted afterwards (`TR-D16`)
 
 ### TR-I3 Release 0.1.0 and the healthly switch
 
@@ -130,3 +131,4 @@ Summary: TR-I7 Status: done Blocked By: Desc: The package declares markdown-it-p
 | `TR-D13` | `TR-I7` | none: the tests import it |
 | `TR-D14` | none | no code: no `NOTICE` file is added |
 | `TR-D15` | none | no code: the licences already agree |
+| `TR-D16` | none | no code: a folder outside the repository is deleted |

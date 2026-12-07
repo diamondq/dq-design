@@ -100,7 +100,7 @@ Still hard-coded on purpose: the README grammar and the section and field names 
 ## Rules specific to this repo
 
 - Healthly must keep working with every release. A change of a finding kind or subject goes in `CHANGELOG.md` (`TR-D5`).
-  The golden run (`C:\DQGitHub\dq-design-work\snapshot.py` and `compare.py`, outside any repo; `TR-D10`) compares the
-  old and new tool on healthly when a change should not alter its output.
+  There is no golden run any more (`TR-D16`): the tests guard a change that should not alter healthly's output, and
+  healthly checks each release when it bumps its pin.
 - LF line endings in every text file.
 - healthly's own docs guard approved decisions; never set `HEALTHLY_ALLOW_APPROVED_EDIT` (that is for the user).

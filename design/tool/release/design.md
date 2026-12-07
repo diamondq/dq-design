@@ -53,6 +53,11 @@ The package, its licence, its releases, its CI, and how projects (healthly first
   or bundled into a single distributed file.
 - **TR-D15** *(approved 2026-12-06; settles TR-Q4)* Licensing the files extracted from healthly as Apache 2.0 (`TR-D3`)
   conflicts with nothing: healthly is itself under the Apache License 2.0 and has no `NOTICE` file to carry over.
+- **TR-D16** *(approved 2026-12-06; settles TR-Q5)* The golden-run tools of `TR-D10` (`C:\DQGitHub\dq-design-work`:
+  snapshot.py, compare.py, make_broken.py, the broken copy of healthly and the snapshots) are deleted now that Phase B
+  is over, and the golden run is no longer a step of a change. A change that should not alter healthly's output relies
+  on the tests, and healthly checks each release itself when it bumps its pin (`TR-D6`). The results of the Phase A and
+  Phase B runs stay recorded in `design/history/TODO.md`.
 
 ## Questions
 
@@ -60,4 +65,4 @@ The package, its licence, its releases, its CI, and how projects (healthly first
 - **TR-Q2** *(settled by TR-D4)* Tagged git dependency, or an internal or public package index?
 - **TR-Q3** *(settled by TR-D14)* A `NOTICE` file: wanted? It is not required by the licence.
 - **TR-Q4** *(settled by TR-D15)* Does healthly's own licence (if any) conflict with relicensing the extracted files as Apache 2.0?
-- **TR-Q5** *(open)* Phase B is over: drop the snapshot tools in `C:\DQGitHub\dq-design-work` now?
+- **TR-Q5** *(settled by TR-D16)* Phase B is over: drop the snapshot tools in `C:\DQGitHub\dq-design-work` now?
