@@ -107,6 +107,11 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   wherever it appears in prose and inline code, except on its own definition, inside an existing link, or in a code
   block. An id that nothing defines stays text. The copy's staleness stamp (`OV-D12`) includes the defined-id targets
   so adding, moving or removing a definition refreshes the copies that need it.
+- **OV-D23** *(approved 2026-12-07)* Adds to `OV-D11` and `OV-D22`: in a rendered copy, a relative path of a Markdown
+  file that exists in the docs folder, written in prose or inline code, is a link to that file's copy, just like an
+  explicit link (`research/MI-R1-beads.md` opens `research/MI-R1-beads.md.html`). The path stays text when it names no
+  file of the docs folder, and a code block is untouched. An id that is only part of a longer file name is not an id
+  link.
 
 ## Research
 

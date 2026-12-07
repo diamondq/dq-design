@@ -97,6 +97,65 @@ def _id_href(ident, target, path, change_id_re):
     return urllib.parse.quote(rel) + ".html" + ("#" + anchor if anchor else "")
 
 
+# OV-D23: a relative path of a Markdown file in the docs folder, in prose or inline code, links to its copy. The
+# lookbehind keeps it out of a URL or an absolute path; at least one folder before the file name keeps a bare file name.
+_PATH_RE = re.compile(r"(?<![\w./\\-])((?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+\.md)(?![\w-])")
+
+
+def _split_paths(content, path, docs, back, sources):
+    """Splits `content` into text and link tokens for every relative path of a Markdown file in `sources` (paths
+    relative to the repository; OV-D23). Returns (tokens, changed)."""
+    out, pos, changed = [], 0, False
+    for m in _PATH_RE.finditer(content):
+        rel = m.group(1)
+        target = posixpath.normpath(posixpath.join(posixpath.dirname(path), rel))
+        if target not in sources:
+            continue
+        if m.start() > pos:
+            t = Token("text", "", 0)
+            t.content = content[pos:m.start()]
+            out.append(t)
+        a = Token("link_open", "a", 1)
+        a.attrSet("href", _href(rel, path, docs, back))
+        lbl = Token("text", "", 0)
+        lbl.content = rel
+        out.extend([a, lbl, Token("link_close", "a", -1)])
+        pos = m.end()
+        changed = True
+    if not changed:
+        return None, False
+    if pos < len(content):
+        t = Token("text", "", 0)
+        t.content = content[pos:]
+        out.append(t)
+    return out, True
+
+
+def _link_paths(children, path, docs, back, sources):
+    """OV-D23 for a token list: link each relative docs path in text and inline code, skipping an existing link."""
+    out, depth = [], 0
+    for c in children:
+        if c.type == "link_open":
+            depth += 1
+            out.append(c)
+        elif c.type == "link_close":
+            depth = max(0, depth - 1)
+            out.append(c)
+        elif depth == 0 and c.type in ("text", "code_inline"):
+            pieces, changed = _split_paths(c.content, path, docs, back, sources)
+            if not changed:
+                out.append(c)
+            elif c.type == "code_inline":
+                out.extend([Token("code_open", "code", 1)])
+                out.extend(pieces)
+                out.append(Token("code_close", "code", -1))
+            else:
+                out.extend(pieces)
+        else:
+            out.append(c)
+    return out
+
+
 def _split_ids(content, path, defined, id_link_re, change_id_re, skip_first=None):
     """Splits `content` into text and link tokens for every defined id it contains, skipping the first match of
     `skip_first` (the id's own definition). Returns (tokens, changed, skip_remaining)."""
@@ -129,11 +188,13 @@ def _split_ids(content, path, defined, id_link_re, change_id_re, skip_first=None
     return out, True, skip_first
 
 
-def render(text, path, docs, back, def_re, item_head_re, defined=None, id_link_re=None, change_id_re=None):
+def render(text, path, docs, back, def_re, item_head_re, defined=None, id_link_re=None, change_id_re=None,
+           sources=None):
     """The body of one copy: `text` (the Markdown of `path`) as HTML, with the anchors and links described above.
     `def_re` matches the start of a definition's list item (`**XX-Dn**`), `item_head_re` an item's heading. When
     `defined` and `id_link_re` are given, every defined id in prose and inline code becomes a link to its definition
-    (OV-D22)."""
+    (OV-D22). `sources`, when given, is the set of Markdown files of the docs folder (relative to the repository): a
+    relative path of one of them in prose or inline code becomes a link to its copy (OV-D23)."""
     md = renderer()
     tokens = md.parse(text)
     used = set()
@@ -192,6 +253,8 @@ def render(text, path, docs, back, def_re, item_head_re, defined=None, id_link_r
                 else:
                     new_children.append(c)
             t.children = new_children
+            if sources:
+                t.children = _link_paths(t.children, path, docs, back, sources)
     return md.renderer.render(tokens, md.options, {})
 
 
@@ -223,6 +286,7 @@ def write_copies(repo, docs, folder, def_re, item_head_re, defined=None, id_link
                 rel = os.path.relpath(src, repo).replace("\\", "/")
                 target = os.path.join(folder, *rel.split("/")) + ".html"
                 want[os.path.normcase(target)] = (rel, src, target)
+    sources = {rel for rel, _, _ in want.values()}
     written = kept = removed = 0
     for rel, src, target in sorted(want.values()):
         with open(src, "rb") as fh:
@@ -235,6 +299,10 @@ def write_copies(repo, docs, folder, def_re, item_head_re, defined=None, id_link
             # definition refreshes the copies that need it.
             for ident in sorted(set(id_link_re.findall(text))):
                 h.update(("\0%s=%s" % (ident, defined.get(ident) or "")).encode("utf-8"))
+        # OV-D12, OV-D23: a path named here that becomes, or stops being, a file of the docs folder changes the copy.
+        for ref in sorted({m.group(1) for m in _PATH_RE.finditer(text)}):
+            found = posixpath.normpath(posixpath.join(posixpath.dirname(rel), ref)) in sources
+            h.update(("\0path %s=%d" % (ref, found)).encode("utf-8"))
         first = "<!DOCTYPE html><!-- dq-design copy %s -->" % h.hexdigest()[:24]
         if os.path.exists(target):
             with open(target, encoding="utf-8") as fh:
@@ -248,7 +316,7 @@ def write_copies(repo, docs, folder, def_re, item_head_re, defined=None, id_link
                 '<div class="src"><a href="%s">%s</a> &mdash; rendered by dq-design for the design overview; edit '
                 "the file itself</div>\n<main>\n%s</main>\n</body></html>\n" % (
                     first, html.escape(rel), CSS, html.escape(urllib.parse.quote(original)), html.escape(rel),
-                    render(text, rel, docs, back, def_re, item_head_re, defined, id_link_re, change_id_re)))
+                    render(text, rel, docs, back, def_re, item_head_re, defined, id_link_re, change_id_re, sources)))
         os.makedirs(os.path.dirname(target), exist_ok=True)
         with open(target, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(page)

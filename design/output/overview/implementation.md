@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D5`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D22`, `MI-D7`, `TR-D13`.
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D5`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D23`, `MI-D7`, `TR-D13`.
 
 ## Seams
 
@@ -247,6 +247,21 @@ Summary: OV-I15 Status: done Blocked By: Desc: Every defined id in a rendered HT
 - *Depends on items:* `OV-I7`, `OV-I8`
 - *Evidence:* `tests/test_checks.py` passes (61 tests).
 
+### OV-I16 Link a docs path, not an id inside it
+
+Summary: OV-I16 Status: done Blocked By: Desc: A relative path of a docs Markdown file, such as `research/MI-R1-beads.md`, links to its copy, and an id that is only part of that file name stays text.
+
+- *Covers:* `OV-D22`, `OV-D23`
+- *Deliverables:*
+  - Code: `src/dq_design/grammar.py` (`id_link_re`), `src/dq_design/output/copies.py` (`_split_paths`, `_link_paths`)
+  - Unit tests: `tests/test_checks.py` (`test_copy_links_defined_ids`)
+  - Manual: `none: CHANGELOG.md (Unreleased)`
+- *Done when:*
+  - the findings path after a `done:` tag renders as a link to its copy, while the id at the start of that file name
+    stays text and a path naming no docs file stays text
+- *Depends on items:* `OV-I15`
+- *Evidence:* `tests/test_checks.py` passes (61 tests).
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -269,3 +284,5 @@ Summary: OV-I15 Status: done Blocked By: Desc: Every defined id in a rendered HT
 | `OV-D20` | `OV-I14` | `test_page_works_without_scripts` |
 | `OV-D21` | `OV-I14` | `test_page_works_without_scripts` |
 | `OV-D22` | `OV-I15` | `test_copy_links_defined_ids` |
+| `OV-D22` | `OV-I16` | `test_copy_links_defined_ids` |
+| `OV-D23` | `OV-I16` | `test_copy_links_defined_ids` |

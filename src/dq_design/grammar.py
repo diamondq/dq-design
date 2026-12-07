@@ -69,7 +69,10 @@ class Grammar:
         self.copy_item_head_re = re.compile(r"^((?:%s)-%s\d+)\b" % (p, ki))
         self.change_id_pat = r"%s-%s\d+" % (re.escape(cfg.project_prefix), cfg.letter("change"))
         self.change_id_re = re.compile(self.change_id_pat)
-        self.id_link_re = re.compile(r"\b(?:(?:%s)-[%s%s%s%s]\d+|%s)\b" % (p, kd, kq, kr, ki, self.change_id_pat))
+        # OV-D22: an id is a link, but not the id at the start of a file name (<id>-<slug>.md). An id followed
+        # by a hyphen and a word is only the prefix of a longer hyphenated name, so it stays text.
+        self.id_link_re = re.compile(
+            r"\b(?:(?:%s)-[%s%s%s%s]\d+|%s)(?![\w-])" % (p, kd, kq, kr, ki, self.change_id_pat))
         self.settles_re = re.compile(r"\bsettles (%s-%s\d+)" % (p, kq))
 
         # Per kind letter: counter of each canonical status, project words, and written -> canonical maps.

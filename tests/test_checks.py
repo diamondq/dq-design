@@ -716,8 +716,11 @@ class Checks(unittest.TestCase):
         self.assertGreaterEqual(os.path.getmtime(copy), before)
         ports = "design/platform/example/research/PX-R1-ports.md"
         os.remove(os.path.join(root, ports))
-        self.assertEqual(build(), (0, written - 1, 1))
+        # The design.md copy names the path, so removing the file rewrites it: the path is no longer a link.
+        self.assertEqual(build(), (1, written - 2, 1))
         self.assertFalse(os.path.exists(os.path.join(root, "..", "c.files", *ports.split("/")) + ".html"))
+        with open(copy, encoding="utf-8") as fh:
+            self.assertNotIn("PX-R1-ports.md.html", fh.read())
 
     def test_copy_links_defined_ids(self):
         """OV-D22: rendered copies turn defined ids in prose and inline code into relative links to their definitions,
@@ -735,7 +738,9 @@ class Checks(unittest.TestCase):
         text = (
             "# Example\n\n"
             "- **PX-D1** *(approved 2026-12-01)* Settles PX-Q1, built by `PX-I1`, asked in P-C1; not PX-D99.\n"
-            "- **PX-Q1** *(settled by PX-D1)* Also see `PX-R1` and `see PX-D1, PX-I1`.\n\n"
+            "- **PX-Q1** *(settled by PX-D1)* Also see `PX-R1` and `see PX-D1, PX-I1`.\n"
+            "- **PX-R1** *(done: research/PX-R1-ports.md)* The findings path opens its copy.\n\n"
+            "A path naming no docs file research/PX-R1-nope.md stays text.\n\n"
             "Existing link [PX-D1](../other/design.md) stays one link.\n\n"
             "```\nPX-D1 and P-C1 in a fence\n```\n\n"
             "    PX-D1 in an indented block\n"
@@ -744,6 +749,7 @@ class Checks(unittest.TestCase):
             text, "design/platform/example/design.md", "design", "../../../../repo/design/platform/example",
             g.copy_def_re, g.copy_item_head_re,
             defined, g.id_link_re, g.change_id_re,
+            {"design/platform/example/research/PX-R1-ports.md"},
         )
         # Own definition is not linked; references in prose and inline code are.
         self.assertIn('<li id="PX-D1"><strong>PX-D1</strong>', out)
@@ -752,6 +758,14 @@ class Checks(unittest.TestCase):
         self.assertIn('<a href="../../changes/C1.md.html">P-C1</a>', out)
         self.assertIn('<code><a href="#PX-R1">PX-R1</a></code>', out)
         self.assertIn('<code>see <a href="#PX-D1">PX-D1</a>, <a href="implementation.md.html#PX-I1">PX-I1</a></code>', out)
+        # OV-D22: the id at the start of a file name is not a citation of that id; OV-D23: the path itself links.
+        self.assertIn('<li id="PX-R1"><strong>PX-R1</strong>', out)
+        self.assertIn('<a href="research/PX-R1-ports.md.html">research/PX-R1-ports.md</a>', out)
+        self.assertIn("research/PX-R1-nope.md stays text", out)
+        self.assertNotIn("PX-R1-nope.md.html", out)
+        self.assertNotIn('href="#PX-R1">PX-R1</a>-ports', out)
+        self.assertIsNone(g.id_link_re.search("research/PX-R1-ports.md"))
+        self.assertIsNotNone(g.id_link_re.search("see PX-R1, then"))
         # Undefined id, existing link, fenced code block and indented code block stay unlinked.
         self.assertIn("not PX-D99.", out)
         self.assertNotIn('href="#PX-D99"', out)

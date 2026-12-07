@@ -15,6 +15,10 @@ minor version and is off by default.
   the id). Both name the topic's id and the file path. **On by default**, like `[checks] changes`: only a project whose
   research topic is already tagged `done` with a findings file can see them, and such a project must rename its old
   slug-only files or baseline the findings. No other kind or subject changed.
+- In a rendered copy of a docs file, a relative path of a Markdown file that exists in the docs folder is now a link to
+  that file's copy, in prose and inline code (`OV-D23`). The `done:` tag `research/CS-R1-tessl.md` opens the
+  copy of the findings file, and the `CS-R1` inside the name stays text; an id cited on its own is still linked. The
+  copy's stamp tracks whether each path it names exists. No finding kind or subject changed.
 - In the rendered HTML copies of the docs Markdown files (`design-overview.files/`), every defined id of a decision,
   question, research topic, implementation item or change in prose and inline code is now a link to its definition
   (`#<id>` in its copy, or the change's copy), except on its own definition, inside an existing link, or in a code
