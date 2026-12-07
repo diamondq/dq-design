@@ -1,0 +1,163 @@
+# Copyright 2026 DiamondQ Consulting Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""Compiled regexes, status tables and paths built from a project's Config (TR-D17).
+
+Replaces the module-level mutable globals previously configured separately in build_overview.py and impl_checks.py.
+Every parser, check and renderer takes a Grammar instance instead of reading module globals.
+"""
+import os
+import re
+from collections import OrderedDict
+
+from . import config
+
+TEST_LEAD = "test_"  # what the default test-name rule allows before the id (CS-D8)
+
+
+class Grammar:
+    """Project root, effective Config, compiled doc/check regexes and canonical status maps."""
+
+    def __init__(self, cfg=None, repo=None):
+        cfg = cfg or config.default_config()
+        self.cfg = cfg
+        if repo is not None:
+            self.repo = os.path.abspath(repo)
+            self.docs = os.path.join(self.repo, *cfg.docs.split("/"))
+            self.name = cfg.name or os.path.basename(self.repo) or self.repo
+        else:
+            self.repo = None
+            self.docs = None
+            self.name = cfg.name
+
+        kd, kq, kr, ki = (cfg.letter(k) for k in config.KINDS)
+        self.kd, self.kq, self.kr, self.ki = kd, kq, kr, ki
+        self.md, self.mq, self.mi = "-" + kd, "-" + kq, "-" + ki  # "PC-D5" has "-D"
+
+        p = cfg.prefix
+        every = kd + kq + kr + ki
+
+        # Files directly in docs/ not read as items: configured ones, README, and generated Markdown output.
+        top = set(cfg.top_level_ignore) | {cfg.readme}
+        if self.docs:
+            md = os.path.relpath(os.path.join(self.repo, *cfg.markdown.split("/")), self.docs).replace("\\", "/")
+            if not md.startswith(".."):
+                top.add(md)
+        self.top_level = top
+
+        # Overview / design doc grammar
+        self.row_re = re.compile(r"^\|\s*`(%s)-`\s*\|\s*(.*?)\s*\|\s*`([^`]+)`\s*\|" % p)
+        self.item_re = re.compile(r"^\s*-\s+\*\*(%s)-([%s%s%s])(\d+)\*\*\s*(.*)$" % (p, kd, kq, kr))
+        self.summary_re = re.compile(
+            r"^Summary:\s+(%s)-%s(\d+)\s+Status:\s+(%s)\s+" % (p, ki, config.alt(cfg.status_words("implementation"))) +
+            r"Blocked By:\s*(.*?)\s*Desc:\s*(.*)$"
+        )
+        self.tag_re = re.compile(r"^\*\((%s)\b([^)]*)\)\*" % config.alt(
+            w for k in ("decision", "question", "research") for w in cfg.status_words(k)))
+        self.id_any = re.compile(r"%s-[%s%s%s]\d+" % (p, kd, kq, kr))
+        self.copy_def_re = re.compile(r"^\*\*(%s)\*\*" % self.id_any.pattern)
+        self.copy_item_head_re = re.compile(r"^((?:%s)-%s\d+)\b" % (p, ki))
+        self.change_id_pat = r"%s-%s\d+" % (re.escape(cfg.project_prefix), cfg.letter("change"))
+        self.change_id_re = re.compile(self.change_id_pat)
+        self.id_link_re = re.compile(r"\b(?:(?:%s)-[%s%s%s%s]\d+|%s)\b" % (p, kd, kq, kr, ki, self.change_id_pat))
+        self.settles_re = re.compile(r"\bsettles (%s-%s\d+)" % (p, kq))
+
+        # Per kind letter: counter of each canonical status, project words, and written -> canonical maps.
+        self.tags_map, self.status_words, self.tag_canon = {}, {}, {}
+        for kind, letter in (("decision", kd), ("question", kq), ("research", kr)):
+            self.tags_map[letter] = {config.CANON_WORD[kind][role]: config.COUNTERS[kind][role]
+                                     for role in cfg.data["status"][kind].values()}
+            self.status_words[letter] = cfg.status_words(kind)
+            self.tag_canon[letter] = cfg.status_canon(kind)
+        self.item_canon = cfg.status_canon("implementation")
+        self.decision_canon = cfg.status_canon("decision")
+        self.change_canon = cfg.status_canon("change")
+        self.kind_name = {kd: "decision", kq: "question", kr: "research item"}
+
+        # Cross-file, implementation, change, manual, source and approval-guard regexes
+        self.id_re = re.compile(r"\b(%s)-([%s])(\d+)\b" % (p, every))
+        self.range_re = re.compile(
+            r"\b(%s)-([%s])(\d+)\W{0,3}(?:\bto\b|\.\.)\W{0,3}(?:(%s)-([%s]))?(\d+)\b" % (p, every, p, every))
+        self.cov_row_re = re.compile(r"^\|\s*`(%s-%s\d+)`\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|?\s*$" % (p, kd))
+        self.def_re = re.compile(r"^\s*-\s+\*\*(%s-[%s%s%s]\d+)\*\*" % (p, kd, kq, kr))
+        self.decision_fn_re = re.compile(
+            cfg.test_name or r"^(?:%s)?(?P<prefix>%s)_%s(?P<number>\d+)_" % (TEST_LEAD, config.lower_regex(p), kd.lower()))
+        self.test_prefix_re = re.compile(r"`?(\w+)\*")
+        self.guard_item_re = re.compile(r"^\s*-\s+\*\*(%s-%s\d+)\*\*\s*(.*)$" % (p, kd))
+        self.guard_tag_re = re.compile(r"^\*\((%s)([^)]*)\)\*\s*" % config.alt(cfg.status_words("decision")))
+        self.item_head_re = re.compile(r"^### (%s-%s\d+)\b" % (p, ki))
+        self.manual_id_re = re.compile(r"%s-[%s%s]\d+" % (p, kd, ki))
+        self.manual_path_re = re.compile(re.escape(cfg.manual_folder) + r"/[^\s),;]+")
+        self.manual_covers_re = re.compile(r"<!--\s*%s:\s*(.*?)-->" % re.escape(cfg.covers_keyword), re.S)
+        self.prefix_re = re.compile(r"\b%s\b" % p)
+
+        self.change_re = re.compile(r"\b%s\b" % self.change_id_pat)
+        self.change_head_re = re.compile(r"^#\s+(%s)\b\s*(.*)$" % self.change_id_pat)
+        self.change_summary_re = re.compile(
+            r"^Summary:\s+(%s)\s+Status:\s+(%s)\b(.*?)\s+Scope:\s*(\S*)\s+Desc:\s*(.*)$"
+            % (self.change_id_pat, config.alt(cfg.status_words("change"))))
+
+        self.source_ext = tuple(cfg.evidence_ext)
+        ignored = "".join("|(^|/)%s/" % re.escape(d) for d in cfg.evidence_ignore_dirs)
+        self.not_a_path = re.compile(r"[*<>()=:;$@|\[\]\\]|^-|^/|^\.\w+$|://|\s" + ignored)
+
+        # Ratchet / baseline subjects
+        pl, dl = config.lower_regex(p), kd.lower()
+        self.subject_re = re.compile(
+            r"\b%s-[%s%s%s%s]\d*\b" % (p, kd, kq, kr, ki) +
+            r"|\b%s-%s\d*\b" % (re.escape(cfg.project_prefix), cfg.letter("change")) +
+            r"|\b%s_%s\d+_\w+" % (pl, dl) +
+            r"|[\w.{},/\\-]*[\w}]\.(?:md|rs|py|wit|txt|json|toml|yml|yaml)\b")
+        self.location_re = re.compile(
+            r"\s*\([\w./\-]+\.\w+:\d+\)" + "".join(r"|(?<=%s):\d+" % re.escape(e) for e in cfg.evidence_ext))
+        self.subject_extra = {"layer-direction": re.compile(r"\b%s\b" % p)}
+
+    def rel(self, path):
+        return os.path.relpath(path, self.repo).replace("\\", "/")
+
+    def expand(self, text):
+        """The ids a text names, in order and without repeats; a range ('PC-I9 to PC-I17') stands for every id in it."""
+        ids = []
+
+        def rng(m):
+            if m.group(4) and (m.group(4), m.group(5)) != (m.group(1), m.group(2)):
+                return m.group(0)
+            lo, hi = int(m.group(3)), int(m.group(6))
+            if not lo <= hi < lo + 300:
+                return m.group(0)
+            ids.extend("%s-%s%d" % (m.group(1), m.group(2), n) for n in range(lo, hi + 1))
+            return " "
+
+        rest = self.range_re.sub(rng, text)
+        ids.extend("%s-%s%s" % m.groups() for m in self.id_re.finditer(rest))
+        return list(OrderedDict.fromkeys(ids))
+
+    def expand_refs(self, text):
+        """The ids a tag names; 'KC-D26 to KC-D33' stands for every decision from the first to the last."""
+        refs = []
+        m = re.search(r"(%s)-%s(\d+) to \1-%s(\d+)" % (self.cfg.prefix, self.kd, self.kd), text)
+        if m:
+            refs += ["%s-%s%d" % (m.group(1), self.kd, n) for n in range(int(m.group(2)), int(m.group(3)) + 1)]
+            text = text.replace(m.group(0), "")
+        return refs + self.id_any.findall(text)
+
+
+_DEFAULT_GRAMMAR = None
+
+
+def default_grammar():
+    """A cached Grammar built from the default Config, for callers without a project root."""
+    global _DEFAULT_GRAMMAR
+    if _DEFAULT_GRAMMAR is None:
+        _DEFAULT_GRAMMAR = Grammar(config.default_config())
+    return _DEFAULT_GRAMMAR

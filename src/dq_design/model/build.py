@@ -1,0 +1,303 @@
+# Copyright 2026 DiamondQ Consulting Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""Assembling the in-memory design model: counters, rollups, blocker ranking and subsystem build order."""
+import glob
+import os
+import sys
+from collections import OrderedDict
+
+from .. import config, git
+from .docs import check_references, classify_items, parse_changes, parse_diagram, parse_readme
+from .impl import classify_impl, parse_impl
+
+# The counters of one subsystem (and so of a layer and of the root, by addition).
+FIELDS = [
+    "c_open", "c_accepted", "c_done", "c_deferred", "c_rejected", "c_folded",
+    "r_done", "r_todo", "r_deferred",
+    "q_settled", "q_open", "q_deferred",
+    "d_approved", "d_proposed", "d_deferred", "d_superseded",
+    "i_done", "i_active", "i_todo", "i_blocked", "i_dropped",
+]
+# The counter of each change status (by the default word of its role).
+CHANGE_FIELD = {config.CANON_WORD["change"][role]: field for role, field in config.COUNTERS["change"].items()}
+# The fields counted for the scope of a row, where it differs from the row's total (see own counts in build()).
+CHANGE_FIELDS = [f for f in FIELDS if f.startswith("c_")]
+# What a blocker is waiting on a person for (as opposed to a subsystem or another item).
+WAITING_KINDS = ("open question", "proposed decision", "research todo")
+# The changes listed below the overview's table (the closed ones are only counted, the deferred ones have a page of
+# their own: OV-D14, OV-D15).
+LIVE_CHANGE = ("open", "accepted")
+# The kinds that can be deferred, each with a page of its own (OV-D15): (counter, page name, what one item is called).
+DEFERRED_PAGES = [
+    ("c_deferred", "changes", "change"),
+    ("q_deferred", "questions", "question"),
+    ("r_deferred", "research", "research topic"),
+    ("d_deferred", "decisions", "decision"),
+]
+
+
+def zero():
+    return OrderedDict((f, 0) for f in FIELDS)
+
+
+def add(into, other):
+    for f in FIELDS:
+        into[f] += other[f]
+
+
+def percent(c):
+    """Implemented = done / (done + active + todo + blocked); None when nothing is planned."""
+    planned = sum(c[f] for f in ("i_done", "i_active", "i_todo", "i_blocked"))
+    return None if planned == 0 else 100.0 * c["i_done"] / planned
+
+
+def attach_counts(node, layer_totals, counts):
+    """Gives every box of the diagram its counters (`c`) and its completion (`pct`, None without items)."""
+    c = zero()
+    if "children" in node:
+        for ch in node["children"]:
+            attach_counts(ch, layer_totals, counts)
+        if node["id"] in layer_totals:
+            add(c, layer_totals[node["id"]])
+        else:
+            if node["id"] in counts:
+                add(c, counts[node["id"]])
+            for ch in node["children"]:
+                add(c, ch["c"])
+    elif node["id"] in counts:
+        add(c, counts[node["id"]])
+    node["c"] = c
+    node["pct"] = percent(c)
+
+
+def blocker_kind(ident, prefixes, tags, impl_status):
+    """What a name in a Blocked By list is: a question, a decision, a research topic, an item or a subsystem."""
+    t = tags.get(ident)
+    if t:
+        return {"open": "open question", "open proposed by": "open question", "proposed": "proposed decision",
+                "todo": "research todo"}.get(t["word"], "already " + t["word"])
+    if ident in impl_status:
+        return "item (%s)" % impl_status[ident]
+    if ident in prefixes:
+        return "subsystem"
+    return "other"
+
+
+def rank_blockers(blocked, prefixes, tags, impl_status):
+    """Everything named in a Blocked By list, with the items it holds up, most items first."""
+    by = OrderedDict()
+    for b in blocked:
+        for ref in b["blocked_by"]:
+            by.setdefault(ref, []).append(b["id"])
+    out = []
+    for ref, items in by.items():
+        kind = blocker_kind(ref, prefixes, tags, impl_status)
+        t = tags.get(ref)
+        out.append({"id": ref, "kind": kind, "waiting": kind in WAITING_KINDS, "items": items,
+                    "where": t["where"] if t else None})
+    out.sort(key=lambda x: (-len(x["items"]), x["id"]))
+    return out
+
+
+def build_order(layers, grammar):
+    """The build order of the subsystems, derived from the items' 'Depends on items' (nothing is written by hand).
+
+    Returns a list of steps, lowest first. A step is {"members": [prefixes], "needs": {prefix: [prefixes it builds on]},
+    "done": n, "total": n}. Subsystems that depend on each other (a cycle) share a step and are built together behind
+    their seams; a step comes after every step its members depend on. Only subsystems with an implementation.md count."""
+    subs = OrderedDict((s["prefix"], s) for l in layers for s in l["subsystems"])
+    edges, counts = {}, {}
+    for p, s in subs.items():
+        if not s["impl"]:
+            continue
+        items = parse_impl(os.path.join(grammar.repo, s["impl"]), grammar)["items"]
+        counts[p] = (sum(1 for i in items if i["status"] == "done"), len(items))
+        edges[p] = {d.split("-")[0] for i in items for d in i["depends"]}
+    for p in edges:
+        edges[p] = {q for q in edges[p] if q != p and q in edges}
+    # Tarjan's strongly connected components.
+    index, low, stack, on, comps, n = {}, {}, [], set(), [], [0]
+
+    def visit(v):
+        index[v] = low[v] = n[0]
+        n[0] += 1
+        stack.append(v)
+        on.add(v)
+        for w in sorted(edges[v]):
+            if w not in index:
+                visit(w)
+                low[v] = min(low[v], low[w])
+            elif w in on:
+                low[v] = min(low[v], index[w])
+        if low[v] == index[v]:
+            comp = []
+            while True:
+                w = stack.pop()
+                on.discard(w)
+                comp.append(w)
+                if w == v:
+                    break
+            comps.append(sorted(comp))
+
+    for v in edges:
+        if v not in index:
+            visit(v)
+    where = {m: k for k, c in enumerate(comps) for m in c}
+    level = {}
+
+    def depth(k):
+        if k not in level:
+            below = {where[w] for m in comps[k] for w in edges[m]} - {k}
+            level[k] = 1 + max((depth(j) for j in below), default=-1)
+        return level[k]
+
+    steps = {}
+    for k in range(len(comps)):
+        steps.setdefault(depth(k), []).extend(comps[k:k + 1])
+    out = []
+    for lv in sorted(steps):
+        for comp in sorted(steps[lv]):
+            needs = {m: sorted(w for w in edges[m] if w not in comp) for m in comp}
+            out.append({"level": lv + 1, "members": comp, "needs": needs,
+                        "done": sum(counts[m][0] for m in comp), "total": sum(counts[m][1] for m in comp)})
+    return out
+
+
+def build(grammar):
+    """Reads the design tree described by `grammar` and returns the complete in-memory model."""
+    problems = []
+    tags = {}         # item id -> its parsed status tag, for the reference checks
+    impl_status = {}  # implementation item id -> its status
+
+    def warn(msg):
+        problems.append(msg)
+        print("warning: " + msg, file=sys.stderr)
+
+    layers = parse_readme(grammar)
+    counts = {}
+    for layer in layers:
+        for s in layer["subsystems"]:
+            counts[s["prefix"]] = zero()
+    seen_design, seen_impl = {}, {}
+    waiting, files, deferred = {}, {}, {}
+    blocked = []
+    # Items live in design.md and in the subsystem's other files (process.md, wasm.md, ...), so read
+    # every markdown file once and attribute each item by its prefix. implementation.md holds only
+    # Summary lines, and the files at the top of docs/ only describe the rules.
+    for path in sorted(glob.glob(os.path.join(grammar.docs, "**", "*.md"), recursive=True)):
+        r = os.path.relpath(path, grammar.docs).replace("\\", "/")
+        if r in grammar.top_level or os.path.basename(path) == grammar.cfg.implementation_file:
+            continue
+        classify_items(path, counts, seen_design, waiting, files,
+                       history="/%s/" % grammar.cfg.history_dir in "/" + r,
+                       grammar=grammar, tags=tags, warn=warn, deferred=deferred)
+    blame = {}
+    for layer in layers:
+        for s in layer["subsystems"]:
+            folder = os.path.join(grammar.repo, s["folder"])
+            design = os.path.join(folder, grammar.cfg.design_file)
+            impl = os.path.join(folder, grammar.cfg.implementation_file)
+            s["design"] = grammar.rel(design) if os.path.exists(design) else None
+            s["impl"] = grammar.rel(impl) if os.path.exists(impl) else None
+            if not s["design"]:
+                warn("%s: no %s in %s" % (s["prefix"], grammar.cfg.design_file, s["folder"]))
+            if s["impl"]:
+                classify_impl(impl, counts, seen_impl, blocked, grammar, impl_status, warn)
+            # The stale signal: when the subsystem last changed, and the oldest thing waiting on a
+            # person (by the commit that last touched the line that names it).
+            own = sorted(files.get(s["prefix"], set()) | {p for p in (s["design"], s["impl"]) if p})
+            s["files"] = own
+            s["stale"] = {"last": git.last_change(grammar.repo, own), "oldest": None}
+            dated = []
+            s["waiting"] = waiting.get(s["prefix"], [])
+            s["deferred"] = deferred.get(s["prefix"], [])
+            for w in s["waiting"]:
+                path, n = w["path"], w["line"]
+                if path not in blame:
+                    blame[path] = git.blame_times(grammar.repo, path)
+                if n <= len(blame[path]):
+                    dated.append((blame[path][n - 1], w["ident"]))
+            if dated:
+                s["stale"]["oldest"] = min(dated)
+    check_references(set(seen_design), tags, warn)
+    # Changes are counted at their scope: the project (the root row), a layer or a subsystem. A row's total holds its
+    # own changes and those of the rows under it; `own` holds only its own.
+    changes = parse_changes(grammar)
+    root_own = zero()
+    layer_own = {l["letter"]: zero() for l in layers}
+    seen_change = {}
+    for c in changes:
+        for line in c["unreadable"]:
+            warn("%s: unreadable Summary line: %s" % (c["file"], line[:80]))
+        if c["id"] is None:
+            continue
+        if c["id"] in seen_change:
+            warn("%s is defined twice (%s and %s)" % (c["id"], seen_change[c["id"]], c["file"]))
+            c["duplicate"] = True
+            continue
+        seen_change[c["id"]] = c["file"]
+        if c["status"] is None:
+            continue
+        into = root_own if c["scope"] == "project" else layer_own.get(c["scope"]) or counts.get(c["scope"])
+        if into is not None:
+            into[CHANGE_FIELD[c["status"]]] += 1
+    root = zero()
+    add(root, root_own)
+    root_stale = {"last": None, "oldest": None}
+    for layer in layers:
+        layer["total"] = zero()
+        layer["own"] = layer_own[layer["letter"]]
+        add(layer["total"], layer["own"])
+        layer["stale"] = {"last": None, "oldest": None}
+        for s in layer["subsystems"]:
+            s["c"] = counts[s["prefix"]]
+            s["blocked"] = [b for b in blocked if b["prefix"] == s["prefix"]]
+            add(layer["total"], s["c"])
+            for t in (layer["stale"], root_stale):
+                if s["stale"]["last"] and (t["last"] is None or s["stale"]["last"] > t["last"]):
+                    t["last"] = s["stale"]["last"]
+                if s["stale"]["oldest"] and (t["oldest"] is None or s["stale"]["oldest"] < t["oldest"]):
+                    t["oldest"] = s["stale"]["oldest"]
+        add(root, layer["total"])
+    diagram = parse_diagram(grammar)
+    layer_totals = {l["letter"]: l["total"] for l in layers}
+    for g in diagram["groups"]:
+        attach_counts(g, layer_totals, counts)
+    blockers = rank_blockers(blocked, set(counts), tags, impl_status)
+    change_files_list, changes = changes, [c for c in changes if c["id"] and not c.get("duplicate")]
+    for c in changes:
+        c["refs"] = grammar.expand_refs(c["detail"]) if c["status"] == "deferred" else []  # "until XX-Qn" (OV-D15)
+    for layer in layers:
+        layer["changes"] = [c for c in changes if c["scope"] == layer["letter"]]
+        for s in layer["subsystems"]:
+            s["changes"] = [c for c in changes if c["scope"] == s["prefix"]]
+    defined = {**seen_design, **seen_impl, **seen_change}  # id -> the file that defines it (OV-D11)
+    order = build_order(layers, grammar)
+    return {
+        "layers": layers,
+        "root": root,
+        "root_own": root_own,
+        "root_stale": root_stale,
+        "blocked": blocked,
+        "blockers": blockers,
+        "diagram": diagram,
+        "seen": seen_design,
+        "tags": tags,
+        "impl_status": impl_status,
+        "problems": problems,
+        "changes": changes,
+        "change_files": change_files_list,
+        "defined": defined,
+        "order": order,
+    }

@@ -1,0 +1,460 @@
+# Copyright 2026 DiamondQ Consulting Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""HTML overview page, deferred-item pages and heat map rendering."""
+import html
+import json
+import os
+import time
+import urllib.parse
+import urllib.request
+from collections import OrderedDict
+
+from ..model.build import DEFERRED_PAGES, LIVE_CHANGE, blocker_kind, percent
+from . import COLUMNS, LABEL_MEANS, N_COLS, copies, days_ago, heat_color, own_text, pct_text
+
+# Which fields get a colour when non-zero (a zero cell is never highlighted). The three that wait on
+# a person get a light yellow background; a blocked implementation item gets red text.
+ATTENTION = {"c_open": "hl", "q_open": "hl", "d_proposed": "hl", "r_todo": "hl", "i_blocked": "bad"}
+
+CSS = """
+body{font:14px/1.45 system-ui,sans-serif;margin:1.5rem 0;padding:0 1rem;color:#1b1f24}
+h1{margin:.2rem 0}h2{margin:2rem 0 .4rem;font-size:1.1rem}.sub{color:#59636e;margin-bottom:1.2rem}
+.leg,h2+.mute,table.rank{max-width:78rem}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:.25rem .35rem;border-bottom:1px solid #e3e6ea;text-align:right;white-space:nowrap}
+th{font-weight:600;background:#f6f8fa;position:sticky;top:0}
+td:first-child,th:first-child,td.name,th.name{text-align:left}
+td.name{white-space:normal;min-width:11rem}
+th.grp{text-align:center;border-left:2px solid #8c959f;border-bottom:3px solid #8c959f}
+th.grp.g1{background:#dbe7f5;border-bottom-color:#4a7bb5}
+th.grp.g2{background:#e0f0e3;border-bottom-color:#4a9a5c}
+th.grp.g3{background:#f6ead6;border-bottom-color:#b9822f}
+th.grp.g4{background:#ece0f3;border-bottom-color:#8a5aa8}
+th.grp.g5{background:#f3e3e3;border-bottom-color:#a85a5a}
+.own{color:#59636e;font-weight:400}
+th .short{display:none}#overview.narrow th .full{display:none}#overview.narrow th .short{display:inline}
+#overview.narrow th[title]{cursor:help}
+td.g,th.g{border-left:2px solid #8c959f}
+td.c,th.c{text-align:center}tr.root td{font-weight:700;background:#eef2f6;border-top:2px solid #59636e}
+tr.layer td{font-weight:600;background:#f6f8fa}
+tr.sub td.name{padding-left:1.8rem;font-weight:400}
+.z{color:#b8bec6}.bad{color:#cf222e;font-weight:600}.mute{color:#59636e}
+tr td.hl{background:#fff8c5;color:#7d4e00;font-weight:600}
+.stale{color:#9a6700;font-weight:600}
+.ok{color:#1a7f37}
+.bar{display:inline-block;width:4rem;height:.55rem;background:#e3e6ea;border-radius:3px;vertical-align:middle;overflow:hidden}
+.bar i{display:block;height:100%;background:#2da44e}
+.pct{display:inline-block;width:2.6rem;text-align:right;color:#59636e}
+code{color:#59636e;font-size:12px}a{color:#0969da;text-decoration:none}a:hover{text-decoration:underline}
+tr.notstarted td.name a{opacity:.8}
+.leg{margin-top:1rem;color:#59636e;font-size:13px}
+label.tog{color:#0969da;text-decoration:underline dotted;cursor:pointer}
+tr.detail{display:none}tr.detail:has(input.tog:checked){display:table-row}
+@media (scripting:none){a.pg{pointer-events:none;color:inherit;text-decoration:none}}
+@media (scripting:none) and (max-width:1000px){#overview th .full{display:none}#overview th .short{display:inline}}
+tr.detail td{text-align:left;white-space:normal;background:#fff5f5;padding:.4rem 1.8rem}
+tr.detail ul{margin:0;padding-left:1.2rem}
+table.rank td.l,table.rank th.l{text-align:left;white-space:normal}
+.hm .grp{border:1px solid #8c959f;border-radius:6px;padding:.4rem .5rem;margin:.4rem 0}
+.hm .grp>.t{font-weight:600;margin-bottom:.3rem}
+.hm .kids{display:flex;flex-wrap:wrap;gap:.4rem}
+.hm .node{border:1px solid #8c959f;border-radius:4px;padding:.3rem .6rem;min-width:7.5rem}
+.hm .node span,.hm .t span{color:#1b1f24;opacity:.75;font-weight:400}
+.key{display:inline-block;width:1rem;height:.8rem;vertical-align:middle;border:1px solid #8c959f}
+"""
+
+# A deferred page reloads itself every 15 seconds by a script, so a viewer that runs no scripts leaves it alone (OV-D19).
+RELOAD_JS = "<script>setTimeout(function(){location.reload();},15000);</script>"
+
+
+def cell(field, value, first, toggle=None, own=None, href=None):
+    cls = ["c", "g"] if first else ["c"]
+    if value == 0:
+        cls.append("z")
+        return '<td class="%s">&middot;</td>' % " ".join(cls)
+    if field in ATTENTION:
+        cls.append(ATTENTION[field])
+    extra = own_text(field, own)
+    if extra:
+        extra = '<span class="own" title="scoped to this row itself">%s</span>' % extra
+    if toggle and field in toggle:
+        # `toggle` maps a field to the id of the detail row its number opens; the number is a label for the checkbox
+        # in that row, which CSS alone turns into showing it (OV-D19).
+        return '<td class="%s"><label class="tog" for="cb-%s" title="show the items">%d</label>%s</td>' % (
+            " ".join(cls), toggle[field], value, extra)
+    if href and field in href:  # `href` maps a field to the page its number opens (OV-D15), in a new tab (OV-D8),
+        # shown as plain text when the page runs no scripts (OV-D21)
+        return ('<td class="%s"><a class="pg" href="%s" target="_blank" rel="noopener" title="list them">%d</a>%s</td>'
+                % (" ".join(cls), html.escape(href[field]), value, extra))
+    return '<td class="%s">%d%s</td>' % (" ".join(cls), value, extra)
+
+
+def progress(c):
+    pct = percent(c)
+    if pct is None:
+        return '<td class="g z">no items</td>'
+    return ('<td class="g"><span class="pct">%.0f%%</span> <span class="bar"><i style="width:%.1f%%"></i></span></td>'
+            % (pct, pct))
+
+
+def stale_cells(stale, stale_days):
+    """Two cells: when the subsystem last changed, and the oldest item still waiting on a person."""
+    if stale["last"] is None:
+        last = '<td class="z">uncommitted</td>'
+    else:
+        age = days_ago(stale["last"])
+        last = '<td class="%s">%s <span class="mute">(%dd)</span></td>' % (
+            "stale" if age > stale_days else "",
+            time.strftime("%Y-%m-%d", time.localtime(stale["last"])), age)
+    if stale["oldest"] is None:
+        oldest = '<td class="z">&middot;</td>'
+    else:
+        age = days_ago(stale["oldest"][0])
+        oldest = '<td class="%s">%s <span class="mute">%dd</span></td>' % (
+            "stale" if age > stale_days else "", html.escape(stale["oldest"][1]), age)
+    return last + oldest
+
+
+def row(cls, label_html, prefix_html, c, stale, stale_days, toggle=None, own=None, href=None):
+    out = ['<tr class="%s"><td class="name">%s</td><td>%s</td>' % (cls, label_html, prefix_html)]
+    for _, fields in COLUMNS:
+        for i, (f, _) in enumerate(fields):
+            out.append(cell(f, c[f], i == 0, toggle, own, href))
+    out.append(progress(c))
+    out.append(stale_cells(stale, stale_days))
+    out.append("</tr>")
+    return "".join(out)
+
+
+def copies_dir(out_path):
+    """The folder of the HTML copies of the docs, next to the page: `design-overview.files/` (OV-D11)."""
+    return os.path.splitext(os.path.abspath(out_path))[0] + ".files"
+
+
+def deferred_path(out_path, name):
+    """The page of one kind's deferred items, next to the page: `design-overview-deferred-questions.html` (OV-D15)."""
+    base, ext = os.path.splitext(os.path.abspath(out_path))
+    return "%s-deferred-%s%s" % (base, name, ext or ".html")
+
+
+def ref_status(ref, model):
+    """What a deferred item waits on is now: 'open', 'settled by XX-Dn', 'done', ... (OV-D15)."""
+    t = model["tags"].get(ref)
+    if t:
+        return (t["word"] + " " + ", ".join(t["refs"])).strip()
+    if ref in model["impl_status"]:
+        return model["impl_status"][ref]
+    c = next((c for c in model["changes"] if c["id"] == ref), None)
+    return (c["status"] or "no status") if c else "not defined"
+
+
+def deferred_entry(ident_html, body_html, refs, model, ids, li_id=None):
+    """One deferred item, in a page or a subsystem's list: its id, its text and what reopens it, with that status."""
+    until = ""
+    if refs:
+        until = ' <span class="mute">until</span> ' + ", ".join(
+            '%s <span class="mute">(%s)</span>' % (ids(r), ids(ref_status(r, model))) for r in refs)
+    return '<li%s><code>%s</code> %s%s</li>' % (' id="%s"' % html.escape(li_id) if li_id else "", ident_html,
+                                                 body_html, until)
+
+
+def deferred_items(field, holder):
+    """The deferred items of one kind that a layer (its own changes) or a subsystem holds."""
+    if field == "c_deferred":
+        return [c for c in holder.get("changes", []) if c["status"] == "deferred"]
+    return [d for d in holder.get("deferred", []) if d["field"] == field]
+
+
+def deferred_body(field, item, files, ids):
+    """The text of a deferred entry: a change's title (a link to its file) and description, another item's text."""
+    if field == "c_deferred":
+        return "%s &mdash; %s" % (link(item["file"], item["title"] or item["id"], files), ids(item["desc"]))
+    return ids(item["text"])
+
+
+def item_id(field, item):
+    return item["id"] if field == "c_deferred" else item["ident"]
+
+
+def copy_href(path, files, anchor=None):
+    """The link from the page to the HTML copy of a docs file (a path relative to the repository), and to an anchor
+    in it. `files` is the name of the copies folder, which sits next to the page."""
+    return "%s/%s.html%s" % (files, urllib.parse.quote(path), "#" + anchor if anchor else "")
+
+
+def link(path, text, files):
+    # OV-D8: a link to another file opens in a new tab, so the overview stays open; OV-D11: it opens the rendered copy.
+    return '<a href="%s" target="_blank" rel="noopener">%s</a>' % (html.escape(copy_href(path, files)),
+                                                                    html.escape(text))
+
+
+def ids_html(text, defined, files, grammar):
+    """`text` escaped, with every defined id in it a link to its definition in the HTML copy of its file, opening in
+    a new tab (OV-D8, OV-D11). An id nothing defines stays text."""
+    def sub(m):
+        path = defined.get(m.group(0))
+        if path is None:
+            return m.group(0)
+        href = copy_href(path, files, None if grammar.change_id_re.fullmatch(m.group(0)) else m.group(0))
+        return '<a href="%s" target="_blank" rel="noopener">%s</a>' % (html.escape(href), m.group(0))
+    return grammar.id_link_re.sub(sub, html.escape(text))
+
+
+def write_copies(out_path, defined, grammar):
+    """Brings the rendered copies of the docs next to the page up to date (OV-D11, OV-D12, OV-D22; `copies.py`)."""
+    folder = copies_dir(out_path)
+    written, kept, removed = copies.write_copies(
+        grammar.repo, grammar.cfg.docs, folder,
+        grammar.copy_def_re, grammar.copy_item_head_re,
+        defined, grammar.id_link_re, grammar.change_id_re)
+    print("copies in %s: %d written, %d unchanged, %d removed" % (folder, written, kept, removed))
+
+
+def render_deferred(model, out_path, field, name, noun, grammar):
+    """The page of one kind's deferred items (OV-D15): grouped by layer, then subsystem; the changes page starts with
+    the changes scoped to the project. Every entry is anchored by its id; every id links to its definition."""
+    files = urllib.parse.quote(os.path.basename(copies_dir(out_path)))
+
+    def ids(text):
+        return ids_html(text, model["defined"], files, grammar)
+
+    def entries(items):
+        return "<ul>%s</ul>" % "".join(
+            deferred_entry(ids(item_id(field, it)), deferred_body(field, it, files, ids), it["refs"], model, ids,
+                           item_id(field, it)) for it in items)
+    title = "%s: deferred %s" % (html.escape(grammar.name), name)
+    h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8>"
+         "<title>%s</title>" % title, "<style>%s</style><body>" % CSS, "<h1>%s</h1>" % title,
+         '<div class="sub">Every %s that is deferred, from <code>%s/</code>; the &ldquo;later&rdquo; column of the '
+         '<a href="%s">overview</a> counts them.</div>'
+         % (noun, html.escape(grammar.cfg.docs), html.escape(urllib.parse.quote(os.path.basename(out_path))))]
+    total = 0
+    if field == "c_deferred":
+        own = [c for c in model["changes"] if c["scope"] == "project" and c["status"] == "deferred"]
+        if own:
+            total += len(own)
+            h += ['<h2 id="project">Project</h2>', entries(own)]
+    for layer in model["layers"]:
+        part = []
+        own = deferred_items(field, layer)
+        if own:
+            part.append(entries(own))
+        for s in layer["subsystems"]:
+            items = deferred_items(field, s)
+            if items:
+                part += ['<h3 id="sub-%s">%s (<code>%s-</code>)</h3>' % (
+                    html.escape(s["prefix"]), html.escape(s["name"]), html.escape(s["prefix"])), entries(items)]
+        if part:
+            total += len(own) + sum(len(deferred_items(field, s)) for s in layer["subsystems"])
+            h.append('<h2 id="layer-%s">%s: %s</h2>' % (
+                html.escape(layer["letter"]), html.escape(layer["letter"]), html.escape(layer["name"])))
+            h += part
+    if not total:
+        h.append('<div class="mute">No %s is deferred.</div>' % noun)
+    h.append(RELOAD_JS)
+    return "\n".join(h)
+
+
+def heat_html(node):
+    blocked = node["c"]["i_blocked"]
+    extra = ' &middot; <span class="bad">%d blocked</span>' % blocked if blocked else ""
+    style = 'style="background:%s"' % heat_color(node["pct"])
+    if "children" not in node:
+        return '<div class="node" %s><b>%s</b><br><span>%s%s</span></div>' % (
+            style, html.escape(node["label"]), pct_text(node), extra)
+    kids = "".join(heat_html(ch) for ch in node["children"])
+    return '<div class="grp" %s><div class="t">%s <span>%s%s</span></div><div class="kids">%s</div></div>' % (
+        style, html.escape(node["label"]), pct_text(node), extra, kids)
+
+
+def edge_text(e):
+    arrow = "&harr;" if e["mutual"] else "&rarr;"
+    return "%s %s %s%s" % (e["from"], arrow, e["to"], " (%s)" % html.escape(e["label"]) if e["label"] else "")
+
+
+def tool_origin():
+    """Which dq-design made the page: 'dq-design v0.1.0' for a pinned tag or release, 'dq-design 0.1.0 (editable,
+    C:/path)' for an editable install, 'dq-design 0.1.0 (git <commit>)' for an untagged git install, and the source folder
+    when it runs from a checkout that is not installed."""
+    from importlib import metadata
+    try:
+        dist = metadata.distribution("dq-design")
+        direct = json.loads(dist.read_text("direct_url.json") or "{}")
+    except (metadata.PackageNotFoundError, ValueError):
+        pkg_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        return "dq-design (from %s)" % pkg_dir.replace("\\", "/")
+    version = dist.version
+    if direct.get("dir_info", {}).get("editable"):
+        url = direct.get("url", "")
+        path = urllib.request.url2pathname(urllib.parse.urlsplit(url).path) if url.startswith("file:") else url
+        return "dq-design %s (editable, %s)" % (version, path.replace("\\", "/"))
+    vcs = direct.get("vcs_info")
+    if vcs:
+        ref, commit = vcs.get("requested_revision"), vcs.get("commit_id", "")[:7]
+        return "dq-design %s" % ref if ref else "dq-design %s (git %s)" % (version, commit)
+    return "dq-design %s" % version
+
+
+def rank_table_html(blockers, empty, ids):
+    """`ids` escapes a text and links the ids in it (`ids_html`). No "Defined at" column: a defined blocker links to
+    its definition (OV-D13)."""
+    if not blockers:
+        return '<div class="mute">%s</div>' % html.escape(empty)
+    h = ['<table class="rank"><thead><tr><th class="l">Blocker</th><th class="l">Kind</th><th>Blocks</th>'
+         '<th class="l">Items</th></tr></thead><tbody>']
+    for b in blockers:
+        h.append('<tr><td class="l"><b>%s</b></td><td class="l">%s</td><td>%d</td><td class="l">%s</td></tr>' % (
+            ids(b["id"]), b["kind"], len(b["items"]), ids(", ".join(b["items"]))))
+    h.append("</tbody></table>")
+    return "".join(h)
+
+
+def render_html(model, out_path, stale_days, grammar):
+    layers, prefixes = model["layers"], {s["prefix"] for l in model["layers"] for s in l["subsystems"]}
+    files = urllib.parse.quote(os.path.basename(copies_dir(out_path)))  # the copies folder, next to the page
+
+    def ids(text):
+        return ids_html(text, model["defined"], files, grammar)
+
+    def blocker_label(ref):
+        return "%s (%s)" % (ref, blocker_kind(ref, prefixes, model["tags"], model["impl_status"]))
+
+    # The pages of the deferred items, next to this one (OV-D15).
+    pages = {f: urllib.parse.quote(os.path.basename(deferred_path(out_path, name))) for f, name, _ in DEFERRED_PAGES}
+    h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8>"
+         "<title>%s design overview</title>" % html.escape(grammar.name),
+         "<style>%s</style><body>" % CSS,
+         "<h1>%s design overview</h1>" % html.escape(grammar.name),
+         '<div class="sub">%d layers, %d subsystems. Generated from <code>%s/</code> by '
+         "<code>%s</code> on %s.</div>"
+         % (len(layers), sum(len(l["subsystems"]) for l in layers), html.escape(grammar.cfg.docs),
+            html.escape(tool_origin()),
+            time.strftime("%Y-%m-%d %H:%M %Z")),
+         '<table id="overview"><thead><tr><th class=name rowspan=2>Layer / subsystem</th><th rowspan=2>Prefix</th>']
+    for n, (title, fields) in enumerate(COLUMNS, 1):
+        h.append('<th class="grp g g%d" colspan="%d">%s</th>' % (n, len(fields), title))
+    h.append("<th class=g rowspan=2>Implemented</th><th rowspan=2>Last change</th>"
+             "<th rowspan=2>Oldest waiting</th></tr><tr>")
+    for title, fields in COLUMNS:
+        for i, (f, label) in enumerate(fields):
+            tip = "%s: %s" % (title, label) + (" (%s)" % LABEL_MEANS[label] if label in LABEL_MEANS else "")
+            text = '<span class="full">%s</span><span class="short">%s</span>' % (label, label[0])
+            if f in pages:  # a "later" header opens the page of that kind's deferred items (OV-D15, OV-D21)
+                text = '<a class="pg" href="%s" target="_blank" rel="noopener">%s</a>' % (html.escape(pages[f]), text)
+            h.append('<th class="%s" title="%s">%s</th>' % ("c g" if i == 0 else "c", html.escape(tip), text))
+    h.append("</tr></thead><tbody>")
+    h.append(row("root", "All of " + html.escape(grammar.name), "", model["root"], model["root_stale"], stale_days,
+                 own=model["root_own"], href=pages))
+    for layer in layers:
+        h.append(row("layer", "%s: %s" % (layer["letter"], html.escape(layer["name"])), "",
+                     layer["total"], layer["stale"], stale_days, own=layer["own"],
+                     href={f: "%s#layer-%s" % (p, urllib.parse.quote(layer["letter"])) for f, p in pages.items()}))
+        for s in layer["subsystems"]:
+            name = link(s["design"], s["name"], files) if s["design"] else html.escape(s["name"])
+            if s["impl"]:
+                name += " <code>(%s)</code>" % link(s["impl"], "impl", files)
+            cls = "sub" if s["impl"] else "sub notstarted"
+            details = OrderedDict()  # field -> list items (html)
+            opened = [c for c in s["changes"] if c["status"] == "open"]
+            if opened:
+                details["c_open"] = ['<li><code>%s</code> %s &mdash; %s</li>' % (
+                    ids(c["id"]), link(c["file"], c["title"] or c["id"], files), ids(c["desc"])) for c in opened]
+            if s["blocked"]:
+                details["i_blocked"] = [
+                    "<li><code>%s</code> waits on %s &mdash; %s</li>" % (
+                        ids(b["id"]), ", ".join("<b>%s</b>" % ids(blocker_label(r))
+                                                for r in b["blocked_by"]), ids(b["desc"]))
+                    for b in s["blocked"]]
+            for f in ("q_open", "d_proposed", "r_todo"):
+                lis = ['<li><code>%s</code> <span class="mute">(%s:%d)</span> %s</li>' % (
+                    ids(w["ident"]), html.escape(w["path"]), w["line"], ids(w["text"]))
+                    for w in s["waiting"] if w["field"] == f]
+                if lis:
+                    details[f] = lis
+            for f, _, _ in DEFERRED_PAGES:  # each entry leads to its place on the kind's page (OV-D15)
+                lis = [deferred_entry(
+                    '<a class="pg" href="%s#%s" target="_blank" rel="noopener">%s</a>' % (
+                        html.escape(pages[f]), urllib.parse.quote(item_id(f, it)), html.escape(item_id(f, it))),
+                    deferred_body(f, it, files, ids), it["refs"], model, ids) for it in deferred_items(f, s)]
+                if lis:
+                    details[f] = lis
+            toggle = {f: "%s-%s" % (f, s["prefix"]) for f in details}
+            h.append(row(cls, name, "<code>%s-</code>" % s["prefix"], s["c"], s["stale"], stale_days,
+                         toggle or None))
+            for f, lis in details.items():
+                h.append('<tr class="detail" id="%s"><td colspan="%d"><input type="checkbox" class="tog" id="cb-%s" '
+                         'autocomplete="off" hidden><ul>%s</ul></td></tr>' % (toggle[f], N_COLS, toggle[f], "".join(lis)))
+    h.append("</tbody></table>")
+    h.append('<div class="leg">A change counts in the row of its scope and in every row above it; in a layer or the '
+             "top row, (n) is how many of them are scoped to that row itself. "
+             "Yellow cell = work waiting on a person (change open, research todo, question open, "
+             "decision proposed; only shown when above zero). Red = blocked implementation item. Click any of "
+             "these numbers to list the items (for a blocked one, what it waits on). &middot; = zero. &ldquo;Implemented&rdquo; is done / "
+             "(done + active + todo + blocked), cancelled (dropped) items excluded. &ldquo;later&rdquo; counts "
+             "the deferred items; its header, and its numbers in the top and layer rows, open a page that lists "
+             "them. On a narrow window the column headers show their first letter; hover for the "
+             "name. A subsystem with no "
+             "<code>implementation.md</code> shows no items rather than 0%%.<br>&ldquo;Last change&rdquo; is "
+             "the newest commit touching the subsystem's design.md or implementation.md. &ldquo;Oldest "
+             "waiting&rdquo; is the oldest open question, proposed decision or research todo, dated by the "
+             "commit that last changed the line that names it (so rewording a line restarts its clock). "
+             "Amber when older than %d days.</div>" % stale_days)
+
+    live = [c for c in model["changes"] if c["status"] in LIVE_CHANGE]
+    h.append("<h2>Changes: open and accepted</h2>")
+    if not live:
+        h.append('<div class="mute">No change is open or accepted.</div>')
+    else:
+        h.append('<table class="rank"><thead><tr><th class="l">Change</th><th class="l">Status</th>'
+                 '<th class="l">Scope</th><th class="l">Spawned</th><th class="l">Description</th></tr></thead><tbody>')
+        for c in live:
+            h.append('<tr><td class="l"><code>%s</code> %s</td><td class="l">%s</td><td class="l">%s</td>'
+                     '<td class="l">%s</td><td class="l">%s</td></tr>' % (
+                         ids(c["id"]), link(c["file"], c["title"] or c["id"], files),
+                         ids((c["status"] + " " + c["detail"]).strip()), html.escape(c["scope"]),
+                         ids(", ".join(c["spawned"])), ids(c["desc"])))
+        h.append("</tbody></table>")
+
+    waiting = [b for b in model["blockers"] if b["waiting"]]
+    other = [b for b in model["blockers"] if not b["waiting"]]
+    h.append("<h2>Decide next: what blocks the most implementation items</h2>")
+    h.append(rank_table_html(waiting, "Nothing blocked waits on a person.", ids))
+    if other:
+        h.append("<h2>Other things implementation items wait on</h2>")
+        h.append(rank_table_html(other, "", ids))
+
+    h.append("<h2>Dependency view: completion by subsystem</h2>")
+    h.append('<div class="hm">%s</div>' % "".join(heat_html(g) for g in model["diagram"]["groups"]))
+    h.append('<div class="leg">The layer diagram of <code>' + html.escape(grammar.cfg.docs + "/" + grammar.cfg.readme) +
+             "</code>; a layer builds on the ones below it. Colour = implemented share, from red (0%%) to green (100%%); "
+             '<span class="key" style="background:#e3e6ea"></span> grey = no items. Exceptions to '
+             "&ldquo;builds on the layer below&rdquo;: %s.</div>"
+             % "; ".join(edge_text(e) for e in model["diagram"]["edges"]))
+    # OV-D19: the open detail rows (their checked boxes) are kept in the tab's sessionStorage, written on every toggle
+    # and before the 15-second reload, and checked again on load. A viewer that runs no scripts never reloads.
+    h.append("<script>var K='dq-design-open:'+location.pathname,S;"
+             "try{S=window.sessionStorage;}catch(x){S=null;}"
+             "function load(){try{return JSON.parse(S&&S.getItem(K)||'[]');}catch(x){return [];}}"
+             "function save(){if(!S)return;var o=[];document.querySelectorAll('input.tog:checked').forEach("
+             "function(b){o.push(b.closest('tr.detail').id);});try{S.setItem(K,JSON.stringify(o));}catch(x){}}"
+             "load().forEach(function(i){var b=document.getElementById('cb-'+i);if(b&&b.classList.contains('tog'))"
+             "b.checked=true;});"
+             "document.addEventListener('change',function(e){if(e.target.matches('input.tog'))save();});"
+             "setTimeout(function(){save();location.reload();},15000);"
+             # When the table would be wider than the window, the column headers show only their first letter.
+             "function fit(){var t=document.getElementById('overview'),d=document.documentElement;"
+             "t.classList.remove('narrow');if(d.scrollWidth>d.clientWidth)t.classList.add('narrow');}"
+             "window.addEventListener('resize',fit);fit();"
+             "</script>")
+    return "\n".join(h)

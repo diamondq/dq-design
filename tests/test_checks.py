@@ -39,7 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(os.path.dirname(HERE), "src")
 sys.path.insert(0, SRC)  # the fingerprint functions are tested directly, from this checkout
 from dq_design import config, languages  # noqa: E402
-from dq_design.build_overview import fingerprint, subjects  # noqa: E402
+from dq_design.checks.baseline import fingerprint, subjects  # noqa: E402
 PY = sys.executable
 # The package under test is run from this checkout, whatever is installed.
 PKG_ENV = {"PYTHONPATH": SRC}
@@ -535,7 +535,7 @@ class Checks(unittest.TestCase):
 
     def test_first_sentence(self):
         """OV-D17: where the first sentence of an item's text ends."""
-        from dq_design.build_overview import first_sentence
+        from dq_design.model.docs import first_sentence
         cases = [
             ("Is it exact? Today the free text is not.", "Is it exact?"),
             ("Run the check. `.pre-commit-hooks.yaml` stays.", "Run the check."),
@@ -655,13 +655,15 @@ class Checks(unittest.TestCase):
     def test_copy_renders_the_docs_markdown(self):
         """OV-D11: a copy renders tables, lists nested by two spaces and <placeholders> as text, puts the anchors on
         definitions, and points links to the copies of docs files or to the original of anything else."""
-        from dq_design import build_overview, copies
+        from dq_design.grammar import default_grammar
+        from dq_design.output import copies
+        g = default_grammar()
         text = ("# A file\n\n## Decisions\n\n- **PX-D1** *(approved 2026-12-01)* Use `<id>` and <n> here.\n"
                 "  - nested\n\n### PX-I2 An item\n\nSummary: PX-I2 Status: todo Blocked By: Desc: x\n\n"
                 "| a | b |\n|---|---|\n| 1 | 2 |\n\n"
                 "[other](../other/design.md#decisions), [conv](../../../docs/conventions.md), [web](https://x.y/)\n")
         out = copies.render(text, "design/platform/example/design.md", "design", "../../../../repo/design/platform/example",
-                            build_overview.COPY_DEF_RE, build_overview.ITEM_HEAD_RE)
+                            g.copy_def_re, g.copy_item_head_re)
         self.assertIn('<li id="PX-D1"><strong>PX-D1</strong>', out)
         self.assertIn('<h3 id="PX-I2">PX-I2 An item</h3>', out)
         self.assertIn('<h2 id="decisions">', out)
@@ -703,7 +705,9 @@ class Checks(unittest.TestCase):
     def test_copy_links_defined_ids(self):
         """OV-D22: rendered copies turn defined ids in prose and inline code into relative links to their definitions,
         skip own definitions, existing links and code blocks, and refresh copies when a referenced definition changes."""
-        from dq_design import build_overview, copies
+        from dq_design.grammar import default_grammar
+        from dq_design.output import copies
+        g = default_grammar()
         defined = {
             "PX-D1": "design/platform/example/design.md",
             "PX-Q1": "design/platform/example/design.md",
@@ -721,8 +725,8 @@ class Checks(unittest.TestCase):
         )
         out = copies.render(
             text, "design/platform/example/design.md", "design", "../../../../repo/design/platform/example",
-            build_overview.COPY_DEF_RE, build_overview.ITEM_HEAD_RE,
-            defined, build_overview.ID_LINK_RE, build_overview.CHANGE_ID_RE,
+            g.copy_def_re, g.copy_item_head_re,
+            defined, g.id_link_re, g.change_id_re,
         )
         # Own definition is not linked; references in prose and inline code are.
         self.assertIn('<li id="PX-D1"><strong>PX-D1</strong>', out)
@@ -742,8 +746,8 @@ class Checks(unittest.TestCase):
         chg = copies.render(
             "# P-C1 Quiet mode\n\nSpawned `PX-D1`.\n",
             "design/changes/C1.md", "design", "../../../../repo/design/changes",
-            build_overview.COPY_DEF_RE, build_overview.ITEM_HEAD_RE,
-            defined, build_overview.ID_LINK_RE, build_overview.CHANGE_ID_RE,
+            g.copy_def_re, g.copy_item_head_re,
+            defined, g.id_link_re, g.change_id_re,
         )
         self.assertIn('<h1 id="p-c1-quiet-mode">P-C1 Quiet mode</h1>', chg)
         self.assertIn('<code><a href="../platform/example/design.md.html#PX-D1">PX-D1</a></code>', chg)
@@ -929,13 +933,14 @@ class Checks(unittest.TestCase):
         self.assertEqual(rc, 0, err)
 
     def test_every_kind_has_a_test(self):
-        with open(os.path.join(SRC, "dq_design", "impl_checks.py"), encoding="utf-8") as fh:
-            src = fh.read()
+        checks_dir = os.path.join(SRC, "dq_design", "checks")
+        src = "\n".join(open(os.path.join(checks_dir, f), encoding="utf-8").read()
+                        for f in sorted(os.listdir(checks_dir)) if f.endswith(".py"))
         emitted = set(re.findall(r'\(\(?"([a-z]+(?:-[a-z]+)+)"\s*,', src))
         emitted -= {"newly-approved"}  # a notice, not a finding; test_newly_approved_is_a_notice... covers it
         tested = {k.split("#")[0] for k in CASES} | {"status-stale"}
         missing = sorted(emitted - tested - UNTESTED)
-        self.assertEqual(missing, [], "impl_checks.py reports these kinds and no case in CASES breaks the fixture for them")
+        self.assertEqual(missing, [], "checks/ reports these kinds and no case in CASES breaks the fixture for them")
 
 
 # ------------------------------------------------------------------------------------------------- the config file
@@ -1193,8 +1198,9 @@ class ConfigTests(unittest.TestCase):
         self.assertIn("does not exist", err)
 
     def test_every_finding_kind_is_known_to_the_config(self):
-        with open(os.path.join(SRC, "dq_design", "impl_checks.py"), encoding="utf-8") as fh:
-            src = fh.read()
+        checks_dir = os.path.join(SRC, "dq_design", "checks")
+        src = "\n".join(open(os.path.join(checks_dir, f), encoding="utf-8").read()
+                        for f in sorted(os.listdir(checks_dir)) if f.endswith(".py"))
         emitted = set(re.findall(r'\(\(?"([a-z]+(?:-[a-z]+)+)"\s*,', src)) | {"evidence-missing-path",
                                                                                 "deliverable-missing-path", "status-stale"}
         emitted -= {"newly-approved"}  # a notice, not a finding
@@ -1686,11 +1692,12 @@ class PackagingTests(unittest.TestCase):
         self.assertRegex(text, r"(?m)^\s*language:\s*python\s*$")
 
     def test_the_console_script_points_at_main(self):
+        import importlib
         with open(os.path.join(self.ROOT, "pyproject.toml"), "rb") as fh:
             target = tomllib.load(fh)["project"]["scripts"]["dq-design"]
         module, func = target.split(":")
-        self.assertEqual(module, "dq_design.build_overview")
-        self.assertTrue(callable(getattr(sys.modules["dq_design.build_overview"], func)))
+        self.assertEqual(module, "dq_design.cli")
+        self.assertTrue(callable(getattr(importlib.import_module(module), func)))
 
     def test_every_text_file_has_lf_endings(self):
         for dirpath, dirs, files in os.walk(self.ROOT):
@@ -1705,7 +1712,7 @@ class PackagingTests(unittest.TestCase):
 class OverviewTests(unittest.TestCase):
     def test_the_column_labels_of_a_group_start_with_different_letters(self):
         # A narrow page shows only the first letter of each column header.
-        from dq_design.build_overview import COLUMNS, LABEL_MEANS
+        from dq_design.output import COLUMNS, LABEL_MEANS
         for title, fields in COLUMNS:
             letters = [label[0] for _, label in fields]
             self.assertEqual(len(letters), len(set(letters)), "%s: %s" % (title, [l for _, l in fields]))
@@ -1714,7 +1721,8 @@ class OverviewTests(unittest.TestCase):
     def test_blocker_table_has_no_defined_at_column_in_html(self):
         """OV-D13: the HTML blocker ranking links the blocker instead of naming where it is defined; STATUS.md, whose
         ids are not links, keeps the column."""
-        from dq_design.build_overview import md_rank, rank_table_html
+        from dq_design.output.html import rank_table_html
+        from dq_design.output.markdown import md_rank
         blockers = [{"id": "PX-Q2", "kind": "question", "items": ["PX-I2"], "where": "design/px/design.md:15"}]
         page = rank_table_html(blockers, "", lambda t: '<a href="#">%s</a>' % html.escape(t))
         self.assertIn('<a href="#">PX-Q2</a>', page)

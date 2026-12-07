@@ -20,7 +20,7 @@ dependencies = ["markdown-it-py>=3,<5"]
 test = ["pytest>=8", "pytest-xdist>=3"]
 
 [project.scripts]
-dq-design = "dq_design.build_overview:main"
+dq-design = "dq_design.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

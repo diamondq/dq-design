@@ -2,11 +2,11 @@
 
 *Subsystem `TR` (packaging and release). Design: `design.md`. Implementation item IDs are `TR-I<n>`.*
 
-*Status:* done  (as of 2026-12-06)
+*Status:* done  (as of 2026-12-07)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TR-D2` to `TR-D16`.
+The decisions an implementer must read, in order, and nothing else: `TR-D2` to `TR-D17`.
 
 ## Seams
 
@@ -115,6 +115,24 @@ Summary: TR-I7 Status: done Blocked By: Desc: The package declares markdown-it-p
 - *Evidence:* `tests/test_checks.py` passes in `.venv` (markdown-it-py 4.3.0); the comparison of the four libraries is
   in `TR-D13`
 
+### TR-I8 Layered source tree and Grammar object
+
+Summary: TR-I8 Status: done Blocked By: Desc: Split build_overview.py and impl_checks.py into model/, checks/, output/, grammar.py, git.py and cli.py without module-level globals.
+
+- *Covers:* `TR-D17`
+- *Deliverables:*
+  - Core: `src/dq_design/grammar.py`, `src/dq_design/git.py`, `src/dq_design/cli.py`, `src/dq_design/__main__.py`
+  - Model: `src/dq_design/model/docs.py`, `src/dq_design/model/impl.py`, `src/dq_design/model/build.py`
+  - Checks: `src/dq_design/checks/cross.py`, `src/dq_design/checks/source.py`, `src/dq_design/checks/approval.py`, `src/dq_design/checks/baseline.py`
+  - Output: `src/dq_design/output/html.py`, `src/dq_design/output/markdown.py`, `src/dq_design/output/json.py`, `src/dq_design/output/copies.py`
+  - Packaging & tests: `pyproject.toml`, `tests/test_checks.py`
+  - Manual: `none: internal code organization`
+- *Done when:*
+  - `build_overview.py`, `impl_checks.py` and top-level `copies.py` are replaced by the layered layout, module-level mutable globals are gone, and the full test suite and `python -m dq_design check --strict` pass
+- *Depends on items:* `TR-I1`, `TR-I7`
+- *Evidence:* `src/dq_design/grammar.py`, `src/dq_design/git.py`, `src/dq_design/cli.py`, `src/dq_design/model/`,
+  `src/dq_design/checks/`, `src/dq_design/output/`, `pyproject.toml`, `tests/test_checks.py`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -133,3 +151,4 @@ Summary: TR-I7 Status: done Blocked By: Desc: The package declares markdown-it-p
 | `TR-D14` | none | no code: no `NOTICE` file is added |
 | `TR-D15` | none | no code: the licences already agree |
 | `TR-D16` | none | no code: a folder outside the repository is deleted |
+| `TR-D17` | `TR-I8` | none |

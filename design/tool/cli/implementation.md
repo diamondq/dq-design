@@ -21,7 +21,7 @@ Summary: TC-I1 Status: done Blocked By: Desc: The tool runs on any repository gi
 
 - *Covers:* `TC-D4`
 - *Deliverables:*
-  - Code: `src/dq_design/build_overview.py`, `src/dq_design/__main__.py`
+  - Code: `src/dq_design/cli.py`, `src/dq_design/__main__.py`
   - Unit tests: `tests/test_checks.py`
   - Manual: `none: README.md`
 - *Done when:*
@@ -35,7 +35,7 @@ Summary: TC-I2 Status: done Blocked By: Desc: build, check, baseline update and 
 
 - *Covers:* `TC-D1`, `TC-D2`, `TC-D3`, `TC-D5`, `TC-D6`
 - *Deliverables:*
-  - Code: `src/dq_design/build_overview.py` (`main`)
+  - Code: `src/dq_design/cli.py` (`main`)
   - Unit tests: `tests/test_checks.py`
   - Manual: `none: README.md`
 - *Done when:*
@@ -49,7 +49,7 @@ Summary: TC-I3 Status: done Blocked By: Desc: init writes an open example change
 
 - *Covers:* `TC-D7`
 - *Deliverables:*
-  - Code: `src/dq_design/build_overview.py` (`init_project`)
+  - Code: `src/dq_design/cli.py` (`init_project`)
   - Unit tests: `tests/test_checks.py`
   - Manual: `none: README.md`
 - *Done when:*

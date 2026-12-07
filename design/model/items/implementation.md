@@ -21,7 +21,7 @@ Summary: MI-I1 Status: done Blocked By: Desc: The README, the subsystem folders,
 
 - *Covers:* `MI-D1`, `MI-D2`, `MI-D3`, `MI-D4`
 - *Deliverables:*
-  - Code: `src/dq_design/build_overview.py`, `src/dq_design/impl_checks.py`
+  - Code: `src/dq_design/model/docs.py`, `src/dq_design/model/impl.py`, `src/dq_design/model/build.py`
   - Unit tests: `tests/test_checks.py`
   - Manual: `docs/conventions.md`
 - *Done when:*
@@ -49,7 +49,7 @@ Summary: MI-I3 Status: done Blocked By: Desc: Change files in the changes folder
 
 - *Covers:* `MI-D6`, `MI-D7`, `MI-D8`, `MI-D9`, `MI-D10`
 - *Deliverables:*
-  - Code: `src/dq_design/impl_checks.py` (`parse_changes`), `src/dq_design/config.py`
+  - Code: `src/dq_design/model/docs.py` (`parse_changes`), `src/dq_design/config.py`
   - Unit tests: `tests/test_checks.py`
   - Manual: `docs/conventions.md`
 - *Done when:*
@@ -63,7 +63,7 @@ Summary: MI-I4 Status: done Blocked By: Desc: Without settings, the design lives
 
 - *Covers:* `MI-D11`
 - *Deliverables:*
-  - Code: `src/dq_design/config.py`, `src/dq_design/build_overview.py`
+  - Code: `src/dq_design/config.py`, `src/dq_design/cli.py`
   - Unit tests: `tests/test_checks.py`
   - Manual: `docs/conventions.md`
 - *Done when:*

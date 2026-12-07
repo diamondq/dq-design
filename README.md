@@ -47,8 +47,11 @@ subsystems, `design/changes/` the ideas and requests, and `design/history/TODO.m
 
 ```
 pyproject.toml, LICENSE, CHANGELOG.md, dq-design.toml (this repository's own settings)
-src/dq_design/    build_overview.py (CLI, model, renderers, ratchet), impl_checks.py (the checks), config.py,
-                  copies.py (the docs rendered as HTML), languages/ (one adapter per language)
+src/dq_design/    cli.py, config.py, grammar.py, git.py,
+                  model/ (docs, implementation and change parsing, model builder),
+                  checks/ (cross-file checks, source traceability, approval guard, baseline ratchet),
+                  output/ (HTML, Markdown, JSON renderers and HTML doc copies),
+                  languages/ (one adapter per language)
 tests/            test_checks.py (fixture repositories, one case per finding kind, per language, per setting)
 docs/             the conventions
 design/           dq-design's own design tree
@@ -57,5 +60,3 @@ examples/minimal/ an example design tree
 
 Run the tests with `python -m unittest discover -s tests` (needs only `markdown-it-py`), or in parallel with
 `pip install -e ".[test]"` and `python -m pytest -n auto`.
-
-The module is `build_overview` because a file name with a hyphen cannot be imported.

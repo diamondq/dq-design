@@ -1,0 +1,469 @@
+# Copyright 2026 DiamondQ Consulting Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""Cross-file consistency checks between design.md, implementation.md, changes and the rest of the docs."""
+import glob
+import os
+import re
+from collections import OrderedDict, defaultdict
+
+from ..grammar import TEST_LEAD
+from ..model.docs import FINISHED, change_files
+from ..model.impl import item_fields, known_gaps, parse_impl, read_text_lines
+from .source import (
+    HISTORY_WORDS,
+    check_source,
+    manual_checks,
+    path_exists,
+    path_tokens,
+    repo_files,
+    scan_source,
+    sentence_at,
+    tail_index,
+)
+
+# What a 'none' row of the Coverage table must say in its last column: "no code: <reason>", where a qualifier may sit
+# between 'no code' and the colon ("no code in KD: ...", "no code here: ...").
+NO_CODE_RE = re.compile(r"^no code\b[^:]*:\s*\S", re.I)
+LIVE_DECISION = ("approved", "proposed")
+
+
+def decision_text_ids(ident, tags, grammar):
+    """The -Q ids cited in the text of one decision (its bullet and the lines under it), read from its file."""
+    path, _, line = tags[ident]["where"].rpartition(":")
+    try:
+        lines = read_text_lines(os.path.join(grammar.repo, path), errors="replace")
+    except OSError:
+        return []
+    out, start = [], int(line) - 1
+    for k in range(start, len(lines)):
+        if k > start and (grammar.def_re.match(lines[k]) or lines[k].startswith("#")):
+            break
+        out.extend(i for i in grammar.expand(lines[k]) if grammar.mq in i and i != ident)
+    return list(OrderedDict.fromkeys(out))
+
+
+def run(model, grammar):
+    """Runs all cross-file, source, manual and layout checks on `model`. Returns a list of (kind, message) pairs."""
+    out = []
+
+    def adv(kind, msg):
+        out.append((kind, msg))
+
+    layers, tags, seen = model["layers"], model["tags"], model["seen"]
+    docs, repo, cfg = grammar.docs, grammar.repo, grammar.cfg
+    subs = OrderedDict((s["prefix"], s) for l in layers for s in l["subsystems"])
+    prefixes = set(subs)
+
+    impls, items = OrderedDict(), OrderedDict()
+    for p, s in subs.items():
+        if s["impl"]:
+            impls[p] = parse_impl(os.path.join(repo, s["impl"]), grammar)
+            for it in impls[p]["items"]:
+                it["file"] = s["impl"]
+                items[it["id"]] = it
+
+    changes = OrderedDict()  # change id -> parsed change file (the first file wins; a duplicate is a problem)
+    for c in model.get("change_files", []):
+        if c["id"] and c["id"] not in changes:
+            changes[c["id"]] = c
+
+    def state(ident):
+        """'done'/'finished' words for any id: an item's or a change's status or a tag word; None when unknown."""
+        if ident in items:
+            return items[ident]["status"]
+        if ident in changes:
+            return changes[ident]["status"]
+        return tags[ident]["word"] if ident in tags else None
+
+    def finished(ident):
+        return state(ident) in FINISHED or state(ident) in ("done", "dropped", "rejected")
+
+    # ------------------------------------------------------------------ changes
+    scopes = {"project"} | {l["letter"] for l in layers} | prefixes
+    for c in model.get("change_files", []):
+        ident = c["id"] or "the change"
+        where = "%s:%d" % (c["file"], c["line"])
+        if c["id"] is None:
+            adv("change-summary", "%s has no '# %s-%s<n> Title' heading" % (c["file"], cfg.project_prefix,
+                                                                             cfg.letter("change")))
+            continue
+        if c["n_summary"] != 1:
+            adv("change-summary", "%s (%s) has %d Summary lines, not one" % (ident, where, c["n_summary"]))
+        elif not c["summary_first"]:
+            adv("change-summary", "%s (%s): the Summary line is not directly under the heading" % (ident, where))
+        elif c["summary_id"] and c["summary_id"] != c["id"]:
+            adv("change-summary", "%s (%s): the Summary line names %s" % (ident, where, c["summary_id"]))
+        if c["status"] is None:
+            continue  # an unreadable Summary line is a problem of the overview
+        if c["scope"] not in scopes:
+            adv("change-scope", "%s (%s) has the scope %r; it must be 'project', a layer letter or a subsystem prefix"
+                % (ident, where, c["scope"]))
+        refs = list(OrderedDict.fromkeys(grammar.expand(c["detail"]) + grammar.change_re.findall(c["detail"])))
+        known = [r for r in c["spawned"] if state(r) is not None]
+        if c["status"] == "done":
+            for r in known:
+                if not finished(r):
+                    adv("change-unfinished", "%s (%s) is done but %s, which it spawned, is %s" % (ident, where, r, state(r)))
+        if c["status"] == "accepted" and not c["spawned"]:
+            adv("change-nothing-spawned", "%s (%s) is accepted but its Spawned line names nothing" % (ident, where))
+        if c["status"] in ("done", "rejected") and not re.sub(r"[\s`.*_]", "", c["outcome"]):
+            adv("change-outcome", "%s (%s) is %s with an empty Outcome line" % (ident, where, c["status"]))
+        if c["status"] == "deferred" and refs:
+            if all(state(r) is not None and finished(r) for r in refs):
+                adv("change-deferred-finished", "%s (%s) is deferred until %s, which is finished; decide it now"
+                    % (ident, where, ", ".join(refs)))
+        if c["status"] == "folded into":
+            into = grammar.change_re.findall(c["detail"])
+            if len(into) != 1 or into[0] == c["id"] or len(refs) != 1:
+                adv("change-folded", "%s (%s) is folded into %s; name one other change" % (
+                    ident, where, c["detail"] or "nothing"))
+
+    # ------------------------------------------------------------------ items
+    tails = exact = roots = None
+    for p, im in impls.items():
+        f = subs[p]["impl"]
+        for n in im["deviations"]:
+            adv("item-deviations", "%s:%d has a Deviations heading (an implementation file has no such section)" % (f, n))
+        statuses = [it["status"] for it in im["items"] if it["status"]]
+        st = im["status"].lower()
+        if statuses:
+            if st.startswith("done") and any(s not in ("done", "dropped") for s in statuses):
+                adv("header-status", "%s says the subsystem is done but some items are not" % f)
+            elif st.startswith("not started") and any(s in ("done", "in progress") for s in statuses):
+                adv("header-status", "%s says not started but an item is under way or done" % f)
+            elif st.startswith("in progress") and all(s in ("done", "dropped") for s in statuses):
+                adv("header-status", "%s says in progress but every item is done or dropped" % f)
+        for it in im["items"]:
+            where = "%s:%d" % (f, it["line"])
+            if it["n_summary"] != 1:
+                adv("item-summary", "%s (%s) has %d Summary lines, not one" % (it["id"], where, it["n_summary"]))
+            elif not it["summary_first"]:
+                adv("item-summary", "%s (%s): the Summary line is not directly under the heading" % (it["id"], where))
+            elif it["summary_id"] != it["id"]:
+                adv("item-summary", "%s (%s): the Summary line names %s" % (it["id"], where, it["summary_id"]))
+            if it["status"] in ("done", "dropped") and not it["evidence"]:
+                adv("item-evidence", "%s (%s) is %s with an empty Evidence line" % (it["id"], where, it["status"]))
+            if it["status"] != "dropped":
+                m = it["manual"]
+                if m is None:
+                    adv("item-manual", "%s (%s) has no Manual deliverable (a page, 'generated' or 'none: why')" % (it["id"], where))
+                elif not re.match(r"(generated|none)\b", m, re.I):
+                    path = grammar.manual_path_re.search(m)
+                    if not path:
+                        adv("item-manual", "%s (%s): Manual names no %s/ page, 'generated' or 'none: why': %s"
+                            % (it["id"], where, cfg.manual_folder, m[:60]))
+                    elif it["status"] == "done" and not os.path.exists(os.path.join(repo, path.group(0).rstrip("."))):
+                        adv("item-manual", "%s (%s) is done but the page %s does not exist" % (it["id"], where, path.group(0)))
+            # Known gaps must each end in [tracked: ID, ...] or [accepted: reason] (docs/conventions.md, "Known gaps").
+            for text, marks in known_gaps(it["body"]):
+                head = text[:70] + ("..." if len(text) > 70 else "")
+                if not marks:
+                    adv("gap-untracked", "%s (%s): a Known gaps bullet has no [tracked: ID] or [accepted: reason]: %s"
+                        % (it["id"], where, head))
+                    continue
+                targets = []
+                for kind_, val in marks:
+                    if kind_.lower() == "accepted":
+                        if len(val.strip()) < 8:
+                            adv("gap-untracked", "%s (%s): [accepted:] needs a reason: %s" % (it["id"], where, head))
+                        targets = None
+                        break
+                    ids = grammar.expand(val)
+                    if not ids:
+                        adv("gap-untracked", "%s (%s): [tracked:] names no id: %s" % (it["id"], where, head))
+                    targets.extend(ids)
+                if not targets:
+                    continue
+                for t in targets:
+                    if t not in items and t not in tags:
+                        adv("gap-target-unknown", "%s (%s): the gap is tracked by %s, which does not exist" % (it["id"], where, t))
+                known = [t for t in targets if t in items or t in tags]
+                if known and all(
+                        state(t) in ("done", "dropped", "settled by", "folded into", "superseded by")
+                        for t in known):
+                    adv("gap-target-finished", "%s (%s): every target of this gap (%s) is already finished; close the gap or "
+                        "track what is left: %s" % (it["id"], where, ", ".join(known), head))
+                if known and all(t == it["id"] for t in known):
+                    adv("gap-target-self", "%s (%s): the gap is tracked by its own item: %s" % (it["id"], where, head))
+            # A done item's Evidence and Deliverables name files; each must exist (a bare name matches the tail of a file).
+            if it["status"] == "done":
+                fields = item_fields(it["body"])
+                if tails is None:
+                    exact = repo_files(repo)
+                    tails = tail_index(exact)
+                    roots = {f for f in exact if "/" not in f}
+                for field, kind_ in (("evidence", "evidence-missing-path"), ("deliverables", "deliverable-missing-path")):
+                    text = fields.get(field, "")
+                    if field == "deliverables":
+                        text = re.sub(r"Manual:.*", "", text)  # a manual page is item-manual's business
+                    paths = path_tokens(text, grammar)
+                    for tok in paths:
+                        if not path_exists(tok, exact, tails, roots):
+                            adv(kind_, "%s (%s) is done but its %s names %s, which is not in the repository" % (
+                                it["id"], where, field.capitalize(), tok))
+            for b in it["blocked_by"]:
+                if b in prefixes:
+                    continue
+                if b not in items and b not in tags:
+                    adv("blocked-by-unknown", "%s (%s) is blocked by %s, which does not exist" % (it["id"], where, b))
+                elif state(b) in FINISHED or state(b) in ("done", "dropped"):
+                    adv("blocked-by-finished", "%s (%s) is blocked by %s, which is already %s" % (it["id"], where, b, state(b)))
+            for d in it["depends"]:
+                if d not in items:
+                    adv("depends-unknown", "%s (%s) depends on %s, which does not exist" % (it["id"], where, d))
+                elif it["status"] in ("todo", "in progress", "done") and items[d]["status"] not in ("done", "dropped") \
+                        and d not in it["blocked_by"]:
+                    adv("depends-unfinished", "%s (%s) is %s but depends on %s, which is %s and not in Blocked By"
+                        % (it["id"], where, it["status"], d, items[d]["status"]))
+
+    # Cycles among the items' dependencies.
+    color, reported = {}, set()
+
+    def visit(n, stack):
+        color[n] = 1
+        for d in items[n]["depends"]:
+            if d not in items:
+                continue
+            if color.get(d) == 1:
+                cyc = stack[stack.index(d):] + [d]
+                key = frozenset(cyc)
+                if key not in reported:
+                    reported.add(key)
+                    adv("depends-cycle", "items depend on each other in a circle: " + " -> ".join(cyc))
+            elif d not in color:
+                visit(d, stack + [d])
+        color[n] = 2
+
+    for n in items:
+        if n not in color:
+            visit(n, [n])
+
+    # ------------------------------------------------------------------ coverage
+    covered_by = defaultdict(set)  # decision -> items whose Covers names it
+    for it in items.values():
+        for d in it["covers"]:
+            where = "%s:%d" % (it["file"], it["line"])
+            if d not in tags:
+                adv("covers-unknown", "%s (%s) covers %s, which %s" % (
+                    it["id"], where, d, "is only in history/" if d in seen else "does not exist"))
+                continue
+            word = tags[d]["word"]
+            if word == "superseded by":
+                adv("covers-superseded", "%s (%s) covers %s, which is superseded" % (it["id"], where, d))
+            if word == "proposed" and it["status"] == "done":
+                adv("done-covers-proposed", "%s (%s) is done but covers %s, which is still proposed" % (it["id"], where, d))
+            covered_by[d].add(it["id"])
+            if it["status"] == "done":
+                for q in decision_text_ids(d, tags, grammar):
+                    if q in tags and tags[q]["word"] in ("open", "open proposed by"):
+                        adv("done-open-question", "%s (%s) is done but %s depends on %s, which is still open"
+                            % (it["id"], where, d, q))
+    src = scan_source(grammar)
+    names = src["tests"]
+    lead = "" if cfg.test_name else TEST_LEAD  # under the default rule, `pc_d5_*` also finds test_pc_d5_... (CS-D8)
+    for p, im in impls.items():
+        f = subs[p]["impl"]
+        live = sorted((d for d, t in tags.items() if d.startswith(p + grammar.md) and t["word"] in LIVE_DECISION),
+                      key=lambda d: int(d.split(grammar.kd)[-1]))
+        rows = defaultdict(list)
+        for r in im["coverage"]:
+            rows[r["id"]].append(r)
+        if live and not im["has_coverage"]:
+            adv("coverage-missing", "%s has no Coverage section, for %d decisions" % (f, len(live)))
+        for d in live:
+            if im["has_coverage"] and d not in rows:
+                adv("coverage-missing", "%s is not in the Coverage table of %s" % (d, f))
+        for d, rs in rows.items():
+            if d not in tags:
+                adv("coverage-unknown", "%s:%d lists %s, which %s" % (f, rs[0]["line"], d,
+                                                                      "is only in history/" if d in seen else "does not exist"))
+        for d, rs in rows.items():  # a row for another subsystem's decision is allowed (PD-I4 implements PM-D6)
+            listed = set()
+            for r in rs:
+                ids = [i for i in grammar.expand(r["items"]) if grammar.mi in i]
+                if not ids and not re.search(r"\bnone\b", r["items"], re.I):
+                    adv("coverage-row", "%s:%d: the row of %s names no item and not 'none'" % (f, r["line"], d))
+                elif not ids and not NO_CODE_RE.match(r["tests"]):
+                    adv("coverage-none-reason", "%s:%d: the row of %s says 'none' without 'no code: <reason>'"
+                        % (f, r["line"], d))
+                for i in ids:
+                    listed.add(i)
+                    if i not in items:
+                        adv("coverage-unknown-item", "%s:%d: the row of %s names %s, which does not exist" % (f, r["line"], d, i))
+                    elif d not in items[i]["covers"]:
+                        adv("coverage-mismatch", "%s:%d: the table says %s implements %s, but its Covers does not name it"
+                            % (f, r["line"], i, d))
+                known = [i for i in ids if i in items]
+                if known and all(items[i]["status"] == "done" for i in known) and names:
+                    for tp in grammar.test_prefix_re.findall(r["tests"]):
+                        if grammar.decision_fn_re.match(tp) and not any(
+                                n.startswith(tp) or (lead and n.startswith(lead + tp)) for n in names):
+                            adv("coverage-tests", "%s:%d: no test named %s* exists, though %s is done"
+                                % (f, r["line"], tp, ", ".join(known)))
+            # An item of this subsystem covering the decision must be listed; another subsystem's item need not be.
+            for i in sorted(x for x in covered_by.get(d, set()) - listed if x.startswith(p + "-")):
+                adv("coverage-mismatch", "%s covers %s, but the Coverage table of %s does not list it" % (i, d, f))
+
+    # ------------------------------------------------------------------ references
+    for p, im in impls.items():
+        f = subs[p]["impl"]
+        all_reading = grammar.expand(im["reading"])
+        reading = [i for i in all_reading if grammar.md in i]
+        for d in all_reading:
+            if grammar.mi in d:
+                if d not in items:
+                    adv("reading-unknown", "%s: the reading list names %s, which does not exist" % (f, d))
+            elif d not in tags:
+                adv("reading-unknown", "%s: the reading list names %s, which %s" % (f, d, "is only in history/" if d in seen else "does not exist"))
+            elif tags[d]["word"] == "superseded by":
+                adv("reading-superseded", "%s: the reading list names %s, which is superseded" % (f, d))
+        own = sorted({d for it in im["items"] for d in it["covers"] if d.startswith(p + "-")} - set(reading))
+        if reading and own:
+            adv("reading-missing", "%s: decisions covered by its items but not in its reading list: %s" % (f, ", ".join(own)))
+    for q, t in tags.items():
+        if t["word"] != "settled by":
+            continue
+        # A question is settled by a decision or a research topic, never by another question or an item. The
+        # parsed refs hold no item ids, so the ids are read again from the tag itself.
+        wpath, wline = t["where"].rsplit(":", 1)
+        tag_text = re.match(r"^.*?\*\(settled by([^)]*)\)\*", read_text_lines(os.path.join(repo, wpath), errors="replace")[int(wline) - 1])
+        named = grammar.expand(tag_text.group(1)) if tag_text else list(t["refs"])
+        if not named:
+            adv("settled-no-settler", "%s (%s) is settled by nothing; name the decision that settles it" % (q, t["where"]))
+        for d in named:
+            if grammar.mq in d or grammar.mi in d:
+                adv("settled-wrong-kind", "%s (%s) is settled by %s, which is not a decision or research topic" % (q, t["where"], d))
+        for d in t["refs"]:
+            if d in tags and tags[d]["word"] == "superseded by":
+                adv("settled-superseded", "%s (%s) is settled by %s, which is superseded; point it at the replacement" % (q, t["where"], d))
+            elif d in tags and tags[d]["word"] == "proposed":
+                adv("settled-unapproved", "%s (%s) is settled by %s, which is still proposed" % (q, t["where"], d))
+
+    for q, t in tags.items():
+        if t["word"] != "open proposed by":
+            continue
+        if not t["refs"]:
+            adv("open-proposed-stale", "%s (%s) is open proposed by nothing; name the proposed decision" % (q, t["where"]))
+        for d in t["refs"]:
+            if d in tags and tags[d]["word"] != "proposed":
+                adv("open-proposed-stale", "%s (%s) is open proposed by %s, which is %s; it should be %s" % (
+                    q, t["where"], d, tags[d]["word"],
+                    "settled by it" if tags[d]["word"] == "approved" else "open or pointed at a live decision"))
+
+    nonexistent_seen = set()
+    # A change file records what a change led to, so it may name an item that was superseded or closed since.
+    change_paths = {os.path.normcase(os.path.abspath(p)) for p in change_files(grammar)}
+    for path in sorted(glob.glob(os.path.join(docs, "**", "*.md"), recursive=True)):
+        r = os.path.relpath(path, docs).replace("\\", "/")
+        if r in grammar.top_level or "/%s/" % cfg.history_dir in "/" + r:
+            continue
+        in_change = os.path.normcase(os.path.abspath(path)) in change_paths
+        for n, line in enumerate(read_text_lines(path, errors="replace"), 1):
+            dm = grammar.def_re.match(line)
+            defined = dm.group(1) if dm else None
+            for m in grammar.id_re.finditer(line):
+                ident = "%s-%s%s" % m.groups()
+                if m.group(1) not in prefixes or ident == defined:
+                    continue
+                where = "%s:%d" % (grammar.rel(path), n)
+                known = ident in items if m.group(2) == grammar.ki else ident in seen
+                if not known:
+                    if (ident, grammar.rel(path)) not in nonexistent_seen:
+                        nonexistent_seen.add((ident, grammar.rel(path)))
+                        adv("dangling-ref", "%s names %s, which does not exist" % (where, ident))
+                elif ident in tags and tags[ident]["word"] in ("superseded by", "folded into", "dropped"):
+                    if in_change or HISTORY_WORDS.search(sentence_at(line, m.start())):
+                        continue
+                    if tags[ident]["word"] == "superseded by":
+                        adv("cites-superseded", "%s cites %s, which is superseded" % (where, ident))
+                    else:
+                        adv("cites-closed", "%s cites %s, which is %s; cite what replaced it" % (
+                            where, ident, tags[ident]["word"]))
+            for m in grammar.change_re.finditer(line):
+                if m.group(0) not in changes and (m.group(0), grammar.rel(path)) not in nonexistent_seen:
+                    nonexistent_seen.add((m.group(0), grammar.rel(path)))
+                    adv("dangling-ref", "%s:%d names %s, which does not exist" % (grammar.rel(path), n, m.group(0)))
+
+    out.extend(manual_checks(items, grammar))
+    out.extend(check_source(src, grammar, prefixes, items, seen, tags))
+
+    # A design that depends on a higher layer needs a dotted or two-way edge in the README diagram.
+    diagram = model.get("diagram")
+    deps = {}
+    for p, s in subs.items():
+        if s["design"]:
+            m = re.search(r"\*Depends on:\*(.*?)\*Used by:\*",
+                          "\n".join(read_text_lines(os.path.join(repo, s["design"]), errors="replace")), re.S)
+            if m:
+                deps[p] = {t for t in grammar.prefix_re.findall(m.group(1)) if t in prefixes and t != p}
+    if diagram:
+        order = {l["letter"]: n for n, l in enumerate(layers)}
+        layer_of = {x["prefix"]: l["letter"] for l in layers for x in l["subsystems"]}
+
+        aliases = cfg.diagram_aliases  # [layout] diagram_aliases: a subsystem that may use another box of the diagram
+
+        def nodes(x):
+            return {x, layer_of[x]} | ({aliases[x]} if x in aliases else set())
+
+        edges = {(e["from"], e["to"]) for e in diagram["edges"]} | {(e["to"], e["from"]) for e in diagram["edges"] if e["mutual"]}
+        for a, ds in sorted(deps.items()):
+            for b in sorted(ds):
+                if a in layer_of and b in layer_of and order[layer_of[b]] > order[layer_of[a]] \
+                        and not any((x, y) in edges for x in nodes(a) for y in nodes(b)):
+                    adv("layer-direction", "%s depends on %s, which is in a layer above it, and the README diagram has no edge for it"
+                        % (a, b))
+
+    # ------------------------------------------------------------------ layout
+    listed = {os.path.join(repo, s["folder"]) for s in subs.values()}
+    for path in glob.glob(os.path.join(docs, "**", cfg.design_file), recursive=True):
+        d = os.path.dirname(path)
+        r = os.path.relpath(d, docs).replace("\\", "/")
+        if os.path.normpath(d) not in {os.path.normpath(x) for x in listed} and cfg.history_dir not in r.split("/") \
+                and not any(r == u or r.startswith(u + "/") for u in cfg.unlisted_dirs):
+            adv("folder-unlisted", "%s/%s/%s is in no table of %s/%s" % (cfg.docs, r, cfg.design_file, cfg.docs, cfg.readme))
+    nums = defaultdict(set)
+    for ident in list(seen) + list(items):
+        m = grammar.id_re.match(ident)
+        nums[(m.group(1), m.group(2))].add(int(m.group(3)))
+    for ident in changes:
+        nums[(cfg.project_prefix, cfg.letter("change"))].add(int(ident.rsplit(cfg.letter("change"), 1)[1]))
+    for (p, k), ns in sorted(nums.items()):
+        missing = [n for n in range(1, max(ns) + 1) if n not in ns]
+        if missing:
+            adv("id-gap", "%s-%s: numbers %s are not used (ids are never renumbered; was one deleted?)" % (
+                p, k, ", ".join(map(str, missing[:12])) + (" ..." if len(missing) > 12 else "")))
+    for path in sorted(glob.glob(os.path.join(docs, "**", "*"), recursive=True)):
+        if not os.path.isfile(path) or "__pycache__" in path or "/target/" in path.replace("\\", "/") or path.endswith((".pyc", ".png", ".svg")):
+            continue
+        with open(path, "rb") as fh:
+            data = fh.read()
+            if b"\0" not in data and b"\r\n" in data:
+                adv("line-endings", "%s has CRLF line endings (the repository uses LF)" % grammar.rel(path))
+    return out
+
+
+def normalise_status(text):
+    """STATUS.md without what changes every day: the generation date, and any date or age in its text. Since OV-D18 the
+    file holds nothing taken from git, so this matters only for the generation line and for an older STATUS.md."""
+    text = re.sub(r"Generated by.*", "", text)
+    text = re.sub(r"\d{4}-\d{2}-\d{2}", "D", text)
+    return re.sub(r"\b\d+d\b", "d", text.replace("\r\n", "\n")).strip()
+
+
+def status_stale(existing_path, fresh_text):
+    """True when docs/STATUS.md differs from what the script would write now, apart from dates and ages."""
+    if not os.path.exists(existing_path):
+        return True
+    with open(existing_path, encoding="utf-8") as fh:
+        return normalise_status(fh.read()) != normalise_status(fresh_text)

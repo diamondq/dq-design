@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 """Python: a `def` is a test when its name matches one of the glob patterns of `[source] python_tests` (CS-D7);
-impl_checks.configure sets `test_patterns` from the config."""
+checks.source.scan_source sets `test_patterns` from the config."""
 import fnmatch
 import re
 

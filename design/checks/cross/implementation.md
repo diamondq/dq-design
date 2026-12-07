@@ -21,7 +21,7 @@ Summary: CX-I1 Status: done Blocked By: Desc: Every finding kind is known to the
 
 - *Covers:* `CX-D1`, `CX-D2`, `CX-D8`
 - *Deliverables:*
-  - Code: `src/dq_design/config.py` (`CHECK_GROUPS`, `OTHER_KINDS`), `src/dq_design/impl_checks.py`
+  - Code: `src/dq_design/config.py` (`CHECK_GROUPS`, `OTHER_KINDS`), `src/dq_design/checks/cross.py`
   - Unit tests: `tests/test_checks.py` (`ConfigTests`)
   - Manual: `none: the kinds and switches are in docs/conventions.md, documented by CX-I2`
 - *Done when:*
@@ -35,7 +35,7 @@ Summary: CX-I2 Status: done Blocked By: Desc: The approval guard's bypass variab
 
 - *Covers:* `CX-D3`, `CX-D4`
 - *Deliverables:*
-  - Code: `src/dq_design/impl_checks.py` (`approval_guard`, `manual_checks`)
+  - Code: `src/dq_design/checks/approval.py` (`approval_guard`), `src/dq_design/checks/source.py` (`manual_checks`)
   - Unit tests: `tests/test_checks.py`
   - Manual: `docs/conventions.md`
 - *Done when:*
@@ -49,7 +49,7 @@ Summary: CX-I3 Status: done Blocked By: Desc: The seven change-* kinds, change i
 
 - *Covers:* `CX-D5`, `CX-D6`
 - *Deliverables:*
-  - Code: `src/dq_design/impl_checks.py`
+  - Code: `src/dq_design/checks/cross.py`
   - Unit tests: `tests/test_checks.py`
   - Manual: `docs/conventions.md`
 - *Done when:*

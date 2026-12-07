@@ -58,6 +58,11 @@ The package, its licence, its releases, its CI, and how projects (healthly first
   is over, and the golden run is no longer a step of a change. A change that should not alter healthly's output relies
   on the tests, and healthly checks each release itself when it bumps its pin (`TR-D6`). The results of the Phase A and
   Phase B runs stay recorded in `design/history/TODO.md`.
+- **TR-D17** *(approved 2026-12-07)* Source tree layout: `src/dq_design/` is split into modules and subpackages matching
+  the four design layers—`config.py`, `grammar.py`, `git.py`, `cli.py`, `model/` (`docs.py`, `impl.py`, `build.py`),
+  `checks/` (`cross.py`, `source.py`, `approval.py`, `baseline.py`), `output/` (`html.py`, `markdown.py`, `json.py`,
+  `copies.py`), and `languages/`. Compiled regexes and status lookup tables live in a `Grammar` object built from
+  `Config` rather than module-level mutable globals, and `pyproject.toml` points `dq-design` at `dq_design.cli:main`.
 
 ## Questions
 

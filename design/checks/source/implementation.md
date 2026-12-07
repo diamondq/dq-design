@@ -35,7 +35,7 @@ Summary: CS-I2 Status: done Blocked By: Desc: One regex with the groups prefix a
 
 - *Covers:* `CS-D8`
 - *Deliverables:*
-  - Code: `src/dq_design/impl_checks.py`, `src/dq_design/config.py`
+  - Code: `src/dq_design/checks/source.py`, `src/dq_design/config.py`
   - Unit tests: `tests/test_checks.py`
   - Manual: `none: in the docstring of config.py`
 - *Done when:*
@@ -49,7 +49,7 @@ Summary: CS-I3 Status: done Blocked By: Desc: Which backticked tokens are paths,
 
 - *Covers:* `CS-D5`
 - *Deliverables:*
-  - Code: `src/dq_design/impl_checks.py` (`configure`)
+  - Code: `src/dq_design/grammar.py` (`Grammar`)
   - Unit tests: `tests/test_checks.py`
   - Manual: `none: in the docstring of config.py`
 - *Done when:*
@@ -76,7 +76,8 @@ Summary: CS-I5 Status: done Blocked By: Desc: A Python def is a test only when i
 
 - *Covers:* `CS-D7`, `CS-D8`
 - *Deliverables:*
-  - Code: `src/dq_design/languages/python.py`, `src/dq_design/config.py`, `src/dq_design/impl_checks.py` (`configure`,
+  - Code: `src/dq_design/languages/python.py`, `src/dq_design/config.py`, `src/dq_design/grammar.py` (`Grammar`),
+    `src/dq_design/checks/source.py` (`scan_source`), `src/dq_design/checks/cross.py`
     `run`)
   - Unit tests: `tests/test_checks.py` (`test_python_comments_hold_no_function_and_a_test_is_told_by_its_name`,
     `test_a_coverage_prefix_finds_a_python_test_named_test_prefix`, `LanguageMatrixTests`)

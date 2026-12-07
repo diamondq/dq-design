@@ -21,7 +21,7 @@ Summary: CR-I1 Status: done Blocked By: Desc: Findings already in the baseline a
 
 - *Covers:* `CR-D1`
 - *Deliverables:*
-  - Code: `src/dq_design/build_overview.py` (`partition`)
+  - Code: `src/dq_design/checks/baseline.py` (`partition`)
   - Unit tests: `tests/test_checks.py`
   - Manual: `docs/conventions.md`
 - *Done when:*
@@ -35,7 +35,7 @@ Summary: CR-I2 Status: done Blocked By: Desc: A baseline entry is the kind plus 
 
 - *Covers:* `CR-D2`, `CR-D3`, `CR-D4`
 - *Deliverables:*
-  - Code: `src/dq_design/build_overview.py` (`subjects`, `fingerprint`)
+  - Code: `src/dq_design/checks/baseline.py` (`subjects`, `fingerprint`)
   - Unit tests: `tests/test_checks.py`
   - Manual: `docs/conventions.md`
   - Release note: `CHANGELOG.md`

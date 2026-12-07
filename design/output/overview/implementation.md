@@ -21,7 +21,7 @@ Summary: OV-I1 Status: done Blocked By: Desc: HTML, Markdown and JSON are render
 
 - *Covers:* `OV-D1`, `OV-D3`
 - *Deliverables:*
-  - Code: `src/dq_design/build_overview.py`
+  - Code: `src/dq_design/output/html.py`, `src/dq_design/output/markdown.py`, `src/dq_design/output/json.py`
   - Unit tests: `tests/test_checks.py`
   - Manual: `docs/conventions.md`
 - *Done when:*
@@ -35,7 +35,7 @@ Summary: OV-I2 Status: done Blocked By: Desc: The JSON output starts with "forma
 
 - *Covers:* `OV-D2`
 - *Deliverables:*
-  - Code: `src/dq_design/build_overview.py` (`render_json`)
+  - Code: `src/dq_design/output/json.py` (`render_json`)
   - Unit tests: `tests/test_checks.py`
   - Manual: `none: CHANGELOG.md (0.2.0)`
 - *Done when:*
@@ -49,7 +49,7 @@ Summary: OV-I3 Status: done Blocked By: Desc: The Changes columns come first, ro
 
 - *Covers:* `OV-D4`, `OV-D5`
 - *Deliverables:*
-  - Code: `src/dq_design/build_overview.py`
+  - Code: `src/dq_design/model/build.py`, `src/dq_design/output/html.py`, `src/dq_design/output/markdown.py`, `src/dq_design/output/json.py`
   - Unit tests: `tests/test_checks.py`
   - Manual: `docs/conventions.md`
 - *Done when:*
@@ -64,7 +64,7 @@ Summary: OV-I4 Status: done Blocked By: Desc: The HTML page uses the full width,
 
 - *Covers:* `OV-D7`
 - *Deliverables:*
-  - Code: `src/dq_design/build_overview.py` (`render_html`)
+  - Code: `src/dq_design/output/html.py` (`render_html`)
   - Manual: `none: CHANGELOG.md (Unreleased)`
 - *Done when:*
   - healthly's overview fits a laptop window without horizontal scrolling
@@ -77,7 +77,7 @@ Summary: OV-I5 Status: done Blocked By: Desc: Links from the HTML overview to de
 
 - *Covers:* `OV-D8`
 - *Deliverables:*
-  - Code: `src/dq_design/build_overview.py` (`link`, `render_html`)
+  - Code: `src/dq_design/output/html.py` (`link`, `render_html`)
   - Unit tests: `tests/test_checks.py` (`test_links_to_other_files_open_in_a_new_tab`)
   - Manual: `none: CHANGELOG.md (Unreleased)`
 - *Done when:*
@@ -91,7 +91,7 @@ Summary: OV-I6 Status: done Blocked By: Desc: Every defined id on the HTML page 
 
 - *Covers:* `OV-D11`
 - *Deliverables:*
-  - Code: `src/dq_design/build_overview.py` (`build`, `copy_href`, `ids_html`, `link`, `render_html`, `rank_table_html`)
+  - Code: `src/dq_design/model/build.py` (`build`), `src/dq_design/output/html.py` (`copy_href`, `ids_html`, `link`, `render_html`, `rank_table_html`)
   - Unit tests: `tests/test_checks.py` (`test_ids_link_to_their_definition_in_a_rendered_copy`)
   - Manual: `none: CHANGELOG.md (Unreleased)`
 - *Done when:*
@@ -108,8 +108,8 @@ Summary: OV-I7 Status: done Blocked By: Desc: build renders every Markdown file 
 
 - *Covers:* `OV-D11`
 - *Deliverables:*
-  - Code: `src/dq_design/copies.py` (`render`, `write_copies`), `src/dq_design/build_overview.py` (`write_copies`,
-    `configure`)
+  - Code: `src/dq_design/output/copies.py` (`render`, `write_copies`), `src/dq_design/output/html.py` (`write_copies`),
+    `src/dq_design/grammar.py` (`Grammar`)
   - Unit tests: `tests/test_checks.py` (`test_copy_renders_the_docs_markdown`)
   - Manual: `none: CHANGELOG.md (Unreleased)`
 - *Done when:*
@@ -125,7 +125,7 @@ Summary: OV-I8 Status: done Blocked By: Desc: A build rewrites only the copies w
 
 - *Covers:* `OV-D12`
 - *Deliverables:*
-  - Code: `src/dq_design/copies.py` (`stamp_base`, `write_copies`)
+  - Code: `src/dq_design/output/copies.py` (`stamp_base`, `write_copies`)
   - Unit tests: `tests/test_checks.py` (`test_copies_are_rewritten_only_when_stale`)
   - Manual: `none: CHANGELOG.md (Unreleased)`
 - *Done when:*
@@ -139,7 +139,7 @@ Summary: OV-I9 Status: done Blocked By: Desc: The HTML page's blocker rankings d
 
 - *Covers:* `OV-D13`
 - *Deliverables:*
-  - Code: `src/dq_design/build_overview.py` (`rank_table_html`)
+  - Code: `src/dq_design/output/html.py` (`rank_table_html`)
   - Unit tests: `tests/test_checks.py` (`test_blocker_table_has_no_defined_at_column_in_html`)
   - Manual: `none: CHANGELOG.md (Unreleased)`
 - *Done when:*
@@ -153,8 +153,8 @@ Summary: OV-I10 Status: done Blocked By: Desc: Deferred changes, questions, rese
 
 - *Covers:* `OV-D14`, `OV-D15`
 - *Deliverables:*
-  - Code: `src/dq_design/build_overview.py` (`classify_items`, `build`, `cell`, `render_html`, `render_deferred`,
-    `render_markdown`)
+  - Code: `src/dq_design/model/docs.py` (`classify_items`), `src/dq_design/model/build.py` (`build`),
+    `src/dq_design/output/html.py` (`cell`, `render_html`, `render_deferred`), `src/dq_design/output/markdown.py` (`render_markdown`)
   - Unit tests: `tests/test_checks.py` (`test_deferred_items_are_on_pages_of_their_own`)
   - Manual: `docs/conventions.md`
 - *Done when:*
@@ -171,7 +171,7 @@ Summary: OV-I11 Status: done Blocked By: Desc: The HTML page remembers its open 
 
 - *Covers:* none
 - *Deliverables:*
-  - Code: `src/dq_design/build_overview.py` (`render_html`)
+  - Code: `src/dq_design/output/html.py` (`render_html`)
   - Unit tests: `tests/test_checks.py` (`test_open_detail_rows_survive_the_refresh`)
   - Manual: `none: CHANGELOG.md (Unreleased)`
 - *Done when:*
@@ -187,7 +187,7 @@ Summary: OV-I12 Status: done Blocked By: Desc: Waiting and deferred items show t
 
 - *Covers:* `OV-D17`
 - *Deliverables:*
-  - Code: `src/dq_design/build_overview.py` (`classify_items`, `item_text`, `first_sentence`)
+  - Code: `src/dq_design/model/docs.py` (`classify_items`, `item_text`, `first_sentence`)
   - Unit tests: `tests/test_checks.py` (`test_first_sentence`, `test_wrapped_items_show_their_first_sentence`)
   - Manual: `none: CHANGELOG.md (Unreleased)`
 - *Done when:*
@@ -202,7 +202,7 @@ Summary: OV-I13 Status: done Blocked By: Desc: STATUS.md drops the Last change a
 
 - *Covers:* `OV-D18`
 - *Deliverables:*
-  - Code: `src/dq_design/build_overview.py` (`md_row`, `render_markdown`, `main`)
+  - Code: `src/dq_design/output/markdown.py` (`md_row`, `render_markdown`), `src/dq_design/cli.py` (`main`)
   - Unit tests: `tests/test_checks.py` (`test_status_md_generated_before_a_commit_is_current_after_it`)
   - Manual: `none: CHANGELOG.md (Unreleased)`
 - *Done when:*
@@ -217,7 +217,7 @@ Summary: OV-I14 Status: done Blocked By: Desc: Detail rows open with CSS alone, 
 
 - *Covers:* `OV-D19`, `OV-D20`, `OV-D21`
 - *Deliverables:*
-  - Code: `src/dq_design/build_overview.py` (`CSS`, `cell`, `render_html`, `render_deferred`)
+  - Code: `src/dq_design/output/html.py` (`CSS`, `cell`, `render_html`, `render_deferred`)
   - Unit tests: `tests/test_checks.py` (`test_open_detail_rows_survive_the_refresh`, `test_page_works_without_scripts`)
   - Manual: `none: CHANGELOG.md (Unreleased)`
 - *Done when:*
@@ -237,7 +237,7 @@ Summary: OV-I15 Status: done Blocked By: Desc: Every defined id in a rendered HT
 
 - *Covers:* `OV-D22`
 - *Deliverables:*
-  - Code: `src/dq_design/copies.py` (`render`, `stamp_base`, `write_copies`), `src/dq_design/build_overview.py` (`write_copies`)
+  - Code: `src/dq_design/output/copies.py` (`render`, `stamp_base`, `write_copies`), `src/dq_design/output/html.py` (`write_copies`)
   - Unit tests: `tests/test_checks.py` (`test_copy_links_defined_ids`)
   - Manual: `none: CHANGELOG.md (Unreleased)`
 - *Done when:*

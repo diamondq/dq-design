@@ -13,6 +13,6 @@
 # limitations under the License.
 import sys
 
-from .build_overview import main
+from .cli import main
 
 sys.exit(main())

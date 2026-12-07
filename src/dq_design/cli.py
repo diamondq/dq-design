@@ -1,0 +1,293 @@
+# Copyright 2026 DiamondQ Consulting Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""Build an overview page of the design: layers, subsystems and how far each has got.
+
+Command-line entry point for dq-design (build, check, baseline update, init).
+"""
+import argparse
+import collections
+import json
+import os
+import sys
+from collections import OrderedDict
+
+from . import config, git
+from .checks import approval, baseline, cross
+from .grammar import Grammar
+from .model.build import DEFERRED_PAGES, build
+from .output import html as html_out
+from .output import json as json_out
+from .output import markdown as md_out
+
+DEFAULT = object()  # "the option was given without a path"
+
+INIT_README = """# {name} design
+
+## P: Platform
+
+| Prefix | Name | Folder |
+|---|---|---|
+| `EX-` | Example | `example/` |
+"""
+INIT_DESIGN = """# Example
+
+*Depends on:* nothing.
+*Used by:* nothing.
+
+## Decisions
+
+- **EX-D1** *(proposed)* Replace this with a decision of your own. A decision is approved by writing the date: `*(approved 2026-01-31)*`.
+
+## Questions
+
+- **EX-Q1** *(open)* Replace this with something you have not settled yet.
+"""
+INIT_CHANGE = """# {id} Example change
+
+Summary: {id} Status: open Scope: project Desc: Replace this with an idea or request of your own.
+
+- *Spawned:*
+- *Outcome:*
+
+A change records an idea or a request for later; it is open until someone takes it on. Then it becomes accepted and
+Spawned names the questions, decisions and items it led to. Its Scope is the project, a layer letter or a subsystem
+prefix.
+"""
+
+COMMANDS = {
+    "build": "write the HTML overview (and Markdown and JSON when asked) and print the findings (the default when no "
+             "command is given)",
+    "check": "print the findings and write nothing but the JSON when asked",
+    "baseline": "baseline update: rewrite the baseline from the current findings",
+    "init": "write a starter dq-design.toml and a small docs tree",
+}
+
+# Which options each command takes (the options themselves are in add_option).
+COMMAND_OPTIONS = {
+    None: ("root", "config", "show-config", "name", "output", "markdown", "json", "strict", "stale-days", "baseline",
+           "update-baseline", "allow-new"),
+    "build": ("root", "config", "name", "output", "markdown", "json", "strict", "stale-days", "baseline"),
+    "check": ("root", "config", "name", "json", "strict", "stale-days", "baseline"),
+    "baseline": ("root", "config", "name", "stale-days", "baseline", "allow-new"),
+}
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+    print("wrote %s" % path)
+
+
+def init_project(root, docs, name):
+    """Writes a starter dq-design.toml and a one-subsystem docs tree under `root`; never overwrites a file."""
+    if not docs or os.path.isabs(docs) or docs.startswith("/") or ".." in docs.replace("\\", "/").split("/"):
+        print("error: --docs must be a folder inside the project, not %r" % docs, file=sys.stderr)
+        return 2
+    docs = docs.replace("\\", "/").strip("/")
+    name = name or os.path.basename(root)
+    files = [
+        ("dq-design.toml", 'schema = 1\n\n[project]\nname = %s\ndocs = %s\n' % (json.dumps(name), json.dumps(docs))),
+        (docs + "/" + config.DEFAULTS["project"]["readme"], INIT_README.format(name=name)),
+        (docs + "/example/" + config.DEFAULTS["layout"]["design_file"], INIT_DESIGN),
+        # One open change (TC-D7): open needs nothing in Spawned or Outcome, so it can be edited or deleted freely.
+        (docs + "/" + config.DEFAULTS["changes"]["folder"] + "/" + config.DEFAULTS["ids"]["change"] + "1.md",
+         INIT_CHANGE.format(id="%s-%s1" % (config.DEFAULTS["ids"]["project_prefix"], config.DEFAULTS["ids"]["change"]))),
+    ]
+    os.makedirs(root, exist_ok=True)
+    for rel_path, text in files:
+        path = os.path.join(root, *rel_path.split("/"))
+        if os.path.exists(path):
+            print("kept %s (it exists)" % path)
+        else:
+            write(path, text)
+    print("next: edit the README table and design.md, then run `python -m dq_design build --markdown` and commit "
+          "(`python -m dq_design --show-config` lists every setting)")
+    return 0
+
+
+def add_option(p, name, top):
+    """One option of the command line. A command's own parser must not overwrite what was given before the command
+    (`--root X check`), so its options default to SUPPRESS; the top-level parser holds the real defaults."""
+    def d(value):
+        return value if top else argparse.SUPPRESS
+    if name == "root":
+        p.add_argument("--root", metavar="DIR", default=d(None),
+                       help="the project root (default: the git top level of the current directory)")
+    elif name == "config":
+        p.add_argument("--config", metavar="PATH", default=d(None),
+                       help="the settings file (default: dq-design.toml in the root; the defaults without one)")
+    elif name == "show-config":
+        p.add_argument("--show-config", action="store_true", default=d(False),
+                       help="print the effective settings as a dq-design.toml and exit")
+    elif name == "name":
+        p.add_argument("--name", metavar="NAME", default=d(None),
+                       help="the project name in the titles (default: [project] name, else the name of the root folder)")
+    elif name == "output":
+        p.add_argument("-o", "--output", default=d(None), metavar="PATH",
+                       help="the HTML page (default [output] html, target/design-overview.html)")
+    elif name == "markdown":
+        p.add_argument("--markdown", nargs="?", const=DEFAULT, metavar="PATH", default=d(None),
+                       help="also write Markdown (default [output] markdown, STATUS.md in the docs folder)")
+    elif name == "json":
+        p.add_argument("--json", nargs="?", const=DEFAULT, metavar="PATH", default=d(None),
+                       help="also write JSON (default [output] json, target/design-overview.json)")
+    elif name == "strict":
+        p.add_argument("--strict", action="store_true", default=d(False), help="exit 1 if any problem was found")
+    elif name == "stale-days":
+        p.add_argument("--stale-days", type=int, default=d(None),
+                       help="flag a change or a waiting item older than this many days (default [project] stale_days, 14)")
+    elif name == "baseline":
+        p.add_argument("--baseline", default=d(None), metavar="PATH",
+                       help="the ratchet: findings recorded here are tolerated, a new one fails --strict, and so does a "
+                            "recorded one that is gone. A missing file is an empty baseline "
+                            "(default [output] baseline, design-baseline.txt in the docs folder)")
+    elif name == "update-baseline":
+        p.add_argument("--update-baseline", action="store_true", default=d(False),
+                       help="rewrite the baseline from the current findings; refuses to add an entry without "
+                            "--allow-new (the same as the command `baseline update`)")
+    elif name == "allow-new":
+        p.add_argument("--allow-new", action="store_true", default=d(False),
+                       help="with --update-baseline or `baseline update`: accept findings that are not in the baseline yet")
+
+
+def build_parser():
+    ap = argparse.ArgumentParser(
+        description=__doc__.split("\n")[0],
+        epilog="Without a command, `build` runs, so the options of earlier releases keep working.")
+    for name in COMMAND_OPTIONS[None]:
+        add_option(ap, name, True)
+    sub = ap.add_subparsers(dest="command", metavar="{%s}" % ",".join(COMMANDS))
+    for command, text in COMMANDS.items():
+        p = sub.add_parser(command, help=text, description=text)
+        for name in COMMAND_OPTIONS.get(command, ("root", "name")):
+            add_option(p, name, False)
+        if command == "baseline":
+            p.add_argument("action", choices=["update"], help="update: rewrite the baseline file")
+        if command == "init":
+            p.add_argument("--docs", default=argparse.SUPPRESS, metavar="DIR",
+                           help="the design-docs folder to create (default design)")
+    return ap
+
+
+def main(argv=None):
+    ap = build_parser()
+    args = ap.parse_args(argv)
+    if args.command == "init":
+        return init_project(os.path.abspath(args.root if args.root else os.getcwd()),
+                            getattr(args, "docs", config.DEFAULTS["project"]["docs"]), args.name)
+    if args.command == "baseline":
+        args.update_baseline = True
+    root = os.path.abspath(args.root if args.root else git.default_root())
+    try:
+        cfg = config.load(root, args.config)
+    except config.ConfigError as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 2
+    if args.show_config:
+        print(config.dump(cfg), end="")
+        return 0
+    if args.name:
+        cfg.data["project"]["name"] = args.name
+    if args.stale_days is None:
+        args.stale_days = cfg.stale_days
+    grammar = Grammar(cfg, root)
+    if not os.path.isfile(os.path.join(grammar.docs, cfg.readme)):
+        print("error: %s/%s does not exist; [project] docs in %s names the design-docs folder (default %s; it was "
+              "docs before 0.3.0)" % (cfg.docs, cfg.readme, config.CONFIG_NAME, config.DEFAULTS["project"]["docs"]),
+              file=sys.stderr)
+        return 2
+
+    def at(rel_path):
+        return os.path.join(grammar.repo, *rel_path.split("/"))
+
+    if args.output is None:
+        args.output = at(cfg.html)
+    if args.markdown is DEFAULT:
+        args.markdown = at(cfg.markdown)
+    if args.json is DEFAULT:
+        args.json = at(cfg.json)
+    if args.baseline is None:
+        args.baseline = at(cfg.baseline)
+
+    model = build(grammar)
+    writes = args.command in (None, "build")  # `check` and `baseline update` leave the pages alone
+    if writes:
+        write(args.output, html_out.render_html(model, args.output, args.stale_days, grammar))
+        for field, name, noun in DEFERRED_PAGES:  # OV-D15
+            write(html_out.deferred_path(args.output, name),
+                  html_out.render_deferred(model, args.output, field, name, noun, grammar))
+        html_out.write_copies(args.output, model["defined"], grammar)
+    status_path = at(cfg.markdown)
+    if writes and args.markdown:
+        write(args.markdown, md_out.render_markdown(model, args.markdown, grammar))
+    findings = cross.run(model, grammar)
+    written = args.markdown and os.path.abspath(args.markdown) == os.path.abspath(status_path)
+    if not written and cross.status_stale(status_path, md_out.render_markdown(model, status_path, grammar)):
+        findings.append(("status-stale", "%s is out of date; run python -m dq_design build --markdown" % cfg.markdown))
+    # The approved decisions against HEAD. [approval] bypass_env set to 1 (by the person who commits, never an agent)
+    # turns these findings into notices.
+    if cfg.enabled("approval_guard"):
+        guard, notices = approval.approval_guard(grammar, model["seen"])
+    else:
+        guard, notices = [], []
+    if os.environ.get(cfg.bypass_env) == "1":
+        notices, guard = notices + guard, []
+    findings += guard
+    off = cfg.disabled_kinds()  # a group switched off in [checks], and single kinds in disable_kinds
+    findings = [f for f in findings if f[0] not in off]
+    # A missing baseline is an empty one: every finding is then new.
+    if os.path.exists(args.baseline):
+        version, old = baseline.read_baseline(args.baseline)
+    else:
+        version, old = baseline.BASELINE_FORMAT, collections.Counter()
+    if version > baseline.BASELINE_FORMAT:
+        print("error: %s is baseline format %d; this dq-design reads up to format %d (upgrade dq-design)"
+              % (grammar.rel(args.baseline), version, baseline.BASELINE_FORMAT), file=sys.stderr)
+        return 2
+    if version < baseline.BASELINE_FORMAT and old:
+        notices.append(("baseline-format", "%s is baseline format %d, entries are matched the old way; run "
+                        "python -m dq_design baseline update to write format %d"
+                        % (grammar.rel(args.baseline), version, baseline.BASELINE_FORMAT)))
+    new, known, fixed = baseline.partition(findings, old, version, grammar)
+    if args.update_baseline:
+        baselined = [(k, m) for k, m in findings if k not in approval.EPHEMERAL]
+        added = [f for f in new if f[0] not in approval.EPHEMERAL]
+        if added and not args.allow_new:
+            for kind, msg in added:
+                print("check[%s]: %s" % (kind, msg), file=sys.stderr)
+            print("refusing to add %d finding(s) to the baseline; fix them, or pass --allow-new" % len(added),
+                  file=sys.stderr)
+            return 1
+        baseline.write_baseline(args.baseline, [baseline.fingerprint(k, m, grammar=grammar) for k, m in baselined])
+        print("baseline: %d entries (%d added, %d removed)" % (len(baselined), len(added), len(fixed)))
+        new = [f for f in new if f[0] in approval.EPHEMERAL]
+        fixed = []
+    for kind, msg in new:
+        print("check[%s]: %s" % (kind, msg), file=sys.stderr)
+    for kind, msg in notices:
+        print("notice[%s]: %s" % (kind, msg), file=sys.stderr)
+    for fp in fixed:
+        print("check[baseline-fixed]: %s is gone; run python -m dq_design baseline update" % fp,
+              file=sys.stderr)
+    by_kind = OrderedDict()
+    for kind, _ in new:
+        by_kind[kind] = by_kind.get(kind, 0) + 1
+    for kind, n in sorted(by_kind.items()):
+        print("  %-22s %d" % (kind, n))
+    if args.json:
+        write(args.json, json_out.render_json(model, findings))
+    print("%d problems; findings: %d new, %d known (in %s), %d fixed; %d notices"
+          % (len(model["problems"]), len(new), len(known), grammar.rel(args.baseline), len(fixed), len(notices)))
+    return 1 if (args.strict and (model["problems"] or new or fixed)) else 0

@@ -78,20 +78,25 @@ pytest-xdist, for running the tests in parallel; the package itself needs only `
 
 ## Architecture
 
-- `src/dq_design/build_overview.py`: CLI (`main`), parsing of the docs tree into a model (`build`), renderers
-  (`render_html`, `render_markdown`, `render_json`), and the ratchet (`fingerprint`, `partition`, baseline read/write).
-  The module is named with an underscore because a hyphenated file name cannot be imported.
-- `src/dq_design/impl_checks.py`: the cross-file checks. `run(ctx)` is the entry point; it parses implementation items,
-  scans source and tests (`scan_source`), checks cited paths/decision ids, `manual_checks`, and `approval_guard` (compares
-  approved decisions to git HEAD).
-- `src/dq_design/copies.py`: the HTML copies of the docs that the overview links to (`OV-D11`), rendered with
-  markdown-it-py, with an anchor on each id's definition, rewritten only when stale (`OV-D12`).
-- `src/dq_design/config.py`: `dq-design.toml` (defaults, validation, `--show-config` dump). Both modules above call
-  their own `configure(cfg)` (from `set_root`) to build their regexes, status tables and file names from it; at import they
-  are configured with the defaults. The checks work with the *default word of each status role* ("approved", "superseded
-  by", "in progress"): a project's own word is translated where it is read (`TAG_CANON`, `ITEM_CANON`), so never compare
-  against a project's word inside a check. A new finding kind must be added to `config.py` (`OTHER_KINDS` or a
-  `CHECK_GROUPS` entry); a test fails otherwise.
+The source tree mirrors the four design layers (`TR-D17`):
+
+- `src/dq_design/cli.py`: CLI parser, subcommands (`build`, `check`, `baseline update`, `init`), and `main()` entry point.
+- `src/dq_design/config.py`: `dq-design.toml` (defaults, validation, `--show-config` dump). A new finding kind must be
+  added to `config.py` (`OTHER_KINDS` or a `CHECK_GROUPS` entry); a test fails otherwise.
+- `src/dq_design/grammar.py`: `Grammar` built from a `Config` and repo root (compiled regexes, canonical status maps,
+  path helpers). Passed explicitly instead of mutating module-level globals. The checks work with the *default word of
+  each status role* ("approved", "superseded by", "in progress"): a project's own word is translated where it is read
+  (`tag_canon`, `item_canon`, `decision_canon`, `change_canon`), so never compare against a project's word inside a check.
+- `src/dq_design/git.py`: small git helpers (`default_root`, `run_git`, `last_change`, `blame_times`).
+- `src/dq_design/model/`: parsing the docs tree (`docs.py`, `impl.py`) and assembling the in-memory model, rollups,
+  blocker rankings and subsystem build order (`build.py`).
+- `src/dq_design/checks/`: cross-file checks (`cross.py`), source traceability, manual checks and evidence path checks
+  (`source.py`), approval guard against git HEAD (`approval.py`), and the findings ratchet (`baseline.py`: `subjects`,
+  `fingerprint`, `partition`, baseline read/write).
+- `src/dq_design/output/`: renderers (`html.py`, `markdown.py`, `json.py`) and the HTML copies of the docs (`copies.py`,
+  `OV-D11`, rendered with markdown-it-py, with an anchor on each id's definition, rewritten only when stale, `OV-D12`).
+- `src/dq_design/languages/`: one source-scanning adapter per language (`base.py`, `rust.py`, `python.py`, `java.py`,
+  `wit.py`).
 - `tests/test_checks.py`: builds a throwaway fixture git repo (`build_base`), applies edits (`apply`), runs the tool on it
   and asserts on the findings. Includes false-positive cases; keep them. `ConfigTests` runs a second fixture
   (`build_variant`) rewritten to non-default settings, which must check clean.
