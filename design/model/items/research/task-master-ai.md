@@ -1,7 +1,8 @@
 # MI-R2: what dq-design can learn from Task Master AI
 
 Findings for `MI-R2`, gathered on 2026-12-07 from the Task Master AI repository and its documentation site (sources at
-the end). Nothing here is decided: each idea is only a candidate, and none has become a change.
+the end). Nothing here is decided: each idea is only a candidate, and none has become a change. It is an `MI-` item
+because the overlap is implementation items and their blockers; the overview and checks overlaps are small.
 
 ## What Task Master AI is
 
