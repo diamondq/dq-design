@@ -1,0 +1,43 @@
+#!/bin/sh
+# Checks the design docs when a commit touches them and refreshes the generated output, so the
+# committed STATUS.md and the HTML page a person opens are never older than the commit: duplicate
+# ids, the cross-file checks and the ratchet (design/design-baseline.txt: a finding that is not in
+# it fails, and so does a listed one that is gone).
+#
+# Enable once per clone:  git config core.hooksPath .githooks
+# Skip for one commit:    git commit --no-verify
+
+# The project venv wins; a worktree has none of its own, so fall back to the main checkout's.
+if [ -x .venv/Scripts/python.exe ]; then
+    py=.venv/Scripts/python.exe
+elif [ -x .venv/bin/python ]; then
+    py=.venv/bin/python
+else
+    main=$(git worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')
+    if [ -n "$main" ] && [ -x "$main/.venv/Scripts/python.exe" ]; then
+        py="$main/.venv/Scripts/python.exe"
+    elif [ -n "$main" ] && [ -x "$main/.venv/bin/python" ]; then
+        py="$main/.venv/bin/python"
+    else
+        py=python
+    fi
+fi
+
+if git diff --cached --name-only | grep -qE '^(design/(.*\.md|design-baseline\.txt)|dq-design\.toml)$'; then
+    PYTHONPATH=src "$py" -c "import dq_design" 2>/dev/null || {
+        echo "pre-commit: dq_design is not importable from src; run the commit from the source tree." >&2
+        exit 1
+    }
+    PYTHONPATH=src "$py" -m dq_design --strict --markdown -o target/design-overview.html >/dev/null || {
+        echo "pre-commit: the design docs have problems (listed above); fix them or use --no-verify." >&2
+        exit 1
+    }
+    # The regenerated STATUS.md is part of this commit, so the tree never carries a stale one.
+    git add design/STATUS.md 2>/dev/null
+    # The baseline may only shrink: show every line this commit adds to it, so that a new tolerated finding is seen.
+    added=$(git diff --cached -U0 -- design/design-baseline.txt | grep -E '^\+[^+#]')
+    if [ -n "$added" ]; then
+        echo "pre-commit: this commit adds findings to design/design-baseline.txt (they are now tolerated):" >&2
+        echo "$added" | cut -c1-200 >&2
+    fi
+fi
