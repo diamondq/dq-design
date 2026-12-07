@@ -66,45 +66,45 @@ Roughly in order of how well each fits dq-design as it is.
 1. **A `ready` command instead of a grep.** Agents in dq-design projects find work with the `grep` lines in CLAUDE.md.
    A `dq-design ready` (and `blocked`), with `--json` and filters by subsystem or layer, would give the same answer in
    one call, without each project copying the regexes, and could include questions and research that are open, not
-   just items. It fits the plain-text model: it only reads what `build` already parses.
-2. **Compute readiness rather than keep it by hand.** In Beads readiness follows from the links. In dq-design `Blocked
-   By` is kept by hand and CLAUDE.md asks the agent to clear entries when something finishes; `blocked-by-finished`
-   only reports the slip afterwards. Either derive "ready" from `Blocked By` against live statuses (so a stale entry
-   no longer hides work), or offer to clear finished entries automatically (see 3).
-3. **`doctor --fix` for mechanical findings.** Some findings have exactly one right fix: a finished id in `Blocked By`,
-   `blocked` with an empty list, a Coverage row out of step. A `check --fix` that rewrites only those, and never touches
-   an approved decision, would save agents the multi-file ritual that CLAUDE.md describes.
-4. **A session primer.** `bd prime` prints, in a few thousand tokens, what an agent needs at the start of a session.
+   just items. It fits the plain-text model: it only reads what `build` already parses. Reading live statuses, it
+   would also list an item as ready while its `Blocked By` still names finished work, the short window before `check`
+   runs.
+2. **`doctor --fix` for mechanical findings.** In Beads readiness follows from the links; in dq-design `Blocked By` is
+   kept by hand. A stale entry cannot reach a commit (`blocked-by-finished` fails `check --strict`), but clearing it is
+   still a manual edit. Some findings have exactly one right fix: a finished id in `Blocked By`, `blocked` with an empty
+   list, a Coverage row out of step. A `check --fix` that rewrites only those, and never touches an approved decision,
+   would save agents the multi-file ritual that CLAUDE.md describes.
+3. **A session primer.** `bd prime` prints, in a few thousand tokens, what an agent needs at the start of a session.
    dq-design agents read CLAUDE.md, `docs/conventions.md`, `STATUS.md` and the subsystem files. A `dq-design prime`
    (the rules in short, the ready work, the open questions waiting on the user) could replace much of that reading. The
    Beads docs' token comparison of CLI against MCP supports staying with a CLI here too.
-5. **Claiming, for parallel sessions.** `in progress` in dq-design says nothing about who. When several agent sessions
+4. **Claiming, for parallel sessions.** `in progress` in dq-design says nothing about who. When several agent sessions
    work in one repository, two can take the same item. Beads' atomic claim with an assignee and a lease answers this;
    in dq-design the closest fit would be an optional owner (a session or branch name) on the Summary line, and a
    finding when an item is `in progress` on a branch that no longer exists. Ids raise the same problem: two branches
-   can both take the next number of a subsystem. Beads uses hash ids for it; dq-design's readable sequential ids are worth keeping, and the
-   duplicate-id problem already catches the clash after a merge.
-6. **Provenance links: `discovered-from`, `caused-by`.** Work found while doing another item has no home in dq-design
+   can both take the next number of a subsystem. Beads uses hash ids for it; dq-design's readable sequential ids are
+   worth keeping, and the duplicate-id problem already catches the clash after a merge.
+5. **Provenance links: `discovered-from`, `caused-by`.** Work found while doing another item has no home in dq-design
    except free text. A non-blocking "found while" link would let the overview show where unplanned work came from, the
    way `Spawned:` does for changes.
-7. **Gates and "closed is not merged".** Beads separates issue state from code state and makes the wait an item. In
+6. **Gates and "closed is not merged".** Beads separates issue state from code state and makes the wait an item. In
    dq-design an item's `done` and its Evidence sit in the same commit as the code, so the gap is smaller, but the idea
    of a *named wait* fits deferred items: `*(deferred until XX-Dn)*` is a bead gate in all but name; a timer or a
    human gate ("waits on the user") could be worth a status word, and a list of everything waiting on the user would
    help someone who works in several sessions.
-8. **Compaction of finished work.** Done items stay in `implementation.md` forever and agents read past them. Beads
+7. **Compaction of finished work.** Done items stay in `implementation.md` forever and agents read past them. Beads
    summarises and prunes old closed issues. dq-design could move done items older than a cut-off into the subsystem's
    `history/` (already registered and not counted), leaving a one-line pointer, so the files agents read stay short.
-9. **`init` writes the agent instructions.** `bd init` and `bd setup` write `AGENTS.md` and hooks. dq-design's `init`
+8. **`init` writes the agent instructions.** `bd init` and `bd setup` write `AGENTS.md` and hooks. dq-design's `init`
    (`TC-D3`) writes a config and a starter tree, but each project copies the working rules into its CLAUDE.md by hand.
    A generated, versioned snippet would keep projects in step with the rules of the release they pin.
-10. **The charter's fences.** Beads' charter prefers metadata to new fields, a flag to a new command, a plugin to core,
+9. **The charter's fences.** Beads' charter prefers metadata to new fields, a flag to a new command, a plugin to core,
     and says the boundaries are "fences, not bounce messages". dq-design has the same instinct (one dependency,
     `TR-D13`; fixed grammar, `MI-D5`); writing it down as a short scope statement would help judge changes.
-11. **Tracker sync.** Beads syncs both ways with GitHub Issues, Jira, Linear and others. That is the ground of the
+10. **Tracker sync.** Beads syncs both ways with GitHub Issues, Jira, Linear and others. That is the ground of the
     deferred questions `MI-Q1` and `MI-Q2`; when they are taken up, Beads' rule that the same id is the same issue,
     and that an import is an upsert that cannot see deletions, is a lesson worth reading first.
-12. **Templates for repeated work.** Formulas and molecules turn a recurring procedure (a release, an adoption
+11. **Templates for repeated work.** Formulas and molecules turn a recurring procedure (a release, an adoption
     checklist) into a dependency-ordered set of items. Low fit now: dq-design has few repeated procedures. Their
     note that agents read "numbered steps" as a sequence when nothing says so is a fair warning for dq-design's docs.
 
@@ -113,7 +113,7 @@ Roughly in order of how well each fits dq-design as it is.
 - **A database as the source of truth.** dq-design's design lives in Markdown that people read and review in diffs;
   Beads gave up JSONL-in-git for Dolt to get merges and concurrency. dq-design does not need that, and a database would
   cost readability and add a dependency.
-- **Hash ids.** They solve concurrent creation at the cost of ids people can say and remember; see 5.
+- **Hash ids.** They solve concurrent creation at the cost of ids people can say and remember; see 4.
 - **Priorities and types for items.** dq-design orders work by dependency and by the design; a `P0` to `P4` field
   would duplicate what changes and decisions already say. Worth revisiting only with tracker sync.
 - **Usage metrics on by default.** dq-design makes no network calls; it should stay that way.
