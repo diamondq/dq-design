@@ -62,3 +62,9 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   learn from it: ideas in what it models (kinds of item, statuses, blockers, its storage and sync), in how agents find,
   claim and finish work with it, and in its commands and output, that would improve dq-design's own items, checks or
   overview.
+- **MI-R2** *(done: research/task-master-ai.md)* Task Master AI (`task-master-ai`, `tm`) is a Node CLI and MCP server
+  that parses a product requirements document into dependency-ordered tasks and subtasks in a JSON file under
+  `.taskmaster/`, and hands an agent the next unblocked task. Find out what dq-design could learn from it: its tags and
+  per-tag id sequences, its statuses and dependency validator and repair, its ready and blocking queries and cluster
+  output, how it appends notes to a subtask, and where its AI-first, cloud-optional model does not fit dq-design's
+  plain-text, no-network one.
