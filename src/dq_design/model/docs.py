@@ -229,20 +229,29 @@ def parse_decisions(lines, grammar):
     return out
 
 
+def changes_folder(grammar):
+    """The absolute path of the [changes] folder of the docs."""
+    return os.path.join(grammar.docs, *grammar.cfg.changes_folder.split("/"))
+
+
 def change_files(grammar):
-    """The change files: every .md directly in the [changes] folder of the docs, except a README.md."""
-    folder = os.path.join(grammar.docs, *grammar.cfg.changes_folder.split("/"))
-    return sorted(p for p in glob.glob(os.path.join(folder, "*.md")) if os.path.basename(p).lower() != "readme.md")
+    """The change files: every .md under the [changes] folder of the docs, at any depth, except a README.md."""
+    folder = changes_folder(grammar)
+    return sorted(p for p in glob.glob(os.path.join(folder, "**", "*.md"), recursive=True)
+                  if os.path.basename(p).lower() != "readme.md")
 
 
 def parse_change(path, grammar):
     """One change file: {id, title, file, line, n_summary, summary_first, summary_id, unreadable (Summary lines that do
     not parse), status (the default word of its role, or None), detail (the tag text after the word), scope, desc,
-    spawned (ids), outcome}. The id is the one in the '# P-C12 Title' heading; None when there is no such heading."""
+    created (the Created: text), source (the Source: text), rel (the path under the changes folder), spawned (ids),
+    outcome}. The id is the one in the '# P-C12 Title' heading; None when there is no such heading."""
     lines = read_text_lines(path, errors="replace")
     out = {"id": None, "title": "", "file": grammar.rel(path), "line": 1,
            "n_summary": 0, "summary_first": False, "summary_id": None, "unreadable": [], "status": None,
-           "detail": "", "scope": "", "desc": "", "spawned": [], "outcome": ""}
+           "detail": "", "scope": "", "desc": "", "created": "", "source": "",
+           "rel": os.path.relpath(path, changes_folder(grammar)).replace("\\", "/"),
+           "spawned": [], "outcome": ""}
     start = 0
     for n, line in enumerate(lines, 1):
         h = grammar.change_head_re.match(line)
@@ -261,6 +270,8 @@ def parse_change(path, grammar):
             out["summary_id"], out["status"] = m.group(1), grammar.change_canon[m.group(2)]
             out["detail"], out["scope"], out["desc"] = m.group(3).strip(), m.group(4), m.group(5).strip()
     f = item_fields(body)
+    out["created"] = f.get("created", "").strip()
+    out["source"] = f.get("source", "").strip()
     spawned = f.get("spawned", "")
     out["spawned"] = list(OrderedDict.fromkeys(grammar.expand(spawned) + grammar.change_re.findall(spawned)))
     out["outcome"] = f.get("outcome", "").strip()

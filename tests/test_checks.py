@@ -22,6 +22,7 @@ pins what each check deliberately ignores. A check whose
 regex or logic stops working fails here instead of going quiet. test_every_kind_has_a_test fails when impl_checks.py can
 report a kind that no test breaks the fixture for, so a new check brings its test with it.
 """
+import datetime
 import html
 import json
 import os
@@ -47,7 +48,9 @@ PKG_ENV = {"PYTHONPATH": SRC}
 DES = "design/platform/example/design.md"
 IMPL = "design/platform/example/implementation.md"
 KX_DES = "design/kinds/example/design.md"
-C1, C2, C3 = "design/changes/C1.md", "design/changes/C2.md", "design/changes/C3.md"
+C1 = "design/changes/2026/P-C1-quiet-mode.md"
+C2 = "design/changes/2026/P-C2-a-service-that-starts.md"
+C3 = "design/changes/2026/P-C3-a-second-platform.md"
 
 FIXTURE = {
     "design/README.md": """# Fixture docs
@@ -109,6 +112,7 @@ FIXTURE = {
 
 Summary: P-C1 Status: accepted Scope: PX Desc: The service can run without output.
 
+- *Created:* 2026-12-01
 - *Spawned:* `PX-D3`
 - *Outcome:*
 
@@ -118,6 +122,7 @@ Someone asked for a quiet flag.
 
 Summary: P-C2 Status: done Scope: project Desc: There is a service at all.
 
+- *Created:* 2026-12-01
 - *Spawned:* `PX-D1`, `PX-I1`
 - *Outcome:* The service starts (`PX-I1`).
 """,
@@ -125,6 +130,7 @@ Summary: P-C2 Status: done Scope: project Desc: There is a service at all.
 
 Summary: P-C3 Status: open Scope: P Desc: The platform layer runs somewhere else too.
 
+- *Created:* 2026-12-01
 - *Spawned:*
 - *Outcome:*
 """,
@@ -273,8 +279,18 @@ CASES = {
     "approved-date-invalid": [(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(approved 2999-01-01)*")],
     "change-summary": [(C1, "Summary: P-C1 Status", "Summary: P-C2 Status")],
     "change-summary#twice": [(C1, "- *Outcome:*", "Summary: P-C1 Status: open Scope: PX Desc: Again.\n- *Outcome:*")],
-    "change-summary#heading": [("design/changes/C9.md", None, "# Not a change\n")],
+    "change-summary#heading": [("design/changes/2026/P-C9-no-heading.md", None, "# Not a change\n")],
     "change-scope": [(C1, "Scope: PX", "Scope: ZZ")],
+    # The change file's name and folders against its record (MI-D15, MI-D16).
+    "change-file-name": [("design/changes/2026/P-C4Quiet.md", None, FIXTURE[C3].replace("P-C3", "P-C4"))],
+    "change-file-name#slug": [("design/changes/2026/P-C4-Quiet.md", None, FIXTURE[C3].replace("P-C3", "P-C4"))],
+    "change-created": [("design/changes/2026/P-C4-quiet-mode.md", None,
+                        FIXTURE[C3].replace("P-C3", "P-C4").replace("- *Created:* 2026-12-01\n", ""))],
+    "change-created#year": [("design/changes/2025/P-C4-quiet-mode.md", None, FIXTURE[C3].replace("P-C3", "P-C4"))],
+    "change-source": [("design/changes/2026/jira/P-C4-quiet-mode.md", None, FIXTURE[C3].replace("P-C3", "P-C4"))],
+    "changes-stale": [("design/changes.md", "# repo changes", "# repo changes\n\nstale")],
+    # The index shows each Created date, so a changed one is stale too (unlike STATUS.md's dates).
+    "changes-stale#created": [(C1, "- *Created:* 2026-12-01", "- *Created:* 2026-12-02")],
     "change-unfinished": [(C1, "Status: accepted", "Status: done"), (C1, "- *Outcome:*\n", "- *Outcome:* Quiet.\n")],
     "change-nothing-spawned": [(C1, "- *Spawned:* `PX-D3`", "- *Spawned:*")],
     "change-outcome": [(C2, "- *Outcome:* The service starts (`PX-I1`).", "- *Outcome:*")],
@@ -291,7 +307,7 @@ CASES = {
     "research-file-name#folder": [("design/platform/example/findings/PX-R1-ports.md", None, "# PX-R1 Port survey\n"),
                                   (DES, "*(done: research/PX-R1-ports.md)*", "*(done: findings/PX-R1-ports.md)*")],
     "dangling-ref#change": [(DES, BOTH, BOTH + " (see P-C9).")],
-    "id-gap#change": [("design/changes/C5.md", None, FIXTURE[C3].replace("P-C3", "P-C5"))],
+    "id-gap#change": [("design/changes/2026/P-C5-a-second-platform.md", None, FIXTURE[C3].replace("P-C3", "P-C5"))],
 }
 
 # Harmless changes that every check must let through: each case must leave the strict run clean. They pin the exemptions
@@ -343,6 +359,9 @@ QUIET = {
         D3_SUPERSEDED, (IMPL, "| `PX-D3` | none | no code: spelling, proposed |\n", ""),
         (C1, "Status: accepted", "Status: done"), (C1, "- *Outcome:*\n", "- *Outcome:* Replaced by `PX-D1`.\n")],
     "a README in the changes folder is not a change": [("design/changes/README.md", None, "# Changes\n\nSee P-C1.\n")],
+    "a change imported from a tracker names it in Source": [
+        ("design/changes/2026/jira/P-C4-quiet-mode.md", None,
+         FIXTURE[C3].replace("P-C3", "P-C4").replace("- *Created:*", "- *Source:* jira:APP-1\n- *Created:*"))],
     # Research files: only a done topic names one.
     "a research topic that is not done has no findings file": [
         (DES, "- **PX-R1** *(done: research/PX-R1-ports.md)*",
@@ -359,7 +378,8 @@ PROBLEMS = {
     "has no status tag": [(DES, "**PX-Q2** *(open)*", "**PX-Q2**")],
     "which does not exist": [(DES, "(settled by PX-D2)", "(settled by PX-D404)")],
     "says it settles PX-Q2": [(DES, BOTH, "The service stops cleanly and settles PX-Q2.")],
-    "P-C1 is defined twice": [("design/changes/C4.md", None, FIXTURE[C1])],
+    "P-C1 is defined twice": [("design/changes/2025/P-C1-quiet-mode.md", None,
+                               FIXTURE[C1].replace("2026-12-01", "2025-12-01"))],
     "unreadable Summary line": [(C3, "Status: open", "Status: pondering")],
 }
 
@@ -733,7 +753,7 @@ class Checks(unittest.TestCase):
             "PX-Q1": "design/platform/example/design.md",
             "PX-R1": "design/platform/example/design.md",
             "PX-I1": "design/platform/example/implementation.md",
-            "P-C1": "design/changes/C1.md",
+            "P-C1": "design/changes/2026/P-C1-quiet-mode.md",
         }
         text = (
             "# Example\n\n"
@@ -755,7 +775,7 @@ class Checks(unittest.TestCase):
         self.assertIn('<li id="PX-D1"><strong>PX-D1</strong>', out)
         self.assertIn('<a href="#PX-Q1">PX-Q1</a>', out)
         self.assertIn('<code><a href="implementation.md.html#PX-I1">PX-I1</a></code>', out)
-        self.assertIn('<a href="../../changes/C1.md.html">P-C1</a>', out)
+        self.assertIn('<a href="../../changes/2026/P-C1-quiet-mode.md.html">P-C1</a>', out)
         self.assertIn('<code><a href="#PX-R1">PX-R1</a></code>', out)
         self.assertIn('<code>see <a href="#PX-D1">PX-D1</a>, <a href="implementation.md.html#PX-I1">PX-I1</a></code>', out)
         # OV-D22: the id at the start of a file name is not a citation of that id; OV-D23: the path itself links.
@@ -776,12 +796,12 @@ class Checks(unittest.TestCase):
         # A change's own heading does not link to itself; its body links to other ids.
         chg = copies.render(
             "# P-C1 Quiet mode\n\nSpawned `PX-D1`.\n",
-            "design/changes/C1.md", "design", "../../../../repo/design/changes",
+            "design/changes/2026/P-C1-quiet-mode.md", "design", "../../../../repo/design/changes/2026",
             g.copy_def_re, g.copy_item_head_re,
             defined, g.id_link_re, g.change_id_re,
         )
         self.assertIn('<h1 id="p-c1-quiet-mode">P-C1 Quiet mode</h1>', chg)
-        self.assertIn('<code><a href="../platform/example/design.md.html#PX-D1">PX-D1</a></code>', chg)
+        self.assertIn('<code><a href="../../platform/example/design.md.html#PX-D1">PX-D1</a></code>', chg)
 
         # End-to-end build and staleness stamp: adding and removing a definition refreshes only copies mentioning it.
         root = self.copy()
@@ -1068,7 +1088,7 @@ def variant(path, text):
     elif path.startswith("manual/"):
         path = "guides/" + path[len("manual/"):]
     elif path.startswith("design/changes/"):
-        path = "notes/requests/" + path[len("design/changes/"):]
+        path = re.sub(r"P-C(\d+)-", r"W-G\1-", "notes/requests/" + path[len("design/changes/"):])
         text = text.replace("Status: open", "Status: new").replace("Status: accepted", "Status: taken")
     elif path.startswith("design/"):
         path = "notes/" + path[len("design/"):]
@@ -1608,9 +1628,10 @@ class CommandTests(unittest.TestCase):
         root = os.path.join(self.tmp, "fresh", "My Project")
         r = cli(self.tmp, "init", "--root", root)
         self.assertEqual(r.returncode, 0, r.stderr)
-        for path in ("dq-design.toml", "design/README.md", "design/example/design.md", "design/changes/C1.md"):
+        change = "design/changes/%d/P-C1-example-change.md" % datetime.date.today().year
+        for path in ("dq-design.toml", "design/README.md", "design/example/design.md", change):
             self.assertTrue(os.path.exists(os.path.join(root, *path.split("/"))), path)
-        with open(os.path.join(root, "design", "changes", "C1.md"), encoding="utf-8") as fh:
+        with open(os.path.join(root, *change.split("/")), encoding="utf-8") as fh:
             self.assertIn("Summary: P-C1 Status: open Scope: project Desc: ", fh.read())
         with open(os.path.join(root, "dq-design.toml"), encoding="utf-8") as fh:
             self.assertEqual(tomllib.loads(fh.read())["project"], {"name": "My Project", "docs": "design"})

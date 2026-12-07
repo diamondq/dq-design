@@ -12,9 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 """Cross-file consistency checks between design.md, implementation.md, changes and the rest of the docs."""
+import datetime
 import glob
 import os
 import re
+import unicodedata
 from collections import OrderedDict, defaultdict
 
 from ..grammar import TEST_LEAD
@@ -36,6 +38,86 @@ from .source import (
 # between 'no code' and the colon ("no code in KD: ...", "no code here: ...").
 NO_CODE_RE = re.compile(r"^no code\b[^:]*:\s*\S", re.I)
 LIVE_DECISION = ("approved", "proposed")
+# The one-item file name of a change: the full id, a hyphen, a lowercase ASCII slug, `.md` (MI-D13, MI-D15).
+CHANGE_SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+CHANGE_TRACKER = re.compile(r"^[a-z][a-z0-9]*$")
+CHANGE_SOURCE = re.compile(r"^([a-z][a-z0-9]*):(\S+)$")
+CHANGE_DATE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
+
+
+def slug_for(text):
+    """A suggested slug from a title or a file stem: lowercase ASCII, hyphen-separated (MI-D13)."""
+    ascii_text = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode("ascii")
+    return re.sub(r"[^a-z0-9]+", "-", ascii_text.lower()).strip("-") or "item"
+
+
+def change_target(grammar, ident, c, slug, year, tracker=None):
+    """The repository path a change file belongs at, for a finding that says how to fix it."""
+    parts = [grammar.cfg.docs] + grammar.cfg.changes_folder.split("/") + [year]
+    if tracker:
+        parts.append(tracker)
+    parts.append("%s-%s.md" % (ident, slug if slug and CHANGE_SLUG.match(slug) else slug_for(c["title"])))
+    return "/".join(parts)
+
+
+def change_layout(ident, c, grammar, adv):
+    """The name and the folders of a change file against its record (MI-D15, MI-D16): `change-file-name`,
+    `change-created` and `change-source`. Each message names the fix, so an agent that meets an old tree can act on it."""
+    name = c["rel"].rsplit("/", 1)[-1]
+    dirs = c["rel"].split("/")[:-1]
+    slug = name[len(ident) + 1:-3] if name.startswith(ident + "-") and name.endswith(".md") else None
+    dated = CHANGE_DATE.match(c["created"])
+    valid = False
+    if dated:
+        try:
+            datetime.date.fromisoformat(c["created"])
+            valid = True
+        except ValueError:
+            valid = False
+    year = dated.group(1) if valid else None
+    target = change_target(grammar, ident, c, slug, year or "YYYY")
+    if not dirs and (slug is None or not CHANGE_SLUG.match(slug)):
+        adv("change-file-name", "%s (%s) is still in the old flat changes layout; git mv %s %s (a lowercase ASCII "
+            "slug, kept for the file's life; YYYY is the year of the change) and add '- *Created:* %s'"
+            % (c["file"], ident, c["file"], target, c["created"] or "YYYY-MM-DD"))
+    elif slug is None or not CHANGE_SLUG.match(slug):
+        adv("change-file-name", "%s (%s) is not named <id>-<slug>.md; git mv %s %s (a lowercase ASCII, "
+            "hyphen-separated slug)" % (c["file"], ident, c["file"], target))
+    if not c["created"]:
+        adv("change-created", "%s (%s) has no Created date; add '- *Created:* YYYY-MM-DD' (the day the change was "
+            "raised), because the year folder comes from it" % (c["file"], ident))
+    elif not valid:
+        adv("change-created", "%s (%s) has the Created date %s, which is not YYYY-MM-DD; write the date the change "
+            "was raised" % (c["file"], ident, c["created"]))
+    elif not dirs or dirs[0] != year:
+        adv("change-created", "%s (%s) is dated %s, so it belongs under %s/; git mv %s %s"
+            % (c["file"], ident, c["created"], year, c["file"], target))
+    source, tracker, sm = c["source"], None, None
+    if source and source.lower() != "none":
+        sm = CHANGE_SOURCE.match(source)
+        tracker = sm.group(1) if sm else None
+        if sm is None:
+            adv("change-source", "%s (%s) has the Source %r; write <tracker>:<key>, or none"
+                % (c["file"], ident, source))
+    folder = dirs[1] if len(dirs) > 1 else None
+    if len(dirs) > 2:
+        adv("change-source", "%s (%s) sits %d folders under the changes folder; git mv it to %s (a year and at most "
+            "one tracker folder)" % (c["file"], ident, len(dirs), target))
+    elif folder is not None and not CHANGE_TRACKER.match(folder):
+        adv("change-source", "%s (%s) is in the %r folder; a tracker folder is lowercase ASCII, and its name is the "
+            "tracker in the Source line" % (c["file"], ident, folder))
+    elif source and source.lower() != "none" and sm is None:
+        pass  # the malformed Source is reported above
+    elif tracker is not None and folder is None:
+        adv("change-source", "%s (%s) names the source %s but is not in a %s/ folder; git mv %s %s" % (
+            c["file"], ident, source, tracker, c["file"],
+            change_target(grammar, ident, c, slug, year or "YYYY", tracker)))
+    elif folder is not None and tracker is None:
+        adv("change-source", "%s (%s) is in the %s/ folder but its Source is %r; add '- *Source:* %s:<key>'"
+            % (c["file"], ident, folder, source or "none", folder))
+    elif folder is not None and folder != tracker:
+        adv("change-source", "%s (%s) is in the %s/ folder but its Source names %s; make them agree"
+            % (c["file"], ident, folder, tracker))
 
 
 def decision_text_ids(ident, tags, grammar):
@@ -109,6 +191,7 @@ def run(model, grammar):
         if c["scope"] not in scopes:
             adv("change-scope", "%s (%s) has the scope %r; it must be 'project', a layer letter or a subsystem prefix"
                 % (ident, where, c["scope"]))
+        change_layout(ident, c, grammar, adv)
         refs = list(OrderedDict.fromkeys(grammar.expand(c["detail"]) + grammar.change_re.findall(c["detail"])))
         known = [r for r in c["spawned"] if state(r) is not None]
         if c["status"] == "done":
@@ -370,22 +453,30 @@ def run(model, grammar):
             continue
         named = t["detail"].strip().split(";")[0].strip().lstrip(":").strip()
         if not named:
-            adv("research-file-missing", "%s (%s) is done but names no findings file" % (ident, t["where"]))
+            adv("research-file-missing", "%s (%s) is done but names no findings file; write its tag "
+                "'*(done: research/%s-<slug>.md)*' and put the findings there" % (ident, t["where"], ident))
             continue
-        path = os.path.join(os.path.dirname(os.path.join(repo, t["where"].rsplit(":", 1)[0])), named)
+        folder = os.path.dirname(os.path.join(repo, t["where"].rsplit(":", 1)[0]))
+        path = os.path.join(folder, named)
         shown = grammar.rel(path)
         if not os.path.isfile(path):
-            adv("research-file-missing", "%s (%s) is done but %s does not exist" % (ident, t["where"], shown))
+            adv("research-file-missing", "%s (%s) names %s, which does not exist; check the done: path (a renamed "
+                "findings file is research/%s-<slug>.md), or create the file" % (ident, t["where"], shown, ident))
             continue
         base = os.path.basename(path)
+        stem = base[:-3] if base.endswith(".md") else base
+        wanted = base if stem.startswith(ident + "-") else "%s-%s.md" % (ident, slug_for(stem))
+        target = grammar.rel(os.path.join(folder, "research", wanted))
         if os.path.dirname(os.path.normpath(named)) != "research" or not (
                 base.startswith(ident + "-") and base.endswith(".md")):
-            adv("research-file-name", "%s (%s) is done but %s is not a research/<id>-<slug>.md file"
-                % (ident, t["where"], shown))
+            adv("research-file-name", "%s (%s) is done but %s is not a research/<id>-<slug>.md file; git mv %s %s "
+                "and update the tag to '*(done: research/%s)*'"
+                % (ident, t["where"], shown, shown, target, wanted))
         head = next((ln for ln in read_text_lines(path, errors="replace") if ln.startswith("# ")), "")
         m = re.match(r"^#\s+(%s)\b" % grammar.id_any.pattern, head)
         if not m or m.group(1) != ident:
-            adv("research-file-name", "%s (%s) is done but the heading of %s does not name it" % (ident, t["where"], shown))
+            adv("research-file-name", "%s (%s) is done but the first heading of %s does not name it; make it "
+                "'# %s <title>', the id and the title with no colon" % (ident, t["where"], shown, ident))
 
     nonexistent_seen = set()
     # A change file records what a change led to, so it may name an item that was superseded or closed since.
@@ -493,3 +584,17 @@ def status_stale(existing_path, fresh_text):
         return True
     with open(existing_path, encoding="utf-8") as fh:
         return normalise_status(fh.read()) != normalise_status(fresh_text)
+
+
+def index_stale(existing_path, fresh_text):
+    """True when docs/changes.md differs from what the script would write now, apart from the generation line: unlike
+    STATUS.md, the Created dates in the index are content, so they are compared (OV-D24)."""
+    if not os.path.exists(existing_path):
+        return True
+    with open(existing_path, encoding="utf-8") as fh:
+        existing = fh.read()
+
+    def without_stamp(text):
+        return re.sub(r"Generated by.*", "", text.replace("\r\n", "\n")).strip()
+
+    return without_stamp(existing) != without_stamp(fresh_text)

@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, CX-I2, CX-I3, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, CX-I2, CX-I3, CX-I4, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10, OV-I17 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -16,7 +16,9 @@ design/<folder>/<subsystem>/design.md   what and why: decisions, questions, rese
 design/<folder>/<subsystem>/implementation.md   what to build, in what order, how to know it is done (optional)
 design/<folder>/<subsystem>/research/<id>-<slug>.md   the findings of one research topic
 design/<folder>/<subsystem>/history/    preserved, superseded documents: registered, not counted, need no tags
-design/changes/C<n>.md                  one change each: an idea or request the design answers (see "Changes")
+design/changes/<year>/<id>-<slug>.md    one change each: an idea or request the design answers (see "Changes")
+design/changes/<year>/<tracker>/...     the same, for a change imported from a tracker
+design/changes.md                       generated index of the change files (build --markdown); never edited by hand
 design/STATUS.md                        generated Markdown overview (dq-design --markdown); never edited by hand
 ```
 
@@ -30,8 +32,9 @@ written.
 The files directly in the docs folder that the tool does not read as items are, by default, the README (the subsystem
 tables and diagram, see `readme-format.md`), `IMPLEMENTATION.md` (the project's own working rules and conventions, the
 project's copy of this document), `MIGRATION.md` (a map from old ids and files to the current ones, for a project that
-renumbered or moved its docs) and `STATUS.md` (the generated overview). A project that has none of them loses nothing; a
-project that keeps another such file (a checklist, say) adds its name to `top_level_ignore`.
+renumbered or moved its docs), `STATUS.md` (the generated overview) and `changes.md` (the generated change index, see
+"Changes"). A project that has none of them loses nothing; a project that keeps another such file (a checklist, say)
+adds its name to `top_level_ignore`.
 
 ## Items and ids
 
@@ -236,14 +239,19 @@ not replace them. Changes are numbered for the whole project, with the project p
 `P`) and the change letter (`[ids] change`, default `C`): `P-C12`. The id never changes, so the scope of a change is a
 field and not part of the id: an idea that starts project-wide and narrows to one subsystem keeps its number.
 
-Each change is one file in the changes folder (`[changes] folder`, default `design/changes/`), by convention named
-`C12.md`. A `README.md` there is not a change.
+Each change is one file in the changes folder (`[changes] folder`, default `design/changes/`), named
+`<id>-<slug>.md` like every one-item file: `P-C12-plugin-support.md`. It is filed by the year of its `Created:` date,
+`changes/2026/P-C12-plugin-support.md`, or, when it was imported from a tracker, one folder deeper:
+`changes/2026/jira/P-C12-plugin-support.md`. The path is fixed for the life of the change: a change that closes does
+not move, because it is a record. A `README.md` in the changes folder is not a change.
 
 ```markdown
 # P-C12 Plugin support
 
 Summary: P-C12 Status: accepted Scope: PC Desc: Third parties can add commands.
 
+- *Created:* 2026-12-03
+- *Source:* jira:APP-1234
 - *Spawned:* `PC-Q4`, `PC-D9`, `PX-R2`
 - *Outcome:* (once closed: what was done, or why not)
 
@@ -263,6 +271,11 @@ Free text: the request, its background, the discussion.
 | `rejected` | not done; `Outcome` says why |
 | `folded into P-Cn` | a duplicate of another change |
 
+- **Created**: `YYYY-MM-DD`, the day the change was raised or imported. It is on every change: a local idea has a date
+  too, and it decides the year folder. The two must agree (`change-created`).
+- **Source**: `<tracker>:<key>` (`jira:APP-1234`) for a change imported from a tracker, absent or `none` for one raised
+  inside the project. It is present exactly when the file sits in a `<tracker>` folder, and the tracker must match that
+  folder (`change-source`).
 - **Spawned**: the ids that answer this change—items created for it as well as pre-existing items that already cover
   part of it (any kind, other changes too). An `open` change may already name existing items in `Spawned` before it is
   accepted. The links live on the change, so no other item needs a field for it. A change file may name an item that was
@@ -270,11 +283,18 @@ Free text: the request, its background, the discussion.
 
 Findings (the group `[checks] changes`, on by default): `change-summary` (no heading, not one Summary line, not directly
 under the heading, or naming another id), `change-scope` (the scope is not the project, a layer or a subsystem),
-`change-unfinished` (a `done` change spawned something that is not finished), `change-nothing-spawned` (an `accepted`
-change names nothing in `Spawned`), `change-outcome` (a `done` or `rejected` change with an empty `Outcome`),
-`change-deferred-finished` (deferred until something that is finished: decide it now), `change-folded` (folded into
-nothing, itself or something that is not a change). A change id that does not exist is a `dangling-ref` wherever it is
-cited, and a gap in the numbers an `id-gap`. A duplicate id or an unreadable Summary line is a problem.
+`change-file-name` (the file is not `<id>-<slug>.md`, with the heading's id and a lowercase ASCII hyphen-separated
+slug), `change-created` (no `Created:` date, one that is not a date, or a year folder other than the one the date
+names), `change-source` (`Source:` and the source folder disagree), `change-unfinished` (a `done` change spawned
+something that is not finished), `change-nothing-spawned` (an `accepted` change names nothing in `Spawned`),
+`change-outcome` (a `done` or `rejected` change with an empty `Outcome`), `change-deferred-finished` (deferred until
+something that is finished: decide it now), `change-folded` (folded into nothing, itself or something that is not a
+change). A change id that does not exist is a `dangling-ref` wherever it is cited, and a gap in the numbers an
+`id-gap`. A duplicate id or an unreadable Summary line is a problem.
+
+`build --markdown` also writes `<docs>/changes.md`, the index of every change grouped by year and then status, each id
+linking to its file. It is generated like `STATUS.md` and never edited by hand; one that is missing or out of date is
+`changes-stale`.
 
 In the overview, the Changes columns come first. A change counts in the row of its scope and in every row above it (a
 subsystem's change counts in its layer and the top row too); a layer row and the top row add `(n)`, how many of their

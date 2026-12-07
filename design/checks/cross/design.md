@@ -30,6 +30,11 @@ what each one means are in `docs/conventions.md`.
   separate command.
 - **CX-D8** *(approved 2026-12-06)* A check compares the default word of a status role, never a project's own word
   (`MC-D3`).
+- **CX-D9** *(approved 2026-12-07)* A finding about a file's name, its folder or a field's value names the fix in the
+  message, not only the fault: the `git mv` source and target, the heading to write, the field to add, or the tag to
+  change. It is written for whoever repairs the tree, a person or an agent that did not make it, so it says what to do
+  rather than what is wrong alone. The change layout kinds (`MI-D16`) and the two research findings-file kinds
+  (`MI-D14`) read this way first; a kind whose fault has no mechanical repair keeps a plain message.
 
 ## Research
 

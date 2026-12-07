@@ -2,6 +2,7 @@
 
 Summary: P-C16 Status: open Scope: CX Desc: A design file that is moved or renamed is compared with its HEAD copy under the old path, so a move alone makes no approval findings.
 
+- *Created:* 2026-12-06
 - *Spawned:*
 - *Outcome:*
 

@@ -1,17 +1,23 @@
 # P-C21 Name and partition the change files
 
-Summary: P-C21 Status: open Scope: project Desc: Change files are named `<id>-<slug>.md` under `changes/<year>[/<source>]/`, carry `Created:` and `Source:` fields, and are indexed by a generated `design/changes.md`.
+Summary: P-C21 Status: done Scope: project Desc: Change files are named `<id>-<slug>.md` under `changes/<year>[/<source>]/`, carry `Created:` and `Source:` fields, and are indexed by a generated `design/changes.md`.
 
 - *Created:* 2026-12-07
-- *Spawned:*
-- *Outcome:*
+- *Spawned:* `MI-D15`, `MI-D16`, `MI-I6`, `MI-I7`, `OV-D24`, `OV-I17`, `CX-D9`, `CX-I4`
+- *Outcome:* All 22 change files moved to `design/changes/2026/<id>-<slug>.md` with a `Created:` date, and the changes
+  folder is read to any depth. Three new kinds (`change-file-name`, `change-created`, `change-source`) check the name,
+  the date and the tracker against the path, and each message names the `git mv` and the field to add.
+  `build --markdown` writes `design/changes.md`, grouped by year then status, and a missing or stale one is
+  `changes-stale`. `init`, the example tree and the docs use the new layout. The layout findings and the two research
+  findings-file kinds now name the fix in the message (`CX-D9`, `CX-I4`).
 
 Raised by the user on 2026-12-07. `design/changes/` is a flat list of `C<n>.md` files whose names say nothing about what
 the change is, and the list grows without bound as changes accumulate. A repository with thousands of changes, many of
 them imported tickets, becomes hard to browse. The folder is also managed differently from the rest of the design tree,
 which gives each subsystem a home in a folder and a generated overview.
 
-The scheme below was agreed with the user in the same conversation; the open details are listed at the end.
+The scheme below was agreed with the user in the same conversation; the details it left open were settled when the
+change was taken on (see the end).
 
 ## The agreed scheme
 
@@ -78,10 +84,12 @@ read as design docs (`MI-D12`); a project that moves its docs folder moves it to
 - Tests that build change fixtures and the `init` starter tree are updated, and a new finding kind is recorded in
   `CHANGELOG.md` (`TR-D5`).
 
-## Open details
+## Settled by the user on 2026-12-07
 
-- Whether `Created:` is required on every change or only on imported ones (a local idea has a date too, so required is
-  simpler).
-- Whether a stale `design/changes.md` is a `status-stale`-style finding, or only a build step.
-- Whether the index is one page or paginates by year once a project has thousands of changes; the JSON output already
-  carries every change, so this is a rendering choice.
+- `Created:` is required on every change, not only on imported ones (`MI-D15`): a local idea has a date too, so the
+  year folder always has a source. A change without it is `change-created` (`MI-D16`).
+- A stale or missing `design/changes.md` is a finding like `status-stale`, `changes-stale` (`OV-D24`), not only a build
+  step: `check --strict` then catches an index that was not regenerated.
+- The index is one page, with no pagination by year (`OV-D24`). A project with thousands of changes reads the JSON,
+  which already carries all of them; splitting the page by year is a later rendering choice, not something this change
+  needs.

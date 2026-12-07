@@ -2,6 +2,7 @@
 
 Summary: P-C3 Status: open Scope: project Desc: The whole project builds and runs on a second operating system.
 
+- *Created:* 2026-12-06
 - *Spawned:*
 - *Outcome:*
 

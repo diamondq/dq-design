@@ -2,11 +2,11 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* done  (as of 2026-12-06)
+*Status:* done  (as of 2026-12-07)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `MI-D1` to `MI-D14`, `MC-D3`.
+The decisions an implementer must read, in order, and nothing else: `MI-D1` to `MI-D7`, `MI-D9` to `MI-D16`, `MC-D3`.
 
 ## Seams
 
@@ -47,7 +47,7 @@ Summary: MI-I2 Status: done Blocked By: Desc: A project can write a design tree 
 
 Summary: MI-I3 Status: done Blocked By: Desc: Change files in the changes folder are read, with their id, status, scope, Spawned and Outcome.
 
-- *Covers:* `MI-D6`, `MI-D7`, `MI-D8`, `MI-D9`, `MI-D10`
+- *Covers:* `MI-D6`, `MI-D7`, `MI-D9`, `MI-D10`
 - *Deliverables:*
   - Code: `src/dq_design/model/docs.py` (`parse_changes`), `src/dq_design/config.py`
   - Unit tests: `tests/test_checks.py`
@@ -55,7 +55,7 @@ Summary: MI-I3 Status: done Blocked By: Desc: Change files in the changes folder
 - *Done when:*
   - the fixture's three changes and the example's three changes are read, and a duplicate id or unreadable Summary line is a problem
 - *Depends on items:* `MI-I1`, `MC-I1`
-- *Evidence:* `examples/minimal/design/changes/C1.md`; `tests/test_checks.py` passes (47 tests)
+- *Evidence:* `examples/minimal/design/changes/2026/P-C1-refuse-a-second-start.md`; `tests/test_checks.py` passes (47 tests). It read the one flat changes folder of `MI-D8`, which `MI-D15` replaced.
 
 ### MI-I4 Default docs folder design/
 
@@ -85,6 +85,37 @@ Summary: MI-I5 Status: done Blocked By: Desc: A done research topic's findings f
 - *Depends on items:* `MI-I1`, `MI-I3`
 - *Evidence:* the 40 files renamed and reheaded (`design/model/items/research/MI-R1-beads.md`); `CHANGELOG.md` (Unreleased); `tests/test_checks.py` passes
 
+### MI-I6 Name and file the change files
+
+Summary: MI-I6 Status: done Blocked By: Desc: A change file is `<id>-<slug>.md` under `changes/<year>[/<tracker>]/` and carries Created and Source.
+
+- *Covers:* `MI-D15`
+- *Deliverables:*
+  - Code: `src/dq_design/model/docs.py` (`change_files`, `parse_change`), `src/dq_design/cli.py` (`init`)
+  - Unit tests: `tests/test_checks.py`
+  - Manual: `docs/conventions.md`, `docs/model-files.md`
+- *Done when:*
+  - a change under `changes/2026/` and one under `changes/2026/jira/` are read with their Created and Source, and every change file of this project and of `examples/minimal/` is moved, named and dated by the scheme
+- *Depends on items:* `MI-I3`
+- *Evidence:* the 22 change files moved to `design/changes/2026/<id>-<slug>.md` (e.g.
+  `design/changes/2026/P-C1-extract-healthly-design-tooling.md`), and `examples/minimal/design/changes/2026/` likewise;
+  `CHANGELOG.md` (Unreleased); `tests/test_checks.py` passes (61 tests).
+
+### MI-I7 Check the change layout
+
+Summary: MI-I7 Status: done Blocked By: Desc: A change file whose name, year folder or source folder disagrees with its record is reported.
+
+- *Covers:* `MI-D16`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py`, `src/dq_design/config.py`
+  - Unit tests: `tests/test_checks.py`
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - a misnamed file, a missing or misplaced Created date and a source that names no folder are each reported, and this project's migrated tree is clean
+- *Depends on items:* `MI-I6`
+- *Evidence:* the messages that name the `git mv` and the field to add, in `src/dq_design/checks/cross.py`; each kind
+  has a case in `tests/test_checks.py`; `CHANGELOG.md` (Unreleased); `tests/test_checks.py` passes (61 tests).
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -96,10 +127,11 @@ Summary: MI-I5 Status: done Blocked By: Desc: A done research topic's findings f
 | `MI-D5` | `MI-I2` | `ExampleTests` |
 | `MI-D6` | `MI-I3` | `tests/test_checks.py` |
 | `MI-D7` | `MI-I3` | `tests/test_checks.py` |
-| `MI-D8` | `MI-I3` | `tests/test_checks.py` |
 | `MI-D9` | `MI-I3` | `tests/test_checks.py` |
 | `MI-D10` | `MI-I3` | `tests/test_checks.py` |
 | `MI-D11` | `MI-I4` | `tests/test_checks.py` |
 | `MI-D12` | `MI-I2` | `ConfigTests` |
 | `MI-D13` | `MI-I5` | `tests/test_checks.py` |
 | `MI-D14` | `MI-I5` | `tests/test_checks.py` |
+| `MI-D15` | `MI-I6` | `tests/test_checks.py` |
+| `MI-D16` | `MI-I7` | `tests/test_checks.py` |

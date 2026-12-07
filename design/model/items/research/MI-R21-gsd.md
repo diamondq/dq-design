@@ -145,7 +145,7 @@ Roughly in order of how well each fits dq-design as it is.
    `D-NN` decisions, and `DISCUSSION-LOG.md` with the areas discussed, the options presented, what was chosen, what
    was deferred and what was left to Claude's discretion. dq-design's decision bullet records the settled text and
    its date; the alternatives that lost, and the reason, survive only if someone writes them into the sentence. This
-   fits a change file (`MI-D6`, `MI-D8`) better than a decision: an `Options considered:` block in a change, or a
+   fits a change file (`MI-D6`, `MI-D15`) better than a decision: an `Options considered:` block in a change, or a
    short `Considered:` tail on a decision, would make a later "why not X?" answerable without reopening the decision.
    It is a candidate only; it adds text to files agents read, which idea 1 argues against, so it should be limited to
    decisions where a one-way door was chosen.

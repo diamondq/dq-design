@@ -2,6 +2,7 @@
 
 Summary: P-C6 Status: deferred Scope: project Desc: Issues in GitHub or GitLab appear as changes, so a ticket's design work is traced like an idea's.
 
+- *Created:* 2026-12-06
 - *Spawned:* `MI-Q1`, `MI-Q2`, `CX-D7`
 - *Outcome:*
 

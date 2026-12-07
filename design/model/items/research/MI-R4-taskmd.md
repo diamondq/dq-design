@@ -155,7 +155,7 @@ Roughly in order of how well each fits dq-design as it is.
 
 9. **`external_id` on the item, for the deferred sync.** When `MI-Q1`/`MI-Q2` are taken up, taskmd's shape is a single
    `external_id` written by the sync engine into the task itself, plus `sync --conflict skip|remote|local`. It keeps the
-   file as the only truth and needs no side table, which is the answer dq-design's one-file-per-change rule (`MI-D8`)
+   file as the only truth and needs no side table, which is the answer dq-design's one-file-per-change rule (`MI-D15`)
    would want. The mechanism is a field (`MI-D5` is the fixed list) or a change; no id yet beyond the two questions.
 
 10. **Never lose a file silently.** Two small disciplines: a file whose frontmatter contains `id`, `status`, `priority`

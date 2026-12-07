@@ -2,6 +2,7 @@
 
 Summary: P-C15 Status: done Scope: OV Desc: Deferred changes, questions, research and decisions each get a page of their own, linked from the "later" columns, instead of sitting in the overview's Changes section.
 
+- *Created:* 2026-12-06
 - *Spawned:* `OV-D14`, `OV-D15`, `OV-I10`
 - *Outcome:* `build` writes `design-overview-deferred-changes.html`, `-questions`, `-research` and `-decisions` next
   to the overview, grouped by layer and subsystem. The later headers and the top and layer rows' counts link to

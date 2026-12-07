@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I2, MI-I3 -->
+<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6 -->
 # The files the model is read from
 
 dq-design reads a tree of Markdown files into one in-memory model and checks that model. This page is the file-by-file
@@ -25,9 +25,9 @@ Three words are used throughout:
 | any other `*.md` in a subsystem folder | — | more items, same grammar (`process.md`, `wasm.md`, ...) | optional |
 | `<subsystem>/implementation.md` | `[layout] implementation_file` | the status, reading list, items and Coverage table | optional |
 | `<subsystem>/research/<id>-<slug>.md` | — | the findings of one research topic, named and headed after it | expected: a `done` topic names one |
-| `changes/*.md` | `[changes] folder` | one change per file | optional |
+| `changes/<year>/<id>-<slug>.md`, `changes/<year>/<tracker>/...` | `[changes] folder` | one change per file, named and filed after its record | optional |
 | `history/**/*.md` | `[layout] history_dir` | preserved documents: their ids are registered, nothing is counted | optional |
-| `STATUS.md`, `IMPLEMENTATION.md`, `MIGRATION.md`, `README.md` | `[layout] top_level_ignore` | nothing | optional |
+| `STATUS.md`, `changes.md`, `IMPLEMENTATION.md`, `MIGRATION.md`, `README.md` | `[layout] top_level_ignore` | nothing | optional |
 | the manual pages | `[manual] folder` | the `covers` block and the stub marker (a check, not the model) | optional |
 
 - "The docs folder" is `[project] docs`, `design/` by default. This repository's own `docs/` is its manual instead.
@@ -247,16 +247,21 @@ without a message, so a malformed id is silent (a well-formed id that does not e
 A heading whose text contains `deviations`, at any level, is `item-deviations`: an implementation file records the
 plan and the traceability, never a departure from the design.
 
-## changes/*.md
+## changes/<year>/<id>-<slug>.md
 
-One file per change, directly in `[changes] folder`; a `README.md` there is not a change, and any other `*.md` is read,
-whatever its name (the convention is `C<n>.md`).
+One file per change, anywhere under `[changes] folder` (the walk is recursive): `changes/2026/P-C12-plugin-support.md`
+for a change raised inside the project, one folder deeper under the tracker for an imported one
+(`changes/2026/jira/P-C12-plugin-support.md`). A `README.md` there is not a change, and any other `*.md` is read,
+whatever its name; the name, the year folder and the source folder are checked (`change-file-name`, `change-created`,
+`change-source`).
 
 ```markdown
 # P-C12 Plugin support
 
 Summary: P-C12 Status: accepted Scope: PC Desc: Third parties can add commands.
 
+- *Created:* 2026-12-03
+- *Source:* jira:APP-1234
 - *Spawned:* `PC-Q4`, `PC-D9`, `PX-R2`
 - *Outcome:* (once closed: what was done, or why not)
 
@@ -281,6 +286,8 @@ Free text: the request, its background, the discussion.
 
 | Field | Form | Required | What is read |
 |---|---|---|---|
+| `Created` | `- *Created:* 2026-12-03` | always | the date, and its year against the year folder |
+| `Source` | `- *Source:* jira:APP-1234`, or `none` | with a tracker folder | the tracker, against the tracker folder |
 | `Spawned` | `- *Spawned:* \`PC-Q4\`, \`PC-D9\`` | expected for `accepted` | every id, of any kind, including another change |
 | `Outcome` | `- *Outcome:*` | expected for `done` and `rejected` | the text, for its emptiness |
 
@@ -327,7 +334,7 @@ A page under `[manual] folder` (`docs/` in this repository) is read by the manua
 | the README | each layer's letter and name, each subsystem's prefix, name and folder, and the diagram's groups and edges |
 | `design.md` and the other files | per item: its tag word, the ids in the tag, the ids it settles, its file and line; per waiting or deferred item, the first sentence of its text; per subsystem, a count of each status |
 | `implementation.md` | the header status, the reading-list ids, each item's Summary fields and body, its Covers, Depends, Evidence and Manual, and the Coverage rows |
-| `changes/*.md` | the id, title, status, scope, description, Spawned, Outcome and file |
+| `changes/**/*.md` | the id, title, status, scope, description, Created, Source, Spawned, Outcome and file |
 | `history/` | the ids, as defined, so a live citation resolves |
 | manual pages | the ids in the covers block, and whether the page is a stub |
 

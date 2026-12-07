@@ -2,6 +2,7 @@
 
 Summary: P-C4 Status: done Scope: MI Desc: A project's docs/ stays free for its documentation; the design tree defaults to design/.
 
+- *Created:* 2026-12-06
 - *Spawned:* `MI-D11`, `MI-I4`, `TR-I5`
 - *Outcome:* Release 0.3.0 defaults the design tree to `design/`, with `STATUS.md` and the baseline following it;
   healthly keeps `docs/` with `docs = "docs"`.

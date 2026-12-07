@@ -7,6 +7,24 @@ minor version and is off by default.
 
 ## Unreleased
 
+- **Change files are named and filed after their record** (`MI-D15`, `MI-D16`, `P-C21`; `MI-D8` is superseded). A change
+  file is `<id>-<slug>.md` under `changes/<year>/`, or under `changes/<year>/<tracker>/` when it was imported from a
+  tracker, by the year of its `Created:` date; the changes folder is now read to any depth. A change carries
+  `- *Created:* YYYY-MM-DD` and, when imported, `- *Source:* <tracker>:<key>`. Three new finding kinds, in
+  `[checks] changes` and **on by default**: `change-file-name` (not `<id>-<slug>.md`, or its id disagrees with the
+  heading), `change-created` (no date, a date that is not `YYYY-MM-DD`, or a year folder that disagrees) and
+  `change-source` (the `Source:` and the tracker folder disagree). Each message names the `git mv` and the field to add,
+  so the finding carries its own fix. They are on by default, like the older `change-*` kinds: a change file that has
+  not moved is in the old layout, and one move clears it. **Upgrading:** a flat `changes/C1.md` raises two findings
+  until it is moved; `git mv changes/C1.md changes/2026/P-C1-<slug>.md` and add
+  `- *Created:* <the day it was raised>` (or disable `[checks] changes`). No other kind or subject changed.
+- **A generated index of the change files** (`OV-D24`, `P-C21`). `build --markdown` also writes `<docs>/changes.md`, one
+  page grouped by year then status with each id linking to its file; it is never edited by hand. A missing or stale
+  index is `changes-stale`, a new kind in `[checks] layout` and on by default, and `changes.md` joins the default
+  `[layout] top_level_ignore`. **Upgrading:** run `build --markdown` once and commit `changes.md`, or the new
+  `changes-stale` finding fires, exactly like `status-stale`. No other kind or subject changed.
+- The `research-file-missing` and `research-file-name` messages now name the fix (`git mv`, the heading, the `done:`
+  tag), so an agent that meets an old slug-only findings file can act on them. No finding kind or subject changed.
 - **Research findings files are named and headed after their topic** (`MI-D13`, `MI-D14`, `P-C22`). A research topic
   that is `done` names its file in the tag (`*(done: research/<file>.md)*`, relative to the folder of the file that holds
   the topic). The file's name starts with the full id (`MI-R16-openspec.md`) and its first heading is `# <id> <title>`.

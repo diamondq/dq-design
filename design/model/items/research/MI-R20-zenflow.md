@@ -119,7 +119,7 @@ Roughly in order of how well each fits dq-design as it is.
    Markdown file of `### [ ] Step:` headings with instructions and an optional agent per step, which appears in the
    picker. dq-design's repeated procedures — a survey pass like C18's nine questions, a release, adopting the tool —
    are prose in `CLAUDE.md` and the change files. A committed template that expands into the ids it asks for would
-   start a survey or a release the same way each time. Mechanism: a new folder or a template kind, `MI-D6`/`MI-D8` for
+   start a survey or a release the same way each time. Mechanism: a new folder or a template kind, `MI-D6`/`MI-D15` for
    the change shape, and `TC-D3` for what `init` writes. Low fit: dq-design has few repeated procedures, and a template
    language is a second grammar to keep (`MI-D5`).
 

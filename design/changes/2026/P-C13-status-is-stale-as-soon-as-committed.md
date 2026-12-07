@@ -2,6 +2,7 @@
 
 Summary: P-C13 Status: done Scope: OV Desc: A STATUS.md that was generated and committed together with the docs it describes still checks clean after the commit.
 
+- *Created:* 2026-12-06
 - *Spawned:* `OV-D18`, `OV-I13`
 - *Outcome:* `STATUS.md` no longer has the git-derived "Last change" and "Oldest waiting" columns, so generating it
   before a commit is enough. The HTML page and the JSON keep both.

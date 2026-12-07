@@ -53,7 +53,7 @@ Summary: TC-I3 Status: done Blocked By: Desc: init writes an open example change
   - Unit tests: `tests/test_checks.py`
   - Manual: `none: README.md`
 - *Done when:*
-  - `init` writes `design/changes/C1.md` with an open change, and `check --strict` on the new tree is clean
+  - `init` writes `design/changes/<year>/P-C1-example-change.md` with an open change, and `check --strict` on the new tree is clean
 - *Depends on items:* `TC-I2`, `MI-I3`
 - *Evidence:* `test_init_writes_a_tree_that_checks_clean_and_never_overwrites` passes
 

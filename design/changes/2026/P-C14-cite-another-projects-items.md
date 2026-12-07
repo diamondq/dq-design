@@ -2,6 +2,7 @@
 
 Summary: P-C14 Status: open Scope: project Desc: A design can cite an item of another project in an explicit form, such as healthly-PS-D21, which the tool understands instead of silently skipping.
 
+- *Created:* 2026-12-06
 - *Spawned:*
 - *Outcome:*
 

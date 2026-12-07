@@ -98,7 +98,8 @@ Roughly in order of how well each fits dq-design as it is.
    to `changes/archive/YYYY-MM-DD-<name>/`, preserving proposal, specs and tasks for later reading. dq-design already
    has the instinct—`history/` is registered and not counted (`MI-D1`)—but changes have no such place. Mechanism: a
    move step (the `baseline update` command, or a new one under `TC-D1`) and a `[changes]` setting; the layout decision
-   is `MI-D8`. A decision superseding `MI-D8` (or a new decision) is needed, and the move must keep `Spawned:` links
+   is `MI-D8` (replaced by `MI-D15`). A decision that adds a dated archive folder is still needed, and the move must
+   keep `Spawned:` links
    resolvable.
 
 2. **A deliberate "no design change" marker for an accepted change.** OpenSpec rejects a zero-delta change unless its
@@ -142,7 +143,7 @@ Roughly in order of how well each fits dq-design as it is.
    one step that applies it. dq-design's change says what it spawned (`Spawned:`) but not what it will change in the
    design; the edit is spread across the decisions and questions it names. An optional `Delta:` field could list the
    decisions to add, the questions to settle and the decisions to supersede, so a change reads as one planned edit and
-   `check` can compare it with what actually happened. Mechanism: a change field and a finding; `MI-D6`, `MI-D8` and
+   `check` can compare it with what actually happened. Mechanism: a change field and a finding; `MI-D6`, `MI-D15` and
    `MI-D10` (links live on the change). It needs a decision that supersedes `MI-D8`/`MI-D10`, and it is the largest
    change in this list.
 

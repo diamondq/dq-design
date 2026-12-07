@@ -21,8 +21,9 @@ relative to the project root and use `/`; `docs`-relative ones are named as such
                project's docs/ stays free for its documentation), readme (the file in docs with the layer headings,
                subsystem tables and diagram), stale_days
   [layout]     design_file, implementation_file, history_dir (files under it are registered but not counted),
-               top_level_ignore (file names directly in docs that are not read as items; the readme and the Markdown output
-               file are always ignored too), unlisted_dirs (folders under docs, such as "tools", whose design.md need not
+               top_level_ignore (file names directly in docs that are not read as items; the readme and the Markdown
+               overview are always ignored too, and changes.md, the generated change index, is in the default list),
+               unlisted_dirs (folders under docs, such as "tools", whose design.md need not
                be in a README table), diagram_aliases (entries like "KS=KE": a subsystem that may also use the diagram
                box KE for the layer-direction check; none by default)
   [approval]   bypass_env (the environment variable that, set to 1 by the person who commits, turns the approval-guard
@@ -101,10 +102,11 @@ CHECK_GROUPS = {
                "item-manual"],
     "source": ["source-unknown-ref", "source-superseded-ref", "test-not-a-test", "test-ignored", "coverage-tests"],
     "known_gaps": ["gap-untracked", "gap-target-unknown", "gap-target-finished", "gap-target-self"],
-    "layout": ["folder-unlisted", "id-gap", "line-endings", "status-stale"],
+    "layout": ["changes-stale", "folder-unlisted", "id-gap", "line-endings", "status-stale"],
     "no_code_reason": ["coverage-none-reason"],
-    "changes": ["change-summary", "change-scope", "change-unfinished", "change-nothing-spawned", "change-outcome",
-                "change-deferred-finished", "change-folded"],
+    "changes": ["change-summary", "change-scope", "change-file-name", "change-created", "change-source",
+                "change-unfinished", "change-nothing-spawned", "change-outcome", "change-deferred-finished",
+                "change-folded"],
     "research": ["research-file-missing", "research-file-name"],
 }
 OTHER_KINDS = [
@@ -121,6 +123,8 @@ ALL_KINDS = sorted(set(OTHER_KINDS).union(*CHECK_GROUPS.values()))
 
 # The [output] files that live in the docs folder: unless a project sets them, they follow [project] docs.
 IN_DOCS = {"markdown": "STATUS.md", "baseline": "design-baseline.txt"}
+# The generated change index, written next to the Markdown overview in the docs folder (OV-D24).
+CHANGES_INDEX = "changes.md"
 
 DEFAULTS = {
     "project": {"name": "", "docs": "design", "readme": "README.md", "stale_days": 14},
@@ -128,7 +132,7 @@ DEFAULTS = {
         "design_file": "design.md",
         "implementation_file": "implementation.md",
         "history_dir": "history",
-        "top_level_ignore": ["README.md", "IMPLEMENTATION.md", "MIGRATION.md", "STATUS.md"],
+        "top_level_ignore": ["README.md", "IMPLEMENTATION.md", "MIGRATION.md", "STATUS.md", CHANGES_INDEX],
         "unlisted_dirs": [],
         "diagram_aliases": [],
     },

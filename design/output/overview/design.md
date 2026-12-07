@@ -112,6 +112,15 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   explicit link (`research/MI-R1-beads.md` opens `research/MI-R1-beads.md.html`). The path stays text when it names no
   file of the docs folder, and a code block is untouched. An id that is only part of a longer file name is not an id
   link.
+- **OV-D24** *(approved 2026-12-07; adds to MI-D12)* `build --markdown` also writes a changes index at
+  `<docs>/changes.md`, next to `STATUS.md`, from the same model and never edited by hand. It is one page, with no pages
+  of its own and no pagination: the changes are grouped by year (newest first, an undated change last) and, in each
+  year, by status, and each row links the id to its file and gives the title, scope, created date, source and spawned
+  ids. A project reads the JSON when it wants to filter thousands of changes; splitting the page by year is a rendering
+  choice for later, not a requirement now. `changes.md` is generated output, so it joins the names directly in the docs
+  folder that are not read as design docs (`MI-D12`), and an index that is missing or out of date is `changes-stale`,
+  compared the way `status-stale` is, apart from its generation line: the `Created:` dates it shows are content, so a
+  changed one is stale too.
 
 ## Research
 

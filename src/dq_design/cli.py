@@ -17,6 +17,7 @@ Command-line entry point for dq-design (build, check, baseline update, init).
 """
 import argparse
 import collections
+import datetime
 import json
 import os
 import sys
@@ -57,12 +58,14 @@ INIT_CHANGE = """# {id} Example change
 
 Summary: {id} Status: open Scope: project Desc: Replace this with an idea or request of your own.
 
+- *Created:* {created}
 - *Spawned:*
 - *Outcome:*
 
 A change records an idea or a request for later; it is open until someone takes it on. Then it becomes accepted and
 Spawned names the questions, decisions and items it led to. Its Scope is the project, a layer letter or a subsystem
-prefix.
+prefix. The file sits in the folder of the year it was created; one imported from a tracker sits under that tracker's
+folder and names it in a Source line.
 """
 
 COMMANDS = {
@@ -92,18 +95,20 @@ def write(path, text):
 
 def init_project(root, docs, name):
     """Writes a starter dq-design.toml and a one-subsystem docs tree under `root`; never overwrites a file."""
+    today = datetime.date.today()
     if not docs or os.path.isabs(docs) or docs.startswith("/") or ".." in docs.replace("\\", "/").split("/"):
         print("error: --docs must be a folder inside the project, not %r" % docs, file=sys.stderr)
         return 2
     docs = docs.replace("\\", "/").strip("/")
     name = name or os.path.basename(root)
+    change_id = "%s-%s1" % (config.DEFAULTS["ids"]["project_prefix"], config.DEFAULTS["ids"]["change"])
     files = [
         ("dq-design.toml", 'schema = 1\n\n[project]\nname = %s\ndocs = %s\n' % (json.dumps(name), json.dumps(docs))),
         (docs + "/" + config.DEFAULTS["project"]["readme"], INIT_README.format(name=name)),
         (docs + "/example/" + config.DEFAULTS["layout"]["design_file"], INIT_DESIGN),
         # One open change (TC-D7): open needs nothing in Spawned or Outcome, so it can be edited or deleted freely.
-        (docs + "/" + config.DEFAULTS["changes"]["folder"] + "/" + config.DEFAULTS["ids"]["change"] + "1.md",
-         INIT_CHANGE.format(id="%s-%s1" % (config.DEFAULTS["ids"]["project_prefix"], config.DEFAULTS["ids"]["change"]))),
+        (docs + "/" + config.DEFAULTS["changes"]["folder"] + "/" + today.strftime("%Y") + "/" + change_id
+         + "-example-change.md", INIT_CHANGE.format(id=change_id, created=today.isoformat())),
     ]
     os.makedirs(root, exist_ok=True)
     for rel_path, text in files:
@@ -230,12 +235,17 @@ def main(argv=None):
                   html_out.render_deferred(model, args.output, field, name, noun, grammar))
         html_out.write_copies(args.output, model["defined"], grammar)
     status_path = at(cfg.markdown)
+    index_rel = cfg.docs + "/" + config.CHANGES_INDEX
+    index_path = at(index_rel)
     if writes and args.markdown:
         write(args.markdown, md_out.render_markdown(model, args.markdown, grammar))
+        write(index_path, md_out.render_changes_index(model, index_path, grammar))
     findings = cross.run(model, grammar)
     written = args.markdown and os.path.abspath(args.markdown) == os.path.abspath(status_path)
     if not written and cross.status_stale(status_path, md_out.render_markdown(model, status_path, grammar)):
         findings.append(("status-stale", "%s is out of date; run python -m dq_design build --markdown" % cfg.markdown))
+    if not args.markdown and cross.index_stale(index_path, md_out.render_changes_index(model, index_path, grammar)):
+        findings.append(("changes-stale", "%s is out of date; run python -m dq_design build --markdown" % index_rel))
     # The approved decisions against HEAD. [approval] bypass_env set to 1 (by the person who commits, never an agent)
     # turns these findings into notices.
     if cfg.enabled("approval_guard"):

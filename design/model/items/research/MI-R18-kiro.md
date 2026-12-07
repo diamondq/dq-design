@@ -156,7 +156,7 @@ Roughly in order of how well each fits dq-design as it is.
 6. **A gate you can turn off per change, and see that you did.** Kiro offers Quick Spec, which skips the phase gates
    for a well-understood feature, and records the choice only in the documents it produced. dq-design's approval guard
    has one global switch (`[checks] approval_guard = false`) and one bypass variable for the person committing
-   (`CX-D3`), not a per-change choice. A `gate: none` scope or field on a change file (`MI-D8`, `MI-D9`), visible in
+   (`CX-D3`), not a per-change choice. A `gate: none` scope or field on a change file (`MI-D15`, `MI-D9`), visible in
    the overview, would let routine work skip a ceremony that risky work keeps. Weak fit: it weakens the one rule dq-design
    cares most about, so it is recorded for a future decision, not recommended.
 

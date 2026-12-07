@@ -2,6 +2,7 @@
 
 Summary: P-C10 Status: deferred Scope: CS Desc: A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name.
 
+- *Created:* 2026-12-06
 - *Spawned:*
 - *Outcome:*
 

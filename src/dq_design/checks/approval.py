@@ -25,6 +25,7 @@ from ..model.impl import read_text_lines
 # written to the baseline: a baseline entry would tolerate them for good.
 EPHEMERAL = {
     "status-stale",
+    "changes-stale",
     "approved-text-changed",
     "approved-removed",
     "approved-reopened",

@@ -32,8 +32,8 @@ if git diff --cached --name-only | grep -qE '^(design/(.*\.md|design-baseline\.t
         echo "pre-commit: the design docs have problems (listed above); fix them or use --no-verify." >&2
         exit 1
     }
-    # The regenerated STATUS.md is part of this commit, so the tree never carries a stale one.
-    git add design/STATUS.md 2>/dev/null
+    # The regenerated STATUS.md and the change index are part of this commit, so the tree never carries a stale one.
+    git add design/STATUS.md design/changes.md 2>/dev/null
     # The baseline may only shrink: show every line this commit adds to it, so that a new tolerated finding is seen.
     added=$(git diff --cached -U0 -- design/design-baseline.txt | grep -E '^\+[^+#]')
     if [ -n "$added" ]; then

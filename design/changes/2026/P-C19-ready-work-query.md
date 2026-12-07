@@ -2,6 +2,7 @@
 
 Summary: P-C19 Status: open Scope: project Desc: One read-only query answers what can be started now, what is blocked and why, and what waits on the user, from the model build already parses.
 
+- *Created:* 2026-12-07
 - *Spawned:*
 - *Outcome:*
 

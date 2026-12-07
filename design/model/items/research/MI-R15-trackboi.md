@@ -138,7 +138,7 @@ Roughly in order of how well each fits dq-design as it is.
    the residual risk in the last one. dq-design's change has an `Intention:` and an `Outcome:` and nothing in between:
    while several sessions work a change, the only shared log is git. A handoff section, one entry per session with a
    date and an author, would give that middle. The mechanism is the change file's sections (`MI-D6`, one file per change
-   in `MI-D8`); a new section is a decision because the file shape is fixed. It leans on idea 2 to be worth anything:
+   in `MI-D15`); a new section is a decision because the file shape is fixed. It leans on idea 2 to be worth anything:
    without an agent identity an entry's author is the shared git identity again.
 
 5. **Name the checkout the tool read.** trackboi discovers every git worktree, gives each its own store and its own

@@ -2,6 +2,7 @@
 
 Summary: P-C18 Status: done Scope: project Desc: Work through tools that overlap with dq-design, creating research items to compare their approaches and identify ideas worth adopting.
 
+- *Created:* 2026-12-07
 - *Spawned:* `MI-R1`, `MI-R2`, `MI-R3`, `MI-R4`, `MI-R5`, `MI-R6`, `MI-R7`, `MI-R8`, `MI-R9`, `MI-R10`, `MI-R11`, `MI-R12`, `MI-R13`, `MI-R14`, `MI-R15`, `MI-R16`, `MI-R17`, `MI-R18`, `MI-R19`, `MI-R20`, `MI-R21`, `MI-R22`, `MI-R23`, `CX-R1`, `CX-R2`, `CX-R3`, `CX-R4`, `CX-R5`, `CX-R6`, `CS-R1`, `CS-R2`, `CS-R3`, `CS-R4`, `CS-R5`, `CS-R6`, `CS-R7`, `OV-R1`, `OV-R2`, `OV-R3`, `OV-R4`
 - *Outcome:* All 40 research items are finished, each with a findings file that answers the nine questions in the same
   order: `MI-R1`–`MI-R23`, `CX-R1`–`CX-R6`, `CS-R1`–`CS-R7` and `OV-R1`–`OV-R4`. The candidates they raise are left

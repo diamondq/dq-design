@@ -31,7 +31,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
 - **MI-D7** *(approved 2026-12-06)* Changes are numbered once for the whole project, with a project prefix
   (`[ids] project_prefix`, default `P`) that no subsystem prefix can match. The scope of a change is a field (the
   project, a layer letter or a subsystem prefix), not part of the id, because a change's scope moves and its id must not.
-- **MI-D8** *(approved 2026-12-06)* One file per change, all in one changes folder (`[changes] folder`, default
+- **MI-D8** *(superseded by MI-D15)* One file per change, all in one changes folder (`[changes] folder`, default
   `changes/` in the docs folder), because the numbering is project-wide; a `README.md` there is not a change. A file is
   shaped like an implementation item: a heading with the id, one Summary line with the scope, the fields `Spawned:` and
   `Outcome:`, then free text. One file each keeps a later tracker sync simple.
@@ -58,6 +58,25 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   `.md`, and its first heading must name the same id (`MI-D13`). A `done` tag with no path, or a path that names no
   file, is `research-file-missing`; a file outside `research/` or whose name or heading disagrees with the id is
   `research-file-name`. Both are on by default: a project with no research findings files sees neither.
+- **MI-D15** *(approved 2026-12-07; supersedes MI-D8)* One file per change, named `<id>-<slug>.md` like every one-item
+  file (`MI-D13`), filed under `<changes>/<year>/<id>-<slug>.md`, or under
+  `<changes>/<year>/<tracker>/<id>-<slug>.md` when it was imported from a tracker. `<year>` is the `YYYY` of the
+  change's `Created:` date and `<tracker>` is the system it came from (`jira`, `github`, ...); a change raised inside
+  the project sits directly in the year folder. The path is fixed for the life of the change: closing it does not move
+  it, because a change is a record and moving it rewrites history and every link. A change carries
+  `- *Created:* YYYY-MM-DD`, the day it was raised or imported, on every change (a local idea has a date too), and
+  `- *Source:* <tracker>:<key>` (`jira:APP-1234`) or `none`; the source is present exactly when there is a
+  `<tracker>` folder. The id in the name must equal the id in the heading. A `README.md` in the changes folder is not a
+  change, and the rest of the shape is unchanged (`MI-D8`, which this replaces): a heading with the id, one Summary
+  line with the scope, the fields `Spawned:` and `Outcome:`, then free text. The folders are by year, not by status or
+  scope: those move (the scope may, `MI-D7`) and a path must not.
+- **MI-D16** *(approved 2026-12-07)* Three findings check the layout of `MI-D15`, in the `[checks] changes` group and
+  on by default: `change-file-name` (the file is not `<id>-<slug>.md`, with the heading's id and a lowercase ASCII
+  hyphen-separated slug), `change-created` (no `Created:` date, a date that is not `YYYY-MM-DD`, or a year folder other
+  than the one that date names, including no year folder at all) and `change-source` (`Source:` and the folder
+  disagree: a tracker folder with no `Source: <tracker>:...`, a `Source:` naming a tracker with no such folder, a
+  tracker that differs from the folder, or more folders than a year and a tracker). A file with no heading id is
+  `change-summary` and gets none of these.
 
 ## Questions
 

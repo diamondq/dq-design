@@ -2,6 +2,7 @@
 
 Summary: P-C17 Status: done Scope: OV Desc: Tapping a number in design-overview.html opened in a mobile app's preview either shows its items or does nothing visible, and never blanks the page.
 
+- *Created:* 2026-12-06
 - *Spawned:* `OV-D19`, `OV-D20`, `OV-D21`, `OV-I14`
 - *Outcome:* Without scripts, a subsystem's count opens its detail row with CSS alone, the pages never refresh, the
   headers shorten on a narrow window, and links to the deferred pages show as plain text. Checked in a sandboxed

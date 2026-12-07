@@ -102,7 +102,7 @@ Roughly in order of how well each fits dq-design as it is.
    its own id. dq-design's change is "an idea someone records or, later, a tracker ticket" (`MI-D6`), and `MI-Q1` and
    `MI-Q2` are the deferred questions about import. A change file that names its tracker ticket in an `External:` line
    would keep the C-number as the stable local id and leave the tracker as the outside record, with no new kind and no
-   import yet. Mechanism: the change file's fields (`MI-D8`, `MI-D6`), a new field. Low cost, and it answers part of
+   import yet. Mechanism: the change file's fields (`MI-D15`, `MI-D6`), a new field. Low cost, and it answers part of
    `MI-Q1` when that is taken up.
 4. **An import that is a dry run with an id map.** Bodega's only importer reads Beads' `issues.jsonl`: it maps
    statuses, types and dependency types, warns on a bad line and continues, prints what it would create under

@@ -2,6 +2,7 @@
 
 Summary: P-C11 Status: open Scope: CX Desc: A covers block or stub marker quoted as an example in a manual page is not taken for the page's own, and another project's ids in it are not findings.
 
+- *Created:* 2026-12-06
 - *Spawned:*
 - *Outcome:*
 

@@ -6,7 +6,8 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D8`, `MC-D3`, `MI-D6` to `MI-D10`.
+The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D9`, `MC-D3`, `MI-D6`, `MI-D7`,
+`MI-D9`, `MI-D10`, `MI-D15`, `MI-D16`.
 
 ## Seams
 
@@ -45,7 +46,7 @@ Summary: CX-I2 Status: done Blocked By: Desc: The approval guard's bypass variab
 
 ### CX-I3 Change checks
 
-Summary: CX-I3 Status: done Blocked By: Desc: The seven change-* kinds, change ids in dangling-ref and id-gap, and the changes switch.
+Summary: CX-I3 Status: done Blocked By: Desc: The change-* kinds, change ids in dangling-ref and id-gap, and the changes switch.
 
 - *Covers:* `CX-D5`, `CX-D6`
 - *Deliverables:*
@@ -56,6 +57,23 @@ Summary: CX-I3 Status: done Blocked By: Desc: The seven change-* kinds, change i
   - each change kind has a case that fires and a quiet case, and the switch turns the group off
 - *Depends on items:* `CX-I1`, `MI-I3`
 - *Evidence:* `tests/test_checks.py` passes (47 tests)
+
+### CX-I4 A finding names its fix
+
+Summary: CX-I4 Status: done Blocked By: Desc: A finding about a name, a folder or a field says what to do (the `git mv`, the heading, the field), not only what is wrong.
+
+- *Covers:* `CX-D9`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py` (`change_layout`, the research findings-file checks)
+  - Unit tests: `tests/test_checks.py`
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - an old flat change file and an old slug-only findings file each produce a message that names the `git mv`, the
+    heading or the tag to change
+- *Depends on items:* `MI-I5`, `MI-I7`
+- *Evidence:* `change-file-name`, `change-created`, `change-source`, `research-file-missing` and `research-file-name`
+  name the repair in `src/dq_design/checks/cross.py`; `CHANGELOG.md` (Unreleased); `tests/test_checks.py` passes
+  (61 tests).
 
 ## Coverage
 
@@ -69,3 +87,4 @@ Summary: CX-I3 Status: done Blocked By: Desc: The seven change-* kinds, change i
 | `CX-D6` | `CX-I3` | `ConfigTests` |
 | `CX-D7` | none | no code: a constraint on every check; the checker imports nothing that opens a connection |
 | `CX-D8` | `CX-I1` | `ConfigTests` |
+| `CX-D9` | `CX-I4` | `tests/test_checks.py` |

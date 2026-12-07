@@ -2,6 +2,7 @@
 
 Summary: P-C20 Status: open Scope: project Desc: Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting.
 
+- *Created:* 2026-12-07
 - *Spawned:*
 - *Outcome:*
 
@@ -14,7 +15,7 @@ verified, and the prices are vendor or third-party figures that move often.
 Intention: an AI works through these later (not right away), inspecting each tool in depth and creating one research item
 per tool (`-R<n>`), then recording those ids in `Spawned:` once this change is accepted. A tool that spans several concerns
 still gets one item, not one per concern. The item answers the same nine questions, keeps the same order and uses the same
-file shape as a P-C18 item (see `design/changes/C18.md`, "What each research item must answer", and
+file shape as a P-C18 item (see `design/changes/2026/P-C18-survey-overlapping-tools.md`, "What each research item must answer", and
 `design/model/items/research/MI-R1-beads.md`), and it belongs to the same subsystem rule: the subsystem whose commands, fields or
 checks the tool's ideas would change — a task tracker is `MI-`, a decision-record tool `CX-` or `OV-`, a traceability tool
 `CS-` — with the choice and its reason stated in one line at the top of the findings file.
