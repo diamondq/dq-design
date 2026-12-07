@@ -11,7 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Python: every `def` counts as a test, as before (ordinary helpers are counted too; a naming rule is a later step)."""
+"""Python: a `def` is a test when its name matches one of the glob patterns of `[source] python_tests` (CS-D7);
+impl_checks.configure sets `test_patterns` from the config."""
+import fnmatch
 import re
 
 from .base import Language
@@ -22,6 +24,7 @@ class Python(Language):
     extensions = (".py",)
     comments = ("#",)
     FN_RE = re.compile(r"\bdef\s+([a-z][a-z0-9_]*)")
+    test_patterns = ("test_*",)
 
     def functions(self, lines):
         for n, line in enumerate(lines, 1):
@@ -29,4 +32,5 @@ class Python(Language):
                 continue
             m = self.FN_RE.search(line)
             if m:
-                yield n, m.group(1), True, False
+                name = m.group(1)
+                yield n, name, any(fnmatch.fnmatchcase(name, p) for p in self.test_patterns), False

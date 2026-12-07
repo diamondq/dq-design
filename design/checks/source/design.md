@@ -15,9 +15,9 @@ test-name rule, and the checks on the files an implementation item names.
   extensions, how a function is found, its comment syntax, what marks a test and a skipped test, and how a skip is
   spelled in a message. `[source] languages` picks the adapters. Rust, Python, WIT and Java exist; Java was added to
   prove the abstraction.
-- **CS-D3** *(approved 2026-12-06)* What counts as a test is the language's own rule: a Rust `fn` under a test
+- **CS-D3** *(superseded by CS-D7)* What counts as a test is the language's own rule: a Rust `fn` under a test
   attribute, a Java method under `@Test`, a Python `def`. A skipped test must give a reason.
-- **CS-D4** *(approved 2026-12-06)* The test-name convention is one regex for the whole project (`[source] test_name`)
+- **CS-D4** *(superseded by CS-D8)* The test-name convention is one regex for the whole project (`[source] test_name`)
   with the named groups `prefix` and `number`; empty means the snake-case rule built from `[ids]` (`pc_d5_...`). It is
   not set per adapter unless a project turns out to mix conventions.
 - **CS-D5** *(approved 2026-12-06)* A backticked token in an item's Evidence or Deliverables is a file path when it has
@@ -26,8 +26,18 @@ test-name rule, and the checks on the files an implementation item names.
 - **CS-D6** *(approved 2026-12-06)* Every adapter runs through the same set of end-to-end scenarios
   (`LanguageMatrixTests`), including the false-positive cases; a test fails when an adapter is added without being
   added to the matrix.
+- **CS-D7** *(approved 2026-12-06; settles CS-Q1)* Replaces `CS-D3`, which counted every Python `def` as a test. What
+  counts as a test is the language's own rule: a Rust `fn` under a test attribute, a Java method under `@Test`, a
+  Python `def` whose name matches one of the glob patterns in `[source] python_tests` (default `["test_*"]`, the
+  pattern style of pytest's `python_functions`). A skipped test must give a reason.
+- **CS-D8** *(approved 2026-12-06)* Replaces `CS-D4`, whose default rule missed a test named `test_pc_d5_...`, the
+  only form a Python test can take under `CS-D7`. The test-name convention is one regex for the whole project
+  (`[source] test_name`) with the named groups `prefix` and `number`; empty means the snake-case rule built from
+  `[ids]`, which allows an optional `test_` before the id (`pc_d5_...` or `test_pc_d5_...`). Under that default, a
+  Coverage cell's `pc_d5_*` also finds a test named `test_pc_d5_...`. It is not set per adapter unless a project turns
+  out to mix conventions.
 
 ## Questions
 
-- **CS-Q1** *(open)* Python treats every `def` as a test, which is wrong for ordinary code. Should the Python adapter
+- **CS-Q1** *(settled by CS-D7)* Python treats every `def` as a test, which is wrong for ordinary code. Should the Python adapter
   use a naming rule (`test_*`), the framework's marker, or a `[source]` option?

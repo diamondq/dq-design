@@ -41,8 +41,10 @@ relative to the project root and use `/`; `docs`-relative ones are named as such
   [source]     roots (the folders, relative to the project root, scanned for code and tests), skip_dirs (folder names not
                entered), languages (the adapters in the languages package: rust, python, wit, java), test_name (a regex,
                matched at the start of a function name, with the named groups `prefix` and `number`, that says which
-               decision a test is named after; default `^(?P<prefix>[a-z]{2,3})_d(?P<number>[0-9]+)_`, built from [ids];
-               the prefix is compared upper-cased, e.g. `^(?P<prefix>[a-z]{2,3})D(?P<number>[0-9]+)` for `pcD5Starts`)
+               decision a test is named after; default `^(?:test_)?(?P<prefix>[a-z]{2,3})_d(?P<number>[0-9]+)_`, built
+               from [ids], under which a Coverage cell's `pc_d5_*` also finds `test_pc_d5_...`; the prefix is compared
+               upper-cased, e.g. `^(?P<prefix>[a-z]{2,3})D(?P<number>[0-9]+)` for `pcD5Starts`), python_tests (glob
+               patterns; a Python `def` is a test when its name matches one; default `["test_*"]`)
   [evidence]   extensions (a backticked token with one of these extensions counts as a file path in an item's Evidence and
                Deliverables, and `name.ext:12` positions are stripped from messages), ignore_dirs (folder names whose
                paths are not checked, e.g. build output that git ignores)
@@ -137,7 +139,7 @@ DEFAULTS = {
     "changes": {"folder": "changes"},
     "status": STATUS_DEFAULTS,
     "source": {"roots": ["core", "tools"], "skip_dirs": ["target", "node_modules", ".git"],
-               "languages": ["rust", "python", "wit"], "test_name": ""},
+               "languages": ["rust", "python", "wit"], "test_name": "", "python_tests": ["test_*"]},
     "evidence": {"extensions": [".rs", ".py", ".wit", ".md", ".sh", ".ps1"], "ignore_dirs": ["target"]},
     "output": {
         "html": "target/design-overview.html",
@@ -259,6 +261,8 @@ def _validate(data):
             raise ConfigError("[source] test_name is not a valid regex: %s" % e)
         if not {"prefix", "number"} <= set(rx.groupindex):
             raise ConfigError("[source] test_name needs the named groups (?P<prefix>...) and (?P<number>...)")
+    if not src["python_tests"] or not all(src["python_tests"]):
+        raise ConfigError("[source] python_tests needs at least one glob pattern, none of them empty")
     ev = data["evidence"]
     for e in ev["extensions"]:
         if not re.fullmatch(r"\.\w+", e):
@@ -291,7 +295,7 @@ def _merge(user, where):
         data["layout"][key] = list(DEFAULTS["layout"][key])
     data["manual"]["ignore_files"] = list(DEFAULTS["manual"]["ignore_files"])
     data["checks"]["disable_kinds"] = []
-    for key in ("roots", "skip_dirs", "languages"):
+    for key in ("roots", "skip_dirs", "languages", "python_tests"):
         data["source"][key] = list(DEFAULTS["source"][key])
     for key in ("extensions", "ignore_dirs"):
         data["evidence"][key] = list(DEFAULTS["evidence"][key])
@@ -356,6 +360,7 @@ class Config:
     skip_dirs = property(lambda self: list(self.data["source"]["skip_dirs"]))
     languages = property(lambda self: list(self.data["source"]["languages"]))
     test_name = property(lambda self: self.data["source"]["test_name"])
+    python_tests = property(lambda self: list(self.data["source"]["python_tests"]))
     # [evidence]
     evidence_ext = property(lambda self: list(self.data["evidence"]["extensions"]))
     evidence_ignore_dirs = property(lambda self: list(self.data["evidence"]["ignore_dirs"]))

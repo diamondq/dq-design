@@ -75,6 +75,9 @@ LIVE_DECISION = ("approved", "proposed")
 FINISHED = {"done", "settled by", "folded into", "dropped", "approved", "superseded by"}
 
 
+TEST_LEAD = "test_"  # what the default test-name rule allows before the id (CS-D8)
+
+
 def configure(cfg):
     """Builds the grammar of the ids and the status words from the settings. The statuses the checks work with are the
     default words of each role ("approved", "superseded by", "in progress"); a project's own word is translated when read."""
@@ -91,9 +94,11 @@ def configure(cfg):
                           % (P, every, P, every))
     ROW_RE = re.compile(r"^\|\s*`(%s-%s\d+)`\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|?\s*$" % (P, KD))
     DEF_RE = re.compile(r"^\s*-\s+\*\*(%s-[%s%s%s]\d+)\*\*" % (P, KD, KQ, KR))
-    # Test names carry the lower-cased prefix and decision letter: pc_d5_...
-    # [source] test_name overrides it; the regex has the named groups `prefix` and `number`.
-    DECISION_FN_RE = re.compile(cfg.test_name or r"^(?P<prefix>%s)_%s(?P<number>\d+)_" % (config.lower_regex(P), KD.lower()))
+    # Test names carry the lower-cased prefix and decision letter, optionally after `test_`: pc_d5_..., test_pc_d5_...
+    # (CS-D8). [source] test_name overrides it; the regex has the named groups `prefix` and `number`.
+    DECISION_FN_RE = re.compile(cfg.test_name or r"^(?:%s)?(?P<prefix>%s)_%s(?P<number>\d+)_"
+                                % (TEST_LEAD, config.lower_regex(P), KD.lower()))
+    languages.ADAPTERS["python"].test_patterns = tuple(cfg.python_tests)  # CS-D7
     # A Coverage cell names tests as a prefix and a star (`pc_d5_*`); a word before a star counts when it is a test name.
     TEST_PREFIX_RE = re.compile(r"`?(\w+)\*")
     GUARD_ITEM_RE = re.compile(r"^\s*-\s+\*\*(%s-%s\d+)\*\*\s*(.*)$" % (P, KD))
@@ -303,7 +308,7 @@ def parse_changes(docs, repo):
 def scan_source(repo):
     """Reads the sources under the [source] roots once, with the language adapters of the languages package. Returns
       tests:        names of the functions that are tests (what the adapter says: a Rust fn under a `test` attribute, a
-                    Java method under @Test, every Python def);
+                    Java method under @Test, a Python def matching [source] python_tests);
       refs:         (path, line, id, text, offset) of every decision/question/research/item id written anywhere in them;
       decision_fns: (path, line, name, marker_tests, is_test) of every function named after a decision (`pc_d5_...`);
       ignored:      (path, line, name, adapter) of every test skipped with no reason (#[ignore], @Disabled)."""
@@ -853,6 +858,7 @@ def run(ctx):
                             % (it["id"], where, d, q))
     src = scan_source(repo)
     names = src["tests"]
+    lead = "" if CFG.test_name else TEST_LEAD  # under the default rule, `pc_d5_*` also finds test_pc_d5_... (CS-D8)
     for p, im in impls.items():
         f = subs[p]["impl"]
         live = sorted((d for d, t in tags.items() if d.startswith(p + MD) and t["word"] in LIVE_DECISION),
@@ -888,7 +894,8 @@ def run(ctx):
                 known = [i for i in ids if i in items]
                 if known and all(items[i]["status"] == "done" for i in known) and names:
                     for tp in TEST_PREFIX_RE.findall(r["tests"]):
-                        if DECISION_FN_RE.match(tp) and not any(n.startswith(tp) for n in names):
+                        if DECISION_FN_RE.match(tp) and not any(
+                                n.startswith(tp) or (lead and n.startswith(lead + tp)) for n in names):
                             adv("coverage-tests", "%s:%d: no test named %s* exists, though %s is done"
                                 % (f, r["line"], tp, ", ".join(known)))
             # An item of this subsystem covering the decision must be listed; another subsystem's item need not be.

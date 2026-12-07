@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `CS-D1` to `CS-D6`.
+The decisions an implementer must read, in order, and nothing else: `CS-D1`, `CS-D2`, `CS-D5` to `CS-D8`.
 
 ## Seams
 
@@ -19,7 +19,7 @@ The decisions an implementer must read, in order, and nothing else: `CS-D1` to `
 
 Summary: CS-I1 Status: done Blocked By: Desc: The source scan reads the configured roots through one adapter per language: Rust, Python, WIT and Java.
 
-- *Covers:* `CS-D1`, `CS-D2`, `CS-D3`
+- *Covers:* `CS-D1`, `CS-D2`, `CS-D7`
 - *Deliverables:*
   - Code: `src/dq_design/languages/base.py`, `src/dq_design/languages/rust.py`, `src/dq_design/languages/python.py`, `src/dq_design/languages/wit.py`, `src/dq_design/languages/java.py`
   - Unit tests: `tests/test_checks.py`
@@ -33,7 +33,7 @@ Summary: CS-I1 Status: done Blocked By: Desc: The source scan reads the configur
 
 Summary: CS-I2 Status: done Blocked By: Desc: One regex with the groups prefix and number says which decision a test is named after.
 
-- *Covers:* `CS-D4`
+- *Covers:* `CS-D8`
 - *Deliverables:*
   - Code: `src/dq_design/impl_checks.py`, `src/dq_design/config.py`
   - Unit tests: `tests/test_checks.py`
@@ -70,13 +70,30 @@ Summary: CS-I4 Status: done Blocked By: Desc: The same scenarios run end to end 
 - *Depends on items:* `CS-I1`
 - *Evidence:* `LanguageMatrixTests` passes
 
+### CS-I5 Python tests told by name
+
+Summary: CS-I5 Status: done Blocked By: Desc: A Python def is a test only when its name matches [source] python_tests (default test_*), and the default test-name rule allows a leading test_.
+
+- *Covers:* `CS-D7`, `CS-D8`
+- *Deliverables:*
+  - Code: `src/dq_design/languages/python.py`, `src/dq_design/config.py`, `src/dq_design/impl_checks.py` (`configure`,
+    `run`)
+  - Unit tests: `tests/test_checks.py` (`test_python_comments_hold_no_function_and_a_test_is_told_by_its_name`,
+    `test_a_coverage_prefix_finds_a_python_test_named_test_prefix`, `LanguageMatrixTests`)
+  - Manual: `none: in the docstring of config.py and CHANGELOG.md (Unreleased)`
+- *Done when:*
+  - a Python `def helper` is no test, `test_px_d1_a` is a test named after `PX-D1`, a Coverage `px_d1_*` finds it, and
+    `python_tests` changes which names count
+- *Depends on items:* `CS-I1`, `CS-I2`
+- *Evidence:* `tests/test_checks.py` passes; healthly has no Python function named after a decision
+
 ## Coverage
 
 | Decision | Item | Test names |
 |---|---|---|
 | `CS-D1` | `CS-I1` | `tests/test_checks.py` |
 | `CS-D2` | `CS-I1` | `LanguageMatrixTests` |
-| `CS-D3` | `CS-I1` | `LanguageMatrixTests` |
-| `CS-D4` | `CS-I2` | `tests/test_checks.py` |
 | `CS-D5` | `CS-I3` | `tests/test_checks.py` |
 | `CS-D6` | `CS-I4` | `LanguageMatrixTests` |
+| `CS-D7` | `CS-I1`, `CS-I5` | `LanguageMatrixTests`, `test_python_comments_hold_no_function_and_a_test_is_told_by_its_name` |
+| `CS-D8` | `CS-I2`, `CS-I5` | `test_a_coverage_prefix_finds_a_python_test_named_test_prefix` |

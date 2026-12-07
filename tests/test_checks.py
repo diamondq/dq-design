@@ -860,6 +860,7 @@ CONFIG_ERRORS = [
     ("schema = 1\n[ids]\nprefix = '[A-Z'\n", "not a valid regex"),
     ("schema = 1\n[source]\ntest_name = '[a-z'\n", "[source] test_name is not a valid regex"),
     ("schema = 1\n[source]\ntest_name = '^px_d(?P<number>[0-9]+)'\n", "needs the named groups"),
+    ("schema = 1\n[source]\npython_tests = []\n", "python_tests needs at least one glob pattern"),
     ("schema = 1\n[status.nothing]\nx = 'y'\n", "unknown table [status.nothing]"),
     ("schema = 1\n[status.decision]\nproposed = 'maybe'\n", "roles of a decision"),
     ("schema = 1\n[status.decision]\n", "at least one status word"),
@@ -1106,10 +1107,32 @@ class LanguageTests(unittest.TestCase):
             ("px_d1_starts", True, False), ("px_d1_skipped", True, True), ("px_d1_skipped_with_reason", True, False),
             ("px_d2_inline", True, True), ("px_d1_helper", False, False), ("px_d99_unknown", True, False)])
 
-    def test_python_comments_hold_no_function_and_every_def_is_a_test(self):
+    def test_python_comments_hold_no_function_and_a_test_is_told_by_its_name(self):
+        """CS-D7: a Python def is a test when its name matches [source] python_tests (default test_*)."""
         lang = languages.ADAPTERS["python"]
-        got = list(lang.functions(["# def not_here():", "def px_d1_a():", "    def helper():"]))
-        self.assertEqual([(g[1], g[2]) for g in got], [("px_d1_a", True), ("helper", True)])
+        lines = ["# def test_not_here():", "def test_px_d1_a():", "    def helper():", "def check_b():"]
+        got = list(lang.functions(lines))
+        self.assertEqual([(g[1], g[2]) for g in got], [("test_px_d1_a", True), ("helper", False), ("check_b", False)])
+        saved = lang.test_patterns
+        try:
+            lang.test_patterns = ("check_*", "*_test")
+            got = list(lang.functions(lines + ["def b_test():"]))
+            self.assertEqual([g[1] for g in got if g[2]], ["check_b", "b_test"])
+        finally:
+            lang.test_patterns = saved
+
+    def test_a_coverage_prefix_finds_a_python_test_named_test_prefix(self):
+        """CS-D7, CS-D8: `px_d1_*` in a Coverage row is met by a Python test test_px_d1_...; a def that does not match
+        [source] python_tests is no test, and the row is then reported."""
+        rust = ("core/tests/px_i1.rs", "fn px_d1_starts() {}", "fn starts() {}")
+        root = self.copy([rust, ("core/tests/test_px.py", None, "# PX-D1\ndef test_px_d1_starts():\n    pass\n")])
+        self.assertEqual(self.messages(root)[:2], (0, []))
+        root = self.copy([rust, ("core/tests/test_px.py", None, "# PX-D1\ndef px_d1_starts():\n    pass\n")])
+        rc, msgs, err = self.messages(root)
+        self.assertTrue(any("no test named px_d1_*" in m for m in msgs), (msgs, err))
+        root = self.copy([rust, ("core/tests/test_px.py", None, "# PX-D1\ndef px_d1_starts():\n    pass\n")],
+                         "[source]\npython_tests = ['px_*']\n")
+        self.assertEqual(self.messages(root)[:2], (0, []))
 
     def test_a_language_that_is_not_listed_is_not_scanned(self):
         root = self.copy([("core/java/StartTest.java", None, JAVA_TESTS)])
@@ -1170,7 +1193,8 @@ class LanguageTests(unittest.TestCase):
 def render_source(lang, cite, funcs):
     """A source file of the language that cites the ids in `cite` in a comment and holds `funcs`, a list of (name, role).
     Roles: test, helper (named after a decision but not a test), skip (a test skipped with no reason) and skip_reason.
-    Returns None when the language cannot express a role (Python has no skip marker and treats every def as a test)."""
+    Returns None when the language cannot express a role (Python has no skip marker, and a def not named test_* is no
+    test, which nothing reports)."""
     comment = "#" if lang == "python" else "//"
     out = ["%s %s" % (comment, " ".join(cite))] if cite else []
     if lang == "wit":
@@ -1185,7 +1209,9 @@ def render_source(lang, cite, funcs):
         elif lang == "python":
             if role in ("skip", "skip_reason"):
                 return None
-            out += ["def %s():" % name, "    pass"]  # every def is a test, so `helper` is one too
+            if role == "helper":
+                return None
+            out += ["def test_%s():" % name, "    pass"]  # a test is named test_* (CS-D7), then the id (CS-D8)
         elif lang == "java":
             attrs = {"test": ["@Test"], "helper": [], "skip": ["@Test", "@Disabled"],
                      "skip_reason": ["@Test", '@Disabled("why")']}[role]

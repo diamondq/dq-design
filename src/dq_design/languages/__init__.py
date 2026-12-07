@@ -18,7 +18,8 @@
   comments       prefixes of a line that is only a comment (such a line holds no function, but its ids still count)
   functions()    the functions of a file: (line number, name, is_test, ignored) in order of appearance
   marker_tests   True when a test is marked by an attribute or annotation, so that a function named after a decision but
-                 without the marker can be reported (`test-not-a-test`); False when every function counts as a test
+                 without the marker can be reported (`test-not-a-test`); False otherwise (Python, whose tests are
+                 told by name: `[source] python_tests`)
   ignored_text, ignore_fix
                  how the language writes "skipped with no reason" and how to give one, for the `test-ignored` message
 

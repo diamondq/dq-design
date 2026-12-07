@@ -6,13 +6,13 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented | Last change | Oldest waiting |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| **All of dq-design** |  | 8 (1) | 2 (1) | 3 (3) | 1 (1) | · | 2 | 4 | 3 | · | · | · | 64 | · | 1 | 3 | 32 | · | 1 | · | · | 97% | 2026-12-06 (0d) | CS-Q1 0d |
+| **All of dq-design** |  | 8 (1) | 2 (1) | 3 (3) | 1 (1) | · | 3 | 3 | 3 | · | · | · | 64 | · | 1 | 5 | 33 | · | 1 | · | · | 97% | 2026-12-06 (0d) | TR-Q3 0d |
 | **M: Model** |  | · | 1 | · | · | · | · | · | 2 | · | · | · | 18 | · | · | · | 6 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | 1 | · | · | · | · | · | 2 | · | · | · | 12 | · | · | · | 4 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 6 | · | · | · | 2 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
-| **C: Checks** |  | 2 | · | · | · | · | · | 1 | 1 | · | · | · | 18 | · | · | · | 9 | · | · | · | · | 100% | 2026-12-06 (0d) | CS-Q1 0d |
+| **C: Checks** |  | 2 | · | · | · | · | 1 | · | 1 | · | · | · | 18 | · | · | 2 | 10 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
 | &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | 1 | · | · | · | · | · | · | · | · | · | · | 8 | · | · | · | 3 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
-| &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | · | 1 | · | · | · | · | 6 | · | · | · | 4 | · | · | · | · | 100% | 2026-12-06 (0d) | CS-Q1 0d |
+| &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 1 | · | · | · | · | · | 6 | · | · | 2 | 5 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 4 | · | · | · | 2 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
 | **O: Output** |  | 4 | · | · | · | · | · | · | · | · | · | · | 11 | · | · | 2 | 9 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | 4 | · | · | · | · | · | · | · | · | · | · | 11 | · | · | 2 | 9 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
@@ -42,12 +42,6 @@ Nothing is blocked.
 
 ## Waiting on a person
 
-<details><summary>Open questions: Source traceability (<code>CS-</code>): 1</summary>
-
-- `CS-Q1` (`design/checks/source/design.md:32`) Python treats every `def` as a test, which is wrong for ordinary code. Should the Python adapter
-
-</details>
-
 <details><summary>Open questions: Packaging and release (<code>TR-</code>): 3</summary>
 
 - `TR-Q3` (`design/tool/release/design.md:54`) A `NOTICE` file: wanted? It is not required by the licence.
@@ -67,7 +61,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 2 / 2 |
-| 2 | `CS` | `MC` | 4 / 4 |
+| 2 | `CS` | `MC` | 5 / 5 |
 | 3 | `MI` | `MC` | 4 / 4 |
 | 4 | `TC` | `MC` | 2 / 2 |
 | 5 | `CR` | `MI` | 2 / 2 |

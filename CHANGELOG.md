@@ -44,6 +44,12 @@ minor version and is off by default.
   one whose source is gone is removed. No finding kind or subject changed.
 - The HTML overview's blocker rankings ("Decide next" and the list below it) no longer have a "Defined at" column; the
   blocker links to its definition. `STATUS.md` and the JSON are unchanged. No finding kind or subject changed.
+- **A Python `def` is a test only when its name matches `[source] python_tests`** (new setting, glob patterns, default
+  `["test_*"]`); it used to be every `def`. A Coverage row whose `pc_d5_*` was met only by a Python function that is
+  not named `test_*` now reports `coverage-tests`; set `python_tests` to keep the old matching. The default
+  `[source] test_name` rule now allows `test_` before the id (`test_pc_d5_...`), and a Coverage cell's `pc_d5_*` also
+  finds such a test, so a `test_pc_d5_...` function that names an unknown or superseded decision is now reported
+  (`source-unknown-ref`, `source-superseded-ref`). No finding kind changed.
 
 ## 0.2.0 (2026-12-06)
 

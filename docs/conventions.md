@@ -286,11 +286,13 @@ warning; a `done` item whose page does not list it is `manual-covers-missing`. A
 ## Traceability: code points back at the design
 
 - A test is named after the decision it tests, in the project's case style: `pc_d5_pipe_denies_second_instance`. The rule
-  is `[source] test_name` (default: the lower-cased prefix and `_d<number>_`).
+  is `[source] test_name` (default: the lower-cased prefix and `_d<number>_`, optionally after `test_`, so
+  `test_pc_d5_...` counts too and a Coverage cell's `pc_d5_*` finds it).
 - Code that exists because of a decision carries a comment with its id (`// PC-D5`, `# PC-D5`).
 - Only the folders in `[source] roots` and the languages in `[source] languages` are scanned (adapters: rust, python, wit,
   java). What counts as a test is the language's own rule: a Rust `fn` under a `#[test]`-like attribute, a Java method
-  under `@Test`, a Python `def`; WIT holds ids only.
+  under `@Test`, a Python `def` whose name matches one of the glob patterns in `[source] python_tests` (default
+  `["test_*"]`); WIT holds ids only.
 
 Findings: `source-unknown-ref` (an id in a comment, doc comment or function name does not exist),
 `source-superseded-ref` (it is superseded, unless the sentence talks about the replacement), `test-not-a-test` (a
