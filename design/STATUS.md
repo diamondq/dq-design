@@ -6,9 +6,9 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **All of dq-design** |  | 3 (1) | · | 10 (4) | 2 (1) | 2 | 6 | · | 3 | · | · | · | 74 | · | 1 | 7 | 40 | · | · | · | · | 100% |
-| **M: Model** |  | · | · | 1 | · | · | · | · | 2 | · | · | · | 18 | · | · | · | 6 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 1 | · | · | · | · | 2 | · | · | · | 12 | · | · | · | 4 | · | · | · | · | 100% |
+| **All of dq-design** |  | 3 (1) | · | 10 (4) | 2 (1) | 2 | 6 | · | 3 | 1 | · | · | 74 | · | 1 | 7 | 40 | · | · | · | · | 100% |
+| **M: Model** |  | · | · | 1 | · | · | · | · | 2 | 1 | · | · | 18 | · | · | · | 6 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 1 | · | · | · | · | 2 | 1 | · | · | 12 | · | · | · | 4 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 6 | · | · | · | 2 | · | · | · | · | 100% |
 | **C: Checks** |  | 2 | · | · | 1 | · | 1 | · | 1 | · | · | · | 18 | · | · | 2 | 10 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | 2 | · | · | · | · | · | · | · | · | · | · | 8 | · | · | · | 3 | · | · | · | · | 100% |

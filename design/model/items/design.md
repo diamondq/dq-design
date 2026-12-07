@@ -53,3 +53,12 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   tickets are bugs that need only an implementation item.
 - **MI-Q2** *(deferred)* When tracker tickets are imported, do local ideas keep their own change numbers, or are they
   filed in the tracker first?
+
+## Research
+
+- **MI-R1** *(done: research/beads.md)* Beads (`bd`, Steve Yegge's issue tracker for coding agents, used by his Gas Town agent
+  orchestrator) is an open source product that covers some of what dq-design does: work items with ids, statuses and
+  dependencies, kept in the repository, and a query for the work that is ready. Find out what dq-design could borrow or
+  learn from it: ideas in what it models (kinds of item, statuses, blockers, its storage and sync), in how agents find,
+  claim and finish work with it, and in its commands and output, that would improve dq-design's own items, checks or
+  overview.
