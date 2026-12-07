@@ -253,8 +253,10 @@ Free text: the request, its background, the discussion.
 | `rejected` | not done; `Outcome` says why |
 | `folded into P-Cn` | a duplicate of another change |
 
-- **Spawned**: the ids the change led to (any kind, other changes too). The links live on the change, so no other item
-  needs a field for it. A change file may name an item that was superseded or closed since: it is a record.
+- **Spawned**: the ids that answer this change—items created for it as well as pre-existing items that already cover
+  part of it (any kind, other changes too). An `open` change may already name existing items in `Spawned` before it is
+  accepted. The links live on the change, so no other item needs a field for it. A change file may name an item that was
+  superseded or closed since: it is a record.
 
 Findings (the group `[checks] changes`, on by default): `change-summary` (no heading, not one Summary line, not directly
 under the heading, or naming another id), `change-scope` (the scope is not the project, a layer or a subsystem),
