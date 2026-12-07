@@ -6,16 +6,16 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **All of dq-design** |  | 4 (2) | · | 10 (4) | 2 (1) | 2 | 6 | · | 3 | 2 | · | · | 76 | · | 1 | 7 | 42 | · | · | · | · | 100% |
-| **M: Model** |  | · | · | 1 | · | · | · | · | 2 | 2 | · | · | 18 | · | · | · | 6 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 1 | · | · | · | · | 2 | 2 | · | · | 12 | · | · | · | 4 | · | · | · | · | 100% |
+| **All of dq-design** |  | 4 (2) | · | 10 (4) | 2 (1) | 2 | 6 | · | 3 | 40 | · | · | 76 | · | 1 | 7 | 42 | · | · | · | · | 100% |
+| **M: Model** |  | · | · | 1 | · | · | · | · | 2 | 23 | · | · | 18 | · | · | · | 6 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 1 | · | · | · | · | 2 | 23 | · | · | 12 | · | · | · | 4 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 6 | · | · | · | 2 | · | · | · | · | 100% |
-| **C: Checks** |  | 2 | · | · | 1 | · | 1 | · | 1 | · | · | · | 18 | · | · | 2 | 10 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | 2 | · | · | · | · | · | · | · | · | · | · | 8 | · | · | · | 3 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | · | · | · | 1 | · | 1 | · | · | · | · | · | 6 | · | · | 2 | 5 | · | · | · | · | 100% |
+| **C: Checks** |  | 2 | · | · | 1 | · | 1 | · | 1 | 13 | · | · | 18 | · | · | 2 | 10 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | 2 | · | · | · | · | · | · | · | 6 | · | · | 8 | · | · | · | 3 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | · | · | · | 1 | · | 1 | · | · | 7 | · | · | 6 | · | · | 2 | 5 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 4 | · | · | · | 2 | · | · | · | · | 100% |
-| **O: Output** |  | · | · | 4 | · | 2 | · | · | · | · | · | · | 18 | · | · | 4 | 15 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 4 | · | 2 | · | · | · | · | · | · | 18 | · | · | 4 | 15 | · | · | · | · | 100% |
+| **O: Output** |  | · | · | 4 | · | 2 | · | · | · | 4 | · | · | 18 | · | · | 4 | 15 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 4 | · | 2 | · | · | · | 4 | · | · | 18 | · | · | 4 | 15 | · | · | · | · | 100% |
 | **T: Tool** |  | · | · | 1 | · | · | 5 | · | · | · | · | · | 22 | · | 1 | 1 | 11 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 1 | · | · | · | · | · | · | · | · | 7 | · | · | · | 3 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 15 | · | 1 | 1 | 8 | · | · | · | · | 100% |
@@ -27,7 +27,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C11 Manual markers in examples](changes/C11.md) | open | CX |  | A covers block or stub marker quoted as an example in a manual page is not taken for the page's own, and another project's ids in it are not findings. |
 | [P-C14 Cite another project's items](changes/C14.md) | open | project |  | A design can cite an item of another project in an explicit form, such as healthly-PS-D21, which the tool understands instead of silently skipping. |
 | [P-C16 The approval guard follows moved files](changes/C16.md) | open | CX |  | A design file that is moved or renamed is compared with its HEAD copy under the old path, so a move alone makes no approval findings. |
-| [P-C18 Survey overlapping tools and create research items](changes/C18.md) | open | project | `MI-R1`, `MI-R2` | Work through tools that overlap with dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
+| [P-C18 Survey overlapping tools and create research items](changes/C18.md) | open | project | `MI-R1`, `MI-R2`, `MI-R3`, `MI-R4`, `MI-R5`, `MI-R6`, `MI-R7`, `MI-R8`, `MI-R9`, `MI-R10`, `MI-R11`, `MI-R12`, `MI-R13`, `MI-R14`, `MI-R15`, `MI-R16`, `MI-R17`, `MI-R18`, `MI-R19`, `MI-R20`, `MI-R21`, `MI-R22`, `MI-R23`, `CX-R1`, `CX-R2`, `CX-R3`, `CX-R4`, `CX-R5`, `CX-R6`, `CS-R1`, `CS-R2`, `CS-R3`, `CS-R4`, `CS-R5`, `CS-R6`, `CS-R7`, `OV-R1`, `OV-R2`, `OV-R3`, `OV-R4` | Work through tools that overlap with dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 
 ## Blocked items
 

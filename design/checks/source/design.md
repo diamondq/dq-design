@@ -41,3 +41,28 @@ test-name rule, and the checks on the files an implementation item names.
 
 - **CS-Q1** *(settled by CS-D7)* Python treats every `def` as a test, which is wrong for ordinary code. Should the Python adapter
   use a naming rule (`test_*`), the framework's marker, or a `[source]` option?
+
+## Research
+
+- **CS-R1** *(done: research/tessl.md)* Tessl is a commercial agent-context platform whose spec-driven methodology links
+  each requirement to the test that proves it. Find out what dq-design could learn from it: a test link beside the
+  statement it verifies, a freshness check on a manual coverage claim, and severity and scope as separate switches.
+- **CS-R2** *(done: research/strictdoc.md)* StrictDoc keeps requirements as text in git and traces them to scoped source
+  markers, with hard link checks and statistics whose counts link to the nodes behind them. Find out what dq-design
+  could learn from it: backlinks on every rendered id, counts that are links, and Evidence anchored to a symbol.
+- **CS-R3** *(done: research/doorstop.md)* Doorstop keeps each requirement as a YAML file and fingerprint-stamps links,
+  so a changed parent makes its children suspect. Find out what dq-design could learn from it: suspect citations, a
+  check extension point for a project, and per-project templates and assets.
+- **CS-R4** *(done: research/openfasttrace.md)* OpenFastTrace is a Java CLI and build plugin that traces requirement ids
+  in documents to coverage tags in code and reports broken, missing and outdated links. Find out what dq-design could
+  learn from it: a declared need per decision, manual coverage in the same trace, and a revision that makes citations
+  outdated.
+- **CS-R5** *(done: research/mantra.md)* Mantra is a Rust CLI that traces requirement ids through source macros and
+  comments and combines JUnit and Cobertura results, so a requirement's state is derived. Find out what dq-design could
+  learn from it: recorded test results as verification, kinded traces, and a derived coverage state.
+- **CS-R6** *(done: research/sphinx-needs.md)* Sphinx-Needs adds typed requirement, decision and test objects with
+  unique ids to Sphinx docs, with companion code links and traceability matrices. Find out what dq-design could learn
+  from it: JUnit report ingestion, rendered code links, and declared link kinds.
+- **CS-R7** *(done: research/reqview.md)* ReqView is a commercial requirements tool that keeps JSON documents in git
+  with typed traceability links and suspect flags. Find out what dq-design could learn from it: suspect citations, an
+  impact view, and a state of its own for an unresolved cross-project citation.
