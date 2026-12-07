@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D5`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D16`, `MI-D7`, `TR-D13`.
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D5`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D17`, `MI-D7`, `TR-D13`.
 
 ## Seams
 
@@ -180,6 +180,21 @@ Summary: OV-I11 Status: done Blocked By: Desc: The HTML page remembers its open 
 - *Depends on items:* `OV-I4`
 - *Evidence:* `tests/test_checks.py` passes
 
+### OV-I12 Wrapped items show their first sentence
+
+Summary: OV-I12 Status: done Blocked By: Desc: Waiting and deferred items show the whole first sentence of their bullet, not just its first line.
+
+- *Covers:* `OV-D17`
+- *Deliverables:*
+  - Code: `src/dq_design/build_overview.py` (`classify_items`, `item_text`, `first_sentence`)
+  - Unit tests: `tests/test_checks.py` (`test_first_sentence`, `test_wrapped_items_show_their_first_sentence`)
+  - Manual: `none: CHANGELOG.md (Unreleased)`
+- *Done when:*
+  - a wrapped open question and a wrapped deferred question of the fixture show their whole first sentence and
+    nothing after it, in `STATUS.md`, the overview and the deferred page, and a nested list item is left out
+- *Depends on items:* `OV-I10`
+- *Evidence:* `tests/test_checks.py` passes
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -197,3 +212,4 @@ Summary: OV-I11 Status: done Blocked By: Desc: The HTML page remembers its open 
 | `OV-D14` | `OV-I10` | `test_deferred_items_are_on_pages_of_their_own` |
 | `OV-D15` | `OV-I10` | `test_deferred_items_are_on_pages_of_their_own` |
 | `OV-D16` | `OV-I11` | `test_open_detail_rows_survive_the_refresh` |
+| `OV-D17` | `OV-I12` | `test_first_sentence`, `test_wrapped_items_show_their_first_sentence` |

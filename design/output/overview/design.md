@@ -74,3 +74,11 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   stays open across the refreshes. The page keeps the ids of its open detail rows in the tab's `sessionStorage`, under
   a key made from the page's path, writes them on every toggle and reopens them when it loads. A new tab starts with
   every row closed, and an id the rebuilt page no longer has is ignored.
+- **OV-D17** *(approved 2026-12-06)* An open question, proposed decision, research todo or deferred item is shown by
+  the first sentence of its text, in `STATUS.md`, the HTML page's lists and the deferred pages (`OV-D15`). Its text is
+  the rest of its bullet after the status tag, joined by single spaces with the lines that continue the bullet (indented
+  deeper than its `-`, up to a blank line, a less indented line or a nested list item). The first sentence ends at the
+  first `.`, `?` or `!` (with any closing `)`, quote, `*` or `_` after it) that is followed by the end of the text, or
+  by a space and a word starting with a capital letter, a digit, a backtick, `*`, `(`, `[` or a quote; never inside a
+  code span, nor a `.` after `e.g`, `i.e`, `cf`, `vs` or `etc`. With no such end within 300 characters, the text is
+  cut at the last space before them, with an ellipsis (`…`). The JSON carries no item text and is unchanged.

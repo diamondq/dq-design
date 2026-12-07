@@ -330,7 +330,8 @@ def classify_items(path, counts, seen, waiting, files, history, deferred=None):
     one; `files[prefix]` the files that hold a subsystem's items.
     A file under history/ is a preserved, superseded document: its ids are registered, so that live
     text can still cite them, but it is not counted and its items need no tag."""
-    for lineno, line in enumerate(read_lines(path), 1):
+    lines = read_lines(path)
+    for lineno, line in enumerate(lines, 1):
         m = ITEM_RE.match(line)
         if not m:
             continue
@@ -365,11 +366,67 @@ def classify_items(path, counts, seen, waiting, files, history, deferred=None):
         if field in ("d_proposed", "q_open", "r_todo"):
             waiting.setdefault(prefix, []).append(
                 {"ident": ident, "path": rel(path), "line": lineno, "field": field,
-                 "text": rest[tag.end():].strip()})
+                 "text": first_sentence(item_text(rest[tag.end():], line, lines, lineno))})
         elif field in DEFERRED_FIELDS and deferred is not None:
             deferred.setdefault(prefix, []).append(
                 {"ident": ident, "path": rel(path), "line": lineno, "field": field,
-                 "text": rest[tag.end():].strip(), "refs": tags[ident]["refs"]})
+                 "text": first_sentence(item_text(rest[tag.end():], line, lines, lineno)),
+                 "refs": tags[ident]["refs"]})
+
+
+def item_text(first, line, lines, lineno):
+    """The whole text of a bullet (OV-D17): `first`, the rest of its line after the status tag, joined by single spaces
+    with the lines that continue it, those indented deeper than its `-` up to a blank line, a less indented line or a
+    nested list item. `lineno` counts from 1, so `lines[lineno]` is the line after it."""
+    indent = len(line) - len(line.lstrip())
+    parts = [first.strip()]
+    for nxt in lines[lineno:]:
+        body = nxt.strip()
+        if not body or len(nxt) - len(nxt.lstrip()) <= indent or LIST_ITEM_RE.match(body):
+            break
+        parts.append(body)
+    return " ".join(p for p in parts if p)
+
+
+# A nested list item, which ends the text of the bullet above it (OV-D17).
+LIST_ITEM_RE = re.compile(r"([-*+]|\d+[.)])\s")
+# OV-D17: a sentence ends at . ? or ! (with any closing marks after it) followed by a space and a word that starts with
+# a capital, a backtick, a digit, * ( [ or a quote, or by the end of the text; never inside a code span, nor after one
+# of these abbreviations. With no end within FIRST_SENTENCE_MAX characters, the text is cut at a space, with an ellipsis.
+SENTENCE_CLOSERS = ")\"'*_’”"
+SENTENCE_STARTS = re.compile(r"[A-Z0-9`*(\[\"'‘“]")
+ABBREVIATIONS = ("e.g", "i.e", "cf", "vs", "etc")
+FIRST_SENTENCE_MAX = 300
+
+
+def first_sentence(text):
+    """The first sentence of an item's text (OV-D17)."""
+    code = False
+    i, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        if ch == "`":
+            code = not code
+        elif not code and ch in ".?!":
+            end = i + 1
+            while end < n and text[end] in SENTENCE_CLOSERS:
+                end += 1
+            if end == n:
+                return text
+            if text[end] == " ":
+                word = text[:i].rsplit(" ", 1)[-1].lstrip("(").lower()
+                after = text[end:].lstrip(" ")
+                if (ch != "." or word not in ABBREVIATIONS) and after and SENTENCE_STARTS.match(after):
+                    if end <= FIRST_SENTENCE_MAX:
+                        return text[:end]
+                    break
+        if i >= FIRST_SENTENCE_MAX:
+            break
+        i += 1
+    if n <= FIRST_SENTENCE_MAX:
+        return text
+    cut = text.rfind(" ", 0, FIRST_SENTENCE_MAX)
+    return text[:cut if cut > 0 else FIRST_SENTENCE_MAX].rstrip() + "…"
 
 
 def expand_refs(text):

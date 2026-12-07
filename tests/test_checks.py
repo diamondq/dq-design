@@ -492,6 +492,54 @@ class Checks(unittest.TestCase):
         self.assertIn("r.hidden=!r.hidden;save();", script)  # the save on toggle
         self.assertLess(script.index("r.hidden=false"), script.index("addEventListener('click'"))
 
+    def test_first_sentence(self):
+        """OV-D17: where the first sentence of an item's text ends."""
+        from dq_design.build_overview import first_sentence
+        cases = [
+            ("Is it exact? Today the free text is not.", "Is it exact?"),
+            ("Run the check. `.pre-commit-hooks.yaml` stays.", "Run the check."),
+            ("Use build_overview.py and 0.2.0 here. Then stop.", "Use build_overview.py and 0.2.0 here."),
+            ("See OV-D16. Then OV-D17.", "See OV-D16."),
+            ("Pick one, e.g. Rust or Go. Then build.", "Pick one, e.g. Rust or Go."),
+            ("A code span `x. Y` is skipped. Next.", "A code span `x. Y` is skipped."),
+            ("It ends (here.) Next one.", "It ends (here.)"),
+            ("Lower case after. it goes on. Then.", "Lower case after. it goes on."),
+            ("No end at all", "No end at all"),
+            ("Ends at the end.", "Ends at the end."),
+        ]
+        for text, want in cases:
+            self.assertEqual(first_sentence(text), want, text)
+        long = "word " * 100 + "end."
+        cut = first_sentence(long)
+        self.assertTrue(cut.endswith("word…"), cut)
+        self.assertLessEqual(len(cut), 301)
+
+    def test_wrapped_items_show_their_first_sentence(self):
+        """OV-D17: a waiting or deferred item wrapped over several lines shows its whole first sentence, in STATUS.md,
+        the overview's lists and the deferred pages; a nested list item is not part of it."""
+        root = self.copy([
+            (DES, "- **PX-Q2** *(open)* Which port does it use?\n",
+             "- **PX-Q2** *(open)* Which port does it use, the one in the\n  config or a fixed one? It matters for tests.\n"
+             "- **PX-Q3** *(deferred)* Which log\n  format? Later.\n"
+             "- **PX-Q4** *(open)* Which user runs it\n  - a nested point. More.\n"),
+        ])
+        rc, _, _, _, err = run(root, "--markdown")
+        self.assertEqual(rc, 0, err)
+        with open(os.path.join(root, "design", "STATUS.md"), encoding="utf-8") as fh:
+            status = fh.read()
+        self.assertIn("Which port does it use, the one in the config or a fixed one?\n", status)
+        self.assertNotIn("It matters for tests", status)
+        self.assertIn("Which user runs it\n", status)
+        out = os.path.join(root, "..")
+        with open(os.path.join(out, "out.html"), encoding="utf-8") as fh:
+            overview = fh.read()
+        self.assertIn("Which port does it use, the one in the config or a fixed one?</li>", overview)
+        self.assertIn("Which log format?", overview)
+        with open(os.path.join(out, "out-deferred-questions.html"), encoding="utf-8") as fh:
+            questions = fh.read()
+        self.assertIn("Which log format?", questions)
+        self.assertNotIn("Later.", questions)
+
     def test_deferred_items_are_on_pages_of_their_own(self):
         """OV-D14, OV-D15: each kind's deferred items are on a page of their own, grouped by layer and subsystem, and
         the overview links to them; neither the Changes list nor STATUS.md lists a deferred change."""
