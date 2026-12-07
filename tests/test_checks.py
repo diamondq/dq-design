@@ -1328,8 +1328,10 @@ class CommandTests(unittest.TestCase):
         root = os.path.join(self.tmp, "fresh", "My Project")
         r = cli(self.tmp, "init", "--root", root)
         self.assertEqual(r.returncode, 0, r.stderr)
-        for path in ("dq-design.toml", "design/README.md", "design/example/design.md"):
+        for path in ("dq-design.toml", "design/README.md", "design/example/design.md", "design/changes/C1.md"):
             self.assertTrue(os.path.exists(os.path.join(root, *path.split("/"))), path)
+        with open(os.path.join(root, "design", "changes", "C1.md"), encoding="utf-8") as fh:
+            self.assertIn("Summary: P-C1 Status: open Scope: project Desc: ", fh.read())
         with open(os.path.join(root, "dq-design.toml"), encoding="utf-8") as fh:
             self.assertEqual(tomllib.loads(fh.read())["project"], {"name": "My Project", "docs": "design"})
         git(root, "init", "-q")

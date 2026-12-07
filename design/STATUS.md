@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented | Last change | Oldest waiting |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| **All of dq-design** |  | 6 (1) | 2 (1) | 3 (3) | 1 (1) | 2 | 6 | · | 3 | · | · | · | 67 | · | 1 | 5 | 33 | · | 1 | · | · | 97% | 2026-12-06 (0d) | · |
+| **All of dq-design** |  | 5 (1) | 2 (1) | 4 (3) | 1 (1) | 2 | 6 | · | 3 | · | · | · | 68 | · | 1 | 5 | 34 | · | 1 | · | · | 97% | 2026-12-06 (0d) | · |
 | **M: Model** |  | · | 1 | · | · | · | · | · | 2 | · | · | · | 18 | · | · | · | 6 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | 1 | · | · | · | · | · | 2 | · | · | · | 12 | · | · | · | 4 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 6 | · | · | · | 2 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
@@ -16,8 +16,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 4 | · | · | · | 2 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
 | **O: Output** |  | 2 | · | · | · | 2 | · | · | · | · | · | · | 11 | · | · | 2 | 9 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | 2 | · | · | · | 2 | · | · | · | · | · | · | 11 | · | · | 2 | 9 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
-| **T: Tool** |  | 1 | · | · | · | · | 5 | · | · | · | · | · | 20 | · | 1 | 1 | 8 | · | 1 | · | · | 89% | 2026-12-06 (0d) | · |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 1 | · | · | · | · | · | · | · | · | · | · | 6 | · | · | · | 2 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
+| **T: Tool** |  | · | · | 1 | · | · | 5 | · | · | · | · | · | 21 | · | 1 | 1 | 9 | · | 1 | · | · | 90% | 2026-12-06 (0d) | · |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 1 | · | · | · | · | · | · | · | · | 7 | · | · | · | 3 | · | · | · | · | 100% | 2026-12-06 (0d) | · |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 14 | · | 1 | 1 | 6 | · | 1 | · | · | 86% | 2026-12-06 (0d) | · |
 
 ## Changes: open, accepted and deferred
@@ -32,7 +32,6 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C3 Changes: requests that drive the design](changes/C3.md) | accepted | project | `MI-D6`, `MI-D7`, `MI-D8`, `MI-D9`, `MI-D10`, `MI-I3`, `CX-D5`, `CX-D6`, `CX-I3`, `OV-D4`, `OV-D5`, `OV-D6`, `OV-I3`, `OV-I4`, `TR-I5` | Ideas and requests are recorded as items of their own, and each says what design work it led to. |
 | [P-C4 Keep the design out of docs/](changes/C4.md) | accepted | MI | `MI-D11`, `MI-I4`, `TR-I5` | A project's docs/ stays free for its documentation; the design tree defaults to design/. |
 | [P-C6 Import tracker tickets](changes/C6.md) | deferred | project | `MI-Q1`, `MI-Q2`, `CX-D7` | Issues in GitHub or GitLab appear as changes, so a ticket's design work is traced like an idea's. |
-| [P-C9 init writes a change](changes/C9.md) | open | TC |  | The starter tree that init writes includes a changes folder with one example change. |
 
 ## Blocked items
 
@@ -55,9 +54,9 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 1 | `MC` | nothing | 2 / 2 |
 | 2 | `CS` | `MC` | 5 / 5 |
 | 3 | `MI` | `MC` | 4 / 4 |
-| 4 | `TC` | `MC` | 2 / 2 |
-| 5 | `CR` | `MI` | 2 / 2 |
-| 6 | `CX` | `MC`, `MI` | 3 / 3 |
+| 4 | `CR` | `MI` | 2 / 2 |
+| 5 | `CX` | `MC`, `MI` | 3 / 3 |
+| 6 | `TC` | `MC`, `MI` | 3 / 3 |
 | 7 | `OV` + `TR` | `CX`, `MI`, `TC` | 15 / 16 |
 
 ## Dependency view: completion by subsystem
@@ -66,7 +65,7 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 89%"]
+  subgraph T["Tool · 90%"]
     TC["Command line<br/>100%"]
     TR["Packaging and release<br/>86%"]
   end
@@ -86,7 +85,7 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#b3eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#b1eba2,stroke:#57606a,color:#1b1f24
   style TC fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#b7eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24

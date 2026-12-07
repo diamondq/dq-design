@@ -19,3 +19,5 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   for an unusable configuration, docs tree or baseline.
 - **TC-D6** *(approved 2026-12-06)* The package runs as `python -m dq_design` and as the console script `dq-design`.
   Messages and generated files name `python -m dq_design`, never the old `docs/build-overview.py`.
+- **TC-D7** *(approved 2026-12-06)* The starter tree that `init` writes also holds one example change, `P-C1` in the
+  changes folder, scoped to the project and `open`, so that it can be edited or deleted without a finding.

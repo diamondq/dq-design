@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D6`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D7`.
 
 ## Seams
 
@@ -43,6 +43,20 @@ Summary: TC-I2 Status: done Blocked By: Desc: build, check, baseline update and 
 - *Depends on items:* `TC-I1`, `MC-I1`
 - *Evidence:* released in 0.2.0; `tests/test_checks.py` passes
 
+### TC-I3 Example change from init
+
+Summary: TC-I3 Status: done Blocked By: Desc: init writes an open example change next to the example subsystem, and the tree still checks clean.
+
+- *Covers:* `TC-D7`
+- *Deliverables:*
+  - Code: `src/dq_design/build_overview.py` (`init_project`)
+  - Unit tests: `tests/test_checks.py`
+  - Manual: `none: README.md`
+- *Done when:*
+  - `init` writes `design/changes/C1.md` with an open change, and `check --strict` on the new tree is clean
+- *Depends on items:* `TC-I2`, `MI-I3`
+- *Evidence:* `test_init_writes_a_tree_that_checks_clean_and_never_overwrites` passes
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -53,3 +67,4 @@ Summary: TC-I2 Status: done Blocked By: Desc: build, check, baseline update and 
 | `TC-D4` | `TC-I1` | `tests/test_checks.py` |
 | `TC-D5` | `TC-I2` | `tests/test_checks.py` |
 | `TC-D6` | `TC-I2` | `tests/test_checks.py` |
+| `TC-D7` | `TC-I3` | `tests/test_checks.py` |

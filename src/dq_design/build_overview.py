@@ -1225,6 +1225,17 @@ INIT_DESIGN = """# Example
 
 - **EX-Q1** *(open)* Replace this with something you have not settled yet.
 """
+INIT_CHANGE = """# {id} Example change
+
+Summary: {id} Status: open Scope: project Desc: Replace this with an idea or request of your own.
+
+- *Spawned:*
+- *Outcome:*
+
+A change records an idea or a request for later; it is open until someone takes it on. Then it becomes accepted and
+Spawned names the questions, decisions and items it led to. Its Scope is the project, a layer letter or a subsystem
+prefix.
+"""
 
 
 def init_project(root, docs, name):
@@ -1238,6 +1249,9 @@ def init_project(root, docs, name):
         ("dq-design.toml", 'schema = 1\n\n[project]\nname = %s\ndocs = %s\n' % (json.dumps(name), json.dumps(docs))),
         (docs + "/" + config.DEFAULTS["project"]["readme"], INIT_README.format(name=name)),
         (docs + "/example/" + config.DEFAULTS["layout"]["design_file"], INIT_DESIGN),
+        # One open change (TC-D7): open needs nothing in Spawned or Outcome, so it can be edited or deleted freely.
+        (docs + "/" + config.DEFAULTS["changes"]["folder"] + "/" + config.DEFAULTS["ids"]["change"] + "1.md",
+         INIT_CHANGE.format(id="%s-%s1" % (config.DEFAULTS["ids"]["project_prefix"], config.DEFAULTS["ids"]["change"]))),
     ]
     os.makedirs(root, exist_ok=True)
     for rel_path, text in files:

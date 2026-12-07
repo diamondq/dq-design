@@ -18,6 +18,8 @@ minor version and is off by default.
   tracker ticket later), one file each in `design/changes/`, numbered for the whole project (`P-C12`), with a status and a
   scope (the project, a layer or a subsystem). New settings: `[ids] project_prefix` and `change`, `[changes] folder`,
   `[status.change]`, `[checks] changes`.
+- `init` also writes an example change, `changes/C1.md` (`P-C1`, open, scoped to the project), next to the example
+  subsystem. No finding kind or subject changed.
 - New finding kinds, in the group `[checks] changes`: `change-summary`, `change-scope`, `change-unfinished`,
   `change-nothing-spawned`, `change-outcome`, `change-deferred-finished`, `change-folded`. **On by default**, an exception
   to the rule above: they can only fire on files in the changes folder, which no project had before. `dangling-ref` and
