@@ -7,6 +7,8 @@ minor version and is off by default.
 
 ## Unreleased
 
+- The HTML overview keeps a detail row that a count opened open across its 15-second refresh (`OV-D16`); the open
+  rows are remembered per browser tab. No finding kind or subject changed.
 - **The default docs folder is now `design/`** (was `docs/`), because many projects already keep their documentation in
   `docs/`. `[output] markdown` and `[output] baseline` now follow `[project] docs` unless set: they default to
   `STATUS.md` and `design-baseline.txt` in the docs folder (they were fixed at `docs/...` whatever the docs folder was).

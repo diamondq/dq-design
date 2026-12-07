@@ -1032,8 +1032,16 @@ def render_html(model, out_path, stale_days):
              '<span class="key" style="background:#e3e6ea"></span> grey = no items. Exceptions to '
              "&ldquo;builds on the layer below&rdquo;: %s.</div>"
              % "; ".join(edge_text(e) for e in model["diagram"]["edges"]))
-    h.append("<script>document.addEventListener('click',function(e){var a=e.target.closest('a.tog');"
-             "if(!a)return;e.preventDefault();var r=document.getElementById(a.dataset.t);r.hidden=!r.hidden;});"
+    # OV-D16: the open detail rows are kept in the tab's sessionStorage, so the 15-second refresh reopens them.
+    h.append("<script>var K='dq-design-open:'+location.pathname,S;"
+             "try{S=window.sessionStorage;}catch(x){S=null;}"
+             "function load(){try{return JSON.parse(S&&S.getItem(K)||'[]');}catch(x){return [];}}"
+             "function save(){if(!S)return;var o=[];document.querySelectorAll('tr.detail').forEach(function(r){"
+             "if(!r.hidden)o.push(r.id);});try{S.setItem(K,JSON.stringify(o));}catch(x){}}"
+             "load().forEach(function(i){var r=document.getElementById(i);if(r&&r.classList.contains('detail'))"
+             "r.hidden=false;});"
+             "document.addEventListener('click',function(e){var a=e.target.closest('a.tog');"
+             "if(!a)return;e.preventDefault();var r=document.getElementById(a.dataset.t);r.hidden=!r.hidden;save();});"
              # When the table would be wider than the window, the column headers show only their first letter.
              "function fit(){var t=document.getElementById('overview'),d=document.documentElement;"
              "t.classList.remove('narrow');if(d.scrollWidth>d.clientWidth)t.classList.add('narrow');}"

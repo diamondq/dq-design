@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D5`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `MI-D7`, `TR-D13`.
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D5`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D16`, `MI-D7`, `TR-D13`.
 
 ## Seams
 
@@ -165,6 +165,21 @@ Summary: OV-I10 Status: done Blocked By: Desc: Deferred changes, questions, rese
 - *Evidence:* `tests/test_checks.py` passes (55 tests); dq-design's own build lists `P-C6` under Project and `P-C10`
   under `CS` on the changes page, and the `CS` row's later count opens `P-C10`'s entry
 
+### OV-I11 Open detail rows survive the refresh
+
+Summary: OV-I11 Status: done Blocked By: Desc: The HTML page remembers its open detail rows in the tab's sessionStorage and reopens them after each refresh.
+
+- *Covers:* `OV-D16`
+- *Deliverables:*
+  - Code: `src/dq_design/build_overview.py` (`render_html`)
+  - Unit tests: `tests/test_checks.py` (`test_open_detail_rows_survive_the_refresh`)
+  - Manual: `none: CHANGELOG.md (Unreleased)`
+- *Done when:*
+  - the fixture's page has hidden detail rows and a script that saves the open ones to `sessionStorage` on each
+    toggle and reopens them on load
+- *Depends on items:* `OV-I4`
+- *Evidence:* `tests/test_checks.py` passes
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -181,3 +196,4 @@ Summary: OV-I10 Status: done Blocked By: Desc: Deferred changes, questions, rese
 | `OV-D13` | `OV-I9` | `test_blocker_table_has_no_defined_at_column_in_html` |
 | `OV-D14` | `OV-I10` | `test_deferred_items_are_on_pages_of_their_own` |
 | `OV-D15` | `OV-I10` | `test_deferred_items_are_on_pages_of_their_own` |
+| `OV-D16` | `OV-I11` | `test_open_detail_rows_survive_the_refresh` |

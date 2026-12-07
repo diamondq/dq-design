@@ -476,6 +476,22 @@ class Checks(unittest.TestCase):
             if 'href="#"' in a:
                 self.assertNotIn("target=", a)
 
+    def test_open_detail_rows_survive_the_refresh(self):
+        """OV-D16: the page refreshes itself, its detail rows start hidden, and its script keeps the open ones in the
+        tab's sessionStorage (keyed by the page's path), saving on every toggle and reopening them on load."""
+        with open(os.path.join(self.base, "..", "status.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        self.assertIn("<meta http-equiv=refresh content=15>", page)
+        rows = re.findall(r'<tr class="detail" id="[^"]+" hidden>', page)
+        self.assertTrue(rows, "the fixture has no detail row")
+        script = page[page.rindex("<script>"):]
+        self.assertIn("sessionStorage", script)
+        self.assertNotIn("localStorage", script)
+        self.assertIn("location.pathname", script)
+        self.assertIn("r.hidden=false", script)  # the restore on load
+        self.assertIn("r.hidden=!r.hidden;save();", script)  # the save on toggle
+        self.assertLess(script.index("r.hidden=false"), script.index("addEventListener('click'"))
+
     def test_deferred_items_are_on_pages_of_their_own(self):
         """OV-D14, OV-D15: each kind's deferred items are on a page of their own, grouped by layer and subsystem, and
         the overview links to them; neither the Changes list nor STATUS.md lists a deferred change."""

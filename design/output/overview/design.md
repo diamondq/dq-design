@@ -70,3 +70,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   column header to its page; a "later" count of the top row to the start of the page, of a layer row to that layer's
   section (`#layer-<letter>`); in a subsystem row the count opens a list of the items, like the other counts that do,
   each entry linking to its place on the page.
+- **OV-D16** *(approved 2026-12-06)* The HTML page refreshes itself every 15 seconds; a detail row that a count opened
+  stays open across the refreshes. The page keeps the ids of its open detail rows in the tab's `sessionStorage`, under
+  a key made from the page's path, writes them on every toggle and reopens them when it loads. A new tab starts with
+  every row closed, and an id the rebuilt page no longer has is ignored.
