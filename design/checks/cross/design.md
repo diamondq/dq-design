@@ -33,24 +33,24 @@ what each one means are in `docs/conventions.md`.
 
 ## Research
 
-- **CX-R1** *(done: research/spec-workflow-mcp.md)* Spec Workflow MCP (`@pimzino/spec-workflow-mcp`) is an MCP server
+- **CX-R1** *(done: research/CX-R1-spec-workflow-mcp.md)* Spec Workflow MCP (`@pimzino/spec-workflow-mcp`) is an MCP server
   that runs a requirements to design to tasks pipeline, with approvals given only from its dashboard. Find out what
   dq-design could learn from it: an approval surface the agent cannot satisfy itself, validation at the gate, and a
   waiting-on-the-user queue in the overview.
-- **CX-R2** *(done: research/superpowers.md)* Superpowers (`obra/superpowers`) is an MIT framework of Markdown skills
+- **CX-R2** *(done: research/CX-R2-superpowers.md)* Superpowers (`obra/superpowers`) is an MIT framework of Markdown skills
   and hooks that gate coding on an approved design, a plan and test-first execution. Find out what dq-design could
   learn from it: checking the approval gate when work starts, binding rules written as the excuses agents make, and a
   ruling line for calls made inside an item.
-- **CX-R3** *(done: research/adr-tools.md)* adr-tools is Nat Pryce's dormant bash CLI for a numbered log of Markdown
+- **CX-R3** *(done: research/CX-R3-adr-tools.md)* adr-tools is Nat Pryce's dormant bash CLI for a numbered log of Markdown
   decision records, with supersession, links and an index printed on demand. Find out what dq-design could learn from
   it: a generated decision-lineage page, a `supersede` command that retags the old record, and an example decision
   seeded by `init`.
-- **CX-R4** *(done: research/adrlint.md)* adrlint is a Rust linter for MADR records that checks structure, numbering
+- **CX-R4** *(done: research/CX-R4-adrlint.md)* adrlint is a Rust linter for MADR records that checks structure, numbering
   gaps and immutability of accepted decisions. Find out what dq-design could learn from it: a committed hash manifest
   for accepted records, one allocator for the next id, and a disciplined `check --fix`.
-- **CX-R5** *(done: research/adrs.md)* adrs is a Rust rewrite of adr-tools with typed bidirectional links, status
+- **CX-R5** *(done: research/CX-R5-adrs.md)* adrs is a Rust rewrite of adr-tools with typed bidirectional links, status
   changes and a `doctor` linter. Find out what dq-design could learn from it: a reciprocal-link finding, severities with
   per-path suppression, and a `settle` command that leaves approval to the user.
-- **CX-R6** *(done: research/sara.md)* SARA is a Rust CLI that validates requirements-as-code graphs (broken links,
+- **CX-R6** *(done: research/CX-R6-sara.md)* SARA is a Rust CLI that validates requirements-as-code graphs (broken links,
   cycles, orphans) and diffs them across branches. Find out what dq-design could learn from it: `diff <ref>`,
   `check --at <ref>`, and a command that rewrites only one `Summary:` line.

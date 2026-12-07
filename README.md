@@ -28,6 +28,8 @@ As a hook for the pre-commit framework (not yet tried): see the comment at the t
 
 - `docs/conventions.md`: what the tool checks: items and ids, status tags, the implementation file and its `Summary:`
   line, changes, manual pages, traceability from code, the baseline.
+- `docs/model-files.md`: the files the model is read from, file by file: the lines and fields the parser reads, which
+  are required, expected or optional, and what it ignores.
 - `docs/readme-format.md`: the layer and subsystem README, and the optional diagram.
 - `examples/minimal/`: a small tree that checks clean, with a worked `implementation.md` (one done and one blocked item)
   and three change files (done, accepted, open).

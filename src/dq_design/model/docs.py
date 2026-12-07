@@ -173,7 +173,8 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
             continue
         field = grammar.tags_map[kind][word]
         c[field] += 1
-        tags[ident] = {"word": word, "refs": grammar.expand_refs(detail), "where": "%s:%d" % (grammar.rel(path), lineno),
+        tags[ident] = {"word": word, "detail": detail, "refs": grammar.expand_refs(detail),
+                       "where": "%s:%d" % (grammar.rel(path), lineno),
                        "settles": grammar.settles_re.findall(rest)}
         if field in ("d_proposed", "q_open", "r_todo"):
             waiting.setdefault(prefix, []).append(

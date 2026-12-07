@@ -50,9 +50,9 @@ relative to the project root and use `/`; `docs`-relative ones are named as such
                paths are not checked, e.g. build output that git ignores)
   [output]     html, markdown, json, baseline (markdown and baseline default to STATUS.md and design-baseline.txt in the
                docs folder, wherever [project] docs puts it)
-  [checks]     approval_guard, manual, source, known_gaps, layout, changes (each a group of finding kinds, on by default),
-               no_code_reason (a 'none' row of the Coverage table must say "no code: <reason>"; off by default), and
-               disable_kinds (single finding kinds to turn off)
+  [checks]     approval_guard, manual, source, known_gaps, layout, changes, research (each a group of finding kinds, on
+               by default), no_code_reason (a 'none' row of the Coverage table must say "no code: <reason>"; off by
+               default), and disable_kinds (single finding kinds to turn off)
 """
 import json
 import os
@@ -105,6 +105,7 @@ CHECK_GROUPS = {
     "no_code_reason": ["coverage-none-reason"],
     "changes": ["change-summary", "change-scope", "change-unfinished", "change-nothing-spawned", "change-outcome",
                 "change-deferred-finished", "change-folded"],
+    "research": ["research-file-missing", "research-file-name"],
 }
 OTHER_KINDS = [
     "coverage-missing", "coverage-unknown", "coverage-unknown-item", "coverage-row", "coverage-mismatch",
@@ -148,7 +149,7 @@ DEFAULTS = {
         "baseline": "design/design-baseline.txt",
     },
     "checks": {"approval_guard": True, "manual": True, "source": True, "known_gaps": True, "layout": True,
-               "changes": True, "no_code_reason": False, "disable_kinds": []},
+               "changes": True, "research": True, "no_code_reason": False, "disable_kinds": []},
 }
 
 

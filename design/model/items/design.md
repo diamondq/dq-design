@@ -46,6 +46,18 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
 - **MI-D12** *(approved 2026-12-06)* The files skipped by default directly in the docs folder are `README.md`,
   `IMPLEMENTATION.md`, `MIGRATION.md` and `STATUS.md`: they belong to the design mechanism (working rules, a map of
   renamed ids, the generated overview), not to any one project.
+- **MI-D13** *(approved 2026-12-07)* A file that holds exactly one item is named `<id>-<slug>.md` and its first heading is
+  `# <id> <title>`. The slug is a lowercase ASCII, hyphen-separated label written when the file is created and never
+  renamed: it is a label, not the identity, so a changed title keeps the old slug. The id is the full id
+  (`MI-R16-openspec.md`, never `R16-openspec.md`), so the file is still unambiguous when it is copied out of its folder.
+  A file that holds many items is named by its subject. A research findings file takes this shape and lives in its
+  subsystem's `research/` folder; the change files take it too once `P-C21` is implemented.
+- **MI-D14** *(approved 2026-12-07)* A research topic whose status is `done` names its findings file in its tag,
+  `*(done: research/<file>.md)*`, relative to the folder of the file that holds the topic; a topic that is not done
+  names no file. The file must exist in that `research/` folder, its name must start with the topic's id and end in
+  `.md`, and its first heading must name the same id (`MI-D13`). A `done` tag with no path, or a path that names no
+  file, is `research-file-missing`; a file outside `research/` or whose name or heading disagrees with the id is
+  `research-file-name`. Both are on by default: a project with no research findings files sees neither.
 
 ## Questions
 
@@ -56,80 +68,80 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
 
 ## Research
 
-- **MI-R1** *(done: research/beads.md)* Beads (`bd`, Steve Yegge's issue tracker for coding agents, used by his Gas Town agent
+- **MI-R1** *(done: research/MI-R1-beads.md)* Beads (`bd`, Steve Yegge's issue tracker for coding agents, used by his Gas Town agent
   orchestrator) is an open source product that covers some of what dq-design does: work items with ids, statuses and
   dependencies, kept in the repository, and a query for the work that is ready. Find out what dq-design could borrow or
   learn from it: ideas in what it models (kinds of item, statuses, blockers, its storage and sync), in how agents find,
   claim and finish work with it, and in its commands and output, that would improve dq-design's own items, checks or
   overview.
-- **MI-R2** *(done: research/task-master-ai.md)* Task Master AI (`task-master-ai`, `tm`) is a Node CLI and MCP server
+- **MI-R2** *(done: research/MI-R2-task-master-ai.md)* Task Master AI (`task-master-ai`, `tm`) is a Node CLI and MCP server
   that parses a product requirements document into dependency-ordered tasks and subtasks in a JSON file under
   `.taskmaster/`, and hands an agent the next unblocked task. Find out what dq-design could learn from it: its tags and
   per-tag id sequences, its statuses and dependency validator and repair, its ready and blocking queries and cluster
   output, how it appends notes to a subtask, and where its AI-first, cloud-optional model does not fit dq-design's
   plain-text, no-network one.
-- **MI-R3** *(done: research/backlog-md.md)* Backlog.md (`backlog.md`, `backlog`) is a TypeScript CLI and local board
+- **MI-R3** *(done: research/MI-R3-backlog-md.md)* Backlog.md (`backlog.md`, `backlog`) is a TypeScript CLI and local board
   that keeps each task as a Markdown file with frontmatter and three review checkpoints, with a recent
   decision-record feature. Find out what dq-design could learn from it: how it finds ready work, keeps blockers in both
   directions, serves per-phase instructions, and settles a question in one command.
-- **MI-R4** *(done: research/taskmd.md)* Taskmd (`taskmd`) is a Go CLI and dashboard that keeps one YAML-frontmatter
+- **MI-R4** *(done: research/MI-R4-taskmd.md)* Taskmd (`taskmd`) is a Go CLI and dashboard that keeps one YAML-frontmatter
   file per task in `tasks/`, with dependency-ordered ready work and claims that hold across git worktrees. Find out what
   dq-design could learn from it: a claim that is a status, typed `verify` checks as runnable Evidence, and a scored
   `next` that explains itself.
-- **MI-R5** *(done: research/beans.md)* beans (`beans`) is a Go CLI that stores typed Markdown issues with blockers and a
+- **MI-R5** *(done: research/MI-R5-beans.md)* beans (`beans`) is a Go CLI that stores typed Markdown issues with blockers and a
   parent hierarchy in the repository and prints a roadmap. Find out what dq-design could learn from it: `archive` into
   `history/`, a `check --fix` limited to one-answer repairs, and a primer generated from its own grammar.
-- **MI-R6** *(done: research/ai-track-down.md)* AI Track Down (`ai-trackdown`) keeps projects, epics, issues and tasks
+- **MI-R6** *(done: research/MI-R6-ai-track-down.md)* AI Track Down (`ai-trackdown`) keeps projects, epics, issues and tasks
   as GFM files with frontmatter and a generated `llms.txt` for low-token session context. Find out what dq-design could
   learn from it: its agent index, a merge or duplicate status, and a change back-reference on every item.
-- **MI-R7** *(done: research/tisket.md)* tisket is a Rust CLI that keeps Markdown issues under `.tisket/`, adds scratch
+- **MI-R7** *(done: research/MI-R7-tisket.md)* tisket is a Rust CLI that keeps Markdown issues under `.tisket/`, adds scratch
   notes and cross-branch divergence, and serves them read-only over MCP. Find out what dq-design could learn from it: a
   divergence view, per-item notes written without rewriting the body, and one-call id lookup.
-- **MI-R8** *(done: research/git-issues.md)* git-issues (`steviee/git-issues`) keeps one YAML-frontmatter Markdown file
+- **MI-R8** *(done: research/MI-R8-git-issues.md)* git-issues (`steviee/git-issues`) keeps one YAML-frontmatter Markdown file
   per issue in `.issues/`, with `next`/`claim`/`done` and a `check --fix`. Find out what dq-design could learn from it:
   provable repairs, a severity on finding kinds, and an agent command reference generated from the release.
-- **MI-R9** *(done: research/git-issue.md)* git-issue (`gi`, Allra-Fintech) keeps one Markdown file per issue in
+- **MI-R9** *(done: research/MI-R9-git-issue.md)* git-issue (`gi`, Allra-Fintech) keeps one Markdown file per issue in
   `.issues/open/` and `.issues/closed/`, with the folder as the status. Find out what dq-design could learn from it:
   finishing in one command, a next id derived from the tree, and search over the parsed model.
-- **MI-R10** *(done: research/ticket.md)* ticket (`tk`, `wedow/ticket`) keeps tickets as Markdown with frontmatter in
+- **MI-R10** *(done: research/MI-R10-ticket.md)* ticket (`tk`, `wedow/ticket`) keeps tickets as Markdown with frontmatter in
   `.tickets/`, with ids as filenames, dependency queries and append-only notes. Find out what dq-design could learn from
   it: a timestamped notes log, one file per item, and a recently-finished view.
-- **MI-R11** *(done: research/grite.md)* grite is a Rust, git-ref task tracker for agents with TTL lease locks on items
+- **MI-R11** *(done: research/MI-R11-grite.md)* grite is a Rust, git-ref task tracker for agents with TTL lease locks on items
   and paths, a typed dependency DAG and a disposable local cache. Find out what dq-design could learn from it: a claim
   with an owner and expiry, resource-scoped locks, and `init` writing the instructions it expects.
-- **MI-R12** *(done: research/git-aint.md)* git-aint keeps Markdown issues with frontmatter on a branch of their own,
+- **MI-R12** *(done: research/MI-R12-git-aint.md)* git-aint keeps Markdown issues with frontmatter on a branch of their own,
   with random ids, five statuses, derived readiness and a scored agent digest. Find out what dq-design could learn from
   it: the agent digest, readiness derived from dependencies, and `init` installing the release's rules.
-- **MI-R13** *(done: research/bodega.md)* bodega (`bjia56/bodega`) is a small Python ticket tracker whose Markdown
+- **MI-R13** *(done: research/MI-R13-bodega.md)* bodega (`bjia56/bodega`) is a small Python ticket tracker whose Markdown
   tickets can live on a branch of their own. Find out what dq-design could learn from it: a compact list and a full
   detail view, a `howto` that prints the rules, and an importer that keeps an old-to-new id map.
-- **MI-R14** *(done: research/sprint-md.md)* aiboard (the tool C18 calls "sprint.md") is a Python, dependency-free
+- **MI-R14** *(done: research/MI-R14-sprint-md.md)* aiboard (the tool C18 calls "sprint.md") is a Python, dependency-free
   tracker where a task's folder is its status, with atomic claims, worklogs and stale detection. Find out what
   dq-design could learn from it: folder-as-status, a narrow `check --fix`, and detecting a stale `in progress`.
-- **MI-R15** *(done: research/trackboi.md)* Trackboi is an Electron kanban whose cards, tracks and decisions are
+- **MI-R15** *(done: research/MI-R15-trackboi.md)* Trackboi is an Electron kanban whose cards, tracks and decisions are
   Markdown in `.trackboi`. Find out what dq-design could learn from it: a managed `AGENTS.md` block, write attribution
   without a lock, and a `rejected` decision status.
-- **MI-R16** *(done: research/openspec.md)* OpenSpec (`openspec`) keeps current specs and proposed changes in
+- **MI-R16** *(done: research/MI-R16-openspec.md)* OpenSpec (`openspec`) keeps current specs and proposed changes in
   `openspec/`, with delta specs, task lists, `list`/`show`/`validate` and archiving. Find out what dq-design could learn
   from it: archiving finished changes by date, a recorded no-design-change marker, and per-change progress.
-- **MI-R17** *(done: research/spec-kit.md)* GitHub Spec Kit is GitHub's Python toolkit that runs a coding agent through
+- **MI-R17** *(done: research/MI-R17-spec-kit.md)* GitHub Spec Kit is GitHub's Python toolkit that runs a coding agent through
   a gated specify to plan to tasks to implement loop, one Markdown artifact per phase. Find out what dq-design could
   learn from it: a stated retention model, a gate a person signs, and limits on how many questions are asked.
-- **MI-R18** *(done: research/kiro.md)* Kiro (AWS) is a proprietary agentic IDE whose requirements, design and tasks
+- **MI-R18** *(done: research/MI-R18-kiro.md)* Kiro (AWS) is a proprietary agentic IDE whose requirements, design and tasks
   specs give every task a requirements back-reference and run independent tasks in dependency waves. Find out what
   dq-design could learn from it: a reverse trace, dependency waves for ready work, and an analysis pass.
-- **MI-R19** *(done: research/bmad-method.md)* BMAD Method (`BMAD-METHOD`) is an MIT multi-agent framework and Markdown
+- **MI-R19** *(done: research/MI-R19-bmad-method.md)* BMAD Method (`BMAD-METHOD`) is an MIT multi-agent framework and Markdown
   artifact methodology for planning and implementation. Find out what dq-design could learn from it: a `Confirmation:`
   line on a decision, `built` kept distinct from `done`, and a one-way tracker projection.
-- **MI-R20** *(done: research/zenflow.md)* Zenflow (Zencoder) is a commercial desktop orchestrator of coding agents,
+- **MI-R20** *(done: research/MI-R20-zenflow.md)* Zenflow (Zencoder) is a commercial desktop orchestrator of coding agents,
   with tasks from To Do to In Progress to In Review to Done in isolated worktrees. Find out what dq-design could learn
   from it: an `in review` status, a recorded reviewer, and a gate installed rather than described.
-- **MI-R21** *(done: research/gsd.md)* GSD (`gsd-core`) is an MIT meta-prompting and spec-driven CLI workflow that locks
+- **MI-R21** *(done: research/MI-R21-gsd.md)* GSD (`gsd-core`) is an MIT meta-prompting and spec-driven CLI workflow that locks
   requirements in discussion and runs each plan in a fresh context window. Find out what dq-design could learn from it:
   a context budget on what agents read, an open-gaps page, and decision coverage governing readiness.
-- **MI-R22** *(done: research/traycer.md)* Traycer is a desktop app for running coding agents on specs and
+- **MI-R22** *(done: research/MI-R22-traycer.md)* Traycer is a desktop app for running coding agents on specs and
   dependency-ordered tickets, with anchored comment threads and model-driven review. Find out what dq-design could
   learn from it: comments anchored to a passage, a done condition a second party scores, and small named workflow steps.
-- **MI-R23** *(done: research/cline-memory-bank.md)* Cline Memory Bank is a Markdown directory convention
+- **MI-R23** *(done: research/MI-R23-cline-memory-bank.md)* Cline Memory Bank is a Markdown directory convention
   (`memory-bank/`) that an agent must read and refresh across sessions. Find out what dq-design could learn from it: a
   short current-focus file, stale `in progress` detection, and a written step for stopping work.

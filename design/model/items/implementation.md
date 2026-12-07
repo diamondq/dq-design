@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `MI-D1` to `MI-D12`, `MC-D3`.
+The decisions an implementer must read, in order, and nothing else: `MI-D1` to `MI-D14`, `MC-D3`.
 
 ## Seams
 
@@ -71,6 +71,20 @@ Summary: MI-I4 Status: done Blocked By: Desc: Without settings, the design lives
 - *Depends on items:* `MC-I1`
 - *Evidence:* `CHANGELOG.md` (Unreleased); `tests/test_checks.py` passes
 
+### MI-I5 Name research findings after their item
+
+Summary: MI-I5 Status: done Blocked By: Desc: A done research topic's findings file is `<id>-<slug>.md`, its heading names the id, and the tool checks the file exists and agrees.
+
+- *Covers:* `MI-D13`, `MI-D14`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py`, `src/dq_design/model/docs.py`, `src/dq_design/config.py`
+  - Unit tests: `tests/test_checks.py`
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - every findings file is named and headed after its topic and `check --strict` is clean, and a missing or misnamed file is reported
+- *Depends on items:* `MI-I1`, `MI-I3`
+- *Evidence:* the 40 files renamed and reheaded (`design/model/items/research/MI-R1-beads.md`); `CHANGELOG.md` (Unreleased); `tests/test_checks.py` passes
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -87,3 +101,5 @@ Summary: MI-I4 Status: done Blocked By: Desc: Without settings, the design lives
 | `MI-D10` | `MI-I3` | `tests/test_checks.py` |
 | `MI-D11` | `MI-I4` | `tests/test_checks.py` |
 | `MI-D12` | `MI-I2` | `ConfigTests` |
+| `MI-D13` | `MI-I5` | `tests/test_checks.py` |
+| `MI-D14` | `MI-I5` | `tests/test_checks.py` |

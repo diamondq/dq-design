@@ -361,6 +361,32 @@ def run(model, grammar):
                     q, t["where"], d, tags[d]["word"],
                     "settled by it" if tags[d]["word"] == "approved" else "open or pointed at a live decision"))
 
+    # ------------------------------------------------- research findings files (MI-D13, MI-D14)
+    # A done research topic names its findings file after the word of its tag ("done: research/<file>.md"). The path is
+    # relative to the folder of the file that holds the topic; the file must exist in its research/ folder and be named
+    # and headed after the id.
+    for ident, t in tags.items():
+        if t["word"] != "done":
+            continue
+        named = t["detail"].strip().split(";")[0].strip().lstrip(":").strip()
+        if not named:
+            adv("research-file-missing", "%s (%s) is done but names no findings file" % (ident, t["where"]))
+            continue
+        path = os.path.join(os.path.dirname(os.path.join(repo, t["where"].rsplit(":", 1)[0])), named)
+        shown = grammar.rel(path)
+        if not os.path.isfile(path):
+            adv("research-file-missing", "%s (%s) is done but %s does not exist" % (ident, t["where"], shown))
+            continue
+        base = os.path.basename(path)
+        if os.path.dirname(os.path.normpath(named)) != "research" or not (
+                base.startswith(ident + "-") and base.endswith(".md")):
+            adv("research-file-name", "%s (%s) is done but %s is not a research/<id>-<slug>.md file"
+                % (ident, t["where"], shown))
+        head = next((ln for ln in read_text_lines(path, errors="replace") if ln.startswith("# ")), "")
+        m = re.match(r"^#\s+(%s)\b" % grammar.id_any.pattern, head)
+        if not m or m.group(1) != ident:
+            adv("research-file-name", "%s (%s) is done but the heading of %s does not name it" % (ident, t["where"], shown))
+
     nonexistent_seen = set()
     # A change file records what a change led to, so it may name an item that was superseded or closed since.
     change_paths = {os.path.normcase(os.path.abspath(p)) for p in change_files(grammar)}

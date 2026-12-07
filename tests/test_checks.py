@@ -101,9 +101,9 @@ FIXTURE = {
 
 ## Research
 
-- **PX-R1** *(done: research/ports.md)* Port survey, asked for by P-C1.
+- **PX-R1** *(done: research/PX-R1-ports.md)* Port survey, asked for by P-C1.
 """,
-    "design/platform/example/research/ports.md": "# Ports\n",
+    "design/platform/example/research/PX-R1-ports.md": "# PX-R1 Port survey\n",
     # Changes: one accepted for a subsystem, one done for the whole project, one open for a layer.
     C1: """# P-C1 Quiet mode
 
@@ -281,6 +281,15 @@ CASES = {
     "change-deferred-finished": [(C3, "Status: open", "Status: deferred until PX-D1")],
     "change-folded": [(C3, "Status: open", "Status: folded into P-C3")],
     "change-folded#subsystem": [(C3, "Status: open", "Status: folded into PX-D1")],
+    # Research findings files: named and headed after the topic, and present when the topic is done.
+    "research-file-missing": [(DES, "*(done: research/PX-R1-ports.md)*", "*(done: research/PX-R1-nope.md)*")],
+    "research-file-missing#none": [(DES, "*(done: research/PX-R1-ports.md)*", "*(done)*")],
+    "research-file-name": [("design/platform/example/research/other.md", None, "# PX-R1 Port survey\n"),
+                           (DES, "*(done: research/PX-R1-ports.md)*", "*(done: research/other.md)*")],
+    "research-file-name#heading": [("design/platform/example/research/PX-R1-other.md", None, "# Not the id\n"),
+                                   (DES, "*(done: research/PX-R1-ports.md)*", "*(done: research/PX-R1-other.md)*")],
+    "research-file-name#folder": [("design/platform/example/findings/PX-R1-ports.md", None, "# PX-R1 Port survey\n"),
+                                  (DES, "*(done: research/PX-R1-ports.md)*", "*(done: findings/PX-R1-ports.md)*")],
     "dangling-ref#change": [(DES, BOTH, BOTH + " (see P-C9).")],
     "id-gap#change": [("design/changes/C5.md", None, FIXTURE[C3].replace("P-C3", "P-C5"))],
 }
@@ -334,6 +343,14 @@ QUIET = {
         D3_SUPERSEDED, (IMPL, "| `PX-D3` | none | no code: spelling, proposed |\n", ""),
         (C1, "Status: accepted", "Status: done"), (C1, "- *Outcome:*\n", "- *Outcome:* Replaced by `PX-D1`.\n")],
     "a README in the changes folder is not a change": [("design/changes/README.md", None, "# Changes\n\nSee P-C1.\n")],
+    # Research files: only a done topic names one.
+    "a research topic that is not done has no findings file": [
+        (DES, "- **PX-R1** *(done: research/PX-R1-ports.md)*",
+         "- **PX-R1** *(done: research/PX-R1-ports.md)*\n- **PX-R2** *(deferred)* Load survey.")],
+    "a research heading may say more after the id": [
+        ("design/platform/example/research/PX-R1-ports.md", "# PX-R1", "# PX-R1 Port survey, revised")],
+    "a done research tag may add a note after the path": [
+        (DES, "*(done: research/PX-R1-ports.md)*", "*(done: research/PX-R1-ports.md; checked 2026-12-01)*")],
 }
 
 # Mistakes that are "problems" of build_overview.py itself (not impl_checks kinds): a fragment of the message.
@@ -697,7 +714,7 @@ class Checks(unittest.TestCase):
         with open(copy, encoding="utf-8") as fh:
             self.assertIn("More text.", fh.read())
         self.assertGreaterEqual(os.path.getmtime(copy), before)
-        ports = "design/platform/example/research/ports.md"
+        ports = "design/platform/example/research/PX-R1-ports.md"
         os.remove(os.path.join(root, ports))
         self.assertEqual(build(), (0, written - 1, 1))
         self.assertFalse(os.path.exists(os.path.join(root, "..", "c.files", *ports.split("/")) + ".html"))
@@ -756,7 +773,7 @@ class Checks(unittest.TestCase):
         root = self.copy()
         page = os.path.join(root, "..", "links.html")
         files_dir = os.path.join(root, "..", "links.files")
-        ports = "design/platform/example/research/ports.md"
+        ports = "design/platform/example/research/PX-R1-ports.md"
         with open(os.path.join(root, ports), "a", encoding="utf-8", newline="\n") as fh:
             fh.write("\nWait for `PX-D9`.\n")
 
@@ -1043,6 +1060,7 @@ def variant(path, text):
         path = "notes/" + path[len("design/"):]
         path = re.sub(r"/design\.md$", "/design-notes.md", path)
         path = re.sub(r"/implementation\.md$", "/impl.md", path)
+        path = path.replace("/research/PX-R1-", "/research/PX-C1-")
     text = text.replace("manual/", "guides/").replace("<!-- covers:", "<!-- applies-to:")
     text = re.sub(r"\b([A-Z]{2})-([DQRI])(\d+)", lambda m: "%s-%s%s" % (m.group(1), LETTERS[m.group(2)], m.group(3)), text)
     text = re.sub(r"\b([a-z]{2})_d(\d+)_", r"\1_a\2_", text)  # test names carry the lower-cased decision letter

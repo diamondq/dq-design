@@ -110,15 +110,15 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
 
 ## Research
 
-- **OV-R1** *(done: research/log4brains.md)* Log4brains publishes Markdown decision records as a searchable static site
+- **OV-R1** *(done: research/OV-R1-log4brains.md)* Log4brains publishes Markdown decision records as a searchable static site
   with a timeline. Find out what dq-design could learn from it: a `new` command that allocates the id and tag word, a
   `rejected` decision word kept as a record, and search that works without scripts.
-- **OV-R2** *(done: research/adrscope.md)* adrscope is a Rust CLI that validates structured MADR records and renders a
+- **OV-R2** *(done: research/OV-R2-adrscope.md)* adrscope is a Rust CLI that validates structured MADR records and renders a
   self-contained HTML viewer with faceted filters and a relationship graph. Find out what dq-design could learn from it:
   the single-file viewer, a filter panel, and a graph of the links the design already parses.
-- **OV-R3** *(done: research/adr-viewer.md)* adr-viewer is a Python CLI that renders a directory of Markdown ADRs into
+- **OV-R3** *(done: research/OV-R3-adr-viewer.md)* adr-viewer is a Python CLI that renders a directory of Markdown ADRs into
   one HTML page with statuses and relationship links. Find out what dq-design could learn from it: an `amended by`
   relation, a decision-log page, and status roles drawn in the rendered copies.
-- **OV-R4** *(done: research/adr-tool.md)* adr-tool (npm, dormant) writes MADR decision files and appends each to a
+- **OV-R4** *(done: research/OV-R4-adr-tool.md)* adr-tool (npm, dormant) writes MADR decision files and appends each to a
   README index. Find out what dq-design could learn from it: a generated block inside a hand-kept README, creating a
   record and its index line in one step, and a `next-id` query.

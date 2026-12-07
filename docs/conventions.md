@@ -1,11 +1,12 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, CX-I2, CX-I3, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, CX-I2, CX-I3, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
 contract: what an item is, how a status is written, what an implementation file holds, and how code points back at the
 design. The words (`approved`, `in progress`, ...) and the id letters (`D`, `Q`, `R`, `I`, `C`) are the defaults; a project
 can spell them differently in `dq-design.toml` (see `dq-design --show-config` and the docstring of `config.py`), and the
-checks keep their meaning. A small working tree is in `examples/minimal/`; the README layout is in `readme-format.md`.
+checks keep their meaning. A small working tree is in `examples/minimal/`; the README layout is in `readme-format.md`,
+and the shape of each file (what the parser reads, and what is required) is in `model-files.md`.
 
 ## The tree
 
@@ -13,6 +14,7 @@ checks keep their meaning. A small working tree is in `examples/minimal/`; the R
 design/README.md                        layers and subsystems (readme-format.md)
 design/<folder>/<subsystem>/design.md   what and why: decisions, questions, research
 design/<folder>/<subsystem>/implementation.md   what to build, in what order, how to know it is done (optional)
+design/<folder>/<subsystem>/research/<id>-<slug>.md   the findings of one research topic
 design/<folder>/<subsystem>/history/    preserved, superseded documents: registered, not counted, need no tags
 design/changes/C<n>.md                  one change each: an idea or request the design answers (see "Changes")
 design/STATUS.md                        generated Markdown overview (dq-design --markdown); never edited by hand
@@ -52,7 +54,7 @@ Decisions, questions and research topics are bullets starting with the id in bol
 ```
 - **PC-D5** *(approved 2026-12-03)* The service refuses to start twice.
 - **PC-Q2** *(open)* Which port does it use?
-- **PC-R1** *(done: research/ports.md)* Port survey.
+- **PC-R1** *(done: research/PC-R1-ports.md)* Port survey.
 ```
 
 Implementation items are `### PC-I1 Title` headings (see below).
@@ -76,7 +78,15 @@ per kind, so "settled" is only ever said of a question. Defaults:
 | | `*(settled by XX-Dn, XX-Dn)*` | answered; `XX-Dn to XX-Dm` names a run |
 | | `*(folded into XX-Qn)*`, `*(dropped)*` | merged into another question, or no longer asked |
 | research | `*(todo)*`, `*(deferred)*`, `*(deferred until XX-Dn)*` | not done; not now; not until |
-| | `*(done: research/file.md)*` | finished; the findings are in that file |
+| | `*(done: research/<id>-<slug>.md)*` | finished; the findings are in that file |
+
+A research topic that is `done` names its findings file after the word: `*(done: research/PC-R1-ports.md)*`. The path is
+relative to the folder of the file that holds the topic and stays in that subsystem's `research/` folder, and the file's
+first heading names the same id (`# PC-R1 Port survey`). A file that holds exactly one item is named `<id>-<slug>.md`,
+with the full id and a lowercase ASCII slug fixed when the file is created; a file that holds many items is named by its
+subject. The tool checks that the named file exists (`research-file-missing`) and that it is a `research/<id>-<slug>.md`
+file whose heading names the id (`research-file-name`); both are in the `[checks] research` group, on by default. A
+topic that is not `done` needs no findings file.
 
 More follows inside the tag after a `;`: `*(approved 2026-12-03; settles PC-Q10)*`. A decision that settles a question
 says `settles XX-Qn` and the question names it in `settled by`; the two must agree (`settled-*` findings). A question that

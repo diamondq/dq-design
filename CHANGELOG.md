@@ -7,6 +7,14 @@ minor version and is off by default.
 
 ## Unreleased
 
+- **Research findings files are named and headed after their topic** (`MI-D13`, `MI-D14`, `P-C22`). A research topic
+  that is `done` names its file in the tag (`*(done: research/<file>.md)*`, relative to the folder of the file that holds
+  the topic). The file's name starts with the full id (`MI-R16-openspec.md`) and its first heading is `# <id> <title>`.
+  Two new finding kinds, in the new `[checks] research` group: `research-file-missing` (a `done` topic names no file, or
+  no such file exists) and `research-file-name` (the file is outside `research/`, or its name or heading disagrees with
+  the id). Both name the topic's id and the file path. **On by default**, like `[checks] changes`: only a project whose
+  research topic is already tagged `done` with a findings file can see them, and such a project must rename its old
+  slug-only files or baseline the findings. No other kind or subject changed.
 - In the rendered HTML copies of the docs Markdown files (`design-overview.files/`), every defined id of a decision,
   question, research topic, implementation item or change in prose and inline code is now a link to its definition
   (`#<id>` in its copy, or the change's copy), except on its own definition, inside an existing link, or in a code
