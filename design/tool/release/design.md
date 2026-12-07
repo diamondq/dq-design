@@ -46,11 +46,16 @@ The package, its licence, its releases, its CI, and how projects (healthly first
   rendering the 145 docs files of healthly and dq-design with each: it was the only one to render the lists nested by two
   spaces, every table and `<placeholder>` text correctly with no extra code, at about 4 ms a file. cmarkgfm was about 15
   times faster but is compiled code and drops or hides the placeholders.
+- **TR-D14** *(approved 2026-12-06; settles TR-Q3)* No `NOTICE` file. The Apache header in each source file (`TR-D3`)
+  and `LICENSE` carry the attribution. The runtime dependencies (`TR-D13`: markdown-it-py and the mdurl it pulls in)
+  are MIT, ship no `NOTICE`, and are installed by pip from their own wheels with their own licence files rather than
+  copied into this repository, so they need no entry. Revisit if third-party code is ever vendored into the repository
+  or bundled into a single distributed file.
 
 ## Questions
 
 - **TR-Q1** *(settled by TR-D2)* Is Python 3.11 the right floor, or must an older Python be supported?
 - **TR-Q2** *(settled by TR-D4)* Tagged git dependency, or an internal or public package index?
-- **TR-Q3** *(open)* A `NOTICE` file: wanted? It is not required by the licence.
+- **TR-Q3** *(settled by TR-D14)* A `NOTICE` file: wanted? It is not required by the licence.
 - **TR-Q4** *(open)* Does healthly's own licence (if any) conflict with relicensing the extracted files as Apache 2.0?
 - **TR-Q5** *(open)* Phase B is over: drop the snapshot tools in `C:\DQGitHub\dq-design-work` now?

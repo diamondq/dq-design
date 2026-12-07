@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TR-D2` to `TR-D13`.
+The decisions an implementer must read, in order, and nothing else: `TR-D2` to `TR-D14`.
 
 ## Seams
 
@@ -128,3 +128,4 @@ Summary: TR-I7 Status: done Blocked By: Desc: The package declares markdown-it-p
 | `TR-D11` | `TR-I1` | none |
 | `TR-D12` | `TR-I6` | none |
 | `TR-D13` | `TR-I7` | none: the tests import it |
+| `TR-D14` | none | no code: no `NOTICE` file is added |
