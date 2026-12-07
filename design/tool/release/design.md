@@ -51,11 +51,13 @@ The package, its licence, its releases, its CI, and how projects (healthly first
   are MIT, ship no `NOTICE`, and are installed by pip from their own wheels with their own licence files rather than
   copied into this repository, so they need no entry. Revisit if third-party code is ever vendored into the repository
   or bundled into a single distributed file.
+- **TR-D15** *(approved 2026-12-06; settles TR-Q4)* Licensing the files extracted from healthly as Apache 2.0 (`TR-D3`)
+  conflicts with nothing: healthly is itself under the Apache License 2.0 and has no `NOTICE` file to carry over.
 
 ## Questions
 
 - **TR-Q1** *(settled by TR-D2)* Is Python 3.11 the right floor, or must an older Python be supported?
 - **TR-Q2** *(settled by TR-D4)* Tagged git dependency, or an internal or public package index?
 - **TR-Q3** *(settled by TR-D14)* A `NOTICE` file: wanted? It is not required by the licence.
-- **TR-Q4** *(open)* Does healthly's own licence (if any) conflict with relicensing the extracted files as Apache 2.0?
+- **TR-Q4** *(settled by TR-D15)* Does healthly's own licence (if any) conflict with relicensing the extracted files as Apache 2.0?
 - **TR-Q5** *(open)* Phase B is over: drop the snapshot tools in `C:\DQGitHub\dq-design-work` now?
