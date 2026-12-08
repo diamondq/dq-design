@@ -280,17 +280,17 @@ Summary: OV-I17 Status: done Blocked By: Desc: `build --markdown` writes `design
 
 ### OV-I18 Prefix the top row with the project key
 
-Summary: OV-I18 Status: todo Blocked By: Desc: The root row in the HTML overview and `STATUS.md` is labelled `<project_prefix>: All of <name>`.
+Summary: OV-I18 Status: done Blocked By: Desc: The root row in the HTML overview and `STATUS.md` is labelled `<project_prefix>: All of <name>`.
 
 - *Covers:* `OV-D25`
 - *Deliverables:*
   - Code: `src/dq_design/output/html.py` (`render_html`), `src/dq_design/output/markdown.py` (`render_markdown`)
-  - Unit tests: `tests/test_checks.py`
+  - Unit tests: `tests/test_checks.py` (`test_ov_d25_root_row_has_project_prefix`)
   - Manual: `none: CHANGELOG.md (Unreleased)`
 - *Done when:*
   - both `design-overview.html` and `STATUS.md` label the top row `<project_prefix>: All of <name>` (e.g. `P: All of dq-design`)
 - *Depends on items:* `OV-I1`
-- *Evidence:*
+- *Evidence:* `tests/test_checks.py` (`test_ov_d25_root_row_has_project_prefix`); `CHANGELOG.md` (Unreleased)
 
 ### OV-I19 Dedicated direct-change sub-rows and out-dented rollup totals
 
@@ -347,6 +347,6 @@ Summary: OV-I20 Status: blocked Blocked By: OV-I19 Desc: Every non-zero change c
 | `OV-D22` | `OV-I16` | `test_copy_links_defined_ids` |
 | `OV-D23` | `OV-I16` | `test_copy_links_defined_ids` |
 | `OV-D24` | `OV-I17` | `tests/test_checks.py` |
-| `OV-D25` | `OV-I18` |  |
+| `OV-D25` | `OV-I18` | `test_ov_d25_root_row_has_project_prefix` |
 | `OV-D26` | `OV-I19` |  |
 | `OV-D27` | `OV-I20` |  |

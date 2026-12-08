@@ -64,7 +64,9 @@ def render_markdown(model, out_path, grammar):
          "row above it; in a layer or the top row, (n) is how many are scoped to that row itself.", "",
          "| Layer / subsystem | Prefix | " + " | ".join(short) + " | Implemented |",
          "|---|---|" + "---:|" * (len(short) + 1)]
-    o.append(md_row("**All of %s**" % grammar.name, "", model["root"], model["root_own"]))
+    # OV-D25: the top row carries the project prefix, like a layer row's letter.
+    o.append(md_row("**%s: All of %s**" % (grammar.cfg.project_prefix, grammar.name), "",
+                    model["root"], model["root_own"]))
     for layer in layers:
         o.append(md_row("**%s: %s**" % (layer["letter"], layer["name"]), "", layer["total"], layer["own"]))
         for s in layer["subsystems"]:

@@ -7,6 +7,9 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **Top row carries the project prefix** (`OV-D25`). In both `design-overview.html` and `STATUS.md`, the root row is
+  labelled `<project_prefix>: All of <name>` (e.g. `P: All of dq-design`), matching the `<letter>: <name>` format of
+  layer rows. No finding kind or subject changed.
 - **Subsystem prefixes must start with their parent layer's letter** (`CX-D10`). Every subsystem row in `<docs>/README.md`
   names its prefix `<L><S>-` (the parent layer's single capital letter followed by one or two letters for the subsystem,
   e.g. `PX-` under `## P: Platform`). New finding kind `prefix-layer`, in `[checks] layout` and **on by default**, whose

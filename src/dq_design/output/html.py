@@ -354,8 +354,9 @@ def render_html(model, out_path, stale_days, grammar):
                 text = '<a class="pg" href="%s" target="_blank" rel="noopener">%s</a>' % (html.escape(pages[f]), text)
             h.append('<th class="%s" title="%s">%s</th>' % ("c g" if i == 0 else "c", html.escape(tip), text))
     h.append("</tr></thead><tbody>")
-    h.append(row("root", "All of " + html.escape(grammar.name), "", model["root"], model["root_stale"], stale_days,
-                 own=model["root_own"], href=pages))
+    # OV-D25: the top row carries the project prefix, like a layer row's letter.
+    h.append(row("root", "%s: All of %s" % (html.escape(grammar.cfg.project_prefix), html.escape(grammar.name)), "",
+                 model["root"], model["root_stale"], stale_days, own=model["root_own"], href=pages))
     for layer in layers:
         h.append(row("layer", "%s: %s" % (layer["letter"], html.escape(layer["name"])), "",
                      layer["total"], layer["stale"], stale_days, own=layer["own"],

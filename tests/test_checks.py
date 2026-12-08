@@ -490,20 +490,39 @@ class Checks(unittest.TestCase):
         with open(status, encoding="utf-8") as fh:
             text = fh.read()
         self.assertIn("# repo design status", text)  # the fixture's root folder is named "repo"
-        self.assertIn("**All of repo**", text)
+        self.assertIn("**P: All of repo**", text)
         root = self.copy()
         rc, _, _, _, err = run(root, "--name", "Acme <1>", "--markdown")
         self.assertEqual(rc, 0, err)
         with open(os.path.join(root, "design", "STATUS.md"), encoding="utf-8") as fh:
             text = fh.read()
         self.assertIn("# Acme <1> design status", text)
-        self.assertIn("**All of Acme <1>**", text)
+        self.assertIn("**P: All of Acme <1>**", text)
         with open(os.path.join(root, "..", "out.html"), encoding="utf-8") as fh:
             page = fh.read()
         self.assertIn("<h1>Acme &lt;1&gt; design overview</h1>", page)
+        self.assertIn('<tr class="root"><td class="name">P: All of Acme &lt;1&gt;</td>', page)
         self.assertNotIn("healthly", page + text)
         self.assertNotIn("build-overview.py", page)
         self.assertRegex(page, r"by <code>dq-design[^<]*</code> on ")
+
+    def test_ov_d25_root_row_has_project_prefix(self):
+        """OV-D25: the top row carries [ids] project_prefix in both HTML and STATUS.md, matching layer rows."""
+        with open(os.path.join(self.base, "design", "STATUS.md"), encoding="utf-8") as fh:
+            status = fh.read()
+        with open(os.path.join(self.base, "..", "status.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        self.assertIn("| **P: All of repo** |", status)
+        self.assertIn('<tr class="root"><td class="name">P: All of repo</td>', page)
+        root = self.copy([("dq-design.toml", None, 'schema = 1\n[ids]\nproject_prefix = "Z"\n')])
+        rc, _, _, _, err = run(root, "--markdown")
+        self.assertEqual(rc, 0, err)
+        with open(os.path.join(root, "design", "STATUS.md"), encoding="utf-8") as fh:
+            status = fh.read()
+        with open(os.path.join(root, "..", "out.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        self.assertIn("| **Z: All of repo** |", status)
+        self.assertIn('<tr class="root"><td class="name">Z: All of repo</td>', page)
 
     def test_links_to_other_files_open_in_a_new_tab(self):
         """OV-D8: every link to a file opens in a new tab; the in-page toggles are labels, not links (OV-D19)."""
