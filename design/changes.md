@@ -6,7 +6,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (4)
+### open (6)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -14,6 +14,8 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C11](changes/2026/P-C11-manual-markers-in-examples.md) | Manual markers in examples | CX | 2026-12-06 |  |  |
 | [P-C14](changes/2026/P-C14-cite-another-projects-items.md) | Cite another project's items | project | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
+| [P-C25](changes/2026/P-C25-fast-low-token-whats-next.md) | Fast, low-token "what's next" query | project | 2026-12-08 |  |  |
+| [P-C26](changes/2026/P-C26-resilient-git-calls-and-failure-reporting.md) | Resilient git calls and explicit git failure reporting | project | 2026-12-08 |  |  |
 
 ### accepted (1)
 
