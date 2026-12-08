@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 5 | · | 18 | 1 | 2 | 16 | · | 3 | 40 | · | · | 99 | 2 | 1 | 9 | 63 | · | · | 2 | · | 97% |
+| **P: All of dq-design** |  | 5 | · | 18 | 1 | 2 | 16 | · | 3 | 40 | · | · | 101 | · | 1 | 9 | 63 | · | 1 | 1 | · | 97% |
 | &nbsp;&nbsp;Project-scoped |  | 3 | · | 8 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 23 | · | · | 1 | 10 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 17 | · | · | 1 | 8 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 4 | · | · | · | 2 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 4 | · | 2 | 1 | · | · | 4 | · | · | 24 | · | · | 5 | 21 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 4 | · | 2 | 1 | · | · | 4 | · | · | 24 | · | · | 5 | 21 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 3 | · | · | 8 | · | · | · | · | · | 28 | 2 | 1 | 1 | 17 | · | · | 2 | · | 89% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 3 | · | · | 3 | · | · | · | · | · | 12 | 2 | · | · | 8 | · | · | 2 | · | 80% |
+| **T: Tool** |  | · | · | 3 | · | · | 8 | · | · | · | · | · | 30 | · | 1 | 1 | 17 | · | 1 | 1 | · | 89% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 3 | · | · | 3 | · | · | · | · | · | 14 | · | · | · | 8 | · | 1 | 1 | · | 80% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 16 | · | 1 | 1 | 9 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -33,28 +33,25 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 ## Blocked items
 
-<details><summary>Command line (<code>TC-</code>): 2 blocked</summary>
+<details><summary>Command line (<code>TC-</code>): 1 blocked</summary>
 
-- `TC-I8` waits on `TC-D12` (proposed decision): Bundle companion skills (starting with dq-design-orca) in the package and install all bundled skill stubs via skill install-stub.
-- `TC-I9` waits on `TC-D13` (proposed decision): Stamp installed skill stubs with a version marker and report when installed repo stubs are out of date.
+- `TC-I9` waits on `TC-I8` (item (todo)): Stamp installed skill stubs with a version marker and report when installed repo stubs are out of date.
 
 </details>
 
 ## Waiting on a person
 
-<details><summary>Proposed decisions: Command line (<code>TC-</code>): 2</summary>
-
-- `TC-D12` (`design/tool/cli/design.md:63`) Extends `TC-D8`: bundle additional companion skills (starting with `dq-design-orca`, the Orca worktree orchestration workflow for implementing `dq-design` changes and ready items) as package data under `src/dq_design/skill/` (keeping repo copies under `skills/&lt;name&gt;/SKILL.md` and…
-- `TC-D13` (`design/tool/cli/design.md:68`) Extends `TC-D8`, `TC-D9`, `TC-D12`: stamp every bundled skill stub (`dq-design` and companion skills such as `dq-design-orca`) with a version marker so installed stubs can be checked for staleness.
-
-</details>
+Nothing is waiting on a person.
 
 ## Decide next: what blocks the most implementation items
 
+Nothing blocked waits on a person.
+
+### Other things implementation items wait on
+
 | Blocker | Kind | Blocks | Items | Defined at |
 |---|---|---:|---|---|
-| `TC-D12` | proposed decision | 1 | `TC-I8` | `design/tool/cli/design.md:63` |
-| `TC-D13` | proposed decision | 1 | `TC-I9` | `design/tool/cli/design.md:68` |
+| `TC-I8` | item (todo) | 1 | `TC-I9` |  |
 
 ## Build order
 

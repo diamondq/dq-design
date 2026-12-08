@@ -121,7 +121,7 @@ Summary: TC-I7 Status: done Blocked By: Desc: Add src/dq_design/skill/references
 
 ### TC-I8 Bundle companion skills and install all stubs
 
-Summary: TC-I8 Status: blocked Blocked By: TC-D12 Desc: Bundle companion skills (starting with dq-design-orca) in the package and install all bundled skill stubs via skill install-stub.
+Summary: TC-I8 Status: todo Blocked By: Desc: Bundle companion skills (starting with dq-design-orca) in the package and install all bundled skill stubs via skill install-stub.
 
 - *Covers:* `TC-D12`
 - *Deliverables:*
@@ -135,7 +135,7 @@ Summary: TC-I8 Status: blocked Blocked By: TC-D12 Desc: Bundle companion skills 
 
 ### TC-I9 Skill stub version stamping and staleness check
 
-Summary: TC-I9 Status: blocked Blocked By: TC-D13 Desc: Stamp installed skill stubs with a version marker and report when installed repo stubs are out of date.
+Summary: TC-I9 Status: blocked Blocked By: TC-I8 Desc: Stamp installed skill stubs with a version marker and report when installed repo stubs are out of date.
 
 - *Covers:* `TC-D13`
 - *Deliverables:*

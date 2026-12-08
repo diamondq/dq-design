@@ -60,12 +60,12 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   Windows CRLF in archived files, and expected `notice[newly-approved]` on historical approval dates). Update
   `src/dq_design/skill/guide.md` and the discovery stub (`src/dq_design/skill/SKILL.md`, `skills/dq-design/SKILL.md`)
   to advertise `migrate.md` and trigger on migration/adoption requests.
-- **TC-D12** *(proposed)* Extends `TC-D8`: bundle additional companion skills (starting with `dq-design-orca`, the Orca
+- **TC-D12** *(approved 2026-12-08)* Extends `TC-D8`: bundle additional companion skills (starting with `dq-design-orca`, the Orca
   worktree orchestration workflow for implementing `dq-design` changes and ready items) as package data under
   `src/dq_design/skill/` (keeping repo copies under `skills/<name>/SKILL.md` and `.agents/skills/<name>/SKILL.md` in
   sync via tests), and extend `dq-design skill install-stub` so installing into a skills directory automatically
   installs all bundled skill stubs (without overwriting existing files unless `--force` is given).
-- **TC-D13** *(proposed)* Extends `TC-D8`, `TC-D9`, `TC-D12`: stamp every bundled skill stub (`dq-design` and companion
+- **TC-D13** *(approved 2026-12-08)* Extends `TC-D8`, `TC-D9`, `TC-D12`: stamp every bundled skill stub (`dq-design` and companion
   skills such as `dq-design-orca`) with a version marker so installed stubs can be checked for staleness. When
   `dq-design` runs against a repository, if any bundled skill stub is installed in the repository's skill directories
   (such as `.agents/skills/`, `.claude/skills/`, or `skills/`) and its version marker is missing or out of date
