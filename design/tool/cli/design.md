@@ -21,3 +21,15 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   Messages and generated files name `python -m dq_design`, never the old `docs/build-overview.py`.
 - **TC-D7** *(approved 2026-12-06)* The starter tree that `init` writes also holds one example change, `P-C1` in the
   changes folder, scoped to the project and `open`, so that it can be edited or deleted without a finding.
+- **TC-D8** *(approved 2026-12-08)* Add a `skill` command (`dq-design skill` / `python -m dq_design skill`) that serves a
+  version-matched AI usage skill directly from the installed package using the discovery-stub pattern. The package
+  bundles a compact workflow guide (extracted from the generic design-workflow rules in `CLAUDE.md`) and the reference
+  docs (`docs/conventions.md`, `docs/model-files.md`, `docs/readme-format.md`) as package data read via
+  `importlib.resources` (no new runtime dependency, keeping `TR-D13`). `skill` prints the compact guide to stdout and,
+  when run inside a repository with `dq-design.toml`, prepends the effective project settings (docs folder, non-default
+  status words, and `[approval] bypass_env`) so the agent uses the project's actual conventions immediately.
+  `skill --references` lists the bundled references, `skill --reference <name>` prints one reference on demand for
+  progressive disclosure, and `skill --full` prints the guide followed by all references. `skill install-stub` writes a
+  small, stable discovery `SKILL.md` stub (trigger frontmatter, CLI resolution, and the `dq-design skill` command) into
+  a target skills directory without overwriting an existing file unless `--force` is given; this repository keeps the
+  same stub at a standard path and trims its own `CLAUDE.md` to repository-specific contributor guidance.

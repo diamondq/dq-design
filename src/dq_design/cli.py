@@ -13,7 +13,7 @@
 # limitations under the License.
 """Build an overview page of the design: layers, subsystems and how far each has got.
 
-Command-line entry point for dq-design (build, check, baseline update, init).
+Command-line entry point for dq-design (build, check, baseline update, init, skill).
 """
 import argparse
 import collections
@@ -23,7 +23,7 @@ import os
 import sys
 from collections import OrderedDict
 
-from . import config, git
+from . import config, git, skill
 from .checks import approval, baseline, cross
 from .grammar import Grammar
 from .model.build import DEFERRED_PAGES, build
@@ -74,6 +74,7 @@ COMMANDS = {
     "check": "print the findings and write nothing but the JSON when asked",
     "baseline": "baseline update: rewrite the baseline from the current findings",
     "init": "write a starter dq-design.toml and a small docs tree",
+    "skill": "print the version-matched AI usage guide (or install its discovery stub)",
 }
 
 # Which options each command takes (the options themselves are in add_option).
@@ -83,6 +84,7 @@ COMMAND_OPTIONS = {
     "build": ("root", "config", "name", "output", "markdown", "json", "strict", "stale-days", "baseline"),
     "check": ("root", "config", "name", "json", "strict", "stale-days", "baseline"),
     "baseline": ("root", "config", "name", "stale-days", "baseline", "allow-new"),
+    "skill": ("root", "config"),
 }
 
 
@@ -119,6 +121,45 @@ def init_project(root, docs, name):
             write(path, text)
     print("next: edit the README table and design.md, then run `python -m dq_design build --markdown` and commit "
           "(`python -m dq_design --show-config` lists every setting)")
+    return 0
+
+
+def run_skill(args):
+    """Serve the bundled AI usage guide/references or install its discovery stub (TC-D8)."""
+    if args.root:
+        root = os.path.abspath(args.root)
+    else:
+        top = git.run_git(os.getcwd(), "rev-parse", "--show-toplevel")
+        root = os.path.abspath(top.strip()) if top and top.strip() else os.getcwd()
+    if args.action == "install-stub":
+        target = args.target if args.target else os.path.join(root, ".agents", "skills")
+        dest, wrote = skill.install_stub(target, force=args.force)
+        if wrote:
+            print("wrote %s" % dest)
+        else:
+            print("kept %s (it exists; pass --force to overwrite)" % dest)
+        return 0
+    if args.references:
+        for name in skill.list_references():
+            print(name)
+        return 0
+    if args.reference:
+        try:
+            text = skill.load_reference(args.reference)
+        except KeyError:
+            print("error: unknown reference %r; available: %s"
+                  % (args.reference, ", ".join(skill.list_references())), file=sys.stderr)
+            return 2
+        sys.stdout.write(text)
+        return 0
+    cfg = None
+    if not args.no_config and (args.config or os.path.exists(os.path.join(root, config.CONFIG_NAME))):
+        try:
+            cfg = config.load(root, args.config)
+        except config.ConfigError as e:
+            print("error: %s" % e, file=sys.stderr)
+            return 2
+    sys.stdout.write(skill.render_guide(cfg=cfg, root=root, full=args.full))
     return 0
 
 
@@ -183,6 +224,22 @@ def build_parser():
         if command == "init":
             p.add_argument("--docs", default=argparse.SUPPRESS, metavar="DIR",
                            help="the design-docs folder to create (default design)")
+        if command == "skill":
+            p.add_argument("action", nargs="?", choices=["get", "install-stub"], default="get",
+                           help="get (default): print the guide; install-stub: write the discovery SKILL.md stub")
+            p.add_argument("--references", action="store_true",
+                           help="list the bundled reference document names and exit")
+            p.add_argument("--reference", metavar="NAME",
+                           help="print one bundled reference document (e.g. conventions.md)")
+            p.add_argument("--full", action="store_true",
+                           help="print the guide followed by every bundled reference")
+            p.add_argument("--no-config", action="store_true",
+                           help="omit the effective project settings header")
+            p.add_argument("--target", metavar="DIR",
+                           help="for install-stub: skills directory to write dq-design/SKILL.md into "
+                                "(default <root>/.agents/skills)")
+            p.add_argument("--force", action="store_true",
+                           help="for install-stub: overwrite an existing SKILL.md")
     return ap
 
 
@@ -192,6 +249,8 @@ def main(argv=None):
     if args.command == "init":
         return init_project(os.path.abspath(args.root if args.root else os.getcwd()),
                             getattr(args, "docs", config.DEFAULTS["project"]["docs"]), args.name)
+    if args.command == "skill":
+        return run_skill(args)
     if args.command == "baseline":
         args.update_baseline = True
     root = os.path.abspath(args.root if args.root else git.default_root())

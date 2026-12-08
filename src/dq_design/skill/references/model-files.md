@@ -1,0 +1,352 @@
+<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6 -->
+# The files the model is read from
+
+dq-design reads a tree of Markdown files into one in-memory model and checks that model. This page is the file-by-file
+reference: what each file is for, which lines and fields the parser reads, which of them are required, and what is
+reported when one is missing or malformed. `conventions.md` gives the meaning of the checks and `readme-format.md` the
+README grammar; this page is the shape of the files themselves, as `model/docs.py`, `model/impl.py` and
+`model/build.py` read them. The settings named in brackets are in `dq-design.toml` (`--show-config` prints them), and
+`examples/minimal/` is a tree that checks clean.
+
+Three words are used throughout:
+
+- **required** — the parser cannot read that part. Without it there is a *problem* (`warning: ...` on stderr, counted in
+  "N problems"; `--strict` fails on any of them, and a problem cannot be baselined).
+- **expected** — the parser reads the file without it, but a check reports its absence as a *finding*
+  (`check[kind]: ...`).
+- **optional** — read when present; nothing is reported when it is absent.
+
+## The tree
+
+| File (default) | Setting | Holds | Required |
+|---|---|---|---|
+| `README.md`, in the docs folder | `[project] readme` | layers, subsystem rows, the diagram | yes: the tool stops with exit 2 without it |
+| `<subsystem>/design.md` | `[layout] design_file` | the subsystem's decisions, questions and research | expected: a subsystem without one is a problem |
+| any other `*.md` in a subsystem folder | — | more items, same grammar (`process.md`, `wasm.md`, ...) | optional |
+| `<subsystem>/implementation.md` | `[layout] implementation_file` | the status, reading list, items and Coverage table | optional |
+| `<subsystem>/research/<id>-<slug>.md` | — | the findings of one research topic, named and headed after it | expected: a `done` topic names one |
+| `changes/<year>/<id>-<slug>.md`, `changes/<year>/<tracker>/...` | `[changes] folder` | one change per file, named and filed after its record | optional |
+| `history/**/*.md` | `[layout] history_dir` | preserved documents: their ids are registered, nothing is counted | optional |
+| `STATUS.md`, `changes.md`, `IMPLEMENTATION.md`, `MIGRATION.md`, `README.md` | `[layout] top_level_ignore` | nothing | optional |
+| the manual pages | `[manual] folder` | the `covers` block and the stub marker (a check, not the model) | optional |
+
+- "The docs folder" is `[project] docs`, `design/` by default. This repository's own `docs/` is its manual instead.
+- Every `*.md` under the docs folder is read for items, except the files in `top_level_ignore` (matched by name, and only
+  directly in the docs folder), the README, and any file named like `implementation.md`, in any folder.
+- Items are attributed by their prefix, not by the folder they sit in: a decision written in `wasm.md` belongs to the
+  subsystem its prefix names, and the folder only decides which file the overview lists it under.
+- A subsystem folder with no `design.md` is a problem, even when its items live in another file of that folder.
+
+## README.md
+
+The one required file. It is read line by line; the whole grammar is in `readme-format.md`. From the model's point of
+view:
+
+- `## <letter>: <name>` starts a layer. A subsystem row before the first layer heading is ignored, and with no layers
+  there are no subsystems at all.
+- `` | `PC-` | Control | `control/pc/` | `` adds a subsystem to the layer above it: the prefix must match
+  `[ids] prefix`, and the folder is relative to the docs folder (a leading `design/` is accepted, and the trailing
+  slash is optional).
+- The first ```` ```mermaid ```` block, if any, is the diagram: `subgraph`/`end`, `ID["label"]` boxes, and the dotted
+  (`-.->`, `-. "reason" .->`) and two-way (`<-->`) edges.
+- An item whose prefix is in no row is a problem, and the item is not counted.
+
+## design.md
+
+### Where items may live
+
+Items may sit in `design.md` and in any other Markdown file of the subsystem's folder. They may not sit in an
+implementation file (it is skipped by the item reader), and the files in `top_level_ignore` are not read.
+
+### The item line
+
+A decision, question or research topic is a bullet:
+
+```markdown
+- **PC-D5** *(proposed)* The service refuses to start twice.
+```
+
+- A `-` bullet, indented or not, then the id in double asterisks, then the status tag. `*` and `+` bullets are not
+  items.
+- The id is `<prefix>-<letter><number>`: `D`, `Q` and `R` here, `I` in an implementation file, `C` in a change. The
+  letters come from `[ids]`; the prefix from the README row.
+- The parser reads no headings: `## Decisions` and `## Questions` are conventions, and a decision written under
+  `## Questions` is still a decision.
+- An id defined twice is a problem; the first definition is the one kept.
+- Numbers run from 1 without gaps (`id-gap`), and an id is never renumbered or reused.
+
+### The status tag
+
+Every decision, question and research topic has exactly one tag, on the item's first line, directly after the id: `*(`
+a word `)*`. The word must be one of the words `[status.<kind>]` gives that kind (the defaults below); everything up to
+the first `)` is the tag's detail. A missing tag, or a word that belongs to another kind, is a problem: the id stays
+registered (so text that cites it is not dangling), but the item is not counted and has no status.
+
+| Kind | Tag | Means | Counted as |
+|---|---|---|---|
+| decision | `*(proposed)*` | written, not approved | proposed |
+| | `*(approved 2026-12-03)*` | approved on that date | approved |
+| | `*(deferred)*`, `*(deferred until XX-Rn)*` | not now; the second names what reopens it | deferred |
+| | `*(superseded by XX-Dn)*` | replaced; kept so older text still resolves | superseded |
+| question | `*(open)*` | nobody has answered it | open |
+| | `*(open proposed by XX-Dn)*` | the proposed decision would answer it | open |
+| | `*(deferred)*`, `*(deferred until XX-Rn)*` | as for a decision | deferred |
+| | `*(settled by XX-Dn)*`, `*(settled by XX-Dn, XX-Rn)*`, `*(settled by XX-D1 to XX-D9)*` | answered | settled |
+| | `*(folded into XX-Qn)*` | merged into another question | settled |
+| | `*(dropped)*` | no longer asked | settled |
+| research | `*(todo)*` | not done | todo |
+| | `*(deferred)*`, `*(deferred until XX-Dn)*` | not now; not until | deferred |
+| | `*(done: research/PC-R1-ports.md)*` | finished; the findings are in that file | done |
+
+A `[status.<kind>]` table you give replaces the default table of that kind: the words are free, the roles are fixed, and
+a role with no word can never be used.
+
+### What a tag's detail holds
+
+The detail is free text up to the first `)` (so a `)` inside it ends the tag). Every id it names is expanded (a decision
+range such as `XX-D1 to XX-D9` is allowed) and must exist. What else the checks read from it:
+
+- `; settles PC-Q10` on a decision, normally after the word: the question must name the decision in its own tag
+  (`settled-*`, `open-proposed-stale`). `settles` anywhere on the item's first line is read the same way.
+- `until XX-Rn` on a deferred item: once every id it names is finished, the item is reported ("decide it now").
+- A date after `approved`, `YYYY-MM-DD`, not in the future. A decision that newly becomes approved with no date is
+  `approved-undated-new`; a date that is not one, or is in the future, is `approved-date-invalid`.
+- The path after `done` on research (`done: research/<file>.md`) is resolved from the folder of the file that holds the
+  item; the file must exist in that `research/` folder and be named and headed after the id (`research-file-missing`,
+  `research-file-name`). A topic that is not `done` needs no path.
+
+### The text of an item
+
+The rest of the line after the tag, joined with the lines that continue it, whitespace collapsed:
+
+- a continuation line belongs to the item while it is indented deeper than the bullet, up to a blank line, a line
+  indented no deeper, or a nested list item;
+- the overview shows the first sentence (it ends at a `.`, `?` or `!` outside a code span; a text longer than 300
+  characters is cut at a space, with an ellipsis);
+- the approval guard compares the whole text of an approved decision against git `HEAD`, so editing it is a finding.
+
+### The subsystem header
+
+`*Depends on:*` and `*Used by:*` at the top of `design.md` are optional and read by one check only: when both markers
+appear, the ids between them are the subsystem's dependencies, and a dependency on a later layer needs a dotted or
+two-way edge in the README diagram (`layer-direction`). Nothing else reads them.
+
+### history/
+
+A file under any `history/` folder (`[layout] history_dir`) is a preserved, superseded document: its ids are
+registered, so live text can still cite them, but it is not counted and its items need no tag. It is not scanned for
+dangling references, and a `design.md` in it is not a `folder-unlisted` problem.
+
+## implementation.md
+
+### The skeleton
+
+A worked file is in `conventions.md`, "The implementation file", and in
+`examples/minimal/design/platform/example/implementation.md`.
+
+### The sections the parser reads
+
+| Section | Required | Read as |
+|---|---|---|
+| the text before the first `## ` heading | no | the header, for `*Status:*` |
+| `## Reading list` | no (but complete when present) | ids and ranges, one list |
+| `## Seams` | no | nothing: free text for the reader |
+| `## Items` | no | nothing: items are found by their heading anywhere in the file |
+| `## Coverage` | when the subsystem has a live decision | table rows |
+
+Section names are matched exactly, with two hashes and a space. Any other `## ` section is ignored.
+
+### The header *Status:*
+
+`*Status:* not started`, `in progress` or `done`, optionally with `(as of <date>)` after it. The checks compare the
+first words only (`done (as of 2026-12-06)` is `done`), and only to report a disagreement with the items
+(`header-status`): `done` with an item not done, `not started` with an item under way or done, `in progress` with every
+item done or dropped. A missing header is not reported.
+
+### The items
+
+```markdown
+### PC-I1 Command model
+
+Summary: PC-I1 Status: todo Blocked By: Desc: One command model serves the console and chat.
+```
+
+- `### <id> <title>`: three hashes, the item id at the start, then anything. The title is optional.
+- The body runs to the next `## ` heading or the next `### <id>` heading. Another `### ` heading does not end it.
+- Items are read wherever they are in the file, not only under `## Items`.
+
+### The Summary line
+
+Exactly one, on its own line directly under the heading (the first non-blank line of the body), never a bullet:
+
+```
+Summary: <id> Status: <status> Blocked By: <blocked> Desc: <description>
+```
+
+- `<id>` is the item's own id; naming another id is `item-summary`.
+- `<status>` is one of `todo`, `blocked`, `in progress`, `done`, `dropped` (`[status.implementation]` renames them).
+- `<blocked>` is a comma-and-space list of ids, or of bare subsystem prefixes when no item of that subsystem exists
+  yet. It is empty unless the status is `blocked`, and a `blocked` item must name something: the parser reports both a
+  `blocked` item with an empty list and a non-empty list on any other status.
+- `<description>` is a one-sentence outcome and must not contain `Status:` or `Blocked By:`.
+- The parser reads every line that starts with `Summary:`, whether or not it is under an item heading, so a Summary
+  copied into prose can define an item twice. A line that does not parse is a problem.
+
+| Status | `Blocked By` | Means |
+|---|---|---|
+| `todo` | empty | ready to implement |
+| `blocked` | not empty | waits on a person or another item |
+| `in progress` | empty (work that found a dependency becomes `blocked`, which is the only status that may list one) | under way |
+| `done` | empty | code, tests and docs exist (see Evidence) |
+| `dropped` | empty | will not be built; the reason goes in Evidence |
+
+An entry clears when the thing it names finishes. An entry that names nothing, or something already finished, is
+`blocked-by-unknown` or `blocked-by-finished`.
+
+### The item fields
+
+A field is a bullet at the left margin: `- *<Name>:*` followed by its text, which continues until the next blank line
+or the next field. The name is letters and spaces only (`Depends on items`, not `Depends-on-items`). Nested bullets do
+not start a field: a `  - Code: ...` line under `Deliverables` is appended to the field above it.
+
+| Field | Form | Required | What is read |
+|---|---|---|---|
+| `Covers` | `- *Covers:* \`PC-D2\`, \`PC-D3\`` | no (a Coverage row naming the item makes it required) | only decision ids are kept; they must exist and not be superseded, and a `done` item may not cover a proposed decision |
+| `Deliverables` | `- *Deliverables:*` with nested bullets | no | its text, for the paths of a `done` item (each backticked path with a known extension must exist); the labels (`Code:`, `Unit tests:`, ...) are free |
+| `Done when` | `- *Done when:*` with bullets | no | nothing |
+| `Depends on items` | `- *Depends on items:* \`PC-I0\`` | no | only item ids are kept; they must exist, may not form a circle, and an unfinished one must also be in `Blocked By` |
+| `Evidence` | `- *Evidence:*` | yes, for `done` and `dropped` | non-empty once spaces, backticks, `.`, `*` and `_` are ignored; for `done`, its paths must exist |
+| `Known gaps` | `- *Known gaps:*` with one bullet per gap | no | each bullet's `[tracked: ID]` or `[accepted: reason]` marker |
+| `Manual` | a `Manual:` line, normally under `Deliverables` | yes, unless `dropped`, when `[checks] manual` is on | a `[manual] folder` page, `generated`, or `none: <why>` |
+
+Only `Evidence` and `Manual` are required by a check; the others are conventions that the checks read when they are
+there. `Covers` and `Depends on items` keep only ids of the right kind: a word, or an id of another kind, is dropped
+without a message, so a malformed id is silent (a well-formed id that does not exist is still reported).
+
+### The Coverage table
+
+```markdown
+## Coverage
+
+| Decision | Item | Test names |
+|---|---|---|
+| `PC-D1` | none | no code: statement of intent, realised by `PC-D2` |
+| `PC-D2` | `PC-I1` | `pc_d2_*` |
+```
+
+- One row per live decision (approved or proposed) of the subsystem; a missing row is `coverage-missing`.
+- The first cell is the decision id in backticks, the second the items (or `none`), the third the test names.
+- A `none` row needs `no code: <reason>` only when `[checks] no_code_reason = true`.
+- A row may name another subsystem's decision; a row of this subsystem's item must be matched by that item's `Covers`
+  and the reverse (`coverage-mismatch`).
+- With no live decision the section is not needed, and a subsystem with no Coverage section and no live decision is
+  not reported.
+
+### No Deviations
+
+A heading whose text contains `deviations`, at any level, is `item-deviations`: an implementation file records the
+plan and the traceability, never a departure from the design.
+
+## changes/<year>/<id>-<slug>.md
+
+One file per change, anywhere under `[changes] folder` (the walk is recursive): `changes/2026/P-C12-plugin-support.md`
+for a change raised inside the project, one folder deeper under the tracker for an imported one
+(`changes/2026/jira/P-C12-plugin-support.md`). A `README.md` there is not a change, and any other `*.md` is read,
+whatever its name; the name, the year folder and the source folder are checked (`change-file-name`, `change-created`,
+`change-source`).
+
+```markdown
+# P-C12 Plugin support
+
+Summary: P-C12 Status: accepted Scope: PC Desc: Third parties can add commands.
+
+- *Created:* 2026-12-03
+- *Source:* jira:APP-1234
+- *Spawned:* `PC-Q4`, `PC-D9`, `PX-R2`
+- *Outcome:* (once closed: what was done, or why not)
+
+Free text: the request, its background, the discussion.
+```
+
+### The heading and the Summary line
+
+- `# <id> <title>`: one hash, the change id (the project prefix and the change letter), then the title. No such
+  heading is `change-summary`.
+- Exactly one Summary line, the first non-blank line after the heading:
+
+  ```
+  Summary: <id> Status: <status> Scope: <scope> Desc: <description>
+  ```
+
+- The Summary line names the heading's id, the status is one of the words `[status.change]` gives, the scope is
+  `project`, a layer letter or a subsystem prefix (`change-scope`), and `Desc:` is a one-sentence outcome.
+- An unreadable Summary line is a problem.
+
+### The fields
+
+| Field | Form | Required | What is read |
+|---|---|---|---|
+| `Created` | `- *Created:* 2026-12-03` | always | the date, and its year against the year folder |
+| `Source` | `- *Source:* jira:APP-1234`, or `none` | with a tracker folder | the tracker, against the tracker folder |
+| `Spawned` | `- *Spawned:* \`PC-Q4\`, \`PC-D9\`` | expected for `accepted` | every id, of any kind, including another change |
+| `Outcome` | `- *Outcome:*` | expected for `done` and `rejected` | the text, for its emptiness |
+
+The links live on the change; no other item needs a field for it. A change may name an item that was superseded or
+closed since: it is a record.
+
+### The statuses
+
+| Status | Means | The checks require |
+|---|---|---|
+| `open` | raised; nobody has looked at it | nothing |
+| `accepted` | taken on | at least one id in `Spawned` |
+| `deferred`, `deferred until XX-Qn` | not now | the named id must not be finished |
+| `done` | everything it spawned is finished | every spawned id finished, and an `Outcome` |
+| `rejected` | not done | an `Outcome` |
+| `folded into P-Cn` | a duplicate | exactly one other change |
+
+## Manual pages
+
+A page under `[manual] folder` (`docs/` in this repository) is read by the manual checks, not by the model:
+
+- it is a `*.md` file, except `[manual] ignore_files` (`README.md`, `SUMMARY.md`);
+- it carries `<!-- covers: PC-I1, PC-I4 -->` somewhere, conventionally on the first line. A page without it is
+  `manual-no-covers`; an id in it that does not exist or is dropped is `manual-covers-unknown`; one that is not done
+  is a `manual-early` warning; a `done` item whose page does not list it is `manual-covers-missing`.
+- a page that is a placeholder carries `[manual] stub_marker`; a `done` item whose page still carries it is
+  `manual-stub`.
+
+## What the parser does not read
+
+- Prose and headings, except the structural ones above: the README's layer headings, `## ` sections and
+  `### <id>` headings in an implementation file, and the `# <id>` heading of a change.
+- The names of the sections in `design.md`: `## Decisions`, `## Questions` and `## Research` are free.
+- `Seams`, `Done when`, and the labels under `Deliverables`.
+- `STATUS.md`, the HTML, the JSON and the baseline: they are output. The Markdown overview is also ignored if it sits
+  in the docs folder.
+- The body of a manual page beyond its covers block and stub marker.
+- Anything that is not `*.md`, and YAML front matter at the top of a file (it is prose, not a header).
+
+## What the model keeps
+
+| From | The model keeps |
+|---|---|
+| the README | each layer's letter and name, each subsystem's prefix, name and folder, and the diagram's groups and edges |
+| `design.md` and the other files | per item: its tag word, the ids in the tag, the ids it settles, its file and line; per waiting or deferred item, the first sentence of its text; per subsystem, a count of each status |
+| `implementation.md` | the header status, the reading-list ids, each item's Summary fields and body, its Covers, Depends, Evidence and Manual, and the Coverage rows |
+| `changes/**/*.md` | the id, title, status, scope, description, Created, Source, Spawned, Outcome and file |
+| `history/` | the ids, as defined, so a live citation resolves |
+| manual pages | the ids in the covers block, and whether the page is a stub |
+
+The counts, the rollups, the blocker ranking and the build order are derived from this; the Markdown overview
+(`STATUS.md` in the docs folder) and the HTML pages are rendered from it.
+
+## Where the parsing lives
+
+| Module | Reads |
+|---|---|
+| `src/dq_design/grammar.py` | the regexes and status tables, built from the settings |
+| `src/dq_design/model/docs.py` | the README, the items of `design.md` and the other files, and the change files |
+| `src/dq_design/model/impl.py` | `implementation.md`: sections, fields, Summary lines, Coverage rows and Known gaps |
+| `src/dq_design/model/build.py` | assembles the model, its counts, the blocker ranking and the build order |
+| `src/dq_design/checks/cross.py` | the checks that read the parsed model |

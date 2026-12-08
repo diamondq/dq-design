@@ -25,5 +25,8 @@ dq-design = "dq_design.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+dq_design = ["skill/*.md", "skill/references/*.md"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

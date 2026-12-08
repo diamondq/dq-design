@@ -1,0 +1,48 @@
+# dq-design: AI Usage Guide
+
+`dq-design` manages a project's design tree: decisions, questions, research topics, implementation items, and changes, with generated overviews (HTML, Markdown, JSON) and cross-file consistency checks.
+
+## Starting point
+
+Start at `<docs>/STATUS.md` (the generated overview) and `<docs>/README.md` (layers and subsystems).
+- Decisions, questions and research topics live in `<docs>/<layer>/<subsystem>/design.md`.
+- Work items live in `<docs>/<layer>/<subsystem>/implementation.md`.
+- Ideas and requests live in `<docs>/<changes>/<year>/<id>-<slug>.md` (indexed by the generated `<docs>/changes.md`).
+
+For deeper reference on exact grammar and checks, load one of the bundled references on demand:
+- `dq-design skill --reference conventions.md` — full contract: status tags, `implementation.md`, changes, manual pages, code traceability, baseline ratchet.
+- `dq-design skill --reference model-files.md` — file-by-file parser reference (required vs. expected vs. optional fields).
+- `dq-design skill --reference readme-format.md` — layer headings, subsystem tables, and Mermaid diagram grammar.
+
+## Working with the design
+
+- **A change records an idea, not every piece of work.** An idea or request the user wants recorded for later, or one that still needs working out, becomes `<docs>/<changes>/<year>/<id>-<slug>.md` (next project change number, status `open`, a `Created:` date matching the year folder, and a `Scope:` of `project`, a layer letter, or a subsystem prefix). `Spawned:` names every question, decision, research topic, or item that answers the change—including pre-existing items that already cover part of it, which may be listed while the change is still `open`. When taken on, it becomes `accepted` (with `Spawned:` non-empty); it is `done` only when everything in `Spawned:` is finished, with an `Outcome:`. When the user asks directly for a specific decision or implementation, write the decision and the item without a change.
+- **IDs are permanent.** Every decision (`-D<n>`), question (`-Q<n>`), research topic (`-R<n>`), and implementation item (`-I<n>`) carries the prefix of its subsystem from `<docs>/README.md`. Give a new item the next number in its subsystem; never renumber, reuse, or delete one (retire it with a status). Every decision, question, and research topic starts with a status tag (`*(proposed)*`, `*(approved DATE)*`, `*(open)*`, `*(settled by XX-Dn)*`, ...).
+- **Only the user approves.** Write `*(approved YYYY-MM-DD)*` (today's date) only for a decision the user just made in this conversation; never promote a `*(proposed)*` decision on your own; never edit, delete, or reopen an approved decision (add a new decision that supersedes it). `check --strict` reports approval-guard violations, and **an agent must never set the approval-guard bypass environment variable** (`[approval] bypass_env`, default `DQ_DESIGN_ALLOW_APPROVED_EDIT`).
+- **When the user settles a question**, add a decision to the owning subsystem's `design.md` tagged `*(approved YYYY-MM-DD; settles XX-Qn)*`, and change the question's tag to `*(settled by XX-Dn)*`.
+
+## Implementing the design
+
+1. **Start from the subsystem's `implementation.md`** (its Reading list and Seams), not from the whole design.
+2. **Never invent design decisions in code.** If the design is unclear or looks wrong, add an open question to `design.md`, put it in the item's `Blocked By`, and stop that item. Never record a departure from the design in `implementation.md` (it has no "Deviations" section): a small gap that changes no behaviour goes into `design.md` as a `*(proposed)*` decision; anything else is an open question.
+3. **Every item has one single-line `Summary:` directly under its `###` heading:**
+   `Summary: <id> Status: <todo|blocked|in progress|done|dropped> Blocked By: <ids, comma-separated> Desc: <short outcome>`
+   `Blocked By` is empty for `todo`, `done`, and `dropped`, and non-empty for `blocked`. `Depends on items` is the permanent record of what an item is built on and is not edited when those items finish.
+4. **Find work with grep (do not rely on memory):**
+   - Ready to implement: `grep -rnE "^Summary: .* Status: (todo|in progress) Blocked By: Desc: " <docs>/`
+   - Blocked items: `grep -rn "^Summary: .* Status: blocked" <docs>/`
+   - Who waits on an ID: `grep -rn "Blocked By:.*\bXX-Q1\b" <docs>/` (keep the `\b`)
+5. **Write code, tests, and docs together.** Cite the decision ID in code comments and name tests after the decision (default: `<prefix>_d<n>_*`, optionally with `test_`). Update any referenced manual page's `<!-- covers: ... -->` comment if `[checks] manual` is enabled.
+6. **Update status and unblock dependents in the same change.** When you finish an item, settle a question, or record the user's approval of a decision:
+   - Update the item's `Summary`, `Evidence`, header `*Status:*`, and `Coverage` table.
+   - Grep for every item whose `Blocked By` names it, remove the entry, and change `blocked` to `todo` when `Blocked By` becomes empty.
+
+## Verification before committing
+
+Run both commands from the repository root (both must be clean):
+```text
+dq-design build --markdown
+dq-design check --strict
+```
+- Never pass `--allow-new` to `baseline update`: the baseline only shrinks. Fix new findings instead of baselining them.
+- Keep LF line endings in all design and text files.

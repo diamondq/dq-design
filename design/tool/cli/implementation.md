@@ -2,11 +2,11 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-06)
+*Status:* done  (as of 2026-12-08)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D7`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D8`.
 
 ## Seams
 
@@ -57,6 +57,21 @@ Summary: TC-I3 Status: done Blocked By: Desc: init writes an open example change
 - *Depends on items:* `TC-I2`, `MI-I3`
 - *Evidence:* `test_init_writes_a_tree_that_checks_clean_and_never_overwrites` passes
 
+### TC-I4 CLI-served AI usage skill and discovery stub
+
+Summary: TC-I4 Status: done Blocked By: Desc: Bundle the usage guide and docs references in the package and expose them through `dq-design skill` plus a discovery stub.
+
+- *Covers:* `TC-D8`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py`, `src/dq_design/skill/__init__.py`, `src/dq_design/skill/guide.md`, `src/dq_design/skill/SKILL.md`, `src/dq_design/skill/references/`, `skills/dq-design/SKILL.md`, `pyproject.toml`
+  - Unit tests: `tests/test_checks.py` (`tc_d8_*`)
+  - Docs: `CLAUDE.md`, `README.md`
+  - Manual: `none: README.md`
+- *Done when:*
+  - `dq-design skill`, `--references`, `--reference <name>`, `--full`, and `install-stub` work from an installed package, prepend effective `dq-design.toml` settings when in a repo, and pass unit tests
+- *Depends on items:* `TC-I2`
+- *Evidence:* `tests/test_checks.py` (`test_tc_d8_*`, 65 passed, 139 subtests passed)
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -68,3 +83,4 @@ Summary: TC-I3 Status: done Blocked By: Desc: init writes an open example change
 | `TC-D5` | `TC-I2` | `tests/test_checks.py` |
 | `TC-D6` | `TC-I2` | `tests/test_checks.py` |
 | `TC-D7` | `TC-I3` | `tests/test_checks.py` |
+| `TC-D8` | `TC-I4` | `tc_d8_*` |

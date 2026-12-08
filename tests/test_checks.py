@@ -1820,5 +1820,107 @@ class ExampleTests(unittest.TestCase):
         self.assertEqual(data["layers"][1]["own_changes"]["c_done"], 0)
 
 
+class SkillTests(unittest.TestCase):
+    ROOT = os.path.dirname(HERE)
+
+    def test_tc_d8_skill_prints_guide_with_effective_project_settings(self):
+        tmp = tempfile.mkdtemp(prefix="dq-skill-")
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        # No dq-design.toml and no git repo: still succeeds with the generic guide.
+        r = sh(tmp, PY, "-m", "dq_design", "skill", "--root", tmp, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("# dq-design: AI Usage Guide", r.stdout)
+        self.assertNotIn("## Effective project settings", r.stdout)
+
+        # With a custom dq-design.toml: prepends effective settings.
+        with open(os.path.join(tmp, "dq-design.toml"), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(
+                'schema = 1\n\n'
+                '[project]\nname = "sample"\ndocs = "mydocs"\n\n'
+                '[approval]\nbypass_env = "SAMPLE_ALLOW_APPROVED_EDIT"\n\n'
+                '[checks]\nmanual = false\n\n'
+                '[status.decision]\ndraft = "proposed"\naccepted = "approved"\n'
+                'later = "deferred"\n"replaced by" = "superseded"\n'
+            )
+        r = sh(tmp, PY, "-m", "dq_design", "skill", "--root", tmp, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("## Effective project settings", r.stdout)
+        self.assertIn("`mydocs/`", r.stdout)
+        self.assertIn("`SAMPLE_ALLOW_APPROVED_EDIT`", r.stdout)
+        self.assertIn("`draft` (proposed)", r.stdout)
+        self.assertIn("Manual checks:** disabled", r.stdout)
+        self.assertIn("# dq-design: AI Usage Guide", r.stdout)
+
+        # --no-config suppresses the settings header.
+        r = sh(tmp, PY, "-m", "dq_design", "skill", "--root", tmp, "--no-config", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("## Effective project settings", r.stdout)
+        self.assertIn("# dq-design: AI Usage Guide", r.stdout)
+
+    def test_tc_d8_skill_references_and_full(self):
+        r = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--references", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.splitlines(), ["conventions.md", "model-files.md", "readme-format.md"])
+
+        with open(os.path.join(self.ROOT, "docs", "conventions.md"), encoding="utf-8") as fh:
+            conventions = fh.read()
+        for arg in ("conventions.md", "conventions", "references/conventions.md"):
+            r = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--reference", arg, env=PKG_ENV)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(r.stdout, conventions)
+
+        r = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--reference", "no-such-doc", env=PKG_ENV)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("unknown reference", r.stderr)
+
+        r = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--root", self.ROOT, "--full", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("# dq-design: AI Usage Guide", r.stdout)
+        self.assertIn("# The conventions dq-design checks", r.stdout)
+        self.assertIn("# The files the model is read from", r.stdout)
+        self.assertIn("# The docs README: layers, subsystems and the diagram", r.stdout)
+
+    def test_tc_d8_install_stub_writes_and_respects_force(self):
+        tmp = tempfile.mkdtemp(prefix="dq-stub-")
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        target = os.path.join(tmp, ".agents", "skills")
+        r = sh(tmp, PY, "-m", "dq_design", "skill", "install-stub", "--target", target, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        dest = os.path.join(target, "dq-design", "SKILL.md")
+        self.assertTrue(os.path.isfile(dest))
+        with open(dest, "rb") as fh:
+            written = fh.read()
+        self.assertNotIn(b"\r\n", written)
+        self.assertIn(b"name: dq-design", written)
+
+        # Without --force, an existing stub is preserved.
+        with open(dest, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("custom\n")
+        r = sh(tmp, PY, "-m", "dq_design", "skill", "install-stub", "--target", target, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("kept", r.stdout)
+        with open(dest, encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), "custom\n")
+
+        # With --force, it is overwritten; passing .../dq-design does not double-nest.
+        nested_target = os.path.join(target, "dq-design")
+        r = sh(tmp, PY, "-m", "dq_design", "skill", "install-stub", "--target", nested_target, "--force", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(dest, "rb") as fh:
+            self.assertEqual(fh.read(), written)
+
+    def test_tc_d8_bundled_files_match_repo_sources(self):
+        from dq_design import skill as skill_mod
+        for name in skill_mod.list_references():
+            doc_path = os.path.join(self.ROOT, "docs", name)
+            bundled_path = os.path.join(self.ROOT, "src", "dq_design", "skill", "references", name)
+            with open(doc_path, "rb") as fh1, open(bundled_path, "rb") as fh2:
+                self.assertEqual(fh1.read(), fh2.read(), "%s out of sync with docs/%s" % (bundled_path, name))
+        repo_stub = os.path.join(self.ROOT, "skills", "dq-design", "SKILL.md")
+        pkg_stub = os.path.join(self.ROOT, "src", "dq_design", "skill", "SKILL.md")
+        with open(repo_stub, "rb") as fh1, open(pkg_stub, "rb") as fh2:
+            self.assertEqual(fh1.read(), fh2.read(), "skills/dq-design/SKILL.md out of sync with package stub")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
