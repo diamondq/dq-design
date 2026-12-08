@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-08)
+*Status:* done  (as of 2026-12-08)
 
 ## Reading list
 
@@ -118,7 +118,7 @@ Summary: MI-I7 Status: done Blocked By: Desc: A change file whose name, year fol
 
 ### MI-I8 Ready-work query engine
 
-Summary: MI-I8 Status: todo Blocked By: Desc: Compute readiness, two-stage refinement, dependency waves, scores, waiting queue, change progress, worktree status and --since deltas from the parsed model.
+Summary: MI-I8 Status: done Blocked By: Desc: Compute readiness, two-stage refinement, dependency waves, scores, waiting queue, change progress, worktree status and --since deltas from the parsed model.
 
 - *Covers:* `MI-D17`, `MI-D18`
 - *Deliverables:*
@@ -131,7 +131,7 @@ Summary: MI-I8 Status: todo Blocked By: Desc: Compute readiness, two-stage refin
     scores, filters/tracks/target subtree (including change `Spawned:` progress), the waiting queue, sibling worktree
     `in progress` markers, and `--since` deltas deterministically from the parsed model
 - *Depends on items:* `MI-I1`, `MI-I3`
-- *Evidence:*
+- *Evidence:* `src/dq_design/model/ready.py`, `src/dq_design/git.py`, `tests/test_checks.py` (`test_mi_d17_*`, `test_mi_d18_*`), `docs/conventions.md`, `CHANGELOG.md` (Unreleased)
 
 ## Coverage
 

@@ -157,7 +157,8 @@ def parse_impl(path, grammar):
         if h or line.startswith("## "):
             cur = None
         if h:
-            cur = {"id": h.group(1), "line": n, "body": []}
+            title = line[h.end():].strip()
+            cur = {"id": h.group(1), "title": title, "line": n, "body": []}
             out["items"].append(cur)
         elif cur is not None:
             cur["body"].append(line)
@@ -170,7 +171,9 @@ def parse_impl(path, grammar):
         it["status"] = grammar.item_canon[m.group(3)] if m else None
         it["blocked_by"] = [b.strip() for b in m.group(4).split(",") if b.strip()] if m else []
         it["summary_id"] = "%s-%s%s" % (m.group(1), grammar.ki, m.group(2)) if m else None
+        it["desc"] = m.group(5).strip() if m else ""
         f = item_fields(body)
+        it["covers_raw"] = f.get("covers")
         it["covers"] = [i for i in grammar.expand(f.get("covers", "")) if grammar.md in i]
         it["depends"] = [i for i in grammar.expand(f.get("depends on items", "")) if grammar.mi in i]
         it["evidence"] = re.sub(r"[\s`.*_]", "", f.get("evidence", ""))

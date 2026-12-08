@@ -2078,5 +2078,382 @@ class SkillTests(unittest.TestCase):
         self.assertEqual(r.stdout.splitlines()[0], version_line)
 
 
+class ReadyQueryTests(unittest.TestCase):
+    """Tests for P-C19 ready-work query (MI-D17, MI-D18, CX-D11, OV-D29, TC-D10)."""
+
+    def _make_repo(self, prefix="dq-ready-"):
+        tmp = tempfile.mkdtemp(prefix=prefix)
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        repo = os.path.join(tmp, "repo")
+        os.makedirs(repo)
+        git(repo, "init", "-q")
+        write(os.path.join(repo, "design", "README.md"), "\n".join([
+            "# Sample design",
+            "",
+            "## P: Platform",
+            "",
+            "| Prefix | Name | Folder |",
+            "|---|---|---|",
+            "| `PA-` | Alpha | `platform/alpha/` |",
+            "| `PB-` | Beta | `platform/beta/` |",
+            "",
+            "## S: Service",
+            "",
+            "| Prefix | Name | Folder |",
+            "|---|---|---|",
+            "| `SC-` | Core | `service/core/` |",
+            "",
+        ]))
+        write(os.path.join(repo, "design", "platform", "alpha", "design.md"), "\n".join([
+            "# Alpha",
+            "",
+            "## Decisions",
+            "",
+            "- **PA-D1** *(approved 2026-12-01)* Approved decision one.",
+            "- **PA-D2** *(proposed)* Proposed decision two.",
+            "- **PA-D3** *(deferred until PA-Q2)* Deferred decision waiting on settled question.",
+            "",
+            "## Questions",
+            "",
+            "- **PA-Q1** *(open)* Open question one?",
+            "- **PA-Q2** *(settled by PA-D1)* Settled question two.",
+            "",
+            "## Research",
+            "",
+            "- **PA-R1** *(todo)* Research topic to investigate.",
+            "",
+        ]))
+        write(os.path.join(repo, "design", "platform", "alpha", "implementation.md"), "\n".join([
+            "# Alpha: implementation",
+            "",
+            "*Status:* in progress",
+            "",
+            "## Reading list",
+            "",
+            "`PA-D1`, `PA-D2`.",
+            "",
+            "## Items",
+            "",
+            "### PA-I1 Already done item",
+            "",
+            "Summary: PA-I1 Status: done Blocked By: Desc: Finished base work.",
+            "",
+            "- *Covers:* `PA-D1`",
+            "- *Depends on items:* nothing",
+            "- *Evidence:* done",
+            "",
+            "### PA-I2 Ready to start root",
+            "",
+            "Summary: PA-I2 Status: todo Blocked By: Desc: Ready work that unblocks PB-I1 and SC-I1.",
+            "",
+            "- *Covers:* `PA-D1`",
+            "- *Depends on items:* `PA-I1`",
+            "- *Evidence:*",
+            "",
+            "### PA-I3 Ready to refine no covers",
+            "",
+            "Summary: PA-I3 Status: todo Blocked By: Desc: Missing Covers line.",
+            "",
+            "- *Depends on items:* nothing",
+            "- *Evidence:*",
+            "",
+            "### PA-I4 Ready to refine proposed decision",
+            "",
+            "Summary: PA-I4 Status: todo Blocked By: Desc: Covers a proposed decision.",
+            "",
+            "- *Covers:* `PA-D2`",
+            "- *Depends on items:* nothing",
+            "- *Evidence:*",
+            "",
+            "### PA-I5 Ready with stale finished blocker",
+            "",
+            "Summary: PA-I5 Status: todo Blocked By: PA-I1 Desc: Blocked By lists already-done PA-I1.",
+            "",
+            "- *Covers:* `PA-D1`",
+            "- *Depends on items:* `PA-I1`",
+            "- *Evidence:*",
+            "",
+            "### PA-I6 Blocked by unknown id",
+            "",
+            "Summary: PA-I6 Status: todo Blocked By: PA-I99 Desc: Fail-closed on unknown id.",
+            "",
+            "- *Covers:* `PA-D1`",
+            "- *Depends on items:* nothing",
+            "- *Evidence:*",
+            "",
+            "### PA-I7 Blocked by bare subsystem",
+            "",
+            "Summary: PA-I7 Status: blocked Blocked By: PB Desc: Fail-closed on bare subsystem prefix.",
+            "",
+            "- *Covers:* `PA-D1`",
+            "- *Depends on items:* nothing",
+            "- *Evidence:*",
+            "",
+            "### PA-I8 Active covering proposed decision",
+            "",
+            "Summary: PA-I8 Status: in progress Blocked By: Desc: Active work covering proposed PA-D2.",
+            "",
+            "- *Covers:* `PA-D2`",
+            "- *Depends on items:* nothing",
+            "- *Evidence:*",
+            "",
+        ]))
+        write(os.path.join(repo, "design", "platform", "beta", "design.md"), "\n".join([
+            "# Beta",
+            "",
+            "## Decisions",
+            "",
+            "- **PB-D1** *(approved 2026-12-01)* Beta decision.",
+            "",
+        ]))
+        write(os.path.join(repo, "design", "platform", "beta", "implementation.md"), "\n".join([
+            "# Beta: implementation",
+            "",
+            "*Status:* not started",
+            "",
+            "## Items",
+            "",
+            "### PB-I1 Wave 1 item",
+            "",
+            "Summary: PB-I1 Status: blocked Blocked By: PA-I2 Desc: Depends on PA-I2.",
+            "",
+            "- *Covers:* `PB-D1`",
+            "- *Depends on items:* `PA-I2`",
+            "- *Evidence:*",
+            "",
+            "### PB-I2 Blocked on open question",
+            "",
+            "Summary: PB-I2 Status: blocked Blocked By: PA-Q1 Desc: Waiting on open question.",
+            "",
+            "- *Covers:* `PB-D1`",
+            "- *Depends on items:* nothing",
+            "- *Evidence:*",
+            "",
+        ]))
+        write(os.path.join(repo, "design", "service", "core", "design.md"), "\n".join([
+            "# Core",
+            "",
+            "## Decisions",
+            "",
+            "- **SC-D1** *(approved 2026-12-01)* Core decision.",
+            "",
+        ]))
+        write(os.path.join(repo, "design", "service", "core", "implementation.md"), "\n".join([
+            "# Core: implementation",
+            "",
+            "*Status:* not started",
+            "",
+            "## Items",
+            "",
+            "### SC-I1 Wave 2 item",
+            "",
+            "Summary: SC-I1 Status: blocked Blocked By: PB-I1 Desc: Depends on PB-I1.",
+            "",
+            "- *Covers:* `SC-D1`",
+            "- *Depends on items:* `PB-I1`",
+            "- *Evidence:*",
+            "",
+        ]))
+        write(os.path.join(repo, "design", "changes", "2026", "P-C1-active-chain.md"), "\n".join([
+            "# P-C1 Active chain",
+            "",
+            "Summary: P-C1 Status: accepted Scope: project Desc: Spawns PA-I1, PA-I2, PB-I1, SC-I1.",
+            "",
+            "- *Created:* 2026-12-01",
+            "- *Spawned:* `PA-I1`, `PA-I2`, `PB-I1`, `SC-I1`",
+            "- *Outcome:*",
+            "",
+        ]))
+        write(os.path.join(repo, "design", "changes", "2026", "P-C2-ready-to-close.md"), "\n".join([
+            "# P-C2 Ready to close",
+            "",
+            "Summary: P-C2 Status: accepted Scope: PA Desc: All spawned work is done.",
+            "",
+            "- *Created:* 2026-12-01",
+            "- *Spawned:* `PA-I1`, `PA-D1`",
+            "- *Outcome:*",
+            "",
+        ]))
+        git(repo, "add", "-A")
+        git(repo, "commit", "-q", "-m", "initial")
+        return tmp, repo
+
+    def test_mi_d17_readiness_two_stage_fail_closed_and_research(self):
+        _, repo = self._make_repo("dq-mi-d17-")
+        # Ready list: PA-I2 (ready to start), PA-I5 (ready to start with stale PA-I1), PA-I3 & PA-I4 (ready to refine),
+        # PA-I8 (in progress), PA-R1 (todo research). PA-I6 (unknown id) and PA-I7 (bare subsystem) must be blocked.
+        r = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--json", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        data = json.loads(r.stdout)
+        by_id = {it["id"]: it for it in data["items"]}
+        self.assertEqual(by_id["PA-I2"]["stage"], "ready to start")
+        self.assertEqual(by_id["PA-I3"]["stage"], "ready to refine")
+        self.assertIn("no Covers: line", by_id["PA-I3"]["refine_reasons"])
+        self.assertEqual(by_id["PA-I4"]["stage"], "ready to refine")
+        self.assertIn("covers proposed decision PA-D2", by_id["PA-I4"]["refine_reasons"])
+        self.assertEqual(by_id["PA-I5"]["stage"], "ready to start")
+        self.assertEqual([b["id"] for b in by_id["PA-I5"]["stale_blockers"]], ["PA-I1"])
+        self.assertEqual(by_id["PA-I8"]["stage"], "in progress")
+        self.assertEqual(by_id["PA-R1"]["kind"], "research")
+        self.assertEqual(by_id["PA-R1"]["stage"], "ready to start")
+        self.assertNotIn("PA-I6", by_id)
+        self.assertNotIn("PA-I7", by_id)
+
+        # Blocked list: fail-closed on unknown id (PA-I6) and bare subsystem prefix (PA-I7).
+        rb = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--blocked", "--json", env=PKG_ENV)
+        self.assertEqual(rb.returncode, 0, rb.stderr)
+        b_by_id = {it["id"]: it for it in json.loads(rb.stdout)["items"]}
+        self.assertEqual(b_by_id["PA-I6"]["blockers"][0]["kind"], "unknown")
+        self.assertEqual(b_by_id["PA-I7"]["blockers"][0]["kind"], "subsystem")
+        self.assertEqual(b_by_id["PB-I2"]["blockers"][0]["kind"], "question")
+        self.assertEqual(b_by_id["PB-I2"]["blockers"][0]["state"], "open")
+
+        # --next picks only from `ready to start` (skips `ready to refine` even when filtered).
+        rn = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--next", "--json", env=PKG_ENV)
+        self.assertEqual(rn.returncode, 0, rn.stderr)
+        n_items = json.loads(rn.stdout)["items"]
+        self.assertEqual([it["id"] for it in n_items], ["PA-I2"])
+
+        # CX-D11: `ready to refine` is a query stage only, never a check finding (`item-unrefined` does not exist).
+        rc = sh(repo, PY, "-m", "dq_design", "check", "--root", repo, env=PKG_ENV)
+        self.assertNotIn("item-unrefined", rc.stderr)
+
+    def test_mi_d18_waves_scores_filters_waiting_change_progress_worktrees_and_since(self):
+        tmp, repo = self._make_repo("dq-mi-d18-")
+
+        # Dependency waves and transitive unblock + chain score: PA-I2 (wave 0) -> PB-I1 (wave 1) -> SC-I1 (wave 2).
+        ro = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--order", "--json", env=PKG_ENV)
+        self.assertEqual(ro.returncode, 0, ro.stderr)
+        odata = json.loads(ro.stdout)
+        self.assertIn("PA-I2", odata["waves"]["0"])
+        self.assertEqual(odata["waves"]["1"], ["PB-I1"])
+        self.assertEqual(odata["waves"]["2"], ["SC-I1"])
+        o_by_id = {it["id"]: it for it in odata["items"]}
+        self.assertEqual(o_by_id["PA-I2"]["unblocks"], ["PB-I1", "SC-I1"])
+        self.assertEqual(o_by_id["PA-I2"]["score_parts"], {"transitive_unblocks": 2, "chain_length": 2})
+        self.assertEqual(o_by_id["PA-I2"]["score"], 4)
+
+        # Filters: --layer, --subsystem, --kind, --status, --tracks.
+        rf = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--kind", "research", "--ids", env=PKG_ENV)
+        self.assertEqual(rf.stdout.splitlines(), ["PA-R1"])
+        rs = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--status", "in-progress", "--ids", env=PKG_ENV)
+        self.assertEqual(rs.stdout.splitlines(), ["PA-I8"])
+        rt = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--tracks", "--json", env=PKG_ENV)
+        self.assertIn("PA", json.loads(rt.stdout)["tracks"])
+
+        # --target on a change computes Spawned: done/total progress and next_ready.
+        rc = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--target", "P-C1", "--json", env=PKG_ENV)
+        self.assertEqual(rc.returncode, 0, rc.stderr)
+        cdata = json.loads(rc.stdout)
+        self.assertEqual(cdata["target"]["done"], 1)
+        self.assertEqual(cdata["target"]["total"], 4)
+        self.assertEqual(cdata["target"]["next_ready"], "PA-I2")
+        self.assertEqual([it["id"] for it in cdata["items"]], ["PA-I2"])
+
+        # Waiting queue: approve (PA-D2), answer (PA-Q1), decide (PA-D3), review (PA-I8), close (P-C2).
+        rw = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--waiting", "--json", env=PKG_ENV)
+        self.assertEqual(rw.returncode, 0, rw.stderr)
+        w_by_id = {it["id"]: it for it in json.loads(rw.stdout)["items"]}
+        self.assertEqual(w_by_id["PA-D2"]["action"], "approve")
+        self.assertEqual(w_by_id["PA-Q1"]["action"], "answer")
+        self.assertEqual(w_by_id["PA-D3"]["action"], "decide")
+        self.assertEqual(w_by_id["PA-I8"]["action"], "review")
+        self.assertEqual(w_by_id["P-C2"]["action"], "close")
+
+        # --worktrees: sibling worktree marks PA-I2 as `in progress` without merging into current tree.
+        wt_dir = os.path.join(tmp, "wt-branch")
+        git(repo, "worktree", "add", "-q", "-b", "feature-wt", wt_dir)
+        wt_impl = os.path.join(wt_dir, "design", "platform", "alpha", "implementation.md")
+        with open(wt_impl, encoding="utf-8") as fh:
+            txt = fh.read()
+        write(wt_impl, txt.replace("Summary: PA-I2 Status: todo ", "Summary: PA-I2 Status: in progress "))
+        rwt = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--worktrees", "--json", env=PKG_ENV)
+        self.assertEqual(rwt.returncode, 0, rwt.stderr)
+        wt_data = json.loads(rwt.stdout)
+        pa_i2 = {it["id"]: it for it in wt_data["items"]}["PA-I2"]
+        self.assertEqual(pa_i2["status"], "todo")  # not merged!
+        self.assertEqual([w["branch"] for w in pa_i2["other_worktrees"]], ["feature-wt"])
+
+        # --since: complete PA-I2 and unblock PB-I1 in working tree, then query --since HEAD.
+        alpha_impl = os.path.join(repo, "design", "platform", "alpha", "implementation.md")
+        with open(alpha_impl, encoding="utf-8") as fh:
+            atxt = fh.read()
+        write(alpha_impl, atxt.replace("Summary: PA-I2 Status: todo ", "Summary: PA-I2 Status: done "))
+        beta_impl = os.path.join(repo, "design", "platform", "beta", "implementation.md")
+        with open(beta_impl, encoding="utf-8") as fh:
+            btxt = fh.read()
+        write(beta_impl, btxt.replace("Summary: PB-I1 Status: blocked Blocked By: PA-I2 ", "Summary: PB-I1 Status: todo Blocked By: "))
+        rsince = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--since", "HEAD", "--json", env=PKG_ENV)
+        self.assertEqual(rsince.returncode, 0, rsince.stderr)
+        since = json.loads(rsince.stdout)["since"]
+        self.assertIn("PA-I2", since["completed"])
+        self.assertIn("PB-I1", since["newly_ready"])
+
+    def test_ov_d29_ready_output_formats_and_versioned_json(self):
+        from dq_design import package_version
+        ver = package_version()
+        _, repo = self._make_repo("dq-ov-d29-")
+
+        # Default text output: versioned count header + one line per item.
+        r = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        lines = r.stdout.splitlines()
+        self.assertTrue(lines[0].startswith("dq-design %s · ready: 6 — PA 6" % ver), lines[0])
+        self.assertIn("PA-I2", lines[1])
+        self.assertIn("wave 0, unblocks 2", lines[1])
+
+        # --explain, --order, --tracks, --next, --ids, --field, --limit.
+        rexp = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--explain", "--limit", "1", env=PKG_ENV)
+        self.assertEqual(rexp.returncode, 0, rexp.stderr)
+        self.assertIn("transitive_unblocks=2, chain_length=2", rexp.stdout)
+        self.assertIn("unblocks: PB-I1, SC-I1", rexp.stdout)
+
+        rord = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--order", env=PKG_ENV)
+        self.assertIn("Wave 0 (ready):", rord.stdout)
+        self.assertIn("Wave 1:", rord.stdout)
+        self.assertIn("Wave 2:", rord.stdout)
+
+        rtrk = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--tracks", env=PKG_ENV)
+        self.assertIn("PA (Alpha): 6", rtrk.stdout)
+
+        rnxt = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--next", env=PKG_ENV)
+        self.assertEqual(len(rnxt.stdout.splitlines()), 2)
+        self.assertIn("PA-I2", rnxt.stdout)
+
+        rids = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--ids", "--limit", "2", env=PKG_ENV)
+        self.assertEqual(len(rids.stdout.splitlines()), 2)
+        self.assertEqual(rids.stdout.splitlines()[0], "PA-I2")
+
+        rfld = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--field", "stage", "--limit", "1", env=PKG_ENV)
+        self.assertEqual(rfld.stdout.strip(), "ready to start")
+
+        # --json: starts with format=1 and version, carries counts, checkout and structured items.
+        rjs = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--json", env=PKG_ENV)
+        data = json.loads(rjs.stdout)
+        self.assertEqual(list(data)[:2], ["format", "version"])
+        self.assertEqual(data["format"], 1)
+        self.assertEqual(data["version"], ver)
+        for key in ("id", "kind", "status", "stage", "title", "reason", "blockers", "wave", "score", "unblocks", "where"):
+            self.assertIn(key, data["items"][0])
+
+    def test_tc_d10_ready_cli_command_read_only_and_skill_guide(self):
+        _, repo = self._make_repo("dq-tc-d10-")
+        before = set(os.listdir(repo))
+        r = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(set(os.listdir(repo)), before)  # read-only: writes no target/ or STATUS.md
+
+        # Invalid flags exit 2 cleanly.
+        self.assertEqual(sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--target", "NO-I1", env=PKG_ENV).returncode, 2)
+        self.assertEqual(sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--field", "nope", env=PKG_ENV).returncode, 2)
+        self.assertEqual(sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--blocked", "--waiting", env=PKG_ENV).returncode, 2)
+        self.assertEqual(sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--since", "no-such-ref-xyz", env=PKG_ENV).returncode, 2)
+
+        # Skill guide recommends `dq-design ready`.
+        rsk = sh(repo, PY, "-m", "dq_design", "skill", "--root", repo, env=PKG_ENV)
+        self.assertEqual(rsk.returncode, 0, rsk.stderr)
+        self.assertIn("dq-design ready", rsk.stdout)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-08)
+*Status:* done  (as of 2026-12-08)
 
 ## Reading list
 
@@ -88,7 +88,7 @@ Summary: TC-I5 Status: done Blocked By: Desc: Add -V/--version to the CLI and in
 
 ### TC-I6 Ready-work CLI command
 
-Summary: TC-I6 Status: blocked Blocked By: MI-I8, OV-I21 Desc: Expose the read-only ready-work query on the CLI with mode, filter and output flags and versioned output.
+Summary: TC-I6 Status: done Blocked By: Desc: Expose the read-only ready-work query on the CLI with mode, filter and output flags and versioned output.
 
 - *Covers:* `TC-D10`
 - *Deliverables:*
@@ -100,7 +100,7 @@ Summary: TC-I6 Status: blocked Blocked By: MI-I8, OV-I21 Desc: Expose the read-o
     output from `OV-I21`, updates the bundled skill guide to prefer `dq-design ready` over raw `grep`, and passes unit
     tests
 - *Depends on items:* `TC-I2`, `TC-I5`, `MI-I8`, `OV-I21`
-- *Evidence:*
+- *Evidence:* `src/dq_design/cli.py`, `src/dq_design/skill/guide.md`, `tests/test_checks.py` (`test_tc_d10_*`), `docs/conventions.md`, `CHANGELOG.md` (Unreleased)
 
 ## Coverage
 

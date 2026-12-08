@@ -13,7 +13,7 @@
 # limitations under the License.
 """Build an overview page of the design: layers, subsystems and how far each has got.
 
-Command-line entry point for dq-design (build, check, baseline update, init, skill).
+Command-line entry point for dq-design (build, check, baseline update, init, skill, ready).
 """
 import argparse
 import collections
@@ -26,10 +26,12 @@ from collections import OrderedDict
 from . import config, git, package_version, skill
 from .checks import approval, baseline, cross
 from .grammar import Grammar
+from .model import ready as ready_model
 from .model.build import DEFERRED_PAGES, build
 from .output import html as html_out
 from .output import json as json_out
 from .output import markdown as md_out
+from .output import ready as ready_out
 
 DEFAULT = object()  # "the option was given without a path"
 
@@ -75,6 +77,7 @@ COMMANDS = {
     "baseline": "baseline update: rewrite the baseline from the current findings",
     "init": "write a starter dq-design.toml and a small docs tree",
     "skill": "print the version-matched AI usage guide (or install its discovery stub)",
+    "ready": "query ready, blocked or waiting work from the design without writing any file",
 }
 
 # Which options each command takes (the options themselves are in add_option).
@@ -85,6 +88,7 @@ COMMAND_OPTIONS = {
     "check": ("root", "config", "name", "json", "strict", "stale-days", "baseline"),
     "baseline": ("root", "config", "name", "stale-days", "baseline", "allow-new"),
     "skill": ("root", "config"),
+    "ready": ("root", "config", "stale-days"),
 }
 
 
@@ -160,6 +164,55 @@ def run_skill(args):
             print("error: %s" % e, file=sys.stderr)
             return 2
     sys.stdout.write(skill.render_guide(cfg=cfg, root=root, full=args.full))
+    return 0
+
+
+def run_ready(args, model, grammar):
+    """Run the read-only ready-work query and print formatted output to stdout (TC-D10, TC-D2)."""
+    modes = [
+        name for name, flag in (
+            ("blocked", args.blocked),
+            ("waiting", args.waiting),
+            ("next", args.next_one),
+            ("order", args.order),
+            ("tracks", args.tracks),
+        ) if flag
+    ]
+    if len(modes) > 1:
+        print("error: choose at most one of --blocked, --waiting, --next, --order, --tracks", file=sys.stderr)
+        return 2
+    mode = modes[0] if modes else "ready"
+    as_json = args.ready_json or (args.json is DEFAULT)
+    fmt_count = sum(bool(x) for x in (as_json, args.ids, args.field))
+    if fmt_count > 1:
+        print("error: choose at most one of --json, --ids, --field", file=sys.stderr)
+        return 2
+    try:
+        result = ready_model.query(
+            model,
+            grammar,
+            mode=mode,
+            layer=args.layer,
+            subsystem=args.subsystem,
+            kind=args.kind,
+            status=args.status,
+            target=args.target,
+            limit=args.limit,
+            worktrees=args.worktrees,
+            since=args.since,
+            stale_days=args.stale_days,
+        )
+        if as_json:
+            sys.stdout.write(ready_out.render_json(result))
+        elif args.ids:
+            sys.stdout.write(ready_out.render_ids(result))
+        elif args.field:
+            sys.stdout.write(ready_out.render_field(result, args.field))
+        else:
+            sys.stdout.write(ready_out.render_text(result, explain=args.explain))
+    except ready_model.QueryError as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 2
     return 0
 
 
@@ -241,6 +294,42 @@ def build_parser():
                                 "(default <root>/.agents/skills)")
             p.add_argument("--force", action="store_true",
                            help="for install-stub: overwrite an existing SKILL.md")
+        if command == "ready":
+            # TC-D10: read-only ready-work query modes, filters and output formats.
+            p.add_argument("--blocked", action="store_true",
+                           help="show blocked items and their blocking entries with kind and live state")
+            p.add_argument("--waiting", action="store_true",
+                           help="show items waiting on a person (approve, answer, decide, review, close)")
+            p.add_argument("--next", action="store_true", dest="next_one",
+                           help="show only the single highest-ranked ready-to-start item")
+            p.add_argument("--order", action="store_true",
+                           help="group unfinished work by dependency wave (wave 0 ready now, wave 1 next, ...)")
+            p.add_argument("--tracks", action="store_true",
+                           help="group ready work by subsystem")
+            p.add_argument("--explain", action="store_true",
+                           help="print full derivation (blockers, refinement preconditions, wave, score, unblocks)")
+            p.add_argument("--worktrees", action="store_true",
+                           help="show checkout branch/worktree and mark items in progress in sibling worktrees")
+            p.add_argument("--since", metavar="REF",
+                           help="include readiness and status delta since a git ref or date")
+            p.add_argument("--layer", metavar="LETTER",
+                           help="filter by layer letter (e.g. M, C, O, T)")
+            p.add_argument("--subsystem", metavar="PREFIX",
+                           help="filter by subsystem prefix (e.g. MI, OV)")
+            p.add_argument("--kind", metavar="KIND",
+                           help="filter by kind (item, research, decision, question, change)")
+            p.add_argument("--status", metavar="STATUS",
+                           help="filter by status or stage (todo, in-progress, blocked, ready-to-start, ready-to-refine, ...)")
+            p.add_argument("--target", metavar="ID",
+                           help="scope to the upstream subtree of an item, decision, or change (shows Spawned: progress)")
+            p.add_argument("--ids", action="store_true",
+                           help="print one id per line")
+            p.add_argument("--json", action="store_true", dest="ready_json",
+                           help="print versioned query JSON to stdout")
+            p.add_argument("--field", metavar="NAME",
+                           help="print one field value per item (id, kind, status, stage, title, reason, wave, score, where, ...)")
+            p.add_argument("--limit", type=int, metavar="N",
+                           help="cap the number of items returned")
     return ap
 
 
@@ -287,6 +376,8 @@ def main(argv=None):
         args.baseline = at(cfg.baseline)
 
     model = build(grammar)
+    if args.command == "ready":
+        return run_ready(args, model, grammar)
     writes = args.command in (None, "build")  # `check` and `baseline update` leave the pages alone
     if writes:
         write(args.output, html_out.render_html(model, args.output, args.stale_days, grammar))

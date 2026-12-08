@@ -12,9 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 """Small git helpers used by the CLI, model staleness and checks."""
+import io
 import os
 import subprocess
 import sys
+import tarfile
 
 
 def default_root():
@@ -53,3 +55,76 @@ def blame_times(repo, path):
     if out is None:
         return []
     return [int(line.split()[1]) for line in out.split("\n") if line.startswith("author-time ")]
+
+
+def current_branch(repo):
+    """The current git branch name (or 'HEAD' when detached), or None when git is unavailable (MI-D18)."""
+    out = run_git(repo, "rev-parse", "--abbrev-ref", "HEAD")
+    return out.strip() if out and out.strip() else None
+
+
+def worktree_list(repo):
+    """Local git worktrees as [{path, branch, head, bare}] from `git worktree list --porcelain` (MI-D18)."""
+    out = run_git(repo, "worktree", "list", "--porcelain")
+    if out is None:
+        return []
+    trees, cur = [], None
+    for line in out.replace("\r\n", "\n").split("\n"):
+        if not line.strip():
+            if cur is not None:
+                trees.append(cur)
+                cur = None
+            continue
+        key, _, val = line.partition(" ")
+        if key == "worktree":
+            if cur is not None:
+                trees.append(cur)
+            cur = {"path": os.path.abspath(val), "branch": None, "head": None, "bare": False}
+        elif cur is not None:
+            if key == "HEAD":
+                cur["head"] = val
+            elif key == "branch":
+                cur["branch"] = val[len("refs/heads/"):] if val.startswith("refs/heads/") else val
+            elif key == "detached":
+                cur["branch"] = "HEAD"
+            elif key == "bare":
+                cur["bare"] = True
+    if cur is not None:
+        trees.append(cur)
+    return trees
+
+
+def resolve_since(repo, spec):
+    """Resolves a git ref or date string to a full commit hash, or None when it cannot be resolved (MI-D18)."""
+    out = run_git(repo, "rev-parse", "--verify", "--quiet", "%s^{commit}" % spec)
+    if out and out.strip():
+        return out.strip()
+    # Only fall back to `--before` for strings that look like a date (ISO date/timestamp or relative date),
+    # because git's approxidate parser otherwise treats arbitrary unknown words as "now".
+    import re
+    if re.match(r"^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?$", spec) or re.match(
+        r"^(?:yesterday|today|\d+\s+(?:second|minute|hour|day|week|month|year)s?\s+ago)$", spec, re.I
+    ):
+        out = run_git(repo, "rev-list", "-1", "--before=%s" % spec, "HEAD")
+        if out and out.strip():
+            return out.strip()
+    return None
+
+
+def extract_tree(repo, commit, rel_paths, dest_dir):
+    """Extracts `rel_paths` from `commit` into `dest_dir` without touching the working tree (MI-D18, TC-D2)."""
+    try:
+        r = subprocess.run(
+            ["git", "-C", repo, "archive", "--format=tar", commit, "--"] + list(rel_paths),
+            capture_output=True,
+        )
+    except OSError:
+        return False
+    if r.returncode != 0 or not r.stdout:
+        return False
+    with tarfile.open(fileobj=io.BytesIO(r.stdout), mode="r:") as tf:
+        try:
+            tf.extractall(dest_dir, filter="data")
+        except TypeError:
+            tf.extractall(dest_dir)
+    return True

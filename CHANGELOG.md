@@ -7,6 +7,15 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **Read-only ready-work query (`dq-design ready`)** (`MI-D17`, `MI-D18`, `CX-D11`, `OV-D29`, `TC-D10`, `P-C19`). Added
+  the read-only `ready` subcommand with default one-line output and versioned count header (`TC-D9`), two-stage
+  readiness (`ready to refine` vs `ready to start`), fail-closed blocked reasons (`--blocked`), waiting-on-a-person
+  queue (`--waiting`), dependency waves (`--order`), subsystem tracks (`--tracks`), single top item (`--next`), full
+  derivation (`--explain`), sibling worktree markers (`--worktrees`), git delta (`--since <ref|date>`), filters
+  (`--layer`, `--subsystem`, `--kind`, `--status`, `--target <id>` with change `Spawned:` progress), and machine
+  outputs (`--ids`, `--field <name>`, `--limit <n>`, dedicated versioned `--json` leaving `build --json` unchanged).
+  No finding kind or subject changed (`CX-D11`).
+
 - **CLI version output** (`TC-D9`, `P-C24`). Added `-V` / `--version` (prints `dq-design <version>` and exits `0`),
   prepended a `# dq-design <version>` TOML comment header to `--show-config`, and always start `dq-design skill` with a
   `**dq-design version:** \`<version>\`` header (with or without `dq-design.toml`). No finding kind or subject changed.

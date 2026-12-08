@@ -28,10 +28,12 @@ For deeper reference on exact grammar and checks, load one of the bundled refere
 3. **Every item has one single-line `Summary:` directly under its `###` heading:**
    `Summary: <id> Status: <todo|blocked|in progress|done|dropped> Blocked By: <ids, comma-separated> Desc: <short outcome>`
    `Blocked By` is empty for `todo`, `done`, and `dropped`, and non-empty for `blocked`. `Depends on items` is the permanent record of what an item is built on and is not edited when those items finish.
-4. **Find work with grep (do not rely on memory):**
-   - Ready to implement: `grep -rnE "^Summary: .* Status: (todo|in progress) Blocked By: Desc: " <docs>/`
-   - Blocked items: `grep -rn "^Summary: .* Status: blocked" <docs>/`
-   - Who waits on an ID: `grep -rn "Blocked By:.*\bXX-Q1\b" <docs>/` (keep the `\b`)
+4. **Find work with `dq-design ready` (do not rely on memory):**
+   - Ready to implement: `dq-design ready` (or `dq-design ready --next` for the top `ready to start` item, `--order` for dependency waves, `--tracks` by subsystem, `--explain` for full reasons, `--json` for machine output)
+   - Blocked items and why: `dq-design ready --blocked`
+   - Waiting on a person (approvals, open questions, ready-to-close changes): `dq-design ready --waiting`
+   - Progress toward a change or item: `dq-design ready --target P-C19`
+   - Fallback when only plain text search is available: `grep -rnE "^Summary: .* Status: (todo|in progress) Blocked By: Desc: " <docs>/`
 5. **Write code, tests, and docs together.** Cite the decision ID in code comments and name tests after the decision (default: `<prefix>_d<n>_*`, optionally with `test_`). Update any referenced manual page's `<!-- covers: ... -->` comment if `[checks] manual` is enabled.
 6. **Update status and unblock dependents in the same change.** When you finish an item, settle a question, or record the user's approval of a decision:
    - Update the item's `Summary`, `Evidence`, header `*Status:*`, and `Coverage` table.

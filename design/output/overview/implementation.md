@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-08)
+*Status:* done  (as of 2026-12-08)
 
 ## Reading list
 
@@ -325,7 +325,7 @@ Summary: OV-I20 Status: done Blocked By: Desc: Every non-zero change cell in the
 
 ### OV-I21 Ready-work query output renderers
 
-Summary: OV-I21 Status: blocked Blocked By: MI-I8 Desc: Render ready, blocked and waiting queries in one-line text, explain, wave order, subsystem tracks, ids, single-field and JSON formats.
+Summary: OV-I21 Status: done Blocked By: Desc: Render ready, blocked and waiting queries in one-line text, explain, wave order, subsystem tracks, ids, single-field and JSON formats.
 
 - *Covers:* `OV-D29`
 - *Deliverables:*
@@ -336,7 +336,7 @@ Summary: OV-I21 Status: blocked Blocked By: MI-I8 Desc: Render ready, blocked an
   - default text output includes the versioned count header and one line per item, `--explain`, `--order`, `--tracks`,
     `--next`, `--ids`, `--field` and `--limit` format each view, and `--json` emits the versioned query JSON shape
 - *Depends on items:* `MI-I8`, `OV-I2`
-- *Evidence:*
+- *Evidence:* `src/dq_design/output/ready.py`, `tests/test_checks.py` (`test_ov_d29_*`), `docs/conventions.md`, `CHANGELOG.md` (Unreleased)
 
 ## Coverage
 
