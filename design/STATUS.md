@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 6 | 1 | 14 | 1 | 2 | 12 | · | 3 | 40 | · | · | 94 | · | 1 | 9 | 58 | · | · | · | · | 100% |
+| **P: All of dq-design** |  | 5 | 1 | 15 | 1 | 2 | 12 | · | 3 | 40 | · | · | 95 | · | 1 | 9 | 59 | · | · | · | · | 100% |
 | &nbsp;&nbsp;Project-scoped |  | 2 | 1 | 6 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 23 | · | · | 1 | 10 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 17 | · | · | 1 | 8 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 4 | · | · | · | 2 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 4 | · | 2 | 1 | · | · | 4 | · | · | 24 | · | · | 5 | 21 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 4 | · | 2 | 1 | · | · | 4 | · | · | 24 | · | · | 5 | 21 | · | · | · | · | 100% |
-| **T: Tool** |  | 1 | · | 2 | · | · | 7 | · | · | · | · | · | 26 | · | 1 | 1 | 15 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 1 | · | 2 | · | · | 2 | · | · | · | · | · | 10 | · | · | · | 6 | · | · | · | · | 100% |
+| **T: Tool** |  | · | · | 3 | · | · | 7 | · | · | · | · | · | 27 | · | 1 | 1 | 16 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 3 | · | · | 2 | · | · | · | · | · | 11 | · | · | · | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 16 | · | 1 | 1 | 9 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -31,7 +31,6 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C16 The approval guard follows moved files](changes/2026/P-C16-approval-guard-follows-moved-files.md) | open | CX |  | A design file that is moved or renamed is compared with its HEAD copy under the old path, so a move alone makes no approval findings. |
 | [P-C19 A ready-work query over the design](changes/2026/P-C19-ready-work-query.md) | accepted | project | `MI-Q3`, `MI-Q4`, `MI-D17`, `MI-D18`, `MI-I8`, `CX-Q1`, `CX-D11`, `OV-Q1`, `OV-D29`, `OV-I21`, `TC-Q1`, `TC-Q2`, `TC-D10`, `TC-I6` | One read-only query answers what can be started now, what is blocked and why, and what waits on the user, from the model build already parses. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
-| [P-C23 Bundled migration guide](changes/2026/P-C23-bundled-migration-guide.md) | open | TC |  | Bundle a version-matched migration reference (dq-design skill --reference migrate.md) with an end-to-end conversion workflow and gotchas for adopting dq-design in an existing repo. |
 
 ## Blocked items
 
@@ -56,7 +55,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 3 | `MI` | `MC` | 8 / 8 |
 | 4 | `CR` | `MI` | 2 / 2 |
 | 5 | `CX` | `MC`, `MI` | 5 / 5 |
-| 6 | `OV` + `TC` + `TR` | `CX`, `MC`, `MI` | 36 / 36 |
+| 6 | `OV` + `TC` + `TR` | `CX`, `MC`, `MI` | 37 / 37 |
 
 ## Dependency view: completion by subsystem
 

@@ -13,6 +13,7 @@ For deeper reference on exact grammar and checks, load one of the bundled refere
 - `dq-design skill --reference conventions.md` — full contract: status tags, `implementation.md`, changes, manual pages, code traceability, baseline ratchet.
 - `dq-design skill --reference model-files.md` — file-by-file parser reference (required vs. expected vs. optional fields).
 - `dq-design skill --reference readme-format.md` — layer headings, subsystem tables, and Mermaid diagram grammar.
+- `dq-design skill --reference migrate.md` — end-to-end workflow and conversion gotchas for adopting `dq-design` in an existing repository.
 
 ## Working with the design
 

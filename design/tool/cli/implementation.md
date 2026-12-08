@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D10`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D11`.
 
 ## Seams
 
@@ -102,6 +102,23 @@ Summary: TC-I6 Status: done Blocked By: Desc: Expose the read-only ready-work qu
 - *Depends on items:* `TC-I2`, `TC-I5`, `MI-I8`, `OV-I21`
 - *Evidence:* `src/dq_design/cli.py`, `src/dq_design/skill/guide.md`, `tests/test_checks.py` (`test_tc_d10_*`), `docs/conventions.md`, `CHANGELOG.md` (Unreleased)
 
+### TC-I7 Bundled migration reference
+
+Summary: TC-I7 Status: done Blocked By: Desc: Add src/dq_design/skill/references/migrate.md and serve it via dq-design skill --reference migrate.md, updating the compact skill guide and discovery stub.
+
+- *Covers:* `TC-D11`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/__init__.py`, `src/dq_design/skill/guide.md`, `src/dq_design/skill/SKILL.md`, `src/dq_design/skill/references/migrate.md`, `skills/dq-design/SKILL.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d11_*`)
+  - Manual: `none: served via dq-design skill --reference migrate.md`
+- *Done when:*
+  - `src/dq_design/skill/references/migrate.md` covers the five-step adoption workflow and six conversion gotchas,
+    `dq-design skill --references`, `--reference migrate.md`, and `--full` serve it, `guide.md` and `SKILL.md`
+    advertise it, and unit tests pass (with the reference-sync test scoped to references that have a `docs/` manual
+    counterpart)
+- *Depends on items:* `TC-I4`
+- *Evidence:* `tests/test_checks.py` (`test_tc_d11_bundled_migration_reference` and all 7 `SkillTests` pass)
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -116,3 +133,4 @@ Summary: TC-I6 Status: done Blocked By: Desc: Expose the read-only ready-work qu
 | `TC-D8` | `TC-I4` | `tc_d8_*` |
 | `TC-D9` | `TC-I5` | `tc_d9_*` |
 | `TC-D10` | `TC-I6` | `tc_d10_*` |
+| `TC-D11` | `TC-I7` | `tc_d11_*` |

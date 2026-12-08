@@ -1,0 +1,68 @@
+# Migrating an existing repository to dq-design
+
+This guide covers adopting `dq-design` in a repository that already has code and legacy documentation (`vision.md`, `architecture.md`, `PLAN.md`, ADRs, spikes, or notes). Pair it with `conventions.md`, `model-files.md`, and `readme-format.md` for exact syntax.
+
+## End-to-end migration workflow
+
+### 1. Inventory docs and real code first
+
+Before writing any `design/` files:
+
+- Read all legacy documentation (`vision.md`, `architecture.md`, `PLAN.md`, ADRs, RFCs, findings, and checklists).
+- List the **actual** source and test file paths currently in the repository. Legacy plans often cite renamed or deleted files; verifying real paths first prevents `deliverable-missing-path` and `evidence-missing-path` findings on `done` items.
+- Check the installed tool version with `dq-design --version` so you are not shadowed by an older global install.
+
+### 2. Propose the taxonomy before writing files (human gate)
+
+Stop and present a migration proposal for the user to approve before creating the tree:
+
+- **Layers** (`## <L>: <Name>`, ordered bottom-up in `design/README.md`). Avoid layer letter `P` when `[ids] project_prefix = "P"` (the default) so subsystem prefixes do not visually collide with project changes (`P-C<n>`).
+- **Subsystems** using the `<L><S>-` prefix convention (parent layer's single capital letter followed by one or two letters for the subsystem, e.g. `FV-` under `## F: Foundation`; enforced by `prefix-layer`).
+- **File-to-subsystem mapping** showing where each legacy doc, ADR, spike, and plan will land.
+- **Up-front choices for the user:**
+  - Whether to convert vision principles and non-goals into tracked foundation decisions (`FV-D*`) or keep them as prose.
+  - Whether to baseline legacy `coverage-tests` gaps initially or rename existing tests to `<prefix>_d<n>_*` right away.
+  - Whether to archive old `docs/` into `design/history/` (preserving git rename history) or leave them in place.
+
+### 3. Standard mapping rules
+
+Apply these mappings once the taxonomy is approved:
+
+- **Vision, principles, and non-goals** -> foundation subsystem decisions (e.g. `FV-D*`) and open questions (`FV-Q*`). Non-code subsystems work cleanly **without** an `implementation.md` — do not invent dummy item files for them.
+- **Efforts and `PLAN.md` files** -> change files (`design/changes/<year>/<P>-C<n>-<slug>.md`), with concrete work items split into the owning subsystem's `implementation.md` and listed in the change's `Spawned:` line.
+- **Spikes, findings, and surveys** -> subsystem research files at `<subsystem>/research/<L><S>-R<n>-<slug>.md` with a `# <id> <Title>` first heading, linked from `design.md` via `*(done: research/<id>-<slug>.md)*`.
+- **Superseded decisions** -> keep in `design.md` tagged `*(superseded by XX-Dn)*` rather than dropping them, so historical references continue to resolve.
+- **Crosswalk** -> write `design/MIGRATION.md` (already in `[layout] top_level_ignore` by default) mapping old doc paths and ADR/plan IDs to the new `dq-design` IDs.
+- **Archived originals** -> move legacy docs into `design/history/` (or `<subsystem>/history/`) and normalise them to LF so `git` preserves rename history and old docs stay out of active counts and checks.
+
+### 4. Configure `dq-design.toml` and `.gitattributes` for the actual stack
+
+Tailor `dq-design.toml` to the repository instead of leaving defaults that do not match:
+
+- **Language adapters (`[source] languages`):** `dq-design` ships adapters for `rust`, `python`, `java`, and `wit`. Set `[source] roots` and `languages` to match the repo; if the codebase uses a language without an adapter yet (e.g. TypeScript/JavaScript), disable `[checks] source = false` rather than leaving broken scans.
+- **Evidence extensions (`[evidence] extensions`):** The defaults are `[".rs", ".py", ".wit", ".md", ".sh", ".ps1"]`. Add any other file extensions cited in `Deliverables:` or `Evidence:` (for example `.ts`, `.tsx`, `.js`, `.xml`, `.properties`, `.json`, `.toml`, `.yaml`).
+- **Manual checks (`[checks] manual`):** Set `manual = false` when the repository does not maintain a user manual tracked with `<!-- covers: ... -->` comments yet.
+- **Line endings (`.gitattributes`):** Add `.gitattributes` with `design/**/*.md text eol=lf` so Windows checkouts do not reintroduce CRLF.
+
+### 5. Verify and finish
+
+- Run both commands from the repository root:
+  ```text
+  dq-design build --markdown
+  dq-design check --strict
+  ```
+- Fix all structural findings. If the user agreed to baseline specific legacy gaps (such as `coverage-tests` on pre-existing code), record only those agreed findings in `design/design-baseline.txt` with explicit user approval.
+- Install the discovery stub so AI agents load the version-matched skill automatically:
+  ```text
+  dq-design skill install-stub
+  ```
+- Update `CLAUDE.md` / `AGENTS.md` to point contributors and agents to `design/STATUS.md`, `design/README.md`, `dq-design skill`, and the verification commands.
+
+## Conversion gotchas to preempt
+
+- **`<L><S>-` prefix convention (`prefix-layer`):** Every subsystem prefix must begin with its parent layer's single capital letter (`## F: Foundation` -> `FV-`, not `VS-`). Mismatches fail `check --strict` with `prefix-layer`.
+- **`Depends on items` forces `Blocked By` (`depends-unfinished`):** When converting flat Markdown checklists into `implementation.md`, any item whose `Depends on items:` names an unfinished item must be `Status: blocked` with that dependency in `Blocked By:`, never `Status: todo`.
+- **Bidirectional `settled by` / `settles`:** Every question tagged `*(settled by XX-Dn)*` requires a matching `; settles YY-Qn` in `XX-Dn`'s status tag, and every `settles` requires the matching `settled by` on the question.
+- **`done` changes (`change-unfinished`):** A completed effort (`Status: done`) can only list finished IDs in `Spawned:`. Open follow-up questions discovered during that effort belong in a new change or stand alone.
+- **Windows CRLF in archived files:** Legacy docs on Windows often have CRLF line endings. Normalise files moved into `design/history/` to LF and add `.gitattributes` (`design/**/*.md text eol=lf`) during migration.
+- **Historical approval dates (`notice[newly-approved]`):** Migrated decisions should keep their original dates (`*(approved YYYY-MM-DD)*`). On the initial migration commit, the approval guard emits `notice[newly-approved]` for each migrated approval; these notices are expected and do not fail `check --strict`.

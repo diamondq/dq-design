@@ -5,8 +5,8 @@ description: >-
   implementation items, changes, status overviews, and consistency checks. Use when
   reading or editing design docs (`design/`, `dq-design.toml`, `design.md`,
   `implementation.md`, `design/changes/`, `STATUS.md`), recording a new change or
-  decision, settling a question, implementing a tracked item, or running
-  `dq-design` checks.
+  decision, settling a question, implementing a tracked item, running `dq-design`
+  checks, or migrating an existing repository to `dq-design`.
 ---
 
 # dq-design
@@ -38,6 +38,7 @@ DQ_DESIGN skill --references
 DQ_DESIGN skill --reference conventions.md
 DQ_DESIGN skill --reference model-files.md
 DQ_DESIGN skill --reference readme-format.md
+DQ_DESIGN skill --reference migrate.md
 ```
 
 Use `DQ_DESIGN --show-config` for the full effective configuration and `DQ_DESIGN --help` for CLI flags. If `skill` is not recognised by an older pinned version of `dq-design`, fall back to `DQ_DESIGN --show-config` and the repository's local docs.

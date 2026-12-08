@@ -1960,7 +1960,7 @@ class SkillTests(unittest.TestCase):
     def test_tc_d8_skill_references_and_full(self):
         r = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--references", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(r.stdout.splitlines(), ["conventions.md", "model-files.md", "readme-format.md"])
+        self.assertEqual(r.stdout.splitlines(), ["conventions.md", "model-files.md", "readme-format.md", "migrate.md"])
 
         with open(os.path.join(self.ROOT, "docs", "conventions.md"), encoding="utf-8") as fh:
             conventions = fh.read()
@@ -2011,11 +2011,18 @@ class SkillTests(unittest.TestCase):
 
     def test_tc_d8_bundled_files_match_repo_sources(self):
         from dq_design import skill as skill_mod
+        docs_mirrored = []
         for name in skill_mod.list_references():
             doc_path = os.path.join(self.ROOT, "docs", name)
             bundled_path = os.path.join(self.ROOT, "src", "dq_design", "skill", "references", name)
-            with open(doc_path, "rb") as fh1, open(bundled_path, "rb") as fh2:
-                self.assertEqual(fh1.read(), fh2.read(), "%s out of sync with docs/%s" % (bundled_path, name))
+            with open(bundled_path, "rb") as fh2:
+                bundled = fh2.read()
+            self.assertNotIn(b"\r\n", bundled, "%s has CRLF line endings" % bundled_path)
+            if os.path.exists(doc_path):
+                docs_mirrored.append(name)
+                with open(doc_path, "rb") as fh1:
+                    self.assertEqual(fh1.read(), bundled, "%s out of sync with docs/%s" % (bundled_path, name))
+        self.assertEqual(docs_mirrored, ["conventions.md", "model-files.md", "readme-format.md"])
         repo_stub = os.path.join(self.ROOT, "skills", "dq-design", "SKILL.md")
         pkg_stub = os.path.join(self.ROOT, "src", "dq_design", "skill", "SKILL.md")
         with open(repo_stub, "rb") as fh1, open(pkg_stub, "rb") as fh2:
@@ -2076,6 +2083,44 @@ class SkillTests(unittest.TestCase):
         r = sh(tmp, PY, "-m", "dq_design", "skill", "--root", tmp, "--no-config", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(r.stdout.splitlines()[0], version_line)
+
+    def test_tc_d11_bundled_migration_reference(self):
+        # Single-sourced in src/dq_design/skill/references/migrate.md (not duplicated in docs/).
+        bundled_path = os.path.join(self.ROOT, "src", "dq_design", "skill", "references", "migrate.md")
+        self.assertTrue(os.path.isfile(bundled_path))
+        self.assertFalse(os.path.exists(os.path.join(self.ROOT, "docs", "migrate.md")))
+        with open(bundled_path, encoding="utf-8") as fh:
+            migrate = fh.read()
+
+        for arg in ("migrate.md", "migrate", "references/migrate.md"):
+            r = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--reference", arg, env=PKG_ENV)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(r.stdout, migrate)
+
+        for expected in (
+            "prefix-layer",
+            "depends-unfinished",
+            "change-unfinished",
+            "notice[newly-approved]",
+            "design/MIGRATION.md",
+            "design/history/",
+            ".gitattributes",
+            "install-stub",
+        ):
+            self.assertIn(expected, migrate)
+
+        # Advertised in the compact guide, discovery stub, and included in --full.
+        r = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--no-config", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("--reference migrate.md", r.stdout)
+
+        r = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--root", self.ROOT, "--full", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("# Migrating an existing repository to dq-design", r.stdout)
+
+        with open(os.path.join(self.ROOT, "skills", "dq-design", "SKILL.md"), encoding="utf-8") as fh:
+            stub = fh.read()
+        self.assertIn("--reference migrate.md", stub)
 
 
 class ReadyQueryTests(unittest.TestCase):

@@ -11,13 +11,14 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Bundled AI usage skill, reference docs, and discovery stub (TC-D8)."""
+"""Bundled AI usage skill, reference docs, and discovery stub (TC-D8, TC-D11)."""
 from importlib import resources
 import os
 
 from .. import config, package_version
 
-REFERENCES = ("conventions.md", "model-files.md", "readme-format.md")
+# TC-D8, TC-D11: bundled reference docs served via `dq-design skill --reference <name>`.
+REFERENCES = ("conventions.md", "model-files.md", "readme-format.md", "migrate.md")
 
 
 def _read_resource(*parts):

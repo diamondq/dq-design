@@ -1,10 +1,10 @@
 # P-C23 Bundled migration guide
 
-Summary: P-C23 Status: open Scope: TC Desc: Bundle a version-matched migration reference (dq-design skill --reference migrate.md) with an end-to-end conversion workflow and gotchas for adopting dq-design in an existing repo.
+Summary: P-C23 Status: done Scope: TC Desc: Bundle a version-matched migration reference (dq-design skill --reference migrate.md) with an end-to-end conversion workflow and gotchas for adopting dq-design in an existing repo.
 
 - *Created:* 2026-12-08
-- *Spawned:*
-- *Outcome:*
+- *Spawned:* `TC-D11`, `TC-I7`
+- *Outcome:* Single-sourced `src/dq_design/skill/references/migrate.md` covering the five-step adoption workflow and six conversion gotchas, exposed via `dq-design skill --reference migrate.md` (`--references` and `--full`), and advertised in `src/dq_design/skill/guide.md` and the discovery `SKILL.md` stub (`TC-D11`, `TC-I7`).
 
 Raised from the end-to-end migration of `mobiley` on 2026-12-08. Instead of a separate skill that can drift from
 dq-design's grammar, bundling `migrate.md` alongside `conventions.md`, `model-files.md` and `readme-format.md` under

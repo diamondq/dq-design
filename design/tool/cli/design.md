@@ -44,6 +44,22 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `--next`, `--order`, `--tracks`, `--explain`, `--worktrees`, `--since <ref|date>`), filters (`--layer`,
   `--subsystem`, `--kind`, `--status`, `--target <id>` for subtree/change scoping so it does not collide with
   `--root`), and output options (`--ids`, `--json`, `--field <name>`, `--limit <n>`).
+- **TC-D11** *(approved 2026-12-08)* Extends `TC-D8`: bundle a version-matched migration guide as `migrate.md` under
+  `dq-design skill --reference migrate.md`, single-sourced at `src/dq_design/skill/references/migrate.md` (not
+  duplicated into `docs/`; the reference-sync test only compares references that have a `docs/` manual counterpart)
+  and included in `skill --references` and `skill --full`. The guide documents an end-to-end workflow for adopting
+  `dq-design` in an existing repository — (1) inventory legacy docs and real source/test paths first, (2) propose
+  layers (avoiding `P` when `project_prefix = "P"`), `<L><S>-` subsystems (`CX-D10`), file mapping, and up-front
+  choices for human review before writing files, (3) map vision/principles to foundation decisions (noting non-code
+  subsystems need no `implementation.md`), efforts/`PLAN.md` to changes and subsystem items, spikes/findings to
+  `research/<id>-<slug>.md`, superseded decisions in place, crosswalk to `design/MIGRATION.md`, and archived originals
+  to `design/history/` normalised to LF, (4) configure `dq-design.toml` (`[source]`, `[evidence]`, `[checks] manual`)
+  and `.gitattributes` (`TR-D9`), and (5) verify with `build --markdown` and `check --strict`, baseline only
+  user-approved legacy gaps, install the discovery stub, and update `CLAUDE.md`/`AGENTS.md` — and preempts the common
+  conversion gotchas (`prefix-layer`, `depends-unfinished`, bidirectional `settled by`/`settles`, `change-unfinished`,
+  Windows CRLF in archived files, and expected `notice[newly-approved]` on historical approval dates). Update
+  `src/dq_design/skill/guide.md` and the discovery stub (`src/dq_design/skill/SKILL.md`, `skills/dq-design/SKILL.md`)
+  to advertise `migrate.md` and trigger on migration/adoption requests.
 
 ## Questions
 
