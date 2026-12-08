@@ -17,7 +17,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
 - **OV-D4** *(approved 2026-12-06)* The super columns are, in order, Changes, Questions, Research, Decisions,
   Implementations. Changes has at least the columns open, accepted, done, deferred and rejected; folded changes are
   counted without a column of their own.
-- **OV-D5** *(approved 2026-12-06)* Change counts roll up like every other column: a row counts the changes of its
+- **OV-D5** *(superseded by OV-D26)* Change counts roll up like every other column: a row counts the changes of its
   scope and of every row under it, and a layer row and the top row show `total (own)`, own being the changes scoped to
   that row itself.
 - **OV-D6** *(superseded by OV-D14)* The open, accepted and deferred changes are listed below the table.
@@ -121,6 +121,24 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   folder that are not read as design docs (`MI-D12`), and an index that is missing or out of date is `changes-stale`,
   compared the way `status-stale` is, apart from its generation line: the `Created:` dates it shows are content, so a
   changed one is stale too.
+- **OV-D25** *(approved 2026-12-08)* Adds to `OV-D3`: the top (root) row in both the HTML overview and `STATUS.md`
+  prefixes its label with the configured project prefix (`[ids] project_prefix`, default `P`), formatted as
+  `<project_prefix>: All of <name>` (e.g. `P: All of dq-design`), matching the `<letter>: <name>` format of layer rows.
+- **OV-D26** *(approved 2026-12-08)* Replaces `OV-D5`: change counts roll up like every other column, with rollup rows
+  (the top row and layer rows) showing only totals rather than `total (own)`. Whenever the project or a layer has
+  changes scoped directly to itself, an indented sub-row appears immediately beneath that rollup row showing only those
+  local change counts (with empty cells for questions, research, decisions, implementation and progress), matching the
+  structure of subsystem rows. In the HTML overview, count cells on rollup rows (project and layer totals) are
+  left-aligned (out-dented) while count cells on all local rows (subsystems and direct project-/layer-scoped sub-rows)
+  remain centered. The JSON still carries each row's `own` counts.
+- **OV-D27** *(approved 2026-12-08)* Adds to `OV-D8`, `OV-D11`, `OV-D15`, `OV-D19`, `OV-D21` and `OV-D24`: in the HTML
+  overview, every non-zero cell in the Changes columns is interactive. On every local row (subsystems and the direct
+  project-/layer-scoped sub-rows of `OV-D26`), every non-zero change count (`open`, `accepted`, `done`, `later`,
+  `rejected`) opens an expandable inline detail list of those changes (using the CSS-only checkbox toggle of `OV-D19`;
+  for `later`, each entry still links to its place on `design-overview-deferred-changes.html` per `OV-D15`). On rollup
+  rows (the top row and layer rows), every non-zero change total (including `later`) links to the rendered HTML copy of
+  `changes.md` (`changes.md.html` in the copies folder, opening in a new tab per `OV-D8`). The `later` column header
+  still links to `design-overview-deferred-changes.html` (`OV-D15`, `OV-D21`).
 
 ## Research
 

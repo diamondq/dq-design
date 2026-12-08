@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **All of dq-design** |  | 8 (3) | · | 13 (6) | 1 (1) | 2 | 6 | · | 3 | 40 | · | · | 85 | · | 1 | 8 | 51 | · | · | · | · | 100% |
+| **All of dq-design** |  | 8 (3) | · | 13 (6) | 1 (1) | 2 | 6 | · | 3 | 40 | · | · | 87 | · | 1 | 9 | 51 | · | 2 | 1 | · | 94% |
 | **M: Model** |  | · | · | 2 | · | · | · | · | 2 | 23 | · | · | 21 | · | · | 1 | 9 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | · | · | 2 | 23 | · | · | 15 | · | · | 1 | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 6 | · | · | · | 2 | · | · | · | · | 100% |
@@ -14,8 +14,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | 2 | · | · | · | · | · | · | · | 6 | · | · | 10 | · | · | · | 5 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 1 | · | · | 7 | · | · | 6 | · | · | 2 | 5 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 4 | · | · | · | 2 | · | · | · | · | 100% |
-| **O: Output** |  | · | · | 4 | · | 2 | · | · | · | 4 | · | · | 20 | · | · | 4 | 17 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 4 | · | 2 | · | · | · | 4 | · | · | 20 | · | · | 4 | 17 | · | · | · | · | 100% |
+| **O: Output** |  | · | · | 4 | · | 2 | · | · | · | 4 | · | · | 22 | · | · | 5 | 17 | · | 2 | 1 | · | 85% |
+| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 4 | · | 2 | · | · | · | 4 | · | · | 22 | · | · | 5 | 17 | · | 2 | 1 | · | 85% |
 | **T: Tool** |  | 2 | · | 1 | · | · | 5 | · | · | · | · | · | 24 | · | 1 | 1 | 13 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 2 | · | 1 | · | · | · | · | · | · | · | · | 8 | · | · | · | 4 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 16 | · | 1 | 1 | 9 | · | · | · | · | 100% |
@@ -35,7 +35,11 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 ## Blocked items
 
-Nothing is blocked.
+<details><summary>Overview (<code>OV-</code>): 1 blocked</summary>
+
+- `OV-I20` waits on `OV-I19` (item (todo)): Every non-zero change cell in the HTML overview is clickable: local rows expand an inline list, rollup totals link to `changes.md.html`.
+
+</details>
 
 ## Waiting on a person
 
@@ -44,6 +48,12 @@ Nothing is waiting on a person.
 ## Decide next: what blocks the most implementation items
 
 Nothing blocked waits on a person.
+
+### Other things implementation items wait on
+
+| Blocker | Kind | Blocks | Items | Defined at |
+|---|---|---:|---|---|
+| `OV-I19` | item (todo) | 1 | `OV-I20` |  |
 
 ## Build order
 
@@ -57,7 +67,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 4 | `CR` | `MI` | 2 / 2 |
 | 5 | `CX` | `MC`, `MI` | 5 / 5 |
 | 6 | `TC` | `MC`, `MI` | 4 / 4 |
-| 7 | `OV` + `TR` | `CX`, `MI`, `TC` | 26 / 26 |
+| 7 | `OV` + `TR` | `CX`, `MI`, `TC` | 26 / 29 |
 
 ## Dependency view: completion by subsystem
 
@@ -69,8 +79,8 @@ flowchart TB
     TC["Command line<br/>100%"]
     TR["Packaging and release<br/>100%"]
   end
-  subgraph O["Output · 100%"]
-    OV["Overview<br/>100%"]
+  subgraph O["Output · 85%"]
+    OV["Overview<br/>85%"]
   end
   subgraph C["Checks · 100%"]
     CX["Cross-file checks<br/>100%"]
@@ -88,8 +98,8 @@ flowchart TB
   style T fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style TC fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style O fill:#b8eba2,stroke:#57606a,color:#1b1f24
+  style OV fill:#b8eba2,stroke:#57606a,color:#1b1f24
   style C fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CX fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24

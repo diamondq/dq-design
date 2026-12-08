@@ -2,11 +2,11 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* done  (as of 2026-12-07)
+*Status:* in progress  (as of 2026-12-08)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D5`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D24`, `MI-D7`, `TR-D13`.
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D27`, `MI-D7`, `TR-D13`.
 
 ## Seams
 
@@ -47,7 +47,7 @@ Summary: OV-I2 Status: done Blocked By: Desc: The JSON output starts with "forma
 
 Summary: OV-I3 Status: done Blocked By: Desc: The Changes columns come first, roll up with total (own), and the open, accepted and deferred changes are listed.
 
-- *Covers:* `OV-D4`, `OV-D5`
+- *Covers:* `OV-D4`
 - *Deliverables:*
   - Code: `src/dq_design/model/build.py`, `src/dq_design/output/html.py`, `src/dq_design/output/markdown.py`, `src/dq_design/output/json.py`
   - Unit tests: `tests/test_checks.py`
@@ -278,6 +278,51 @@ Summary: OV-I17 Status: done Blocked By: Desc: `build --markdown` writes `design
   missing one is `changes-stale`, with a case in `tests/test_checks.py`; `CHANGELOG.md` (Unreleased);
   `tests/test_checks.py` passes (61 tests).
 
+### OV-I18 Prefix the top row with the project key
+
+Summary: OV-I18 Status: todo Blocked By: Desc: The root row in the HTML overview and `STATUS.md` is labelled `<project_prefix>: All of <name>`.
+
+- *Covers:* `OV-D25`
+- *Deliverables:*
+  - Code: `src/dq_design/output/html.py` (`render_html`), `src/dq_design/output/markdown.py` (`render_markdown`)
+  - Unit tests: `tests/test_checks.py`
+  - Manual: `none: CHANGELOG.md (Unreleased)`
+- *Done when:*
+  - both `design-overview.html` and `STATUS.md` label the top row `<project_prefix>: All of <name>` (e.g. `P: All of dq-design`)
+- *Depends on items:* `OV-I1`
+- *Evidence:*
+
+### OV-I19 Dedicated direct-change sub-rows and out-dented rollup totals
+
+Summary: OV-I19 Status: todo Blocked By: Desc: Rollup rows show only totals (out-dented in HTML), and direct project-/layer-scoped changes appear on their own indented sub-rows.
+
+- *Covers:* `OV-D26`
+- *Deliverables:*
+  - Code: `src/dq_design/output/__init__.py`, `src/dq_design/output/html.py` (`CSS`, `cell`, `row`, `render_html`), `src/dq_design/output/markdown.py` (`md_nums`, `md_row`, `render_markdown`)
+  - Unit tests: `tests/test_checks.py`
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - rollup rows in HTML and `STATUS.md` show plain totals without `(own)`
+  - whenever the project or a layer has changes scoped directly to itself, an indented sub-row beneath it shows those local change counts
+  - in HTML, rollup count cells are left-aligned (out-dented) while local row count cells remain centered
+- *Depends on items:* `OV-I3`, `OV-I13`
+- *Evidence:*
+
+### OV-I20 Interactive change cells across all change columns
+
+Summary: OV-I20 Status: blocked Blocked By: OV-I19 Desc: Every non-zero change cell in the HTML overview is clickable: local rows expand an inline list, rollup totals link to `changes.md.html`.
+
+- *Covers:* `OV-D27`
+- *Deliverables:*
+  - Code: `src/dq_design/output/html.py` (`render_html`)
+  - Unit tests: `tests/test_checks.py`
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - on subsystem rows and direct project-/layer-scoped sub-rows, every non-zero change column (`open`, `accepted`, `done`, `later`, `rejected`) toggles an inline list of its changes
+  - on project and layer rollup rows, every non-zero change total (including `later`) links to `changes.md.html` in a new tab, while the `later` column header still links to `design-overview-deferred-changes.html`
+- *Depends on items:* `OV-I10`, `OV-I14`, `OV-I17`, `OV-I19`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -286,7 +331,6 @@ Summary: OV-I17 Status: done Blocked By: Desc: `build --markdown` writes `design
 | `OV-D2` | `OV-I2` | `tests/test_checks.py` |
 | `OV-D3` | `OV-I1` | `tests/test_checks.py` |
 | `OV-D4` | `OV-I3` | `tests/test_checks.py` |
-| `OV-D5` | `OV-I3` | `tests/test_checks.py` |
 | `OV-D7` | `OV-I4` | none: checked by eye |
 | `OV-D8` | `OV-I5` | `test_links_to_other_files_open_in_a_new_tab` |
 | `OV-D11` | `OV-I6`, `OV-I7` | `test_ids_link_to_their_definition_in_a_rendered_copy`, `test_copy_renders_the_docs_markdown` |
@@ -303,3 +347,6 @@ Summary: OV-I17 Status: done Blocked By: Desc: `build --markdown` writes `design
 | `OV-D22` | `OV-I16` | `test_copy_links_defined_ids` |
 | `OV-D23` | `OV-I16` | `test_copy_links_defined_ids` |
 | `OV-D24` | `OV-I17` | `tests/test_checks.py` |
+| `OV-D25` | `OV-I18` |  |
+| `OV-D26` | `OV-I19` |  |
+| `OV-D27` | `OV-I20` |  |
