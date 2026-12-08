@@ -11,7 +11,7 @@ description: >-
   repository to `dq-design`.
 ---
 
-<!-- dq-design-stub-version: 0.3.2 -->
+<!-- dq-design-stub-version: 0.3.3 -->
 
 # dq-design
 

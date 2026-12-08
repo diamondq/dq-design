@@ -5,7 +5,7 @@ test names and paths it names) changed, because those can change what a project'
 reworded message that keeps its kind and subjects needs no baseline change, as of baseline format 2. A new check is a
 minor version and is off by default; while the version is `0.x`, the minor version is the third number (`TR-D18`).
 
-## Unreleased
+## 0.3.3 (2026-12-08)
 
 - **Skill stub version stamping and staleness check** (`TC-D13`). Every bundled skill stub (`dq-design` and companion
   skills such as `dq-design-orca`) is now stamped with an HTML comment version marker
