@@ -97,7 +97,7 @@ CANON_WORD = {k: {role: word for word, role in table.items()} for k, table in ST
 # The finding kinds that a switch in [checks] turns off. Every other kind is always on (disable_kinds can turn one off).
 CHECK_GROUPS = {
     "approval_guard": ["approved-text-changed", "approved-removed", "approved-reopened", "approved-undated-new",
-                       "approved-date-invalid"],
+                       "approved-date-invalid", "approval-git-error"],
     "manual": ["manual-no-covers", "manual-covers-missing", "manual-covers-unknown", "manual-stub", "manual-early",
                "item-manual"],
     "source": ["source-unknown-ref", "source-superseded-ref", "test-not-a-test", "test-ignored", "coverage-tests"],

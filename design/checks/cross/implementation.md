@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-08)
+*Status:* done  (as of 2026-12-08)
 
 ## Reading list
 
@@ -111,7 +111,7 @@ Summary: CX-I6 Status: done Blocked By: Desc: Compare moved and renamed design f
 
 ### CX-I7 Approval guard fail-closed on git errors
 
-Summary: CX-I7 Status: todo Blocked By: Desc: Fail closed with an explicit ephemeral finding and git stderr when the approval guard cannot run git in a git repository instead of silently skipping.
+Summary: CX-I7 Status: done Blocked By: Desc: Fail closed with an explicit ephemeral finding and git stderr when the approval guard cannot run git in a git repository instead of silently skipping.
 
 - *Covers:* `CX-D13`
 - *Deliverables:*
@@ -121,7 +121,7 @@ Summary: CX-I7 Status: todo Blocked By: Desc: Fail closed with an explicit ephem
 - *Done when:*
   - a git failure inside a directory with `.git` emits an ephemeral `approval-git-error` finding containing git's `stderr` (quiet in non-git directories), `docs/conventions.md` and `CHANGELOG.md` document the kind, and unit tests pass
 - *Depends on items:* `CX-I6`, `TC-I10`
-- *Evidence:* pending
+- *Evidence:* `approval-git-error` in `src/dq_design/checks/approval.py` (`EPHEMERAL`, `_is_unborn_repo`, `_git_error_finding`, `approval_guard`) and `src/dq_design/config.py`; `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, and `CHANGELOG.md` updated; `tests/test_checks.py` (`test_cx_d13_approval_guard_fails_closed_on_git_error_and_quiet_without_git`, `CASES["approval-git-error"]`) passes
 
 ## Coverage
 

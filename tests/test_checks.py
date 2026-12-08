@@ -280,6 +280,7 @@ CASES = {
     "approved-reopened": [(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(proposed)*")],
     "approved-undated-new": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(approved)*")],
     "approved-date-invalid": [(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(approved 2999-01-01)*")],
+    "approval-git-error": [(".git/HEAD", None, "0000000000000000000000000000000000000000\n")],
     "change-summary": [(C1, "Summary: P-C1 Status", "Summary: P-C2 Status")],
     "change-summary#twice": [(C1, "- *Outcome:*", "Summary: P-C1 Status: open Scope: PX Desc: Again.\n- *Outcome:*")],
     "change-summary#heading": [("design/changes/2026/P-C9-no-heading.md", None, "# Not a change\n")],
@@ -2651,6 +2652,45 @@ class GitResilienceTests(unittest.TestCase):
         r_fail = sh(non_git, PY, "-m", "dq_design", "check", env=PKG_ENV)
         self.assertNotEqual(r_fail.returncode, 0)
         self.assertIn("not inside a git repository; pass --root (git:", r_fail.stderr)
+
+    def test_cx_d13_approval_guard_fails_closed_on_git_error_and_quiet_without_git(self):
+        tmp = tempfile.mkdtemp(prefix="dq_cx_d13_")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        repo = os.path.join(tmp, "repo")
+        build_base(repo)
+
+        # Replace .git directory with a broken .git gitfile (like a sandboxed worktree pointing outside the sandbox).
+        shutil.rmtree(os.path.join(repo, ".git"), onerror=lambda f, p, e: (os.chmod(p, 0o700), f(p)))
+        write(os.path.join(repo, ".git"), "gitdir: /nonexistent/worktrees/broken\n")
+        r = sh(repo, PY, "-m", "dq_design", "check", "--root", repo, "--strict", env=PKG_ENV)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("check[approval-git-error]:", r.stderr)
+        self.assertIn("fatal:", r.stderr.lower())
+
+        # Ephemeral: baseline update never writes approval-git-error to the baseline.
+        repo2 = os.path.join(tmp, "repo2")
+        build_base(repo2)
+        write(os.path.join(repo2, ".git", "HEAD"), "0000000000000000000000000000000000000000\n")
+        r2 = sh(repo2, PY, "-m", "dq_design", "baseline", "update", "--root", repo2, env=PKG_ENV)
+        self.assertEqual(r2.returncode, 0, r2.stderr)
+        self.assertIn("check[approval-git-error]:", r2.stderr)
+        with open(os.path.join(repo2, "design", "design-baseline.txt"), encoding="utf-8") as fh:
+            self.assertNotIn("approval-git-error", fh.read())
+
+        # Disabling approval-git-error or [checks] approval_guard silences it.
+        write(os.path.join(repo2, "dq-design.toml"), 'schema = 1\n[checks]\ndisable_kinds = ["approval-git-error"]\n')
+        r_dis = sh(repo2, PY, "-m", "dq_design", "check", "--root", repo2, "--strict", env=PKG_ENV)
+        self.assertEqual(r_dis.returncode, 0, r_dis.stderr)
+
+        # Non-git directory (no .git) stays quiet for approval guard.
+        os.remove(os.path.join(repo, ".git"))
+        r_nogit = sh(repo, PY, "-m", "dq_design", "check", "--root", repo, env=PKG_ENV)
+        self.assertNotIn("approval-git-error", r_nogit.stderr)
+
+        # Unborn git repo (git init with no commits yet) stays quiet for approval guard.
+        git(repo, "init", "-q")
+        r_unborn = sh(repo, PY, "-m", "dq_design", "check", "--root", repo, env=PKG_ENV)
+        self.assertNotIn("approval-git-error", r_unborn.stderr)
 
 
 if __name__ == "__main__":

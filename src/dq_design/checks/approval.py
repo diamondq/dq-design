@@ -32,6 +32,7 @@ EPHEMERAL = {
     "approved-reopened",
     "approved-date-invalid",
     "approved-undated-new",
+    "approval-git-error",
 }
 DATE_RE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
 
@@ -110,6 +111,28 @@ def _renamed_from_outside(repo, grammar, head_g, known_paths):
     return sources
 
 
+def _is_unborn_repo(repo):
+    """True when `repo` is a valid git repository with no commits yet (an unborn HEAD)."""
+    git_dir, _ = git.run_git_result(repo, "rev-parse", "--git-dir")
+    if git_dir is None:
+        return False
+    sym, _ = git.run_git_result(repo, "symbolic-ref", "-q", "HEAD")
+    if not sym or not sym.strip():
+        return False
+    head_rev, _ = git.run_git_result(repo, "rev-parse", "--verify", "-q", "HEAD")
+    return head_rev is None
+
+
+def _git_error_finding(grammar, cmd_desc, err):
+    """Returns an approval-git-error finding when `repo` has `.git` and is not an unborn repo (CX-D13)."""
+    repo = grammar.repo
+    if not os.path.exists(os.path.join(repo, ".git")) or _is_unborn_repo(repo):
+        return None
+    detail = err or "git failed"
+    where = grammar.rel(os.path.join(grammar.docs, grammar.cfg.readme))
+    return ("approval-git-error", "%s: approval guard could not run %s (%s)" % (where, cmd_desc, detail))
+
+
 def approval_guard(grammar, seen, config_path=None):
     """The approved decisions against HEAD. Returns (findings, notices), both lists of (kind, message).
     Findings: approved-text-changed (the text of an approved decision was edited: add a decision that supersedes it, or
@@ -147,8 +170,11 @@ def approval_guard(grammar, seen, config_path=None):
     head, now = {}, {}
     if head_g.cfg.docs.strip("/") != cfg.docs.strip("/"):
         # [project] docs moved: compare every live file in HEAD's docs folder against the working tree's live files.
-        listed = git.run_git(repo, "ls-tree", "-r", "-z", "--name-only", "HEAD", "--", head_g.cfg.docs)
+        listed, err = git.run_git_result(repo, "ls-tree", "-r", "-z", "--name-only", "HEAD", "--", head_g.cfg.docs)
         if listed is None:
+            finding = _git_error_finding(grammar, "git ls-tree against HEAD", err)
+            if finding:
+                findings.append(finding)
             return findings, notices
         for p in sorted(x for x in listed.split("\0") if x):
             if not _is_live(_in_docs(p, head_g.cfg.docs), head_g):
@@ -158,10 +184,18 @@ def approval_guard(grammar, seen, config_path=None):
                 head.update(parse_decisions(blob.replace("\r\n", "\n").split("\n"), head_g))
         now = {ident: d for ident, (_, d) in now_all.items()}
     else:
-        changed = git.run_git(repo, "diff", "HEAD", "-z", "--name-only", "--no-renames", "--", cfg.docs)
+        changed, err = git.run_git_result(repo, "diff", "HEAD", "-z", "--name-only", "--no-renames", "--", cfg.docs)
         if changed is None:
+            finding = _git_error_finding(grammar, "git diff against HEAD", err)
+            if finding:
+                findings.append(finding)
             return findings, notices
-        new_files = git.run_git(repo, "ls-files", "-z", "--others", "--exclude-standard", "--", cfg.docs) or ""
+        new_files, err = git.run_git_result(repo, "ls-files", "-z", "--others", "--exclude-standard", "--", cfg.docs)
+        if new_files is None:
+            finding = _git_error_finding(grammar, "git ls-files", err)
+            if finding:
+                findings.append(finding)
+            return findings, notices
         paths = sorted({p for p in changed.split("\0") + new_files.split("\0") if p})
         known_paths = set(paths)
         has_added_live = False

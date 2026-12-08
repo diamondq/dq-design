@@ -7,6 +7,14 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **Resilient git calls and explicit approval-guard git errors** (`TC-D14`, `CX-D13`, `P-C26`). Read-only git calls
+  (`git.run_git`, `git.default_root`, `git.extract_tree`) now retry once isolated from global/system git configuration
+  (`GIT_CONFIG_GLOBAL=os.devnull`, `GIT_CONFIG_NOSYSTEM=1`, `-c safe.directory=*`) when a normal git call exits
+  non-zero, and `default_root()` surfaces git's `stderr` on failure. New ephemeral finding kind `approval-git-error`, in
+  `[checks] approval_guard` and **on by default** (never written to the baseline): when `.git` is present (directory or
+  gitfile) and a required `git` call fails, the approval guard fails closed with git's `stderr` instead of silently
+  skipping (non-git directories and unborn repositories stay quiet).
+
 - **Read-only ready-work query (`dq-design ready`)** (`MI-D17`, `MI-D18`, `CX-D11`, `OV-D29`, `TC-D10`, `P-C19`). Added
   the read-only `ready` subcommand with default one-line output and versioned count header (`TC-D9`), two-stage
   readiness (`ready to refine` vs `ready to start`), fail-closed blocked reasons (`--blocked`), waiting-on-a-person

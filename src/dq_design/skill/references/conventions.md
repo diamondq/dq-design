@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, TC-I6 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, TC-I6 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -110,6 +110,7 @@ An approved decision does not change in place. The approval guard compares the w
 | `approved-reopened` | an approved decision went back to proposed or untagged |
 | `approved-undated-new` | a decision became approved with no date |
 | `approved-date-invalid` | an approval date is not a date, or is in the future |
+| `approval-git-error` | `.git` is present, but `git` failed when checking against `HEAD` (includes git's `stderr`) |
 
 To change an approved decision, add a decision that supersedes it. A decision that newly becomes approved with a date is
 a `notice[newly-approved]`, so whoever commits sees every approval. Moved and renamed design files — including moving
