@@ -2,11 +2,11 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-08)
+*Status:* in progress  (as of 2026-12-08)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D9`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D10`.
 
 ## Seams
 
@@ -86,6 +86,22 @@ Summary: TC-I5 Status: done Blocked By: Desc: Add -V/--version to the CLI and in
 - *Depends on items:* `TC-I2`, `TC-I4`
 - *Evidence:* `tests/test_checks.py` (`test_tc_d9_cli_version_flag_show_config_and_skill_header` passes)
 
+### TC-I6 Ready-work CLI command
+
+Summary: TC-I6 Status: blocked Blocked By: MI-I8, OV-I21 Desc: Expose the read-only ready-work query on the CLI with mode, filter and output flags and versioned output.
+
+- *Covers:* `TC-D10`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py`, `src/dq_design/skill/guide.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d10_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - `dq-design ready` (with all mode, filter and output flags) runs read-only against `--root`, prints the versioned
+    output from `OV-I21`, updates the bundled skill guide to prefer `dq-design ready` over raw `grep`, and passes unit
+    tests
+- *Depends on items:* `TC-I2`, `TC-I5`, `MI-I8`, `OV-I21`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -99,3 +115,4 @@ Summary: TC-I5 Status: done Blocked By: Desc: Add -V/--version to the CLI and in
 | `TC-D7` | `TC-I3` | `tests/test_checks.py` |
 | `TC-D8` | `TC-I4` | `tc_d8_*` |
 | `TC-D9` | `TC-I5` | `tc_d9_*` |
+| `TC-D10` | `TC-I6` | `tc_d10_*` |

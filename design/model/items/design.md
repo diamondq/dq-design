@@ -77,6 +77,33 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   disagree: a tracker folder with no `Source: <tracker>:...`, a `Source:` naming a tracker with no such folder, a
   tracker that differs from the folder, or more folders than a year and a tracker). A file with no heading id is
   `change-summary` and gets none of these.
+- **MI-D17** *(approved 2026-12-08; settles MI-Q3, MI-Q4)* Readiness is computed from the live parsed model (`MI-D3`,
+  `MI-D4`, `MC-D3`), never stored as a status word. An implementation item is ready when its status is `todo` or
+  `in progress` and every `Blocked By` entry is finished (an item `done` or `dropped`, a question `settled by`,
+  `folded into` or `dropped`, a research topic `done`, or a decision `approved` or `superseded by`). An unknown id or
+  bare subsystem prefix blocks (fail-closed) and is reported as such; a finished id in `Blocked By` does not block
+  readiness and is reported as stale while `check --strict` remains the authority via `blocked-by-finished`.
+  `Depends on items` is not read for readiness (only for ordering). `todo` research topics are included in the ready
+  list as work, while open questions and proposed decisions belong in the `waiting` queue. Ready `todo` items are split
+  into two stages using existing fields (`MI-D5`), in the query only (`CX-D11`): `ready to refine` (blockers clear, but
+  design preconditions are unmet: no `Covers:` line or a covered decision still `*(proposed)*`) and `ready to start`
+  (both blockers and design preconditions met; `--next` picks only from `ready to start`).
+- **MI-D18** *(approved 2026-12-08)* Ready-work ordering, filtering, waiting queue, change progress and checkout context
+  are derived from the existing model with no new item fields (`MI-D5`):
+  - **Dependency waves** from `Depends on items` (wave 0 is ready now, wave 1 becomes ready when wave 0 finishes, and so
+    on), extending subsystem build order (`OV-D1`) to item level.
+  - **Score within a wave** from transitive unblock count and longest blocking chain (using the dependency graph and
+    blocker rankings of `OV-D13`), with no priority, effort or assignee fields.
+  - **Filters, tracks and subtree scoping** by layer, subsystem, kind (`item` or `research`), status, change scope,
+    subsystem grouping (`--tracks`), and a target id (item, decision or change; for a change, computing `Spawned:`
+    progress such as `done/total` and the next ready id, `MI-D10`).
+  - **Waiting-on-a-person queue (`waiting`)**: `*(proposed)*` decisions (`approve`), `*(open)*` and
+    `*(open proposed by ...)*` questions (`answer`), deferred items whose `deferred until` target is finished
+    (`decide`), `in progress` items covering a proposed decision or unchanged in git for N days (`review`), and
+    `accepted` changes whose `Spawned:` items are all finished without an `Outcome:` (`close`).
+  - **Checkout context and deltas**: `--worktrees` names the current worktree and branch and marks items `in progress`
+    on sibling local worktrees without merging state (`MI-D1`), and `--since <ref|date>` reports readiness and status
+    changes since that git ref or date.
 
 ## Questions
 
@@ -84,6 +111,12 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   tickets are bugs that need only an implementation item.
 - **MI-Q2** *(deferred)* When tracker tickets are imported, do local ideas keep their own change numbers, or are they
   filed in the tracker first?
+- **MI-Q3** *(settled by MI-D17)* Does a finished id in `Blocked By` block readiness? `MI-D17` proposes no (the
+  item is ready and the stale entry is reported, while `check --strict` still fails `blocked-by-finished`); the
+  alternative is to fail closed and keep the item out of the ready list until the line is cleared (`P-C19`).
+- **MI-Q4** *(settled by MI-D17)* Does `ready` include `todo` research topics? `MI-D17` proposes putting research
+  topics in `ready` (they are work) and open questions and proposed decisions in `waiting` (they need a person)
+  (`P-C19`).
 
 ## Research
 

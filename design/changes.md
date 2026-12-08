@@ -6,7 +6,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (7)
+### open (6)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -14,9 +14,14 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C11](changes/2026/P-C11-manual-markers-in-examples.md) | Manual markers in examples | CX | 2026-12-06 |  |  |
 | [P-C14](changes/2026/P-C14-cite-another-projects-items.md) | Cite another project's items | project | 2026-12-06 |  |  |
 | [P-C16](changes/2026/P-C16-approval-guard-follows-moved-files.md) | The approval guard follows moved files | CX | 2026-12-06 |  |  |
-| [P-C19](changes/2026/P-C19-ready-work-query.md) | A ready-work query over the design | project | 2026-12-07 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C23](changes/2026/P-C23-bundled-migration-guide.md) | Bundled migration guide | TC | 2026-12-08 |  |  |
+
+### accepted (1)
+
+| Change | Title | Scope | Created | Source | Spawned |
+|---|---|---|---|---|---|
+| [P-C19](changes/2026/P-C19-ready-work-query.md) | A ready-work query over the design | project | 2026-12-07 |  | `MI-Q3`, `MI-Q4`, `MI-D17`, `MI-D18`, `MI-I8`, `CX-Q1`, `CX-D11`, `OV-Q1`, `OV-D29`, `OV-I21`, `TC-Q1`, `TC-Q2`, `TC-D10`, `TC-I6` |
 
 ### deferred (1)
 

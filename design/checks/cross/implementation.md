@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D10`, `MC-D3`, `MI-D6`, `MI-D7`,
+The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D11`, `MC-D3`, `MI-D6`, `MI-D7`,
 `MI-D9`, `MI-D10`, `MI-D15`, `MI-D16`.
 
 ## Seams
@@ -105,3 +105,4 @@ Summary: CX-I5 Status: done Blocked By: Desc: Enforce that every subsystem prefi
 | `CX-D8` | `CX-I1` | `ConfigTests` |
 | `CX-D9` | `CX-I4` | `tests/test_checks.py` |
 | `CX-D10` | `CX-I5` | `cx_d10_*` |
+| `CX-D11` | none | no code: refinement stays in the `ready` query (`MI-I8`), no finding is added to `check` |

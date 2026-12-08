@@ -2,11 +2,11 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* done  (as of 2026-12-07)
+*Status:* in progress  (as of 2026-12-08)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `MI-D1` to `MI-D7`, `MI-D9` to `MI-D16`, `MC-D3`.
+The decisions an implementer must read, in order, and nothing else: `MI-D1` to `MI-D7`, `MI-D9` to `MI-D18`, `MC-D3`.
 
 ## Seams
 
@@ -116,6 +116,23 @@ Summary: MI-I7 Status: done Blocked By: Desc: A change file whose name, year fol
 - *Evidence:* the messages that name the `git mv` and the field to add, in `src/dq_design/checks/cross.py`; each kind
   has a case in `tests/test_checks.py`; `CHANGELOG.md` (Unreleased); `tests/test_checks.py` passes (61 tests).
 
+### MI-I8 Ready-work query engine
+
+Summary: MI-I8 Status: todo Blocked By: Desc: Compute readiness, two-stage refinement, dependency waves, scores, waiting queue, change progress, worktree status and --since deltas from the parsed model.
+
+- *Covers:* `MI-D17`, `MI-D18`
+- *Deliverables:*
+  - Code: `src/dq_design/model/ready.py`, `src/dq_design/git.py`
+  - Unit tests: `tests/test_checks.py` (`mi_d17_*`, `mi_d18_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - the query engine computes ready (split into `ready to refine` and `ready to start`), blocked with per-blocker kind
+    and state (fail-closed on unknown ids and bare subsystem prefixes), dependency waves, transitive unblock and chain
+    scores, filters/tracks/target subtree (including change `Spawned:` progress), the waiting queue, sibling worktree
+    `in progress` markers, and `--since` deltas deterministically from the parsed model
+- *Depends on items:* `MI-I1`, `MI-I3`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -135,3 +152,5 @@ Summary: MI-I7 Status: done Blocked By: Desc: A change file whose name, year fol
 | `MI-D14` | `MI-I5` | `tests/test_checks.py` |
 | `MI-D15` | `MI-I6` | `tests/test_checks.py` |
 | `MI-D16` | `MI-I7` | `tests/test_checks.py` |
+| `MI-D17` | `MI-I8` | `mi_d17_*` |
+| `MI-D18` | `MI-I8` | `mi_d18_*` |

@@ -2,11 +2,11 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* done  (as of 2026-12-08)
+*Status:* in progress  (as of 2026-12-08)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D28`, `MI-D7`, `TR-D13`.
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D29`, `MI-D7`, `TR-D13`.
 
 ## Seams
 
@@ -323,6 +323,21 @@ Summary: OV-I20 Status: done Blocked By: Desc: Every non-zero change cell in the
 - *Depends on items:* `OV-I10`, `OV-I14`, `OV-I17`, `OV-I19`
 - *Evidence:* `tests/test_checks.py` (`test_ov_d27_all_change_cells_are_interactive`); `docs/conventions.md`; `CHANGELOG.md` (Unreleased)
 
+### OV-I21 Ready-work query output renderers
+
+Summary: OV-I21 Status: blocked Blocked By: MI-I8 Desc: Render ready, blocked and waiting queries in one-line text, explain, wave order, subsystem tracks, ids, single-field and JSON formats.
+
+- *Covers:* `OV-D29`
+- *Deliverables:*
+  - Code: `src/dq_design/output/ready.py`
+  - Unit tests: `tests/test_checks.py` (`ov_d29_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - default text output includes the versioned count header and one line per item, `--explain`, `--order`, `--tracks`,
+    `--next`, `--ids`, `--field` and `--limit` format each view, and `--json` emits the versioned query JSON shape
+- *Depends on items:* `MI-I8`, `OV-I2`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -351,3 +366,4 @@ Summary: OV-I20 Status: done Blocked By: Desc: Every non-zero change cell in the
 | `OV-D26` | `OV-I19` | `test_ov_d26_direct_change_subrows_and_outdented_totals` |
 | `OV-D27` | `OV-I20` | `test_ov_d27_all_change_cells_are_interactive` |
 | `OV-D28` | `OV-I19` | `test_ov_d26_direct_change_subrows_and_outdented_totals` |
+| `OV-D29` | `OV-I21` | `ov_d29_*` |

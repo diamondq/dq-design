@@ -39,6 +39,14 @@ what each one means are in `docs/conventions.md`.
   (`<L><S>-`, e.g. `PX-` under `## P: Platform`). A subsystem whose prefix starts with another letter is `prefix-layer`,
   in `[checks] layout` and on by default (an exception to `TR-D5`: every compliant tree is quiet, and a project that
   wants another naming scheme disables `prefix-layer` or `[checks] layout`). The message names the fix (`CX-D9`).
+- **CX-D11** *(approved 2026-12-08; settles CX-Q1)* "Ready to refine" is a stage in the `ready` query (`MI-D17`), not a
+  `check` finding: no `item-unrefined` finding kind is added, leaving `config.py` and `check --strict` unchanged
+  (`coverage-missing` and `done-covers-proposed` already enforce the strict invariants).
+
+## Questions
+
+- **CX-Q1** *(settled by CX-D11)* Is "ready to refine" only a stage in the `ready` query, a `check` finding
+  (`item-unrefined`), or both? (`P-C19`).
 
 ## Research
 

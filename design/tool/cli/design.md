@@ -38,3 +38,18 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `# dq-design <version>` TOML comment header; and `skill` always starts with a version header
   (`**dq-design version:** \`<version>\``) whether or not a `dq-design.toml` is loaded. The version comes from
   `importlib.metadata` (falling back to `dev` when package metadata is unavailable).
+- **TC-D10** *(approved 2026-12-08; settles TC-Q1, TC-Q2)* Extends `TC-D1`: add a read-only `ready` command (`dq-design ready` /
+  `python -m dq_design ready`) that writes nothing (`TC-D2`), takes `--root` for the repository root (`TC-D4`), includes
+  the installed `dq-design` version in its output (`TC-D9`), and supports view modes (`--blocked`, `--waiting`,
+  `--next`, `--order`, `--tracks`, `--explain`, `--worktrees`, `--since <ref|date>`), filters (`--layer`,
+  `--subsystem`, `--kind`, `--status`, `--target <id>` for subtree/change scoping so it does not collide with
+  `--root`), and output options (`--ids`, `--json`, `--field <name>`, `--limit <n>`).
+
+## Questions
+
+- **TC-Q1** *(settled by TC-D10)* Should the query be one command (`ready` with `--blocked` and `--waiting`) or
+  three separate commands (`ready`, `blocked`, `waiting`)? `TC-D10` proposes one `ready` command with mode flags to
+  keep the top-level command list small (`TC-D1`, `P-C19`).
+- **TC-Q2** *(settled by TC-D10)* What should the subtree/change-scoping flag be named, given that `--root` is
+  already the repository root (`TC-D4`)? `TC-D10` proposes `--target <id>` (alternatives: `--for <id>`, `--under <id>`,
+  `--subtree <id>`).

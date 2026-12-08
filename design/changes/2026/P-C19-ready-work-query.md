@@ -1,9 +1,9 @@
 # P-C19 A ready-work query over the design
 
-Summary: P-C19 Status: open Scope: project Desc: One read-only query answers what can be started now, what is blocked and why, and what waits on the user, from the model build already parses.
+Summary: P-C19 Status: accepted Scope: project Desc: One read-only query answers what can be started now, what is blocked and why, and what waits on the user, from the model build already parses.
 
 - *Created:* 2026-12-07
-- *Spawned:*
+- *Spawned:* `MI-Q3`, `MI-Q4`, `MI-D17`, `MI-D18`, `MI-I8`, `CX-Q1`, `CX-D11`, `OV-Q1`, `OV-D29`, `OV-I21`, `TC-Q1`, `TC-Q2`, `TC-D10`, `TC-I6`
 - *Outcome:*
 
 Raised by the user on 2026-12-07. The starting point is `bd ready` as recorded in `MI-R1` (idea 1), but the user asked for

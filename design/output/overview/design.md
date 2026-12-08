@@ -143,6 +143,23 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   (project and layer) stay centered with a slight leftward offset (`text-indent: -1.2rem`) rather than flush left, while
   zero dots (`·`) remain centered; the yellow waiting-on-a-person highlight applies only to local rows (`tr.sub`), not
   rollup rows.
+- **OV-D29** *(approved 2026-12-08; settles OV-Q1)* Output formats for the ready-work query (`P-C19`):
+  - Default human output starts with a versioned count header (`dq-design <version> · ready: <n> — <SS> <k>, ...`,
+    matching `TC-D9`), followed by one line per item with id, status/stage, title and short reason (wave and unblock
+    count for ready items; blocking entries with kind and live state for blocked items; needed action for waiting items).
+  - `--explain` prints the full derivation (status, every `Blocked By` entry with kind and live state, refinement
+    preconditions, wave, score components and what the item unblocks); `--order` groups by dependency wave; `--tracks`
+    groups by subsystem; `--next` prints only the single highest-ranked `ready to start` item; `--ids` prints one id per
+    line; `--field <name>` prints one field value per item; `--limit <n>` caps results.
+  - `--json` emits a dedicated query JSON object starting with `"format": 1` and `"version": "<version>"` (leaving
+    `build --json`'s `OV-D2` contract untouched), carrying counts, checkout context and structured item records (`id`,
+    `kind`, `status`, `stage`, `title`, `reason`, `blockers`, `wave`, `score`, `unblocks`, `where`).
+
+## Questions
+
+- **OV-Q1** *(settled by OV-D29)* Does `ready --json` reuse the overview's `OV-D2` key set or define its own
+  query JSON shape? `OV-D29` proposes a dedicated query JSON shape starting with `"format": 1` and `"version"` so
+  `reason`, `stage`, `wave` and `score` are carried cleanly without altering `build --json`'s contract (`P-C19`).
 
 ## Research
 
