@@ -5,7 +5,7 @@ test names and paths it names) changed, because those can change what a project'
 reworded message that keeps its kind and subjects needs no baseline change, as of baseline format 2. A new check is a
 minor version and is off by default; while the version is `0.x`, the minor version is the third number (`TR-D18`).
 
-## Unreleased
+## 0.3.2 (2026-12-08)
 
 - **Fast, low-token "what's next" query (`dq-design ready`), root-discovery fallback, and compact skill stub**
   (`TC-D15`, `TC-D16`, `TC-D17`, `OV-D30`, `P-C25`). Calling `dq-design ready` with no mode flag now prints a combined
