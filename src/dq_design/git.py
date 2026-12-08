@@ -19,24 +19,67 @@ import sys
 import tarfile
 
 
-def default_root():
-    """The git top level of the current directory."""
+def _isolated_env():
+    """Environment for config-isolated read-only git retries (TC-D14)."""
+    env = os.environ.copy()
+    env["GIT_CONFIG_GLOBAL"] = os.devnull
+    env["GIT_CONFIG_NOSYSTEM"] = "1"
+    return env
+
+
+def _decode_err(raw):
+    if raw is None:
+        return ""
+    if isinstance(raw, bytes):
+        return raw.decode("utf-8", errors="replace").strip()
+    return raw.strip()
+
+
+def _run_git_raw(cmd, text=True):
+    """Runs a read-only git command; on non-zero exit, retries isolated from global/system git config (TC-D14).
+
+    Returns (stdout, stderr) where stdout is str/bytes on success or None on failure, and stderr is '' on success.
+    """
+    kwargs = {"capture_output": True, "text": text}
+    if text:
+        kwargs["encoding"] = "utf-8"
+        kwargs["errors"] = "replace"
     try:
-        r = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, encoding="utf-8")
-    except OSError:
-        r = None
-    if r is None or r.returncode != 0 or not r.stdout.strip():
-        sys.exit("error: not inside a git repository; pass --root")
-    return r.stdout.strip()
+        r = subprocess.run(cmd, **kwargs)
+    except OSError as e:
+        return None, str(e)
+    if r.returncode == 0:
+        return r.stdout, ""
+    first_err = _decode_err(r.stderr)
+    retry_cmd = [cmd[0], "-c", "safe.directory=*"] + list(cmd[1:])
+    try:
+        r2 = subprocess.run(retry_cmd, env=_isolated_env(), **kwargs)
+    except OSError as e:
+        return None, str(e)
+    if r2.returncode == 0:
+        return r2.stdout, ""
+    retry_err = _decode_err(r2.stderr)
+    return None, retry_err or first_err or ("git exited with code %d" % r2.returncode)
+
+
+def default_root():
+    """The git top level of the current directory (TC-D4, TC-D14)."""
+    out, err = _run_git_raw(["git", "rev-parse", "--show-toplevel"])
+    if out is None or not out.strip():
+        detail = " (git: %s)" % err if err else ""
+        sys.exit("error: not inside a git repository; pass --root%s" % detail)
+    return out.strip()
+
+
+def run_git_result(repo, *args):
+    """Runs git in `repo`; returns (stdout, stderr) with stdout None on failure (TC-D14)."""
+    return _run_git_raw(["git", "-C", repo] + list(args))
 
 
 def run_git(repo, *args):
-    """Runs git in `repo`; returns stdout, or None when git is missing or fails."""
-    try:
-        r = subprocess.run(["git", "-C", repo] + list(args), capture_output=True, text=True, encoding="utf-8")
-    except OSError:
-        return None
-    return r.stdout if r.returncode == 0 else None
+    """Runs git in `repo`; returns stdout, or None when git is missing or fails (TC-D14)."""
+    out, _ = run_git_result(repo, *args)
+    return out
 
 
 def last_change(repo, paths):
@@ -112,17 +155,11 @@ def resolve_since(repo, spec):
 
 
 def extract_tree(repo, commit, rel_paths, dest_dir):
-    """Extracts `rel_paths` from `commit` into `dest_dir` without touching the working tree (MI-D18, TC-D2)."""
-    try:
-        r = subprocess.run(
-            ["git", "-C", repo, "archive", "--format=tar", commit, "--"] + list(rel_paths),
-            capture_output=True,
-        )
-    except OSError:
+    """Extracts `rel_paths` from `commit` into `dest_dir` without touching the working tree (MI-D18, TC-D2, TC-D14)."""
+    out, _ = _run_git_raw(["git", "-C", repo, "archive", "--format=tar", commit, "--"] + list(rel_paths), text=False)
+    if not out:
         return False
-    if r.returncode != 0 or not r.stdout:
-        return False
-    with tarfile.open(fileobj=io.BytesIO(r.stdout), mode="r:") as tf:
+    with tarfile.open(fileobj=io.BytesIO(out), mode="r:") as tf:
         try:
             tf.extractall(dest_dir, filter="data")
         except TypeError:

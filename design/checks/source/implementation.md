@@ -90,7 +90,7 @@ Summary: CS-I5 Status: done Blocked By: Desc: A Python def is a test only when i
 
 ### CS-I6 Resilient repo_files fallback on git failure
 
-Summary: CS-I6 Status: blocked Blocked By: CS-D9, CS-Q2, TC-I10 Desc: Distinguish failed git ls-files from an empty repo in repo_files() and fall back to filesystem walk instead of emitting bogus missing-path findings.
+Summary: CS-I6 Status: todo Blocked By: Desc: Distinguish failed git ls-files from an empty repo in repo_files() and fall back to filesystem walk instead of emitting bogus missing-path findings.
 
 - *Covers:* `CS-D9`
 - *Deliverables:*

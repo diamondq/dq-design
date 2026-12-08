@@ -149,7 +149,7 @@ Summary: TC-I9 Status: blocked Blocked By: TC-D13 Desc: Stamp installed skill st
 
 ### TC-I10 Resilient git calls and failure diagnostics
 
-Summary: TC-I10 Status: blocked Blocked By: TC-D14, TC-Q3 Desc: Isolate read-only git calls from global/system config and surface git stderr diagnostics in git helpers and default_root.
+Summary: TC-I10 Status: done Blocked By: Desc: Isolate read-only git calls from global/system config and surface git stderr diagnostics in git helpers and default_root.
 
 - *Covers:* `TC-D14`
 - *Deliverables:*
@@ -159,7 +159,7 @@ Summary: TC-I10 Status: blocked Blocked By: TC-D14, TC-Q3 Desc: Isolate read-onl
 - *Done when:*
   - read-only git helpers isolate from unreadable global/system git config, capture git `stderr` on failure, `default_root()` surfaces git `stderr` when `rev-parse` fails, and unit tests pass
 - *Depends on items:* `TC-I1`
-- *Evidence:* pending
+- *Evidence:* `src/dq_design/git.py` (`_run_git_raw`, `run_git_result`, `run_git`, `default_root`, `extract_tree`); `tests/test_checks.py` (`test_tc_d14_git_retries_isolated_on_bad_global_config_and_surfaces_stderr`) passes
 
 ## Coverage
 

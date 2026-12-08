@@ -2594,5 +2594,64 @@ class ReadyQueryTests(unittest.TestCase):
         self.assertIn("dq-design ready", rsk.stdout)
 
 
+class GitResilienceTests(unittest.TestCase):
+    """Git config-isolation retry fallback, stderr diagnostics, and fail-closed/fallback checks (TC-D14, CX-D13, CS-D9)."""
+
+    def test_tc_d14_git_retries_isolated_on_bad_global_config_and_surfaces_stderr(self):
+        from unittest import mock
+        from dq_design import git as dq_git
+
+        tmp = tempfile.mkdtemp(prefix="dq_tc_d14_")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        repo = os.path.join(tmp, "repo")
+        build_base(repo)
+
+        # A broken global gitconfig causes normal git calls to exit non-zero (128).
+        bad_cfg = os.path.join(tmp, "bad.gitconfig")
+        with open(bad_cfg, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("[broken\n")
+        env = dict(PKG_ENV)
+        env["GIT_CONFIG_GLOBAL"] = bad_cfg
+
+        # Running check --strict from inside the repo (no --root) exercises default_root(), repo_files(),
+        # approval_guard(), last_change(), and blame_times() — all must recover via config-isolated retry.
+        r = sh(repo, PY, "-m", "dq_design", "check", "--strict", env=env)
+        self.assertEqual(r.returncode, 0, r.stderr + "\n" + r.stdout)
+
+        # extract_tree() also recovers via config-isolated retry.
+        dest = os.path.join(tmp, "extracted")
+        os.makedirs(dest)
+        with mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": bad_cfg}):
+            ok = dq_git.extract_tree(repo, "HEAD", ["design/README.md"], dest)
+        self.assertTrue(ok)
+        self.assertTrue(os.path.isfile(os.path.join(dest, "design", "README.md")))
+
+        # Normal successful calls do NOT retry or force isolated config.
+        calls = []
+        fake_ok = subprocess.CompletedProcess(["git"], 0, stdout="ok\n", stderr="")
+
+        def fake_run(cmd, **kwargs):
+            calls.append((cmd, kwargs.get("env")))
+            return fake_ok
+
+        with mock.patch("dq_design.git.subprocess.run", side_effect=fake_run):
+            out, err = dq_git.run_git_result(repo, "rev-parse", "HEAD")
+        self.assertEqual(out, "ok\n")
+        self.assertEqual(err, "")
+        self.assertEqual(len(calls), 1)
+        self.assertIsNone(calls[0][1])
+
+        # Genuine git failure captures stderr in run_git_result() and surfaces it in default_root().
+        non_git = os.path.join(tmp, "not_a_repo")
+        os.makedirs(non_git)
+        out, err = dq_git.run_git_result(non_git, "rev-parse", "--show-toplevel")
+        self.assertIsNone(out)
+        self.assertTrue(err)
+
+        r_fail = sh(non_git, PY, "-m", "dq_design", "check", env=PKG_ENV)
+        self.assertNotEqual(r_fail.returncode, 0)
+        self.assertIn("not inside a git repository; pass --root (git:", r_fail.stderr)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

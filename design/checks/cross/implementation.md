@@ -111,7 +111,7 @@ Summary: CX-I6 Status: done Blocked By: Desc: Compare moved and renamed design f
 
 ### CX-I7 Approval guard fail-closed on git errors
 
-Summary: CX-I7 Status: blocked Blocked By: CX-D13, CX-Q3, TC-I10 Desc: Fail closed with an explicit ephemeral finding and git stderr when the approval guard cannot run git in a git repository instead of silently skipping.
+Summary: CX-I7 Status: todo Blocked By: Desc: Fail closed with an explicit ephemeral finding and git stderr when the approval guard cannot run git in a git repository instead of silently skipping.
 
 - *Covers:* `CX-D13`
 - *Deliverables:*
