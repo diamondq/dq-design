@@ -1,6 +1,6 @@
 # P-C25 Fast, low-token "what's next" query
 
-Summary: P-C25 Status: open Scope: project Desc: Make answering "what's next to implement?" a single fast, low-token command by giving ready a one-shot overview (including open changes), falling back to dq-design.toml for root discovery, and exposing the query in the SKILL.md stub.
+Summary: P-C25 Status: open Scope: project Desc: Make answering "what's next?" a single fast, low-token command by making default ready a combined view (with explicit --ready and --ai guidance), falling back to dq-design.toml for root discovery, and compacting SKILL.md with static CLI injection and next-work triggers.
 
 - *Created:* 2026-12-08
 - *Spawned:*
@@ -29,25 +29,32 @@ sandbox, re-running `ready`, `ready --waiting`, and `ready --blocked` separately
 
 ## Proposed improvements
 
-1. **One-shot summary in `ready` (default or flag).**
-   - Surface a compact combined view (e.g., via a `--summary` / `--all` flag, or automatically including waiting items
-     and open changes in `ready` output when `ready: 0`, or printing concise counts for ready / blocked / waiting / open
-     changes on the header line).
-   - Include `open` changes (one line per change: id, scope, title) when listing what can be picked up next, or via a
-     dedicated `--changes` / summary section, so an empty implementation queue still gives a complete answer in one
-     call.
-2. **Config-file fallback for `--root` discovery.**
+1. **Combined default view and explicit `--ready` filter in `ready`.**
+   - Calling `dq-design ready` with no filter flags (`--ready`, `--blocked`, `--waiting`) produces a combined view covering
+     ready items, blocked items, waiting items, and `open` changes (one line per change: id, scope, title) so a single
+     command gives the complete picture even when the implementation queue is empty (`ready: 0`).
+   - Add an explicit `--ready` flag that shows only ready items (the previous default behaviour).
+2. **`--ai` guidance flag for `ready`.**
+   - Add an `--ai` flag to `ready` that includes a header and summary section explaining what is happening in the
+     current state and what the AI should do next.
+   - When combined with `--json`, attach that guidance/summary information under a dedicated key in the top-level JSON
+     object.
+3. **Config-file fallback for `--root` discovery.**
    - When `git rev-parse --show-toplevel` fails (or returns an error such as sandboxed `safe.directory`), walk up from
      the current working directory looking for `dq-design.toml` before failing and asking for `--root`.
-3. **Zero-overhead read-only hint in `SKILL.md`.**
-   - Add a 2–3 line "Quick read-only queries" section directly in the `SKILL.md` discovery stub pointing straight to the
-     one-shot `ready` command, reserving `dq-design skill` for when the agent is actually editing design docs or needs
+4. **Compact `SKILL.md` stub with injected `DQ_DESIGN` command, read-only query hint, and "what's next" triggers.**
+   - Update the `SKILL.md` frontmatter `description` to include trigger phrases for "what's next" and similar variants
+     (e.g., "what's next", "what to work on next", "ready work") so agents activate the skill on status/next-step prompts.
+   - Remove the multi-step "Resolve the CLI for this repository" section from the installed `SKILL.md` stub and replace
+     it with a static `DQ_DESIGN` command definition injected by `dq-design skill install-stub` when run. `install-stub`
+     detects whether the target repository is the `dq-design` repository itself (e.g., `src/dq_design/` exists) or a
+     consuming repository and injects the appropriate command directly.
+   - Add a 2–3 line "Quick read-only queries" section directly in the `SKILL.md` discovery stub pointing straight to
+     `ready` (with `--ai`), reserving `dq-design skill` for when the agent is actually editing design docs or needs
      conventions.
 
 ## Questions to settle when accepted
 
-1. Should `dq-design ready` with no flags stay strictly "ready items only" (adding a `--summary` or `--overview` flag
-   for the combined view), or should default `ready` include compact counts plus waiting items and open changes when
-   `ready: 0`?
-2. Should `dq-design.toml` walk-up happen *after* `git rev-parse` fails, or *before* invoking `git` at all (which also
+1. Should `dq-design.toml` walk-up happen *after* `git rev-parse` fails, or *before* invoking `git` at all (which also
    saves spawning a `git` subprocess for read-only queries)?
+2. What exact top-level key name and structure should `ready --ai --json` use for the AI guidance/summary?

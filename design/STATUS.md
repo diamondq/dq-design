@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 6 | · | 17 | 1 | 2 | 13 | · | 3 | 40 | · | · | 96 | · | 1 | 9 | 60 | · | · | · | · | 100% |
+| **P: All of dq-design** |  | 6 | · | 17 | 1 | 2 | 13 | · | 3 | 40 | · | · | 96 | 1 | 1 | 9 | 60 | · | · | 1 | · | 98% |
 | &nbsp;&nbsp;Project-scoped |  | 4 | · | 7 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 23 | · | · | 1 | 10 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 17 | · | · | 1 | 8 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 4 | · | · | · | 2 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 4 | · | 2 | 1 | · | · | 4 | · | · | 24 | · | · | 5 | 21 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 4 | · | 2 | 1 | · | · | 4 | · | · | 24 | · | · | 5 | 21 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 3 | · | · | 7 | · | · | · | · | · | 27 | · | 1 | 1 | 16 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 3 | · | · | 2 | · | · | · | · | · | 11 | · | · | · | 7 | · | · | · | · | 100% |
+| **T: Tool** |  | · | · | 3 | · | · | 7 | · | · | · | · | · | 27 | 1 | 1 | 1 | 16 | · | · | 1 | · | 94% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 3 | · | · | 2 | · | · | · | · | · | 11 | 1 | · | · | 7 | · | · | 1 | · | 88% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 16 | · | 1 | 1 | 9 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -29,20 +29,30 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C11 Manual markers in examples](changes/2026/P-C11-manual-markers-in-examples.md) | open | CX |  | A covers block or stub marker quoted as an example in a manual page is not taken for the page's own, and another project's ids in it are not findings. |
 | [P-C14 Cite another project's items](changes/2026/P-C14-cite-another-projects-items.md) | open | project |  | A design can cite an item of another project in an explicit form, such as healthly-PS-D21, which the tool understands instead of silently skipping. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
-| [P-C25 Fast, low-token "what's next" query](changes/2026/P-C25-fast-low-token-whats-next.md) | open | project |  | Make answering "what's next to implement?" a single fast, low-token command by giving ready a one-shot overview (including open changes), falling back to dq-design.toml for root discovery, and exposing the query in the SKILL.md stub. |
+| [P-C25 Fast, low-token "what's next" query](changes/2026/P-C25-fast-low-token-whats-next.md) | open | project |  | Make answering "what's next?" a single fast, low-token command by making default ready a combined view (with explicit --ready and --ai guidance), falling back to dq-design.toml for root discovery, and compacting SKILL.md with static CLI injection and next-work triggers. |
 | [P-C26 Resilient git calls and explicit git failure reporting](changes/2026/P-C26-resilient-git-calls-and-failure-reporting.md) | open | project |  | Isolate dq-design's read-only git calls from unreadable global git config and stop silently treating git failures as an empty repository or skipping git-backed checks. |
 
 ## Blocked items
 
-Nothing is blocked.
+<details><summary>Command line (<code>TC-</code>): 1 blocked</summary>
+
+- `TC-I8` waits on `TC-D12` (proposed decision): Bundle companion skills (starting with dq-design-orca) in the package and install all bundled skill stubs via skill install-stub.
+
+</details>
 
 ## Waiting on a person
 
-Nothing is waiting on a person.
+<details><summary>Proposed decisions: Command line (<code>TC-</code>): 1</summary>
+
+- `TC-D12` (`design/tool/cli/design.md:63`) Extends `TC-D8`: bundle additional companion skills (starting with `dq-design-orca`, the Orca worktree orchestration workflow for implementing `dq-design` changes and ready items) as package data under `src/dq_design/skill/` (keeping repo copies under `skills/&lt;name&gt;/SKILL.md` and…
+
+</details>
 
 ## Decide next: what blocks the most implementation items
 
-Nothing blocked waits on a person.
+| Blocker | Kind | Blocks | Items | Defined at |
+|---|---|---:|---|---|
+| `TC-D12` | proposed decision | 1 | `TC-I8` | `design/tool/cli/design.md:63` |
 
 ## Build order
 
@@ -55,7 +65,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 3 | `MI` | `MC` | 8 / 8 |
 | 4 | `CR` | `MI` | 2 / 2 |
 | 5 | `CX` | `MC`, `MI` | 6 / 6 |
-| 6 | `OV` + `TC` + `TR` | `CX`, `MC`, `MI` | 37 / 37 |
+| 6 | `OV` + `TC` + `TR` | `CX`, `MC`, `MI` | 37 / 38 |
 
 ## Dependency view: completion by subsystem
 
@@ -63,8 +73,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 100%"]
-    TC["Command line<br/>100%"]
+  subgraph T["Tool · 94%"]
+    TC["Command line<br/>88%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
@@ -83,8 +93,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#abeba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#b5eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24
