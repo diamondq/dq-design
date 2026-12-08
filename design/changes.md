@@ -6,22 +6,24 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (5)
+### open (8)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
+| [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C11](changes/2026/P-C11-manual-markers-in-examples.md) | Manual markers in examples | CX | 2026-12-06 |  |  |
 | [P-C14](changes/2026/P-C14-cite-another-projects-items.md) | Cite another project's items | project | 2026-12-06 |  |  |
 | [P-C16](changes/2026/P-C16-approval-guard-follows-moved-files.md) | The approval guard follows moved files | CX | 2026-12-06 |  |  |
 | [P-C19](changes/2026/P-C19-ready-work-query.md) | A ready-work query over the design | project | 2026-12-07 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
+| [P-C23](changes/2026/P-C23-bundled-migration-guide.md) | Bundled migration guide | TC | 2026-12-08 |  |  |
+| [P-C24](changes/2026/P-C24-cli-version-output.md) | Surface the tool version on the CLI | TC | 2026-12-08 |  |  |
 
-### deferred (2)
+### deferred (1)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
-| [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 
 ### done (13)
 

@@ -6,29 +6,32 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **All of dq-design** |  | 5 (3) | · | 13 (6) | 2 (1) | 2 | 6 | · | 3 | 40 | · | · | 85 | · | 1 | 8 | 51 | · | · | · | · | 100% |
+| **All of dq-design** |  | 8 (3) | · | 13 (6) | 1 (1) | 2 | 6 | · | 3 | 40 | · | · | 85 | · | 1 | 8 | 51 | · | · | · | · | 100% |
 | **M: Model** |  | · | · | 2 | · | · | · | · | 2 | 23 | · | · | 21 | · | · | 1 | 9 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | · | · | 2 | 23 | · | · | 15 | · | · | 1 | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 6 | · | · | · | 2 | · | · | · | · | 100% |
-| **C: Checks** |  | 2 | · | · | 1 | · | 1 | · | 1 | 13 | · | · | 20 | · | · | 2 | 12 | · | · | · | · | 100% |
+| **C: Checks** |  | 3 | · | · | · | · | 1 | · | 1 | 13 | · | · | 20 | · | · | 2 | 12 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | 2 | · | · | · | · | · | · | · | 6 | · | · | 10 | · | · | · | 5 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | · | · | · | 1 | · | 1 | · | · | 7 | · | · | 6 | · | · | 2 | 5 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 1 | · | · | 7 | · | · | 6 | · | · | 2 | 5 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 4 | · | · | · | 2 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 4 | · | 2 | · | · | · | 4 | · | · | 20 | · | · | 4 | 17 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 4 | · | 2 | · | · | · | 4 | · | · | 20 | · | · | 4 | 17 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 1 | · | · | 5 | · | · | · | · | · | 24 | · | 1 | 1 | 13 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 1 | · | · | · | · | · | · | · | · | 8 | · | · | · | 4 | · | · | · | · | 100% |
+| **T: Tool** |  | 2 | · | 1 | · | · | 5 | · | · | · | · | · | 24 | · | 1 | 1 | 13 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 2 | · | 1 | · | · | · | · | · | · | · | · | 8 | · | · | · | 4 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 16 | · | 1 | 1 | 9 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
 
 | Change | Status | Scope | Spawned | Description |
 |---|---|---|---|---|
+| [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C11 Manual markers in examples](changes/2026/P-C11-manual-markers-in-examples.md) | open | CX |  | A covers block or stub marker quoted as an example in a manual page is not taken for the page's own, and another project's ids in it are not findings. |
 | [P-C14 Cite another project's items](changes/2026/P-C14-cite-another-projects-items.md) | open | project |  | A design can cite an item of another project in an explicit form, such as healthly-PS-D21, which the tool understands instead of silently skipping. |
 | [P-C16 The approval guard follows moved files](changes/2026/P-C16-approval-guard-follows-moved-files.md) | open | CX |  | A design file that is moved or renamed is compared with its HEAD copy under the old path, so a move alone makes no approval findings. |
 | [P-C19 A ready-work query over the design](changes/2026/P-C19-ready-work-query.md) | open | project |  | One read-only query answers what can be started now, what is blocked and why, and what waits on the user, from the model build already parses. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
+| [P-C23 Bundled migration guide](changes/2026/P-C23-bundled-migration-guide.md) | open | TC |  | Bundle a version-matched migration reference (dq-design skill --reference migrate.md) with an end-to-end conversion workflow and gotchas for adopting dq-design in an existing repo. |
+| [P-C24 Surface the tool version on the CLI](changes/2026/P-C24-cli-version-output.md) | open | TC |  | Add --version to the CLI and include a version header in --show-config (and optionally skill) so a shadowed global install is immediately obvious. |
 
 ## Blocked items
 
