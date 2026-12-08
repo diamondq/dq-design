@@ -2422,7 +2422,7 @@ class ReadyQueryTests(unittest.TestCase):
         _, repo = self._make_repo("dq-mi-d17-")
         # Ready list: PA-I2 (ready to start), PA-I5 (ready to start with stale PA-I1), PA-I3 & PA-I4 (ready to refine),
         # PA-I8 (in progress), PA-R1 (todo research). PA-I6 (unknown id) and PA-I7 (bare subsystem) must be blocked.
-        r = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--json", env=PKG_ENV)
+        r = sh(repo, PY, "-m", "dq_design", "ready", "--ready", "--root", repo, "--json", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         data = json.loads(r.stdout)
         by_id = {it["id"]: it for it in data["items"]}
@@ -2476,13 +2476,13 @@ class ReadyQueryTests(unittest.TestCase):
         # Filters: --layer, --subsystem, --kind, --status, --tracks.
         rf = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--kind", "research", "--ids", env=PKG_ENV)
         self.assertEqual(rf.stdout.splitlines(), ["PA-R1"])
-        rs = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--status", "in-progress", "--ids", env=PKG_ENV)
+        rs = sh(repo, PY, "-m", "dq_design", "ready", "--ready", "--root", repo, "--status", "in-progress", "--ids", env=PKG_ENV)
         self.assertEqual(rs.stdout.splitlines(), ["PA-I8"])
         rt = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--tracks", "--json", env=PKG_ENV)
         self.assertIn("PA", json.loads(rt.stdout)["tracks"])
 
         # --target on a change computes Spawned: done/total progress and next_ready.
-        rc = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--target", "P-C1", "--json", env=PKG_ENV)
+        rc = sh(repo, PY, "-m", "dq_design", "ready", "--ready", "--root", repo, "--target", "P-C1", "--json", env=PKG_ENV)
         self.assertEqual(rc.returncode, 0, rc.stderr)
         cdata = json.loads(rc.stdout)
         self.assertEqual(cdata["target"]["done"], 1)
@@ -2534,8 +2534,8 @@ class ReadyQueryTests(unittest.TestCase):
         ver = package_version()
         _, repo = self._make_repo("dq-ov-d29-")
 
-        # Default text output: versioned count header + one line per item.
-        r = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, env=PKG_ENV)
+        # Ready-only text output (--ready): versioned count header + one line per item.
+        r = sh(repo, PY, "-m", "dq_design", "ready", "--ready", "--root", repo, env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         lines = r.stdout.splitlines()
         self.assertTrue(lines[0].startswith("dq-design %s · ready: 6 — PA 6" % ver), lines[0])
@@ -2543,7 +2543,7 @@ class ReadyQueryTests(unittest.TestCase):
         self.assertIn("wave 0, unblocks 2", lines[1])
 
         # --explain, --order, --tracks, --next, --ids, --field, --limit.
-        rexp = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--explain", "--limit", "1", env=PKG_ENV)
+        rexp = sh(repo, PY, "-m", "dq_design", "ready", "--ready", "--root", repo, "--explain", "--limit", "1", env=PKG_ENV)
         self.assertEqual(rexp.returncode, 0, rexp.stderr)
         self.assertIn("transitive_unblocks=2, chain_length=2", rexp.stdout)
         self.assertIn("unblocks: PB-I1, SC-I1", rexp.stdout)
@@ -2560,15 +2560,15 @@ class ReadyQueryTests(unittest.TestCase):
         self.assertEqual(len(rnxt.stdout.splitlines()), 2)
         self.assertIn("PA-I2", rnxt.stdout)
 
-        rids = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--ids", "--limit", "2", env=PKG_ENV)
+        rids = sh(repo, PY, "-m", "dq_design", "ready", "--ready", "--root", repo, "--ids", "--limit", "2", env=PKG_ENV)
         self.assertEqual(len(rids.stdout.splitlines()), 2)
         self.assertEqual(rids.stdout.splitlines()[0], "PA-I2")
 
-        rfld = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--field", "stage", "--limit", "1", env=PKG_ENV)
+        rfld = sh(repo, PY, "-m", "dq_design", "ready", "--ready", "--root", repo, "--field", "stage", "--limit", "1", env=PKG_ENV)
         self.assertEqual(rfld.stdout.strip(), "ready to start")
 
         # --json: starts with format=1 and version, carries counts, checkout and structured items.
-        rjs = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--json", env=PKG_ENV)
+        rjs = sh(repo, PY, "-m", "dq_design", "ready", "--ready", "--root", repo, "--json", env=PKG_ENV)
         data = json.loads(rjs.stdout)
         self.assertEqual(list(data)[:2], ["format", "version"])
         self.assertEqual(data["format"], 1)
@@ -2664,6 +2664,58 @@ class ReadyQueryTests(unittest.TestCase):
         rsk = sh(repo, PY, "-m", "dq_design", "skill", "--root", repo, env=PKG_ENV)
         self.assertEqual(rsk.returncode, 0, rsk.stderr)
         self.assertIn("dq-design ready", rsk.stdout)
+
+    def test_tc_d16_ready_combined_default_explicit_ready_and_ai_flag(self):
+        _, repo = self._make_repo("dq-tc-d16-")
+        write(
+            os.path.join(repo, "design", "changes", "2026", "P-C9-open-idea.md"),
+            "# P-C9 Open idea\n\n"
+            "Summary: P-C9 Status: open Scope: PA Desc: Candidate change.\n\n"
+            "- *Created:* 2026-12-08\n"
+            "- *Spawned:*\n"
+            "- *Outcome:*\n",
+        )
+
+        # Default `ready` with no mode flag runs the combined view.
+        r = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("Ready (", r.stdout)
+        self.assertIn("Blocked (", r.stdout)
+        self.assertIn("Waiting on a person (", r.stdout)
+        self.assertIn("Open changes (1):", r.stdout)
+        self.assertIn("P-C9  [PA]  Open idea", r.stdout)
+
+        # Explicit `--ready` shows only ready items (no Blocked/Waiting/Open changes sections).
+        rr = sh(repo, PY, "-m", "dq_design", "ready", "--ready", "--root", repo, env=PKG_ENV)
+        self.assertEqual(rr.returncode, 0, rr.stderr)
+        self.assertNotIn("Blocked (", rr.stdout)
+        self.assertNotIn("Open changes (", rr.stdout)
+
+        # `--ready` is mutually exclusive with other mode flags.
+        self.assertEqual(
+            sh(repo, PY, "-m", "dq_design", "ready", "--ready", "--blocked", "--root", repo, env=PKG_ENV).returncode, 2
+        )
+
+        # `--ai` adds AI guidance in text and under top-level "ai" in JSON.
+        rai = sh(repo, PY, "-m", "dq_design", "ready", "--ai", "--root", repo, env=PKG_ENV)
+        self.assertEqual(rai.returncode, 0, rai.stderr)
+        self.assertIn("AI guidance [work-available]:", rai.stdout)
+        self.assertIn("  next: ", rai.stdout)
+
+        rjs = sh(repo, PY, "-m", "dq_design", "ready", "--ai", "--json", "--root", repo, env=PKG_ENV)
+        self.assertEqual(rjs.returncode, 0, rjs.stderr)
+        data = json.loads(rjs.stdout)
+        self.assertEqual(data["mode"], "combined")
+        self.assertIn("sections", data)
+        self.assertIn("ai", data)
+        self.assertEqual(data["ai"]["state"], "work-available")
+        self.assertTrue(data["ai"]["next_steps"])
+
+        # Bundled skill guide documents `ready --ai` and `--ready`.
+        rsk = sh(repo, PY, "-m", "dq_design", "skill", "--root", repo, env=PKG_ENV)
+        self.assertEqual(rsk.returncode, 0, rsk.stderr)
+        self.assertIn("dq-design ready --ai", rsk.stdout)
+        self.assertIn("dq-design ready --ready", rsk.stdout)
 
 
 class GitResilienceTests(unittest.TestCase):

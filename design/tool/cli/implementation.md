@@ -177,7 +177,7 @@ Summary: TC-I11 Status: done Blocked By: Desc: Resolve default --root by walking
 
 ### TC-I12 Combined default ready, --ready filter, and --ai CLI flag
 
-Summary: TC-I12 Status: todo Blocked By: Desc: Make `dq-design ready` default to the combined view, add explicit `--ready` and `--ai` flags, and update the bundled skill guide.
+Summary: TC-I12 Status: done Blocked By: Desc: Make `dq-design ready` default to the combined view, add explicit `--ready` and `--ai` flags, and update the bundled skill guide.
 
 - *Covers:* `TC-D16`
 - *Deliverables:*
@@ -187,11 +187,11 @@ Summary: TC-I12 Status: todo Blocked By: Desc: Make `dq-design ready` default to
 - *Done when:*
   - `dq-design ready` with no mode flag runs the combined view, `--ready` selects ready-only items (mutually exclusive with other mode flags), `--ai` passes through to text and JSON renderers, `guide.md` documents the updated flags, and unit tests pass
 - *Depends on items:* `TC-I6`, `OV-I22`
-- *Evidence:* pending
+- *Evidence:* `src/dq_design/cli.py`, `src/dq_design/skill/guide.md`, `tests/test_checks.py` (`test_tc_d16_ready_combined_default_explicit_ready_and_ai_flag`), `docs/conventions.md`
 
 ### TC-I13 Compact SKILL.md stub with static CLI injection and next-work triggers
 
-Summary: TC-I13 Status: blocked Blocked By: TC-I12 Desc: Update SKILL.md with "what's next" triggers and a quick read-only query hint, and inject a static DQ_DESIGN command in `skill install-stub`.
+Summary: TC-I13 Status: todo Blocked By: Desc: Update SKILL.md with "what's next" triggers and a quick read-only query hint, and inject a static DQ_DESIGN command in `skill install-stub`.
 
 - *Covers:* `TC-D17`
 - *Deliverables:*
