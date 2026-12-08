@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | 1 | 18 | 1 | 2 | 18 | · | 3 | 40 | · | · | 105 | · | 1 | 9 | 64 | · | 2 | 3 | · | 93% |
+| **P: All of dq-design** |  | 4 | 1 | 18 | 1 | 2 | 18 | · | 3 | 40 | · | · | 105 | · | 1 | 9 | 65 | · | 2 | 2 | · | 94% |
 | &nbsp;&nbsp;Project-scoped |  | 2 | 1 | 8 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 23 | · | · | 1 | 10 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 17 | · | · | 1 | 8 | · | · | · | · | 100% |
@@ -15,10 +15,10 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | 1 | · | 1 | · | · | 3 | · | · | 6 | · | · | 13 | · | · | · | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 7 | · | · | 7 | · | · | 2 | 6 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 4 | · | · | · | 2 | · | · | · | · | 100% |
-| **O: Output** |  | · | · | 4 | · | 2 | 2 | · | · | 4 | · | · | 25 | · | · | 5 | 21 | · | 1 | · | · | 95% |
-| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 4 | · | 2 | 2 | · | · | 4 | · | · | 25 | · | · | 5 | 21 | · | 1 | · | · | 95% |
-| **T: Tool** |  | · | · | 3 | · | · | 9 | · | · | · | · | · | 33 | · | 1 | 1 | 18 | · | 1 | 3 | · | 82% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 3 | · | · | 4 | · | · | · | · | · | 17 | · | · | · | 9 | · | 1 | 3 | · | 69% |
+| **O: Output** |  | · | · | 4 | · | 2 | 2 | · | · | 4 | · | · | 25 | · | · | 5 | 22 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 4 | · | 2 | 2 | · | · | 4 | · | · | 25 | · | · | 5 | 22 | · | · | · | · | 100% |
+| **T: Tool** |  | · | · | 3 | · | · | 9 | · | · | · | · | · | 33 | · | 1 | 1 | 18 | · | 2 | 2 | · | 82% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 3 | · | · | 4 | · | · | · | · | · | 17 | · | · | · | 9 | · | 2 | 2 | · | 69% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 16 | · | 1 | 1 | 9 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -33,11 +33,10 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 ## Blocked items
 
-<details><summary>Command line (<code>TC-</code>): 3 blocked</summary>
+<details><summary>Command line (<code>TC-</code>): 2 blocked</summary>
 
 - `TC-I9` waits on `TC-I8` (item (todo)): Stamp installed skill stubs with a version marker and report when installed repo stubs are out of date.
-- `TC-I12` waits on `OV-I22` (item (todo)): Make `dq-design ready` default to the combined view, add explicit `--ready` and `--ai` flags, and update the bundled skill guide.
-- `TC-I13` waits on `TC-I12` (item (blocked)): Update SKILL.md with "what's next" triggers and a quick read-only query hint, and inject a static DQ_DESIGN command in `skill install-stub`.
+- `TC-I13` waits on `TC-I12` (item (todo)): Update SKILL.md with "what's next" triggers and a quick read-only query hint, and inject a static DQ_DESIGN command in `skill install-stub`.
 
 </details>
 
@@ -53,8 +52,7 @@ Nothing blocked waits on a person.
 
 | Blocker | Kind | Blocks | Items | Defined at |
 |---|---|---:|---|---|
-| `OV-I22` | item (todo) | 1 | `TC-I12` |  |
-| `TC-I12` | item (blocked) | 1 | `TC-I13` |  |
+| `TC-I12` | item (todo) | 1 | `TC-I13` |  |
 | `TC-I8` | item (todo) | 1 | `TC-I9` |  |
 
 ## Build order
@@ -66,7 +64,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 1 | `MC` | nothing | 2 / 2 |
 | 2 | `MI` | `MC` | 8 / 8 |
 | 3 | `CR` | `MI` | 2 / 2 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `MC`, `MI` | 46 / 51 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `MC`, `MI` | 47 / 51 |
 | 5 | `CS` | `MC`, `TC` | 6 / 6 |
 
 ## Dependency view: completion by subsystem
@@ -79,8 +77,8 @@ flowchart TB
     TC["Command line<br/>69%"]
     TR["Packaging and release<br/>100%"]
   end
-  subgraph O["Output · 95%"]
-    OV["Overview<br/>95%"]
+  subgraph O["Output · 100%"]
+    OV["Overview<br/>100%"]
   end
   subgraph C["Checks · 100%"]
     CX["Cross-file checks<br/>100%"]
@@ -98,8 +96,8 @@ flowchart TB
   style T fill:#bdeba2,stroke:#57606a,color:#1b1f24
   style TC fill:#cfeba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style O fill:#a9eba2,stroke:#57606a,color:#1b1f24
-  style OV fill:#a9eba2,stroke:#57606a,color:#1b1f24
+  style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style C fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CX fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24

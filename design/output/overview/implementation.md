@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-08)
+*Status:* done  (as of 2026-12-08)
 
 ## Reading list
 
@@ -340,7 +340,7 @@ Summary: OV-I21 Status: done Blocked By: Desc: Render ready, blocked and waiting
 
 ### OV-I22 Combined default ready view and --ai guidance output
 
-Summary: OV-I22 Status: todo Blocked By: Desc: Render the combined default ready view (ready, blocked, waiting, and open changes) and the --ai guidance header/summary in text and JSON.
+Summary: OV-I22 Status: done Blocked By: Desc: Render the combined default ready view (ready, blocked, waiting, and open changes) and the --ai guidance header/summary in text and JSON.
 
 - *Covers:* `OV-D30`
 - *Deliverables:*
@@ -352,7 +352,7 @@ Summary: OV-I22 Status: todo Blocked By: Desc: Render the combined default ready
     object; `--ready` renders ready-only output; `--ai` adds the guidance header and next-step summary in text and under
     the top-level JSON key settled by `OV-Q2`; and unit tests pass
 - *Depends on items:* `OV-I21`
-- *Evidence:* pending
+- *Evidence:* `src/dq_design/model/ready.py`, `src/dq_design/output/ready.py`, `tests/test_checks.py` (`test_ov_d30_combined_view_open_changes_and_ai_guidance`), `docs/conventions.md`
 
 ## Coverage
 

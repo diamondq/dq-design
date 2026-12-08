@@ -2576,6 +2576,77 @@ class ReadyQueryTests(unittest.TestCase):
         for key in ("id", "kind", "status", "stage", "title", "reason", "blockers", "wave", "score", "unblocks", "where"):
             self.assertIn(key, data["items"][0])
 
+    def test_ov_d30_combined_view_open_changes_and_ai_guidance(self):
+        from dq_design import config, package_version
+        from dq_design.grammar import Grammar
+        from dq_design.model import build as build_model
+        from dq_design.model import ready as ready_model
+        from dq_design.output import ready as ready_out
+
+        ver = package_version()
+        _, repo = self._make_repo("dq-ov-d30-")
+        # Add an open change so all four buckets are non-empty.
+        write(
+            os.path.join(repo, "design", "changes", "2026", "P-C9-candidate-idea.md"),
+            "# P-C9 Candidate idea\n\n"
+            "Summary: P-C9 Status: open Scope: project Desc: Try a new query mode.\n\n"
+            "- *Created:* 2026-12-08\n"
+            "- *Spawned:*\n"
+            "- *Outcome:*\n",
+        )
+        cfg = config.load(repo, None)
+        grammar = Grammar(cfg, repo)
+        model = build_model.build(grammar)
+
+        res = ready_model.query(model, grammar, mode="combined")
+        self.assertEqual(res["mode"], "combined")
+        self.assertEqual(res["counts"]["open_changes"], 1)
+        self.assertEqual([r["id"] for r in res["sections"]["open_changes"]], ["P-C9"])
+
+        txt = ready_out.render_text(res)
+        first = txt.splitlines()[0]
+        self.assertIn("dq-design %s · ready: " % ver, first)
+        self.assertIn("blocked: ", first)
+        self.assertIn("waiting: ", first)
+        self.assertIn("open changes: 1", first)
+        self.assertIn("Ready (", txt)
+        self.assertIn("Blocked (", txt)
+        self.assertIn("Waiting on a person (", txt)
+        self.assertIn("Open changes (1):", txt)
+        self.assertIn("P-C9  [project]  Candidate idea", txt)
+
+        # --ai text output includes guidance header and next steps.
+        txt_ai = ready_out.render_text(res, ai=True)
+        self.assertIn("AI guidance [work-available]:", txt_ai)
+        self.assertIn("  next: ", txt_ai)
+
+        # --ai --json attaches structured guidance under top-level "ai" key while keeping format=1.
+        js_ai = json.loads(ready_out.render_json(res, ai=True))
+        self.assertEqual(js_ai["format"], 1)
+        self.assertEqual(js_ai["version"], ver)
+        self.assertIn("sections", js_ai)
+        self.assertEqual([r["id"] for r in js_ai["sections"]["open_changes"]], ["P-C9"])
+        self.assertIn("ai", js_ai)
+        self.assertEqual(list(js_ai["ai"].keys()), ["state", "summary", "next_steps"])
+        self.assertEqual(js_ai["ai"]["state"], "work-available")
+        self.assertTrue(js_ai["ai"]["next_steps"])
+
+        # Empty implementation queue with only open changes reports state="open-changes".
+        empty_res = {
+            "mode": "combined",
+            "counts": {
+                "total": 1, "by_subsystem": {}, "ready": 0, "ready_to_start": 0,
+                "ready_to_refine": 0, "in_progress": 0, "blocked": 0, "waiting": 0, "open_changes": 1,
+            },
+            "checkout": {"worktree": repo, "branch": "main"},
+            "items": res["sections"]["open_changes"],
+            "sections": {"ready": [], "blocked": [], "waiting": [], "open_changes": res["sections"]["open_changes"]},
+            "subs": {},
+        }
+        g_open = ready_out.build_ai_guidance(empty_res)
+        self.assertEqual(g_open["state"], "open-changes")
+        self.assertIn("open change", g_open["summary"])
+
     def test_tc_d10_ready_cli_command_read_only_and_skill_guide(self):
         _, repo = self._make_repo("dq-tc-d10-")
         before = set(os.listdir(repo))

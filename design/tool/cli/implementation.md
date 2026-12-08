@@ -177,7 +177,7 @@ Summary: TC-I11 Status: done Blocked By: Desc: Resolve default --root by walking
 
 ### TC-I12 Combined default ready, --ready filter, and --ai CLI flag
 
-Summary: TC-I12 Status: blocked Blocked By: OV-I22 Desc: Make `dq-design ready` default to the combined view, add explicit `--ready` and `--ai` flags, and update the bundled skill guide.
+Summary: TC-I12 Status: todo Blocked By: Desc: Make `dq-design ready` default to the combined view, add explicit `--ready` and `--ai` flags, and update the bundled skill guide.
 
 - *Covers:* `TC-D16`
 - *Deliverables:*

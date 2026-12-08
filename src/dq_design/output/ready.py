@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Output renderers for the ready-work query (OV-D29, TC-D9)."""
+"""Output renderers for the ready-work query (OV-D29, OV-D30, TC-D9)."""
 import json
 from collections import OrderedDict
 
@@ -29,6 +29,15 @@ VALID_FIELDS = (
 def _header_line(result, version):
     mode = result["mode"]
     counts = result["counts"]
+    if mode == "combined":
+        # OV-D30: versioned summary header across all four buckets.
+        return "dq-design %s · ready: %d, blocked: %d, waiting: %d, open changes: %d" % (
+            version,
+            counts.get("ready", 0),
+            counts.get("blocked", 0),
+            counts.get("waiting", 0),
+            counts.get("open_changes", 0),
+        )
     n = counts["total"]
     by_sub = counts["by_subsystem"]
     if mode == "next":
@@ -40,6 +49,112 @@ def _header_line(result, version):
         return "dq-design %s · %s: 0" % (version, label)
     facets = ", ".join("%s %d" % kv for kv in by_sub.items())
     return "dq-design %s · %s: %d — %s" % (version, label, n, facets)
+
+
+def _format_open_change(rec):
+    """One-line format for an open change in the combined view: id, scope, title (OV-D30)."""
+    scope = rec.get("scope") or "project"
+    return "%s  [%s]  %s" % (rec["id"], scope, rec["title"])
+
+
+def build_ai_guidance(result):
+    """Build structured AI guidance/summary for `ready --ai` (OV-D30)."""
+    counts = result["counts"]
+    ready_n = counts.get("ready", 0)
+    start_n = counts.get("ready_to_start", 0)
+    refine_n = counts.get("ready_to_refine", 0)
+    prog_n = counts.get("in_progress", 0)
+    blocked_n = counts.get("blocked", 0)
+    waiting_n = counts.get("waiting", 0)
+    open_c_n = counts.get("open_changes", 0)
+
+    ready_pool = result["sections"]["ready"] if "sections" in result else (
+        result["items"] if result["mode"] in ("ready", "next", "tracks", "order") else []
+    )
+    top_start = next((r["id"] for r in ready_pool if r.get("stage") == "ready to start"), None)
+
+    next_steps = []
+    if prog_n > 0 and start_n > 0:
+        state = "work-available"
+        summary = (
+            "%d item(s) are in progress and %d are ready to start "
+            "(%d blocked, %d waiting on a person, %d open change(s))."
+            % (prog_n, start_n, blocked_n, waiting_n, open_c_n)
+        )
+        next_steps.append("Finish in-progress work or start %s." % (top_start or "the top ready-to-start item"))
+    elif start_n > 0:
+        state = "ready-to-start"
+        summary = (
+            "%d item(s) are ready to start "
+            "(%d blocked, %d waiting on a person, %d open change(s))."
+            % (start_n, blocked_n, waiting_n, open_c_n)
+        )
+        if top_start:
+            next_steps.append("Start %s (highest-ranked ready-to-start item) or run `dq-design ready --next`." % top_start)
+        else:
+            next_steps.append("Start the highest-ranked ready-to-start item (`dq-design ready --next`).")
+    elif prog_n > 0:
+        state = "in-progress"
+        summary = (
+            "%d item(s) are in progress with none ready to start "
+            "(%d blocked, %d waiting on a person, %d open change(s))."
+            % (prog_n, blocked_n, waiting_n, open_c_n)
+        )
+        next_steps.append("Continue or finish the in-progress item(s).")
+    elif refine_n > 0:
+        state = "needs-refinement"
+        summary = (
+            "%d item(s) are ready to refine and none are ready to start "
+            "(%d blocked, %d waiting on a person, %d open change(s))."
+            % (refine_n, blocked_n, waiting_n, open_c_n)
+        )
+        next_steps.append("Refine ready-to-refine items (add Covers: or get proposed decisions approved) before coding.")
+    elif waiting_n > 0:
+        state = "waiting-on-person"
+        summary = (
+            "No implementation items are ready (ready: 0); %d item(s) are waiting on a person "
+            "(%d blocked, %d open change(s))."
+            % (waiting_n, blocked_n, open_c_n)
+        )
+        next_steps.append("Ask the user to approve proposed decisions, answer open questions, or close finished changes.")
+    elif open_c_n > 0:
+        state = "open-changes"
+        summary = (
+            "The implementation queue is empty (ready: 0, blocked: %d, waiting: 0), "
+            "with %d open change(s) available to triage."
+            % (blocked_n, open_c_n)
+        )
+        next_steps.append("Present the open changes to the user and accept one to spawn decisions and items.")
+    elif blocked_n > 0:
+        state = "blocked"
+        summary = "No items are ready or waiting on a person, but %d item(s) remain blocked." % blocked_n
+        next_steps.append("Inspect blocked items with `dq-design ready --blocked --explain` to resolve their blockers.")
+    else:
+        state = "all-clear"
+        summary = "All implementation items are finished, nothing is waiting on a person, and there are no open changes."
+        next_steps.append("Ask the user what new change or feature to record next.")
+
+    if waiting_n > 0 and state not in ("waiting-on-person",):
+        next_steps.append("Surface %d waiting item(s) to the user for approval, answers, or closure." % waiting_n)
+    if open_c_n > 0 and ready_n == 0 and state not in ("open-changes",):
+        next_steps.append("Review %d open change(s) with the user if they want to queue new work." % open_c_n)
+
+    return OrderedDict([
+        ("state", state),
+        ("summary", summary),
+        ("next_steps", next_steps),
+    ])
+
+
+def _ai_lines(result):
+    """Format AI guidance lines for text output (OV-D30)."""
+    g = build_ai_guidance(result)
+    lines = [
+        "AI guidance [%s]: %s" % (g["state"], g["summary"]),
+    ]
+    for step in g["next_steps"]:
+        lines.append("  next: %s" % step)
+    return lines
 
 
 def _format_one_line(rec):
@@ -138,6 +253,8 @@ def _serialize_item(rec):
         ("unblocks", rec.get("unblocks", [])),
         ("where", rec.get("where")),
     ])
+    if rec.get("scope"):
+        out["scope"] = rec["scope"]
     if rec.get("action"):
         out["action"] = rec["action"]
     if rec.get("refine_reasons"):
@@ -147,8 +264,8 @@ def _serialize_item(rec):
     return out
 
 
-def render_json(result, version=None):
-    """Render the dedicated versioned query JSON shape (OV-D29, TC-D9)."""
+def render_json(result, ai=False, version=None):
+    """Render the dedicated versioned query JSON shape (OV-D29, OV-D30, TC-D9)."""
     version = version or package_version()
     payload = OrderedDict([
         ("format", QUERY_JSON_FORMAT),
@@ -158,6 +275,12 @@ def render_json(result, version=None):
         ("checkout", result["checkout"]),
         ("items", [_serialize_item(r) for r in result["items"]]),
     ])
+    if "sections" in result:
+        payload["sections"] = OrderedDict(
+            (name, [_serialize_item(r) for r in rs]) for name, rs in result["sections"].items()
+        )
+    if ai:
+        payload["ai"] = build_ai_guidance(result)
     if "target" in result:
         payload["target"] = result["target"]
     if "waves" in result:
@@ -193,12 +316,32 @@ def render_field(result, field_name):
     return ("\n".join(lines) + "\n") if lines else ""
 
 
-def render_text(result, explain=False, version=None):
-    """Render human-readable text output: default one-line, --explain, --order, or --tracks (OV-D29)."""
+def render_text(result, explain=False, ai=False, version=None):
+    """Render human-readable text output: combined, one-line, --explain, --order, or --tracks (OV-D29, OV-D30)."""
     version = version or package_version()
     lines = _preamble_lines(result, version)
+    if ai:
+        lines.extend(_ai_lines(result))
     mode = result["mode"]
-    if mode == "order" and "waves" in result:
+    if mode == "combined" and "sections" in result:
+        section_defs = (
+            ("ready", "Ready"),
+            ("blocked", "Blocked"),
+            ("waiting", "Waiting on a person"),
+            ("open_changes", "Open changes"),
+        )
+        for key, heading in section_defs:
+            items = result["sections"].get(key) or []
+            if not items:
+                continue
+            lines.append("")
+            lines.append("%s (%d):" % (heading, len(items)))
+            for r in items:
+                if key == "open_changes" and not explain:
+                    lines.append("  " + _format_open_change(r))
+                else:
+                    lines.append("  " + (_format_explain(r).replace("\n", "\n  ") if explain else _format_one_line(r)))
+    elif mode == "order" and "waves" in result:
         for w, items in result["waves"].items():
             label = "Wave %d (ready):" % w if w == 0 else "Wave %d:" % w
             lines.append("")
