@@ -7,6 +7,17 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **Fast, low-token "what's next" query (`dq-design ready`), root-discovery fallback, and compact skill stub**
+  (`TC-D15`, `TC-D16`, `TC-D17`, `OV-D30`, `P-C25`). Calling `dq-design ready` with no mode flag now prints a combined
+  overview covering ready items, blocked items, waiting items, and `open` changes (`id`, `scope`, `title`), with an
+  explicit `--ready` flag for the previous ready-only view. Added `--ai` to `ready` to include a concise state summary
+  and next-step guidance in text output and under a top-level `"ai"` key (`state`, `summary`, `next_steps`) in `--json`
+  (keeping `format: 1`). Default `--root` discovery (including in `skill`) now falls back to walking up from the current
+  working directory for `dq-design.toml` when `git rev-parse --show-toplevel` fails. Compacted the `SKILL.md` stub
+  installed by `dq-design skill install-stub` with "what's next" trigger phrases, a quick read-only query hint pointing
+  to `ready --ai`, and a statically injected `DQ_DESIGN` command (detecting the `dq-design` repo itself vs. a consuming
+  repository). No finding kind or subject changed.
+
 - **Ignore manual markers quoted in Markdown code and skip non-project prefixes in covers blocks** (`CX-D14`, `P-C11`).
   `manual_checks` now strips Markdown fenced code blocks (backtick or tilde fences of 3+ characters) and inline code
   spans before searching a manual page for its `<!-- covers: ... -->` block or `[manual] stub_marker`, so examples in
