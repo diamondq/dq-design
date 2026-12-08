@@ -2,11 +2,11 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-08)
+*Status:* in progress  (as of 2026-12-08)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D11`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D13`.
 
 ## Seams
 
@@ -119,6 +119,34 @@ Summary: TC-I7 Status: done Blocked By: Desc: Add src/dq_design/skill/references
 - *Depends on items:* `TC-I4`
 - *Evidence:* `tests/test_checks.py` (`test_tc_d11_bundled_migration_reference` and all 7 `SkillTests` pass)
 
+### TC-I8 Bundle companion skills and install all stubs
+
+Summary: TC-I8 Status: blocked Blocked By: TC-D12 Desc: Bundle companion skills (starting with dq-design-orca) in the package and install all bundled skill stubs via skill install-stub.
+
+- *Covers:* `TC-D12`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py`, `src/dq_design/skill/__init__.py`, `src/dq_design/skill/`, `skills/dq-design-orca/SKILL.md`, `.agents/skills/dq-design-orca/SKILL.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d12_*`)
+  - Manual: `none: README.md`
+- *Done when:*
+  - `dq-design skill install-stub --target <dir>` installs both `dq-design/SKILL.md` and `dq-design-orca/SKILL.md` without overwriting existing files unless `--force` is given, package data matches the repo copies, and unit tests pass
+- *Depends on items:* `TC-I4`
+- *Evidence:* pending
+
+### TC-I9 Skill stub version stamping and staleness check
+
+Summary: TC-I9 Status: blocked Blocked By: TC-D13 Desc: Stamp installed skill stubs with a version marker and report when installed repo stubs are out of date.
+
+- *Covers:* `TC-D13`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py`, `src/dq_design/skill/__init__.py`, `src/dq_design/skill/`
+  - Unit tests: `tests/test_checks.py` (`tc_d13_*`)
+  - Manual: `none: README.md`
+- *Done when:*
+  - Installed skill stubs carry a version marker, running `dq-design` against a repo with a missing or out-of-date stub prints an update message naming `dq-design skill install-stub --force`, up-to-date or absent stubs stay silent, and unit tests pass
+- *Depends on items:* `TC-I4`, `TC-I5`, `TC-I8`
+- *Evidence:* pending
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -134,3 +162,5 @@ Summary: TC-I7 Status: done Blocked By: Desc: Add src/dq_design/skill/references
 | `TC-D9` | `TC-I5` | `tc_d9_*` |
 | `TC-D10` | `TC-I6` | `tc_d10_*` |
 | `TC-D11` | `TC-I7` | `tc_d11_*` |
+| `TC-D12` | `TC-I8` | `tc_d12_*` |
+| `TC-D13` | `TC-I9` | `tc_d13_*` |
