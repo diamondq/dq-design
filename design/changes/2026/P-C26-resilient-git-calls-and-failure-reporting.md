@@ -1,10 +1,10 @@
 # P-C26 Resilient git calls and explicit git failure reporting
 
-Summary: P-C26 Status: accepted Scope: project Desc: Isolate dq-design's read-only git calls from unreadable global git config and stop silently treating git failures as an empty repository or skipping git-backed checks.
+Summary: P-C26 Status: done Scope: project Desc: Isolate dq-design's read-only git calls from unreadable global git config and stop silently treating git failures as an empty repository or skipping git-backed checks.
 
 - *Created:* 2026-12-08
 - *Spawned:* `TC-Q3`, `TC-D14`, `TC-I10`, `CX-Q3`, `CX-D13`, `CX-I7`, `CS-Q2`, `CS-D9`, `CS-I6`
-- *Outcome:*
+- *Outcome:* Read-only git calls retry once isolated from global/system git config (`TC-D14`, `TC-I10`), `default_root()` surfaces git `stderr` on failure (`TC-D14`, `TC-I10`), the approval guard fails closed with ephemeral `approval-git-error` including git `stderr` when `.git` exists and git fails (`CX-D13`, `CX-I7`), and `source.repo_files()` falls back to `os.walk` (skipping `.git` and `[source] skip_dirs`) on `git ls-files` failure (`CS-D9`, `CS-I6`).
 
 Raised on 2026-12-08 after running `dq-design check --strict` inside a sandboxed environment where `git` failed with
 `fatal: unable to access 'C:/Users/me/.gitconfig-dqgithub': Permission denied`. Because `git.run_git()` swallows

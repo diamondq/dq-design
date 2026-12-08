@@ -16,19 +16,13 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C25](changes/2026/P-C25-fast-low-token-whats-next.md) | Fast, low-token "what's next" query | project | 2026-12-08 |  |  |
 
-### accepted (1)
-
-| Change | Title | Scope | Created | Source | Spawned |
-|---|---|---|---|---|---|
-| [P-C26](changes/2026/P-C26-resilient-git-calls-and-failure-reporting.md) | Resilient git calls and explicit git failure reporting | project | 2026-12-08 |  | `TC-Q3`, `TC-D14`, `TC-I10`, `CX-Q3`, `CX-D13`, `CX-I7`, `CS-Q2`, `CS-D9`, `CS-I6` |
-
 ### deferred (1)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (17)
+### done (18)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -49,6 +43,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C22](changes/2026/P-C22-name-research-findings-after-their-item.md) | Name research findings after their item | MI | 2026-12-07 |  | `MI-D13`, `MI-D14`, `MI-I5` |
 | [P-C23](changes/2026/P-C23-bundled-migration-guide.md) | Bundled migration guide | TC | 2026-12-08 |  | `TC-D11`, `TC-I7` |
 | [P-C24](changes/2026/P-C24-cli-version-output.md) | Surface the tool version on the CLI | TC | 2026-12-08 |  | `TC-D9`, `TC-I5` |
+| [P-C26](changes/2026/P-C26-resilient-git-calls-and-failure-reporting.md) | Resilient git calls and explicit git failure reporting | project | 2026-12-08 |  | `TC-Q3`, `TC-D14`, `TC-I10`, `CX-Q3`, `CX-D13`, `CX-I7`, `CS-Q2`, `CS-D9`, `CS-I6` |
 
 ### rejected (2)
 

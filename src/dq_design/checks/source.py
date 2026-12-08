@@ -153,16 +153,26 @@ def manual_checks(items, grammar):
 
 # ------------------------------------------------------------------------------------- paths of done items
 
-def repo_files(repo):
+def repo_files(repo, skip_dirs=()):
     """Every file and folder of the repository that a doc can point at (tracked, or untracked and not ignored), as paths
-    relative to the repo with '/'."""
+    relative to the repo with '/'. When `git ls-files` fails (`None`), falls back to walking the repository filesystem
+    (skipping `.git` and `skip_dirs`) instead of treating the repository as empty (CS-D9)."""
     listed = git.run_git(repo, "ls-files", "--cached", "--others", "--exclude-standard")
     out = set()
-    for f in (listed or "").split("\n"):
-        if not f.strip() or not os.path.exists(os.path.join(repo, f)):
-            continue
-        parts = f.split("/")
-        out.update("/".join(parts[:i]) for i in range(1, len(parts) + 1))  # the file and every folder above it
+    if listed is not None:
+        for f in listed.split("\n"):
+            if not f.strip() or not os.path.exists(os.path.join(repo, f)):
+                continue
+            parts = f.split("/")
+            out.update("/".join(parts[:i]) for i in range(1, len(parts) + 1))  # the file and every folder above it
+        return out
+    skip = {".git"} | set(skip_dirs)
+    for root, dirs, files in os.walk(repo):
+        dirs[:] = [d for d in dirs if d not in skip]
+        for f in files:
+            rel = os.path.relpath(os.path.join(root, f), repo).replace("\\", "/")
+            parts = rel.split("/")
+            out.update("/".join(parts[:i]) for i in range(1, len(parts) + 1))
     return out
 
 

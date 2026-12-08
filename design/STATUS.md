@@ -6,14 +6,14 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 5 | 1 | 17 | 1 | 2 | 16 | · | 3 | 40 | · | · | 99 | 2 | 1 | 9 | 62 | · | 1 | 2 | · | 95% |
-| &nbsp;&nbsp;Project-scoped |  | 3 | 1 | 7 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| **P: All of dq-design** |  | 5 | · | 18 | 1 | 2 | 16 | · | 3 | 40 | · | · | 99 | 2 | 1 | 9 | 63 | · | · | 2 | · | 97% |
+| &nbsp;&nbsp;Project-scoped |  | 3 | · | 8 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 23 | · | · | 1 | 10 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 17 | · | · | 1 | 8 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 6 | · | · | · | 2 | · | · | · | · | 100% |
-| **C: Checks** |  | 2 | · | 1 | · | · | 5 | · | 1 | 13 | · | · | 24 | · | · | 2 | 14 | · | 1 | · | · | 93% |
+| **C: Checks** |  | 2 | · | 1 | · | · | 5 | · | 1 | 13 | · | · | 24 | · | · | 2 | 15 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | 1 | · | 1 | · | · | 3 | · | · | 6 | · | · | 13 | · | · | · | 7 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 7 | · | · | 7 | · | · | 2 | 5 | · | 1 | · | · | 83% |
+| &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 7 | · | · | 7 | · | · | 2 | 6 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 4 | · | · | · | 2 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 4 | · | 2 | 1 | · | · | 4 | · | · | 24 | · | · | 5 | 21 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 4 | · | 2 | 1 | · | · | 4 | · | · | 24 | · | · | 5 | 21 | · | · | · | · | 100% |
@@ -30,7 +30,6 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C14 Cite another project's items](changes/2026/P-C14-cite-another-projects-items.md) | open | project |  | A design can cite an item of another project in an explicit form, such as healthly-PS-D21, which the tool understands instead of silently skipping. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C25 Fast, low-token "what's next" query](changes/2026/P-C25-fast-low-token-whats-next.md) | open | project |  | Make answering "what's next?" a single fast, low-token command by making default ready a combined view (with explicit --ready and --ai guidance), falling back to dq-design.toml for root discovery, and compacting SKILL.md with static CLI injection and next-work triggers. |
-| [P-C26 Resilient git calls and explicit git failure reporting](changes/2026/P-C26-resilient-git-calls-and-failure-reporting.md) | accepted | project | `TC-Q3`, `TC-D14`, `TC-I10`, `CX-Q3`, `CX-D13`, `CX-I7`, `CS-Q2`, `CS-D9`, `CS-I6` | Isolate dq-design's read-only git calls from unreadable global git config and stop silently treating git failures as an empty repository or skipping git-backed checks. |
 
 ## Blocked items
 
@@ -67,7 +66,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 2 | `MI` | `MC` | 8 / 8 |
 | 3 | `CR` | `MI` | 2 / 2 |
 | 4 | `CX` + `OV` + `TC` + `TR` | `MC`, `MI` | 45 / 47 |
-| 5 | `CS` | `MC`, `TC` | 5 / 6 |
+| 5 | `CS` | `MC`, `TC` | 6 / 6 |
 
 ## Dependency view: completion by subsystem
 
@@ -82,9 +81,9 @@ flowchart TB
   subgraph O["Output · 100%"]
     OV["Overview<br/>100%"]
   end
-  subgraph C["Checks · 93%"]
+  subgraph C["Checks · 100%"]
     CX["Cross-file checks<br/>100%"]
-    CS["Source traceability<br/>83%"]
+    CS["Source traceability<br/>100%"]
     CR["Ratchet<br/>100%"]
   end
   subgraph M["Model · 100%"]
@@ -100,9 +99,9 @@ flowchart TB
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style C fill:#aceba2,stroke:#57606a,color:#1b1f24
+  style C fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CX fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style CS fill:#bbeba2,stroke:#57606a,color:#1b1f24
+  style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style M fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style MI fill:#a2eba2,stroke:#57606a,color:#1b1f24

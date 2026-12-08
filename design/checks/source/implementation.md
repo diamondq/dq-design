@@ -2,7 +2,7 @@
 
 *Subsystem `CS` (source traceability). Design: `design.md`. Implementation item IDs are `CS-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-08)
+*Status:* done  (as of 2026-12-08)
 
 ## Reading list
 
@@ -90,7 +90,7 @@ Summary: CS-I5 Status: done Blocked By: Desc: A Python def is a test only when i
 
 ### CS-I6 Resilient repo_files fallback on git failure
 
-Summary: CS-I6 Status: todo Blocked By: Desc: Distinguish failed git ls-files from an empty repo in repo_files() and fall back to filesystem walk instead of emitting bogus missing-path findings.
+Summary: CS-I6 Status: done Blocked By: Desc: Distinguish failed git ls-files from an empty repo in repo_files() and fall back to filesystem walk instead of emitting bogus missing-path findings.
 
 - *Covers:* `CS-D9`
 - *Deliverables:*
@@ -100,7 +100,7 @@ Summary: CS-I6 Status: todo Blocked By: Desc: Distinguish failed git ls-files fr
 - *Done when:*
   - `repo_files()` falls back to walking the repository filesystem (skipping `.git` and `[source] skip_dirs`) when `git ls-files` fails rather than returning an empty set, and unit tests pass
 - *Depends on items:* `CS-I3`, `TC-I10`
-- *Evidence:* pending
+- *Evidence:* `repo_files` in `src/dq_design/checks/source.py` and `src/dq_design/checks/cross.py`; `CHANGELOG.md` updated; `tests/test_checks.py` (`test_cs_d9_repo_files_falls_back_to_os_walk_on_git_failure`) passes
 
 ## Coverage
 

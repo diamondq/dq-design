@@ -283,7 +283,7 @@ def run(model, grammar):
             if it["status"] == "done":
                 fields = item_fields(it["body"])
                 if tails is None:
-                    exact = repo_files(repo)
+                    exact = repo_files(repo, grammar.cfg.skip_dirs)
                     tails = tail_index(exact)
                     roots = {f for f in exact if "/" not in f}
                 for field, kind_ in (("evidence", "evidence-missing-path"), ("deliverables", "deliverable-missing-path")):

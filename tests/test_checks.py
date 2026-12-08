@@ -2692,6 +2692,41 @@ class GitResilienceTests(unittest.TestCase):
         r_unborn = sh(repo, PY, "-m", "dq_design", "check", "--root", repo, env=PKG_ENV)
         self.assertNotIn("approval-git-error", r_unborn.stderr)
 
+    def test_cs_d9_repo_files_falls_back_to_os_walk_on_git_failure(self):
+        from unittest import mock
+        from dq_design.checks import source as dq_source
+
+        tmp = tempfile.mkdtemp(prefix="dq_cs_d9_")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        repo = os.path.join(tmp, "repo")
+        build_base(repo)
+
+        # Remove .git so git ls-files fails: check --strict must still verify Evidence/Deliverables paths cleanly
+        # without false-positive evidence-missing-path or deliverable-missing-path findings.
+        shutil.rmtree(os.path.join(repo, ".git"), onerror=lambda f, p, e: (os.chmod(p, 0o700), f(p)))
+        r = sh(repo, PY, "-m", "dq_design", "check", "--root", repo, "--strict", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr + "\n" + r.stdout)
+
+        # A genuinely missing path in Evidence is still caught via the os.walk fallback.
+        apply(repo, [(IMPL, "- *Evidence:* `core/src/start.rs`", "- *Evidence:* `core/src/does_not_exist.rs`")])
+        r_miss = sh(repo, PY, "-m", "dq_design", "check", "--root", repo, "--strict", env=PKG_ENV)
+        self.assertEqual(r_miss.returncode, 1)
+        self.assertIn("check[evidence-missing-path]:", r_miss.stderr)
+
+        # Fallback skips .git and configured skip_dirs, while a successful empty git ls-files ("") returns set().
+        write(os.path.join(repo, "target", "ignored_out.rs"), "// build output\n")
+        write(os.path.join(repo, ".git", "HEAD"), "ref: refs/heads/main\n")
+        with mock.patch("dq_design.checks.source.git.run_git", return_value=None):
+            walked = dq_source.repo_files(repo, skip_dirs=("target",))
+        self.assertIn("core/src/start.rs", walked)
+        self.assertIn("core/src", walked)
+        self.assertNotIn("target/ignored_out.rs", walked)
+        self.assertNotIn(".git/HEAD", walked)
+
+        with mock.patch("dq_design.checks.source.git.run_git", return_value=""):
+            empty = dq_source.repo_files(repo, skip_dirs=("target",))
+        self.assertEqual(empty, set())
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
