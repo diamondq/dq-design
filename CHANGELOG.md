@@ -5,6 +5,16 @@ test names and paths it names) changed, because those can change what a project'
 reworded message that keeps its kind and subjects needs no baseline change, as of baseline format 2. A new check is a
 minor version and is off by default; while the version is `0.x`, the minor version is the third number (`TR-D18`).
 
+## Unreleased
+
+- **Subsystem prefixes must start with their parent layer's letter** (`CX-D10`). Every subsystem row in `<docs>/README.md`
+  names its prefix `<L><S>-` (the parent layer's single capital letter followed by one or two letters for the subsystem,
+  e.g. `PX-` under `## P: Platform`). New finding kind `prefix-layer`, in `[checks] layout` and **on by default**, whose
+  subjects are the README path and the offending subsystem prefix; its message names the fix (`CX-D9`). **Upgrading:**
+  any existing tree whose subsystem prefixes already start with their layer letter is unaffected; a project using another
+  prefix scheme can rename or move the subsystem, baseline the finding, or add `"prefix-layer"` to
+  `[checks] disable_kinds`. No other kind or subject changed.
+
 ## 0.3.1 (2026-12-07)
 
 **Upgrading from 0.3.0.** Run `python -m dq_design build --markdown` once and commit the new `<docs>/changes.md` and the

@@ -35,6 +35,10 @@ what each one means are in `docs/conventions.md`.
   change. It is written for whoever repairs the tree, a person or an agent that did not make it, so it says what to do
   rather than what is wrong alone. The change layout kinds (`MI-D16`) and the two research findings-file kinds
   (`MI-D14`) read this way first; a kind whose fault has no mechanical repair keeps a plain message.
+- **CX-D10** *(approved 2026-12-08)* Every subsystem prefix starts with its parent layer's single capital letter
+  (`<L><S>-`, e.g. `PX-` under `## P: Platform`). A subsystem whose prefix starts with another letter is `prefix-layer`,
+  in `[checks] layout` and on by default (an exception to `TR-D5`: every compliant tree is quiet, and a project that
+  wants another naming scheme disables `prefix-layer` or `[checks] layout`). The message names the fix (`CX-D9`).
 
 ## Research
 

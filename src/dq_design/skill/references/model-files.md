@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6 -->
+<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, CX-I5 -->
 # The files the model is read from
 
 dq-design reads a tree of Markdown files into one in-memory model and checks that model. This page is the file-by-file
@@ -45,8 +45,8 @@ view:
 - `## <letter>: <name>` starts a layer. A subsystem row before the first layer heading is ignored, and with no layers
   there are no subsystems at all.
 - `` | `PC-` | Control | `control/pc/` | `` adds a subsystem to the layer above it: the prefix must match
-  `[ids] prefix`, and the folder is relative to the docs folder (a leading `design/` is accepted, and the trailing
-  slash is optional).
+  `[ids] prefix` and start with that layer's letter (`prefix-layer`), and the folder is relative to the docs folder (a
+  leading `design/` is accepted, and the trailing slash is optional).
 - The first ```` ```mermaid ```` block, if any, is the diagram: `subgraph`/`end`, `ID["label"]` boxes, and the dotted
   (`-.->`, `-. "reason" .->`) and two-way (`<-->`) edges.
 - An item whose prefix is in no row is a problem, and the item is not counted.

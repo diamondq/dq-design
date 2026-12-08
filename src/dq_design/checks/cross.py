@@ -542,6 +542,15 @@ def run(model, grammar):
                         % (a, b))
 
     # ------------------------------------------------------------------ layout
+    # Every subsystem prefix must start with its parent layer's single capital letter (CX-D10).
+    for layer in layers:
+        letter = layer["letter"]
+        for s in layer["subsystems"]:
+            if not s["prefix"].startswith(letter):
+                adv("prefix-layer",
+                    "%s/%s: subsystem %s is under layer %s (%s), so its prefix must start with %s "
+                    "(rename the prefix to %s<S>- or move the subsystem to layer %s)"
+                    % (cfg.docs, cfg.readme, s["prefix"], letter, layer["name"], letter, letter, s["prefix"][0]))
     listed = {os.path.join(repo, s["folder"]) for s in subs.values()}
     for path in glob.glob(os.path.join(docs, "**", cfg.design_file), recursive=True):
         d = os.path.dirname(path)

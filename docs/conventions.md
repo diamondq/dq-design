@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, CX-I2, CX-I3, CX-I4, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10, OV-I17 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, CX-I2, CX-I3, CX-I4, CX-I5, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10, OV-I17 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -38,9 +38,10 @@ adds its name to `top_level_ignore`.
 
 ## Items and ids
 
-An item has an id `<prefix>-<kind letter><number>`: `PC-D5` is decision 5 of the subsystem whose prefix is `PC`. The
-prefix is the one in the README table (`[ids] prefix` is its pattern, by default two or three capitals). There are four
-kinds:
+An item has an id `<prefix>-<kind letter><number>`: `PC-D5` is decision 5 of the subsystem whose prefix is `PC` (`P` for
+the layer `## P: Platform`, `C` for the Control subsystem). The prefix is the one in the README table (`[ids] prefix` is
+its pattern, by default two or three capitals) and must start with its parent layer's single capital letter (`<L><S>-`;
+a mismatch is `prefix-layer`). There are four kinds:
 
 | Kind | Letter | What it is |
 |---|---|---|
@@ -345,6 +346,7 @@ The group is `[checks] source`.
   question's `settled by` / `open proposed by` does not name a live decision of the right status.
 - `layer-direction`: a design that depends on a subsystem in a later layer needs an edge in the README diagram
   (`readme-format.md`).
+- `prefix-layer`: a subsystem prefix in the README does not start with its parent layer's letter.
 - `folder-unlisted`: a `design.md` in a folder that is in no README table (`[layout] unlisted_dirs` exempts some).
 - `line-endings`: a file with CRLF. `status-stale`: the generated Markdown overview is out of date.
 

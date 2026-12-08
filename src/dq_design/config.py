@@ -102,7 +102,7 @@ CHECK_GROUPS = {
                "item-manual"],
     "source": ["source-unknown-ref", "source-superseded-ref", "test-not-a-test", "test-ignored", "coverage-tests"],
     "known_gaps": ["gap-untracked", "gap-target-unknown", "gap-target-finished", "gap-target-self"],
-    "layout": ["changes-stale", "folder-unlisted", "id-gap", "line-endings", "status-stale"],
+    "layout": ["changes-stale", "folder-unlisted", "id-gap", "line-endings", "prefix-layer", "status-stale"],
     "no_code_reason": ["coverage-none-reason"],
     "changes": ["change-summary", "change-scope", "change-file-name", "change-created", "change-source",
                 "change-unfinished", "change-nothing-spawned", "change-outcome", "change-deferred-finished",

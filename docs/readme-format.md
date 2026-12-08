@@ -1,4 +1,4 @@
-<!-- covers: MI-I2 -->
+<!-- covers: MI-I2, CX-I5 -->
 # The docs README: layers, subsystems and the diagram
 
 The file named by `[project] readme` (default `README.md`, inside the docs folder) gives the overview its two tiers
@@ -24,7 +24,10 @@ Under a layer heading, one table row per subsystem:
     | `PX-` | Example | `platform/example/` |
 
 - Three cells: the prefix in backticks with a trailing dash, a display name, the folder in backticks.
-- The prefix must match `[ids] prefix` (default `[A-Z]{2,3}`). An item whose id has a prefix that is in no row is a problem.
+- The prefix must match `[ids] prefix` (default `[A-Z]{2,3}`) and start with its parent layer's single capital letter:
+  `<L><S>-` (the layer letter followed by one or two letters for the subsystem, e.g. under `## P: Platform`, `PC-` for
+  Control, `PX-` for Example). A subsystem whose prefix starts with another letter is reported (`prefix-layer`, under
+  `[checks] layout`). An item whose id has a prefix that is in no row is a problem.
 - The folder is relative to the docs folder (a leading docs folder, such as `design/`, is accepted); the trailing slash
   is optional. It holds `design.md` (`[layout] design_file`) and optionally `implementation.md`.
 - Header and separator rows (`| Prefix | Name | Folder |`, `|---|---|---|`) do not match and are skipped. Extra cells

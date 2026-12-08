@@ -263,6 +263,9 @@ CASES = {
     "manual-stub": [("manual/start.md", "# Start", "<!-- stub -->\n# Start")],
     "manual-covers-unknown": [("manual/start.md", "covers: PX-I1", "covers: PX-I1, PX-I9")],
     "folder-unlisted": [("design/platform/ghost/design.md", None, "# Ghost\n")],
+    "prefix-layer": [("design/README.md", "| `PY-` | Other | `platform/other/` |",
+                      "| `PY-` | Other | `platform/other/` |\n| `ZZ-` | Mismatched | `platform/mismatched/` |"),
+                     ("design/platform/mismatched/design.md", None, "# Mismatched\n")],
     "id-gap": [(DES, "## Research", "- **PX-D5** *(proposed)* Another flag.\n\n## Research")],
     "line-endings": [(DES, "CRLF")],
     "status-stale": [("design/STATUS.md", "# repo design status", "# repo design status\n\nstale")],
@@ -370,6 +373,10 @@ QUIET = {
         ("design/platform/example/research/PX-R1-ports.md", "# PX-R1", "# PX-R1 Port survey, revised")],
     "a done research tag may add a note after the path": [
         (DES, "*(done: research/PX-R1-ports.md)*", "*(done: research/PX-R1-ports.md; checked 2026-12-01)*")],
+    "a three-letter subsystem prefix starting with its layer letter": [
+        ("design/README.md", "| `PY-` | Other | `platform/other/` |",
+         "| `PY-` | Other | `platform/other/` |\n| `PEX-` | Extra | `platform/extra/` |"),
+        ("design/platform/extra/design.md", None, "# Extra\n")],
 }
 
 # Mistakes that are "problems" of build_overview.py itself (not impl_checks kinds): a fragment of the message.
@@ -1920,6 +1927,28 @@ class SkillTests(unittest.TestCase):
         pkg_stub = os.path.join(self.ROOT, "src", "dq_design", "skill", "SKILL.md")
         with open(repo_stub, "rb") as fh1, open(pkg_stub, "rb") as fh2:
             self.assertEqual(fh1.read(), fh2.read(), "skills/dq-design/SKILL.md out of sync with package stub")
+
+    def test_cx_d10_prefix_layer_message_subjects_and_switches(self):
+        from dq_design.checks.baseline import subjects
+        tmp = tempfile.mkdtemp(prefix="dq-prefix-layer-")
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        repo = os.path.join(tmp, "repo")
+        build_base(repo)
+        apply(repo, CASES["prefix-layer"])
+        r = sh(repo, PY, "-m", "dq_design", "check", "--strict", "--root", repo, env=PKG_ENV)
+        self.assertNotEqual(r.returncode, 0)
+        lines = [ln for ln in r.stderr.splitlines() if ln.startswith("check[prefix-layer]: ")]
+        self.assertEqual(len(lines), 1, r.stderr)
+        msg = lines[0][len("check[prefix-layer]: "):]
+        self.assertIn("rename the prefix to P<S>- or move the subsystem to layer Z", msg)
+        self.assertEqual(subjects(msg, "prefix-layer"), ["ZZ", "design/README.md"])
+
+        # Turning off prefix-layer via disable_kinds or [checks] layout silences it.
+        for toml_body in ('schema = 1\n[checks]\ndisable_kinds = ["prefix-layer"]\n',
+                          'schema = 1\n[checks]\nlayout = false\n'):
+            write(os.path.join(repo, "dq-design.toml"), toml_body)
+            r = sh(repo, PY, "-m", "dq_design", "check", "--root", repo, env=PKG_ENV)
+            self.assertNotIn("check[prefix-layer]:", r.stderr, toml_body)
 
 
 if __name__ == "__main__":

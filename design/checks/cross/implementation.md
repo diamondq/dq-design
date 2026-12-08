@@ -2,11 +2,11 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-06)
+*Status:* done  (as of 2026-12-08)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D9`, `MC-D3`, `MI-D6`, `MI-D7`,
+The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D10`, `MC-D3`, `MI-D6`, `MI-D7`,
 `MI-D9`, `MI-D10`, `MI-D15`, `MI-D16`.
 
 ## Seams
@@ -75,6 +75,22 @@ Summary: CX-I4 Status: done Blocked By: Desc: A finding about a name, a folder o
   name the repair in `src/dq_design/checks/cross.py`; `CHANGELOG.md` (Unreleased); `tests/test_checks.py` passes
   (61 tests).
 
+### CX-I5 Subsystem prefix matches layer letter
+
+Summary: CX-I5 Status: done Blocked By: Desc: Enforce that every subsystem prefix starts with its parent layer's letter (`prefix-layer`) and document the `<L><S>-` rule.
+
+- *Covers:* `CX-D10`
+- *Deliverables:*
+  - Code: `src/dq_design/config.py`, `src/dq_design/grammar.py`, `src/dq_design/checks/cross.py`, `src/dq_design/cli.py`, `src/dq_design/skill/guide.md`
+  - Unit tests: `tests/test_checks.py` (`cx_d10_*`)
+  - Manual: `docs/readme-format.md`, `docs/conventions.md`, `docs/model-files.md`
+- *Done when:*
+  - a subsystem whose prefix does not start with its layer's letter raises `prefix-layer` with a fix message, and
+    `[checks] layout = false` or `disable_kinds = ["prefix-layer"]` turns it off
+- *Depends on items:* `CX-I1`, `CX-I4`
+- *Evidence:* `prefix-layer` in `src/dq_design/checks/cross.py`, `src/dq_design/config.py` and
+  `src/dq_design/grammar.py`; docs and skill guide updated; `tests/test_checks.py` (`test_cx_d10_*`) passes.
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -88,3 +104,4 @@ Summary: CX-I4 Status: done Blocked By: Desc: A finding about a name, a folder o
 | `CX-D7` | none | no code: a constraint on every check; the checker imports nothing that opens a connection |
 | `CX-D8` | `CX-I1` | `ConfigTests` |
 | `CX-D9` | `CX-I4` | `tests/test_checks.py` |
+| `CX-D10` | `CX-I5` | `cx_d10_*` |

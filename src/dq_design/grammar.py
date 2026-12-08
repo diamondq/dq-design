@@ -123,7 +123,10 @@ class Grammar:
             r"|[\w.{},/\\-]*[\w}]\.(?:md|rs|py|wit|txt|json|toml|yml|yaml)\b")
         self.location_re = re.compile(
             r"\s*\([\w./\-]+\.\w+:\d+\)" + "".join(r"|(?<=%s):\d+" % re.escape(e) for e in cfg.evidence_ext))
-        self.subject_extra = {"layer-direction": re.compile(r"\b%s\b" % p)}
+        self.subject_extra = {
+            "layer-direction": re.compile(r"\b%s\b" % p),
+            "prefix-layer": re.compile(r"\b%s\b" % p),  # CX-D10
+        }
 
     def rel(self, path):
         return os.path.relpath(path, self.repo).replace("\\", "/")

@@ -39,7 +39,7 @@ INIT_README = """# {name} design
 
 | Prefix | Name | Folder |
 |---|---|---|
-| `EX-` | Example | `example/` |
+| `PX-` | Example | `example/` |
 """
 INIT_DESIGN = """# Example
 
@@ -48,11 +48,11 @@ INIT_DESIGN = """# Example
 
 ## Decisions
 
-- **EX-D1** *(proposed)* Replace this with a decision of your own. A decision is approved by writing the date: `*(approved 2026-01-31)*`.
+- **PX-D1** *(proposed)* Replace this with a decision of your own. A decision is approved by writing the date: `*(approved 2026-01-31)*`.
 
 ## Questions
 
-- **EX-Q1** *(open)* Replace this with something you have not settled yet.
+- **PX-Q1** *(open)* Replace this with something you have not settled yet.
 """
 INIT_CHANGE = """# {id} Example change
 
