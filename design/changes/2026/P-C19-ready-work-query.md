@@ -1,10 +1,10 @@
 # P-C19 A ready-work query over the design
 
-Summary: P-C19 Status: accepted Scope: project Desc: One read-only query answers what can be started now, what is blocked and why, and what waits on the user, from the model build already parses.
+Summary: P-C19 Status: done Scope: project Desc: One read-only query answers what can be started now, what is blocked and why, and what waits on the user, from the model build already parses.
 
 - *Created:* 2026-12-07
 - *Spawned:* `MI-Q3`, `MI-Q4`, `MI-D17`, `MI-D18`, `MI-I8`, `CX-Q1`, `CX-D11`, `OV-Q1`, `OV-D29`, `OV-I21`, `TC-Q1`, `TC-Q2`, `TC-D10`, `TC-I6`
-- *Outcome:*
+- *Outcome:* Implemented the read-only `dq-design ready` subcommand covering two-stage readiness (`ready to refine` vs `ready to start`), fail-closed blocked reasons (`--blocked`), waiting-on-a-person queue (`--waiting`), dependency waves (`--order`), subsystem tracks (`--tracks`), top item (`--next`), full derivation (`--explain`), sibling worktree markers (`--worktrees`), git delta (`--since`), filters and change progress (`--target`), and machine outputs (`--ids`, `--field`, `--limit`, versioned `--json`), with no new finding kind (`MI-D17`, `MI-D18`, `MI-I8`, `CX-D11`, `OV-D29`, `OV-I21`, `TC-D10`, `TC-I6`).
 
 Raised by the user on 2026-12-07. The starting point is `bd ready` as recorded in `MI-R1` (idea 1), but the user asked for
 the union of what every tool researched under `P-C18` offers for the same job: finding the work an agent can start, the
