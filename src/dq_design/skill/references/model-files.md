@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, CX-I5 -->
+<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, CX-I5, CX-I8 -->
 # The files the model is read from
 
 dq-design reads a tree of Markdown files into one in-memory model and checks that model. This page is the file-by-file
@@ -310,11 +310,12 @@ closed since: it is a record.
 A page under `[manual] folder` (`docs/` in this repository) is read by the manual checks, not by the model:
 
 - it is a `*.md` file, except `[manual] ignore_files` (`README.md`, `SUMMARY.md`);
-- it carries `<!-- covers: PC-I1, PC-I4 -->` somewhere, conventionally on the first line. A page without it is
-  `manual-no-covers`; an id in it that does not exist or is dropped is `manual-covers-unknown`; one that is not done
-  is a `manual-early` warning; a `done` item whose page does not list it is `manual-covers-missing`.
-- a page that is a placeholder carries `[manual] stub_marker`; a `done` item whose page still carries it is
-  `manual-stub`.
+- it carries `<!-- covers: PC-I1, PC-I4 -->` somewhere outside Markdown code, conventionally on the first line. A page
+  without it is `manual-no-covers`; an id in it whose prefix is a subsystem of the project and that does not exist or is
+  dropped is `manual-covers-unknown` (non-project prefixes are skipped); one that is not done is a `manual-early`
+  warning; a `done` item whose page does not list it is `manual-covers-missing`.
+- a page that is a placeholder carries `[manual] stub_marker` outside Markdown fenced code blocks and inline code spans;
+  a `done` item whose page still carries it is `manual-stub`.
 
 ## What the parser does not read
 

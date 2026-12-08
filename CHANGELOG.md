@@ -7,6 +7,12 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **Ignore manual markers quoted in Markdown code and skip non-project prefixes in covers blocks** (`CX-D14`, `P-C11`).
+  `manual_checks` now strips Markdown fenced code blocks (backtick or tilde fences of 3+ characters) and inline code
+  spans before searching a manual page for its `<!-- covers: ... -->` block or `[manual] stub_marker`, so examples in
+  documentation are not treated as the page's own markers. Inside a covers block, ids whose prefix is not a subsystem of
+  the project are skipped (matching `dangling-ref` and `CS-D1`). No finding kind or subject changed.
+
 - **Resilient git calls, `repo_files()` fallback, and explicit approval-guard git errors** (`TC-D14`, `CX-D13`,
   `CS-D9`, `P-C26`). Read-only git calls (`git.run_git`, `git.default_root`, `git.extract_tree`) now retry once
   isolated from global/system git configuration (`GIT_CONFIG_GLOBAL=os.devnull`, `GIT_CONFIG_NOSYSTEM=1`,

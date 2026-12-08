@@ -110,10 +110,72 @@ def check_source(src, grammar, prefixes, items, seen, tags):
     return out
 
 
-def manual_checks(items, grammar):
+_FENCE_OPEN_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+_FENCE_CLOSE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})\s*$")
+
+
+def _strip_markdown_code(text):
+    """Strip Markdown fenced code blocks (backtick/tilde fences of 3+ chars) and inline code spans (CX-D14)."""
+    kept = []
+    fence_char = None
+    fence_len = 0
+    for line in text.split("\n"):
+        if fence_char is None:
+            m = _FENCE_OPEN_RE.match(line)
+            if m:
+                marker, info = m.group(1), m.group(2)
+                if marker[0] == "~" or "`" not in info:
+                    fence_char, fence_len = marker[0], len(marker)
+                    continue
+            kept.append(line)
+        else:
+            m = _FENCE_CLOSE_RE.match(line)
+            if m and m.group(1)[0] == fence_char and len(m.group(1)) >= fence_len:
+                fence_char, fence_len = None, 0
+    plain = "\n".join(kept)
+
+    out = []
+    i, n = 0, len(plain)
+    while i < n:
+        if plain[i] == "`":
+            j = i
+            while j < n and plain[j] == "`":
+                j += 1
+            ticks = j - i
+            k = j
+            closed = -1
+            while k < n:
+                if plain[k] == "`":
+                    k2 = k
+                    while k2 < n and plain[k2] == "`":
+                        k2 += 1
+                    if k2 - k == ticks:
+                        closed = k2
+                        break
+                    k = k2
+                else:
+                    k += 1
+            if closed != -1:
+                out.append(" ")
+                i = closed
+            else:
+                out.append(plain[i:j])
+                i = j
+        else:
+            nxt = plain.find("`", i)
+            if nxt == -1:
+                out.append(plain[i:])
+                break
+            out.append(plain[i:nxt])
+            i = nxt
+    return "".join(out)
+
+
+def manual_checks(items, grammar, prefixes=None):
     """The manual pages (the [manual] folder) and the items that name them. A page starts with <!-- covers: ID, ID -->
-    (the keyword is [manual] covers_keyword); a page that is a stub carries the [manual] stub_marker. Returns (kind,
-    message) pairs."""
+    (the keyword is [manual] covers_keyword); a page that is a stub carries the [manual] stub_marker. Markers inside
+    Markdown fenced code blocks or inline code spans are ignored, and ids whose prefix is not in `prefixes` are skipped
+    (CX-D14). Returns (kind, message) pairs."""
     out, pages = [], {}
     cfg, repo = grammar.cfg, grammar.repo
     keyword = cfg.covers_keyword
@@ -121,7 +183,7 @@ def manual_checks(items, grammar):
         for f in files:
             if f.endswith(".md") and f not in cfg.manual_ignore_files:
                 path = os.path.join(dp, f)
-                text = "\n".join(read_text_lines(path, errors="replace"))
+                text = _strip_markdown_code("\n".join(read_text_lines(path, errors="replace")))
                 m = grammar.manual_covers_re.search(text)
                 pages[grammar.rel(path)] = (
                     set(grammar.manual_id_re.findall(m.group(1))) if m else None, cfg.stub_marker in text)
@@ -130,6 +192,10 @@ def manual_checks(items, grammar):
             out.append(("manual-no-covers", "%s has no <!-- %s: ... --> block" % (page, keyword)))
             continue
         for c in sorted(covers):
+            if prefixes is not None:
+                pm = grammar.id_re.match(c)
+                if pm and pm.group(1) not in prefixes:
+                    continue
             if grammar.mi in c and c not in items:
                 out.append(("manual-covers-unknown", "%s covers %s, which does not exist" % (page, c)))
             elif grammar.mi in c and items[c]["status"] == "dropped":

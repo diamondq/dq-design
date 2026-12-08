@@ -512,7 +512,7 @@ def run(model, grammar):
                     nonexistent_seen.add((m.group(0), grammar.rel(path)))
                     adv("dangling-ref", "%s:%d names %s, which does not exist" % (grammar.rel(path), n, m.group(0)))
 
-    out.extend(manual_checks(items, grammar))
+    out.extend(manual_checks(items, grammar, prefixes))
     out.extend(check_source(src, grammar, prefixes, items, seen, tags))
 
     # A design that depends on a higher layer needs a dotted or two-way edge in the README diagram.

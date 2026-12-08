@@ -60,6 +60,12 @@ what each one means are in `docs/conventions.md`.
   config-isolated retry per `TC-D14`), fail closed instead of silently skipping by emitting an ephemeral
   `approval-git-error` finding (in `[checks] approval_guard`, never written to the baseline) whose message includes
   git's `stderr` (`P-C26`). Directories without `.git` remain quiet.
+- **CX-D14** *(approved 2026-12-08)* Extends `CX-D4`: when `manual_checks` scans a manual page for its `<!-- covers: ... -->`
+  block (`[manual] covers_keyword`) and its `[manual] stub_marker`, it ignores Markdown fenced code blocks (backtick or
+  tilde fences of three or more characters) and inline code spans (backtick spans), so markers quoted as examples in
+  documentation are not taken for the page's own. Inside a covers block, any id whose prefix is not a subsystem of the
+  project is skipped (matching `dangling-ref` and `CS-D1`), so another project's ids are not reported as
+  `manual-covers-unknown` (`P-C11`).
 
 ## Questions
 

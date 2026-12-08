@@ -1081,6 +1081,56 @@ class Checks(unittest.TestCase):
         self.assertEqual(rc, 1, err)
         self.assertIn("approved-undated-new", kinds)
 
+    def test_cx_d14_manual_markers_in_code_fences_and_inline_spans_are_ignored(self):
+        """CX-D14: covers blocks and stub markers inside fenced code blocks or inline code spans are ignored."""
+        root = self.copy()
+        page = os.path.join(root, "manual", "start.md")
+        # Quoted examples appear BEFORE the real covers block and quote the default stub marker.
+        write(page, (
+            "# Start\n\n"
+            "Example fence:\n\n"
+            "```\n"
+            "<!-- covers: PX-I9 -->\n"
+            "<!-- stub -->\n"
+            "```\n\n"
+            "Tilde fence:\n\n"
+            "~~~\n"
+            "<!-- covers: PX-I8 -->\n"
+            "<!-- stub -->\n"
+            "~~~\n\n"
+            "Inline examples: `<!-- covers: PX-I7 -->` and ``<!-- stub -->``.\n\n"
+            "<!-- covers: PX-I1 -->\n"
+        ))
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertEqual((rc, messages, problems), (0, [], []), err)
+
+        # A page whose only covers block is inside a code fence is reported as manual-no-covers.
+        write(page, "# Start\n\n```\n<!-- covers: PX-I1 -->\n```\n")
+        rc, kinds, _, _, err = run(root, "--strict")
+        self.assertEqual(rc, 1, err)
+        self.assertIn("manual-no-covers", kinds)
+        self.assertNotIn("manual-covers-missing", kinds)
+
+        # A real stub marker outside code still triggers manual-stub even when another is quoted in inline code.
+        write(page, "<!-- covers: PX-I1 -->\n# Start\n\nInline `<!-- stub -->` and real:\n<!-- stub -->\n")
+        rc, kinds, _, _, err = run(root, "--strict")
+        self.assertEqual(rc, 1, err)
+        self.assertIn("manual-stub", kinds)
+
+    def test_cx_d14_manual_covers_skips_non_project_prefixes(self):
+        """CX-D14: ids in a covers block whose prefix is not a subsystem of the project are skipped."""
+        root = self.copy([("manual/start.md", "<!-- covers: PX-I1 -->", "<!-- covers: PX-I1, ZZ-I9 -->")])
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertEqual((rc, messages, problems), (0, [], []), err)
+
+        # Unknown id with a project subsystem prefix is still reported; non-project prefix is not.
+        apply(root, [("manual/start.md", "<!-- covers: PX-I1, ZZ-I9 -->", "<!-- covers: PX-I1, ZZ-I9, PX-I9 -->")])
+        rc, kinds, messages, _, err = run(root, "--strict")
+        self.assertEqual(rc, 1, err)
+        self.assertIn("manual-covers-unknown", kinds)
+        self.assertTrue(any("PX-I9" in m for m in messages), messages)
+        self.assertFalse(any("ZZ-I9" in m for m in messages), messages)
+
     def test_a_proposed_decision_may_be_edited(self):
         root = self.copy([(DES, "A flag is spelled `--quiet`.", "A flag is spelled `--silent`.")])
         # STATUS.md quotes every proposed decision, so the edit makes it stale; regenerate it, as the author would.

@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, TC-I6 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, TC-I6 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -348,7 +348,9 @@ item that is not dropped names the manual page it changes in its `Manual:` line:
 (the keyword is `[manual] covers_keyword`). A page with no such block is `manual-no-covers`; one that covers an id that
 does not exist or is dropped is `manual-covers-unknown`; one that covers an item not yet done is a `manual-early`
 warning; a `done` item whose page does not list it is `manual-covers-missing`. A page that is a placeholder carries the
-`[manual] stub_marker` (`<!-- stub -->`); a `done` item whose page still carries it is `manual-stub`.
+`[manual] stub_marker` (`<!-- stub -->`); a `done` item whose page still carries it is `manual-stub`. Covers blocks and
+stub markers inside Markdown fenced code blocks or inline code spans are ignored so quoted examples are not taken for
+the page's own, and ids in a covers block whose prefix is not a subsystem of the project are skipped.
 
 ## Traceability: code points back at the design
 

@@ -1,10 +1,10 @@
 # P-C11 Manual markers in examples
 
-Summary: P-C11 Status: open Scope: CX Desc: A covers block or stub marker quoted as an example in a manual page is not taken for the page's own, and another project's ids in it are not findings.
+Summary: P-C11 Status: done Scope: CX Desc: A covers block or stub marker quoted as an example in a manual page is not taken for the page's own, and another project's ids in it are not findings.
 
 - *Created:* 2026-12-06
-- *Spawned:*
-- *Outcome:*
+- *Spawned:* `CX-D14`, `CX-I8`
+- *Outcome:* `CX-D14` approved and implemented in `CX-I8`: `manual_checks` strips Markdown fenced code blocks and inline code spans before scanning for covers blocks and stub markers, skips non-project subsystem prefixes in covers blocks, and the temporary `[manual] stub_marker` override in `dq-design.toml` is removed.
 
 Found while doing `P-C5`. `docs/conventions.md` shows `<!-- covers: ... -->` inside a code fence as an example; with
 `docs/` as the manual folder, the first such block in the file was read as the page's own, and its example ids were

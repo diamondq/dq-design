@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D13`, `MC-D3`, `MI-D6`, `MI-D7`,
+The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D14`, `MC-D3`, `MI-D6`, `MI-D7`,
 `MI-D9`, `MI-D10`, `MI-D15`, `MI-D16`.
 
 ## Seams
@@ -123,6 +123,20 @@ Summary: CX-I7 Status: done Blocked By: Desc: Fail closed with an explicit ephem
 - *Depends on items:* `CX-I6`, `TC-I10`
 - *Evidence:* `approval-git-error` in `src/dq_design/checks/approval.py` (`EPHEMERAL`, `_is_unborn_repo`, `_git_error_finding`, `approval_guard`) and `src/dq_design/config.py`; `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, and `CHANGELOG.md` updated; `tests/test_checks.py` (`test_cx_d13_approval_guard_fails_closed_on_git_error_and_quiet_without_git`, `CASES["approval-git-error"]`) passes
 
+### CX-I8 Ignore manual markers in Markdown code and skip unknown-prefix ids
+
+Summary: CX-I8 Status: done Blocked By: Desc: Ignore covers blocks and stub markers inside Markdown code fences or inline code spans, and skip non-project prefixes in covers blocks.
+
+- *Covers:* `CX-D14`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/source.py` (`manual_checks`), `src/dq_design/checks/cross.py`, `dq-design.toml`
+  - Unit tests: `tests/test_checks.py` (`cx_d14_*`)
+  - Manual: `docs/conventions.md`, `docs/model-files.md`
+- *Done when:*
+  - a covers block or stub marker inside a fenced code block or inline code span is ignored while a real marker outside code is still detected; an id with a non-project prefix inside a covers block does not emit `manual-covers-unknown`; the temporary `[manual] stub_marker` override in `dq-design.toml` is removed; docs and unit tests pass
+- *Depends on items:* `CX-I2`
+- *Evidence:* `_strip_markdown_code` and `manual_checks` in `src/dq_design/checks/source.py` and `src/dq_design/checks/cross.py`; temporary `[manual] stub_marker` override removed from `dq-design.toml`; `docs/conventions.md`, `docs/model-files.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/model-files.md`, and `CHANGELOG.md` updated; `tests/test_checks.py` (`test_cx_d14_manual_markers_in_code_fences_and_inline_spans_are_ignored`, `test_cx_d14_manual_covers_skips_non_project_prefixes`) passes
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -140,3 +154,4 @@ Summary: CX-I7 Status: done Blocked By: Desc: Fail closed with an explicit ephem
 | `CX-D11` | none | no code: refinement stays in the `ready` query (`MI-I8`), no finding is added to `check` |
 | `CX-D12` | `CX-I6` | `cx_d12_*` |
 | `CX-D13` | `CX-I7` | `cx_d13_*` |
+| `CX-D14` | `CX-I8` | `cx_d14_*` |
