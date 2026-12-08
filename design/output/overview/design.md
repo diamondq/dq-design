@@ -139,6 +139,10 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   rows (the top row and layer rows), every non-zero change total (including `later`) links to the rendered HTML copy of
   `changes.md` (`changes.md.html` in the copies folder, opening in a new tab per `OV-D8`). The `later` column header
   still links to `design-overview-deferred-changes.html` (`OV-D15`, `OV-D21`).
+- **OV-D28** *(approved 2026-12-08)* Refines `OV-D26`: in the HTML overview, non-zero count cells on rollup rows
+  (project and layer) stay centered with a slight leftward offset (`text-indent: -1.2rem`) rather than flush left, while
+  zero dots (`·`) remain centered; the yellow waiting-on-a-person highlight applies only to local rows (`tr.sub`), not
+  rollup rows.
 
 ## Research
 

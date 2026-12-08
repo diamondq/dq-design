@@ -298,8 +298,9 @@ linking to its file. It is generated like `STATUS.md` and never edited by hand; 
 `changes-stale`.
 
 In the overview, the Changes columns come first. A change counts in its own row and rolls up into the layer and top
-rows above it; rollup rows show plain totals (left-aligned in HTML), and whenever the project or a layer has changes
-scoped directly to itself, an indented sub-row appears immediately beneath it showing those local change counts. The
+rows above it; rollup rows show plain totals (slightly offset left from center in HTML, without the yellow highlight),
+and whenever the project or a layer has changes scoped directly to itself, an indented sub-row appears immediately
+beneath it showing those local change counts. The
 open and accepted changes are listed below the table. The deferred changes,
 questions, research topics and decisions each have an HTML page of their own next to the overview
 (`design-overview-deferred-changes.html`, `-questions`, `-research`, `-decisions`), grouped by layer and subsystem;

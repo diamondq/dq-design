@@ -538,7 +538,8 @@ class Checks(unittest.TestCase):
         self.assertIn('<tr class="sub own"><td class="name">Project-scoped</td><td></td>', page)
         self.assertIn('<tr class="sub own"><td class="name">Layer-scoped</td><td></td>', page)
         self.assertNotIn('class="own"', page)  # no inline (own) span on rollup rows
-        self.assertIn("tr.root td.c,tr.layer td.c{text-align:left}", page)
+        self.assertIn("tr.root td.c:not(.z),tr.layer td.c:not(.z){text-indent:-1.2rem}", page)
+        self.assertIn("tr.sub td.hl{background:#fff8c5", page)
         # Layer-scoped sub-row has empty progress/stale cells (not "no items" or "uncommitted").
         layer_own_row = page.split('<tr class="sub own"><td class="name">Layer-scoped</td>')[1].split("</tr>")[0]
         self.assertIn('<td class="g z">&middot;</td><td class="z">&middot;</td><td class="z">&middot;</td>',

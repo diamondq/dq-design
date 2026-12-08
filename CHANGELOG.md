@@ -7,11 +7,12 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
-- **Dedicated sub-rows for direct changes and out-dented rollup totals** (`OV-D26`; `OV-D5` is superseded). Rollup rows
-  (project and layer) now show plain totals without `(n)` in both `design-overview.html` and `STATUS.md`, and their
-  count cells are left-aligned (out-dented) in HTML while local rows remain centered. Whenever the project or a layer
-  has changes scoped directly to itself, an indented sub-row (`Project-scoped` / `Layer-scoped`) appears directly
-  beneath it. The JSON still carries `own_changes`. No finding kind or subject changed.
+- **Dedicated sub-rows for direct changes and out-dented rollup totals** (`OV-D26`, `OV-D28`; `OV-D5` is superseded).
+  Rollup rows (project and layer) now show plain totals without `(n)` in both `design-overview.html` and `STATUS.md`;
+  in HTML their non-zero count cells stay centered with a slight leftward offset and omit the yellow waiting highlight,
+  while local rows remain centered and keep the highlight. Whenever the project or a layer has changes scoped directly
+  to itself, an indented sub-row (`Project-scoped` / `Layer-scoped`) appears directly beneath it. The JSON still carries
+  `own_changes`. No finding kind or subject changed.
 - **Top row carries the project prefix** (`OV-D25`). In both `design-overview.html` and `STATUS.md`, the root row is
   labelled `<project_prefix>: All of <name>` (e.g. `P: All of dq-design`), matching the `<letter>: <name>` format of
   layer rows. No finding kind or subject changed.

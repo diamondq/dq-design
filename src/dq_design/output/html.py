@@ -45,12 +45,12 @@ th.grp.g5{background:#f3e3e3;border-bottom-color:#a85a5a}
 th .short{display:none}#overview.narrow th .full{display:none}#overview.narrow th .short{display:inline}
 #overview.narrow th[title]{cursor:help}
 td.g,th.g{border-left:2px solid #8c959f}
-td.c,th.c{text-align:center}tr.root td.c,tr.layer td.c{text-align:left}
+td.c,th.c{text-align:center}tr.root td.c:not(.z),tr.layer td.c:not(.z){text-indent:-1.2rem}
 tr.root td{font-weight:700;background:#eef2f6;border-top:2px solid #59636e}
 tr.layer td{font-weight:600;background:#f6f8fa}
 tr.sub td.name{padding-left:1.8rem;font-weight:400}
 .z{color:#b8bec6}.bad{color:#cf222e;font-weight:600}.mute{color:#59636e}
-tr td.hl{background:#fff8c5;color:#7d4e00;font-weight:600}
+tr.sub td.hl{background:#fff8c5;color:#7d4e00;font-weight:600}
 .stale{color:#9a6700;font-weight:600}
 .ok{color:#1a7f37}
 .bar{display:inline-block;width:4rem;height:.55rem;background:#e3e6ea;border-radius:3px;vertical-align:middle;overflow:hidden}

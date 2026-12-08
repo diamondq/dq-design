@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D27`, `MI-D7`, `TR-D13`.
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D28`, `MI-D7`, `TR-D13`.
 
 ## Seams
 
@@ -296,7 +296,7 @@ Summary: OV-I18 Status: done Blocked By: Desc: The root row in the HTML overview
 
 Summary: OV-I19 Status: done Blocked By: Desc: Rollup rows show only totals (out-dented in HTML), and direct project-/layer-scoped changes appear on their own indented sub-rows.
 
-- *Covers:* `OV-D26`
+- *Covers:* `OV-D26`, `OV-D28`
 - *Deliverables:*
   - Code: `src/dq_design/output/__init__.py`, `src/dq_design/output/html.py` (`CSS`, `cell`, `row`, `render_html`), `src/dq_design/output/markdown.py` (`md_nums`, `md_row`, `render_markdown`)
   - Unit tests: `tests/test_checks.py` (`test_ov_d26_direct_change_subrows_and_outdented_totals`)
@@ -350,3 +350,4 @@ Summary: OV-I20 Status: todo Blocked By: Desc: Every non-zero change cell in the
 | `OV-D25` | `OV-I18` | `test_ov_d25_root_row_has_project_prefix` |
 | `OV-D26` | `OV-I19` | `test_ov_d26_direct_change_subrows_and_outdented_totals` |
 | `OV-D27` | `OV-I20` |  |
+| `OV-D28` | `OV-I19` | `test_ov_d26_direct_change_subrows_and_outdented_totals` |
