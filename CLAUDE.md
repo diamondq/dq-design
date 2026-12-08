@@ -11,21 +11,13 @@ extracted from the `healthly` repo (`C:\DQGitHub\healthly`) and generalised. One
 (`TR-D13`, for the HTML copies of the docs); everything else is standard library, and a new dependency needs a decision.
 Python >= 3.11, Apache 2.0, owner DiamondQ Consulting Inc.
 
-**dq-design tracks its own design with itself.** Start at `design/STATUS.md` (the overview) and `design/README.md`
-(layers and subsystems). For the full AI workflow rules (changes, IDs, status tags, approval guard, `implementation.md`,
-`Summary:` lines, and unblocking dependents), load the bundled `dq-design` skill from the source tree:
+**dq-design tracks its own design with itself.** Use the `dq-design` skill (installed at
+`.agents/skills/dq-design/SKILL.md`) for all design queries, workflow rules, and verification commands.
 
-```text
-PYTHONPATH=src python -m dq_design skill
-```
+Repo-specific rules on top of the skill:
 
-(The discovery stub lives at `skills/dq-design/SKILL.md`; reference docs are also in `docs/`.)
-
-Repo-specific design rules on top of the skill:
-
-- Always run `build --markdown` and `check --strict` from the repository root with `PYTHONPATH=src` (so the source tree
-  checks itself, not an installed release). Both must be clean before proposing a commit.
-- Never set `DQ_DESIGN_ALLOW_APPROVED_EDIT`.
+- Always run the tool from the source tree (`PYTHONPATH=src python -m dq_design`) so the repo checks itself, not an
+  installed release.
 - When the tool misbehaves on this repository, record it as an open change rather than working around it silently.
 - `design/history/TODO.md` is the old hand-off file, kept as a record and not maintained.
 
