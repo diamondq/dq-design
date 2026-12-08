@@ -524,6 +524,42 @@ class Checks(unittest.TestCase):
         self.assertIn("| **Z: All of repo** |", status)
         self.assertIn('<tr class="root"><td class="name">Z: All of repo</td>', page)
 
+    def test_ov_d26_direct_change_subrows_and_outdented_totals(self):
+        """OV-D26: rollup rows show plain totals (left-aligned in HTML), and direct project-/layer-scoped changes appear
+        on their own indented sub-rows with empty progress/stale cells."""
+        with open(os.path.join(self.base, "design", "STATUS.md"), encoding="utf-8") as fh:
+            status = fh.read()
+        with open(os.path.join(self.base, "..", "status.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        # Base fixture has a done project-scoped change (P-C2) and an open layer-P change (P-C3), and none on layer K.
+        self.assertIn("| &nbsp;&nbsp;Project-scoped |  | · | · | 1 |", status)
+        self.assertIn("| &nbsp;&nbsp;Layer-scoped |  | 1 |", status)
+        self.assertEqual(status.count("Layer-scoped"), 1)  # layer K has no layer-scoped changes
+        self.assertIn('<tr class="sub own"><td class="name">Project-scoped</td><td></td>', page)
+        self.assertIn('<tr class="sub own"><td class="name">Layer-scoped</td><td></td>', page)
+        self.assertNotIn('class="own"', page)  # no inline (own) span on rollup rows
+        self.assertIn("tr.root td.c,tr.layer td.c{text-align:left}", page)
+        # Layer-scoped sub-row has empty progress/stale cells (not "no items" or "uncommitted").
+        layer_own_row = page.split('<tr class="sub own"><td class="name">Layer-scoped</td>')[1].split("</tr>")[0]
+        self.assertIn('<td class="g z">&middot;</td><td class="z">&middot;</td><td class="z">&middot;</td>',
+                      layer_own_row)
+        self.assertNotIn("no items", layer_own_row)
+        # Re-scoping C3 to project drops Layer-scoped completely and moves C3 into Project-scoped.
+        root = self.copy([(C3, "Scope: P", "Scope: project")])
+        rc, _, _, _, err = run(root, "--markdown")
+        self.assertEqual(rc, 0, err)
+        with open(os.path.join(root, "design", "STATUS.md"), encoding="utf-8") as fh:
+            status = fh.read()
+        with open(os.path.join(root, "..", "out.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        self.assertIn("| &nbsp;&nbsp;Project-scoped |  | 1 | · | 1 |", status)
+        self.assertNotIn("Layer-scoped", status)
+        self.assertIn('<tr class="sub own"><td class="name">Project-scoped</td><td></td>', page)
+        self.assertNotIn("Layer-scoped", page)
+        # Rollup row itself has plain totals, not "1 (1)".
+        root_line = [ln for ln in status.splitlines() if ln.startswith("| **P: All of repo**")][0]
+        self.assertNotIn("(1)", root_line)
+
     def test_links_to_other_files_open_in_a_new_tab(self):
         """OV-D8: every link to a file opens in a new tab; the in-page toggles are labels, not links (OV-D19)."""
         with open(os.path.join(self.base, "..", "status.html"), encoding="utf-8") as fh:

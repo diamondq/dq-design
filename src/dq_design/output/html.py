@@ -21,7 +21,7 @@ import urllib.request
 from collections import OrderedDict
 
 from ..model.build import DEFERRED_PAGES, LIVE_CHANGE, blocker_kind, percent
-from . import COLUMNS, LABEL_MEANS, N_COLS, copies, days_ago, heat_color, own_text, pct_text
+from . import COLUMNS, LABEL_MEANS, N_COLS, copies, days_ago, has_own_changes, heat_color, pct_text
 
 # Which fields get a colour when non-zero (a zero cell is never highlighted). The three that wait on
 # a person get a light yellow background; a blocked implementation item gets red text.
@@ -42,11 +42,11 @@ th.grp.g2{background:#e0f0e3;border-bottom-color:#4a9a5c}
 th.grp.g3{background:#f6ead6;border-bottom-color:#b9822f}
 th.grp.g4{background:#ece0f3;border-bottom-color:#8a5aa8}
 th.grp.g5{background:#f3e3e3;border-bottom-color:#a85a5a}
-.own{color:#59636e;font-weight:400}
 th .short{display:none}#overview.narrow th .full{display:none}#overview.narrow th .short{display:inline}
 #overview.narrow th[title]{cursor:help}
 td.g,th.g{border-left:2px solid #8c959f}
-td.c,th.c{text-align:center}tr.root td{font-weight:700;background:#eef2f6;border-top:2px solid #59636e}
+td.c,th.c{text-align:center}tr.root td.c,tr.layer td.c{text-align:left}
+tr.root td{font-weight:700;background:#eef2f6;border-top:2px solid #59636e}
 tr.layer td{font-weight:600;background:#f6f8fa}
 tr.sub td.name{padding-left:1.8rem;font-weight:400}
 .z{color:#b8bec6}.bad{color:#cf222e;font-weight:600}.mute{color:#59636e}
@@ -78,26 +78,23 @@ table.rank td.l,table.rank th.l{text-align:left;white-space:normal}
 RELOAD_JS = "<script>setTimeout(function(){location.reload();},15000);</script>"
 
 
-def cell(field, value, first, toggle=None, own=None, href=None):
+def cell(field, value, first, toggle=None, href=None):
     cls = ["c", "g"] if first else ["c"]
     if value == 0:
         cls.append("z")
         return '<td class="%s">&middot;</td>' % " ".join(cls)
     if field in ATTENTION:
         cls.append(ATTENTION[field])
-    extra = own_text(field, own)
-    if extra:
-        extra = '<span class="own" title="scoped to this row itself">%s</span>' % extra
     if toggle and field in toggle:
         # `toggle` maps a field to the id of the detail row its number opens; the number is a label for the checkbox
         # in that row, which CSS alone turns into showing it (OV-D19).
-        return '<td class="%s"><label class="tog" for="cb-%s" title="show the items">%d</label>%s</td>' % (
-            " ".join(cls), toggle[field], value, extra)
+        return '<td class="%s"><label class="tog" for="cb-%s" title="show the items">%d</label></td>' % (
+            " ".join(cls), toggle[field], value)
     if href and field in href:  # `href` maps a field to the page its number opens (OV-D15), in a new tab (OV-D8),
         # shown as plain text when the page runs no scripts (OV-D21)
-        return ('<td class="%s"><a class="pg" href="%s" target="_blank" rel="noopener" title="list them">%d</a>%s</td>'
-                % (" ".join(cls), html.escape(href[field]), value, extra))
-    return '<td class="%s">%d%s</td>' % (" ".join(cls), value, extra)
+        return ('<td class="%s"><a class="pg" href="%s" target="_blank" rel="noopener" title="list them">%d</a></td>'
+                % (" ".join(cls), html.escape(href[field]), value))
+    return '<td class="%s">%d</td>' % (" ".join(cls), value)
 
 
 def progress(c):
@@ -126,13 +123,16 @@ def stale_cells(stale, stale_days):
     return last + oldest
 
 
-def row(cls, label_html, prefix_html, c, stale, stale_days, toggle=None, own=None, href=None):
+def row(cls, label_html, prefix_html, c, stale, stale_days, toggle=None, href=None, show_progress=True):
     out = ['<tr class="%s"><td class="name">%s</td><td>%s</td>' % (cls, label_html, prefix_html)]
     for _, fields in COLUMNS:
         for i, (f, _) in enumerate(fields):
-            out.append(cell(f, c[f], i == 0, toggle, own, href))
-    out.append(progress(c))
-    out.append(stale_cells(stale, stale_days))
+            out.append(cell(f, c[f], i == 0, toggle, href))
+    if show_progress:
+        out.append(progress(c))
+        out.append(stale_cells(stale, stale_days))
+    else:
+        out.append('<td class="g z">&middot;</td><td class="z">&middot;</td><td class="z">&middot;</td>')
     out.append("</tr>")
     return "".join(out)
 
@@ -356,11 +356,15 @@ def render_html(model, out_path, stale_days, grammar):
     h.append("</tr></thead><tbody>")
     # OV-D25: the top row carries the project prefix, like a layer row's letter.
     h.append(row("root", "%s: All of %s" % (html.escape(grammar.cfg.project_prefix), html.escape(grammar.name)), "",
-                 model["root"], model["root_stale"], stale_days, own=model["root_own"], href=pages))
+                 model["root"], model["root_stale"], stale_days, href=pages))
+    if has_own_changes(model["root_own"]):  # OV-D26: project-scoped changes get their own indented sub-row.
+        h.append(row("sub own", "Project-scoped", "", model["root_own"], None, stale_days, show_progress=False))
     for layer in layers:
         h.append(row("layer", "%s: %s" % (layer["letter"], html.escape(layer["name"])), "",
-                     layer["total"], layer["stale"], stale_days, own=layer["own"],
+                     layer["total"], layer["stale"], stale_days,
                      href={f: "%s#layer-%s" % (p, urllib.parse.quote(layer["letter"])) for f, p in pages.items()}))
+        if has_own_changes(layer["own"]):  # OV-D26: layer-scoped changes get their own indented sub-row.
+            h.append(row("sub own", "Layer-scoped", "", layer["own"], None, stale_days, show_progress=False))
         for s in layer["subsystems"]:
             name = link(s["design"], s["name"], files) if s["design"] else html.escape(s["name"])
             if s["impl"]:
@@ -397,8 +401,8 @@ def render_html(model, out_path, stale_days, grammar):
                 h.append('<tr class="detail" id="%s"><td colspan="%d"><input type="checkbox" class="tog" id="cb-%s" '
                          'autocomplete="off" hidden><ul>%s</ul></td></tr>' % (toggle[f], N_COLS, toggle[f], "".join(lis)))
     h.append("</tbody></table>")
-    h.append('<div class="leg">A change counts in the row of its scope and in every row above it; in a layer or the '
-             "top row, (n) is how many of them are scoped to that row itself. "
+    h.append('<div class="leg">A change counts in its own row and rolls up into the layer and top rows above it; '
+             "project- and layer-scoped changes appear on their own indented sub-rows. "
              "Yellow cell = work waiting on a person (change open, research todo, question open, "
              "decision proposed; only shown when above zero). Red = blocked implementation item. Click any of "
              "these numbers to list the items (for a blocked one, what it waits on). &middot; = zero. &ldquo;Implemented&rdquo; is done / "

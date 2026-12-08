@@ -15,7 +15,6 @@
 import colorsys
 import time
 
-from ..model.build import CHANGE_FIELDS
 from ..model.docs import NODE_RE, SUB_RE
 
 # The column labels are display text, not status words: "later" counts the deferred items and "cancelled" the dropped
@@ -36,9 +35,9 @@ LABEL_MEANS = {"later": "deferred", "cancelled": "dropped", "active": "in progre
 N_COLS = 2 + sum(len(f) for _, f in COLUMNS) + 3
 
 
-def own_text(field, own):
-    """' (n)' after the total of a change column of a layer or the root row, when the row's own scope has any."""
-    return " (%d)" % own[field] if own is not None and field in CHANGE_FIELDS and own[field] else ""
+def has_own_changes(own):
+    """Whether a layer or the root row has any displayed change scoped directly to itself (OV-D26)."""
+    return any(own[f] for f, _ in COLUMNS[0][1])
 
 
 def days_ago(epoch):

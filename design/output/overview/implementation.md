@@ -294,23 +294,23 @@ Summary: OV-I18 Status: done Blocked By: Desc: The root row in the HTML overview
 
 ### OV-I19 Dedicated direct-change sub-rows and out-dented rollup totals
 
-Summary: OV-I19 Status: todo Blocked By: Desc: Rollup rows show only totals (out-dented in HTML), and direct project-/layer-scoped changes appear on their own indented sub-rows.
+Summary: OV-I19 Status: done Blocked By: Desc: Rollup rows show only totals (out-dented in HTML), and direct project-/layer-scoped changes appear on their own indented sub-rows.
 
 - *Covers:* `OV-D26`
 - *Deliverables:*
   - Code: `src/dq_design/output/__init__.py`, `src/dq_design/output/html.py` (`CSS`, `cell`, `row`, `render_html`), `src/dq_design/output/markdown.py` (`md_nums`, `md_row`, `render_markdown`)
-  - Unit tests: `tests/test_checks.py`
+  - Unit tests: `tests/test_checks.py` (`test_ov_d26_direct_change_subrows_and_outdented_totals`)
   - Manual: `docs/conventions.md`
 - *Done when:*
   - rollup rows in HTML and `STATUS.md` show plain totals without `(own)`
   - whenever the project or a layer has changes scoped directly to itself, an indented sub-row beneath it shows those local change counts
   - in HTML, rollup count cells are left-aligned (out-dented) while local row count cells remain centered
 - *Depends on items:* `OV-I3`, `OV-I13`
-- *Evidence:*
+- *Evidence:* `tests/test_checks.py` (`test_ov_d26_direct_change_subrows_and_outdented_totals`); `docs/conventions.md`; `CHANGELOG.md` (Unreleased)
 
 ### OV-I20 Interactive change cells across all change columns
 
-Summary: OV-I20 Status: blocked Blocked By: OV-I19 Desc: Every non-zero change cell in the HTML overview is clickable: local rows expand an inline list, rollup totals link to `changes.md.html`.
+Summary: OV-I20 Status: todo Blocked By: Desc: Every non-zero change cell in the HTML overview is clickable: local rows expand an inline list, rollup totals link to `changes.md.html`.
 
 - *Covers:* `OV-D27`
 - *Deliverables:*
@@ -348,5 +348,5 @@ Summary: OV-I20 Status: blocked Blocked By: OV-I19 Desc: Every non-zero change c
 | `OV-D23` | `OV-I16` | `test_copy_links_defined_ids` |
 | `OV-D24` | `OV-I17` | `tests/test_checks.py` |
 | `OV-D25` | `OV-I18` | `test_ov_d25_root_row_has_project_prefix` |
-| `OV-D26` | `OV-I19` |  |
+| `OV-D26` | `OV-I19` | `test_ov_d26_direct_change_subrows_and_outdented_totals` |
 | `OV-D27` | `OV-I20` |  |

@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, CX-I2, CX-I3, CX-I4, CX-I5, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10, OV-I17 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, CX-I2, CX-I3, CX-I4, CX-I5, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -297,9 +297,10 @@ change). A change id that does not exist is a `dangling-ref` wherever it is cite
 linking to its file. It is generated like `STATUS.md` and never edited by hand; one that is missing or out of date is
 `changes-stale`.
 
-In the overview, the Changes columns come first. A change counts in the row of its scope and in every row above it (a
-subsystem's change counts in its layer and the top row too); a layer row and the top row add `(n)`, how many of their
-changes are scoped to that row itself. The open and accepted changes are listed below the table. The deferred changes,
+In the overview, the Changes columns come first. A change counts in its own row and rolls up into the layer and top
+rows above it; rollup rows show plain totals (left-aligned in HTML), and whenever the project or a layer has changes
+scoped directly to itself, an indented sub-row appears immediately beneath it showing those local change counts. The
+open and accepted changes are listed below the table. The deferred changes,
 questions, research topics and decisions each have an HTML page of their own next to the overview
 (`design-overview-deferred-changes.html`, `-questions`, `-research`, `-decisions`), grouped by layer and subsystem;
 the "later" column headers and counts link to them. `STATUS.md` does not list deferred items.
