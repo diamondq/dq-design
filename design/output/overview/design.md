@@ -165,6 +165,16 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
     `--json`, attach that guidance under the top-level key `"ai"` with shape
     `{"state": "<short-state>", "summary": "<1-2 sentence explanation>", "next_steps": ["<action>", ...]}` (keeping
     `"format": 1` per `OV-D2`). (`P-C25`)
+- **OV-D31** *(proposed)* Refines `OV-D30`'s `--ai` guidance (`build_ai_guidance()`):
+  - Never suggest running `dq-design ready --next` when the top `ready to start` item is already named in the guidance
+    (or when the ready list is already present in the output), so the guidance does not invite an unnecessary second
+    query.
+  - When `waiting > 0`, include the non-zero breakdown by waiting action (`approve`, `answer`, `decide`, `review`,
+    `close`) in the guidance summary/steps so an agent immediately knows what kinds of user action are pending without
+    running a follow-up `ready --waiting` filter.
+  - Phrase `next_steps` as direct, unambiguous instructions to answer the user from the current output (naming the top
+    ready or in-progress item and any pending user actions), reserving follow-up commands (`--explain`, `--blocked`,
+    `--waiting`, `--target`) for when the user asks to drill into a specific item or bucket.
 
 ## Questions
 

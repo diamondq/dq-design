@@ -2,11 +2,11 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* done  (as of 2026-12-08)
+*Status:* in progress  (as of 2026-12-08)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D30`, `MI-D7`, `TR-D13`.
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D31`, `MI-D7`, `TR-D13`.
 
 ## Seams
 
@@ -354,6 +354,20 @@ Summary: OV-I22 Status: done Blocked By: Desc: Render the combined default ready
 - *Depends on items:* `OV-I21`
 - *Evidence:* `src/dq_design/model/ready.py`, `src/dq_design/output/ready.py`, `tests/test_checks.py` (`test_ov_d30_combined_view_open_changes_and_ai_guidance`), `docs/conventions.md`
 
+### OV-I23 Clearer `--ai` guidance with waiting-action breakdown
+
+Summary: OV-I23 Status: blocked Blocked By: OV-D31 Desc: Update `build_ai_guidance()` so it stops suggesting `--next` when the top item is already named, breaks down waiting counts by action, and gives direct next-step instructions.
+
+- *Covers:* `OV-D31`
+- *Deliverables:*
+  - Code: `src/dq_design/output/ready.py` (`build_ai_guidance`)
+  - Unit tests: `tests/test_checks.py` (`ov_d31_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - `build_ai_guidance()` never suggests `dq-design ready --next` when `top_start` is already named, includes non-zero waiting action counts (`approve`, `answer`, `decide`, `review`, `close`), and directs the AI to answer from the current output unless drilling into a specific item or bucket; unit tests pass
+- *Depends on items:* `OV-I22`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -384,3 +398,4 @@ Summary: OV-I22 Status: done Blocked By: Desc: Render the combined default ready
 | `OV-D28` | `OV-I19` | `test_ov_d26_direct_change_subrows_and_outdented_totals` |
 | `OV-D29` | `OV-I21` | `ov_d29_*` |
 | `OV-D30` | `OV-I22` | `ov_d30_*` |
+| `OV-D31` | `OV-I23` | `ov_d31_*` |
