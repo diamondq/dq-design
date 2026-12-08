@@ -379,18 +379,18 @@ def main(argv=None):
     if args.command == "ready":
         return run_ready(args, model, grammar)
     writes = args.command in (None, "build")  # `check` and `baseline update` leave the pages alone
+    status_path = at(cfg.markdown)
+    index_rel = cfg.docs + "/" + config.CHANGES_INDEX
+    index_path = at(index_rel)
     if writes:
+        if args.markdown:
+            write(args.markdown, md_out.render_markdown(model, args.markdown, grammar))
+            write(index_path, md_out.render_changes_index(model, index_path, grammar))
         write(args.output, html_out.render_html(model, args.output, args.stale_days, grammar))
         for field, name, noun in DEFERRED_PAGES:  # OV-D15
             write(html_out.deferred_path(args.output, name),
                   html_out.render_deferred(model, args.output, field, name, noun, grammar))
         html_out.write_copies(args.output, model["defined"], grammar)
-    status_path = at(cfg.markdown)
-    index_rel = cfg.docs + "/" + config.CHANGES_INDEX
-    index_path = at(index_rel)
-    if writes and args.markdown:
-        write(args.markdown, md_out.render_markdown(model, args.markdown, grammar))
-        write(index_path, md_out.render_changes_index(model, index_path, grammar))
     findings = cross.run(model, grammar)
     written = args.markdown and os.path.abspath(args.markdown) == os.path.abspath(status_path)
     if not written and cross.status_stale(status_path, md_out.render_markdown(model, status_path, grammar)):
