@@ -76,7 +76,7 @@ COMMANDS = {
     "check": "print the findings and write nothing but the JSON when asked",
     "baseline": "baseline update: rewrite the baseline from the current findings",
     "init": "write a starter dq-design.toml and a small docs tree",
-    "skill": "print the version-matched AI usage guide (or install its discovery stub)",
+    "skill": "print the version-matched AI usage guide (or install bundled skill stubs)",
     "ready": "query ready, blocked or waiting work from the design without writing any file",
 }
 
@@ -129,7 +129,7 @@ def init_project(root, docs, name):
 
 
 def run_skill(args):
-    """Serve the bundled AI usage guide/references or install its discovery stub (TC-D8)."""
+    """Serve the bundled AI usage guide/references or install bundled skill stubs (TC-D8, TC-D12)."""
     if args.root:
         root = os.path.abspath(args.root)
     else:
@@ -140,12 +140,13 @@ def run_skill(args):
             # TC-D15: fall back to walking up for dq-design.toml when git rev-parse fails.
             root = git.find_config_root(os.getcwd(), config.CONFIG_NAME) or os.getcwd()
     if args.action == "install-stub":
+        # TC-D8, TC-D12: install all bundled skill stubs (dq-design and companion skills) into target.
         target = args.target if args.target else os.path.join(root, ".agents", "skills")
-        dest, wrote = skill.install_stub(target, force=args.force, root=root)
-        if wrote:
-            print("wrote %s" % dest)
-        else:
-            print("kept %s (it exists; pass --force to overwrite)" % dest)
+        for dest, wrote in skill.install_stubs(target, force=args.force, root=root):
+            if wrote:
+                print("wrote %s" % dest)
+            else:
+                print("kept %s (it exists; pass --force to overwrite)" % dest)
         return 0
     if args.references:
         for name in skill.list_references():
@@ -285,7 +286,7 @@ def build_parser():
                            help="the design-docs folder to create (default design)")
         if command == "skill":
             p.add_argument("action", nargs="?", choices=["get", "install-stub"], default="get",
-                           help="get (default): print the guide; install-stub: write the discovery SKILL.md stub")
+                           help="get (default): print the guide; install-stub: write all bundled SKILL.md stubs")
             p.add_argument("--references", action="store_true",
                            help="list the bundled reference document names and exit")
             p.add_argument("--reference", metavar="NAME",
@@ -295,10 +296,10 @@ def build_parser():
             p.add_argument("--no-config", action="store_true",
                            help="omit the effective project settings header")
             p.add_argument("--target", metavar="DIR",
-                           help="for install-stub: skills directory to write dq-design/SKILL.md into "
+                           help="for install-stub: skills directory to write bundled <skill>/SKILL.md stubs into "
                                 "(default <root>/.agents/skills)")
             p.add_argument("--force", action="store_true",
-                           help="for install-stub: overwrite an existing SKILL.md")
+                           help="for install-stub: overwrite existing SKILL.md files")
         if command == "ready":
             # TC-D10, TC-D16: read-only ready-work query modes, filters, AI guidance and output formats.
             p.add_argument("--ready", action="store_true", dest="ready_only",

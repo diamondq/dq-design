@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 3 | · | 20 | 1 | 2 | 18 | · | 3 | 40 | · | · | 106 | · | 1 | 9 | 68 | · | 1 | 1 | · | 97% |
+| **P: All of dq-design** |  | 3 | · | 20 | 1 | 2 | 18 | · | 3 | 40 | · | · | 106 | · | 1 | 9 | 69 | · | 1 | · | · | 99% |
 | &nbsp;&nbsp;Project-scoped |  | 2 | · | 9 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 23 | · | · | 1 | 10 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 17 | · | · | 1 | 8 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 4 | · | · | · | 2 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 4 | · | 2 | 2 | · | · | 4 | · | · | 25 | · | · | 5 | 22 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 4 | · | 2 | 2 | · | · | 4 | · | · | 25 | · | · | 5 | 22 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 3 | · | · | 9 | · | · | · | · | · | 33 | · | 1 | 1 | 20 | · | 1 | 1 | · | 91% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 3 | · | · | 4 | · | · | · | · | · | 17 | · | · | · | 11 | · | 1 | 1 | · | 85% |
+| **T: Tool** |  | · | · | 3 | · | · | 9 | · | · | · | · | · | 33 | · | 1 | 1 | 21 | · | 1 | · | · | 95% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 3 | · | · | 4 | · | · | · | · | · | 17 | · | · | · | 12 | · | 1 | · | · | 92% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 16 | · | 1 | 1 | 9 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -31,11 +31,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 ## Blocked items
 
-<details><summary>Command line (<code>TC-</code>): 1 blocked</summary>
-
-- `TC-I9` waits on `TC-I8` (item (todo)): Stamp installed skill stubs with a version marker and report when installed repo stubs are out of date.
-
-</details>
+Nothing is blocked.
 
 ## Waiting on a person
 
@@ -44,12 +40,6 @@ Nothing is waiting on a person.
 ## Decide next: what blocks the most implementation items
 
 Nothing blocked waits on a person.
-
-### Other things implementation items wait on
-
-| Blocker | Kind | Blocks | Items | Defined at |
-|---|---|---:|---|---|
-| `TC-I8` | item (todo) | 1 | `TC-I9` |  |
 
 ## Build order
 
@@ -60,7 +50,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 1 | `MC` | nothing | 2 / 2 |
 | 2 | `MI` | `MC` | 8 / 8 |
 | 3 | `CR` | `MI` | 2 / 2 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `MC`, `MI` | 50 / 52 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `MC`, `MI` | 51 / 52 |
 | 5 | `CS` | `MC`, `TC` | 6 / 6 |
 
 ## Dependency view: completion by subsystem
@@ -69,8 +59,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 91%"]
-    TC["Command line<br/>85%"]
+  subgraph T["Tool · 95%"]
+    TC["Command line<br/>92%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
@@ -89,8 +79,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#b0eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#b9eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#a9eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#aeeba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24

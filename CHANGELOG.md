@@ -5,6 +5,14 @@ test names and paths it names) changed, because those can change what a project'
 reworded message that keeps its kind and subjects needs no baseline change, as of baseline format 2. A new check is a
 minor version and is off by default; while the version is `0.x`, the minor version is the third number (`TR-D18`).
 
+## Unreleased
+
+- **Bundle companion skills and install all stubs (`dq-design skill install-stub`)** (`TC-D12`). Companion skills
+  (starting with `dq-design-orca`) are now bundled as package data under `src/dq_design/skill/companions/` (with repo
+  copies under `skills/<name>/SKILL.md` and `.agents/skills/<name>/SKILL.md` kept in sync by tests), and
+  `dq-design skill install-stub` installs all bundled skill stubs into the target skills directory without overwriting
+  existing files unless `--force` is given. No finding kind or subject changed.
+
 ## 0.3.2 (2026-12-08)
 
 - **Fast, low-token "what's next" query (`dq-design ready`), root-discovery fallback, and compact skill stub**

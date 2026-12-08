@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Bundled AI usage skill, reference docs, and discovery stub (TC-D8, TC-D11, TC-D17)."""
+"""Bundled AI usage skill, companion skills, reference docs, and discovery stubs (TC-D8, TC-D11, TC-D12, TC-D17)."""
 from importlib import resources
 import os
 
@@ -19,6 +19,10 @@ from .. import config, package_version
 
 # TC-D8, TC-D11: bundled reference docs served via `dq-design skill --reference <name>`.
 REFERENCES = ("conventions.md", "model-files.md", "readme-format.md", "migrate.md")
+
+# TC-D12: companion skills bundled alongside the core dq-design discovery stub.
+COMPANION_SKILLS = ("dq-design-orca",)
+BUNDLED_SKILLS = ("dq-design",) + COMPANION_SKILLS
 
 
 def _read_resource(*parts):
@@ -33,9 +37,18 @@ def load_guide():
     return _read_resource("guide.md")
 
 
-def load_stub():
-    """Return the bundled discovery SKILL.md stub (TC-D8)."""
-    return _read_resource("SKILL.md")
+def list_bundled_skills():
+    """Return the ordered tuple of bundled skill names (TC-D12)."""
+    return BUNDLED_SKILLS
+
+
+def load_stub(name="dq-design"):
+    """Return a bundled discovery SKILL.md stub by skill name (TC-D8, TC-D12)."""
+    if name == "dq-design":
+        return _read_resource("SKILL.md")
+    if name in COMPANION_SKILLS:
+        return _read_resource("companions", name, "SKILL.md")
+    raise KeyError(name)
 
 
 def list_references():
@@ -119,15 +132,26 @@ def render_guide(cfg=None, root=None, full=False):
     return "\n\n".join(parts) + "\n"
 
 
-def stub_destination(target):
-    """Compute the SKILL.md destination path for `install-stub` (TC-D8)."""
+def stub_destination(target, name="dq-design"):
+    """Compute the SKILL.md destination path for one skill stub (TC-D8, TC-D12)."""
     norm = os.path.normpath(target)
     base = os.path.basename(norm)
     if base.lower() == "skill.md":
         return norm
-    if base == "dq-design":
+    if base == name:
         return os.path.join(norm, "SKILL.md")
-    return os.path.join(norm, "dq-design", "SKILL.md")
+    return os.path.join(norm, name, "SKILL.md")
+
+
+def stub_destinations(target):
+    """Compute (skill_name, dest_path) pairs for `install-stub` (TC-D8, TC-D12)."""
+    norm = os.path.normpath(target)
+    base = os.path.basename(norm)
+    if base.lower() == "skill.md":
+        return [("dq-design", norm)]
+    if base in BUNDLED_SKILLS:
+        return [(base, os.path.join(norm, "SKILL.md"))]
+    return [(name, os.path.join(norm, name, "SKILL.md")) for name in BUNDLED_SKILLS]
 
 
 DEFAULT_CLI_LINE = "Use `DQ_DESIGN` = `dq-design` for every command below."
@@ -148,9 +172,11 @@ def detect_cli_command(root=None):
     return "dq-design"
 
 
-def render_stub(root=None):
-    """Render the discovery SKILL.md stub with a static DQ_DESIGN command for `root` (TC-D8, TC-D17)."""
-    text = load_stub()
+def render_stub(root=None, name="dq-design"):
+    """Render a bundled SKILL.md stub, injecting a static DQ_DESIGN command for dq-design (TC-D8, TC-D12, TC-D17)."""
+    text = load_stub(name)
+    if name != "dq-design":
+        return text
     cmd = detect_cli_command(root)
     if cmd == "PYTHONPATH=src python -m dq_design":
         cli_line = (
@@ -162,12 +188,26 @@ def render_stub(root=None):
     return text.replace(DEFAULT_CLI_LINE, cli_line, 1)
 
 
-def install_stub(target, force=False, root=None):
-    """Write the discovery SKILL.md stub to `target`; never overwrites unless `force` is True (TC-D8, TC-D17)."""
-    dest = stub_destination(target)
+def install_stub(target, force=False, root=None, name="dq-design"):
+    """Write one bundled SKILL.md stub to `target`; never overwrites unless `force` is True (TC-D8, TC-D12, TC-D17)."""
+    dest = stub_destination(target, name=name)
     if os.path.exists(dest) and not force:
         return dest, False
     os.makedirs(os.path.dirname(os.path.abspath(dest)), exist_ok=True)
     with open(dest, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(render_stub(root=root))
+        fh.write(render_stub(root=root, name=name))
     return dest, True
+
+
+def install_stubs(target, force=False, root=None):
+    """Write all bundled SKILL.md stubs to `target`; never overwrites unless `force` is True (TC-D8, TC-D12, TC-D17)."""
+    results = []
+    for name, dest in stub_destinations(target):
+        if os.path.exists(dest) and not force:
+            results.append((dest, False))
+            continue
+        os.makedirs(os.path.dirname(os.path.abspath(dest)), exist_ok=True)
+        with open(dest, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(render_stub(root=root, name=name))
+        results.append((dest, True))
+    return results

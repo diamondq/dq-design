@@ -16,7 +16,7 @@ python -m dq_design check --strict             # the findings; exit 1 on any the
 python -m dq_design build --markdown           # the HTML overview, and design/STATUS.md
 python -m dq_design baseline update            # rewrite the baseline (adding to it needs --allow-new)
 python -m dq_design skill                      # print the version-matched AI usage guide (with local config)
-python -m dq_design skill install-stub         # write the discovery SKILL.md stub into .agents/skills/dq-design/
+python -m dq_design skill install-stub         # write all bundled SKILL.md stubs into .agents/skills/
 python -m dq_design --version                  # print the installed dq-design version and exit
 ```
 
@@ -58,7 +58,7 @@ src/dq_design/    cli.py, config.py, grammar.py, git.py,
                   output/ (HTML, Markdown, JSON renderers and HTML doc copies),
                   languages/ (one adapter per language),
                   skill/ (bundled AI usage guide, discovery stub and reference docs)
-skills/dq-design/ discovery SKILL.md stub for git-based skill loaders
+skills/           bundled SKILL.md stubs (dq-design, dq-design-orca) for git-based skill loaders
 tests/            test_checks.py (fixture repositories, one case per finding kind, per language, per setting)
 docs/             the conventions
 design/           dq-design's own design tree

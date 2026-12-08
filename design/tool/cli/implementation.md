@@ -121,7 +121,7 @@ Summary: TC-I7 Status: done Blocked By: Desc: Add src/dq_design/skill/references
 
 ### TC-I8 Bundle companion skills and install all stubs
 
-Summary: TC-I8 Status: todo Blocked By: Desc: Bundle companion skills (starting with dq-design-orca) in the package and install all bundled skill stubs via skill install-stub.
+Summary: TC-I8 Status: done Blocked By: Desc: Bundle companion skills (starting with dq-design-orca) in the package and install all bundled skill stubs via skill install-stub.
 
 - *Covers:* `TC-D12`
 - *Deliverables:*
@@ -131,11 +131,11 @@ Summary: TC-I8 Status: todo Blocked By: Desc: Bundle companion skills (starting 
 - *Done when:*
   - `dq-design skill install-stub --target <dir>` installs both `dq-design/SKILL.md` and `dq-design-orca/SKILL.md` without overwriting existing files unless `--force` is given, package data matches the repo copies, and unit tests pass
 - *Depends on items:* `TC-I4`
-- *Evidence:* pending
+- *Evidence:* `src/dq_design/skill/__init__.py`, `src/dq_design/skill/companions/dq-design-orca/SKILL.md`, `src/dq_design/cli.py`, `skills/dq-design-orca/SKILL.md`, `.agents/skills/dq-design-orca/SKILL.md`, `pyproject.toml`; `tests/test_checks.py` (`test_tc_d12_companion_skills_bundled_and_installed_by_install_stub`) passes
 
 ### TC-I9 Skill stub version stamping and staleness check
 
-Summary: TC-I9 Status: blocked Blocked By: TC-I8 Desc: Stamp installed skill stubs with a version marker and report when installed repo stubs are out of date.
+Summary: TC-I9 Status: todo Blocked By: Desc: Stamp installed skill stubs with a version marker and report when installed repo stubs are out of date.
 
 - *Covers:* `TC-D13`
 - *Deliverables:*
