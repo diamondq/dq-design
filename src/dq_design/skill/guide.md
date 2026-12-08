@@ -30,7 +30,8 @@ For deeper reference on exact grammar and checks, load one of the bundled refere
    `Summary: <id> Status: <todo|blocked|in progress|done|dropped> Blocked By: <ids, comma-separated> Desc: <short outcome>`
    `Blocked By` is empty for `todo`, `done`, and `dropped`, and non-empty for `blocked`. `Depends on items` is the permanent record of what an item is built on and is not edited when those items finish.
 4. **Find work with `dq-design ready` (do not rely on memory):**
-   - Ready to implement: `dq-design ready` (or `dq-design ready --next` for the top `ready to start` item, `--order` for dependency waves, `--tracks` by subsystem, `--explain` for full reasons, `--json` for machine output)
+   - Full picture ("what's next?"): `dq-design ready --ai` (combined view of ready, blocked, waiting, and open changes with AI guidance; omit `--ai` for plain combined view, add `--json` for machine output)
+   - Ready items only: `dq-design ready --ready` (or `--next` for the top `ready to start` item, `--order` for dependency waves, `--tracks` by subsystem, `--explain` for full reasons)
    - Blocked items and why: `dq-design ready --blocked`
    - Waiting on a person (approvals, open questions, ready-to-close changes): `dq-design ready --waiting`
    - Progress toward a change or item: `dq-design ready --target P-C19`

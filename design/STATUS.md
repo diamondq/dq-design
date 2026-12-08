@@ -6,8 +6,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | · | 19 | 1 | 2 | 16 | · | 3 | 40 | · | · | 102 | · | 1 | 9 | 64 | · | 1 | 1 | · | 97% |
-| &nbsp;&nbsp;Project-scoped |  | 3 | · | 8 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| **P: All of dq-design** |  | 3 | · | 20 | 1 | 2 | 18 | · | 3 | 40 | · | · | 106 | · | 1 | 9 | 68 | · | 1 | 1 | · | 97% |
+| &nbsp;&nbsp;Project-scoped |  | 2 | · | 9 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 23 | · | · | 1 | 10 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 17 | · | · | 1 | 8 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 6 | · | · | · | 2 | · | · | · | · | 100% |
@@ -15,10 +15,10 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 2 | · | · | 3 | · | · | 6 | · | · | 14 | · | · | · | 8 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 7 | · | · | 7 | · | · | 2 | 6 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 4 | · | · | · | 2 | · | · | · | · | 100% |
-| **O: Output** |  | · | · | 4 | · | 2 | 1 | · | · | 4 | · | · | 24 | · | · | 5 | 21 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 4 | · | 2 | 1 | · | · | 4 | · | · | 24 | · | · | 5 | 21 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 3 | · | · | 8 | · | · | · | · | · | 30 | · | 1 | 1 | 17 | · | 1 | 1 | · | 89% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 3 | · | · | 3 | · | · | · | · | · | 14 | · | · | · | 8 | · | 1 | 1 | · | 80% |
+| **O: Output** |  | · | · | 4 | · | 2 | 2 | · | · | 4 | · | · | 25 | · | · | 5 | 22 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 4 | · | 2 | 2 | · | · | 4 | · | · | 25 | · | · | 5 | 22 | · | · | · | · | 100% |
+| **T: Tool** |  | · | · | 3 | · | · | 9 | · | · | · | · | · | 33 | · | 1 | 1 | 20 | · | 1 | 1 | · | 91% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 3 | · | · | 4 | · | · | · | · | · | 17 | · | · | · | 11 | · | 1 | 1 | · | 85% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 16 | · | 1 | 1 | 9 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -28,7 +28,6 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C14 Cite another project's items](changes/2026/P-C14-cite-another-projects-items.md) | open | project |  | A design can cite an item of another project in an explicit form, such as healthly-PS-D21, which the tool understands instead of silently skipping. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
-| [P-C25 Fast, low-token "what's next" query](changes/2026/P-C25-fast-low-token-whats-next.md) | open | project |  | Make answering "what's next?" a single fast, low-token command by making default ready a combined view (with explicit --ready and --ai guidance), falling back to dq-design.toml for root discovery, and compacting SKILL.md with static CLI injection and next-work triggers. |
 
 ## Blocked items
 
@@ -61,7 +60,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 1 | `MC` | nothing | 2 / 2 |
 | 2 | `MI` | `MC` | 8 / 8 |
 | 3 | `CR` | `MI` | 2 / 2 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `MC`, `MI` | 46 / 48 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `MC`, `MI` | 50 / 52 |
 | 5 | `CS` | `MC`, `TC` | 6 / 6 |
 
 ## Dependency view: completion by subsystem
@@ -70,8 +69,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 89%"]
-    TC["Command line<br/>80%"]
+  subgraph T["Tool · 91%"]
+    TC["Command line<br/>85%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
@@ -90,8 +89,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#b2eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#c0eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#b0eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#b9eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24

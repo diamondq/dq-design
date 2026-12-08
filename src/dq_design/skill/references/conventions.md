@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, TC-I6 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, TC-I6, TC-I12 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -231,18 +231,22 @@ waves, scores and waiting items directly from the parsed model.
 `dq-design ready` reads the parsed design tree without writing any file and prints a versioned count header followed by
 one line per item:
 
-- **Default (`ready`)**: unfinished `todo` / `in progress` implementation items whose `Blocked By` entries are all
+- **Combined default view**: with no mode flag, prints a single compact overview covering ready items, blocked items,
+  waiting items, and `open` changes (one line per change: id, scope, title) with a versioned summary header across all
+  four buckets so one command answers "what's next?" even when `ready: 0`.
+- **Ready (`--ready`)**: unfinished `todo` / `in progress` implementation items whose `Blocked By` entries are all
   finished, plus `todo` research topics. Ready `todo` items are split into `ready to refine` (missing `Covers:` or
   covering a `*(proposed)*` decision) and `ready to start` (design preconditions met). Unknown ids and bare subsystem
   prefixes in `Blocked By` fail closed (blocking); already-finished entries do not block readiness and are reported as
   stale while `check --strict` remains the authority.
-- **Modes**: `--blocked` (complement with per-blocker kind and live state), `--waiting` (proposed decisions to approve,
-  open questions to answer, deferred items whose target finished, stale or proposed-covering `in progress` items to
-  review, and `accepted` changes whose `Spawned:` work is all finished without an `Outcome:` to close), `--next` (single
-  highest-ranked `ready to start` item), `--order` (dependency waves from `Depends on items`), `--tracks` (grouped by
-  subsystem), `--explain` (full derivation of blockers, refinement, wave, score and unblocks), `--worktrees` (checkout
-  branch/worktree and sibling worktree `in progress` markers without merging state), `--since <ref|date>` (readiness and
-  status delta since a git ref or date).
+- **Modes and guidance**: `--ready` (ready items only), `--blocked` (complement with per-blocker kind and live state),
+  `--waiting` (proposed decisions to approve, open questions to answer, deferred items whose target finished, stale or
+  proposed-covering `in progress` items to review, and `accepted` changes whose `Spawned:` work is all finished without
+  an `Outcome:` to close), `--next` (single highest-ranked `ready to start` item), `--order` (dependency waves from
+  `Depends on items`), `--tracks` (grouped by subsystem), `--ai` (concise AI guidance header and next-step summary in
+  text, or top-level `"ai": {"state", "summary", "next_steps"}` in `--json`), `--explain` (full derivation of blockers,
+  refinement, wave, score and unblocks), `--worktrees` (checkout branch/worktree and sibling worktree `in progress`
+  markers without merging state), `--since <ref|date>` (readiness and status delta since a git ref or date).
 - **Filters and outputs**: `--layer`, `--subsystem`, `--kind`, `--status`, `--target <id>` (upstream subtree of an item,
   decision or change, with `Spawned:` `done/total` progress for a change), `--ids`, `--field <name>`, `--limit <n>`, and
   `--json` (a dedicated versioned query JSON shape starting with `"format": 1` and `"version"`).

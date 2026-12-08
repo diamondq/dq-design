@@ -154,12 +154,26 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   - `--json` emits a dedicated query JSON object starting with `"format": 1` and `"version": "<version>"` (leaving
     `build --json`'s `OV-D2` contract untouched), carrying counts, checkout context and structured item records (`id`,
     `kind`, `status`, `stage`, `title`, `reason`, `blockers`, `wave`, `score`, `unblocks`, `where`).
+- **OV-D30** *(approved 2026-12-08; settles OV-Q2)* Extends `OV-D29`:
+  - **Combined default view:** when `ready` is called with no mode flag (`TC-D16`), render a single combined overview
+    covering ready items, blocked items, waiting items, and `open` changes (one line per change: id, scope, title) with
+    a versioned summary header showing counts across all four buckets so one command answers "what's next?" even when
+    `ready: 0`. Explicit `--ready` renders the ready-only view of `OV-D29`.
+  - **`--ai` guidance:** add an `--ai` option that prepends/includes a concise guidance header and next-step summary
+    explaining what is happening in the current state (ready items to start or refine, items waiting on a person,
+    blocked items, or open changes to review when `ready: 0`) and what the AI should do next. When combined with
+    `--json`, attach that guidance under the top-level key `"ai"` with shape
+    `{"state": "<short-state>", "summary": "<1-2 sentence explanation>", "next_steps": ["<action>", ...]}` (keeping
+    `"format": 1` per `OV-D2`). (`P-C25`)
 
 ## Questions
 
 - **OV-Q1** *(settled by OV-D29)* Does `ready --json` reuse the overview's `OV-D2` key set or define its own
   query JSON shape? `OV-D29` proposes a dedicated query JSON shape starting with `"format": 1` and `"version"` so
   `reason`, `stage`, `wave` and `score` are carried cleanly without altering `build --json`'s contract (`P-C19`).
+- **OV-Q2** *(settled by OV-D30)* What exact top-level key name and structure should `ready --ai --json` use for the AI
+  guidance/summary (for example, `"ai": {"state": ..., "summary": ..., "next_steps": [...]}` vs `"guidance": {...}`)?
+  (`P-C25`)
 
 ## Research
 

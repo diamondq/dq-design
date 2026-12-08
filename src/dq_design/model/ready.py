@@ -491,12 +491,32 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
                 "where": rec["where"],
             })
 
-    # Deferred changes whose target finished, and accepted changes whose Spawned: are all finished without Outcome:.
+    # Deferred changes whose target finished, accepted changes ready to close, and open changes (MI-D18, OV-D30).
+    open_changes = []
     for cid, c in changes.items():
         scope = c["scope"]
         c_layer = scope if scope in {l["letter"] for l in layers} else sub_layer.get(scope)
         c_sub = scope if scope in subs else None
-        if c["status"] == "deferred":
+        if c["status"] == "open":
+            open_changes.append({
+                "id": cid,
+                "kind": "change",
+                "layer": c_layer,
+                "subsystem": c_sub,
+                "scope": scope,
+                "status": "open",
+                "stage": "open",
+                "title": c["title"] or c["desc"],
+                "reason": "scope: %s" % scope,
+                "blockers": [],
+                "stale_blockers": [],
+                "wave": None,
+                "score": 0,
+                "score_parts": {"transitive_unblocks": 0, "chain_length": 0},
+                "unblocks": [],
+                "where": "%s:%d" % (c["file"], c["line"]),
+            })
+        elif c["status"] == "deferred":
             refs = list(OrderedDict.fromkeys(grammar.expand(c["detail"]) + grammar.change_re.findall(c["detail"])))
             if refs and all(_is_id_finished(r, items, tags, changes, grammar) for r in refs):
                 waiting.append({
@@ -570,6 +590,7 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
         "ready": ready_list,
         "blocked": blocked_list,
         "waiting": waiting,
+        "open_changes": open_changes,
     }
 
 
@@ -728,7 +749,7 @@ def query(
 ):
     """Run a read-only ready-work query over `model` (MI-D17, MI-D18).
 
-    `mode` is one of: 'ready', 'blocked', 'waiting', 'order', 'tracks', 'next'.
+    `mode` is one of: 'combined', 'ready', 'blocked', 'waiting', 'order', 'tracks', 'next'.
     """
     state = _analyze(model, grammar, stale_days=stale_days, now=now)
 
@@ -752,10 +773,21 @@ def query(
     f_ready = [r for r in state["ready"] if _matches_filters(r, **f_kw)]
     f_blocked = [r for r in state["blocked"] if _matches_filters(r, **f_kw)]
     f_waiting = [r for r in state["waiting"] if _matches_filters(r, **f_kw)]
+    f_open_changes = [r for r in state["open_changes"] if _matches_filters(r, **f_kw)]
 
     waves = None
     tracks = None
-    if mode == "ready":
+    sections = None
+    if mode == "combined":
+        # OV-D30: combined default view covering ready, blocked, waiting, and open changes.
+        sections = OrderedDict([
+            ("ready", f_ready),
+            ("blocked", f_blocked),
+            ("waiting", f_waiting),
+            ("open_changes", f_open_changes),
+        ])
+        selected = f_ready + f_blocked + f_waiting + f_open_changes
+    elif mode == "ready":
         selected = f_ready
     elif mode == "blocked":
         selected = f_blocked
@@ -785,7 +817,11 @@ def query(
     if limit is not None:
         if limit < 0:
             raise QueryError("--limit must be non-negative")
-        selected = selected[:limit]
+        if sections is not None:
+            sections = OrderedDict((k, rs[:limit]) for k, rs in sections.items())
+            selected = [r for rs in sections.values() for r in rs]
+        else:
+            selected = selected[:limit]
         if waves is not None:
             waves = OrderedDict()
             for r in selected:
@@ -805,6 +841,7 @@ def query(
         "in_progress": sum(1 for r in f_ready if r["stage"] == "in progress"),
         "blocked": len(f_blocked),
         "waiting": len(f_waiting),
+        "open_changes": len(f_open_changes),
     }
 
     result = {
@@ -817,6 +854,8 @@ def query(
         "items": selected,
         "subs": {p: s["name"] for p, s in state["subs"].items()},
     }
+    if sections is not None:
+        result["sections"] = sections
     if target_info is not None:
         result["target"] = target_info
     if waves is not None:

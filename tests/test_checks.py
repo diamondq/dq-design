@@ -2267,6 +2267,46 @@ class SkillTests(unittest.TestCase):
             stub = fh.read()
         self.assertIn("--reference migrate.md", stub)
 
+    def test_tc_d17_compact_skill_stub_triggers_and_static_cli_injection(self):
+        # Bundled stub has "what's next" trigger phrases, quick read-only query hint, and no multi-step resolver.
+        with open(os.path.join(self.ROOT, "src", "dq_design", "skill", "SKILL.md"), encoding="utf-8") as fh:
+            stub = fh.read()
+        self.assertIn("what's next", stub)
+        self.assertIn("what to work on next", stub)
+        self.assertIn("ready work", stub)
+        self.assertIn("Quick read-only queries", stub)
+        self.assertIn("DQ_DESIGN ready --ai", stub)
+        self.assertNotIn("Resolve the CLI for this repository", stub)
+
+        # install-stub into a consuming repo injects the static `dq-design` command (or local .venv script).
+        tmp = tempfile.mkdtemp(prefix="dq-tc-d17-")
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        consumer = os.path.join(tmp, "consumer")
+        os.makedirs(consumer)
+        target_c = os.path.join(consumer, ".agents", "skills")
+        rc = sh(consumer, PY, "-m", "dq_design", "skill", "install-stub", "--root", consumer, "--target", target_c, env=PKG_ENV)
+        self.assertEqual(rc.returncode, 0, rc.stderr)
+        with open(os.path.join(target_c, "dq-design", "SKILL.md"), encoding="utf-8") as fh:
+            c_text = fh.read()
+        self.assertIn("Use `DQ_DESIGN` = `dq-design` for every command below.", c_text)
+        self.assertNotIn("PYTHONPATH=src", c_text)
+
+        # install-stub into the dq-design repo itself (src/dq_design/ present) injects PYTHONPATH=src command.
+        self_repo = os.path.join(tmp, "self_repo")
+        os.makedirs(os.path.join(self_repo, "src", "dq_design"))
+        target_s = os.path.join(self_repo, ".agents", "skills")
+        rs = sh(self_repo, PY, "-m", "dq_design", "skill", "install-stub", "--root", self_repo, "--target", target_s, env=PKG_ENV)
+        self.assertEqual(rs.returncode, 0, rs.stderr)
+        with open(os.path.join(target_s, "dq-design", "SKILL.md"), encoding="utf-8") as fh:
+            s_text = fh.read()
+        self.assertIn("PYTHONPATH=src python -m dq_design", s_text)
+
+        # This repository's installed .agents/skills/dq-design/SKILL.md matches the self-repo rendered stub.
+        with open(os.path.join(self.ROOT, ".agents", "skills", "dq-design", "SKILL.md"), encoding="utf-8") as fh:
+            installed = fh.read()
+        self.assertIn("PYTHONPATH=src python -m dq_design", installed)
+        self.assertIn("DQ_DESIGN ready --ai", installed)
+
 
 class ReadyQueryTests(unittest.TestCase):
     """Tests for P-C19 ready-work query (MI-D17, MI-D18, CX-D11, OV-D29, TC-D10)."""
@@ -2472,7 +2512,7 @@ class ReadyQueryTests(unittest.TestCase):
         _, repo = self._make_repo("dq-mi-d17-")
         # Ready list: PA-I2 (ready to start), PA-I5 (ready to start with stale PA-I1), PA-I3 & PA-I4 (ready to refine),
         # PA-I8 (in progress), PA-R1 (todo research). PA-I6 (unknown id) and PA-I7 (bare subsystem) must be blocked.
-        r = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--json", env=PKG_ENV)
+        r = sh(repo, PY, "-m", "dq_design", "ready", "--ready", "--root", repo, "--json", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         data = json.loads(r.stdout)
         by_id = {it["id"]: it for it in data["items"]}
@@ -2526,13 +2566,13 @@ class ReadyQueryTests(unittest.TestCase):
         # Filters: --layer, --subsystem, --kind, --status, --tracks.
         rf = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--kind", "research", "--ids", env=PKG_ENV)
         self.assertEqual(rf.stdout.splitlines(), ["PA-R1"])
-        rs = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--status", "in-progress", "--ids", env=PKG_ENV)
+        rs = sh(repo, PY, "-m", "dq_design", "ready", "--ready", "--root", repo, "--status", "in-progress", "--ids", env=PKG_ENV)
         self.assertEqual(rs.stdout.splitlines(), ["PA-I8"])
         rt = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--tracks", "--json", env=PKG_ENV)
         self.assertIn("PA", json.loads(rt.stdout)["tracks"])
 
         # --target on a change computes Spawned: done/total progress and next_ready.
-        rc = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--target", "P-C1", "--json", env=PKG_ENV)
+        rc = sh(repo, PY, "-m", "dq_design", "ready", "--ready", "--root", repo, "--target", "P-C1", "--json", env=PKG_ENV)
         self.assertEqual(rc.returncode, 0, rc.stderr)
         cdata = json.loads(rc.stdout)
         self.assertEqual(cdata["target"]["done"], 1)
@@ -2584,8 +2624,8 @@ class ReadyQueryTests(unittest.TestCase):
         ver = package_version()
         _, repo = self._make_repo("dq-ov-d29-")
 
-        # Default text output: versioned count header + one line per item.
-        r = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, env=PKG_ENV)
+        # Ready-only text output (--ready): versioned count header + one line per item.
+        r = sh(repo, PY, "-m", "dq_design", "ready", "--ready", "--root", repo, env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         lines = r.stdout.splitlines()
         self.assertTrue(lines[0].startswith("dq-design %s · ready: 6 — PA 6" % ver), lines[0])
@@ -2593,7 +2633,7 @@ class ReadyQueryTests(unittest.TestCase):
         self.assertIn("wave 0, unblocks 2", lines[1])
 
         # --explain, --order, --tracks, --next, --ids, --field, --limit.
-        rexp = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--explain", "--limit", "1", env=PKG_ENV)
+        rexp = sh(repo, PY, "-m", "dq_design", "ready", "--ready", "--root", repo, "--explain", "--limit", "1", env=PKG_ENV)
         self.assertEqual(rexp.returncode, 0, rexp.stderr)
         self.assertIn("transitive_unblocks=2, chain_length=2", rexp.stdout)
         self.assertIn("unblocks: PB-I1, SC-I1", rexp.stdout)
@@ -2610,21 +2650,92 @@ class ReadyQueryTests(unittest.TestCase):
         self.assertEqual(len(rnxt.stdout.splitlines()), 2)
         self.assertIn("PA-I2", rnxt.stdout)
 
-        rids = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--ids", "--limit", "2", env=PKG_ENV)
+        rids = sh(repo, PY, "-m", "dq_design", "ready", "--ready", "--root", repo, "--ids", "--limit", "2", env=PKG_ENV)
         self.assertEqual(len(rids.stdout.splitlines()), 2)
         self.assertEqual(rids.stdout.splitlines()[0], "PA-I2")
 
-        rfld = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--field", "stage", "--limit", "1", env=PKG_ENV)
+        rfld = sh(repo, PY, "-m", "dq_design", "ready", "--ready", "--root", repo, "--field", "stage", "--limit", "1", env=PKG_ENV)
         self.assertEqual(rfld.stdout.strip(), "ready to start")
 
         # --json: starts with format=1 and version, carries counts, checkout and structured items.
-        rjs = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--json", env=PKG_ENV)
+        rjs = sh(repo, PY, "-m", "dq_design", "ready", "--ready", "--root", repo, "--json", env=PKG_ENV)
         data = json.loads(rjs.stdout)
         self.assertEqual(list(data)[:2], ["format", "version"])
         self.assertEqual(data["format"], 1)
         self.assertEqual(data["version"], ver)
         for key in ("id", "kind", "status", "stage", "title", "reason", "blockers", "wave", "score", "unblocks", "where"):
             self.assertIn(key, data["items"][0])
+
+    def test_ov_d30_combined_view_open_changes_and_ai_guidance(self):
+        from dq_design import config, package_version
+        from dq_design.grammar import Grammar
+        from dq_design.model import build as build_model
+        from dq_design.model import ready as ready_model
+        from dq_design.output import ready as ready_out
+
+        ver = package_version()
+        _, repo = self._make_repo("dq-ov-d30-")
+        # Add an open change so all four buckets are non-empty.
+        write(
+            os.path.join(repo, "design", "changes", "2026", "P-C9-candidate-idea.md"),
+            "# P-C9 Candidate idea\n\n"
+            "Summary: P-C9 Status: open Scope: project Desc: Try a new query mode.\n\n"
+            "- *Created:* 2026-12-08\n"
+            "- *Spawned:*\n"
+            "- *Outcome:*\n",
+        )
+        cfg = config.load(repo, None)
+        grammar = Grammar(cfg, repo)
+        model = build_model.build(grammar)
+
+        res = ready_model.query(model, grammar, mode="combined")
+        self.assertEqual(res["mode"], "combined")
+        self.assertEqual(res["counts"]["open_changes"], 1)
+        self.assertEqual([r["id"] for r in res["sections"]["open_changes"]], ["P-C9"])
+
+        txt = ready_out.render_text(res)
+        first = txt.splitlines()[0]
+        self.assertIn("dq-design %s · ready: " % ver, first)
+        self.assertIn("blocked: ", first)
+        self.assertIn("waiting: ", first)
+        self.assertIn("open changes: 1", first)
+        self.assertIn("Ready (", txt)
+        self.assertIn("Blocked (", txt)
+        self.assertIn("Waiting on a person (", txt)
+        self.assertIn("Open changes (1):", txt)
+        self.assertIn("P-C9  [project]  Candidate idea", txt)
+
+        # --ai text output includes guidance header and next steps.
+        txt_ai = ready_out.render_text(res, ai=True)
+        self.assertIn("AI guidance [work-available]:", txt_ai)
+        self.assertIn("  next: ", txt_ai)
+
+        # --ai --json attaches structured guidance under top-level "ai" key while keeping format=1.
+        js_ai = json.loads(ready_out.render_json(res, ai=True))
+        self.assertEqual(js_ai["format"], 1)
+        self.assertEqual(js_ai["version"], ver)
+        self.assertIn("sections", js_ai)
+        self.assertEqual([r["id"] for r in js_ai["sections"]["open_changes"]], ["P-C9"])
+        self.assertIn("ai", js_ai)
+        self.assertEqual(list(js_ai["ai"].keys()), ["state", "summary", "next_steps"])
+        self.assertEqual(js_ai["ai"]["state"], "work-available")
+        self.assertTrue(js_ai["ai"]["next_steps"])
+
+        # Empty implementation queue with only open changes reports state="open-changes".
+        empty_res = {
+            "mode": "combined",
+            "counts": {
+                "total": 1, "by_subsystem": {}, "ready": 0, "ready_to_start": 0,
+                "ready_to_refine": 0, "in_progress": 0, "blocked": 0, "waiting": 0, "open_changes": 1,
+            },
+            "checkout": {"worktree": repo, "branch": "main"},
+            "items": res["sections"]["open_changes"],
+            "sections": {"ready": [], "blocked": [], "waiting": [], "open_changes": res["sections"]["open_changes"]},
+            "subs": {},
+        }
+        g_open = ready_out.build_ai_guidance(empty_res)
+        self.assertEqual(g_open["state"], "open-changes")
+        self.assertIn("open change", g_open["summary"])
 
     def test_tc_d10_ready_cli_command_read_only_and_skill_guide(self):
         _, repo = self._make_repo("dq-tc-d10-")
@@ -2643,6 +2754,58 @@ class ReadyQueryTests(unittest.TestCase):
         rsk = sh(repo, PY, "-m", "dq_design", "skill", "--root", repo, env=PKG_ENV)
         self.assertEqual(rsk.returncode, 0, rsk.stderr)
         self.assertIn("dq-design ready", rsk.stdout)
+
+    def test_tc_d16_ready_combined_default_explicit_ready_and_ai_flag(self):
+        _, repo = self._make_repo("dq-tc-d16-")
+        write(
+            os.path.join(repo, "design", "changes", "2026", "P-C9-open-idea.md"),
+            "# P-C9 Open idea\n\n"
+            "Summary: P-C9 Status: open Scope: PA Desc: Candidate change.\n\n"
+            "- *Created:* 2026-12-08\n"
+            "- *Spawned:*\n"
+            "- *Outcome:*\n",
+        )
+
+        # Default `ready` with no mode flag runs the combined view.
+        r = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("Ready (", r.stdout)
+        self.assertIn("Blocked (", r.stdout)
+        self.assertIn("Waiting on a person (", r.stdout)
+        self.assertIn("Open changes (1):", r.stdout)
+        self.assertIn("P-C9  [PA]  Open idea", r.stdout)
+
+        # Explicit `--ready` shows only ready items (no Blocked/Waiting/Open changes sections).
+        rr = sh(repo, PY, "-m", "dq_design", "ready", "--ready", "--root", repo, env=PKG_ENV)
+        self.assertEqual(rr.returncode, 0, rr.stderr)
+        self.assertNotIn("Blocked (", rr.stdout)
+        self.assertNotIn("Open changes (", rr.stdout)
+
+        # `--ready` is mutually exclusive with other mode flags.
+        self.assertEqual(
+            sh(repo, PY, "-m", "dq_design", "ready", "--ready", "--blocked", "--root", repo, env=PKG_ENV).returncode, 2
+        )
+
+        # `--ai` adds AI guidance in text and under top-level "ai" in JSON.
+        rai = sh(repo, PY, "-m", "dq_design", "ready", "--ai", "--root", repo, env=PKG_ENV)
+        self.assertEqual(rai.returncode, 0, rai.stderr)
+        self.assertIn("AI guidance [work-available]:", rai.stdout)
+        self.assertIn("  next: ", rai.stdout)
+
+        rjs = sh(repo, PY, "-m", "dq_design", "ready", "--ai", "--json", "--root", repo, env=PKG_ENV)
+        self.assertEqual(rjs.returncode, 0, rjs.stderr)
+        data = json.loads(rjs.stdout)
+        self.assertEqual(data["mode"], "combined")
+        self.assertIn("sections", data)
+        self.assertIn("ai", data)
+        self.assertEqual(data["ai"]["state"], "work-available")
+        self.assertTrue(data["ai"]["next_steps"])
+
+        # Bundled skill guide documents `ready --ai` and `--ready`.
+        rsk = sh(repo, PY, "-m", "dq_design", "skill", "--root", repo, env=PKG_ENV)
+        self.assertEqual(rsk.returncode, 0, rsk.stderr)
+        self.assertIn("dq-design ready --ai", rsk.stdout)
+        self.assertIn("dq-design ready --ready", rsk.stdout)
 
 
 class GitResilienceTests(unittest.TestCase):
@@ -2702,6 +2865,43 @@ class GitResilienceTests(unittest.TestCase):
         r_fail = sh(non_git, PY, "-m", "dq_design", "check", env=PKG_ENV)
         self.assertNotEqual(r_fail.returncode, 0)
         self.assertIn("not inside a git repository; pass --root (git:", r_fail.stderr)
+
+    def test_tc_d15_default_root_and_skill_fall_back_to_config_walkup(self):
+        tmp = tempfile.mkdtemp(prefix="dq_tc_d15_")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        repo = os.path.join(tmp, "repo")
+        build_base(repo)
+
+        # Remove .git so git rev-parse --show-toplevel fails, leaving dq-design.toml in repo root.
+        shutil.rmtree(os.path.join(repo, ".git"), onerror=lambda f, p, e: (os.chmod(p, 0o700), f(p)))
+        write(os.path.join(repo, "dq-design.toml"), 'schema = 1\n\n[project]\nname = "WalkupApp"\ndocs = "design"\n')
+        nested = os.path.join(repo, "design", "platform")
+        self.assertTrue(os.path.isdir(nested))
+
+        # Both root and nested subdir resolve --root via dq-design.toml walk-up without --root.
+        for cwd in (repo, nested):
+            r = sh(cwd, PY, "-m", "dq_design", "ready", env=PKG_ENV)
+            self.assertEqual(r.returncode, 0, r.stderr + "\n" + r.stdout)
+            self.assertIn("dq-design ", r.stdout)
+
+        # `skill` without --root from a nested subdir also finds the ancestor dq-design.toml.
+        r_skill = sh(nested, PY, "-m", "dq_design", "skill", env=PKG_ENV)
+        self.assertEqual(r_skill.returncode, 0, r_skill.stderr)
+        self.assertIn("**Project:** `WalkupApp`", r_skill.stdout)
+
+        # Broken .git gitfile (like a sandboxed worktree) also falls back to dq-design.toml walk-up.
+        write(os.path.join(repo, ".git"), "gitdir: /nonexistent/worktrees/broken\n")
+        r_wt = sh(nested, PY, "-m", "dq_design", "ready", env=PKG_ENV)
+        self.assertEqual(r_wt.returncode, 0, r_wt.stderr + "\n" + r_wt.stdout)
+
+        # When git rev-parse succeeds, git top-level takes precedence over a nested dq-design.toml (TC-Q4).
+        repo_git = os.path.join(tmp, "repo_git")
+        build_base(repo_git)
+        sub_cfg_dir = os.path.join(repo_git, "subpkg")
+        os.makedirs(sub_cfg_dir)
+        write(os.path.join(sub_cfg_dir, "dq-design.toml"), 'schema = 1\n\n[project]\nname = "Nested"\ndocs = "missing"\n')
+        r_git = sh(sub_cfg_dir, PY, "-m", "dq_design", "ready", env=PKG_ENV)
+        self.assertEqual(r_git.returncode, 0, r_git.stderr + "\n" + r_git.stdout)
 
     def test_cx_d13_approval_guard_fails_closed_on_git_error_and_quiet_without_git(self):
         tmp = tempfile.mkdtemp(prefix="dq_cx_d13_")

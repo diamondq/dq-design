@@ -134,10 +134,14 @@ def run_skill(args):
         root = os.path.abspath(args.root)
     else:
         top = git.run_git(os.getcwd(), "rev-parse", "--show-toplevel")
-        root = os.path.abspath(top.strip()) if top and top.strip() else os.getcwd()
+        if top and top.strip():
+            root = os.path.abspath(top.strip())
+        else:
+            # TC-D15: fall back to walking up for dq-design.toml when git rev-parse fails.
+            root = git.find_config_root(os.getcwd(), config.CONFIG_NAME) or os.getcwd()
     if args.action == "install-stub":
         target = args.target if args.target else os.path.join(root, ".agents", "skills")
-        dest, wrote = skill.install_stub(target, force=args.force)
+        dest, wrote = skill.install_stub(target, force=args.force, root=root)
         if wrote:
             print("wrote %s" % dest)
         else:
@@ -168,9 +172,10 @@ def run_skill(args):
 
 
 def run_ready(args, model, grammar):
-    """Run the read-only ready-work query and print formatted output to stdout (TC-D10, TC-D2)."""
+    """Run the read-only ready-work query and print formatted output to stdout (TC-D10, TC-D16, TC-D2)."""
     modes = [
         name for name, flag in (
+            ("ready", args.ready_only),
             ("blocked", args.blocked),
             ("waiting", args.waiting),
             ("next", args.next_one),
@@ -179,9 +184,9 @@ def run_ready(args, model, grammar):
         ) if flag
     ]
     if len(modes) > 1:
-        print("error: choose at most one of --blocked, --waiting, --next, --order, --tracks", file=sys.stderr)
+        print("error: choose at most one of --ready, --blocked, --waiting, --next, --order, --tracks", file=sys.stderr)
         return 2
-    mode = modes[0] if modes else "ready"
+    mode = modes[0] if modes else "combined"
     as_json = args.ready_json or (args.json is DEFAULT)
     fmt_count = sum(bool(x) for x in (as_json, args.ids, args.field))
     if fmt_count > 1:
@@ -203,13 +208,13 @@ def run_ready(args, model, grammar):
             stale_days=args.stale_days,
         )
         if as_json:
-            sys.stdout.write(ready_out.render_json(result))
+            sys.stdout.write(ready_out.render_json(result, ai=args.ai))
         elif args.ids:
             sys.stdout.write(ready_out.render_ids(result))
         elif args.field:
             sys.stdout.write(ready_out.render_field(result, args.field))
         else:
-            sys.stdout.write(ready_out.render_text(result, explain=args.explain))
+            sys.stdout.write(ready_out.render_text(result, explain=args.explain, ai=args.ai))
     except ready_model.QueryError as e:
         print("error: %s" % e, file=sys.stderr)
         return 2
@@ -295,7 +300,9 @@ def build_parser():
             p.add_argument("--force", action="store_true",
                            help="for install-stub: overwrite an existing SKILL.md")
         if command == "ready":
-            # TC-D10: read-only ready-work query modes, filters and output formats.
+            # TC-D10, TC-D16: read-only ready-work query modes, filters, AI guidance and output formats.
+            p.add_argument("--ready", action="store_true", dest="ready_only",
+                           help="show only ready items (the default with no mode flag is the combined view)")
             p.add_argument("--blocked", action="store_true",
                            help="show blocked items and their blocking entries with kind and live state")
             p.add_argument("--waiting", action="store_true",
@@ -306,6 +313,8 @@ def build_parser():
                            help="group unfinished work by dependency wave (wave 0 ready now, wave 1 next, ...)")
             p.add_argument("--tracks", action="store_true",
                            help="group ready work by subsystem")
+            p.add_argument("--ai", action="store_true",
+                           help="include an AI guidance header and next-step summary (top-level 'ai' key in --json)")
             p.add_argument("--explain", action="store_true",
                            help="print full derivation (blockers, refinement preconditions, wave, score, unblocks)")
             p.add_argument("--worktrees", action="store_true",

@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Bundled AI usage skill, reference docs, and discovery stub (TC-D8, TC-D11)."""
+"""Bundled AI usage skill, reference docs, and discovery stub (TC-D8, TC-D11, TC-D17)."""
 from importlib import resources
 import os
 
@@ -130,12 +130,44 @@ def stub_destination(target):
     return os.path.join(norm, "dq-design", "SKILL.md")
 
 
-def install_stub(target, force=False):
-    """Write the discovery SKILL.md stub to `target`; never overwrites unless `force` is True (TC-D8)."""
+DEFAULT_CLI_LINE = "Use `DQ_DESIGN` = `dq-design` for every command below."
+
+
+def detect_cli_command(root=None):
+    """Detect the static DQ_DESIGN CLI command to inject into an installed SKILL.md stub (TC-D17)."""
+    if root:
+        abs_root = os.path.abspath(root)
+        if os.path.isdir(os.path.join(abs_root, "src", "dq_design")):
+            return "PYTHONPATH=src python -m dq_design"
+        if os.path.isfile(os.path.join(abs_root, ".venv", "Scripts", "dq-design.exe")) or os.path.isfile(
+            os.path.join(abs_root, ".venv", "Scripts", "dq-design")
+        ):
+            return ".venv/Scripts/dq-design"
+        if os.path.isfile(os.path.join(abs_root, ".venv", "bin", "dq-design")):
+            return ".venv/bin/dq-design"
+    return "dq-design"
+
+
+def render_stub(root=None):
+    """Render the discovery SKILL.md stub with a static DQ_DESIGN command for `root` (TC-D8, TC-D17)."""
+    text = load_stub()
+    cmd = detect_cli_command(root)
+    if cmd == "PYTHONPATH=src python -m dq_design":
+        cli_line = (
+            "Use `DQ_DESIGN` = `PYTHONPATH=src python -m dq_design` "
+            "(Windows PowerShell: `$env:PYTHONPATH='src'; .venv\\Scripts\\python -m dq_design`) for every command below."
+        )
+    else:
+        cli_line = "Use `DQ_DESIGN` = `%s` for every command below." % cmd
+    return text.replace(DEFAULT_CLI_LINE, cli_line, 1)
+
+
+def install_stub(target, force=False, root=None):
+    """Write the discovery SKILL.md stub to `target`; never overwrites unless `force` is True (TC-D8, TC-D17)."""
     dest = stub_destination(target)
     if os.path.exists(dest) and not force:
         return dest, False
     os.makedirs(os.path.dirname(os.path.abspath(dest)), exist_ok=True)
     with open(dest, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(load_stub())
+        fh.write(render_stub(root=root))
     return dest, True

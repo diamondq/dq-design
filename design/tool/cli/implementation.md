@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D14`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D17`.
 
 ## Seams
 
@@ -161,6 +161,48 @@ Summary: TC-I10 Status: done Blocked By: Desc: Isolate read-only git calls from 
 - *Depends on items:* `TC-I1`
 - *Evidence:* `src/dq_design/git.py` (`_run_git_raw`, `run_git_result`, `run_git`, `default_root`, `extract_tree`); `tests/test_checks.py` (`test_tc_d14_git_retries_isolated_on_bad_global_config_and_surfaces_stderr`) passes
 
+### TC-I11 Config-file root discovery fallback
+
+Summary: TC-I11 Status: done Blocked By: Desc: Resolve default --root by walking up from cwd for dq-design.toml so commands work even when git is unavailable or blocked.
+
+- *Covers:* `TC-D15`
+- *Deliverables:*
+  - Code: `src/dq_design/git.py`, `src/dq_design/cli.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d15_*`)
+  - Manual: `none: README.md`
+- *Done when:*
+  - `default_root()` and `skill` resolve `--root` by walking up for `dq-design.toml` in the order settled by `TC-Q4`, work in a directory without git when `dq-design.toml` is present in cwd or an ancestor, and pass unit tests
+- *Depends on items:* `TC-I1`, `TC-I10`
+- *Evidence:* `src/dq_design/git.py` (`find_config_root`, `default_root`), `src/dq_design/cli.py` (`run_skill`); `tests/test_checks.py` (`test_tc_d15_default_root_and_skill_fall_back_to_config_walkup`) passes
+
+### TC-I12 Combined default ready, --ready filter, and --ai CLI flag
+
+Summary: TC-I12 Status: done Blocked By: Desc: Make `dq-design ready` default to the combined view, add explicit `--ready` and `--ai` flags, and update the bundled skill guide.
+
+- *Covers:* `TC-D16`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py`, `src/dq_design/skill/guide.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d16_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - `dq-design ready` with no mode flag runs the combined view, `--ready` selects ready-only items (mutually exclusive with other mode flags), `--ai` passes through to text and JSON renderers, `guide.md` documents the updated flags, and unit tests pass
+- *Depends on items:* `TC-I6`, `OV-I22`
+- *Evidence:* `src/dq_design/cli.py`, `src/dq_design/skill/guide.md`, `tests/test_checks.py` (`test_tc_d16_ready_combined_default_explicit_ready_and_ai_flag`), `docs/conventions.md`
+
+### TC-I13 Compact SKILL.md stub with static CLI injection and next-work triggers
+
+Summary: TC-I13 Status: done Blocked By: Desc: Update SKILL.md with "what's next" triggers and a quick read-only query hint, and inject a static DQ_DESIGN command in `skill install-stub`.
+
+- *Covers:* `TC-D17`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/SKILL.md`, `src/dq_design/skill/__init__.py`, `src/dq_design/cli.py`, `skills/dq-design/SKILL.md`, `.agents/skills/dq-design/SKILL.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d17_*`)
+  - Manual: `none: README.md`
+- *Done when:*
+  - `SKILL.md` frontmatter includes "what's next" trigger phrases, includes a brief "Quick read-only queries" section pointing to `ready --ai`, `skill install-stub` injects the appropriate static `DQ_DESIGN` command for self-repo vs consuming repo, `.agents/skills/dq-design/SKILL.md` is refreshed, and unit tests pass
+- *Depends on items:* `TC-I4`, `TC-I12`
+- *Evidence:* `src/dq_design/skill/SKILL.md`, `src/dq_design/skill/__init__.py` (`detect_cli_command`, `render_stub`, `install_stub`), `src/dq_design/cli.py`, `skills/dq-design/SKILL.md`, `.agents/skills/dq-design/SKILL.md`; `tests/test_checks.py` (`test_tc_d17_compact_skill_stub_triggers_and_static_cli_injection`) passes
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -179,3 +221,6 @@ Summary: TC-I10 Status: done Blocked By: Desc: Isolate read-only git calls from 
 | `TC-D12` | `TC-I8` | `tc_d12_*` |
 | `TC-D13` | `TC-I9` | `tc_d13_*` |
 | `TC-D14` | `TC-I10` | `tc_d14_*` |
+| `TC-D15` | `TC-I11` | `tc_d15_*` |
+| `TC-D16` | `TC-I12` | `tc_d16_*` |
+| `TC-D17` | `TC-I13` | `tc_d17_*` |
