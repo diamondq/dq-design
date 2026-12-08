@@ -12,3 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 """dq-design: manages a project's design (status overview and consistency checks over a design-docs tree)."""
+from importlib import metadata
+
+
+def package_version():
+    """Installed dq-design version string, or 'dev' if package metadata is unavailable (TC-D9)."""
+    try:
+        return metadata.version("dq-design")
+    except metadata.PackageNotFoundError:
+        return "dev"

@@ -33,3 +33,8 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   small, stable discovery `SKILL.md` stub (trigger frontmatter, CLI resolution, and the `dq-design skill` command) into
   a target skills directory without overwriting an existing file unless `--force` is given; this repository keeps the
   same stub at a standard path and trims its own `CLAUDE.md` to repository-specific contributor guidance.
+- **TC-D9** *(approved 2026-12-08)* Surface the installed `dq-design` version on the CLI so a shadowed global install is
+  immediately obvious: `-V` / `--version` prints `dq-design <version>` and exits `0`; `--show-config` begins with a
+  `# dq-design <version>` TOML comment header; and `skill` always starts with a version header
+  (`**dq-design version:** \`<version>\``) whether or not a `dq-design.toml` is loaded. The version comes from
+  `importlib.metadata` (falling back to `dev` when package metadata is unavailable).

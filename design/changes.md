@@ -6,7 +6,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (8)
+### open (7)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -17,7 +17,6 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C19](changes/2026/P-C19-ready-work-query.md) | A ready-work query over the design | project | 2026-12-07 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C23](changes/2026/P-C23-bundled-migration-guide.md) | Bundled migration guide | TC | 2026-12-08 |  |  |
-| [P-C24](changes/2026/P-C24-cli-version-output.md) | Surface the tool version on the CLI | TC | 2026-12-08 |  |  |
 
 ### deferred (1)
 
@@ -25,7 +24,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (13)
+### done (14)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -42,6 +41,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C18](changes/2026/P-C18-survey-overlapping-tools.md) | Survey overlapping tools and create research items | project | 2026-12-07 |  | `MI-R1`, `MI-R2`, `MI-R3`, `MI-R4`, `MI-R5`, `MI-R6`, `MI-R7`, `MI-R8`, `MI-R9`, `MI-R10`, `MI-R11`, `MI-R12`, `MI-R13`, `MI-R14`, `MI-R15`, `MI-R16`, `MI-R17`, `MI-R18`, `MI-R19`, `MI-R20`, `MI-R21`, `MI-R22`, `MI-R23`, `CX-R1`, `CX-R2`, `CX-R3`, `CX-R4`, `CX-R5`, `CX-R6`, `CS-R1`, `CS-R2`, `CS-R3`, `CS-R4`, `CS-R5`, `CS-R6`, `CS-R7`, `OV-R1`, `OV-R2`, `OV-R3`, `OV-R4` |
 | [P-C21](changes/2026/P-C21-name-and-partition-change-files.md) | Name and partition the change files | project | 2026-12-07 |  | `MI-D15`, `MI-D16`, `MI-I6`, `MI-I7`, `OV-D24`, `OV-I17`, `CX-D9`, `CX-I4` |
 | [P-C22](changes/2026/P-C22-name-research-findings-after-their-item.md) | Name research findings after their item | MI | 2026-12-07 |  | `MI-D13`, `MI-D14`, `MI-I5` |
+| [P-C24](changes/2026/P-C24-cli-version-output.md) | Surface the tool version on the CLI | TC | 2026-12-08 |  | `TC-D9`, `TC-I5` |
 
 ### rejected (2)
 

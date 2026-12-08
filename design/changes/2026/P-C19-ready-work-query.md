@@ -158,6 +158,8 @@ answer, and adrscope's facet counts show how cheap that is from data the model a
 - `--field <name>`: one value, for scripts (tisket's `--field`, `MI-R7`, idea 1).
 - `--limit <n>`: git-aint's `--limit` and ticket's `tk closed --limit` show that a cap is part of the interface, not an
   afterthought (`MI-R12`; `MI-R10`, idea 3).
+- **Version in output**: `ready` also includes the installed `dq-design` version in its output (for example in the
+  header/count line and in `--json`), matching `TC-D9` (`P-C24`) so a shadowed install is immediately obvious.
 
 No MCP server: Beads and Task Master give token figures for a CLI call against the MCP schema, the other readings
 reach the same conclusion, and dq-design's one-runtime-dependency rule (`TR-D13`) and no-network rule (`CX-D7`) point

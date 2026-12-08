@@ -17,6 +17,7 @@ python -m dq_design build --markdown           # the HTML overview, and design/S
 python -m dq_design baseline update            # rewrite the baseline (adding to it needs --allow-new)
 python -m dq_design skill                      # print the version-matched AI usage guide (with local config)
 python -m dq_design skill install-stub         # write the discovery SKILL.md stub into .agents/skills/dq-design/
+python -m dq_design --version                  # print the installed dq-design version and exit
 ```
 
 (`dq-design ...` does the same once the package is installed.) Without a command, `build` runs, so `python -m dq_design

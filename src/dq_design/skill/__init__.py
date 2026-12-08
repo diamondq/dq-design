@@ -12,20 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 """Bundled AI usage skill, reference docs, and discovery stub (TC-D8)."""
-from importlib import metadata, resources
+from importlib import resources
 import os
 
-from .. import config
+from .. import config, package_version
 
 REFERENCES = ("conventions.md", "model-files.md", "readme-format.md")
-
-
-def package_version():
-    """Installed dq-design version string, or 'dev' if package metadata is unavailable."""
-    try:
-        return metadata.version("dq-design")
-    except metadata.PackageNotFoundError:
-        return "dev"
 
 
 def _read_resource(*parts):
@@ -76,7 +68,6 @@ def format_project_settings(cfg, root=None):
     lines = [
         "## Effective project settings",
         "",
-        "- **dq-design version:** `%s`" % package_version(),
         "- **Project:** `%s`" % project_name,
         "- **Design docs folder:** `%s/` (README: `%s/%s`, changes: `%s/%s/`, overview: `%s`)"
         % (cfg.docs, cfg.docs, cfg.readme, cfg.docs, cfg.changes_folder, cfg.markdown),
@@ -116,8 +107,8 @@ def format_project_settings(cfg, root=None):
 
 
 def render_guide(cfg=None, root=None, full=False):
-    """Render the version-matched skill guide, optionally with project settings and all references (TC-D8)."""
-    parts = []
+    """Render the version-matched skill guide, optionally with project settings and all references (TC-D8, TC-D9)."""
+    parts = ["**dq-design version:** `%s`" % package_version()]  # TC-D9
     if cfg is not None:
         parts.append(format_project_settings(cfg, root=root).rstrip("\n"))
     parts.append(load_guide().rstrip("\n"))

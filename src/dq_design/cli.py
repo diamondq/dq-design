@@ -23,7 +23,7 @@ import os
 import sys
 from collections import OrderedDict
 
-from . import config, git, skill
+from . import config, git, package_version, skill
 from .checks import approval, baseline, cross
 from .grammar import Grammar
 from .model.build import DEFERRED_PAGES, build
@@ -212,6 +212,7 @@ def build_parser():
     ap = argparse.ArgumentParser(
         description=__doc__.split("\n")[0],
         epilog="Without a command, `build` runs, so the options of earlier releases keep working.")
+    ap.add_argument("-V", "--version", action="version", version="dq-design %s" % package_version())  # TC-D9
     for name in COMMAND_OPTIONS[None]:
         add_option(ap, name, True)
     sub = ap.add_subparsers(dest="command", metavar="{%s}" % ",".join(COMMANDS))

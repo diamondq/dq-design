@@ -2043,6 +2043,40 @@ class SkillTests(unittest.TestCase):
             r = sh(repo, PY, "-m", "dq_design", "check", "--root", repo, env=PKG_ENV)
             self.assertNotIn("check[prefix-layer]:", r.stderr, toml_body)
 
+    def test_tc_d9_cli_version_flag_show_config_and_skill_header(self):
+        from dq_design import package_version
+        expected_version = package_version()
+        tmp = tempfile.mkdtemp(prefix="dq-version-")
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+
+        # --version and -V work outside a git repo and exit 0.
+        for flag in ("--version", "-V"):
+            r = sh(tmp, PY, "-m", "dq_design", flag, env=PKG_ENV)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(r.stdout.strip(), "dq-design %s" % expected_version)
+
+        # --show-config starts with `# dq-design <version>` and remains valid TOML.
+        r = sh(tmp, PY, "-m", "dq_design", "--root", tmp, "--show-config", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.splitlines()[0], "# dq-design %s" % expected_version)
+        self.assertEqual(tomllib.loads(r.stdout)["schema"], 1)
+
+        # `skill` always starts with the version header: without config, with config, and with --no-config.
+        version_line = "**dq-design version:** `%s`" % expected_version
+        r = sh(tmp, PY, "-m", "dq_design", "skill", "--root", tmp, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.splitlines()[0], version_line)
+
+        write(os.path.join(tmp, "dq-design.toml"), 'schema = 1\n\n[project]\nname = "vertest"\n')
+        r = sh(tmp, PY, "-m", "dq_design", "skill", "--root", tmp, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.splitlines()[0], version_line)
+        self.assertEqual(r.stdout.count("dq-design version:"), 1)
+
+        r = sh(tmp, PY, "-m", "dq_design", "skill", "--root", tmp, "--no-config", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.splitlines()[0], version_line)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -7,6 +7,10 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **CLI version output** (`TC-D9`, `P-C24`). Added `-V` / `--version` (prints `dq-design <version>` and exits `0`),
+  prepended a `# dq-design <version>` TOML comment header to `--show-config`, and always start `dq-design skill` with a
+  `**dq-design version:** \`<version>\`` header (with or without `dq-design.toml`). No finding kind or subject changed.
+
 - **Interactive change cells across all change columns** (`OV-D27`). In `design-overview.html`, every non-zero cell in
   the Changes columns is clickable: on local rows (subsystems and the `Project-scoped` / `Layer-scoped` sub-rows) every
   change column (`open`, `accepted`, `done`, `later`, `rejected`) expands an inline detail list; on rollup rows (project

@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D8`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D9`.
 
 ## Seams
 
@@ -72,6 +72,20 @@ Summary: TC-I4 Status: done Blocked By: Desc: Bundle the usage guide and docs re
 - *Depends on items:* `TC-I2`
 - *Evidence:* `tests/test_checks.py` (`test_tc_d8_*`, 65 passed, 139 subtests passed)
 
+### TC-I5 CLI version output
+
+Summary: TC-I5 Status: done Blocked By: Desc: Add -V/--version to the CLI and include the dq-design version in --show-config and skill output headers.
+
+- *Covers:* `TC-D9`
+- *Deliverables:*
+  - Code: `src/dq_design/__init__.py`, `src/dq_design/cli.py`, `src/dq_design/config.py`, `src/dq_design/skill/__init__.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d9_*`)
+  - Manual: `none: README.md`
+- *Done when:*
+  - `-V` and `--version` print `dq-design <version>` and exit `0`, `--show-config` starts with `# dq-design <version>` and round-trips through TOML, and `skill` starts with the version header with or without a config file
+- *Depends on items:* `TC-I2`, `TC-I4`
+- *Evidence:* `tests/test_checks.py` (`test_tc_d9_cli_version_flag_show_config_and_skill_header` passes)
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -84,3 +98,4 @@ Summary: TC-I4 Status: done Blocked By: Desc: Bundle the usage guide and docs re
 | `TC-D6` | `TC-I2` | `tests/test_checks.py` |
 | `TC-D7` | `TC-I3` | `tests/test_checks.py` |
 | `TC-D8` | `TC-I4` | `tc_d8_*` |
+| `TC-D9` | `TC-I5` | `tc_d9_*` |

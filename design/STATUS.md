@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 8 | · | 13 | 1 | 2 | 6 | · | 3 | 40 | · | · | 88 | · | 1 | 9 | 54 | · | · | · | · | 100% |
+| **P: All of dq-design** |  | 7 | · | 14 | 1 | 2 | 6 | · | 3 | 40 | · | · | 89 | · | 1 | 9 | 55 | · | · | · | · | 100% |
 | &nbsp;&nbsp;Project-scoped |  | 3 | · | 6 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | · | · | 2 | 23 | · | · | 21 | · | · | 1 | 9 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | · | · | 2 | 23 | · | · | 15 | · | · | 1 | 7 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 4 | · | · | · | 2 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 4 | · | 2 | · | · | · | 4 | · | · | 23 | · | · | 5 | 20 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 4 | · | 2 | · | · | · | 4 | · | · | 23 | · | · | 5 | 20 | · | · | · | · | 100% |
-| **T: Tool** |  | 2 | · | 1 | · | · | 5 | · | · | · | · | · | 24 | · | 1 | 1 | 13 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 2 | · | 1 | · | · | · | · | · | · | · | · | 8 | · | · | · | 4 | · | · | · | · | 100% |
+| **T: Tool** |  | 1 | · | 2 | · | · | 5 | · | · | · | · | · | 25 | · | 1 | 1 | 14 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 1 | · | 2 | · | · | · | · | · | · | · | · | 9 | · | · | · | 5 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 16 | · | 1 | 1 | 9 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -32,7 +32,6 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C19 A ready-work query over the design](changes/2026/P-C19-ready-work-query.md) | open | project |  | One read-only query answers what can be started now, what is blocked and why, and what waits on the user, from the model build already parses. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C23 Bundled migration guide](changes/2026/P-C23-bundled-migration-guide.md) | open | TC |  | Bundle a version-matched migration reference (dq-design skill --reference migrate.md) with an end-to-end conversion workflow and gotchas for adopting dq-design in an existing repo. |
-| [P-C24 Surface the tool version on the CLI](changes/2026/P-C24-cli-version-output.md) | open | TC |  | Add --version to the CLI and include a version header in --show-config (and optionally skill) so a shadowed global install is immediately obvious. |
 
 ## Blocked items
 
@@ -57,7 +56,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 3 | `MI` | `MC` | 7 / 7 |
 | 4 | `CR` | `MI` | 2 / 2 |
 | 5 | `CX` | `MC`, `MI` | 5 / 5 |
-| 6 | `TC` | `MC`, `MI` | 4 / 4 |
+| 6 | `TC` | `MC`, `MI` | 5 / 5 |
 | 7 | `OV` + `TR` | `CX`, `MI`, `TC` | 29 / 29 |
 
 ## Dependency view: completion by subsystem

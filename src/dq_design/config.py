@@ -60,7 +60,7 @@ import os
 import re
 import tomllib
 
-from . import languages
+from . import languages, package_version
 
 SCHEMA = 1
 CONFIG_NAME = "dq-design.toml"
@@ -439,7 +439,7 @@ def _value(v):
 
 def dump(cfg):
     """The settings as the text of a dq-design.toml (what --show-config prints)."""
-    out = ["schema = %d" % SCHEMA]
+    out = ["# dq-design %s" % package_version(), "schema = %d" % SCHEMA]  # TC-D9
     for table, body in cfg.data.items():
         if table == "status":
             for kind, words in body.items():
