@@ -1,9 +1,9 @@
 # P-C25 Fast, low-token "what's next" query
 
-Summary: P-C25 Status: open Scope: project Desc: Make answering "what's next?" a single fast, low-token command by making default ready a combined view (with explicit --ready and --ai guidance), falling back to dq-design.toml for root discovery, and compacting SKILL.md with static CLI injection and next-work triggers.
+Summary: P-C25 Status: accepted Scope: project Desc: Make answering "what's next?" a single fast, low-token command by making default ready a combined view (with explicit --ready and --ai guidance), falling back to dq-design.toml for root discovery, and compacting SKILL.md with static CLI injection and next-work triggers.
 
 - *Created:* 2026-12-08
-- *Spawned:*
+- *Spawned:* `TC-Q4`, `TC-D15`, `TC-D16`, `TC-D17`, `OV-Q2`, `OV-D30`, `TC-I11`, `OV-I22`, `TC-I12`, `TC-I13`
 - *Outcome:*
 
 Raised by the user on 2026-12-08 after asking "what's next to implement?" triggered a cascade of tool calls and file

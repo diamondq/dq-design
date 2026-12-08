@@ -77,6 +77,21 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `GIT_CONFIG_NOSYSTEM=1`, and `-c safe.directory=<repo>` or `*` as needed) and capture git `stderr` on failure instead
   of swallowing it. When `git.default_root()` fails, include git's `stderr` in the error message so environment or
   config failures are distinguishable from running outside a git repository (`P-C26`).
+- **TC-D15** *(approved 2026-12-08; settles TC-Q4)* Extends `TC-D4` and `TC-D14`: when `git rev-parse --show-toplevel`
+  fails, resolve the default `--root` by walking up from the current working directory looking for `dq-design.toml`
+  before failing and asking for `--root`, so commands work even when `git` is unavailable or blocked in a sandbox. Use
+  the same fallback resolution in `skill` when `--root` is omitted (`P-C25`).
+- **TC-D16** *(approved 2026-12-08)* Extends `TC-D10`: add `--ready` (show only ready items, the previous default) and
+  `--ai` (include an AI guidance header and next-step summary in text output, or attach structured guidance in `--json`
+  per `OV-D30`) to `dq-design ready`. Calling `dq-design ready` with no mode flag (`--ready`, `--blocked`, `--waiting`,
+  `--next`, `--order`, `--tracks`) selects the combined default view (`OV-D30`, `P-C25`).
+- **TC-D17** *(approved 2026-12-08)* Extends `TC-D8`: compact the `dq-design` discovery `SKILL.md` stub for fast,
+  low-token read-only queries: (1) add "what's next" trigger phrases (e.g., "what's next", "what to work on next",
+  "ready work") to the frontmatter `description`; (2) replace the multi-step "Resolve the CLI for this repository"
+  section with a static `DQ_DESIGN` command definition injected by `dq-design skill install-stub` (detecting whether the
+  target repository is the `dq-design` repository itself via `src/dq_design/` or a consuming repository); and (3) add a
+  brief "Quick read-only queries" section pointing directly to `ready --ai`, reserving `dq-design skill` for editing
+  design docs or loading conventions (`P-C25`).
 
 ## Questions
 
@@ -89,3 +104,5 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
 - **TC-Q3** *(settled by TC-D14)* Should `GIT_CONFIG_GLOBAL=os.devnull` and `GIT_CONFIG_NOSYSTEM=1` (with `-c safe.directory=...`)
   be applied unconditionally to `dq-design`'s read-only git calls, or only as a fallback when a normal `git` call exits
   non-zero? (`P-C26`).
+- **TC-Q4** *(settled by TC-D15)* Should `dq-design.toml` walk-up happen *after* `git rev-parse` fails, or *before* invoking `git` at
+  all (which also saves spawning a `git` subprocess for read-only queries)? (`P-C25`)

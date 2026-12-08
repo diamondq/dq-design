@@ -6,7 +6,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (5)
+### open (4)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -14,7 +14,12 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C11](changes/2026/P-C11-manual-markers-in-examples.md) | Manual markers in examples | CX | 2026-12-06 |  |  |
 | [P-C14](changes/2026/P-C14-cite-another-projects-items.md) | Cite another project's items | project | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
-| [P-C25](changes/2026/P-C25-fast-low-token-whats-next.md) | Fast, low-token "what's next" query | project | 2026-12-08 |  |  |
+
+### accepted (1)
+
+| Change | Title | Scope | Created | Source | Spawned |
+|---|---|---|---|---|---|
+| [P-C25](changes/2026/P-C25-fast-low-token-whats-next.md) | Fast, low-token "what's next" query | project | 2026-12-08 |  | `TC-Q4`, `TC-D15`, `TC-D16`, `TC-D17`, `OV-Q2`, `OV-D30`, `TC-I11`, `OV-I22`, `TC-I12`, `TC-I13` |
 
 ### deferred (1)
 

@@ -2653,6 +2653,43 @@ class GitResilienceTests(unittest.TestCase):
         self.assertNotEqual(r_fail.returncode, 0)
         self.assertIn("not inside a git repository; pass --root (git:", r_fail.stderr)
 
+    def test_tc_d15_default_root_and_skill_fall_back_to_config_walkup(self):
+        tmp = tempfile.mkdtemp(prefix="dq_tc_d15_")
+        self.addCleanup(shutil.rmtree, tmp, True)
+        repo = os.path.join(tmp, "repo")
+        build_base(repo)
+
+        # Remove .git so git rev-parse --show-toplevel fails, leaving dq-design.toml in repo root.
+        shutil.rmtree(os.path.join(repo, ".git"), onerror=lambda f, p, e: (os.chmod(p, 0o700), f(p)))
+        write(os.path.join(repo, "dq-design.toml"), 'schema = 1\n\n[project]\nname = "WalkupApp"\ndocs = "design"\n')
+        nested = os.path.join(repo, "design", "platform")
+        self.assertTrue(os.path.isdir(nested))
+
+        # Both root and nested subdir resolve --root via dq-design.toml walk-up without --root.
+        for cwd in (repo, nested):
+            r = sh(cwd, PY, "-m", "dq_design", "ready", env=PKG_ENV)
+            self.assertEqual(r.returncode, 0, r.stderr + "\n" + r.stdout)
+            self.assertIn("dq-design ", r.stdout)
+
+        # `skill` without --root from a nested subdir also finds the ancestor dq-design.toml.
+        r_skill = sh(nested, PY, "-m", "dq_design", "skill", env=PKG_ENV)
+        self.assertEqual(r_skill.returncode, 0, r_skill.stderr)
+        self.assertIn("**Project:** `WalkupApp`", r_skill.stdout)
+
+        # Broken .git gitfile (like a sandboxed worktree) also falls back to dq-design.toml walk-up.
+        write(os.path.join(repo, ".git"), "gitdir: /nonexistent/worktrees/broken\n")
+        r_wt = sh(nested, PY, "-m", "dq_design", "ready", env=PKG_ENV)
+        self.assertEqual(r_wt.returncode, 0, r_wt.stderr + "\n" + r_wt.stdout)
+
+        # When git rev-parse succeeds, git top-level takes precedence over a nested dq-design.toml (TC-Q4).
+        repo_git = os.path.join(tmp, "repo_git")
+        build_base(repo_git)
+        sub_cfg_dir = os.path.join(repo_git, "subpkg")
+        os.makedirs(sub_cfg_dir)
+        write(os.path.join(sub_cfg_dir, "dq-design.toml"), 'schema = 1\n\n[project]\nname = "Nested"\ndocs = "missing"\n')
+        r_git = sh(sub_cfg_dir, PY, "-m", "dq_design", "ready", env=PKG_ENV)
+        self.assertEqual(r_git.returncode, 0, r_git.stderr + "\n" + r_git.stdout)
+
     def test_cx_d13_approval_guard_fails_closed_on_git_error_and_quiet_without_git(self):
         tmp = tempfile.mkdtemp(prefix="dq_cx_d13_")
         self.addCleanup(shutil.rmtree, tmp, True)

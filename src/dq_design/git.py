@@ -62,13 +62,28 @@ def _run_git_raw(cmd, text=True):
     return None, retry_err or first_err or ("git exited with code %d" % r2.returncode)
 
 
+def find_config_root(start=None, config_name="dq-design.toml"):
+    """Walk up from `start` (default cwd) looking for `config_name`; return its directory or None (TC-D15)."""
+    cur = os.path.abspath(start or os.getcwd())
+    while True:
+        if os.path.isfile(os.path.join(cur, config_name)):
+            return cur
+        parent = os.path.dirname(cur)
+        if parent == cur:
+            return None
+        cur = parent
+
+
 def default_root():
-    """The git top level of the current directory (TC-D4, TC-D14)."""
+    """The git top level of the current directory, falling back to dq-design.toml walk-up (TC-D4, TC-D14, TC-D15)."""
     out, err = _run_git_raw(["git", "rev-parse", "--show-toplevel"])
-    if out is None or not out.strip():
-        detail = " (git: %s)" % err if err else ""
-        sys.exit("error: not inside a git repository; pass --root%s" % detail)
-    return out.strip()
+    if out is not None and out.strip():
+        return out.strip()
+    cfg_root = find_config_root()
+    if cfg_root is not None:
+        return cfg_root
+    detail = " (git: %s)" % err if err else ""
+    sys.exit("error: not inside a git repository; pass --root%s" % detail)
 
 
 def run_git_result(repo, *args):

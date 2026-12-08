@@ -2,11 +2,11 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* done  (as of 2026-12-08)
+*Status:* in progress  (as of 2026-12-08)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D29`, `MI-D7`, `TR-D13`.
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D30`, `MI-D7`, `TR-D13`.
 
 ## Seams
 
@@ -338,6 +338,22 @@ Summary: OV-I21 Status: done Blocked By: Desc: Render ready, blocked and waiting
 - *Depends on items:* `MI-I8`, `OV-I2`
 - *Evidence:* `src/dq_design/output/ready.py`, `tests/test_checks.py` (`test_ov_d29_*`), `docs/conventions.md`, `CHANGELOG.md` (Unreleased)
 
+### OV-I22 Combined default ready view and --ai guidance output
+
+Summary: OV-I22 Status: todo Blocked By: Desc: Render the combined default ready view (ready, blocked, waiting, and open changes) and the --ai guidance header/summary in text and JSON.
+
+- *Covers:* `OV-D30`
+- *Deliverables:*
+  - Code: `src/dq_design/model/ready.py`, `src/dq_design/output/ready.py`
+  - Unit tests: `tests/test_checks.py` (`ov_d30_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - combined mode renders ready, blocked, waiting, and open changes (id, scope, title) in one compact output and JSON
+    object; `--ready` renders ready-only output; `--ai` adds the guidance header and next-step summary in text and under
+    the top-level JSON key settled by `OV-Q2`; and unit tests pass
+- *Depends on items:* `OV-I21`
+- *Evidence:* pending
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -367,3 +383,4 @@ Summary: OV-I21 Status: done Blocked By: Desc: Render ready, blocked and waiting
 | `OV-D27` | `OV-I20` | `test_ov_d27_all_change_cells_are_interactive` |
 | `OV-D28` | `OV-I19` | `test_ov_d26_direct_change_subrows_and_outdented_totals` |
 | `OV-D29` | `OV-I21` | `ov_d29_*` |
+| `OV-D30` | `OV-I22` | `ov_d30_*` |

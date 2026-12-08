@@ -134,7 +134,11 @@ def run_skill(args):
         root = os.path.abspath(args.root)
     else:
         top = git.run_git(os.getcwd(), "rev-parse", "--show-toplevel")
-        root = os.path.abspath(top.strip()) if top and top.strip() else os.getcwd()
+        if top and top.strip():
+            root = os.path.abspath(top.strip())
+        else:
+            # TC-D15: fall back to walking up for dq-design.toml when git rev-parse fails.
+            root = git.find_config_root(os.getcwd(), config.CONFIG_NAME) or os.getcwd()
     if args.action == "install-stub":
         target = args.target if args.target else os.path.join(root, ".agents", "skills")
         dest, wrote = skill.install_stub(target, force=args.force)
