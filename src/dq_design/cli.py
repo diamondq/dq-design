@@ -128,8 +128,14 @@ def init_project(root, docs, name):
     return 0
 
 
+def _warn_stale_stubs(root):
+    """Emit stderr advisories for installed bundled skill stubs that are missing or out of date (TC-D13)."""
+    for msg in skill.format_stale_stub_warnings(root):
+        print(msg, file=sys.stderr)
+
+
 def run_skill(args):
-    """Serve the bundled AI usage guide/references or install bundled skill stubs (TC-D8, TC-D12)."""
+    """Serve the bundled AI usage guide/references or install bundled skill stubs (TC-D8, TC-D12, TC-D13)."""
     if args.root:
         root = os.path.abspath(args.root)
     else:
@@ -148,6 +154,7 @@ def run_skill(args):
             else:
                 print("kept %s (it exists; pass --force to overwrite)" % dest)
         return 0
+    _warn_stale_stubs(root)
     if args.references:
         for name in skill.list_references():
             print(name)
@@ -385,6 +392,7 @@ def main(argv=None):
     if args.baseline is None:
         args.baseline = at(cfg.baseline)
 
+    _warn_stale_stubs(root)
     model = build(grammar)
     if args.command == "ready":
         return run_ready(args, model, grammar)

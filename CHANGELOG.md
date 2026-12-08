@@ -7,6 +7,13 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **Skill stub version stamping and staleness check** (`TC-D13`). Every bundled skill stub (`dq-design` and companion
+  skills such as `dq-design-orca`) is now stamped with an HTML comment version marker
+  (`<!-- dq-design-stub-version: <version> -->`). When `dq-design` runs against a repository, any installed bundled stub
+  under `.agents/skills/`, `.claude/skills/`, or `skills/` whose version marker is missing or out of date relative to
+  the running package emits a `stderr` advisory naming the stub path and `dq-design skill install-stub --force`
+  (up-to-date and absent stubs stay silent). No finding kind or subject changed.
+
 - **Bundle companion skills and install all stubs (`dq-design skill install-stub`)** (`TC-D12`). Companion skills
   (starting with `dq-design-orca`) are now bundled as package data under `src/dq_design/skill/companions/` (with repo
   copies under `skills/<name>/SKILL.md` and `.agents/skills/<name>/SKILL.md` kept in sync by tests), and

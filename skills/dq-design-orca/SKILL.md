@@ -8,6 +8,8 @@ description: >-
   in parallel or serially.
 ---
 
+<!-- dq-design-stub-version: 0.3.2 -->
+
 # dq-design Orca Implementation Workflow
 
 Use this skill in any repository managed with `dq-design` when delegating the implementation of one or more `dq-design` change items (`-C<n>`) or implementation items (`-I<n>`) to Orca child worktree agents.

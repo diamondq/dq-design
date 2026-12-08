@@ -11,6 +11,8 @@ description: >-
   repository to `dq-design`.
 ---
 
+<!-- dq-design-stub-version: 0.3.2 -->
+
 # dq-design
 
 This discovery stub points to the `dq-design` CLI for this repository.

@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-08)
+*Status:* done  (as of 2026-12-08)
 
 ## Reading list
 
@@ -135,7 +135,7 @@ Summary: TC-I8 Status: done Blocked By: Desc: Bundle companion skills (starting 
 
 ### TC-I9 Skill stub version stamping and staleness check
 
-Summary: TC-I9 Status: todo Blocked By: Desc: Stamp installed skill stubs with a version marker and report when installed repo stubs are out of date.
+Summary: TC-I9 Status: done Blocked By: Desc: Stamp installed skill stubs with a version marker and report when installed repo stubs are out of date.
 
 - *Covers:* `TC-D13`
 - *Deliverables:*
@@ -145,7 +145,7 @@ Summary: TC-I9 Status: todo Blocked By: Desc: Stamp installed skill stubs with a
 - *Done when:*
   - Installed skill stubs carry a version marker, running `dq-design` against a repo with a missing or out-of-date stub prints an update message naming `dq-design skill install-stub --force`, up-to-date or absent stubs stay silent, and unit tests pass
 - *Depends on items:* `TC-I4`, `TC-I5`, `TC-I8`
-- *Evidence:* pending
+- *Evidence:* `src/dq_design/skill/__init__.py` (`stub_version_marker`, `parse_stub_version`, `stamp_stub`, `find_stale_stubs`, `format_stale_stub_warnings`), `src/dq_design/cli.py` (`_warn_stale_stubs`), stamped stubs under `src/dq_design/skill/`, `skills/`, and `.agents/skills/`; `tests/test_checks.py` (`test_tc_d13_skill_stub_version_stamping_and_staleness_check`) passes
 
 ### TC-I10 Resilient git calls and failure diagnostics
 

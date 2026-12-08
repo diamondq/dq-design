@@ -11,9 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Bundled AI usage skill, companion skills, reference docs, and discovery stubs (TC-D8, TC-D11, TC-D12, TC-D17)."""
+"""Bundled AI usage skill, companion skills, reference docs, and discovery stubs (TC-D8, TC-D11, TC-D12, TC-D13, TC-D17)."""
 from importlib import resources
 import os
+import re
 
 from .. import config, package_version
 
@@ -23,6 +24,11 @@ REFERENCES = ("conventions.md", "model-files.md", "readme-format.md", "migrate.m
 # TC-D12: companion skills bundled alongside the core dq-design discovery stub.
 COMPANION_SKILLS = ("dq-design-orca",)
 BUNDLED_SKILLS = ("dq-design",) + COMPANION_SKILLS
+
+# TC-D13: HTML comment version marker stamped into every bundled SKILL.md stub and repo skill dirs to check.
+STUB_VERSION_RE = re.compile(r"<!--\s*dq-design-stub-version:\s*([^\s>]+)\s*-->")
+FRONTMATTER_RE = re.compile(r"\A(---\r?\n.*?\r?\n---\r?\n)", re.DOTALL)
+SKILL_DIRS = (".agents/skills", ".claude/skills", "skills")
 
 
 def _read_resource(*parts):
@@ -172,20 +178,82 @@ def detect_cli_command(root=None):
     return "dq-design"
 
 
-def render_stub(root=None, name="dq-design"):
-    """Render a bundled SKILL.md stub, injecting a static DQ_DESIGN command for dq-design (TC-D8, TC-D12, TC-D17)."""
+def stub_version_marker(version=None):
+    """Return the HTML comment version marker for a skill stub (TC-D13)."""
+    return "<!-- dq-design-stub-version: %s -->" % (version or package_version())
+
+
+def parse_stub_version(text):
+    """Extract the stamped dq-design version from a skill stub, or None if missing (TC-D13)."""
+    m = STUB_VERSION_RE.search(text)
+    return m.group(1) if m else None
+
+
+def stamp_stub(text, version=None):
+    """Ensure `text` carries the version marker for `version` (default: running package_version) (TC-D13)."""
+    marker = stub_version_marker(version)
+    if STUB_VERSION_RE.search(text):
+        return STUB_VERSION_RE.sub(marker, text, count=1)
+    m = FRONTMATTER_RE.match(text)
+    if m:
+        rest = text[m.end():]
+        sep = "" if rest.startswith("\n") else "\n"
+        return m.group(1) + "\n" + marker + "\n" + sep + rest
+    return marker + "\n" + text
+
+
+def render_stub(root=None, name="dq-design", version=None):
+    """Render a bundled SKILL.md stub with version stamp and static DQ_DESIGN command for dq-design (TC-D8, TC-D12, TC-D13, TC-D17)."""
     text = load_stub(name)
-    if name != "dq-design":
-        return text
-    cmd = detect_cli_command(root)
-    if cmd == "PYTHONPATH=src python -m dq_design":
-        cli_line = (
-            "Use `DQ_DESIGN` = `PYTHONPATH=src python -m dq_design` "
-            "(Windows PowerShell: `$env:PYTHONPATH='src'; .venv\\Scripts\\python -m dq_design`) for every command below."
+    if name == "dq-design":
+        cmd = detect_cli_command(root)
+        if cmd == "PYTHONPATH=src python -m dq_design":
+            cli_line = (
+                "Use `DQ_DESIGN` = `PYTHONPATH=src python -m dq_design` "
+                "(Windows PowerShell: `$env:PYTHONPATH='src'; .venv\\Scripts\\python -m dq_design`) for every command below."
+            )
+        else:
+            cli_line = "Use `DQ_DESIGN` = `%s` for every command below." % cmd
+        text = text.replace(DEFAULT_CLI_LINE, cli_line, 1)
+    return stamp_stub(text, version=version)
+
+
+def find_stale_stubs(root, expected_version=None):
+    """Return list of (rel_path, found_version) for installed bundled stubs missing or mismatching the version marker (TC-D13)."""
+    if not root or not os.path.isdir(root):
+        return []
+    expected = expected_version or package_version()
+    stale = []
+    for skill_dir in SKILL_DIRS:
+        for name in BUNDLED_SKILLS:
+            rel_path = "%s/%s/SKILL.md" % (skill_dir, name)
+            full_path = os.path.join(root, *rel_path.split("/"))
+            if not os.path.isfile(full_path):
+                continue
+            try:
+                with open(full_path, encoding="utf-8", errors="replace") as fh:
+                    found = parse_stub_version(fh.read())
+            except OSError:
+                continue
+            if found != expected:
+                stale.append((rel_path, found))
+    return stale
+
+
+def format_stale_stub_warnings(root, expected_version=None):
+    """Format stderr advisory messages for any out-of-date installed skill stubs under `root` (TC-D13)."""
+    expected = expected_version or package_version()
+    warnings = []
+    for rel_path, found in find_stale_stubs(root, expected_version=expected):
+        if found is None:
+            detail = "missing version marker; installed dq-design is %s" % expected
+        else:
+            detail = "version %s, installed dq-design is %s" % (found, expected)
+        warnings.append(
+            "note: skill stub %s is out of date (%s); run `dq-design skill install-stub --force` to refresh"
+            % (rel_path, detail)
         )
-    else:
-        cli_line = "Use `DQ_DESIGN` = `%s` for every command below." % cmd
-    return text.replace(DEFAULT_CLI_LINE, cli_line, 1)
+    return warnings
 
 
 def install_stub(target, force=False, root=None, name="dq-design"):

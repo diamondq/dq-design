@@ -2377,6 +2377,78 @@ class SkillTests(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(orca_only, "dq-design-orca")))
         self.assertFalse(os.path.exists(os.path.join(orca_only, "dq-design")))
 
+    def test_tc_d13_skill_stub_version_stamping_and_staleness_check(self):
+        from dq_design import package_version, skill as skill_mod
+
+        current = package_version()
+        marker = skill_mod.stub_version_marker(current)
+
+        # This repository's own installed/repo stubs are stamped with the running package version.
+        self.assertEqual(skill_mod.find_stale_stubs(self.ROOT), [])
+
+        tmp = tempfile.mkdtemp(prefix="dq-tc-d13-")
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        repo = os.path.join(tmp, "repo")
+        build_base(repo)
+
+        # Absent stubs stay silent on check, ready, and skill.
+        for cmd in (["check", "--strict", "--root", repo], ["ready", "--root", repo], ["skill", "--root", repo]):
+            r = sh(repo, PY, "-m", "dq_design", *cmd, env=PKG_ENV)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertNotIn("install-stub --force", r.stderr)
+
+        # install-stub stamps every bundled stub with the current version marker.
+        r = sh(repo, PY, "-m", "dq_design", "skill", "install-stub", "--root", repo, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("install-stub --force", r.stderr)
+        core_stub = os.path.join(repo, ".agents", "skills", "dq-design", "SKILL.md")
+        orca_stub = os.path.join(repo, ".agents", "skills", "dq-design-orca", "SKILL.md")
+        for path in (core_stub, orca_stub):
+            with open(path, encoding="utf-8") as fh:
+                text = fh.read()
+            self.assertIn(marker, text)
+            self.assertEqual(skill_mod.parse_stub_version(text), current)
+
+        # Up-to-date stubs stay silent.
+        for cmd in (["check", "--strict", "--root", repo], ["ready", "--root", repo], ["skill", "--root", repo]):
+            r = sh(repo, PY, "-m", "dq_design", *cmd, env=PKG_ENV)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertNotIn("install-stub --force", r.stderr)
+
+        # Missing marker in .agents/skills/dq-design and outdated version in .claude/skills/dq-design-orca.
+        write(core_stub, "---\nname: dq-design\n---\n\n# dq-design\n")
+        claude_orca = os.path.join(repo, ".claude", "skills", "dq-design-orca", "SKILL.md")
+        write(claude_orca, "---\nname: dq-design-orca\n---\n\n<!-- dq-design-stub-version: 0.0.1 -->\n\n# orca\n")
+
+        # Advisory goes to stderr on check, ready --json (keeping stdout valid JSON), and skill; exit code stays 0.
+        r = sh(repo, PY, "-m", "dq_design", "check", "--strict", "--root", repo, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(".agents/skills/dq-design/SKILL.md", r.stderr)
+        self.assertIn("missing version marker", r.stderr)
+        self.assertIn(".claude/skills/dq-design-orca/SKILL.md", r.stderr)
+        self.assertIn("version 0.0.1", r.stderr)
+        self.assertIn("dq-design skill install-stub --force", r.stderr)
+
+        r = sh(repo, PY, "-m", "dq_design", "ready", "--json", "--root", repo, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(json.loads(r.stdout)["format"], 1)
+        self.assertIn(".agents/skills/dq-design/SKILL.md", r.stderr)
+        self.assertIn("dq-design skill install-stub --force", r.stderr)
+
+        r = sh(repo, PY, "-m", "dq_design", "skill", "--root", repo, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(".agents/skills/dq-design/SKILL.md", r.stderr)
+        self.assertIn("dq-design skill install-stub --force", r.stderr)
+
+        # Refreshing with install-stub --force clears the .agents/skills warning without self-warning.
+        r = sh(repo, PY, "-m", "dq_design", "skill", "install-stub", "--root", repo, "--force", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("out of date", r.stderr)
+        r = sh(repo, PY, "-m", "dq_design", "check", "--strict", "--root", repo, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn(".agents/skills/dq-design/SKILL.md", r.stderr)
+        self.assertIn(".claude/skills/dq-design-orca/SKILL.md", r.stderr)
+
 
 class ReadyQueryTests(unittest.TestCase):
     """Tests for P-C19 ready-work query (MI-D17, MI-D18, CX-D11, OV-D29, TC-D10)."""
