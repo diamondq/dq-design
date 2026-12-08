@@ -400,7 +400,7 @@ def main(argv=None):
     # The approved decisions against HEAD. [approval] bypass_env set to 1 (by the person who commits, never an agent)
     # turns these findings into notices.
     if cfg.enabled("approval_guard"):
-        guard, notices = approval.approval_guard(grammar, model["seen"])
+        guard, notices = approval.approval_guard(grammar, model["seen"], config_path=args.config)
     else:
         guard, notices = [], []
     if os.environ.get(cfg.bypass_env) == "1":

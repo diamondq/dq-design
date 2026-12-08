@@ -403,16 +403,10 @@ def default_config():
     return Config(_merge({}, "defaults"))
 
 
-def load(root, path=None):
-    """The config of the project at `root`: dq-design.toml there, or the file `path`; the defaults without a file."""
-    where = path or os.path.join(root, CONFIG_NAME)
-    if not os.path.exists(where):
-        if path:
-            raise ConfigError("%s does not exist" % path)
-        return default_config()
+def load_text(text, where):
+    """Parse and validate a dq-design.toml from text (CX-D12)."""
     try:
-        with open(where, "rb") as fh:
-            user = tomllib.load(fh)
+        user = tomllib.loads(text)
     except tomllib.TOMLDecodeError as e:
         raise ConfigError("%s: %s" % (where, e))
     if user.get("schema") != SCHEMA or isinstance(user.get("schema"), bool):
@@ -423,6 +417,21 @@ def load(root, path=None):
     except ConfigError as e:
         raise ConfigError("%s: %s" % (where, e))
     return Config(data)
+
+
+def load(root, path=None):
+    """The config of the project at `root`: dq-design.toml there, or the file `path`; the defaults without a file."""
+    where = path or os.path.join(root, CONFIG_NAME)
+    if not os.path.exists(where):
+        if path:
+            raise ConfigError("%s does not exist" % path)
+        return default_config()
+    try:
+        with open(where, "rb") as fh:
+            raw = fh.read().decode("utf-8")
+    except UnicodeDecodeError as e:
+        raise ConfigError("%s: %s" % (where, e))
+    return load_text(raw, where)
 
 
 def _key(k):

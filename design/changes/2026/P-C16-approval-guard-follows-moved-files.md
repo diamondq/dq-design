@@ -1,10 +1,13 @@
 # P-C16 The approval guard follows moved files
 
-Summary: P-C16 Status: open Scope: CX Desc: A design file that is moved or renamed is compared with its HEAD copy under the old path, so a move alone makes no approval findings.
+Summary: P-C16 Status: done Scope: CX Desc: A design file that is moved or renamed is compared with its HEAD copy under the old path, so a move alone makes no approval findings.
 
 - *Created:* 2026-12-06
-- *Spawned:*
-- *Outcome:*
+- *Spawned:* `CX-Q2`, `CX-D12`, `CX-I6`
+- *Outcome:* `approval_guard` (`CX-D12`, `CX-I6`) now reads `HEAD`'s config to compare live design trees across
+  `[project] docs` moves, matches decisions by ID across moves within `[project] docs`, and follows `git diff HEAD -M`
+  renames from outside `[project] docs` (excluding `history/`), so moves alone emit no approval findings or
+  `newly-approved` notices while edits, reopenings, and removals are still caught.
 
 Found on 2026-12-06 while renaming healthly's design tree from `docs/` to `design/` (the default since `P-C4`), with
 `git mv docs design` and the `docs = "docs"` line removed from `dq-design.toml`. The approval guard (`CX-D3`,

@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D11`, `MC-D3`, `MI-D6`, `MI-D7`,
+The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D12`, `MC-D3`, `MI-D6`, `MI-D7`,
 `MI-D9`, `MI-D10`, `MI-D15`, `MI-D16`.
 
 ## Seams
@@ -91,6 +91,24 @@ Summary: CX-I5 Status: done Blocked By: Desc: Enforce that every subsystem prefi
 - *Evidence:* `prefix-layer` in `src/dq_design/checks/cross.py`, `src/dq_design/config.py` and
   `src/dq_design/grammar.py`; docs and skill guide updated; `tests/test_checks.py` (`test_cx_d10_*`) passes.
 
+### CX-I6 Approval guard follows moved files
+
+Summary: CX-I6 Status: done Blocked By: Desc: Compare moved and renamed design files (including a `[project] docs` folder move) against their HEAD copies so moves alone make no approval findings.
+
+- *Covers:* `CX-D12`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/approval.py` (`approval_guard`), `src/dq_design/config.py`, `src/dq_design/cli.py`
+  - Unit tests: `tests/test_checks.py` (`cx_d12_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - moving the whole `[project] docs` folder (with `dq-design.toml` updated in the same commit) or moving/renaming
+    individual design files produces no approval findings and no `newly-approved` notices for unchanged decisions
+    (including undated pre-existing approvals), while edits, reopenings, and removals during a move still emit
+    `approved-text-changed`, `approved-reopened`, and `approved-removed`
+- *Depends on items:* `CX-I2`
+- *Evidence:* `approval_guard` in `src/dq_design/checks/approval.py`, `load_text` in `src/dq_design/config.py`, and
+  `src/dq_design/cli.py`; `docs/conventions.md` updated; `tests/test_checks.py` (`test_cx_d12_*`) passes.
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -106,3 +124,4 @@ Summary: CX-I5 Status: done Blocked By: Desc: Enforce that every subsystem prefi
 | `CX-D9` | `CX-I4` | `tests/test_checks.py` |
 | `CX-D10` | `CX-I5` | `cx_d10_*` |
 | `CX-D11` | none | no code: refinement stays in the `ready` query (`MI-I8`), no finding is added to `check` |
+| `CX-D12` | `CX-I6` | `cx_d12_*` |

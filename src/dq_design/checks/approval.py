@@ -17,7 +17,8 @@ import glob
 import os
 import re
 
-from .. import git
+from .. import config, git
+from ..grammar import Grammar
 from ..model.docs import parse_decisions
 from ..model.impl import read_text_lines
 
@@ -35,20 +36,95 @@ EPHEMERAL = {
 DATE_RE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
 
 
-def approval_guard(grammar, seen):
+def _in_docs(repo_rel, docs_rel):
+    """Relative path under `docs_rel` for a repo-relative POSIX path, or None if outside."""
+    docs_clean = docs_rel.strip("/")
+    if docs_clean in ("", "."):
+        return repo_rel
+    prefix = docs_clean + "/"
+    return repo_rel[len(prefix):] if repo_rel.startswith(prefix) else None
+
+
+def _is_live(rel_to_docs, grammar):
+    return (
+        rel_to_docs is not None
+        and rel_to_docs.endswith(".md")
+        and not rel_to_docs.startswith("..")
+        and rel_to_docs not in grammar.top_level
+        and "/%s/" % grammar.cfg.history_dir not in "/" + rel_to_docs
+    )
+
+
+def _head_grammar(grammar, config_path):
+    """Grammar built from HEAD's config file (CX-D12): defaults if absent, current config if unreadable."""
+    if config_path:
+        rel_cfg = os.path.relpath(os.path.abspath(config_path), grammar.repo).replace("\\", "/")
+        if rel_cfg.startswith(".."):
+            return grammar
+    else:
+        rel_cfg = config.CONFIG_NAME
+    blob = git.run_git(grammar.repo, "show", "HEAD:" + rel_cfg)
+    if blob is None:
+        default_docs = config.DEFAULTS["project"]["docs"]
+        if grammar.cfg.docs.strip("/") != default_docs and git.run_git(
+            grammar.repo, "ls-tree", "--name-only", "HEAD", "--", default_docs
+        ):
+            return Grammar(config.default_config(), grammar.repo)
+        return grammar
+    try:
+        head_cfg = config.load_text(blob, "HEAD:" + rel_cfg)
+    except config.ConfigError:
+        return grammar
+    return Grammar(head_cfg, grammar.repo)
+
+
+def _renamed_from_outside(repo, grammar, head_g, known_paths):
+    """HEAD paths of files renamed (-M) from outside [project] docs into a live path under [project] docs (CX-D12)."""
+    out = git.run_git(repo, "diff", "HEAD", "-z", "--name-status", "-M")
+    if not out:
+        return []
+    tokens = out.split("\0")
+    i, sources = 0, []
+    hist_seg = "/%s/" % grammar.cfg.history_dir
+    head_hist_seg = "/%s/" % head_g.cfg.history_dir
+    while i < len(tokens):
+        status = tokens[i]
+        if not status:
+            i += 1
+            continue
+        if status[0] in ("R", "C"):
+            if i + 2 >= len(tokens):
+                break
+            old_p, new_p = tokens[i + 1], tokens[i + 2]
+            i += 3
+            if (
+                status[0] == "R"
+                and old_p not in known_paths
+                and _is_live(_in_docs(new_p, grammar.cfg.docs), grammar)
+                and hist_seg not in "/" + old_p
+                and head_hist_seg not in "/" + old_p
+            ):
+                sources.append(old_p)
+        else:
+            i += 2
+    return sources
+
+
+def approval_guard(grammar, seen, config_path=None):
     """The approved decisions against HEAD. Returns (findings, notices), both lists of (kind, message).
     Findings: approved-text-changed (the text of an approved decision was edited: add a decision that supersedes it, or
     set the [approval] bypass_env variable to 1 when you mean to edit it), approved-removed, approved-reopened (approved
     back to proposed or untagged), approved-undated-new (a decision became approved with no date), approved-date-invalid
     (not a date, or in the future). Notices: newly-approved (proposed or new, now approved with a date), so that the
-    person who commits sees every approval the change makes. Only files that differ from HEAD are compared."""
+    person who commits sees every approval the change makes. Compares moved/renamed files against their HEAD copies
+    (CX-D12), including when [project] docs moves in the same commit."""
     findings, notices = [], []
     today = datetime.date.today()
     repo, docs, cfg = grammar.repo, grammar.docs, grammar.cfg
 
     def live(path):
         r = os.path.relpath(path, docs).replace("\\", "/")
-        return r.endswith(".md") and r not in grammar.top_level and "/%s/" % cfg.history_dir not in "/" + r
+        return _is_live(r, grammar)
 
     # Dates, in every live file.
     now_all = {}
@@ -66,22 +142,47 @@ def approval_guard(grammar, seen):
                 if not ok:
                     findings.append(("approved-date-invalid", "%s (%s) is approved with %s, which is not a date up to today"
                                      % (ident, now_all[ident][0], d["detail"].strip() or "no date")))
-    # The changed files, against HEAD.
-    changed = git.run_git(repo, "diff", "HEAD", "--name-only", "--no-renames", "--", cfg.docs)
-    if changed is None:
-        return findings, notices
-    new_files = git.run_git(repo, "ls-files", "--others", "--exclude-standard", "--", cfg.docs) or ""
-    paths = sorted({p for p in (changed + "\n" + new_files).split("\n") if p.strip()})
+    # The changed files, against HEAD (CX-D12).
+    head_g = _head_grammar(grammar, config_path)
     head, now = {}, {}
-    for p in paths:
-        full = os.path.join(repo, p)
-        if not live(full):
-            continue
-        blob = git.run_git(repo, "show", "HEAD:" + p)
-        if blob is not None:
-            head.update(parse_decisions(blob.replace("\r\n", "\n").split("\n"), grammar))
-        if os.path.exists(full):
-            now.update(parse_decisions(read_text_lines(full, errors="replace"), grammar))
+    if head_g.cfg.docs.strip("/") != cfg.docs.strip("/"):
+        # [project] docs moved: compare every live file in HEAD's docs folder against the working tree's live files.
+        listed = git.run_git(repo, "ls-tree", "-r", "-z", "--name-only", "HEAD", "--", head_g.cfg.docs)
+        if listed is None:
+            return findings, notices
+        for p in sorted(x for x in listed.split("\0") if x):
+            if not _is_live(_in_docs(p, head_g.cfg.docs), head_g):
+                continue
+            blob = git.run_git(repo, "show", "HEAD:" + p)
+            if blob is not None:
+                head.update(parse_decisions(blob.replace("\r\n", "\n").split("\n"), head_g))
+        now = {ident: d for ident, (_, d) in now_all.items()}
+    else:
+        changed = git.run_git(repo, "diff", "HEAD", "-z", "--name-only", "--no-renames", "--", cfg.docs)
+        if changed is None:
+            return findings, notices
+        new_files = git.run_git(repo, "ls-files", "-z", "--others", "--exclude-standard", "--", cfg.docs) or ""
+        paths = sorted({p for p in changed.split("\0") + new_files.split("\0") if p})
+        known_paths = set(paths)
+        has_added_live = False
+        for p in paths:
+            full = os.path.join(repo, *p.split("/"))
+            head_ok = _is_live(_in_docs(p, head_g.cfg.docs), head_g)
+            now_ok = _is_live(_in_docs(p, cfg.docs), grammar)
+            if not head_ok and not now_ok:
+                continue
+            blob = git.run_git(repo, "show", "HEAD:" + p) if head_ok else None
+            if blob is not None:
+                head.update(parse_decisions(blob.replace("\r\n", "\n").split("\n"), head_g))
+            if now_ok and os.path.exists(full):
+                if blob is None:
+                    has_added_live = True
+                now.update(parse_decisions(read_text_lines(full, errors="replace"), grammar))
+        if has_added_live:
+            for old_p in _renamed_from_outside(repo, grammar, head_g, known_paths):
+                blob = git.run_git(repo, "show", "HEAD:" + old_p)
+                if blob is not None:
+                    head.update(parse_decisions(blob.replace("\r\n", "\n").split("\n"), head_g))
     for ident, h in sorted(head.items()):
         if h["word"] != "approved":
             continue

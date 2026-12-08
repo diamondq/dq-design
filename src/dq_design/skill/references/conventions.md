@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, CX-I2, CX-I3, CX-I4, CX-I5, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, TC-I6 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, TC-I6 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -112,7 +112,10 @@ An approved decision does not change in place. The approval guard compares the w
 | `approved-date-invalid` | an approval date is not a date, or is in the future |
 
 To change an approved decision, add a decision that supersedes it. A decision that newly becomes approved with a date is
-a `notice[newly-approved]`, so whoever commits sees every approval. The person who really means to edit an approved
+a `notice[newly-approved]`, so whoever commits sees every approval. Moved and renamed design files — including moving
+the whole `[project] docs` folder in the same commit — are compared against their `HEAD` copies by decision id, so a
+move alone makes no findings or `newly-approved` notices while edits, reopenings, and removals during the move are still
+caught. The person who really means to edit an approved
 decision commits with the environment variable named by `[approval] bypass_env` set to `1`; the findings then become
 notices. Automation and agents never set it. These findings are never written to the baseline. Turn the whole group
 off with `[checks] approval_guard = false`.

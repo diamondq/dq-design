@@ -6,14 +6,13 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (5)
+### open (4)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C11](changes/2026/P-C11-manual-markers-in-examples.md) | Manual markers in examples | CX | 2026-12-06 |  |  |
 | [P-C14](changes/2026/P-C14-cite-another-projects-items.md) | Cite another project's items | project | 2026-12-06 |  |  |
-| [P-C16](changes/2026/P-C16-approval-guard-follows-moved-files.md) | The approval guard follows moved files | CX | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 
 ### accepted (1)
@@ -28,7 +27,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (15)
+### done (16)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -41,6 +40,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C12](changes/2026/P-C12-wrapped-items-in-waiting-on-a-person.md) | Wrapped items in "Waiting on a person" | OV | 2026-12-06 |  | `OV-D17`, `OV-I12` |
 | [P-C13](changes/2026/P-C13-status-is-stale-as-soon-as-committed.md) | STATUS.md is stale as soon as it is committed | OV | 2026-12-06 |  | `OV-D18`, `OV-I13` |
 | [P-C15](changes/2026/P-C15-deferred-items-on-pages-of-their-own.md) | Deferred items on pages of their own | OV | 2026-12-06 |  | `OV-D14`, `OV-D15`, `OV-I10` |
+| [P-C16](changes/2026/P-C16-approval-guard-follows-moved-files.md) | The approval guard follows moved files | CX | 2026-12-06 |  | `CX-Q2`, `CX-D12`, `CX-I6` |
 | [P-C17](changes/2026/P-C17-overview-numbers-in-a-mobile-preview.md) | The overview's numbers fail in a mobile preview | OV | 2026-12-06 |  | `OV-D19`, `OV-D20`, `OV-D21`, `OV-I14` |
 | [P-C18](changes/2026/P-C18-survey-overlapping-tools.md) | Survey overlapping tools and create research items | project | 2026-12-07 |  | `MI-R1`, `MI-R2`, `MI-R3`, `MI-R4`, `MI-R5`, `MI-R6`, `MI-R7`, `MI-R8`, `MI-R9`, `MI-R10`, `MI-R11`, `MI-R12`, `MI-R13`, `MI-R14`, `MI-R15`, `MI-R16`, `MI-R17`, `MI-R18`, `MI-R19`, `MI-R20`, `MI-R21`, `MI-R22`, `MI-R23`, `CX-R1`, `CX-R2`, `CX-R3`, `CX-R4`, `CX-R5`, `CX-R6`, `CS-R1`, `CS-R2`, `CS-R3`, `CS-R4`, `CS-R5`, `CS-R6`, `CS-R7`, `OV-R1`, `OV-R2`, `OV-R3`, `OV-R4` |
 | [P-C21](changes/2026/P-C21-name-and-partition-change-files.md) | Name and partition the change files | project | 2026-12-07 |  | `MI-D15`, `MI-D16`, `MI-I6`, `MI-I7`, `OV-D24`, `OV-I17`, `CX-D9`, `CX-I4` |

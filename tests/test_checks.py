@@ -986,6 +986,100 @@ class Checks(unittest.TestCase):
         self.assertEqual(rc, 0, err)
         self.assertIn("notice[approved-text-changed]", err)
 
+    def test_cx_d12_moving_docs_folder_follows_head_config(self):
+        """CX-D12: moving [project] docs (e.g. docs/ -> design/) is quiet for unchanged decisions (including undated
+        pre-existing approvals) and still catches edits, reopenings, and removals."""
+        root = self.copy()
+        # Commit the fixture under docs/ with an undated pre-existing approval (reproducing P-C16).
+        apply(root, [(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(approved)*")])
+        git(root, "mv", "design", "docs")
+        write(os.path.join(root, "dq-design.toml"), 'schema = 1\n\n[project]\ndocs = "docs"\n')
+        self.assertEqual(run(root, "--markdown")[0], 0)
+        git(root, "add", "-A")
+        git(root, "commit", "-m", "move to docs")
+
+        # Move docs/ -> design/ and drop [project] docs (reverts to default "design").
+        git(root, "mv", "docs", "design")
+        write(os.path.join(root, "dq-design.toml"), "schema = 1\n")
+        self.assertEqual(run(root, "--markdown")[0], 0)
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertEqual((rc, messages, problems), (0, [], []), err)
+        self.assertNotIn("notice[newly-approved]", err)
+
+        # Editing an approved decision in the moved folder still triggers approved-text-changed.
+        apply(root, [(DES, "The service starts and says so.", "The service starts silently.")])
+        rc, kinds, _, _, err = run(root, "--strict")
+        self.assertEqual(rc, 1, err)
+        self.assertIn("approved-text-changed", kinds)
+
+        # Reopening an approved decision in the moved folder still triggers approved-reopened.
+        apply(root, [(DES, "The service starts silently.", "The service starts and says so."),
+                     (DES, "**PX-D2** *(approved 2026-12-01)*", "**PX-D2** *(proposed)*")])
+        rc, kinds, _, _, err = run(root, "--strict")
+        self.assertEqual(rc, 1, err)
+        self.assertIn("approved-reopened", kinds)
+
+        # Removing an approved decision during the move still triggers approved-removed.
+        apply(root, [(DES, "**PX-D2** *(proposed)*", "**PX-D2** *(approved 2026-12-01)*"),
+                     (DES, "- **PX-D2** *(approved 2026-12-01)* The service stops cleanly.\n", "")])
+        rc, kinds, _, _, err = run(root, "--strict")
+        self.assertEqual(rc, 1, err)
+        self.assertIn("approved-removed", kinds)
+
+    def test_cx_d12_moving_file_within_docs_staged_and_unstaged(self):
+        """CX-D12: moving a design file within [project] docs (staged git mv or unstaged mv) compares against HEAD."""
+        for staged in (True, False):
+            with self.subTest(staged=staged):
+                root = self.copy()
+                apply(root, [(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(approved)*")])
+                git(root, "add", "-A")
+                git(root, "commit", "-m", "undated approval")
+                moved = "design/platform/example/moved.md"
+                if staged:
+                    git(root, "mv", DES, moved)
+                else:
+                    os.rename(os.path.join(root, DES), os.path.join(root, moved))
+                rc, kinds, _, _, err = run(root, "--strict")
+                self.assertNotIn("approved-undated-new", kinds, err)
+                self.assertNotIn("approved-removed", kinds, err)
+                self.assertNotIn("notice[newly-approved]", err)
+                apply(root, [(moved, "The service starts and says so.", "The service starts quietly.")])
+                rc, kinds, _, _, err = run(root, "--strict")
+                self.assertIn("approved-text-changed", kinds, err)
+
+    def test_cx_d12_git_mv_from_outside_docs_without_head_config(self):
+        """CX-D12: git diff -M follows a git mv from outside [project] docs when HEAD had no dq-design.toml."""
+        root = self.copy()
+        apply(root, [(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(approved)*")])
+        git(root, "mv", "design", "docs")
+        git(root, "add", "-A")
+        git(root, "commit", "-m", "pre-0.3.0 docs tree with no config")
+
+        git(root, "mv", "docs", "design")
+        self.assertEqual(run(root, "--markdown")[0], 0)
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertEqual((rc, messages, problems), (0, [], []), err)
+        self.assertNotIn("notice[newly-approved]", err)
+
+        apply(root, [(DES, "The service starts and says so.", "The service starts differently.")])
+        rc, kinds, _, _, err = run(root, "--strict")
+        self.assertEqual(rc, 1, err)
+        self.assertIn("approved-text-changed", kinds)
+
+    def test_cx_d12_history_move_not_treated_as_live_head(self):
+        """CX-D12: a file moved from history/ into live docs is not treated as already approved in HEAD."""
+        root = self.copy()
+        hist = "design/platform/example/history/old.md"
+        write(os.path.join(root, hist), "# Old\n\n- **PX-D9** *(approved)* Retired decision.\n")
+        git(root, "add", "-A")
+        git(root, "commit", "-m", "add history file")
+
+        live = "design/platform/example/revived.md"
+        git(root, "mv", hist, live)
+        rc, kinds, _, _, err = run(root, "--strict")
+        self.assertEqual(rc, 1, err)
+        self.assertIn("approved-undated-new", kinds)
+
     def test_a_proposed_decision_may_be_edited(self):
         root = self.copy([(DES, "A flag is spelled `--quiet`.", "A flag is spelled `--silent`.")])
         # STATUS.md quotes every proposed decision, so the edit makes it stale; regenerate it, as the author would.

@@ -42,11 +42,28 @@ what each one means are in `docs/conventions.md`.
 - **CX-D11** *(approved 2026-12-08; settles CX-Q1)* "Ready to refine" is a stage in the `ready` query (`MI-D17`), not a
   `check` finding: no `item-unrefined` finding kind is added, leaving `config.py` and `check --strict` unchanged
   (`coverage-missing` and `done-covers-proposed` already enforce the strict invariants).
+- **CX-D12** *(approved 2026-12-08; settles CX-Q2)* The approval guard (`CX-D3`) follows moved and renamed design files —
+  including moving the whole `[project] docs` folder in the same commit — by matching decisions by ID against `HEAD`'s
+  live design tree. It reads `HEAD`'s `dq-design.toml` (or the `--config` file's `HEAD` copy, defaulting to the standard
+  settings when absent and falling back to the working tree's config if unreadable) to find `HEAD`'s `[project] docs`
+  folder and live-file rules. When `[project] docs` changed, it compares every live file under `HEAD`'s `[project] docs`
+  (`git ls-tree`) against every live file under the working tree's `[project] docs`, so a folder move (or copy) with
+  unchanged decisions makes no findings and no `newly-approved` notices, while edits (`approved-text-changed`),
+  reopenings (`approved-reopened`), and deletions (`approved-removed`) during the move are still caught regardless of
+  git's rename similarity threshold. When `[project] docs` is unchanged, it compares changed and untracked live files
+  under `[project] docs` by decision ID (covering staged `git mv`, unstaged `mv`, and decisions moved between files),
+  and also follows `git diff HEAD --name-status -M` renames whose target is a live file under `[project] docs` and whose
+  source was outside `[project] docs` (such as a pre-0.3.0 `docs/` tree with no `dq-design.toml`), excluding `history/`
+  paths.
 
 ## Questions
 
 - **CX-Q1** *(settled by CX-D11)* Is "ready to refine" only a stage in the `ready` query, a `check` finding
   (`item-unrefined`), or both? (`P-C19`).
+- **CX-Q2** *(settled by CX-D12)* When following moved design files (`P-C16`), should the approval guard resolve
+  `HEAD`'s design folder from `HEAD`'s `dq-design.toml` alone (as `CX-D12` proposes), rely on `git diff HEAD -M` rename
+  detection, or combine both so a `git mv` from outside `HEAD`'s configured folder (such as a pre-0.3.0 `docs/` tree
+  with no `dq-design.toml`) is also followed?
 
 ## Research
 
