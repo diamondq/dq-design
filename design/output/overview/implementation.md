@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-08)
+*Status:* done  (as of 2026-12-08)
 
 ## Reading list
 
@@ -310,18 +310,18 @@ Summary: OV-I19 Status: done Blocked By: Desc: Rollup rows show only totals (out
 
 ### OV-I20 Interactive change cells across all change columns
 
-Summary: OV-I20 Status: todo Blocked By: Desc: Every non-zero change cell in the HTML overview is clickable: local rows expand an inline list, rollup totals link to `changes.md.html`.
+Summary: OV-I20 Status: done Blocked By: Desc: Every non-zero change cell in the HTML overview is clickable: local rows expand an inline list, rollup totals link to `changes.md.html`.
 
 - *Covers:* `OV-D27`
 - *Deliverables:*
   - Code: `src/dq_design/output/html.py` (`render_html`)
-  - Unit tests: `tests/test_checks.py`
+  - Unit tests: `tests/test_checks.py` (`test_ov_d27_all_change_cells_are_interactive`)
   - Manual: `docs/conventions.md`
 - *Done when:*
   - on subsystem rows and direct project-/layer-scoped sub-rows, every non-zero change column (`open`, `accepted`, `done`, `later`, `rejected`) toggles an inline list of its changes
   - on project and layer rollup rows, every non-zero change total (including `later`) links to `changes.md.html` in a new tab, while the `later` column header still links to `design-overview-deferred-changes.html`
 - *Depends on items:* `OV-I10`, `OV-I14`, `OV-I17`, `OV-I19`
-- *Evidence:*
+- *Evidence:* `tests/test_checks.py` (`test_ov_d27_all_change_cells_are_interactive`); `docs/conventions.md`; `CHANGELOG.md` (Unreleased)
 
 ## Coverage
 
@@ -349,5 +349,5 @@ Summary: OV-I20 Status: todo Blocked By: Desc: Every non-zero change cell in the
 | `OV-D24` | `OV-I17` | `tests/test_checks.py` |
 | `OV-D25` | `OV-I18` | `test_ov_d25_root_row_has_project_prefix` |
 | `OV-D26` | `OV-I19` | `test_ov_d26_direct_change_subrows_and_outdented_totals` |
-| `OV-D27` | `OV-I20` |  |
+| `OV-D27` | `OV-I20` | `test_ov_d27_all_change_cells_are_interactive` |
 | `OV-D28` | `OV-I19` | `test_ov_d26_direct_change_subrows_and_outdented_totals` |

@@ -74,6 +74,10 @@ table.rank td.l,table.rank th.l{text-align:left;white-space:normal}
 .key{display:inline-block;width:1rem;height:.8rem;vertical-align:middle;border:1px solid #8c959f}
 """
 
+# The five Changes columns and the canonical change status each counts (OV-D27).
+CHANGE_STATUS_FIELD = [("c_open", "open"), ("c_accepted", "accepted"), ("c_done", "done"),
+                       ("c_deferred", "deferred"), ("c_rejected", "rejected")]
+
 # A deferred page reloads itself every 15 seconds by a script, so a viewer that runs no scripts leaves it alone (OV-D19).
 RELOAD_JS = "<script>setTimeout(function(){location.reload();},15000);</script>"
 
@@ -90,10 +94,11 @@ def cell(field, value, first, toggle=None, href=None):
         # in that row, which CSS alone turns into showing it (OV-D19).
         return '<td class="%s"><label class="tog" for="cb-%s" title="show the items">%d</label></td>' % (
             " ".join(cls), toggle[field], value)
-    if href and field in href:  # `href` maps a field to the page its number opens (OV-D15), in a new tab (OV-D8),
-        # shown as plain text when the page runs no scripts (OV-D21)
-        return ('<td class="%s"><a class="pg" href="%s" target="_blank" rel="noopener" title="list them">%d</a></td>'
-                % (" ".join(cls), html.escape(href[field]), value))
+    if href and field in href:  # `href` maps a field to the page its number opens (OV-D15, OV-D27), in a new tab (OV-D8);
+        # deferred-page links carry class="pg" so a no-script viewer shows them as plain text (OV-D21)
+        pg = 'class="pg" ' if "-deferred-" in href[field] else ""
+        return ('<td class="%s"><a %shref="%s" target="_blank" rel="noopener" title="list them">%d</a></td>'
+                % (" ".join(cls), pg, html.escape(href[field]), value))
     return '<td class="%s">%d</td>' % (" ".join(cls), value)
 
 
@@ -330,8 +335,33 @@ def render_html(model, out_path, stale_days, grammar):
     def blocker_label(ref):
         return "%s (%s)" % (ref, blocker_kind(ref, prefixes, model["tags"], model["impl_status"]))
 
-    # The pages of the deferred items, next to this one (OV-D15).
+    # The pages of the deferred items, next to this one (OV-D15), and the rendered copy of changes.md (OV-D24, OV-D27).
     pages = {f: urllib.parse.quote(os.path.basename(deferred_path(out_path, name))) for f, name, _ in DEFERRED_PAGES}
+    changes_copy = copy_href(grammar.cfg.docs + "/changes.md", files)
+    change_hrefs = {f: changes_copy for f, _ in CHANGE_STATUS_FIELD}
+
+    def change_details(changes_list):
+        """Expandable list items for every non-empty change column on a local row (OV-D27)."""
+        details = OrderedDict()
+        for f, st in CHANGE_STATUS_FIELD:
+            items = [c for c in changes_list if c["status"] == st]
+            if not items:
+                continue
+            if f == "c_deferred":
+                details[f] = [deferred_entry(
+                    '<a class="pg" href="%s#%s" target="_blank" rel="noopener">%s</a>' % (
+                        html.escape(pages[f]), urllib.parse.quote(c["id"]), html.escape(c["id"])),
+                    deferred_body(f, c, files, ids), c["refs"], model, ids) for c in items]
+            else:
+                details[f] = ['<li><code>%s</code> %s &mdash; %s</li>' % (
+                    ids(c["id"]), link(c["file"], c["title"] or c["id"], files), ids(c["desc"])) for c in items]
+        return details
+
+    def emit_details(details, toggle):
+        for f, lis in details.items():
+            h.append('<tr class="detail" id="%s"><td colspan="%d"><input type="checkbox" class="tog" id="cb-%s" '
+                     'autocomplete="off" hidden><ul>%s</ul></td></tr>' % (toggle[f], N_COLS, toggle[f], "".join(lis)))
+
     h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8>"
          "<title>%s design overview</title>" % html.escape(grammar.name),
          "<style>%s</style><body>" % CSS,
@@ -355,26 +385,32 @@ def render_html(model, out_path, stale_days, grammar):
             h.append('<th class="%s" title="%s">%s</th>' % ("c g" if i == 0 else "c", html.escape(tip), text))
     h.append("</tr></thead><tbody>")
     # OV-D25: the top row carries the project prefix, like a layer row's letter.
+    # OV-D27: rollup change totals link to changes.md.html; other deferred totals keep their deferred page.
     h.append(row("root", "%s: All of %s" % (html.escape(grammar.cfg.project_prefix), html.escape(grammar.name)), "",
-                 model["root"], model["root_stale"], stale_days, href=pages))
-    if has_own_changes(model["root_own"]):  # OV-D26: project-scoped changes get their own indented sub-row.
-        h.append(row("sub own", "Project-scoped", "", model["root_own"], None, stale_days, show_progress=False))
+                 model["root"], model["root_stale"], stale_days, href={**pages, **change_hrefs}))
+    if has_own_changes(model["root_own"]):  # OV-D26, OV-D27: project-scoped changes get their own expandable sub-row.
+        p_details = change_details([c for c in model["changes"] if c["scope"] == "project"])
+        p_toggle = {f: "%s-project" % f for f in p_details}
+        h.append(row("sub own", "Project-scoped", "", model["root_own"], None, stale_days,
+                     toggle=p_toggle or None, show_progress=False))
+        emit_details(p_details, p_toggle)
     for layer in layers:
+        layer_href = {f: "%s#layer-%s" % (p, urllib.parse.quote(layer["letter"])) for f, p in pages.items()}
+        layer_href.update(change_hrefs)
         h.append(row("layer", "%s: %s" % (layer["letter"], html.escape(layer["name"])), "",
-                     layer["total"], layer["stale"], stale_days,
-                     href={f: "%s#layer-%s" % (p, urllib.parse.quote(layer["letter"])) for f, p in pages.items()}))
-        if has_own_changes(layer["own"]):  # OV-D26: layer-scoped changes get their own indented sub-row.
-            h.append(row("sub own", "Layer-scoped", "", layer["own"], None, stale_days, show_progress=False))
+                     layer["total"], layer["stale"], stale_days, href=layer_href))
+        if has_own_changes(layer["own"]):  # OV-D26, OV-D27: layer-scoped changes get their own expandable sub-row.
+            l_details = change_details(layer["changes"])
+            l_toggle = {f: "%s-layer-%s" % (f, layer["letter"]) for f in l_details}
+            h.append(row("sub own", "Layer-scoped", "", layer["own"], None, stale_days,
+                         toggle=l_toggle or None, show_progress=False))
+            emit_details(l_details, l_toggle)
         for s in layer["subsystems"]:
             name = link(s["design"], s["name"], files) if s["design"] else html.escape(s["name"])
             if s["impl"]:
                 name += " <code>(%s)</code>" % link(s["impl"], "impl", files)
             cls = "sub" if s["impl"] else "sub notstarted"
-            details = OrderedDict()  # field -> list items (html)
-            opened = [c for c in s["changes"] if c["status"] == "open"]
-            if opened:
-                details["c_open"] = ['<li><code>%s</code> %s &mdash; %s</li>' % (
-                    ids(c["id"]), link(c["file"], c["title"] or c["id"], files), ids(c["desc"])) for c in opened]
+            details = change_details(s["changes"])  # OV-D27: all five change columns expand on local rows
             if s["blocked"]:
                 details["i_blocked"] = [
                     "<li><code>%s</code> waits on %s &mdash; %s</li>" % (
@@ -388,6 +424,8 @@ def render_html(model, out_path, stale_days, grammar):
                 if lis:
                     details[f] = lis
             for f, _, _ in DEFERRED_PAGES:  # each entry leads to its place on the kind's page (OV-D15)
+                if f == "c_deferred":
+                    continue  # already built by change_details
                 lis = [deferred_entry(
                     '<a class="pg" href="%s#%s" target="_blank" rel="noopener">%s</a>' % (
                         html.escape(pages[f]), urllib.parse.quote(item_id(f, it)), html.escape(item_id(f, it))),
@@ -397,12 +435,11 @@ def render_html(model, out_path, stale_days, grammar):
             toggle = {f: "%s-%s" % (f, s["prefix"]) for f in details}
             h.append(row(cls, name, "<code>%s-</code>" % s["prefix"], s["c"], s["stale"], stale_days,
                          toggle or None))
-            for f, lis in details.items():
-                h.append('<tr class="detail" id="%s"><td colspan="%d"><input type="checkbox" class="tog" id="cb-%s" '
-                         'autocomplete="off" hidden><ul>%s</ul></td></tr>' % (toggle[f], N_COLS, toggle[f], "".join(lis)))
+            emit_details(details, toggle)
     h.append("</tbody></table>")
     h.append('<div class="leg">A change counts in its own row and rolls up into the layer and top rows above it; '
-             "project- and layer-scoped changes appear on their own indented sub-rows. "
+             "project- and layer-scoped changes appear on their own indented sub-rows. Every non-zero Changes count is "
+             "clickable: local rows expand an inline list, and rollup totals open the changes index. "
              "Yellow cell = work waiting on a person (change open, research todo, question open, "
              "decision proposed; only shown when above zero). Red = blocked implementation item. Click any of "
              "these numbers to list the items (for a blocked one, what it waits on). &middot; = zero. &ldquo;Implemented&rdquo; is done / "

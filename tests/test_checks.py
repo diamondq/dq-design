@@ -561,6 +561,42 @@ class Checks(unittest.TestCase):
         root_line = [ln for ln in status.splitlines() if ln.startswith("| **P: All of repo**")][0]
         self.assertNotIn("(1)", root_line)
 
+    def test_ov_d27_all_change_cells_are_interactive(self):
+        """OV-D27: every non-zero Changes cell in HTML is interactive: local rows (subsystems, Project-scoped,
+        Layer-scoped) expand an inline list across all five change columns, while rollup totals link to changes.md.html
+        and the 'later' column header still links to the deferred-changes page."""
+        with open(os.path.join(self.base, "..", "status.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        # Local rows: Project-scoped has done (P-C2), Layer-scoped has open (P-C3), PX has accepted (P-C1).
+        for row_id in ("c_done-project", "c_open-layer-P", "c_accepted-PX"):
+            self.assertIn('<label class="tog" for="cb-%s"' % row_id, page)
+            self.assertIn('<tr class="detail" id="%s">' % row_id, page)
+        # Rollup rows link every non-zero change total to changes.md.html in a new tab.
+        changes_href = 'href="status.files/design/changes.md.html" target="_blank" rel="noopener"'
+        root_row = page.split('<tr class="root">')[1].split("</tr>")[0]
+        layer_p_row = page.split('<tr class="layer"><td class="name">P: Platform</td>')[1].split("</tr>")[0]
+        self.assertEqual(root_row.count(changes_href), 3)  # open, accepted, done
+        self.assertEqual(layer_p_row.count(changes_href), 2)  # open, accepted
+        # Rejected and deferred change columns on a subsystem row also expand inline, and rollup 'later' links to
+        # changes.md.html while the 'later' header still links to *-deferred-changes.html.
+        root = self.copy([
+            (C3, "Status: open", "Status: deferred until PX-Q2"),
+            (C1, "Status: accepted", "Status: rejected"),
+            (C1, "- *Outcome:*\n", "- *Outcome:* not needed\n"),
+        ])
+        rc, _, _, _, err = run(root, "--markdown")
+        self.assertEqual(rc, 0, err)
+        with open(os.path.join(root, "..", "out.html"), encoding="utf-8") as fh:
+            out_page = fh.read()
+        self.assertIn('<label class="tog" for="cb-c_rejected-PX"', out_page)
+        self.assertIn('<tr class="detail" id="c_rejected-PX">', out_page)
+        self.assertIn('<label class="tog" for="cb-c_deferred-layer-P"', out_page)
+        self.assertIn('href="out-deferred-changes.html#P-C3" target="_blank"', out_page)
+        self.assertIn('<a class="pg" href="out-deferred-changes.html" target="_blank" rel="noopener">'
+                      '<span class="full">later', out_page)
+        out_root = out_page.split('<tr class="root">')[1].split("</tr>")[0]
+        self.assertEqual(out_root.count('href="out.files/design/changes.md.html" target="_blank" rel="noopener"'), 3)
+
     def test_links_to_other_files_open_in_a_new_tab(self):
         """OV-D8: every link to a file opens in a new tab; the in-page toggles are labels, not links (OV-D19)."""
         with open(os.path.join(self.base, "..", "status.html"), encoding="utf-8") as fh:
@@ -715,10 +751,11 @@ class Checks(unittest.TestCase):
         for name in ("changes", "questions", "research", "decisions"):  # each later header opens its page
             self.assertIn('<a class="pg" href="out-deferred-%s.html" target="_blank" rel="noopener">'
                           '<span class="full">later' % name, overview)
-        self.assertIn('href="out-deferred-changes.html#layer-P" target="_blank"', overview)  # the layer row
+        # OV-D27: Changes rollup totals link to changes.md.html; non-change later rollups keep their deferred page.
+        self.assertIn('href="out.files/design/changes.md.html" target="_blank"', overview)
+        self.assertIn('href="out-deferred-changes.html#P-C3" target="_blank"', overview)  # Layer-scoped detail list
         self.assertIn('href="out-deferred-decisions.html#layer-K" target="_blank"', overview)
-        # The top row's count opens the start of the page (the header is the other link).
-        self.assertEqual(overview.count('<a class="pg" href="out-deferred-changes.html" target="_blank"'), 2)
+        self.assertEqual(overview.count('<a class="pg" href="out-deferred-changes.html" target="_blank"'), 1)
         self.assertIn('href="out-deferred-questions.html#PX-Q3" target="_blank"', overview)  # the subsystem's list
         listed = overview.split("<h2>Changes: open and accepted</h2>")[1].split("<h2>")[0]
         self.assertIn("Quiet mode", listed)

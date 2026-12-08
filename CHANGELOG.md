@@ -7,6 +7,11 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **Interactive change cells across all change columns** (`OV-D27`). In `design-overview.html`, every non-zero cell in
+  the Changes columns is clickable: on local rows (subsystems and the `Project-scoped` / `Layer-scoped` sub-rows) every
+  change column (`open`, `accepted`, `done`, `later`, `rejected`) expands an inline detail list; on rollup rows (project
+  and layer) every change total links to the rendered HTML copy of `changes.md` (`changes.md.html`) in a new tab, while
+  the `later` column header still opens `design-overview-deferred-changes.html`. No finding kind or subject changed.
 - **Dedicated sub-rows for direct changes and out-dented rollup totals** (`OV-D26`, `OV-D28`; `OV-D5` is superseded).
   Rollup rows (project and layer) now show plain totals without `(n)` in both `design-overview.html` and `STATUS.md`;
   in HTML their non-zero count cells stay centered with a slight leftward offset and omit the yellow waiting highlight,
