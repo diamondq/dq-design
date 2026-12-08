@@ -191,7 +191,7 @@ Summary: TC-I12 Status: done Blocked By: Desc: Make `dq-design ready` default to
 
 ### TC-I13 Compact SKILL.md stub with static CLI injection and next-work triggers
 
-Summary: TC-I13 Status: todo Blocked By: Desc: Update SKILL.md with "what's next" triggers and a quick read-only query hint, and inject a static DQ_DESIGN command in `skill install-stub`.
+Summary: TC-I13 Status: done Blocked By: Desc: Update SKILL.md with "what's next" triggers and a quick read-only query hint, and inject a static DQ_DESIGN command in `skill install-stub`.
 
 - *Covers:* `TC-D17`
 - *Deliverables:*
@@ -201,7 +201,7 @@ Summary: TC-I13 Status: todo Blocked By: Desc: Update SKILL.md with "what's next
 - *Done when:*
   - `SKILL.md` frontmatter includes "what's next" trigger phrases, includes a brief "Quick read-only queries" section pointing to `ready --ai`, `skill install-stub` injects the appropriate static `DQ_DESIGN` command for self-repo vs consuming repo, `.agents/skills/dq-design/SKILL.md` is refreshed, and unit tests pass
 - *Depends on items:* `TC-I4`, `TC-I12`
-- *Evidence:* pending
+- *Evidence:* `src/dq_design/skill/SKILL.md`, `src/dq_design/skill/__init__.py` (`detect_cli_command`, `render_stub`, `install_stub`), `src/dq_design/cli.py`, `skills/dq-design/SKILL.md`, `.agents/skills/dq-design/SKILL.md`; `tests/test_checks.py` (`test_tc_d17_compact_skill_stub_triggers_and_static_cli_injection`) passes
 
 ## Coverage
 

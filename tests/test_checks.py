@@ -2217,6 +2217,46 @@ class SkillTests(unittest.TestCase):
             stub = fh.read()
         self.assertIn("--reference migrate.md", stub)
 
+    def test_tc_d17_compact_skill_stub_triggers_and_static_cli_injection(self):
+        # Bundled stub has "what's next" trigger phrases, quick read-only query hint, and no multi-step resolver.
+        with open(os.path.join(self.ROOT, "src", "dq_design", "skill", "SKILL.md"), encoding="utf-8") as fh:
+            stub = fh.read()
+        self.assertIn("what's next", stub)
+        self.assertIn("what to work on next", stub)
+        self.assertIn("ready work", stub)
+        self.assertIn("Quick read-only queries", stub)
+        self.assertIn("DQ_DESIGN ready --ai", stub)
+        self.assertNotIn("Resolve the CLI for this repository", stub)
+
+        # install-stub into a consuming repo injects the static `dq-design` command (or local .venv script).
+        tmp = tempfile.mkdtemp(prefix="dq-tc-d17-")
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        consumer = os.path.join(tmp, "consumer")
+        os.makedirs(consumer)
+        target_c = os.path.join(consumer, ".agents", "skills")
+        rc = sh(consumer, PY, "-m", "dq_design", "skill", "install-stub", "--root", consumer, "--target", target_c, env=PKG_ENV)
+        self.assertEqual(rc.returncode, 0, rc.stderr)
+        with open(os.path.join(target_c, "dq-design", "SKILL.md"), encoding="utf-8") as fh:
+            c_text = fh.read()
+        self.assertIn("Use `DQ_DESIGN` = `dq-design` for every command below.", c_text)
+        self.assertNotIn("PYTHONPATH=src", c_text)
+
+        # install-stub into the dq-design repo itself (src/dq_design/ present) injects PYTHONPATH=src command.
+        self_repo = os.path.join(tmp, "self_repo")
+        os.makedirs(os.path.join(self_repo, "src", "dq_design"))
+        target_s = os.path.join(self_repo, ".agents", "skills")
+        rs = sh(self_repo, PY, "-m", "dq_design", "skill", "install-stub", "--root", self_repo, "--target", target_s, env=PKG_ENV)
+        self.assertEqual(rs.returncode, 0, rs.stderr)
+        with open(os.path.join(target_s, "dq-design", "SKILL.md"), encoding="utf-8") as fh:
+            s_text = fh.read()
+        self.assertIn("PYTHONPATH=src python -m dq_design", s_text)
+
+        # This repository's installed .agents/skills/dq-design/SKILL.md matches the self-repo rendered stub.
+        with open(os.path.join(self.ROOT, ".agents", "skills", "dq-design", "SKILL.md"), encoding="utf-8") as fh:
+            installed = fh.read()
+        self.assertIn("PYTHONPATH=src python -m dq_design", installed)
+        self.assertIn("DQ_DESIGN ready --ai", installed)
+
 
 class ReadyQueryTests(unittest.TestCase):
     """Tests for P-C19 ready-work query (MI-D17, MI-D18, CX-D11, OV-D29, TC-D10)."""

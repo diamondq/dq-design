@@ -141,7 +141,7 @@ def run_skill(args):
             root = git.find_config_root(os.getcwd(), config.CONFIG_NAME) or os.getcwd()
     if args.action == "install-stub":
         target = args.target if args.target else os.path.join(root, ".agents", "skills")
-        dest, wrote = skill.install_stub(target, force=args.force)
+        dest, wrote = skill.install_stub(target, force=args.force, root=root)
         if wrote:
             print("wrote %s" % dest)
         else:
