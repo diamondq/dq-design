@@ -55,6 +55,11 @@ what each one means are in `docs/conventions.md`.
   and also follows `git diff HEAD --name-status -M` renames whose target is a live file under `[project] docs` and whose
   source was outside `[project] docs` (such as a pre-0.3.0 `docs/` tree with no `dq-design.toml`), excluding `history/`
   paths.
+- **CX-D13** *(proposed)* Extends `CX-D3` and `CX-D12`: when the approval guard runs on a directory that contains a
+  `.git` entry (directory or gitfile) and a required `git` command fails (after config-isolated execution per `TC-D14`),
+  fail closed instead of silently skipping by emitting an ephemeral `approval-git-error` finding (in `[checks]
+  approval_guard`, never written to the baseline) whose message includes git's `stderr` (`P-C26`). Directories without
+  `.git` remain quiet. Exact fail-closed behaviour is tracked by `CX-Q3`.
 
 ## Questions
 
@@ -64,6 +69,9 @@ what each one means are in `docs/conventions.md`.
   `HEAD`'s design folder from `HEAD`'s `dq-design.toml` alone (as `CX-D12` proposes), rely on `git diff HEAD -M` rename
   detection, or combine both so a `git mv` from outside `HEAD`'s configured folder (such as a pre-0.3.0 `docs/` tree
   with no `dq-design.toml`) is also followed?
+- **CX-Q3** *(open)* When `git` genuinely fails inside a git repository (`.git` exists) during `check --strict`, should
+  the approval guard (`CX-D3`) fail closed with a finding/problem (`approval-git-error` including git's `stderr`) rather
+  than silently skipping? (`P-C26`).
 
 ## Research
 

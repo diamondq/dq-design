@@ -71,6 +71,12 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   (such as `.agents/skills/`, `.claude/skills/`, or `skills/`) and its version marker is missing or out of date
   relative to the running `dq-design` package, emit a message advising the user to refresh it with
   `dq-design skill install-stub --force` (naming the out-of-date stub path).
+- **TC-D14** *(proposed)* Extends `TC-D4`: isolate `dq-design`'s read-only git calls (`git.run_git`, `git.default_root`,
+  `git.extract_tree`) from unreadable global and system git configuration (`GIT_CONFIG_GLOBAL=os.devnull`,
+  `GIT_CONFIG_NOSYSTEM=1`, with `-c safe.directory=<repo>` or `*` as needed) and capture git `stderr` on failure instead
+  of swallowing it. When `git.default_root()` fails, include git's `stderr` in the error message so environment or
+  config failures are distinguishable from running outside a git repository (`P-C26`). Exact isolation mode
+  (unconditional vs. retry-on-failure) is tracked by `TC-Q3`.
 
 ## Questions
 
@@ -80,3 +86,6 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
 - **TC-Q2** *(settled by TC-D10)* What should the subtree/change-scoping flag be named, given that `--root` is
   already the repository root (`TC-D4`)? `TC-D10` proposes `--target <id>` (alternatives: `--for <id>`, `--under <id>`,
   `--subtree <id>`).
+- **TC-Q3** *(open)* Should `GIT_CONFIG_GLOBAL=os.devnull` and `GIT_CONFIG_NOSYSTEM=1` (with `-c safe.directory=...`)
+  be applied unconditionally to `dq-design`'s read-only git calls, or only as a fallback when a normal `git` call exits
+  non-zero? (`P-C26`).

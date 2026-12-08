@@ -3,7 +3,7 @@
 Summary: P-C26 Status: open Scope: project Desc: Isolate dq-design's read-only git calls from unreadable global git config and stop silently treating git failures as an empty repository or skipping git-backed checks.
 
 - *Created:* 2026-12-08
-- *Spawned:*
+- *Spawned:* `TC-Q3`, `TC-D14`, `TC-I10`, `CX-Q3`, `CX-D13`, `CX-I7`, `CS-Q2`, `CS-D9`, `CS-I6`
 - *Outcome:*
 
 Raised on 2026-12-08 after running `dq-design check --strict` inside a sandboxed environment where `git` failed with

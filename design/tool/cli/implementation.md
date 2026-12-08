@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D13`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D14`.
 
 ## Seams
 
@@ -147,6 +147,20 @@ Summary: TC-I9 Status: blocked Blocked By: TC-D13 Desc: Stamp installed skill st
 - *Depends on items:* `TC-I4`, `TC-I5`, `TC-I8`
 - *Evidence:* pending
 
+### TC-I10 Resilient git calls and failure diagnostics
+
+Summary: TC-I10 Status: blocked Blocked By: TC-D14, TC-Q3 Desc: Isolate read-only git calls from global/system config and surface git stderr diagnostics in git helpers and default_root.
+
+- *Covers:* `TC-D14`
+- *Deliverables:*
+  - Code: `src/dq_design/git.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d14_*`)
+  - Manual: `none: internal git helper and CLI error diagnostic`
+- *Done when:*
+  - read-only git helpers isolate from unreadable global/system git config, capture git `stderr` on failure, `default_root()` surfaces git `stderr` when `rev-parse` fails, and unit tests pass
+- *Depends on items:* `TC-I1`
+- *Evidence:* pending
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -164,3 +178,4 @@ Summary: TC-I9 Status: blocked Blocked By: TC-D13 Desc: Stamp installed skill st
 | `TC-D11` | `TC-I7` | `tc_d11_*` |
 | `TC-D12` | `TC-I8` | `tc_d12_*` |
 | `TC-D13` | `TC-I9` | `tc_d13_*` |
+| `TC-D14` | `TC-I10` | `tc_d14_*` |

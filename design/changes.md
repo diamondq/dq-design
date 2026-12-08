@@ -15,7 +15,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C14](changes/2026/P-C14-cite-another-projects-items.md) | Cite another project's items | project | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C25](changes/2026/P-C25-fast-low-token-whats-next.md) | Fast, low-token "what's next" query | project | 2026-12-08 |  |  |
-| [P-C26](changes/2026/P-C26-resilient-git-calls-and-failure-reporting.md) | Resilient git calls and explicit git failure reporting | project | 2026-12-08 |  |  |
+| [P-C26](changes/2026/P-C26-resilient-git-calls-and-failure-reporting.md) | Resilient git calls and explicit git failure reporting | project | 2026-12-08 |  | `TC-Q3`, `TC-D14`, `TC-I10`, `CX-Q3`, `CX-D13`, `CX-I7`, `CS-Q2`, `CS-D9`, `CS-I6` |
 
 ### deferred (1)
 

@@ -36,11 +36,19 @@ test-name rule, and the checks on the files an implementation item names.
   `[ids]`, which allows an optional `test_` before the id (`pc_d5_...` or `test_pc_d5_...`). Under that default, a
   Coverage cell's `pc_d5_*` also finds a test named `test_pc_d5_...`. It is not set per adapter unless a project turns
   out to mix conventions.
+- **CS-D9** *(proposed)* Extends `CS-D5`: `source.repo_files()` distinguishes "git returned 0 files" from "git failed
+  (`None`)" and never treats a failed `git ls-files` as an empty repository. When `git ls-files` fails (after
+  config-isolated execution per `TC-D14`), fall back to walking the repository filesystem (`os.walk`, skipping `.git`
+  and `[source] skip_dirs`) so non-git checkouts and restricted environments still verify Evidence and Deliverables
+  paths without false-positive `*-missing-path` findings (`P-C26`). Fallback vs. problem behaviour is tracked by
+  `CS-Q2`.
 
 ## Questions
 
 - **CS-Q1** *(settled by CS-D7)* Python treats every `def` as a test, which is wrong for ordinary code. Should the Python adapter
   use a naming rule (`test_*`), the framework's marker, or a `[source]` option?
+- **CS-Q2** *(open)* When `git ls-files` fails in `source.repo_files()`, should `dq-design` fall back to `os.walk` (so
+  non-git checkouts and restricted environments still verify paths) or emit a problem? (`P-C26`).
 
 ## Research
 

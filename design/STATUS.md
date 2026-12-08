@@ -6,19 +6,19 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 6 | · | 17 | 1 | 2 | 13 | · | 3 | 40 | · | · | 96 | 2 | 1 | 9 | 60 | · | · | 2 | · | 97% |
+| **P: All of dq-design** |  | 6 | · | 17 | 1 | 2 | 13 | 3 | 3 | 40 | · | · | 96 | 5 | 1 | 9 | 60 | · | · | 5 | · | 92% |
 | &nbsp;&nbsp;Project-scoped |  | 4 | · | 7 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 23 | · | · | 1 | 10 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 17 | · | · | 1 | 8 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 6 | · | · | · | 2 | · | · | · | · | 100% |
-| **C: Checks** |  | 2 | · | 1 | · | · | 3 | · | 1 | 13 | · | · | 22 | · | · | 2 | 13 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | 1 | · | 1 | · | · | 2 | · | · | 6 | · | · | 12 | · | · | · | 6 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 1 | · | · | 7 | · | · | 6 | · | · | 2 | 5 | · | · | · | · | 100% |
+| **C: Checks** |  | 2 | · | 1 | · | · | 3 | 2 | 1 | 13 | · | · | 22 | 2 | · | 2 | 13 | · | · | 2 | · | 87% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | 1 | · | 1 | · | · | 2 | 1 | · | 6 | · | · | 12 | 1 | · | · | 6 | · | · | 1 | · | 86% |
+| &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 1 | 1 | · | 7 | · | · | 6 | 1 | · | 2 | 5 | · | · | 1 | · | 83% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 4 | · | · | · | 2 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 4 | · | 2 | 1 | · | · | 4 | · | · | 24 | · | · | 5 | 21 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 4 | · | 2 | 1 | · | · | 4 | · | · | 24 | · | · | 5 | 21 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 3 | · | · | 7 | · | · | · | · | · | 27 | 2 | 1 | 1 | 16 | · | · | 2 | · | 89% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 3 | · | · | 2 | · | · | · | · | · | 11 | 2 | · | · | 7 | · | · | 2 | · | 78% |
+| **T: Tool** |  | · | · | 3 | · | · | 7 | 1 | · | · | · | · | 27 | 3 | 1 | 1 | 16 | · | · | 3 | · | 84% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 3 | · | · | 2 | 1 | · | · | · | · | 11 | 3 | · | · | 7 | · | · | 3 | · | 70% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 16 | · | 1 | 1 | 9 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -30,23 +30,67 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C14 Cite another project's items](changes/2026/P-C14-cite-another-projects-items.md) | open | project |  | A design can cite an item of another project in an explicit form, such as healthly-PS-D21, which the tool understands instead of silently skipping. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C25 Fast, low-token "what's next" query](changes/2026/P-C25-fast-low-token-whats-next.md) | open | project |  | Make answering "what's next?" a single fast, low-token command by making default ready a combined view (with explicit --ready and --ai guidance), falling back to dq-design.toml for root discovery, and compacting SKILL.md with static CLI injection and next-work triggers. |
-| [P-C26 Resilient git calls and explicit git failure reporting](changes/2026/P-C26-resilient-git-calls-and-failure-reporting.md) | open | project |  | Isolate dq-design's read-only git calls from unreadable global git config and stop silently treating git failures as an empty repository or skipping git-backed checks. |
+| [P-C26 Resilient git calls and explicit git failure reporting](changes/2026/P-C26-resilient-git-calls-and-failure-reporting.md) | open | project | `TC-Q3`, `TC-D14`, `TC-I10`, `CX-Q3`, `CX-D13`, `CX-I7`, `CS-Q2`, `CS-D9`, `CS-I6` | Isolate dq-design's read-only git calls from unreadable global git config and stop silently treating git failures as an empty repository or skipping git-backed checks. |
 
 ## Blocked items
 
-<details><summary>Command line (<code>TC-</code>): 2 blocked</summary>
+<details><summary>Cross-file checks (<code>CX-</code>): 1 blocked</summary>
+
+- `CX-I7` waits on `CX-D13` (proposed decision), `CX-Q3` (open question), `TC-I10` (item (blocked)): Fail closed with an explicit ephemeral finding and git stderr when the approval guard cannot run git in a git repository instead of silently skipping.
+
+</details>
+
+<details><summary>Source traceability (<code>CS-</code>): 1 blocked</summary>
+
+- `CS-I6` waits on `CS-D9` (proposed decision), `CS-Q2` (open question), `TC-I10` (item (blocked)): Distinguish failed git ls-files from an empty repo in repo_files() and fall back to filesystem walk instead of emitting bogus missing-path findings.
+
+</details>
+
+<details><summary>Command line (<code>TC-</code>): 3 blocked</summary>
 
 - `TC-I8` waits on `TC-D12` (proposed decision): Bundle companion skills (starting with dq-design-orca) in the package and install all bundled skill stubs via skill install-stub.
 - `TC-I9` waits on `TC-D13` (proposed decision): Stamp installed skill stubs with a version marker and report when installed repo stubs are out of date.
+- `TC-I10` waits on `TC-D14` (proposed decision), `TC-Q3` (open question): Isolate read-only git calls from global/system config and surface git stderr diagnostics in git helpers and default_root.
 
 </details>
 
 ## Waiting on a person
 
-<details><summary>Proposed decisions: Command line (<code>TC-</code>): 2</summary>
+<details><summary>Open questions: Cross-file checks (<code>CX-</code>): 1</summary>
+
+- `CX-Q3` (`design/checks/cross/design.md:72`) When `git` genuinely fails inside a git repository (`.git` exists) during `check --strict`, should the approval guard (`CX-D3`) fail closed with a finding/problem (`approval-git-error` including git's `stderr`) rather than silently skipping?
+
+</details>
+
+<details><summary>Open questions: Source traceability (<code>CS-</code>): 1</summary>
+
+- `CS-Q2` (`design/checks/source/design.md:50`) When `git ls-files` fails in `source.repo_files()`, should `dq-design` fall back to `os.walk` (so non-git checkouts and restricted environments still verify paths) or emit a problem?
+
+</details>
+
+<details><summary>Open questions: Command line (<code>TC-</code>): 1</summary>
+
+- `TC-Q3` (`design/tool/cli/design.md:89`) Should `GIT_CONFIG_GLOBAL=os.devnull` and `GIT_CONFIG_NOSYSTEM=1` (with `-c safe.directory=...`) be applied unconditionally to `dq-design`'s read-only git calls, or only as a fallback when a normal `git` call exits non-zero?
+
+</details>
+
+<details><summary>Proposed decisions: Cross-file checks (<code>CX-</code>): 1</summary>
+
+- `CX-D13` (`design/checks/cross/design.md:58`) Extends `CX-D3` and `CX-D12`: when the approval guard runs on a directory that contains a `.git` entry (directory or gitfile) and a required `git` command fails (after config-isolated execution per `TC-D14`), fail closed instead of silently skipping by emitting an ephemeral `approval-git-error`…
+
+</details>
+
+<details><summary>Proposed decisions: Source traceability (<code>CS-</code>): 1</summary>
+
+- `CS-D9` (`design/checks/source/design.md:39`) Extends `CS-D5`: `source.repo_files()` distinguishes "git returned 0 files" from "git failed (`None`)" and never treats a failed `git ls-files` as an empty repository.
+
+</details>
+
+<details><summary>Proposed decisions: Command line (<code>TC-</code>): 3</summary>
 
 - `TC-D12` (`design/tool/cli/design.md:63`) Extends `TC-D8`: bundle additional companion skills (starting with `dq-design-orca`, the Orca worktree orchestration workflow for implementing `dq-design` changes and ready items) as package data under `src/dq_design/skill/` (keeping repo copies under `skills/&lt;name&gt;/SKILL.md` and…
 - `TC-D13` (`design/tool/cli/design.md:68`) Extends `TC-D8`, `TC-D9`, `TC-D12`: stamp every bundled skill stub (`dq-design` and companion skills such as `dq-design-orca`) with a version marker so installed stubs can be checked for staleness.
+- `TC-D14` (`design/tool/cli/design.md:74`) Extends `TC-D4`: isolate `dq-design`'s read-only git calls (`git.run_git`, `git.default_root`, `git.extract_tree`) from unreadable global and system git configuration (`GIT_CONFIG_GLOBAL=os.devnull`, `GIT_CONFIG_NOSYSTEM=1`, with `-c safe.directory=&lt;repo&gt;` or `*` as needed) and capture git `stderr`…
 
 </details>
 
@@ -54,8 +98,20 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Blocker | Kind | Blocks | Items | Defined at |
 |---|---|---:|---|---|
+| `CS-D9` | proposed decision | 1 | `CS-I6` | `design/checks/source/design.md:39` |
+| `CS-Q2` | open question | 1 | `CS-I6` | `design/checks/source/design.md:50` |
+| `CX-D13` | proposed decision | 1 | `CX-I7` | `design/checks/cross/design.md:58` |
+| `CX-Q3` | open question | 1 | `CX-I7` | `design/checks/cross/design.md:72` |
 | `TC-D12` | proposed decision | 1 | `TC-I8` | `design/tool/cli/design.md:63` |
 | `TC-D13` | proposed decision | 1 | `TC-I9` | `design/tool/cli/design.md:68` |
+| `TC-D14` | proposed decision | 1 | `TC-I10` | `design/tool/cli/design.md:74` |
+| `TC-Q3` | open question | 1 | `TC-I10` | `design/tool/cli/design.md:89` |
+
+### Other things implementation items wait on
+
+| Blocker | Kind | Blocks | Items | Defined at |
+|---|---|---:|---|---|
+| `TC-I10` | item (blocked) | 2 | `CX-I7`, `CS-I6` |  |
 
 ## Build order
 
@@ -64,11 +120,10 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 2 / 2 |
-| 2 | `CS` | `MC` | 5 / 5 |
-| 3 | `MI` | `MC` | 8 / 8 |
-| 4 | `CR` | `MI` | 2 / 2 |
-| 5 | `CX` | `MC`, `MI` | 6 / 6 |
-| 6 | `OV` + `TC` + `TR` | `CX`, `MC`, `MI` | 37 / 39 |
+| 2 | `MI` | `MC` | 8 / 8 |
+| 3 | `CR` | `MI` | 2 / 2 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `MC`, `MI` | 43 / 47 |
+| 5 | `CS` | `MC`, `TC` | 5 / 6 |
 
 ## Dependency view: completion by subsystem
 
@@ -76,16 +131,16 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 89%"]
-    TC["Command line<br/>78%"]
+  subgraph T["Tool · 84%"]
+    TC["Command line<br/>70%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
     OV["Overview<br/>100%"]
   end
-  subgraph C["Checks · 100%"]
-    CX["Cross-file checks<br/>100%"]
-    CS["Source traceability<br/>100%"]
+  subgraph C["Checks · 87%"]
+    CX["Cross-file checks<br/>86%"]
+    CS["Source traceability<br/>83%"]
     CR["Ratchet<br/>100%"]
   end
   subgraph M["Model · 100%"]
@@ -96,14 +151,14 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#b3eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#c3eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#b9eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#ceeba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style C fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style CX fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style C fill:#b6eba2,stroke:#57606a,color:#1b1f24
+  style CX fill:#b7eba2,stroke:#57606a,color:#1b1f24
+  style CS fill:#bbeba2,stroke:#57606a,color:#1b1f24
   style CR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style M fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style MI fill:#a2eba2,stroke:#57606a,color:#1b1f24

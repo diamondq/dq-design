@@ -2,11 +2,11 @@
 
 *Subsystem `CS` (source traceability). Design: `design.md`. Implementation item IDs are `CS-I<n>`.*
 
-*Status:* done  (as of 2026-12-06)
+*Status:* in progress  (as of 2026-12-08)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `CS-D1`, `CS-D2`, `CS-D5` to `CS-D8`.
+The decisions an implementer must read, in order, and nothing else: `CS-D1`, `CS-D2`, `CS-D5` to `CS-D9`.
 
 ## Seams
 
@@ -88,6 +88,20 @@ Summary: CS-I5 Status: done Blocked By: Desc: A Python def is a test only when i
 - *Depends on items:* `CS-I1`, `CS-I2`
 - *Evidence:* `tests/test_checks.py` passes; healthly has no Python function named after a decision
 
+### CS-I6 Resilient repo_files fallback on git failure
+
+Summary: CS-I6 Status: blocked Blocked By: CS-D9, CS-Q2, TC-I10 Desc: Distinguish failed git ls-files from an empty repo in repo_files() and fall back to filesystem walk instead of emitting bogus missing-path findings.
+
+- *Covers:* `CS-D9`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/source.py`, `src/dq_design/checks/cross.py`
+  - Unit tests: `tests/test_checks.py` (`cs_d9_*`)
+  - Manual: `none: internal path-listing fallback for CS-D5`
+- *Done when:*
+  - `repo_files()` falls back to walking the repository filesystem (skipping `.git` and `[source] skip_dirs`) when `git ls-files` fails rather than returning an empty set, and unit tests pass
+- *Depends on items:* `CS-I3`, `TC-I10`
+- *Evidence:* pending
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -98,3 +112,4 @@ Summary: CS-I5 Status: done Blocked By: Desc: A Python def is a test only when i
 | `CS-D6` | `CS-I4` | `LanguageMatrixTests` |
 | `CS-D7` | `CS-I1`, `CS-I5` | `LanguageMatrixTests`, `test_python_comments_hold_no_function_and_a_test_is_told_by_its_name` |
 | `CS-D8` | `CS-I2`, `CS-I5` | `test_a_coverage_prefix_finds_a_python_test_named_test_prefix` |
+| `CS-D9` | `CS-I6` | `cs_d9_*` |
