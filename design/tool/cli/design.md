@@ -140,6 +140,17 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   with what blocks them. (3) When the run also writes JSON (`--json`), the document gets a top-level `next` key with the
   state, the id and the same sentence, as `ready --json --ai` has its `ai` key (`TC-D10`). (4) The line is the output of
   the `ready` query run in process on the model already built, so a clean `check` does not build twice (`P-C32`).
+- **TC-D23** *(approved 2026-12-09)* Extends `TC-D22`: `check` (and the default command) takes `--target <id>`, which limits only
+  the `Next:` line. (1) The id is a change, item, decision or question, scoped as `ready --target` scopes it
+  (`TC-D10`): a change covers what it spawned and what those depend on. An unknown id is an error and exits 2, as it
+  does for `ready`. (2) Nothing else changes: the checks, the findings, the baseline, the summary line and the exit
+  status cover the whole repository, so `check --strict --target <id>` passes and fails exactly as `check --strict`
+  does. (3) With a target, the `Next:` line follows the states of `TC-D22` but looks only inside the target, so it never
+  names an item outside it, and it also says when a decision, question, review or closing in the target is waiting on
+  the user. When nothing in the target is left, it says so and names the target (`Next: nothing left to implement in
+  <id>.`). The line is still printed only when the run has no new findings (`TC-D22`), and the JSON `next` key follows
+  the target. (4) The skill guide tells an AI that is implementing a change to run `check --strict --target <change id>`
+  after each item and follow its `Next:` line, in place of running `ready --target <change id>` (`TC-D22`).
 
 ## Research
 

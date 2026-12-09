@@ -2041,6 +2041,112 @@ class CommandTests(unittest.TestCase):
         for command in ("build", "check", "baseline", "init"):
             self.assertIn(command, r.stdout)
 
+    def test_tc_d22_a_clean_check_ends_with_a_next_line(self):
+        root = self.copy()
+        for args in (("check",), ("check", "--strict"), ("--strict",)):
+            r = cli(root, "--root", root, *args)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            lines = r.stdout.splitlines()
+            self.assertRegex(lines[-1], r"^Next: ", args)
+            # The existing summary line stays, just above it.
+            self.assertRegex(lines[-2], r"^\d+ problems; findings: ", args)
+        # `build` and `baseline update` leave the line out.
+        r = cli(root, "--root", root, "baseline", "update")
+        self.assertNotIn("Next:", r.stdout)
+
+    def test_tc_d22_a_run_with_new_findings_has_no_next_line(self):
+        root = self.copy([("design/README.md", None, "no layers here\n")])
+        r = cli(root, "--root", root, "check", "--strict")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertNotIn("Next:", r.stdout)
+
+    def test_tc_d22_the_json_the_run_writes_has_a_next_key(self):
+        root = self.copy()
+        path = os.path.join(root, "out.json")
+        r = cli(root, "--root", root, "check", "--json", path)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+        self.assertEqual(sorted(data["next"]), ["id", "state", "text"])
+        self.assertIn(data["next"]["text"], r.stdout)
+
+    def test_tc_d23_target_limits_only_the_next_line(self):
+        root = self.copy()
+        plain = cli(root, "--root", root, "check", "--strict")
+        self.assertEqual(plain.returncode, 0, plain.stderr)
+        self.assertIn("PX-I2", plain.stdout.splitlines()[-1])
+        # P-C2 is finished, so inside it there is nothing left, though the repository has PX-I2 to do.
+        scoped = cli(root, "--root", root, "check", "--strict", "--target", "P-C2")
+        self.assertEqual(scoped.returncode, 0, scoped.stderr)
+        self.assertEqual(scoped.stdout.splitlines()[-1], "Next: nothing left to implement in P-C2.")
+        # Everything above the last line is the same with and without the target.
+        self.assertEqual(scoped.stdout.splitlines()[:-1], plain.stdout.splitlines()[:-1])
+        self.assertEqual(scoped.stderr, plain.stderr)
+        # An item as the target names itself, and the default command takes the option too.
+        for args in (("check", "--target", "PX-I2"), ("--strict", "--target", "PX-I2")):
+            r = cli(root, "--root", root, *args)
+            self.assertIn("implement PX-I2", r.stdout.splitlines()[-1], args)
+
+    def test_tc_d23_target_does_not_change_what_fails(self):
+        root = self.copy([("design/README.md", None, "no layers here\n")])
+        plain = cli(root, "--root", root, "check", "--strict")
+        scoped = cli(root, "--root", root, "check", "--strict", "--target", "P-C2")
+        self.assertNotEqual(plain.returncode, 0)
+        self.assertEqual((scoped.returncode, scoped.stdout, scoped.stderr), (plain.returncode, plain.stdout, plain.stderr))
+        self.assertNotIn("Next:", scoped.stdout)
+
+    def test_tc_d23_an_unknown_target_is_an_error(self):
+        root = self.copy()
+        r = cli(root, "--root", root, "check", "--target", "ZZ-I99")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("unknown --target id: ZZ-I99", r.stderr)
+        self.assertNotIn("problems;", r.stdout)
+
+    def test_tc_d23_the_json_next_key_follows_the_target(self):
+        root = self.copy()
+        path = os.path.join(root, "out.json")
+        r = cli(root, "--root", root, "check", "--target", "P-C2", "--json", path)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(path, encoding="utf-8") as fh:
+            self.assertEqual(json.load(fh)["next"]["text"], "Next: nothing left to implement in P-C2.")
+
+    def test_tc_d23_next_step_names_the_target_when_nothing_is_left(self):
+        from dq_design.output import ready as ready_out
+        empty = {"sections": {"ready": [], "blocked": [], "waiting": [], "open_changes": [{}]}}
+        self.assertEqual(ready_out.next_step(empty, target="P-C9")["text"], "Next: nothing left to implement in P-C9.")
+        waiting = {"sections": dict(empty["sections"], waiting=[{"id": "X-D1", "kind": "decision", "action": "approve"}])}
+        self.assertIn("settle decision X-D1", ready_out.next_step(waiting, target="P-C9")["text"])
+
+    def test_tc_d22_next_step_wording_for_each_state(self):
+        from dq_design.output import ready as ready_out
+
+        def step(ready=(), waiting=(), blocked=(), changes=()):
+            sections = {"ready": list(ready), "blocked": list(blocked), "waiting": list(waiting),
+                        "open_changes": list(changes)}
+            return ready_out.next_step({"sections": sections})
+
+        item = lambda ident, stage: {"id": ident, "stage": stage}
+        waiting = lambda ident, kind, action: {"id": ident, "kind": kind, "action": action, "stage": "waiting"}
+        # An item to implement beats a person to act, and `ready to start` beats one in progress.
+        got = step(ready=[item("X-I2", "in progress"), item("X-I1", "ready to start")], waiting=[waiting("X-D1", "decision", "approve")])
+        self.assertEqual((got["state"], got["id"]), ("implement", "X-I1"))
+        self.assertEqual(got["text"], "Next: implement X-I1 (run ready --next for details).")
+        self.assertIn("finish X-I2", step(ready=[item("X-I2", "in progress")])["text"])
+        self.assertIn("refine X-I3", step(ready=[item("X-I3", "ready to refine")])["text"])
+        self.assertEqual(step(waiting=[waiting("X-D1", "decision", "approve")])["text"],
+                         "Next: the user must settle decision X-D1 before work can continue.")
+        self.assertEqual(step(waiting=[waiting("X-Q1", "question", "answer")])["text"],
+                         "Next: the user must answer question X-Q1.")
+        self.assertEqual(step(waiting=[waiting("P-C1", "change", "close")])["text"],
+                         "Next: close change P-C1 (everything it spawned is done).")
+        self.assertIn("the user must review in-progress item X-I4", step(waiting=[waiting("X-I4", "item", "review")])["text"])
+        got = step(blocked=[{"id": "X-I5", "blockers": ["X-I9", "vendor release"]}])
+        self.assertEqual((got["state"], got["id"]), ("blocked", "X-I5"))
+        self.assertEqual(got["text"], "Next: nothing is ready; X-I5 is blocked by X-I9, vendor release.")
+        got = step()
+        self.assertEqual((got["state"], got["id"], got["text"]), ("none", None, "Next: nothing left to implement."))
+        self.assertIn("2 open change(s)", step(changes=[{}, {}])["text"])
+
 
 class PackagingTests(unittest.TestCase):
     ROOT = os.path.dirname(HERE)

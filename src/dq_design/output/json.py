@@ -47,7 +47,7 @@ def own_json(own):
     return OrderedDict((f, own[f]) for f in CHANGE_FIELDS)
 
 
-def render_json(model, checks=()):
+def render_json(model, checks=(), next_step=None):
     def box(n):
         d = {"id": n["id"], "label": n["label"], "counts": counts_json(n["c"])}
         if "children" in n:
@@ -75,4 +75,5 @@ def render_json(model, checks=()):
         "diagram": {"boxes": [box(g) for g in model["diagram"]["groups"]], "edges": model["diagram"]["edges"]},
         "problems": model["problems"],
         "checks": [{"kind": k, "message": m} for k, m in checks],
+        "next": next_step,  # TC-D22: the next step after a run with no new findings, else null
     }, indent=2) + "\n"

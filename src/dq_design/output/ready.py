@@ -200,6 +200,61 @@ def _ai_lines(result):
     return lines
 
 
+_NEXT_PICK = ("ready to start", "in progress", "ready to refine")
+
+
+def next_step(result, target=None):
+    """The one thing to do next, from a combined query result, as {state, id, text} (TC-D22, TC-D23).
+
+    The first state that applies wins: an item to implement (the `--next` ranking, then one in progress or to refine),
+    a person to act (decision, question, review, change to close), an item blocked outside the queue, nothing left.
+    With a `target` the result is already limited to it, and the last state names it.
+    """
+    sections = result["sections"]
+    ready, waiting = sections["ready"], sections["waiting"]
+    for stage in _NEXT_PICK:
+        rec = next((r for r in ready if r.get("stage") == stage), None)
+        if rec is None:
+            continue
+        if stage == "ready to start":
+            text = "implement %s (run ready --next for details)." % rec["id"]
+        elif stage == "in progress":
+            text = "finish %s, which is in progress (run ready --ready for details)." % rec["id"]
+        else:
+            text = "refine %s before coding (add Covers: or get its decisions approved)." % rec["id"]
+        return _next("implement", rec["id"], text)
+    if waiting:
+        rec = waiting[0]
+        ident, kind, action = rec["id"], rec.get("kind"), rec.get("action")
+        if kind == "decision":
+            text = "the user must settle decision %s before work can continue." % ident
+        elif kind == "question":
+            text = "the user must answer question %s." % ident
+        elif kind == "change" and action == "close":
+            text = "close change %s (everything it spawned is done)." % ident
+        elif kind == "item":
+            text = "the user must review in-progress item %s." % ident
+        else:
+            text = "the user must %s %s %s." % (action or "decide", kind or "item", ident)
+        return _next("user", ident, text)
+    blocked = sections["blocked"]
+    if blocked:
+        rec = blocked[0]
+        by = ", ".join(str(b) for b in rec.get("blockers") or []) or "something outside the repository"
+        return _next("blocked", rec["id"], "nothing is ready; %s is blocked by %s." % (rec["id"], by))
+    if target:
+        return _next("none", None, "nothing left to implement in %s." % target)
+    changes = len(sections["open_changes"])
+    text = "nothing left to implement."
+    if changes:
+        text = "nothing left to implement (%d open change(s) await triage by the user)." % changes
+    return _next("none", None, text)
+
+
+def _next(state, ident, text):
+    return OrderedDict([("state", state), ("id", ident), ("text", "Next: " + text)])
+
+
 def _format_one_line(rec):
     badge = rec.get("action") if rec.get("stage") == "waiting" else (rec.get("stage") or rec.get("status") or "")
     reason = rec.get("reason") or ""

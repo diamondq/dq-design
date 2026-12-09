@@ -87,9 +87,9 @@ COMMANDS = {
 # Which options each command takes (the options themselves are in add_option).
 COMMAND_OPTIONS = {
     None: ("root", "config", "show-config", "name", "output", "markdown", "json", "strict", "stale-days", "baseline",
-           "update-baseline", "allow-new"),
+           "update-baseline", "allow-new", "target"),
     "build": ("root", "config", "name", "output", "markdown", "json", "strict", "stale-days", "baseline"),
-    "check": ("root", "config", "name", "json", "strict", "stale-days", "baseline"),
+    "check": ("root", "config", "name", "json", "strict", "stale-days", "baseline", "target"),
     "baseline": ("root", "config", "name", "stale-days", "baseline", "allow-new"),
     "skill": ("root", "config"),
     "ready": ("root", "config", "stale-days"),
@@ -299,6 +299,10 @@ def add_option(p, name, top):
     elif name == "allow-new":
         p.add_argument("--allow-new", action="store_true", default=d(False),
                        help="with --update-baseline or `baseline update`: accept findings that are not in the baseline yet")
+    elif name == "target":
+        p.add_argument("--target", metavar="ID", default=d(None),
+                       help="limit only the final `Next:` line to a change, item, decision or question and what it "
+                            "depends on; the checks, the findings and the exit status still cover everything")
 
 
 def build_parser():
@@ -448,7 +452,16 @@ def main(argv=None):
     model = build(grammar)
     if args.command == "ready":
         return run_ready(args, model, grammar)
-    writes = args.command in (None, "build")  # `check` and `baseline update` leave the pages alone
+    # TC-D23: --target scopes only the Next: line; an unknown id is an error, as for `ready`.
+    target = args.target if args.command in (None, "check") else None
+    scoped = None
+    if target:
+        try:
+            scoped = ready_model.query(model, grammar, mode="combined", target=target, stale_days=args.stale_days)
+        except ready_model.QueryError as e:
+            print("error: %s" % e, file=sys.stderr)
+            return 2
+    writes =args.command in (None, "build")  # `check` and `baseline update` leave the pages alone
     status_path = at(cfg.markdown)
     index_rel = cfg.docs + "/" + config.CHANGES_INDEX
     index_path = at(index_rel)
@@ -517,8 +530,16 @@ def main(argv=None):
         by_kind[kind] = by_kind.get(kind, 0) + 1
     for kind, n in sorted(by_kind.items()):
         print("  %-22s %d" % (kind, n))
+    # TC-D22: a run that ends with no new findings says what to do next, from the model built above.
+    clean = not (model["problems"] or new or fixed)
+    step = None
+    if clean and args.command in (None, "check"):
+        result = scoped or ready_model.query(model, grammar, mode="combined", stale_days=args.stale_days)
+        step = ready_out.next_step(result, target=target)
     if args.json:
-        write(args.json, json_out.render_json(model, findings))
+        write(args.json, json_out.render_json(model, findings, next_step=step))
     print("%d problems; findings: %d new, %d known (in %s), %d fixed; %d notices"
           % (len(model["problems"]), len(new), len(known), grammar.rel(args.baseline), len(fixed), len(notices)))
-    return 1 if (args.strict and (model["problems"] or new or fixed)) else 0
+    if step:
+        print(step["text"])
+    return 1 if (args.strict and not clean) else 0

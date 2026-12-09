@@ -1,10 +1,10 @@
 # P-C32 Detect AI agents, and tell the AI what to do next after a clean strict check
 
-Summary: P-C32 Status: accepted Scope: TC Desc: Add a reusable function that says which AI agents are installed, a function that says which AI agent is calling dq-design, and a next-step line at the end of a clean `check --strict` so an AI can move straight to the next item.
+Summary: P-C32 Status: done Scope: TC Desc: Add a reusable function that says which AI agents are installed, a function that says which AI agent is calling dq-design, and a next-step line at the end of a clean `check --strict` so an AI can move straight to the next item.
 
 - *Created:* 2026-12-09
 - *Spawned:* `TC-R1`, `TC-D21`, `TC-D22`, `TC-I17`, `TC-I18`
-- *Outcome:*
+- *Outcome:* `src/dq_design/agents.py` holds one table of Claude Code, OpenCode, Antigravity and Pi, used for the installed agents and the calling agent, and a `check` run with no new findings ends with a `Next:` line and a `next` key in its JSON (`TC-D21`, `TC-D22`, `TC-I17`, `TC-I18`).
 
 Raised by the user on 2026-12-09. The tool already detects installed agent tools inside `skill install-stub` (`P-C30`, `TC-D20`, `_detect` in `src/dq_design/skill/__init__.py`), but that code is private to the installer and knows nothing about who is calling the tool.
 

@@ -59,4 +59,8 @@ dq-design build --markdown
 dq-design check --strict
 ```
 - Never pass `--allow-new` to `baseline update`: the baseline only shrinks. Fix new findings instead of baselining them.
+- When `check` finishes with no new findings, its last line starts with `Next:` and says what comes next in the whole repository (implement an item, or what the user must settle, answer or close). What you do with it depends on what the user asked:
+  - **Implement a change:** the plain line may name an item that is not part of the change, so run `dq-design check --strict --target <change id>` instead. It checks everything as usual, but its `Next:` line looks only inside that change. Go on through the items it names without asking until it says nothing is left in the change or the user must act.
+  - **Keep implementing** (or implement everything that is ready): follow the `Next:` line item by item without asking. Stop when it says the user must act, and tell the user.
+  - **One item, or talk about decisions, questions, research or the like:** do not start the next item. Tell the user what the line says and ask whether to take it.
 - Keep LF line endings in all design and text files.

@@ -7,6 +7,24 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **`check` ends with a `Next:` line, and takes `--target`** (`TC-D22`, `TC-D23`, `TC-I18`, `TC-I19`, `P-C32`). A
+  `check` (or default command) run with no problems, no new findings and nothing fixed now prints one more line on
+  stdout, after the existing summary line, that says what to do next in the repository: `Next: implement <id> ...`,
+  `Next: the user must settle decision <id> ...`, `Next: the user must answer question <id>.`,
+  `Next: close change <id> ...`, or `Next: nothing left to implement.` A script that reads the last line of `check`
+  output now sees this line instead of the summary line. `--target <id>` (a change, item, decision or question) limits
+  only that line to the target and what it depends on; the checks, findings, baseline, summary line and exit status
+  still cover everything, and an unknown id exits 2. The JSON that `check` writes gains a top-level `next` key
+  (`state`, `id`, `text`; `null` when the line is not printed). No finding kind or subject changed.
+
+- **One table of AI agents; Antigravity and Pi found** (`TC-D21`, `TC-I17`, `P-C32`). The agents that `skill
+  install-stub` and `init` look for now come from `src/dq_design/agents.py`, which also names the agent that is calling
+  the tool (its own variable such as `CLAUDECODE`, `OPENCODE`, `PI_CODING_AGENT` or `ANTIGRAVITY_AGENT`, then
+  `AI_AGENT`). Antigravity is now found as the command `agy` or the folder `~/.gemini/antigravity-cli` (before, only as
+  `antigravity`), and Pi is found as `pi` or `~/.pi`; both install into `.agents/skills/`. `--show-config` ends with two
+  comment lines, `# agents installed: ...` and `# calling agent: ...`, and stays valid TOML. No finding kind or
+  subject changed.
+
 - **`skill install-stub` and `init` install for the agent tools found; `--claude` and `--agents`** (`TC-D20`, `TC-I16`, `P-C30`). Stubs go to `.claude/skills/` when Claude Code is found and `.agents/skills/` when Antigravity or OpenCode is found (command on `PATH` or per-user folder); `--claude` and `--agents` force a folder. With nothing found and no flag, nothing is installed (before, `install-stub` always wrote `.agents/skills/`; pass `--agents` or `--target` for that). `init` now installs the stubs the same way. No finding kind or subject changed.
 
 - **Discovery stub triggers on design ids; "Taking on a change" guide** (`TC-D18`, `TC-I14`, `P-C29`). The

@@ -2,11 +2,11 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-09)
+*Status:* done  (as of 2026-12-09)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D22`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D23`.
 
 ## Seams
 
@@ -264,7 +264,7 @@ Summary: TC-I17 Status: done Blocked By: Desc: Add `src/dq_design/agents.py` wit
 
 ### TC-I18 Next-step line after a clean check
 
-Summary: TC-I18 Status: todo Blocked By: Desc: Print a `Next:` line after the output of a `check` run with no new findings, built from the `ready --next` ranking, and add a `next` key to the JSON the run writes.
+Summary: TC-I18 Status: done Blocked By: Desc: Print a `Next:` line after the output of a `check` run with no new findings, built from the `ready --next` ranking, and add a `next` key to the JSON the run writes.
 
 - *Covers:* `TC-D22`
 - *Deliverables:*
@@ -274,6 +274,21 @@ Summary: TC-I18 Status: todo Blocked By: Desc: Print a `Next:` line after the ou
 - *Done when:*
   - a clean `check` and a clean `check --strict` print one `Next:` line for each of the states (item to implement, decision to settle, question to answer, change to close, nothing left, blocked on something outside), the line is also printed when only baselined findings remain, it is not printed when there are new findings or problems, no existing output line is removed, `--json` output carries a `next` key, the model is built once, and unit tests pass
 - *Depends on items:* `TC-I6`
+- *Evidence:* `src/dq_design/output/ready.py` (`next_step`), `src/dq_design/cli.py` (`main`), `src/dq_design/output/json.py` (`render_json`); `tests/test_checks.py` (`test_tc_d22_*`) passes (114 passed)
+
+### TC-I19 Limit the Next line with check --target
+
+Summary: TC-I19 Status: done Blocked By: Desc: Add `--target <id>` to `check` and the default command so the `Next:` line (and the JSON `next` key) looks only inside the target, and tell the skill guide to use `check --strict --target <change id>` while implementing a change.
+
+- *Covers:* `TC-D23`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py`, `src/dq_design/output/ready.py`, `src/dq_design/skill/guide.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d23_*`)
+  - Manual: `none: README.md`
+- *Done when:*
+  - `--target <id>` is accepted by `check` and the default command and scopes the query as `ready --target` does, an unknown id exits 2, the checks, findings, baseline, summary line and exit status are the same with and without it, the `Next:` line never names an item outside the target and reports a decision, question, review or closing waiting inside it, a target with nothing left says `Next: nothing left to implement in <id>.`, the JSON `next` key follows the target, the skill guide names `check --strict --target <change id>` for implementing a change, and unit tests pass
+- *Depends on items:* `TC-I18`
+- *Evidence:* `src/dq_design/cli.py` (`COMMAND_OPTIONS`, `add_option`, `main`), `src/dq_design/output/ready.py` (`next_step`), `src/dq_design/skill/guide.md`; `tests/test_checks.py` (`test_tc_d23_*`) passes (119 passed)
 
 ## Coverage
 
@@ -301,3 +316,4 @@ Summary: TC-I18 Status: todo Blocked By: Desc: Print a `Next:` line after the ou
 | `TC-D20` | `TC-I16` | `tc_d20_*` |
 | `TC-D21` | `TC-I17` | `tc_d21_*` |
 | `TC-D22` | `TC-I18` | `tc_d22_*` |
+| `TC-D23` | `TC-I19` | `tc_d23_*` |
