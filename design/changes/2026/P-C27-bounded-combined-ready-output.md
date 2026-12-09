@@ -1,10 +1,10 @@
 # P-C27 Bounded, truncation-safe combined `ready` output
 
-Summary: P-C27 Status: accepted Scope: project Desc: Bound the combined `ready` / `ready --ai` output on large repositories so it stays single-shot and low-token instead of blowing past agent tool output limits.
+Summary: P-C27 Status: done Scope: project Desc: Bound the combined `ready` / `ready --ai` output on large repositories so it stays single-shot and low-token instead of blowing past agent tool output limits.
 
 - *Created:* 2026-12-08
 - *Spawned:* `OV-D32`, `OV-D33`, `OV-D34`, `OV-I24`
-- *Outcome:*
+- *Outcome:* Combined `ready` text output is bounded by section budgets with `N of M` and `... N more` indicators and a waiting-action breakdown (`OV-D32`, `OV-I24`); `--all` and `--limit` control it (`OV-D33`); `--json` stays uncapped and reports `total`/`shown`/`truncated` per section in `sections_meta` (`OV-D34`). `OV-D31`/`OV-I23` made the `--ai` guidance name the top item and the waiting breakdown.
 
 Raised by the user on 2026-12-08 after running `dq-design ready --ai` (added in `P-C25`) on `healthly` and asking "What's next?".
 

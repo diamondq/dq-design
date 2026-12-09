@@ -14,19 +14,13 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C14](changes/2026/P-C14-cite-another-projects-items.md) | Cite another project's items | project | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 
-### accepted (1)
-
-| Change | Title | Scope | Created | Source | Spawned |
-|---|---|---|---|---|---|
-| [P-C27](changes/2026/P-C27-bounded-combined-ready-output.md) | Bounded, truncation-safe combined `ready` output | project | 2026-12-08 |  | `OV-D32`, `OV-D33`, `OV-D34`, `OV-I24` |
-
 ### deferred (1)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (20)
+### done (21)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -50,6 +44,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C24](changes/2026/P-C24-cli-version-output.md) | Surface the tool version on the CLI | TC | 2026-12-08 |  | `TC-D9`, `TC-I5` |
 | [P-C25](changes/2026/P-C25-fast-low-token-whats-next.md) | Fast, low-token "what's next" query | project | 2026-12-08 |  | `TC-Q4`, `TC-D15`, `TC-D16`, `TC-D17`, `OV-Q2`, `OV-D30`, `TC-I11`, `OV-I22`, `TC-I12`, `TC-I13` |
 | [P-C26](changes/2026/P-C26-resilient-git-calls-and-failure-reporting.md) | Resilient git calls and explicit git failure reporting | project | 2026-12-08 |  | `TC-Q3`, `TC-D14`, `TC-I10`, `CX-Q3`, `CX-D13`, `CX-I7`, `CS-Q2`, `CS-D9`, `CS-I6` |
+| [P-C27](changes/2026/P-C27-bounded-combined-ready-output.md) | Bounded, truncation-safe combined `ready` output | project | 2026-12-08 |  | `OV-D32`, `OV-D33`, `OV-D34`, `OV-I24` |
 
 ### rejected (2)
 
