@@ -6,7 +6,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (4)
+### open (5)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -14,6 +14,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C14](changes/2026/P-C14-cite-another-projects-items.md) | Cite another project's items | project | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C29](changes/2026/P-C29-change-workflow-guidance-and-checks.md) | Change workflow: skill triggering, guide text and settled-question checks | project | 2026-12-09 |  |  |
+| [P-C30](changes/2026/P-C30-install-stubs-for-claude.md) | Skill install-stub should support Claude Code's skills folder | TC | 2026-12-09 |  |  |
 
 ### deferred (1)
 
