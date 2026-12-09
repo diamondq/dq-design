@@ -194,6 +194,9 @@ def run_ready(args, model, grammar):
     if len(modes) > 1:
         print("error: choose at most one of --ready, --blocked, --waiting, --next, --order, --tracks", file=sys.stderr)
         return 2
+    if args.all_items and args.limit is not None:
+        print("error: --all cannot be combined with --limit", file=sys.stderr)
+        return 2
     mode = modes[0] if modes else "combined"
     as_json = args.ready_json or (args.json is DEFAULT)
     fmt_count = sum(bool(x) for x in (as_json, args.ids, args.field))
@@ -222,7 +225,7 @@ def run_ready(args, model, grammar):
         elif args.field:
             sys.stdout.write(ready_out.render_field(result, args.field))
         else:
-            sys.stdout.write(ready_out.render_text(result, explain=args.explain, ai=args.ai))
+            sys.stdout.write(ready_out.render_text(result, explain=args.explain, ai=args.ai, all_items=args.all_items))
     except ready_model.QueryError as e:
         print("error: %s" % e, file=sys.stderr)
         return 2
@@ -346,7 +349,9 @@ def build_parser():
             p.add_argument("--field", metavar="NAME",
                            help="print one field value per item (id, kind, status, stage, title, reason, wave, score, where, ...)")
             p.add_argument("--limit", type=int, metavar="N",
-                           help="cap the number of items returned")
+                           help="cap the number of items returned (per section in the combined view)")
+            p.add_argument("--all", action="store_true", dest="all_items",
+                           help="show every item of every section in the combined view (no default row budgets)")
     return ap
 
 

@@ -26,6 +26,19 @@ VALID_FIELDS = (
 )
 
 
+# OV-D32: row budgets per section of the combined text view; Ready and Open changes get more rows than the
+# sections that are summarized by counts.
+SECTION_BUDGETS = {"ready": 10, "blocked": 3, "waiting": 3, "open_changes": 10}
+
+# OV-D32: the command that lists the rest of a capped section.
+SECTION_MORE_COMMAND = {
+    "ready": "dq-design ready --ready",
+    "blocked": "dq-design ready --blocked",
+    "waiting": "dq-design ready --waiting",
+    "open_changes": "dq-design ready --all",
+}
+
+
 def _header_line(result, version):
     mode = result["mode"]
     counts = result["counts"]
@@ -309,6 +322,15 @@ def render_json(result, ai=False, version=None):
         payload["sections"] = OrderedDict(
             (name, [_serialize_item(r) for r in rs]) for name, rs in result["sections"].items()
         )
+        # OV-D34: total/shown/truncated per section, so a consumer can tell capped from full output.
+        totals = result.get("section_totals") or {}
+        payload["sections_meta"] = OrderedDict(
+            (name, OrderedDict([
+                ("total", totals.get(name, len(rs))),
+                ("shown", len(rs)),
+                ("truncated", len(rs) < totals.get(name, len(rs))),
+            ])) for name, rs in result["sections"].items()
+        )
     if ai:
         payload["ai"] = build_ai_guidance(result)
     if "target" in result:
@@ -346,7 +368,7 @@ def render_field(result, field_name):
     return ("\n".join(lines) + "\n") if lines else ""
 
 
-def render_text(result, explain=False, ai=False, version=None):
+def render_text(result, explain=False, ai=False, version=None, all_items=False):
     """Render human-readable text output: combined, one-line, --explain, --order, or --tracks (OV-D29, OV-D30)."""
     version = version or package_version()
     lines = _preamble_lines(result, version)
@@ -360,17 +382,31 @@ def render_text(result, explain=False, ai=False, version=None):
             ("waiting", "Waiting on a person"),
             ("open_changes", "Open changes"),
         )
+        totals = result.get("section_totals") or {}
+        # OV-D32, OV-D33: section budgets unless --all or an explicit --limit was given.
+        budgeted = not all_items and result.get("limit") is None
         for key, heading in section_defs:
             items = result["sections"].get(key) or []
-            if not items:
+            total = totals.get(key, len(items))
+            if not total:
                 continue
+            if budgeted:
+                items = items[:SECTION_BUDGETS[key]]
             lines.append("")
-            lines.append("%s (%d):" % (heading, len(items)))
+            if len(items) < total:
+                note = ""
+                if key == "waiting" and _waiting_breakdown(result["counts"]):
+                    note = ": " + _waiting_breakdown(result["counts"])
+                lines.append("%s (%d of %d%s):" % (heading, len(items), total, note))
+            else:
+                lines.append("%s (%d):" % (heading, len(items)))
             for r in items:
                 if key == "open_changes" and not explain:
                     lines.append("  " + _format_open_change(r))
                 else:
                     lines.append("  " + (_format_explain(r).replace("\n", "\n  ") if explain else _format_one_line(r)))
+            if len(items) < total:
+                lines.append("  ... %d more (%s)" % (total - len(items), SECTION_MORE_COMMAND[key]))
     elif mode == "order" and "waves" in result:
         for w, items in result["waves"].items():
             label = "Wave %d (ready):" % w if w == 0 else "Wave %d:" % w

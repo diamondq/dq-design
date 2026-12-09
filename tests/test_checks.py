@@ -2927,6 +2927,40 @@ class ReadyQueryTests(unittest.TestCase):
         res = ready_model.query(build_model.build(grammar), grammar, mode="combined")
         self.assertEqual(sum(res["counts"]["waiting_by_action"].values()), res["counts"]["waiting"])
 
+    def test_ov_d32_ov_d33_ov_d34_bounded_combined_output(self):
+        _, repo = self._make_repo("dq-ov-d32-")
+
+        def ready_cmd(*extra):
+            return sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, *extra, env=PKG_ENV)
+
+        # OV-D32: default combined text is capped per section, with `N of M`, `... N more` and the waiting breakdown.
+        txt = ready_cmd().stdout
+        self.assertIn("Ready (6):", txt)  # under the budget of 10: no cap
+        self.assertIn("Blocked (3 of 5):", txt)
+        self.assertIn("... 2 more (dq-design ready --blocked)", txt)
+        self.assertRegex(txt, r"Waiting on a person \(3 of 5: [^)]*(approve|answer)[^)]*\):")
+        self.assertIn("... 2 more (dq-design ready --waiting)", txt)
+
+        # Single-section modes stay unbounded.
+        self.assertEqual(len(ready_cmd("--blocked", "--ids").stdout.splitlines()), 5)
+
+        # OV-D33: --all lifts the budgets; --limit applies a uniform cap; both together are a usage error.
+        full = ready_cmd("--all").stdout
+        self.assertIn("Blocked (5):", full)
+        self.assertNotIn("more (", full)
+        lim = ready_cmd("--limit", "2").stdout
+        self.assertIn("Ready (2 of 6", lim)
+        self.assertIn("... 4 more (dq-design ready --ready)", lim)
+        self.assertEqual(ready_cmd("--all", "--limit", "2").returncode, 2)
+
+        # OV-D34: JSON is uncapped by default and reports total/shown/truncated per section.
+        js = json.loads(ready_cmd("--json").stdout)
+        self.assertEqual(len(js["sections"]["blocked"]), 5)
+        self.assertEqual(js["sections_meta"]["blocked"], {"total": 5, "shown": 5, "truncated": False})
+        jl = json.loads(ready_cmd("--json", "--limit", "2").stdout)
+        self.assertEqual(len(jl["sections"]["blocked"]), 2)
+        self.assertEqual(jl["sections_meta"]["blocked"], {"total": 5, "shown": 2, "truncated": True})
+
     def test_tc_d10_ready_cli_command_read_only_and_skill_guide(self):
         _, repo = self._make_repo("dq-tc-d10-")
         before = set(os.listdir(repo))

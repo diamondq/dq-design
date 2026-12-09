@@ -7,6 +7,13 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **Bounded combined `ready` output** (`OV-D32`, `OV-D33`, `OV-D34`, `P-C27`). Plain `dq-design ready` (with or
+  without `--ai`) now caps its text output at 10 `Ready`, 10 `Open changes`, 3 `Blocked` and 3 `Waiting` rows, with
+  `N of M` headers, `... N more (<command>)` lines and the waiting breakdown by action. The new `--all` flag restores
+  the full listing, and `--limit <n>` applies a uniform per-section cap (`--all` with `--limit` is a usage error).
+  Single-section modes are unchanged. `--json` stays uncapped and gains `sections_meta` (`total`, `shown`,
+  `truncated`). No finding kind or subject changed.
+
 - **Clearer `ready --ai` guidance** (`OV-D31`). The guidance no longer suggests `dq-design ready --next` when it
   already names the top item, shows the waiting count by action (`51 approve, 66 answer`), and tells the agent to
   answer from the output and drill in only when asked. `--json` counts gain `waiting_by_action`. No finding kind or

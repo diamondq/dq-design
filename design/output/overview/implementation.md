@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-08)
+*Status:* done  (as of 2026-12-08)
 
 ## Reading list
 
@@ -370,7 +370,7 @@ Summary: OV-I23 Status: done Blocked By: Desc: Update `build_ai_guidance()` so i
 
 ### OV-I24 Bounded combined ready output
 
-Summary: OV-I24 Status: todo Blocked By: Desc: Cap the combined `ready` text output with section-aware budgets, `N of M` and `... N more` indicators, a waiting-action breakdown, `--all`, and `total`/`shown`/`truncated` fields in JSON.
+Summary: OV-I24 Status: done Blocked By: Desc: Cap the combined `ready` text output with section-aware budgets, `N of M` and `... N more` indicators, a waiting-action breakdown, `--all`, and `total`/`shown`/`truncated` fields in JSON.
 
 - *Covers:* `OV-D32`, `OV-D33`, `OV-D34`
 - *Deliverables:*
@@ -384,7 +384,7 @@ Summary: OV-I24 Status: todo Blocked By: Desc: Cap the combined `ready` text out
     uncapped by default and each section carries `total`, `shown` and `truncated`; `CHANGELOG.md` notes the change to
     plain `ready` output; and unit tests pass
 - *Depends on items:* `OV-I22`
-- *Evidence:*
+- *Evidence:* `src/dq_design/model/ready.py`, `src/dq_design/output/ready.py`, `src/dq_design/cli.py`, `tests/test_checks.py` (`test_ov_d32_ov_d33_ov_d34_bounded_combined_output`), `docs/conventions.md`, `CHANGELOG.md` (Unreleased)
 
 ## Coverage
 
@@ -417,6 +417,6 @@ Summary: OV-I24 Status: todo Blocked By: Desc: Cap the combined `ready` text out
 | `OV-D29` | `OV-I21` | `ov_d29_*` |
 | `OV-D30` | `OV-I22` | `ov_d30_*` |
 | `OV-D31` | `OV-I23` | `test_ov_d31_ai_guidance_names_top_item_and_waiting_breakdown` |
-| `OV-D32` | `OV-I24` | `ov_d32_*` |
-| `OV-D33` | `OV-I24` | `ov_d33_*` |
-| `OV-D34` | `OV-I24` | `ov_d34_*` |
+| `OV-D32` | `OV-I24` | `test_ov_d32_ov_d33_ov_d34_bounded_combined_output` |
+| `OV-D33` | `OV-I24` | `test_ov_d32_ov_d33_ov_d34_bounded_combined_output` |
+| `OV-D34` | `OV-I24` | `test_ov_d32_ov_d33_ov_d34_bounded_combined_output` |

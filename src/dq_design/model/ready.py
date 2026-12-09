@@ -824,6 +824,9 @@ def query(
     else:
         raise QueryError("unknown query mode: %s" % mode)
 
+    # OV-D32, OV-D34: full section sizes, recorded before any --limit slicing.
+    section_totals = OrderedDict((k, len(rs)) for k, rs in sections.items()) if sections is not None else None
+
     if limit is not None:
         if limit < 0:
             raise QueryError("--limit must be non-negative")
@@ -867,6 +870,8 @@ def query(
     }
     if sections is not None:
         result["sections"] = sections
+        result["section_totals"] = section_totals
+        result["limit"] = limit
     if target_info is not None:
         result["target"] = target_info
     if waves is not None:

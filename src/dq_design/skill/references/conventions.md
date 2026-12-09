@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, TC-I6, TC-I12 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -250,8 +250,11 @@ one line per item:
   refinement, wave, score and unblocks), `--worktrees` (checkout branch/worktree and sibling worktree `in progress`
   markers without merging state), `--since <ref|date>` (readiness and status delta since a git ref or date).
 - **Filters and outputs**: `--layer`, `--subsystem`, `--kind`, `--status`, `--target <id>` (upstream subtree of an item,
-  decision or change, with `Spawned:` `done/total` progress for a change), `--ids`, `--field <name>`, `--limit <n>`, and
-  `--json` (a dedicated versioned query JSON shape starting with `"format": 1` and `"version"`).
+  decision or change, with `Spawned:` `done/total` progress for a change), `--ids`, `--field <name>`, `--limit <n>` (a uniform per-section cap in the combined view), `--all` (no row budgets in the combined view), and
+  `--json` (a dedicated versioned query JSON shape starting with `"format": 1` and `"version"`; combined JSON is
+  uncapped by default and adds `sections_meta` with `total`, `shown` and `truncated` per section).
+- **Bounded combined view**: combined text output shows at most 10 `Ready`, 10 `Open changes`, 3 `Blocked` and 3
+  `Waiting` rows, with `N of M` headers, `... N more (<command>)` lines and, for `Waiting`, the breakdown by action.
 
 ### Known gaps
 
