@@ -5,7 +5,7 @@ test names and paths it names) changed, because those can change what a project'
 reworded message that keeps its kind and subjects needs no baseline change, as of baseline format 2. A new check is a
 minor version and is off by default; while the version is `0.x`, the minor version is the third number (`TR-D18`).
 
-## Unreleased
+## 0.3.4 (2026-12-09)
 
 - **`check` ends with a `Next:` line, and takes `--target`** (`TC-D22`, `TC-D23`, `TC-I18`, `TC-I19`, `P-C32`). A
   `check` (or default command) run with no problems, no new findings and nothing fixed now prints one more line on

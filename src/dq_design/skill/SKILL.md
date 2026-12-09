@@ -13,7 +13,7 @@ description: >-
   implement, accept or work on one.
 ---
 
-<!-- dq-design-stub-version: 0.3.3 -->
+<!-- dq-design-stub-version: 0.3.4 -->
 
 # dq-design
 
