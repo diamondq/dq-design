@@ -6,8 +6,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 5 | 1 | 22 | 1 | 2 | 18 | · | 3 | 40 | · | · | 115 | · | 1 | 9 | 74 | · | 2 | · | · | 97% |
-| &nbsp;&nbsp;Project-scoped |  | 3 | 1 | 10 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| **P: All of dq-design** |  | 4 | 1 | 23 | 1 | 2 | 18 | · | 3 | 40 | · | · | 116 | · | 1 | 9 | 75 | · | 2 | · | · | 97% |
+| &nbsp;&nbsp;Project-scoped |  | 2 | 1 | 11 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 24 | · | · | 1 | 11 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 18 | · | · | 1 | 9 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 6 | · | · | · | 2 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 4 | · | · | · | 2 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 31 | · | · | 5 | 25 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 31 | · | · | 5 | 25 | · | · | · | · | 100% |
-| **T: Tool** |  | 1 | · | 3 | · | · | 9 | · | · | · | · | · | 34 | · | 1 | 1 | 22 | · | 1 | · | · | 96% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 1 | · | 3 | · | · | 4 | · | · | · | · | · | 18 | · | · | · | 13 | · | 1 | · | · | 93% |
+| **T: Tool** |  | 1 | · | 3 | · | · | 9 | · | · | · | · | · | 35 | · | 1 | 1 | 23 | · | 1 | · | · | 96% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 1 | · | 3 | · | · | 4 | · | · | · | · | · | 19 | · | · | · | 14 | · | 1 | · | · | 93% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 16 | · | 1 | 1 | 9 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -30,7 +30,6 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C29 Change workflow: skill triggering, guide text and settled-question checks](changes/2026/P-C29-change-workflow-guidance-and-checks.md) | accepted | project | `MI-D19`, `CX-D15`, `TC-D18`, `MI-I9`, `CX-I9`, `TC-I14` | Make an agent load the dq-design skill whenever a design item is mentioned, teach the guide how to take on a change, and add checks that a done change spawned something and that its questions are settled. |
 | [P-C30 Skill install-stub should support Claude Code's skills folder](changes/2026/P-C30-install-stubs-for-claude.md) | open | TC |  | Let `dq-design skill install-stub` install the bundled skill stubs into `.claude/skills/` as well as `.agents/skills/`, so Claude Code finds them without a manual copy. |
-| [P-C31 Nine tests fail on Windows because the tool's output is not UTF-8](changes/2026/P-C31-tests-fail-on-windows-output-encoding.md) | open | project |  | Make the nine subprocess-based tests that read `skill` and `ready` output pass on Windows, where the child process writes its output in the console code page and the test decodes it as UTF-8. |
 
 ## Blocked items
 
@@ -53,7 +52,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 1 | `MC` | nothing | 2 / 2 |
 | 2 | `MI` | `MC` | 9 / 9 |
 | 3 | `CR` | `MI` | 2 / 2 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `MC`, `MI` | 55 / 57 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `MC`, `MI` | 56 / 58 |
 | 5 | `CS` | `MC`, `TC` | 6 / 6 |
 
 ## Dependency view: completion by subsystem
@@ -83,7 +82,7 @@ flowchart TB
   C --> M
 
   style T fill:#a9eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#adeba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#aceba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24

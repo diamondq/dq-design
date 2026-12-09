@@ -101,6 +101,12 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   change `done` last. This repository's installed stubs are regenerated with `skill install-stub --force`
   (`P-C29`).
 
+- **TC-D19** *(approved 2026-12-09)* Extends `TC-D5`: all text the tool and its tests read or write is UTF-8,
+  whatever the platform's default code page. The tool opens every text file with `encoding="utf-8"` (and
+  `newline="\n"` when writing), and `main()` reconfigures `sys.stdout` and `sys.stderr` to UTF-8, so output piped or
+  redirected on Windows is UTF-8 and not the console code page. The tests decode the tool's output as UTF-8 and do not
+  set `PYTHONIOENCODING` to make that work (`P-C31`).
+
 ## Questions
 
 - **TC-Q1** *(settled by TC-D10)* Should the query be one command (`ready` with `--blocked` and `--waiting`) or

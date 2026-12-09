@@ -2242,6 +2242,18 @@ class SkillTests(unittest.TestCase):
             r = sh(repo, PY, "-m", "dq_design", "check", "--root", repo, env=PKG_ENV)
             self.assertNotIn("check[prefix-layer]:", r.stderr, toml_body)
 
+    def test_tc_d19_output_is_utf8_whatever_the_console_code_page(self):
+        tmp = tempfile.mkdtemp(prefix="dq-utf8-")
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        env = dict(PKG_ENV, PYTHONIOENCODING="cp1252", PYTHONUTF8="0")
+        e = dict(os.environ)
+        e.update(env)
+        r = subprocess.run([PY, "-m", "dq_design", "skill", "--reference", "migrate.md"], cwd=tmp,
+                           capture_output=True, env=e)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        text = r.stdout.decode("utf-8")  # raises if the child wrote cp1252
+        self.assertIn("—", text)
+
     def test_tc_d9_cli_version_flag_show_config_and_skill_header(self):
         from dq_design import package_version
         expected_version = package_version()

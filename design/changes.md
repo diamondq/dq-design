@@ -6,7 +6,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (5)
+### open (4)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -14,7 +14,6 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C14](changes/2026/P-C14-cite-another-projects-items.md) | Cite another project's items | project | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C30](changes/2026/P-C30-install-stubs-for-claude.md) | Skill install-stub should support Claude Code's skills folder | TC | 2026-12-09 |  |  |
-| [P-C31](changes/2026/P-C31-tests-fail-on-windows-output-encoding.md) | Nine tests fail on Windows because the tool's output is not UTF-8 | project | 2026-12-09 |  |  |
 
 ### accepted (1)
 
@@ -28,7 +27,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (22)
+### done (23)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -54,6 +53,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C26](changes/2026/P-C26-resilient-git-calls-and-failure-reporting.md) | Resilient git calls and explicit git failure reporting | project | 2026-12-08 |  | `TC-Q3`, `TC-D14`, `TC-I10`, `CX-Q3`, `CX-D13`, `CX-I7`, `CS-Q2`, `CS-D9`, `CS-I6` |
 | [P-C27](changes/2026/P-C27-bounded-combined-ready-output.md) | Bounded, truncation-safe combined `ready` output | project | 2026-12-08 |  | `OV-D32`, `OV-D33`, `OV-D34`, `OV-I24` |
 | [P-C28](changes/2026/P-C28-tidy-overview-detail-rows.md) | Tidy the expandable detail rows in the overview | OV | 2026-12-09 |  | `OV-D35`, `OV-D36`, `OV-I25` |
+| [P-C31](changes/2026/P-C31-tests-fail-on-windows-output-encoding.md) | Nine tests fail on Windows because the tool's output is not UTF-8 | project | 2026-12-09 |  | `TC-D19`, `TC-I15` |
 
 ### rejected (2)
 

@@ -359,7 +359,16 @@ def build_parser():
     return ap
 
 
+def _use_utf8_output():
+    """TC-D19: write UTF-8 to stdout and stderr, whatever the platform's console code page."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8")
+
+
 def main(argv=None):
+    _use_utf8_output()
     ap = build_parser()
     args = ap.parse_args(argv)
     if args.command == "init":

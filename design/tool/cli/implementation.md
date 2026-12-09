@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D18`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D19`.
 
 ## Seams
 
@@ -219,6 +219,21 @@ Summary: TC-I14 Status: todo Blocked By: Desc: Widen the stub's triggers to desi
 - *Depends on items:* `TC-I13`
 - *Evidence:*
 
+### TC-I15 UTF-8 for all text input and output
+
+Summary: TC-I15 Status: done Blocked By: Desc: Make `main()` write UTF-8 to stdout and stderr, keep every text file open in UTF-8, and so make the nine Windows test failures pass.
+
+- *Covers:* `TC-D19`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d19_*`)
+  - Manual: `none: internal output encoding`
+- *Done when:*
+  - `main()` reconfigures stdout and stderr to UTF-8, no `open` of a text file in `src/` or `tests/` lacks an explicit
+    encoding, the nine tests named in `P-C31` pass on Windows, and unit tests pass
+- *Depends on items:* `TC-I2`
+- *Evidence:* `src/dq_design/cli.py` (`_use_utf8_output`, called first in `main`); `tests/test_checks.py` (`test_tc_d19_output_is_utf8_whatever_the_console_code_page`); `pytest -n auto` passes (96 passed), including the nine tests named in `P-C31`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -241,3 +256,4 @@ Summary: TC-I14 Status: todo Blocked By: Desc: Widen the stub's triggers to desi
 | `TC-D16` | `TC-I12` | `tc_d16_*` |
 | `TC-D17` | `TC-I13` | `tc_d17_*` |
 | `TC-D18` | `TC-I14` | `tc_d18_*` |
+| `TC-D19` | `TC-I15` | `tc_d19_*` |
