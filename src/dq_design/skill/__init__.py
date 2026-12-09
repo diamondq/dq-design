@@ -15,9 +15,8 @@
 from importlib import resources
 import os
 import re
-import shutil
 
-from .. import config, package_version
+from .. import agents as agents_mod, config, package_version
 
 # TC-D8, TC-D11: bundled reference docs served via `dq-design skill --reference <name>`.
 REFERENCES = ("conventions.md", "model-files.md", "readme-format.md", "migrate.md")
@@ -257,32 +256,15 @@ def format_stale_stub_warnings(root, expected_version=None):
     return warnings
 
 
-# TC-D20: each agent tool is detected by its command on PATH or by a per-user folder; the stubs go to the skills
-# folder of every installed tool.
-CLAUDE_TOOLS = {"claude": (("claude",), (".claude",))}
-AGENTS_TOOLS = {
-    "antigravity": (("antigravity",), (".antigravity", os.path.join(".gemini", "antigravity"))),
-    "opencode": (("opencode",), (".opencode", os.path.join(".config", "opencode"))),
-}
-
-
-def _detect(tools):
-    """Names of the tools in `tools` found by command on PATH or per-user folder (TC-D20)."""
-    home = os.path.expanduser("~")
-    found = []
-    for tool, (commands, folders) in tools.items():
-        if any(shutil.which(c) for c in commands) or any(os.path.isdir(os.path.join(home, f)) for f in folders):
-            found.append(tool)
-    return found
-
-
 def tool_targets(root, claude=False, agents=False):
-    """The (label, skills_folder) pairs to install into: a flag forces its own folder, otherwise detection (TC-D20)."""
+    """The (label, skills_folder) pairs to install into: a flag forces its own folder, otherwise the agents found
+    installed by the shared table decide (TC-D20, TC-D21)."""
+    wanted = {a.skills for a in agents_mod.installed_agents()}
     targets = []
-    if claude or _detect(CLAUDE_TOOLS):
-        targets.append((".claude/skills", os.path.join(root, ".claude", "skills")))
-    if agents or _detect(AGENTS_TOOLS):
-        targets.append((".agents/skills", os.path.join(root, ".agents", "skills")))
+    if claude or agents_mod.CLAUDE_SKILLS in wanted:
+        targets.append((agents_mod.CLAUDE_SKILLS, os.path.join(root, *agents_mod.CLAUDE_SKILLS.split("/"))))
+    if agents or agents_mod.AGENTS_SKILLS in wanted:
+        targets.append((agents_mod.AGENTS_SKILLS, os.path.join(root, *agents_mod.AGENTS_SKILLS.split("/"))))
     return targets
 
 

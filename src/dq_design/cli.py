@@ -23,7 +23,7 @@ import os
 import sys
 from collections import OrderedDict
 
-from . import config, git, package_version, skill
+from . import agents as agents_mod, config, git, package_version, skill
 from .checks import approval, baseline, cross
 from .grammar import Grammar
 from .model import ready as ready_model
@@ -146,7 +146,7 @@ def _tool_targets(root, args):
     """Skills folders for the installed agent tools, or forced by --claude / --agents; says so when none (TC-D20)."""
     targets = [t for _, t in skill.tool_targets(root, claude=args.claude, agents=args.agents)]
     if not targets:
-        print("no Claude Code, Antigravity or OpenCode found, so no skill stubs were installed; pass --claude "
+        print("no Claude Code, OpenCode, Antigravity or Pi found, so no skill stubs were installed; pass --claude "
               "(.claude/skills) or --agents (.agents/skills) to install anyway, or --target DIR")
     return targets
 
@@ -394,7 +394,7 @@ def add_tool_flags(p):
     p.add_argument("--claude", action="store_true",
                    help="install the skill stubs into <root>/.claude/skills even if Claude Code is not found")
     p.add_argument("--agents", action="store_true",
-                   help="install the skill stubs into <root>/.agents/skills even if Antigravity or OpenCode is not found")
+                   help="install the skill stubs into <root>/.agents/skills even if OpenCode, Antigravity or Pi is not found")
 
 
 def main(argv=None):
@@ -417,6 +417,9 @@ def main(argv=None):
         return 2
     if args.show_config:
         print(config.dump(cfg), end="")
+        # TC-D21: comments, so the output stays valid TOML.
+        print("# agents installed: %s" % (", ".join(a.name for a in agents_mod.installed_agents()) or "none"))
+        print("# calling agent: %s" % (agents_mod.calling_agent() or "none"))
         return 0
     if args.name:
         cfg.data["project"]["name"] = args.name

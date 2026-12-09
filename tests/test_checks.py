@@ -2330,6 +2330,61 @@ class SkillTests(unittest.TestCase):
             with open(claude_path, "rb") as fh1, open(agents_path, "rb") as fh2:
                 self.assertEqual(fh1.read(), fh2.read(), ".claude/skills/%s out of sync" % name)
 
+    def test_tc_d21_calling_agent_uses_each_agents_own_variable(self):
+        from dq_design import agents
+        self.assertIsNone(agents.calling_agent({}))
+        for variable, value, name in (("CLAUDECODE", "1", "claude"), ("OPENCODE", "1", "opencode"),
+                                      ("PI_CODING_AGENT", "true", "pi"), ("ANTIGRAVITY_AGENT", "1", "antigravity")):
+            self.assertEqual(agents.calling_agent({variable: value}), name, variable)
+        # An agent's own variable wins over the shared one, and an off value does not count.
+        self.assertEqual(agents.calling_agent({"CLAUDECODE": "1", "AI_AGENT": "claude-code_2-1-341_agent"}), "claude")
+        self.assertIsNone(agents.calling_agent({"CLAUDECODE": "0"}))
+
+    def test_tc_d21_calling_agent_falls_back_to_ai_agent_with_the_raw_value(self):
+        from dq_design import agents
+        self.assertEqual(agents.calling_agent({"AI_AGENT": "some-new-agent"}), "some-new-agent")
+        self.assertIsNone(agents.calling_agent({"AI_AGENT": "  "}))
+
+    def test_tc_d21_calling_agent_ignores_look_alike_variables(self):
+        from dq_design import agents
+        # Orca sets these in every terminal, plain ones too (TC-R1).
+        environ = {"CLAUDE_CODE_PLUGIN_DIRS": "x", "ORCA_OPENCODE_AGENT": "opencode",
+                   "ORCA_AGENT_HOOK_OPENCODE_TUI": "1", "OPENCODE_SOMETHING": "1", "ANTIGRAVITY_CONVERSATION_ID": "x"}
+        self.assertIsNone(agents.calling_agent(environ))
+
+    def test_tc_d21_installed_agents_found_by_command_or_folder(self):
+        # Antigravity is the command agy, and Pi is pi (neither was found by the table of TC-D20).
+        for tool in ("agy", "pi"):
+            r, claude, agents = self._tc_d20_install(self._tc_d20_env([tool]))
+            self.assertEqual((claude, agents), (False, True), tool)
+        env = self._tc_d20_env()
+        os.makedirs(os.path.join(env["HOME"], ".gemini", "antigravity-cli"))
+        self.assertEqual(self._tc_d20_install(env)[1:], (False, True))
+
+    def test_tc_d21_show_config_lists_installed_agents_and_the_caller_and_stays_toml(self):
+        env = self._tc_d20_env(["claude", "agy"])
+        for variable in ("CLAUDECODE", "OPENCODE", "PI_CODING_AGENT", "ANTIGRAVITY_AGENT", "AI_AGENT"):
+            env[variable] = ""  # sh() merges os.environ, so blank what an agent running the tests has set
+        tmp = tempfile.mkdtemp(prefix="dq-showcfg-")
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        r = sh(tmp, PY, "-m", "dq_design", "--root", tmp, "--show-config", env=env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("# agents installed: claude, antigravity", r.stdout)
+        self.assertIn("# calling agent: none", r.stdout)
+        tomllib.loads(r.stdout)
+        r = sh(tmp, PY, "-m", "dq_design", "--root", tmp, "--show-config", env=dict(env, OPENCODE="1"))
+        self.assertIn("# calling agent: opencode", r.stdout)
+        tomllib.loads(r.stdout)
+
+    def test_tc_d21_the_environment_is_never_printed(self):
+        env = self._tc_d20_env(["claude"])
+        env["ANTIGRAVITY_CSRF_TOKEN"] = "secret-token-value"
+        env["ANTIGRAVITY_AGENT"] = "1"
+        tmp = tempfile.mkdtemp(prefix="dq-showcfg-")
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        r = sh(tmp, PY, "-m", "dq_design", "--root", tmp, "--show-config", env=env)
+        self.assertNotIn("secret-token-value", r.stdout + r.stderr)
+
     def test_tc_d8_bundled_files_match_repo_sources(self):
         from dq_design import skill as skill_mod
         docs_mirrored = []

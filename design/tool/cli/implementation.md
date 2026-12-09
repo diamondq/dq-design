@@ -250,7 +250,7 @@ Summary: TC-I16 Status: done Blocked By: Desc: Detect Claude Code, Antigravity a
 
 ### TC-I17 One table of AI agents: installed agents and the calling agent
 
-Summary: TC-I17 Status: todo Blocked By: Desc: Add `src/dq_design/agents.py` with one table of Claude Code, OpenCode, Antigravity and Pi, a function for the installed agents and one for the calling agent, switch `skill install-stub` and `init` to it, and show both in `--show-config`.
+Summary: TC-I17 Status: done Blocked By: Desc: Add `src/dq_design/agents.py` with one table of Claude Code, OpenCode, Antigravity and Pi, a function for the installed agents and one for the calling agent, switch `skill install-stub` and `init` to it, and show both in `--show-config`.
 
 - *Covers:* `TC-D21`
 - *Deliverables:*
@@ -260,6 +260,7 @@ Summary: TC-I17 Status: todo Blocked By: Desc: Add `src/dq_design/agents.py` wit
 - *Done when:*
   - each agent's command or per-user folder marks it installed (Antigravity as `agy` or `~/.gemini/antigravity-cli`, Pi as `pi` or `~/.pi`), the caller is found from the per-agent variable with exact names, then from `AI_AGENT` (raw value when unknown), and otherwise is not an agent, `ORCA_*` and `CLAUDE_CODE_PLUGIN_DIRS` never count, the environment is never printed, `install-stub` and `init` use the table, `--show-config` lists the installed agents and the caller, and unit tests pass
 - *Depends on items:* `TC-I16`
+- *Evidence:* `src/dq_design/agents.py` (`AGENTS`, `installed_agents`, `calling_agent`), `src/dq_design/skill/__init__.py` (`tool_targets`), `src/dq_design/cli.py` (`--show-config`, `_tool_targets`); `tests/test_checks.py` (`test_tc_d21_*`) passes (110 passed)
 
 ### TC-I18 Next-step line after a clean check
 
