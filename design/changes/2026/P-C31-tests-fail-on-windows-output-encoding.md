@@ -14,5 +14,5 @@ Found on 2026-12-09 while implementing `MI-I9`: `pytest -n auto` fails the same 
 
 ## Questions to settle when accepted
 
-1. Should the fix be in the tool (always UTF-8 output) or only in the tests (`PYTHONIOENCODING`)? Settled
+1. *(settled by TC-D19)* Should the fix be in the tool (always UTF-8 output) or only in the tests (`PYTHONIOENCODING`)? Settled
    2026-12-09 by the user: all text reading and writing in the project, tests included, is UTF-8 (`TC-D19`).

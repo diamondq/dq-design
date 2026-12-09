@@ -7,6 +7,13 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **Change question checks** (`CX-D15`, `CX-I9`, `P-C29`). `change-nothing-spawned` now also reports a `done` change
+  that names nothing in `Spawned` (it covered only `accepted`). Three new finding kinds in `[checks] changes`, on by
+  default: `change-questions-missing` (no `## Questions to settle when accepted` section),
+  `change-question-untagged` (an `accepted` or `done` change has a question with no `*(settled by ...)*` tag) and
+  `change-question-ref` (a tag names an id that does not exist or whose status the change's status does not allow).
+  A project with changes that predate the section gets `change-questions-missing` for each; add the section.
+
 - **Questions section in every change** (`MI-D19`, `P-C29`). A change file now has a
   `## Questions to settle when accepted` section (`None.` when it has no questions), and a question may start with a
   `*(settled by <id>)*` tag. The model reads both; the example change written by `init` has the section. No finding

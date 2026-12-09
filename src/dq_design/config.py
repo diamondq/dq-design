@@ -106,7 +106,7 @@ CHECK_GROUPS = {
     "no_code_reason": ["coverage-none-reason"],
     "changes": ["change-summary", "change-scope", "change-file-name", "change-created", "change-source",
                 "change-unfinished", "change-nothing-spawned", "change-outcome", "change-deferred-finished",
-                "change-folded"],
+                "change-folded", "change-questions-missing", "change-question-untagged", "change-question-ref"],
     "research": ["research-file-missing", "research-file-name"],
 }
 OTHER_KINDS = [

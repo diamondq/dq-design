@@ -55,6 +55,6 @@ sandbox, re-running `ready`, `ready --waiting`, and `ready --blocked` separately
 
 ## Questions to settle when accepted
 
-1. Should `dq-design.toml` walk-up happen *after* `git rev-parse` fails, or *before* invoking `git` at all (which also
+1. *(settled by TC-D15)* Should `dq-design.toml` walk-up happen *after* `git rev-parse` fails, or *before* invoking `git` at all (which also
    saves spawning a `git` subprocess for read-only queries)?
-2. What exact top-level key name and structure should `ready --ai --json` use for the AI guidance/summary?
+2. *(settled by OV-D30)* What exact top-level key name and structure should `ready --ai --json` use for the AI guidance/summary?

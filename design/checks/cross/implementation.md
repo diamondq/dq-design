@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-09)
+*Status:* done  (as of 2026-12-09)
 
 ## Reading list
 
@@ -139,7 +139,7 @@ Summary: CX-I8 Status: done Blocked By: Desc: Ignore covers blocks and stub mark
 
 ### CX-I9 Change question checks
 
-Summary: CX-I9 Status: todo Blocked By: Desc: Widen change-nothing-spawned to done changes and add change-questions-missing, change-question-untagged and change-question-ref.
+Summary: CX-I9 Status: done Blocked By: Desc: Widen change-nothing-spawned to done changes and add change-questions-missing, change-question-untagged and change-question-ref.
 
 - *Covers:* `CX-D15`
 - *Deliverables:*
@@ -151,7 +151,7 @@ Summary: CX-I9 Status: todo Blocked By: Desc: Widen change-nothing-spawned to do
     `open`, `accepted` and `done` changes, the switch turns them off, `CHANGELOG.md` notes the kinds, and this
     repository checks clean without baselining
 - *Depends on items:* `CX-I3`, `MI-I9`
-- *Evidence:*
+- *Evidence:* `question_ref_problem`, `change_question_checks` and the widened `change-nothing-spawned` in `src/dq_design/checks/cross.py`; the three kinds in `[checks] changes` in `src/dq_design/config.py`; `docs/conventions.md`, `src/dq_design/skill/references/conventions.md` and `CHANGELOG.md` updated; `tests/test_checks.py` (`CASES["change-questions-missing"]`, `change-question-untagged`, `change-question-ref#*`, `change-nothing-spawned#done`, and the quiet cases for open, accepted and done changes) passes; the nine untagged questions of `P-C25`, `P-C26`, `P-C27` and `P-C31` are now tagged, so this repository checks clean without baselining
 
 ## Coverage
 

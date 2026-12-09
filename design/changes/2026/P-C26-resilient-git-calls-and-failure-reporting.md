@@ -34,9 +34,9 @@ Raised on 2026-12-08 after running `dq-design check --strict` inside a sandboxed
 
 ## Questions to settle when accepted
 
-1. Should `GIT_CONFIG_GLOBAL=os.devnull` and `GIT_CONFIG_NOSYSTEM=1` be applied unconditionally to `run_git()` (with
+1. *(settled by TC-D14)* Should `GIT_CONFIG_GLOBAL=os.devnull` and `GIT_CONFIG_NOSYSTEM=1` be applied unconditionally to `run_git()` (with
    `-c safe.directory=<repo>`), or only as a fallback when a normal `git` call exits non-zero?
-2. When `git` genuinely fails inside a git repo during `check --strict`, should the approval guard (`CX-D3`) fail
+2. *(settled by CX-D13)* When `git` genuinely fails inside a git repo during `check --strict`, should the approval guard (`CX-D3`) fail
    closed with a problem/error rather than silently skipping?
-3. When `git ls-files` fails in `repo_files()`, should `dq-design` fall back to `os.walk` (so non-git checkouts and
+3. *(settled by CS-D9)* When `git ls-files` fails in `repo_files()`, should `dq-design` fall back to `os.walk` (so non-git checkouts and
    restricted environments still verify paths) or emit a problem?

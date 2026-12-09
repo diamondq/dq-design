@@ -29,6 +29,6 @@ Additionally, even when `--limit N` is passed today in combined mode (`model/rea
 
 ## Questions to settle when accepted
 
-1. Should the default cap apply to combined `ready` in general, or only when `--ai` is passed?
-2. Should combined mode use a single uniform per-section cap (e.g. 10 per section) or section-aware budgets (e.g. more rows for `Ready` and `Open changes`, fewer rows plus count/action summaries for `Blocked` and `Waiting`)?
-3. How should the user ask for unbounded combined output (`--all`, `--limit 0`, or both), and how should `--json` represent capped vs. full sections (e.g. `truncated` / `total` counts)?
+1. *(settled by OV-D32)* Should the default cap apply to combined `ready` in general, or only when `--ai` is passed?
+2. *(settled by OV-D32)* Should combined mode use a single uniform per-section cap (e.g. 10 per section) or section-aware budgets (e.g. more rows for `Ready` and `Open changes`, fewer rows plus count/action summaries for `Blocked` and `Waiting`)?
+3. *(settled by OV-D33, OV-D34)* How should the user ask for unbounded combined output (`--all`, `--limit 0`, or both), and how should `--json` represent capped vs. full sections (e.g. `truncated` / `total` counts)?

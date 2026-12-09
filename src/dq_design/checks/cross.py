@@ -60,6 +60,46 @@ def change_target(grammar, ident, c, slug, year, tracker=None):
     return "/".join(parts)
 
 
+def question_ref_problem(ref, status, state, items, tags, grammar):
+    """Why `ref` may not stand in a settled-by tag of a change that is `status` (CX-D15); None when it may. An accepted
+    change (and any other status that carries a tag) allows a decision (proposed or approved), an item in any state but
+    dropped, or a question in any state; a done change allows an approved decision, a done item or a settled question."""
+    word = state(ref)
+    if word is None:
+        return "does not exist"
+    done = status == "done"
+    if ref in items:
+        if word == "dropped":
+            return "is dropped"
+        return "is %s, not done" % word if done and word != "done" else None
+    if grammar.md in ref:
+        if word == "superseded by":
+            return "is superseded"
+        return "is %s, not approved" % word if done and word != "approved" else None
+    if grammar.mq in ref:
+        return "is %s, not settled" % word if done and word != "settled by" else None
+    return "is not a decision, item or question"
+
+
+def change_question_checks(ident, c, where, state, items, tags, grammar, adv):
+    """CX-D15: the questions section of a change and the settled-by tags in it."""
+    questions = c["questions"]
+    if questions is None:
+        adv("change-questions-missing", "%s (%s) has no '## Questions to settle when accepted' section" % (ident, where))
+        return
+    for q in questions:
+        at = "%s:%d" % (c["file"], c["line"] + q["line"])
+        if not q["tagged"]:
+            if c["status"] in ("accepted", "done"):
+                adv("change-question-untagged", "%s (%s): question %d is a %s change's and has no *(settled by ...)* tag"
+                    % (ident, at, q["n"], c["status"]))
+            continue
+        for ref in q["settled"]:
+            why = question_ref_problem(ref, c["status"], state, items, tags, grammar)
+            if why:
+                adv("change-question-ref", "%s (%s): question %d is settled by %s, which %s" % (ident, at, q["n"], ref, why))
+
+
 def change_layout(ident, c, grammar, adv):
     """The name and the folders of a change file against its record (MI-D15, MI-D16): `change-file-name`,
     `change-created` and `change-source`. Each message names the fix, so an agent that meets an old tree can act on it."""
@@ -198,8 +238,9 @@ def run(model, grammar):
             for r in known:
                 if not finished(r):
                     adv("change-unfinished", "%s (%s) is done but %s, which it spawned, is %s" % (ident, where, r, state(r)))
-        if c["status"] == "accepted" and not c["spawned"]:
-            adv("change-nothing-spawned", "%s (%s) is accepted but its Spawned line names nothing" % (ident, where))
+        if c["status"] in ("accepted", "done") and not c["spawned"]:
+            adv("change-nothing-spawned", "%s (%s) is %s but its Spawned line names nothing" % (ident, where, c["status"]))
+        change_question_checks(ident, c, where, state, items, tags, grammar, adv)
         if c["status"] in ("done", "rejected") and not re.sub(r"[\s`.*_]", "", c["outcome"]):
             adv("change-outcome", "%s (%s) is %s with an empty Outcome line" % (ident, where, c["status"]))
         if c["status"] == "deferred" and refs:

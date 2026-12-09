@@ -117,6 +117,10 @@ Summary: P-C1 Status: accepted Scope: PX Desc: The service can run without outpu
 - *Outcome:*
 
 Someone asked for a quiet flag.
+
+## Questions to settle when accepted
+
+1. *(settled by PX-I2)* How is the service stopped?
 """,
     C2: """# P-C2 A service that starts
 
@@ -125,6 +129,10 @@ Summary: P-C2 Status: done Scope: project Desc: There is a service at all.
 - *Created:* 2026-12-01
 - *Spawned:* `PX-D1`, `PX-I1`
 - *Outcome:* The service starts (`PX-I1`).
+
+## Questions to settle when accepted
+
+None.
 """,
     C3: """# P-C3 A second platform
 
@@ -133,6 +141,10 @@ Summary: P-C3 Status: open Scope: P Desc: The platform layer runs somewhere else
 - *Created:* 2026-12-01
 - *Spawned:*
 - *Outcome:*
+
+## Questions to settle when accepted
+
+None.
 """,
     IMPL: """# Example: implementation
 
@@ -297,7 +309,18 @@ CASES = {
     "changes-stale#created": [(C1, "- *Created:* 2026-12-01", "- *Created:* 2026-12-02")],
     "change-unfinished": [(C1, "Status: accepted", "Status: done"), (C1, "- *Outcome:*\n", "- *Outcome:* Quiet.\n")],
     "change-nothing-spawned": [(C1, "- *Spawned:* `PX-D3`", "- *Spawned:*")],
-    "change-outcome": [(C2, "- *Outcome:* The service starts (`PX-I1`).", "- *Outcome:*")],
+    "change-nothing-spawned#done": [(C2, "- *Spawned:* `PX-D1`, `PX-I1`", "- *Spawned:*")],
+    # The questions of a change (CX-D15).
+    "change-questions-missing": [(C3, "\n## Questions to settle when accepted\n\nNone.\n", "")],
+    "change-question-untagged": [(C1, "1. *(settled by PX-I2)* How", "1. How")],
+    "change-question-untagged#done": [(C2, "None.", "1. How does it start?")],
+    "change-question-ref": [(C1, "settled by PX-I2", "settled by PX-D99")],
+    "change-question-ref#superseded": [D3_SUPERSEDED, (C1, "settled by PX-I2", "settled by PX-D3")],
+    "change-question-ref#done-proposed": [(C2, "None.", "1. *(settled by PX-D3)* How does it start?")],
+    "change-question-ref#done-item": [(C2, "None.", "1. *(settled by PX-I2)* How does it start?")],
+    "change-question-ref#done-question": [(C2, "None.", "1. *(settled by PX-Q2)* How does it start?")],
+    "change-question-ref#open": [(C3, "None.", "1. *(settled by PX-D99)* Which one?")],
+    "change-outcome": [(C2,"- *Outcome:* The service starts (`PX-I1`).", "- *Outcome:*")],
     "change-deferred-finished": [(C3, "Status: open", "Status: deferred until PX-D1")],
     "change-folded": [(C3, "Status: open", "Status: folded into P-C3")],
     "change-folded#subsystem": [(C3, "Status: open", "Status: folded into PX-D1")],
@@ -361,7 +384,15 @@ QUIET = {
                                          (C1, "- *Outcome:*\n", "- *Outcome:* Nobody needs it.\n")],
     "a done change whose decision was superseded is finished": [
         D3_SUPERSEDED, (IMPL, "| `PX-D3` | none | no code: spelling, proposed |\n", ""),
-        (C1, "Status: accepted", "Status: done"), (C1, "- *Outcome:*\n", "- *Outcome:* Replaced by `PX-D1`.\n")],
+        (C1, "Status: accepted", "Status: done"), (C1, "- *Outcome:*\n", "- *Outcome:* Replaced by `PX-D1`.\n"),
+        (C1, "settled by PX-I2", "settled by PX-I1")],
+    "an open change may leave a question untagged": [(C3, "None.", "1. Which one?")],
+    "an accepted change may name an item or a question in any state": [
+        (C1, "1. *(settled by PX-I2)* How is the service stopped?",
+         "1. *(settled by PX-I1)* How is it started?\n2. *(settled by PX-Q2, PX-D3)* Which port?")],
+    "a done change may name an approved decision, a done item and a settled question": [
+        (C2, "None.", "1. *(settled by `PX-D1`)* A?\n2. *(settled by PX-I1)* B?\n3. *(settled by PX-Q1)* C?")],
+    "a done change with no questions says None": [(C2, "None.", "None.")],
     "a README in the changes folder is not a change": [("design/changes/README.md", None, "# Changes\n\nSee P-C1.\n")],
     "a change imported from a tracker names it in Source": [
         ("design/changes/2026/jira/P-C4-quiet-mode.md", None,
@@ -1147,6 +1178,29 @@ class Checks(unittest.TestCase):
         self.assertIn("manual-covers-unknown", kinds)
         self.assertTrue(any("PX-I9" in m for m in messages), messages)
         self.assertFalse(any("ZZ-I9" in m for m in messages), messages)
+
+    def test_cx_d15_change_question_checks_follow_the_status_and_the_switch(self):
+        """CX-D15: the question checks fire per status, and `[checks] changes = false` turns them off."""
+        broken = [(C3, "\n## Questions to settle when accepted\n\nNone.\n", ""),
+                  (C1, "settled by PX-I2", "settled by PX-D99"),
+                  (C2, "- *Spawned:* `PX-D1`, `PX-I1`", "- *Spawned:*"),
+                  (C2, "None.", "1. How does it start?")]
+        root = self.copy(broken)
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertEqual(rc, 1, err)
+        for kind in ("change-questions-missing", "change-question-ref", "change-nothing-spawned",
+                     "change-question-untagged"):
+            self.assertIn(kind, kinds)
+        # An open change needs no tag, an accepted one allows a proposed decision, a done one does not.
+        root = self.copy([(C3, "None.", "1. Which one?"), (C1, "settled by PX-I2", "settled by PX-D3"),
+                          (C2, "None.", "1. *(settled by PX-D3)* How does it start?")])
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertEqual([k for k in kinds if k.startswith("change-question")], ["change-question-ref"], messages)
+        self.assertTrue(any("PX-D3" in m and "not approved" in m for m in messages), messages)
+        # The switch.
+        apply(root, broken[:0] + [("dq-design.toml", None, "schema = 1\n\n[checks]\nchanges = false\n")])
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertFalse([k for k in kinds if k.startswith("change-")], messages)
 
     def test_a_proposed_decision_may_be_edited(self):
         root = self.copy([(DES, "A flag is spelled `--quiet`.", "A flag is spelled `--silent`.")])
