@@ -14,17 +14,15 @@ Today an id whose prefix is no subsystem of the project is skipped everywhere ex
 (`CZ-D3` for `CX-D3`), and nothing says which project an id belongs to.
 
 A first idea for the form: `<project>-<id>`, so `healthly-PS-D21` (the id keeps its own grammar: layer, subsystem,
-kind letter, number), and `healthly-P-C3` for a change. To decide when this is taken on:
-
-- whether the project name is any lower-case word, or must be listed in the settings (a `[projects]` table naming each
-  project, perhaps with a path to a local checkout or a URL for links in the overview);
-- whether a listed project with a local checkout is checked (the cited id exists and is not superseded there), and
-  what happens when the checkout is missing (no finding, or a notice);
-- whether, once the explicit form exists, a bare id with an unknown prefix becomes a finding, which would be a new kind
-  and need a switch (`TR-D5`);
-- how it fits the source scan (comments and test names in code) and the `Spawned:` and `Blocked By` fields (can an
-  item wait on another project's question?).
+kind letter, number), and `healthly-P-C3` for a change. The points to decide when this is taken on are listed below.
 
 ## Questions to settle when accepted
 
-None.
+1. Is the project name any lower-case word, or must it be listed in the settings (a `[projects]` table naming each
+   project, perhaps with a path to a local checkout or a URL for links in the overview)?
+2. Is a listed project with a local checkout checked (the cited id exists and is not superseded there), and what
+   happens when the checkout is missing (no finding, or a notice)?
+3. Once the explicit form exists, does a bare id with an unknown prefix become a finding? It would be a new kind and
+   need a switch (`TR-D5`).
+4. How does it fit the source scan (comments and test names in code) and the `Spawned:` and `Blocked By` fields (can
+   an item wait on another project's question?)?
