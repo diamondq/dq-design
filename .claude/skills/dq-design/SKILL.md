@@ -1,0 +1,54 @@
+---
+name: dq-design
+description: >-
+  Work with a repository's dq-design tree: decisions, questions, research topics,
+  implementation items, changes, status overviews, and consistency checks. Use when
+  asked "what's next", "what to work on next", or about ready work, blocked items,
+  or project status; or when reading or editing design docs (`design/`,
+  `dq-design.toml`, `design.md`, `implementation.md`, `design/changes/`,
+  `STATUS.md`), recording a new change or decision, settling a question,
+  implementing a tracked item, running `dq-design` checks, or migrating an existing
+  repository to `dq-design`. Also use whenever a change, decision, question, research
+  or implementation id is mentioned (such as `P-C28` or `OV-D27`), and when asked to
+  implement, accept or work on one.
+---
+
+<!-- dq-design-stub-version: 0.3.3 -->
+
+# dq-design
+
+This discovery stub points to the `dq-design` CLI for this repository.
+
+## CLI command
+
+Use `DQ_DESIGN` = `PYTHONPATH=src python -m dq_design` (Windows PowerShell: `$env:PYTHONPATH='src'; .venv\Scripts\python -m dq_design`) for every command below.
+
+## Quick read-only queries
+
+For "what's next?", ready work, blocked items, waiting items, or open changes, run one command directly (no need to load the full editing guide first):
+
+```text
+DQ_DESIGN ready --ai
+```
+
+Add `--json` for machine-readable output, or `--ready` / `--blocked` / `--waiting` / `--next` to focus on one view.
+
+## Load the version-matched guide before editing design docs
+
+Before you implement, accept or work on any change, decision, question, research topic or item, or edit design docs, run `DQ_DESIGN skill` and read all of it first. Load the compact workflow guide (prepended with this repository's effective `dq-design.toml` settings):
+
+```text
+DQ_DESIGN skill
+```
+
+Load a bundled reference on demand:
+
+```text
+DQ_DESIGN skill --references
+DQ_DESIGN skill --reference conventions.md
+DQ_DESIGN skill --reference model-files.md
+DQ_DESIGN skill --reference readme-format.md
+DQ_DESIGN skill --reference migrate.md
+```
+
+Use `DQ_DESIGN --show-config` for the full effective configuration and `DQ_DESIGN --help` for CLI flags.
