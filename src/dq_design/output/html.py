@@ -205,15 +205,43 @@ def link(path, text, files):
 
 
 def ids_html(text, defined, files, grammar):
-    """`text` escaped, with every defined id in it a link to its definition in the HTML copy of its file, opening in
-    a new tab (OV-D8, OV-D11). An id nothing defines stays text."""
+    """`text` as inline Markdown (emphasis, code spans; raw HTML stays text, a Markdown link keeps only its text) with
+    every defined id in it a link to its definition in the HTML copy of its file, opening in a new tab (OV-D8, OV-D11,
+    OV-D35). An id nothing defines stays text."""
     def sub(m):
         path = defined.get(m.group(0))
         if path is None:
-            return m.group(0)
+            return html.escape(m.group(0))
         href = copy_href(path, files, None if grammar.change_id_re.fullmatch(m.group(0)) else m.group(0))
         return '<a href="%s" target="_blank" rel="noopener">%s</a>' % (html.escape(href), m.group(0))
-    return grammar.id_link_re.sub(sub, html.escape(text))
+
+    def link_ids(content):
+        out, pos = [], 0
+        for m in grammar.id_link_re.finditer(content):
+            out.append(html.escape(content[pos:m.start()]))
+            out.append(sub(m))
+            pos = m.end()
+        out.append(html.escape(content[pos:]))
+        return "".join(out)
+
+    md = copies.renderer()
+    parts, in_link = [], 0
+    for tok in md.parseInline(text)[0].children or []:
+        if tok.type == "link_open":
+            in_link += 1
+        elif tok.type == "link_close":
+            in_link -= 1
+        elif tok.type == "text":
+            parts.append(link_ids(tok.content))
+        elif tok.type == "code_inline":
+            parts.append("<code>%s</code>" % link_ids(tok.content))
+        elif tok.type in ("softbreak", "hardbreak"):
+            parts.append(" ")
+        elif tok.type == "image":
+            parts.append(html.escape(tok.content))
+        else:  # emphasis, strong, strikethrough: the renderer's own open and close tags
+            parts.append(md.renderer.renderToken([tok], 0, md.options, {}))
+    return "".join(parts)
 
 
 def write_copies(out_path, defined, grammar):
@@ -417,9 +445,8 @@ def render_html(model, out_path, stale_days, grammar):
                         ids(b["id"]), ", ".join("<b>%s</b>" % ids(blocker_label(r))
                                                 for r in b["blocked_by"]), ids(b["desc"]))
                     for b in s["blocked"]]
-            for f in ("q_open", "d_proposed", "r_todo"):
-                lis = ['<li><code>%s</code> <span class="mute">(%s:%d)</span> %s</li>' % (
-                    ids(w["ident"]), html.escape(w["path"]), w["line"], ids(w["text"]))
+            for f in ("q_open", "d_proposed", "r_todo"):  # OV-D36: the id links to the definition; no path and line
+                lis = ['<li><code>%s</code> %s</li>' % (ids(w["ident"]), ids(w["text"]))
                     for w in s["waiting"] if w["field"] == f]
                 if lis:
                     details[f] = lis

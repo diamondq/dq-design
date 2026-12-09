@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 5 | · | 21 | 1 | 2 | 18 | · | 3 | 40 | · | · | 110 | · | 1 | 9 | 72 | · | · | · | · | 100% |
+| **P: All of dq-design** |  | 4 | · | 22 | 1 | 2 | 18 | · | 3 | 40 | · | · | 112 | · | 1 | 9 | 73 | · | · | · | · | 100% |
 | &nbsp;&nbsp;Project-scoped |  | 3 | · | 10 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 23 | · | · | 1 | 10 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 17 | · | · | 1 | 8 | · | · | · | · | 100% |
@@ -15,8 +15,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 2 | · | · | 3 | · | · | 6 | · | · | 14 | · | · | · | 8 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 7 | · | · | 7 | · | · | 2 | 6 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 4 | · | · | · | 2 | · | · | · | · | 100% |
-| **O: Output** |  | 1 | · | 4 | · | 2 | 2 | · | · | 4 | · | · | 29 | · | · | 5 | 24 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | 1 | · | 4 | · | 2 | 2 | · | · | 4 | · | · | 29 | · | · | 5 | 24 | · | · | · | · | 100% |
+| **O: Output** |  | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 31 | · | · | 5 | 25 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 31 | · | · | 5 | 25 | · | · | · | · | 100% |
 | **T: Tool** |  | · | · | 3 | · | · | 9 | · | · | · | · | · | 33 | · | 1 | 1 | 22 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 3 | · | · | 4 | · | · | · | · | · | 17 | · | · | · | 13 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 16 | · | 1 | 1 | 9 | · | · | · | · | 100% |
@@ -28,7 +28,6 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C14 Cite another project's items](changes/2026/P-C14-cite-another-projects-items.md) | open | project |  | A design can cite an item of another project in an explicit form, such as healthly-PS-D21, which the tool understands instead of silently skipping. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
-| [P-C28 Tidy the expandable detail rows in the overview](changes/2026/P-C28-tidy-overview-detail-rows.md) | open | OV |  | The expandable detail rows of `design-overview.html` drop the redundant path and line number and render inline Markdown instead of showing raw asterisks. |
 | [P-C29 Change workflow: skill triggering, guide text and settled-question checks](changes/2026/P-C29-change-workflow-guidance-and-checks.md) | open | project |  | Make an agent load the dq-design skill whenever a design item is mentioned, teach the guide how to take on a change, and add checks that a done change spawned something and that its questions are settled. |
 
 ## Blocked items
@@ -52,7 +51,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 1 | `MC` | nothing | 2 / 2 |
 | 2 | `MI` | `MC` | 8 / 8 |
 | 3 | `CR` | `MI` | 2 / 2 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `MC`, `MI` | 54 / 54 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `MC`, `MI` | 55 / 55 |
 | 5 | `CS` | `MC`, `TC` | 6 / 6 |
 
 ## Dependency view: completion by subsystem

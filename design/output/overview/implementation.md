@@ -2,11 +2,11 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* done  (as of 2026-12-08)
+*Status:* done  (as of 2026-12-09)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D34`, `MI-D7`, `TR-D13`.
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D36`, `MI-D7`, `TR-D13`.
 
 ## Seams
 
@@ -386,6 +386,20 @@ Summary: OV-I24 Status: done Blocked By: Desc: Cap the combined `ready` text out
 - *Depends on items:* `OV-I22`
 - *Evidence:* `src/dq_design/model/ready.py`, `src/dq_design/output/ready.py`, `src/dq_design/cli.py`, `tests/test_checks.py` (`test_ov_d32_ov_d33_ov_d34_bounded_combined_output`), `docs/conventions.md`, `CHANGELOG.md` (Unreleased)
 
+### OV-I25 Inline Markdown and no path in the overview's detail rows
+
+Summary: OV-I25 Status: done Blocked By: Desc: The HTML overview renders inline Markdown in the docs' text, and the detail rows of open questions, proposed decisions and research topics drop the path and line number.
+
+- *Covers:* `OV-D35`, `OV-D36`
+- *Deliverables:*
+  - Code: `src/dq_design/output/html.py` (`ids_html`, the detail rows of `render_html`)
+  - Unit tests: `tests/test_checks.py` (`ov_d35_*`, `ov_d36_*`)
+  - Manual: `none: CHANGELOG.md (Unreleased)`
+- *Done when:*
+  - `ids_html` renders emphasis and code spans, keeps raw HTML as escaped text, keeps only the text of a Markdown link, and still links defined ids in text and code spans; a detail row of an open question, proposed decision or research topic shows the id and text and no path and line; `CHANGELOG.md` notes the change to the HTML page; and unit tests pass
+- *Depends on items:* `OV-I20`
+- *Evidence:* `src/dq_design/output/html.py`, `tests/test_checks.py` (`test_ov_d35_ov_d36_detail_rows_render_inline_markdown_without_path_and_line`), `CHANGELOG.md` (Unreleased)
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -420,3 +434,5 @@ Summary: OV-I24 Status: done Blocked By: Desc: Cap the combined `ready` text out
 | `OV-D32` | `OV-I24` | `test_ov_d32_ov_d33_ov_d34_bounded_combined_output` |
 | `OV-D33` | `OV-I24` | `test_ov_d32_ov_d33_ov_d34_bounded_combined_output` |
 | `OV-D34` | `OV-I24` | `test_ov_d32_ov_d33_ov_d34_bounded_combined_output` |
+| `OV-D35` | `OV-I25` | `test_ov_d35_ov_d36_detail_rows_render_inline_markdown_without_path_and_line` |
+| `OV-D36` | `OV-I25` | `test_ov_d35_ov_d36_detail_rows_render_inline_markdown_without_path_and_line` |

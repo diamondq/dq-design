@@ -7,6 +7,10 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **Tidier detail rows in the HTML overview** (`OV-D35`, `OV-D36`, `P-C28`). The expandable detail rows render inline Markdown (emphasis,
+  code spans) instead of showing literal asterisks, and the open question, proposed decision and research rows no
+  longer show the file path and line number (the id is a link). No finding kind or subject changed.
+
 - **Bounded combined `ready` output** (`OV-D32`, `OV-D33`, `OV-D34`, `P-C27`). Plain `dq-design ready` (with or
   without `--ai`) now caps its text output at 10 `Ready`, 10 `Open changes`, 3 `Blocked` and 3 `Waiting` rows, with
   `N of M` headers, `... N more (<command>)` lines and the waiting breakdown by action. The new `--all` flag restores

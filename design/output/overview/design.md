@@ -197,6 +197,18 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   - Each section object carries `total`, `shown` and `truncated`, so a consumer can tell capped from full output; they
     are `total == shown` and `false` unless `--limit` was passed.
   - With an explicit `--limit <n>`, the section lists are sliced to `n` and `truncated` is set where items were omitted.
+- **OV-D35** *(approved 2026-12-09)* Inline Markdown in the HTML overview (`P-C28`). Extends `OV-D11`: every text the
+  HTML page takes from the docs (the detail rows, the blocker and change tables, the deferred pages) is rendered as
+  inline Markdown, not as plain escaped text, so emphasis (`*x*`, `**x**`) and code spans show as formatting and not as
+  literal markers:
+  - Raw HTML in the text stays visible as text (it is escaped), as in the copies of `OV-D11`.
+  - A Markdown link keeps only its text, because a relative link in a doc does not work from the overview page.
+  - Every defined id in the text, and inside a code span, is still a link to its definition (`OV-D8`, `OV-D11`).
+  - An id nothing defines stays text.
+- **OV-D36** *(approved 2026-12-09)* Refines `OV-D27` and `OV-D13`: a detail row of an open question, a proposed
+  decision or a research topic that is still to do shows the item's id (a link to its definition, `OV-D11`) and its
+  text, and no longer the path and line number of the file that holds it. The link says where the item is, so the path
+  and line only used width, as the "Defined at" column of `OV-D13` did.
 
 ## Questions
 

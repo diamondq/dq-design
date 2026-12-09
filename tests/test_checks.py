@@ -598,6 +598,23 @@ class Checks(unittest.TestCase):
         out_root = out_page.split('<tr class="root">')[1].split("</tr>")[0]
         self.assertEqual(out_root.count('href="out.files/design/changes.md.html" target="_blank" rel="noopener"'), 3)
 
+    def test_ov_d35_ov_d36_detail_rows_render_inline_markdown_without_path_and_line(self):
+        """OV-D35, OV-D36: an expandable detail row shows inline Markdown as formatting (not literal asterisks or backticks),
+        keeps raw HTML as text, still links ids, and no longer shows the file path and line number."""
+        root = self.copy([(DES, "Which port does it use?",
+                           "Which *port* does it use, **really**, via `PX-D1` and <b>x</b>?")])
+        rc, _, _, _, err = run(root, "--markdown")
+        self.assertEqual(rc, 0, err)
+        with open(os.path.join(root, "..", "out.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        row = page.split('<tr class="detail" id="q_open-PX">')[1].split("</tr>")[0]
+        self.assertIn("Which <em>port</em> does it use, <strong>really</strong>", row)
+        self.assertIn("<code><a href=", row)  # an id in a code span still links
+        self.assertIn("&lt;b&gt;x&lt;/b&gt;", row)
+        self.assertNotIn("*", row)
+        self.assertNotIn(DES + ":", row)
+        self.assertNotIn('class="mute"', row)
+
     def test_links_to_other_files_open_in_a_new_tab(self):
         """OV-D8: every link to a file opens in a new tab; the in-page toggles are labels, not links (OV-D19)."""
         with open(os.path.join(self.base, "..", "status.html"), encoding="utf-8") as fh:
