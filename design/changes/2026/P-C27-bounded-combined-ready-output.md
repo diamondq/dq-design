@@ -1,9 +1,9 @@
 # P-C27 Bounded, truncation-safe combined `ready` output
 
-Summary: P-C27 Status: open Scope: project Desc: Bound the combined `ready` / `ready --ai` output on large repositories so it stays single-shot and low-token instead of blowing past agent tool output limits.
+Summary: P-C27 Status: accepted Scope: project Desc: Bound the combined `ready` / `ready --ai` output on large repositories so it stays single-shot and low-token instead of blowing past agent tool output limits.
 
 - *Created:* 2026-12-08
-- *Spawned:*
+- *Spawned:* `OV-D32`, `OV-D33`, `OV-D34`, `OV-I24`
 - *Outcome:*
 
 Raised by the user on 2026-12-08 after running `dq-design ready --ai` (added in `P-C25`) on `healthly` and asking "What's next?".

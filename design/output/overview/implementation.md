@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D31`, `MI-D7`, `TR-D13`.
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D34`, `MI-D7`, `TR-D13`.
 
 ## Seams
 
@@ -356,7 +356,7 @@ Summary: OV-I22 Status: done Blocked By: Desc: Render the combined default ready
 
 ### OV-I23 Clearer `--ai` guidance with waiting-action breakdown
 
-Summary: OV-I23 Status: blocked Blocked By: OV-D31 Desc: Update `build_ai_guidance()` so it stops suggesting `--next` when the top item is already named, breaks down waiting counts by action, and gives direct next-step instructions.
+Summary: OV-I23 Status: todo Blocked By: Desc: Update `build_ai_guidance()` so it stops suggesting `--next` when the top item is already named, breaks down waiting counts by action, and gives direct next-step instructions.
 
 - *Covers:* `OV-D31`
 - *Deliverables:*
@@ -365,6 +365,24 @@ Summary: OV-I23 Status: blocked Blocked By: OV-D31 Desc: Update `build_ai_guidan
   - Manual: `docs/conventions.md`
 - *Done when:*
   - `build_ai_guidance()` never suggests `dq-design ready --next` when `top_start` is already named, includes non-zero waiting action counts (`approve`, `answer`, `decide`, `review`, `close`), and directs the AI to answer from the current output unless drilling into a specific item or bucket; unit tests pass
+- *Depends on items:* `OV-I22`
+- *Evidence:*
+
+### OV-I24 Bounded combined ready output
+
+Summary: OV-I24 Status: todo Blocked By: Desc: Cap the combined `ready` text output with section-aware budgets, `N of M` and `... N more` indicators, a waiting-action breakdown, `--all`, and `total`/`shown`/`truncated` fields in JSON.
+
+- *Covers:* `OV-D32`, `OV-D33`, `OV-D34`
+- *Deliverables:*
+  - Code: `src/dq_design/model/ready.py`, `src/dq_design/output/ready.py`, `src/dq_design/cli.py`
+  - Unit tests: `tests/test_checks.py` (`ov_d32_*`, `ov_d33_*`, `ov_d34_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - combined text output uses the budgets of `OV-D32` (10 ready, 10 open changes, 3 blocked, 3 waiting), shows
+    `N of M` headers, `... N more (dq-design ready --<section>)` lines and the waiting-action breakdown; `--all` renders
+    everything and conflicts with `--limit`; `--limit <n>` applies a uniform cap with the same indicators; `--json` is
+    uncapped by default and each section carries `total`, `shown` and `truncated`; `CHANGELOG.md` notes the change to
+    plain `ready` output; and unit tests pass
 - *Depends on items:* `OV-I22`
 - *Evidence:*
 
@@ -399,3 +417,6 @@ Summary: OV-I23 Status: blocked Blocked By: OV-D31 Desc: Update `build_ai_guidan
 | `OV-D29` | `OV-I21` | `ov_d29_*` |
 | `OV-D30` | `OV-I22` | `ov_d30_*` |
 | `OV-D31` | `OV-I23` | `ov_d31_*` |
+| `OV-D32` | `OV-I24` | `ov_d32_*` |
+| `OV-D33` | `OV-I24` | `ov_d33_*` |
+| `OV-D34` | `OV-I24` | `ov_d34_*` |

@@ -165,7 +165,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
     `--json`, attach that guidance under the top-level key `"ai"` with shape
     `{"state": "<short-state>", "summary": "<1-2 sentence explanation>", "next_steps": ["<action>", ...]}` (keeping
     `"format": 1` per `OV-D2`). (`P-C25`)
-- **OV-D31** *(proposed)* Refines `OV-D30`'s `--ai` guidance (`build_ai_guidance()`):
+- **OV-D31** *(approved 2026-12-08)* Refines `OV-D30`'s `--ai` guidance (`build_ai_guidance()`):
   - Never suggest running `dq-design ready --next` when the top `ready to start` item is already named in the guidance
     (or when the ready list is already present in the output), so the guidance does not invite an unnecessary second
     query.
@@ -175,6 +175,28 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   - Phrase `next_steps` as direct, unambiguous instructions to answer the user from the current output (naming the top
     ready or in-progress item and any pending user actions), reserving follow-up commands (`--explain`, `--blocked`,
     `--waiting`, `--target`) for when the user asks to drill into a specific item or bucket.
+- **OV-D32** *(approved 2026-12-08)* Bounds the combined `ready` text output so it fits an agent's tool-output budget
+  (`P-C27`). Extends `OV-D30`:
+  - **Scope:** the cap applies to every combined `ready` text render (no mode flag, with or without `--ai`), not only
+    `--ai`. Explicit single-section modes (`--ready`, `--blocked`, `--waiting`, `--next`, `--order`, `--tracks`,
+    `--ids`, `--field`) stay unbounded unless `--limit` is passed.
+  - **Section-aware budgets:** `Ready` and `Open changes` show up to 10 rows each; `Blocked` and `Waiting` show up to 3
+    rows each plus a count summary. Section order is unchanged, but the header, the `--ai` guidance and the per-section
+    summaries come first so that a tool buffer which truncates from the top still keeps the actionable lines.
+  - **Overflow indicators:** a capped section header shows both counts (`Ready (10 of 61):`) and is followed by a
+    `... N more (dq-design ready --<section>)` line naming the command that lists the rest. The `Waiting` section also
+    carries the non-zero breakdown by action (for example `51 approve, 66 answer`), sharing the breakdown of `OV-D31`.
+- **OV-D33** *(approved 2026-12-08)* Unbounded and explicit-limit combined output (`P-C27`). Extends `OV-D32`:
+  - `--all` is the single documented way to render every item of every section in combined mode (`--limit 0` is not
+    accepted as an alias).
+  - An explicit `--limit <n>` in combined mode overrides the section budgets of `OV-D32` with a uniform cap of `n` per
+    section, and the same `N of M` and `... N more` indicators apply.
+  - `--all` combined with `--limit` is a usage error.
+- **OV-D34** *(approved 2026-12-08)* JSON for bounded combined output (`P-C27`). Extends `OV-D29` and `OV-D32`:
+  - `ready --json` is not capped by default: machine consumers get the full item lists, as before.
+  - Each section object carries `total`, `shown` and `truncated`, so a consumer can tell capped from full output; they
+    are `total == shown` and `false` unless `--limit` was passed.
+  - With an explicit `--limit <n>`, the section lists are sliced to `n` and `truncated` is set where items were omitted.
 
 ## Questions
 
