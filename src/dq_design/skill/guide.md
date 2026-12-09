@@ -22,6 +22,16 @@ For deeper reference on exact grammar and checks, load one of the bundled refere
 - **Only the user approves.** Write `*(approved YYYY-MM-DD)*` (today's date) only for a decision the user just made in this conversation; never promote a `*(proposed)*` decision on your own; never edit, delete, or reopen an approved decision (add a new decision that supersedes it). `check --strict` reports approval-guard violations, and **an agent must never set the approval-guard bypass environment variable** (`[approval] bypass_env`, default `DQ_DESIGN_ALLOW_APPROVED_EDIT`).
 - **When the user settles a question**, add a decision to the owning subsystem's `design.md` tagged `*(approved YYYY-MM-DD; settles XX-Qn)*`, and change the question's tag to `*(settled by XX-Dn)*`.
 
+## Taking on a change
+
+When the user asks you to implement, accept or work on a change (such as `P-C28`), follow these steps in order:
+
+1. **Accept the change.** Set its status to `accepted`.
+2. **Put every open question to the user, and wait.** Ask each one in the change's `## Questions to settle when accepted` section. Never answer one yourself and never start coding before the user has answered. Tag each answered question `*(settled by <id>)*` with the decision, item or question that settles it.
+3. **Record the decisions and items.** Write each decision the user made (the user approves it; see "Only the user approves") and each implementation item, and list them all in `Spawned:` (`check --strict` reports an `accepted` or `done` change that names nothing there).
+4. **Implement** the items (see "Implementing the design").
+5. **Mark the change `done` last,** once everything in `Spawned:` is finished, with an `Outcome:`. A `done` change's question tags must name an approved decision, a `done` item or a settled question.
+
 ## Implementing the design
 
 1. **Start from the subsystem's `implementation.md`** (its Reading list and Seams), not from the whole design.

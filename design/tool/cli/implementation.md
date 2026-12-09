@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-09)
+*Status:* done  (as of 2026-12-09)
 
 ## Reading list
 
@@ -205,7 +205,7 @@ Summary: TC-I13 Status: done Blocked By: Desc: Update SKILL.md with "what's next
 
 ### TC-I14 Stub triggers and Taking-on-a-change guide
 
-Summary: TC-I14 Status: todo Blocked By: Desc: Widen the stub's triggers to design ids, add the "Taking on a change" guide section, and regenerate this repository's stubs.
+Summary: TC-I14 Status: done Blocked By: Desc: Widen the stub's triggers to design ids, add the "Taking on a change" guide section, and regenerate this repository's stubs.
 
 - *Covers:* `TC-D18`
 - *Deliverables:*
@@ -217,7 +217,7 @@ Summary: TC-I14 Status: todo Blocked By: Desc: Widen the stub's triggers to desi
     work on, its body says to run `DQ_DESIGN skill` and read all of it first, the guide has a "Taking on a change"
     section, this repository's installed stubs are regenerated with the new version stamp, and unit tests pass
 - *Depends on items:* `TC-I13`
-- *Evidence:*
+- *Evidence:* the widened `description` and the "run `DQ_DESIGN skill` and read all of it first" line in `src/dq_design/skill/SKILL.md`; the "Taking on a change" section in `src/dq_design/skill/guide.md`; `skills/dq-design/SKILL.md`, `.agents/skills/dq-design/SKILL.md` and `.claude/skills/dq-design/SKILL.md` regenerated with `skill install-stub --force` (the version stamp stays `0.3.3`, the package version); `tests/test_checks.py` (`test_tc_d18_stub_triggers_on_design_ids_and_guide_has_taking_on_a_change`) passes
 
 ### TC-I15 UTF-8 for all text input and output
 

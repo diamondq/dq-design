@@ -2380,6 +2380,26 @@ class SkillTests(unittest.TestCase):
             stub = fh.read()
         self.assertIn("--reference migrate.md", stub)
 
+    def test_tc_d18_stub_triggers_on_design_ids_and_guide_has_taking_on_a_change(self):
+        from dq_design import skill as skill_mod
+        stub = skill_mod.load_stub("dq-design")
+        description = stub.split("---")[1]
+        for word in ("change", "decision", "question", "research", "implementation", "P-C28", "OV-D27",
+                     "implement, accept or work on"):
+            self.assertIn(word, " ".join(description.split()))
+        self.assertIn("run `DQ_DESIGN skill` and read all of it first", stub)
+        guide = skill_mod.load_guide()
+        self.assertIn("## Taking on a change", guide)
+        section = guide.split("## Taking on a change")[1].split("\n## ")[0]
+        for step in ("Accept the change", "open question", "wait", "Spawned:", "done", "last"):
+            self.assertIn(step, section)
+        # This repository's installed stubs carry the new text and the package's version stamp.
+        for rel in ((".agents", "skills"), ("skills",)):
+            with open(os.path.join(self.ROOT, *rel, "dq-design", "SKILL.md"), encoding="utf-8") as fh:
+                text = fh.read()
+            self.assertIn("implement, accept or work on one", " ".join(text.split()), rel)
+            self.assertEqual(skill_mod.parse_stub_version(text), skill_mod.parse_stub_version(stub), rel)
+
     def test_tc_d17_compact_skill_stub_triggers_and_static_cli_injection(self):
         # Bundled stub has "what's next" trigger phrases, quick read-only query hint, and no multi-step resolver.
         with open(os.path.join(self.ROOT, "src", "dq_design", "skill", "SKILL.md"), encoding="utf-8") as fh:

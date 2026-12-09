@@ -7,6 +7,12 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **Discovery stub triggers on design ids; "Taking on a change" guide** (`TC-D18`, `TC-I14`, `P-C29`). The
+  `dq-design` stub's `description` now also triggers on any mention of a change, decision, question, research or
+  implementation id and on a request to implement, accept or work on one, and its body says to run `DQ_DESIGN skill`
+  and read all of it first. The guide gains a "Taking on a change" section. Run `dq-design skill install-stub --force`
+  to refresh an installed stub. No finding kind or subject changed.
+
 - **Change question checks** (`CX-D15`, `CX-I9`, `P-C29`). `change-nothing-spawned` now also reports a `done` change
   that names nothing in `Spawned` (it covered only `accepted`). Three new finding kinds in `[checks] changes`, on by
   default: `change-questions-missing` (no `## Questions to settle when accepted` section),

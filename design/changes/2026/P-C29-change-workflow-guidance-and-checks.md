@@ -1,10 +1,10 @@
 # P-C29 Change workflow: skill triggering, guide text and settled-question checks
 
-Summary: P-C29 Status: accepted Scope: project Desc: Make an agent load the dq-design skill whenever a design item is mentioned, teach the guide how to take on a change, and add checks that a done change spawned something and that its questions are settled.
+Summary: P-C29 Status: done Scope: project Desc: Make an agent load the dq-design skill whenever a design item is mentioned, teach the guide how to take on a change, and add checks that a done change spawned something and that its questions are settled.
 
 - *Created:* 2026-12-09
 - *Spawned:* `MI-D19`, `CX-D15`, `TC-D18`, `MI-I9`, `CX-I9`, `TC-I14`
-- *Outcome:*
+- *Outcome:* Every change now has a questions section the model reads (`MI-D19`, `MI-I9`). `check --strict` reports a done change that spawned nothing and questions that are missing, untagged or tagged with the wrong id (`CX-D15`, `CX-I9`). The stub triggers on design ids and tells the agent to read the guide, which has a "Taking on a change" section (`TC-D18`, `TC-I14`).
 
 Raised by the user on 2026-12-09, after `P-C28` was implemented without asking its open questions and without recording decisions or implementation items. The cause was that the agent read only the skill stub and never ran `dq-design skill`, and that the guide says nothing about how to take on a change.
 

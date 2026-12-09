@@ -8,7 +8,9 @@ description: >-
   `dq-design.toml`, `design.md`, `implementation.md`, `design/changes/`,
   `STATUS.md`), recording a new change or decision, settling a question,
   implementing a tracked item, running `dq-design` checks, or migrating an existing
-  repository to `dq-design`.
+  repository to `dq-design`. Also use whenever a change, decision, question, research
+  or implementation id is mentioned (such as `P-C28` or `OV-D27`), and when asked to
+  implement, accept or work on one.
 ---
 
 <!-- dq-design-stub-version: 0.3.3 -->
@@ -33,7 +35,7 @@ Add `--json` for machine-readable output, or `--ready` / `--blocked` / `--waitin
 
 ## Load the version-matched guide before editing design docs
 
-When editing design docs or checking conventions, load the compact workflow guide (prepended with this repository's effective `dq-design.toml` settings):
+Before you implement, accept or work on any change, decision, question, research topic or item, or edit design docs, run `DQ_DESIGN skill` and read all of it first. Load the compact workflow guide (prepended with this repository's effective `dq-design.toml` settings):
 
 ```text
 DQ_DESIGN skill
