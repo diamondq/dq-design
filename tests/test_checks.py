@@ -2255,6 +2255,81 @@ class SkillTests(unittest.TestCase):
         with open(dest, "rb") as fh:
             self.assertEqual(fh.read(), written)
 
+    def _tc_d20_env(self, tools=()):
+        """An environment where only the named tools are found: an empty home, and a PATH folder holding fakes."""
+        tmp = tempfile.mkdtemp(prefix="dq-tools-")
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        home = os.path.join(tmp, "home")
+        bin_dir = os.path.join(tmp, "bin")
+        os.makedirs(home)
+        os.makedirs(bin_dir)
+        for tool in tools:
+            with open(os.path.join(bin_dir, tool + (".cmd" if os.name == "nt" else "")), "w") as fh:
+                fh.write("")
+            os.chmod(os.path.join(bin_dir, tool + (".cmd" if os.name == "nt" else "")), 0o755)
+        return dict(PKG_ENV, PATH=bin_dir, HOME=home, USERPROFILE=home)
+
+    def _tc_d20_install(self, env, *extra, command="install-stub"):
+        repo = tempfile.mkdtemp(prefix="dq-repo-")
+        self.addCleanup(shutil.rmtree, repo, ignore_errors=True)
+        args = ["skill", "install-stub"] if command == "install-stub" else ["init"]
+        r = sh(repo, PY, "-m", "dq_design", *args, "--root", repo, *extra, env=env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        stub = lambda d: os.path.isfile(os.path.join(repo, d, "skills", "dq-design", "SKILL.md"))
+        return r, stub(".claude"), stub(".agents")
+
+    def test_tc_d20_install_stub_installs_for_detected_tools(self):
+        # Claude Code on PATH: only .claude/skills.
+        r, claude, agents = self._tc_d20_install(self._tc_d20_env(["claude"]))
+        self.assertEqual((claude, agents), (True, False))
+        # OpenCode or Antigravity on PATH: only .agents/skills.
+        for tool in ("opencode", "antigravity"):
+            r, claude, agents = self._tc_d20_install(self._tc_d20_env([tool]))
+            self.assertEqual((claude, agents), (False, True), tool)
+        # A per-user folder counts as detected.
+        env = self._tc_d20_env()
+        os.makedirs(os.path.join(env["HOME"], ".claude"))
+        r, claude, agents = self._tc_d20_install(env)
+        self.assertEqual((claude, agents), (True, False))
+
+    def test_tc_d20_install_stub_with_nothing_found_installs_nothing_and_says_so(self):
+        r, claude, agents = self._tc_d20_install(self._tc_d20_env())
+        self.assertEqual((claude, agents), (False, False))
+        self.assertIn("--claude", r.stdout)
+        self.assertIn("--agents", r.stdout)
+
+    def test_tc_d20_flags_force_their_own_folder_only(self):
+        env = self._tc_d20_env()
+        self.assertEqual(self._tc_d20_install(env, "--claude")[1:], (True, False))
+        self.assertEqual(self._tc_d20_install(env, "--agents")[1:], (False, True))
+        self.assertEqual(self._tc_d20_install(env, "--claude", "--agents")[1:], (True, True))
+        # A flag skips detection for its own folder only: --agents does not stop Claude Code being detected.
+        self.assertEqual(self._tc_d20_install(self._tc_d20_env(["claude"]), "--agents")[1:], (True, True))
+
+    def test_tc_d20_target_ignores_detection(self):
+        env = self._tc_d20_env()
+        tmp = tempfile.mkdtemp(prefix="dq-target-")
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        r = sh(tmp, PY, "-m", "dq_design", "skill", "install-stub", "--root", tmp, "--target", os.path.join(tmp, "x"), env=env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(os.path.isfile(os.path.join(tmp, "x", "dq-design", "SKILL.md")))
+
+    def test_tc_d20_init_follows_the_same_rules(self):
+        r, claude, agents = self._tc_d20_install(self._tc_d20_env(["claude"]), command="init")
+        self.assertEqual((claude, agents), (True, False))
+        r, claude, agents = self._tc_d20_install(self._tc_d20_env(), "--agents", command="init")
+        self.assertEqual((claude, agents), (False, True))
+
+    def test_tc_d20_repo_claude_copy_matches_bundled_stub(self):
+        from dq_design import skill as skill_mod
+        for name in skill_mod.list_bundled_skills():
+            claude_path = os.path.join(self.ROOT, ".claude", "skills", name, "SKILL.md")
+            agents_path = os.path.join(self.ROOT, ".agents", "skills", name, "SKILL.md")
+            if not os.path.isfile(claude_path):
+                continue
+            with open(claude_path, "rb") as fh1, open(agents_path, "rb") as fh2:
+                self.assertEqual(fh1.read(), fh2.read(), ".claude/skills/%s out of sync" % name)
+
     def test_tc_d8_bundled_files_match_repo_sources(self):
         from dq_design import skill as skill_mod
         docs_mirrored = []
@@ -2574,7 +2649,8 @@ class SkillTests(unittest.TestCase):
         self.assertIn("dq-design skill install-stub --force", r.stderr)
 
         # Refreshing with install-stub --force clears the .agents/skills warning without self-warning.
-        r = sh(repo, PY, "-m", "dq_design", "skill", "install-stub", "--root", repo, "--force", env=PKG_ENV)
+        r = sh(repo, PY, "-m", "dq_design", "skill", "install-stub", "--root", repo, "--force",
+               "--target", os.path.join(repo, ".agents", "skills"), env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertNotIn("out of date", r.stderr)
         r = sh(repo, PY, "-m", "dq_design", "check", "--strict", "--root", repo, env=PKG_ENV)

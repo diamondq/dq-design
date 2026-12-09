@@ -16,7 +16,7 @@ python -m dq_design check --strict             # the findings; exit 1 on any the
 python -m dq_design build --markdown           # the HTML overview, and design/STATUS.md
 python -m dq_design baseline update            # rewrite the baseline (adding to it needs --allow-new)
 python -m dq_design skill                      # print the version-matched AI usage guide (with local config)
-python -m dq_design skill install-stub         # write all bundled SKILL.md stubs into .agents/skills/
+python -m dq_design skill install-stub         # write the bundled SKILL.md stubs for the agent tools found (--claude, --agents force)
 python -m dq_design --version                  # print the installed dq-design version and exit
 ```
 

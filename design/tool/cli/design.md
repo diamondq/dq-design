@@ -107,6 +107,18 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   redirected on Windows is UTF-8 and not the console code page. The tests decode the tool's output as UTF-8 and do not
   set `PYTHONIOENCODING` to make that work (`P-C31`).
 
+- **TC-D20** *(approved 2026-12-09)* Extends `TC-D8` and `TC-D12`: `skill install-stub` and `init` install the bundled
+  stubs into the skills folder of each agent tool that is installed, and add `--claude` and `--agents` flags to force
+  one. (1) `.claude/skills/` is installed when Claude Code is detected, and `.agents/skills/` when Antigravity or
+  OpenCode is detected. (2) A tool is detected when its command (`claude`, `antigravity`, `opencode`) is on `PATH` or
+  its per-user folder exists (such as `~/.claude`). (3) `--claude` forces the `.claude/skills/` install and `--agents`
+  forces the `.agents/skills/` install; each flag skips detection for its own folder only, and both together install
+  both. A folder with no flag still follows detection. (4) When nothing is detected and no flag is given, nothing is
+  installed and the tool says so, naming `--claude` and `--agents`; it exits 0. (5) The rules of `TC-D12` stay: no
+  overwrite without `--force`, the version marker is stamped, `DQ_DESIGN` is injected, and `--target` still names any
+  other folder. (6) `TC-D13` already checks `.claude/skills/`. A test keeps this repository's `.claude/skills/` copy in
+  sync with the bundled stub, as `TC-D12` does for `.agents/skills/` and `skills/` (`P-C30`).
+
 ## Questions
 
 - **TC-Q1** *(settled by TC-D10)* Should the query be one command (`ready` with `--blocked` and `--waiting`) or

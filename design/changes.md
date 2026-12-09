@@ -6,14 +6,13 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (4)
+### open (3)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C14](changes/2026/P-C14-cite-another-projects-items.md) | Cite another project's items | project | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
-| [P-C30](changes/2026/P-C30-install-stubs-for-claude.md) | Skill install-stub should support Claude Code's skills folder | TC | 2026-12-09 |  |  |
 
 ### deferred (1)
 
@@ -21,7 +20,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (24)
+### done (25)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -48,6 +47,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C27](changes/2026/P-C27-bounded-combined-ready-output.md) | Bounded, truncation-safe combined `ready` output | project | 2026-12-08 |  | `OV-D32`, `OV-D33`, `OV-D34`, `OV-I24` |
 | [P-C28](changes/2026/P-C28-tidy-overview-detail-rows.md) | Tidy the expandable detail rows in the overview | OV | 2026-12-09 |  | `OV-D35`, `OV-D36`, `OV-I25` |
 | [P-C29](changes/2026/P-C29-change-workflow-guidance-and-checks.md) | Change workflow: skill triggering, guide text and settled-question checks | project | 2026-12-09 |  | `MI-D19`, `CX-D15`, `TC-D18`, `MI-I9`, `CX-I9`, `TC-I14` |
+| [P-C30](changes/2026/P-C30-install-stubs-for-claude.md) | Skill install-stub should support Claude Code's skills folder | TC | 2026-12-09 |  | `TC-D20`, `TC-I16` |
 | [P-C31](changes/2026/P-C31-tests-fail-on-windows-output-encoding.md) | Nine tests fail on Windows because the tool's output is not UTF-8 | project | 2026-12-09 |  | `TC-D19`, `TC-I15` |
 
 ### rejected (2)

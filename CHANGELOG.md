@@ -7,6 +7,8 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **`skill install-stub` and `init` install for the agent tools found; `--claude` and `--agents`** (`TC-D20`, `TC-I16`, `P-C30`). Stubs go to `.claude/skills/` when Claude Code is found and `.agents/skills/` when Antigravity or OpenCode is found (command on `PATH` or per-user folder); `--claude` and `--agents` force a folder. With nothing found and no flag, nothing is installed (before, `install-stub` always wrote `.agents/skills/`; pass `--agents` or `--target` for that). `init` now installs the stubs the same way. No finding kind or subject changed.
+
 - **Discovery stub triggers on design ids; "Taking on a change" guide** (`TC-D18`, `TC-I14`, `P-C29`). The
   `dq-design` stub's `description` now also triggers on any mention of a change, decision, question, research or
   implementation id and on a request to implement, accept or work on one, and its body says to run `DQ_DESIGN skill`

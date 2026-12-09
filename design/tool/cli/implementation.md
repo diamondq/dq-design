@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D19`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D20`.
 
 ## Seams
 
@@ -234,6 +234,20 @@ Summary: TC-I15 Status: done Blocked By: Desc: Make `main()` write UTF-8 to stdo
 - *Depends on items:* `TC-I2`
 - *Evidence:* `src/dq_design/cli.py` (`_use_utf8_output`, called first in `main`); `tests/test_checks.py` (`test_tc_d19_output_is_utf8_whatever_the_console_code_page`); `pytest -n auto` passes (96 passed), including the nine tests named in `P-C31`
 
+### TC-I16 Install stubs for the agent tools that are installed
+
+Summary: TC-I16 Status: done Blocked By: Desc: Detect Claude Code, Antigravity and OpenCode, install the stubs into `.claude/skills/` and `.agents/skills/` accordingly, add `--claude` and `--agents`, and keep this repository's `.claude/skills/` copy in sync.
+
+- *Covers:* `TC-D20`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/__init__.py`, `src/dq_design/cli.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d20_*`)
+  - Manual: `none: README.md`
+- *Done when:*
+  - detection (command on `PATH` or per-user folder) picks the folders, `--claude` and `--agents` force their own folder, nothing detected installs nothing and prints a message naming both flags, `init` follows the same rules, `--target` still works, a test keeps `.claude/skills/` in sync with the bundled stub, and unit tests pass
+- *Depends on items:* `TC-I8`, `TC-I9`
+- *Evidence:* `src/dq_design/skill/__init__.py` (`tool_targets`), `src/dq_design/cli.py` (`_tool_targets`, `add_tool_flags`, `init_project`); `tests/test_checks.py` (`test_tc_d20_*`) passes (104 passed)
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -257,3 +271,4 @@ Summary: TC-I15 Status: done Blocked By: Desc: Make `main()` write UTF-8 to stdo
 | `TC-D17` | `TC-I13` | `tc_d17_*` |
 | `TC-D18` | `TC-I14` | `tc_d18_*` |
 | `TC-D19` | `TC-I15` | `tc_d19_*` |
+| `TC-D20` | `TC-I16` | `tc_d20_*` |
