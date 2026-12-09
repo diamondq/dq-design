@@ -8,3 +8,7 @@ Summary: P-C9 Status: done Scope: TC Desc: The starter tree that init writes inc
   new user can rewrite or delete it without a finding.
 
 Left over from `P-C3`, for later if wanted. Taken on by the user on 2026-12-06.
+
+## Questions to settle when accepted
+
+None.

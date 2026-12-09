@@ -7,3 +7,7 @@ Summary: P-C2 Status: accepted Scope: PX Desc: An operator can see at once on wh
 - *Outcome:*
 
 The service starts silently, so nobody knows where to connect.
+
+## Questions to settle when accepted
+
+None.

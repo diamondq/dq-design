@@ -159,3 +159,7 @@ Closest to dq-design's checks that code and tests cite existing decisions, and i
   frontmatter in git, validating broken links, cycles, and orphans and computing semantic diffs across branches.
 - **ReqView**: Desktop/web requirements management tool that stores structured requirements, risks, and test cases as
   git-friendly text files with traceability matrices and cross-project linking.
+
+## Questions to settle when accepted
+
+None.

@@ -24,3 +24,7 @@ kind letter, number), and `healthly-P-C3` for a change. To decide when this is t
   and need a switch (`TR-D5`);
 - how it fits the source scan (comments and test names in code) and the `Spawned:` and `Blocked By` fields (can an
   item wait on another project's question?).
+
+## Questions to settle when accepted
+
+None.

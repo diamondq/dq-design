@@ -51,3 +51,7 @@ tool.
   also be normalised to LF, and `.gitattributes` (`design/**/*.md text eol=lf`) should be added during migration.
 - **Historical approval dates:** Migrated decisions keep their original dates (`*(approved YYYY-MM-DD)*`); the resulting
   `notice[newly-approved]` lines on the first commit are expected and do not fail `--strict`.
+
+## Questions to settle when accepted
+
+None.

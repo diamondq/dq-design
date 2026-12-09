@@ -9,3 +9,7 @@ Summary: P-C8 Status: rejected Scope: OV Desc: The diagram's heat map also shows
   are scoped to the whole project, so showing them per box in the diagram would tell nothing.
 
 Left over from `P-C3`, for later if wanted.
+
+## Questions to settle when accepted
+
+None.

@@ -139,7 +139,7 @@ Summary: CX-I8 Status: done Blocked By: Desc: Ignore covers blocks and stub mark
 
 ### CX-I9 Change question checks
 
-Summary: CX-I9 Status: blocked Blocked By: MI-I9 Desc: Widen change-nothing-spawned to done changes and add change-questions-missing, change-question-untagged and change-question-ref.
+Summary: CX-I9 Status: todo Blocked By: Desc: Widen change-nothing-spawned to done changes and add change-questions-missing, change-question-untagged and change-question-ref.
 
 - *Covers:* `CX-D15`
 - *Deliverables:*

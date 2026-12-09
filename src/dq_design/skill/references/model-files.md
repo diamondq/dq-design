@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, CX-I5, CX-I8 -->
+<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8 -->
 # The files the model is read from
 
 dq-design reads a tree of Markdown files into one in-memory model and checks that model. This page is the file-by-file
@@ -293,6 +293,21 @@ Free text: the request, its background, the discussion.
 
 The links live on the change; no other item needs a field for it. A change may name an item that was superseded or
 closed since: it is a record.
+
+### The questions section
+
+Every change has a `## Questions to settle when accepted` section, whatever its status, ending at the next `##` heading.
+A change with no questions says `None.` in it. The questions are a plain numbered list (`1.`, `2.`, ...; a question may
+wrap onto following lines), not separate `-Q` items, because a change can come from an outside source and its questions
+cannot be required to exist as items. A question may start, right after its number, with a tag:
+
+```
+1. *(settled by `PC-D9`)* Which formats does it read?
+2. *(settled by `PC-D9`, `PC-I4`)* Where does it write?
+```
+
+The tag names one or several ids (any kind, in backticks or not). The model reads each question's number, text, whether
+it has a tag, and the ids in the tag.
 
 ### The statuses
 

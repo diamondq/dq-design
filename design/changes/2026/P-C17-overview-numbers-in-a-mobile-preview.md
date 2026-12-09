@@ -35,3 +35,7 @@ pages (they work only when the whole `design/` folder is served together) and pu
 Taken on by the user on 2026-12-06. They chose detail rows that open with CSS alone, a refresh by script (so a viewer
 that runs no scripts never refreshes), one-letter headers on a narrow window without scripts, and separate deferred
 pages whose links show as plain text when the page runs no scripts.
+
+## Questions to settle when accepted
+
+None.

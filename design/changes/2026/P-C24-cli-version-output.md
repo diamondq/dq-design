@@ -15,3 +15,7 @@ Raised from the `mobiley` migration on 2026-12-08. An older global `dq-design` (
 - `dq-design --show-config` begins with a `# dq-design <version>` comment header.
 - Consider also showing the version in the `dq-design skill` output header so an agent can immediately see which
   release it is talking to.
+
+## Questions to settle when accepted
+
+None.

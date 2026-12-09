@@ -10,3 +10,7 @@ Summary: P-C3 Status: done Scope: project Desc: Ideas and requests are recorded 
 Phase C of the original plan, discussed with the user on 2026-12-06. A change sits above the four other kinds: the
 questions, decisions, research and implementation items stay what they are, and the change names the ones it led to.
 Released in 0.3.0 (`TR-I5`). Tracker tickets are a later change (`P-C6`).
+
+## Questions to settle when accepted
+
+None.

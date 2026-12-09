@@ -9,3 +9,7 @@ Summary: P-C4 Status: done Scope: MI Desc: A project's docs/ stays free for its 
 
 Raised by the user on 2026-12-06: many projects already keep their documentation in `docs/`. Released in
 0.3.0 (`TR-I5`), where healthly added `docs = "docs"` to its settings.
+
+## Questions to settle when accepted
+
+None.

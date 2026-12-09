@@ -55,3 +55,7 @@ text. The same pass corrects those headings.
   a topic that is not `done` needs no path or file.
 - The one-item naming rule is a general decision (`MI-D13`), which `P-C21` will cite or extend when it is implemented;
   C22's own record stays a change file named `C22.md`.
+
+## Questions to settle when accepted
+
+None.

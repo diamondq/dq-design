@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-09)
+*Status:* done  (as of 2026-12-09)
 
 ## Reading list
 
@@ -135,11 +135,11 @@ Summary: MI-I8 Status: done Blocked By: Desc: Compute readiness, two-stage refin
 
 ### MI-I9 Questions section in every change
 
-Summary: MI-I9 Status: todo Blocked By: Desc: Document the required questions section and the settled-by tag, and give every existing change the section.
+Summary: MI-I9 Status: done Blocked By: Desc: Document the required questions section and the settled-by tag, and give every existing change the section.
 
 - *Covers:* `MI-D19`
 - *Deliverables:*
-  - Code: `src/dq_design/model/docs.py`, `src/dq_design/init` example change
+  - Code: `src/dq_design/model/docs.py` (`change_questions`), `src/dq_design/cli.py` (`INIT_CHANGE`)
   - Unit tests: `tests/test_checks.py` (`mi_d19_*`)
   - Manual: `docs/conventions.md`, `docs/model-files.md`
 - *Done when:*
@@ -147,7 +147,10 @@ Summary: MI-I9 Status: todo Blocked By: Desc: Document the required questions se
     `docs/model-files.md` describe the section and the tag, the example change from `init` has the section, and every
     change file in this repository has it (`None.` where there are no questions)
 - *Depends on items:* `MI-I6`
-- *Evidence:*
+- *Evidence:* `change_questions` in `src/dq_design/model/docs.py` and `INIT_CHANGE` in `src/dq_design/cli.py`;
+  `docs/conventions.md`, `docs/model-files.md` and their copies under `src/dq_design/skill/references/` updated; the 27
+  change files that lacked the section (24 in `design/changes/`, 3 in `examples/minimal/`) now have it;
+  `tests/test_checks.py` (`ChangeQuestionTests`, `test_mi_d19_*`) passes.
 
 ## Coverage
 

@@ -2082,6 +2082,36 @@ class ExampleTests(unittest.TestCase):
         self.assertEqual(data["layers"][1]["own_changes"]["c_done"], 0)
 
 
+class ChangeQuestionTests(unittest.TestCase):
+    """MI-D19: the model reads a change's 'Questions to settle when accepted' section."""
+
+    def parse(self, body):
+        from dq_design.grammar import Grammar
+        from dq_design.model.docs import parse_change
+        tmp = tempfile.mkdtemp(prefix="dq-mi19-")
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        path = os.path.join(tmp, "design", "changes", "2026", "P-C1-x.md")
+        os.makedirs(os.path.dirname(path))
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("# P-C1 X\n\nSummary: P-C1 Status: open Scope: project Desc: x.\n\n- *Created:* 2026-12-01\n"
+                     "- *Spawned:*\n- *Outcome:*\n\n" + body)
+        return parse_change(path, Grammar(config.default_config(), tmp))
+
+    def test_mi_d19_no_section_is_none_and_none_text_is_an_empty_list(self):
+        self.assertIsNone(self.parse("Free text.\n")["questions"])
+        self.assertEqual(self.parse("## Questions to settle when accepted\n\nNone.\n")["questions"], [])
+
+    def test_mi_d19_numbered_questions_tags_wrapping_and_section_end(self):
+        qs = self.parse("## Questions to settle when accepted\n\n"
+                        "1. *(settled by `CX-D1`, `CX-I2`)* Which\n   wrapped question?\n"
+                        "2. Untagged question?\n"
+                        "3. *(settled by P-C4)* Another change?\n\n"
+                        "## Later\n\n4. Not a question of the section.\n")["questions"]
+        self.assertEqual([(q["n"], q["tagged"], q["settled"]) for q in qs],
+                         [(1, True, ["CX-D1", "CX-I2"]), (2, False, []), (3, True, ["P-C4"])])
+        self.assertEqual(qs[0]["text"], "Which wrapped question?")
+
+
 class SkillTests(unittest.TestCase):
     ROOT = os.path.dirname(HERE)
 

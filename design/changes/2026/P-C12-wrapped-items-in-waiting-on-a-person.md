@@ -11,3 +11,7 @@ Summary: P-C12 Status: done Scope: OV Desc: The overview's lists of open questio
 Found while doing `P-C5`: a bullet wrapped at 120 columns, as this repository writes them, is cut at the end of its
 first line in `STATUS.md` ("Should the Python adapter"), which can read as a different question. Taken on by the user
 on 2026-12-06, with the deferred entries included.
+
+## Questions to settle when accepted
+
+None.

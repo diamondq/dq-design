@@ -9,3 +9,7 @@ Summary: P-C5 Status: done Scope: project Desc: dq-design's own plan, decisions 
 
 Raised by the user on 2026-12-06 ("eat our own dog food"): the cheapest test of whether the tool suits a project that is
 not healthly, a small Python package with no layers of its own.
+
+## Questions to settle when accepted
+
+None.

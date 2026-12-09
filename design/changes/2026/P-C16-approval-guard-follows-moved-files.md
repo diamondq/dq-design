@@ -23,3 +23,7 @@ What is wanted: the guard uses git's rename detection (for example `git diff HEA
 configured design folder's old location, and compares a moved file with its HEAD copy under the old path. A moved file
 with unchanged decisions then gives no finding, and an edited approved decision still does. Moving the whole design
 folder (the `[project] docs` setting changes in the same commit) is the case to test first.
+
+## Questions to settle when accepted
+
+None.

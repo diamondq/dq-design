@@ -10,3 +10,7 @@ Summary: P-C1 Status: done Scope: project Desc: healthly's design scripts become
 
 Phase A of the original plan (`design/history/TODO.md`). The tooling had grown inside healthly's `docs/` folder; other
 projects wanted the same design mechanism, in any language.
+
+## Questions to settle when accepted
+
+None.

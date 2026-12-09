@@ -68,6 +68,10 @@ A change records an idea or a request for later; it is open until someone takes 
 Spawned names the questions, decisions and items it led to. Its Scope is the project, a layer letter or a subsystem
 prefix. The file sits in the folder of the year it was created; one imported from a tracker sits under that tracker's
 folder and names it in a Source line.
+
+## Questions to settle when accepted
+
+None.
 """
 
 COMMANDS = {

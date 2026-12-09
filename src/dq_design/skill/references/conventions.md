@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -317,6 +317,11 @@ Free text: the request, its background, the discussion.
   part of it (any kind, other changes too). An `open` change may already name existing items in `Spawned` before it is
   accepted. The links live on the change, so no other item needs a field for it. A change file may name an item that was
   superseded or closed since: it is a record.
+- **Questions to settle when accepted**: every change has a `## Questions to settle when accepted` section, whatever
+  its status; a change with no questions says `None.` there. The questions are a plain numbered list, not separate `-Q`
+  items, because a change can come from an outside source. A question may start, after its number, with a
+  `*(settled by <id>)*` tag naming one or several decisions, items or questions that answer it (the ids may be in
+  backticks), as in `1. *(settled by PC-D9)* Which formats?`.
 
 Findings (the group `[checks] changes`, on by default): `change-summary` (no heading, not one Summary line, not directly
 under the heading, or naming another id), `change-scope` (the scope is not the project, a layer or a subsystem),

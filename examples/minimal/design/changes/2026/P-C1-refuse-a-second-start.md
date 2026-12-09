@@ -7,3 +7,7 @@ Summary: P-C1 Status: done Scope: PX Desc: Starting the service while it runs do
 - *Outcome:* A second start is refused (`PX-D2`, built by `PX-I1`).
 
 Raised after two copies of the service fought over the same files.
+
+## Questions to settle when accepted
+
+None.

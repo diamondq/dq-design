@@ -245,7 +245,7 @@ def parse_change(path, grammar):
     """One change file: {id, title, file, line, n_summary, summary_first, summary_id, unreadable (Summary lines that do
     not parse), status (the default word of its role, or None), detail (the tag text after the word), scope, desc,
     created (the Created: text), source (the Source: text), rel (the path under the changes folder), spawned (ids),
-    outcome}. The id is the one in the '# P-C12 Title' heading; None when there is no such heading."""
+    outcome, questions (see change_questions)}. The id is the one in the '# P-C12 Title' heading; None when there is no such heading."""
     lines = read_text_lines(path, errors="replace")
     out = {"id": None, "title": "", "file": grammar.rel(path), "line": 1,
            "n_summary": 0, "summary_first": False, "summary_id": None, "unreadable": [], "status": None,
@@ -275,6 +275,48 @@ def parse_change(path, grammar):
     spawned = f.get("spawned", "")
     out["spawned"] = list(OrderedDict.fromkeys(grammar.expand(spawned) + grammar.change_re.findall(spawned)))
     out["outcome"] = f.get("outcome", "").strip()
+    out["questions"] = change_questions(body, grammar)
+    return out
+
+
+QUESTIONS_HEAD_RE = re.compile(r"^##\s+Questions to settle when accepted\s*$", re.IGNORECASE)
+QUESTION_RE = re.compile(r"^\s{0,3}(\d+)[.)]\s+(.*)$")
+QUESTION_TAG_RE = re.compile(r"^\*\(settled by ([^)]*)\)\*\s*")
+
+
+def change_questions(body, grammar):
+    """The questions of a change (MI-D19): None when the file has no '## Questions to settle when accepted' section,
+    else the list of its numbered questions, each {n, line (1-based within the body), text (the question without its
+    tag), tagged (a settled-by tag is present), settled (the ids in the tag)}. A section that says 'None.' (or holds no
+    numbered list) has no questions. The section ends at the next '## ' heading."""
+    start = next((i for i, l in enumerate(body) if QUESTIONS_HEAD_RE.match(l)), None)
+    if start is None:
+        return None
+    questions, fence = [], None
+    for i in range(start + 1, len(body)):
+        line = body[i]
+        m = re.match(r"^\s*(`{3,}|~{3,})", line)
+        if m:
+            fence = None if fence == m.group(1)[0] else (fence or m.group(1)[0])
+            continue
+        if fence:
+            continue
+        if line.startswith("## "):
+            break
+        q = QUESTION_RE.match(line)
+        if q:
+            questions.append({"n": int(q.group(1)), "line": i + 1, "parts": [q.group(2)]})
+        elif questions and line.strip():
+            questions[-1]["parts"].append(line.strip())
+    out = []
+    for q in questions:
+        text = " ".join(q.pop("parts")).strip()
+        t = QUESTION_TAG_RE.match(text)
+        ids = []
+        if t:
+            ids = list(OrderedDict.fromkeys(grammar.expand(t.group(1)) + grammar.change_re.findall(t.group(1))))
+            text = text[t.end():]
+        out.append({"n": q["n"], "line": q["line"], "text": text, "tagged": bool(t), "settled": ids})
     return out
 
 

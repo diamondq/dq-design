@@ -7,6 +7,11 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **Questions section in every change** (`MI-D19`, `P-C29`). A change file now has a
+  `## Questions to settle when accepted` section (`None.` when it has no questions), and a question may start with a
+  `*(settled by <id>)*` tag. The model reads both; the example change written by `init` has the section. No finding
+  kind or subject changed yet (the checks come with `CX-D15`).
+
 - **Tidier detail rows in the HTML overview** (`OV-D35`, `OV-D36`, `P-C28`). The expandable detail rows render inline Markdown (emphasis,
   code spans) instead of showing literal asterisks, and the open question, proposed decision and research rows no
   longer show the file path and line number (the id is a link). No finding kind or subject changed.

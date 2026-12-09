@@ -8,3 +8,7 @@ Summary: P-C2 Status: done Scope: project Desc: Nothing healthly-specific is lef
   conventions documented in `docs/`, and the commands `build`, `check`, `baseline update`, `init`. healthly is on it.
 
 Phase B of the original plan (`design/history/TODO.md`), eleven steps, each checked by the golden run.
+
+## Questions to settle when accepted
+
+None.

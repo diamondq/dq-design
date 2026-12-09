@@ -159,3 +159,7 @@ What the reading did not establish: whether each tool truly enforces (rather tha
 text of the open-core products; and the figures for the vendors that publish no price. Where sources disagreed, the vendor
 page was preferred; for Traycer the P-C18 item (`MI-R22`) is the record, because the sources there disagree on whether the
 desktop app became open source. The prices above were read in December 2026 and will drift.
+
+## Questions to settle when accepted
+
+None.

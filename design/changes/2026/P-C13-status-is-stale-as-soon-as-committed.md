@@ -14,3 +14,7 @@ on a tree that nobody touched since. A second commit that only regenerates `STAT
 also changes docs, the cycle repeats. Ways out: leave git-derived columns out of the comparison, leave them out of the
 Markdown file, or treat files staged for commit as committed on the day of the run. Taken on by the user on
 2026-12-06, who chose to leave the columns out of the Markdown file.
+
+## Questions to settle when accepted
+
+None.

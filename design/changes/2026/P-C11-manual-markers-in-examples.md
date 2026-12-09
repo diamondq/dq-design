@@ -15,3 +15,7 @@ the source scan skip it (`CS-D1`). For now the real block sits at the top of the
 The stub marker has the same trouble, worse: the page quotes the default marker to document it, and any occurrence
 anywhere in the file makes the page a stub, so every done item naming the page was a `manual-stub` finding. For now this
 repository's `dq-design.toml` sets a different `[manual] stub_marker`.
+
+## Questions to settle when accepted
+
+None.

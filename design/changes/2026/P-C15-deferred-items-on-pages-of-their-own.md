@@ -27,3 +27,7 @@ Answered by the user on 2026-12-06:
   section first, for the deferred changes scoped to the project, which belong to no layer.
 - An entry that names what reopens it ("deferred until MI-Q1") shows it, with the id linked and that item's current
   status, on the page and in the subsystem's expandable list.
+
+## Questions to settle when accepted
+
+None.

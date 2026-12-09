@@ -283,3 +283,7 @@ readiness finding (`CX-`), and an item for the waiting view (`CX-` or `OV-`). Th
    the split.
 5. **Does `--json` reuse the overview's key set?** Reusing `OV-D2` keeps one shape for agents and avoids a `format` bump;
    a separate shape can carry `reason`, `wave` and `score` without changing the overview's contract.
+
+## Questions to settle when accepted
+
+None.

@@ -93,3 +93,7 @@ read as design docs (`MI-D12`); a project that moves its docs folder moves it to
 - The index is one page, with no pagination by year (`OV-D24`). A project with thousands of changes reads the JSON,
   which already carries all of them; splitting the page by year is a later rendering choice, not something this change
   needs.
+
+## Questions to settle when accepted
+
+None.

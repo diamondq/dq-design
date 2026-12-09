@@ -9,3 +9,7 @@ Summary: P-C7 Status: rejected Scope: OV Desc: An open change that nobody has lo
   out of it. Open changes are still counted (and yellow) in the "C open" column.
 
 Left over from `P-C3`, for later if wanted.
+
+## Questions to settle when accepted
+
+None.
