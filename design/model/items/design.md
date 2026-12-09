@@ -105,6 +105,12 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
     on sibling local worktrees without merging state (`MI-D1`), and `--since <ref|date>` reports readiness and status
     changes since that git ref or date.
 
+- **MI-D19** *(approved 2026-12-09)* Extends `MI-D15`: every change file has a `## Questions to settle when accepted`
+  section, whatever its status; a change with no questions says `None.` there. The questions are a plain numbered list,
+  not separate `-Q` items, because a change can come from an outside source. A question may start with a
+  `*(settled by <id>)*` tag (after the list number) naming one or several decisions, items or questions that answer it
+  (`P-C29`).
+
 ## Questions
 
 - **MI-Q1** *(deferred)* When tracker tickets are imported, is every ticket imported, or only labelled ones? Most

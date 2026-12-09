@@ -2,11 +2,11 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-08)
+*Status:* in progress  (as of 2026-12-09)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D17`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D18`.
 
 ## Seams
 
@@ -203,6 +203,22 @@ Summary: TC-I13 Status: done Blocked By: Desc: Update SKILL.md with "what's next
 - *Depends on items:* `TC-I4`, `TC-I12`
 - *Evidence:* `src/dq_design/skill/SKILL.md`, `src/dq_design/skill/__init__.py` (`detect_cli_command`, `render_stub`, `install_stub`), `src/dq_design/cli.py`, `skills/dq-design/SKILL.md`, `.agents/skills/dq-design/SKILL.md`; `tests/test_checks.py` (`test_tc_d17_compact_skill_stub_triggers_and_static_cli_injection`) passes
 
+### TC-I14 Stub triggers and Taking-on-a-change guide
+
+Summary: TC-I14 Status: todo Blocked By: Desc: Widen the stub's triggers to design ids, add the "Taking on a change" guide section, and regenerate this repository's stubs.
+
+- *Covers:* `TC-D18`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/SKILL.md`, `src/dq_design/skill/guide.md`, `src/dq_design/skill/__init__.py`, `skills/dq-design/SKILL.md`, `.agents/skills/dq-design/SKILL.md`, `.claude/skills/dq-design/SKILL.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d18_*`)
+  - Manual: `none: README.md`
+- *Done when:*
+  - the stub description names change, decision, question, research and item ids and the verbs implement, accept and
+    work on, its body says to run `DQ_DESIGN skill` and read all of it first, the guide has a "Taking on a change"
+    section, this repository's installed stubs are regenerated with the new version stamp, and unit tests pass
+- *Depends on items:* `TC-I13`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -224,3 +240,4 @@ Summary: TC-I13 Status: done Blocked By: Desc: Update SKILL.md with "what's next
 | `TC-D15` | `TC-I11` | `tc_d15_*` |
 | `TC-D16` | `TC-I12` | `tc_d16_*` |
 | `TC-D17` | `TC-I13` | `tc_d17_*` |
+| `TC-D18` | `TC-I14` | `tc_d18_*` |

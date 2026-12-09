@@ -93,6 +93,14 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   brief "Quick read-only queries" section pointing directly to `ready --ai`, reserving `dq-design skill` for editing
   design docs or loading conventions (`P-C25`).
 
+- **TC-D18** *(approved 2026-12-09)* Extends `TC-D8` and `TC-D17`: the discovery stub's `description` triggers on any
+  mention of a change, decision, question, research or implementation id (such as `P-C28` or `OV-D27`) and on a request
+  to implement, accept or work on one, and its body says to run `DQ_DESIGN skill` and read all of it first. The skill
+  guide gains a "Taking on a change" section: accept the change, put every open question to the user and wait (never
+  answer them or start coding first), record the decisions and items and list them in `Spawned:`, implement, mark the
+  change `done` last. This repository's installed stubs are regenerated with `skill install-stub --force`
+  (`P-C29`).
+
 ## Questions
 
 - **TC-Q1** *(settled by TC-D10)* Should the query be one command (`ready` with `--blocked` and `--waiting`) or

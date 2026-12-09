@@ -2,12 +2,12 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-08)
+*Status:* in progress  (as of 2026-12-09)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D14`, `MC-D3`, `MI-D6`, `MI-D7`,
-`MI-D9`, `MI-D10`, `MI-D15`, `MI-D16`.
+The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D15`, `MC-D3`, `MI-D6`, `MI-D7`,
+`MI-D9`, `MI-D10`, `MI-D15`, `MI-D16`, `MI-D19`.
 
 ## Seams
 
@@ -137,6 +137,22 @@ Summary: CX-I8 Status: done Blocked By: Desc: Ignore covers blocks and stub mark
 - *Depends on items:* `CX-I2`
 - *Evidence:* `_strip_markdown_code` and `manual_checks` in `src/dq_design/checks/source.py` and `src/dq_design/checks/cross.py`; temporary `[manual] stub_marker` override removed from `dq-design.toml`; `docs/conventions.md`, `docs/model-files.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/model-files.md`, and `CHANGELOG.md` updated; `tests/test_checks.py` (`test_cx_d14_manual_markers_in_code_fences_and_inline_spans_are_ignored`, `test_cx_d14_manual_covers_skips_non_project_prefixes`) passes
 
+### CX-I9 Change question checks
+
+Summary: CX-I9 Status: blocked Blocked By: MI-I9 Desc: Widen change-nothing-spawned to done changes and add change-questions-missing, change-question-untagged and change-question-ref.
+
+- *Covers:* `CX-D15`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py`, `src/dq_design/config.py`
+  - Unit tests: `tests/test_checks.py` (`cx_d15_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - each new kind and the widened kind has a case that fires and a quiet case, the status rules of `CX-D15` hold for
+    `open`, `accepted` and `done` changes, the switch turns them off, `CHANGELOG.md` notes the kinds, and this
+    repository checks clean without baselining
+- *Depends on items:* `CX-I3`, `MI-I9`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -155,3 +171,4 @@ Summary: CX-I8 Status: done Blocked By: Desc: Ignore covers blocks and stub mark
 | `CX-D12` | `CX-I6` | `cx_d12_*` |
 | `CX-D13` | `CX-I7` | `cx_d13_*` |
 | `CX-D14` | `CX-I8` | `cx_d14_*` |
+| `CX-D15` | `CX-I9` | `cx_d15_*` |

@@ -6,15 +6,20 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (5)
+### open (4)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C14](changes/2026/P-C14-cite-another-projects-items.md) | Cite another project's items | project | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
-| [P-C29](changes/2026/P-C29-change-workflow-guidance-and-checks.md) | Change workflow: skill triggering, guide text and settled-question checks | project | 2026-12-09 |  |  |
 | [P-C30](changes/2026/P-C30-install-stubs-for-claude.md) | Skill install-stub should support Claude Code's skills folder | TC | 2026-12-09 |  |  |
+
+### accepted (1)
+
+| Change | Title | Scope | Created | Source | Spawned |
+|---|---|---|---|---|---|
+| [P-C29](changes/2026/P-C29-change-workflow-guidance-and-checks.md) | Change workflow: skill triggering, guide text and settled-question checks | project | 2026-12-09 |  | `MI-D19`, `CX-D15`, `TC-D18`, `MI-I9`, `CX-I9`, `TC-I14` |
 
 ### deferred (1)
 

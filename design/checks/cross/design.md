@@ -67,6 +67,15 @@ what each one means are in `docs/conventions.md`.
   project is skipped (matching `dangling-ref` and `CS-D1`), so another project's ids are not reported as
   `manual-covers-unknown` (`P-C11`).
 
+- **CX-D15** *(approved 2026-12-09)* Extends `CX-D5` and `MI-D19`, with new finding kinds in `[checks] changes` (each
+  with a `config.py` entry, a test and a `CHANGELOG.md` note, `CX-D1`, `TR-D5`): `change-nothing-spawned` also covers
+  a `done` change; `change-questions-missing` reports a change with no `## Questions to settle when accepted` section;
+  `change-question-untagged` reports an untagged question in an `accepted` or `done` change (`open`, `deferred` and
+  `rejected` changes need no tag); `change-question-ref` reports a tag id that does not exist or whose status is not
+  allowed. An `accepted` change allows a decision (proposed or approved), an item in any state, or a question in any
+  state; a `done` change allows an approved decision, a `done` item, or a settled question. A tag that is present is
+  checked in every status, and a dropped item or superseded decision is always rejected (`P-C29`).
+
 ## Questions
 
 - **CX-Q1** *(settled by CX-D11)* Is "ready to refine" only a stage in the `ready` query, a `check` finding

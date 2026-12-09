@@ -1,9 +1,9 @@
 # P-C29 Change workflow: skill triggering, guide text and settled-question checks
 
-Summary: P-C29 Status: open Scope: project Desc: Make an agent load the dq-design skill whenever a design item is mentioned, teach the guide how to take on a change, and add checks that a done change spawned something and that its questions are settled.
+Summary: P-C29 Status: accepted Scope: project Desc: Make an agent load the dq-design skill whenever a design item is mentioned, teach the guide how to take on a change, and add checks that a done change spawned something and that its questions are settled.
 
 - *Created:* 2026-12-09
-- *Spawned:*
+- *Spawned:* `MI-D19`, `CX-D15`, `TC-D18`, `MI-I9`, `CX-I9`, `TC-I14`
 - *Outcome:*
 
 Raised by the user on 2026-12-09, after `P-C28` was implemented without asking its open questions and without recording decisions or implementation items. The cause was that the agent read only the skill stub and never ran `dq-design skill`, and that the guide says nothing about how to take on a change.
@@ -28,7 +28,7 @@ Raised by the user on 2026-12-09, after `P-C28` was implemented without asking i
 
 ## Questions to settle when accepted
 
-1. How should a tag name an id that belongs to another status than the ones listed (for example a dropped item or a superseded decision)? Reject it, or accept it for `accepted` and reject it for `done`?
-2. Should the tag go at the start of the question (`1. *(settled by XX-D1)* Which ...?`, like the tag on a decision or question) or at the end?
-3. Do the new checks get new finding kinds (each needs a `config.py` entry, a test and a `CHANGELOG.md` note), or does the `done` rule only widen `change-nothing-spawned`?
-4. Where does the stub change live: the tool generates the stub, so is this a change to the tool's source only, or does this repository's own `.agents/skills/dq-design/SKILL.md` need regenerating as well?
+1. *(settled by `CX-D15`)* How should a tag name an id that belongs to another status than the ones listed (for example a dropped item or a superseded decision)? Reject it, or accept it for `accepted` and reject it for `done`?
+2. *(settled by `MI-D19`)* Should the tag go at the start of the question (`1. *(settled by XX-D1)* Which ...?`, like the tag on a decision or question) or at the end?
+3. *(settled by `CX-D15`)* Do the new checks get new finding kinds (each needs a `config.py` entry, a test and a `CHANGELOG.md` note), or does the `done` rule only widen `change-nothing-spawned`?
+4. *(settled by `TC-D18`)* Where does the stub change live: the tool generates the stub, so is this a change to the tool's source only, or does this repository's own `.agents/skills/dq-design/SKILL.md` need regenerating as well?

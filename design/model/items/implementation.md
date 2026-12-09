@@ -2,11 +2,11 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* done  (as of 2026-12-08)
+*Status:* in progress  (as of 2026-12-09)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `MI-D1` to `MI-D7`, `MI-D9` to `MI-D18`, `MC-D3`.
+The decisions an implementer must read, in order, and nothing else: `MI-D1` to `MI-D7`, `MI-D9` to `MI-D19`, `MC-D3`.
 
 ## Seams
 
@@ -133,6 +133,22 @@ Summary: MI-I8 Status: done Blocked By: Desc: Compute readiness, two-stage refin
 - *Depends on items:* `MI-I1`, `MI-I3`
 - *Evidence:* `src/dq_design/model/ready.py`, `src/dq_design/git.py`, `tests/test_checks.py` (`test_mi_d17_*`, `test_mi_d18_*`), `docs/conventions.md`, `CHANGELOG.md` (Unreleased)
 
+### MI-I9 Questions section in every change
+
+Summary: MI-I9 Status: todo Blocked By: Desc: Document the required questions section and the settled-by tag, and give every existing change the section.
+
+- *Covers:* `MI-D19`
+- *Deliverables:*
+  - Code: `src/dq_design/model/docs.py`, `src/dq_design/init` example change
+  - Unit tests: `tests/test_checks.py` (`mi_d19_*`)
+  - Manual: `docs/conventions.md`, `docs/model-files.md`
+- *Done when:*
+  - the model reads each change's questions and their `settled by` ids, `docs/conventions.md` and
+    `docs/model-files.md` describe the section and the tag, the example change from `init` has the section, and every
+    change file in this repository has it (`None.` where there are no questions)
+- *Depends on items:* `MI-I6`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -154,3 +170,4 @@ Summary: MI-I8 Status: done Blocked By: Desc: Compute readiness, two-stage refin
 | `MI-D16` | `MI-I7` | `tests/test_checks.py` |
 | `MI-D17` | `MI-I8` | `mi_d17_*` |
 | `MI-D18` | `MI-I8` | `mi_d18_*` |
+| `MI-D19` | `MI-I9` | `mi_d19_*` |
