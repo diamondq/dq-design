@@ -731,6 +731,16 @@ def _subsystem_counts(records):
     return by_sub
 
 
+def _action_counts(records):
+    """Waiting records counted by action, in the order of the waiting queue (OV-D31)."""
+    by_action = OrderedDict()
+    for a in ("approve", "answer", "decide", "review", "close"):
+        n = sum(1 for r in records if r.get("action") == a)
+        if n:
+            by_action[a] = n
+    return by_action
+
+
 def query(
     model,
     grammar,
@@ -841,6 +851,7 @@ def query(
         "in_progress": sum(1 for r in f_ready if r["stage"] == "in progress"),
         "blocked": len(f_blocked),
         "waiting": len(f_waiting),
+        "waiting_by_action": _action_counts(f_waiting),
         "open_changes": len(f_open_changes),
     }
 

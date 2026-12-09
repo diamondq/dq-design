@@ -57,8 +57,23 @@ def _format_open_change(rec):
     return "%s  [%s]  %s" % (rec["id"], scope, rec["title"])
 
 
+_WAITING_ACTIONS = (
+    ("approve", "approve proposed decisions"),
+    ("answer", "answer open questions"),
+    ("decide", "decide deferred items"),
+    ("review", "review in-progress items"),
+    ("close", "close finished changes"),
+)
+
+
+def _waiting_breakdown(counts):
+    """Non-zero waiting counts by action, like `51 approve, 66 answer` (OV-D31)."""
+    by_action = counts.get("waiting_by_action") or {}
+    return ", ".join("%d %s" % (by_action[a], a) for a, _ in _WAITING_ACTIONS if by_action.get(a))
+
+
 def build_ai_guidance(result):
-    """Build structured AI guidance/summary for `ready --ai` (OV-D30)."""
+    """Build structured AI guidance/summary for `ready --ai` (OV-D30, OV-D31)."""
     counts = result["counts"]
     ready_n = counts.get("ready", 0)
     start_n = counts.get("ready_to_start", 0)
@@ -72,51 +87,62 @@ def build_ai_guidance(result):
         result["items"] if result["mode"] in ("ready", "next", "tracks", "order") else []
     )
     top_start = next((r["id"] for r in ready_pool if r.get("stage") == "ready to start"), None)
+    top_progress = next((r["id"] for r in ready_pool if r.get("stage") == "in progress"), None)
+
+    # OV-D31: waiting counts by action, in the summary.
+    breakdown = _waiting_breakdown(counts)
+    wtxt = "%d waiting on a person" % waiting_n + (" (%s)" % breakdown if breakdown else "")
 
     next_steps = []
     if prog_n > 0 and start_n > 0:
         state = "work-available"
         summary = (
             "%d item(s) are in progress and %d are ready to start "
-            "(%d blocked, %d waiting on a person, %d open change(s))."
-            % (prog_n, start_n, blocked_n, waiting_n, open_c_n)
+            "(%d blocked, %s, %d open change(s))."
+            % (prog_n, start_n, blocked_n, wtxt, open_c_n)
         )
-        next_steps.append("Finish in-progress work or start %s." % (top_start or "the top ready-to-start item"))
+        next_steps.append("Finish in-progress %s or start %s." % (
+            top_progress or "work", top_start or "the highest-ranked ready-to-start item"))
     elif start_n > 0:
         state = "ready-to-start"
         summary = (
             "%d item(s) are ready to start "
-            "(%d blocked, %d waiting on a person, %d open change(s))."
-            % (start_n, blocked_n, waiting_n, open_c_n)
+            "(%d blocked, %s, %d open change(s))."
+            % (start_n, blocked_n, wtxt, open_c_n)
         )
         if top_start:
-            next_steps.append("Start %s (highest-ranked ready-to-start item) or run `dq-design ready --next`." % top_start)
+            # OV-D31: the top item is named, so no `--next` follow-up is suggested.
+            next_steps.append("Start %s (highest-ranked ready-to-start item)." % top_start)
         else:
             next_steps.append("Start the highest-ranked ready-to-start item (`dq-design ready --next`).")
     elif prog_n > 0:
         state = "in-progress"
         summary = (
             "%d item(s) are in progress with none ready to start "
-            "(%d blocked, %d waiting on a person, %d open change(s))."
-            % (prog_n, blocked_n, waiting_n, open_c_n)
+            "(%d blocked, %s, %d open change(s))."
+            % (prog_n, blocked_n, wtxt, open_c_n)
         )
-        next_steps.append("Continue or finish the in-progress item(s).")
+        next_steps.append("Continue or finish %s." % (top_progress or "the in-progress item(s)"))
     elif refine_n > 0:
         state = "needs-refinement"
         summary = (
             "%d item(s) are ready to refine and none are ready to start "
-            "(%d blocked, %d waiting on a person, %d open change(s))."
-            % (refine_n, blocked_n, waiting_n, open_c_n)
+            "(%d blocked, %s, %d open change(s))."
+            % (refine_n, blocked_n, wtxt, open_c_n)
         )
         next_steps.append("Refine ready-to-refine items (add Covers: or get proposed decisions approved) before coding.")
     elif waiting_n > 0:
         state = "waiting-on-person"
         summary = (
-            "No implementation items are ready (ready: 0); %d item(s) are waiting on a person "
+            "No implementation items are ready (ready: 0); %s "
             "(%d blocked, %d open change(s))."
-            % (waiting_n, blocked_n, open_c_n)
+            % (wtxt, blocked_n, open_c_n)
         )
-        next_steps.append("Ask the user to approve proposed decisions, answer open questions, or close finished changes.")
+        by_action = counts.get("waiting_by_action") or {}
+        phrases = [p for a, p in _WAITING_ACTIONS if by_action.get(a)]
+        next_steps.append("Ask the user to %s." % (
+            ", ".join(phrases) if phrases
+            else "approve proposed decisions, answer open questions, or close finished changes"))
     elif open_c_n > 0:
         state = "open-changes"
         summary = (
@@ -135,16 +161,20 @@ def build_ai_guidance(result):
         next_steps.append("Ask the user what new change or feature to record next.")
 
     if waiting_n > 0 and state not in ("waiting-on-person",):
-        next_steps.append("Surface %d waiting item(s) to the user for approval, answers, or closure." % waiting_n)
+        next_steps.append("Surface the %d waiting item(s) to the user: %s." % (
+            waiting_n, breakdown or "approvals, answers, or closures"))
     if open_c_n > 0 and ready_n == 0 and state not in ("open-changes",):
         next_steps.append("Review %d open change(s) with the user if they want to queue new work." % open_c_n)
+    if state != "all-clear":
+        next_steps.append(
+            "Answer from this output; run `--explain`, `--blocked`, `--waiting` or `--target <id>` "
+            "only if the user asks to drill into an item or bucket.")
 
     return OrderedDict([
         ("state", state),
         ("summary", summary),
         ("next_steps", next_steps),
     ])
-
 
 def _ai_lines(result):
     """Format AI guidance lines for text output (OV-D30)."""

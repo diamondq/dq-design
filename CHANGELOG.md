@@ -5,6 +5,13 @@ test names and paths it names) changed, because those can change what a project'
 reworded message that keeps its kind and subjects needs no baseline change, as of baseline format 2. A new check is a
 minor version and is off by default; while the version is `0.x`, the minor version is the third number (`TR-D18`).
 
+## Unreleased
+
+- **Clearer `ready --ai` guidance** (`OV-D31`). The guidance no longer suggests `dq-design ready --next` when it
+  already names the top item, shows the waiting count by action (`51 approve, 66 answer`), and tells the agent to
+  answer from the output and drill in only when asked. `--json` counts gain `waiting_by_action`. No finding kind or
+  subject changed.
+
 ## 0.3.3 (2026-12-08)
 
 - **Skill stub version stamping and staleness check** (`TC-D13`). Every bundled skill stub (`dq-design` and companion

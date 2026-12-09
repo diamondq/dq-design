@@ -356,7 +356,7 @@ Summary: OV-I22 Status: done Blocked By: Desc: Render the combined default ready
 
 ### OV-I23 Clearer `--ai` guidance with waiting-action breakdown
 
-Summary: OV-I23 Status: todo Blocked By: Desc: Update `build_ai_guidance()` so it stops suggesting `--next` when the top item is already named, breaks down waiting counts by action, and gives direct next-step instructions.
+Summary: OV-I23 Status: done Blocked By: Desc: Update `build_ai_guidance()` so it stops suggesting `--next` when the top item is already named, breaks down waiting counts by action, and gives direct next-step instructions.
 
 - *Covers:* `OV-D31`
 - *Deliverables:*
@@ -366,7 +366,7 @@ Summary: OV-I23 Status: todo Blocked By: Desc: Update `build_ai_guidance()` so i
 - *Done when:*
   - `build_ai_guidance()` never suggests `dq-design ready --next` when `top_start` is already named, includes non-zero waiting action counts (`approve`, `answer`, `decide`, `review`, `close`), and directs the AI to answer from the current output unless drilling into a specific item or bucket; unit tests pass
 - *Depends on items:* `OV-I22`
-- *Evidence:*
+- *Evidence:* `src/dq_design/output/ready.py` (`build_ai_guidance`), `src/dq_design/model/ready.py` (`waiting_by_action`), `tests/test_checks.py` (`test_ov_d31_ai_guidance_names_top_item_and_waiting_breakdown`), `docs/conventions.md`, `CHANGELOG.md` (Unreleased)
 
 ### OV-I24 Bounded combined ready output
 
@@ -416,7 +416,7 @@ Summary: OV-I24 Status: todo Blocked By: Desc: Cap the combined `ready` text out
 | `OV-D28` | `OV-I19` | `test_ov_d26_direct_change_subrows_and_outdented_totals` |
 | `OV-D29` | `OV-I21` | `ov_d29_*` |
 | `OV-D30` | `OV-I22` | `ov_d30_*` |
-| `OV-D31` | `OV-I23` | `ov_d31_*` |
+| `OV-D31` | `OV-I23` | `test_ov_d31_ai_guidance_names_top_item_and_waiting_breakdown` |
 | `OV-D32` | `OV-I24` | `ov_d32_*` |
 | `OV-D33` | `OV-I24` | `ov_d33_*` |
 | `OV-D34` | `OV-I24` | `ov_d34_*` |

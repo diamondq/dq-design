@@ -2879,6 +2879,54 @@ class ReadyQueryTests(unittest.TestCase):
         self.assertEqual(g_open["state"], "open-changes")
         self.assertIn("open change", g_open["summary"])
 
+    def test_ov_d31_ai_guidance_names_top_item_and_waiting_breakdown(self):
+        from dq_design.output import ready as ready_out
+
+        def rec(ident, stage):
+            return {"id": ident, "stage": stage}
+
+        def result(ready, waiting_by_action, start_n):
+            waiting_n = sum(waiting_by_action.values())
+            return {
+                "mode": "combined",
+                "counts": {
+                    "total": 0, "by_subsystem": {}, "ready": len(ready), "ready_to_start": start_n,
+                    "ready_to_refine": 0, "in_progress": 0, "blocked": 1, "waiting": waiting_n,
+                    "waiting_by_action": waiting_by_action, "open_changes": 0,
+                },
+                "checkout": {},
+                "items": [],
+                "sections": {"ready": ready, "blocked": [], "waiting": [], "open_changes": []},
+                "subs": {},
+            }
+
+        # The top item is named: no `--next` follow-up, a waiting breakdown, and a drill-down instruction.
+        g = ready_out.build_ai_guidance(result([rec("PA-I2", "ready to start")], {"approve": 2, "answer": 1}, 1))
+        text = g["summary"] + " " + " ".join(g["next_steps"])
+        self.assertNotIn("--next", text)
+        self.assertIn("PA-I2", text)
+        self.assertIn("2 approve, 1 answer", g["summary"])
+        self.assertIn("Answer from this output", g["next_steps"][-1])
+
+        # Nothing ready: the waiting step names each pending action.
+        g0 = ready_out.build_ai_guidance(result([], {"approve": 1, "close": 2}, 0))
+        self.assertEqual(g0["state"], "waiting-on-person")
+        self.assertIn("1 approve, 2 close", g0["summary"])
+        self.assertIn("approve proposed decisions, close finished changes", g0["next_steps"][0])
+
+        # Zero actions are omitted from the breakdown.
+        self.assertNotIn("answer", ready_out.build_ai_guidance(result([], {"approve": 1}, 0))["summary"])
+
+        # The query records the full breakdown in counts.
+        from dq_design import config
+        from dq_design.grammar import Grammar
+        from dq_design.model import build as build_model
+        from dq_design.model import ready as ready_model
+        _, repo = self._make_repo("dq-ov-d31-")
+        grammar = Grammar(config.load(repo, None), repo)
+        res = ready_model.query(build_model.build(grammar), grammar, mode="combined")
+        self.assertEqual(sum(res["counts"]["waiting_by_action"].values()), res["counts"]["waiting"])
+
     def test_tc_d10_ready_cli_command_read_only_and_skill_guide(self):
         _, repo = self._make_repo("dq-tc-d10-")
         before = set(os.listdir(repo))

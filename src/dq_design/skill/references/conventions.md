@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, TC-I6, TC-I12 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, TC-I6, TC-I12 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -244,7 +244,9 @@ one line per item:
   proposed-covering `in progress` items to review, and `accepted` changes whose `Spawned:` work is all finished without
   an `Outcome:` to close), `--next` (single highest-ranked `ready to start` item), `--order` (dependency waves from
   `Depends on items`), `--tracks` (grouped by subsystem), `--ai` (concise AI guidance header and next-step summary in
-  text, or top-level `"ai": {"state", "summary", "next_steps"}` in `--json`), `--explain` (full derivation of blockers,
+  text, or top-level `"ai": {"state", "summary", "next_steps"}` in `--json`; it names the top item instead of
+  suggesting `--next`, gives the waiting count by action such as `51 approve, 66 answer` (also `counts.waiting_by_action`
+  in `--json`), and tells the agent to answer from the output and drill in only when asked), `--explain` (full derivation of blockers,
   refinement, wave, score and unblocks), `--worktrees` (checkout branch/worktree and sibling worktree `in progress`
   markers without merging state), `--since <ref|date>` (readiness and status delta since a git ref or date).
 - **Filters and outputs**: `--layer`, `--subsystem`, `--kind`, `--status`, `--target <id>` (upstream subtree of an item,
