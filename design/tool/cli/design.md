@@ -118,6 +118,34 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   overwrite without `--force`, the version marker is stamped, `DQ_DESIGN` is injected, and `--target` still names any
   other folder. (6) `TC-D13` already checks `.claude/skills/`. A test keeps this repository's `.claude/skills/` copy in
   sync with the bundled stub, as `TC-D12` does for `.agents/skills/` and `skills/` (`P-C30`).
+- **TC-D21** *(approved 2026-12-09)* Extends `TC-D20`: one table of AI agents in a new module `src/dq_design/agents.py` serves both
+  the agents installed on the computer and the agent that is calling the tool. (1) Each agent is a record with its name,
+  its command, its per-user folder, its own environment variable and its skills folder. The first release holds Claude
+  Code (`claude`, `~/.claude`, `CLAUDECODE=1`), OpenCode (`opencode`, `OPENCODE=1`), Antigravity (`agy` and
+  `antigravity`, `~/.gemini/antigravity-cli`, `ANTIGRAVITY_AGENT=1`) and Pi (`pi`, `~/.pi`, `PI_CODING_AGENT=true`), as
+  observed in `TC-R1` on Windows. (2) An agent is installed when its command is on `PATH` or its per-user folder exists,
+  as in `TC-D20`; nothing is run. (3) The caller is found by the per-agent variables first, using exact names only (never
+  a prefix, and never `ORCA_*` or `CLAUDE_CODE_PLUGIN_DIRS`, which Orca sets in every terminal); when none is set, a
+  non-empty `AI_AGENT` names the caller, reported as its raw value when it is not in the table; with neither, the caller
+  is not an agent. (4) The code reads the variables it needs and never prints or logs the environment. (5) `skill
+  install-stub` and `init` use this table instead of their own, which also finds Antigravity as `agy` and adds Pi.
+  (6) `--show-config` prints the agents found installed and the detected caller; no other output changes (`P-C32`).
+- **TC-D22** *(approved 2026-12-09)* Extends `TC-D10`: a `check` run that ends with no new findings prints one more line on stdout,
+  after the existing output and without removing any of it, that says what to do next. (1) The line is printed on every
+  such run, whoever calls it, and also when known findings are held in the baseline; it is not printed when the run has
+  new findings or problems. (2) It starts with `Next:` and follows the first state that applies, from the same ranking
+  as `ready --next`: `Next: implement <id> (run ready --next for details).`, `Next: the user must settle decision <id>
+  before work can continue.`, `Next: the user must answer question <id>.`, `Next: close change <id> (everything it
+  spawned is done).`, or `Next: nothing left to implement.`; items blocked on something outside the repository are named
+  with what blocks them. (3) When the run also writes JSON (`--json`), the document gets a top-level `next` key with the
+  state, the id and the same sentence, as `ready --json --ai` has its `ai` key (`TC-D10`). (4) The line is the output of
+  the `ready` query run in process on the model already built, so a clean `check` does not build twice (`P-C32`).
+
+## Research
+
+- **TC-R1** *(done: research/TC-R1-agent-detection-signals.md)* Which environment variables and process facts tell a
+  process that Claude Code, OpenCode, Pi or Antigravity started it, and which command and folder show that each is
+  installed? Observed on Windows with a probe script on 2026-12-09, for `P-C32`.
 
 ## Questions
 

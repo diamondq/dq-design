@@ -14,6 +14,12 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C14](changes/2026/P-C14-cite-another-projects-items.md) | Cite another project's items | project | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 
+### accepted (1)
+
+| Change | Title | Scope | Created | Source | Spawned |
+|---|---|---|---|---|---|
+| [P-C32](changes/2026/P-C32-agent-detection-and-next-step-hint.md) | Detect AI agents, and tell the AI what to do next after a clean strict check | TC | 2026-12-09 |  | `TC-R1`, `TC-D21`, `TC-D22`, `TC-I17`, `TC-I18` |
+
 ### deferred (1)
 
 | Change | Title | Scope | Created | Source | Spawned |

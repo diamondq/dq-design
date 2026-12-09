@@ -2,11 +2,11 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-09)
+*Status:* in progress  (as of 2026-12-09)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D20`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D22`.
 
 ## Seams
 
@@ -248,6 +248,32 @@ Summary: TC-I16 Status: done Blocked By: Desc: Detect Claude Code, Antigravity a
 - *Depends on items:* `TC-I8`, `TC-I9`
 - *Evidence:* `src/dq_design/skill/__init__.py` (`tool_targets`), `src/dq_design/cli.py` (`_tool_targets`, `add_tool_flags`, `init_project`); `tests/test_checks.py` (`test_tc_d20_*`) passes (104 passed)
 
+### TC-I17 One table of AI agents: installed agents and the calling agent
+
+Summary: TC-I17 Status: todo Blocked By: Desc: Add `src/dq_design/agents.py` with one table of Claude Code, OpenCode, Antigravity and Pi, a function for the installed agents and one for the calling agent, switch `skill install-stub` and `init` to it, and show both in `--show-config`.
+
+- *Covers:* `TC-D21`
+- *Deliverables:*
+  - Code: `src/dq_design/agents.py`, `src/dq_design/skill/__init__.py`, `src/dq_design/cli.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d21_*`)
+  - Manual: `none: README.md`
+- *Done when:*
+  - each agent's command or per-user folder marks it installed (Antigravity as `agy` or `~/.gemini/antigravity-cli`, Pi as `pi` or `~/.pi`), the caller is found from the per-agent variable with exact names, then from `AI_AGENT` (raw value when unknown), and otherwise is not an agent, `ORCA_*` and `CLAUDE_CODE_PLUGIN_DIRS` never count, the environment is never printed, `install-stub` and `init` use the table, `--show-config` lists the installed agents and the caller, and unit tests pass
+- *Depends on items:* `TC-I16`
+
+### TC-I18 Next-step line after a clean check
+
+Summary: TC-I18 Status: todo Blocked By: Desc: Print a `Next:` line after the output of a `check` run with no new findings, built from the `ready --next` ranking, and add a `next` key to the JSON the run writes.
+
+- *Covers:* `TC-D22`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py`, `src/dq_design/model/build.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d22_*`)
+  - Manual: `none: README.md`
+- *Done when:*
+  - a clean `check` and a clean `check --strict` print one `Next:` line for each of the states (item to implement, decision to settle, question to answer, change to close, nothing left, blocked on something outside), the line is also printed when only baselined findings remain, it is not printed when there are new findings or problems, no existing output line is removed, `--json` output carries a `next` key, the model is built once, and unit tests pass
+- *Depends on items:* `TC-I6`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -272,3 +298,5 @@ Summary: TC-I16 Status: done Blocked By: Desc: Detect Claude Code, Antigravity a
 | `TC-D18` | `TC-I14` | `tc_d18_*` |
 | `TC-D19` | `TC-I15` | `tc_d19_*` |
 | `TC-D20` | `TC-I16` | `tc_d20_*` |
+| `TC-D21` | `TC-I17` | `tc_d21_*` |
+| `TC-D22` | `TC-I18` | `tc_d22_*` |
