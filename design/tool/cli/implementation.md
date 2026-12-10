@@ -2,11 +2,11 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-10)
+*Status:* in progress  (as of 2026-12-10)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D25`, `TC-D27` to `TC-D29`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D25`, `TC-D27` to `TC-D31`.
 
 ## Seams
 
@@ -360,6 +360,32 @@ Summary: TC-I24 Status: done Blocked By: Desc: init --hooks writes .githooks/pre
 - *Depends on items:* `TC-I23`, `CR-I3`
 - *Evidence:* `src/dq_design/hooks.py`, `src/dq_design/cli.py` (`--hooks`), `README.md`, `CHANGELOG.md`; `tests/test_checks.py` (`HookTests`, `test_tc_d29_*`) passes
 
+### TC-I25 init asks questions until every answer is given
+
+Summary: TC-I25 Status: todo Blocked By: Desc: init reads its answers from the command line, prints the questions still open from one question table and writes nothing while any is missing, with --json, --yes and exit code 2.
+
+- *Covers:* `TC-D30`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py` (`init_project`, the answer options, `--yes`, `--json`), a new module holding the question table and the turn logic
+  - Unit tests: `tests/test_checks.py` (`tc_d30_*`)
+  - Manual: `README.md`, `docs/conventions.md`
+- *Done when:*
+  - every case of `TC-D30` (1) to (7) has a test, including a dependent question, a wrong value asked again, an existing `dq-design.toml` asking nothing, and a repeat run changing nothing; a test fails when the question table, `init --help` and the skill guide differ; the skill guide and `migrate.md` describe the loop; `CHANGELOG.md` notes it; and the suite passes on Windows and in WSL
+- *Depends on items:* `TC-I24`
+
+### TC-I26 init writes only when an AI agent runs it
+
+Summary: TC-I26 Status: blocked Blocked By: TC-I25 Desc: init refuses to write unless the caller is an AI agent or --force-human is given, and otherwise prints the full command line with --force-human.
+
+- *Covers:* `TC-D31`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py` (`init_project`, `--force-human`)
+  - Unit tests: `tests/test_checks.py` (`tc_d31_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - every case of `TC-D31` (1) to (4) has a test, with the detection of `TC-D21` replaced; the existing tests and the examples call `init` with `--yes --force-human`; the skill guide and `migrate.md` mention `--force-human`; `CHANGELOG.md` notes the change for `healthly` and other callers; and the suite passes on Windows and in WSL
+- *Depends on items:* `TC-I25`, `TC-I17`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -393,3 +419,5 @@ Summary: TC-I24 Status: done Blocked By: Desc: init --hooks writes .githooks/pre
 | `TC-D27` | `TC-I22`, `TC-I23` | `tc_d27_*` |
 | `TC-D28` | `TC-I23` | `tc_d28_*` |
 | `TC-D29` | `TC-I24` | `test_tc_d29_*` |
+| `TC-D30` | `TC-I25` | `tc_d30_*` |
+| `TC-D31` | `TC-I26` | `tc_d31_*` |

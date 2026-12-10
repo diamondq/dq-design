@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | · | 29 | 1 | 2 | 19 | · | 3 | 41 | · | · | 132 | · | · | 11 | 92 | · | · | · | · | 100% |
+| **P: All of dq-design** |  | 3 | 1 | 29 | 1 | 2 | 19 | · | 3 | 41 | · | · | 134 | · | · | 11 | 92 | · | 1 | 1 | · | 98% |
 | &nbsp;&nbsp;Project-scoped |  | 2 | · | 14 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 24 | · | · | 1 | 11 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 18 | · | · | 1 | 9 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 33 | · | · | 5 | 27 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 33 | · | · | 5 | 27 | · | · | · | · | 100% |
-| **T: Tool** |  | 1 | · | 6 | · | · | 9 | · | · | 1 | · | · | 45 | · | · | 3 | 34 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 1 | · | 6 | · | · | 4 | · | · | 1 | · | · | 28 | · | · | 1 | 24 | · | · | · | · | 100% |
+| **T: Tool** |  | · | 1 | 6 | · | · | 9 | · | · | 1 | · | · | 47 | · | · | 3 | 34 | · | 1 | 1 | · | 94% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | 1 | 6 | · | · | 4 | · | · | 1 | · | · | 30 | · | · | 1 | 24 | · | 1 | 1 | · | 92% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 17 | · | · | 2 | 10 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -28,11 +28,15 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C14 Cite another project's items](changes/2026/P-C14-cite-another-projects-items.md) | open | project |  | A design can cite an item of another project in an explicit form, such as healthly-PS-D21, which the tool understands instead of silently skipping. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
-| [P-C36 `init` asks questions until every answer is given, then runs](changes/2026/P-C36-init-asks-questions-then-runs-with-answers.md) | open | TC | `TC-D3`, `TC-D27` | Make `dq-design init` something an AI drives: while any answer is missing it prints the questions still open for the AI to put to the user, and once every answer is on the command line it writes the project. |
+| [P-C36 `init` asks questions until every answer is given, then runs](changes/2026/P-C36-init-asks-questions-then-runs-with-answers.md) | accepted | TC | `TC-D3`, `TC-D27`, `TC-D30`, `TC-D31`, `TC-I25`, `TC-I26` | Make `dq-design init` something an AI drives: while any answer is missing it prints the questions still open for the AI to put to the user, and once every answer is on the command line it writes the project. |
 
 ## Blocked items
 
-Nothing is blocked.
+<details><summary>Command line (<code>TC-</code>): 1 blocked</summary>
+
+- `TC-I26` waits on `TC-I25` (item (todo)): init refuses to write unless the caller is an AI agent or --force-human is given, and otherwise prints the full command line with --force-human.
+
+</details>
 
 ## Waiting on a person
 
@@ -41,6 +45,12 @@ Nothing is waiting on a person.
 ## Decide next: what blocks the most implementation items
 
 Nothing blocked waits on a person.
+
+### Other things implementation items wait on
+
+| Blocker | Kind | Blocks | Items | Defined at |
+|---|---|---:|---|---|
+| `TC-I25` | item (todo) | 1 | `TC-I26` |  |
 
 ## Build order
 
@@ -51,7 +61,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 1 | `MC` | nothing | 2 / 2 |
 | 2 | `MI` | `MC` | 9 / 9 |
 | 3 | `CR` | `MI` | 3 / 3 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 72 / 72 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 72 / 74 |
 | 5 | `CS` | `MC`, `TC` | 6 / 6 |
 
 ## Dependency view: completion by subsystem
@@ -60,8 +70,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 100%"]
-    TC["Command line<br/>100%"]
+  subgraph T["Tool · 94%"]
+    TC["Command line<br/>92%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
@@ -80,8 +90,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#abeba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#aeeba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24

@@ -243,6 +243,40 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   line saying the hook was written or kept. (8) Tests cover the written script for default and non-default settings,
   a kept existing file, no `--hooks` writing nothing, and running the script in a throwaway git repository (a clean
   tree passes, a new finding blocks, an unrelated commit skips the check); they run `sh` where it is available.
+- **TC-D30** *(approved 2026-12-10; extends TC-D3 and TC-D29; settles P-C36 questions 1, 5 to 9)* `init` is a loop of
+  questions that ends in the work. (1) *One question list.* The questions are one table in code, each with an id, its
+  default, what the answer affects, the option that carries the answer, and the earlier answer it depends on, if any.
+  The prompt text, `init --help` and the skill guide are built from or checked against that table, and a test keeps
+  them in step, as `TC-D27` does for the README text. A later change (the hook of `TC-D29` is the first) adds a
+  question by adding a row. (2) *The questions.* Project name, docs folder, first layer and subsystem with their
+  prefixes, the agents to install for, the instruction file (`TC-D28`) and the hook (`TC-D29`). License and owner are
+  not asked. (3) *A turn.* Each run of `init` reads the answers on the command line. A default is shown but is not an
+  answer. A question that depends on an earlier answer (the hook route only when a hook is wanted) is asked only once
+  that answer is known, so the set of missing answers can grow from turn to turn, and the text says so. A wrong value
+  (an unknown layer letter, a prefix that clashes) is asked again with the reason. While any answer is missing, `init`
+  writes nothing and prints only the questions still open, each with its default, what it affects and its option, in
+  plain text addressed to the AI: put these to the user, do not answer them yourself, then run `init` again with the
+  answers added. `--json` prints the same as data. (4) *Exit codes.* 0 when `init` has done its work, 1 on an error
+  or when it refused (`TC-D31`), and 2 while questions remain, so the AI can tell "asking" from "done" (`TC-D5`).
+  (5) *`--yes`* accepts every default for the questions not answered, and so ends the loop at once. It does not
+  override `TC-D31`. (6) *When the project exists.* In a repository that already has a `dq-design.toml`, `init` asks
+  nothing and fills in what is missing, as `TC-D3` does today. (7) *Repeating.* The last call with the same answers
+  changes nothing (`TC-D2`, `TC-D3`); it never overwrites a file.
+- **TC-D31** *(approved 2026-12-10; extends TC-D21 and TC-D30; settles P-C36 questions 2 to 4)* `init` writes only
+  when an AI agent runs it. (1) *The test* is the calling-agent detection of `TC-D21`. It cannot tell a command the
+  model chose to run from one the user typed inside the agent (`TC-R1`), which is acceptable: both are inside an
+  agent. (2) *Not an agent.* The loop of `TC-D30` still runs to the end, asking every question and ending with all
+  answers given. When it does, `init` writes nothing and prints a short message that `init` is meant to be run from
+  the user's AI agent (for example by asking it to set up dq-design), then the full command line with every answer
+  as an argument plus `--force-human`, and exits 1. (3) *`--force-human`* skips the test and writes, so the user
+  can run the printed command, and CI, scripts and the tests are not blocked. It does not skip the questions: a run
+  that gives neither every answer nor `--yes` still asks. (4) *An agent not in the table* (`TC-D21`) sets none of the
+  signals and is treated as not an agent by (2); the message names `--force-human`. (5) *Departure from `TC-D3`.* This
+  extends it: what `init` writes, never overwriting a file and repeating safely stay as `TC-D3` says; only who may
+  call `init`, and when it writes, change. Callers that used `init` without answers (the tests, `healthly`) now give
+  `--yes --force-human`, and `CHANGELOG.md` says so (`TR-D5`). (6) *Testing.* The detection is a function the tests
+  replace; tests cover each turn of the loop, the dependent question, a wrong value asked again, the exit codes, the
+  non-agent dry run and its printed command, `--yes`, `--force-human`, and a repeat run changing nothing.
 
 ## Research
 
