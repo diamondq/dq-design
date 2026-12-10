@@ -7,6 +7,10 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **`init` writes an explained README** (`TC-D27`, `TC-I22`, `P-C35`). The starter README gains a paragraph under its
+  title that says what the file is for, that the first layer is the lowest and how a prefix is built, and a sentence
+  under the layer heading that the project replaces. The same text is in `examples/minimal/` and `readme-format.md`.
+  The parser ignores prose, so no finding kind or subject changed.
 - **The skill guide covers what projects restate in their CLAUDE.md** (`TC-D25`, `TC-I21`, `P-C35`). The guide says
   what `<docs>/README.md` is for, no longer sends an AI to `STATUS.md` (it runs `ready --ai`), states that `history/`
   files are registered but not counted, adds a step that asks whether to commit the acceptance of a change, drops the

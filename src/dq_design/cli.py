@@ -35,9 +35,24 @@ from .output import ready as ready_out
 
 DEFAULT = object()  # "the option was given without a path"
 
+# The README text of TC-D27. The same sentences are in examples/minimal and in readme-format.md (a test keeps them in step).
+README_INTRO = (
+    "This file names the layers and subsystems that the whole tool is built on: the status overview, the id prefixes "
+    "and the checks all read it. The first layer is the lowest, and a layer builds on the ones before it. A subsystem's "
+    "prefix is its layer's letter plus one or two letters, and its folder holds `design.md`. The grammar is in "
+    "`dq-design skill --reference readme-format.md`."
+)
+README_LAYER_TEXT = (
+    "Replace this sentence with what this layer is for and what belongs in it, for example the parts that everything "
+    "else builds on."
+)
 INIT_README = """# {name} design
 
+""" + README_INTRO + """
+
 ## P: Platform
+
+""" + README_LAYER_TEXT + """
 
 | Prefix | Name | Folder |
 |---|---|---|

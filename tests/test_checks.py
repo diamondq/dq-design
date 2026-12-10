@@ -2354,6 +2354,28 @@ class SkillTests(unittest.TestCase):
         self.assertNotIn("## Effective project settings", r.stdout)
         self.assertIn("# dq-design: AI Usage Guide", r.stdout)
 
+    def test_tc_d27_readme_text_is_the_same_in_init_the_example_and_the_reference(self):
+        from dq_design import cli as cli_mod
+
+        def read(*parts):
+            with open(os.path.join(self.ROOT, *parts), encoding="utf-8") as fh:
+                return fh.read()
+
+        self.assertIn(cli_mod.README_INTRO, cli_mod.INIT_README)
+        self.assertIn(cli_mod.README_LAYER_TEXT, cli_mod.INIT_README)
+        self.assertIn(cli_mod.README_INTRO, read("examples", "minimal", "design", "README.md"))
+        for ref in (("src", "dq_design", "skill", "references", "readme-format.md"), ("docs", "readme-format.md")):
+            text = read(*ref)
+            self.assertIn(cli_mod.README_INTRO, text, ref)
+            self.assertIn(cli_mod.README_LAYER_TEXT, text, ref)
+        # The prose is ignored by the parser: the starter README still lists its one layer and subsystem.
+        root = os.path.join(tempfile.mkdtemp(prefix="dq-init-"), "p")
+        self.addCleanup(shutil.rmtree, os.path.dirname(root), ignore_errors=True)
+        r = sh(self.ROOT, PY, "-m", "dq_design", "init", "--root", root, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(os.path.join(root, "design", "README.md"), encoding="utf-8") as fh:
+            self.assertIn(cli_mod.README_INTRO, fh.read())
+
     def test_tc_d25_guide_covers_what_projects_restate(self):
         r = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--no-config", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)

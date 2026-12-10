@@ -1,9 +1,20 @@
-<!-- covers: MI-I2, CX-I5 -->
+<!-- covers: MI-I2, CX-I5, TC-I22 -->
 # The docs README: layers, subsystems and the diagram
 
 The file named by `[project] readme` (default `README.md`, inside the docs folder) gives the overview its two tiers
 (layers, and the subsystems in each) and, optionally, a diagram. dq-design reads it line by line with fixed patterns;
 this page is the whole grammar (the rest of the conventions are in `conventions.md`). A working example is in `examples/minimal/`.
+
+## Explanatory text
+
+The parser ignores every line that is not a layer heading, a subsystem row or the diagram, so a README can explain
+itself. `dq-design init` writes this text under the title:
+
+    This file names the layers and subsystems that the whole tool is built on: the status overview, the id prefixes and the checks all read it. The first layer is the lowest, and a layer builds on the ones before it. A subsystem's prefix is its layer's letter plus one or two letters, and its folder holds `design.md`. The grammar is in `dq-design skill --reference readme-format.md`.
+
+and this sentence under its layer heading, as an example the project replaces with its own:
+
+    Replace this sentence with what this layer is for and what belongs in it, for example the parts that everything else builds on.
 
 ## Layers
 

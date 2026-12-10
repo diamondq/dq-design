@@ -320,7 +320,7 @@ Summary: TC-I21 Status: done Blocked By: Desc: The guide and references say what
 
 ### TC-I22 init explains the README
 
-Summary: TC-I22 Status: todo Blocked By: Desc: init writes explanatory README text, and the same text is in examples/minimal and readme-format.md.
+Summary: TC-I22 Status: done Blocked By: Desc: init writes explanatory README text, and the same text is in examples/minimal and readme-format.md.
 
 - *Covers:* `TC-D27`
 - *Deliverables:*
@@ -330,11 +330,11 @@ Summary: TC-I22 Status: todo Blocked By: Desc: init writes explanatory README te
 - *Done when:*
   - the README `init` writes has the text of `TC-D27` and checks clean; `examples/minimal/` and `readme-format.md` carry the same text and a test fails when they differ; `CHANGELOG.md` notes it; and unit tests pass
 - *Depends on items:* `TC-I21`
-- *Evidence:*
+- *Evidence:* `src/dq_design/cli.py` (`README_INTRO`, `README_LAYER_TEXT`, `INIT_README`), `examples/minimal/design/README.md`, `src/dq_design/skill/references/readme-format.md`, `docs/readme-format.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d27_*`) passes
 
 ### TC-I23 Agent instruction files: one real file and links
 
-Summary: TC-I23 Status: blocked Blocked By: TC-I22 Desc: init writes the dq-design section once into the real instruction file and links CLAUDE.md, AGENTS.md and GEMINI.md to it, with a pointer-file fallback where symlinks fail.
+Summary: TC-I23 Status: todo Blocked By: Desc: init writes the dq-design section once into the real instruction file and links CLAUDE.md, AGENTS.md and GEMINI.md to it, with a pointer-file fallback where symlinks fail.
 
 - *Covers:* `TC-D27`, `TC-D28`
 - *Deliverables:*
