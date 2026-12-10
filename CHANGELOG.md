@@ -7,6 +7,11 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **`ready` shows the state of each subsystem** (`OV-D37`, `OV-I26`, `P-C35`). The combined view (and `--ai`) ends with
+  a `Subsystems` list: for each subsystem with an open item, open question or proposed decision, the percent of its
+  items done and those three counts, the same figures as the `STATUS.md` rollups, at most 10 rows unless `--all` or
+  `--limit` is given. `ready --json` gains a top-level `subsystem_state` key; no key is removed or renamed. No finding
+  kind or subject changed.
 - **`init` writes an explained README** (`TC-D27`, `TC-I22`, `P-C35`). The starter README gains a paragraph under its
   title that says what the file is for, that the first layer is the lowest and how a prefix is built, and a sentence
   under the layer heading that the project replaces. The same text is in `examples/minimal/` and `readme-format.md`.

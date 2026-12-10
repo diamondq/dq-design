@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-10)
+*Status:* done  (as of 2026-12-10)
 
 ## Reading list
 
@@ -402,7 +402,7 @@ Summary: OV-I25 Status: done Blocked By: Desc: The HTML overview renders inline 
 
 ### OV-I26 Per-subsystem state in ready
 
-Summary: OV-I26 Status: todo Blocked By: Desc: The combined ready view, ready --ai and ready --json show percent implemented and open counts per subsystem.
+Summary: OV-I26 Status: done Blocked By: Desc: The combined ready view, ready --ai and ready --json show percent implemented and open counts per subsystem.
 
 - *Covers:* `OV-D37`
 - *Deliverables:*
@@ -412,7 +412,7 @@ Summary: OV-I26 Status: todo Blocked By: Desc: The combined ready view, ready --
 - *Done when:*
   - the text and JSON output carry the figures of `OV-D37` within the budget of `OV-D32`, no JSON key is removed or renamed, the figures equal the `STATUS.md` rollups, `CHANGELOG.md` notes it, and unit tests pass
 - *Depends on items:* `OV-I24`
-- *Evidence:*
+- *Evidence:* `src/dq_design/model/ready.py` (`_subsystem_state`), `src/dq_design/output/ready.py` (`_subsystem_state_lines`, `render_json`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_ov_d37_*`) passes
 
 ## Coverage
 

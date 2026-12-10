@@ -29,6 +29,8 @@ VALID_FIELDS = (
 # OV-D32: row budgets per section of the combined text view; Ready and Open changes get more rows than the
 # sections that are summarized by counts.
 SECTION_BUDGETS = {"ready": 10, "blocked": 3, "waiting": 3, "open_changes": 10}
+# OV-D37: rows of the per-subsystem state in the combined text view.
+SUBSYSTEM_BUDGET = 10
 
 # OV-D32: the command that lists the rest of a capped section.
 SECTION_MORE_COMMAND = {
@@ -386,6 +388,8 @@ def render_json(result, ai=False, version=None):
                 ("truncated", len(rs) < totals.get(name, len(rs))),
             ])) for name, rs in result["sections"].items()
         )
+    if "subsystem_state" in result:
+        payload["subsystem_state"] = result["subsystem_state"]  # OV-D37: a new key, none removed or renamed
     if ai:
         payload["ai"] = build_ai_guidance(result)
     if "target" in result:
@@ -421,6 +425,20 @@ def render_field(result, field_name):
         else:
             lines.append(str(val))
     return ("\n".join(lines) + "\n") if lines else ""
+
+
+def _subsystem_state_lines(rows, budgeted):
+    """OV-D37: one line per subsystem with work not yet done, after the sections, within the budget of OV-D32."""
+    shown = rows[:SUBSYSTEM_BUDGET] if budgeted else rows
+    head = "Subsystems (%d of %d):" % (len(shown), len(rows)) if len(shown) < len(rows) else "Subsystems (%d):" % len(rows)
+    lines = ["", head]
+    for r in shown:
+        pct = "no items" if r["percent_done"] is None else "%d%% done" % r["percent_done"]
+        lines.append("  %s-  %s, %d open items, %d open questions, %d proposed decisions" % (
+            r["subsystem"], pct, r["open_items"], r["open_questions"], r["proposed_decisions"]))
+    if len(shown) < len(rows):
+        lines.append("  ... %d more (dq-design ready --all)" % (len(rows) - len(shown)))
+    return lines
 
 
 def render_text(result, explain=False, ai=False, version=None, all_items=False):
@@ -481,6 +499,8 @@ def render_text(result, explain=False, ai=False, version=None, all_items=False):
     else:
         for r in result["items"]:
             lines.append(_format_explain(r) if explain else _format_one_line(r))
+    if mode == "combined" and result.get("subsystem_state"):
+        lines.extend(_subsystem_state_lines(result["subsystem_state"], budgeted=not all_items and result.get("limit") is None))
     if "since" in result:
         lines.extend(_since_lines(result["since"]))
     return "\n".join(lines) + "\n"

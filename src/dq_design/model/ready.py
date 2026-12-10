@@ -20,7 +20,7 @@ from collections import OrderedDict, deque
 
 from .. import git
 from ..grammar import Grammar
-from .build import build
+from .build import build, percent
 from .docs import FINISHED
 from .impl import parse_impl
 
@@ -731,6 +731,34 @@ def _subsystem_counts(records):
     return by_sub
 
 
+def _subsystem_state(model, layer=None, subsystem=None):
+    """OV-D37: the state of each subsystem that has work not yet done, from the counters of the STATUS.md rollups.
+
+    Each row has the prefix, the percent of planned items that are done (None without items) and the number of
+    open items, open questions and proposed decisions. A subsystem with none of the three is left out."""
+    rows = []
+    for lay in model["layers"]:
+        if layer and lay["letter"].upper() != layer.upper():
+            continue
+        for s in lay["subsystems"]:
+            if subsystem and s["prefix"].upper() != subsystem.rstrip("-").upper():
+                continue
+            c = s["c"]
+            open_items = sum(c[f] for f in ("i_active", "i_todo", "i_blocked"))
+            if not (open_items or c["q_open"] or c["d_proposed"]):
+                continue
+            pct = percent(c)
+            rows.append(OrderedDict([
+                ("subsystem", s["prefix"]),
+                ("layer", lay["letter"]),
+                ("percent_done", None if pct is None else round(pct)),
+                ("open_items", open_items),
+                ("open_questions", c["q_open"]),
+                ("proposed_decisions", c["d_proposed"]),
+            ]))
+    return rows
+
+
 def _action_counts(records):
     """Waiting records counted by action, in the order of the waiting queue (OV-D31)."""
     by_action = OrderedDict()
@@ -872,6 +900,7 @@ def query(
         result["sections"] = sections
         result["section_totals"] = section_totals
         result["limit"] = limit
+        result["subsystem_state"] = _subsystem_state(model, layer, subsystem)
     if target_info is not None:
         result["target"] = target_info
     if waves is not None:

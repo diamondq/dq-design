@@ -3384,6 +3384,44 @@ class ReadyQueryTests(unittest.TestCase):
         res = ready_model.query(build_model.build(grammar), grammar, mode="combined")
         self.assertEqual(sum(res["counts"]["waiting_by_action"].values()), res["counts"]["waiting"])
 
+    def test_ov_d37_ready_shows_the_state_of_each_subsystem(self):
+        from dq_design import config
+        from dq_design.grammar import Grammar
+        from dq_design.model import build as build_model
+        from dq_design.model import ready as ready_model
+        _, repo = self._make_repo("dq-ov-d37-")
+        grammar = Grammar(config.load(repo, None), repo)
+        model = build_model.build(grammar)
+        res = ready_model.query(model, grammar, mode="combined")
+        rows = res["subsystem_state"]
+        self.assertTrue(rows)
+        # The figures equal the STATUS.md rollups.
+        by_prefix = {s["prefix"]: s["c"] for layer in model["layers"] for s in layer["subsystems"]}
+        for row in rows:
+            c = by_prefix[row["subsystem"]]
+            self.assertEqual(row["open_items"], c["i_active"] + c["i_todo"] + c["i_blocked"])
+            self.assertEqual(row["open_questions"], c["q_open"])
+            self.assertEqual(row["proposed_decisions"], c["d_proposed"])
+            self.assertEqual(row["percent_done"], round(build_model.percent(c)))
+            self.assertGreater(row["open_items"] + row["open_questions"] + row["proposed_decisions"], 0)
+        # A subsystem with nothing left is left out (quiet case); a filter narrows the list.
+        left = {r["subsystem"] for r in rows}
+        self.assertTrue(set(by_prefix) - left or all(r["open_items"] for r in rows))
+        one = ready_model.query(model, grammar, mode="combined", subsystem=rows[0]["subsystem"] + "-")
+        self.assertEqual([r["subsystem"] for r in one["subsystem_state"]], [rows[0]["subsystem"]])
+        # Single-section modes carry no such key; the text and the JSON carry the figures.
+        self.assertNotIn("subsystem_state", ready_model.query(model, grammar, mode="ready"))
+
+        def ready_cmd(*extra):
+            return sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, *extra, env=PKG_ENV)
+
+        txt = ready_cmd().stdout
+        self.assertRegex(txt, r"Subsystems \(\d+\):\n  " + rows[0]["subsystem"] + r"-  (\d+% done|no items), \d+ open items")
+        js = json.loads(ready_cmd("--json").stdout)
+        self.assertEqual(js["subsystem_state"], json.loads(json.dumps(rows)))
+        for key in ("format", "version", "mode", "counts", "checkout", "items", "sections", "sections_meta"):
+            self.assertIn(key, js)
+
     def test_ov_d32_ov_d33_ov_d34_bounded_combined_output(self):
         _, repo = self._make_repo("dq-ov-d32-")
 

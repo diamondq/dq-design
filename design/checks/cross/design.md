@@ -103,6 +103,13 @@ what each one means are in `docs/conventions.md`.
 - **CX-Q3** *(settled by CX-D13)* When `git` genuinely fails inside a git repository (`.git` exists) during `check --strict`, should
   the approval guard (`CX-D3`) fail closed with a finding/problem (`approval-git-error` including git's `stderr`) rather
   than silently skipping? (`P-C26`).
+- **CX-Q4** *(open)* `CX-D17` asks for a new finding kind in `[checks] changes` for a `done` item that depends on or
+  covers a `*(proposed)*` decision. The kind `done-covers-proposed` already exists: it is always on (in `OTHER_KINDS`),
+  it fires for a `done` item whose `Covers:` names a proposed decision, and a test and `conventions.md` already cover
+  it. An item's `Depends on items:` names items only, never decisions (`depends-unknown`), so "depends on" has nothing
+  to add. Is `CX-D17` met by the existing `done-covers-proposed` (the item is then dropped or done without code), or
+  should that kind move into the `changes` group, or should a second kind be added for another case (for example a
+  decision cited in the item's Reading list or Coverage rows)? (`P-C35`).
 
 ## Research
 

@@ -169,7 +169,7 @@ Summary: CX-I10 Status: todo Blocked By: Desc: Add the README structure findings
 
 ### CX-I11 Done item on a proposed decision
 
-Summary: CX-I11 Status: todo Blocked By: Desc: Report a done item that depends on or covers a decision still tagged proposed.
+Summary: CX-I11 Status: blocked Blocked By: CX-Q4 Desc: Report a done item that depends on or covers a decision still tagged proposed.
 
 - *Covers:* `CX-D17`
 - *Deliverables:*

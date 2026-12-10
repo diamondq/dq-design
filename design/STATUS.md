@@ -6,17 +6,17 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | 1 | 27 | 1 | 2 | 18 | · | 3 | 41 | · | · | 127 | · | 1 | 10 | 84 | · | 4 | · | · | 95% |
+| **P: All of dq-design** |  | 4 | 1 | 27 | 1 | 2 | 18 | 1 | 3 | 41 | · | · | 127 | · | 1 | 10 | 85 | · | 2 | 1 | · | 97% |
 | &nbsp;&nbsp;Project-scoped |  | 3 | 1 | 12 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 24 | · | · | 1 | 11 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 18 | · | · | 1 | 9 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 6 | · | · | · | 2 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 2 | · | · | 5 | · | 1 | 13 | · | · | 28 | · | · | 2 | 17 | · | 2 | · | · | 89% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 2 | · | · | 3 | · | · | 6 | · | · | 17 | · | · | · | 9 | · | 2 | · | · | 82% |
+| **C: Checks** |  | 1 | · | 2 | · | · | 5 | 1 | 1 | 13 | · | · | 28 | · | · | 2 | 17 | · | 1 | 1 | · | 89% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 2 | · | · | 3 | 1 | · | 6 | · | · | 17 | · | · | · | 9 | · | 1 | 1 | · | 82% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 7 | · | · | 7 | · | · | 2 | 6 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 4 | · | · | · | 2 | · | · | · | · | 100% |
-| **O: Output** |  | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 32 | · | · | 5 | 25 | · | 1 | · | · | 96% |
-| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 32 | · | · | 5 | 25 | · | 1 | · | · | 96% |
+| **O: Output** |  | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 32 | · | · | 5 | 26 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 32 | · | · | 5 | 26 | · | · | · | · | 100% |
 | **T: Tool** |  | · | · | 6 | · | · | 9 | · | · | 1 | · | · | 43 | · | 1 | 2 | 31 | · | 1 | · | · | 97% |
 | &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 6 | · | · | 4 | · | · | 1 | · | · | 27 | · | · | 1 | 22 | · | 1 | · | · | 96% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 16 | · | 1 | 1 | 9 | · | · | · | · | 100% |
@@ -33,15 +33,25 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 ## Blocked items
 
-Nothing is blocked.
+<details><summary>Cross-file checks (<code>CX-</code>): 1 blocked</summary>
+
+- `CX-I11` waits on `CX-Q4` (open question): Report a done item that depends on or covers a decision still tagged proposed.
+
+</details>
 
 ## Waiting on a person
 
-Nothing is waiting on a person.
+<details><summary>Open questions: Cross-file checks (<code>CX-</code>): 1</summary>
+
+- `CX-Q4` (`design/checks/cross/design.md:106`) `CX-D17` asks for a new finding kind in `[checks] changes` for a `done` item that depends on or covers a `*(proposed)*` decision.
+
+</details>
 
 ## Decide next: what blocks the most implementation items
 
-Nothing blocked waits on a person.
+| Blocker | Kind | Blocks | Items | Defined at |
+|---|---|---:|---|---|
+| `CX-Q4` | open question | 1 | `CX-I11` | `design/checks/cross/design.md:106` |
 
 ## Build order
 
@@ -52,7 +62,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 1 | `MC` | nothing | 2 / 2 |
 | 2 | `MI` | `MC` | 9 / 9 |
 | 3 | `CR` | `MI` | 2 / 2 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `MC`, `MI` | 65 / 69 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `MC`, `MI` | 66 / 69 |
 | 5 | `CS` | `MC`, `TC` | 6 / 6 |
 
 ## Dependency view: completion by subsystem
@@ -65,8 +75,8 @@ flowchart TB
     TC["Command line<br/>96%"]
     TR["Packaging and release<br/>100%"]
   end
-  subgraph O["Output · 96%"]
-    OV["Overview<br/>96%"]
+  subgraph O["Output · 100%"]
+    OV["Overview<br/>100%"]
   end
   subgraph C["Checks · 89%"]
     CX["Cross-file checks<br/>82%"]
@@ -84,8 +94,8 @@ flowchart TB
   style T fill:#a7eba2,stroke:#57606a,color:#1b1f24
   style TC fill:#a9eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style O fill:#a8eba2,stroke:#57606a,color:#1b1f24
-  style OV fill:#a8eba2,stroke:#57606a,color:#1b1f24
+  style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style C fill:#b2eba2,stroke:#57606a,color:#1b1f24
   style CX fill:#bdeba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24
