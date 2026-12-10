@@ -7,6 +7,12 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **The skill guide covers what projects restate in their CLAUDE.md** (`TC-D25`, `TC-I21`, `P-C35`). The guide says
+  what `<docs>/README.md` is for, no longer sends an AI to `STATUS.md` (it runs `ready --ai`), states that `history/`
+  files are registered but not counted, adds a step that asks whether to commit the acceptance of a change, drops the
+  small-gap route (an unclear or missing design becomes an open question or a proposed decision, and no item is
+  `done` while one stands behind it), and shortens the find-work list to `ready --ai` and `ready --ai --target <id>`.
+  `migrate.md` recommends keeping an old-id map. No finding kind or subject changed.
 - **`build --strict` refreshes and verifies in one command; `--markdown` is deprecated** (`TC-D24`, `TC-I20`, `P-C33`).
   `build` (and the default command) now always writes `STATUS.md` and the changes index, as well as the HTML and the
   JSON, runs the same checks as `check`, takes `--target <id>`, and ends a clean run with the `Next:` line and the

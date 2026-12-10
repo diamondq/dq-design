@@ -306,7 +306,7 @@ Summary: TC-I20 Status: done Blocked By: Desc: Make `build` always write `STATUS
 
 ### TC-I21 Skill guide covers what projects restate
 
-Summary: TC-I21 Status: todo Blocked By: Desc: The guide and references say what the README is for, drop STATUS.md and the small-gap route, ask about committing the acceptance, and shorten the find-work list.
+Summary: TC-I21 Status: done Blocked By: Desc: The guide and references say what the README is for, drop STATUS.md and the small-gap route, ask about committing the acceptance, and shorten the find-work list.
 
 - *Covers:* `TC-D25`
 - *Deliverables:*
@@ -316,11 +316,11 @@ Summary: TC-I21 Status: todo Blocked By: Desc: The guide and references say what
 - *Done when:*
   - the guide has the README sentence, no pointer to `STATUS.md`, the `history/` rule, the commit-ask step, the item 2 and item 4 wording of `TC-D25`; `migrate.md` recommends the old-id map and no longer points CLAUDE.md at `STATUS.md`; no bundled text repeats the small-gap route; `CHANGELOG.md` notes it; and unit tests pass
 - *Depends on items:* `TC-I20`
-- *Evidence:*
+- *Evidence:* `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/migrate.md`, `src/dq_design/skill/references/conventions.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d25_*`) passes
 
 ### TC-I22 init explains the README
 
-Summary: TC-I22 Status: blocked Blocked By: TC-I21 Desc: init writes explanatory README text, and the same text is in examples/minimal and readme-format.md.
+Summary: TC-I22 Status: todo Blocked By: Desc: init writes explanatory README text, and the same text is in examples/minimal and readme-format.md.
 
 - *Covers:* `TC-D27`
 - *Deliverables:*

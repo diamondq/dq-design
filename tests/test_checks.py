@@ -2354,6 +2354,26 @@ class SkillTests(unittest.TestCase):
         self.assertNotIn("## Effective project settings", r.stdout)
         self.assertIn("# dq-design: AI Usage Guide", r.stdout)
 
+    def test_tc_d25_guide_covers_what_projects_restate(self):
+        r = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--no-config", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        guide = r.stdout
+        self.assertIn("Start at `<docs>/README.md`, which names the layers and subsystems", guide)
+        self.assertNotIn("Start at `<docs>/STATUS.md`", guide)
+        self.assertIn("registered but not counted", guide)
+        self.assertIn("Ask whether to commit the acceptance", guide)
+        self.assertIn("never mark an item `done` while a proposed decision stands behind it", guide)
+        self.assertIn("dq-design ready --ai --target P-C19", guide)
+        self.assertIn("dq-design ready --help", guide)
+        for dropped in ("--blocked", "--waiting", "--tracks", "grep -rnE", "small gap"):
+            self.assertNotIn(dropped, guide)
+        for name in ("migrate.md", "conventions.md"):
+            ref = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--reference", name, env=PKG_ENV).stdout
+            self.assertNotIn("small, no behaviour change", ref)
+        migrate = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--reference", "migrate.md", env=PKG_ENV).stdout
+        self.assertIn("map from the pre-migration ids", migrate)
+        self.assertNotIn("design/STATUS.md`, `design/README.md", migrate)
+
     def test_tc_d8_skill_references_and_full(self):
         r = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--references", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -3440,11 +3460,11 @@ class ReadyQueryTests(unittest.TestCase):
         self.assertEqual(data["ai"]["state"], "work-available")
         self.assertTrue(data["ai"]["next_steps"])
 
-        # Bundled skill guide documents `ready --ai` and `--ready`.
+        # Bundled skill guide documents `ready --ai` and points to `ready --help` for the rest (TC-D25).
         rsk = sh(repo, PY, "-m", "dq_design", "skill", "--root", repo, env=PKG_ENV)
         self.assertEqual(rsk.returncode, 0, rsk.stderr)
         self.assertIn("dq-design ready --ai", rsk.stdout)
-        self.assertIn("dq-design ready --ready", rsk.stdout)
+        self.assertIn("dq-design ready --help", rsk.stdout)
 
 
 class GitResilienceTests(unittest.TestCase):

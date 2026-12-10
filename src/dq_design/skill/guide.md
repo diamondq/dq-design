@@ -4,7 +4,9 @@
 
 ## Starting point
 
-Start at `<docs>/STATUS.md` (the generated overview) and `<docs>/README.md` (layers and subsystems).
+Start at `<docs>/README.md`, which names the layers and subsystems (each with its id prefix and folder) that the overview, the id prefixes and the checks are built on (`dq-design skill --reference readme-format.md` has the grammar), and run `dq-design ready --ai` for what is next.
+- Files under `[layout] history_dir` (`history/`) are registered but not counted, and a reference to an id found only there is reported.
+- A project may record its own rules, such as which installation of the tool to run, in its own `CLAUDE.md`.
 - Decisions, questions and research topics live in `<docs>/<layer>/<subsystem>/design.md`.
 - Work items live in `<docs>/<layer>/<subsystem>/implementation.md`.
 - Ideas and requests live in `<docs>/<changes>/<year>/<id>-<slug>.md` (indexed by the generated `<docs>/changes.md`).
@@ -29,23 +31,21 @@ When the user asks you to implement, accept or work on a change (such as `P-C28`
 1. **Accept the change.** Set its status to `accepted`.
 2. **Put every open question to the user, and wait.** Ask each one in the change's `## Questions to settle when accepted` section. Never answer one yourself and never start coding before the user has answered. Tag each answered question `*(settled by <id>)*` with the decision, item or question that settles it.
 3. **Record the decisions and items.** Write each decision the user made (the user approves it; see "Only the user approves") and each implementation item, and list them all in `Spawned:` (`build --strict` reports an `accepted` or `done` change that names nothing there).
-4. **Implement** the items (see "Implementing the design").
-5. **Mark the change `done` last,** once everything in `Spawned:` is finished, with an `Outcome:`. A `done` change's question tags must name an approved decision, a `done` item or a settled question.
+4. **Ask whether to commit the acceptance** (the change set to `accepted`, the answered questions, the recorded decisions and items) before implementing, also when the user said "implement" in the same turn. If the user's prompt explicitly says to commit, commit without asking. Otherwise commit only when the user answers yes. The commit message is the user's to approve.
+5. **Implement** the items (see "Implementing the design").
+6. **Mark the change `done` last,** once everything in `Spawned:` is finished, with an `Outcome:`. A `done` change's question tags must name an approved decision, a `done` item or a settled question.
 
 ## Implementing the design
 
 1. **Start from the subsystem's `implementation.md`** (its Reading list and Seams), not from the whole design.
-2. **Never invent design decisions in code.** If the design is unclear or looks wrong, add an open question to `design.md`, put it in the item's `Blocked By`, and stop that item. Never record a departure from the design in `implementation.md` (it has no "Deviations" section): a small gap that changes no behaviour goes into `design.md` as a `*(proposed)*` decision; anything else is an open question.
+2. **Never invent design decisions in code.** If the design is unclear, wrong or missing something, add an open question (or a `*(proposed)*` decision for the user to settle) to `design.md`, put it in the item's `Blocked By`, and stop that item. Never record a departure from the design in `implementation.md` (it has no "Deviations" section), and never mark an item `done` while a proposed decision stands behind it.
 3. **Every item has one single-line `Summary:` directly under its `###` heading:**
    `Summary: <id> Status: <todo|blocked|in progress|done|dropped> Blocked By: <ids, comma-separated> Desc: <short outcome>`
    `Blocked By` is empty for `todo`, `done`, and `dropped`, and non-empty for `blocked`. `Depends on items` is the permanent record of what an item is built on and is not edited when those items finish.
 4. **Find work with `dq-design ready` (do not rely on memory):**
-   - Full picture ("what's next?"): `dq-design ready --ai` (combined view of ready, blocked, waiting, and open changes with AI guidance; omit `--ai` for plain combined view, add `--json` for machine output)
-   - Ready items only: `dq-design ready --ready` (or `--next` for the top `ready to start` item, `--order` for dependency waves, `--tracks` by subsystem, `--explain` for full reasons)
-   - Blocked items and why: `dq-design ready --blocked`
-   - Waiting on a person (approvals, open questions, ready-to-close changes): `dq-design ready --waiting`
-   - Progress toward a change or item: `dq-design ready --target P-C19`
-   - Fallback when only plain text search is available: `grep -rnE "^Summary: .* Status: (todo|in progress) Blocked By: Desc: " <docs>/`
+   - What is next: `dq-design ready --ai` (ready, blocked and waiting items and open changes, with AI guidance)
+   - Progress toward a change or item: `dq-design ready --ai --target P-C19`
+   - `dq-design ready --help` lists the other views, for the rare case.
 5. **Write code, tests, and docs together.** Cite the decision ID in code comments and name tests after the decision (default: `<prefix>_d<n>_*`, optionally with `test_`). Update any referenced manual page's `<!-- covers: ... -->` comment if `[checks] manual` is enabled.
 6. **Update status and unblock dependents in the same change.** When you finish an item, settle a question, or record the user's approval of a decision:
    - Update the item's `Summary`, `Evidence`, header `*Status:*`, and `Coverage` table.

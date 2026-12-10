@@ -55,7 +55,8 @@ Tailor `dq-design.toml` to the repository instead of leaving defaults that do no
   ```text
   dq-design skill install-stub
   ```
-- Update `CLAUDE.md` / `AGENTS.md` to point contributors and agents to `design/STATUS.md`, `design/README.md`, `dq-design skill`, and the verification commands.
+- Update `CLAUDE.md` / `AGENTS.md` to point contributors and agents to `design/README.md`, `dq-design skill`, `dq-design ready --ai`, and the verification commands.
+- Leave a map from the pre-migration ids and files to the new ones (for example `design/MIGRATION.md`), and point to it from `CLAUDE.md` / `AGENTS.md`, so an old reference in a commit, an issue or a code comment can still be resolved.
 
 ## Conversion gotchas to preempt
 
