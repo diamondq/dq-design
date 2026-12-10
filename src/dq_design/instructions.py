@@ -26,6 +26,8 @@ from . import git
 NAMES = ("AGENTS.md", "CLAUDE.md", "GEMINI.md")
 BEGIN = "<!-- dq-design:begin -->"
 END = "<!-- dq-design:end -->"
+# TC-D33 (4): a hand-written section names the skill, with or without backticks round the name.
+NAMES_SKILL = re.compile(r"dq-design`?\s+skill")
 POINTER_LEAD = "The instructions for this project are in "
 POINTER_IMPORT = re.compile(r"^@(%s)$" % "|".join(re.escape(n) for n in NAMES))
 
@@ -111,7 +113,8 @@ def sync(root, docs, installed, claude=False, agents=False, symlink=make_symlink
          allowed=symlinks_allowed, say=print, create_as=None):
     """Writes the section once into the real file and links the other names to it; says one line per file (TC-D28).
 
-    Never replaces a real file and never changes text outside the markers, so a second run changes nothing."""
+    Never replaces a real file and never changes text outside the markers, so a second run changes nothing. A real file
+    that has the markers, or names the `dq-design` skill, already has the section and is left as it is (TC-D33)."""
     states = {n: read_state(os.path.join(root, n)) for n in NAMES}
     reals = [n for n in NAMES if states[n][0] == REAL]
     real = reals[0] if reals else (create_as if create_as in NAMES else NAMES[0])  # TC-D32: the answer names the new file
@@ -125,6 +128,9 @@ def sync(root, docs, installed, claude=False, agents=False, symlink=make_symlink
             text = fh.read()
         if BEGIN in text and END in text:
             say("kept %s (it has the dq-design section)" % real)
+        elif NAMES_SKILL.search(text):  # TC-D33 (4), (5): a section written by hand is left alone
+            say("kept %s (it already names the dq-design skill, so no section was added; put the markers %s and %s "
+                "round that text to let init keep it up to date)" % (real, BEGIN, END))
         else:
             sep = "" if not text or text.endswith("\n\n") else ("\n" if text.endswith("\n") else "\n\n")
             with open(real_path, "w", encoding="utf-8", newline="") as fh:

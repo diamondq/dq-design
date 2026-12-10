@@ -58,6 +58,10 @@ INIT_README = """# {name} design
 |---|---|---|
 | `{prefix}-` | {sub_name} | `{folder}/` |
 """
+# The README of a project that has design documents but no README: the intro, and no starter layer (TC-D33 (2)).
+INIT_README_BARE = """# {name} design
+
+""" + README_INTRO + "\n"
 INIT_DESIGN = """# {sub_name}
 
 *Depends on:* nothing.
@@ -148,18 +152,32 @@ def init_project(root, answers, claude=False, agents=False, changed=()):
     installed = [a for a in agents_mod.AGENTS if a.name in names]
     folder = initq._slug(answers["subsystem-name"])
     change_id = "%s-%s1" % (config.DEFAULTS["ids"]["project_prefix"], config.DEFAULTS["ids"]["change"])
+    # TC-D33: the examples show a new project the shape; a project that has changes or design documents is left without.
+    try:
+        cfg = config.load(root)
+    except config.ConfigError as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 1
+    has_changes, has_design = initq.existing_content(root, docs, cfg)
     files = [
         ("dq-design.toml", config.with_init_answers(
             'schema = 1\n\n[project]\nname = %s\ndocs = %s\n' % (json.dumps(name), json.dumps(docs)), answers)),
-        (docs + "/" + config.DEFAULTS["project"]["readme"], INIT_README.format(
-            name=name, layer=answers["layer"], layer_name=answers["layer-name"], prefix=answers["subsystem"],
-            sub_name=answers["subsystem-name"], folder=folder)),
-        (docs + "/" + folder + "/" + config.DEFAULTS["layout"]["design_file"],
-         INIT_DESIGN.format(sub_name=answers["subsystem-name"], prefix=answers["subsystem"])),
-        # One open change (TC-D7): open needs nothing in Spawned or Outcome, so it can be edited or deleted freely.
-        (docs + "/" + config.DEFAULTS["changes"]["folder"] + "/" + today.strftime("%Y") + "/" + change_id
-         + "-example-change.md", INIT_CHANGE.format(id=change_id, created=today.isoformat())),
+        (docs + "/" + config.DEFAULTS["project"]["readme"],
+         INIT_README_BARE.format(name=name) if has_design else INIT_README.format(
+             name=name, layer=answers["layer"], layer_name=answers["layer-name"], prefix=answers["subsystem"],
+             sub_name=answers["subsystem-name"], folder=folder)),
     ]
+    if has_design:
+        print("left out the example design layer (the project already has design documents)")
+    else:
+        files.append((docs + "/" + folder + "/" + config.DEFAULTS["layout"]["design_file"],
+                      INIT_DESIGN.format(sub_name=answers["subsystem-name"], prefix=answers["subsystem"])))
+    if has_changes:
+        print("left out the example change (the project already has changes)")
+    else:
+        # One open change (TC-D7): open needs nothing in Spawned or Outcome, so it can be edited or deleted freely.
+        files.append((docs + "/" + config.DEFAULTS["changes"]["folder"] + "/" + today.strftime("%Y") + "/" + change_id
+                      + "-example-change.md", INIT_CHANGE.format(id=change_id, created=today.isoformat())))
     os.makedirs(root, exist_ok=True)
     for rel_path, text in files:
         path = os.path.join(root, *rel_path.split("/"))

@@ -1,10 +1,10 @@
 # P-C38 `init` remembers its answers in an existing project and asks only what is new
 
-Summary: P-C38 Status: accepted Scope: TC Desc: In a project that already has a dq-design.toml, init takes the answers it can find there as given, still runs the ask-until-every-answer-is-given loop for the rest, and so asks a question a newer dq-design added while keeping every earlier answer.
+Summary: P-C38 Status: done Scope: TC Desc: In a project that already has a dq-design.toml, init takes the answers it can find there as given, still runs the ask-until-every-answer-is-given loop for the rest, and so asks a question a newer dq-design added while keeping every earlier answer.
 
 - *Created:* 2026-12-10
 - *Spawned:* `TC-D32`, `TC-I27`
-- *Outcome:*
+- *Outcome:* `init` stores every answer in an `[init]` table of `dq-design.toml` and, in an initialised project, takes an answer from the command line, then the project files, then the stored answer, so it asks only the questions with no answer (`TC-D32`, `TC-I27`).
 
 Raised by the user on 2026-12-10, after `init` was run with no options in this repository (which has a `dq-design.toml`) and wrote files at once. That follows `TC-D30` (6): in a repository that already has a `dq-design.toml`, `init` "asks nothing and fills in what is missing", and `read_turn` in `src/dq_design/initq.py` takes the default for every question (`existing`). The user says this was never the intent. The intent of an existing setup is to **supply the answers that are not on the command line**, not to accept every default. `init` should still run the loop of `TC-D30` (3) until every answer is given.
 

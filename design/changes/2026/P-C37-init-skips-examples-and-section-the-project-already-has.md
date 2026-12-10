@@ -1,10 +1,10 @@
 # P-C37 `init` skips the example change, the example design and the instruction section a project already has
 
-Summary: P-C37 Status: accepted Scope: TC Desc: Stop `dq-design init` writing an example change when changes exist, an example design layer when design documents exist, and a dq-design section into an instruction file that already has one.
+Summary: P-C37 Status: done Scope: TC Desc: Stop `dq-design init` writing an example change when changes exist, an example design layer when design documents exist, and a dq-design section into an instruction file that already has one.
 
 - *Created:* 2026-12-10
 - *Spawned:* `TC-D33`, `TC-I28`
-- *Outcome:*
+- *Outcome:* `init` leaves out the example change when the project has a change, the example design layer when it has a design document or a README subsystem row, and the instruction section when the real instruction file has the markers or names the `dq-design` skill, each with one line saying so (`TC-D33`, `TC-I28`). A removed file that `init` defines is written again.
 
 Raised by the user on 2026-12-10, after `init` was run by mistake in this repository (which already has a `dq-design.toml`, `design/README.md`, 36 changes under `design/changes/` and a `CLAUDE.md` that already tells the agent to use the `dq-design` skill). It wrote three things that were not wanted:
 

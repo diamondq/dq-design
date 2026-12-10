@@ -4350,6 +4350,94 @@ class InitQuestionTests(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("[init] hooks must be an answer written as a string", r.stderr)
 
+    def snapshot(self, root):
+        files = {}
+        for base, _dirs, names in os.walk(root):
+            for n in names:
+                with open(os.path.join(base, n), "rb") as fh:
+                    files[os.path.join(base, n)] = fh.read()
+        return files
+
+    def test_tc_d33_a_project_with_changes_gets_no_example_change(self):
+        root = self.fresh()
+        write(os.path.join(root, "design", "changes", "2026", "P-C5-mine.md"), "# P-C5 mine\n")
+        r = self.run_init(root, *self.ALL)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("left out the example change", r.stdout)
+        self.assertFalse(os.path.exists(os.path.join(root, "design", "changes", "2026", "P-C1-example-change.md")))
+        self.assertTrue(os.path.exists(os.path.join(root, "design", "example", "design.md")))  # it has no design yet
+        before = self.snapshot(root)
+        self.assertEqual(self.run_init(root, *self.ALL).returncode, 0)
+        self.assertEqual(self.snapshot(root), before)  # a second run changes nothing
+
+    def test_tc_d33_a_changes_file_in_any_year_folder_counts(self):
+        root = self.fresh()
+        write(os.path.join(root, "design", "changes", "tracker", "ABC-1.md"), "# one\n")
+        r = self.run_init(root, *self.ALL)
+        self.assertIn("left out the example change", r.stdout)
+
+    def test_tc_d33_a_readme_row_alone_means_the_project_has_design_documents(self):
+        root = self.fresh()
+        readme = "# Mine\n\n## P: Platform\n\n| Prefix | Name | Folder |\n|---|---|---|\n| `PX-` | Mine | `mine/` |\n"
+        write(os.path.join(root, "design", "README.md"), readme)
+        r = self.run_init(root, *self.ALL)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("left out the example design layer", r.stdout)
+        self.assertFalse(os.path.exists(os.path.join(root, "design", "example")))
+        with open(os.path.join(root, "design", "README.md"), encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), readme)  # never overwritten
+        self.assertTrue(os.path.exists(os.path.join(root, "design", "changes", "2026", "P-C1-example-change.md")))
+
+    def test_tc_d33_an_implementation_file_alone_means_the_project_has_design_documents(self):
+        root = self.fresh()
+        write(os.path.join(root, "design", "mine", "implementation.md"), "# Mine\n")
+        r = self.run_init(root, *self.ALL)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("left out the example design layer", r.stdout)
+        self.assertFalse(os.path.exists(os.path.join(root, "design", "example")))
+        with open(os.path.join(root, "design", "README.md"), encoding="utf-8") as fh:
+            readme = fh.read()
+        self.assertIn("names the layers and subsystems", readme)  # the README still explains itself
+        self.assertNotIn("## P: Platform", readme)  # but names no starter layer
+
+    def test_tc_d33_a_project_with_neither_gets_both_examples(self):
+        root = self.fresh()
+        r = self.run_init(root, *self.ALL)
+        self.assertNotIn("left out", r.stdout)
+        self.assertTrue(os.path.exists(os.path.join(root, "design", "example", "design.md")))
+        self.assertTrue(os.path.exists(os.path.join(root, "design", "changes", "2026", "P-C1-example-change.md")))
+
+    def test_tc_d33_a_removed_example_comes_back_when_the_project_has_none(self):
+        root = self.initialised()
+        os.remove(os.path.join(root, "design", "changes", "2026", "P-C1-example-change.md"))
+        shutil.rmtree(os.path.join(root, "design", "example"))
+        r = self.run_init(root)  # the README row of the example subsystem is still there, so it is not given back
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertFalse(os.path.exists(os.path.join(root, "design", "example")))
+        os.remove(os.path.join(root, "design", "README.md"))
+        r = self.run_init(root)  # now the project has no design document and no row
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(os.path.exists(os.path.join(root, "design", "changes", "2026", "P-C1-example-change.md")))
+        self.assertTrue(os.path.exists(os.path.join(root, "design", "example", "design.md")))
+
+    def test_tc_d33_a_hand_written_section_that_names_the_skill_is_left_alone(self):
+        root = self.fresh()
+        mine = "# Mine\n\nUse the `dq-design` skill for every design query.\n"
+        write(os.path.join(root, "CLAUDE.md"), mine)
+        r = self.run_init(root, *[a if a != "AGENTS.md" else "CLAUDE.md" for a in self.ALL])
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("kept CLAUDE.md (it already names the dq-design skill", r.stdout)
+        self.assertIn(initq_mod.instructions.BEGIN, r.stdout)  # the line says which markers to use
+        with open(os.path.join(root, "CLAUDE.md"), encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), mine)
+        self.assertFalse(os.path.exists(os.path.join(root, "AGENTS.md")))
+
+    def test_tc_d33_a_file_that_does_not_name_the_skill_gets_the_section(self):
+        root = self.fresh()
+        write(os.path.join(root, "CLAUDE.md"), "# Mine\n\nWe use dq-design for the design.\n")  # the tool, not the skill
+        r = self.run_init(root, *[a if a != "AGENTS.md" else "CLAUDE.md" for a in self.ALL])
+        self.assertIn("wrote the dq-design section into CLAUDE.md", r.stdout)
+
     def test_tc_d32_the_init_table_is_set_in_place_and_nothing_else_changes(self):
         text = 'schema = 1\n\n[project]\nname = "x"\n\n[init]\nname = "old"\n\n[checks]\nlayout = false\n'
         new = config.with_init_answers(text, {"name": "x", "hooks": "no"})

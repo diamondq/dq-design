@@ -218,6 +218,24 @@ def known_answers(root, cfg):
     return known
 
 
+def existing_content(root, docs, cfg):
+    """(has_changes, has_design): whether the project already has what the example change and the example design layer
+    are there to show (TC-D33 (1), (2)). A change is any `.md` file under the changes folder; a design document is a
+    design or implementation file anywhere under the docs folder, or a subsystem row in the README table."""
+    from .grammar import Grammar  # imported here, as in `found_answers`
+    from .model.impl import read_text_lines
+    base = os.path.join(root, *docs.split("/"))
+    changes = os.path.join(base, *cfg.changes_folder.split("/"))
+    has_changes = any(n.endswith(".md") for _d, _s, names in os.walk(changes) for n in names)
+    wanted = {cfg.design_file, cfg.implementation_file}
+    has_design = any(n in wanted for _d, _s, names in os.walk(base) for n in names)
+    readme = os.path.join(base, cfg.readme)
+    if not has_design and os.path.isfile(readme):
+        row = Grammar(cfg, root).row_re
+        has_design = any(row.match(line) for line in read_text_lines(readme))
+    return has_changes, has_design
+
+
 def given_answers(args):
     """The answers on the command line, as {question id: value}; a question not answered is absent (TC-D32 (5)).
 

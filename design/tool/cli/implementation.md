@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-10)
+*Status:* done  (as of 2026-12-10)
 
 ## Reading list
 
@@ -404,7 +404,7 @@ Summary: TC-I27 Status: done Blocked By: Desc: init stores every answer in an [i
 
 ### TC-I28 init leaves out the examples and the section a project already has
 
-Summary: TC-I28 Status: todo Blocked By: Desc: init writes the example change, the example design layer and the instruction section only when the project has no change, no design document and no dq-design section, and says so when it finds a hand-written section.
+Summary: TC-I28 Status: done Blocked By: Desc: init writes the example change, the example design layer and the instruction section only when the project has no change, no design document and no dq-design section, and says so when it finds a hand-written section.
 
 - *Covers:* `TC-D33`
 - *Deliverables:*
@@ -414,6 +414,7 @@ Summary: TC-I28 Status: todo Blocked By: Desc: init writes the example change, t
 - *Done when:*
   - every case of `TC-D33` (1) to (6) has a test, including a project with changes, one with only a README row, one with only an `implementation.md`, one with none of them, a hand-written instruction file that names the skill, and a second run changing nothing; the skill guide and `migrate.md` say what `init` leaves out; `CHANGELOG.md` notes the change of a finding or output for `healthly` (`TR-D5`); and the suite passes on Windows and in WSL
 - *Depends on items:* `TC-I25`
+- *Evidence:* `src/dq_design/cli.py` (`init_project`, `INIT_README_BARE`), `src/dq_design/initq.py` (`existing_content`), `src/dq_design/instructions.py` (`NAMES_SKILL`, `sync`), `README.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`InitQuestionTests`, `test_tc_d33_*`) passes on Windows (184 passed) and in WSL (184 passed)
 
 ## Coverage
 
