@@ -2,11 +2,11 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-10)
+*Status:* in progress  (as of 2026-12-10)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D25`, `TC-D27` to `TC-D31`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31`, `TC-D32`.
 
 ## Seams
 
@@ -364,7 +364,7 @@ Summary: TC-I24 Status: done Blocked By: Desc: init --hooks writes .githooks/pre
 
 Summary: TC-I25 Status: done Blocked By: Desc: init reads its answers from the command line, prints the questions still open from one question table and writes nothing while any is missing, with --json, --yes and exit code 2.
 
-- *Covers:* `TC-D30`
+- *Covers:* `TC-D32`
 - *Deliverables:*
   - Code: `src/dq_design/cli.py` (`init_project`, the answer options, `--yes`, `--json`), a new module holding the question table and the turn logic
   - Unit tests: `tests/test_checks.py` (`tc_d30_*`)
@@ -387,6 +387,19 @@ Summary: TC-I26 Status: done Blocked By: Desc: init refuses to write unless the 
   - every case of `TC-D31` (1) to (4) has a test, with the detection of `TC-D21` replaced; the existing tests and the examples call `init` with `--yes --force-human`; the skill guide and `migrate.md` mention `--force-human`; `CHANGELOG.md` notes the change for `healthly` and other callers; and the suite passes on Windows and in WSL
 - *Depends on items:* `TC-I25`, `TC-I17`
 - *Evidence:* `src/dq_design/cli.py` (`run_init`, `--force-human`), `src/dq_design/initq.py` (`render_command`, `NOT_AN_AGENT`), `README.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`InitQuestionTests`, `test_tc_d31_*`) passes on Windows and in WSL
+
+### TC-I27 init remembers its answers and asks only what is new
+
+Summary: TC-I27 Status: todo Blocked By: Desc: init stores every answer in an [init] section of dq-design.toml, reads the answers an initialised project has from the command line, its files and that section, and asks only the questions still without one.
+
+- *Covers:* `TC-D32`
+- *Deliverables:*
+  - Code: `src/dq_design/initq.py` (`read_turn`, reading answers back from the files), `src/dq_design/cli.py` (`init_project`, `run_init`, writing the `[init]` section, `--yes`), `src/dq_design/config.py` (the `[init]` section)
+  - Unit tests: `tests/test_checks.py` (`tc_d32_*`)
+  - Manual: `docs/conventions.md`, `README.md`
+- *Done when:*
+  - every case of `TC-D32` (1) to (11) has a test, including a new question asked in an initialised project with every earlier answer kept, a stored answer overruled by the README, a changed command-line answer stored with one line saying so, an older project with no `[init]` section, `--yes` filling in only the new questions, and a repeat run changing nothing; the existing `tc_d30_*` tests are renamed or moved; the skill guide, `migrate.md` and `--show-config` describe the section; `CHANGELOG.md` notes it for `healthly` (`TR-D5`); and the suite passes on Windows and in WSL
+- *Depends on items:* `TC-I25`, `TC-I26`
 
 ## Coverage
 
@@ -421,5 +434,6 @@ Summary: TC-I26 Status: done Blocked By: Desc: init refuses to write unless the 
 | `TC-D27` | `TC-I22`, `TC-I23` | `tc_d27_*` |
 | `TC-D28` | `TC-I23` | `tc_d28_*` |
 | `TC-D29` | `TC-I24` | `test_tc_d29_*` |
-| `TC-D30` | `TC-I25` | `tc_d30_*` |
+| `TC-D30` | none | no code: superseded by `TC-D32` |
 | `TC-D31` | `TC-I26` | `tc_d31_*` |
+| `TC-D32` | `TC-I25`, `TC-I27` | `tc_d30_*`, `tc_d32_*` |

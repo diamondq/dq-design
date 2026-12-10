@@ -243,7 +243,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   line saying the hook was written or kept. (8) Tests cover the written script for default and non-default settings,
   a kept existing file, no `--hooks` writing nothing, and running the script in a throwaway git repository (a clean
   tree passes, a new finding blocks, an unrelated commit skips the check); they run `sh` where it is available.
-- **TC-D30** *(approved 2026-12-10; extends TC-D3 and TC-D29; settles P-C36 questions 1, 5 to 9)* `init` is a loop of
+- **TC-D30** *(superseded by TC-D32)* `init` is a loop of
   questions that ends in the work. (1) *One question list.* The questions are one table in code, each with an id, its
   default, what the answer affects, the option that carries the answer, and the earlier answer it depends on, if any.
   The prompt text, `init --help` and the skill guide are built from or checked against that table, and a test keeps
@@ -277,6 +277,43 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `--yes --force-human`, and `CHANGELOG.md` says so (`TR-D5`). (6) *Testing.* The detection is a function the tests
   replace; tests cover each turn of the loop, the dependent question, a wrong value asked again, the exit codes, the
   non-agent dry run and its printed command, `--yes`, `--force-human`, and a repeat run changing nothing.
+- **TC-D32** *(approved 2026-12-10; extends TC-D3, TC-D29 and TC-D31; settles P-C38 questions 1 to 8)* Replaces
+  `TC-D30`: `init` is a loop of questions that ends in the work, and a project that has been initialised supplies the
+  answers it already has. (1) *One question list.* The questions are one table in code, each with an id, its default,
+  what the answer affects, the option that carries the answer, and the earlier answer it depends on, if any. The prompt
+  text, `init --help` and the skill guide are built from or checked against that table, and a test keeps them in
+  step, as `TC-D27` does for the README text. A later change (the hook of `TC-D29` is the first) adds a question by
+  adding a row. (2) *The questions.* Project name, docs folder, first layer and subsystem with their prefixes, the
+  agents to install for, the instruction file (`TC-D28`) and the hook (`TC-D29`). License and owner are not asked.
+  (3) *Where answers are kept.* Every answer `init` is given, on the command line or by `--yes`, is written to an
+  `[init]` section of `dq-design.toml`, one key per question id, and the file is committed with the project. The
+  section holds the answers only, not the release that asked each question. `config.py` accepts the section and
+  `--show-config` shows it. (4) *Where an answer comes from.* For each question, in this order: the command-line
+  option; the project's own files, for an answer that can be read from them (name and docs folder from `[project]`,
+  layers, subsystems and prefixes from the README table, the instruction file from which of the three names is the
+  real file (`TC-D28`), the hook from the hook file of `TC-D29`); the stored answer. When the files and the stored
+  answer disagree, the files win, so a hand edit of the README is never undone. An answer found this way counts as
+  given. A default is shown but is not an answer. (5) *A turn.* A question with no answer from (4) is asked. A
+  question that depends on an earlier answer (the hook route only when a hook is wanted) is asked only once that
+  answer is known, so the set of missing answers can grow from turn to turn, and the text says so. A wrong value (an
+  unknown layer letter, a prefix that clashes), also one that was stored and no longer passes its check, is asked
+  again with the reason. While any answer is missing, `init` writes nothing and prints only the questions still open,
+  each with its default, what it affects and its option, in plain text addressed to the AI: put these to the user, do
+  not answer them yourself, then run `init` again with the answers added. `--json` prints the same as data. A project
+  initialised by a newer release is asked only the questions that release added. (6) *Exit codes.* 0 when `init` has
+  done its work, 1 on an error or when it refused (`TC-D31`), and 2 while questions remain, so the AI can tell
+  "asking" from "done" (`TC-D5`). (7) *`--yes`* accepts the default for every question that has no answer from (4),
+  so in an initialised project it fills in only the new questions, and it ends the loop at once. It does not override
+  `TC-D31`. (8) *A changed answer.* A command-line answer that differs from the stored one replaces it. `init` then
+  adds only what is now missing (the skill stubs of a newly named agent, for example), never rewrites or overwrites an
+  existing file (`TC-D3`), and says in one line which answer changed. (9) *A project from an older release.* One with
+  no `[init]` section gets every answer that (4) can read from its files, is asked for the rest (the agents to
+  install for, the hook), and then has all of them stored. (10) *Layer and subsystem.* The first layer and subsystem
+  answers are stored and read back like any other, so an initialised project is never asked for them again. Which
+  starter files an initialised project is still given is `P-C37`. (11) *Repeating.* When every answer is found, a
+  repeated run changes nothing (`TC-D2`, `TC-D3`) and never overwrites a file. (12) *Departure from `TC-D30`.* It
+  asked nothing in a repository that already had a `dq-design.toml` and took every default; that rule (its (6)) is
+  gone, and the rest of `TC-D30` is restated here.
 
 ## Research
 

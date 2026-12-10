@@ -6,13 +6,20 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (3)
+### open (4)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C14](changes/2026/P-C14-cite-another-projects-items.md) | Cite another project's items | project | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
+| [P-C37](changes/2026/P-C37-init-skips-examples-and-section-the-project-already-has.md) | `init` skips the example change, the example design and the instruction section a project already has | TC | 2026-12-10 |  |  |
+
+### accepted (1)
+
+| Change | Title | Scope | Created | Source | Spawned |
+|---|---|---|---|---|---|
+| [P-C38](changes/2026/P-C38-init-remembers-its-answers-and-asks-only-what-is-new.md) | `init` remembers its answers in an existing project and asks only what is new | TC | 2026-12-10 |  | `TC-D32`, `TC-I27` |
 
 ### deferred (1)
 
