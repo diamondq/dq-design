@@ -6,7 +6,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (4)
+### open (5)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -14,6 +14,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C14](changes/2026/P-C14-cite-another-projects-items.md) | Cite another project's items | project | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C34](changes/2026/P-C34-init-helps-set-up-a-pre-commit-hook.md) | `init` helps set up a pre-commit hook | project | 2026-12-09 |  | `TR-D7`, `TC-D3` |
+| [P-C36](changes/2026/P-C36-init-asks-questions-then-runs-with-answers.md) | `init` asks questions until every answer is given, then runs | TC | 2026-12-10 |  | `TC-D3`, `TC-D27` |
 
 ### deferred (1)
 

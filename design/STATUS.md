@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | · | 28 | 1 | 2 | 19 | · | 3 | 41 | · | · | 129 | · | 1 | 10 | 89 | · | · | · | · | 100% |
+| **P: All of dq-design** |  | 5 | · | 28 | 1 | 2 | 19 | · | 3 | 41 | · | · | 129 | · | 1 | 10 | 89 | · | · | · | · | 100% |
 | &nbsp;&nbsp;Project-scoped |  | 3 | · | 13 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 24 | · | · | 1 | 11 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 18 | · | · | 1 | 9 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 4 | · | · | · | 2 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 33 | · | · | 5 | 27 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 33 | · | · | 5 | 27 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 6 | · | · | 9 | · | · | 1 | · | · | 43 | · | 1 | 2 | 32 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 6 | · | · | 4 | · | · | 1 | · | · | 27 | · | · | 1 | 23 | · | · | · | · | 100% |
+| **T: Tool** |  | 1 | · | 6 | · | · | 9 | · | · | 1 | · | · | 43 | · | 1 | 2 | 32 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 1 | · | 6 | · | · | 4 | · | · | 1 | · | · | 27 | · | · | 1 | 23 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 16 | · | 1 | 1 | 9 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -29,6 +29,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C14 Cite another project's items](changes/2026/P-C14-cite-another-projects-items.md) | open | project |  | A design can cite an item of another project in an explicit form, such as healthly-PS-D21, which the tool understands instead of silently skipping. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C34 `init` helps set up a pre-commit hook](changes/2026/P-C34-init-helps-set-up-a-pre-commit-hook.md) | open | project | `TR-D7`, `TC-D3` | Let `dq-design init` set up the pre-commit hook that most projects write by hand today, and settle the deferred pre-commit framework route (`TR-D7`) on the way. |
+| [P-C36 `init` asks questions until every answer is given, then runs](changes/2026/P-C36-init-asks-questions-then-runs-with-answers.md) | open | TC | `TC-D3`, `TC-D27` | Make `dq-design init` something an AI drives: while any answer is missing it prints the questions still open for the AI to put to the user, and once every answer is on the command line it writes the project. |
 
 ## Blocked items
 
