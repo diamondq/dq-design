@@ -2354,6 +2354,204 @@ class ChangeQuestionTests(unittest.TestCase):
         self.assertEqual(qs[0]["text"], "Which wrapped question?")
 
 
+class InstructionFileTests(unittest.TestCase):
+    """The agent instruction files: one real file and links to it (TC-D28)."""
+
+    def setUp(self):
+        from dq_design import agents, instructions
+        self.agents, self.ins = agents, instructions
+        self.root = tempfile.mkdtemp(prefix="dq-instr-")
+        self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
+        self.by_name = {a.name: a for a in agents.AGENTS}
+
+    def path(self, name):
+        return os.path.join(self.root, name)
+
+    def write(self, name, text):
+        with open(self.path(name), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+
+    def read(self, name):
+        with open(self.path(name), encoding="utf-8", newline="") as fh:
+            return fh.read()
+
+    def sync(self, installed=(), **kw):
+        said = []
+        kw.setdefault("allowed", lambda root: True)
+        self.ins.sync(self.root, "design", [self.by_name[n] for n in installed], say=said.append, **kw)
+        return said
+
+    def recording_symlink(self, calls):
+        def symlink(link, target):  # a stand-in that makes a pointer-sized file, so no test needs the privilege
+            calls.append((os.path.basename(link), target))
+            raise_for = getattr(self, "refuse", None)
+            if raise_for:
+                raise raise_for
+            self.ins.write_pointer(link, target)
+        return symlink
+
+    def real_symlink_or_skip(self):
+        probe = self.path("probe-link")
+        try:
+            os.symlink("probe-target", probe)
+        except (OSError, NotImplementedError):
+            self.skipTest("this platform refuses symbolic links")
+        os.remove(probe)
+
+    def test_tc_d28_the_agent_table_names_each_agents_file_and_gemini_names_no_caller(self):
+        self.assertEqual({a.name: a.instructions for a in self.agents.AGENTS},
+                         {"claude": "CLAUDE.md", "opencode": "AGENTS.md", "antigravity": "GEMINI.md", "pi": "AGENTS.md",
+                          "gemini": "GEMINI.md"})
+        gemini = self.by_name["gemini"]
+        self.assertEqual((gemini.commands, gemini.env), (("gemini",), None))
+        self.assertIsNone(self.agents.calling_agent({}))
+        self.assertIsNone(self.agents.calling_agent({"GEMINI": "1"}))
+
+    def test_tc_d28_with_no_file_the_section_goes_into_a_new_agents_md_and_a_second_run_changes_nothing(self):
+        said = self.sync()
+        self.assertEqual(sorted(os.listdir(self.root)), ["AGENTS.md"])
+        text = self.read("AGENTS.md")
+        self.assertEqual(text.count(self.ins.BEGIN), 1)
+        self.assertIn("`design/README.md`", text)
+        self.assertEqual(len(said), 1)
+        self.assertIn("created AGENTS.md", said[0])
+        before = {n: self.read(n) for n in os.listdir(self.root)}
+        again = self.sync()
+        self.assertEqual({n: self.read(n) for n in os.listdir(self.root)}, before)
+        self.assertIn("kept AGENTS.md", again[0])
+
+    def test_tc_d28_the_real_file_is_the_first_that_exists_and_its_own_text_is_never_changed(self):
+        self.write("CLAUDE.md", "# My rules\n\nKeep this.")
+        self.sync(["opencode"], symlink=self.recording_symlink([]))
+        text = self.read("CLAUDE.md")
+        self.assertTrue(text.startswith("# My rules\n\nKeep this.\n\n" + self.ins.BEGIN), text)
+        self.assertNotIn(self.ins.BEGIN, self.read("AGENTS.md"))  # AGENTS.md is the link, not the real file
+        self.assertEqual(self.ins.read_state(self.path("AGENTS.md")), (self.ins.POINTER, "CLAUDE.md"))
+        # Text outside the markers survives a later run, and a section already there is not written twice.
+        self.write("CLAUDE.md", "Top.\n\n" + self.ins.section("design") + "\nBottom.\n")
+        self.sync(["opencode"], symlink=self.recording_symlink([]))
+        self.assertEqual(self.read("CLAUDE.md"), "Top.\n\n" + self.ins.section("design") + "\nBottom.\n")
+
+    def test_tc_d28_two_different_real_files_get_the_section_in_the_first_only(self):
+        self.write("AGENTS.md", "agents text\n")
+        self.write("CLAUDE.md", "claude text\n")
+        said = self.sync(["claude"])
+        self.assertIn(self.ins.BEGIN, self.read("AGENTS.md"))
+        self.assertEqual(self.read("CLAUDE.md"), "claude text\n")
+        merge = [m for m in said if "CLAUDE.md" in m]
+        self.assertEqual(len(merge), 1)
+        self.assertIn("separate real file", merge[0])
+        self.assertIn("merge it into AGENTS.md and run init again", merge[0])
+
+    def test_tc_d28_a_missing_name_for_an_installed_agent_becomes_a_symbolic_link(self):
+        self.real_symlink_or_skip()
+        said = self.sync(["claude", "gemini"])
+        for name in ("CLAUDE.md", "GEMINI.md"):
+            self.assertTrue(os.path.islink(self.path(name)), name)
+            self.assertEqual(os.readlink(self.path(name)), "AGENTS.md")  # a relative target
+            self.assertEqual(self.ins.read_state(self.path(name)), (self.ins.LINK, "AGENTS.md"))
+        self.assertEqual(sum("linked" in m for m in said), 2)
+        # A name that is already a link to the real file is left alone.
+        again = self.sync(["claude", "gemini"])
+        self.assertTrue(all(m.startswith("kept") for m in again), again)
+
+    def test_tc_d28_a_name_nobody_asked_for_is_not_created_but_an_existing_one_is_linked(self):
+        calls = []
+        self.write("AGENTS.md", "real\n")
+        self.sync([], symlink=self.recording_symlink(calls))
+        self.assertEqual(calls, [])
+        self.assertEqual(sorted(os.listdir(self.root)), ["AGENTS.md"])
+        self.write("GEMINI.md", self.ins.pointer_text("AGENTS.md"))  # exists, as a link already
+        self.assertEqual(self.sync([], symlink=self.recording_symlink(calls))[-1],
+                         "kept GEMINI.md (already linked to AGENTS.md)")
+
+    def test_tc_d28_a_refused_symbolic_link_falls_back_to_a_pointer_file(self):
+        for refusal in (OSError(1314, "A required privilege is not held by the client"), PermissionError("no"),
+                        NotImplementedError("no symlinks")):
+            with self.subTest(refusal=type(refusal).__name__):
+                shutil.rmtree(self.root)
+                os.makedirs(self.root)
+                self.refuse = refusal
+                calls = []
+                said = self.sync(["claude"], symlink=self.recording_symlink(calls))
+                self.assertEqual(calls, [("CLAUDE.md", "AGENTS.md")])
+                self.assertEqual(self.read("CLAUDE.md"), "The instructions for this project are in AGENTS.md.\n\n@AGENTS.md\n")
+                self.assertEqual(self.ins.read_state(self.path("CLAUDE.md")), (self.ins.POINTER, "AGENTS.md"))
+                note = [m for m in said if m.startswith("wrote CLAUDE.md")][0]
+                for hint in ("pointer", "Developer Mode", "git config core.symlinks true", "delete CLAUDE.md"):
+                    self.assertIn(hint, note)
+                # The pointer counts as linked: a second run changes nothing and says it kept the file.
+                self.assertEqual(self.sync(["claude"], symlink=self.recording_symlink([]))[-1],
+                                 "kept CLAUDE.md (already linked to AGENTS.md)")
+        self.refuse = None
+
+    def test_tc_d28_git_core_symlinks_off_writes_the_pointer_without_trying_a_link(self):
+        calls = []
+        self.sync(["claude"], symlink=self.recording_symlink(calls), allowed=lambda root: False)
+        self.assertEqual(calls, [])
+        self.assertEqual(self.ins.read_state(self.path("CLAUDE.md")), (self.ins.POINTER, "AGENTS.md"))
+        # symlinks_allowed reads the setting from git.
+        repo = os.path.join(self.root, "repo")
+        os.makedirs(repo)
+        git(repo, "init", "-q")
+        self.assertTrue(self.ins.symlinks_allowed(repo))
+        git(repo, "config", "core.symlinks", "false")
+        self.assertFalse(self.ins.symlinks_allowed(repo))
+
+    def test_tc_d28_a_file_that_git_checked_out_in_place_of_a_link_counts_as_linked(self):
+        self.write("AGENTS.md", "real\n")
+        self.write("CLAUDE.md", "AGENTS.md")  # git writes the target path when it cannot make the link
+        self.assertEqual(self.ins.read_state(self.path("CLAUDE.md")), (self.ins.CHECKOUT, "AGENTS.md"))
+        said = self.sync(["claude"], symlink=self.recording_symlink([]))
+        self.assertEqual(self.read("CLAUDE.md"), "AGENTS.md")  # never written through
+        self.assertIn("kept CLAUDE.md (already linked to AGENTS.md)", said)
+        # A checked-out link is not a real file, so it is never taken for the one that holds the section.
+        self.assertIn(self.ins.BEGIN, self.read("AGENTS.md"))
+
+    def test_tc_d28_a_link_to_somewhere_else_is_left_and_named(self):
+        self.write("AGENTS.md", "real\n")
+        self.write("CLAUDE.md", "GEMINI.md")
+        self.write("GEMINI.md", "other real text\n")
+        said = self.sync(["claude"], symlink=self.recording_symlink([]))
+        self.assertIn("kept CLAUDE.md (it links to GEMINI.md)", said)
+
+    def test_tc_d28_init_writes_the_section_and_links_and_a_second_run_changes_nothing(self):
+        tools = ["claude", "gemini"]
+        tmp = tempfile.mkdtemp(prefix="dq-tools-")
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        home, bin_dir = os.path.join(tmp, "home"), os.path.join(tmp, "bin")
+        os.makedirs(home)
+        os.makedirs(bin_dir)
+        for tool in tools:
+            fake = os.path.join(bin_dir, tool + (".cmd" if os.name == "nt" else ""))
+            with open(fake, "w") as fh:
+                fh.write("")
+            os.chmod(fake, 0o755)
+        env = dict(PKG_ENV, PATH=bin_dir, HOME=home, USERPROFILE=home)
+        repo = os.path.join(tmp, "repo")
+
+        def snapshot():
+            out = {}
+            for base, _, files in os.walk(repo):
+                for f in files:
+                    full = os.path.join(base, f)
+                    with open(full, "rb") as fh:
+                        out[os.path.relpath(full, repo)] = (os.path.islink(full), fh.read())
+            return out
+
+        r = sh(tmp, PY, "-m", "dq_design", "init", "--root", repo, env=env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(os.path.join(repo, "AGENTS.md"), encoding="utf-8") as fh:
+            self.assertIn(self.ins.BEGIN, fh.read())
+        for name in ("CLAUDE.md", "GEMINI.md"):
+            self.assertNotEqual(self.ins.read_state(os.path.join(repo, name))[0], self.ins.REAL, name)
+            self.assertTrue(any(name in line for line in r.stdout.splitlines()), r.stdout)
+        first = snapshot()
+        r = sh(tmp, PY, "-m", "dq_design", "init", "--root", repo, env=env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(snapshot(), first)
+
+
 class SkillTests(unittest.TestCase):
     ROOT = os.path.dirname(HERE)
 

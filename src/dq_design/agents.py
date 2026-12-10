@@ -9,19 +9,23 @@ import shutil
 from collections import namedtuple
 
 # name: the short name reported; commands: executables looked up on PATH; folders: per-user folders under the home
-# directory; env: the variable the agent sets in every process it starts; skills: the folder `install-stub` writes to.
-Agent = namedtuple("Agent", "name commands folders env skills")
+# directory; env: the variable the agent sets in every process it starts (None when it sets none); skills: the folder
+# `install-stub` writes to; instructions: the project file the agent reads its instructions from (TC-D28).
+Agent = namedtuple("Agent", "name commands folders env skills instructions")
 
 CLAUDE_SKILLS = ".claude/skills"
 AGENTS_SKILLS = ".agents/skills"
 
 AGENTS = (
-    Agent("claude", ("claude",), (".claude",), "CLAUDECODE", CLAUDE_SKILLS),
-    Agent("opencode", ("opencode",), (".opencode", os.path.join(".config", "opencode")), "OPENCODE", AGENTS_SKILLS),
+    Agent("claude", ("claude",), (".claude",), "CLAUDECODE", CLAUDE_SKILLS, "CLAUDE.md"),
+    Agent("opencode", ("opencode",), (".opencode", os.path.join(".config", "opencode")), "OPENCODE", AGENTS_SKILLS,
+          "AGENTS.md"),
     Agent("antigravity", ("agy", "antigravity"),
           (".antigravity", os.path.join(".gemini", "antigravity"), os.path.join(".gemini", "antigravity-cli")),
-          "ANTIGRAVITY_AGENT", AGENTS_SKILLS),
-    Agent("pi", ("pi",), (".pi",), "PI_CODING_AGENT", AGENTS_SKILLS),
+          "ANTIGRAVITY_AGENT", AGENTS_SKILLS, "GEMINI.md"),
+    Agent("pi", ("pi",), (".pi",), "PI_CODING_AGENT", AGENTS_SKILLS, "AGENTS.md"),
+    # Gemini CLI sets no variable of its own, so it is only ever found installed and never names a caller (TC-D28 (1)).
+    Agent("gemini", ("gemini",), (), None, AGENTS_SKILLS, "GEMINI.md"),
 )
 
 # The variable several agents set to their own name (Claude Code, OpenCode and Pi did in TC-R1).
@@ -53,7 +57,7 @@ def calling_agent(environ=None):
     """
     env = os.environ if environ is None else environ
     for agent in AGENTS:
-        if _is_set(env.get(agent.env)):
+        if agent.env and _is_set(env.get(agent.env)):
             return agent.name
     shared = (env.get(SHARED_VARIABLE) or "").strip()
     return shared or None

@@ -23,7 +23,7 @@ import os
 import sys
 from collections import OrderedDict
 
-from . import agents as agents_mod, config, git, package_version, skill
+from . import agents as agents_mod, config, git, instructions, package_version, skill
 from .checks import approval, baseline, cross
 from .grammar import Grammar
 from .model import ready as ready_model
@@ -142,6 +142,8 @@ def init_project(root, docs, name, claude=False, agents=False):
             print("kept %s (it exists)" % path)
         else:
             write(path, text)
+    # TC-D28: the dq-design section goes once into the real instruction file; the other names link to it.
+    instructions.sync(root, docs, agents_mod.installed_agents(), claude=claude, agents=agents)
     # TC-D20: install the skill stubs for the agent tools that are installed (never overwrites).
     for target in _tool_targets(root, argparse.Namespace(claude=claude, agents=agents)):
         for dest, wrote in skill.install_stubs(target, force=False, root=root):

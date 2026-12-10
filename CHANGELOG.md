@@ -7,6 +7,13 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **`init` writes one instruction file and links the others to it** (`TC-D28`, `TC-D27`, `TC-I23`, `P-C35`). `init`
+  writes a short dq-design section, between marker lines, into the first of `AGENTS.md`, `CLAUDE.md` and `GEMINI.md`
+  that is a real file (it creates `AGENTS.md` when none exists), and makes the name of each installed agent that is not
+  that file, and each of the three names that already exists, a link to it: a symbolic link, or where one cannot be made
+  (no privilege on Windows, `core.symlinks` off) a pointer file that imports the real file with `@`. A real file in the
+  way is never replaced, and a second run changes nothing. The agent table gains Gemini CLI (the command `gemini`, no
+  variable of its own) and an `instructions` field. No finding kind or subject changed.
 - **The README's structure is checked** (`CX-D16`, `CX-I10`, `P-C35`). Seven new finding kinds, in a new `[checks]
   readme` group that switches them off: `readme-no-layer`, `readme-layer-heading`, `readme-layer-duplicate`,
   `readme-row-duplicate`, `readme-row-malformed`, `readme-row-before-layer` and `readme-folder-missing`. They report

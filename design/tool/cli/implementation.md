@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-10)
+*Status:* done  (as of 2026-12-10)
 
 ## Reading list
 
@@ -334,7 +334,7 @@ Summary: TC-I22 Status: done Blocked By: Desc: init writes explanatory README te
 
 ### TC-I23 Agent instruction files: one real file and links
 
-Summary: TC-I23 Status: todo Blocked By: Desc: init writes the dq-design section once into the real instruction file and links CLAUDE.md, AGENTS.md and GEMINI.md to it, with a pointer-file fallback where symlinks fail.
+Summary: TC-I23 Status: done Blocked By: Desc: init writes the dq-design section once into the real instruction file and links CLAUDE.md, AGENTS.md and GEMINI.md to it, with a pointer-file fallback where symlinks fail.
 
 - *Covers:* `TC-D27`, `TC-D28`
 - *Deliverables:*
@@ -344,7 +344,7 @@ Summary: TC-I23 Status: todo Blocked By: Desc: init writes the dq-design section
 - *Done when:*
   - every case of `TC-D28` (2) to (6) has a test, including the simulated link failures and a git-checked-out link file; real-symlink tests skip when the platform refuses; running `init` twice changes nothing; `CHANGELOG.md` notes it; the suite passes on Windows and in WSL
 - *Depends on items:* `TC-I22`
-- *Evidence:*
+- *Evidence:* `src/dq_design/instructions.py`, `src/dq_design/agents.py` (`instructions` field, Gemini CLI entry), `src/dq_design/cli.py` (`init_project`), `README.md`, `CHANGELOG.md`; `tests/test_checks.py` (`InstructionFileTests`, `test_tc_d28_*`) passes on Windows (137 passed) and in WSL (137 passed)
 
 ## Coverage
 
