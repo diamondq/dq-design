@@ -752,7 +752,7 @@ class Checks(unittest.TestCase):
         from dq_design.model.docs import first_sentence
         cases = [
             ("Is it exact? Today the free text is not.", "Is it exact?"),
-            ("Run the check. `.pre-commit-hooks.yaml` stays.", "Run the check."),
+            ("Run the check. `.githooks/pre-commit` stays.", "Run the check."),
             ("Use build_overview.py and 0.2.0 here. Then stop.", "Use build_overview.py and 0.2.0 here."),
             ("See OV-D17. Then OV-D18.", "See OV-D17."),
             ("Pick one, e.g. Rust or Go. Then build.", "Pick one, e.g. Rust or Go."),
@@ -2410,17 +2410,6 @@ class PackagingTests(unittest.TestCase):
     def read(self, name):
         with open(os.path.join(self.ROOT, name), encoding="utf-8") as fh:
             return fh.read()
-
-    def test_the_pre_commit_hook_runs_a_command_the_package_has(self):
-        text = self.read(".pre-commit-hooks.yaml")
-        entry = re.search(r"^\s*entry:\s*(.+)$", text, re.M).group(1).split()
-        with open(os.path.join(self.ROOT, "pyproject.toml"), "rb") as fh:
-            scripts = tomllib.load(fh)["project"]["scripts"]
-        self.assertIn(entry[0], scripts)
-        self.assertIn(entry[1], ("check", "build"))
-        self.assertIn("--strict", entry)
-        self.assertRegex(text, r"(?m)^\s*pass_filenames:\s*false\s*$")
-        self.assertRegex(text, r"(?m)^\s*language:\s*python\s*$")
 
     def test_the_console_script_points_at_main(self):
         import importlib

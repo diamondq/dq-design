@@ -1,8 +1,9 @@
 # P-C34 `init` helps set up a pre-commit hook
 
-Summary: P-C34 Status: accepted Scope: project Desc: Let `dq-design init` set up the pre-commit hook that most projects write by hand today, and settle the deferred pre-commit framework route (`TR-D7`) on the way.
+Summary: P-C34 Status: done Scope: project Desc: Let `dq-design init` set up the pre-commit hook that most projects write by hand today, and settle the deferred pre-commit framework route (`TR-D7`) on the way.
 
 - *Created:* 2026-12-09
+- *Outcome:* `init --hooks` writes a plain git pre-commit hook that runs `check --strict` when design files are staged (`TC-D29`), `check` and `build` print a baseline-growth notice compared with git `HEAD` (`CR-D5`), and the pre-commit framework route is dropped with its hook definition (`TR-D19`).
 - *Spawned:* `TR-D7`, `TC-D3`, `TC-D29`, `TC-I24`, `CR-D5`, `CR-I3`, `TR-D19`, `TR-I10`
 
 Raised by the user on 2026-12-09. Most projects that use dq-design install a pre-commit hook, but `init` writes only `dq-design.toml`, a docs tree, one example change and the skill stubs (`TC-D3`). It never touches `.git/hooks`, `core.hooksPath` or `.pre-commit-config.yaml`. The only help is `.pre-commit-hooks.yaml` in this repository, which the README calls untried, and `TR-D7` defers the whole pre-commit route.

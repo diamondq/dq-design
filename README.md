@@ -26,8 +26,6 @@ python -m dq_design --version                  # print the installed dq-design v
 project's settings go in `dq-design.toml` in the root (`--show-config` prints the effective ones). The findings go to
 stderr; `--json` writes the model and the findings as JSON (`"format": 1`).
 
-As a hook for the pre-commit framework (not yet tried): see the comment at the top of `.pre-commit-hooks.yaml`.
-
 ## Documentation
 
 - `docs/conventions.md`: what the tool checks: items and ids, status tags, the implementation file and its `Summary:`

@@ -7,6 +7,9 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **The pre-commit framework hook definition is removed** (`TR-D19`, `TR-I10`, `P-C34`). `.pre-commit-hooks.yaml`, the
+  README line that pointed to it and the test that read it are gone; the framework route was never tried. Use
+  `init --hooks` for a plain git hook. No finding kind or subject changed.
 - **`init --hooks` writes a git pre-commit hook** (`TC-D29`, `TC-I24`, `P-C34`). With `--hooks`, `init` writes
   `.githooks/pre-commit`, a POSIX `sh` script (LF endings) generated from the docs folder and baseline path in
   `dq-design.toml`. It runs `check --strict` only when the commit stages a file under the docs folder, the baseline or
