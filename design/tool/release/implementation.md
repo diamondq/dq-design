@@ -2,11 +2,11 @@
 
 *Subsystem `TR` (packaging and release). Design: `design.md`. Implementation item IDs are `TR-I<n>`.*
 
-*Status:* done  (as of 2026-12-07)
+*Status:* in progress  (as of 2026-12-10)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TR-D2` to `TR-D18`.
+The decisions an implementer must read, in order, and nothing else: `TR-D2` to `TR-D6`, `TR-D8` to `TR-D19`.
 
 ## Seams
 
@@ -146,6 +146,19 @@ Summary: TR-I9 Status: done Blocked By: Desc: The named change and research file
 - *Depends on items:* `MI-I5`, `MI-I6`, `MI-I7`, `OV-I14`, `OV-I15`, `OV-I16`, `OV-I17`, `CX-I4`, `TR-I8`
 - *Evidence:* tag `v0.3.1`; `CHANGELOG.md` (0.3.1); `pyproject.toml` version 0.3.1
 
+### TR-I10 Remove the pre-commit framework hook definition
+
+Summary: TR-I10 Status: todo Blocked By: Desc: .pre-commit-hooks.yaml, the README line that points to it and the test that reads it are removed.
+
+- *Covers:* `TR-D19`
+- *Deliverables:*
+  - Code: `.pre-commit-hooks.yaml` deleted, `README.md` (the pre-commit framework line removed)
+  - Unit tests: `tests/test_checks.py` (the test that reads `.pre-commit-hooks.yaml` removed)
+  - Manual: `none: README.md`
+- *Done when:*
+  - no file or test names `.pre-commit-hooks.yaml` except `CHANGELOG.md` history and the design docs; `CHANGELOG.md` notes the removal; `python -m dq_design check --strict` passes
+- *Depends on items:* none
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -166,3 +179,4 @@ Summary: TR-I9 Status: done Blocked By: Desc: The named change and research file
 | `TR-D16` | none | no code: a folder outside the repository is deleted |
 | `TR-D17` | `TR-I8` | none |
 | `TR-D18` | `TR-I9` | none |
+| `TR-D19` | `TR-I10` | none |

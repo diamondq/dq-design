@@ -6,14 +6,19 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (4)
+### open (3)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C14](changes/2026/P-C14-cite-another-projects-items.md) | Cite another project's items | project | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
-| [P-C34](changes/2026/P-C34-init-helps-set-up-a-pre-commit-hook.md) | `init` helps set up a pre-commit hook | project | 2026-12-09 |  | `TR-D7`, `TC-D3` |
+
+### accepted (1)
+
+| Change | Title | Scope | Created | Source | Spawned |
+|---|---|---|---|---|---|
+| [P-C34](changes/2026/P-C34-init-helps-set-up-a-pre-commit-hook.md) | `init` helps set up a pre-commit hook | project | 2026-12-09 |  | `TR-D7`, `TC-D3`, `TC-D29`, `TC-I24`, `CR-D5`, `CR-I3`, `TR-D19`, `TR-I10` |
 
 ### deferred (1)
 

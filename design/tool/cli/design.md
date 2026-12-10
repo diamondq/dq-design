@@ -226,6 +226,23 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   platform refuses; the refusal is also simulated (`OSError` with Windows error 1314, `PermissionError`,
   `NotImplementedError`) so the pointer fallback is tested on every platform; a case holds a file that git checked out
   in place of a link. The suite is run on Windows and in WSL (`P-C35`).
+- **TC-D29** *(approved 2026-12-10; extends TC-D3; settles P-C34 questions 1 to 4 and 7)* `init --hooks` writes a plain
+  git pre-commit hook. (1) The hook is opt-in: `init` without `--hooks` writes none. With it, `init` writes
+  `.githooks/pre-commit` and never touches `.git/hooks` or `.pre-commit-config.yaml`; the framework route is not
+  offered (`TR-D19`). (2) `init` never changes git configuration. It prints the command that enables the hook, `git
+  config core.hooksPath .githooks`, once per clone. (3) A hook file that already exists is never overwritten, merged
+  or edited, as with every file of `TC-D3`; `init` says it was kept and prints the lines to add to it. (4) The hook
+  runs `check --strict` (`TC-D2`, `TC-D24`), so a commit never gets generated files that were not staged, and the
+  baseline-growth notice of `CR-D5` shows in its output. (5) The hook runs only when the commit stages a file under
+  the docs folder, the baseline file or `dq-design.toml`. The script is generated: the docs folder and the baseline
+  path are read from the project's settings when `init` runs, not hard-coded as `design/`, and a comment in the script
+  says to run `init --hooks` again after moving them. (6) The script is POSIX `sh`, written with LF line endings
+  (`TR-D9`), so it runs under Git Bash on Windows. It prefers the project's `.venv` (`.venv/bin/python`, then
+  `.venv/Scripts/python`) over the `python` on `PATH`, and when `dq_design` cannot be imported it stops with the
+  install command and exit 1. It is created executable where the platform has an executable bit. (7) Output: one
+  line saying the hook was written or kept. (8) Tests cover the written script for default and non-default settings,
+  a kept existing file, no `--hooks` writing nothing, and running the script in a throwaway git repository (a clean
+  tree passes, a new finding blocks, an unrelated commit skips the check); they run `sh` where it is available.
 
 ## Research
 

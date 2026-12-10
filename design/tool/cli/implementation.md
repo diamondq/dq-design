@@ -2,11 +2,11 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-10)
+*Status:* in progress  (as of 2026-12-10)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D25`, `TC-D27`, `TC-D28`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D25`, `TC-D27` to `TC-D29`.
 
 ## Seams
 
@@ -346,6 +346,19 @@ Summary: TC-I23 Status: done Blocked By: Desc: init writes the dq-design section
 - *Depends on items:* `TC-I22`
 - *Evidence:* `src/dq_design/instructions.py`, `src/dq_design/agents.py` (`instructions` field, Gemini CLI entry), `src/dq_design/cli.py` (`init_project`), `README.md`, `CHANGELOG.md`; `tests/test_checks.py` (`InstructionFileTests`, `test_tc_d28_*`) passes on Windows (137 passed) and in WSL (137 passed)
 
+### TC-I24 init --hooks writes a git pre-commit hook
+
+Summary: TC-I24 Status: blocked Blocked By: CR-I3 Desc: init --hooks writes .githooks/pre-commit, a POSIX sh script that runs check --strict when design files are staged, and prints the git config command without running it.
+
+- *Covers:* `TC-D29`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py` (`init_project`, the `--hooks` flag), a new module that generates the script from the settings
+  - Unit tests: `tests/test_checks.py` (`tc_d29_*`)
+  - Manual: `README.md`, `docs/migrate.md` if it describes a hook
+- *Done when:*
+  - every case of `TC-D29` (1) to (8) has a test, including the script run in a throwaway git repository under `sh`; the generated file has LF endings; running `init --hooks` twice changes nothing; the skill guide and `migrate.md` mention `init --hooks`; `CHANGELOG.md` notes it; the suite passes on Windows (Git Bash) and in WSL
+- *Depends on items:* `TC-I23`, `CR-I3`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -378,3 +391,4 @@ Summary: TC-I23 Status: done Blocked By: Desc: init writes the dq-design section
 | `TC-D26` | none | no code: superseded by `TC-D27` |
 | `TC-D27` | `TC-I22`, `TC-I23` | `tc_d27_*` |
 | `TC-D28` | `TC-I23` | `tc_d28_*` |
+| `TC-D29` | `TC-I24` | `tc_d29_*` |

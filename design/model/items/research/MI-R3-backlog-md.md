@@ -148,7 +148,7 @@ Roughly in order of how well each fits dq-design as it is.
 - **Callbacks and automatic commits.** `onStatusChange` runs a shell command (`$TASK_ID`, `$NEW_STATUS`) when a
   status changes, and `autoCommit` commits every task edit (with `bypassGitHooks` to skip the hooks). dq-design's
   `check` writes nothing (`TC-D2`) and the rules say agents never commit; a tool that starts a process or commits is
-  an orchestrator, and the git integration is deferred for that reason (`TR-D7`).
+  an orchestrator, and the git integration is deferred for that reason.
 - **Drafts, and a workspace over several checkouts.** A draft is a task not yet on the board, promoted later; the
   change file is already dq-design's record of an idea before it is an item (`MI-D6`). A workspace lists several
   repositories' backlogs; dq-design has one docs folder per project (`MC-D5`) and `--root` (`TC-D4`).

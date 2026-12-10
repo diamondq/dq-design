@@ -109,10 +109,10 @@ Roughly in order of how well each fits dq-design as it is.
 
 3. **Install the gate; do not describe it.** Zenflow's verification command lives in a committed settings file and the
    application runs it after every turn, so the agent cannot forget. dq-design's `check --strict` is remembered from
-   `CLAUDE.md`; the pre-commit route is `TR-D7`, deferred and untested, and `init` writes only a config and a tree
+   `CLAUDE.md`; the pre-commit framework route was dropped (`TR-D19`), and `init` writes only a config and a tree
    (`TC-D3`). `init` could write the hook, or a marked block in the agent instructions that runs the check, and `check`
    could report a block whose stamp is older than the release the way `status-stale` reports the overview. Mechanism:
-   `TR-D7` and `TC-D3`, plus one finding kind if staleness is checked (`CX-D1`, `TR-D5`). Zenflow's "Always Included
+   `TC-D29` and `TC-D3`, plus one finding kind if staleness is checked (`CX-D1`, `TR-D5`). Zenflow's "Always Included
    Rules" — a short list of the files every task's agent is given — is the same block's content.
 
 4. **A committed template for a recurring procedure.** Zenflow lets a team commit `.zenflow/workflows/<name>.md`: a

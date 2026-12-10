@@ -22,7 +22,7 @@ The package, its licence, its releases, its CI, and how projects (healthly first
 - **TR-D6** *(approved 2026-12-06)* CI runs the tests on Linux and Windows with Python 3.11 and 3.13. There is no CI
   job against a pinned healthly: dq-design has no requirement against healthly, and healthly checks a new release
   itself when it bumps its pin.
-- **TR-D7** *(deferred)* Support the pre-commit framework as the way projects run the check. `.pre-commit-hooks.yaml`
+- **TR-D7** *(superseded by TR-D19)* Support the pre-commit framework as the way projects run the check. `.pre-commit-hooks.yaml`
   stays in the repository, untested. healthly keeps its own git hook and editable install, which the framework would
   not use. If taken up: first give `check` the baseline-growth notice that healthly's hook prints, then try it with
   `pre-commit try-repo` on a throwaway healthly branch.
@@ -66,6 +66,10 @@ The package, its licence, its releases, its CI, and how projects (healthly first
 - **TR-D18** *(approved 2026-12-07)* Refines the version rule of `TR-D5` while the package is `0.x`: `0.x` is the major
   number and `0.x.y` is the minor number, so a new check increments the third number (`0.3.0` → `0.3.1`), and `1.0.0`
   begins ordinary semantic versioning.
+- **TR-D19** *(approved 2026-12-10; supersedes TR-D7)* The pre-commit framework is not supported for now. The
+  hook definition `.pre-commit-hooks.yaml` is removed from the repository, with the README line that points to it and
+  the test that reads it. Projects run the check from a plain git hook that `init --hooks` writes (`TC-D29`). The
+  framework route can come back with a new decision, tried first with `pre-commit try-repo`, if it is ever wanted.
 
 ## Questions
 

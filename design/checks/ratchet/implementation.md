@@ -2,11 +2,11 @@
 
 *Subsystem `CR` (ratchet). Design: `design.md`. Implementation item IDs are `CR-I<n>`.*
 
-*Status:* done  (as of 2026-12-06)
+*Status:* in progress  (as of 2026-12-10)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `CR-D1` to `CR-D4`.
+The decisions an implementer must read, in order, and nothing else: `CR-D1` to `CR-D5`.
 
 ## Seams
 
@@ -44,6 +44,19 @@ Summary: CR-I2 Status: done Blocked By: Desc: A baseline entry is the kind plus 
 - *Depends on items:* `CR-I1`
 - *Evidence:* `tests/test_checks.py` passes; golden run unchanged (Phase B step 2)
 
+### CR-I3 Baseline-growth notice
+
+Summary: CR-I3 Status: todo Blocked By: Desc: check and build list the baseline lines a commit adds, compared with git HEAD, without changing findings or the exit status.
+
+- *Covers:* `CR-D5`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/baseline.py` (the comparison with `HEAD`, using `git.py`), `src/dq_design/cli.py` (printing before the `Next:` line)
+  - Unit tests: `tests/test_checks.py` (`cr_d5_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - every case of `CR-D5` (2) to (4) has a test: a grown baseline lists the added lines, an unchanged or shrunk one prints nothing, and so do a directory outside git, a repository with no `HEAD` and a baseline new in the repository; the findings, the JSON and the exit status are the same with and without the notice; `CHANGELOG.md` notes it
+- *Depends on items:* `CR-I2`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -52,3 +65,4 @@ Summary: CR-I2 Status: done Blocked By: Desc: A baseline entry is the kind plus 
 | `CR-D2` | `CR-I2` | `tests/test_checks.py` |
 | `CR-D3` | `CR-I2` | `tests/test_checks.py` |
 | `CR-D4` | `CR-I2` | `tests/test_checks.py` |
+| `CR-D5` | `CR-I3` | `cr_d5_*` |
