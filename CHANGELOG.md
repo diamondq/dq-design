@@ -7,6 +7,12 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **`init --hooks` writes a git pre-commit hook** (`TC-D29`, `TC-I24`, `P-C34`). With `--hooks`, `init` writes
+  `.githooks/pre-commit`, a POSIX `sh` script (LF endings) generated from the docs folder and baseline path in
+  `dq-design.toml`. It runs `check --strict` only when the commit stages a file under the docs folder, the baseline or
+  `dq-design.toml`, prefers the project `.venv`, and stops with the install command when `dq_design` cannot be imported.
+  An existing hook file is kept and the lines to add are printed. `init` prints `git config core.hooksPath .githooks`
+  and never runs it. Without `--hooks`, `init` is unchanged. No finding kind or subject changed.
 - **Baseline-growth notice** (`CR-D5`, `CR-I3`, `P-C34`). `check` and `build` list the baseline lines that the working
   tree has and git `HEAD` does not, before the `Next:` line. It is not a finding: findings, JSON and exit status are
   unchanged, and nothing is printed for an unchanged or shrunk baseline, a new baseline, or a directory without git or

@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 3 | 1 | 28 | 1 | 2 | 19 | · | 3 | 41 | · | · | 131 | · | · | 11 | 89 | · | 2 | · | · | 98% |
+| **P: All of dq-design** |  | 3 | 1 | 28 | 1 | 2 | 19 | · | 3 | 41 | · | · | 131 | · | · | 11 | 90 | · | 1 | · | · | 99% |
 | &nbsp;&nbsp;Project-scoped |  | 2 | 1 | 13 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 24 | · | · | 1 | 11 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 18 | · | · | 1 | 9 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 32 | · | · | 5 | 26 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 32 | · | · | 5 | 26 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 6 | · | · | 9 | · | · | 1 | · | · | 45 | · | · | 3 | 32 | · | 2 | · | · | 94% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 6 | · | · | 4 | · | · | 1 | · | · | 28 | · | · | 1 | 23 | · | 1 | · | · | 96% |
+| **T: Tool** |  | · | · | 6 | · | · | 9 | · | · | 1 | · | · | 45 | · | · | 3 | 33 | · | 1 | · | · | 97% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 6 | · | · | 4 | · | · | 1 | · | · | 28 | · | · | 1 | 24 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 17 | · | · | 2 | 9 | · | 1 | · | · | 90% |
 
 ## Changes: open and accepted
@@ -51,7 +51,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 1 | `MC` | nothing | 2 / 2 |
 | 2 | `MI` | `MC` | 9 / 9 |
 | 3 | `CR` | `MI` | 3 / 3 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 69 / 71 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 70 / 71 |
 | 5 | `CS` | `MC`, `TC` | 6 / 6 |
 
 ## Dependency view: completion by subsystem
@@ -60,8 +60,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 94%"]
-    TC["Command line<br/>96%"]
+  subgraph T["Tool · 97%"]
+    TC["Command line<br/>100%"]
     TR["Packaging and release<br/>90%"]
   end
   subgraph O["Output · 100%"]
@@ -80,8 +80,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#abeba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a9eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#a7eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#b1eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24

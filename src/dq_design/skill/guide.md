@@ -62,4 +62,5 @@ dq-design build --strict
   - **Implement a change:** the plain line may name an item that is not part of the change, so run `dq-design build --strict --target <change id>` instead. It checks everything as usual, but its `Next:` line looks only inside that change. Go on through the items it names without asking until it says nothing is left in the change or the user must act.
   - **Keep implementing** (or implement everything that is ready): follow the `Next:` line item by item without asking. Stop when it says the user must act, and tell the user.
   - **One item, or talk about decisions, questions, research or the like:** do not start the next item. Tell the user what the line says and ask whether to take it.
+- `dq-design init --hooks` writes a git pre-commit hook (`.githooks/pre-commit`) that runs `check --strict` when design files are staged; enable it once per clone with `git config core.hooksPath .githooks`.
 - Keep LF line endings in all design and text files.

@@ -2288,6 +2288,122 @@ class CommandTests(unittest.TestCase):
         self.assertIn("2 open change(s)", step(changes=[{}, {}])["text"])
 
 
+class HookTests(unittest.TestCase):
+    """`init --hooks` writes a git pre-commit hook (TC-D29)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-hooks-")
+        cls.n = 0
+        cls.sh = shutil.which("sh")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, onerror=lambda f, p, e: (os.chmod(p, 0o700), f(p)))
+
+    def fresh(self):
+        type(self).n += 1
+        root = os.path.join(self.tmp, "case%d" % self.n)
+        os.makedirs(root)
+        git(root, "init", "-q")
+        return root
+
+    def read(self, root, path=".githooks/pre-commit"):
+        with open(os.path.join(root, *path.split("/")), "rb") as fh:
+            return fh.read()
+
+    def test_tc_d29_init_without_hooks_writes_none(self):
+        root = self.fresh()
+        self.assertEqual(cli(self.tmp, "init", "--root", root).returncode, 0)
+        self.assertFalse(os.path.exists(os.path.join(root, ".githooks")))
+        self.assertFalse(os.path.exists(os.path.join(root, ".pre-commit-config.yaml")))
+
+    def test_tc_d29_hooks_writes_one_file_and_changes_no_git_configuration(self):
+        root = self.fresh()
+        r = cli(self.tmp, "init", "--root", root, "--hooks")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.count("wrote .githooks/pre-commit"), 1)
+        self.assertIn("git config core.hooksPath .githooks", r.stdout)
+        self.assertFalse(os.path.exists(os.path.join(root, ".pre-commit-config.yaml")))
+        self.assertEqual([f for f in os.listdir(os.path.join(root, ".git", "hooks")) if not f.endswith(".sample")], [])
+        out = sh(root, "git", "config", "--local", "--get", "core.hooksPath")
+        self.assertEqual(out.stdout.strip(), "", "init never changes git configuration")
+
+    def test_tc_d29_the_script_is_posix_sh_with_lf_endings_and_prefers_the_venv(self):
+        root = self.fresh()
+        cli(self.tmp, "init", "--root", root, "--hooks")
+        data = self.read(root)
+        self.assertNotIn(b"\r", data)
+        self.assertTrue(data.startswith(b"#!/bin/sh\n"))
+        text = data.decode("utf-8")
+        self.assertLess(text.index(".venv/bin/python"), text.index(".venv/Scripts/python"))
+        self.assertIn("python -m pip install dq-design", text)
+        self.assertIn("exec \"$py\" -m dq_design check --strict", text)
+        if os.name != "nt":
+            self.assertTrue(os.stat(os.path.join(root, ".githooks", "pre-commit")).st_mode & 0o111)
+
+    def test_tc_d29_the_paths_come_from_the_settings(self):
+        root = self.fresh()
+        write(os.path.join(root, "dq-design.toml"),
+              'schema = 1\n\n[project]\nname = "x"\ndocs = "documentation/design"\n\n[output]\nbaseline = "ci/base.txt"\n')
+        self.assertEqual(cli(self.tmp, "init", "--root", root, "--hooks").returncode, 0)
+        text = self.read(root).decode("utf-8")
+        self.assertIn("'^documentation/design/'", text)
+        self.assertIn("'^ci/base\\.txt$'", text)
+        self.assertNotIn("'^design/'", text)
+        self.assertIn("docs folder documentation/design, baseline ci/base.txt", text)
+
+    def test_tc_d29_an_existing_hook_is_kept_and_the_lines_are_printed(self):
+        root = self.fresh()
+        write(os.path.join(root, ".githooks", "pre-commit"), "#!/bin/sh\necho mine\n")
+        r = cli(self.tmp, "init", "--root", root, "--hooks")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.read(root), b"#!/bin/sh\necho mine\n")
+        self.assertIn("kept .githooks/pre-commit", r.stdout)
+        self.assertIn("dq_design check --strict", r.stdout)
+
+    def test_tc_d29_running_it_twice_changes_nothing(self):
+        root = self.fresh()
+        cli(self.tmp, "init", "--root", root, "--hooks")
+        first = self.read(root)
+        r = cli(self.tmp, "init", "--root", root, "--hooks")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.read(root), first)
+
+    def run_hook(self, root):
+        env = {"PYTHONPATH": SRC, "PATH": os.path.dirname(PY) + os.pathsep + os.environ.get("PATH", "")}
+        return sh(root, self.sh, ".githooks/pre-commit", env=env)
+
+    def test_tc_d29_the_script_checks_only_when_design_files_are_staged(self):
+        if not self.sh:
+            self.skipTest("sh is not available")
+        root = self.fresh()
+        self.assertEqual(cli(self.tmp, "init", "--root", root, "--hooks").returncode, 0)
+        self.assertEqual(cli(root, "build", "--root", root, "-o", os.path.join(self.tmp, "o.html")).returncode, 0)
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "init")
+        # A clean tree with a design file staged passes.
+        write(os.path.join(root, "design", "example", "notes.txt"), "x\n")
+        git(root, "add", "-A")
+        r = self.run_hook(root)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        git(root, "commit", "-q", "-m", "notes")
+        # A new finding blocks the commit.
+        path = os.path.join(root, "design", "example", "design.md")
+        with open(path, "a", encoding="utf-8", newline="\n") as fh:
+            fh.write("\n- **EX-D99** *(proposed)* Something that nothing covers, and a bad tag.\n")
+        write(os.path.join(root, "design", "example", "implementation.md"), "# broken\n\nSummary: EX-I9 Status: bogus\n")
+        git(root, "add", "-A")
+        r = self.run_hook(root)
+        self.assertNotEqual(r.returncode, 0, "a new finding blocks the commit")
+        git(root, "commit", "-q", "-m", "broken")
+        # An unrelated commit skips the check even though the tree has findings.
+        write(os.path.join(root, "src", "a.txt"), "a\n")
+        git(root, "add", "src/a.txt")
+        r = self.run_hook(root)
+        self.assertEqual((r.returncode, r.stdout, r.stderr), (0, "", ""))
+
+
 class PackagingTests(unittest.TestCase):
     ROOT = os.path.dirname(HERE)
 

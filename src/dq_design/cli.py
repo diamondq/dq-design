@@ -23,7 +23,7 @@ import os
 import sys
 from collections import OrderedDict
 
-from . import agents as agents_mod, config, git, instructions, package_version, skill
+from . import agents as agents_mod, config, git, hooks as hooks_mod, instructions, package_version, skill
 from .checks import approval, baseline, cross
 from .grammar import Grammar
 from .model import ready as ready_model
@@ -118,7 +118,7 @@ def write(path, text):
     print("wrote %s" % path)
 
 
-def init_project(root, docs, name, claude=False, agents=False):
+def init_project(root, docs, name, claude=False, agents=False, hooks=False):
     """Writes a starter dq-design.toml and a one-subsystem docs tree under `root`; never overwrites a file."""
     today = datetime.date.today()
     if not docs or os.path.isabs(docs) or docs.startswith("/") or ".." in docs.replace("\\", "/").split("/"):
@@ -148,6 +148,13 @@ def init_project(root, docs, name, claude=False, agents=False):
     for target in _tool_targets(root, argparse.Namespace(claude=claude, agents=agents)):
         for dest, wrote in skill.install_stubs(target, force=False, root=root):
             print(("wrote %s" if wrote else "kept %s (it exists)") % dest)
+    if hooks:  # TC-D29: opt-in; the paths come from the project's settings, which may have been written before
+        try:
+            cfg = config.load(root)
+        except config.ConfigError as e:
+            print("error: %s" % e, file=sys.stderr)
+            return 2
+        hooks_mod.install(root, cfg.docs, cfg.baseline)
     print("next: edit the README table and design.md, then run `python -m dq_design build --strict` and commit "
           "(`python -m dq_design --show-config` lists every setting)")
     return 0
@@ -341,6 +348,9 @@ def build_parser():
             p.add_argument("--docs", default=argparse.SUPPRESS, metavar="DIR",
                            help="the design-docs folder to create (default design)")
             add_tool_flags(p)
+            p.add_argument("--hooks", action="store_true",
+                           help="write .githooks/pre-commit, a git hook that runs `check --strict` when design files "
+                                "are staged (it prints the command that enables it and never runs it)")
         if command == "skill":
             p.add_argument("action", nargs="?", choices=["get", "install-stub"], default="get",
                            help="get (default): print the guide; install-stub: write all bundled SKILL.md stubs")
@@ -426,7 +436,7 @@ def main(argv=None):
     if args.command == "init":
         return init_project(os.path.abspath(args.root if args.root else os.getcwd()),
                             getattr(args, "docs", config.DEFAULTS["project"]["docs"]), args.name,
-                            claude=args.claude, agents=args.agents)
+                            claude=args.claude, agents=args.agents, hooks=args.hooks)
     if args.command == "skill":
         return run_skill(args)
     if args.command == "baseline":
