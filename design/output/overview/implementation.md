@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-10)
+*Status:* done  (as of 2026-12-10)
 
 ## Reading list
 
@@ -416,7 +416,7 @@ Summary: OV-I26 Status: done Blocked By: Desc: The combined ready view, ready --
 
 ### OV-I27 Yellow background for accepted changes
 
-Summary: OV-I27 Status: todo Blocked By: Desc: A non-zero accepted-change count on a local row of the HTML overview gets the same yellow background as an open change.
+Summary: OV-I27 Status: done Blocked By: Desc: A non-zero accepted-change count on a local row of the HTML overview gets the same yellow background as an open change.
 
 - *Covers:* `OV-D38`
 - *Deliverables:*
@@ -426,7 +426,7 @@ Summary: OV-I27 Status: todo Blocked By: Desc: A non-zero accepted-change count 
 - *Done when:*
   - a non-zero `c_accepted` cell on a local row is highlighted like `c_open`, a zero cell and a rollup row are not, the legend names accepted changes, `CHANGELOG.md` notes the change to the HTML page, and unit tests pass
 - *Depends on items:* `OV-I25`
-- *Evidence:* none yet
+- *Evidence:* `src/dq_design/output/html.py` (`ATTENTION`, the legend), `tests/test_checks.py` (`test_ov_d38_accepted_changes_are_yellow_like_open_ones`), `CHANGELOG.md` (Unreleased); `tests/test_checks.py` passes
 
 ## Coverage
 
@@ -465,4 +465,4 @@ Summary: OV-I27 Status: todo Blocked By: Desc: A non-zero accepted-change count 
 | `OV-D35` | `OV-I25` | `test_ov_d35_ov_d36_detail_rows_render_inline_markdown_without_path_and_line` |
 | `OV-D36` | `OV-I25` | `test_ov_d35_ov_d36_detail_rows_render_inline_markdown_without_path_and_line` |
 | `OV-D37` | `OV-I26` | `ov_d37_*` |
-| `OV-D38` | `OV-I27` | `ov_d38_*` |
+| `OV-D38` | `OV-I27` | `test_ov_d38_accepted_changes_are_yellow_like_open_ones` |

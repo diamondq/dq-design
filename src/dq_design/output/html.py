@@ -25,7 +25,7 @@ from . import COLUMNS, LABEL_MEANS, N_COLS, copies, days_ago, has_own_changes, h
 
 # Which fields get a colour when non-zero (a zero cell is never highlighted). The three that wait on
 # a person get a light yellow background; a blocked implementation item gets red text.
-ATTENTION = {"c_open": "hl", "q_open": "hl", "d_proposed": "hl", "r_todo": "hl", "i_blocked": "bad"}
+ATTENTION = {"c_open": "hl", "c_accepted": "hl", "q_open": "hl", "d_proposed": "hl", "r_todo": "hl", "i_blocked": "bad"}
 
 CSS = """
 body{font:14px/1.45 system-ui,sans-serif;margin:1.5rem 0;padding:0 1rem;color:#1b1f24}
@@ -467,7 +467,7 @@ def render_html(model, out_path, stale_days, grammar):
     h.append('<div class="leg">A change counts in its own row and rolls up into the layer and top rows above it; '
              "project- and layer-scoped changes appear on their own indented sub-rows. Every non-zero Changes count is "
              "clickable: local rows expand an inline list, and rollup totals open the changes index. "
-             "Yellow cell = work waiting on a person (change open, research todo, question open, "
+             "Yellow cell = work waiting on a person (change open or accepted, research todo, question open, "
              "decision proposed; only shown when above zero). Red = blocked implementation item. Click any of "
              "these numbers to list the items (for a blocked one, what it waits on). &middot; = zero. &ldquo;Implemented&rdquo; is done / "
              "(done + active + todo + blocked), cancelled (dropped) items excluded. &ldquo;later&rdquo; counts "

@@ -658,6 +658,17 @@ class Checks(unittest.TestCase):
         out_root = out_page.split('<tr class="root">')[1].split("</tr>")[0]
         self.assertEqual(out_root.count('href="out.files/design/changes.md.html" target="_blank" rel="noopener"'), 3)
 
+    def test_ov_d38_accepted_changes_are_yellow_like_open_ones(self):
+        """OV-D38: a non-zero accepted-change count on a local row is highlighted like an open one; a zero cell and
+        a rollup row are not (OV-D28)."""
+        with open(os.path.join(self.base, "..", "status.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        px_row = page.split('<tr class="sub"')[1:]
+        accepted = [r for r in px_row if "c_accepted-PX" in r.split("</tr>")[0]][0].split("</tr>")[0]
+        self.assertIn('<td class="c hl"><label class="tog" for="cb-c_accepted-PX"', accepted)
+        self.assertIn("change open or accepted", page)
+        self.assertNotIn("c z hl", page)
+
     def test_ov_d35_ov_d36_detail_rows_render_inline_markdown_without_path_and_line(self):
         """OV-D35, OV-D36: an expandable detail row shows inline Markdown as formatting (not literal asterisks or backticks),
         keeps raw HTML as text, still links ids, and no longer shows the file path and line number."""
