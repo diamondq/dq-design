@@ -28,7 +28,7 @@ if git diff --cached --name-only | grep -qE '^(design/(.*\.md|design-baseline\.t
         echo "pre-commit: dq_design is not importable from src; run the commit from the source tree." >&2
         exit 1
     }
-    PYTHONPATH=src "$py" -m dq_design --strict --markdown -o target/design-overview.html >/dev/null || {
+    PYTHONPATH=src "$py" -m dq_design --strict -o target/design-overview.html >/dev/null || {
         echo "pre-commit: the design docs have problems (listed above); fix them or use --no-verify." >&2
         exit 1
     }

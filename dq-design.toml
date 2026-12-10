@@ -1,8 +1,7 @@
 schema = 1
 
 # dq-design tracks its own design with itself (design/README.md). Run from the source tree:
-#   python -m dq_design check --strict
-#   python -m dq_design build --markdown
+#   python -m dq_design build --strict
 
 [project]
 name = "dq-design"

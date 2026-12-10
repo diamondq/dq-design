@@ -88,7 +88,7 @@ COMMANDS = {
 COMMAND_OPTIONS = {
     None: ("root", "config", "show-config", "name", "output", "markdown", "json", "strict", "stale-days", "baseline",
            "update-baseline", "allow-new", "target"),
-    "build": ("root", "config", "name", "output", "markdown", "json", "strict", "stale-days", "baseline"),
+    "build": ("root", "config", "name", "output", "markdown", "json", "strict", "stale-days", "baseline", "target"),
     "check": ("root", "config", "name", "json", "strict", "stale-days", "baseline", "target"),
     "baseline": ("root", "config", "name", "stale-days", "baseline", "allow-new"),
     "skill": ("root", "config"),
@@ -131,7 +131,7 @@ def init_project(root, docs, name, claude=False, agents=False):
     for target in _tool_targets(root, argparse.Namespace(claude=claude, agents=agents)):
         for dest, wrote in skill.install_stubs(target, force=False, root=root):
             print(("wrote %s" if wrote else "kept %s (it exists)") % dest)
-    print("next: edit the README table and design.md, then run `python -m dq_design build --markdown` and commit "
+    print("next: edit the README table and design.md, then run `python -m dq_design build --strict` and commit "
           "(`python -m dq_design --show-config` lists every setting)")
     return 0
 
@@ -278,7 +278,8 @@ def add_option(p, name, top):
                        help="the HTML page (default [output] html, target/design-overview.html)")
     elif name == "markdown":
         p.add_argument("--markdown", nargs="?", const=DEFAULT, metavar="PATH", default=d(None),
-                       help="also write Markdown (default [output] markdown, STATUS.md in the docs folder)")
+                       help="deprecated, no longer needed: build always writes the Markdown (TC-D24); a PATH still "
+                            "names where STATUS.md goes (default [output] markdown, STATUS.md in the docs folder)")
     elif name == "json":
         p.add_argument("--json", nargs="?", const=DEFAULT, metavar="PATH", default=d(None),
                        help="also write JSON (default [output] json, target/design-overview.json)")
@@ -441,8 +442,13 @@ def main(argv=None):
 
     if args.output is None:
         args.output = at(cfg.html)
-    if args.markdown is DEFAULT:
-        args.markdown = at(cfg.markdown)
+    writes = args.command in (None, "build")  # `check` and `baseline update` leave the pages alone (TC-D2)
+    if writes:
+        if args.markdown is not None:  # TC-D24: --markdown is deprecated, build always writes the Markdown
+            print("warning: --markdown is deprecated and no longer needed: build always writes the Markdown "
+                  "(it will be removed in a later release)", file=sys.stderr)
+        if args.markdown is None or args.markdown is DEFAULT:
+            args.markdown = at(cfg.markdown)
     if args.json is DEFAULT:
         args.json = at(cfg.json)
     if args.baseline is None:
@@ -453,7 +459,7 @@ def main(argv=None):
     if args.command == "ready":
         return run_ready(args, model, grammar)
     # TC-D23: --target scopes only the Next: line; an unknown id is an error, as for `ready`.
-    target = args.target if args.command in (None, "check") else None
+    target = args.target if args.command in (None, "check", "build") else None
     scoped = None
     if target:
         try:
@@ -461,7 +467,6 @@ def main(argv=None):
         except ready_model.QueryError as e:
             print("error: %s" % e, file=sys.stderr)
             return 2
-    writes =args.command in (None, "build")  # `check` and `baseline update` leave the pages alone
     status_path = at(cfg.markdown)
     index_rel = cfg.docs + "/" + config.CHANGES_INDEX
     index_path = at(index_rel)
@@ -477,9 +482,9 @@ def main(argv=None):
     findings = cross.run(model, grammar)
     written = args.markdown and os.path.abspath(args.markdown) == os.path.abspath(status_path)
     if not written and cross.status_stale(status_path, md_out.render_markdown(model, status_path, grammar)):
-        findings.append(("status-stale", "%s is out of date; run python -m dq_design build --markdown" % cfg.markdown))
+        findings.append(("status-stale", "%s is out of date; run python -m dq_design build" % cfg.markdown))
     if not args.markdown and cross.index_stale(index_path, md_out.render_changes_index(model, index_path, grammar)):
-        findings.append(("changes-stale", "%s is out of date; run python -m dq_design build --markdown" % index_rel))
+        findings.append(("changes-stale", "%s is out of date; run python -m dq_design build" % index_rel))
     # The approved decisions against HEAD. [approval] bypass_env set to 1 (by the person who commits, never an agent)
     # turns these findings into notices.
     if cfg.enabled("approval_guard"):
@@ -533,7 +538,7 @@ def main(argv=None):
     # TC-D22: a run that ends with no new findings says what to do next, from the model built above.
     clean = not (model["problems"] or new or fixed)
     step = None
-    if clean and args.command in (None, "check"):
+    if clean and args.command in (None, "check", "build"):
         result = scoped or ready_model.query(model, grammar, mode="combined", stale_days=args.stale_days)
         step = ready_out.next_step(result, target=target)
     if args.json:

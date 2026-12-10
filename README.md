@@ -12,8 +12,8 @@ Copyright 2026 DiamondQ Consulting Inc. Licensed under the Apache License, Versi
 
 ```
 python -m dq_design init                       # a starter dq-design.toml and a small design/ tree
-python -m dq_design check --strict             # the findings; exit 1 on any the baseline does not allow
-python -m dq_design build --markdown           # the HTML overview, and design/STATUS.md
+python -m dq_design build --strict             # write the HTML overview, design/STATUS.md and the changes index, then check; exit 1 on any finding the baseline does not allow
+python -m dq_design check --strict             # the same checks, writing nothing (for a pre-commit hook or CI)
 python -m dq_design baseline update            # rewrite the baseline (adding to it needs --allow-new)
 python -m dq_design skill                      # print the version-matched AI usage guide (with local config)
 python -m dq_design skill install-stub         # write the bundled SKILL.md stubs for the agent tools found (--claude, --agents force)

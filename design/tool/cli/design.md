@@ -151,6 +151,16 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   <id>.`). The line is still printed only when the run has no new findings (`TC-D22`), and the JSON `next` key follows
   the target. (4) The skill guide tells an AI that is implementing a change to run `check --strict --target <change id>`
   after each item and follow its `Next:` line, in place of running `ready --target <change id>` (`TC-D22`).
+- **TC-D24** *(approved 2026-12-09; adds to TC-D1, OV-D24 and TC-D22)* `build --strict` is the one command that refreshes
+  and verifies. (1) `build` (and the default command) always writes `STATUS.md` and the changes index, as well as the
+  HTML and the JSON; it no longer needs `--markdown`, and there is no way to turn the Markdown off. (2) `--markdown` is
+  still accepted, by `build` and the default command, and does nothing except print one line on stderr that it is
+  deprecated and no longer needed; it is removed in a later release. A path given to it still names where `STATUS.md`
+  goes, as before. (3) `build` runs the same checks as `check`, exits 1 under `--strict` on a new finding, and ends
+  with the `Next:` line and the `next` JSON key when the run is clean, and takes `--target <id>`, exactly as `check`
+  does (`TC-D22`, `TC-D23`). (4) `check` is unchanged and writes nothing (`TC-D2`); it is the command for a pre-commit
+  hook or CI. (5) The stale-finding messages, the skill guide, the companion skills, the README and the manuals name
+  `build --strict`, and `check --strict` only as the read-only variant (`P-C33`).
 
 ## Research
 

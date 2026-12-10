@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D23`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D24`.
 
 ## Seams
 
@@ -290,6 +290,20 @@ Summary: TC-I19 Status: done Blocked By: Desc: Add `--target <id>` to `check` an
 - *Depends on items:* `TC-I18`
 - *Evidence:* `src/dq_design/cli.py` (`COMMAND_OPTIONS`, `add_option`, `main`), `src/dq_design/output/ready.py` (`next_step`), `src/dq_design/skill/guide.md`; `tests/test_checks.py` (`test_tc_d23_*`) passes (119 passed)
 
+### TC-I20 build always writes Markdown, checks, and prints Next
+
+Summary: TC-I20 Status: done Blocked By: Desc: Make `build` always write `STATUS.md` and the changes index, print the `Next:` line and take `--target`, deprecate `--markdown`, and change the skills, README, manuals and stale messages to `build --strict`.
+
+- *Covers:* `TC-D24`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py`, `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/migrate.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/companions/dq-design-orca/SKILL.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d24_*`)
+  - Manual: `none: README.md`
+- *Done when:*
+  - `build` and the default command write the Markdown without `--markdown`, `--markdown` still works and prints a deprecation line on stderr, `build` prints the `Next:` line on a clean run and accepts `--target`, `check` still writes no page, the stale messages and every skill, guide, manual and the README say `build --strict`, `CHANGELOG.md` records it, and unit tests pass
+- *Depends on items:* `TC-I19`
+- *Evidence:* `src/dq_design/cli.py` (`COMMAND_OPTIONS`, `main`), `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/migrate.md`, `src/dq_design/skill/companions/dq-design-orca/SKILL.md`, `README.md`; `tests/test_checks.py` (`test_tc_d24_*`) passes (122 passed)
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -317,3 +331,4 @@ Summary: TC-I19 Status: done Blocked By: Desc: Add `--target <id>` to `check` an
 | `TC-D21` | `TC-I17` | `tc_d21_*` |
 | `TC-D22` | `TC-I18` | `tc_d22_*` |
 | `TC-D23` | `TC-I19` | `tc_d23_*` |
+| `TC-D24` | `TC-I20` | `tc_d24_*` |

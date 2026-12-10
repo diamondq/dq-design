@@ -18,8 +18,8 @@ design/<folder>/<subsystem>/research/<id>-<slug>.md   the findings of one resear
 design/<folder>/<subsystem>/history/    preserved, superseded documents: registered, not counted, need no tags
 design/changes/<year>/<id>-<slug>.md    one change each: an idea or request the design answers (see "Changes")
 design/changes/<year>/<tracker>/...     the same, for a change imported from a tracker
-design/changes.md                       generated index of the change files (build --markdown); never edited by hand
-design/STATUS.md                        generated Markdown overview (dq-design --markdown); never edited by hand
+design/changes.md                       generated index of the change files (build); never edited by hand
+design/STATUS.md                        generated Markdown overview (dq-design build); never edited by hand
 ```
 
 The folder and file names, the docs folder and the output files are settings (`[project]`, `[layout]`, `[output]`). The
@@ -238,7 +238,7 @@ one line per item:
   finished, plus `todo` research topics. Ready `todo` items are split into `ready to refine` (missing `Covers:` or
   covering a `*(proposed)*` decision) and `ready to start` (design preconditions met). Unknown ids and bare subsystem
   prefixes in `Blocked By` fail closed (blocking); already-finished entries do not block readiness and are reported as
-  stale while `check --strict` remains the authority.
+  stale while `build --strict` remains the authority.
 - **Modes and guidance**: `--ready` (ready items only), `--blocked` (complement with per-blocker kind and live state),
   `--waiting` (proposed decisions to approve, open questions to answer, deferred items whose target finished, stale or
   proposed-covering `in progress` items to review, and `accepted` changes whose `Spawned:` work is all finished without
@@ -340,7 +340,7 @@ something that is finished: decide it now), `change-folded` (folded into nothing
 change). A change id that does not exist is a `dangling-ref` wherever it is cited, and a gap in the numbers an
 `id-gap`. A duplicate id or an unreadable Summary line is a problem.
 
-`build --markdown` also writes `<docs>/changes.md`, the index of every change grouped by year and then status, each id
+`build` also writes `<docs>/changes.md`, the index of every change grouped by year and then status, each id
 linking to its file. It is generated like `STATUS.md` and never edited by hand; one that is missing or out of date is
 `changes-stale`.
 

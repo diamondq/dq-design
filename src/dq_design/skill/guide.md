@@ -19,7 +19,7 @@ For deeper reference on exact grammar and checks, load one of the bundled refere
 
 - **A change records an idea, not every piece of work.** An idea or request the user wants recorded for later, or one that still needs working out, becomes `<docs>/<changes>/<year>/<id>-<slug>.md` (next project change number, status `open`, a `Created:` date matching the year folder, and a `Scope:` of `project`, a layer letter, or a subsystem prefix). `Spawned:` names every question, decision, research topic, or item that answers the change—including pre-existing items that already cover part of it, which may be listed while the change is still `open`. When taken on, it becomes `accepted` (with `Spawned:` non-empty); it is `done` only when everything in `Spawned:` is finished, with an `Outcome:`. When the user asks directly for a specific decision or implementation, write the decision and the item without a change.
 - **IDs are permanent.** Every decision (`-D<n>`), question (`-Q<n>`), research topic (`-R<n>`), and implementation item (`-I<n>`) carries the prefix of its subsystem from `<docs>/README.md`. When adding a new subsystem to `<docs>/README.md`, name its prefix `<L><S>-` (its parent layer's single capital letter followed by one or two letters for the subsystem, e.g. `PX-` under `## P: Platform`; a mismatch is reported as `prefix-layer`). Give a new item the next number in its subsystem; never renumber, reuse, or delete one (retire it with a status). Every decision, question, and research topic starts with a status tag (`*(proposed)*`, `*(approved DATE)*`, `*(open)*`, `*(settled by XX-Dn)*`, ...).
-- **Only the user approves.** Write `*(approved YYYY-MM-DD)*` (today's date) only for a decision the user just made in this conversation; never promote a `*(proposed)*` decision on your own; never edit, delete, or reopen an approved decision (add a new decision that supersedes it). `check --strict` reports approval-guard violations, and **an agent must never set the approval-guard bypass environment variable** (`[approval] bypass_env`, default `DQ_DESIGN_ALLOW_APPROVED_EDIT`).
+- **Only the user approves.** Write `*(approved YYYY-MM-DD)*` (today's date) only for a decision the user just made in this conversation; never promote a `*(proposed)*` decision on your own; never edit, delete, or reopen an approved decision (add a new decision that supersedes it). `build --strict` reports approval-guard violations, and **an agent must never set the approval-guard bypass environment variable** (`[approval] bypass_env`, default `DQ_DESIGN_ALLOW_APPROVED_EDIT`).
 - **When the user settles a question**, add a decision to the owning subsystem's `design.md` tagged `*(approved YYYY-MM-DD; settles XX-Qn)*`, and change the question's tag to `*(settled by XX-Dn)*`.
 
 ## Taking on a change
@@ -28,7 +28,7 @@ When the user asks you to implement, accept or work on a change (such as `P-C28`
 
 1. **Accept the change.** Set its status to `accepted`.
 2. **Put every open question to the user, and wait.** Ask each one in the change's `## Questions to settle when accepted` section. Never answer one yourself and never start coding before the user has answered. Tag each answered question `*(settled by <id>)*` with the decision, item or question that settles it.
-3. **Record the decisions and items.** Write each decision the user made (the user approves it; see "Only the user approves") and each implementation item, and list them all in `Spawned:` (`check --strict` reports an `accepted` or `done` change that names nothing there).
+3. **Record the decisions and items.** Write each decision the user made (the user approves it; see "Only the user approves") and each implementation item, and list them all in `Spawned:` (`build --strict` reports an `accepted` or `done` change that names nothing there).
 4. **Implement** the items (see "Implementing the design").
 5. **Mark the change `done` last,** once everything in `Spawned:` is finished, with an `Outcome:`. A `done` change's question tags must name an approved decision, a `done` item or a settled question.
 
@@ -53,14 +53,13 @@ When the user asks you to implement, accept or work on a change (such as `P-C28`
 
 ## Verification before committing
 
-Run both commands from the repository root (both must be clean):
+Run this from the repository root (it must be clean). It regenerates the overview pages (`STATUS.md`, the changes index, the HTML) and then checks everything:
 ```text
-dq-design build --markdown
-dq-design check --strict
+dq-design build --strict
 ```
 - Never pass `--allow-new` to `baseline update`: the baseline only shrinks. Fix new findings instead of baselining them.
-- When `check` finishes with no new findings, its last line starts with `Next:` and says what comes next in the whole repository (implement an item, or what the user must settle, answer or close). What you do with it depends on what the user asked:
-  - **Implement a change:** the plain line may name an item that is not part of the change, so run `dq-design check --strict --target <change id>` instead. It checks everything as usual, but its `Next:` line looks only inside that change. Go on through the items it names without asking until it says nothing is left in the change or the user must act.
+- When `build --strict` finishes with no new findings, its last line starts with `Next:` and says what comes next in the whole repository (implement an item, or what the user must settle, answer or close). What you do with it depends on what the user asked:
+  - **Implement a change:** the plain line may name an item that is not part of the change, so run `dq-design build --strict --target <change id>` instead. It checks everything as usual, but its `Next:` line looks only inside that change. Go on through the items it names without asking until it says nothing is left in the change or the user must act.
   - **Keep implementing** (or implement everything that is ready): follow the `Next:` line item by item without asking. Stop when it says the user must act, and tell the user.
   - **One item, or talk about decisions, questions, research or the like:** do not start the next item. Tell the user what the line says and ask whether to take it.
 - Keep LF line endings in all design and text files.

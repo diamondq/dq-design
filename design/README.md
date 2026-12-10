@@ -1,7 +1,7 @@
 # dq-design: design
 
 The design of dq-design, tracked with dq-design itself. Run `python -m dq_design check --strict` from the repository
-root (the source tree, not an installed release) and `python -m dq_design build --markdown` to refresh `STATUS.md`. The
+root (the source tree, not an installed release) and `python -m dq_design build --strict` to refresh `STATUS.md` and check. The
 conventions are in `docs/conventions.md`; the README grammar below is in `docs/readme-format.md`. Requests and ideas
 are change files in `changes/`.
 

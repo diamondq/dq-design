@@ -469,17 +469,24 @@ def build_base(base):
     git(base, "add", "-A")
     git(base, "commit", "-q", "-m", "fixture")
     # STATUS.md is generated after the first commit, which no longer matters since it holds nothing from git (OV-D18).
-    r = sh(base, PY, "-m", "dq_design", "--root", base, "-o", os.path.join(base, "..", "status.html"), "--markdown",
-           env=PKG_ENV)
+    r = sh(base, PY, "-m", "dq_design", "--root", base, "-o", os.path.join(base, "..", "status.html"), env=PKG_ENV)
     assert r.returncode == 0, r.stderr
     git(base, "add", "-A")
     git(base, "commit", "-q", "-m", "status")
 
 
 def run(root, *args, env=None):
-    """Runs the build in a copy of the fixture; returns (returncode, kinds, messages, problems, stderr)."""
+    """Runs the checks in a copy of the fixture; returns (returncode, kinds, messages, problems, stderr).
+
+    It runs the read-only `check` (TC-D2), so a stale STATUS.md or changes index is found, not repaired. The argument
+    "--markdown" in `args` stands for "write the pages first": it runs the default command, which builds (TC-D24)."""
     out = os.path.join(root, "..", "out.json")
-    r = sh(root, PY, "-m", "dq_design", "--root", root, "-o", os.path.join(root, "..", "out.html"), "--json", out, *args,
+    if "--markdown" in args or "--update-baseline" in args:  # the default command builds and takes both (TC-D24)
+        args = tuple(a for a in args if a != "--markdown")
+        head, tail = [], ["-o", os.path.join(root, "..", "out.html")]
+    else:
+        head, tail = ["check"], []
+    r = sh(root, PY, "-m", "dq_design", *head, "--root", root, *tail, "--json", out, *args,
            env=dict(PKG_ENV, **(env or {})))
     data = {"checks": [], "problems": []}
     if os.path.exists(out):
@@ -976,19 +983,20 @@ class Checks(unittest.TestCase):
         with open(ports_copy, encoding="utf-8") as fh:
             self.assertIn("<code>PX-D9</code>", fh.read())
 
-        # Adding PX-D9 to design.md refreshes only design.md and ports.md.
+        # Adding PX-D9 to design.md refreshes design.md, ports.md and STATUS.md.
         with open(os.path.join(root, DES), encoding="utf-8") as fh:
             orig_des = fh.read()
         with open(os.path.join(root, DES), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(orig_des.replace("## Questions", "- **PX-D9** *(proposed)* Added.\n\n## Questions"))
-        self.assertEqual(build(), (2, written - 2, 0))
+        # The generated STATUS.md lists the proposed decision, so build rewrites it (TC-D24) and its copy is refreshed too.
+        self.assertEqual(build(), (3, written - 3, 0))
         with open(ports_copy, encoding="utf-8") as fh:
             self.assertIn('<code><a href="../design.md.html#PX-D9">PX-D9</a></code>', fh.read())
 
-        # Removing PX-D9 from design.md refreshes only design.md and ports.md, turning it back into plain text.
+        # Removing PX-D9 from design.md refreshes the same three, turning it back into plain text.
         with open(os.path.join(root, DES), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(orig_des)
-        self.assertEqual(build(), (2, written - 2, 0))
+        self.assertEqual(build(), (3, written - 3, 0))
         with open(ports_copy, encoding="utf-8") as fh:
             self.assertIn("<code>PX-D9</code>", fh.read())
 
@@ -1434,7 +1442,7 @@ def build_variant(base):
     git(base, "init", "-q")
     git(base, "add", "-A")
     git(base, "commit", "-q", "-m", "fixture")
-    r = sh(base, PY, "-m", "dq_design", "--root", base, "--markdown", env=PKG_ENV)
+    r = sh(base, PY, "-m", "dq_design", "--root", base, env=PKG_ENV)
     assert r.returncode == 0, r.stderr
     git(base, "add", "-A")
     git(base, "commit", "-q", "-m", "status")
@@ -1954,7 +1962,7 @@ class CommandTests(unittest.TestCase):
         git(root, "init", "-q")
         git(root, "add", "-A")
         git(root, "commit", "-q", "-m", "init")
-        r = cli(root, "build", "--root", root, "--markdown", "-o", os.path.join(self.tmp, "fresh.html"))
+        r = cli(root, "build", "--root", root, "-o", os.path.join(self.tmp, "fresh.html"))
         self.assertEqual(r.returncode, 0, r.stderr)
         git(root, "add", "-A")
         git(root, "commit", "-q", "-m", "status")
@@ -2050,9 +2058,46 @@ class CommandTests(unittest.TestCase):
             self.assertRegex(lines[-1], r"^Next: ", args)
             # The existing summary line stays, just above it.
             self.assertRegex(lines[-2], r"^\d+ problems; findings: ", args)
-        # `build` and `baseline update` leave the line out.
+        # `baseline update` leaves the line out (`build` prints it too, TC-D24).
         r = cli(root, "--root", root, "baseline", "update")
         self.assertNotIn("Next:", r.stdout)
+
+    def test_tc_d24_build_writes_the_markdown_without_a_flag_and_ends_with_next(self):
+        root = self.copy()
+        status = os.path.join(root, "design", "STATUS.md")
+        index = os.path.join(root, "design", "changes.md")
+        os.remove(status)
+        os.remove(index)
+        r = cli(root, "--root", root, "build", "--strict")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(os.path.exists(status))
+        self.assertTrue(os.path.exists(index))
+        self.assertNotIn("deprecated", r.stderr)
+        self.assertRegex(r.stdout.splitlines()[-1], r"^Next: ")
+        scoped = cli(root, "--root", root, "build", "--strict", "--target", "P-C2")
+        self.assertEqual(scoped.returncode, 0, scoped.stderr)
+        self.assertEqual(scoped.stdout.splitlines()[-1], "Next: nothing left to implement in P-C2.")
+        r = cli(root, "--root", root, "--strict")  # the default command builds too
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_tc_d24_the_markdown_flag_is_deprecated_but_still_works(self):
+        root = self.copy()
+        os.remove(os.path.join(root, "design", "STATUS.md"))
+        r = cli(root, "--root", root, "build", "--markdown", "--strict")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("--markdown is deprecated", r.stderr)
+        self.assertTrue(os.path.exists(os.path.join(root, "design", "STATUS.md")))
+
+    def test_tc_d24_check_still_writes_no_page_and_says_to_run_build(self):
+        root = self.copy()
+        status = os.path.join(root, "design", "STATUS.md")
+        os.remove(status)
+        r = cli(root, "--root", root, "check", "--strict")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("status-stale", r.stderr)
+        self.assertIn("run python -m dq_design build", r.stderr)
+        self.assertNotIn("--markdown", r.stderr)
+        self.assertFalse(os.path.exists(status))
 
     def test_tc_d22_a_run_with_new_findings_has_no_next_line(self):
         root = self.copy([("design/README.md", None, "no layers here\n")])

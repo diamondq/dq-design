@@ -86,7 +86,7 @@ Start directly in the Implementation Loop below.
    - Update the item's `Summary` (`Status: done`, empty `Blocked By:`), `Evidence`, header `*Status:*`, and `Coverage` table.
    - Remove this item from any dependent item's `Blocked By:` (changing `blocked` → `todo` when `Blocked By:` becomes empty).
    - If finishing this item completes every entry in a change's `Spawned:` list, mark the change `done` with an `Outcome:`.
-   - Run the project's tests, `DQ_DESIGN build --markdown`, and `DQ_DESIGN check --strict` (all must pass; never pass `--allow-new` to `baseline update`; keep LF line endings).
+   - Run the project's tests and `DQ_DESIGN build --strict` (all must pass; never pass `--allow-new` to `baseline update`; keep LF line endings).
    - **Commit** the completed item on the worktree branch (in a serial worker, commit **after each item**).
 6. **Report completion:** When all assigned items are done and committed, call `ORCA orchestration worker-done` with: branch name, commits created, items completed, verification results, and any non-blocking follow-up items recorded.
 
@@ -109,8 +109,8 @@ Whenever Orca wakes the parent with a worker `question` (Entry Point A review or
    - If parallel branches conflict on generated files (`STATUS.md`, `changes.md`, HTML copies), resolve by regenerating them in Step 3.
    - If non-trivial code or design conflicts occur, stop and ask the user before resolving.
 3. **Regenerate & run full strict check:**
-   - Run `DQ_DESIGN build --markdown` to regenerate all overview and index files from the merged tree.
-   - Run `DQ_DESIGN check --strict` and the project's full test suite.
+   - Run `DQ_DESIGN build --strict` to regenerate all overview and index files from the merged tree and check them.
+   - Run the project's full test suite.
    - If regeneration updated generated files after merging, commit them cleanly.
 4. **Stop for final user review:**
    - Present a concise summary of all merged branches/items, commits, verification results, and any non-blocking follow-up items created.

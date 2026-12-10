@@ -5,6 +5,19 @@ test names and paths it names) changed, because those can change what a project'
 reworded message that keeps its kind and subjects needs no baseline change, as of baseline format 2. A new check is a
 minor version and is off by default; while the version is `0.x`, the minor version is the third number (`TR-D18`).
 
+## Unreleased
+
+- **`build --strict` refreshes and verifies in one command; `--markdown` is deprecated** (`TC-D24`, `TC-I20`, `P-C33`).
+  `build` (and the default command) now always writes `STATUS.md` and the changes index, as well as the HTML and the
+  JSON, runs the same checks as `check`, takes `--target <id>`, and ends a clean run with the `Next:` line and the
+  `next` JSON key, as `check` does. `--markdown` is still accepted but does nothing except print a deprecation warning
+  on stderr; it will be removed in a later release (a path given to it still names where `STATUS.md` goes). `check` is
+  unchanged and still writes nothing (`TC-D2`), so a hook or CI job that must not touch the tree keeps using it. The
+  `status-stale` and `changes-stale` messages now say `run python -m dq_design build`, and the skill guide, the
+  migration reference and the `dq-design-orca` skill name `build --strict` as the one verification command. A script
+  that ran the default command without `--markdown` to leave `STATUS.md` alone must switch to `check`. No finding kind
+  or subject changed.
+
 ## 0.3.4 (2026-12-09)
 
 - **`check` ends with a `Next:` line, and takes `--target`** (`TC-D22`, `TC-D23`, `TC-I18`, `TC-I19`, `P-C32`). A
