@@ -6,19 +6,19 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 5 | · | 27 | 1 | 2 | 18 | · | 3 | 41 | · | · | 121 | · | 1 | 9 | 82 | · | · | · | · | 100% |
-| &nbsp;&nbsp;Project-scoped |  | 4 | · | 12 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| **P: All of dq-design** |  | 4 | 1 | 27 | 1 | 2 | 18 | · | 3 | 41 | · | · | 127 | · | 1 | 10 | 82 | · | 4 | 2 | · | 93% |
+| &nbsp;&nbsp;Project-scoped |  | 3 | 1 | 12 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 24 | · | · | 1 | 11 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 18 | · | · | 1 | 9 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 6 | · | · | · | 2 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 2 | · | · | 5 | · | 1 | 13 | · | · | 26 | · | · | 2 | 17 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 2 | · | · | 3 | · | · | 6 | · | · | 15 | · | · | · | 9 | · | · | · | · | 100% |
+| **C: Checks** |  | 1 | · | 2 | · | · | 5 | · | 1 | 13 | · | · | 28 | · | · | 2 | 17 | · | 2 | · | · | 89% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 2 | · | · | 3 | · | · | 6 | · | · | 17 | · | · | · | 9 | · | 2 | · | · | 82% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 7 | · | · | 7 | · | · | 2 | 6 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 4 | · | · | · | 2 | · | · | · | · | 100% |
-| **O: Output** |  | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 31 | · | · | 5 | 25 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 31 | · | · | 5 | 25 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 6 | · | · | 9 | · | · | 1 | · | · | 40 | · | 1 | 1 | 29 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 6 | · | · | 4 | · | · | 1 | · | · | 24 | · | · | · | 20 | · | · | · | · | 100% |
+| **O: Output** |  | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 32 | · | · | 5 | 25 | · | 1 | · | · | 96% |
+| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 32 | · | · | 5 | 25 | · | 1 | · | · | 96% |
+| **T: Tool** |  | · | · | 6 | · | · | 9 | · | · | 1 | · | · | 43 | · | 1 | 2 | 29 | · | 1 | 2 | · | 91% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 6 | · | · | 4 | · | · | 1 | · | · | 27 | · | · | 1 | 20 | · | 1 | 2 | · | 87% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 16 | · | 1 | 1 | 9 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -29,11 +29,16 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C14 Cite another project's items](changes/2026/P-C14-cite-another-projects-items.md) | open | project |  | A design can cite an item of another project in an explicit form, such as healthly-PS-D21, which the tool understands instead of silently skipping. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C34 `init` helps set up a pre-commit hook](changes/2026/P-C34-init-helps-set-up-a-pre-commit-hook.md) | open | project | `TR-D7`, `TC-D3` | Let `dq-design init` set up the pre-commit hook that most projects write by hand today, and settle the deferred pre-commit framework route (`TR-D7`) on the way. |
-| [P-C35 The skill covers what projects restate in their CLAUDE.md](changes/2026/P-C35-skill-covers-what-projects-restate.md) | open | project | `TC-D8` | Make the `dq-design` skill guide cover the rules a project had to keep restating in its own CLAUDE.md after adopting dq-design (healthly's case), so that the CLAUDE.md section can shrink to a pointer plus the project's own facts. |
+| [P-C35 The skill covers what projects restate in their CLAUDE.md](changes/2026/P-C35-skill-covers-what-projects-restate.md) | accepted | project | `TC-D8`, `TC-D25`, `TC-D26`, `TC-D27`, `TC-D28`, `CX-D16`, `CX-D17`, `OV-D37`, `TC-I21`, `TC-I22`, `TC-I23`, `CX-I10`, `CX-I11`, `OV-I26` | Make the `dq-design` skill guide cover the rules a project had to keep restating in its own CLAUDE.md after adopting dq-design (healthly's case), so that the CLAUDE.md section can shrink to a pointer plus the project's own facts. |
 
 ## Blocked items
 
-Nothing is blocked.
+<details><summary>Command line (<code>TC-</code>): 2 blocked</summary>
+
+- `TC-I22` waits on `TC-I21` (item (todo)): init writes explanatory README text, and the same text is in examples/minimal and readme-format.md.
+- `TC-I23` waits on `TC-I22` (item (blocked)): init writes the dq-design section once into the real instruction file and links CLAUDE.md, AGENTS.md and GEMINI.md to it, with a pointer-file fallback where symlinks fail.
+
+</details>
 
 ## Waiting on a person
 
@@ -42,6 +47,13 @@ Nothing is waiting on a person.
 ## Decide next: what blocks the most implementation items
 
 Nothing blocked waits on a person.
+
+### Other things implementation items wait on
+
+| Blocker | Kind | Blocks | Items | Defined at |
+|---|---|---:|---|---|
+| `TC-I21` | item (todo) | 1 | `TC-I22` |  |
+| `TC-I22` | item (blocked) | 1 | `TC-I23` |  |
 
 ## Build order
 
@@ -52,7 +64,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 1 | `MC` | nothing | 2 / 2 |
 | 2 | `MI` | `MC` | 9 / 9 |
 | 3 | `CR` | `MI` | 2 / 2 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `MC`, `MI` | 63 / 63 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `MC`, `MI` | 63 / 69 |
 | 5 | `CS` | `MC`, `TC` | 6 / 6 |
 
 ## Dependency view: completion by subsystem
@@ -61,15 +73,15 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 100%"]
-    TC["Command line<br/>100%"]
+  subgraph T["Tool · 91%"]
+    TC["Command line<br/>87%"]
     TR["Packaging and release<br/>100%"]
   end
-  subgraph O["Output · 100%"]
-    OV["Overview<br/>100%"]
+  subgraph O["Output · 96%"]
+    OV["Overview<br/>96%"]
   end
-  subgraph C["Checks · 100%"]
-    CX["Cross-file checks<br/>100%"]
+  subgraph C["Checks · 89%"]
+    CX["Cross-file checks<br/>82%"]
     CS["Source traceability<br/>100%"]
     CR["Ratchet<br/>100%"]
   end
@@ -81,13 +93,13 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#b0eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#b5eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style C fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style CX fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style O fill:#a8eba2,stroke:#57606a,color:#1b1f24
+  style OV fill:#a8eba2,stroke:#57606a,color:#1b1f24
+  style C fill:#b2eba2,stroke:#57606a,color:#1b1f24
+  style CX fill:#bdeba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style M fill:#a2eba2,stroke:#57606a,color:#1b1f24

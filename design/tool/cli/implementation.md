@@ -2,11 +2,11 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-09)
+*Status:* in progress  (as of 2026-12-10)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D24`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D25`, `TC-D27`, `TC-D28`.
 
 ## Seams
 
@@ -304,6 +304,48 @@ Summary: TC-I20 Status: done Blocked By: Desc: Make `build` always write `STATUS
 - *Depends on items:* `TC-I19`
 - *Evidence:* `src/dq_design/cli.py` (`COMMAND_OPTIONS`, `main`), `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/migrate.md`, `src/dq_design/skill/companions/dq-design-orca/SKILL.md`, `README.md`; `tests/test_checks.py` (`test_tc_d24_*`) passes (122 passed)
 
+### TC-I21 Skill guide covers what projects restate
+
+Summary: TC-I21 Status: todo Blocked By: Desc: The guide and references say what the README is for, drop STATUS.md and the small-gap route, ask about committing the acceptance, and shorten the find-work list.
+
+- *Covers:* `TC-D25`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/migrate.md`, `src/dq_design/skill/references/conventions.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d25_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - the guide has the README sentence, no pointer to `STATUS.md`, the `history/` rule, the commit-ask step, the item 2 and item 4 wording of `TC-D25`; `migrate.md` recommends the old-id map and no longer points CLAUDE.md at `STATUS.md`; no bundled text repeats the small-gap route; `CHANGELOG.md` notes it; and unit tests pass
+- *Depends on items:* `TC-I20`
+- *Evidence:*
+
+### TC-I22 init explains the README
+
+Summary: TC-I22 Status: blocked Blocked By: TC-I21 Desc: init writes explanatory README text, and the same text is in examples/minimal and readme-format.md.
+
+- *Covers:* `TC-D27`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py` (`INIT_README`), `examples/minimal/`, `src/dq_design/skill/references/readme-format.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d27_*`)
+  - Manual: `docs/readme-format.md`
+- *Done when:*
+  - the README `init` writes has the text of `TC-D27` and checks clean; `examples/minimal/` and `readme-format.md` carry the same text and a test fails when they differ; `CHANGELOG.md` notes it; and unit tests pass
+- *Depends on items:* `TC-I21`
+- *Evidence:*
+
+### TC-I23 Agent instruction files: one real file and links
+
+Summary: TC-I23 Status: blocked Blocked By: TC-I22 Desc: init writes the dq-design section once into the real instruction file and links CLAUDE.md, AGENTS.md and GEMINI.md to it, with a pointer-file fallback where symlinks fail.
+
+- *Covers:* `TC-D27`, `TC-D28`
+- *Deliverables:*
+  - Code: `src/dq_design/agents.py` (`instructions` field, Gemini CLI entry), `src/dq_design/cli.py` (`init_project`), a new module for the link functions
+  - Unit tests: `tests/test_checks.py` (`tc_d28_*`)
+  - Manual: `none: README.md`
+- *Done when:*
+  - every case of `TC-D28` (2) to (6) has a test, including the simulated link failures and a git-checked-out link file; real-symlink tests skip when the platform refuses; running `init` twice changes nothing; `CHANGELOG.md` notes it; the suite passes on Windows and in WSL
+- *Depends on items:* `TC-I22`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -332,3 +374,7 @@ Summary: TC-I20 Status: done Blocked By: Desc: Make `build` always write `STATUS
 | `TC-D22` | `TC-I18` | `tc_d22_*` |
 | `TC-D23` | `TC-I19` | `tc_d23_*` |
 | `TC-D24` | `TC-I20` | `tc_d24_*` |
+| `TC-D25` | `TC-I21` | `tc_d25_*` |
+| `TC-D26` | none | no code: superseded by `TC-D27` |
+| `TC-D27` | `TC-I22`, `TC-I23` | `tc_d27_*` |
+| `TC-D28` | `TC-I23` | `tc_d28_*` |

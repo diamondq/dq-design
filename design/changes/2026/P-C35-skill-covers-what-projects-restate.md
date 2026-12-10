@@ -1,9 +1,9 @@
 # P-C35 The skill covers what projects restate in their CLAUDE.md
 
-Summary: P-C35 Status: open Scope: project Desc: Make the `dq-design` skill guide cover the rules a project had to keep restating in its own CLAUDE.md after adopting dq-design (healthly's case), so that the CLAUDE.md section can shrink to a pointer plus the project's own facts.
+Summary: P-C35 Status: accepted Scope: project Desc: Make the `dq-design` skill guide cover the rules a project had to keep restating in its own CLAUDE.md after adopting dq-design (healthly's case), so that the CLAUDE.md section can shrink to a pointer plus the project's own facts.
 
 - *Created:* 2026-12-10
-- *Spawned:* `TC-D8`
+- *Spawned:* `TC-D8`, `TC-D25`, `TC-D26`, `TC-D27`, `TC-D28`, `CX-D16`, `CX-D17`, `OV-D37`, `TC-I21`, `TC-I22`, `TC-I23`, `CX-I10`, `CX-I11`, `OV-I26`
 
 Raised by the user on 2026-12-10. While adopting dq-design, healthly compacted its CLAUDE.md and kept a "The design (dq-design)" section, because the skill did not cover some rules. Reviewing that section against the skill (`src/dq_design/skill/guide.md`) found these gaps:
 
@@ -50,11 +50,11 @@ More suggestions from the user are to be added before this is taken on.
 
 ## Questions to settle when accepted
 
-1. *(open)* Which of the gaps above belong in the skill guide, and which stay as project-specific rules in each project's CLAUDE.md?
-2. *(open)* Should the guide (or `init`) offer a short CLAUDE.md snippet for a project to paste, so every project's section starts the same?
-3. *(open)* Does the explanatory text go only into the README that `init` writes, or also into `examples/minimal/` and the `readme-format.md` reference (so the three do not drift apart)?
-4. *(open)* Which of the candidate README checks are wanted, and is each a problem (fails `--strict`) or an advisory finding? Which group in `[checks]` do they belong to (`layout`, or a new one), so a project can switch them off?
-5. *(open)* Do existing projects get the new checks without a baseline entry for what they already have (healthly's README must keep working with every release, so the new findings may need to be advisory or baselined first)?
-6. *(open)* Does `ready` get a compact per-subsystem state (percent implemented, open items) so that nothing is lost when the AI stops reading `STATUS.md`, or is the subsystem's `implementation.md` enough?
-7. *(open)* Is a `done` item that stands on a `*(proposed)*` decision only forbidden in the guide, or does the tool report it as well (and as a problem or an advisory finding)?
-8. *(open)* Does the "ask whether to commit the acceptance" step apply when the change is accepted in the same turn as it is implemented (the user said "implement P-Cn"), or only when the user only asked to accept it?
+1. *(settled by TC-D25)* Which of the gaps above belong in the skill guide, and which stay as project-specific rules in each project's CLAUDE.md?
+2. *(settled by TC-D28)* Should the guide (or `init`) offer a short CLAUDE.md snippet for a project to paste, so every project's section starts the same?
+3. *(settled by TC-D27)* Does the explanatory text go only into the README that `init` writes, or also into `examples/minimal/` and the `readme-format.md` reference (so the three do not drift apart)?
+4. *(settled by CX-D16)* Which of the candidate README checks are wanted, and is each a problem (fails `--strict`) or an advisory finding? Which group in `[checks]` do they belong to (`layout`, or a new one), so a project can switch them off?
+5. *(settled by CX-D16)* Do existing projects get the new checks without a baseline entry for what they already have (healthly's README must keep working with every release, so the new findings may need to be advisory or baselined first)?
+6. *(settled by OV-D37)* Does `ready` get a compact per-subsystem state (percent implemented, open items) so that nothing is lost when the AI stops reading `STATUS.md`, or is the subsystem's `implementation.md` enough?
+7. *(settled by CX-D17)* Is a `done` item that stands on a `*(proposed)*` decision only forbidden in the guide, or does the tool report it as well (and as a problem or an advisory finding)?
+8. *(settled by TC-D25)* Does the "ask whether to commit the acceptance" step apply when the change is accepted in the same turn as it is implemented (the user said "implement P-Cn"), or only when the user only asked to accept it?

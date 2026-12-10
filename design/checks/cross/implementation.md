@@ -2,11 +2,11 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-09)
+*Status:* in progress  (as of 2026-12-10)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D15`, `MC-D3`, `MI-D6`, `MI-D7`,
+The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D17`, `MC-D3`, `MI-D6`, `MI-D7`,
 `MI-D9`, `MI-D10`, `MI-D15`, `MI-D16`, `MI-D19`.
 
 ## Seams
@@ -153,6 +153,34 @@ Summary: CX-I9 Status: done Blocked By: Desc: Widen change-nothing-spawned to do
 - *Depends on items:* `CX-I3`, `MI-I9`
 - *Evidence:* `question_ref_problem`, `change_question_checks` and the widened `change-nothing-spawned` in `src/dq_design/checks/cross.py`; the three kinds in `[checks] changes` in `src/dq_design/config.py`; `docs/conventions.md`, `src/dq_design/skill/references/conventions.md` and `CHANGELOG.md` updated; `tests/test_checks.py` (`CASES["change-questions-missing"]`, `change-question-untagged`, `change-question-ref#*`, `change-nothing-spawned#done`, and the quiet cases for open, accepted and done changes) passes; the nine untagged questions of `P-C25`, `P-C26`, `P-C27` and `P-C31` are now tagged, so this repository checks clean without baselining
 
+### CX-I10 README structure checks
+
+Summary: CX-I10 Status: todo Blocked By: Desc: Add the README structure findings in a new readme check group.
+
+- *Covers:* `CX-D16`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py`, `src/dq_design/model/docs.py`, `src/dq_design/config.py`
+  - Unit tests: `tests/test_checks.py` (`cx_d16_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - each kind of `CX-D16` has a case that fires and a quiet case, none repeats an existing finding, the `readme` group switches them off, `CHANGELOG.md` notes the kinds and the one-time `baseline update`, and this repository checks clean without baselining
+- *Depends on items:* `CX-I5`
+- *Evidence:*
+
+### CX-I11 Done item on a proposed decision
+
+Summary: CX-I11 Status: todo Blocked By: Desc: Report a done item that depends on or covers a decision still tagged proposed.
+
+- *Covers:* `CX-D17`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py`, `src/dq_design/config.py`
+  - Unit tests: `tests/test_checks.py` (`cx_d17_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - the new kind fires for a `done` item on a proposed decision and is quiet for approved ones and for items not done, the `changes` group switches it off, `CHANGELOG.md` notes it, and this repository checks clean
+- *Depends on items:* `CX-I9`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -172,3 +200,5 @@ Summary: CX-I9 Status: done Blocked By: Desc: Widen change-nothing-spawned to do
 | `CX-D13` | `CX-I7` | `cx_d13_*` |
 | `CX-D14` | `CX-I8` | `cx_d14_*` |
 | `CX-D15` | `CX-I9` | `cx_d15_*` |
+| `CX-D16` | `CX-I10` | `cx_d16_*` |
+| `CX-D17` | `CX-I11` | `cx_d17_*` |

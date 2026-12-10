@@ -209,6 +209,12 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   decision or a research topic that is still to do shows the item's id (a link to its definition, `OV-D11`) and its
   text, and no longer the path and line number of the file that holds it. The link says where the item is, so the path
   and line only used width, as the "Defined at" column of `OV-D13` did.
+- **OV-D37** *(approved 2026-12-10; settles P-C35 question 6)* Extends `OV-D30` and `TC-D25`: the AI no longer reads
+  `STATUS.md`, so `ready` gets a compact state per subsystem so that nothing is lost (`P-C35`). (1) The combined `ready`
+  view and `ready --ai` list, for each subsystem that has work not yet done, its prefix, the percent of its items that
+  are done and the number of open items, questions and proposed decisions, in the bounded budget of `OV-D32`.
+  (2) `ready --json` carries the same figures under a new key, without removing or renaming one (`OV-D2`, `OV-D29`).
+  (3) The figures come from the same model as the rollups of `STATUS.md`, so the two agree.
 
 ## Questions
 

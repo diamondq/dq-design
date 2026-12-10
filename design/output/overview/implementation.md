@@ -2,11 +2,11 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* done  (as of 2026-12-09)
+*Status:* in progress  (as of 2026-12-10)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D36`, `MI-D7`, `TR-D13`.
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D37`, `MI-D7`, `TR-D13`.
 
 ## Seams
 
@@ -400,6 +400,20 @@ Summary: OV-I25 Status: done Blocked By: Desc: The HTML overview renders inline 
 - *Depends on items:* `OV-I20`
 - *Evidence:* `src/dq_design/output/html.py`, `tests/test_checks.py` (`test_ov_d35_ov_d36_detail_rows_render_inline_markdown_without_path_and_line`), `CHANGELOG.md` (Unreleased)
 
+### OV-I26 Per-subsystem state in ready
+
+Summary: OV-I26 Status: todo Blocked By: Desc: The combined ready view, ready --ai and ready --json show percent implemented and open counts per subsystem.
+
+- *Covers:* `OV-D37`
+- *Deliverables:*
+  - Code: `src/dq_design/model/ready.py`, `src/dq_design/output/ready.py`
+  - Unit tests: `tests/test_checks.py` (`ov_d37_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - the text and JSON output carry the figures of `OV-D37` within the budget of `OV-D32`, no JSON key is removed or renamed, the figures equal the `STATUS.md` rollups, `CHANGELOG.md` notes it, and unit tests pass
+- *Depends on items:* `OV-I24`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -436,3 +450,4 @@ Summary: OV-I25 Status: done Blocked By: Desc: The HTML overview renders inline 
 | `OV-D34` | `OV-I24` | `test_ov_d32_ov_d33_ov_d34_bounded_combined_output` |
 | `OV-D35` | `OV-I25` | `test_ov_d35_ov_d36_detail_rows_render_inline_markdown_without_path_and_line` |
 | `OV-D36` | `OV-I25` | `test_ov_d35_ov_d36_detail_rows_render_inline_markdown_without_path_and_line` |
+| `OV-D37` | `OV-I26` | `ov_d37_*` |

@@ -75,6 +75,22 @@ what each one means are in `docs/conventions.md`.
   allowed. An `accepted` change allows a decision (proposed or approved), an item in any state, or a question in any
   state; a `done` change allows an approved decision, a `done` item, or a settled question. A tag that is present is
   checked in every status, and a dropped item or superseded decision is always rejected (`P-C29`).
+- **CX-D16** *(approved 2026-12-10; settles P-C35 questions 4 and 5)* Extends `CX-D10`: the README's structure is
+  checked, where today a line that matches no pattern is skipped without a word (`P-C35`). (1) New finding kinds, in a
+  new `[checks] readme` group so a project can switch them off, each with a `config.py` entry, a test with a quiet
+  case and a `CHANGELOG.md` note (`CX-D1`, `TR-D5`): no layer heading at all; a level-2 heading that looks like a layer
+  but is not one (`## Platform`, `## p: Platform`); two layers with the same letter; two rows with the same prefix or
+  the same folder; a table row that nearly matches and is skipped (a prefix without the trailing dash or the backticks,
+  fewer than three cells); a subsystem row before the first layer heading; a row whose folder does not exist or has no
+  design file. Before any is added it is compared with what `cross.py` and `model/docs.py` already report, so no
+  finding is reported twice. The diagram-id checks (a box id that is no layer letter or prefix, an edge naming an id in
+  no box) are not wanted. (2) Each is a problem that fails `--strict`, not an advisory finding, and a finding names the
+  fix (`CX-D9`). (3) Existing projects get them as ordinary findings: one that already has hits runs `baseline update`
+  once when it upgrades, and the release note in `CHANGELOG.md` says so.
+- **CX-D17** *(approved 2026-12-10; settles P-C35 question 7)* Extends `CX-D15` and `TC-D25`: a `done` implementation
+  item that depends on, or covers, a decision still tagged `*(proposed)*` is a problem. The kind is new, in the
+  `[checks] changes` group, with a `config.py` entry, a quiet case and a `CHANGELOG.md` note, and the finding names the
+  decision and the item (`P-C35`).
 
 ## Questions
 

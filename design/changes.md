@@ -6,7 +6,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (5)
+### open (4)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -14,7 +14,12 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C14](changes/2026/P-C14-cite-another-projects-items.md) | Cite another project's items | project | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C34](changes/2026/P-C34-init-helps-set-up-a-pre-commit-hook.md) | `init` helps set up a pre-commit hook | project | 2026-12-09 |  | `TR-D7`, `TC-D3` |
-| [P-C35](changes/2026/P-C35-skill-covers-what-projects-restate.md) | The skill covers what projects restate in their CLAUDE.md | project | 2026-12-10 |  | `TC-D8` |
+
+### accepted (1)
+
+| Change | Title | Scope | Created | Source | Spawned |
+|---|---|---|---|---|---|
+| [P-C35](changes/2026/P-C35-skill-covers-what-projects-restate.md) | The skill covers what projects restate in their CLAUDE.md | project | 2026-12-10 |  | `TC-D8`, `TC-D25`, `TC-D26`, `TC-D27`, `TC-D28`, `CX-D16`, `CX-D17`, `OV-D37`, `TC-I21`, `TC-I22`, `TC-I23`, `CX-I10`, `CX-I11`, `OV-I26` |
 
 ### deferred (1)
 

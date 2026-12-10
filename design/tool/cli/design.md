@@ -161,6 +161,71 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   does (`TC-D22`, `TC-D23`). (4) `check` is unchanged and writes nothing (`TC-D2`); it is the command for a pre-commit
   hook or CI. (5) The stale-finding messages, the skill guide, the companion skills, the README and the manuals name
   `build --strict`, and `check --strict` only as the read-only variant (`P-C33`).
+- **TC-D25** *(approved 2026-12-10)* Extends `TC-D8`: the skill guide (`src/dq_design/skill/guide.md`) and the bundled
+  references cover what a project would otherwise restate in its own CLAUDE.md (`P-C35`). (1) The guide says in one
+  sentence what `<docs>/README.md` is for: it names the layers and subsystems (each with its id prefix and folder) that
+  the overview, the id prefixes and the checks are built on, and `readme-format.md` has the grammar. (2) The guide no
+  longer sends an AI to `STATUS.md`: it starts at the README and runs `dq-design ready --ai` for what is next. The
+  sentence that `build` regenerates `STATUS.md` stays, and `migrate.md` stops telling an adopting project to point its
+  CLAUDE.md and AGENTS.md at it. (3) The guide says that files under `[layout] history_dir` are registered but not
+  counted, and that a reference to an id found only there is reported. (4) `migrate.md` recommends that a migrated
+  project keep a map from its pre-migration ids and files to the new ones, and point to it from its CLAUDE.md. Which
+  installation of the tool a project runs stays project-specific; the guide says only that a project may record such a
+  rule in its own CLAUDE.md. The "only the user approves" wording is unchanged. (5) *Taking on a change* gets a step
+  before the items are implemented: the AI asks the user whether to commit the acceptance (the change set to
+  `accepted`, the answered questions, the recorded decisions and items), also when the user said "implement" in the
+  same turn, unless the prompt explicitly says to commit, and then it commits without asking; the commit message is
+  the user's to approve. (6) *Implementing the design, item 2* drops the route that records a small gap as a
+  `*(proposed)*` decision: an unclear, wrong or missing design becomes an open question or a proposed decision for the
+  user to settle, goes in the item's `Blocked By`, and stops that item; an item is not marked `done` while a proposed
+  decision stands behind it. `conventions.md` and `migrate.md` are cleared of the small-gap wording if they repeat it.
+  (7) *Item 4* (find work) keeps `dq-design ready --ai` and `dq-design ready --ai --target <id>`, drops the other
+  flags and the `grep` fallback, and adds one line that `ready --help` lists the rest.
+- **TC-D26** *(superseded by TC-D27)* Extends `TC-D7` and `TC-D25`: `init` explains the
+  README and offers a CLAUDE.md snippet. (1) `INIT_README` gets text near the top that says what the file is for (it
+  names the layers and subsystems the tool is built on), that the first layer is the lowest, that a prefix is the layer
+  letter plus one or two letters, and where the grammar is (`dq-design skill --reference readme-format.md`); and under
+  the layer heading a sentence, written as an example the project replaces, saying what the layer is for and what
+  belongs in it. The parser ignores this prose (`readme-format.md`). (2) The same text is in `examples/minimal/`'s
+  README and in `readme-format.md`, and a test keeps the three in step. (3) `init` writes a short CLAUDE.md section
+  that points to the `dq-design` skill and says where the project's own design facts go: when there is no CLAUDE.md it
+  creates one; when there is one without the section it appends the section under a marker line; it never changes
+  existing text and never writes the section twice. The snippet names no project-specific rule (`P-C35`).
+- **TC-D27** *(approved 2026-12-10; settles P-C35 questions 2 and 3)* Replaces `TC-D26`: `init` explains the README and
+  sets up the agent instruction files. (1) `INIT_README` gets text near the top that says what the file is for (it
+  names the layers and subsystems the tool is built on), that the first layer is the lowest, that a prefix is the layer
+  letter plus one or two letters, and where the grammar is (`dq-design skill --reference readme-format.md`); and under
+  the layer heading a sentence, written as an example the project replaces, saying what the layer is for and what
+  belongs in it. The parser ignores this prose (`readme-format.md`). (2) The same text is in `examples/minimal/`'s
+  README and in `readme-format.md`, and a test keeps the three in step. (3) `init` writes a short section that points
+  to the `dq-design` skill and says where the project's own design facts go, into the project's agent instruction
+  files as `TC-D28` says; the section names no project-specific rule (`P-C35`).
+- **TC-D28** *(approved 2026-12-10; extends TC-D21 and TC-D27)* The agent instruction files of a project are one real
+  file and links to it, so the section of `TC-D27` is written once. (1) *The files.* `AGENTS.md` (read by OpenCode, Pi
+  and others), `CLAUDE.md` (Claude Code) and `GEMINI.md` (Gemini CLI and Antigravity). The agent table of `TC-D21`
+  gets an `instructions` field with each agent's file, and a Gemini CLI entry (command `gemini`, no per-agent variable,
+  so it is only ever found installed and never names a caller). (2) *The real file* is the first of `AGENTS.md`,
+  `CLAUDE.md`, `GEMINI.md` that exists as a real file (not a link, `(5)`); when none exists, `init` creates `AGENTS.md`.
+  When more than one is a real file with different content, the section goes into the first in that order only, the
+  others are left untouched, and `init` names them and says to merge them and run it again. (3) *The links.* For each
+  installed agent whose file is not the real file, and for each of the three names that already exists, `init` makes
+  that name a link to the real file, with a relative target; a name that is already a link to it is left alone, and a
+  real file in its way is never replaced. (4) *Making a link* tries a symbolic link first. When that fails for any
+  reason (on Windows, no privilege or Developer Mode, or `core.symlinks` off), it writes a pointer file: a short line
+  saying the instructions are in the real file, and the real file's name as an `@` import on its own line, which Claude
+  Code and Gemini CLI follow. The line printed for that file says it is a pointer and how to get a real link (turn on
+  Developer Mode, `git config core.symlinks true`, delete the file and run `init` again); `init` still exits 0.
+  (5) *Reading what is there.* A name counts as linked to the real file when it is a symbolic link that resolves to it,
+  when it is a file that git checked out in place of a symbolic link (its whole content is the target path), or when it
+  is a pointer file of (4). `init` reads these and never writes through them. (6) *The section* carries a begin and an
+  end marker line; when the markers are in the real file, `init` does not write it again and never changes text outside
+  the markers, so running `init` twice changes nothing (`TC-D2`, `TC-D3`). (7) *Output:* one line per file saying it was
+  created, linked, written as a pointer, kept, or left as a separate real file. (8) *Testing.* Link creation, link
+  reading and the agent detection are separate functions, so tests can replace them. Tests cover every case of (2) to
+  (6) in a throwaway directory; a test that needs a real symbolic link first tries to make one and skips when the
+  platform refuses; the refusal is also simulated (`OSError` with Windows error 1314, `PermissionError`,
+  `NotImplementedError`) so the pointer fallback is tested on every platform; a case holds a file that git checked out
+  in place of a link. The suite is run on Windows and in WSL (`P-C35`).
 
 ## Research
 
