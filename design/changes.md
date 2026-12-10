@@ -6,13 +6,14 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (3)
+### open (4)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C14](changes/2026/P-C14-cite-another-projects-items.md) | Cite another project's items | project | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
+| [P-C36](changes/2026/P-C36-init-asks-questions-then-runs-with-answers.md) | `init` asks questions until every answer is given, then runs | TC | 2026-12-10 |  | `TC-D3`, `TC-D27` |
 
 ### deferred (1)
 

@@ -20,6 +20,9 @@ minor version and is off by default; while the version is `0.x`, the minor versi
   tree has and git `HEAD` does not, before the `Next:` line. It is not a finding: findings, JSON and exit status are
   unchanged, and nothing is printed for an unchanged or shrunk baseline, a new baseline, or a directory without git or
   `HEAD`. No finding kind or subject changed.
+- **Accepted changes are yellow in the HTML overview** (`OV-D38`, `OV-I27`). A non-zero accepted-change count on a
+  local row gets the same light yellow background as an open change, and the legend says so. Rollup rows and zero
+  cells are unchanged. No finding kind or subject changes.
 - **`init` writes one instruction file and links the others to it** (`TC-D28`, `TC-D27`, `TC-I23`, `P-C35`). `init`
   writes a short dq-design section, between marker lines, into the first of `AGENTS.md`, `CLAUDE.md` and `GEMINI.md`
   that is a real file (it creates `AGENTS.md` when none exists), and makes the name of each installed agent that is not

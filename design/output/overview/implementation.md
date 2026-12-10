@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D37`, `MI-D7`, `TR-D13`.
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D38`, `MI-D7`, `TR-D13`.
 
 ## Seams
 
@@ -414,6 +414,20 @@ Summary: OV-I26 Status: done Blocked By: Desc: The combined ready view, ready --
 - *Depends on items:* `OV-I24`
 - *Evidence:* `src/dq_design/model/ready.py` (`_subsystem_state`), `src/dq_design/output/ready.py` (`_subsystem_state_lines`, `render_json`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_ov_d37_*`) passes
 
+### OV-I27 Yellow background for accepted changes
+
+Summary: OV-I27 Status: done Blocked By: Desc: A non-zero accepted-change count on a local row of the HTML overview gets the same yellow background as an open change.
+
+- *Covers:* `OV-D38`
+- *Deliverables:*
+  - Code: `src/dq_design/output/html.py` (`ATTENTION`, the legend)
+  - Unit tests: `tests/test_checks.py` (`ov_d38_*`)
+  - Manual: `none: CHANGELOG.md (Unreleased)`
+- *Done when:*
+  - a non-zero `c_accepted` cell on a local row is highlighted like `c_open`, a zero cell and a rollup row are not, the legend names accepted changes, `CHANGELOG.md` notes the change to the HTML page, and unit tests pass
+- *Depends on items:* `OV-I25`
+- *Evidence:* `src/dq_design/output/html.py` (`ATTENTION`, the legend), `tests/test_checks.py` (`test_ov_d38_accepted_changes_are_yellow_like_open_ones`), `CHANGELOG.md` (Unreleased); `tests/test_checks.py` passes
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -451,3 +465,4 @@ Summary: OV-I26 Status: done Blocked By: Desc: The combined ready view, ready --
 | `OV-D35` | `OV-I25` | `test_ov_d35_ov_d36_detail_rows_render_inline_markdown_without_path_and_line` |
 | `OV-D36` | `OV-I25` | `test_ov_d35_ov_d36_detail_rows_render_inline_markdown_without_path_and_line` |
 | `OV-D37` | `OV-I26` | `ov_d37_*` |
+| `OV-D38` | `OV-I27` | `test_ov_d38_accepted_changes_are_yellow_like_open_ones` |
