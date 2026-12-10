@@ -215,6 +215,11 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   are done and the number of open items, questions and proposed decisions, in the bounded budget of `OV-D32`.
   (2) `ready --json` carries the same figures under a new key, without removing or renaming one (`OV-D2`, `OV-D29`).
   (3) The figures come from the same model as the rollups of `STATUS.md`, so the two agree.
+- **OV-D38** *(approved 2026-12-10)* Extends `OV-D28` and `OV-D27`: in the HTML overview, a non-zero count in the
+  `accepted` column of Changes gets the same light yellow warning background as a non-zero `open` count, because an
+  accepted change is still work in progress that waits on someone to finish it. As for `open`, the highlight applies
+  only to local rows (`tr.sub`), not rollup rows (`OV-D28`), and a zero cell is never highlighted. The legend of the
+  overview names the accepted change among the yellow cells.
 
 ## Questions
 
