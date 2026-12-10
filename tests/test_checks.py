@@ -3264,8 +3264,9 @@ class SkillTests(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertNotIn("install-stub --force", r.stderr)
 
-        # install-stub stamps every bundled stub with the current version marker.
-        r = sh(repo, PY, "-m", "dq_design", "skill", "install-stub", "--root", repo, env=PKG_ENV)
+        # install-stub stamps every bundled stub with the current version marker. --agents names the target, so the
+        # test does not depend on which agent tools are installed on the computer (CI has none).
+        r = sh(repo, PY, "-m", "dq_design", "skill", "install-stub", "--root", repo, "--agents", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertNotIn("install-stub --force", r.stderr)
         core_stub = os.path.join(repo, ".agents", "skills", "dq-design", "SKILL.md")

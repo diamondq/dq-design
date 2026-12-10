@@ -68,9 +68,15 @@ Only when the user asks for each step:
 
 1. Tag the release commit with an annotated tag: `git tag -a vX.Y.Z -m "Release X.Y.Z"` (earlier releases are
    annotated tags named `vX.Y.Z`).
-2. Push the branch and the tag: `git push origin main` and `git push origin vX.Y.Z`. CI (`.github/workflows/test.yml`)
-   runs the tests on Linux and Windows with Python 3.11 and 3.13 for the push to `main`; check that it passes.
-3. healthly takes the release by bumping its pinned requirement
+2. Push the branch and the tag: `git push origin main` and `git push origin vX.Y.Z`. A push does not run CI.
+3. Run CI on the pushed release commit. The workflow (`.github/workflows/test.yml`) runs only when started by hand, on
+   Linux and Windows with Python 3.11 and 3.13:
+   - `gh workflow run test.yml --ref main`
+   - find the run with `gh run list --workflow test.yml --limit 1`, then wait for it with `gh run watch <run id>
+     --exit-status` (about 5 minutes, because of the Windows jobs).
+   - All four jobs must pass. If one fails, show the user the failing test (`gh run view <run id> --log-failed`) and
+     stop; the tag is already pushed, so a fix is a new commit and the user decides what to do about the tag.
+4. healthly takes the release by bumping its pinned requirement
    (`dq-design @ git+https://github.com/diamondq/dq-design.git@vX.Y.Z`, `TR-D8`) and checks it itself. That is the
    user's step in the healthly repository; mention it, do not do it.
 
