@@ -91,6 +91,11 @@ what each one means are in `docs/conventions.md`.
   item that depends on, or covers, a decision still tagged `*(proposed)*` is a problem. The kind is new, in the
   `[checks] changes` group, with a `config.py` entry, a quiet case and a `CHANGELOG.md` note, and the finding names the
   decision and the item (`P-C35`).
+- **CX-D18** *(approved 2026-12-10; settles CX-Q4)* Extends `CX-D17`: the kind that `CX-D17` asks for is
+  `done-covers-proposed`, which already exists (always on, in `OTHER_KINDS`), so no second kind is added and the kind
+  does not move into the `changes` group (`P-C35`). A `done` item that names a `*(proposed)*` decision in `Covers:` is
+  a problem, and an item cannot depend on a decision (`Depends on items:` names items only, `depends-unknown`), so
+  nothing else is checked. The finding names the decision and the item.
 
 ## Questions
 
@@ -103,7 +108,7 @@ what each one means are in `docs/conventions.md`.
 - **CX-Q3** *(settled by CX-D13)* When `git` genuinely fails inside a git repository (`.git` exists) during `check --strict`, should
   the approval guard (`CX-D3`) fail closed with a finding/problem (`approval-git-error` including git's `stderr`) rather
   than silently skipping? (`P-C26`).
-- **CX-Q4** *(open)* `CX-D17` asks for a new finding kind in `[checks] changes` for a `done` item that depends on or
+- **CX-Q4** *(settled by CX-D18)* `CX-D17` asks for a new finding kind in `[checks] changes` for a `done` item that depends on or
   covers a `*(proposed)*` decision. The kind `done-covers-proposed` already exists: it is always on (in `OTHER_KINDS`),
   it fires for a `done` item whose `Covers:` names a proposed decision, and a test and `conventions.md` already cover
   it. An item's `Depends on items:` names items only, never decisions (`depends-unknown`), so "depends on" has nothing

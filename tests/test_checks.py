@@ -1046,6 +1046,17 @@ class Checks(unittest.TestCase):
                 self.assertEqual(len(own), expected, own)  # one finding for the one mistake, none repeated
                 self.assertTrue(key.split("#")[0] in kinds)
 
+    def test_cx_d17_a_done_item_on_a_proposed_decision_is_reported_and_an_approved_one_is_not(self):
+        runs = dict(self.case_runs())
+        rc, kinds, messages, problems, err = runs["done-covers-proposed"]
+        hits = [m for m in messages if m.startswith("done-covers-proposed")]
+        self.assertEqual(len(hits), 1, messages)
+        self.assertIn("PX-I1", hits[0])  # names the item
+        self.assertIn("PX-D3", hits[0])  # and the decision
+        # Quiet: the unchanged fixture covers approved decisions only.
+        quiet = run(self.copy(()))
+        self.assertNotIn("done-covers-proposed", quiet[1])
+
     def test_every_check_fires(self):
         for key, (rc, kinds, messages, problems, err) in self.case_runs():
             with self.subTest(check=key):

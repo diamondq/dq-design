@@ -1,9 +1,10 @@
 # P-C35 The skill covers what projects restate in their CLAUDE.md
 
-Summary: P-C35 Status: accepted Scope: project Desc: Make the `dq-design` skill guide cover the rules a project had to keep restating in its own CLAUDE.md after adopting dq-design (healthly's case), so that the CLAUDE.md section can shrink to a pointer plus the project's own facts.
+Summary: P-C35 Status: done Scope: project Desc: Make the `dq-design` skill guide cover the rules a project had to keep restating in its own CLAUDE.md after adopting dq-design (healthly's case), so that the CLAUDE.md section can shrink to a pointer plus the project's own facts.
 
 - *Created:* 2026-12-10
-- *Spawned:* `TC-D8`, `TC-D25`, `TC-D26`, `TC-D27`, `TC-D28`, `CX-D16`, `CX-D17`, `OV-D37`, `TC-I21`, `TC-I22`, `TC-I23`, `CX-I10`, `CX-I11`, `OV-I26`
+- *Outcome:* The skill guide and references now cover what projects restated in their CLAUDE.md (`TC-D25`), `init` explains the README and writes one instruction file with links to it (`TC-D27`, `TC-D28`), the README's structure is checked (`CX-D16`), `ready` shows the state of each subsystem (`OV-D37`), and a done item on a proposed decision is reported by the existing `done-covers-proposed` (`CX-D17`, `CX-D18`).
+- *Spawned:* `TC-D8`, `TC-D25`, `TC-D26`, `TC-D27`, `TC-D28`, `CX-D16`, `CX-D17`, `CX-D18`, `OV-D37`, `TC-I21`, `TC-I22`, `TC-I23`, `CX-I10`, `CX-I11`, `OV-I26`
 
 Raised by the user on 2026-12-10. While adopting dq-design, healthly compacted its CLAUDE.md and kept a "The design (dq-design)" section, because the skill did not cover some rules. Reviewing that section against the skill (`src/dq_design/skill/guide.md`) found these gaps:
 

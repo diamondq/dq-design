@@ -2,11 +2,11 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-10)
+*Status:* done  (as of 2026-12-10)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D17`, `MC-D3`, `MI-D6`, `MI-D7`,
+The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D18`, `MC-D3`, `MI-D6`, `MI-D7`,
 `MI-D9`, `MI-D10`, `MI-D15`, `MI-D16`, `MI-D19`.
 
 ## Seams
@@ -169,17 +169,17 @@ Summary: CX-I10 Status: done Blocked By: Desc: Add the README structure findings
 
 ### CX-I11 Done item on a proposed decision
 
-Summary: CX-I11 Status: blocked Blocked By: CX-Q4 Desc: Report a done item that depends on or covers a decision still tagged proposed.
+Summary: CX-I11 Status: done Blocked By: Desc: A done item that covers a decision still tagged proposed is reported by the existing done-covers-proposed finding.
 
-- *Covers:* `CX-D17`
+- *Covers:* `CX-D17`, `CX-D18`
 - *Deliverables:*
-  - Code: `src/dq_design/checks/cross.py`, `src/dq_design/config.py`
+  - Code: `src/dq_design/checks/cross.py`
   - Unit tests: `tests/test_checks.py` (`cx_d17_*`)
   - Manual: `docs/conventions.md`
 - *Done when:*
-  - the new kind fires for a `done` item on a proposed decision and is quiet for approved ones and for items not done, the `changes` group switches it off, `CHANGELOG.md` notes it, and this repository checks clean
+  - `done-covers-proposed` fires for a `done` item that covers a proposed decision and is quiet for approved ones and for items not done, and this repository checks clean
 - *Depends on items:* `CX-I9`
-- *Evidence:*
+- *Evidence:* `src/dq_design/checks/cross.py` (`done-covers-proposed`), `docs/conventions.md`; `tests/test_checks.py` (`test_cx_d17_*`) passes
 
 ## Coverage
 
@@ -202,3 +202,4 @@ Summary: CX-I11 Status: blocked Blocked By: CX-Q4 Desc: Report a done item that 
 | `CX-D15` | `CX-I9` | `cx_d15_*` |
 | `CX-D16` | `CX-I10` | `cx_d16_*` |
 | `CX-D17` | `CX-I11` | `cx_d17_*` |
+| `CX-D18` | `CX-I11` | `cx_d17_*` |

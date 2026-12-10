@@ -6,13 +6,13 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | 1 | 27 | 1 | 2 | 18 | 1 | 3 | 41 | · | · | 127 | · | 1 | 10 | 87 | · | · | 1 | · | 99% |
-| &nbsp;&nbsp;Project-scoped |  | 3 | 1 | 12 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| **P: All of dq-design** |  | 4 | · | 28 | 1 | 2 | 19 | · | 3 | 41 | · | · | 128 | · | 1 | 10 | 88 | · | · | · | · | 100% |
+| &nbsp;&nbsp;Project-scoped |  | 3 | · | 13 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 24 | · | · | 1 | 11 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 18 | · | · | 1 | 9 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 6 | · | · | · | 2 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 2 | · | · | 5 | 1 | 1 | 13 | · | · | 28 | · | · | 2 | 18 | · | · | 1 | · | 95% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 2 | · | · | 3 | 1 | · | 6 | · | · | 17 | · | · | · | 10 | · | · | 1 | · | 91% |
+| **C: Checks** |  | 1 | · | 2 | · | · | 6 | · | 1 | 13 | · | · | 29 | · | · | 2 | 19 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 2 | · | · | 4 | · | · | 6 | · | · | 18 | · | · | · | 11 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 7 | · | · | 7 | · | · | 2 | 6 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 4 | · | · | · | 2 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 32 | · | · | 5 | 26 | · | · | · | · | 100% |
@@ -29,29 +29,18 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C14 Cite another project's items](changes/2026/P-C14-cite-another-projects-items.md) | open | project |  | A design can cite an item of another project in an explicit form, such as healthly-PS-D21, which the tool understands instead of silently skipping. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C34 `init` helps set up a pre-commit hook](changes/2026/P-C34-init-helps-set-up-a-pre-commit-hook.md) | open | project | `TR-D7`, `TC-D3` | Let `dq-design init` set up the pre-commit hook that most projects write by hand today, and settle the deferred pre-commit framework route (`TR-D7`) on the way. |
-| [P-C35 The skill covers what projects restate in their CLAUDE.md](changes/2026/P-C35-skill-covers-what-projects-restate.md) | accepted | project | `TC-D8`, `TC-D25`, `TC-D26`, `TC-D27`, `TC-D28`, `CX-D16`, `CX-D17`, `OV-D37`, `TC-I21`, `TC-I22`, `TC-I23`, `CX-I10`, `CX-I11`, `OV-I26` | Make the `dq-design` skill guide cover the rules a project had to keep restating in its own CLAUDE.md after adopting dq-design (healthly's case), so that the CLAUDE.md section can shrink to a pointer plus the project's own facts. |
 
 ## Blocked items
 
-<details><summary>Cross-file checks (<code>CX-</code>): 1 blocked</summary>
-
-- `CX-I11` waits on `CX-Q4` (open question): Report a done item that depends on or covers a decision still tagged proposed.
-
-</details>
+Nothing is blocked.
 
 ## Waiting on a person
 
-<details><summary>Open questions: Cross-file checks (<code>CX-</code>): 1</summary>
-
-- `CX-Q4` (`design/checks/cross/design.md:106`) `CX-D17` asks for a new finding kind in `[checks] changes` for a `done` item that depends on or covers a `*(proposed)*` decision.
-
-</details>
+Nothing is waiting on a person.
 
 ## Decide next: what blocks the most implementation items
 
-| Blocker | Kind | Blocks | Items | Defined at |
-|---|---|---:|---|---|
-| `CX-Q4` | open question | 1 | `CX-I11` | `design/checks/cross/design.md:106` |
+Nothing blocked waits on a person.
 
 ## Build order
 
@@ -62,7 +51,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 1 | `MC` | nothing | 2 / 2 |
 | 2 | `MI` | `MC` | 9 / 9 |
 | 3 | `CR` | `MI` | 2 / 2 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `MC`, `MI` | 68 / 69 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `MC`, `MI` | 69 / 69 |
 | 5 | `CS` | `MC`, `TC` | 6 / 6 |
 
 ## Dependency view: completion by subsystem
@@ -78,8 +67,8 @@ flowchart TB
   subgraph O["Output · 100%"]
     OV["Overview<br/>100%"]
   end
-  subgraph C["Checks · 95%"]
-    CX["Cross-file checks<br/>91%"]
+  subgraph C["Checks · 100%"]
+    CX["Cross-file checks<br/>100%"]
     CS["Source traceability<br/>100%"]
     CR["Ratchet<br/>100%"]
   end
@@ -96,8 +85,8 @@ flowchart TB
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style C fill:#aaeba2,stroke:#57606a,color:#1b1f24
-  style CX fill:#b0eba2,stroke:#57606a,color:#1b1f24
+  style C fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style CX fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style M fill:#a2eba2,stroke:#57606a,color:#1b1f24
