@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31`, `TC-D32`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D33`.
 
 ## Seams
 
@@ -401,6 +401,19 @@ Summary: TC-I27 Status: todo Blocked By: Desc: init stores every answer in an [i
   - every case of `TC-D32` (1) to (11) has a test, including a new question asked in an initialised project with every earlier answer kept, a stored answer overruled by the README, a changed command-line answer stored with one line saying so, an older project with no `[init]` section, `--yes` filling in only the new questions, and a repeat run changing nothing; the existing `tc_d30_*` tests are renamed or moved; the skill guide, `migrate.md` and `--show-config` describe the section; `CHANGELOG.md` notes it for `healthly` (`TR-D5`); and the suite passes on Windows and in WSL
 - *Depends on items:* `TC-I25`, `TC-I26`
 
+### TC-I28 init leaves out the examples and the section a project already has
+
+Summary: TC-I28 Status: todo Blocked By: Desc: init writes the example change, the example design layer and the instruction section only when the project has no change, no design document and no dq-design section, and says so when it finds a hand-written section.
+
+- *Covers:* `TC-D33`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py` (`init_project`), `src/dq_design/instructions.py` (the test for an existing section and the line printed)
+  - Unit tests: `tests/test_checks.py` (`tc_d33_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - every case of `TC-D33` (1) to (6) has a test, including a project with changes, one with only a README row, one with only an `implementation.md`, one with none of them, a hand-written instruction file that names the skill, and a second run changing nothing; the skill guide and `migrate.md` say what `init` leaves out; `CHANGELOG.md` notes the change of a finding or output for `healthly` (`TR-D5`); and the suite passes on Windows and in WSL
+- *Depends on items:* `TC-I25`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -437,3 +450,4 @@ Summary: TC-I27 Status: todo Blocked By: Desc: init stores every answer in an [i
 | `TC-D30` | none | no code: superseded by `TC-D32` |
 | `TC-D31` | `TC-I26` | `tc_d31_*` |
 | `TC-D32` | `TC-I25`, `TC-I27` | `tc_d30_*`, `tc_d32_*` |
+| `TC-D33` | `TC-I28` | `tc_d33_*` |

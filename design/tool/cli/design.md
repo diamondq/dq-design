@@ -314,6 +314,27 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   repeated run changes nothing (`TC-D2`, `TC-D3`) and never overwrites a file. (12) *Departure from `TC-D30`.* It
   asked nothing in a repository that already had a `dq-design.toml` and took every default; that rule (its (6)) is
   gone, and the rest of `TC-D30` is restated here.
+- **TC-D33** *(approved 2026-12-10; extends TC-D7, TC-D28 and TC-D32; settles P-C37 questions 1 to 5)* `init` writes a
+  starter file, or a section of an instruction file, only when the project does not already have what it shows.
+  (1) *The example change* is written only when the project has no change. A change is any `*.md` file under the
+  changes folder, in any year folder. (2) *The example design layer* (the starter layer and subsystem row in the
+  README and its `design.md`) is written only when the project has no design documents. A design document is a
+  `design.md` or `implementation.md` under the docs folder, or a subsystem row in the README table. When either exists,
+  nothing for the starter layer and subsystem is written. (3) *Judged on every run.* Both tests look at the project as
+  it is now, not at whether `init` ran before: a project that has deleted its last change or all its design documents
+  is given the example again, which the user accepted on 2026-12-10, as with any file `init` defines (`AGENTS.md`, for
+  example) that a user removes. (4) *The instruction section.* The real
+  instruction file (`TC-D28` (2)) has the section when it has the markers, or when it names the `dq-design` skill (the
+  two words together, with or without backticks round the name), so a hand-written section is recognised. In either
+  case `init` does not add the section. (5) *A section found without markers.* `init` writes nothing and prints one line
+  that names the file, says it already names the skill, and says that wrapping that text in the markers lets `init` keep
+  it up to date. (6) *Repeating.* A run is idempotent when the same version of dq-design runs again with the same effective
+  parameters (the command line and the stored answers of `TC-D32`) and the project has not otherwise changed: it
+  changes nothing and never overwrites a file (`TC-D2`, `TC-D3`). A file that `init` defines and that has since been
+  removed is written again; this holds for `TC-D32` (11) as well. (7) *Departure from `TC-D7`.* It wrote one example change in every run that found its path free; only that
+  condition changes, the content of the example does not. (8) *Testing.* Tests cover a project with changes, one with
+  only a README row, one with only an `implementation.md`, one with none of them, a hand-written `CLAUDE.md` that names
+  the skill, and a second run changing nothing.
 
 ## Research
 
