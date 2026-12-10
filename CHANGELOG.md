@@ -5,26 +5,25 @@ test names and paths it names) changed, because those can change what a project'
 reworded message that keeps its kind and subjects needs no baseline change, as of baseline format 2. A new check is a
 minor version and is off by default; while the version is `0.x`, the minor version is the third number (`TR-D18`).
 
-## Unreleased
+## 0.3.5 (2026-12-10)
 
-- **`init` leaves out the examples and the instruction section a project already has** (`TC-D33`, `TC-I28`, `P-C37`). The example change is written only when the project has no change (no `.md` file under the changes folder), the example design layer only when it has no `design.md` or `implementation.md` and no subsystem row in the README, and the dq-design section only when the real instruction file has neither the markers nor the words `dq-design skill`. Each omission is reported in one line, and a hand-written section is left alone with a line naming the markers. A project that has documents but no README gets a README without the starter layer. **A caller that ran `init` in a repository that already has changes or design documents, such as `healthly`, no longer gets the example files.** No finding kind or subject changed.
-- **`init` remembers its answers and asks only what is new** (`TC-D32`, `TC-I27`, `P-C38`; replaces `TC-D30`). `init` stores every answer in an `[init]` table of `dq-design.toml`, one key per question id. In a project that already has a `dq-design.toml`, an answer comes from the command line, else from what the project's files hold (the name and docs folder in `[project]`, the first layer and subsystem in the README table, the real instruction file, the hook file), else from the stored answer, so `init` asks only the questions that have none, such as one a later release added. **A project that already has a `dq-design.toml` is no longer given every default: `init` run with no options asks for what it cannot find, so a script, CI job or test that relied on that, such as `healthly`, now passes `--yes` (which takes the default only for the questions with no answer yet).** A command-line answer that differs from the project's replaces the stored one and is reported. `config.py` accepts the `[init]` table, and `--show-config` prints it. A failed `init` for a bad `dq-design.toml` now exits 1, not 2. No finding kind or subject changed.
-- **`init` writes only when an AI agent runs it; `--force-human`** (`TC-D31`, `TC-I26`, `P-C36`). `init` uses the
-  calling-agent detection of `TC-D21`. A caller that is not an agent still goes through the question loop; when every
-  answer is given it writes nothing, prints a message to run `init` from its AI agent and the full command line with
-  every answer plus `--force-human`, and exits 1. **A script, CI job or test that runs `init` must now pass
-  `--force-human` as well as `--yes` (or every answer), including `healthly`.** `--force-human` does not skip the
-  questions, and `--yes` does not override the agent test. No finding kind or subject changed.
-- **`init` asks its questions until every answer is given** (`TC-D30`, `TC-I25`, `P-C36`). `init` reads its answers from options (`--name`, `--docs`, `--layer`, `--layer-name`, `--subsystem`, `--subsystem-name`, `--install-for`, `--instruction-file`, `--hooks` or `--no-hooks`). While any is missing it writes nothing, prints the questions still open (text, or `--json`) and exits 2. A default is not an answer. **`--yes` takes every default**, so a caller that ran `init` with no answers, such as a script, a test or `healthly`, now passes `--yes`. `--hooks` can now be answered `--no-hooks`. The first layer and subsystem can be named instead of `P: Platform` and `PX-`. No finding kind or subject changed.
+- **`init` asks, remembers and writes only what is missing** (`TC-D27`, `TC-D28`, `TC-D29`, `TC-D31`, `TC-D32`, `TC-D33`;
+  `P-C34` to `P-C38`). `init` reads its answers from options (`--name`, `--docs`, `--layer`, `--layer-name`,
+  `--subsystem`, `--subsystem-name`, `--install-for`, `--instruction-file`, `--hooks` or `--no-hooks`). While any has no
+  answer it writes nothing, prints the open questions (text, or `--json`) and exits 2. It stores every answer in an
+  `[init]` table of `dq-design.toml`; in a project that has one, an answer comes from the command line, then the
+  project's files, then the stored answer, so only a question a later release added is asked. It writes only when an
+  AI agent runs it (`TC-D21`); any other caller gets the full command ending in `--force-human` and exits 1. It writes
+  an explained README, the dq-design section in one real instruction file (`AGENTS.md`, `CLAUDE.md` or `GEMINI.md`)
+  with the other names linked to it, and with `--hooks` a `.githooks/pre-commit`; it leaves out the example change,
+  the example design layer and the section when the project already has them. **A script, CI job or test that runs
+  `init`, such as `healthly`, must now pass `--yes --force-human` or every answer; `--yes` takes the default only for
+  questions with no answer yet, and a project that already has a `dq-design.toml` is no longer given every default.**
+  `config.py` accepts `[init]`, and a bad `dq-design.toml` makes `init` exit 1, not 2. No finding kind or subject
+  changed.
 - **The pre-commit framework hook definition is removed** (`TR-D19`, `TR-I10`, `P-C34`). `.pre-commit-hooks.yaml`, the
   README line that pointed to it and the test that read it are gone; the framework route was never tried. Use
   `init --hooks` for a plain git hook. No finding kind or subject changed.
-- **`init --hooks` writes a git pre-commit hook** (`TC-D29`, `TC-I24`, `P-C34`). With `--hooks`, `init` writes
-  `.githooks/pre-commit`, a POSIX `sh` script (LF endings) generated from the docs folder and baseline path in
-  `dq-design.toml`. It runs `check --strict` only when the commit stages a file under the docs folder, the baseline or
-  `dq-design.toml`, prefers the project `.venv`, and stops with the install command when `dq_design` cannot be imported.
-  An existing hook file is kept and the lines to add are printed. `init` prints `git config core.hooksPath .githooks`
-  and never runs it. Without `--hooks`, `init` is unchanged. No finding kind or subject changed.
 - **Baseline-growth notice** (`CR-D5`, `CR-I3`, `P-C34`). `check` and `build` list the baseline lines that the working
   tree has and git `HEAD` does not, before the `Next:` line. It is not a finding: findings, JSON and exit status are
   unchanged, and nothing is printed for an unchanged or shrunk baseline, a new baseline, or a directory without git or
@@ -32,13 +31,6 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 - **Accepted changes are yellow in the HTML overview** (`OV-D38`, `OV-I27`). A non-zero accepted-change count on a
   local row gets the same light yellow background as an open change, and the legend says so. Rollup rows and zero
   cells are unchanged. No finding kind or subject changes.
-- **`init` writes one instruction file and links the others to it** (`TC-D28`, `TC-D27`, `TC-I23`, `P-C35`). `init`
-  writes a short dq-design section, between marker lines, into the first of `AGENTS.md`, `CLAUDE.md` and `GEMINI.md`
-  that is a real file (it creates `AGENTS.md` when none exists), and makes the name of each installed agent that is not
-  that file, and each of the three names that already exists, a link to it: a symbolic link, or where one cannot be made
-  (no privilege on Windows, `core.symlinks` off) a pointer file that imports the real file with `@`. A real file in the
-  way is never replaced, and a second run changes nothing. The agent table gains Gemini CLI (the command `gemini`, no
-  variable of its own) and an `instructions` field. No finding kind or subject changed.
 - **The README's structure is checked** (`CX-D16`, `CX-I10`, `P-C35`). Seven new finding kinds, in a new `[checks]
   readme` group that switches them off: `readme-no-layer`, `readme-layer-heading`, `readme-layer-duplicate`,
   `readme-row-duplicate`, `readme-row-malformed`, `readme-row-before-layer` and `readme-folder-missing`. They report
@@ -49,10 +41,6 @@ minor version and is off by default; while the version is `0.x`, the minor versi
   items done and those three counts, the same figures as the `STATUS.md` rollups, at most 10 rows unless `--all` or
   `--limit` is given. `ready --json` gains a top-level `subsystem_state` key; no key is removed or renamed. No finding
   kind or subject changed.
-- **`init` writes an explained README** (`TC-D27`, `TC-I22`, `P-C35`). The starter README gains a paragraph under its
-  title that says what the file is for, that the first layer is the lowest and how a prefix is built, and a sentence
-  under the layer heading that the project replaces. The same text is in `examples/minimal/` and `readme-format.md`.
-  The parser ignores prose, so no finding kind or subject changed.
 - **The skill guide covers what projects restate in their CLAUDE.md** (`TC-D25`, `TC-I21`, `P-C35`). The guide says
   what `<docs>/README.md` is for, no longer sends an AI to `STATUS.md` (it runs `ready --ai`), states that `history/`
   files are registered but not counted, adds a step that asks whether to commit the acceptance of a change, drops the
