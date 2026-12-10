@@ -348,7 +348,7 @@ Summary: TC-I23 Status: done Blocked By: Desc: init writes the dq-design section
 
 ### TC-I24 init --hooks writes a git pre-commit hook
 
-Summary: TC-I24 Status: blocked Blocked By: CR-I3 Desc: init --hooks writes .githooks/pre-commit, a POSIX sh script that runs check --strict when design files are staged, and prints the git config command without running it.
+Summary: TC-I24 Status: todo Blocked By: Desc: init --hooks writes .githooks/pre-commit, a POSIX sh script that runs check --strict when design files are staged, and prints the git config command without running it.
 
 - *Covers:* `TC-D29`
 - *Deliverables:*

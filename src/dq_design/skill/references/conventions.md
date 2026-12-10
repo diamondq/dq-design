@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -420,6 +420,11 @@ file paths without `:line`), so editing a line above it or rewording a message d
 on any finding not in the file, and on any entry in it that is no longer found (`--update-baseline` removes it). The file
 only shrinks: `--update-baseline` refuses to add an entry without `--allow-new`, which an automated implementer never
 passes. Fix a finding rather than baselining it. An approval-guard finding is never baselined.
+
+`check` and `build` also print a baseline-growth notice (`CR-D5`): when the baseline file has lines that git `HEAD` does
+not, they list them under a heading that says by how many entries the file grew, before the `Next:` line. The notice is
+not a finding; it never changes the findings, the JSON or the exit status. Nothing is printed when the file is unchanged,
+shrank, is new in the repository, or there is no git repository or `HEAD`.
 
 A kind can be turned off alone (`[checks] disable_kinds`) or as a group (`[checks] approval_guard`, `manual`, `source`,
 `known_gaps`, `layout`, `changes`, `readme`, `no_code_reason`). `--show-config` prints the effective settings.

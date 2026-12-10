@@ -2,7 +2,7 @@
 
 *Subsystem `CR` (ratchet). Design: `design.md`. Implementation item IDs are `CR-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-10)
+*Status:* done  (as of 2026-12-10)
 
 ## Reading list
 
@@ -46,7 +46,7 @@ Summary: CR-I2 Status: done Blocked By: Desc: A baseline entry is the kind plus 
 
 ### CR-I3 Baseline-growth notice
 
-Summary: CR-I3 Status: todo Blocked By: Desc: check and build list the baseline lines a commit adds, compared with git HEAD, without changing findings or the exit status.
+Summary: CR-I3 Status: done Blocked By: Desc: check and build list the baseline lines a commit adds, compared with git HEAD, without changing findings or the exit status.
 
 - *Covers:* `CR-D5`
 - *Deliverables:*
@@ -56,6 +56,7 @@ Summary: CR-I3 Status: todo Blocked By: Desc: check and build list the baseline 
 - *Done when:*
   - every case of `CR-D5` (2) to (4) has a test: a grown baseline lists the added lines, an unchanged or shrunk one prints nothing, and so do a directory outside git, a repository with no `HEAD` and a baseline new in the repository; the findings, the JSON and the exit status are the same with and without the notice; `CHANGELOG.md` notes it
 - *Depends on items:* `CR-I2`
+- *Evidence:* `tests/test_checks.py` (`test_cr_d5_*`) passes
 
 ## Coverage
 
@@ -65,4 +66,4 @@ Summary: CR-I3 Status: todo Blocked By: Desc: check and build list the baseline 
 | `CR-D2` | `CR-I2` | `tests/test_checks.py` |
 | `CR-D3` | `CR-I2` | `tests/test_checks.py` |
 | `CR-D4` | `CR-I2` | `tests/test_checks.py` |
-| `CR-D5` | `CR-I3` | `cr_d5_*` |
+| `CR-D5` | `CR-I3` | `test_cr_d5_*` |

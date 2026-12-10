@@ -16,6 +16,7 @@ import collections
 import os
 import re
 
+from .. import git
 from ..grammar import default_grammar
 from .approval import EPHEMERAL
 
@@ -88,3 +89,28 @@ def partition(findings, baseline, version=BASELINE_FORMAT, grammar=None):
         else:
             new.append((kind, msg))
     return new, known, sorted(fp for fp, n in left.items() for _ in range(n))
+
+
+def _entries(text):
+    return collections.Counter(l.rstrip("\r") for l in text.split("\n") if l.strip() and not l.startswith("#"))
+
+
+def growth_notice(grammar, path):
+    """The baseline lines the working-tree file has and git HEAD does not (CR-D5), as the lines to print: a heading and
+    one line per added entry. Empty when the file is unchanged, shrank, is outside git or the repository, has no HEAD, or
+    is new in the repository. Never a finding."""
+    if not os.path.exists(path):
+        return []
+    rel = grammar.rel(path)
+    if rel.startswith(".."):
+        return []
+    blob = git.run_git(grammar.repo, "show", "HEAD:" + rel)
+    if blob is None:
+        return []
+    with open(path, encoding="utf-8") as fh:
+        added = _entries(fh.read()) - _entries(blob)
+    lines = sorted(added.elements())
+    if not lines:
+        return []
+    return ["notice: %s grew by %d %s since HEAD:" % (rel, len(lines), "entry" if len(lines) == 1 else "entries")] + \
+        ["  + " + l for l in lines]

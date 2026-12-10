@@ -562,6 +562,9 @@ def main(argv=None):
         write(args.json, json_out.render_json(model, findings, next_step=step))
     print("%d problems; findings: %d new, %d known (in %s), %d fixed; %d notices"
           % (len(model["problems"]), len(new), len(known), grammar.rel(args.baseline), len(fixed), len(notices)))
+    if args.command in (None, "check", "build"):
+        for line in baseline.growth_notice(grammar, args.baseline):  # CR-D5: not a finding, never changes the exit status
+            print(line)
     if step:
         print(step["text"])
     return 1 if (args.strict and not clean) else 0

@@ -6,19 +6,19 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 3 | 1 | 28 | 1 | 2 | 19 | · | 3 | 41 | · | · | 131 | · | · | 11 | 88 | · | 2 | 1 | · | 97% |
+| **P: All of dq-design** |  | 3 | 1 | 28 | 1 | 2 | 19 | · | 3 | 41 | · | · | 131 | · | · | 11 | 89 | · | 2 | · | · | 98% |
 | &nbsp;&nbsp;Project-scoped |  | 2 | 1 | 13 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 24 | · | · | 1 | 11 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 18 | · | · | 1 | 9 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 6 | · | · | · | 2 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 2 | · | · | 6 | · | 1 | 13 | · | · | 30 | · | · | 2 | 19 | · | 1 | · | · | 95% |
+| **C: Checks** |  | 1 | · | 2 | · | · | 6 | · | 1 | 13 | · | · | 30 | · | · | 2 | 20 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 2 | · | · | 4 | · | · | 6 | · | · | 18 | · | · | · | 11 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 7 | · | · | 7 | · | · | 2 | 6 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 2 | · | 1 | · | · | 67% |
+| &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 32 | · | · | 5 | 26 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 32 | · | · | 5 | 26 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 6 | · | · | 9 | · | · | 1 | · | · | 45 | · | · | 3 | 32 | · | 1 | 1 | · | 94% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 6 | · | · | 4 | · | · | 1 | · | · | 28 | · | · | 1 | 23 | · | · | 1 | · | 96% |
+| **T: Tool** |  | · | · | 6 | · | · | 9 | · | · | 1 | · | · | 45 | · | · | 3 | 32 | · | 2 | · | · | 94% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 6 | · | · | 4 | · | · | 1 | · | · | 28 | · | · | 1 | 23 | · | 1 | · | · | 96% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 17 | · | · | 2 | 9 | · | 1 | · | · | 90% |
 
 ## Changes: open and accepted
@@ -32,11 +32,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 ## Blocked items
 
-<details><summary>Command line (<code>TC-</code>): 1 blocked</summary>
-
-- `TC-I24` waits on `CR-I3` (item (todo)): init --hooks writes .githooks/pre-commit, a POSIX sh script that runs check --strict when design files are staged, and prints the git config command without running it.
-
-</details>
+Nothing is blocked.
 
 ## Waiting on a person
 
@@ -46,12 +42,6 @@ Nothing is waiting on a person.
 
 Nothing blocked waits on a person.
 
-### Other things implementation items wait on
-
-| Blocker | Kind | Blocks | Items | Defined at |
-|---|---|---:|---|---|
-| `CR-I3` | item (todo) | 1 | `TC-I24` |  |
-
 ## Build order
 
 Derived from the `Depends on items` of every implementation item, rolled up to subsystems; nothing here is written by hand. A step builds on the steps above it. Subsystems that depend on each other share a step and are built together behind their seams. Only subsystems with an `implementation.md` are listed.
@@ -60,7 +50,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 2 / 2 |
 | 2 | `MI` | `MC` | 9 / 9 |
-| 3 | `CR` | `MI` | 2 / 3 |
+| 3 | `CR` | `MI` | 3 / 3 |
 | 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 69 / 71 |
 | 5 | `CS` | `MC`, `TC` | 6 / 6 |
 
@@ -77,10 +67,10 @@ flowchart TB
   subgraph O["Output · 100%"]
     OV["Overview<br/>100%"]
   end
-  subgraph C["Checks · 95%"]
+  subgraph C["Checks · 100%"]
     CX["Cross-file checks<br/>100%"]
     CS["Source traceability<br/>100%"]
-    CR["Ratchet<br/>67%"]
+    CR["Ratchet<br/>100%"]
   end
   subgraph M["Model · 100%"]
     MI["Items and ids<br/>100%"]
@@ -95,10 +85,10 @@ flowchart TB
   style TR fill:#b1eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style C fill:#aaeba2,stroke:#57606a,color:#1b1f24
+  style C fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CX fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style CR fill:#d3eba2,stroke:#57606a,color:#1b1f24
+  style CR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style M fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style MI fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style MC fill:#a2eba2,stroke:#57606a,color:#1b1f24

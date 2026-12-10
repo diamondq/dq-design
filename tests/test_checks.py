@@ -1284,6 +1284,53 @@ class Checks(unittest.TestCase):
         self.assertEqual(run(root, "--update-baseline")[0], 0, "shrinking never needs --allow-new")
         self.assertEqual(run(root, "--strict")[0], 0)
 
+    def _cr_d5_stdout(self, root, *args):
+        r = sh(root, PY, "-m", "dq_design", "check", "--root", root, *args, env=PKG_ENV)
+        return r.returncode, r.stdout, r.stderr
+
+    def test_cr_d5_a_grown_baseline_lists_the_added_lines(self):
+        root = self.copy(CASES["coverage-missing"])
+        base = os.path.join(root, "design", "design-baseline.txt")
+        write(base, "# dq-design baseline format: 2\n")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "empty baseline")
+        self.assertEqual(run(root, "--update-baseline", "--allow-new")[0], 0)
+        rc, out, err = self._cr_d5_stdout(root)
+        self.assertIn("grew by 1 entry since HEAD", out)
+        self.assertIn("+ coverage-missing PX-D3", out)
+        # Same findings, JSON and exit status without the notice (the committed baseline has the entry).
+        rc2, _, msgs2, _, _ = run(root, "--strict")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "grown")
+        rc3, _, msgs3, _, _ = run(root, "--strict")
+        self.assertEqual((rc2, msgs2), (rc3, msgs3))
+
+    def test_cr_d5_nothing_is_printed_when_unchanged_or_shrunk(self):
+        root = self.copy(CASES["coverage-missing"])
+        base = os.path.join(root, "design", "design-baseline.txt")
+        self.assertEqual(run(root, "--update-baseline", "--allow-new")[0], 0)
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "baseline")
+        self.assertNotIn("grew by", self._cr_d5_stdout(root)[1], "unchanged")
+        write(os.path.join(root, IMPL), FIXTURE[IMPL])
+        self.assertEqual(run(root, "--update-baseline")[0], 0)
+        self.assertNotIn("grew by", self._cr_d5_stdout(root)[1], "shrunk")
+
+    def test_cr_d5_nothing_is_printed_when_new_in_the_repository_or_no_git(self):
+        root = self.copy(CASES["coverage-missing"])
+        self.assertEqual(run(root, "--update-baseline", "--allow-new")[0], 0)
+        self.assertNotIn("grew by", self._cr_d5_stdout(root)[1], "baseline new in the repository")
+        shutil.rmtree(os.path.join(root, ".git"), onerror=lambda f, p, e: (os.chmod(p, 0o700), f(p)))
+        self.assertNotIn("grew by", self._cr_d5_stdout(root)[1],
+                         "not a git repository")
+
+    def test_cr_d5_nothing_is_printed_when_there_is_no_head(self):
+        root = self.copy(CASES["coverage-missing"])
+        self.assertEqual(run(root, "--update-baseline", "--allow-new")[0], 0)
+        shutil.rmtree(os.path.join(root, ".git"), onerror=lambda f, p, e: (os.chmod(p, 0o700), f(p)))
+        git(root, "init", "-q")
+        self.assertNotIn("grew by", self._cr_d5_stdout(root)[1])
+
     def test_the_baseline_has_a_format_line_and_survives_rewording(self):
         root = self.copy(CASES["coverage-missing"])
         base = os.path.join(root, "design", "design-baseline.txt")
