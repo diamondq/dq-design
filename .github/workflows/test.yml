@@ -22,7 +22,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Tests
         run: |
-          python -m pip install "markdown-it-py>=3,<5" pytest pytest-xdist
+          python -m pip install -e . pytest pytest-xdist
           python -m pytest -n auto -v
       - name: The package installs and runs
         run: |
