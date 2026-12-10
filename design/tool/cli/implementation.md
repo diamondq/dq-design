@@ -372,7 +372,7 @@ Summary: TC-I25 Status: done Blocked By: Desc: init reads its answers from the c
 - *Done when:*
   - every case of `TC-D30` (1) to (7) has a test, including a dependent question, a wrong value asked again, an existing `dq-design.toml` asking nothing, and a repeat run changing nothing; a test fails when the question table, `init --help` and the skill guide differ; the skill guide and `migrate.md` describe the loop; `CHANGELOG.md` notes it; and the suite passes on Windows and in WSL
 - *Depends on items:* `TC-I24`
-- *Evidence:* `src/dq_design/initq.py` (`QUESTIONS`, `read_turn`), `src/dq_design/cli.py` (`add_init_options`, `run_init`, `init_project`), `src/dq_design/instructions.py` (`create_as`), `README.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`InitQuestionTests`, `test_tc_d30_*`) passes on Windows (161 passed) and in WSL (161 passed)
+- *Evidence:* `src/dq_design/initq.py` (`QUESTIONS`, `read_turn`), `src/dq_design/cli.py` (`add_init_options`, `run_init`, `init_project`), `src/dq_design/instructions.py` (`create_as`), `README.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`InitQuestionTests`, `test_tc_d32_*`) passes on Windows (161 passed) and in WSL (161 passed)
 
 ### TC-I26 init writes only when an AI agent runs it
 
@@ -390,7 +390,7 @@ Summary: TC-I26 Status: done Blocked By: Desc: init refuses to write unless the 
 
 ### TC-I27 init remembers its answers and asks only what is new
 
-Summary: TC-I27 Status: todo Blocked By: Desc: init stores every answer in an [init] section of dq-design.toml, reads the answers an initialised project has from the command line, its files and that section, and asks only the questions still without one.
+Summary: TC-I27 Status: done Blocked By: Desc: init stores every answer in an [init] section of dq-design.toml, reads the answers an initialised project has from the command line, its files and that section, and asks only the questions still without one.
 
 - *Covers:* `TC-D32`
 - *Deliverables:*
@@ -400,6 +400,7 @@ Summary: TC-I27 Status: todo Blocked By: Desc: init stores every answer in an [i
 - *Done when:*
   - every case of `TC-D32` (1) to (11) has a test, including a new question asked in an initialised project with every earlier answer kept, a stored answer overruled by the README, a changed command-line answer stored with one line saying so, an older project with no `[init]` section, `--yes` filling in only the new questions, and a repeat run changing nothing; the existing `tc_d30_*` tests are renamed or moved; the skill guide, `migrate.md` and `--show-config` describe the section; `CHANGELOG.md` notes it for `healthly` (`TR-D5`); and the suite passes on Windows and in WSL
 - *Depends on items:* `TC-I25`, `TC-I26`
+- *Evidence:* `src/dq_design/initq.py` (`found_answers`, `known_answers`, `read_turn`), `src/dq_design/cli.py` (`store_answers`, `init_project`, `run_init`), `src/dq_design/config.py` (`[init]`, `with_init_answers`), `README.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`InitQuestionTests`, `test_tc_d32_*`) passes on Windows (176 passed) and in WSL (176 passed)
 
 ### TC-I28 init leaves out the examples and the section a project already has
 
@@ -449,5 +450,5 @@ Summary: TC-I28 Status: todo Blocked By: Desc: init writes the example change, t
 | `TC-D29` | `TC-I24` | `test_tc_d29_*` |
 | `TC-D30` | none | no code: superseded by `TC-D32` |
 | `TC-D31` | `TC-I26` | `tc_d31_*` |
-| `TC-D32` | `TC-I25`, `TC-I27` | `tc_d30_*`, `tc_d32_*` |
+| `TC-D32` | `TC-I25`, `TC-I27` | `tc_d32_*` |
 | `TC-D33` | `TC-I28` | `tc_d33_*` |

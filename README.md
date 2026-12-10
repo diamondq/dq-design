@@ -11,7 +11,7 @@ Copyright 2026 DiamondQ Consulting Inc. Licensed under the Apache License, Versi
 ## Use
 
 ```
-python -m dq_design init                       # asks the questions still open and writes nothing until every answer is given (--yes takes the defaults, --json prints them as data; it writes only when an AI agent runs it, a script or CI adds --force-human); then a starter dq-design.toml and a small design/ tree, and the dq-design section in AGENTS.md (CLAUDE.md and GEMINI.md link to it)
+python -m dq_design init                       # asks the questions still open and writes nothing until every answer is given or already held by the project in dq-design.toml's [init] table (--yes takes the defaults for the rest, --json prints them as data; it writes only when an AI agent runs it, a script or CI adds --force-human); then a starter dq-design.toml and a small design/ tree, and the dq-design section in AGENTS.md (CLAUDE.md and GEMINI.md link to it)
 python -m dq_design init --hooks               # also write .githooks/pre-commit (runs check --strict when design files are staged); enable it with: git config core.hooksPath .githooks
 python -m dq_design build --strict             # write the HTML overview, design/STATUS.md and the changes index, then check; exit 1 on any finding the baseline does not allow
 python -m dq_design check --strict             # the same checks, writing nothing (for a pre-commit hook or CI)

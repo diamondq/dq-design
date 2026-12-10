@@ -144,6 +144,9 @@ DEFAULTS = {
     "ids": {"prefix": "[A-Z]{2,3}", "decision": "D", "question": "Q", "research": "R", "implementation": "I",
             "project_prefix": "P", "change": "C"},
     "changes": {"folder": "changes"},
+    # The answers `init` was given, one key per question id, each a string (TC-D32 (3)); the keys are not fixed here,
+    # because a later release adds a question without a change to this file.
+    "init": {},
     "status": STATUS_DEFAULTS,
     "source": {"roots": ["core", "tools"], "skip_dirs": ["target", "node_modules", ".git"],
                "languages": ["rust", "python", "wit"], "test_name": "", "python_tests": ["test_*"]},
@@ -322,6 +325,13 @@ def _merge(user, where):
                     raise ConfigError("%s: [status.%s] must map each status word to a role (a string)" % (where, kind))
                 data["status"][kind] = dict(words)  # replaces the default table of the kind
             continue
+        if table == "init":  # TC-D32 (3): any question id, each answer a string
+            for key, value in body.items():
+                if not re.fullmatch(r"[a-z][a-z0-9-]*", key) or not isinstance(value, str):
+                    raise ConfigError("%s: [init] %s must be an answer written as a string, under a question id"
+                                      % (where, key))
+                data["init"][key] = value
+            continue
         for key, value in body.items():
             if key not in DEFAULTS[table]:
                 raise ConfigError("%s: unknown key %s in [%s]" % (where, key, table))
@@ -362,6 +372,8 @@ class Config:
     project_prefix = property(lambda self: self.data["ids"]["project_prefix"])
     # [changes]
     changes_folder = property(lambda self: self.data["changes"]["folder"])
+    # [init]
+    init_answers = property(lambda self: dict(self.data["init"]))
     # [source]
     source_roots = property(lambda self: list(self.data["source"]["roots"]))
     skip_dirs = property(lambda self: list(self.data["source"]["skip_dirs"]))
@@ -448,10 +460,33 @@ def _value(v):
     return json.dumps(v) if isinstance(v, str) else str(v)
 
 
+def with_init_answers(text, answers):
+    """`text` of a dq-design.toml with its [init] table holding `answers` (TC-D32 (3)).
+
+    The table is replaced where it is, or added at the end; every other line is left as it is, and the line endings of
+    the file are kept. Running it again with the same answers returns the same text."""
+    nl = "\r\n" if "\r\n" in text else "\n"
+    lines = text.splitlines()
+    block = ["[init]"] + ["%s = %s" % (_key(k), json.dumps(v)) for k, v in answers.items()]
+    start = next((i for i, line in enumerate(lines) if re.fullmatch(r"\s*\[init\]\s*(#.*)?", line)), None)
+    if start is None:
+        while lines and not lines[-1].strip():
+            lines.pop()
+        new = lines + ([""] if lines else []) + block
+    else:
+        end = start + 1
+        while end < len(lines) and not lines[end].lstrip().startswith("["):
+            end += 1
+        new = lines[:start] + block + ([""] if end < len(lines) else []) + lines[end:]
+    return nl.join(new) + nl
+
+
 def dump(cfg):
     """The settings as the text of a dq-design.toml (what --show-config prints)."""
     out = ["# dq-design %s" % package_version(), "schema = %d" % SCHEMA]  # TC-D9
     for table, body in cfg.data.items():
+        if table == "init" and not body:  # a project that has not been through `init` shows no empty table
+            continue
         if table == "status":
             for kind, words in body.items():
                 out += ["", "[status.%s]" % kind] + ["%s = %s" % (_key(w), _value(r)) for w, r in words.items()]

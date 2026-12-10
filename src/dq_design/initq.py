@@ -11,19 +11,20 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""The questions `init` asks, and the turn logic of the loop (TC-D30).
+"""The questions `init` asks, and the turn logic of the loop (TC-D32).
 
-`init` is run by an AI. Each run reads the answers given on the command line; while any is missing it writes nothing
-and prints the questions still open, and when every answer is given the caller writes the project. The questions are
-one table (`QUESTIONS`), so a later change adds a question by adding a row, and `--help`, the prompt text and the skill
-guide are built from or checked against it.
+`init` is run by an AI. Each run reads the answers given on the command line and, in a project that already has a
+dq-design.toml, the answers the project holds: what its files say, then what `[init]` stored. While any answer is
+missing it writes nothing and prints the questions still open, and when every answer is found the caller writes the
+project. The questions are one table (`QUESTIONS`), so a later change adds a question by adding a row, and `--help`,
+the prompt text and the skill guide are built from or checked against it.
 """
 import json
 import os
 import re
 from collections import namedtuple
 
-from . import agents as agents_mod, instructions
+from . import agents as agents_mod, hooks, instructions
 
 # id: the key of the answer; option: the command-line option that carries it (the text shown to the AI); dest: the
 # argparse destination; metavar: the placeholder; ask: the question; affects: what the answer changes; default: a
@@ -182,8 +183,43 @@ QUESTIONS = (
 BY_ID = {q.id: q for q in QUESTIONS}
 
 
+def found_answers(root, cfg):
+    """The answers that an initialised project's own files already hold (TC-D32 (4)).
+
+    The name and docs folder from `[project]`, the first layer and its first subsystem from the README table, the
+    instruction file from which of the three names is the real file, and the hook from the hook file. An answer that
+    no file holds is absent, so it is the stored answer or none."""
+    from .grammar import Grammar  # imported here: the grammar needs the whole model, `init` needs it only now
+    from .model import docs as model_docs
+    found = {"docs": cfg.docs}
+    if cfg.name:
+        found["name"] = cfg.name
+    grammar = Grammar(cfg, root)
+    if os.path.isfile(os.path.join(grammar.docs, cfg.readme)):
+        layers = model_docs.parse_readme(grammar)
+        if layers:
+            found["layer"], found["layer-name"] = layers[0]["letter"], layers[0]["name"]
+            if layers[0]["subsystems"]:
+                found["subsystem"] = layers[0]["subsystems"][0]["prefix"]
+                found["subsystem-name"] = layers[0]["subsystems"][0]["name"]
+    real = real_instruction_file(root)
+    if real:
+        found["instruction-file"] = real
+    if os.path.exists(os.path.join(root, *hooks.HOOK_PATH.split("/"))):
+        found["hooks"] = YES
+    return found
+
+
+def known_answers(root, cfg):
+    """What an initialised project already answers, as {question id: value}: the answers stored in `[init]`, then the
+    ones its files hold, which win when the two disagree, so a hand edit of the README is not undone (TC-D32 (4))."""
+    known = cfg.init_answers
+    known.update(found_answers(root, cfg))
+    return known
+
+
 def given_answers(args):
-    """The answers on the command line, as {question id: value}; a question not answered is absent (TC-D30 (3)).
+    """The answers on the command line, as {question id: value}; a question not answered is absent (TC-D32 (5)).
 
     The older flags `--claude` and `--agents` count as the answer to the agents question, with the detected agents as
     its value, and `--hooks` and `--no-hooks` give "yes" and "no"."""
@@ -199,23 +235,26 @@ def given_answers(args):
 
 
 class Turn:
-    """The outcome of reading the answers: the open questions, or the resolved answers (TC-D30 (3))."""
+    """The outcome of reading the answers: the open questions, or the resolved answers (TC-D32 (5))."""
 
-    def __init__(self, open_questions, answers, given):
+    def __init__(self, open_questions, answers, given, changed=()):
         self.open = open_questions  # list of (Question, default, reason or None)
         self.answers = answers      # every answer, defaults included, when nothing is open
-        self.given = given          # the answers given, in question order
+        self.given = given          # the answers given on the command line, in question order
+        self.changed = list(changed)  # (question id, the project's answer, the answer given) where they differ
 
     @property
     def done(self):
         return not self.open
 
 
-def read_turn(args, ctx, yes=False, existing=False):
-    """Reads the answers of this run. A default is shown but is not an answer; `yes` takes every default, and an
-    `existing` project (it already has a dq-design.toml) asks nothing (TC-D30 (3), (5), (6))."""
+def read_turn(args, ctx, yes=False, known=None):
+    """Reads the answers of this run (TC-D32 (4), (5), (7)). An answer comes from the command line, else from `known`
+    (what an initialised project already answers), else from `--yes`, which takes the default. A default is shown but
+    is not an answer, so a question with none of these is asked."""
     given = given_answers(args)
-    resolved, open_questions = {}, []
+    known = known or {}
+    resolved, open_questions, changed = {}, [], []
     for q in QUESTIONS:
         default = q.default(ctx, resolved)
         if given.get(q.id) is not None:
@@ -224,8 +263,22 @@ def read_turn(args, ctx, yes=False, existing=False):
                 open_questions.append((q, default, reason))
             else:
                 resolved[q.id] = given[q.id]
-        elif q.id in given or yes or existing:  # an older flag answers with the default; --yes takes it
-            reason = None if existing else q.check(default, resolved, ctx)
+                if q.id in known and known[q.id] != given[q.id]:
+                    changed.append((q.id, known[q.id], given[q.id]))
+        elif q.id in given:  # an older flag answers with the default
+            reason = q.check(default, resolved, ctx)
+            if reason:
+                open_questions.append((q, default, reason))
+            else:
+                resolved[q.id] = default
+        elif q.id in known:
+            reason = q.check(known[q.id], resolved, ctx)
+            if reason:  # a stored answer that no longer passes its check is asked again with the reason
+                open_questions.append((q, default, "%s (the project's answer so far is %r)" % (reason, known[q.id])))
+            else:
+                resolved[q.id] = known[q.id]
+        elif yes:
+            reason = q.check(default, resolved, ctx)
             if reason:
                 open_questions.append((q, default, reason))
             else:
@@ -233,7 +286,7 @@ def read_turn(args, ctx, yes=False, existing=False):
         elif q.depends is None or q.depends in resolved:
             open_questions.append((q, default, None))
         # else the question depends on one that is not answered yet, so it is not asked this turn
-    return Turn(open_questions, resolved, {k: v for k, v in resolved.items() if given.get(k) is not None})
+    return Turn(open_questions, resolved, {k: v for k, v in resolved.items() if given.get(k) is not None}, changed)
 
 
 def option_text(q, value):
@@ -272,7 +325,7 @@ def render_command(turn, root, claude=False, agents=False):
 
 
 def render_text(turn, command_prefix=COMMAND, human=False):
-    """The text of one turn that still has questions: addressed to the AI that runs `init` (TC-D30 (3))."""
+    """The text of one turn that still has questions: addressed to the AI that runs `init` (TC-D32 (5))."""
     lines = [
         "dq-design init needs more answers before it writes anything. Put the questions below to the user. Do not "
         "answer them yourself. Then run `%s` again with the user's answers added to the ones already given. More "
@@ -312,5 +365,5 @@ def question_ids():
 
 
 def options():
-    """The option names of the questions, for `--help` and the tests that keep it in step (TC-D30 (1))."""
+    """The option names of the questions, for `--help` and the tests that keep it in step (TC-D32 (1))."""
     return [q.option for q in QUESTIONS]

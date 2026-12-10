@@ -118,10 +118,28 @@ def write(path, text):
     print("wrote %s" % path)
 
 
-def init_project(root, answers, claude=False, agents=False):
+def store_answers(root, answers, changed=()):
+    """Sets the `[init]` answers of the project's dq-design.toml and says which answer changed (TC-D32 (3), (8)).
+
+    Only the `[init]` table is touched, and nothing is written when it already holds `answers`."""
+    path = os.path.join(root, config.CONFIG_NAME)
+    for key, old, new in changed:
+        note = "; [project] %s in %s is not changed" % (key, config.CONFIG_NAME) if key in ("name", "docs") else ""
+        print("changed the answer to %s: it was %s, now %s%s" % (key, old, new, note))
+    with open(path, encoding="utf-8", newline="") as fh:
+        text = fh.read()
+    updated = config.with_init_answers(text, answers)
+    if updated != text:
+        with open(path, "w", encoding="utf-8", newline="") as fh:
+            fh.write(updated)
+        print("updated the [init] answers in %s" % path)
+
+
+def init_project(root, answers, claude=False, agents=False, changed=()):
     """Writes a starter dq-design.toml and a one-subsystem docs tree under `root`; never overwrites a file.
 
-    `answers` holds every answer of the questions in `initq.QUESTIONS` (TC-D30), defaults included."""
+    `answers` holds every answer of the questions in `initq.QUESTIONS` (TC-D32), defaults included, and `changed` the
+    command-line answers that differ from the project's own."""
     today = datetime.date.today()
     docs = answers["docs"].replace("\\", "/").strip("/")
     name = answers["name"]
@@ -131,7 +149,8 @@ def init_project(root, answers, claude=False, agents=False):
     folder = initq._slug(answers["subsystem-name"])
     change_id = "%s-%s1" % (config.DEFAULTS["ids"]["project_prefix"], config.DEFAULTS["ids"]["change"])
     files = [
-        ("dq-design.toml", 'schema = 1\n\n[project]\nname = %s\ndocs = %s\n' % (json.dumps(name), json.dumps(docs))),
+        ("dq-design.toml", config.with_init_answers(
+            'schema = 1\n\n[project]\nname = %s\ndocs = %s\n' % (json.dumps(name), json.dumps(docs)), answers)),
         (docs + "/" + config.DEFAULTS["project"]["readme"], INIT_README.format(
             name=name, layer=answers["layer"], layer_name=answers["layer-name"], prefix=answers["subsystem"],
             sub_name=answers["subsystem-name"], folder=folder)),
@@ -148,6 +167,7 @@ def init_project(root, answers, claude=False, agents=False):
             print("kept %s (it exists)" % path)
         else:
             write(path, text)
+    store_answers(root, answers, changed)  # TC-D32 (3): the answers are kept for the next run
     # TC-D28: the dq-design section goes once into the real instruction file; the other names link to it.
     instructions.sync(root, docs, installed, claude=claude, agents=agents, create_as=answers["instruction-file"])
     # TC-D20: install the skill stubs for the agents named (never overwrites).
@@ -159,7 +179,7 @@ def init_project(root, answers, claude=False, agents=False):
             cfg = config.load(root)
         except config.ConfigError as e:
             print("error: %s" % e, file=sys.stderr)
-            return 2
+            return 1  # TC-D32 (6): 2 means questions remain
         hooks_mod.install(root, cfg.docs, cfg.baseline)
     print("next: edit the README table and design.md, then run `python -m dq_design build --strict` and commit "
           "(`python -m dq_design --show-config` lists every setting)")
@@ -432,7 +452,7 @@ def add_tool_flags(p):
 
 
 def add_init_options(p):
-    """The options of `init`: one per question of `initq.QUESTIONS` (TC-D30), then the flags that are not answers."""
+    """The options of `init`: one per question of `initq.QUESTIONS` (TC-D32), then the flags that are not answers."""
     for q in initq.QUESTIONS:
         by = initq.BY_ID[q.id]
         text = "%s Default: %s." % (by.ask, "the detected agents, else none" if q.id == "install-for" else
@@ -454,13 +474,20 @@ def add_init_options(p):
 
 
 def run_init(args):
-    """One turn of the init loop: ask while an answer is missing, write the project when none is (TC-D30).
+    """One turn of the init loop: ask while an answer is missing, write the project when none is (TC-D32).
 
+    A project that already has a dq-design.toml supplies the answers it holds; the command line overrides them.
     Exit 0 when the work is done, 1 on an error, 2 while questions remain."""
     root = os.path.abspath(args.root if args.root else os.getcwd())
-    existing = os.path.exists(os.path.join(root, config.CONFIG_NAME))
+    known = {}
+    if os.path.exists(os.path.join(root, config.CONFIG_NAME)):
+        try:
+            known = initq.known_answers(root, config.load(root))
+        except config.ConfigError as e:
+            print("error: %s" % e, file=sys.stderr)
+            return 1
     ctx = initq.Context(root)
-    turn = initq.read_turn(args, ctx, yes=getattr(args, "yes", False), existing=existing)
+    turn = initq.read_turn(args, ctx, yes=getattr(args, "yes", False), known=known)
     # TC-D31: only an AI agent writes. Any other caller still goes through the whole loop, then gets the command to run.
     human = not getattr(args, "force_human", False) and agents_mod.calling_agent() is None
     if not turn.done:
@@ -471,7 +498,7 @@ def run_init(args):
         print(initq.NOT_AN_AGENT, file=sys.stderr)
         sys.stdout.write(initq.render_command(turn, root, claude=args.claude, agents=args.agents))
         return 1
-    return init_project(root, turn.answers, claude=args.claude, agents=args.agents)
+    return init_project(root, turn.answers, claude=args.claude, agents=args.agents, changed=turn.changed)
 
 
 def main(argv=None):

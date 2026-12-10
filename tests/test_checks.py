@@ -1647,6 +1647,7 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         shown = tomllib.loads(r.stdout)
         self.assertEqual(shown.pop("schema"), 1)
+        shown.setdefault("init", {})  # an empty [init] table is not printed (TC-D32 (3))
         self.assertEqual(shown, config.default_config().data)
         self.assertEqual(shown["output"], {
             "html": "target/design-overview.html", "markdown": "design/STATUS.md",
@@ -4108,7 +4109,7 @@ class GitResilienceTests(unittest.TestCase):
 
 
 class InitQuestionTests(unittest.TestCase):
-    """TC-D30: `init` asks questions until every answer is given, then writes the project."""
+    """TC-D32: `init` asks questions until every answer is found, then writes the project."""
 
     @classmethod
     def setUpClass(cls):
@@ -4132,7 +4133,7 @@ class InitQuestionTests(unittest.TestCase):
     ALL = ("--name", "Demo", "--docs", "design", "--layer", "P", "--layer-name", "Platform", "--subsystem", "PX",
            "--subsystem-name", "Example", "--install-for", "none", "--instruction-file", "AGENTS.md", "--no-hooks")
 
-    def test_tc_d30_no_answers_writes_nothing_and_asks_every_question(self):
+    def test_tc_d32_no_answers_writes_nothing_and_asks_every_question(self):
         root = self.fresh()
         r = self.run_init(root)
         self.assertEqual(r.returncode, 2, r.stderr)
@@ -4143,7 +4144,7 @@ class InitQuestionTests(unittest.TestCase):
         self.assertIn("Do not answer them yourself", r.stdout)
         self.assertIn("--yes", r.stdout)
 
-    def test_tc_d30_a_default_is_not_an_answer(self):
+    def test_tc_d32_a_default_is_not_an_answer(self):
         root = self.fresh()
         r = self.run_init(root, "--name", "Demo")
         self.assertEqual(r.returncode, 2)
@@ -4152,7 +4153,7 @@ class InitQuestionTests(unittest.TestCase):
         self.assertIn("Default (not an answer until given): design", r.stdout)
         self.assertFalse(os.path.exists(root))
 
-    def test_tc_d30_a_dependent_question_waits_for_the_earlier_answer(self):
+    def test_tc_d32_a_dependent_question_waits_for_the_earlier_answer(self):
         root = self.fresh()
         r = self.run_init(root, "--name", "Demo")
         self.assertNotIn("prefix of the first subsystem", r.stdout)  # depends on the layer
@@ -4161,7 +4162,7 @@ class InitQuestionTests(unittest.TestCase):
         self.assertIn("prefix of the first subsystem", r.stdout)
         self.assertIn("Default (not an answer until given): QX", r.stdout)  # follows the layer letter
 
-    def test_tc_d30_every_answer_ends_the_loop_and_writes_the_project(self):
+    def test_tc_d32_every_answer_ends_the_loop_and_writes_the_project(self):
         root = self.fresh()
         r = self.run_init(root, *self.ALL)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -4170,7 +4171,7 @@ class InitQuestionTests(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(root, ".githooks")))
         self.assertFalse(os.path.exists(os.path.join(root, ".claude")))
 
-    def test_tc_d30_the_answers_shape_the_tree(self):
+    def test_tc_d32_the_answers_shape_the_tree(self):
         root = self.fresh()
         r = self.run_init(root, "--name", "Demo", "--docs", "notes/design", "--layer", "C", "--layer-name", "Core",
                           "--subsystem", "CK", "--subsystem-name", "Kernel Parts", "--install-for", "claude",
@@ -4191,7 +4192,7 @@ class InitQuestionTests(unittest.TestCase):
         r = cli(root, "build", "--root", root, "-o", os.path.join(self.tmp, "x.html"))
         self.assertEqual(r.returncode, 0, r.stderr)
 
-    def test_tc_d30_a_wrong_value_is_asked_again_with_the_reason(self):
+    def test_tc_d32_a_wrong_value_is_asked_again_with_the_reason(self):
         root = self.fresh()
         r = self.run_init(root, *self.ALL, "--layer", "p")
         self.assertEqual(r.returncode, 2)
@@ -4205,7 +4206,7 @@ class InitQuestionTests(unittest.TestCase):
         self.assertIn("unknown agent 'emacs'", r.stdout)
         self.assertFalse(os.path.exists(root))
 
-    def test_tc_d30_json_prints_the_open_questions_as_data(self):
+    def test_tc_d32_json_prints_the_open_questions_as_data(self):
         root = self.fresh()
         r = self.run_init(root, "--json", "--name", "Demo")
         self.assertEqual(r.returncode, 2)
@@ -4217,7 +4218,7 @@ class InitQuestionTests(unittest.TestCase):
         self.assertNotIn("name", ids)
         self.assertEqual(data["questions"][0]["option"], "--docs")
 
-    def test_tc_d30_yes_takes_every_default_and_ends_the_loop(self):
+    def test_tc_d32_yes_takes_every_default_and_ends_the_loop(self):
         root = self.fresh()
         r = self.run_init(root, "--yes")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -4226,15 +4227,141 @@ class InitQuestionTests(unittest.TestCase):
         self.assertTrue(os.path.exists(os.path.join(root, "design", "example", "design.md")))
         self.assertTrue(os.path.exists(os.path.join(root, "AGENTS.md")))  # no agent is installed under the test's HOME
 
-    def test_tc_d30_an_existing_project_is_asked_nothing(self):
+    def initialised(self):
+        """A project that `init` has been run on with every answer (the one the tests below change)."""
         root = self.fresh()
-        write(os.path.join(root, "dq-design.toml"), "schema = 1\n")
+        self.assertEqual(self.run_init(root, *self.ALL).returncode, 0)
+        return root
+
+    def toml_path(self, root):
+        return os.path.join(root, "dq-design.toml")
+
+    def stored(self, root):
+        with open(self.toml_path(root), "rb") as fh:
+            return tomllib.load(fh).get("init", {})
+
+    def drop_stored(self, root, *ids):
+        """Removes answers from `[init]`, as if a newer release had added those questions."""
+        with open(self.toml_path(root), encoding="utf-8") as fh:
+            lines = fh.read().split("\n")
+        keep = [ln for ln in lines if not any(ln.startswith(i + " = ") for i in ids)]
+        write(self.toml_path(root), "\n".join(keep))
+
+    def test_tc_d32_every_answer_is_stored_in_the_init_table(self):
+        root = self.initialised()
+        self.assertEqual(self.stored(root), {
+            "name": "Demo", "docs": "design", "layer": "P", "layer-name": "Platform", "subsystem": "PX",
+            "subsystem-name": "Example", "install-for": "none", "instruction-file": "AGENTS.md", "hooks": "no"})
+        with open(self.toml_path(root), encoding="utf-8") as fh:
+            self.assertEqual(tomllib.loads(fh.read())["project"]["name"], "Demo")  # the rest of the file is as before
+        shown = cli(root, "--show-config", "--root", root).stdout
+        self.assertIn("[init]", shown)
+        self.assertIn('install-for = "none"', shown)
+
+    def test_tc_d32_an_initialised_project_is_asked_only_the_new_questions(self):
+        root = self.initialised()
+        self.drop_stored(root, "hooks")  # a newer release asks the hook question
+        r = self.run_init(root)
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn("git pre-commit hook", r.stdout)
+        for q in initq_mod.QUESTIONS:
+            if q.id != "hooks":
+                self.assertNotIn(q.ask, r.stdout, q.id)
+        r = self.run_init(root, "--hooks")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.stored(root)["hooks"], "yes")
+        self.assertEqual(self.stored(root)["name"], "Demo")  # every earlier answer is kept
+        self.assertTrue(os.path.exists(os.path.join(root, ".githooks", "pre-commit")))
+
+    def test_tc_d32_yes_takes_the_default_only_for_the_new_questions(self):
+        root = self.initialised()
+        self.drop_stored(root, "hooks")
+        r = self.run_init(root, "--yes")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        stored = self.stored(root)
+        self.assertEqual(stored["hooks"], "no")
+        self.assertEqual((stored["name"], stored["install-for"]), ("Demo", "none"))  # not reset to the defaults
+
+    def test_tc_d32_the_project_files_win_over_the_stored_answer(self):
+        root = self.initialised()
+        readme = os.path.join(root, "design", "README.md")
+        with open(readme, encoding="utf-8") as fh:
+            text = fh.read()
+        write(readme, text.replace("## P: Platform", "## P: Core"))
         r = self.run_init(root)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn("kept", r.stdout)
-        self.assertTrue(os.path.exists(os.path.join(root, "design", "README.md")))
+        with open(readme, encoding="utf-8") as fh:
+            self.assertIn("## P: Core", fh.read())  # the hand edit is not undone
+        self.assertEqual(self.stored(root)["layer-name"], "Core")
 
-    def test_tc_d30_repeating_the_last_call_changes_nothing(self):
+    def test_tc_d32_a_project_from_an_older_release_is_asked_what_leaves_no_trace(self):
+        root = self.initialised()
+        with open(self.toml_path(root), encoding="utf-8") as fh:
+            text = fh.read()
+        write(self.toml_path(root), text[:text.index("[init]")])  # a dq-design.toml written before the table existed
+        r = self.run_init(root)
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn("Which AI agents", r.stdout)  # no file shows which agents the skills are for
+        self.assertIn("git pre-commit hook", r.stdout)  # no hook file shows a "no"
+        for q in initq_mod.QUESTIONS:
+            if q.id not in ("install-for", "hooks"):
+                self.assertNotIn(q.ask, r.stdout, q.id)
+        r = self.run_init(root, "--install-for", "none", "--no-hooks")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.stored(root)["layer"], "P")  # read back from the README, then stored
+        self.assertEqual(self.stored(root)["instruction-file"], "AGENTS.md")
+
+    def test_tc_d32_a_changed_command_line_answer_is_stored_and_said(self):
+        root = self.initialised()
+        r = self.run_init(root, "--install-for", "claude")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("changed the answer to install-for: it was none, now claude", r.stdout)
+        self.assertEqual(self.stored(root)["install-for"], "claude")
+        self.assertTrue(os.path.exists(os.path.join(root, ".claude", "skills", "dq-design", "SKILL.md")))
+        r = self.run_init(root, "--name", "Other")
+        self.assertIn("[project] name in dq-design.toml is not changed", r.stdout)
+        with open(self.toml_path(root), "rb") as fh:
+            self.assertEqual(tomllib.load(fh)["project"]["name"], "Demo")  # a setting is edited by the user
+
+    def test_tc_d32_a_stored_answer_that_fails_its_check_is_asked_again(self):
+        root = self.initialised()
+        with open(self.toml_path(root), encoding="utf-8") as fh:
+            text = fh.read()
+        write(self.toml_path(root), text.replace('install-for = "none"', 'install-for = "emacs"'))
+        r = self.run_init(root)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("unknown agent 'emacs'", r.stdout)
+        self.assertIn("Which AI agents", r.stdout)
+
+    def test_tc_d32_a_second_run_changes_nothing_in_the_toml(self):
+        root = self.initialised()
+        with open(self.toml_path(root), "rb") as fh:
+            before = fh.read()
+        r = self.run_init(root)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("updated the [init]", r.stdout)
+        with open(self.toml_path(root), "rb") as fh:
+            self.assertEqual(fh.read(), before)
+
+    def test_tc_d32_an_init_value_that_is_not_a_string_is_an_error(self):
+        root = self.fresh()
+        write(self.toml_path(root), "schema = 1\n\n[init]\nhooks = true\n")
+        r = self.run_init(root)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("[init] hooks must be an answer written as a string", r.stderr)
+
+    def test_tc_d32_the_init_table_is_set_in_place_and_nothing_else_changes(self):
+        text = 'schema = 1\n\n[project]\nname = "x"\n\n[init]\nname = "old"\n\n[checks]\nlayout = false\n'
+        new = config.with_init_answers(text, {"name": "x", "hooks": "no"})
+        self.assertEqual(new, 'schema = 1\n\n[project]\nname = "x"\n\n[init]\nname = "x"\nhooks = "no"\n\n'
+                              '[checks]\nlayout = false\n')
+        self.assertEqual(config.with_init_answers(new, {"name": "x", "hooks": "no"}), new)  # the same answers, the same text
+        added = config.with_init_answers('schema = 1\n[project]\nname = "x"\n', {"name": "x"})
+        self.assertEqual(added, 'schema = 1\n[project]\nname = "x"\n\n[init]\nname = "x"\n')
+        crlf = config.with_init_answers("schema = 1\r\n", {"name": "x"})
+        self.assertEqual(crlf, 'schema = 1\r\n\r\n[init]\r\nname = "x"\r\n')
+
+    def test_tc_d32_repeating_the_last_call_changes_nothing(self):
         root = self.fresh()
         self.assertEqual(self.run_init(root, *self.ALL).returncode, 0)
         before = {}
@@ -4252,7 +4379,7 @@ class InitQuestionTests(unittest.TestCase):
                     after[os.path.join(base, n)] = fh.read()
         self.assertEqual(before, after)
 
-    def test_tc_d30_a_real_instruction_file_is_the_one_asked_about(self):
+    def test_tc_d32_a_real_instruction_file_is_the_one_asked_about(self):
         root = self.fresh()
         write(os.path.join(root, "CLAUDE.md"), "# mine\n")
         r = self.run_init(root, *self.ALL)  # AGENTS.md is answered, but CLAUDE.md is the real file
@@ -4325,7 +4452,7 @@ class InitQuestionTests(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertFalse(os.path.exists(root))
 
-    def test_tc_d30_the_question_table_matches_help_and_the_skill_guide(self):
+    def test_tc_d32_the_question_table_matches_help_and_the_skill_guide(self):
         helptext = cli(self.tmp, "init", "--help").stdout
         for q in initq_mod.QUESTIONS:
             self.assertIn(q.option.split(" ")[0], helptext, q.id)
