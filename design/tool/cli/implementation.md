@@ -362,7 +362,7 @@ Summary: TC-I24 Status: done Blocked By: Desc: init --hooks writes .githooks/pre
 
 ### TC-I25 init asks questions until every answer is given
 
-Summary: TC-I25 Status: todo Blocked By: Desc: init reads its answers from the command line, prints the questions still open from one question table and writes nothing while any is missing, with --json, --yes and exit code 2.
+Summary: TC-I25 Status: done Blocked By: Desc: init reads its answers from the command line, prints the questions still open from one question table and writes nothing while any is missing, with --json, --yes and exit code 2.
 
 - *Covers:* `TC-D30`
 - *Deliverables:*
@@ -372,10 +372,11 @@ Summary: TC-I25 Status: todo Blocked By: Desc: init reads its answers from the c
 - *Done when:*
   - every case of `TC-D30` (1) to (7) has a test, including a dependent question, a wrong value asked again, an existing `dq-design.toml` asking nothing, and a repeat run changing nothing; a test fails when the question table, `init --help` and the skill guide differ; the skill guide and `migrate.md` describe the loop; `CHANGELOG.md` notes it; and the suite passes on Windows and in WSL
 - *Depends on items:* `TC-I24`
+- *Evidence:* `src/dq_design/initq.py` (`QUESTIONS`, `read_turn`), `src/dq_design/cli.py` (`add_init_options`, `run_init`, `init_project`), `src/dq_design/instructions.py` (`create_as`), `README.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`InitQuestionTests`, `test_tc_d30_*`) passes on Windows (161 passed) and in WSL (161 passed)
 
 ### TC-I26 init writes only when an AI agent runs it
 
-Summary: TC-I26 Status: blocked Blocked By: TC-I25 Desc: init refuses to write unless the caller is an AI agent or --force-human is given, and otherwise prints the full command line with --force-human.
+Summary: TC-I26 Status: todo Blocked By: Desc: init refuses to write unless the caller is an AI agent or --force-human is given, and otherwise prints the full command line with --force-human.
 
 - *Covers:* `TC-D31`
 - *Deliverables:*

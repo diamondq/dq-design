@@ -7,6 +7,7 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **`init` asks its questions until every answer is given** (`TC-D30`, `TC-I25`, `P-C36`). `init` reads its answers from options (`--name`, `--docs`, `--layer`, `--layer-name`, `--subsystem`, `--subsystem-name`, `--install-for`, `--instruction-file`, `--hooks` or `--no-hooks`). While any is missing it writes nothing, prints the questions still open (text, or `--json`) and exits 2. A default is not an answer. **`--yes` takes every default**, so a caller that ran `init` with no answers, such as a script, a test or `healthly`, now passes `--yes`. A project that already has a `dq-design.toml` is asked nothing. `--hooks` can now be answered `--no-hooks`. The first layer and subsystem can be named instead of `P: Platform` and `PX-`. No finding kind or subject changed.
 - **The pre-commit framework hook definition is removed** (`TR-D19`, `TR-I10`, `P-C34`). `.pre-commit-hooks.yaml`, the
   README line that pointed to it and the test that read it are gone; the framework route was never tried. Use
   `init --hooks` for a plain git hook. No finding kind or subject changed.

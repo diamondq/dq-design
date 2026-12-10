@@ -256,10 +256,10 @@ def format_stale_stub_warnings(root, expected_version=None):
     return warnings
 
 
-def tool_targets(root, claude=False, agents=False):
+def tool_targets(root, claude=False, agents=False, installed=None):
     """The (label, skills_folder) pairs to install into: a flag forces its own folder, otherwise the agents found
-    installed by the shared table decide (TC-D20, TC-D21)."""
-    wanted = {a.skills for a in agents_mod.installed_agents()}
+    installed by the shared table decide, or the `installed` agents when the caller names them (TC-D20, TC-D21, TC-D30)."""
+    wanted = {a.skills for a in (agents_mod.installed_agents() if installed is None else installed)}
     targets = []
     if claude or agents_mod.CLAUDE_SKILLS in wanted:
         targets.append((agents_mod.CLAUDE_SKILLS, os.path.join(root, *agents_mod.CLAUDE_SKILLS.split("/"))))

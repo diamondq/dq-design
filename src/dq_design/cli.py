@@ -23,7 +23,7 @@ import os
 import sys
 from collections import OrderedDict
 
-from . import agents as agents_mod, config, git, hooks as hooks_mod, instructions, package_version, skill
+from . import agents as agents_mod, config, git, hooks as hooks_mod, initq, instructions, package_version, skill
 from .checks import approval, baseline, cross
 from .grammar import Grammar
 from .model import ready as ready_model
@@ -50,26 +50,26 @@ INIT_README = """# {name} design
 
 """ + README_INTRO + """
 
-## P: Platform
+## {layer}: {layer_name}
 
 """ + README_LAYER_TEXT + """
 
 | Prefix | Name | Folder |
 |---|---|---|
-| `PX-` | Example | `example/` |
+| `{prefix}-` | {sub_name} | `{folder}/` |
 """
-INIT_DESIGN = """# Example
+INIT_DESIGN = """# {sub_name}
 
 *Depends on:* nothing.
 *Used by:* nothing.
 
 ## Decisions
 
-- **PX-D1** *(proposed)* Replace this with a decision of your own. A decision is approved by writing the date: `*(approved 2026-01-31)*`.
+- **{prefix}-D1** *(proposed)* Replace this with a decision of your own. A decision is approved by writing the date: `*(approved 2026-01-31)*`.
 
 ## Questions
 
-- **PX-Q1** *(open)* Replace this with something you have not settled yet.
+- **{prefix}-Q1** *(open)* Replace this with something you have not settled yet.
 """
 INIT_CHANGE = """# {id} Example change
 
@@ -118,19 +118,25 @@ def write(path, text):
     print("wrote %s" % path)
 
 
-def init_project(root, docs, name, claude=False, agents=False, hooks=False):
-    """Writes a starter dq-design.toml and a one-subsystem docs tree under `root`; never overwrites a file."""
+def init_project(root, answers, claude=False, agents=False):
+    """Writes a starter dq-design.toml and a one-subsystem docs tree under `root`; never overwrites a file.
+
+    `answers` holds every answer of the questions in `initq.QUESTIONS` (TC-D30), defaults included."""
     today = datetime.date.today()
-    if not docs or os.path.isabs(docs) or docs.startswith("/") or ".." in docs.replace("\\", "/").split("/"):
-        print("error: --docs must be a folder inside the project, not %r" % docs, file=sys.stderr)
-        return 2
-    docs = docs.replace("\\", "/").strip("/")
-    name = name or os.path.basename(root)
+    docs = answers["docs"].replace("\\", "/").strip("/")
+    name = answers["name"]
+    hooks = answers["hooks"] == initq.YES
+    names = [n.strip() for n in answers["install-for"].split(",") if n.strip() and n.strip() != "none"]
+    installed = [a for a in agents_mod.AGENTS if a.name in names]
+    folder = initq._slug(answers["subsystem-name"])
     change_id = "%s-%s1" % (config.DEFAULTS["ids"]["project_prefix"], config.DEFAULTS["ids"]["change"])
     files = [
         ("dq-design.toml", 'schema = 1\n\n[project]\nname = %s\ndocs = %s\n' % (json.dumps(name), json.dumps(docs))),
-        (docs + "/" + config.DEFAULTS["project"]["readme"], INIT_README.format(name=name)),
-        (docs + "/example/" + config.DEFAULTS["layout"]["design_file"], INIT_DESIGN),
+        (docs + "/" + config.DEFAULTS["project"]["readme"], INIT_README.format(
+            name=name, layer=answers["layer"], layer_name=answers["layer-name"], prefix=answers["subsystem"],
+            sub_name=answers["subsystem-name"], folder=folder)),
+        (docs + "/" + folder + "/" + config.DEFAULTS["layout"]["design_file"],
+         INIT_DESIGN.format(sub_name=answers["subsystem-name"], prefix=answers["subsystem"])),
         # One open change (TC-D7): open needs nothing in Spawned or Outcome, so it can be edited or deleted freely.
         (docs + "/" + config.DEFAULTS["changes"]["folder"] + "/" + today.strftime("%Y") + "/" + change_id
          + "-example-change.md", INIT_CHANGE.format(id=change_id, created=today.isoformat())),
@@ -143,9 +149,9 @@ def init_project(root, docs, name, claude=False, agents=False, hooks=False):
         else:
             write(path, text)
     # TC-D28: the dq-design section goes once into the real instruction file; the other names link to it.
-    instructions.sync(root, docs, agents_mod.installed_agents(), claude=claude, agents=agents)
-    # TC-D20: install the skill stubs for the agent tools that are installed (never overwrites).
-    for target in _tool_targets(root, argparse.Namespace(claude=claude, agents=agents)):
+    instructions.sync(root, docs, installed, claude=claude, agents=agents, create_as=answers["instruction-file"])
+    # TC-D20: install the skill stubs for the agents named (never overwrites).
+    for target in _tool_targets(root, argparse.Namespace(claude=claude, agents=agents, installed=installed)):
         for dest, wrote in skill.install_stubs(target, force=False, root=root):
             print(("wrote %s" if wrote else "kept %s (it exists)") % dest)
     if hooks:  # TC-D29: opt-in; the paths come from the project's settings, which may have been written before
@@ -168,7 +174,8 @@ def _warn_stale_stubs(root):
 
 def _tool_targets(root, args):
     """Skills folders for the installed agent tools, or forced by --claude / --agents; says so when none (TC-D20)."""
-    targets = [t for _, t in skill.tool_targets(root, claude=args.claude, agents=args.agents)]
+    targets = [t for _, t in skill.tool_targets(root, claude=args.claude, agents=args.agents,
+                                                installed=getattr(args, "installed", None))]
     if not targets:
         print("no Claude Code, OpenCode, Antigravity or Pi found, so no skill stubs were installed; pass --claude "
               "(.claude/skills) or --agents (.agents/skills) to install anyway, or --target DIR")
@@ -340,17 +347,12 @@ def build_parser():
     sub = ap.add_subparsers(dest="command", metavar="{%s}" % ",".join(COMMANDS))
     for command, text in COMMANDS.items():
         p = sub.add_parser(command, help=text, description=text)
-        for name in COMMAND_OPTIONS.get(command, ("root", "name")):
+        for name in COMMAND_OPTIONS.get(command, ("root",) if command == "init" else ("root", "name")):
             add_option(p, name, False)
         if command == "baseline":
             p.add_argument("action", choices=["update"], help="update: rewrite the baseline file")
         if command == "init":
-            p.add_argument("--docs", default=argparse.SUPPRESS, metavar="DIR",
-                           help="the design-docs folder to create (default design)")
-            add_tool_flags(p)
-            p.add_argument("--hooks", action="store_true",
-                           help="write .githooks/pre-commit, a git hook that runs `check --strict` when design files "
-                                "are staged (it prints the command that enables it and never runs it)")
+            add_init_options(p)
         if command == "skill":
             p.add_argument("action", nargs="?", choices=["get", "install-stub"], default="get",
                            help="get (default): print the guide; install-stub: write all bundled SKILL.md stubs")
@@ -429,14 +431,45 @@ def add_tool_flags(p):
                    help="install the skill stubs into <root>/.agents/skills even if OpenCode, Antigravity or Pi is not found")
 
 
+def add_init_options(p):
+    """The options of `init`: one per question of `initq.QUESTIONS` (TC-D30), then the flags that are not answers."""
+    for q in initq.QUESTIONS:
+        by = initq.BY_ID[q.id]
+        text = "%s Default: %s." % (by.ask, "the detected agents, else none" if q.id == "install-for" else
+                                    "the name of the root folder" if q.id == "name" else "see the prompt")
+        if q.id == "hooks":
+            p.add_argument("--hooks", action=argparse.BooleanOptionalAction, default=argparse.SUPPRESS, dest="hooks",
+                           help="%s Answer with --hooks or --no-hooks (it prints the command that enables the hook and "
+                                "never runs it)" % q.ask)
+        else:
+            p.add_argument(q.option, dest=q.dest, metavar=q.metavar, default=argparse.SUPPRESS, help=text)
+    add_tool_flags(p)
+    p.add_argument("--yes", action="store_true", default=argparse.SUPPRESS,
+                   help="take the default for every question not answered, so init writes at once instead of asking")
+    p.add_argument("--json", action="store_true", dest="init_json", default=argparse.SUPPRESS,
+                   help="print the open questions as JSON instead of text")
+
+
+def run_init(args):
+    """One turn of the init loop: ask while an answer is missing, write the project when none is (TC-D30).
+
+    Exit 0 when the work is done, 1 on an error, 2 while questions remain."""
+    root = os.path.abspath(args.root if args.root else os.getcwd())
+    existing = os.path.exists(os.path.join(root, config.CONFIG_NAME))
+    ctx = initq.Context(root)
+    turn = initq.read_turn(args, ctx, yes=getattr(args, "yes", False), existing=existing)
+    if not turn.done:
+        sys.stdout.write(initq.render_json(turn) if getattr(args, "init_json", False) else initq.render_text(turn))
+        return 2
+    return init_project(root, turn.answers, claude=args.claude, agents=args.agents)
+
+
 def main(argv=None):
     _use_utf8_output()
     ap = build_parser()
     args = ap.parse_args(argv)
     if args.command == "init":
-        return init_project(os.path.abspath(args.root if args.root else os.getcwd()),
-                            getattr(args, "docs", config.DEFAULTS["project"]["docs"]), args.name,
-                            claude=args.claude, agents=args.agents, hooks=args.hooks)
+        return run_init(args)
     if args.command == "skill":
         return run_skill(args)
     if args.command == "baseline":

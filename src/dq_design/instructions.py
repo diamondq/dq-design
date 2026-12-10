@@ -108,13 +108,13 @@ def instruction_names(installed, claude=False, agents=False):
 
 
 def sync(root, docs, installed, claude=False, agents=False, symlink=make_symlink, pointer=write_pointer,
-         allowed=symlinks_allowed, say=print):
+         allowed=symlinks_allowed, say=print, create_as=None):
     """Writes the section once into the real file and links the other names to it; says one line per file (TC-D28).
 
     Never replaces a real file and never changes text outside the markers, so a second run changes nothing."""
     states = {n: read_state(os.path.join(root, n)) for n in NAMES}
     reals = [n for n in NAMES if states[n][0] == REAL]
-    real = reals[0] if reals else NAMES[0]
+    real = reals[0] if reals else (create_as if create_as in NAMES else NAMES[0])  # TC-D30: the answer names the new file
     real_path = os.path.join(root, real)
     if not reals:
         with open(real_path, "w", encoding="utf-8", newline="\n") as fh:
