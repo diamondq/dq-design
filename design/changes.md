@@ -14,19 +14,13 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C14](changes/2026/P-C14-cite-another-projects-items.md) | Cite another project's items | project | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 
-### accepted (1)
-
-| Change | Title | Scope | Created | Source | Spawned |
-|---|---|---|---|---|---|
-| [P-C36](changes/2026/P-C36-init-asks-questions-then-runs-with-answers.md) | `init` asks questions until every answer is given, then runs | TC | 2026-12-10 |  | `TC-D3`, `TC-D27`, `TC-D30`, `TC-D31`, `TC-I25`, `TC-I26` |
-
 ### deferred (1)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (29)
+### done (30)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -59,6 +53,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C33](changes/2026/P-C33-build-does-it-all.md) | One command to refresh and verify: `build --strict` | TC | 2026-12-09 |  | `TC-D24`, `TC-I20` |
 | [P-C34](changes/2026/P-C34-init-helps-set-up-a-pre-commit-hook.md) | `init` helps set up a pre-commit hook | project | 2026-12-09 |  | `TR-D7`, `TC-D3`, `TC-D29`, `TC-I24`, `CR-D5`, `CR-I3`, `TR-D19`, `TR-I10` |
 | [P-C35](changes/2026/P-C35-skill-covers-what-projects-restate.md) | The skill covers what projects restate in their CLAUDE.md | project | 2026-12-10 |  | `TC-D8`, `TC-D25`, `TC-D26`, `TC-D27`, `TC-D28`, `CX-D16`, `CX-D17`, `CX-D18`, `OV-D37`, `TC-I21`, `TC-I22`, `TC-I23`, `CX-I10`, `CX-I11`, `OV-I26` |
+| [P-C36](changes/2026/P-C36-init-asks-questions-then-runs-with-answers.md) | `init` asks questions until every answer is given, then runs | TC | 2026-12-10 |  | `TC-D3`, `TC-D27`, `TC-D30`, `TC-D31`, `TC-I25`, `TC-I26` |
 
 ### rejected (2)
 

@@ -251,7 +251,27 @@ def default_text(q, default):
     return "yes" if (q.id == "hooks" and default == YES) else ("no" if q.id == "hooks" else default)
 
 
-def render_text(turn, command_prefix="dq-design init"):
+COMMAND = "dq-design init"
+NOT_AN_AGENT = (
+    "dq-design init is meant to be run by an AI agent, which asks you the questions and writes the project. Ask your "
+    "AI agent to set up dq-design. Nothing was written. To write the project yourself, run the command below, which "
+    "carries every answer and --force-human (TC-D31)."
+)
+
+
+def render_command(turn, root, claude=False, agents=False):
+    """The full command line with every answer and `--force-human`, printed when the caller is not an AI agent (TC-D31 (2))."""
+    parts = [COMMAND, "--root", quote(root)]
+    parts += [option_text(BY_ID[q.id], turn.answers[q.id]) for q in QUESTIONS]
+    if claude:
+        parts.append("--claude")
+    if agents:
+        parts.append("--agents")
+    parts.append("--force-human")
+    return " ".join(parts) + "\n"
+
+
+def render_text(turn, command_prefix=COMMAND, human=False):
     """The text of one turn that still has questions: addressed to the AI that runs `init` (TC-D30 (3))."""
     lines = [
         "dq-design init needs more answers before it writes anything. Put the questions below to the user. Do not "
@@ -259,6 +279,9 @@ def render_text(turn, command_prefix="dq-design init"):
         "questions may follow once these are answered." % command_prefix,
         "",
     ]
+    if human:
+        lines += ["This run was not started by an AI agent, so even when every answer is given, init will write nothing "
+                  "and will print the command to run instead (TC-D31).", ""]
     for n, (q, default, reason) in enumerate(turn.open, 1):
         lines.append("%d. %s" % (n, q.ask))
         if reason:

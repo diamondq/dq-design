@@ -446,6 +446,9 @@ def add_init_options(p):
     add_tool_flags(p)
     p.add_argument("--yes", action="store_true", default=argparse.SUPPRESS,
                    help="take the default for every question not answered, so init writes at once instead of asking")
+    p.add_argument("--force-human", action="store_true", default=argparse.SUPPRESS,
+                   help="write even though no AI agent started init (for a person, a script, CI or the tests); without "
+                        "it a caller that is not an agent gets the full command to run instead")
     p.add_argument("--json", action="store_true", dest="init_json", default=argparse.SUPPRESS,
                    help="print the open questions as JSON instead of text")
 
@@ -458,9 +461,16 @@ def run_init(args):
     existing = os.path.exists(os.path.join(root, config.CONFIG_NAME))
     ctx = initq.Context(root)
     turn = initq.read_turn(args, ctx, yes=getattr(args, "yes", False), existing=existing)
+    # TC-D31: only an AI agent writes. Any other caller still goes through the whole loop, then gets the command to run.
+    human = not getattr(args, "force_human", False) and agents_mod.calling_agent() is None
     if not turn.done:
-        sys.stdout.write(initq.render_json(turn) if getattr(args, "init_json", False) else initq.render_text(turn))
+        sys.stdout.write(initq.render_json(turn) if getattr(args, "init_json", False)
+                         else initq.render_text(turn, human=human))
         return 2
+    if human:
+        print(initq.NOT_AN_AGENT, file=sys.stderr)
+        sys.stdout.write(initq.render_command(turn, root, claude=args.claude, agents=args.agents))
+        return 1
     return init_project(root, turn.answers, claude=args.claude, agents=args.agents)
 
 

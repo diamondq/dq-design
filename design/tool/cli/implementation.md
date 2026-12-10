@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-10)
+*Status:* done  (as of 2026-12-10)
 
 ## Reading list
 
@@ -376,7 +376,7 @@ Summary: TC-I25 Status: done Blocked By: Desc: init reads its answers from the c
 
 ### TC-I26 init writes only when an AI agent runs it
 
-Summary: TC-I26 Status: todo Blocked By: Desc: init refuses to write unless the caller is an AI agent or --force-human is given, and otherwise prints the full command line with --force-human.
+Summary: TC-I26 Status: done Blocked By: Desc: init refuses to write unless the caller is an AI agent or --force-human is given, and otherwise prints the full command line with --force-human.
 
 - *Covers:* `TC-D31`
 - *Deliverables:*
@@ -386,6 +386,7 @@ Summary: TC-I26 Status: todo Blocked By: Desc: init refuses to write unless the 
 - *Done when:*
   - every case of `TC-D31` (1) to (4) has a test, with the detection of `TC-D21` replaced; the existing tests and the examples call `init` with `--yes --force-human`; the skill guide and `migrate.md` mention `--force-human`; `CHANGELOG.md` notes the change for `healthly` and other callers; and the suite passes on Windows and in WSL
 - *Depends on items:* `TC-I25`, `TC-I17`
+- *Evidence:* `src/dq_design/cli.py` (`run_init`, `--force-human`), `src/dq_design/initq.py` (`render_command`, `NOT_AN_AGENT`), `README.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`InitQuestionTests`, `test_tc_d31_*`) passes on Windows and in WSL
 
 ## Coverage
 

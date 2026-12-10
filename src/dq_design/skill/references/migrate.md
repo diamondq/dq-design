@@ -55,7 +55,7 @@ Tailor `dq-design.toml` to the repository instead of leaving defaults that do no
   ```text
   dq-design skill install-stub
   ```
-- Set up the tree with `dq-design init`, which asks its questions until every answer is given (`--name`, `--docs`, `--layer`, `--layer-name`, `--subsystem`, `--subsystem-name`, `--install-for`, `--instruction-file`, `--hooks` or `--no-hooks`; `--yes` takes every default). Put its questions to the user and run it again with the answers.
+- Set up the tree with `dq-design init`, which asks its questions until every answer is given (`--name`, `--docs`, `--layer`, `--layer-name`, `--subsystem`, `--subsystem-name`, `--install-for`, `--instruction-file`, `--hooks` or `--no-hooks`; `--yes` takes every default). Put its questions to the user and run it again with the answers. It writes only when an AI agent runs it; a script or CI adds `--force-human`.
 - Offer a pre-commit hook: `dq-design init --hooks` writes `.githooks/pre-commit` (it runs `check --strict` when design files are staged, and keeps a hook file that already exists). It prints `git config core.hooksPath .githooks`, which each clone runs once; `init` never runs it.
 - Update `CLAUDE.md` / `AGENTS.md` to point contributors and agents to `design/README.md`, `dq-design skill`, `dq-design ready --ai`, and the verification commands.
 - Leave a map from the pre-migration ids and files to the new ones (for example `design/MIGRATION.md`), and point to it from `CLAUDE.md` / `AGENTS.md`, so an old reference in a commit, an issue or a code comment can still be resolved.

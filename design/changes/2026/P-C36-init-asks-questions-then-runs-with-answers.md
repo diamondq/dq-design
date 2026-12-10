@@ -1,9 +1,10 @@
 # P-C36 `init` asks questions until every answer is given, then runs
 
-Summary: P-C36 Status: accepted Scope: TC Desc: Make `dq-design init` something an AI drives: while any answer is missing it prints the questions still open for the AI to put to the user, and once every answer is on the command line it writes the project.
+Summary: P-C36 Status: done Scope: TC Desc: Make `dq-design init` something an AI drives: while any answer is missing it prints the questions still open for the AI to put to the user, and once every answer is on the command line it writes the project.
 
 - *Created:* 2026-12-10
 - *Spawned:* `TC-D3`, `TC-D27`, `TC-D30`, `TC-D31`, `TC-I25`, `TC-I26`
+- *Outcome:* `init` asks its questions from one table in `src/dq_design/initq.py` until every answer is on the command line, and writes only when an AI agent runs it; any other caller gets the full command with `--force-human` (`TC-D30`, `TC-D31`, `TC-I25`, `TC-I26`).
 
 Raised by the user on 2026-12-10. Today `init` guesses: it writes a starter `dq-design.toml`, a one-subsystem docs tree, one example change and the skill stubs (`TC-D3`), plus one instruction file and its links (`TC-D27`). The AI that runs it then has to rewrite the starter layer, subsystem, prefix, docs folder and so on by hand. `init` is meant to be run by an AI, so it should work as a conversation:
 

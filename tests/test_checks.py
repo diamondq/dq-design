@@ -27,6 +27,7 @@ import html
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -39,7 +40,7 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(os.path.dirname(HERE), "src")
 sys.path.insert(0, SRC)  # the fingerprint functions are tested directly, from this checkout
-from dq_design import config, initq as initq_mod, languages  # noqa: E402
+from dq_design import agents as agents_mod_tests, config, initq as initq_mod, languages  # noqa: E402
 from dq_design.checks.baseline import fingerprint, subjects  # noqa: E402
 PY = sys.executable
 # The package under test is run from this checkout, whatever is installed.
@@ -2056,7 +2057,7 @@ class CommandTests(unittest.TestCase):
 
     def test_init_writes_a_tree_that_checks_clean_and_never_overwrites(self):
         root = os.path.join(self.tmp, "fresh", "My Project")
-        r = cli(self.tmp, "init", "--yes", "--root", root)
+        r = cli(self.tmp, "init", "--yes", "--force-human", "--root", root)
         self.assertEqual(r.returncode, 0, r.stderr)
         change = "design/changes/%d/P-C1-example-change.md" % datetime.date.today().year
         for path in ("dq-design.toml", "design/README.md", "design/example/design.md", change):
@@ -2075,7 +2076,7 @@ class CommandTests(unittest.TestCase):
         r = cli(root, "check", "--root", root, "--strict")
         self.assertEqual(r.returncode, 0, r.stderr)
         write(os.path.join(root, "design", "README.md"), "mine\n")
-        r = cli(self.tmp, "init", "--yes", "--root", root)
+        r = cli(self.tmp, "init", "--yes", "--force-human", "--root", root)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("kept", r.stdout)
         with open(os.path.join(root, "design", "README.md"), encoding="utf-8") as fh:
@@ -2083,7 +2084,7 @@ class CommandTests(unittest.TestCase):
 
     def test_init_takes_another_docs_folder_and_refuses_one_outside_the_project(self):
         root = os.path.join(self.tmp, "other")
-        self.assertEqual(cli(self.tmp, "init", "--yes", "--root", root, "--docs", "design/notes").returncode, 0)
+        self.assertEqual(cli(self.tmp, "init", "--yes", "--force-human", "--root", root, "--docs", "design/notes").returncode, 0)
         self.assertTrue(os.path.exists(os.path.join(root, "design", "notes", "README.md")))
         r = cli(root, "check", "--root", root)
         self.assertEqual(r.returncode, 0, r.stderr)  # the config names the docs folder
@@ -2102,7 +2103,7 @@ class CommandTests(unittest.TestCase):
         self.assertIn("design/README.md does not exist", r.stderr)
         self.assertNotIn("Traceback", r.stderr)
         for bad in ("../up", "/abs"):
-            self.assertEqual(cli(self.tmp, "init", "--yes", "--root", os.path.join(self.tmp, "bad"), "--docs", bad).returncode, 2)
+            self.assertEqual(cli(self.tmp, "init", "--yes", "--force-human", "--root", os.path.join(self.tmp, "bad"), "--docs", bad).returncode, 2)
 
     def test_check_writes_no_page_and_build_does(self):
         root = self.copy()
@@ -2325,13 +2326,13 @@ class HookTests(unittest.TestCase):
 
     def test_tc_d29_init_without_hooks_writes_none(self):
         root = self.fresh()
-        self.assertEqual(cli(self.tmp, "init", "--yes", "--root", root).returncode, 0)
+        self.assertEqual(cli(self.tmp, "init", "--yes", "--force-human", "--root", root).returncode, 0)
         self.assertFalse(os.path.exists(os.path.join(root, ".githooks")))
         self.assertFalse(os.path.exists(os.path.join(root, ".pre-commit-config.yaml")))
 
     def test_tc_d29_hooks_writes_one_file_and_changes_no_git_configuration(self):
         root = self.fresh()
-        r = cli(self.tmp, "init", "--yes", "--root", root, "--hooks")
+        r = cli(self.tmp, "init", "--yes", "--force-human", "--root", root, "--hooks")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(r.stdout.count("wrote .githooks/pre-commit"), 1)
         self.assertIn("git config core.hooksPath .githooks", r.stdout)
@@ -2342,7 +2343,7 @@ class HookTests(unittest.TestCase):
 
     def test_tc_d29_the_script_is_posix_sh_with_lf_endings_and_prefers_the_venv(self):
         root = self.fresh()
-        cli(self.tmp, "init", "--yes", "--root", root, "--hooks")
+        cli(self.tmp, "init", "--yes", "--force-human", "--root", root, "--hooks")
         data = self.read(root)
         self.assertNotIn(b"\r", data)
         self.assertTrue(data.startswith(b"#!/bin/sh\n"))
@@ -2357,7 +2358,7 @@ class HookTests(unittest.TestCase):
         root = self.fresh()
         write(os.path.join(root, "dq-design.toml"),
               'schema = 1\n\n[project]\nname = "x"\ndocs = "documentation/design"\n\n[output]\nbaseline = "ci/base.txt"\n')
-        self.assertEqual(cli(self.tmp, "init", "--yes", "--root", root, "--hooks").returncode, 0)
+        self.assertEqual(cli(self.tmp, "init", "--yes", "--force-human", "--root", root, "--hooks").returncode, 0)
         text = self.read(root).decode("utf-8")
         self.assertIn("'^documentation/design/'", text)
         self.assertIn("'^ci/base\\.txt$'", text)
@@ -2367,7 +2368,7 @@ class HookTests(unittest.TestCase):
     def test_tc_d29_an_existing_hook_is_kept_and_the_lines_are_printed(self):
         root = self.fresh()
         write(os.path.join(root, ".githooks", "pre-commit"), "#!/bin/sh\necho mine\n")
-        r = cli(self.tmp, "init", "--yes", "--root", root, "--hooks")
+        r = cli(self.tmp, "init", "--yes", "--force-human", "--root", root, "--hooks")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(self.read(root), b"#!/bin/sh\necho mine\n")
         self.assertIn("kept .githooks/pre-commit", r.stdout)
@@ -2375,9 +2376,9 @@ class HookTests(unittest.TestCase):
 
     def test_tc_d29_running_it_twice_changes_nothing(self):
         root = self.fresh()
-        cli(self.tmp, "init", "--yes", "--root", root, "--hooks")
+        cli(self.tmp, "init", "--yes", "--force-human", "--root", root, "--hooks")
         first = self.read(root)
-        r = cli(self.tmp, "init", "--yes", "--root", root, "--hooks")
+        r = cli(self.tmp, "init", "--yes", "--force-human", "--root", root, "--hooks")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(self.read(root), first)
 
@@ -2389,7 +2390,7 @@ class HookTests(unittest.TestCase):
         if not self.sh:
             self.skipTest("sh is not available")
         root = self.fresh()
-        self.assertEqual(cli(self.tmp, "init", "--yes", "--root", root, "--hooks").returncode, 0)
+        self.assertEqual(cli(self.tmp, "init", "--yes", "--force-human", "--root", root, "--hooks").returncode, 0)
         self.assertEqual(cli(root, "build", "--root", root, "-o", os.path.join(self.tmp, "o.html")).returncode, 0)
         git(root, "add", "-A")
         git(root, "commit", "-q", "-m", "init")
@@ -2713,7 +2714,7 @@ class InstructionFileTests(unittest.TestCase):
                         out[os.path.relpath(full, repo)] = (os.path.islink(full), fh.read())
             return out
 
-        r = sh(tmp, PY, "-m", "dq_design", "init", "--yes", "--root", repo, env=env)
+        r = sh(tmp, PY, "-m", "dq_design", "init", "--yes", "--force-human", "--root", repo, env=env)
         self.assertEqual(r.returncode, 0, r.stderr)
         with open(os.path.join(repo, "AGENTS.md"), encoding="utf-8") as fh:
             self.assertIn(self.ins.BEGIN, fh.read())
@@ -2721,7 +2722,7 @@ class InstructionFileTests(unittest.TestCase):
             self.assertNotEqual(self.ins.read_state(os.path.join(repo, name))[0], self.ins.REAL, name)
             self.assertTrue(any(name in line for line in r.stdout.splitlines()), r.stdout)
         first = snapshot()
-        r = sh(tmp, PY, "-m", "dq_design", "init", "--yes", "--root", repo, env=env)
+        r = sh(tmp, PY, "-m", "dq_design", "init", "--yes", "--force-human", "--root", repo, env=env)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(snapshot(), first)
 
@@ -2780,7 +2781,7 @@ class SkillTests(unittest.TestCase):
         # The prose is ignored by the parser: the starter README still lists its one layer and subsystem.
         root = os.path.join(tempfile.mkdtemp(prefix="dq-init-"), "p")
         self.addCleanup(shutil.rmtree, os.path.dirname(root), ignore_errors=True)
-        r = sh(self.ROOT, PY, "-m", "dq_design", "init", "--yes", "--root", root, env=PKG_ENV)
+        r = sh(self.ROOT, PY, "-m", "dq_design", "init", "--yes", "--force-human", "--root", root, env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         with open(os.path.join(root, "design", "README.md"), encoding="utf-8") as fh:
             self.assertIn(cli_mod.README_INTRO, fh.read())
@@ -2874,7 +2875,7 @@ class SkillTests(unittest.TestCase):
     def _tc_d20_install(self, env, *extra, command="install-stub"):
         repo = tempfile.mkdtemp(prefix="dq-repo-")
         self.addCleanup(shutil.rmtree, repo, ignore_errors=True)
-        args = ["skill", "install-stub"] if command == "install-stub" else ["init", "--yes"]
+        args = ["skill", "install-stub"] if command == "install-stub" else ["init", "--yes", "--force-human"]
         r = sh(repo, PY, "-m", "dq_design", *args, "--root", repo, *extra, env=env)
         self.assertEqual(r.returncode, 0, r.stderr)
         stub = lambda d: os.path.isfile(os.path.join(repo, d, "skills", "dq-design", "SKILL.md"))
@@ -4114,7 +4115,7 @@ class InitQuestionTests(unittest.TestCase):
         cls.tmp = tempfile.mkdtemp(prefix="dq-initq-")
         cls.home = os.path.join(cls.tmp, "home")
         os.makedirs(cls.home)
-        cls.env = dict(PKG_ENV, HOME=cls.home, USERPROFILE=cls.home)
+        cls.env = dict(PKG_ENV, HOME=cls.home, USERPROFILE=cls.home, CLAUDECODE="1")  # run as an AI agent (TC-D31)
         cls.n = 0
 
     @classmethod
@@ -4257,6 +4258,72 @@ class InitQuestionTests(unittest.TestCase):
         r = self.run_init(root, *self.ALL)  # AGENTS.md is answered, but CLAUDE.md is the real file
         self.assertEqual(r.returncode, 2)
         self.assertIn("CLAUDE.md is already the real instruction file", r.stdout)
+
+    def run_as(self, root, caller, *args):
+        """Runs `init` as `caller`: None for a plain terminal, else the name of an agent, or an unlisted AI_AGENT value."""
+        env = {k: v for k, v in os.environ.items()
+               if k not in [a.env for a in agents_mod_tests.AGENTS if a.env] + ["AI_AGENT"]}
+        env.update(self.env)
+        env.pop("CLAUDECODE")
+        if caller == "unlisted":
+            env["AI_AGENT"] = "some-new-agent"
+        elif caller:
+            env[[a.env for a in agents_mod_tests.AGENTS if a.name == caller][0]] = "1"
+        return subprocess.run([PY, "-m", "dq_design", "init", "--root", root, *args], cwd=self.tmp, capture_output=True,
+                              text=True, encoding="utf-8", env=env)
+
+    def test_tc_d31_an_agent_writes(self):
+        for caller in ("claude", "opencode", "unlisted"):
+            root = self.fresh()
+            r = self.run_as(root, caller, *self.ALL)
+            self.assertEqual(r.returncode, 0, caller + r.stdout + r.stderr)
+            self.assertTrue(os.path.exists(os.path.join(root, "design", "README.md")), caller)
+
+    def test_tc_d31_a_plain_terminal_gets_the_command_and_nothing_is_written(self):
+        root = self.fresh()
+        r = self.run_as(root, None, *self.ALL)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertFalse(os.path.exists(root))
+        self.assertIn("meant to be run by an AI agent", r.stderr)
+        self.assertIn("--force-human", r.stderr)
+        command = r.stdout.strip()
+        self.assertTrue(command.startswith("dq-design init --root "), command)
+        for option in ("--name Demo", "--docs design", "--layer P", "--layer-name Platform", "--subsystem PX",
+                       "--subsystem-name Example", "--install-for none", "--instruction-file AGENTS.md", "--no-hooks"):
+            self.assertIn(option, command)
+        self.assertTrue(command.endswith("--force-human"), command)
+
+    def test_tc_d31_the_printed_command_writes_when_it_is_run(self):
+        root = self.fresh()
+        command = self.run_as(root, None, "--yes").stdout.strip()
+        self.assertFalse(os.path.exists(root))
+        words = shlex.split(command, posix=False)
+        self.assertEqual(words[:2], ["dq-design", "init"])
+        r = self.run_as(root, None, *[w.strip('"') for w in words[2:]])
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(os.path.exists(os.path.join(root, "design", "README.md")))
+
+    def test_tc_d31_a_plain_terminal_still_goes_through_the_questions(self):
+        root = self.fresh()
+        r = self.run_as(root, None, "--name", "Demo")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("not started by an AI agent", r.stdout)
+        self.assertIn("What is the letter of the first (lowest) layer?", r.stdout)
+
+    def test_tc_d31_force_human_writes_but_does_not_skip_the_questions(self):
+        root = self.fresh()
+        r = self.run_as(root, None, "--force-human", "--name", "Demo")
+        self.assertEqual(r.returncode, 2)
+        self.assertFalse(os.path.exists(root))
+        r = self.run_as(root, None, "--force-human", "--yes")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(os.path.exists(os.path.join(root, "design", "README.md")))
+
+    def test_tc_d31_yes_does_not_override_the_agent_rule(self):
+        root = self.fresh()
+        r = self.run_as(root, None, "--yes")
+        self.assertEqual(r.returncode, 1)
+        self.assertFalse(os.path.exists(root))
 
     def test_tc_d30_the_question_table_matches_help_and_the_skill_guide(self):
         helptext = cli(self.tmp, "init", "--help").stdout
