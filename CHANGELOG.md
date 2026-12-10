@@ -7,6 +7,11 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **The README's structure is checked** (`CX-D16`, `CX-I10`, `P-C35`). Seven new finding kinds, in a new `[checks]
+  readme` group that switches them off: `readme-no-layer`, `readme-layer-heading`, `readme-layer-duplicate`,
+  `readme-row-duplicate`, `readme-row-malformed`, `readme-row-before-layer` and `readme-folder-missing`. They report
+  what the parser used to skip without a word, and each is a problem under `--strict`. A project whose README already
+  has such a line fails `--strict` once after upgrading: fix the line, or run `baseline update` once.
 - **`ready` shows the state of each subsystem** (`OV-D37`, `OV-I26`, `P-C35`). The combined view (and `--ai`) ends with
   a `Subsystems` list: for each subsystem with an open item, open question or proposed decision, the percent of its
   items done and those three counts, the same figures as the `STATUS.md` rollups, at most 10 rows unless `--all` or

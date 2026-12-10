@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -403,6 +403,12 @@ The group is `[checks] source`.
   (`readme-format.md`).
 - `prefix-layer`: a subsystem prefix in the README does not start with its parent layer's letter.
 - `folder-unlisted`: a `design.md` in a folder that is in no README table (`[layout] unlisted_dirs` exempts some).
+- The README's structure (group `readme`, `[checks] readme = false` switches them off): `readme-no-layer` (no layer
+  heading), `readme-layer-heading` (a level-2 heading over a subsystem table that is not `## <LETTER>: <Name>`),
+  `readme-layer-duplicate` (a layer letter used twice), `readme-row-duplicate` (a prefix or a folder in two rows),
+  `readme-row-malformed` (a row that nearly matches and is skipped), `readme-row-before-layer` (a subsystem row above
+  the first layer heading) and `readme-folder-missing` (a row whose folder has no design file). Prose, other tables
+  and fenced examples are not read as rows.
 - `line-endings`: a file with CRLF. `status-stale`: the generated Markdown overview is out of date.
 
 ## Findings, the baseline and the ratchet
@@ -416,7 +422,7 @@ only shrinks: `--update-baseline` refuses to add an entry without `--allow-new`,
 passes. Fix a finding rather than baselining it. An approval-guard finding is never baselined.
 
 A kind can be turned off alone (`[checks] disable_kinds`) or as a group (`[checks] approval_guard`, `manual`, `source`,
-`known_gaps`, `layout`, `changes`, `no_code_reason`). `--show-config` prints the effective settings.
+`known_gaps`, `layout`, `changes`, `readme`, `no_code_reason`). `--show-config` prints the effective settings.
 
 ## Working rules for an implementer (human or agent)
 

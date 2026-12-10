@@ -6,13 +6,13 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | 1 | 27 | 1 | 2 | 18 | 1 | 3 | 41 | · | · | 127 | · | 1 | 10 | 85 | · | 2 | 1 | · | 97% |
+| **P: All of dq-design** |  | 4 | 1 | 27 | 1 | 2 | 18 | 1 | 3 | 41 | · | · | 127 | · | 1 | 10 | 86 | · | 1 | 1 | · | 98% |
 | &nbsp;&nbsp;Project-scoped |  | 3 | 1 | 12 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 24 | · | · | 1 | 11 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 18 | · | · | 1 | 9 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 6 | · | · | · | 2 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 2 | · | · | 5 | 1 | 1 | 13 | · | · | 28 | · | · | 2 | 17 | · | 1 | 1 | · | 89% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 2 | · | · | 3 | 1 | · | 6 | · | · | 17 | · | · | · | 9 | · | 1 | 1 | · | 82% |
+| **C: Checks** |  | 1 | · | 2 | · | · | 5 | 1 | 1 | 13 | · | · | 28 | · | · | 2 | 18 | · | · | 1 | · | 95% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 2 | · | · | 3 | 1 | · | 6 | · | · | 17 | · | · | · | 10 | · | · | 1 | · | 91% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 7 | · | · | 7 | · | · | 2 | 6 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 4 | · | · | · | 2 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 32 | · | · | 5 | 26 | · | · | · | · | 100% |
@@ -62,7 +62,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 1 | `MC` | nothing | 2 / 2 |
 | 2 | `MI` | `MC` | 9 / 9 |
 | 3 | `CR` | `MI` | 2 / 2 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `MC`, `MI` | 66 / 69 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `MC`, `MI` | 67 / 69 |
 | 5 | `CS` | `MC`, `TC` | 6 / 6 |
 
 ## Dependency view: completion by subsystem
@@ -78,8 +78,8 @@ flowchart TB
   subgraph O["Output · 100%"]
     OV["Overview<br/>100%"]
   end
-  subgraph C["Checks · 89%"]
-    CX["Cross-file checks<br/>82%"]
+  subgraph C["Checks · 95%"]
+    CX["Cross-file checks<br/>91%"]
     CS["Source traceability<br/>100%"]
     CR["Ratchet<br/>100%"]
   end
@@ -96,8 +96,8 @@ flowchart TB
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style C fill:#b2eba2,stroke:#57606a,color:#1b1f24
-  style CX fill:#bdeba2,stroke:#57606a,color:#1b1f24
+  style C fill:#aaeba2,stroke:#57606a,color:#1b1f24
+  style CX fill:#b0eba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style M fill:#a2eba2,stroke:#57606a,color:#1b1f24

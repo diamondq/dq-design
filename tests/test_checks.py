@@ -278,6 +278,20 @@ CASES = {
     "prefix-layer": [("design/README.md", "| `PY-` | Other | `platform/other/` |",
                       "| `PY-` | Other | `platform/other/` |\n| `ZZ-` | Mismatched | `platform/mismatched/` |"),
                      ("design/platform/mismatched/design.md", None, "# Mismatched\n")],
+    # The README's structure (CX-D16).
+    "readme-no-layer": [("design/README.md", "## K: Kinds", "## Kinds"), ("design/README.md", "## P: Platform", "## Platform")],
+    "readme-layer-heading": [("design/README.md", "## P: Platform", "## Platform")],
+    "readme-layer-duplicate": [("design/README.md", "## P: Platform", "## K: Platform")],
+    "readme-row-duplicate": [("design/README.md", "| `PY-` | Other | `platform/other/` |",
+                              "| `PY-` | Other | `platform/other/` |\n| `PY-` | Again | `platform/again/` |")],
+    "readme-row-duplicate#folder": [("design/README.md", "| `PY-` | Other | `platform/other/` |",
+                                     "| `PY-` | Other | `platform/other/` |\n| `PZ-` | Same | `platform/other/` |")],
+    "readme-row-malformed": [("design/README.md", "| `PY-` | Other | `platform/other/` |",
+                              "| `PY-` | Other | `platform/other/` |\n| PZ | Bad | `platform/bad/` |")],
+    "readme-row-malformed#two cells": [("design/README.md", "| `PY-` | Other | `platform/other/` |",
+                                        "| `PY-` | Other | `platform/other/` |\n| `PZ-` | No folder |")],
+    "readme-row-before-layer": [("design/README.md", "## K: Kinds", "| `PQ-` | Early | `kinds/early/` |\n\n## K: Kinds")],
+    "readme-folder-missing": [("design/README.md", "`platform/other/` |", "`platform/nowhere/` |")],
     "id-gap": [(DES, "## Research", "- **PX-D5** *(proposed)* Another flag.\n\n## Research")],
     "line-endings": [(DES, "CRLF")],
     "status-stale": [("design/STATUS.md", "# repo design status", "# repo design status\n\nstale")],
@@ -409,6 +423,14 @@ QUIET = {
         ("design/README.md", "| `PY-` | Other | `platform/other/` |",
          "| `PY-` | Other | `platform/other/` |\n| `PEX-` | Extra | `platform/extra/` |"),
         ("design/platform/extra/design.md", None, "# Extra\n")],
+    # README structure: prose, other tables, fenced examples and extra cells are not rows (CX-D16).
+    "a README may hold prose, a non-layer heading with another table, and a fenced example": [
+        ("design/README.md", "## K: Kinds",
+         "Some prose.\n\n## Notes\n\n| Term | Meaning |\n|---|---|\n| API | an interface |\n\n"
+         "```text\n| PZ | not | a row |\n```\n\n### Detail\n\n## K: Kinds")],
+    "a README row may have extra cells and name its folder with the docs folder": [
+        ("design/README.md", "| `PY-` | Other | `platform/other/` |",
+         "| `PY-` | Other | `design/platform/other` | a note |")],
 }
 
 # Mistakes that are "problems" of build_overview.py itself (not impl_checks kinds): a fragment of the message.
@@ -1010,6 +1032,20 @@ class Checks(unittest.TestCase):
                 cls._case_runs = list(pool.map(lambda kr: (kr[0], run(kr[1])), roots))
         return cls._case_runs
 
+    def test_cx_d16_readme_findings_are_one_group_that_reports_each_mistake_once(self):
+        kinds = set(config.CHECK_GROUPS["readme"])
+        self.assertEqual(len(kinds), 7)
+        runs = dict(self.case_runs())
+        for key, expected in (("readme-no-layer", 1), ("readme-layer-heading", 1), ("readme-layer-duplicate", 1),
+                              ("readme-row-duplicate", 1), ("readme-row-duplicate#folder", 1),
+                              ("readme-row-malformed", 1), ("readme-row-malformed#two cells", 1),
+                              ("readme-row-before-layer", 1), ("readme-folder-missing", 1)):
+            with self.subTest(case=key):
+                rc, found, messages, problems, err = runs[key]
+                own = [m for m in messages if m.split(":", 1)[0] == key.split("#")[0]]
+                self.assertEqual(len(own), expected, own)  # one finding for the one mistake, none repeated
+                self.assertTrue(key.split("#")[0] in kinds)
+
     def test_every_check_fires(self):
         for key, (rc, kinds, messages, problems, err) in self.case_runs():
             with self.subTest(check=key):
@@ -1508,6 +1544,7 @@ CHECK_SWITCHES = [
     ("manual-stub", "[checks]\nmanual = false\n"),
     # the case adds a decision that no item covers, so that finding goes off too
     ("id-gap", '[checks]\nlayout = false\ndisable_kinds = ["coverage-missing"]\n'),
+    ("readme-row-malformed", "[checks]\nreadme = false\n"),
     ("change-outcome", "[checks]\nchanges = false\n"),  # an Outcome is not in STATUS.md, so it stays current
 ]
 

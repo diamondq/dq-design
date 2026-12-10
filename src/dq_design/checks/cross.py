@@ -20,7 +20,7 @@ import unicodedata
 from collections import OrderedDict, defaultdict
 
 from ..grammar import TEST_LEAD
-from ..model.docs import FINISHED, change_files
+from ..model.docs import FINISHED, LAYER_RE, change_files
 from ..model.impl import item_fields, known_gaps, parse_impl, read_text_lines
 from .source import (
     HISTORY_WORDS,
@@ -173,6 +173,83 @@ def decision_text_ids(ident, tags, grammar):
             break
         out.extend(i for i in grammar.expand(lines[k]) if grammar.mq in i and i != ident)
     return list(OrderedDict.fromkeys(out))
+
+
+LEVEL2_HEADING = re.compile(r"^##(?!#)")
+TABLE_SEPARATOR = re.compile(r"^\|[\s:|-]+\|?\s*$")
+# A first cell that is a subsystem prefix gone wrong: capitals, with or without the dash and the backticks.
+NEAR_PREFIX = re.compile(r"^`?[A-Z][A-Z0-9]*-?`?$")
+NEAR_PREFIX_DASH = re.compile(r"^`?[A-Z][A-Z0-9]*-`?$")
+
+
+def readme_structure(grammar, layers, adv):
+    """CX-D16: the README's structure, which the parser reads leniently (a line that matches no pattern is skipped).
+
+    Reports, in the `readme` group: no layer heading, a level-2 heading over a subsystem table that is not a layer
+    heading, a repeated layer letter, a repeated prefix or folder, a row that nearly matches, a row before the first
+    layer heading, and a row whose folder is missing or has no design file. Each message names the fix."""
+    cfg = grammar.cfg
+    path = os.path.join(grammar.docs, cfg.readme)
+    if not os.path.isfile(path):
+        return
+    where = "%s/%s" % (cfg.docs, cfg.readme)
+    if not layers:
+        adv("readme-no-layer", "%s has no layer heading; add one such as '## P: Platform' (a capital letter, a colon, a "
+            "name) above the subsystem table" % where)
+        return  # every row and heading below would only repeat the same mistake
+    letters, prefixes, folders = {}, {}, {}
+    in_layer, stray, fenced = False, None, False
+    for n, line in enumerate(read_text_lines(path), 1):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
+        at = "%s:%d" % (where, n)
+        if LEVEL2_HEADING.match(line):
+            m = LAYER_RE.match(line)
+            if m:
+                in_layer, stray = True, None
+                if m.group(1) in letters:
+                    adv("readme-layer-duplicate", "%s: layer letter %s is already used by the heading at line %d; give "
+                        "each layer its own letter" % (at, m.group(1), letters[m.group(1)]))
+                letters.setdefault(m.group(1), n)
+            else:
+                stray = (line.strip(), n, False)
+            continue
+        if not line.startswith("|") or TABLE_SEPARATOR.match(line):
+            continue
+        cell = line.strip().strip("|").split("|")[0].strip()
+        row = grammar.row_re.match(line)
+        if stray and not stray[2] and (row or NEAR_PREFIX_DASH.match(cell)):
+            adv("readme-layer-heading", "%s: the heading '%s' is over a subsystem table but is not a layer heading, so "
+                "the rows are read as part of the layer before it; write it as '## <LETTER>: <Name>'"
+                % ("%s:%d" % (where, stray[1]), stray[0]))
+            stray = (stray[0], stray[1], True)
+        if row is None:
+            if not stray and NEAR_PREFIX.match(cell):
+                adv("readme-row-malformed", "%s: the row '%s' looks like a subsystem row but is skipped; write it as "
+                    "| `PX-` | Name | `folder/` | (a prefix of the [ids] prefix pattern in backticks with a trailing "
+                    "dash, a name, a folder in backticks)" % (at, line.strip()))
+            continue
+        prefix = row.group(1)
+        folder = row.group(3).rstrip("/")
+        if not folder.startswith(cfg.docs + "/"):
+            folder = cfg.docs + "/" + folder
+        if not in_layer:
+            adv("readme-row-before-layer", "%s: the row for %s- comes before any layer heading and is ignored; move it "
+                "under a heading such as '## P: Platform'" % (at, prefix))
+        if prefix in prefixes:
+            adv("readme-row-duplicate", "%s: the prefix %s- is already in the row at line %d; give each subsystem its "
+                "own prefix" % (at, prefix, prefixes[prefix]))
+        elif folder in folders:
+            adv("readme-row-duplicate", "%s: the folder %s is already in the row at line %d; give each subsystem its "
+                "own folder" % (at, row.group(3), folders[folder]))
+        prefixes.setdefault(prefix, n)
+        folders.setdefault(folder, n)
+        if not os.path.isfile(os.path.join(grammar.repo, folder, cfg.design_file)):
+            adv("readme-folder-missing", "%s: the folder %s of %s- has no %s; create it, or fix the folder in the row "
+                "or remove the row" % (at, row.group(3), prefix, cfg.design_file))
 
 
 def run(model, grammar):
@@ -583,6 +660,7 @@ def run(model, grammar):
                         % (a, b))
 
     # ------------------------------------------------------------------ layout
+    readme_structure(grammar, layers, adv)  # CX-D16
     # Every subsystem prefix must start with its parent layer's single capital letter (CX-D10).
     for layer in layers:
         letter = layer["letter"]

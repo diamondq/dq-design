@@ -155,7 +155,7 @@ Summary: CX-I9 Status: done Blocked By: Desc: Widen change-nothing-spawned to do
 
 ### CX-I10 README structure checks
 
-Summary: CX-I10 Status: todo Blocked By: Desc: Add the README structure findings in a new readme check group.
+Summary: CX-I10 Status: done Blocked By: Desc: Add the README structure findings in a new readme check group.
 
 - *Covers:* `CX-D16`
 - *Deliverables:*
@@ -165,7 +165,7 @@ Summary: CX-I10 Status: todo Blocked By: Desc: Add the README structure findings
 - *Done when:*
   - each kind of `CX-D16` has a case that fires and a quiet case, none repeats an existing finding, the `readme` group switches them off, `CHANGELOG.md` notes the kinds and the one-time `baseline update`, and this repository checks clean without baselining
 - *Depends on items:* `CX-I5`
-- *Evidence:*
+- *Evidence:* `src/dq_design/checks/cross.py` (`readme_structure`), `src/dq_design/config.py` (`CHECK_GROUPS`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d16_*`, the `readme-*` cases) passes
 
 ### CX-I11 Done item on a proposed decision
 

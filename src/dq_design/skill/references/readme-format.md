@@ -44,6 +44,11 @@ Under a layer heading, one table row per subsystem:
 - Header and separator rows (`| Prefix | Name | Folder |`, `|---|---|---|`) do not match and are skipped. Extra cells
   after the folder are ignored.
 - A folder with a `design.md` that is in no row is reported (`folder-unlisted`).
+- A row whose folder has no `design.md`, a prefix or folder in two rows, a layer letter used twice, a row that nearly
+  matches (a prefix without the dash or the backticks, fewer than three cells), a row above the first layer heading,
+  a level-2 heading over a subsystem table that is not a layer heading, and a README with no layer heading are reported
+  (`readme-folder-missing`, `readme-row-duplicate`, `readme-layer-duplicate`, `readme-row-malformed`,
+  `readme-row-before-layer`, `readme-layer-heading`, `readme-no-layer`, under `[checks] readme`).
 
 ## The diagram (optional)
 
