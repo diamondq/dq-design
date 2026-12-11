@@ -6,13 +6,13 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 2 | 1 | 33 | 1 | 2 | 19 | · | 3 | 41 | · | · | 142 | · | · | 12 | 98 | · | 2 | 2 | · | 96% |
+| **P: All of dq-design** |  | 2 | 1 | 33 | 1 | 2 | 19 | · | 3 | 41 | · | · | 142 | · | · | 12 | 99 | · | 2 | 1 | · | 97% |
 | &nbsp;&nbsp;Project-scoped |  | 1 | 1 | 15 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 27 | · | · | 1 | 12 | · | 1 | · | · | 92% |
-| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 19 | · | · | 1 | 9 | · | 1 | · | · | 90% |
+| **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 27 | · | · | 1 | 13 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 19 | · | · | 1 | 10 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 8 | · | · | · | 3 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 2 | · | · | 6 | · | 1 | 13 | · | · | 33 | · | · | 2 | 21 | · | · | 2 | · | 91% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 2 | · | · | 4 | · | · | 6 | · | · | 20 | · | · | · | 12 | · | · | 1 | · | 92% |
+| **C: Checks** |  | 1 | · | 2 | · | · | 6 | · | 1 | 13 | · | · | 33 | · | · | 2 | 21 | · | 1 | 1 | · | 91% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 2 | · | · | 4 | · | · | 6 | · | · | 20 | · | · | · | 12 | · | 1 | · | · | 92% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 7 | · | · | 8 | · | · | 2 | 6 | · | · | 1 | · | 86% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 33 | · | · | 5 | 27 | · | · | · | · | 100% |
@@ -31,15 +31,9 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 ## Blocked items
 
-<details><summary>Cross-file checks (<code>CX-</code>): 1 blocked</summary>
-
-- `CX-I13` waits on `MI-I10` (item (todo)): A cited <project>-<id> is looked up in the project's local checkout when it has a path, and a bare id with an unknown prefix is reported by default.
-
-</details>
-
 <details><summary>Source traceability (<code>CS-</code>): 1 blocked</summary>
 
-- `CS-I7` waits on `CX-I13` (item (blocked)): The scan reads <project>-<id> in comments and test names, checks it against the project's checkout, and reports a bare unknown prefix.
+- `CS-I7` waits on `CX-I13` (item (todo)): The scan reads <project>-<id> in comments and test names, checks it against the project's checkout, and reports a bare unknown prefix.
 
 </details>
 
@@ -55,8 +49,7 @@ Nothing blocked waits on a person.
 
 | Blocker | Kind | Blocks | Items | Defined at |
 |---|---|---:|---|---|
-| `CX-I13` | item (blocked) | 1 | `CS-I7` |  |
-| `MI-I10` | item (todo) | 1 | `CX-I13` |  |
+| `CX-I13` | item (todo) | 1 | `CS-I7` |  |
 
 ## Build order
 
@@ -65,7 +58,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 3 / 3 |
-| 2 | `MI` | `MC` | 9 / 10 |
+| 2 | `MI` | `MC` | 10 / 10 |
 | 3 | `CR` | `MI` | 3 / 3 |
 | 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 77 / 79 |
 | 5 | `CS` | `CX`, `MC`, `TC` | 6 / 7 |
@@ -88,8 +81,8 @@ flowchart TB
     CS["Source traceability<br/>86%"]
     CR["Ratchet<br/>100%"]
   end
-  subgraph M["Model · 92%"]
-    MI["Items and ids<br/>90%"]
+  subgraph M["Model · 100%"]
+    MI["Items and ids<br/>100%"]
     MC["Configuration<br/>100%"]
   end
   T --> O
@@ -105,7 +98,7 @@ flowchart TB
   style CX fill:#aeeba2,stroke:#57606a,color:#1b1f24
   style CS fill:#b7eba2,stroke:#57606a,color:#1b1f24
   style CR fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style M fill:#aeeba2,stroke:#57606a,color:#1b1f24
-  style MI fill:#b1eba2,stroke:#57606a,color:#1b1f24
+  style M fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style MI fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style MC fill:#a2eba2,stroke:#57606a,color:#1b1f24
 ```

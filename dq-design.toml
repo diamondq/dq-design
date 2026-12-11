@@ -6,6 +6,9 @@ schema = 1
 [project]
 name = "dq-design"
 
+[projects.healthly]
+# The id of another project is written healthly-PS-D21 (MI-D20). Its local checkout goes in dq-design.local.toml (MC-D8).
+
 [manual]
 # The user documentation is the manual: each page names the implementation items it documents.
 folder = "docs"

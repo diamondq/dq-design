@@ -125,7 +125,7 @@ OTHER_KINDS = [
     "header-status",
     "dangling-ref", "cites-superseded", "cites-closed", "reading-unknown", "reading-superseded", "reading-missing",
     "settled-superseded", "settled-unapproved", "settled-wrong-kind", "settled-no-settler", "open-proposed-stale",
-    "done-open-question", "layer-direction", "local-config-tracked",
+    "done-open-question", "layer-direction", "local-config-tracked", "project-id-misplaced",
 ]
 ALL_KINDS = sorted(set(OTHER_KINDS).union(*CHECK_GROUPS.values()))
 

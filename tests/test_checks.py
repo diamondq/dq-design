@@ -42,6 +42,7 @@ SRC = os.path.join(os.path.dirname(HERE), "src")
 sys.path.insert(0, SRC)  # the fingerprint functions are tested directly, from this checkout
 from dq_design import agents as agents_mod_tests, config, initq as initq_mod, languages  # noqa: E402
 from dq_design.checks.baseline import fingerprint, subjects  # noqa: E402
+from dq_design.grammar import Grammar  # noqa: E402
 PY = sys.executable
 # The package under test is run from this checkout, whatever is installed.
 PKG_ENV = {"PYTHONPATH": SRC}
@@ -296,6 +297,8 @@ CASES = {
     "id-gap": [(DES, "## Research", "- **PX-D5** *(proposed)* Another flag.\n\n## Research")],
     "line-endings": [(DES, "CRLF")],
     "status-stale": [("design/STATUS.md", "# repo design status", "# repo design status\n\nstale")],
+    "project-id-misplaced": [("dq-design.toml", None, "schema = 1\n[projects.healthly]\n"),
+                             (IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2`, `healthly-PX-D88`")],
     "local-config-tracked": [("dq-design.toml", None, "schema = 1\n"), ("dq-design.local.toml", None, "schema = 1\n"),
                              ("$git", "add", "dq-design.local.toml")],
     "layer-direction": [(KX_DES, "*Depends on:* nothing.", "*Depends on:* `PX`.")],
@@ -1983,6 +1986,51 @@ class ProjectsConfigTests(unittest.TestCase):
         for key in outputs["shared"]:
             self.assertEqual(outputs["shared"][key], outputs["local"][key], key)
             self.assertNotIn("../healthly", outputs["local"][key], key)
+
+
+    # ---- MI-D20: the form <project>-<id>
+
+    HEALTHLY = ("dq-design.toml", None, "schema = 1\n[projects.healthly]\n")
+
+    def test_mi_d20_a_listed_projects_id_is_not_one_of_this_projects(self):
+        cited = [(DES, BOTH, BOTH + " (see healthly-PX-D99 and healthly-P-C77).")]
+        rc, kinds, messages, _, err = run(self.copy(cited))  # not listed: read as PX-D99, which does not exist
+        self.assertIn("dangling-ref", kinds, messages)
+        rc, kinds, messages, _, err = run(self.copy([self.HEALTHLY] + cited), "--strict")
+        self.assertFalse({"dangling-ref", "project-id-misplaced"} & kinds, messages)
+
+    def test_mi_d20_the_grammar_reads_the_form_and_leaves_it_out_of_the_projects_ids(self):
+        g = Grammar(config.load_text("schema = 1\n[projects.healthly]\n[projects.acme]\n", "t"), None)
+        text = "healthly-PS-D21 and PX-D3, acme-P-C3, P-C4, healthly-PS-D1 to healthly-PS-D3"
+        self.assertEqual(g.expand(text), ["PX-D3"])
+        self.assertEqual(g.change_re.findall(text), ["P-C4"])
+        self.assertEqual(g.id_link_re.findall(text), ["PX-D3", "P-C4"])
+        self.assertEqual(g.foreign_refs(text), [("healthly", "PS-D21"), ("acme", "P-C3"), ("healthly", "PS-D1"),
+                                                ("healthly", "PS-D3")])
+        self.assertEqual(Grammar(config.default_config(), None).foreign_refs(text), [])  # no project listed
+
+    def test_mi_d20_the_form_is_reported_where_an_id_of_this_project_must_stand(self):
+        for edit in [(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2`, `healthly-PX-D88`"),
+                     (IMPL, "- *Depends on items:* `PX-I1`", "- *Depends on items:* `PX-I1`, `healthly-PX-I5`"),
+                     (IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc",
+                      "Summary: PX-I2 Status: blocked Blocked By: healthly-PX-I66 Desc"),
+                     (C1, "- *Spawned:* `PX-D3`", "- *Spawned:* `PX-D3`, `healthly-PX-D9`"),
+                     (DES, "(settled by PX-D2)", "(settled by healthly-PX-D2)")]:
+            rc, kinds, messages, _, err = run(self.copy([self.HEALTHLY, edit]))
+            self.assertIn("project-id-misplaced", kinds, "%s: %s" % (edit[2], messages))
+            self.assertTrue(any("healthly-" in m for m in messages if m.startswith("project-id-misplaced")), messages)
+            # and the form never becomes an unknown id of this project
+            self.assertFalse({"covers-unknown", "depends-unknown", "blocked-by-unknown", "change-question-ref"} & kinds,
+                             messages)
+
+    def test_mi_d20_the_form_in_a_wrapped_value_is_reported_on_its_own_line(self):
+        wrapped = (IMPL, "- *Depends on items:* `PX-I1`", "- *Depends on items:* `PX-I1`,\n  `healthly-PX-I5`")
+        rc, kinds, messages, _, err = run(self.copy([self.HEALTHLY, wrapped]))
+        self.assertIn("project-id-misplaced", kinds, messages)
+
+    def test_mi_d20_an_id_of_this_project_in_those_fields_is_not_reported(self):
+        rc, kinds, messages, _, err = run(self.copy([self.HEALTHLY]), "--strict")
+        self.assertEqual((rc, messages), (0, []), err)
 
     def test_mc_d8_a_tracked_local_file_is_a_finding_and_an_untracked_one_is_not(self):
         root = self.copy([("dq-design.toml", None, "schema = 1\n"), ("dq-design.local.toml", None, "schema = 1\n")])

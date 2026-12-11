@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-10)
+*Status:* done  (as of 2026-12-10)
 
 ## Reading list
 
@@ -154,7 +154,7 @@ Summary: MI-I9 Status: done Blocked By: Desc: Document the required questions se
 
 ### MI-I10 The cross-project id form
 
-Summary: MI-I10 Status: todo Blocked By: Desc: The id grammar reads <project>-<id> for a listed project and keeps it out of the project's own ids, and a Spawned, Blocked By, Covers, Depends on items or settled-by field that holds one is reported.
+Summary: MI-I10 Status: done Blocked By: Desc: The id grammar reads <project>-<id> for a listed project and keeps it out of the project's own ids, and a Spawned, Blocked By, Covers, Depends on items or settled-by field that holds one is reported.
 
 - *Covers:* `MI-D20`
 - *Deliverables:*
@@ -166,6 +166,7 @@ Summary: MI-I10 Status: todo Blocked By: Desc: The id grammar reads <project>-<i
   - the five fields of `MI-D20` (2) report the form with a finding (the kind is added to `config.py`)
   - `docs/conventions.md` (and its copy under `src/dq_design/skill/references/`) and `design/README.md` (which now says the tool skips another project's ids) describe the form, and this repository checks clean
 - *Depends on items:* `MC-I3`
+- *Evidence:* `src/dq_design/grammar.py` (`Grammar.foreign_re`, `foreign_refs`), `src/dq_design/checks/cross.py` (`project-id-misplaced`), `docs/conventions.md`, `design/README.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_mi_d20_*`) passes
 
 ## Coverage
 

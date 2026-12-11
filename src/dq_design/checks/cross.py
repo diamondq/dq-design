@@ -415,7 +415,7 @@ def run(model, grammar):
                             adv(kind_, "%s (%s) is done but its %s names %s, which is not in the repository" % (
                                 it["id"], where, field.capitalize(), tok))
             for b in it["blocked_by"]:
-                if b in prefixes:
+                if b in prefixes or grammar.foreign_refs(b):  # another project's id is reported as misplaced (MI-D20)
                     continue
                 if b not in items and b not in tags:
                     adv("blocked-by-unknown", "%s (%s) is blocked by %s, which does not exist" % (it["id"], where, b))
@@ -704,6 +704,32 @@ def run(model, grammar):
             data = fh.read()
             if b"\0" not in data and b"\r\n" in data:
                 adv("line-endings", "%s has CRLF line endings (the repository uses LF)" % grammar.rel(path))
+    # MI-D20 (2): another project's id (`healthly-PS-D21`) is not allowed where an id of this project must stand.
+    if grammar.foreign_re:
+        field_re = re.compile(r"^\s*-\s+\*(Covers|Depends on items|Spawned):\*(.*)$")
+        blocked_re = re.compile(r"^Summary:.*?Blocked By:(.*?)(?:Desc:|$)")
+        settled_re = re.compile(r"\*\(settled by([^)]*)\)\*")
+        paths = [p for s in subs.values() for p in (s["design"], s["impl"]) if p]
+        paths += [c["file"] for c in model.get("change_files", [])]
+        for rel in sorted(set(paths)):
+            field = None  # the field whose value is still running over the lines that follow it
+            for n, line in enumerate(read_text_lines(os.path.join(repo, rel), errors="replace"), 1):
+                m = field_re.match(line)
+                if m:
+                    field, spans = m.group(1), [m.group(2)]
+                elif field and line.startswith(" ") and not line.lstrip().startswith(("- ", "* ")):
+                    spans = [line]
+                else:
+                    field, spans = None, []
+                    mb = blocked_re.match(line)
+                    if mb:
+                        spans = [("Blocked By", mb.group(1))]
+                spans = [x if isinstance(x, tuple) else (field, x) for x in spans]
+                spans += [("a settled-by tag", t.group(1)) for t in settled_re.finditer(line)]
+                for name, text in spans:
+                    for project, ident in grammar.foreign_refs(text):
+                        adv("project-id-misplaced", "%s:%d: %s-%s is an id of the project %s, but %s holds ids of this "
+                            "project only" % (rel, n, project, ident, project, name))
     # MC-D8 (4): the local settings file is for one machine, so git must not track it.
     if cfg.local_file:
         rel = os.path.relpath(cfg.local_file, repo).replace("\\", "/")

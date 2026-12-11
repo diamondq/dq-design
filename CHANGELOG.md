@@ -7,6 +7,11 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **The id form `<project>-<id>`** (`MI-D20`, `P-C14`). For a project listed in `[projects]`, `healthly-PS-D21` and
+  `healthly-P-C3` are read as another project's ids: they are not counted, covered or looked up in this project's tree,
+  even when the prefix is also a subsystem here. New finding kind `project-id-misplaced` (on by default), reported when
+  the form stands in `Spawned:`, `Blocked By`, `Covers:`, `Depends on items` or a `settled by` tag. A project with no
+  `[projects]` table sees no change.
 - **A `[projects]` table and a local settings file** (`MC-D7`, `MC-D8`, `P-C14`). `dq-design.toml` may list other
   projects in `[projects.<name>]` (optional `path` and `url`). A new file `dq-design.local.toml` next to it, meant to be
   ignored by git, is merged over it before validation (tables key by key, a scalar or list replaced whole) and may set
