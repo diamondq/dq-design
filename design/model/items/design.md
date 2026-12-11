@@ -112,7 +112,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   (`P-C29`).
 
 - **MI-D20** *(approved 2026-12-10; settles P-C14 questions 1 and 4)* An id of another project is written
-  `<project>-<id>`, such as `healthly-PS-D21` or `healthly-P-C3`: `<project>` is a name listed in `[projects]`
+  `<project>-<id>`, such as `healthly-PS-D21` or `healthly-PS-D27`: `<project>` is a name listed in `[projects]`
   (`MC-D7`) and the id keeps its own grammar (layer, subsystem, kind letter, number). (1) The form is read wherever ids
   are read: the design docs, the manual pages, source comments and test names. It is never counted, covered or
   resolved against this project's own tree. (2) It is not allowed where an id of this project must stand, which are
