@@ -13,19 +13,13 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 
-### accepted (1)
-
-| Change | Title | Scope | Created | Source | Spawned |
-|---|---|---|---|---|---|
-| [P-C14](changes/2026/P-C14-cite-another-projects-items.md) | Cite another project's items | project | 2026-12-06 |  | `MC-D7`, `MC-D8`, `MI-D20`, `CX-D20`, `CS-D10`, `TC-D34`, `MC-I3`, `MI-I10`, `CX-I13`, `CS-I7`, `TC-I29` |
-
 ### deferred (1)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (33)
+### done (34)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -38,6 +32,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C11](changes/2026/P-C11-manual-markers-in-examples.md) | Manual markers in examples | CX | 2026-12-06 |  | `CX-D14`, `CX-I8` |
 | [P-C12](changes/2026/P-C12-wrapped-items-in-waiting-on-a-person.md) | Wrapped items in "Waiting on a person" | OV | 2026-12-06 |  | `OV-D17`, `OV-I12` |
 | [P-C13](changes/2026/P-C13-status-is-stale-as-soon-as-committed.md) | STATUS.md is stale as soon as it is committed | OV | 2026-12-06 |  | `OV-D18`, `OV-I13` |
+| [P-C14](changes/2026/P-C14-cite-another-projects-items.md) | Cite another project's items | project | 2026-12-06 |  | `MC-D7`, `MC-D8`, `MI-D20`, `CX-D20`, `CS-D10`, `TC-D34`, `MC-I3`, `MI-I10`, `CX-I13`, `CS-I7`, `TC-I29` |
 | [P-C15](changes/2026/P-C15-deferred-items-on-pages-of-their-own.md) | Deferred items on pages of their own | OV | 2026-12-06 |  | `OV-D14`, `OV-D15`, `OV-I10` |
 | [P-C16](changes/2026/P-C16-approval-guard-follows-moved-files.md) | The approval guard follows moved files | CX | 2026-12-06 |  | `CX-Q2`, `CX-D12`, `CX-I6` |
 | [P-C17](changes/2026/P-C17-overview-numbers-in-a-mobile-preview.md) | The overview's numbers fail in a mobile preview | OV | 2026-12-06 |  | `OV-D19`, `OV-D20`, `OV-D21`, `OV-I14` |

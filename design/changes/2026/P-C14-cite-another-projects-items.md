@@ -1,10 +1,10 @@
 # P-C14 Cite another project's items
 
-Summary: P-C14 Status: accepted Scope: project Desc: A design can cite an item of another project in an explicit form, such as healthly-PS-D21, which the tool understands instead of silently skipping.
+Summary: P-C14 Status: done Scope: project Desc: A design can cite an item of another project in an explicit form, such as healthly-PS-D21, which the tool understands instead of silently skipping.
 
 - *Created:* 2026-12-06
 - *Spawned:* `MC-D7`, `MC-D8`, `MI-D20`, `CX-D20`, `CS-D10`, `TC-D34`, `MC-I3`, `MI-I10`, `CX-I13`, `CS-I7`, `TC-I29`
-- *Outcome:*
+- *Outcome:* A project lists other projects in `[projects]` and cites their ids as `<project>-<id>` (`MC-D7`, `MI-D20`); a git-ignored `dq-design.local.toml` holds per-machine settings such as a checkout `path` (`MC-D8`, `TC-D34`); a cited id is checked against a local checkout, and a bare unknown prefix is a default-on finding in the docs, the manual and the source (`CX-D20`, `CS-D10`).
 
 Raised by the user on 2026-12-06, after `P-C5`: dq-design's design cites healthly's decisions (healthly-PS-D21, healthly-PS-D27) and
 commits, and other projects will cite each other's designs too.
