@@ -5,6 +5,14 @@ test names and paths it names) changed, because those can change what a project'
 reworded message that keeps its kind and subjects needs no baseline change, as of baseline format 2. A new check is a
 minor version and is off by default; while the version is `0.x`, the minor version is the third number (`TR-D18`).
 
+## Unreleased
+
+- **A dropped implementation item is out of coverage** (`CX-D19`, `CX-I12`, `P-C39`). `coverage-mismatch` (both ways),
+  `reading-missing`, `covers-unknown`, `covers-superseded` and `done-covers-proposed` no longer look at a dropped
+  item's `Covers`, so it need not stay in its Coverage table. A Coverage row that lists only dropped items is reported
+  by `coverage-none-reason` (off by default) unless it says `no code: <reason>`; the finding is the same kind with a new
+  message. Findings that a project baselined for a dropped item are gone.
+
 ## 0.3.5 (2026-12-10)
 
 - **`init` asks, remembers and writes only what is missing** (`TC-D27`, `TC-D28`, `TC-D29`, `TC-D31`, `TC-D32`, `TC-D33`;

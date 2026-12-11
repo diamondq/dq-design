@@ -453,6 +453,8 @@ def run(model, grammar):
     # ------------------------------------------------------------------ coverage
     covered_by = defaultdict(set)  # decision -> items whose Covers names it
     for it in items.values():
+        if it["status"] == "dropped":  # a dropped item is out of coverage (CX-D19)
+            continue
         for d in it["covers"]:
             where = "%s:%d" % (it["file"], it["line"])
             if d not in tags:
@@ -498,14 +500,19 @@ def run(model, grammar):
                 elif not ids and not NO_CODE_RE.match(r["tests"]):
                     adv("coverage-none-reason", "%s:%d: the row of %s says 'none' without 'no code: <reason>'"
                         % (f, r["line"], d))
+                # A dropped item is out of coverage (CX-D19): a row that lists only dropped items is a row with no item.
+                dropped_ids = [i for i in ids if i in items and items[i]["status"] == "dropped"]
+                if ids and len(dropped_ids) == len(ids) and not NO_CODE_RE.match(r["tests"]):
+                    adv("coverage-none-reason", "%s:%d: the row of %s lists only dropped items (%s) without 'no code: <reason>'"
+                        % (f, r["line"], d, ", ".join(dropped_ids)))
                 for i in ids:
                     listed.add(i)
                     if i not in items:
                         adv("coverage-unknown-item", "%s:%d: the row of %s names %s, which does not exist" % (f, r["line"], d, i))
-                    elif d not in items[i]["covers"]:
+                    elif i not in dropped_ids and d not in items[i]["covers"]:
                         adv("coverage-mismatch", "%s:%d: the table says %s implements %s, but its Covers does not name it"
                             % (f, r["line"], i, d))
-                known = [i for i in ids if i in items]
+                known = [i for i in ids if i in items and i not in dropped_ids]
                 if known and all(items[i]["status"] == "done" for i in known) and names:
                     for tp in grammar.test_prefix_re.findall(r["tests"]):
                         if grammar.decision_fn_re.match(tp) and not any(
@@ -529,7 +536,8 @@ def run(model, grammar):
                 adv("reading-unknown", "%s: the reading list names %s, which %s" % (f, d, "is only in history/" if d in seen else "does not exist"))
             elif tags[d]["word"] == "superseded by":
                 adv("reading-superseded", "%s: the reading list names %s, which is superseded" % (f, d))
-        own = sorted({d for it in im["items"] for d in it["covers"] if d.startswith(p + "-")} - set(reading))
+        own = sorted({d for it in im["items"] if it["status"] != "dropped" for d in it["covers"]
+                      if d.startswith(p + "-")} - set(reading))
         if reading and own:
             adv("reading-missing", "%s: decisions covered by its items but not in its reading list: %s" % (f, ", ".join(own)))
     for q, t in tags.items():

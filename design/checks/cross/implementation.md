@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-10)
+*Status:* done  (as of 2026-12-10)
 
 ## Reading list
 
@@ -183,7 +183,7 @@ Summary: CX-I11 Status: done Blocked By: Desc: A done item that covers a decisio
 
 ### CX-I12 Dropped items are out of coverage
 
-Summary: CX-I12 Status: todo Blocked By: Desc: The coverage and Covers checks skip a dropped item, a row with only dropped items needs none and a reason, and the conventions say an item may cover another subsystem's decision.
+Summary: CX-I12 Status: done Blocked By: Desc: The coverage and Covers checks skip a dropped item, a row with only dropped items needs none and a reason, and the conventions say an item may cover another subsystem's decision.
 
 - *Covers:* `CX-D19`
 - *Deliverables:*
@@ -195,6 +195,7 @@ Summary: CX-I12 Status: todo Blocked By: Desc: The coverage and Covers checks sk
   - a row whose items are all dropped is reported by `coverage-none-reason` unless it says `none` with `no code: <reason>`
   - `docs/conventions.md` (and its copy under `src/dq_design/skill/references/`) says a dropped item is out of coverage and an item may cover another subsystem's decision, `CHANGELOG.md` notes the change, and this repository checks clean
 - *Depends on items:* `CX-I11`
+- *Evidence:* `src/dq_design/checks/cross.py` (the coverage and reading checks), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d19_*`) passes
 
 ## Coverage
 

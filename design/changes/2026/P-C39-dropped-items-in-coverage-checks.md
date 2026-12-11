@@ -1,10 +1,10 @@
 # P-C39 Handle dropped implementation items in the coverage checks
 
-Summary: P-C39 Status: accepted Scope: project Desc: A dropped implementation item must not have to stay in its subsystem's Coverage table, must not count as covering a decision, and the other checks must treat it consistently.
+Summary: P-C39 Status: done Scope: project Desc: A dropped implementation item must not have to stay in its subsystem's Coverage table, must not count as covering a decision, and the other checks must treat it consistently.
 
 - *Created:* 2026-12-10
 - *Spawned:* `CX-D19`, `CX-I12`
-- *Outcome:*
+- *Outcome:* A dropped item is out of coverage: the coverage, reading and `Covers` checks skip it, a Coverage row with only dropped items needs `none`-style `no code: <reason>`, and the conventions say an item may cover another subsystem's decision (`CX-D19`, `CX-I12`).
 
 Found in the financial-modelling project on 2026-12-10 and passed on by the user. The item `PS-I3` was dropped and its work moved into `DL-I1` in another subsystem. `build --strict` then failed with:
 

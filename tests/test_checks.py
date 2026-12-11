@@ -1069,6 +1069,42 @@ class Checks(unittest.TestCase):
         quiet = run(self.copy(()))
         self.assertNotIn("done-covers-proposed", quiet[1])
 
+    DROP_I2 = [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc: The service stops.",
+                "Summary: PX-I2 Status: dropped Blocked By: Desc: The service stops."),
+               (IMPL, "- *Evidence:*\n\n## Coverage", "- *Evidence:* moved into PY-I1.\n\n## Coverage")]
+
+    def test_cx_d19_a_dropped_item_is_out_of_the_covers_and_coverage_checks(self):
+        gone = (IMPL, "| `PX-D2` | `PX-I2` | `px_d2_*` |", "| `PX-D2` | none | no code: moved to another subsystem |")
+        covers = ("coverage-mismatch", "reading-missing", "covers-unknown", "covers-superseded", "done-covers-proposed")
+        # The dropped item is not in the table and its Covers still names PX-D2, and PX-D2 is not in the reading list.
+        rc, kinds, messages, problems, err = run(self.copy(self.DROP_I2 + [gone, (IMPL, READING, "The decisions: `PX-D1`.")]))
+        self.assertFalse(set(covers) & set(kinds), messages)
+        # Still listed in the table, with a Covers that does not name the decision: not checked either.
+        rc, kinds, messages, problems, err = run(self.copy(self.DROP_I2 + [
+            (IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D1`")]))
+        self.assertNotIn("coverage-mismatch", kinds, messages)
+        # The same, with the item live: the table and Covers must agree.
+        rc, kinds, messages, problems, err = run(self.copy([(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D1`")]))
+        self.assertIn("coverage-mismatch", kinds, messages)
+        # A dropped item that covers a proposed decision while done items cannot: no done-covers-proposed either.
+        rc, kinds, messages, problems, err = run(self.copy(self.DROP_I2 + [
+            (IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2`, `PX-D3`")]))
+        self.assertNotIn("done-covers-proposed", kinds, messages)
+
+    def test_cx_d19_a_row_with_only_dropped_items_needs_none_and_a_reason(self):
+        # With no_code_reason on, a row whose items are all dropped is reported like a bare 'none'.
+        rc, kinds, messages, problems, err = run(self.copy([NO_CODE_ON] + self.DROP_I2))
+        hits = [m for m in messages if m.startswith("coverage-none-reason")]
+        self.assertEqual(len(hits), 1, messages)
+        self.assertIn("PX-D2", hits[0])
+        self.assertIn("PX-I2", hits[0])
+        # With the reason, it is quiet; and the switch off, nothing is reported.
+        rc, kinds, messages, problems, err = run(self.copy([NO_CODE_ON] + self.DROP_I2 + [
+            (IMPL, "| `PX-D2` | `PX-I2` | `px_d2_*` |", "| `PX-D2` | `PX-I2` | no code: dropped, see PY-I1 |")]))
+        self.assertNotIn("coverage-none-reason", kinds, messages)
+        rc, kinds, messages, problems, err = run(self.copy(self.DROP_I2))
+        self.assertNotIn("coverage-none-reason", kinds, messages)
+
     def test_every_check_fires(self):
         for key, (rc, kinds, messages, problems, err) in self.case_runs():
             with self.subTest(check=key):

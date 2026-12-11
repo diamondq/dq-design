@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -181,11 +181,15 @@ What the checks read from it:
 - **Coverage**: a row for every live (approved or proposed) decision of the subsystem, `none` or the item that implements
   it, and the test-name prefix (`coverage-missing`, `coverage-unknown`, `coverage-unknown-item`, `coverage-row`,
   `coverage-mismatch`). A row for another subsystem's decision is allowed. With `[checks] no_code_reason = true` a `none`
-  row must say `no code: <reason>` (`coverage-none-reason`; off by default).
+  row must say `no code: <reason>` (`coverage-none-reason`; off by default). A `dropped` item is out of coverage: it need
+  not be listed, and a row that lists only dropped items counts as a row with no item, so it needs the same `no code:
+  <reason>`. An item may cover a decision of another subsystem (`PD-I4` implements `PM-D6`); that subsystem's table
+  lists it or not.
 - **Covers**: the decisions an item implements; they must exist, not be superseded, and a `done` item may not cover a
   decision that is still proposed (`covers-unknown`, `covers-superseded`, `done-covers-proposed`). A `done` item whose
   decision depends on a still-open question is reported (`done-open-question`). A decision covered in the table must be
-  in the item's `Covers` and the reverse (`coverage-mismatch`).
+  in the item's `Covers` and the reverse (`coverage-mismatch`). A `dropped` item's `Covers` is not checked by any of
+  these, nor by `reading-missing`.
 - **Depends on items**: the permanent list of what the item is built on; ids must exist, may not form a circle, and an
   unfinished one must also be in `Blocked By` (`depends-unknown`, `depends-cycle`, `depends-unfinished`). It is not
   edited when those items finish. The build order of the subsystems shown in the overview is derived from it.

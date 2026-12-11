@@ -14,19 +14,13 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C14](changes/2026/P-C14-cite-another-projects-items.md) | Cite another project's items | project | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 
-### accepted (1)
-
-| Change | Title | Scope | Created | Source | Spawned |
-|---|---|---|---|---|---|
-| [P-C39](changes/2026/P-C39-dropped-items-in-coverage-checks.md) | Handle dropped implementation items in the coverage checks | project | 2026-12-10 |  | `CX-D19`, `CX-I12` |
-
 ### deferred (1)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (32)
+### done (33)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -62,6 +56,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C36](changes/2026/P-C36-init-asks-questions-then-runs-with-answers.md) | `init` asks questions until every answer is given, then runs | TC | 2026-12-10 |  | `TC-D3`, `TC-D27`, `TC-D30`, `TC-D31`, `TC-I25`, `TC-I26` |
 | [P-C37](changes/2026/P-C37-init-skips-examples-and-section-the-project-already-has.md) | `init` skips the example change, the example design and the instruction section a project already has | TC | 2026-12-10 |  | `TC-D33`, `TC-I28` |
 | [P-C38](changes/2026/P-C38-init-remembers-its-answers-and-asks-only-what-is-new.md) | `init` remembers its answers in an existing project and asks only what is new | TC | 2026-12-10 |  | `TC-D32`, `TC-I27` |
+| [P-C39](changes/2026/P-C39-dropped-items-in-coverage-checks.md) | Handle dropped implementation items in the coverage checks | project | 2026-12-10 |  | `CX-D19`, `CX-I12` |
 
 ### rejected (2)
 
