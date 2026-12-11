@@ -4685,6 +4685,51 @@ class InitQuestionTests(unittest.TestCase):
                     files[os.path.join(base, n)] = fh.read()
         return files
 
+    def test_tc_d34_init_creates_a_gitignore_with_the_local_settings_file(self):
+        root = self.fresh()
+        r = self.run_init(root, *self.ALL)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("dq-design.local.toml", r.stdout)
+        with open(os.path.join(root, ".gitignore"), encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), "dq-design.local.toml\n")
+        before = self.snapshot(root)
+        self.assertEqual(self.run_init(root, *self.ALL).returncode, 0)
+        self.assertEqual(self.snapshot(root), before)  # a second run changes nothing
+
+    def test_tc_d34_init_appends_one_line_and_changes_no_other(self):
+        for existing, expected in (("target/\n*.log\n", "target/\n*.log\ndq-design.local.toml\n"),
+                                   ("target/", "target/\ndq-design.local.toml\n"),
+                                   ("target/\r\n", "target/\r\ndq-design.local.toml\r\n")):
+            root = self.fresh()
+            os.makedirs(root)
+            with open(os.path.join(root, ".gitignore"), "w", encoding="utf-8", newline="") as fh:
+                fh.write(existing)
+            r = self.run_init(root, *self.ALL)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            with open(os.path.join(root, ".gitignore"), encoding="utf-8", newline="") as fh:
+                self.assertEqual(fh.read(), expected)
+
+    def test_tc_d34_init_adds_nothing_when_git_already_ignores_the_file(self):
+        root = self.fresh()
+        os.makedirs(root)
+        git(root, "init", "-q")
+        with open(os.path.join(root, ".gitignore"), "w", encoding="utf-8", newline="") as fh:
+            fh.write("*.local.toml\n")  # a pattern, not the name
+        r = self.run_init(root, *self.ALL)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("added dq-design.local.toml", r.stdout)
+        with open(os.path.join(root, ".gitignore"), encoding="utf-8", newline="") as fh:
+            self.assertEqual(fh.read(), "*.local.toml\n")
+
+    def test_tc_d34_init_does_not_repeat_a_line_that_is_already_there(self):
+        root = self.fresh()
+        os.makedirs(root)
+        with open(os.path.join(root, ".gitignore"), "w", encoding="utf-8", newline="") as fh:
+            fh.write("dq-design.local.toml\n")  # in a folder that is no repository git cannot say so
+        self.assertEqual(self.run_init(root, *self.ALL).returncode, 0)
+        with open(os.path.join(root, ".gitignore"), encoding="utf-8", newline="") as fh:
+            self.assertEqual(fh.read(), "dq-design.local.toml\n")
+
     def test_tc_d33_a_project_with_changes_gets_no_example_change(self):
         root = self.fresh()
         write(os.path.join(root, "design", "changes", "2026", "P-C5-mine.md"), "# P-C5 mine\n")

@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-10)
+*Status:* done  (as of 2026-12-10)
 
 ## Reading list
 
@@ -418,7 +418,7 @@ Summary: TC-I28 Status: done Blocked By: Desc: init writes the example change, t
 
 ### TC-I29 init ignores the local settings file
 
-Summary: TC-I29 Status: todo Blocked By: Desc: init adds dq-design.local.toml to .gitignore unless git already ignores it.
+Summary: TC-I29 Status: done Blocked By: Desc: init adds dq-design.local.toml to .gitignore unless git already ignores it.
 
 - *Covers:* `TC-D34`
 - *Deliverables:*
@@ -429,6 +429,7 @@ Summary: TC-I29 Status: todo Blocked By: Desc: init adds dq-design.local.toml to
   - `init` in a project with no `.gitignore`, one without the line, and one that already ignores the file (by pattern too) gives a line, one added line, and no change, and a second run changes nothing
   - the skill guide and `CHANGELOG.md` mention it, and this repository checks clean
 - *Depends on items:* `MC-I3`, `TC-I28`
+- *Evidence:* `src/dq_design/cli.py` (`ignore_local_settings`), `src/dq_design/skill/guide.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d34_*`) passes
 
 ## Coverage
 

@@ -186,6 +186,7 @@ def init_project(root, answers, claude=False, agents=False, changed=()):
         else:
             write(path, text)
     store_answers(root, answers, changed)  # TC-D32 (3): the answers are kept for the next run
+    ignore_local_settings(root)  # TC-D34
     # TC-D28: the dq-design section goes once into the real instruction file; the other names link to it.
     instructions.sync(root, docs, installed, claude=claude, agents=agents, create_as=answers["instruction-file"])
     # TC-D20: install the skill stubs for the agents named (never overwrites).
@@ -202,6 +203,29 @@ def init_project(root, answers, claude=False, agents=False, changed=()):
     print("next: edit the README table and design.md, then run `python -m dq_design build --strict` and commit "
           "(`python -m dq_design --show-config` lists every setting)")
     return 0
+
+
+def ignore_local_settings(root):
+    """Adds dq-design.local.toml (MC-D8) to the project's .gitignore, unless git already ignores that name (TC-D34).
+
+    The file is created when there is none; one line is appended and no other line is changed. A folder that is no git
+    repository has no ignore rule for it, so the line is written there too."""
+    name = config.LOCAL_NAME
+    if (git.run_git(root, "check-ignore", "--", name) or "").strip():
+        return
+    path = os.path.join(root, ".gitignore")
+    text = ""
+    if os.path.exists(path):
+        with open(path, encoding="utf-8", newline="") as fh:
+            text = fh.read()
+    if name in (line.strip() for line in text.splitlines()):  # a folder that is no repository is told so by no git
+        return
+    nl = "\r\n" if "\r\n" in text else "\n"
+    if text and not text.endswith("\n"):
+        text += nl
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        fh.write(text + name + nl)
+    print("added %s to %s" % (name, path))
 
 
 def _warn_stale_stubs(root):
