@@ -262,10 +262,10 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   override `TC-D31`. (6) *When the project exists.* In a repository that already has a `dq-design.toml`, `init` asks
   nothing and fills in what is missing, as `TC-D3` does today. (7) *Repeating.* The last call with the same answers
   changes nothing (`TC-D2`, `TC-D3`); it never overwrites a file.
-- **TC-D31** *(approved 2026-12-10; extends TC-D21 and TC-D30; settles P-C36 questions 2 to 4)* `init` writes only
+- **TC-D31** *(approved 2026-12-10; extends TC-D21 and TC-D32; settles P-C36 questions 2 to 4)* `init` writes only
   when an AI agent runs it. (1) *The test* is the calling-agent detection of `TC-D21`. It cannot tell a command the
   model chose to run from one the user typed inside the agent (`TC-R1`), which is acceptable: both are inside an
-  agent. (2) *Not an agent.* The loop of `TC-D30` still runs to the end, asking every question and ending with all
+  agent. (2) *Not an agent.* The loop of `TC-D32` still runs to the end, asking every question and ending with all
   answers given. When it does, `init` writes nothing and prints a short message that `init` is meant to be run from
   the user's AI agent (for example by asking it to set up dq-design), then the full command line with every answer
   as an argument plus `--force-human`, and exits 1. (3) *`--force-human`* skips the test and writes, so the user
@@ -277,8 +277,8 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `--yes --force-human`, and `CHANGELOG.md` says so (`TR-D5`). (6) *Testing.* The detection is a function the tests
   replace; tests cover each turn of the loop, the dependent question, a wrong value asked again, the exit codes, the
   non-agent dry run and its printed command, `--yes`, `--force-human`, and a repeat run changing nothing.
-- **TC-D32** *(approved 2026-12-10; extends TC-D3, TC-D29 and TC-D31; settles P-C38 questions 1 to 8)* Replaces
-  `TC-D30`: `init` is a loop of questions that ends in the work, and a project that has been initialised supplies the
+- **TC-D32** *(approved 2026-12-10; extends TC-D3, TC-D29 and TC-D31; settles P-C38 questions 1 to 8)* Replaces `TC-D30`:
+  `init` is a loop of questions that ends in the work, and a project that has been initialised supplies the
   answers it already has. (1) *One question list.* The questions are one table in code, each with an id, its default,
   what the answer affects, the option that carries the answer, and the earlier answer it depends on, if any. The prompt
   text, `init --help` and the skill guide are built from or checked against that table, and a test keeps them in
@@ -311,9 +311,9 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   install for, the hook), and then has all of them stored. (10) *Layer and subsystem.* The first layer and subsystem
   answers are stored and read back like any other, so an initialised project is never asked for them again. Which
   starter files an initialised project is still given is `P-C37`. (11) *Repeating.* When every answer is found, a
-  repeated run changes nothing (`TC-D2`, `TC-D3`) and never overwrites a file. (12) *Departure from `TC-D30`.* It
+  repeated run changes nothing (`TC-D2`, `TC-D3`) and never overwrites a file. (12) *Departure from the superseded `TC-D30`.* It
   asked nothing in a repository that already had a `dq-design.toml` and took every default; that rule (its (6)) is
-  gone, and the rest of `TC-D30` is restated here.
+  gone, and the rest of the superseded `TC-D30` is restated here.
 - **TC-D33** *(approved 2026-12-10; extends TC-D7, TC-D28 and TC-D32; settles P-C37 questions 1 to 5)* `init` writes a
   starter file, or a section of an instruction file, only when the project does not already have what it shows.
   (1) *The example change* is written only when the project has no change. A change is any `*.md` file under the

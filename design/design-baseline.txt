@@ -3,9 +3,3 @@
 # `python -m dq_design baseline update`; do not edit by hand.
 # A finding listed here is tolerated. A finding not listed fails the build, and so does a listed one that is gone
 # (remove it with `baseline update`). The file can only shrink: adding to it needs --allow-new.
-cites-superseded TC-D30 design/tool/cli/design.md
-cites-superseded TC-D30 design/tool/cli/design.md
-cites-superseded TC-D30 design/tool/cli/design.md
-cites-superseded TC-D30 design/tool/cli/design.md
-cites-superseded TC-D30 design/tool/cli/design.md
-cites-superseded TC-D30 design/tool/cli/implementation.md

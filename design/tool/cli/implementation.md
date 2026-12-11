@@ -370,7 +370,7 @@ Summary: TC-I25 Status: done Blocked By: Desc: init reads its answers from the c
   - Unit tests: `tests/test_checks.py` (`tc_d30_*`)
   - Manual: `README.md`, `docs/conventions.md`
 - *Done when:*
-  - every case of `TC-D30` (1) to (7) has a test, including a dependent question, a wrong value asked again, an existing `dq-design.toml` asking nothing, and a repeat run changing nothing; a test fails when the question table, `init --help` and the skill guide differ; the skill guide and `migrate.md` describe the loop; `CHANGELOG.md` notes it; and the suite passes on Windows and in WSL
+  - every case of `TC-D32` (1) to (7) has a test, including a dependent question, a wrong value asked again, an existing `dq-design.toml` asking nothing, and a repeat run changing nothing; a test fails when the question table, `init --help` and the skill guide differ; the skill guide and `migrate.md` describe the loop; `CHANGELOG.md` notes it; and the suite passes on Windows and in WSL
 - *Depends on items:* `TC-I24`
 - *Evidence:* `src/dq_design/initq.py` (`QUESTIONS`, `read_turn`), `src/dq_design/cli.py` (`add_init_options`, `run_init`, `init_project`), `src/dq_design/instructions.py` (`create_as`), `README.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`InitQuestionTests`, `test_tc_d32_*`) passes on Windows (161 passed) and in WSL (161 passed)
 
