@@ -336,6 +336,11 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   only a README row, one with only an `implementation.md`, one with none of them, a hand-written `CLAUDE.md` that names
   the skill, and a second run changing nothing.
 
+- **TC-D34** *(approved 2026-12-10; extends TC-D33; settles P-C14 question 1)* `init` adds `dq-design.local.toml`
+  (`MC-D8`) to the project's `.gitignore` when `init` writes, creating the file if there is none, appending one line
+  and changing no other line. Like `TC-D33` it is judged on every run: nothing is written when git already ignores that
+  file name (`git check-ignore`).
+
 ## Research
 
 - **TC-R1** *(done: research/TC-R1-agent-detection-signals.md)* Which environment variables and process facts tell a

@@ -42,6 +42,11 @@ test-name rule, and the checks on the files an implementation item names.
   `.git` and `[source] skip_dirs`) so non-git checkouts and restricted environments still verify Evidence and
   Deliverables paths without false-positive `*-missing-path` findings (`P-C26`).
 
+- **CS-D10** *(approved 2026-12-10; settles P-C14 question 4)* Extends `CS-D1`: the source scan reads the form
+  `<project>-<id>` (`MI-D20`) in comments and test names and checks it as `CX-D20` says, and an id whose prefix is no
+  subsystem of the project and that is not part of that form is reported as `id-unknown-prefix`. This replaces the last
+  sentence of `CS-D1` (which ignored such an id); its folders and skipped names stay.
+
 ## Questions
 
 - **CS-Q1** *(settled by CS-D7)* Python treats every `def` as a test, which is wrong for ordinary code. Should the Python adapter

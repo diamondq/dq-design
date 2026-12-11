@@ -1,9 +1,9 @@
 # P-C14 Cite another project's items
 
-Summary: P-C14 Status: open Scope: project Desc: A design can cite an item of another project in an explicit form, such as healthly-PS-D21, which the tool understands instead of silently skipping.
+Summary: P-C14 Status: accepted Scope: project Desc: A design can cite an item of another project in an explicit form, such as healthly-PS-D21, which the tool understands instead of silently skipping.
 
 - *Created:* 2026-12-06
-- *Spawned:*
+- *Spawned:* `MC-D7`, `MC-D8`, `MI-D20`, `CX-D20`, `CS-D10`, `TC-D34`, `MC-I3`, `MI-I10`, `CX-I13`, `CS-I7`, `TC-I29`
 - *Outcome:*
 
 Raised by the user on 2026-12-06, after `P-C5`: dq-design's design cites healthly's decisions (PS-D21, PS-D27) and
@@ -18,11 +18,17 @@ kind letter, number), and `healthly-P-C3` for a change. The points to decide whe
 
 ## Questions to settle when accepted
 
-1. Is the project name any lower-case word, or must it be listed in the settings (a `[projects]` table naming each
+1. *(settled by MC-D7)* Is the project name any lower-case word, or must it be listed in the settings (a `[projects]` table naming each
    project, perhaps with a path to a local checkout or a URL for links in the overview)?
-2. Is a listed project with a local checkout checked (the cited id exists and is not superseded there), and what
+2. *(settled by CX-D20)* Is a listed project with a local checkout checked (the cited id exists and is not superseded there), and what
    happens when the checkout is missing (no finding, or a notice)?
-3. Once the explicit form exists, does a bare id with an unknown prefix become a finding? It would be a new kind and
+3. *(settled by CX-D20)* Once the explicit form exists, does a bare id with an unknown prefix become a finding? It would be a new kind and
    need a switch (`TR-D5`).
-4. How does it fit the source scan (comments and test names in code) and the `Spawned:` and `Blocked By` fields (can
+4. *(settled by MI-D20)* How does it fit the source scan (comments and test names in code) and the `Spawned:` and `Blocked By` fields (can
    an item wait on another project's question?)?
+
+Answered 2026-12-10: (1) the name must be listed in a `[projects]` table with `path` and `url`; (2) a listed project with
+a checkout is checked, and a missing checkout gives no finding; (3) a bare unknown prefix becomes a finding that is on
+by default; (4) the form fits the source scan, and `Spawned:` and `Blocked By` may not hold another project's id. The
+user also asked for a git-ignored `dq-design.local.toml` merged over `dq-design.toml` for per-machine settings, with no
+restriction on what it may set (`MC-D8`, `TC-D34`).

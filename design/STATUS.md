@@ -6,19 +6,19 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 3 | · | 33 | 1 | 2 | 19 | · | 3 | 41 | · | · | 136 | · | · | 12 | 97 | · | · | · | · | 100% |
-| &nbsp;&nbsp;Project-scoped |  | 2 | · | 15 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 24 | · | · | 1 | 11 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 18 | · | · | 1 | 9 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 6 | · | · | · | 2 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 2 | · | · | 6 | · | 1 | 13 | · | · | 31 | · | · | 2 | 21 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 2 | · | · | 4 | · | · | 6 | · | · | 19 | · | · | · | 12 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 7 | · | · | 7 | · | · | 2 | 6 | · | · | · | · | 100% |
+| **P: All of dq-design** |  | 2 | 1 | 33 | 1 | 2 | 19 | · | 3 | 41 | · | · | 142 | · | · | 12 | 97 | · | 1 | 4 | · | 95% |
+| &nbsp;&nbsp;Project-scoped |  | 1 | 1 | 15 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 27 | · | · | 1 | 11 | · | 1 | 1 | · | 85% |
+| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 19 | · | · | 1 | 9 | · | · | 1 | · | 90% |
+| &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 8 | · | · | · | 2 | · | 1 | · | · | 67% |
+| **C: Checks** |  | 1 | · | 2 | · | · | 6 | · | 1 | 13 | · | · | 33 | · | · | 2 | 21 | · | · | 2 | · | 91% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 2 | · | · | 4 | · | · | 6 | · | · | 20 | · | · | · | 12 | · | · | 1 | · | 92% |
+| &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 7 | · | · | 8 | · | · | 2 | 6 | · | · | 1 | · | 86% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 33 | · | · | 5 | 27 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 33 | · | · | 5 | 27 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 9 | · | · | 9 | · | · | 1 | · | · | 48 | · | · | 4 | 38 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 9 | · | · | 4 | · | · | 1 | · | · | 31 | · | · | 2 | 28 | · | · | · | · | 100% |
+| **T: Tool** |  | · | · | 9 | · | · | 9 | · | · | 1 | · | · | 49 | · | · | 4 | 38 | · | · | 1 | · | 97% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 9 | · | · | 4 | · | · | 1 | · | · | 32 | · | · | 2 | 28 | · | · | 1 | · | 97% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 17 | · | · | 2 | 10 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -26,12 +26,34 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | Change | Status | Scope | Spawned | Description |
 |---|---|---|---|---|
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
-| [P-C14 Cite another project's items](changes/2026/P-C14-cite-another-projects-items.md) | open | project |  | A design can cite an item of another project in an explicit form, such as healthly-PS-D21, which the tool understands instead of silently skipping. |
+| [P-C14 Cite another project's items](changes/2026/P-C14-cite-another-projects-items.md) | accepted | project | `MC-D7`, `MC-D8`, `MI-D20`, `CX-D20`, `CS-D10`, `TC-D34`, `MC-I3`, `MI-I10`, `CX-I13`, `CS-I7`, `TC-I29` | A design can cite an item of another project in an explicit form, such as healthly-PS-D21, which the tool understands instead of silently skipping. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 
 ## Blocked items
 
-Nothing is blocked.
+<details><summary>Items and ids (<code>MI-</code>): 1 blocked</summary>
+
+- `MI-I10` waits on `MC-I3` (item (todo)): The id grammar reads <project>-<id> for a listed project and keeps it out of the project's own ids, and a Spawned, Blocked By, Covers, Depends on items or settled-by field that holds one is reported.
+
+</details>
+
+<details><summary>Cross-file checks (<code>CX-</code>): 1 blocked</summary>
+
+- `CX-I13` waits on `MI-I10` (item (blocked)), `MC-I3` (item (todo)): A cited <project>-<id> is looked up in the project's local checkout when it has a path, and a bare id with an unknown prefix is reported by default.
+
+</details>
+
+<details><summary>Source traceability (<code>CS-</code>): 1 blocked</summary>
+
+- `CS-I7` waits on `CX-I13` (item (blocked)): The scan reads <project>-<id> in comments and test names, checks it against the project's checkout, and reports a bare unknown prefix.
+
+</details>
+
+<details><summary>Command line (<code>TC-</code>): 1 blocked</summary>
+
+- `TC-I29` waits on `MC-I3` (item (todo)): init adds dq-design.local.toml to .gitignore unless git already ignores it.
+
+</details>
 
 ## Waiting on a person
 
@@ -41,17 +63,25 @@ Nothing is waiting on a person.
 
 Nothing blocked waits on a person.
 
+### Other things implementation items wait on
+
+| Blocker | Kind | Blocks | Items | Defined at |
+|---|---|---:|---|---|
+| `MC-I3` | item (todo) | 3 | `MI-I10`, `CX-I13`, `TC-I29` |  |
+| `CX-I13` | item (blocked) | 1 | `CS-I7` |  |
+| `MI-I10` | item (blocked) | 1 | `CX-I13` |  |
+
 ## Build order
 
 Derived from the `Depends on items` of every implementation item, rolled up to subsystems; nothing here is written by hand. A step builds on the steps above it. Subsystems that depend on each other share a step and are built together behind their seams. Only subsystems with an `implementation.md` are listed.
 
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
-| 1 | `MC` | nothing | 2 / 2 |
-| 2 | `MI` | `MC` | 9 / 9 |
+| 1 | `MC` | nothing | 2 / 3 |
+| 2 | `MI` | `MC` | 9 / 10 |
 | 3 | `CR` | `MI` | 3 / 3 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 77 / 77 |
-| 5 | `CS` | `MC`, `TC` | 6 / 6 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 77 / 79 |
+| 5 | `CS` | `CX`, `MC`, `TC` | 6 / 7 |
 
 ## Dependency view: completion by subsystem
 
@@ -59,36 +89,36 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 100%"]
-    TC["Command line<br/>100%"]
+  subgraph T["Tool · 97%"]
+    TC["Command line<br/>97%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
     OV["Overview<br/>100%"]
   end
-  subgraph C["Checks · 100%"]
-    CX["Cross-file checks<br/>100%"]
-    CS["Source traceability<br/>100%"]
+  subgraph C["Checks · 91%"]
+    CX["Cross-file checks<br/>92%"]
+    CS["Source traceability<br/>86%"]
     CR["Ratchet<br/>100%"]
   end
-  subgraph M["Model · 100%"]
-    MI["Items and ids<br/>100%"]
-    MC["Configuration<br/>100%"]
+  subgraph M["Model · 85%"]
+    MI["Items and ids<br/>90%"]
+    MC["Configuration<br/>67%"]
   end
   T --> O
   O --> C
   C --> M
 
-  style T fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#a6eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#a7eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style C fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style CX fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style C fill:#afeba2,stroke:#57606a,color:#1b1f24
+  style CX fill:#aeeba2,stroke:#57606a,color:#1b1f24
+  style CS fill:#b7eba2,stroke:#57606a,color:#1b1f24
   style CR fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style M fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style MI fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style MC fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style M fill:#b9eba2,stroke:#57606a,color:#1b1f24
+  style MI fill:#b1eba2,stroke:#57606a,color:#1b1f24
+  style MC fill:#d3eba2,stroke:#57606a,color:#1b1f24
 ```

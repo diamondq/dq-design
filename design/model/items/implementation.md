@@ -2,11 +2,11 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* done  (as of 2026-12-09)
+*Status:* in progress  (as of 2026-12-10)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `MI-D1` to `MI-D7`, `MI-D9` to `MI-D19`, `MC-D3`.
+The decisions an implementer must read, in order, and nothing else: `MI-D1` to `MI-D7`, `MI-D9` to `MI-D20`, `MC-D3`, `MC-D7`.
 
 ## Seams
 
@@ -152,6 +152,21 @@ Summary: MI-I9 Status: done Blocked By: Desc: Document the required questions se
   change files that lacked the section (24 in `design/changes/`, 3 in `examples/minimal/`) now have it;
   `tests/test_checks.py` (`ChangeQuestionTests`, `test_mi_d19_*`) passes.
 
+### MI-I10 The cross-project id form
+
+Summary: MI-I10 Status: blocked Blocked By: MC-I3 Desc: The id grammar reads <project>-<id> for a listed project and keeps it out of the project's own ids, and a Spawned, Blocked By, Covers, Depends on items or settled-by field that holds one is reported.
+
+- *Covers:* `MI-D20`
+- *Deliverables:*
+  - Code: `src/dq_design/grammar.py`, `src/dq_design/model/docs.py`, `src/dq_design/model/impl.py`
+  - Unit tests: `tests/test_checks.py` (`mi_d20_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - `healthly-PS-D21` and `healthly-P-C3` are read as another project's ids and are not counted, covered or resolved in this tree, including inside a longer word-bounded text
+  - the five fields of `MI-D20` (2) report the form with a finding (the kind is added to `config.py`)
+  - `docs/conventions.md` (and its copy under `src/dq_design/skill/references/`) and `design/README.md` (which now says the tool skips another project's ids) describe the form, and this repository checks clean
+- *Depends on items:* `MC-I3`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -174,3 +189,4 @@ Summary: MI-I9 Status: done Blocked By: Desc: Document the required questions se
 | `MI-D17` | `MI-I8` | `mi_d17_*` |
 | `MI-D18` | `MI-I8` | `mi_d18_*` |
 | `MI-D19` | `MI-I9` | `mi_d19_*` |
+| `MI-D20` | `MI-I10` | `mi_d20_*` |

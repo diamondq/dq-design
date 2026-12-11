@@ -2,11 +2,11 @@
 
 *Subsystem `MC` (configuration). Design: `design.md`. Implementation item IDs are `MC-I<n>`.*
 
-*Status:* done  (as of 2026-12-06)
+*Status:* in progress  (as of 2026-12-10)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `MC-D1` to `MC-D6`.
+The decisions an implementer must read, in order, and nothing else: `MC-D1` to `MC-D8`.
 
 ## Seams
 
@@ -43,6 +43,23 @@ Summary: MC-I2 Status: done Blocked By: Desc: The defaults carry no healthly pol
 - *Depends on items:* `MC-I1`
 - *Evidence:* `CHANGELOG.md` (0.2.0, "Upgrading from 0.1.0"); golden run identical (Phase B step 8)
 
+### MC-I3 The projects table and the local settings file
+
+Summary: MC-I3 Status: todo Blocked By: Desc: dq-design.toml may list other projects in [projects], and dq-design.local.toml, ignored by git, is merged over it, with its values marked in --show-config and kept out of the generated files.
+
+- *Covers:* `MC-D7`, `MC-D8`
+- *Deliverables:*
+  - Code: `src/dq_design/config.py`, `src/dq_design/cli.py` (`--show-config`)
+  - Unit tests: `tests/test_checks.py` (`mc_d7_*`, `mc_d8_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - `[projects.<name>]` with `path` and `url` is read and validated (a bad name, an unknown key, a non-string value and the project's own name exit 2)
+  - `dq-design.local.toml` is merged as `MC-D8` (2) to (5) say, any table is accepted, a missing file changes nothing, and `--show-config` marks the values that came from it
+  - the new finding kind `local-config-tracked` is in `config.py` and is reported when git tracks the file
+  - a generated file is the same with and without a local file that sets `[projects]` paths
+  - `CHANGELOG.md` and `docs/conventions.md` (and its copy under `src/dq_design/skill/references/`) describe both, and this repository checks clean
+- *Depends on items:* `MC-I1`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -53,3 +70,5 @@ Summary: MC-I2 Status: done Blocked By: Desc: The defaults carry no healthly pol
 | `MC-D4` | `MC-I1` | `ConfigTests` |
 | `MC-D5` | `MC-I1` | `ConfigTests` |
 | `MC-D6` | `MC-I1` | `ConfigTests` |
+| `MC-D7` | `MC-I3` | `mc_d7_*` |
+| `MC-D8` | `MC-I3` | `mc_d8_*` |

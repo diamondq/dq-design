@@ -2,11 +2,11 @@
 
 *Subsystem `CS` (source traceability). Design: `design.md`. Implementation item IDs are `CS-I<n>`.*
 
-*Status:* done  (as of 2026-12-08)
+*Status:* in progress  (as of 2026-12-10)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `CS-D1`, `CS-D2`, `CS-D5` to `CS-D9`.
+The decisions an implementer must read, in order, and nothing else: `CS-D1`, `CS-D2`, `CS-D5` to `CS-D10`, `CX-D20`, `MI-D20`.
 
 ## Seams
 
@@ -102,6 +102,20 @@ Summary: CS-I6 Status: done Blocked By: Desc: Distinguish failed git ls-files fr
 - *Depends on items:* `CS-I3`, `TC-I10`
 - *Evidence:* `repo_files` in `src/dq_design/checks/source.py` and `src/dq_design/checks/cross.py`; `CHANGELOG.md` updated; `tests/test_checks.py` (`test_cs_d9_repo_files_falls_back_to_os_walk_on_git_failure`) passes
 
+### CS-I7 The source scan reads another project's ids
+
+Summary: CS-I7 Status: blocked Blocked By: CX-I13 Desc: The scan reads <project>-<id> in comments and test names, checks it against the project's checkout, and reports a bare unknown prefix.
+
+- *Covers:* `CS-D10`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/source.py`
+  - Unit tests: `tests/test_checks.py` (`cs_d10_*`)
+  - Manual: `none: docs/conventions.md is updated by CX-I13`
+- *Done when:*
+  - in a comment of every language adapter, `healthly-PS-D21` is read and checked, a bare `PS-D21` is reported as `id-unknown-prefix`, and an id of the project's own is unchanged
+  - this repository's source and tests check clean
+- *Depends on items:* `CX-I13`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -113,3 +127,4 @@ Summary: CS-I6 Status: done Blocked By: Desc: Distinguish failed git ls-files fr
 | `CS-D7` | `CS-I1`, `CS-I5` | `LanguageMatrixTests`, `test_python_comments_hold_no_function_and_a_test_is_told_by_its_name` |
 | `CS-D8` | `CS-I2`, `CS-I5` | `test_a_coverage_prefix_finds_a_python_test_named_test_prefix` |
 | `CS-D9` | `CS-I6` | `cs_d9_*` |
+| `CS-D10` | `CS-I7` | `cs_d10_*` |

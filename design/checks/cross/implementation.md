@@ -2,11 +2,11 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-10)
+*Status:* in progress  (as of 2026-12-10)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D19`, `MC-D3`, `MI-D6`, `MI-D7`,
+The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D20`, `MC-D3`, `MC-D7`, `MI-D20`, `MI-D6`, `MI-D7`,
 `MI-D9`, `MI-D10`, `MI-D15`, `MI-D16`, `MI-D19`.
 
 ## Seams
@@ -197,6 +197,23 @@ Summary: CX-I12 Status: done Blocked By: Desc: The coverage and Covers checks sk
 - *Depends on items:* `CX-I11`
 - *Evidence:* `src/dq_design/checks/cross.py` (the coverage and reading checks), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d19_*`) passes
 
+### CX-I13 Another project's cited ids are checked
+
+Summary: CX-I13 Status: blocked Blocked By: MI-I10, MC-I3 Desc: A cited <project>-<id> is looked up in the project's local checkout when it has a path, and a bare id with an unknown prefix is reported by default.
+
+- *Covers:* `CX-D20`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py`, `src/dq_design/config.py` (the two new kinds and the switch)
+  - Unit tests: `tests/test_checks.py` (`cx_d20_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - an id that is missing or superseded in a listed checkout is reported as `project-id-unresolved`, and one that exists is not
+  - a project with no `path`, a missing folder or a folder with no design tree raises nothing and prints nothing
+  - `CZ-D3` for `CX-D3` and a bare `PS-D21` are reported as `id-unknown-prefix`, `healthly-PS-D21` is not, and the switch turns the kind off
+  - this repository lists `healthly` in its `dq-design.toml`, writes its healthly ids with the project name, and checks clean with and without a local `path`
+  - `CHANGELOG.md` records the two kinds and the default-on breaking change for healthly (`TR-D5`)
+- *Depends on items:* `MI-I10`, `MC-I3`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -220,3 +237,4 @@ Summary: CX-I12 Status: done Blocked By: Desc: The coverage and Covers checks sk
 | `CX-D17` | `CX-I11` | `cx_d17_*` |
 | `CX-D18` | `CX-I11` | `cx_d17_*` |
 | `CX-D19` | `CX-I12` | `cx_d19_*` |
+| `CX-D20` | `CX-I13` | `cx_d20_*` |

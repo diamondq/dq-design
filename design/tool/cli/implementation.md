@@ -2,11 +2,11 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-10)
+*Status:* in progress  (as of 2026-12-10)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D33`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D34`.
 
 ## Seams
 
@@ -416,6 +416,20 @@ Summary: TC-I28 Status: done Blocked By: Desc: init writes the example change, t
 - *Depends on items:* `TC-I25`
 - *Evidence:* `src/dq_design/cli.py` (`init_project`, `INIT_README_BARE`), `src/dq_design/initq.py` (`existing_content`), `src/dq_design/instructions.py` (`NAMES_SKILL`, `sync`), `README.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`InitQuestionTests`, `test_tc_d33_*`) passes on Windows (184 passed) and in WSL (184 passed)
 
+### TC-I29 init ignores the local settings file
+
+Summary: TC-I29 Status: blocked Blocked By: MC-I3 Desc: init adds dq-design.local.toml to .gitignore unless git already ignores it.
+
+- *Covers:* `TC-D34`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py` (`init_project`)
+  - Unit tests: `tests/test_checks.py` (`tc_d34_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - `init` in a project with no `.gitignore`, one without the line, and one that already ignores the file (by pattern too) gives a line, one added line, and no change, and a second run changes nothing
+  - the skill guide and `CHANGELOG.md` mention it, and this repository checks clean
+- *Depends on items:* `MC-I3`, `TC-I28`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -453,3 +467,4 @@ Summary: TC-I28 Status: done Blocked By: Desc: init writes the example change, t
 | `TC-D31` | `TC-I26` | `tc_d31_*` |
 | `TC-D32` | `TC-I25`, `TC-I27` | `tc_d32_*` |
 | `TC-D33` | `TC-I28` | `tc_d33_*` |
+| `TC-D34` | `TC-I29` | `tc_d34_*` |

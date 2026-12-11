@@ -22,3 +22,24 @@ its docstring and in `dq-design --show-config`).
   "item" is the general word for every kind.
 - **MC-D5** *(approved 2026-12-06)* A project has one docs folder and one README in it.
 - **MC-D6** *(approved 2026-12-06)* A command-line option wins over the same setting in the file.
+
+- **MC-D7** *(approved 2026-12-10; settles P-C14 question 1)* Another project's items are cited only by the name of a
+  project listed in a `[projects.<name>]` table of the settings (`P-C14`). The name is lower case: letters and digits,
+  starting with a letter, so it cannot be mistaken for part of an id. The table has two keys, both optional: `path`,
+  the folder of a local checkout of that project (relative to the project root, or absolute), and `url`, its web
+  address. The project itself may not be listed. A bad name or a value that is not a string stops the run with exit 2
+  (`MC-D1`). A listed name with neither key only makes the form `<project>-<id>` known (`MI-D20`).
+
+- **MC-D8** *(approved 2026-12-10; settles P-C14 question 1)* A second file, `dq-design.local.toml`, holds the settings
+  that belong to one machine, such as the `path` of a `[projects]` entry, so they need not be committed.
+  (1) It is looked up next to `dq-design.toml` (or next to the file `--config` names), and it is optional: a missing
+  file is no error and no finding. (2) It is merged over `dq-design.toml` before validation: tables are merged key by
+  key and the local value wins; a scalar or a list replaces the whole value. `schema` may be left out of it; if given,
+  it must equal the one in `dq-design.toml`. (3) It is not restricted: it may set any table or key that
+  `dq-design.toml` accepts, and is validated by the same rules as `MC-D1` (an unknown key stops the run with exit 2).
+  A clean clone, such as CI, has no local file, so the shared result is the one that counts. (4) Git ignores it:
+  `init` adds it to `.gitignore` (`TC-D34`), and a finding of the new kind `local-config-tracked` is reported when git
+  tracks it. (5) A relative `path` in it is relative to the project root. (6) `--show-config` prints the merged
+  settings and marks every value that came from the local file. (7) A generated file (`STATUS.md`, the changes index,
+  the HTML copies, the JSON) never holds a value that came from the local file, nor a `[projects]` `path`, so it is
+  the same on every machine. (8) A command-line option still wins (`MC-D6`).

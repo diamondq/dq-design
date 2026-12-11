@@ -106,6 +106,18 @@ what each one means are in `docs/conventions.md`.
   already allows it). (4) `Depends on items`, `Blocked By`, `Evidence`, `Manual` and the test names are unchanged:
   they already treat a dropped item as finished.
 
+- **CX-D20** *(approved 2026-12-10; settles P-C14 questions 2 and 3)* Cited ids of other projects are checked
+  (`P-C14`). (1) *Against a checkout.* When the project of a `<project>-<id>` (`MI-D20`) has a `path` (`MC-D7`) and the
+  folder exists, the id must be defined in that project's design tree and must not be superseded there; otherwise a
+  finding of the new kind `project-id-unresolved` is reported. The checkout is only read. (2) *No checkout, no
+  finding.* A project with no `path`, a folder that is missing, or one that holds no design tree is not checked, and
+  nothing is printed, so a clean clone and CI see no difference. (3) *A bare unknown prefix.* An id-shaped word whose
+  prefix is no subsystem of this project and that is not part of the `<project>-<id>` form is a finding of the new kind
+  `id-unknown-prefix`, in the design docs, the manual pages and the source scan (`CS-D10`). The kind is on by default,
+  with a `[checks]` switch to turn it off (`TR-D5`), and `CHANGELOG.md` says it is a breaking change for a project that
+  cites another's ids bare. There is no exemption for examples or code spans: an example is written with a project
+  name, or lives where the scan does not look. It replaces the part of `CS-D1` that ignores such an id.
+
 ## Questions
 
 - **CX-Q1** *(settled by CX-D11)* Is "ready to refine" only a stage in the `ready` query, a `check` finding
