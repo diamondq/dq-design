@@ -96,6 +96,15 @@ what each one means are in `docs/conventions.md`.
   does not move into the `changes` group (`P-C35`). A `done` item that names a `*(proposed)*` decision in `Covers:` is
   a problem, and an item cannot depend on a decision (`Depends on items:` names items only, `depends-unknown`), so
   nothing else is checked. The finding names the decision and the item.
+- **CX-D19** *(approved 2026-12-10)* A `dropped` item is out of coverage (`P-C39`). (1) Every check on an item's
+  `Covers:` skips a dropped item: `coverage-mismatch` (both ways), `reading-missing`, `covers-unknown`,
+  `covers-superseded` and `done-covers-proposed`; its Coverage row is not required, and a dropped item that a row still
+  lists is not checked against its `Covers:`. (2) A dropped item does not count as covering: a decision whose Coverage
+  row lists only dropped items is treated as a row with no item, so it must say `none` with `no code: <reason>` or
+  `coverage-none-reason` reports it (no new kind). (3) An item may cover a decision of another subsystem: its row in
+  the decision's subsystem lists it or not as that subsystem chooses, and `docs/conventions.md` says so (the check
+  already allows it). (4) `Depends on items`, `Blocked By`, `Evidence`, `Manual` and the test names are unchanged:
+  they already treat a dropped item as finished.
 
 ## Questions
 

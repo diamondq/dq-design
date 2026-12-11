@@ -2,11 +2,11 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-10)
+*Status:* in progress  (as of 2026-12-10)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D18`, `MC-D3`, `MI-D6`, `MI-D7`,
+The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D19`, `MC-D3`, `MI-D6`, `MI-D7`,
 `MI-D9`, `MI-D10`, `MI-D15`, `MI-D16`, `MI-D19`.
 
 ## Seams
@@ -181,6 +181,21 @@ Summary: CX-I11 Status: done Blocked By: Desc: A done item that covers a decisio
 - *Depends on items:* `CX-I9`
 - *Evidence:* `src/dq_design/checks/cross.py` (`done-covers-proposed`), `docs/conventions.md`; `tests/test_checks.py` (`test_cx_d17_*`) passes
 
+### CX-I12 Dropped items are out of coverage
+
+Summary: CX-I12 Status: todo Blocked By: Desc: The coverage and Covers checks skip a dropped item, a row with only dropped items needs none and a reason, and the conventions say an item may cover another subsystem's decision.
+
+- *Covers:* `CX-D19`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py`
+  - Unit tests: `tests/test_checks.py` (`cx_d19_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - a dropped item that a Coverage row lists or does not list raises no `coverage-mismatch`, `reading-missing`, `covers-unknown`, `covers-superseded` or `done-covers-proposed`
+  - a row whose items are all dropped is reported by `coverage-none-reason` unless it says `none` with `no code: <reason>`
+  - `docs/conventions.md` (and its copy under `src/dq_design/skill/references/`) says a dropped item is out of coverage and an item may cover another subsystem's decision, `CHANGELOG.md` notes the change, and this repository checks clean
+- *Depends on items:* `CX-I11`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -203,3 +218,4 @@ Summary: CX-I11 Status: done Blocked By: Desc: A done item that covers a decisio
 | `CX-D16` | `CX-I10` | `cx_d16_*` |
 | `CX-D17` | `CX-I11` | `cx_d17_*` |
 | `CX-D18` | `CX-I11` | `cx_d17_*` |
+| `CX-D19` | `CX-I12` | `cx_d19_*` |

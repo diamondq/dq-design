@@ -1,9 +1,9 @@
 # P-C39 Handle dropped implementation items in the coverage checks
 
-Summary: P-C39 Status: open Scope: project Desc: A dropped implementation item must not have to stay in its subsystem's Coverage table, must not count as covering a decision, and the other checks must treat it consistently.
+Summary: P-C39 Status: accepted Scope: project Desc: A dropped implementation item must not have to stay in its subsystem's Coverage table, must not count as covering a decision, and the other checks must treat it consistently.
 
 - *Created:* 2026-12-10
-- *Spawned:*
+- *Spawned:* `CX-D19`, `CX-I12`
 - *Outcome:*
 
 Found in the financial-modelling project on 2026-12-10 and passed on by the user. The item `PS-I3` was dropped and its work moved into `DL-I1` in another subsystem. `build --strict` then failed with:
@@ -23,7 +23,7 @@ Not known yet: nobody has read the checker code for this, so the current behavio
 
 ## Questions to settle when accepted
 
-1. *(open)* Is the current `coverage-mismatch` behaviour for a dropped item deliberate? If it is, what is it for?
-2. *(open)* Does a decision covered only by a dropped item become uncovered, and which finding reports it?
-3. *(open)* May an item cover a decision of another subsystem, and does the Coverage table of the decision's subsystem or of the item's subsystem list it?
-4. *(open)* How do the checks on `Depends on items`, `Blocked By`, test names and deliverables treat a dropped item, and which of them need to change?
+1. *(settled by CX-D19)* Is the current `coverage-mismatch` behaviour for a dropped item deliberate? If it is, what is it for? (Answered 2026-12-10: no, an oversight; the code only considers dropped items elsewhere, and the cross-subsystem rule is the deliberate part.)
+2. *(settled by CX-D19)* Does a decision covered only by a dropped item become uncovered, and which finding reports it? (Answered 2026-12-10: yes, reported by the existing `coverage-none-reason` unless the row says `none` with `no code: <reason>`; no new kind.)
+3. *(settled by CX-D19)* May an item cover a decision of another subsystem, and does the Coverage table of the decision's subsystem or of the item's subsystem list it? (Answered 2026-12-10: allowed and said so in the conventions; the decision's subsystem lists it or not as it chooses.)
+4. *(settled by CX-D19)* How do the checks on `Depends on items`, `Blocked By`, test names and deliverables treat a dropped item, and which of them need to change? (Answered 2026-12-10: none of those change, as they already treat a dropped item as finished; every check on `Covers:` skips a dropped item.)
