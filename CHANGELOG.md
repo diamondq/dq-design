@@ -15,6 +15,10 @@ minor version and is off by default; while the version is `0.x`, the minor versi
   `project-id-unresolved`, reports a `<project>-<id>` that is missing or superseded in the project's local checkout; it
   checks only a project with a `path` and prints nothing for one without. Both are in the new group `[checks]
   projects`. Findings of the new kinds cannot be in an existing baseline.
+- **`[checks] unknown_prefix_skip`** (`CX-D21`, `P-C14`). A list of folders (relative to the project root, whole path
+  segments) whose files `id-unknown-prefix` does not read; the default is none. A `<project>-<id>` in such a folder is
+  still checked against a checkout. This repository lists `tests`, writes its example ids as `example-<id>` with a
+  listed project `example`, and no longer turns `id-unknown-prefix` off. No finding kind changes.
 - **`init` ignores the local settings file** (`TC-D34`, `P-C14`). When it writes, `init` appends `dq-design.local.toml`
   to the project's `.gitignore` (creating the file, changing no other line) unless git already ignores that name. No
   finding kind changes.

@@ -11,7 +11,7 @@ commits, and other projects will cite each other's designs too.
 
 Today an id whose prefix is no subsystem of the project is skipped everywhere except the manual check (`CS-D1`,
 `P-C11`). That keeps another project's ids from being findings, but it also hides a mistyped prefix of one's own
-(`CZ-D3` for `CX-D3`), and nothing says which project an id belongs to.
+(a `CZ` for the `CX` of a decision), and nothing says which project an id belongs to.
 
 A first idea for the form: `<project>-<id>`, so `healthly-PS-D21` (the id keeps its own grammar: layer, subsystem,
 kind letter, number), and `<project>-P-C3` for a change. The points to decide when this is taken on are listed below.

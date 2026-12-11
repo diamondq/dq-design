@@ -494,7 +494,7 @@ def run(model, grammar):
             if d not in tags:
                 adv("coverage-unknown", "%s:%d lists %s, which %s" % (f, rs[0]["line"], d,
                                                                       "is only in history/" if d in seen else "does not exist"))
-        for d, rs in rows.items():  # a row for another subsystem's decision is allowed (PD-I4 implements PM-D6)
+        for d, rs in rows.items():  # a row for another subsystem's decision is allowed (example-PD-I4 implements example-PM-D6)
             listed = set()
             for r in rs:
                 ids = [i for i in grammar.expand(r["items"]) if grammar.mi in i]

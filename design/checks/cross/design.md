@@ -19,7 +19,7 @@ what each one means are in `docs/conventions.md`.
   `DQ_DESIGN_ALLOW_APPROVED_EDIT`); automation and agents never set it. A guard finding is never written to the baseline.
 - **CX-D4** *(approved 2026-12-06)* The manual checks are an optional group. The manual folder, the keyword of the
   `<!-- covers: ... -->` block and the stub marker are settings; their behaviour is the one healthly specified in its
-  PS-D21 and PS-D27, now described project-neutrally in `docs/conventions.md`.
+  healthly-PS-D21 and healthly-PS-D27, now described project-neutrally in `docs/conventions.md`.
 - **CX-D5** *(approved 2026-12-06)* Checks of changes: a done change whose spawned items are not all finished; an
   accepted change that spawned nothing; a change deferred until something already finished; a done or rejected change
   with no outcome; an unknown scope; a change folded into something that is not another change; a bad heading or
@@ -117,6 +117,13 @@ what each one means are in `docs/conventions.md`.
   with a `[checks]` switch to turn it off (`TR-D5`), and `CHANGELOG.md` says it is a breaking change for a project that
   cites another's ids bare. There is no exemption for examples or code spans: an example is written with a project
   name, or lives where the scan does not look. It replaces the part of `CS-D1` that ignores such an id.
+
+- **CX-D21** *(approved 2026-12-10; extends CX-D20)* `[checks] unknown_prefix_skip` is a list of folders, relative to
+  the project root, whose files `id-unknown-prefix` does not read; the default is none. It switches off only that kind:
+  in such a folder a cited `<project>-<id>` is still checked against a checkout (`project-id-unresolved`). A folder
+  matches a file by whole path segments (`tests` does not match `tests-old`). It is for a folder whose ids are fixtures
+  of other projects, such as a test suite; an example id anywhere else is written with a listed project instead, such
+  as `example-PC-D5`.
 
 ## Questions
 

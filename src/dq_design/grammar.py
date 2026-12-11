@@ -42,7 +42,7 @@ class Grammar:
 
         kd, kq, kr, ki = (cfg.letter(k) for k in config.KINDS)
         self.kd, self.kq, self.kr, self.ki = kd, kq, kr, ki
-        self.md, self.mq, self.mi = "-" + kd, "-" + kq, "-" + ki  # "PC-D5" has "-D"
+        self.md, self.mq, self.mi = "-" + kd, "-" + kq, "-" + ki  # "example-PC-D5" has "-D"
 
         p = cfg.prefix
         every = kd + kq + kr + ki
@@ -145,7 +145,7 @@ class Grammar:
         return os.path.relpath(path, self.repo).replace("\\", "/")
 
     def expand(self, text):
-        """The ids a text names, in order and without repeats; a range ('PC-I9 to PC-I17') stands for every id in it."""
+        """The ids a text names, in order and without repeats; a range ('example-PC-I9 to example-PC-I17') stands for every id in it."""
         ids = []
 
         def rng(m):
@@ -162,7 +162,7 @@ class Grammar:
         return list(OrderedDict.fromkeys(ids))
 
     def expand_refs(self, text):
-        """The ids a tag names; 'KC-D26 to KC-D33' stands for every decision from the first to the last."""
+        """The ids a tag names; 'example-KC-D26 to example-KC-D33' stands for every decision from the first to the last."""
         refs = []
         m = re.search(r"(%s)-%s(\d+) to \1-%s(\d+)" % (self.cfg.prefix, self.kd, self.kd), text)
         if m:

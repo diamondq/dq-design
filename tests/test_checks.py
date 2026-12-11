@@ -1661,6 +1661,8 @@ CONFIG_ERRORS = [
     ("schema = 1\n[projects.healthly]\npath = 3\n", "path must be a non-empty string"),
     ("schema = 1\n[projects.healthly]\nurl = ''\n", "url must be a non-empty string"),
     ("schema = 1\n[project]\nname = 'Healthly'\n[projects.healthly]\n", "is this project itself"),
+    ("schema = 1\n[checks]\nunknown_prefix_skip = ['/abs']\n", "relative to the project root"),
+    ("schema = 1\n[checks]\nunknown_prefix_skip = 'manual'\n", "must be a list of strings"),
 ]
 # case of CASES -> the [checks] settings that turn its finding off
 CHECK_SWITCHES = [
@@ -2093,6 +2095,32 @@ class ProjectsConfigTests(unittest.TestCase):
         rc, kinds, messages, _, err = run(root)
         self.assertFalse({"project-id-unresolved", "id-unknown-prefix"} & kinds, messages)
 
+
+    # ---- CX-D21: folders where an unknown prefix is not read
+
+    def test_cx_d21_a_listed_folder_is_not_read_for_unknown_prefixes(self):
+        page = ("manual/start.md", "# Start", "# Start\nSee ZZ-D9.")
+        skip = lambda *folders: ("dq-design.toml", None, "schema = 1\n[checks]\nunknown_prefix_skip = %s\n" % json.dumps(list(folders)))
+        self.assertIn("id-unknown-prefix", run(self.copy([page]))[1])
+        self.assertNotIn("id-unknown-prefix", run(self.copy([skip("manual"), page]))[1])
+        self.assertNotIn("id-unknown-prefix", run(self.copy([skip("manual/"), page]))[1])
+        # whole path segments: "man" is not "manual", and another folder is still read
+        self.assertIn("id-unknown-prefix", run(self.copy([skip("man"), page]))[1])
+        self.assertIn("id-unknown-prefix", run(self.copy([skip("core"), page]))[1])
+
+    def test_cx_d21_the_source_scan_honours_the_list_too(self):
+        edit = ("core/src/start.rs", "// PX-D1", "// PX-D1 and ZZ-D9")
+        skip = ("dq-design.toml", None, 'schema = 1\n[checks]\nunknown_prefix_skip = ["core"]\n')
+        self.assertIn("id-unknown-prefix", run(self.copy([edit]))[1])
+        self.assertNotIn("id-unknown-prefix", run(self.copy([skip, edit]))[1])
+
+    def test_cx_d21_a_cited_project_id_in_a_listed_folder_is_still_checked(self):
+        root = self.copy(OTHER_PROJECT[1:] + [
+            ("dq-design.toml", None, 'schema = 1\n[projects.other]\npath = "other"\n[checks]\nunknown_prefix_skip = ["manual"]\n'),
+            ("manual/start.md", "# Start", "# Start\nSee other-PX-D77 and ZZ-D9.")])
+        rc, kinds, messages, _, err = run(root)
+        self.assertIn("project-id-unresolved", kinds, messages)
+        self.assertNotIn("id-unknown-prefix", kinds, messages)
 
     # ---- CS-D10: the source scan reads the form too
 

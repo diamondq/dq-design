@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MI-I10, CX-I13, TC-I29 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MI-I10, CX-I13, TC-I29, CX-I14 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -38,7 +38,7 @@ adds its name to `top_level_ignore`.
 
 ## Items and ids
 
-An item has an id `<prefix>-<kind letter><number>`: `PC-D5` is decision 5 of the subsystem whose prefix is `PC` (`P` for
+An item has an id `<prefix>-<kind letter><number>`: `example-PC-D5` is decision 5 of the subsystem whose prefix is `PC` (`P` for
 the layer `## P: Platform`, `C` for the Control subsystem). The prefix is the one in the README table (`[ids] prefix` is
 its pattern, by default two or three capitals) and must start with its parent layer's single capital letter (`<L><S>-`;
 a mismatch is `prefix-layer`). There are four kinds:
@@ -56,12 +56,12 @@ dropped), it is not deleted. A gap in the numbers is reported (`id-gap`), a dupl
 Decisions, questions and research topics are bullets starting with the id in bold, then the status tag, then the text:
 
 ```
-- **PC-D5** *(approved 2026-12-03)* The service refuses to start twice.
-- **PC-Q2** *(open)* Which port does it use?
-- **PC-R1** *(done: research/PC-R1-ports.md)* Port survey.
+- **example-PC-D5** *(approved 2026-12-03)* The service refuses to start twice.
+- **example-PC-Q2** *(open)* Which port does it use?
+- **example-PC-R1** *(done: research/example-PC-R1-ports.md)* Port survey.
 ```
 
-Implementation items are `### PC-I1 Title` headings (see below).
+Implementation items are `### example-PC-I1 Title` headings (see below).
 
 A fifth kind sits above these four and belongs to no subsystem: the *change* (`P-C12`, see "Changes").
 
@@ -81,10 +81,13 @@ default:
 - `project-id-unresolved`: the listed project has a `path` to a checkout that holds a design tree, and the cited id is
   not defined there, or is superseded there. A project with no `path`, a missing folder or a folder with no design tree
   is not checked and nothing is printed.
-- `id-unknown-prefix`: an id-shaped word (`ZZ-D9`) whose prefix is no subsystem of this project and that is not written
-  with a listed project's name. It is reported once per file. Fix a mistyped prefix, or list the project and write
-  `<project>-<id>`. A project that writes example ids on purpose (a manual that shows `PC-D5`) turns the kind off with
-  `[checks] disable_kinds = ["id-unknown-prefix"]`, or the whole group with `[checks] projects = false`.
+- `id-unknown-prefix`: an id-shaped word (a decision number with a prefix such as `ZZ`) whose prefix is no subsystem of
+  this project and that is not written with a listed project's name. It is reported once per file. Fix a mistyped
+  prefix, or list the project and write `<project>-<id>`. A project that shows example ids on purpose lists a project
+  called `example` and writes them `example-<id>` (`example-PC-D5`). A folder whose ids are fixtures of other projects,
+  such as a test suite, goes in `[checks] unknown_prefix_skip = ["tests"]` (`CX-D21`): its files are not read for this
+  kind (a cited `<project>-<id>` in them is still checked), and only whole path segments match. The kind is turned off
+  with `[checks] disable_kinds = ["id-unknown-prefix"]`, or the whole group with `[checks] projects = false`.
 
 ## Status tags
 
@@ -105,15 +108,15 @@ per kind, so "settled" is only ever said of a question. Defaults:
 | research | `*(todo)*`, `*(deferred)*`, `*(deferred until XX-Dn)*` | not done; not now; not until |
 | | `*(done: research/<id>-<slug>.md)*` | finished; the findings are in that file |
 
-A research topic that is `done` names its findings file after the word: `*(done: research/PC-R1-ports.md)*`. The path is
+A research topic that is `done` names its findings file after the word: `*(done: research/example-PC-R1-ports.md)*`. The path is
 relative to the folder of the file that holds the topic and stays in that subsystem's `research/` folder, and the file's
-first heading names the same id (`# PC-R1 Port survey`). A file that holds exactly one item is named `<id>-<slug>.md`,
+first heading names the same id (`# example-PC-R1 Port survey`). A file that holds exactly one item is named `<id>-<slug>.md`,
 with the full id and a lowercase ASCII slug fixed when the file is created; a file that holds many items is named by its
 subject. The tool checks that the named file exists (`research-file-missing`) and that it is a `research/<id>-<slug>.md`
 file whose heading names the id (`research-file-name`); both are in the `[checks] research` group, on by default. A
 topic that is not `done` needs no findings file.
 
-More follows inside the tag after a `;`: `*(approved 2026-12-03; settles PC-Q10)*`. A decision that settles a question
+More follows inside the tag after a `;`: `*(approved 2026-12-03; settles example-PC-Q10)*`. A decision that settles a question
 says `settles XX-Qn` and the question names it in `settled by`; the two must agree (`settled-*` findings). A question that
 is only partly answered stays `settled by` and ends with `Still open: ...` in its text. A deferred item that names what it
 waits on is a problem once that thing is finished ("decide it now").
@@ -160,7 +163,7 @@ item is not marked `done` while a proposed decision stands behind it. There is n
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `PC-D1`..`PC-D7`, `PD-D1`.
+The decisions an implementer must read, in order, and nothing else: `example-PC-D1`..`example-PC-D7`, `example-PD-D1`.
 
 ## Seams
 
@@ -169,11 +172,11 @@ The decisions an implementer must read, in order, and nothing else: `PC-D1`..`PC
 
 ## Items
 
-### PC-I1 Command model
+### example-PC-I1 Command model
 
-Summary: PC-I1 Status: blocked Blocked By: PM-Q3 Desc: One command model serves the console and chat.
+Summary: example-PC-I1 Status: blocked Blocked By: example-PM-Q3 Desc: One command model serves the console and chat.
 
-- *Covers:* `PC-D2`, `PC-D3`
+- *Covers:* `example-PC-D2`, `example-PC-D3`
 - *Deliverables:*
   - Code: `core/src/command.rs`
   - Unit tests: `core/tests/pc_i1.rs` (`pc_d2_*`)
@@ -182,7 +185,7 @@ Summary: PC-I1 Status: blocked Blocked By: PM-Q3 Desc: One command model serves 
   - End-to-end: `<path>` or `none: <why>`
 - *Done when:*
   - an observable outcome, checkable by a test or a command
-- *Depends on items:* `PC-I0`, `PD-I2`
+- *Depends on items:* `example-PC-I0`, `example-PD-I2`
 - *Evidence:* files or test run, once done; empty before
 - *Known gaps:* (optional, see below)
 
@@ -190,8 +193,8 @@ Summary: PC-I1 Status: blocked Blocked By: PM-Q3 Desc: One command model serves 
 
 | Decision | Item | Test names |
 |---|---|---|
-| `PC-D1` | none | no code: statement of intent, realised by `PC-D2` |
-| `PC-D2` | `PC-I1` | `pc_d2_*` |
+| `example-PC-D1` | none | no code: statement of intent, realised by `example-PC-D2` |
+| `example-PC-D2` | `example-PC-I1` | `pc_d2_*` |
 ````
 
 What the checks read from it:
@@ -204,7 +207,7 @@ What the checks read from it:
   `coverage-mismatch`). A row for another subsystem's decision is allowed. With `[checks] no_code_reason = true` a `none`
   row must say `no code: <reason>` (`coverage-none-reason`; off by default). A `dropped` item is out of coverage: it need
   not be listed, and a row that lists only dropped items counts as a row with no item, so it needs the same `no code:
-  <reason>`. An item may cover a decision of another subsystem (`PD-I4` implements `PM-D6`); that subsystem's table
+  <reason>`. An item may cover a decision of another subsystem (`example-PD-I4` implements `example-PM-D6`); that subsystem's table
   lists it or not.
 - **Covers**: the decisions an item implements; they must exist, not be superseded, and a `done` item may not cover a
   decision that is still proposed (`covers-unknown`, `covers-superseded`, `done-covers-proposed`). A `done` item whose
@@ -232,7 +235,7 @@ Summary: <id> Status: <status> Blocked By: <blocked_items> Desc: <description>
 
 - `<id>` is the item's own id.
 - `<status>` is `todo`, `blocked`, `in progress`, `done` or `dropped` (`[status.implementation]` renames them).
-- `<blocked_items>` is a comma-and-space list: each entry an id (`KC-Q4`, `KC-I2`) or a bare subsystem prefix (`TS`) when
+- `<blocked_items>` is a comma-and-space list: each entry an id (`example-KC-Q4`, `example-KC-I2`) or a bare subsystem prefix (`TS`) when
   no item of it exists yet. Empty is written as nothing: `Blocked By: Desc: ...`.
 - `<description>` is a one-sentence outcome. It never contains `Status:` or `Blocked By:`.
 
@@ -288,7 +291,7 @@ one line per item:
 What an item leaves unfinished on purpose (a stand-in, a hook nothing calls yet). Not a place for departures from the
 design. One bullet per gap, each ending in what follows it up, so a gap on a `done` item is not lost:
 
-- `[tracked: PC-I9]`: the item, question or proposed decision that closes it (more than one is fine);
+- `[tracked: example-PC-I9]`: the item, question or proposed decision that closes it (more than one is fine);
 - `[accepted: <reason>]`: nobody will close it, and why.
 
 Findings: `gap-untracked` (neither marker, an empty reason, or no id), `gap-target-unknown`, `gap-target-finished` (every
@@ -316,7 +319,7 @@ Summary: P-C12 Status: accepted Scope: PC Desc: Third parties can add commands.
 
 - *Created:* 2026-12-03
 - *Source:* jira:APP-1234
-- *Spawned:* `PC-Q4`, `PC-D9`, `PX-R2`
+- *Spawned:* `example-PC-Q4`, `example-PC-D9`, `example-PX-R2`
 - *Outcome:* (once closed: what was done, or why not)
 
 Free text: the request, its background, the discussion.
@@ -348,7 +351,7 @@ Free text: the request, its background, the discussion.
   its status; a change with no questions says `None.` there. The questions are a plain numbered list, not separate `-Q`
   items, because a change can come from an outside source. A question may start, after its number, with a
   `*(settled by <id>)*` tag naming one or several decisions, items or questions that answer it (the ids may be in
-  backticks), as in `1. *(settled by PC-D9)* Which formats?`.
+  backticks), as in `1. *(settled by example-PC-D9)* Which formats?`.
 
 Findings (the group `[checks] changes`, on by default): `change-summary` (no heading, not one Summary line, not directly
 under the heading, or naming another id), `change-scope` (the scope is not the project, a layer or a subsystem),
@@ -389,7 +392,7 @@ item that is not dropped names the manual page it changes in its `Manual:` line:
 `none: <why>` (`item-manual`; a `done` item's page must exist). A page starts with a comment naming what it covers:
 
 ```
-<!-- covers: PC-I1, PC-I4 -->
+<!-- covers: example-PC-I1, example-PC-I4 -->
 ```
 
 (the keyword is `[manual] covers_keyword`). A page with no such block is `manual-no-covers`; one that covers an id that
@@ -404,7 +407,7 @@ the page's own, and ids in a covers block whose prefix is not a subsystem of the
 - A test is named after the decision it tests, in the project's case style: `pc_d5_pipe_denies_second_instance`. The rule
   is `[source] test_name` (default: the lower-cased prefix and `_d<number>_`, optionally after `test_`, so
   `test_pc_d5_...` counts too and a Coverage cell's `pc_d5_*` finds it).
-- Code that exists because of a decision carries a comment with its id (`// PC-D5`, `# PC-D5`).
+- Code that exists because of a decision carries a comment with its id (`// example-PC-D5`, `# example-PC-D5`).
 - Only the folders in `[source] roots` and the languages in `[source] languages` are scanned (adapters: rust, python, wit,
   java). What counts as a test is the language's own rule: a Rust `fn` under a `#[test]`-like attribute, a Java method
   under `@Test`, a Python `def` whose name matches one of the glob patterns in `[source] python_tests` (default

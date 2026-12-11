@@ -29,6 +29,6 @@ Raised by the user on 2026-12-09, after `P-C28` was implemented without asking i
 ## Questions to settle when accepted
 
 1. *(settled by `CX-D15`)* How should a tag name an id that belongs to another status than the ones listed (for example a dropped item or a superseded decision)? Reject it, or accept it for `accepted` and reject it for `done`?
-2. *(settled by `MI-D19`)* Should the tag go at the start of the question (`1. *(settled by XX-D1)* Which ...?`, like the tag on a decision or question) or at the end?
+2. *(settled by `MI-D19`)* Should the tag go at the start of the question (`1. *(settled by ...)* Which ...?`, like the tag on a decision or question) or at the end?
 3. *(settled by `CX-D15`)* Do the new checks get new finding kinds (each needs a `config.py` entry, a test and a `CHANGELOG.md` note), or does the `done` rule only widen `change-nothing-spawned`?
 4. *(settled by `TC-D18`)* Where does the stub change live: the tool generates the stub, so is this a change to the tool's source only, or does this repository's own `.agents/skills/dq-design/SKILL.md` need regenerating as well?

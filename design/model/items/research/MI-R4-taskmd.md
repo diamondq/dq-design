@@ -161,7 +161,7 @@ Roughly in order of how well each fits dq-design as it is.
 10. **Never lose a file silently.** Two small disciplines: a file whose frontmatter contains `id`, `status`, `priority`
     or `dependencies` at the start of a line but does not parse is reported as a broken task, while foreign Markdown is
     skipped quietly; and `add --group` refuses to write into a directory the scanner cannot see, naming why. dq-design's
-    parser quietly skips what it does not recognise (`MI-D12` lists the skipped files), so a malformed `### XX-I7` is
+    parser quietly skips what it does not recognise (`MI-D12` lists the skipped files), so a malformed `### example-XX-I7` is
     invisible. A finding for an id-shaped heading that failed to parse would close that hole. New finding kind.
 
 ## What does not fit

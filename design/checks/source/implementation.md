@@ -83,7 +83,7 @@ Summary: CS-I5 Status: done Blocked By: Desc: A Python def is a test only when i
     `test_a_coverage_prefix_finds_a_python_test_named_test_prefix`, `LanguageMatrixTests`)
   - Manual: `none: in the docstring of config.py and CHANGELOG.md (Unreleased)`
 - *Done when:*
-  - a Python `def helper` is no test, `test_px_d1_a` is a test named after `PX-D1`, a Coverage `px_d1_*` finds it, and
+  - a Python `def helper` is no test, `test_px_d1_a` is a test named after `example-PX-D1`, a Coverage `px_d1_*` finds it, and
     `python_tests` changes which names count
 - *Depends on items:* `CS-I1`, `CS-I2`
 - *Evidence:* `tests/test_checks.py` passes; healthly has no Python function named after a decision
@@ -112,7 +112,7 @@ Summary: CS-I7 Status: done Blocked By: Desc: The scan reads <project>-<id> in c
   - Unit tests: `tests/test_checks.py` (`cs_d10_*`)
   - Manual: `none: docs/conventions.md is updated by CX-I13`
 - *Done when:*
-  - in a comment of every language adapter, `healthly-PS-D21` is read and checked, a bare `PS-D21` is reported as `id-unknown-prefix`, and an id of the project's own is unchanged
+  - in a comment of every language adapter, `healthly-PS-D21` is read and checked, a bare `healthly-PS-D21` is reported as `id-unknown-prefix`, and an id of the project's own is unchanged
   - this repository's source and tests check clean
 - *Depends on items:* `CX-I13`
 - *Evidence:* `src/dq_design/checks/source.py` (`scan_source` keeps the files), `src/dq_design/checks/cross.py` (the source files go through `check_lines`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cs_d10_*`) passes

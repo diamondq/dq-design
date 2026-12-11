@@ -32,7 +32,7 @@ relative to the project root and use `/`; `docs`-relative ones are named as such
                <!-- covers: ID, ID -->), stub_marker (a page that carries it is a stub), ignore_files (page names that are
                not pages). The whole group of checks is switched by [checks] manual.
   [ids]        prefix (a regex without groups for the subsystem prefix), decision / question / research / implementation
-               (the letter of each kind of id: PC-D5 is decision 5 of subsystem PC), project_prefix and change (a change
+               (the letter of each kind of id: example-PC-D5 is decision 5 of subsystem PC), project_prefix and change (a change
                is numbered for the whole project: P-C12 is change 12; the project prefix is capitals that the subsystem
                prefix regex does not match)
   [changes]    folder (the change files, relative to the docs folder; one file per change)
@@ -55,7 +55,8 @@ relative to the project root and use `/`; `docs`-relative ones are named as such
                local checkout, relative to the project root or absolute) and url, both optional strings
   [checks]     approval_guard, manual, source, known_gaps, layout, changes, research, readme, projects (each a group of finding kinds, on
                by default), no_code_reason (a 'none' row of the Coverage table must say "no code: <reason>"; off by
-               default), and disable_kinds (single finding kinds to turn off)
+               default), disable_kinds (single finding kinds to turn off) and unknown_prefix_skip (folders whose files
+               id-unknown-prefix does not read, CX-D21)
 
 A second file, `dq-design.local.toml`, next to the first, holds the settings of one machine (MC-D8): it is merged over
 the first before validation, table by table with the local value winning, and it is kept out of git.
@@ -169,7 +170,7 @@ DEFAULTS = {
         "baseline": "design/design-baseline.txt",
     },
     "checks": {"approval_guard": True, "manual": True, "source": True, "known_gaps": True, "layout": True,
-               "changes": True, "research": True, "readme": True, "projects": True, "no_code_reason": False, "disable_kinds": []},
+               "changes": True, "research": True, "readme": True, "projects": True, "no_code_reason": False, "disable_kinds": [], "unknown_prefix_skip": []},
 }
 
 
@@ -307,6 +308,8 @@ def _validate(data):
     own = data["project"]["name"].lower()
     if own in data["projects"]:
         raise ConfigError("[projects.%s] is this project itself; list only other projects" % own)
+    for d in data["checks"]["unknown_prefix_skip"]:
+        _rel_path("[checks] unknown_prefix_skip entry", d)
     for k in data["checks"]["disable_kinds"]:
         if k not in ALL_KINDS:
             raise ConfigError("[checks] disable_kinds names %r, which is not a finding kind" % k)
@@ -320,6 +323,7 @@ def _merge(user, where):
         data["layout"][key] = list(DEFAULTS["layout"][key])
     data["manual"]["ignore_files"] = list(DEFAULTS["manual"]["ignore_files"])
     data["checks"]["disable_kinds"] = []
+    data["checks"]["unknown_prefix_skip"] = []
     for key in ("roots", "skip_dirs", "languages", "python_tests"):
         data["source"][key] = list(DEFAULTS["source"][key])
     for key in ("extensions", "ignore_dirs"):

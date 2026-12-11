@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D20`, `MC-D3`, `MC-D7`, `MI-D20`, `MI-D6`, `MI-D7`,
+The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D21`, `MC-D3`, `MC-D7`, `MI-D20`, `MI-D6`, `MI-D7`,
 `MI-D9`, `MI-D10`, `MI-D15`, `MI-D16`, `MI-D19`.
 
 ## Seams
@@ -209,11 +209,28 @@ Summary: CX-I13 Status: done Blocked By: Desc: A cited <project>-<id> is looked 
 - *Done when:*
   - an id that is missing or superseded in a listed checkout is reported as `project-id-unresolved`, and one that exists is not
   - a project with no `path`, a missing folder or a folder with no design tree raises nothing and prints nothing
-  - `CZ-D3` for `CX-D3` and a bare `PS-D21` are reported as `id-unknown-prefix`, `healthly-PS-D21` is not, and the switch turns the kind off
+  - an id that mistypes the project's own prefix (a `CZ` for the `CX` of a decision) and a bare id of another project (healthly's `PS` decisions) are reported as `id-unknown-prefix`, the same id written with the project name is not, and the switch turns the kind off
   - this repository lists `healthly` in its `dq-design.toml`, writes its healthly ids with the project name, and checks clean with and without a local `path`
   - `CHANGELOG.md` records the two kinds and the default-on breaking change for healthly (`TR-D5`)
 - *Depends on items:* `MI-I10`, `MC-I3`
 - *Evidence:* `src/dq_design/checks/projects.py`, `src/dq_design/checks/cross.py`, `src/dq_design/config.py` (the group `projects`), `docs/conventions.md`, `dq-design.toml`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d20_*`) passes
+
+### CX-I14 Folders where an unknown prefix is not read
+
+Summary: CX-I14 Status: done Blocked By: Desc: [checks] unknown_prefix_skip lists folders whose files id-unknown-prefix does not read, and project-id-unresolved still reads them.
+
+- *Covers:* `CX-D21`
+- *Deliverables:*
+  - Code: `src/dq_design/config.py`, `src/dq_design/checks/cross.py`, `src/dq_design/checks/projects.py`
+  - Unit tests: `tests/test_checks.py` (`cx_d21_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - a file under a listed folder raises no `id-unknown-prefix`, a folder with a longer name that starts the same way is still read, and a `<project>-<id>` in the folder is still checked against a checkout
+  - a bad entry (not a relative path) stops the run with exit 2
+  - this repository lists `tests`, lists `example` in `[projects]`, writes its example ids in `design/`, `docs/` and `src/` as `example-<id>`, no longer turns the kind off, and checks clean
+  - `docs/conventions.md` (and its copy under `src/dq_design/skill/references/`) and `CHANGELOG.md` describe the setting
+- *Depends on items:* `CX-I13`
+- *Evidence:* `src/dq_design/config.py` (`unknown_prefix_skip`), `src/dq_design/checks/projects.py` (`skipped`), `dq-design.toml`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d21_*`) passes
 
 ## Coverage
 
@@ -239,3 +256,4 @@ Summary: CX-I13 Status: done Blocked By: Desc: A cited <project>-<id> is looked 
 | `CX-D18` | `CX-I11` | `cx_d17_*` |
 | `CX-D19` | `CX-I12` | `cx_d19_*` |
 | `CX-D20` | `CX-I13` | `cx_d20_*` |
+| `CX-D21` | `CX-I14` | `cx_d21_*` |

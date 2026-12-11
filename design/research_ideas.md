@@ -33,7 +33,7 @@ document: nothing here is decided, and each idea needs a change (or a question) 
   `MI-R3` (Backlog.md), `MI-R18` (Kiro); `CS-R6` (Sphinx-needs) ideas 2 and 4 use the same data.
 - *Gap:* an agent reading one decision greps for it or loads a whole subsystem file. The source scan finds every file
   and line that cites an id, then discards the location.
-- *Idea:* `show XX-D5 [--field status]` prints one record with its status, the items that cover it and the files and
+- *Idea:* `show example-XX-D5 [--field status]` prints one record with its status, the items that cover it and the files and
   tests that cite it. Keeping the scan's locations also gives an "incoming links" list on the rendered copies
   (`OV-D11`) and a finding for an approved decision that nothing implements.
 - *Would change:* the command list (`TC-D1`), the JSON key set (`OV-D2`), the source scan (`CS-D8`), and possibly a new

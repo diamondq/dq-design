@@ -142,7 +142,7 @@ Roughly in order of how well each idea fits dq-design as it is.
    the Coverage table (or the overview) would put the three lanes side by side. Mechanism: `CX-D4` and the Coverage
    table; the column is new.
 3. **A revision number that makes old coverage stale instead of silent.** In dq-design an id is permanent: code cites
-   `PC-D5` forever, and if the decision's meaning changes while it is still proposed, the citation stays valid and
+   `example-PC-D5` forever, and if the decision's meaning changes while it is still proposed, the citation stays valid and
    looks up to date. OFT answers this by raising a revision, which turns every existing link into an "outdated" defect
    that someone must look at. dq-design's approval guard covers only approved decisions and the supersede mechanism
    keeps the old text, both of which dq-design wants to keep; a revision would sit beside them, marking citations of a

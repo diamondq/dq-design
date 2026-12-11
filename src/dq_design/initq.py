@@ -160,7 +160,7 @@ QUESTIONS = (
              lambda ctx, answers: "Platform", None, _layer_name_check),
     Question("subsystem", "--subsystem", "subsystem", "PREFIX",
              "What is the prefix of the first subsystem (the layer letter and one or two capital letters)?",
-             "the id prefix of the first subsystem's decisions, questions and items, such as PX-D1",
+             "the id prefix of the first subsystem's decisions, questions and items, such as example-PX-D1",
              _subsystem_default, "layer", _subsystem_check),
     Question("subsystem-name", "--subsystem-name", "subsystem_name", "NAME", "What is the first subsystem called?",
              "its name in the README table and its heading and folder (the name in lower case)",

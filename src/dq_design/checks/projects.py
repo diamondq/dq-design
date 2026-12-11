@@ -60,9 +60,15 @@ class Projects:
         return None
 
 
+def skipped(grammar, rel):
+    """True when the file `rel` lies under a folder of [checks] unknown_prefix_skip (CX-D21), by whole path segments."""
+    return any(rel == d or rel.startswith(d.rstrip("/") + "/") for d in grammar.cfg.data["checks"]["unknown_prefix_skip"])
+
+
 def check_lines(grammar, projects, prefixes, rel, lines, adv):
     """The findings about other projects' ids in the lines of one file (CX-D20 (1), (3)); each id once per file."""
     seen = set()
+    unknown = not skipped(grammar, rel)
     for n, line in enumerate(lines, 1):
         if grammar.foreign_re:
             for project, ident in grammar.foreign_refs(line):
@@ -72,7 +78,7 @@ def check_lines(grammar, projects, prefixes, rel, lines, adv):
                 why = projects.problem(project, ident)
                 if why:
                     adv("project-id-unresolved", "%s:%d: %s-%s %s" % (rel, n, project, ident, why))
-        for m in grammar.id_re.finditer(line):
+        for m in grammar.id_re.finditer(line if unknown else ""):
             ident = "%s-%s%s" % m.groups()
             if m.group(1) in prefixes or ident in seen:
                 continue

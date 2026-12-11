@@ -114,7 +114,7 @@ Roughly in order of how well each fits dq-design as it is.
 
 1. **One-call lookup of an id's file and a single field.** `tisket issue path <ID>` prints the file path "for use in a
    script", and `issue show <ID> --field status` prints one value with no formatting. A dq-design agent currently greps
-   for an id to find the file and parses prose to learn a status. `dq-design show XX-D5 --field status` and a path
+   for an id to find the file and parses prose to learn a status. `dq-design show example-XX-D5 --field status` and a path
    lookup would read what `build` already parses and write nothing (`TC-D2`). It changes the fixed command set
    (`TC-D1`), so it is a change, but a small one and the best fit here.
 2. **Divergence between branches, marked where the item is shown.** Tisket reads the same issue file from local and

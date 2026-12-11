@@ -72,8 +72,8 @@ Roughly in order of how well each fits dq-design as it is.
    because the table already relates decisions to tests; it changes what the check may claim, not the model.
 2. **Kinded traces instead of one citation.** Mantra separates `satisfies` (this code implements it), `verifies` (this
    test checks it), `clarifies` (this document explains it) and `links` (a plain mention). dq-design reads every id in
-   every comment the same way (`CS-D1`, `CS-D2`). A small syntax change in the comment convention (`// PC-D5` becomes
-   `// verifies PC-D5`, say) would let the tool tell a decision that is implemented from one that is only mentioned in
+   every comment the same way (`CS-D1`, `CS-D2`). A small syntax change in the comment convention (`// example-PC-D5` becomes
+   `// verifies example-PC-D5`, say) would let the tool tell a decision that is implemented from one that is only mentioned in
    passing, and would explain why a test name is not a citation (`CS-D8`). It is a candidate for a new decision on the
    comment syntax; the adapters already parse comments, so no new dependency is needed.
 3. **A derived coverage state per decision in the overview.** Mantra computes `unknown`, `satisfied`, `verified` and

@@ -63,7 +63,7 @@ implementation file (it is skipped by the item reader), and the files in `top_le
 A decision, question or research topic is a bullet:
 
 ```markdown
-- **PC-D5** *(proposed)* The service refuses to start twice.
+- **example-PC-D5** *(proposed)* The service refuses to start twice.
 ```
 
 - A `-` bullet, indented or not, then the id in double asterisks, then the status tag. `*` and `+` bullets are not
@@ -91,12 +91,12 @@ registered (so text that cites it is not dangling), but the item is not counted 
 | question | `*(open)*` | nobody has answered it | open |
 | | `*(open proposed by XX-Dn)*` | the proposed decision would answer it | open |
 | | `*(deferred)*`, `*(deferred until XX-Rn)*` | as for a decision | deferred |
-| | `*(settled by XX-Dn)*`, `*(settled by XX-Dn, XX-Rn)*`, `*(settled by XX-D1 to XX-D9)*` | answered | settled |
+| | `*(settled by XX-Dn)*`, `*(settled by XX-Dn, XX-Rn)*`, `*(settled by example-XX-D1 to example-XX-D9)*` | answered | settled |
 | | `*(folded into XX-Qn)*` | merged into another question | settled |
 | | `*(dropped)*` | no longer asked | settled |
 | research | `*(todo)*` | not done | todo |
 | | `*(deferred)*`, `*(deferred until XX-Dn)*` | not now; not until | deferred |
-| | `*(done: research/PC-R1-ports.md)*` | finished; the findings are in that file | done |
+| | `*(done: research/example-PC-R1-ports.md)*` | finished; the findings are in that file | done |
 
 A `[status.<kind>]` table you give replaces the default table of that kind: the words are free, the roles are fixed, and
 a role with no word can never be used.
@@ -104,9 +104,9 @@ a role with no word can never be used.
 ### What a tag's detail holds
 
 The detail is free text up to the first `)` (so a `)` inside it ends the tag). Every id it names is expanded (a decision
-range such as `XX-D1 to XX-D9` is allowed) and must exist. What else the checks read from it:
+range such as `example-XX-D1 to example-XX-D9` is allowed) and must exist. What else the checks read from it:
 
-- `; settles PC-Q10` on a decision, normally after the word: the question must name the decision in its own tag
+- `; settles example-PC-Q10` on a decision, normally after the word: the question must name the decision in its own tag
   (`settled-*`, `open-proposed-stale`). `settles` anywhere on the item's first line is read the same way.
 - `until XX-Rn` on a deferred item: once every id it names is finished, the item is reported ("decide it now").
 - A date after `approved`, `YYYY-MM-DD`, not in the future. A decision that newly becomes approved with no date is
@@ -166,9 +166,9 @@ item done or dropped. A missing header is not reported.
 ### The items
 
 ```markdown
-### PC-I1 Command model
+### example-PC-I1 Command model
 
-Summary: PC-I1 Status: todo Blocked By: Desc: One command model serves the console and chat.
+Summary: example-PC-I1 Status: todo Blocked By: Desc: One command model serves the console and chat.
 ```
 
 - `### <id> <title>`: three hashes, the item id at the start, then anything. The title is optional.
@@ -211,10 +211,10 @@ not start a field: a `  - Code: ...` line under `Deliverables` is appended to th
 
 | Field | Form | Required | What is read |
 |---|---|---|---|
-| `Covers` | `- *Covers:* \`PC-D2\`, \`PC-D3\`` | no (a Coverage row naming the item makes it required) | only decision ids are kept; they must exist and not be superseded, and a `done` item may not cover a proposed decision |
+| `Covers` | `- *Covers:* \`example-PC-D2\`, \`example-PC-D3\`` | no (a Coverage row naming the item makes it required) | only decision ids are kept; they must exist and not be superseded, and a `done` item may not cover a proposed decision |
 | `Deliverables` | `- *Deliverables:*` with nested bullets | no | its text, for the paths of a `done` item (each backticked path with a known extension must exist); the labels (`Code:`, `Unit tests:`, ...) are free |
 | `Done when` | `- *Done when:*` with bullets | no | nothing |
-| `Depends on items` | `- *Depends on items:* \`PC-I0\`` | no | only item ids are kept; they must exist, may not form a circle, and an unfinished one must also be in `Blocked By` |
+| `Depends on items` | `- *Depends on items:* \`example-PC-I0\`` | no | only item ids are kept; they must exist, may not form a circle, and an unfinished one must also be in `Blocked By` |
 | `Evidence` | `- *Evidence:*` | yes, for `done` and `dropped` | non-empty once spaces, backticks, `.`, `*` and `_` are ignored; for `done`, its paths must exist |
 | `Known gaps` | `- *Known gaps:*` with one bullet per gap | no | each bullet's `[tracked: ID]` or `[accepted: reason]` marker |
 | `Manual` | a `Manual:` line, normally under `Deliverables` | yes, unless `dropped`, when `[checks] manual` is on | a `[manual] folder` page, `generated`, or `none: <why>` |
@@ -230,8 +230,8 @@ without a message, so a malformed id is silent (a well-formed id that does not e
 
 | Decision | Item | Test names |
 |---|---|---|
-| `PC-D1` | none | no code: statement of intent, realised by `PC-D2` |
-| `PC-D2` | `PC-I1` | `pc_d2_*` |
+| `example-PC-D1` | none | no code: statement of intent, realised by `example-PC-D2` |
+| `example-PC-D2` | `example-PC-I1` | `pc_d2_*` |
 ```
 
 - One row per live decision (approved or proposed) of the subsystem; a missing row is `coverage-missing`.
@@ -262,7 +262,7 @@ Summary: P-C12 Status: accepted Scope: PC Desc: Third parties can add commands.
 
 - *Created:* 2026-12-03
 - *Source:* jira:APP-1234
-- *Spawned:* `PC-Q4`, `PC-D9`, `PX-R2`
+- *Spawned:* `example-PC-Q4`, `example-PC-D9`, `example-PX-R2`
 - *Outcome:* (once closed: what was done, or why not)
 
 Free text: the request, its background, the discussion.
@@ -288,7 +288,7 @@ Free text: the request, its background, the discussion.
 |---|---|---|---|
 | `Created` | `- *Created:* 2026-12-03` | always | the date, and its year against the year folder |
 | `Source` | `- *Source:* jira:APP-1234`, or `none` | with a tracker folder | the tracker, against the tracker folder |
-| `Spawned` | `- *Spawned:* \`PC-Q4\`, \`PC-D9\`` | expected for `accepted` | every id, of any kind, including another change |
+| `Spawned` | `- *Spawned:* \`example-PC-Q4\`, \`example-PC-D9\`` | expected for `accepted` | every id, of any kind, including another change |
 | `Outcome` | `- *Outcome:*` | expected for `done` and `rejected` | the text, for its emptiness |
 
 The links live on the change; no other item needs a field for it. A change may name an item that was superseded or
@@ -302,8 +302,8 @@ wrap onto following lines), not separate `-Q` items, because a change can come f
 cannot be required to exist as items. A question may start, right after its number, with a tag:
 
 ```
-1. *(settled by `PC-D9`)* Which formats does it read?
-2. *(settled by `PC-D9`, `PC-I4`)* Where does it write?
+1. *(settled by `example-PC-D9`)* Which formats does it read?
+2. *(settled by `example-PC-D9`, `example-PC-I4`)* Where does it write?
 ```
 
 The tag names one or several ids (any kind, in backticks or not). The model reads each question's number, text, whether
@@ -325,7 +325,7 @@ it has a tag, and the ids in the tag.
 A page under `[manual] folder` (`docs/` in this repository) is read by the manual checks, not by the model:
 
 - it is a `*.md` file, except `[manual] ignore_files` (`README.md`, `SUMMARY.md`);
-- it carries `<!-- covers: PC-I1, PC-I4 -->` somewhere outside Markdown code, conventionally on the first line. A page
+- it carries `<!-- covers: example-PC-I1, example-PC-I4 -->` somewhere outside Markdown code, conventionally on the first line. A page
   without it is `manual-no-covers`; an id in it whose prefix is a subsystem of the project and that does not exist or is
   dropped is `manual-covers-unknown` (non-project prefixes are skipped); one that is not done is a `manual-early`
   warning; a `done` item whose page does not list it is `manual-covers-missing`.

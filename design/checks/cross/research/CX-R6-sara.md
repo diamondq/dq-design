@@ -113,7 +113,7 @@ Roughly in order of how well each fits dq-design as it is.
    patched file before writing, refuses to write when the patch would break it, and reports links that survive because
    the other file declares them. dq-design's line carries five fields and is edited by hand, which is where
    `blocked-by-finished`, `blocked-by-unknown` and stale statuses come from; a `dq-design rm-status` or
-   `dq-design set XX-I3 done --blocked-by ""` that rewrites that one line and nothing else would remove a class of
+   `dq-design set example-XX-I3 done --blocked-by ""` that rewrites that one line and nothing else would remove a class of
    findings and the multi-file ritual CLAUDE.md describes. Candidate: a new command; `MI-D4` defines the line it edits.
 4. **A matrix rendering of the model.** Mechanism: the overview's renderings (`OV-D1`) and its JSON (`OV-D2`). SARA's
    coverage report is a percentage per type with the incomplete items listed, and its matrix is a cross-reference table

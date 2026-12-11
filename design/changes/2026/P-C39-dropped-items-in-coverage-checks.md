@@ -6,17 +6,17 @@ Summary: P-C39 Status: done Scope: project Desc: A dropped implementation item m
 - *Spawned:* `CX-D19`, `CX-I12`
 - *Outcome:* A dropped item is out of coverage: the coverage, reading and `Covers` checks skip it, a Coverage row with only dropped items needs `none`-style `no code: <reason>`, and the conventions say an item may cover another subsystem's decision (`CX-D19`, `CX-I12`).
 
-Found in the financial-modelling project on 2026-12-10 and passed on by the user. The item `PS-I3` was dropped and its work moved into `DL-I1` in another subsystem. `build --strict` then failed with:
+Found in the financial-modelling project on 2026-12-10 and passed on by the user. The item `financialmodelling-PS-I3` was dropped and its work moved into `financialmodelling-DL-I1` in another subsystem. `build --strict` then failed with:
 
-`check[coverage-mismatch]: PS-I3 covers PS-D1, but the Coverage table of design/spreadsheet/implementation.md does not list it`
+`check[coverage-mismatch]: financialmodelling-PS-I3 covers financialmodelling-PS-D1, but the Coverage table of design/spreadsheet/implementation.md does not list it`
 
-To get a clean build, the project had to keep the row `PS-D1 | PS-I3 | ps_d1_*` in the spreadsheet Coverage table although `PS-I3` is dropped, and add `PS-D1 | DL-I1` to the loading table. The spreadsheet table now says a dropped item covers `PS-D1`, which is misleading.
+To get a clean build, the project had to keep the row `financialmodelling-PS-D1 | financialmodelling-PS-I3 | ps_d1_*` in the spreadsheet Coverage table although `financialmodelling-PS-I3` is dropped, and add `financialmodelling-PS-D1 | financialmodelling-DL-I1` to the loading table. The spreadsheet table now says a dropped item covers `financialmodelling-PS-D1`, which is misleading.
 
 What the change should settle:
 
 1. A dropped item should not have to appear in its subsystem's Coverage table, and the `coverage-mismatch` check should skip it.
 2. A dropped item should not count as covering a decision. A decision whose only coverage is a dropped item should be reported as uncovered.
-3. Check whether an item may cover a decision from another subsystem (`DL-I1` now covers `PS-D1` and the build accepted it), and say so in the conventions if it is allowed.
+3. Check whether an item may cover a decision from another subsystem (`financialmodelling-DL-I1` now covers `financialmodelling-PS-D1` and the build accepted it), and say so in the conventions if it is allowed.
 4. Check whether other checks treat dropped items wrongly: `Depends on items`, `Blocked By`, test names, deliverables.
 
 Not known yet: nobody has read the checker code for this, so the current behaviour may be deliberate.
