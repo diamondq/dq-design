@@ -104,7 +104,7 @@ Summary: CS-I6 Status: done Blocked By: Desc: Distinguish failed git ls-files fr
 
 ### CS-I7 The source scan reads another project's ids
 
-Summary: CS-I7 Status: blocked Blocked By: CX-I13 Desc: The scan reads <project>-<id> in comments and test names, checks it against the project's checkout, and reports a bare unknown prefix.
+Summary: CS-I7 Status: todo Blocked By: Desc: The scan reads <project>-<id> in comments and test names, checks it against the project's checkout, and reports a bare unknown prefix.
 
 - *Covers:* `CS-D10`
 - *Deliverables:*

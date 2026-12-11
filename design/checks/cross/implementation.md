@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-10)
+*Status:* done  (as of 2026-12-10)
 
 ## Reading list
 
@@ -199,7 +199,7 @@ Summary: CX-I12 Status: done Blocked By: Desc: The coverage and Covers checks sk
 
 ### CX-I13 Another project's cited ids are checked
 
-Summary: CX-I13 Status: todo Blocked By: Desc: A cited <project>-<id> is looked up in the project's local checkout when it has a path, and a bare id with an unknown prefix is reported by default.
+Summary: CX-I13 Status: done Blocked By: Desc: A cited <project>-<id> is looked up in the project's local checkout when it has a path, and a bare id with an unknown prefix is reported by default.
 
 - *Covers:* `CX-D20`
 - *Deliverables:*
@@ -213,6 +213,7 @@ Summary: CX-I13 Status: todo Blocked By: Desc: A cited <project>-<id> is looked 
   - this repository lists `healthly` in its `dq-design.toml`, writes its healthly ids with the project name, and checks clean with and without a local `path`
   - `CHANGELOG.md` records the two kinds and the default-on breaking change for healthly (`TR-D5`)
 - *Depends on items:* `MI-I10`, `MC-I3`
+- *Evidence:* `src/dq_design/checks/projects.py`, `src/dq_design/checks/cross.py`, `src/dq_design/config.py` (the group `projects`), `docs/conventions.md`, `dq-design.toml`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d20_*`) passes
 
 ## Coverage
 

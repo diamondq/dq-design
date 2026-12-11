@@ -9,6 +9,11 @@ name = "dq-design"
 [projects.healthly]
 # The id of another project is written healthly-PS-D21 (MI-D20). Its local checkout goes in dq-design.local.toml (MC-D8).
 
+[checks]
+# The manual, the tests and the source cite ids of example projects (PC-D5, PX-D1, ...) on purpose, so a bare id with
+# an unknown prefix is not a finding here (CX-D20 (3)); the check on a listed project's ids stays on.
+disable_kinds = ["id-unknown-prefix"]
+
 [manual]
 # The user documentation is the manual: each page names the implementation items it documents.
 folder = "docs"

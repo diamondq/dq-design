@@ -6,14 +6,14 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 2 | 1 | 33 | 1 | 2 | 19 | · | 3 | 41 | · | · | 142 | · | · | 12 | 99 | · | 2 | 1 | · | 97% |
+| **P: All of dq-design** |  | 2 | 1 | 33 | 1 | 2 | 19 | · | 3 | 41 | · | · | 142 | · | · | 12 | 100 | · | 2 | · | · | 98% |
 | &nbsp;&nbsp;Project-scoped |  | 1 | 1 | 15 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 27 | · | · | 1 | 13 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 19 | · | · | 1 | 10 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 8 | · | · | · | 3 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 2 | · | · | 6 | · | 1 | 13 | · | · | 33 | · | · | 2 | 21 | · | 1 | 1 | · | 91% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 2 | · | · | 4 | · | · | 6 | · | · | 20 | · | · | · | 12 | · | 1 | · | · | 92% |
-| &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 7 | · | · | 8 | · | · | 2 | 6 | · | · | 1 | · | 86% |
+| **C: Checks** |  | 1 | · | 2 | · | · | 6 | · | 1 | 13 | · | · | 33 | · | · | 2 | 22 | · | 1 | · | · | 96% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 2 | · | · | 4 | · | · | 6 | · | · | 20 | · | · | · | 13 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 7 | · | · | 8 | · | · | 2 | 6 | · | 1 | · | · | 86% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 33 | · | · | 5 | 27 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 5 | · | 2 | 2 | · | · | 4 | · | · | 33 | · | · | 5 | 27 | · | · | · | · | 100% |
@@ -31,11 +31,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 ## Blocked items
 
-<details><summary>Source traceability (<code>CS-</code>): 1 blocked</summary>
-
-- `CS-I7` waits on `CX-I13` (item (todo)): The scan reads <project>-<id> in comments and test names, checks it against the project's checkout, and reports a bare unknown prefix.
-
-</details>
+Nothing is blocked.
 
 ## Waiting on a person
 
@@ -44,12 +40,6 @@ Nothing is waiting on a person.
 ## Decide next: what blocks the most implementation items
 
 Nothing blocked waits on a person.
-
-### Other things implementation items wait on
-
-| Blocker | Kind | Blocks | Items | Defined at |
-|---|---|---:|---|---|
-| `CX-I13` | item (todo) | 1 | `CS-I7` |  |
 
 ## Build order
 
@@ -60,7 +50,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 1 | `MC` | nothing | 3 / 3 |
 | 2 | `MI` | `MC` | 10 / 10 |
 | 3 | `CR` | `MI` | 3 / 3 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 77 / 79 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 78 / 79 |
 | 5 | `CS` | `CX`, `MC`, `TC` | 6 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -76,8 +66,8 @@ flowchart TB
   subgraph O["Output · 100%"]
     OV["Overview<br/>100%"]
   end
-  subgraph C["Checks · 91%"]
-    CX["Cross-file checks<br/>92%"]
+  subgraph C["Checks · 96%"]
+    CX["Cross-file checks<br/>100%"]
     CS["Source traceability<br/>86%"]
     CR["Ratchet<br/>100%"]
   end
@@ -94,8 +84,8 @@ flowchart TB
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style C fill:#afeba2,stroke:#57606a,color:#1b1f24
-  style CX fill:#aeeba2,stroke:#57606a,color:#1b1f24
+  style C fill:#a9eba2,stroke:#57606a,color:#1b1f24
+  style CX fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CS fill:#b7eba2,stroke:#57606a,color:#1b1f24
   style CR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style M fill:#a2eba2,stroke:#57606a,color:#1b1f24

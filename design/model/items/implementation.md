@@ -162,7 +162,7 @@ Summary: MI-I10 Status: done Blocked By: Desc: The id grammar reads <project>-<i
   - Unit tests: `tests/test_checks.py` (`mi_d20_*`)
   - Manual: `docs/conventions.md`
 - *Done when:*
-  - `healthly-PS-D21` and `healthly-P-C3` are read as another project's ids and are not counted, covered or resolved in this tree, including inside a longer word-bounded text
+  - `healthly-PS-D21` and `healthly-PS-D27` are read as another project's ids and are not counted, covered or resolved in this tree, including inside a longer word-bounded text
   - the five fields of `MI-D20` (2) report the form with a finding (the kind is added to `config.py`)
   - `docs/conventions.md` (and its copy under `src/dq_design/skill/references/`) and `design/README.md` (which now says the tool skips another project's ids) describe the form, and this repository checks clean
 - *Depends on items:* `MC-I3`

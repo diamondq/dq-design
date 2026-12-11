@@ -7,8 +7,16 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **Other projects' ids are checked, and a bare unknown prefix is a finding** (`CX-D20`, `P-C14`). **Breaking for a
+  project that cites another project's ids bare** (healthly cites `PS-D21`): the new kind `id-unknown-prefix` is on by
+  default and reports an id-shaped word (`PS-D21`) whose prefix is no subsystem of the project, in the design docs
+  (history excluded) and the manual pages, once per file. List the project in `[projects]` and write
+  `healthly-PS-D21`, or turn the kind off with `[checks] disable_kinds = ["id-unknown-prefix"]`. The other new kind,
+  `project-id-unresolved`, reports a `<project>-<id>` that is missing or superseded in the project's local checkout; it
+  checks only a project with a `path` and prints nothing for one without. Both are in the new group `[checks]
+  projects`. Findings of the new kinds cannot be in an existing baseline.
 - **The id form `<project>-<id>`** (`MI-D20`, `P-C14`). For a project listed in `[projects]`, `healthly-PS-D21` and
-  `healthly-P-C3` are read as another project's ids: they are not counted, covered or looked up in this project's tree,
+  `healthly-PS-D27` are read as another project's ids: they are not counted, covered or looked up in this project's tree,
   even when the prefix is also a subsystem here. New finding kind `project-id-misplaced` (on by default), reported when
   the form stands in `Spawned:`, `Blocked By`, `Covers:`, `Depends on items` or a `settled by` tag. A project with no
   `[projects]` table sees no change.

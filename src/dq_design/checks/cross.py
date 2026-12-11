@@ -22,7 +22,9 @@ from collections import OrderedDict, defaultdict
 from .. import git
 from ..grammar import TEST_LEAD
 from ..model.docs import FINISHED, LAYER_RE, change_files
+from ..config import CHANGES_INDEX
 from ..model.impl import item_fields, known_gaps, parse_impl, read_text_lines
+from .projects import Projects, check_lines
 from .source import (
     HISTORY_WORDS,
     check_source,
@@ -730,6 +732,21 @@ def run(model, grammar):
                     for project, ident in grammar.foreign_refs(text):
                         adv("project-id-misplaced", "%s:%d: %s-%s is an id of the project %s, but %s holds ids of this "
                             "project only" % (rel, n, project, ident, project, name))
+    # CX-D20: another project's ids, cited as <project>-<id> or with a prefix that nobody knows, in the design docs
+    # (history excluded) and the manual pages. The generated overview and change index are derived, so not read.
+    generated = {os.path.normcase(os.path.abspath(os.path.join(repo, *cfg.markdown.split("/")))),
+                 os.path.normcase(os.path.join(docs, CHANGES_INDEX))}
+    skipped = os.path.normcase(os.path.join(docs, cfg.history_dir)) + os.sep
+    pages = glob.glob(os.path.join(docs, "**", "*.md"), recursive=True)
+    manual = os.path.join(repo, *cfg.manual_folder.split("/"))
+    pages += [p for p in glob.glob(os.path.join(manual, "**", "*.md"), recursive=True)
+              if os.path.basename(p) not in cfg.manual_ignore_files]
+    projects = Projects(grammar)
+    for path in sorted(set(os.path.normpath(p) for p in pages)):
+        key = os.path.normcase(path)
+        if key in generated or key.startswith(skipped):
+            continue
+        check_lines(grammar, projects, prefixes, grammar.rel(path), read_text_lines(path, errors="replace"), adv)
     # MC-D8 (4): the local settings file is for one machine, so git must not track it.
     if cfg.local_file:
         rel = os.path.relpath(cfg.local_file, repo).replace("\\", "/")

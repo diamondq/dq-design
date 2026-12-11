@@ -6,7 +6,7 @@ Summary: P-C14 Status: accepted Scope: project Desc: A design can cite an item o
 - *Spawned:* `MC-D7`, `MC-D8`, `MI-D20`, `CX-D20`, `CS-D10`, `TC-D34`, `MC-I3`, `MI-I10`, `CX-I13`, `CS-I7`, `TC-I29`
 - *Outcome:*
 
-Raised by the user on 2026-12-06, after `P-C5`: dq-design's design cites healthly's decisions (PS-D21, PS-D27) and
+Raised by the user on 2026-12-06, after `P-C5`: dq-design's design cites healthly's decisions (healthly-PS-D21, healthly-PS-D27) and
 commits, and other projects will cite each other's designs too.
 
 Today an id whose prefix is no subsystem of the project is skipped everywhere except the manual check (`CS-D1`,
@@ -14,7 +14,7 @@ Today an id whose prefix is no subsystem of the project is skipped everywhere ex
 (`CZ-D3` for `CX-D3`), and nothing says which project an id belongs to.
 
 A first idea for the form: `<project>-<id>`, so `healthly-PS-D21` (the id keeps its own grammar: layer, subsystem,
-kind letter, number), and `healthly-P-C3` for a change. The points to decide when this is taken on are listed below.
+kind letter, number), and `<project>-P-C3` for a change. The points to decide when this is taken on are listed below.
 
 ## Questions to settle when accepted
 

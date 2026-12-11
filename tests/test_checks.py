@@ -226,6 +226,10 @@ NO_CODE_ON = ("dq-design.toml", None, "schema = 1\n\n[checks]\nno_code_reason = 
 
 # kinds -> edits that must make them appear. An edit is (path, old, new); old must occur exactly once. ("CRLF") rewrites
 # the file with CRLF line endings; old None creates the file.
+# CX-D20: a second project, a copy of the fixture in the folder `other`, listed in [projects] with that path.
+OTHER_PROJECT = [("dq-design.toml", None, 'schema = 1\n[projects.other]\npath = "other"\n')] + [
+    ("other/" + path, None, text) for path, text in FIXTURE.items()]
+
 CASES = {
     "coverage-missing": [(IMPL, "| `PX-D3` | none | no code: spelling, proposed |\n", "")],
     "coverage-unknown": [(IMPL, "| `PX-D3` | none |", "| `PX-D77` | none | x |\n| `PX-D3` | none |")],
@@ -297,6 +301,8 @@ CASES = {
     "id-gap": [(DES, "## Research", "- **PX-D5** *(proposed)* Another flag.\n\n## Research")],
     "line-endings": [(DES, "CRLF")],
     "status-stale": [("design/STATUS.md", "# repo design status", "# repo design status\n\nstale")],
+    "id-unknown-prefix": [("manual/start.md", "# Start", "# Start\nSee ZZ-D9.")],
+    "project-id-unresolved": OTHER_PROJECT + [("manual/start.md", "# Start", "# Start\nSee other-PX-D77.")],
     "project-id-misplaced": [("dq-design.toml", None, "schema = 1\n[projects.healthly]\n"),
                              (IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2`, `healthly-PX-D88`")],
     "local-config-tracked": [("dq-design.toml", None, "schema = 1\n"), ("dq-design.local.toml", None, "schema = 1\n"),
@@ -1278,7 +1284,8 @@ class Checks(unittest.TestCase):
 
     def test_cx_d14_manual_covers_skips_non_project_prefixes(self):
         """CX-D14: ids in a covers block whose prefix is not a subsystem of the project are skipped."""
-        root = self.copy([("manual/start.md", "<!-- covers: PX-I1 -->", "<!-- covers: PX-I1, ZZ-I9 -->")])
+        off = ("dq-design.toml", None, 'schema = 1\n[checks]\ndisable_kinds = ["id-unknown-prefix"]\n')  # CX-D20 (3)
+        root = self.copy([off, ("manual/start.md", "<!-- covers: PX-I1 -->", "<!-- covers: PX-I1, ZZ-I9 -->")])
         rc, kinds, messages, problems, err = run(root, "--strict")
         self.assertEqual((rc, messages, problems), (0, [], []), err)
 
@@ -1663,6 +1670,8 @@ CHECK_SWITCHES = [
     ("approved-text-changed", "[checks]\napproval_guard = false\n"),
     ("source-unknown-ref", "[checks]\nsource = false\n"),
     ("manual-stub", "[checks]\nmanual = false\n"),
+    ("id-unknown-prefix", "[checks]\nprojects = false\n"),
+    ("project-id-unresolved", '[checks]\nprojects = false\n[projects.other]\npath = "other"\n'),
     # the case adds a decision that no item covers, so that finding goes off too
     ("id-gap", '[checks]\nlayout = false\ndisable_kinds = ["coverage-missing"]\n'),
     ("readme-row-malformed", "[checks]\nreadme = false\n"),
@@ -2031,6 +2040,58 @@ class ProjectsConfigTests(unittest.TestCase):
     def test_mi_d20_an_id_of_this_project_in_those_fields_is_not_reported(self):
         rc, kinds, messages, _, err = run(self.copy([self.HEALTHLY]), "--strict")
         self.assertEqual((rc, messages), (0, []), err)
+
+
+    # ---- CX-D20: other projects' ids are checked
+
+    def test_cx_d20_an_id_in_a_listed_checkout_is_found_and_a_missing_or_superseded_one_is_reported(self):
+        cite = lambda *ids: [(DES, BOTH, BOTH + " (see %s)." % " and ".join(ids))]
+        rc, kinds, messages, _, err = run(self.copy(OTHER_PROJECT + cite("other-PX-D1", "other-P-C1")), "--strict")
+        self.assertNotIn("project-id-unresolved", kinds, messages)
+        rc, kinds, messages, _, err = run(self.copy(OTHER_PROJECT + cite("other-PX-D1", "other-PX-D77")))
+        unresolved = [m for m in messages if m.startswith("project-id-unresolved")]
+        self.assertEqual(len(unresolved), 1, messages)
+        self.assertIn("other-PX-D77 does not exist in the checkout of other", unresolved[0])
+        gone = ("other/" + DES, "- **PX-D1** *(approved 2026-12-01)* The service starts and says so.",
+                "- **PX-D1** *(superseded by PX-D2)* The service starts and says so.")
+        rc, kinds, messages, _, err = run(self.copy(OTHER_PROJECT + [gone] + cite("other-PX-D1")))
+        self.assertTrue(any("other-PX-D1 is superseded in the checkout of other" in m for m in messages), messages)
+
+    def test_cx_d20_a_project_with_no_checkout_is_not_checked_and_prints_nothing(self):
+        cite = [(DES, BOTH, BOTH + " (see other-PX-D77).")]
+        for listing in ("[projects.other]\n", '[projects.other]\npath = "nowhere"\n',
+                        '[projects.other]\npath = "design"\n'):  # no path, a missing folder, a folder with no design tree
+            root = self.copy([("dq-design.toml", None, "schema = 1\n" + listing)] + cite)
+            rc, kinds, messages, _, err = run(root)
+            self.assertFalse({"project-id-unresolved", "id-unknown-prefix", "dangling-ref"} & kinds, messages)
+            self.assertNotIn("other", err)
+
+    def test_cx_d20_a_bare_id_with_an_unknown_prefix_is_reported_once_per_file(self):
+        root = self.copy([(DES, BOTH, BOTH + " (see ZZ-D9, and ZZ-D9 again; also ZY-Q2).")])
+        rc, kinds, messages, _, err = run(root, "--strict")
+        found = sorted(re.search(r"\.md:\d+: (\S+) has the prefix", m).group(1)
+                       for m in messages if m.startswith("id-unknown-prefix"))
+        self.assertEqual(found, ["ZY-Q2", "ZZ-D9"], messages)  # ZZ-D9 twice in the file, reported once
+        self.assertEqual(rc, 1)
+
+    def test_cx_d20_the_form_with_a_listed_project_and_the_subsystems_own_ids_are_not_reported(self):
+        root = self.copy([("dq-design.toml", None, "schema = 1\n[projects.other]\n"),
+                          (DES, BOTH, BOTH + " (see other-ZZ-D9 and PX-D1).")])
+        self.assertNotIn("id-unknown-prefix", run(root)[1])
+        root = self.copy([(DES, BOTH, BOTH + " (see other-ZZ-D9).")])  # not listed: the id is bare, so it is reported
+        self.assertIn("id-unknown-prefix", run(root)[1])
+
+    def test_cx_d20_the_manual_pages_are_read_and_the_history_and_generated_files_are_not(self):
+        rc, kinds, messages, _, err = run(self.copy([("manual/start.md", "# Start", "# Start\nSee ZZ-D9.")]))
+        self.assertTrue(any(m.startswith("id-unknown-prefix: manual/start.md:") for m in messages), messages)
+        root = self.copy([("design/history/old.md", None, "# Old\nSee ZZ-D9.\n")])
+        self.assertNotIn("id-unknown-prefix", run(root)[1])
+
+    def test_cx_d20_the_switch_turns_both_kinds_off(self):
+        root = self.copy(OTHER_PROJECT + [(DES, BOTH, BOTH + " (see other-PX-D77 and ZZ-D9)."),
+                                          ("dq-design.toml", "[projects.other]", "[checks]\nprojects = false\n[projects.other]")])
+        rc, kinds, messages, _, err = run(root)
+        self.assertFalse({"project-id-unresolved", "id-unknown-prefix"} & kinds, messages)
 
     def test_mc_d8_a_tracked_local_file_is_a_finding_and_an_untracked_one_is_not(self):
         root = self.copy([("dq-design.toml", None, "schema = 1\n"), ("dq-design.local.toml", None, "schema = 1\n")])
