@@ -19,6 +19,7 @@ import re
 import unicodedata
 from collections import OrderedDict, defaultdict
 
+from .. import git
 from ..grammar import TEST_LEAD
 from ..model.docs import FINISHED, LAYER_RE, change_files
 from ..model.impl import item_fields, known_gaps, parse_impl, read_text_lines
@@ -703,6 +704,12 @@ def run(model, grammar):
             data = fh.read()
             if b"\0" not in data and b"\r\n" in data:
                 adv("line-endings", "%s has CRLF line endings (the repository uses LF)" % grammar.rel(path))
+    # MC-D8 (4): the local settings file is for one machine, so git must not track it.
+    if cfg.local_file:
+        rel = os.path.relpath(cfg.local_file, repo).replace("\\", "/")
+        if not rel.startswith("..") and (git.run_git(repo, "ls-files", "--", rel) or "").strip():
+            adv("local-config-tracked", "%s is tracked by git, but it holds the settings of one machine; add it to "
+                ".gitignore and run git rm --cached %s" % (rel, rel))
     return out
 
 

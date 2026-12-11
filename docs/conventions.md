@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -442,6 +442,27 @@ per clone, and never runs it.
 
 A kind can be turned off alone (`[checks] disable_kinds`) or as a group (`[checks] approval_guard`, `manual`, `source`,
 `known_gaps`, `layout`, `changes`, `readme`, `no_code_reason`). `--show-config` prints the effective settings.
+
+### Other projects and the local settings file
+
+A project that cites another project's ids lists that project in `dq-design.toml` (`MC-D7`):
+
+```toml
+[projects.healthly]
+url = "https://example.com/healthly"
+path = "../healthly"
+```
+
+The name is lower-case letters and digits, and it is not the project's own name. `path` (a local checkout, relative to
+the project root or absolute) and `url` are both optional strings. A path is a property of one machine, so put it in
+`dq-design.local.toml` (`MC-D8`), which sits next to `dq-design.toml` (or next to the file `--config` names) and is
+kept out of git. It is optional, may omit `schema`, and is laid over `dq-design.toml` before the settings are
+validated: tables are merged key by key and the local value wins, while a scalar or a list replaces the whole value. It
+may set any table the shared file may, with the same checks, and an error in it names it. `--show-config` marks every
+value that came from it with `# from dq-design.local.toml`. A generated file (`STATUS.md`, the changes index, the HTML
+and JSON) never shows a `[projects]` path. A clean clone, such as CI, has no local file, so its result is the shared
+one: a setting that only hides findings on one machine shows up there. If git tracks the local file, the finding
+`local-config-tracked` is reported.
 
 ## Working rules for an implementer (human or agent)
 

@@ -296,6 +296,8 @@ CASES = {
     "id-gap": [(DES, "## Research", "- **PX-D5** *(proposed)* Another flag.\n\n## Research")],
     "line-endings": [(DES, "CRLF")],
     "status-stale": [("design/STATUS.md", "# repo design status", "# repo design status\n\nstale")],
+    "local-config-tracked": [("dq-design.toml", None, "schema = 1\n"), ("dq-design.local.toml", None, "schema = 1\n"),
+                             ("$git", "add", "dq-design.local.toml")],
     "layer-direction": [(KX_DES, "*Depends on:* nothing.", "*Depends on:* `PX`.")],
     "done-open-question": [(DES, "The service starts and says so.", "The service starts and says so, once PX-Q2 is answered.")],
     "source-unknown-ref": [("core/src/start.rs", "// PX-D1", "// PX-D1 and PX-D99")],
@@ -468,6 +470,9 @@ def git(cwd, *args):
 
 def apply(root, edits):
     for edit in edits:
+        if edit[0] == "$git":  # ("$git", "add", "file"): a git command in the copy, to track or stage a file
+            git(root, *edit[1:])
+            continue
         path = os.path.join(root, edit[0])
         if len(edit) == 2:  # CRLF
             with open(path, encoding="utf-8", newline="") as fh:
@@ -1639,6 +1644,13 @@ CONFIG_ERRORS = [
     ("schema = 1\n[ids]\nchange = 'CC'\n", "change must be one capital letter"),
     ("schema = 1\n[status.change]\nopen = 'pending'\n", "roles of a change"),
     ("schema = 1\n[changes]\nfolder = '../up'\n", "inside the project root"),
+    ("schema = 1\n[projects.Healthly]\n", "lower-case letters and digits"),
+    ("schema = 1\n[projects.health-ly]\n", "lower-case letters and digits"),
+    ("schema = 1\n[projects]\nhealthly = 'x'\n", "must be a table"),
+    ("schema = 1\n[projects.healthly]\ncolour = 'x'\n", "unknown key colour in [projects.healthly]"),
+    ("schema = 1\n[projects.healthly]\npath = 3\n", "path must be a non-empty string"),
+    ("schema = 1\n[projects.healthly]\nurl = ''\n", "url must be a non-empty string"),
+    ("schema = 1\n[project]\nname = 'Healthly'\n[projects.healthly]\n", "is this project itself"),
 ]
 # case of CASES -> the [checks] settings that turn its finding off
 CHECK_SWITCHES = [
@@ -1684,6 +1696,7 @@ class ConfigTests(unittest.TestCase):
         shown = tomllib.loads(r.stdout)
         self.assertEqual(shown.pop("schema"), 1)
         shown.setdefault("init", {})  # an empty [init] table is not printed (TC-D32 (3))
+        shown.setdefault("projects", {})  # nor an empty [projects] table (MC-D7)
         self.assertEqual(shown, config.default_config().data)
         self.assertEqual(shown["output"], {
             "html": "target/design-overview.html", "markdown": "design/STATUS.md",
@@ -1839,6 +1852,149 @@ public class StartTest {
     void px_d99_unknown(int x) {}
 }
 """
+
+
+class ProjectsConfigTests(unittest.TestCase):
+    """MC-D7 (the [projects] table) and MC-D8 (the local settings file)."""
+
+    SHARED = 'schema = 1\n\n[projects.healthly]\nurl = "https://example.com/healthly"\n'
+    LOCAL = 'schema = 1\n\n[projects.healthly]\npath = "../healthly"\n'
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-projects-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def copy(self, edits=()):
+        type(self).n += 1
+        top = os.path.join(self.tmp, "case%d" % self.n)
+        shutil.copytree(os.path.join(self.tmp, "base"), top)
+        root = os.path.join(top, "repo")
+        apply(root, edits)
+        return root
+
+    def shown(self, root, *args):
+        r = sh(root, PY, "-m", "dq_design", "--root", root, "--show-config", *args, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout
+
+    def test_mc_d7_a_listed_project_has_a_path_and_a_url_and_both_are_optional(self):
+        root = self.copy([("dq-design.toml", None, self.SHARED + "\n[projects.other]\n")])
+        cfg = config.load(root)
+        self.assertEqual(cfg.projects, {"healthly": {"url": "https://example.com/healthly"}, "other": {}})
+        self.assertIsNone(cfg.project_checkout("healthly", root))
+        self.assertIsNone(cfg.project_checkout("nobody", root))
+        shown = tomllib.loads(self.shown(root))
+        self.assertEqual(shown["projects"], cfg.projects)
+        self.assertEqual(run(root, "--strict")[0], 0)
+
+    def test_mc_d7_a_relative_path_is_taken_from_the_project_root_and_an_absolute_one_is_kept(self):
+        root = self.copy([("dq-design.toml", None, 'schema = 1\n[projects.a]\npath = "../a"\n'
+                                                  '[projects.b]\npath = "%s"\n' % os.path.abspath(self.tmp).replace("\\", "/"))])
+        cfg = config.load(root)
+        self.assertEqual(cfg.project_checkout("a", root), os.path.normpath(os.path.join(root, "..", "a")))
+        self.assertEqual(cfg.project_checkout("b", root), os.path.normpath(os.path.abspath(self.tmp)))
+
+    def test_mc_d7_a_bad_projects_table_stops_the_run(self):
+        for text, expected in CONFIG_ERRORS:
+            if "[projects" not in text:
+                continue
+            root = self.copy([("dq-design.toml", None, text)])
+            rc, _, _, _, err = run(root, "--strict")
+            self.assertEqual(rc, 2, "%r: %s" % (text, err))
+            self.assertIn(expected, err, text)
+
+    def test_mc_d8_the_local_file_is_laid_over_the_shared_one(self):
+        root = self.copy([("dq-design.toml", None, self.SHARED + '\n[source]\nroots = ["core"]\n'),
+                          ("dq-design.local.toml", None, self.LOCAL + '\n[source]\nroots = ["src", "tests"]\n'
+                                                                    '[checks]\nno_code_reason = true\n')])
+        cfg = config.load(root)
+        self.assertEqual(cfg.projects["healthly"], {"url": "https://example.com/healthly", "path": "../healthly"})
+        self.assertEqual(cfg.source_roots, ["src", "tests"])  # a list is replaced whole, not appended
+        self.assertTrue(cfg.enabled("no_code_reason"))  # any table is accepted
+        self.assertEqual(cfg.local_file, os.path.join(root, "dq-design.local.toml"))
+
+    def test_mc_d8_a_missing_local_file_changes_nothing(self):
+        root = self.copy([("dq-design.toml", None, self.SHARED)])
+        cfg = config.load(root)
+        self.assertEqual(cfg.projects, {"healthly": {"url": "https://example.com/healthly"}})
+        self.assertEqual(cfg.local_keys, frozenset())
+        self.assertNotIn("# from", self.shown(root))
+        self.assertEqual(run(root, "--strict")[0], 0)
+
+    def test_mc_d8_a_local_file_beside_no_shared_file_is_not_read(self):
+        # the local file means nothing without a dq-design.toml next to it: the defaults apply
+        root = self.copy([("dq-design.local.toml", None, self.LOCAL)])
+        self.assertEqual(config.load(root).projects, {})
+
+    def test_mc_d8_show_config_marks_the_values_that_came_from_the_local_file(self):
+        root = self.copy([("dq-design.toml", None, self.SHARED), ("dq-design.local.toml", None, self.LOCAL)])
+        out = self.shown(root)
+        self.assertIn('path = "../healthly"  # from dq-design.local.toml', out)
+        self.assertIn('url = "https://example.com/healthly"\n', out)
+        shown = tomllib.loads(out)  # the marks are comments, so the output is still TOML
+        self.assertEqual(shown["projects"]["healthly"]["path"], "../healthly")
+
+    def test_mc_d8_a_problem_in_the_local_file_names_that_file(self):
+        for text, expected in [("schema = 1\n[nope]\n", "unknown table [nope]"),
+                               ("schema = 2\n", "schema must be 1"),
+                               ("schema = 1\n[projects.Bad]\n", "lower-case"),
+                               ("schema = 1\n[project\n", "dq-design.local.toml")]:
+            root = self.copy([("dq-design.toml", None, self.SHARED), ("dq-design.local.toml", None, text)])
+            rc, _, _, _, err = run(root, "--strict")
+            self.assertEqual(rc, 2, "%r: %s" % (text, err))
+            self.assertIn("dq-design.local.toml", err)
+            self.assertIn(expected, err)
+
+    def test_mc_d8_the_local_file_may_leave_out_schema(self):
+        root = self.copy([("dq-design.toml", None, self.SHARED),
+                          ("dq-design.local.toml", None, '[projects.healthly]\npath = "../healthly"\n')])
+        self.assertEqual(config.load(root).projects["healthly"]["path"], "../healthly")
+
+    def test_mc_d8_the_local_file_is_looked_up_next_to_the_file_named_by_config(self):
+        root = self.copy([("conf/shared.toml", None, self.SHARED), ("conf/dq-design.local.toml", None, self.LOCAL),
+                          ("dq-design.local.toml", None, 'schema = 1\n[projects.wrong]\n')])
+        cfg = config.load(root, os.path.join(root, "conf", "shared.toml"))
+        self.assertEqual(sorted(cfg.projects), ["healthly"])
+        self.assertEqual(cfg.projects["healthly"]["path"], "../healthly")
+
+    def test_mc_d8_a_generated_file_is_the_same_with_and_without_a_local_path(self):
+        shared = self.copy([("dq-design.toml", None, self.SHARED)])
+        local = self.copy([("dq-design.toml", None, self.SHARED), ("dq-design.local.toml", None, self.LOCAL)])
+        outputs = {}
+        for name, root in (("shared", shared), ("local", local)):
+            rc, data, err = run_json(root, "--strict")
+            self.assertEqual(rc, 0, err)
+            files = {}
+            for rel in ("design/STATUS.md", "design/changes.md"):
+                with open(os.path.join(root, rel), encoding="utf-8") as fh:
+                    files[rel] = fh.read()
+            page = os.path.join(root, "..", "run.html")
+            with open(page, encoding="utf-8") as fh:
+                files["html"] = re.sub(r"on \d{4}-\d\d-\d\d[^<]*", "", fh.read())
+            files["json"] = json.dumps(data, sort_keys=True)
+            outputs[name] = files
+        for key in outputs["shared"]:
+            self.assertEqual(outputs["shared"][key], outputs["local"][key], key)
+            self.assertNotIn("../healthly", outputs["local"][key], key)
+
+    def test_mc_d8_a_tracked_local_file_is_a_finding_and_an_untracked_one_is_not(self):
+        root = self.copy([("dq-design.toml", None, "schema = 1\n"), ("dq-design.local.toml", None, "schema = 1\n")])
+        self.assertEqual(run(root, "--strict")[0], 0)  # present in the folder but not tracked: nothing
+        git(root, "add", "dq-design.local.toml")
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertIn("local-config-tracked", kinds, messages)
+        self.assertEqual(rc, 1, err)
+        root = self.copy([("dq-design.local.toml", None, "schema = 1\n"), ("dq-design.toml", None, "schema = 1\n"
+                          "[checks]\ndisable_kinds = [\"local-config-tracked\"]\n"),
+                          ("$git", "add", "dq-design.local.toml")])
+        self.assertNotIn("local-config-tracked", run(root, "--strict")[1])
 
 
 class LanguageTests(unittest.TestCase):

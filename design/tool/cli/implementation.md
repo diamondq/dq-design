@@ -418,7 +418,7 @@ Summary: TC-I28 Status: done Blocked By: Desc: init writes the example change, t
 
 ### TC-I29 init ignores the local settings file
 
-Summary: TC-I29 Status: blocked Blocked By: MC-I3 Desc: init adds dq-design.local.toml to .gitignore unless git already ignores it.
+Summary: TC-I29 Status: todo Blocked By: Desc: init adds dq-design.local.toml to .gitignore unless git already ignores it.
 
 - *Covers:* `TC-D34`
 - *Deliverables:*

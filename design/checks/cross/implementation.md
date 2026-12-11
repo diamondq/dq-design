@@ -199,7 +199,7 @@ Summary: CX-I12 Status: done Blocked By: Desc: The coverage and Covers checks sk
 
 ### CX-I13 Another project's cited ids are checked
 
-Summary: CX-I13 Status: blocked Blocked By: MI-I10, MC-I3 Desc: A cited <project>-<id> is looked up in the project's local checkout when it has a path, and a bare id with an unknown prefix is reported by default.
+Summary: CX-I13 Status: blocked Blocked By: MI-I10 Desc: A cited <project>-<id> is looked up in the project's local checkout when it has a path, and a bare id with an unknown prefix is reported by default.
 
 - *Covers:* `CX-D20`
 - *Deliverables:*

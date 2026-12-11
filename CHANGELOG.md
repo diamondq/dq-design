@@ -7,6 +7,12 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **A `[projects]` table and a local settings file** (`MC-D7`, `MC-D8`, `P-C14`). `dq-design.toml` may list other
+  projects in `[projects.<name>]` (optional `path` and `url`). A new file `dq-design.local.toml` next to it, meant to be
+  ignored by git, is merged over it before validation (tables key by key, a scalar or list replaced whole) and may set
+  any setting; `--show-config` marks the values that came from it. New finding kind `local-config-tracked`, reported
+  when git tracks that file, on by default. A project with no `[projects]` table and no local file sees no change.
+
 - **A dropped implementation item is out of coverage** (`CX-D19`, `CX-I12`, `P-C39`). `coverage-mismatch` (both ways),
   `reading-missing`, `covers-unknown`, `covers-superseded` and `done-covers-proposed` no longer look at a dropped
   item's `Covers`, so it need not stay in its Coverage table. A Coverage row that lists only dropped items is reported

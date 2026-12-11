@@ -154,7 +154,7 @@ Summary: MI-I9 Status: done Blocked By: Desc: Document the required questions se
 
 ### MI-I10 The cross-project id form
 
-Summary: MI-I10 Status: blocked Blocked By: MC-I3 Desc: The id grammar reads <project>-<id> for a listed project and keeps it out of the project's own ids, and a Spawned, Blocked By, Covers, Depends on items or settled-by field that holds one is reported.
+Summary: MI-I10 Status: todo Blocked By: Desc: The id grammar reads <project>-<id> for a listed project and keeps it out of the project's own ids, and a Spawned, Blocked By, Covers, Depends on items or settled-by field that holds one is reported.
 
 - *Covers:* `MI-D20`
 - *Deliverables:*

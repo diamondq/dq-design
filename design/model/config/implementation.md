@@ -2,7 +2,7 @@
 
 *Subsystem `MC` (configuration). Design: `design.md`. Implementation item IDs are `MC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-10)
+*Status:* done  (as of 2026-12-10)
 
 ## Reading list
 
@@ -45,7 +45,7 @@ Summary: MC-I2 Status: done Blocked By: Desc: The defaults carry no healthly pol
 
 ### MC-I3 The projects table and the local settings file
 
-Summary: MC-I3 Status: todo Blocked By: Desc: dq-design.toml may list other projects in [projects], and dq-design.local.toml, ignored by git, is merged over it, with its values marked in --show-config and kept out of the generated files.
+Summary: MC-I3 Status: done Blocked By: Desc: dq-design.toml may list other projects in [projects], and dq-design.local.toml, ignored by git, is merged over it, with its values marked in --show-config and kept out of the generated files.
 
 - *Covers:* `MC-D7`, `MC-D8`
 - *Deliverables:*
@@ -59,6 +59,7 @@ Summary: MC-I3 Status: todo Blocked By: Desc: dq-design.toml may list other proj
   - a generated file is the same with and without a local file that sets `[projects]` paths
   - `CHANGELOG.md` and `docs/conventions.md` (and its copy under `src/dq_design/skill/references/`) describe both, and this repository checks clean
 - *Depends on items:* `MC-I1`
+- *Evidence:* `src/dq_design/config.py` (`[projects]`, `load_text`, `load`, `dump`), `src/dq_design/checks/cross.py` (`local-config-tracked`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`ProjectsConfigTests`, `test_mc_d7_*`, `test_mc_d8_*`) passes
 
 ## Coverage
 

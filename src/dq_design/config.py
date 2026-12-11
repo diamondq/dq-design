@@ -51,9 +51,14 @@ relative to the project root and use `/`; `docs`-relative ones are named as such
                paths are not checked, e.g. build output that git ignores)
   [output]     html, markdown, json, baseline (markdown and baseline default to STATUS.md and design-baseline.txt in the
                docs folder, wherever [project] docs puts it)
+  [projects.N] other projects whose ids this one may cite as N-<id> (MC-D7): N is a lower-case name; path (the folder of a
+               local checkout, relative to the project root or absolute) and url, both optional strings
   [checks]     approval_guard, manual, source, known_gaps, layout, changes, research, readme (each a group of finding kinds, on
                by default), no_code_reason (a 'none' row of the Coverage table must say "no code: <reason>"; off by
                default), and disable_kinds (single finding kinds to turn off)
+
+A second file, `dq-design.local.toml`, next to the first, holds the settings of one machine (MC-D8): it is merged over
+the first before validation, table by table with the local value winning, and it is kept out of git.
 """
 import json
 import os
@@ -64,6 +69,7 @@ from . import languages, package_version
 
 SCHEMA = 1
 CONFIG_NAME = "dq-design.toml"
+LOCAL_NAME = "dq-design.local.toml"  # MC-D8: the settings of one machine, ignored by git
 KINDS = ("decision", "question", "research", "implementation")  # the kinds of a subsystem's ids
 STATUS_KINDS = KINDS + ("change",)  # every kind with a status table; a change is numbered for the whole project
 
@@ -119,7 +125,7 @@ OTHER_KINDS = [
     "header-status",
     "dangling-ref", "cites-superseded", "cites-closed", "reading-unknown", "reading-superseded", "reading-missing",
     "settled-superseded", "settled-unapproved", "settled-wrong-kind", "settled-no-settler", "open-proposed-stale",
-    "done-open-question", "layer-direction",
+    "done-open-question", "layer-direction", "local-config-tracked",
 ]
 ALL_KINDS = sorted(set(OTHER_KINDS).union(*CHECK_GROUPS.values()))
 
@@ -127,6 +133,8 @@ ALL_KINDS = sorted(set(OTHER_KINDS).union(*CHECK_GROUPS.values()))
 IN_DOCS = {"markdown": "STATUS.md", "baseline": "design-baseline.txt"}
 # The generated change index, written next to the Markdown overview in the docs folder (OV-D24).
 CHANGES_INDEX = "changes.md"
+
+PROJECT_KEYS = ("path", "url")  # the keys of a [projects.<name>] table (MC-D7)
 
 DEFAULTS = {
     "project": {"name": "", "docs": "design", "readme": "README.md", "stale_days": 14},
@@ -147,6 +155,8 @@ DEFAULTS = {
     # The answers `init` was given, one key per question id, each a string (TC-D32 (3)); the keys are not fixed here,
     # because a later release adds a question without a change to this file.
     "init": {},
+    # Other projects whose ids may be cited as <name>-<id> (MC-D7): name -> {"path": ..., "url": ...}, both optional.
+    "projects": {},
     "status": STATUS_DEFAULTS,
     "source": {"roots": ["core", "tools"], "skip_dirs": ["target", "node_modules", ".git"],
                "languages": ["rust", "python", "wit"], "test_name": "", "python_tests": ["test_*"]},
@@ -293,6 +303,9 @@ def _validate(data):
             if role not in COUNTERS[kind]:
                 raise ConfigError("[status.%s] %r is mapped to %r; the roles of a %s are: %s"
                                   % (kind, word, role, kind, ", ".join(COUNTERS[kind])))
+    own = data["project"]["name"].lower()
+    if own in data["projects"]:
+        raise ConfigError("[projects.%s] is this project itself; list only other projects" % own)
     for k in data["checks"]["disable_kinds"]:
         if k not in ALL_KINDS:
             raise ConfigError("[checks] disable_kinds names %r, which is not a finding kind" % k)
@@ -300,7 +313,8 @@ def _validate(data):
 
 def _merge(user, where):
     """The defaults overridden by the user's tables; an unknown table or key is an error."""
-    data = {t: (dict(v) if t != "status" else {k: dict(w) for k, w in v.items()}) for t, v in DEFAULTS.items()}
+    data = {t: (dict(v) if t not in ("status", "projects") else {k: dict(w) for k, w in v.items()}) for t, v in DEFAULTS.items()}
+    data["projects"] = {}
     for key in ("top_level_ignore", "unlisted_dirs", "diagram_aliases"):
         data["layout"][key] = list(DEFAULTS["layout"][key])
     data["manual"]["ignore_files"] = list(DEFAULTS["manual"]["ignore_files"])
@@ -325,6 +339,20 @@ def _merge(user, where):
                     raise ConfigError("%s: [status.%s] must map each status word to a role (a string)" % (where, kind))
                 data["status"][kind] = dict(words)  # replaces the default table of the kind
             continue
+        if table == "projects":  # MC-D7: any lower-case name, each with the optional keys path and url
+            for name, entry in body.items():
+                if not re.fullmatch(r"[a-z][a-z0-9]*", name):
+                    raise ConfigError("%s: [projects.%s] the name must be lower-case letters and digits, starting with a "
+                                      "letter" % (where, name))
+                if not isinstance(entry, dict):
+                    raise ConfigError("%s: [projects.%s] must be a table" % (where, name))
+                for key, value in entry.items():
+                    if key not in PROJECT_KEYS:
+                        raise ConfigError("%s: unknown key %s in [projects.%s]" % (where, key, name))
+                    if not isinstance(value, str) or not value.strip() or value != value.strip():
+                        raise ConfigError("%s: [projects.%s] %s must be a non-empty string" % (where, name, key))
+                data["projects"][name] = dict(entry)
+            continue
         if table == "init":  # TC-D32 (3): any question id, each answer a string
             for key, value in body.items():
                 if not re.fullmatch(r"[a-z][a-z0-9-]*", key) or not isinstance(value, str):
@@ -346,8 +374,15 @@ def _merge(user, where):
 class Config:
     """The validated settings. `data` is the merged nested dict (what --show-config prints)."""
 
-    def __init__(self, data):
+    def __init__(self, data, local_file=None, local_keys=()):
         self.data = data
+        self.local_file = local_file  # MC-D8: where dq-design.local.toml is (or would be), None for text without a file
+        self.local_keys = frozenset(local_keys)  # the paths of the values that it set, as tuples of keys
+
+    def project_checkout(self, name, root):
+        """The absolute folder of the local checkout of a listed project, or None when it has no path (MC-D7)."""
+        path = self.data["projects"].get(name, {}).get("path")
+        return os.path.normpath(os.path.join(root, path)) if path else None
 
     # [project]
     name = property(lambda self: self.data["project"]["name"])
@@ -372,6 +407,8 @@ class Config:
     project_prefix = property(lambda self: self.data["ids"]["project_prefix"])
     # [changes]
     changes_folder = property(lambda self: self.data["changes"]["folder"])
+    # [projects]
+    projects = property(lambda self: {n: dict(e) for n, e in self.data["projects"].items()})
     # [init]
     init_answers = property(lambda self: dict(self.data["init"]))
     # [source]
@@ -417,35 +454,71 @@ def default_config():
     return Config(_merge({}, "defaults"))
 
 
-def load_text(text, where):
-    """Parse and validate a dq-design.toml from text (CX-D12)."""
+def _parse(text, where):
     try:
-        user = tomllib.loads(text)
+        return tomllib.loads(text)
     except tomllib.TOMLDecodeError as e:
         raise ConfigError("%s: %s" % (where, e))
+
+
+def _deep_merge(base, local):
+    """`base` with `local` laid over it: tables key by key, any other value (a scalar or a list) replaced whole (MC-D8)."""
+    out = dict(base)
+    for key, value in local.items():
+        out[key] = _deep_merge(out[key], value) if isinstance(value, dict) and isinstance(out.get(key), dict) else value
+    return out
+
+
+def _leaf_paths(table, prefix=()):
+    """The paths, as tuples of keys, of every value in a nested dict that is not itself a table."""
+    for key, value in table.items():
+        if isinstance(value, dict):
+            yield from _leaf_paths(value, prefix + (key,))
+        else:
+            yield prefix + (key,)
+
+
+def load_text(text, where, local_text=None, local_where=None, local_file=None):
+    """Parse and validate a dq-design.toml from text (CX-D12), with the text of a dq-design.local.toml laid over it
+    (MC-D8). A problem in the local file is reported under its own name."""
+    user = _parse(text, where)
     if user.get("schema") != SCHEMA or isinstance(user.get("schema"), bool):
         raise ConfigError("%s: it must start with schema = %d" % (where, SCHEMA))
+    local_keys = ()
+    if local_text is not None:
+        local = _parse(local_text, local_where)
+        if "schema" in local and (local["schema"] != SCHEMA or isinstance(local["schema"], bool)):
+            raise ConfigError("%s: schema must be %d, as in %s" % (local_where, SCHEMA, where))
+        _merge(local, local_where)  # the same rules as the shared file, with the message naming the local one
+        local_keys = set(_leaf_paths({k: v for k, v in local.items() if k != "schema"}))
+        user = _deep_merge(user, local)
     data = _merge(user, where)
     try:
         _validate(data)
     except ConfigError as e:
         raise ConfigError("%s: %s" % (where, e))
-    return Config(data)
+    return Config(data, local_file, local_keys)
+
+
+def _read(path):
+    try:
+        with open(path, "rb") as fh:
+            return fh.read().decode("utf-8")
+    except UnicodeDecodeError as e:
+        raise ConfigError("%s: %s" % (path, e))
 
 
 def load(root, path=None):
-    """The config of the project at `root`: dq-design.toml there, or the file `path`; the defaults without a file."""
+    """The config of the project at `root`: dq-design.toml there, or the file `path`; the defaults without a file.
+    A dq-design.local.toml next to that file is laid over it (MC-D8)."""
     where = path or os.path.join(root, CONFIG_NAME)
+    local_where = os.path.join(os.path.dirname(os.path.abspath(where)), LOCAL_NAME)
     if not os.path.exists(where):
         if path:
             raise ConfigError("%s does not exist" % path)
         return default_config()
-    try:
-        with open(where, "rb") as fh:
-            raw = fh.read().decode("utf-8")
-    except UnicodeDecodeError as e:
-        raise ConfigError("%s: %s" % (where, e))
-    return load_text(raw, where)
+    local_text = _read(local_where) if os.path.isfile(local_where) else None
+    return load_text(_read(where), where, local_text, local_where, local_where)
 
 
 def _key(k):
@@ -485,11 +558,16 @@ def dump(cfg):
     """The settings as the text of a dq-design.toml (what --show-config prints)."""
     out = ["# dq-design %s" % package_version(), "schema = %d" % SCHEMA]  # TC-D9
     for table, body in cfg.data.items():
-        if table == "init" and not body:  # a project that has not been through `init` shows no empty table
+        if table in ("init", "projects") and not body:  # no empty table for a project that has none
             continue
-        if table == "status":
-            for kind, words in body.items():
-                out += ["", "[status.%s]" % kind] + ["%s = %s" % (_key(w), _value(r)) for w, r in words.items()]
+
+        def line(path, k, v):  # MC-D8 (6): a value that came from the local file says so
+            mark = "  # from %s" % LOCAL_NAME if path in cfg.local_keys else ""
+            return "%s = %s%s" % (_key(k), _value(v), mark)
+
+        if table in ("status", "projects"):
+            for sub, words in body.items():
+                out += ["", "[%s.%s]" % (table, _key(sub))] + [line((table, sub, w), w, r) for w, r in words.items()]
         else:
-            out += ["", "[%s]" % table] + ["%s = %s" % (_key(k), _value(v)) for k, v in body.items()]
+            out += ["", "[%s]" % table] + [line((table, k), k, v) for k, v in body.items()]
     return "\n".join(out) + "\n"
