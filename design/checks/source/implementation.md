@@ -2,7 +2,7 @@
 
 *Subsystem `CS` (source traceability). Design: `design.md`. Implementation item IDs are `CS-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-10)
+*Status:* done  (as of 2026-12-10)
 
 ## Reading list
 
@@ -104,7 +104,7 @@ Summary: CS-I6 Status: done Blocked By: Desc: Distinguish failed git ls-files fr
 
 ### CS-I7 The source scan reads another project's ids
 
-Summary: CS-I7 Status: todo Blocked By: Desc: The scan reads <project>-<id> in comments and test names, checks it against the project's checkout, and reports a bare unknown prefix.
+Summary: CS-I7 Status: done Blocked By: Desc: The scan reads <project>-<id> in comments and test names, checks it against the project's checkout, and reports a bare unknown prefix.
 
 - *Covers:* `CS-D10`
 - *Deliverables:*
@@ -115,6 +115,7 @@ Summary: CS-I7 Status: todo Blocked By: Desc: The scan reads <project>-<id> in c
   - in a comment of every language adapter, `healthly-PS-D21` is read and checked, a bare `PS-D21` is reported as `id-unknown-prefix`, and an id of the project's own is unchanged
   - this repository's source and tests check clean
 - *Depends on items:* `CX-I13`
+- *Evidence:* `src/dq_design/checks/source.py` (`scan_source` keeps the files), `src/dq_design/checks/cross.py` (the source files go through `check_lines`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cs_d10_*`) passes
 
 ## Coverage
 

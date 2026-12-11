@@ -303,8 +303,8 @@ CASES = {
     "status-stale": [("design/STATUS.md", "# repo design status", "# repo design status\n\nstale")],
     "id-unknown-prefix": [("manual/start.md", "# Start", "# Start\nSee ZZ-D9.")],
     "project-id-unresolved": OTHER_PROJECT + [("manual/start.md", "# Start", "# Start\nSee other-PX-D77.")],
-    "project-id-misplaced": [("dq-design.toml", None, "schema = 1\n[projects.healthly]\n"),
-                             (IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2`, `healthly-PX-D88`")],
+    "project-id-misplaced": [("dq-design.toml", None, "schema = 1\n[projects.acme]\n"),
+                             (IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2`, `acme-PX-D88`")],
     "local-config-tracked": [("dq-design.toml", None, "schema = 1\n"), ("dq-design.local.toml", None, "schema = 1\n"),
                              ("$git", "add", "dq-design.local.toml")],
     "layer-direction": [(KX_DES, "*Depends on:* nothing.", "*Depends on:* `PX`.")],
@@ -1999,41 +1999,41 @@ class ProjectsConfigTests(unittest.TestCase):
 
     # ---- MI-D20: the form <project>-<id>
 
-    HEALTHLY = ("dq-design.toml", None, "schema = 1\n[projects.healthly]\n")
+    HEALTHLY = ("dq-design.toml", None, "schema = 1\n[projects.acme]\n")
 
     def test_mi_d20_a_listed_projects_id_is_not_one_of_this_projects(self):
-        cited = [(DES, BOTH, BOTH + " (see healthly-PX-D99 and healthly-P-C77).")]
+        cited = [(DES, BOTH, BOTH + " (see acme-PX-D99 and acme-P-C77).")]
         rc, kinds, messages, _, err = run(self.copy(cited))  # not listed: read as PX-D99, which does not exist
         self.assertIn("dangling-ref", kinds, messages)
         rc, kinds, messages, _, err = run(self.copy([self.HEALTHLY] + cited), "--strict")
         self.assertFalse({"dangling-ref", "project-id-misplaced"} & kinds, messages)
 
     def test_mi_d20_the_grammar_reads_the_form_and_leaves_it_out_of_the_projects_ids(self):
-        g = Grammar(config.load_text("schema = 1\n[projects.healthly]\n[projects.acme]\n", "t"), None)
-        text = "healthly-PS-D21 and PX-D3, acme-P-C3, P-C4, healthly-PS-D1 to healthly-PS-D3"
+        g = Grammar(config.load_text("schema = 1\n[projects.acme]\n[projects.other]\n", "t"), None)
+        text = "acme-PS-D21 and PX-D3, other-P-C3, P-C4, acme-PS-D1 to acme-PS-D3"
         self.assertEqual(g.expand(text), ["PX-D3"])
         self.assertEqual(g.change_re.findall(text), ["P-C4"])
         self.assertEqual(g.id_link_re.findall(text), ["PX-D3", "P-C4"])
-        self.assertEqual(g.foreign_refs(text), [("healthly", "PS-D21"), ("acme", "P-C3"), ("healthly", "PS-D1"),
-                                                ("healthly", "PS-D3")])
+        self.assertEqual(g.foreign_refs(text), [("acme", "PS-D21"), ("other", "P-C3"), ("acme", "PS-D1"),
+                                                ("acme", "PS-D3")])
         self.assertEqual(Grammar(config.default_config(), None).foreign_refs(text), [])  # no project listed
 
     def test_mi_d20_the_form_is_reported_where_an_id_of_this_project_must_stand(self):
-        for edit in [(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2`, `healthly-PX-D88`"),
-                     (IMPL, "- *Depends on items:* `PX-I1`", "- *Depends on items:* `PX-I1`, `healthly-PX-I5`"),
+        for edit in [(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2`, `acme-PX-D88`"),
+                     (IMPL, "- *Depends on items:* `PX-I1`", "- *Depends on items:* `PX-I1`, `acme-PX-I5`"),
                      (IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc",
-                      "Summary: PX-I2 Status: blocked Blocked By: healthly-PX-I66 Desc"),
-                     (C1, "- *Spawned:* `PX-D3`", "- *Spawned:* `PX-D3`, `healthly-PX-D9`"),
-                     (DES, "(settled by PX-D2)", "(settled by healthly-PX-D2)")]:
+                      "Summary: PX-I2 Status: blocked Blocked By: acme-PX-I66 Desc"),
+                     (C1, "- *Spawned:* `PX-D3`", "- *Spawned:* `PX-D3`, `acme-PX-D9`"),
+                     (DES, "(settled by PX-D2)", "(settled by acme-PX-D2)")]:
             rc, kinds, messages, _, err = run(self.copy([self.HEALTHLY, edit]))
             self.assertIn("project-id-misplaced", kinds, "%s: %s" % (edit[2], messages))
-            self.assertTrue(any("healthly-" in m for m in messages if m.startswith("project-id-misplaced")), messages)
+            self.assertTrue(any("acme-" in m for m in messages if m.startswith("project-id-misplaced")), messages)
             # and the form never becomes an unknown id of this project
             self.assertFalse({"covers-unknown", "depends-unknown", "blocked-by-unknown", "change-question-ref"} & kinds,
                              messages)
 
     def test_mi_d20_the_form_in_a_wrapped_value_is_reported_on_its_own_line(self):
-        wrapped = (IMPL, "- *Depends on items:* `PX-I1`", "- *Depends on items:* `PX-I1`,\n  `healthly-PX-I5`")
+        wrapped = (IMPL, "- *Depends on items:* `PX-I1`", "- *Depends on items:* `PX-I1`,\n  `acme-PX-I5`")
         rc, kinds, messages, _, err = run(self.copy([self.HEALTHLY, wrapped]))
         self.assertIn("project-id-misplaced", kinds, messages)
 
@@ -2092,6 +2092,31 @@ class ProjectsConfigTests(unittest.TestCase):
                                           ("dq-design.toml", "[projects.other]", "[checks]\nprojects = false\n[projects.other]")])
         rc, kinds, messages, _, err = run(root)
         self.assertFalse({"project-id-unresolved", "id-unknown-prefix"} & kinds, messages)
+
+
+    # ---- CS-D10: the source scan reads the form too
+
+    def test_cs_d10_the_form_in_a_comment_of_every_language_is_read_and_checked(self):
+        for lang, ext, mark in (("rust", "rs", "//"), ("python", "py", "#"), ("java", "java", "//"), ("wit", "wit", "//")):
+            toml = 'schema = 1\n[source]\nlanguages = ["%s"]\n[projects.other]\npath = "other"\n' % lang
+            sources = [("core/src/x." + ext, None, "%s other-PX-D1 is there, other-PX-D77 is not, ZZ-D9 is bare, PX-D1\n" % mark)]
+            root = self.copy(OTHER_PROJECT[1:] + [("dq-design.toml", None, toml)] + sources)
+            rc, kinds, messages, _, err = run(root, "--strict")
+            where = "core/src/x." + ext
+            self.assertTrue(any(m.startswith("project-id-unresolved: %s:1: other-PX-D77 " % where) for m in messages),
+                            "%s: %s" % (lang, messages))
+            self.assertTrue(any(m.startswith("id-unknown-prefix: %s:1: ZZ-D9 " % where) for m in messages),
+                            "%s: %s" % (lang, messages))
+            self.assertFalse(any("other-PX-D1 " in m for m in messages), "%s: %s" % (lang, messages))  # exists there
+            # the form is never one of this project's ids, so PX-D77 is not an unknown reference of ours
+            self.assertNotIn("source-unknown-ref", kinds, "%s: %s" % (lang, messages))
+
+    def test_cs_d10_the_projects_own_ids_in_the_source_are_unchanged(self):
+        rc, kinds, messages, _, err = run(self.copy([("core/src/start.rs", "// PX-D1", "// PX-D1 and PX-D99")]), "--strict")
+        self.assertIn("source-unknown-ref", kinds, messages)
+        self.assertNotIn("id-unknown-prefix", kinds, messages)
+        rc, kinds, messages, _, err = run(self.copy(), "--strict")
+        self.assertEqual((rc, messages), (0, []), err)
 
     def test_mc_d8_a_tracked_local_file_is_a_finding_and_an_untracked_one_is_not(self):
         root = self.copy([("dq-design.toml", None, "schema = 1\n"), ("dq-design.local.toml", None, "schema = 1\n")])

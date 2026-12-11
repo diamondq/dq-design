@@ -74,8 +74,9 @@ covered or looked up in this project's tree, even when its prefix is also a subs
 id of this project must: `Spawned:`, `Blocked By`, `Covers:`, `Depends on items` and a `settled by` tag (a finding of
 the kind `project-id-misplaced`), because the tool cannot know when another project's item is finished.
 
-Two checks look at other projects' ids in the design docs (not the history folder) and the manual pages (`CX-D20`),
-both in the group `[checks] projects`, on by default:
+Two checks look at other projects' ids in the design docs (not the history folder), the manual pages and the source
+scan's files, comments and test names included (`CX-D20`, `CS-D10`), both in the group `[checks] projects`, on by
+default:
 
 - `project-id-unresolved`: the listed project has a `path` to a checkout that holds a design tree, and the cited id is
   not defined there, or is superseded there. A project with no `path`, a missing folder or a folder with no design tree

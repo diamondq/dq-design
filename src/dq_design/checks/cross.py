@@ -747,6 +747,8 @@ def run(model, grammar):
         if key in generated or key.startswith(skipped):
             continue
         check_lines(grammar, projects, prefixes, grammar.rel(path), read_text_lines(path, errors="replace"), adv)
+    for path, lines in src["files"]:  # CS-D10: the same two checks on the comments and test names of the source
+        check_lines(grammar, projects, prefixes, path, lines, adv)
     # MC-D8 (4): the local settings file is for one machine, so git must not track it.
     if cfg.local_file:
         rel = os.path.relpath(cfg.local_file, repo).replace("\\", "/")

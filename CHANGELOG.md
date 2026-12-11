@@ -15,6 +15,9 @@ minor version and is off by default; while the version is `0.x`, the minor versi
   `project-id-unresolved`, reports a `<project>-<id>` that is missing or superseded in the project's local checkout; it
   checks only a project with a `path` and prints nothing for one without. Both are in the new group `[checks]
   projects`. Findings of the new kinds cannot be in an existing baseline.
+- **The source scan reads other projects' ids** (`CS-D10`). `healthly-PS-D21` in a comment or test name of a scanned
+  file is checked like the form in the docs (`project-id-unresolved`), is never an unknown reference of this project
+  (`source-unknown-ref`), and a bare id with an unknown prefix in a source file is reported by `id-unknown-prefix`.
 - **The id form `<project>-<id>`** (`MI-D20`, `P-C14`). For a project listed in `[projects]`, `healthly-PS-D21` and
   `healthly-PS-D27` are read as another project's ids: they are not counted, covered or looked up in this project's tree,
   even when the prefix is also a subsystem here. New finding kind `project-id-misplaced` (on by default), reported when

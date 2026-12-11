@@ -42,10 +42,11 @@ def scan_source(grammar):
                     Java method under @Test, a Python def matching [source] python_tests);
       refs:         (path, line, id, text, offset) of every decision/question/research/item id written anywhere in them;
       decision_fns: (path, line, name, marker_tests, is_test) of every function named after a decision (`pc_d5_...`);
-      ignored:      (path, line, name, adapter) of every test skipped with no reason (#[ignore], @Disabled)."""
+      ignored:      (path, line, name, adapter) of every test skipped with no reason (#[ignore], @Disabled);
+      files:        (path, lines) of every source file read."""
     cfg, repo = grammar.cfg, grammar.repo
     languages.ADAPTERS["python"].test_patterns = tuple(cfg.python_tests)  # CS-D7
-    out = {"tests": set(), "refs": [], "decision_fns": [], "ignored": []}
+    out = {"tests": set(), "refs": [], "decision_fns": [], "ignored": [], "files": []}
     adapters = languages.by_extension(cfg.languages)
     for top in cfg.source_roots:
         for root, dirs, files in os.walk(os.path.join(repo, top)):
@@ -60,6 +61,7 @@ def scan_source(grammar):
                 except OSError:
                     continue
                 path = grammar.rel(full)
+                out["files"].append((path, lines))  # CS-D10: read again for other projects' ids
                 for n, line in enumerate(lines, 1):
                     for m in grammar.id_re.finditer(line):
                         out["refs"].append((path, n, "%s-%s%s" % m.groups(), line, m.start()))
