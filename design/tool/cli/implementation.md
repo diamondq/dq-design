@@ -522,6 +522,19 @@ Summary: TC-I35 Status: done Blocked By: Desc: Each leftover copy of the removed
 - *Depends on items:* `TC-I33`
 - *Evidence:* `src/dq_design/skill/__init__.py` (`find_leftover_skills`, `format_leftover_skill_warnings`), `src/dq_design/cli.py` (`_warn_leftover_skills`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d42_*`) passes (249 passed)
 
+### TC-I36 The working rules say the same about a design gap
+
+Summary: TC-I36 Status: done Blocked By: Desc: The working rules in the conventions manual record a design gap as a proposed decision or an open question, never both.
+
+- *Covers:* `TC-D35`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/references/conventions.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d35_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - rule 5 of the working rules in both copies of the manual agrees with `TC-D35`; `CHANGELOG.md` notes it; and unit tests pass
+- *Depends on items:* `TC-I30`
+- *Evidence:* `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d35_*`)
 
 ## Coverage
 
@@ -561,7 +574,7 @@ Summary: TC-I35 Status: done Blocked By: Desc: Each leftover copy of the removed
 | `TC-D32` | `TC-I25`, `TC-I27` | `tc_d32_*` |
 | `TC-D33` | `TC-I28` | `tc_d33_*` |
 | `TC-D34` | `TC-I29` | `tc_d34_*` |
-| `TC-D35` | `TC-I30` | `tc_d35_*` |
+| `TC-D35` | `TC-I30`, `TC-I36` | `tc_d35_*` |
 | `TC-D36` | `TC-I31` | `tc_d36_*` |
 | `TC-D37` | `TC-I31` | `tc_d36_*` |
 | `TC-D38` | `TC-I31` | `tc_d36_*` |
