@@ -16,8 +16,8 @@ The package, its licence, its releases, its CI, and how projects (healthly first
 - **TR-D4** *(approved 2026-12-06; settles TR-Q2)* Releases are distributed as tagged git dependencies
   (`dq-design @ git+https://github.com/diamondq/dq-design.git@vX.Y.Z`); a package index (PyPI) only if someone outside
   asks.
-- **TR-D5** *(approved 2026-12-06)* Semantic versions. A new check is a minor version and is off by default. Every
-  release lists in `CHANGELOG.md` each finding kind that was added, removed or renamed and each message whose subjects
+- **TR-D5** *(approved 2026-12-06)* Semantic versions. A new check is a minor version, and its `CHANGELOG.md` entry
+  says when it is on by default. Every release lists in `CHANGELOG.md` each finding kind that was added, removed or renamed and each message whose subjects
   changed, since those change what a project's baseline holds.
 - **TR-D6** *(approved 2026-12-06)* CI runs the tests on Linux and Windows with Python 3.11 and 3.13. There is no CI
   job against a pinned healthly: dq-design has no requirement against healthly, and healthly checks a new release
