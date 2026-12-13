@@ -1,10 +1,11 @@
 # P-C41 A copy of CHANGELOG.md, linked from the overview
 
-Summary: P-C41 Status: accepted Scope: OV Desc: When the project has a CHANGELOG.md, render an HTML copy of it with the copies of the docs, and link to that copy from the HTML overview.
+Summary: P-C41 Status: done Scope: OV Desc: When the project has a CHANGELOG.md, render an HTML copy of it with the copies of the docs, and link to that copy from the HTML overview.
 
 - *Created:* 2026-12-13
 - *Spawned:* `OV-D40`, `OV-D41`, `OV-I29`
-- *Outcome:*
+- *Outcome:* done on 2026-12-13: `build` renders a root `CHANGELOG.md` as `CHANGELOG.md.html` with the copies, and the
+  HTML overview links to it under the title (`OV-I29`).
 
 Raised by the user on 2026-12-13. `build` renders an HTML copy of every Markdown file of the docs folder (`OV-D11`), under
 `target/`. A project's `CHANGELOG.md` sits outside the docs folder, so it has no copy and the overview page has no way to

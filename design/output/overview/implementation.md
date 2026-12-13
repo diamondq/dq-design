@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-13)
+*Status:* done  (as of 2026-12-13)
 
 ## Reading list
 
@@ -449,7 +449,7 @@ Summary: OV-I28 Status: done Blocked By: Desc: Show each goal's progress, next i
 
 ### OV-I29 A copy of CHANGELOG.md, linked from the overview
 
-Summary: OV-I29 Status: todo Blocked By: Desc: Render the root CHANGELOG.md with the copies of the docs and link to it from the HTML overview.
+Summary: OV-I29 Status: done Blocked By: Desc: Render the root CHANGELOG.md with the copies of the docs and link to it from the HTML overview.
 
 - *Covers:* `OV-D40`, `OV-D41`
 - *Deliverables:*
@@ -462,7 +462,8 @@ Summary: OV-I29 Status: todo Blocked By: Desc: Render the root CHANGELOG.md with
   - without the file there is no copy and no link, and removing the file removes the copy
   - `CHANGELOG.md` notes the change to the HTML output (`TR-D5`), and unit tests pass
 - *Depends on items:* `OV-I7`, `OV-I15`, `OV-I16`
-- *Evidence:*
+- *Evidence:* `src/dq_design/output/copies.py` (`has_changelog`, `write_copies`), `src/dq_design/output/html.py` (`render_html`),
+  `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_ov_d40_changelog_copy`, `test_ov_d41_changelog_link`)
 
 
 ## Coverage

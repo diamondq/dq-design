@@ -13,8 +13,8 @@
 # limitations under the License.
 """HTML copies of the design docs, for the overview page to link to (OV-D11, OV-D12, OV-D22).
 
-Every Markdown file of the docs folder is rendered to HTML with markdown-it-py (TR-D13): CommonMark with tables, raw
-HTML shown as text (the docs write placeholders such as `<id>`). The copies go into a folder next to the page, each at
+Every Markdown file of the docs folder, and a CHANGELOG.md at the repository root (OV-D40), is rendered to HTML with
+markdown-it-py (TR-D13): CommonMark with tables, raw HTML shown as text (the docs write placeholders such as `<id>`). The copies go into a folder next to the page, each at
 its path in the repository with `.html` added. Each id gets an anchor on the element that defines it: the list item of a
 decision, question or research topic (`- **XX-Dn** ...`) and the heading of an implementation item (`### XX-In ...`);
 every other heading gets a GitHub-style slug. A link to another Markdown file of the docs folder opens that file's copy;
@@ -53,6 +53,13 @@ a{color:#0969da;text-decoration:none}a:hover{text-decoration:underline}
 
 _MD = None
 
+CHANGELOG = "CHANGELOG.md"  # OV-D40: the one file outside the docs folder that gets a copy, at the repository root
+
+
+def has_changelog(repo):
+    """Whether the repository root holds a CHANGELOG.md, spelled so, on any file system (OV-D40)."""
+    return CHANGELOG in os.listdir(repo) and os.path.isfile(os.path.join(repo, CHANGELOG))
+
 
 def renderer():
     global _MD
@@ -72,17 +79,19 @@ def slug(text, used):
     return name
 
 
-def _href(href, path, docs, back):
+def _href(href, path, docs, back, sources=None):
     """A relative link of the file `path` (repository-relative), made to work from its copy: a link to a Markdown file
-    of the docs folder opens that file's copy, any other relative link the original file. `back` is the way from the
-    copy's folder to the folder of the original."""
+    of the docs folder, or to the changelog when it has a copy (OV-D40; it is then in `sources`), opens that file's
+    copy, any other relative link the original file. `back` is the way from the copy's folder to the folder of the
+    original."""
     parts = urllib.parse.urlsplit(href)
     if parts.scheme or parts.netloc or not parts.path or href.startswith("/"):
         return href
     frag = "#" + parts.fragment if parts.fragment else ""
     target = posixpath.normpath(posixpath.join(posixpath.dirname(path), urllib.parse.unquote(parts.path)))
     in_docs = docs in ("", ".") or target.startswith(docs.rstrip("/") + "/")
-    if target.endswith(".md") and in_docs and not target.startswith("../"):
+    copied = in_docs or (target == CHANGELOG and target in (sources or ()))
+    if target.endswith(".md") and copied and not target.startswith("../"):
         return urllib.parse.quote(posixpath.relpath(target, posixpath.dirname(path) or ".")) + ".html" + frag
     return urllib.parse.quote(posixpath.join(back, parts.path)) + frag
 
@@ -116,7 +125,7 @@ def _split_paths(content, path, docs, back, sources):
             t.content = content[pos:m.start()]
             out.append(t)
         a = Token("link_open", "a", 1)
-        a.attrSet("href", _href(rel, path, docs, back))
+        a.attrSet("href", _href(rel, path, docs, back, sources))
         lbl = Token("text", "", 0)
         lbl.content = rel
         out.extend([a, lbl, Token("link_close", "a", -1)])
@@ -193,17 +202,19 @@ def render(text, path, docs, back, def_re, item_head_re, defined=None, id_link_r
     """The body of one copy: `text` (the Markdown of `path`) as HTML, with the anchors and links described above.
     `def_re` matches the start of a definition's list item (`**XX-Dn**`), `item_head_re` an item's heading. When
     `defined` and `id_link_re` are given, every defined id in prose and inline code becomes a link to its definition
-    (OV-D22). `sources`, when given, is the set of Markdown files of the docs folder (relative to the repository): a
-    relative path of one of them in prose or inline code becomes a link to its copy (OV-D23)."""
+    (OV-D22). `sources`, when given, is the set of Markdown files that have a copy (relative to the repository): a
+    relative path of one of them in prose or inline code becomes a link to its copy (OV-D23). The changelog defines
+    nothing, so every id in it links (OV-D40)."""
     md = renderer()
     tokens = md.parse(text)
     used = set()
     skip_def = {}  # index of an inline token -> the id it defines, which must not link to itself
+    defines = path != CHANGELOG
     for i, t in enumerate(tokens):
         name = None
         if t.type == "heading_open":
             content = tokens[i + 1].content
-            m = item_head_re.match(content)
+            m = item_head_re.match(content) if defines else None
             if m:
                 skip_def[i + 1] = m.group(1)
                 name = m.group(1) if m.group(1) not in used else slug(content, used)
@@ -218,7 +229,7 @@ def render(text, path, docs, back, def_re, item_head_re, defined=None, id_link_r
             while j < len(tokens) and tokens[j].type == "paragraph_open":
                 j += 1
             if j < len(tokens) and tokens[j].type == "inline":
-                m = def_re.match(tokens[j].content)
+                m = def_re.match(tokens[j].content) if defines else None
                 if m:
                     skip_def[j] = m.group(1)
                     if m.group(1) not in used:
@@ -233,7 +244,7 @@ def render(text, path, docs, back, def_re, item_head_re, defined=None, id_link_r
             for c in t.children:
                 if c.type == "link_open":
                     if c.attrGet("href"):
-                        c.attrSet("href", _href(c.attrGet("href"), path, docs, back))
+                        c.attrSet("href", _href(c.attrGet("href"), path, docs, back, sources))
                     link_depth += 1
                     new_children.append(c)
                 elif c.type == "link_close":
@@ -274,8 +285,8 @@ def stamp_base(docs, folder, def_re, item_head_re, id_link_re=None, change_id_re
 
 
 def write_copies(repo, docs, folder, def_re, item_head_re, defined=None, id_link_re=None, change_id_re=None):
-    """Brings the copies folder up to date with every Markdown file under the docs folder (`docs`, relative to `repo`):
-    writes the copies that are missing or stale, removes those whose source is gone. Returns (written, kept, removed)."""
+    """Brings the copies folder up to date with every Markdown file under the docs folder (`docs`, relative to `repo`)
+    and the changelog at the root of `repo` (OV-D40): writes the copies that are missing or stale, removes those whose source is gone. Returns (written, kept, removed)."""
     base = stamp_base(docs, folder, def_re, item_head_re, id_link_re, change_id_re)
     want = {}
     for dirpath, dirnames, filenames in os.walk(os.path.join(repo, *docs.split("/"))):
@@ -286,6 +297,9 @@ def write_copies(repo, docs, folder, def_re, item_head_re, defined=None, id_link
                 rel = os.path.relpath(src, repo).replace("\\", "/")
                 target = os.path.join(folder, *rel.split("/")) + ".html"
                 want[os.path.normcase(target)] = (rel, src, target)
+    if has_changelog(repo):
+        target = os.path.join(folder, CHANGELOG) + ".html"
+        want[os.path.normcase(target)] = (CHANGELOG, os.path.join(repo, CHANGELOG), target)
     sources = {rel for rel, _, _ in want.values()}
     written = kept = removed = 0
     for rel, src, target in sorted(want.values()):
@@ -299,7 +313,7 @@ def write_copies(repo, docs, folder, def_re, item_head_re, defined=None, id_link
             # definition refreshes the copies that need it.
             for ident in sorted(set(id_link_re.findall(text))):
                 h.update(("\0%s=%s" % (ident, defined.get(ident) or "")).encode("utf-8"))
-        # OV-D12, OV-D23: a path named here that becomes, or stops being, a file of the docs folder changes the copy.
+        # OV-D12, OV-D23: a path named here that gets, or loses, a copy changes the copy.
         for ref in sorted({m.group(1) for m in _PATH_RE.finditer(text)}):
             found = posixpath.normpath(posixpath.join(posixpath.dirname(rel), ref)) in sources
             h.update(("\0path %s=%d" % (ref, found)).encode("utf-8"))

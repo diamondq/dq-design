@@ -393,7 +393,10 @@ def render_html(model, out_path, stale_days, grammar):
     h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8>"
          "<title>%s design overview</title>" % html.escape(grammar.name),
          "<style>%s</style><body>" % CSS,
-         "<h1>%s design overview</h1>" % html.escape(grammar.name),
+         "<h1>%s design overview</h1>" % html.escape(grammar.name)]
+    if copies.has_changelog(grammar.repo):  # OV-D41: under the title, only when the copy of OV-D40 exists
+        h.append('<div class="sub">%s</div>' % link(copies.CHANGELOG, "Changelog", files))
+    h += [
          '<div class="sub">%d layers, %d subsystems. Generated from <code>%s/</code> by '
          "<code>%s</code> on %s.</div>"
          % (len(layers), sum(len(l["subsystems"]) for l in layers), html.escape(grammar.cfg.docs),

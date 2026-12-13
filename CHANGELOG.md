@@ -7,6 +7,11 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **A copy of the changelog** (`OV-D40`, `OV-D41`, `P-C41`). When the repository root holds a `CHANGELOG.md`, `build`
+  renders it with the copies of the docs, links the ids in it, opens that copy for links to it from the docs, and puts
+  a "Changelog" link under the title of the HTML overview. A project without the file sees no change. No finding kind
+  changes.
+
 - **One record for a design gap** (`TC-D35`). The skill guide, `conventions.md` and the Orca companion skill now say to
   record a gap found while implementing as a proposed decision or an open question, never both. No finding kind changes.
 

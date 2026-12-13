@@ -984,6 +984,62 @@ class Checks(unittest.TestCase):
         with open(copy, encoding="utf-8") as fh:
             self.assertNotIn("PX-R1-ports.md.html", fh.read())
 
+    def test_ov_d40_changelog_copy(self):
+        """OV-D40: a CHANGELOG.md at the root gets a copy with every defined id linked, a doc's link or path to it
+        opens the copy, and removing the file removes the copy."""
+        root = self.copy()
+        page = os.path.join(root, "..", "c.html")
+        log = os.path.join(root, "CHANGELOG.md")
+        copy = os.path.join(root, "..", "c.files", "CHANGELOG.md.html")
+        design_copy = os.path.join(root, "..", "c.files", *DES.split("/")) + ".html"
+        up = "../" * DES.count("/")
+        with open(os.path.join(root, DES), "a", encoding="utf-8", newline="\n") as fh:
+            fh.write("\nSee [the log](%sCHANGELOG.md#x) and `%sCHANGELOG.md`.\n" % (up, up))
+
+        def build():
+            r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", page, env=PKG_ENV)
+            self.assertRegex(r.stdout, r"\d+ written, \d+ unchanged, \d+ removed", r.stderr)
+            with open(design_copy, encoding="utf-8") as fh:
+                return fh.read()
+
+        self.assertNotIn('href="%sCHANGELOG.md.html' % up, build())
+        self.assertFalse(os.path.exists(copy))
+        with open(log, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("# Changelog\n\n- **PX-D1** is in [the design](%s).\n" % DES)
+        out = build()
+        self.assertIn('href="%sCHANGELOG.md.html#x"' % up, out)
+        self.assertIn('<code><a href="%sCHANGELOG.md.html">' % up, out)
+        with open(copy, encoding="utf-8") as fh:
+            body = fh.read()
+        self.assertIn('<a href="%s.html#PX-D1">PX-D1</a>' % DES, body)
+        self.assertIn('href="%s.html"' % DES, body)
+        self.assertNotIn('<li id="PX-D1"', body)
+        os.remove(log)
+        self.assertNotIn('href="%sCHANGELOG.md.html' % up, build())
+        self.assertFalse(os.path.exists(copy))
+
+    def test_ov_d41_changelog_link(self):
+        """OV-D41: the overview links to the changelog's copy under the title, only when there is one, and neither the
+        deferred pages nor STATUS.md do."""
+        root = self.copy()
+        page = os.path.join(root, "..", "c.html")
+        status = os.path.join(root, "..", "status.md")
+        link = '<a href="c.files/CHANGELOG.md.html" target="_blank" rel="noopener">Changelog</a>'
+
+        def build():
+            sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", page, "--markdown", status, env=PKG_ENV)
+            with open(page, encoding="utf-8") as fh:
+                return fh.read()
+
+        self.assertNotIn("CHANGELOG", build())
+        with open(os.path.join(root, "CHANGELOG.md"), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("# Changelog\n")
+        out = build()
+        self.assertIn('design overview</h1>\n<div class="sub">%s</div>' % link, out)
+        for other in (status, os.path.join(root, "..", "c-deferred-changes.html")):
+            with open(other, encoding="utf-8") as fh:
+                self.assertNotIn("CHANGELOG", fh.read())
+
     def test_copy_links_defined_ids(self):
         """OV-D22: rendered copies turn defined ids in prose and inline code into relative links to their definitions,
         skip own definitions, existing links and code blocks, and refresh copies when a referenced definition changes."""

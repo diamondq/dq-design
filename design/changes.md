@@ -14,19 +14,13 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C42](changes/2026/P-C42-link-another-projects-ids.md) | Link another project's ids through its checkout | OV | 2026-12-13 |  |  |
 
-### accepted (1)
-
-| Change | Title | Scope | Created | Source | Spawned |
-|---|---|---|---|---|---|
-| [P-C41](changes/2026/P-C41-changelog-in-the-html-copies.md) | A copy of CHANGELOG.md, linked from the overview | OV | 2026-12-13 |  | `OV-D40`, `OV-D41`, `OV-I29` |
-
 ### deferred (1)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (35)
+### done (36)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -65,6 +59,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C38](changes/2026/P-C38-init-remembers-its-answers-and-asks-only-what-is-new.md) | `init` remembers its answers in an existing project and asks only what is new | TC | 2026-12-10 |  | `TC-D32`, `TC-I27` |
 | [P-C39](changes/2026/P-C39-dropped-items-in-coverage-checks.md) | Handle dropped implementation items in the coverage checks | project | 2026-12-10 |  | `CX-D19`, `CX-I12` |
 | [P-C40](changes/2026/P-C40-goals.md) | Goals: named outcomes the design is working toward | project | 2026-12-13 |  | `MI-D21`, `MI-D22`, `MI-D23`, `MI-D24`, `MI-D25`, `CX-D22`, `OV-D39`, `MI-I11`, `CX-I15`, `OV-I28`, `MI-D27`, `MI-I12` |
+| [P-C41](changes/2026/P-C41-changelog-in-the-html-copies.md) | A copy of CHANGELOG.md, linked from the overview | OV | 2026-12-13 |  | `OV-D40`, `OV-D41`, `OV-I29` |
 
 ### rejected (2)
 
