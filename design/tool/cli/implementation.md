@@ -2,11 +2,11 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-13)
+*Status:* in progress  (as of 2026-12-13)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D38`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D45`.
 
 ## Seams
 
@@ -459,6 +459,66 @@ Summary: TC-I31 Status: done Blocked By: Desc: `dq-design skill --implement` ser
 - *Depends on items:* `TC-I4`, `TC-I13`, `TC-I19`, `TC-I30`
 - *Evidence:* `src/dq_design/skill/implement.md`, `src/dq_design/skill/__init__.py` (`render_implement`), `src/dq_design/cli.py` (`--implement`), `src/dq_design/skill/guide.md`, `src/dq_design/skill/SKILL.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d36_skill_implement_serves_the_workflow`) passes (236 passed)
 
+### TC-I32 Serve the worktree variant of the implement workflow
+
+Summary: TC-I32 Status: todo Blocked By: Desc: `dq-design skill --implement --worktrees` serves the worktree variant of the implement workflow, with the Orca instructions under Orca.
+
+- *Covers:* `TC-D39`, `TC-D43`, `TC-D44`, `TC-D45`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py`, `src/dq_design/skill/__init__.py`, the workflow text under `src/dq_design/skill/`
+  - Unit tests: `tests/test_checks.py` (`tc_d39_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - `skill --implement --worktrees` prints the run with every step of `dq-design-orca` that `TC-D39` keeps and no rule
+    that contradicts `TC-D37` or `TC-D38`, with the Orca instructions only under Orca, the tests do not depend on where
+    they run, `CHANGELOG.md` notes it, and unit tests pass
+- *Depends on items:* `TC-I31`
+
+### TC-I33 Remove the dq-design-orca skill
+
+Summary: TC-I33 Status: blocked Blocked By: TC-I32 Desc: The companion skill and the companion-skill code are gone.
+
+- *Covers:* `TC-D40`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/`, the repository's copies of the skill, `README.md`, `RELEASE-INSTRUCTIONS.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d40_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - no package data, repository copy or current document installs or names `dq-design-orca` as a skill to use,
+    `install-stub` installs only `dq-design`, `CHANGELOG.md` notes the removal and that an installed copy has to be
+    deleted, and unit tests pass
+  - `TC-D12` is tagged `superseded by TC-D40`, and what cites it is updated
+- *Depends on items:* `TC-I32`
+
+### TC-I34 Point the stub at the worktree variant
+
+Summary: TC-I34 Status: blocked Blocked By: TC-I32 Desc: The `dq-design` stub always leads a request for worktrees to the worktree variant.
+
+- *Covers:* `TC-D41`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/SKILL.md` and the repository's copies of the stub
+  - Unit tests: `tests/test_checks.py` (`tc_d41_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - an installed stub names the variant in its description and body, is the same under Orca and outside it,
+    `CHANGELOG.md` notes it, and unit tests pass
+- *Depends on items:* `TC-I32`
+
+### TC-I35 Report a leftover dq-design-orca skill
+
+Summary: TC-I35 Status: blocked Blocked By: TC-I33 Desc: Each leftover copy of the removed skill is reported, and an AI is told to delete it with the user's approval.
+
+- *Covers:* `TC-D42`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py`, `src/dq_design/skill/__init__.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d42_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - every case of `TC-D42` has a test, including a same-named skill without the version marker, which is not reported,
+    `CHANGELOG.md` notes the report, and unit tests pass
+- *Depends on items:* `TC-I33`
+
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -501,3 +561,10 @@ Summary: TC-I31 Status: done Blocked By: Desc: `dq-design skill --implement` ser
 | `TC-D36` | `TC-I31` | `tc_d36_*` |
 | `TC-D37` | `TC-I31` | `tc_d36_*` |
 | `TC-D38` | `TC-I31` | `tc_d36_*` |
+| `TC-D39` | `TC-I32` | `tc_d39_*` |
+| `TC-D40` | `TC-I33` | `tc_d40_*` |
+| `TC-D41` | `TC-I34` | `tc_d41_*` |
+| `TC-D42` | `TC-I35` | `tc_d42_*` |
+| `TC-D43` | `TC-I32` | `tc_d43_*` |
+| `TC-D44` | `TC-I32` | `tc_d44_*` |
+| `TC-D45` | `TC-I32` | `tc_d45_*` |

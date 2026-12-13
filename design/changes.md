@@ -14,6 +14,12 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C42](changes/2026/P-C42-link-another-projects-ids.md) | Link another project's ids through its checkout | OV | 2026-12-13 |  |  |
 
+### accepted (1)
+
+| Change | Title | Scope | Created | Source | Spawned |
+|---|---|---|---|---|---|
+| [P-C45](changes/2026/P-C45-fold-the-orca-skill-into-implement.md) | Replace the dq-design-orca skill with `skill --implement --worktrees` | TC | 2026-12-13 |  | `TC-D39`, `TC-D40`, `TC-D41`, `TC-D42`, `TC-D43`, `TC-D44`, `TC-D45`, `TC-I32`, `TC-I33`, `TC-I34`, `TC-I35` |
+
 ### deferred (1)
 
 | Change | Title | Scope | Created | Source | Spawned |

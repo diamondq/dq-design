@@ -379,6 +379,36 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   saying what was seen, where and during which item, and carries on without fixing it. The file is committed with the
   item, it is not added to the target's `Spawned:`, and the parent lists these changes at the end. (4) A subagent may do
   a research topic the target needs; the parent then stops for the user to act on the result.
+- **TC-D39** *(approved 2026-12-13; extends TC-D36 and TC-D37)* `dq-design skill --implement --worktrees` serves the
+  variant of the implement run that uses git worktrees. Settling the design, asking about commits, handling gaps and
+  ending the run are as in `TC-D37` and `TC-D38`, and those rules win where the `dq-design-orca` skill differed. The
+  variant replaces only how an item is given out and brought back: a child worktree for it, in parallel where the items
+  do not depend on each other, relaying a child's questions to the user, merging, regenerating and checking, and cleanup,
+  which waits for the user's review. Orca is a detail of how this is done, not the variant itself: the served text has
+  the Orca instructions when the `ORCA_*` environment variables are present and not otherwise. It replaces the last
+  sentence of `TC-D36`.
+- **TC-D40** *(approved 2026-12-13; settles P-C45 question 2)* The `dq-design-orca` companion skill is removed, and with
+  it the code that bundles, installs and syncs companion skills. `dq-design` is the only skill the tool installs.
+  It replaces `TC-D12`.
+- **TC-D41** *(approved 2026-12-13; extends TC-D17 and TC-D39; settles P-C45 question 3)* The `dq-design` stub,
+  its description included, always says to run `skill --implement --worktrees` for implementing with worktrees. It is
+  the same wherever it is installed: `install-stub` does not look for Orca, which is decided when the text is served
+  (`TC-D39`).
+- **TC-D42** *(approved 2026-12-13; extends TC-D13 and TC-D40; settles P-C45 question 1)* A leftover `dq-design-orca`
+  skill is reported, and the tool deletes nothing. (1) One line on stderr on every `build`, `check`, `ready` and `skill`
+  run, for each copy in the repository's `.agents/skills/`, `.claude/skills/` or `skills/` that carries the dq-design
+  version marker. It is not a finding, does not change the exit status and stops once the folder is deleted. The user's
+  home folder is not looked at. (2) When an AI agent is the caller (`TC-D21`), the report also tells it to delete the
+  folder after asking the user and getting approval, with or without `--ai`. `skill install-stub` does not give this
+  instruction.
+- **TC-D43** *(approved 2026-12-13)* Extends `TC-D39`: the worktree variant also takes implementation items as its target, one or
+  several, or the ready items when none are named, as `dq-design-orca` does. `TC-D37` gives a run only a change or a
+  goal, so without this, removing the skill would lose that use.
+- **TC-D44** *(approved 2026-12-13)* Extends `TC-D39`: how the commit question of `TC-D37` (2) applies with worktrees. A child always
+  commits on its own branch, which is how its work is brought back. The user's answer governs the parent's branch: with
+  permission the parent merges and commits; without it, it brings each branch in with `git merge --squash`, leaves the
+  work staged and proposes one commit message at the end.
+- **TC-D45** *(approved 2026-12-13)* Extends `TC-D39`: without Orca, the parent makes each child worktree with `git worktree add` and gives it to a subagent that works in that folder. An agent without subagents does the items in the worktrees itself, one at a time.
 
 ## Research
 
