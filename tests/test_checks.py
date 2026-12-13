@@ -3793,6 +3793,28 @@ class SkillTests(unittest.TestCase):
         self.assertIn("PYTHONPATH=src python -m dq_design", installed)
         self.assertIn("DQ_DESIGN ready --ai", installed)
 
+    def test_tc_d41_the_stub_names_the_worktree_variant(self):
+        variant = "skill --implement --worktrees"
+        for rel in (("src", "dq_design", "skill"), ("skills", "dq-design"), (".agents", "skills", "dq-design"),
+                    (".claude", "skills", "dq-design")):
+            with open(os.path.join(self.ROOT, *rel, "SKILL.md"), encoding="utf-8") as fh:
+                _, frontmatter, body = fh.read().split("---", 2)
+            self.assertIn(variant, " ".join(frontmatter.split()), rel)
+            self.assertIn("implement with git worktrees", " ".join(frontmatter.split()), rel)
+            self.assertIn("DQ_DESIGN " + variant, body, rel)
+
+    def test_tc_d41_the_installed_stub_is_the_same_with_and_without_orca(self):
+        stubs = []
+        for orca in (False, True):
+            tmp = tempfile.mkdtemp(prefix="dq-tc-d41-")
+            self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+            r = self._skill_in(orca, "install-stub", "--root", tmp, "--target", os.path.join(tmp, "x"))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            with open(os.path.join(tmp, "x", "dq-design", "SKILL.md"), "rb") as fh:
+                stubs.append(fh.read())
+        self.assertEqual(stubs[0], stubs[1])
+        self.assertIn(b"DQ_DESIGN skill --implement --worktrees", stubs[0])
+
     def test_tc_d40_dq_design_is_the_only_skill_installed(self):
         tmp = tempfile.mkdtemp(prefix="dq-tc-d40-")
         self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)

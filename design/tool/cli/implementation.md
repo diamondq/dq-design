@@ -494,7 +494,7 @@ Summary: TC-I33 Status: done Blocked By: Desc: The companion skill and the compa
 
 ### TC-I34 Point the stub at the worktree variant
 
-Summary: TC-I34 Status: todo Blocked By: Desc: The `dq-design` stub always leads a request for worktrees to the worktree variant.
+Summary: TC-I34 Status: done Blocked By: Desc: The `dq-design` stub always leads a request for worktrees to the worktree variant.
 
 - *Covers:* `TC-D41`
 - *Deliverables:*
@@ -505,6 +505,7 @@ Summary: TC-I34 Status: todo Blocked By: Desc: The `dq-design` stub always leads
   - an installed stub names the variant in its description and body, is the same under Orca and outside it,
     `CHANGELOG.md` notes it, and unit tests pass
 - *Depends on items:* `TC-I32`
+- *Evidence:* `src/dq_design/skill/SKILL.md`, `skills/dq-design/SKILL.md`, `.agents/skills/dq-design/SKILL.md`, `.claude/skills/dq-design/SKILL.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d41_*`) passes (245 passed)
 
 ### TC-I35 Report a leftover dq-design-orca skill
 

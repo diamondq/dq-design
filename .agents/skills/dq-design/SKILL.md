@@ -10,7 +10,8 @@ description: >-
   implementing a tracked item, running `dq-design` checks, or migrating an existing
   repository to `dq-design`. Also use whenever a change, goal, decision, question,
   research or implementation id is mentioned (such as `P-C28` or `OV-D27`), and when
-  asked to implement, accept or work on one.
+  asked to implement, accept or work on one. To implement with git worktrees, run
+  `dq-design skill --implement --worktrees` and follow it.
 ---
 
 <!-- dq-design-stub-version: 0.3.6 -->
@@ -45,6 +46,12 @@ When asked to implement a change or a goal, also run this and follow it:
 
 ```text
 DQ_DESIGN skill --implement
+```
+
+When asked to implement with worktrees (a change, a goal or implementation items), run this instead and follow it:
+
+```text
+DQ_DESIGN skill --implement --worktrees
 ```
 
 Load a bundled reference on demand:
