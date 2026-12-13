@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D39`, `MI-D7`, `MI-D21` to `MI-D25`, `TR-D13`.
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D41`, `MI-D7`, `MI-D21` to `MI-D25`, `TR-D13`.
 
 ## Seams
 
@@ -444,6 +444,23 @@ Summary: OV-I28 Status: blocked Blocked By: MI-I11 Desc: Show each goal's progre
 - *Depends on items:* `MI-I11`
 - *Evidence:*
 
+### OV-I29 A copy of CHANGELOG.md, linked from the overview
+
+Summary: OV-I29 Status: todo Blocked By: Desc: Render the root CHANGELOG.md with the copies of the docs and link to it from the HTML overview.
+
+- *Covers:* `OV-D40`, `OV-D41`
+- *Deliverables:*
+  - Code: `src/dq_design/output/copies.py`, `src/dq_design/output/html.py`
+  - Unit tests: `tests/test_checks.py` (`ov_d40_*`, `ov_d41_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - with a root `CHANGELOG.md`, `build` writes `CHANGELOG.md.html` with its ids linked, a design doc's link to it opens
+    the copy, and the HTML overview links to it under the title
+  - without the file there is no copy and no link, and removing the file removes the copy
+  - `CHANGELOG.md` notes the change to the HTML output (`TR-D5`), and unit tests pass
+- *Depends on items:* `OV-I7`, `OV-I15`, `OV-I16`
+- *Evidence:*
+
 
 ## Coverage
 
@@ -484,3 +501,5 @@ Summary: OV-I28 Status: blocked Blocked By: MI-I11 Desc: Show each goal's progre
 | `OV-D37` | `OV-I26` | `ov_d37_*` |
 | `OV-D38` | `OV-I27` | `test_ov_d38_accepted_changes_are_yellow_like_open_ones` |
 | `OV-D39` | `OV-I28` | `ov_d39_*` |
+| `OV-D40` | `OV-I29` | `ov_d40_*` |
+| `OV-D41` | `OV-I29` | `ov_d41_*` |

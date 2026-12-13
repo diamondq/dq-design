@@ -13,11 +13,12 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 
-### accepted (1)
+### accepted (2)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C40](changes/2026/P-C40-goals.md) | Goals: named outcomes the design is working toward | project | 2026-12-13 |  | `MI-D21`, `MI-D22`, `MI-D23`, `MI-D24`, `MI-D25`, `CX-D22`, `OV-D39`, `MI-I11`, `CX-I15`, `OV-I28` |
+| [P-C41](changes/2026/P-C41-changelog-in-the-html-copies.md) | A copy of CHANGELOG.md, linked from the overview | OV | 2026-12-13 |  | `OV-D40`, `OV-D41`, `OV-I29` |
 
 ### deferred (1)
 

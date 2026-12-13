@@ -225,6 +225,15 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   open questions and proposed decisions holding it up, and the goals with nothing left to finish; a goals section in
   `STATUS.md` and the HTML overview, and a goals index like `changes.md`. Showing the chain that pulled an id into a
   goal as a query of its own, and listing the open work no active goal needs, are left for later.
+- **OV-D40** *(approved 2026-12-13; settles P-C41 questions 1, 3 and 4)* Adds to `OV-D11`, `OV-D22` and `OV-D23`: when
+  the repository root holds a `CHANGELOG.md`, `build` renders it with the copies of the docs, as `CHANGELOG.md.html` in
+  the copies folder. Only that file counts; there is no setting for another name or place. It is a copy like any other:
+  every defined id in it links to its definition (`OV-D22`), it is rewritten only when stale (`OV-D12`) and removed when
+  the file is gone. A link or path in a design doc that names it opens the copy, as between docs (`OV-D11`, `OV-D23`).
+  A project without the file is unaffected.
+- **OV-D41** *(approved 2026-12-13; settles P-C41 question 2)* When the copy of `OV-D40` exists, the HTML overview has
+  a "Changelog" link to it at the top of the page, under the title, opening in a new tab (`OV-D8`). Without a
+  `CHANGELOG.md` there is no link. The deferred pages (`OV-D15`) and `STATUS.md` do not link to it.
 
 
 ## Questions
