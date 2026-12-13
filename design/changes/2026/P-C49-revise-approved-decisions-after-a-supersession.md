@@ -1,10 +1,11 @@
 # P-C49 Revise an approved decision when what it cites is superseded
 
-Summary: P-C49 Status: open Scope: project Desc: An approved decision that cites a superseded one can be revised with the user's approval, so every such decision gets reviewed.
+Summary: P-C49 Status: done Scope: project Desc: An approved decision that cites a superseded one can be revised with the user's approval, so every such decision gets reviewed.
 
 - *Created:* 2026-12-13
-- *Spawned:*
-- *Outcome:*
+- *Spawned:* `CX-D24`, `TC-D49`, `CX-I17`, `TC-I40`
+- *Outcome:* The approval guard accepts a revision of an approved decision that cited a superseded one, with
+  `notice[newly-revised]`, and the guide says what to review and that the user approves a revision.
 
 Seen while implementing `TC-I33`. Tagging `TC-D12` as superseded by `TC-D40` reports `cites-superseded` on the approved
 decisions `TC-D13` and `TC-D20`, and the approval guard does not let their text change. The finding is wanted: each

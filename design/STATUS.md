@@ -6,19 +6,19 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | · | 43 | 1 | 2 | 19 | · | 3 | 41 | · | · | 171 | · | · | 13 | 121 | · | · | · | · | 100% |
-| &nbsp;&nbsp;Project-scoped |  | 2 | · | 19 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| **P: All of dq-design** |  | 3 | · | 44 | 1 | 2 | 19 | · | 3 | 41 | · | · | 173 | · | · | 13 | 123 | · | · | · | · | 100% |
+| &nbsp;&nbsp;Project-scoped |  | 1 | · | 20 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 36 | · | · | 1 | 16 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 28 | · | · | 1 | 13 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 8 | · | · | · | 3 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 2 | · | · | 6 | · | 1 | 13 | · | · | 36 | · | · | 2 | 26 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 2 | · | · | 4 | · | · | 6 | · | · | 23 | · | · | · | 16 | · | · | · | · | 100% |
+| **C: Checks** |  | 1 | · | 2 | · | · | 6 | · | 1 | 13 | · | · | 37 | · | · | 2 | 27 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 2 | · | · | 4 | · | · | 6 | · | · | 24 | · | · | · | 17 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 7 | · | · | 8 | · | · | 2 | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | 1 | · | 6 | · | 2 | 2 | · | · | 4 | · | · | 37 | · | · | 5 | 30 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | 1 | · | 6 | · | 2 | 2 | · | · | 4 | · | · | 37 | · | · | 5 | 30 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 14 | · | · | 9 | · | · | 1 | · | · | 62 | · | · | 5 | 49 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 14 | · | · | 4 | · | · | 1 | · | · | 45 | · | · | 3 | 39 | · | · | · | · | 100% |
+| **T: Tool** |  | · | · | 14 | · | · | 9 | · | · | 1 | · | · | 63 | · | · | 5 | 50 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 14 | · | · | 4 | · | · | 1 | · | · | 46 | · | · | 3 | 40 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 17 | · | · | 2 | 10 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -28,7 +28,6 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C42 Link another project's ids through its checkout](changes/2026/P-C42-link-another-projects-ids.md) | open | OV |  | Turn a cited `&lt;project&gt;-&lt;id&gt;` into a hyperlink to its definition in the local checkout that the project's `[projects]` path names. |
-| [P-C49 Revise an approved decision when what it cites is superseded](changes/2026/P-C49-revise-approved-decisions-after-a-supersession.md) | open | project |  | An approved decision that cites a superseded one can be revised with the user's approval, so every such decision gets reviewed. |
 
 ## Blocked items
 
@@ -51,7 +50,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 1 | `MC` | nothing | 3 / 3 |
 | 2 | `MI` | `MC` | 13 / 13 |
 | 3 | `CR` | `MI` | 3 / 3 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 95 / 95 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 97 / 97 |
 | 5 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem

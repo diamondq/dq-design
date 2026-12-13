@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D23`, `MC-D3`, `MC-D7`, `MI-D20`, `MI-D6`, `MI-D7`,
+The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D24`, `MC-D3`, `MC-D7`, `MI-D20`, `MI-D6`, `MI-D7`,
 `MI-D9`, `MI-D10`, `MI-D15`, `MI-D16`, `MI-D19`, `MI-D21` to `MI-D25`, `MI-D28`, `MI-D29`.
 
 ## Seams
@@ -268,6 +268,20 @@ Summary: CX-I16 Status: done Blocked By: Desc: Report unfinished or excluded-but
   `is_ephemeral`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d23_*`) passes
 
 
+### CX-I17 Accept a revision of an approved decision
+
+Summary: CX-I17 Status: done Blocked By: Desc: The approval guard lets an approved decision that cited a superseded one be revised, and prints a notice.
+
+- *Covers:* `CX-D24`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/approval.py`, `src/dq_design/model/docs.py`
+  - Unit tests: `tests/test_checks.py` (`cx_d24_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - a revision passes with `notice[newly-revised]`; the edit stays `approved-text-changed` without a new valid revised date, with a changed approval date, without a superseded citation at `HEAD`, or when the only mention is in a sentence about replacement; `CHANGELOG.md` notes the notice and the message; and unit tests pass
+- *Depends on items:* `CX-I2`
+- *Evidence:* `src/dq_design/checks/approval.py` (`_is_revision`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d24_*`)
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -295,3 +309,4 @@ Summary: CX-I16 Status: done Blocked By: Desc: Report unfinished or excluded-but
 | `CX-D21` | `CX-I14` | `cx_d21_*` |
 | `CX-D22` | `CX-I15` | `cx_d22_*` |
 | `CX-D23` | `CX-I16` | `cx_d23_*` |
+| `CX-D24` | `CX-I17` | `cx_d24_*` |

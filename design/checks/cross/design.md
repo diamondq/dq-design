@@ -134,6 +134,11 @@ what each one means are in `docs/conventions.md`.
   the working tree and not yet `done` at git `HEAD`. So work written after a goal is closed cannot make it fail, and a
   clean checkout, CI included, reports neither for a committed `done` goal. It replaces the part of `CX-D22` that checks
   these on every run.
+- **CX-D24** *(approved 2026-12-13; extends CX-D3)* The approval guard accepts an edit of an approved decision's text,
+  as a revision, only when at git `HEAD` the decision cited a decision that is now superseded, in a way
+  `cites-superseded` reports (outside a sentence about replacement), and its tag keeps the approval date and gains a
+  `revised <date>` that is not in the future. `build` and `check` print `notice[newly-revised]` for it. A second
+  revision adds a second `revised <date>`.
 
 
 ## Questions

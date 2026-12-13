@@ -6,14 +6,13 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (4)
+### open (3)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C42](changes/2026/P-C42-link-another-projects-ids.md) | Link another project's ids through its checkout | OV | 2026-12-13 |  |  |
-| [P-C49](changes/2026/P-C49-revise-approved-decisions-after-a-supersession.md) | Revise an approved decision when what it cites is superseded | project | 2026-12-13 |  |  |
 
 ### deferred (1)
 
@@ -21,7 +20,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (43)
+### done (44)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -67,6 +66,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C46](changes/2026/P-C46-working-rules-still-say-add-a-question.md) | The manual's working rules still say to add a question for a design gap | TC | 2026-12-13 |  | `TC-D35`, `TC-I36` |
 | [P-C47](changes/2026/P-C47-guide-and-implement-workflow-overlap.md) | The guide and the implement workflow restate each other | TC | 2026-12-13 |  | `TC-D47`, `TC-I38` |
 | [P-C48](changes/2026/P-C48-parallel-worktrees-pick-the-same-id.md) | Parallel worktrees can give two records the same number | TC | 2026-12-13 |  | `TC-D48`, `TC-I39` |
+| [P-C49](changes/2026/P-C49-revise-approved-decisions-after-a-supersession.md) | Revise an approved decision when what it cites is superseded | project | 2026-12-13 |  | `CX-D24`, `TC-D49`, `CX-I17`, `TC-I40` |
 | [P-C50](changes/2026/P-C50-working-rules-name-an-old-command.md) | The manual's working rules name the old way to regenerate and check | TC | 2026-12-13 |  | `TC-D24`, `TC-I37` |
 
 ### rejected (2)

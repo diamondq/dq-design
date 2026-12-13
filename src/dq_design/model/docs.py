@@ -208,8 +208,8 @@ def check_references(all_ids, tags, warn):
 
 
 def parse_decisions(lines, grammar):
-    """{id: {word, detail, text}} of every decision bullet: the status word and detail of its tag, and its text (the
-    bullet and its indented continuation, whitespace collapsed, without the tag)."""
+    """{id: {word, detail, text, lines}} of every decision bullet: the status word and detail of its tag, its text (the
+    bullet and its indented continuation, whitespace collapsed, without the tag) and the lines as written."""
     out = {}
     for i, line in enumerate(lines):
         m = grammar.guard_item_re.match(line)
@@ -225,7 +225,7 @@ def parse_decisions(lines, grammar):
         text = " ".join(" ".join(block).split())
         t = grammar.guard_tag_re.match(text)
         out[m.group(1)] = {"word": grammar.decision_canon[t.group(1)] if t else None, "detail": t.group(2) if t else "",
-                           "text": text[t.end():] if t else text}
+                           "text": text[t.end():] if t else text, "lines": lines[i:j]}
     return out
 
 

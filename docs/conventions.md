@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, CX-I17 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -138,7 +138,12 @@ An approved decision does not change in place. The approval guard compares the w
 | `approved-date-invalid` | an approval date is not a date, or is in the future |
 | `approval-git-error` | `.git` is present, but `git` failed when checking against `HEAD` (includes git's `stderr`) |
 
-To change an approved decision, add a decision that supersedes it. A decision that newly becomes approved with a date is
+To change an approved decision, add a decision that supersedes it. The one edit that is allowed is a revision
+(`CX-D24`): a decision that at `HEAD` cited a superseded decision, outside a sentence about replacement (as
+`cites-superseded` reports it), may change its text when its tag keeps the approval date and gains
+`; revised YYYY-MM-DD`, not in the future. That is a `notice[newly-revised]`. The user approves a revision; it
+cites the new decision and says which one that supersedes. A decision whose own rule changes is superseded
+instead. A decision that newly becomes approved with a date is
 a `notice[newly-approved]`, so whoever commits sees every approval. Moved and renamed design files — including moving
 the whole `[project] docs` folder in the same commit — are compared against their `HEAD` copies by decision id, so a
 move alone makes no findings or `newly-approved` notices while edits, reopenings, and removals during the move are still

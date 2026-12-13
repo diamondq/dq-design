@@ -1246,6 +1246,42 @@ class Checks(unittest.TestCase):
         self.assertEqual(rc, 0, err)
         self.assertIn("notice[approved-text-changed]", err)
 
+    def test_cx_d24_an_approved_decision_citing_a_superseded_one_may_be_revised(self):
+        old = "- **PX-D2** *(approved 2026-12-01)* The service stops cleanly."
+        cites = old + " It undoes what PX-D1 does."
+        # Mentions PX-D1 only in sentences about replacement, one of them across the lines of the bullet.
+        history = old + " It replaced PX-D1."
+        supersede = (DES, "**PX-D1** *(approved 2026-12-01)* The service starts and says so.",
+                     "**PX-D1** *(superseded by PX-D4)* The service starts and says so.\n"
+                     "- **PX-D4** *(approved 2026-12-02)* The service starts quietly.")
+        revised = "- **PX-D2** *(approved 2026-12-01; revised %s)* The service stops cleanly. It undoes what PX-D4 " \
+                  "does (which supersedes PX-D1)."
+
+        def guard(at_head, *edits):
+            root = self.copy([(DES, old, at_head)])
+            git(root, "commit", "--allow-empty", "-am", "D2 as approved")
+            apply(root, [supersede] + [(DES, at_head, new) for new in edits])
+            _, kinds, _, _, err = run(root)
+            return "approved-text-changed" in kinds, "notice[newly-revised]: PX-D2" in err, err
+
+        refused, noticed, err = guard(cites, revised % "2026-12-02")
+        self.assertEqual((refused, noticed), (False, True), err)
+        second = cites.replace("approved 2026-12-01", "approved 2026-12-01; revised 2026-12-02")
+        refused, noticed, err = guard(second, revised % "2026-12-02; revised 2026-12-02")
+        self.assertEqual((refused, noticed), (False, True), err)
+
+        unchanged_tag = revised.replace("; revised %s", "")
+        for why, at_head, new in (
+                ("no revised date", cites, unchanged_tag),
+                ("a date in the future", cites, revised % "2999-01-01"),
+                ("not a date", cites, revised % "2026-13-45"),
+                ("the approval date changed", cites, (revised % "2026-12-02").replace("2026-12-01", "2026-11-01")),
+                ("no new revised date", second, revised % "2026-12-02"),
+                ("cites nothing superseded", old, revised % "2026-12-02"),
+                ("only mentions it as replaced", history, revised % "2026-12-02")):
+            refused, noticed, err = guard(at_head, new)
+            self.assertEqual((refused, noticed), (True, False), "%s\n%s" % (why, err))
+
     def test_cx_d12_moving_docs_folder_follows_head_config(self):
         """CX-D12: moving [project] docs (e.g. docs/ -> design/) is quiet for unchanged decisions (including undated
         pre-existing approvals) and still catches edits, reopenings, and removals."""
@@ -1613,7 +1649,7 @@ class Checks(unittest.TestCase):
         src = "\n".join(open(os.path.join(checks_dir, f), encoding="utf-8").read()
                         for f in sorted(os.listdir(checks_dir)) if f.endswith(".py"))
         emitted = set(re.findall(r'\(\(?"([a-z]+(?:-[a-z]+)+)"\s*,', src))
-        emitted -= {"newly-approved"}  # a notice, not a finding; test_newly_approved_is_a_notice... covers it
+        emitted -= {"newly-approved", "newly-revised"}  # notices, not findings; their own tests cover them
         tested = {k.split("#")[0] for k in CASES} | {"status-stale"}
         missing = sorted(emitted - tested - UNTESTED)
         self.assertEqual(missing, [], "checks/ reports these kinds and no case in CASES breaks the fixture for them")
@@ -1900,7 +1936,7 @@ class ConfigTests(unittest.TestCase):
                         for f in sorted(os.listdir(checks_dir)) if f.endswith(".py"))
         emitted = set(re.findall(r'\(\(?"([a-z]+(?:-[a-z]+)+)"\s*,', src)) | {"evidence-missing-path",
                                                                                 "deliverable-missing-path", "status-stale"}
-        emitted -= {"newly-approved"}  # a notice, not a finding
+        emitted -= {"newly-approved", "newly-revised"}  # notices, not findings
         self.assertEqual(sorted(emitted - set(config.ALL_KINDS)), [], "kinds the code reports that the config does not know")
         tested = {k.split("#")[0] for k in CASES} | {"status-stale"}
         self.assertEqual(sorted(set(config.ALL_KINDS) - tested), [], "kinds the config lists that no case breaks")
@@ -3425,6 +3461,14 @@ class SkillTests(unittest.TestCase):
         self.assertNotIn("Orca", without)
         # The plain run is the same in both places.
         self.assertEqual(self._skill_in(False, "--implement").stdout, self._skill_in(True, "--implement").stdout)
+
+    def test_tc_d49_the_guide_says_how_to_revise_after_a_supersession(self):
+        r = self._skill_in(False, "--no-config")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for rule in ("review every decision that cites it", "depend on it without citing it",
+                     "is superseded too", "only with the user's approval", "says which one that supersedes",
+                     "; revised YYYY-MM-DD"):
+            self.assertIn(rule, r.stdout)
 
     def test_tc_d48_the_parent_renumbers_clashing_records(self):
         for orca in (False, True):

@@ -13,6 +13,11 @@ covers what that release holds.
 
 ## Unreleased
 
+- **Revising an approved decision after a supersession** (`P-C49`). The approval guard now accepts a text change to an
+  approved decision that at `HEAD` cited a superseded one (outside a sentence about replacement), when its tag keeps
+  the approval date and gains `; revised YYYY-MM-DD` (`CX-D24`). It prints the new notice `newly-revised`. The skill
+  guide says to review every citing and depending decision and that the user approves a revision (`TC-D49`). The
+  message of `approved-text-changed` is longer; its kind and subjects are unchanged.
 - **A worktree run renumbers clashing records itself** (`P-C48`). Two children running in parallel can give a new
   change, decision or other record the same number. `skill --implement --worktrees` now has the parent give the one it
   is merging the next free number and list it at the end, instead of stopping to ask (`TC-D48`). No finding kind

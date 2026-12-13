@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D11`, `TC-D13` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D48`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D11`, `TC-D13` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D49`.
 
 ## Seams
 
@@ -578,6 +578,20 @@ Summary: TC-I39 Status: done Blocked By: Desc: The worktree workflow has the par
 - *Depends on items:* `TC-I32`
 - *Evidence:* `src/dq_design/skill/implement-worktrees.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d48_*`)
 
+### TC-I40 Tell the AI to review what cites a superseded decision
+
+Summary: TC-I40 Status: done Blocked By: Desc: The guide says what to review when a decision is superseded and how an approved decision is revised.
+
+- *Covers:* `TC-D49`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/guide.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d49_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - the guide says to review the citing and depending decisions, when one is superseded rather than revised, and that the user approves a revision and what it cites; `CHANGELOG.md` notes it; and unit tests pass
+- *Depends on items:* `CX-I17`
+- *Evidence:* `src/dq_design/skill/guide.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d49_*`)
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -630,3 +644,4 @@ Summary: TC-I39 Status: done Blocked By: Desc: The worktree workflow has the par
 | `TC-D46` | `TC-I32` | `tc_d46_*` |
 | `TC-D47` | `TC-I38` | `tc_d47_*` |
 | `TC-D48` | `TC-I39` | `tc_d48_*` |
+| `TC-D49` | `TC-I40` | `tc_d49_*` |

@@ -421,6 +421,10 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   number. The parent does not ask the user: the record already on its branch keeps its id, and the one from the branch
   being merged gets the next free number, with every reference that branch added. The parent lists the old and new ids
   at the end of the run. An id that was on the parent's branch before the run never changes.
+- **TC-D49** *(approved 2026-12-13; extends TC-D8; see CX-D24)* The skill guide tells the AI, when a decision is
+  superseded, to review every decision that cites it and to search for decisions that depend on it without citing it.
+  A decision whose own rule would change is superseded, and its citers are reviewed the same way. A revision (`CX-D24`)
+  needs the user's approval, cites the new decision and says which one that supersedes.
 
 ## Research
 

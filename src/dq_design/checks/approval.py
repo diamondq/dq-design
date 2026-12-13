@@ -21,6 +21,7 @@ from .. import config, git
 from ..grammar import Grammar
 from ..model.docs import parse_decisions
 from ..model.impl import read_text_lines
+from .source import HISTORY_WORDS, sentence_at
 
 # Findings that depend on the working tree against HEAD (or on today's date), never on the docs alone. They are not
 # written to the baseline: a baseline entry would tolerate them for good.
@@ -47,6 +48,37 @@ def is_ephemeral(kind, msg):
 
 
 DATE_RE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
+REVISED_RE = re.compile(r"\brevised (\d{4}-\d{2}-\d{2})\b")
+
+
+def _cites_a_superseded(ident, lines, superseded, grammar):
+    """True when the decision `ident`, as written in `lines`, cites a superseded decision the way `cites-superseded`
+    reports it: outside a sentence about replacement (CX-D24)."""
+    for line in lines:
+        for m in grammar.id_re.finditer(line):
+            cited = "%s-%s%s" % m.groups()
+            if cited != ident and cited in superseded and not HISTORY_WORDS.search(sentence_at(line, m.start())):
+                return True
+    return False
+
+
+def _is_revision(ident, h, n, superseded, grammar, today):
+    """True when the edit of an approved decision from `h` (at HEAD) to `n` is a revision (CX-D24): at HEAD it cited a
+    superseded decision, and its tag keeps the approval date and gains a `revised <date>` up to today."""
+    before, after = REVISED_RE.findall(h["detail"]), REVISED_RE.findall(n["detail"])
+    added = after[len(before):]
+    if not added or after[:len(before)] != before:
+        return False
+    for date in added:
+        try:
+            if datetime.date.fromisoformat(date) > today:
+                return False
+        except ValueError:
+            return False
+    approved = [DATE_RE.search(REVISED_RE.sub("", d["detail"])) for d in (h, n)]
+    if [m and m.group(1) for m in approved][0] != [m and m.group(1) for m in approved][1]:
+        return False
+    return _cites_a_superseded(ident, h["lines"], superseded, grammar)
 
 
 def _in_docs(repo_rel, docs_rel):
@@ -151,7 +183,8 @@ def approval_guard(grammar, seen, config_path=None):
     set the [approval] bypass_env variable to 1 when you mean to edit it), approved-removed, approved-reopened (approved
     back to proposed or untagged), approved-undated-new (a decision became approved with no date), approved-date-invalid
     (not a date, or in the future). Notices: newly-approved (proposed or new, now approved with a date), so that the
-    person who commits sees every approval the change makes. Compares moved/renamed files against their HEAD copies
+    person who commits sees every approval the change makes, and newly-revised (the text of an approved decision that
+    cited a superseded one was edited and its tag gained 'revised <date>', CX-D24). Compares moved/renamed files against their HEAD copies
     (CX-D12), including when [project] docs moves in the same commit."""
     findings, notices = [], []
     today = datetime.date.today()
@@ -229,6 +262,7 @@ def approval_guard(grammar, seen, config_path=None):
                 blob = git.run_git(repo, "show", "HEAD:" + old_p)
                 if blob is not None:
                     head.update(parse_decisions(blob.replace("\r\n", "\n").split("\n"), head_g))
+    superseded = {ident for ident, (_, d) in now_all.items() if d["word"] == "superseded by"}
     for ident, h in sorted(head.items()):
         if h["word"] != "approved":
             continue
@@ -239,8 +273,14 @@ def approval_guard(grammar, seen, config_path=None):
         elif n["word"] in ("proposed", None):
             findings.append(("approved-reopened", "%s was approved and is now %s" % (ident, n["word"] or "untagged")))
         elif n["word"] == "approved" and n["text"] != h["text"]:
-            findings.append(("approved-text-changed", "%s is approved and its text was edited (%s); an approved decision "
-                             "changes only by a new decision that supersedes it" % (ident, now_all.get(ident, ("",))[0])))
+            where = now_all.get(ident, ("",))[0]
+            if _is_revision(ident, h, n, superseded, head_g, today):
+                notices.append(("newly-revised", "%s (%s) is approved and was revised %s; check the diff" % (
+                    ident, where, REVISED_RE.findall(n["detail"])[-1])))
+            else:
+                findings.append(("approved-text-changed", "%s is approved and its text was edited (%s); an approved "
+                                 "decision changes only by a new decision that supersedes it, or, when it cites a "
+                                 "superseded one, by a revision that adds 'revised <date>' to its tag" % (ident, where)))
     for ident, n in sorted(now.items()):
         h = head.get(ident)
         if n["word"] != "approved" or (h and h["word"] == "approved"):
