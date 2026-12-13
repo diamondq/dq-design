@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 7 | 1 | 38 | 1 | 2 | 19 | · | 3 | 41 | · | · | 169 | · | · | 13 | 117 | · | · | · | · | 100% |
+| **P: All of dq-design** |  | 7 | · | 39 | 1 | 2 | 19 | · | 3 | 41 | · | · | 169 | · | · | 13 | 117 | · | · | · | · | 100% |
 | &nbsp;&nbsp;Project-scoped |  | 2 | · | 19 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 36 | · | · | 1 | 16 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 28 | · | · | 1 | 13 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | 1 | · | 6 | · | 2 | 2 | · | · | 4 | · | · | 37 | · | · | 5 | 30 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | 1 | · | 6 | · | 2 | 2 | · | · | 4 | · | · | 37 | · | · | 5 | 30 | · | · | · | · | 100% |
-| **T: Tool** |  | 3 | 1 | 9 | · | · | 9 | · | · | 1 | · | · | 60 | · | · | 5 | 45 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 3 | 1 | 9 | · | · | 4 | · | · | 1 | · | · | 43 | · | · | 3 | 35 | · | · | · | · | 100% |
+| **T: Tool** |  | 3 | · | 10 | · | · | 9 | · | · | 1 | · | · | 60 | · | · | 5 | 45 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 3 | · | 10 | · | · | 4 | · | · | 1 | · | · | 43 | · | · | 3 | 35 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 17 | · | · | 2 | 10 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -28,7 +28,6 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C42 Link another project's ids through its checkout](changes/2026/P-C42-link-another-projects-ids.md) | open | OV |  | Turn a cited `&lt;project&gt;-&lt;id&gt;` into a hyperlink to its definition in the local checkout that the project's `[projects]` path names. |
-| [P-C45 Replace the dq-design-orca skill with `skill --implement --worktrees`](changes/2026/P-C45-fold-the-orca-skill-into-implement.md) | accepted | TC | `TC-D39`, `TC-D40`, `TC-D41`, `TC-D42`, `TC-D43`, `TC-D44`, `TC-D45`, `TC-D46`, `TC-I32`, `TC-I33`, `TC-I34`, `TC-I35` | Remove the dq-design-orca companion skill and serve its workflow as the worktree variant of `dq-design skill --implement`. |
 | [P-C46 The manual's working rules still say to add a question for a design gap](changes/2026/P-C46-working-rules-still-say-add-a-question.md) | open | TC |  | The working rules in the conventions manual agree with `TC-D35` on how a design gap is recorded. |
 | [P-C47 The guide and the implement workflow restate each other](changes/2026/P-C47-guide-and-implement-workflow-overlap.md) | open | TC |  | `skill` and `skill --implement` state the steps for taking on a change and the rule for commit messages once, without a seeming conflict. |
 | [P-C48 Parallel worktrees can give two records the same number](changes/2026/P-C48-parallel-worktrees-pick-the-same-id.md) | open | TC |  | Records made by children running in parallel worktrees do not end up with the same id. |

@@ -1,9 +1,11 @@
 # P-C45 Replace the dq-design-orca skill with `skill --implement --worktrees`
 
-Summary: P-C45 Status: accepted Scope: TC Desc: Remove the dq-design-orca companion skill and serve its workflow as the worktree variant of `dq-design skill --implement`.
+Summary: P-C45 Status: done Scope: TC Desc: Remove the dq-design-orca companion skill and serve its workflow as the worktree variant of `dq-design skill --implement`.
 
 - *Created:* 2026-12-13
 - *Spawned:* `TC-D39`, `TC-D40`, `TC-D41`, `TC-D42`, `TC-D43`, `TC-D44`, `TC-D45`, `TC-D46`, `TC-I32`, `TC-I33`, `TC-I34`, `TC-I35`
+- *Outcome:* `dq-design skill --implement --worktrees` serves the worktree variant of the implement workflow, the
+  `dq-design` stub names it, the `dq-design-orca` skill is removed, and a leftover copy of it is reported.
 
 `dq-design-orca` is a second skill that says how to implement changes and items with Orca child worktrees. `P-C44`
 serves the workflow for implementing a change or a goal from the `dq-design` skill itself, as

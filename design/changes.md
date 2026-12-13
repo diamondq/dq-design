@@ -18,19 +18,13 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C48](changes/2026/P-C48-parallel-worktrees-pick-the-same-id.md) | Parallel worktrees can give two records the same number | TC | 2026-12-13 |  |  |
 | [P-C49](changes/2026/P-C49-revise-approved-decisions-after-a-supersession.md) | Revise an approved decision when what it cites is superseded | project | 2026-12-13 |  |  |
 
-### accepted (1)
-
-| Change | Title | Scope | Created | Source | Spawned |
-|---|---|---|---|---|---|
-| [P-C45](changes/2026/P-C45-fold-the-orca-skill-into-implement.md) | Replace the dq-design-orca skill with `skill --implement --worktrees` | TC | 2026-12-13 |  | `TC-D39`, `TC-D40`, `TC-D41`, `TC-D42`, `TC-D43`, `TC-D44`, `TC-D45`, `TC-D46`, `TC-I32`, `TC-I33`, `TC-I34`, `TC-I35` |
-
 ### deferred (1)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (38)
+### done (39)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -72,6 +66,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C41](changes/2026/P-C41-changelog-in-the-html-copies.md) | A copy of CHANGELOG.md, linked from the overview | OV | 2026-12-13 |  | `OV-D40`, `OV-D41`, `OV-I29` |
 | [P-C43](changes/2026/P-C43-goal-membership-pulls-in-too-much.md) | A goal pulls in work it does not need, and a done goal can be broken by later work | project | 2026-12-13 |  | `MI-D28`, `MI-D29`, `CX-D23`, `OV-D42`, `MI-I13`, `CX-I16`, `OV-I30` |
 | [P-C44](changes/2026/P-C44-implement-a-change-or-goal-with-subagents.md) | A defined process for implementing a change or a goal, one subagent per item | project | 2026-12-13 |  | `TC-D36`, `TC-D37`, `TC-D38`, `TC-I31` |
+| [P-C45](changes/2026/P-C45-fold-the-orca-skill-into-implement.md) | Replace the dq-design-orca skill with `skill --implement --worktrees` | TC | 2026-12-13 |  | `TC-D39`, `TC-D40`, `TC-D41`, `TC-D42`, `TC-D43`, `TC-D44`, `TC-D45`, `TC-D46`, `TC-I32`, `TC-I33`, `TC-I34`, `TC-I35` |
 
 ### rejected (2)
 
