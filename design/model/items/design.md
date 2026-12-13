@@ -158,6 +158,9 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   another goal needs applies its own `Excludes:` to what it needs, along with the outer goal's. (4) An excluded id
   reached as a hard dependency stays a member of the goal, so progress does not count it as gone.
 
+- **MI-D27** *(approved 2026-12-13)* Extends `MI-D20` (2): a goal's `Needs:` and `Excludes:` are fields where an
+  id of this project must stand, so another project's id there is reported too.
+
 
 ## Questions
 

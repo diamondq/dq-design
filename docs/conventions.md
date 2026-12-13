@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -71,7 +71,8 @@ An id of another project is written `<project>-<id>`, such as `healthly-PS-D21` 
 project is listed in `[projects]` (see "Other projects and the local settings file"), and the id keeps its own grammar.
 The tool reads the form in the design docs, the manual pages, source comments and test names, and it is never counted,
 covered or looked up in this project's tree, even when its prefix is also a subsystem here. It may not stand where an
-id of this project must: `Spawned:`, `Blocked By`, `Covers:`, `Depends on items` and a `settled by` tag (a finding of
+id of this project must: `Spawned:`, `Blocked By`, `Covers:`, `Depends on items`, a goal's `Needs:` and
+`Excludes:`, and a `settled by` tag (a finding of
 the kind `project-id-misplaced`), because the tool cannot know when another project's item is finished.
 
 Two checks look at other projects' ids in the design docs (not the history folder), the manual pages and the source

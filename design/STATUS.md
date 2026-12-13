@@ -6,10 +6,10 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 2 | 2 | 34 | 1 | 2 | 19 | · | 3 | 41 | · | · | 154 | · | · | 12 | 106 | · | 2 | · | · | 98% |
+| **P: All of dq-design** |  | 2 | 2 | 34 | 1 | 2 | 19 | · | 3 | 41 | · | · | 155 | · | · | 12 | 107 | · | 2 | · | · | 98% |
 | &nbsp;&nbsp;Project-scoped |  | 1 | 1 | 16 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 33 | · | · | 1 | 14 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 25 | · | · | 1 | 11 | · | · | · | · | 100% |
+| **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 34 | · | · | 1 | 15 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 26 | · | · | 1 | 12 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 8 | · | · | · | 3 | · | · | · | · | 100% |
 | **C: Checks** |  | 1 | · | 2 | · | · | 6 | · | 1 | 13 | · | · | 35 | · | · | 2 | 25 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 2 | · | · | 4 | · | · | 6 | · | · | 22 | · | · | · | 15 | · | · | · | · | 100% |
@@ -27,7 +27,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 |---|---|---|---|---|
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
-| [P-C40 Goals: named outcomes the design is working toward](changes/2026/P-C40-goals.md) | accepted | project | `MI-D21`, `MI-D22`, `MI-D23`, `MI-D24`, `MI-D25`, `CX-D22`, `OV-D39`, `MI-I11`, `CX-I15`, `OV-I28` | Add a goal, a new kind of item that names the end points of an outcome to finish (such as a minimum viable product), with membership computed from the links and several goals active at once. |
+| [P-C40 Goals: named outcomes the design is working toward](changes/2026/P-C40-goals.md) | accepted | project | `MI-D21`, `MI-D22`, `MI-D23`, `MI-D24`, `MI-D25`, `CX-D22`, `OV-D39`, `MI-I11`, `CX-I15`, `OV-I28`, `MI-D27`, `MI-I12` | Add a goal, a new kind of item that names the end points of an outcome to finish (such as a minimum viable product), with membership computed from the links and several goals active at once. |
 | [P-C41 A copy of CHANGELOG.md, linked from the overview](changes/2026/P-C41-changelog-in-the-html-copies.md) | accepted | OV | `OV-D40`, `OV-D41`, `OV-I29` | When the project has a CHANGELOG.md, render an HTML copy of it with the copies of the docs, and link to that copy from the HTML overview. |
 
 ## Blocked items
@@ -49,7 +49,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 3 / 3 |
-| 2 | `MI` | `MC` | 11 / 11 |
+| 2 | `MI` | `MC` | 12 / 12 |
 | 3 | `CR` | `MI` | 3 / 3 |
 | 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 82 / 84 |
 | 5 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |

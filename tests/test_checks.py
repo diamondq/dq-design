@@ -1345,6 +1345,20 @@ class Checks(unittest.TestCase):
         rc, kinds, messages, problems, err = run(root, "--strict")
         self.assertEqual((rc, messages), (0, []), err)
 
+    def test_mi_d27_another_projects_id_in_a_goal_is_misplaced(self):
+        acme = ("dq-design.toml", None, "schema = 1\n[projects.acme]\n")
+        for needs, excludes in (("`PX-I2`, `acme-PX-D88`", ""), ("`PX-I2`", "`acme-PX-I7`"),
+                                ("`PX-I2`,\n  `acme-P-G1`", "")):
+            with self.subTest(needs=needs, excludes=excludes):
+                root = self.copy([acme, goal(1, "planned", needs, excludes=excludes)])
+                rc, kinds, messages, problems, err = run(root, "--strict")
+                self.assertEqual(kinds, {"project-id-misplaced"}, messages)
+        root = self.copy([acme, goal(1, "planned", "`PX-I2`")])
+        with open(os.path.join(root, "design", "goals", "P-G1-goal.md"), "a", encoding="utf-8", newline="\n") as fh:
+            fh.write("\nSee acme-PX-D88.\n")
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertEqual((rc, messages), (0, []), err)
+
     def test_cx_d15_change_question_checks_follow_the_status_and_the_switch(self):
         """CX-D15: the question checks fire per status, and `[checks] changes = false` turns them off."""
         broken = [(C3, "\n## Questions to settle when accepted\n\nNone.\n", ""),

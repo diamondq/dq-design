@@ -720,17 +720,20 @@ def run(model, grammar):
             data = fh.read()
             if b"\0" not in data and b"\r\n" in data:
                 adv("line-endings", "%s has CRLF line endings (the repository uses LF)" % grammar.rel(path))
-    # MI-D20 (2): another project's id (`healthly-PS-D21`) is not allowed where an id of this project must stand.
+    # MI-D20 (2), MI-D27: another project's id (`healthly-PS-D21`) is not allowed where an id of this project must stand.
     if grammar.foreign_re:
         field_re = re.compile(r"^\s*-\s+\*(Covers|Depends on items|Spawned):\*(.*)$")
         blocked_re = re.compile(r"^Summary:.*?Blocked By:(.*?)(?:Desc:|$)")
         settled_re = re.compile(r"\*\(settled by([^)]*)\)\*")
         paths = [p for s in subs.values() for p in (s["design"], s["impl"]) if p]
         paths += [c["file"] for c in model.get("change_files", [])]
+        goal_field_re = re.compile(r"^\s*-\s+\*(Needs|Excludes):\*(.*)$")
+        goal_rels = {g["file"] for g in model.get("goal_files", [])}
+        paths += goal_rels
         for rel in sorted(set(paths)):
             field = None  # the field whose value is still running over the lines that follow it
             for n, line in enumerate(read_text_lines(os.path.join(repo, rel), errors="replace"), 1):
-                m = field_re.match(line)
+                m = field_re.match(line) or (rel in goal_rels and goal_field_re.match(line))
                 if m:
                     field, spans = m.group(1), [m.group(2)]
                 elif field and line.startswith(" ") and not line.lstrip().startswith(("- ", "* ")):

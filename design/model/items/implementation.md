@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `MI-D1` to `MI-D7`, `MI-D9` to `MI-D26`, `MC-D3`, `MC-D7`.
+The decisions an implementer must read, in order, and nothing else: `MI-D1` to `MI-D7`, `MI-D9` to `MI-D27`, `MC-D3`, `MC-D7`.
 
 ## Seams
 
@@ -190,6 +190,23 @@ Summary: MI-I11 Status: done Blocked By: Desc: Goal files are read, each goal's 
   - the goals index and the overview section (`MI-D25` (4)) [tracked: OV-I28]
 
 
+### MI-I12 Another project's id in a goal is reported
+
+Summary: MI-I12 Status: done Blocked By: Desc: Another project's id in a goal's Needs or Excludes is reported as misplaced.
+
+- *Covers:* `MI-D27`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py`
+  - Unit tests: `tests/test_checks.py` (`mi_d27_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - `project-id-misplaced` fires for another project's id in a goal's `Needs:` or `Excludes:`, and is quiet for one in
+    the goal's free text
+- *Depends on items:* `MI-I10`, `MI-I11`
+- *Evidence:* `src/dq_design/checks/cross.py` (`project-id-misplaced`), `docs/conventions.md`, `CHANGELOG.md`;
+  `tests/test_checks.py` (`test_mi_d27_*`) passes
+
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -219,3 +236,4 @@ Summary: MI-I11 Status: done Blocked By: Desc: Goal files are read, each goal's 
 | `MI-D24` | `MI-I11` | `mi_d24_*` |
 | `MI-D25` | `MI-I11` | `mi_d25_*` |
 | `MI-D26` | `MI-I11` | `mi_d26_*` |
+| `MI-D27` | `MI-I12` | `mi_d27_*` |

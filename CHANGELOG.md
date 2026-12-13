@@ -19,7 +19,7 @@ minor version and is off by default; while the version is `0.x`, the minor versi
   only fire on goal files, which no project has yet: `goal-summary`, `goal-file-name`, `goal-created`,
   `goal-incomplete`, `goal-cycle`, `goal-excluded-needed`, `goal-needs-deferred`, `goal-needs-dead` and
   `goal-done-unfinished`. `dangling-ref` also reports an unknown goal id in a goal file, and `id-gap` counts goal
-  ids. No existing subject changes.
+  ids. `project-id-misplaced` also reads a goal's `Needs:` and `Excludes:` (`MI-D27`). No existing subject changes.
 - **Other projects' ids are checked, and a bare unknown prefix is a finding** (`CX-D20`, `P-C14`). **Breaking for a
   project that cites another project's ids bare** (healthly cites `PS-D21`): the new kind `id-unknown-prefix` is on by
   default and reports an id-shaped word (`PS-D21`) whose prefix is no subsystem of the project, in the design docs
