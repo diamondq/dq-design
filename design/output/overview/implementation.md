@@ -430,7 +430,7 @@ Summary: OV-I27 Status: done Blocked By: Desc: A non-zero accepted-change count 
 
 ### OV-I28 Show goals
 
-Summary: OV-I28 Status: blocked Blocked By: MI-I11 Desc: Show each goal's progress, next item and what waits on the user in ready, STATUS.md, the HTML overview and a goals index.
+Summary: OV-I28 Status: todo Blocked By: Desc: Show each goal's progress, next item and what waits on the user in ready, STATUS.md, the HTML overview and a goals index.
 
 - *Covers:* `OV-D39`
 - *Deliverables:*

@@ -296,6 +296,8 @@ def _format_explain(rec):
     lines.append("  wave: %s  score: %d (transitive_unblocks=%d, chain_length=%d)" % (
         w_str, rec.get("score", 0), sp["transitive_unblocks"], sp["chain_length"],
     ))
+    if rec.get("goals"):
+        lines.append("  active goals: %s" % ", ".join(rec["goals"]))
     ub = rec.get("unblocks") or []
     lines.append("  unblocks: %s" % (", ".join(ub) if ub else "none"))
     if rec.get("other_worktrees"):
@@ -311,9 +313,10 @@ def _preamble_lines(result, version):
         lines.append("worktree: %s (branch %s)" % (ck["worktree"], ck["branch"] or "unknown"))
     if "target" in result:
         t = result["target"]
-        if t["kind"] == "change":
+        if t["kind"] in ("change", "goal"):
             nxt = ", next: %s" % t["next_ready"] if t.get("next_ready") else ""
-            lines.append("target %s (%s): %d/%d done%s" % (t["id"], t["status"], t["done"], t["total"], nxt))
+            what = "%s %s" % (t["word"], t["status"]) if t["kind"] == "goal" else t["status"]
+            lines.append("target %s (%s): %d/%d done%s" % (t["id"], what, t["done"], t["total"], nxt))
         else:
             lines.append("target %s (%s: %s)" % (t["id"], t["kind"], t["status"]))
     return lines
@@ -355,6 +358,8 @@ def _serialize_item(rec):
     ])
     if rec.get("scope"):
         out["scope"] = rec["scope"]
+    if rec.get("goals"):
+        out["goals"] = rec["goals"]  # MI-D24: an added key, which keeps the format number
     if rec.get("action"):
         out["action"] = rec["action"]
     if rec.get("refine_reasons"):

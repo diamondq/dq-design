@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -280,6 +280,8 @@ one line per item:
   in `--json`), and tells the agent to answer from the output and drill in only when asked), `--explain` (full derivation of blockers,
   refinement, wave, score and unblocks), `--worktrees` (checkout branch/worktree and sibling worktree `in progress`
   markers without merging state), `--since <ref|date>` (readiness and status delta since a git ref or date).
+- **Goals**: within a wave, work needed by more active goals comes first (see "Goals"), and `--target <goal id>`
+  limits the list to what one goal needs.
 - **Filters and outputs**: `--layer`, `--subsystem`, `--kind`, `--status`, `--target <id>` (upstream subtree of an item,
   decision or change, with `Spawned:` `done/total` progress for a change), `--ids`, `--field <name>`, `--limit <n>` (a uniform per-section cap in the combined view), `--all` (no row budgets in the combined view), and
   `--json` (a dedicated versioned query JSON shape starting with `"format": 1` and `"version"`; combined JSON is
@@ -386,6 +388,47 @@ open and accepted changes are listed below the table. The deferred changes,
 questions, research topics and decisions each have an HTML page of their own next to the overview
 (`design-overview-deferred-changes.html`, `-questions`, `-research`, `-decisions`), grouped by layer and subsystem;
 the "later" column headers (and the non-change rollup "later" counts) link to them. `STATUS.md` does not list deferred items.
+
+## Goals
+
+A goal is an outcome to finish, such as a minimum viable product. It names only its end points; what it needs is
+computed from the links. An open-ended theme is not a goal. Several goals may be active at once. Goals are numbered
+for the whole project, with the project prefix and the goal letter (`[ids] goal`, default `G`; `O` in a project
+whose change letter is `G`): `P-G1`. `[goals] word` is what output calls one (default `goal`).
+
+Each goal is one file directly in the goals folder (`[goals] folder`, default `design/goals/`), named
+`<id>-<slug>.md`. A `README.md` there is not a goal.
+
+```markdown
+# P-G1 First usable release
+
+Summary: P-G1 Status: active Desc: A user can do the one thing end to end.
+
+- *Created:* 2026-12-13
+- *Needs:* `example-PC-I4`, `example-PM-D2`, `P-C12`
+- *Excludes:* `example-PC-I7`
+- *Done when:* (what a person checks)
+- *Outcome:* (once closed)
+```
+
+The statuses are `planned`, `active`, `done` and `dropped` (`[status.goal]` renames them). Only a person marks a
+goal `done`: that nothing is left does not show that `Done when:` is met.
+
+What a goal needs, starting from `Needs:`:
+
+- an item pulls in its `Depends on items`, `Blocked By` and the decisions it covers;
+- a decision pulls in the items that cover it, and a superseded one its successor;
+- a question pulls in what answers it (the decisions of `settled by` or `open proposed by`, or the question it was
+  folded into), never what it blocks; a research topic pulls in nothing;
+- a change pulls in what it spawned (a folded one, the change it was folded into);
+- a goal pulls in what it needs, with its own exclusions.
+
+Dropped and rejected work reached through a link is skipped; named in `Needs:`, it counts as finished. `Excludes:`
+leaves out an id that is one choice among several (something a goal or change lists, or one of the items covering a
+decision). An excluded id that something needed depends on stays in the goal.
+
+`ready --target P-G1` limits the list to the goal and shows its progress (finished members out of all) and next
+item. In `ready`, work needed by more active goals comes first within a dependency wave.
 
 ## Manual pages
 

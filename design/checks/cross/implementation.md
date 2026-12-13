@@ -234,7 +234,7 @@ Summary: CX-I14 Status: done Blocked By: Desc: [checks] unknown_prefix_skip list
 
 ### CX-I15 Check goals
 
-Summary: CX-I15 Status: blocked Blocked By: MI-I11 Desc: Report badly formed goal files, cycles, hard dependencies on excluded ids, and active or done goals that disagree with their work.
+Summary: CX-I15 Status: todo Blocked By: Desc: Report badly formed goal files, cycles, hard dependencies on excluded ids, and active or done goals that disagree with their work.
 
 - *Covers:* `CX-D22`
 - *Deliverables:*

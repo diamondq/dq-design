@@ -247,6 +247,19 @@ without a message, so a malformed id is silent (a well-formed id that does not e
 A heading whose text contains `deviations`, at any level, is `item-deviations`: an implementation file records the
 plan and the traceability, never a departure from the design.
 
+## goals/<id>-<slug>.md
+
+One file per goal, directly in `[goals] folder`; a `README.md` there is not a goal. See "Goals" in
+`conventions.md`.
+
+| Part | Form | What is read |
+|---|---|---|
+| heading | `# P-G1 <title>` | the goal's id |
+| Summary line | `Summary: P-G1 Status: <status> Desc: <outcome>` | the status, a word of `[status.goal]` |
+| `Needs` | `- *Needs:* \`example-PC-I4\`, \`P-C12\`` | every id, of any kind, other goals included |
+| `Excludes` | `- *Excludes:* \`example-PC-I7\`` | every id, as for `Needs` |
+| `Created`, `Done when`, `Outcome` | `- *Done when:* <text>` | the text |
+
 ## changes/<year>/<id>-<slug>.md
 
 One file per change, anywhere under `[changes] folder` (the walk is recursive): `changes/2026/P-C12-plugin-support.md`

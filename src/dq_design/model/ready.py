@@ -22,6 +22,7 @@ from .. import git
 from ..grammar import Grammar
 from .build import build, percent
 from .docs import FINISHED
+from .goals import GOAL_FINISHED, Links, membership
 from .impl import parse_impl
 
 ITEM_FINISHED = {"done", "dropped"}
@@ -64,6 +65,17 @@ def _is_id_finished(ident, items, tags, changes, grammar):
     if ident in changes:
         return changes[ident]["status"] in CHANGE_FINISHED
     return False
+
+
+def _progress(members, state, grammar):
+    """(done, total) of a goal's members (MI-D25)."""
+    goals = state["goals"]
+    done = sum(
+        1 for r in members
+        if (goals[r]["status"] in GOAL_FINISHED if r in goals
+            else _is_id_finished(r, state["items"], state["tags"], state["changes"], grammar))
+    )
+    return done, len(members)
 
 
 def _resolve_blocker(ref, items, tags, changes, subs, grammar):
@@ -205,6 +217,9 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
             it["layer"] = sub_layer[prefix]
             items[it["id"]] = it
 
+    goals = OrderedDict((g["id"], g) for g in model.get("goals", []) if g["status"])
+    links = Links(items, tags, changes, goals, grammar)
+
     # Unfinished work records: unfinished implementation items + todo research topics (MI-D17).
     work = OrderedDict()
     for ident, it in items.items():
@@ -335,6 +350,16 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
             chain_cache[uid] = best
         return best
 
+    # The active goals that need each piece of work (MI-D24).
+    for rec in work.values():
+        rec["goals"] = []
+    for gid, g in goals.items():
+        if g["status"] != "active":
+            continue
+        for member in membership(gid, links)[0]:
+            if member in work:
+                work[member]["goals"].append(gid)
+
     for uid, rec in work.items():
         # Transitive unblocks via BFS.
         seen_u = set()
@@ -357,6 +382,8 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
             parts = []
             if rec["wave"] is not None:
                 parts.append("wave %d" % rec["wave"])
+            if rec["goals"]:
+                parts.append("for %s" % " ".join(rec["goals"]))
             parts.append("unblocks %d" % len(trans))
             if rec["refine_reasons"]:
                 parts.append("; ".join(rec["refine_reasons"]))
@@ -574,7 +601,9 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
 
     def sort_key(r):
         w_ord = r["wave"] if r["wave"] is not None else 999999
-        return (w_ord, -r["score"], -r["score_parts"]["transitive_unblocks"], -r["score_parts"]["chain_length"], r["id"])
+        # MI-D24: within a wave, work needed by more active goals first, work none needs last.
+        return (w_ord, -len(r["goals"]), -r["score"], -r["score_parts"]["transitive_unblocks"],
+                -r["score_parts"]["chain_length"], r["id"])
 
     ready_list = sorted([r for r in work.values() if r["ready"]], key=sort_key)
     blocked_list = sorted([r for r in work.values() if not r["ready"]], key=sort_key)
@@ -585,6 +614,8 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
         "subs": subs,
         "items": items,
         "changes": changes,
+        "goals": goals,
+        "links": links,
         "tags": tags,
         "work": work,
         "ready": ready_list,
@@ -617,6 +648,25 @@ def _collect_upstream(seed_ids, items):
 def _resolve_target(target_id, state, grammar):
     """Compute target scope id set and target metadata (including change Spawned: progress) (MI-D18)."""
     items, tags, changes = state["items"], state["tags"], state["changes"]
+    if target_id in state["goals"]:
+        g = state["goals"][target_id]
+        members = membership(target_id, state["links"])[0]
+        scope = set(members) | {target_id}
+        done, total = _progress(members, state, grammar)
+        next_ready = next(
+            (r["id"] for r in state["ready"] if r["id"] in scope and r["stage"] == "ready to start"),
+            None,
+        )
+        return scope, {
+            "id": target_id,
+            "kind": "goal",
+            "word": grammar.cfg.goal_word,
+            "title": g["title"] or g["desc"],
+            "status": g["status"],
+            "done": done,
+            "total": total,
+            "next_ready": next_ready,
+        }
     if target_id in changes:
         c = changes[target_id]
         spawned = list(c["spawned"])
@@ -838,7 +888,7 @@ def query(
     elif mode == "order":
         # Dependency waves across all unfinished items that have a wave number (MI-D18).
         ordered = [r for r in (f_ready + f_blocked) if r["wave"] is not None]
-        ordered.sort(key=lambda r: (r["wave"], -r["score"], r["id"]))
+        ordered.sort(key=lambda r: (r["wave"], -len(r["goals"]), -r["score"], r["id"]))
         selected = ordered
         waves = OrderedDict()
         for r in selected:

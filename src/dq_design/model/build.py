@@ -18,7 +18,7 @@ import sys
 from collections import OrderedDict
 
 from .. import config, git
-from .docs import check_references, classify_items, parse_changes, parse_diagram, parse_readme
+from .docs import check_references, classify_items, parse_changes, parse_diagram, parse_goals, parse_readme
 from .impl import classify_impl, parse_impl
 
 # The counters of one subsystem (and so of a layer and of the root, by addition).
@@ -282,6 +282,17 @@ def build(grammar):
         layer["changes"] = [c for c in changes if c["scope"] == layer["letter"]]
         for s in layer["subsystems"]:
             s["changes"] = [c for c in changes if c["scope"] == s["prefix"]]
+    goals, seen_goal = [], {}  # MI-D22
+    for g in parse_goals(grammar):
+        for line in g["unreadable"]:
+            warn("%s: unreadable Summary line: %s" % (g["file"], line[:80]))
+        if g["id"] is None:
+            continue
+        if g["id"] in seen_goal:
+            warn("%s is defined twice (%s and %s)" % (g["id"], seen_goal[g["id"]], g["file"]))
+            continue
+        seen_goal[g["id"]] = g["file"]
+        goals.append(g)
     defined = {**seen_design, **seen_impl, **seen_change}  # id -> the file that defines it (OV-D11)
     order = build_order(layers, grammar)
     return {
@@ -298,6 +309,7 @@ def build(grammar):
         "problems": problems,
         "changes": changes,
         "change_files": change_files_list,
+        "goals": goals,
         "defined": defined,
         "order": order,
     }

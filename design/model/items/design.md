@@ -152,6 +152,12 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   (5) The goal findings are a `[checks] goals` group, on by default, an exception to `TR-D5` as `CX-D6` is: they can
   only fire on goal files, which no project has yet.
 
+- **MI-D26** *(approved 2026-12-13)* Cases found while building `MI-I11`. (1) A project whose change letter is already `G`
+  and that sets no goal letter gets `O` for goals, so it keeps working; setting both letters the same is an error.
+  (2) A folded change pulls in the change it was folded into, as a folded question does (`MI-D25`). (3) A goal that
+  another goal needs applies its own `Excludes:` to what it needs, along with the outer goal's. (4) An excluded id
+  reached as a hard dependency stays a member of the goal, so progress does not count it as gone.
+
 
 ## Questions
 

@@ -52,8 +52,9 @@ class Grammar:
         names = sorted(cfg.projects, key=lambda n: (-len(n), n))
         nf = "".join("(?<!%s-)" % re.escape(n) for n in names)
         self.foreign_re = re.compile(
-            r"\b(%s)-((?:%s)-[%s]\d+|%s-%s\d+)\b" % (
-                "|".join(re.escape(n) for n in names), p, every, re.escape(cfg.project_prefix), cfg.letter("change"))
+            r"\b(%s)-((?:%s)-[%s]\d+|%s-[%s%s]\d+)\b" % (
+                "|".join(re.escape(n) for n in names), p, every, re.escape(cfg.project_prefix), cfg.letter("change"),
+                cfg.letter("goal"))
         ) if names else None
 
         # Files directly in docs/ not read as items: configured ones, README, and generated Markdown output.
@@ -78,6 +79,12 @@ class Grammar:
         self.copy_item_head_re = re.compile(r"^((?:%s)-%s\d+)\b" % (p, ki))
         self.change_id_pat = r"%s%s-%s\d+" % (nf, re.escape(cfg.project_prefix), cfg.letter("change"))
         self.change_id_re = re.compile(self.change_id_pat)
+        self.goal_id_pat = r"%s%s-%s\d+" % (nf, re.escape(cfg.project_prefix), cfg.letter("goal"))  # MI-D21
+        self.goal_re = re.compile(r"\b%s\b" % self.goal_id_pat)
+        self.goal_head_re = re.compile(r"^#\s+(%s)\b\s*(.*)$" % self.goal_id_pat)
+        self.goal_summary_re = re.compile(
+            r"^Summary:\s+(%s)\s+Status:\s+(%s)\s+Desc:\s*(.*)$"  # MI-D25
+            % (self.goal_id_pat, config.alt(cfg.status_words("goal"))))
         # OV-D22: an id is a link, but not the id at the start of a file name (<id>-<slug>.md). An id followed
         # by a hyphen and a word is only the prefix of a longer hyphenated name, so it stays text.
         self.id_link_re = re.compile(
@@ -94,6 +101,7 @@ class Grammar:
         self.item_canon = cfg.status_canon("implementation")
         self.decision_canon = cfg.status_canon("decision")
         self.change_canon = cfg.status_canon("change")
+        self.goal_canon = cfg.status_canon("goal")
         self.kind_name = {kd: "decision", kq: "question", kr: "research item"}
 
         # Cross-file, implementation, change, manual, source and approval-guard regexes
@@ -127,7 +135,7 @@ class Grammar:
         pl, dl = config.lower_regex(p), kd.lower()
         self.subject_re = re.compile(
             r"\b%s%s-[%s%s%s%s]\d*\b" % (nf, p, kd, kq, kr, ki) +
-            r"|\b%s-%s\d*\b" % (re.escape(cfg.project_prefix), cfg.letter("change")) +
+            r"|\b%s-[%s%s]\d*\b" % (re.escape(cfg.project_prefix), cfg.letter("change"), cfg.letter("goal")) +
             r"|\b%s_%s\d+_\w+" % (pl, dl) +
             r"|[\w.{},/\\-]*[\w}]\.(?:md|rs|py|wit|txt|json|toml|yml|yaml)\b")
         self.location_re = re.compile(

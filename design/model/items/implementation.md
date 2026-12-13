@@ -2,11 +2,11 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-13)
+*Status:* done  (as of 2026-12-13)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `MI-D1` to `MI-D7`, `MI-D9` to `MI-D25`, `MC-D3`, `MC-D7`.
+The decisions an implementer must read, in order, and nothing else: `MI-D1` to `MI-D7`, `MI-D9` to `MI-D26`, `MC-D3`, `MC-D7`.
 
 ## Seams
 
@@ -170,11 +170,12 @@ Summary: MI-I10 Status: done Blocked By: Desc: The id grammar reads <project>-<i
 
 ### MI-I11 Read goals and compute what they need
 
-Summary: MI-I11 Status: todo Blocked By: Desc: Goal files are read, each goal's members are computed from the links with its exclusions, and ready ranks the work of active goals first.
+Summary: MI-I11 Status: done Blocked By: Desc: Goal files are read, each goal's members are computed from the links with its exclusions, and ready ranks the work of active goals first.
 
-- *Covers:* `MI-D21`, `MI-D22`, `MI-D23`, `MI-D24`, `MI-D25`
+- *Covers:* `MI-D21`, `MI-D22`, `MI-D23`, `MI-D24`, `MI-D25`, `MI-D26`
 - *Deliverables:*
-  - Code: `src/dq_design/config.py`, `src/dq_design/grammar.py`, `src/dq_design/model/docs.py`, `src/dq_design/model/ready.py`
+  - Code: `src/dq_design/config.py`, `src/dq_design/grammar.py`, `src/dq_design/model/docs.py`,
+    `src/dq_design/model/build.py`, `src/dq_design/model/goals.py`, `src/dq_design/model/ready.py`
   - Unit tests: `tests/test_checks.py` (`mi_d21_*` to `mi_d25_*`)
   - Manual: `docs/conventions.md`
 - *Done when:*
@@ -183,7 +184,11 @@ Summary: MI-I11 Status: todo Blocked By: Desc: Goal files are read, each goal's 
   - `ready` orders work needed by more active goals first within a wave, and `ready --target <goal id>` gives the
     goal's progress and next ready item
 - *Depends on items:* `MI-I8`, `MI-I10`
-- *Evidence:*
+- *Evidence:* `src/dq_design/model/goals.py`; `tests/test_checks.py` (`test_mi_d21_*` to `test_mi_d26_*`) passes;
+  `docs/conventions.md`, `docs/model-files.md`, `CHANGELOG.md`.
+- *Known gaps:*
+  - goal findings (`MI-D25` (5), and the chain of an excluded hard dependency) [tracked: CX-I15]
+  - the goals index and the overview section (`MI-D25` (4)) [tracked: OV-I28]
 
 
 ## Coverage
@@ -214,3 +219,4 @@ Summary: MI-I11 Status: todo Blocked By: Desc: Goal files are read, each goal's 
 | `MI-D23` | `MI-I11` | `mi_d23_*` |
 | `MI-D24` | `MI-I11` | `mi_d24_*` |
 | `MI-D25` | `MI-I11` | `mi_d25_*` |
+| `MI-D26` | `MI-I11` | `mi_d26_*` |

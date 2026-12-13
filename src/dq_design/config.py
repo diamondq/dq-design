@@ -36,7 +36,9 @@ relative to the project root and use `/`; `docs`-relative ones are named as such
                is numbered for the whole project: P-C12 is change 12; the project prefix is capitals that the subsystem
                prefix regex does not match)
   [changes]    folder (the change files, relative to the docs folder; one file per change)
-  [status.K]   one table per kind (decision, question, research, implementation, change): the status words a project
+  [goals]      folder (the goal files, relative to the docs folder; one file per goal, MI-D22) and word (what the
+               project calls a goal in output, MI-D21; its letter is [ids] goal)
+  [status.K]   one table per kind (decision, question, research, implementation, change, goal): the status words a project
                writes, each mapped to the role it plays. A table you give replaces the default table of that kind. The
                roles are fixed (see STATUS_DEFAULTS); a role with no word can never be used.
   [source]     roots (the folders, relative to the project root, scanned for code and tests), skip_dirs (folder names not
@@ -72,7 +74,7 @@ SCHEMA = 1
 CONFIG_NAME = "dq-design.toml"
 LOCAL_NAME = "dq-design.local.toml"  # MC-D8: the settings of one machine, ignored by git
 KINDS = ("decision", "question", "research", "implementation")  # the kinds of a subsystem's ids
-STATUS_KINDS = KINDS + ("change",)  # every kind with a status table; a change is numbered for the whole project
+STATUS_KINDS = KINDS + ("change", "goal")  # every kind with a status table; changes and goals are numbered project-wide
 
 # The status words of the default vocabulary and the role each plays. The roles are what the checks understand; a project
 # may spell them differently ([status.K]) but cannot add a role.
@@ -85,6 +87,7 @@ STATUS_DEFAULTS = {
                        "dropped": "dropped"},
     "change": {"open": "open", "accepted": "accepted", "deferred": "deferred", "done": "done", "rejected": "rejected",
                "folded into": "folded"},
+    "goal": {"planned": "planned", "active": "active", "done": "done", "dropped": "dropped"},
 }
 # The counter each role adds to (see FIELDS in build_overview.py).
 COUNTERS = {
@@ -97,6 +100,7 @@ COUNTERS = {
                        "dropped": "i_dropped"},
     "change": {"open": "c_open", "accepted": "c_accepted", "deferred": "c_deferred", "done": "c_done",
                "rejected": "c_rejected", "folded": "c_folded"},
+    "goal": {"planned": "g_planned", "active": "g_active", "done": "g_done", "dropped": "g_dropped"},
 }
 # The checks and the code refer to a status by the default word of its role; a project's word is translated at the edge.
 CANON_WORD = {k: {role: word for word, role in table.items()} for k, table in STATUS_DEFAULTS.items()}
@@ -152,8 +156,9 @@ DEFAULTS = {
     "manual": {"folder": "manual", "covers_keyword": "covers", "stub_marker": "<!-- stub -->",
                "ignore_files": ["README.md", "SUMMARY.md"]},
     "ids": {"prefix": "[A-Z]{2,3}", "decision": "D", "question": "Q", "research": "R", "implementation": "I",
-            "project_prefix": "P", "change": "C"},
+            "project_prefix": "P", "change": "C", "goal": "G"},
     "changes": {"folder": "changes"},
+    "goals": {"folder": "goals", "word": "goal"},
     # The answers `init` was given, one key per question id, each a string (TC-D32 (3)); the keys are not fixed here,
     # because a later release adds a question without a change to this file.
     "init": {},
@@ -265,6 +270,16 @@ def _validate(data):
         raise ConfigError("[ids] project_prefix %r could be a subsystem prefix (it matches [ids] prefix)"
                           % ids["project_prefix"])
     _rel_path("[changes] folder", data["changes"]["folder"])
+    # A goal id and a change id share the project prefix, so only their letters tell them apart (MI-D21).
+    if not re.fullmatch(r"[A-Z]", ids["goal"]):
+        raise ConfigError("[ids] goal must be one capital letter, not %r" % ids["goal"])
+    if ids["goal"] == ids["change"]:
+        raise ConfigError("[ids] goal and change must be different letters, not both %r" % ids["goal"])
+    _rel_path("[goals] folder", data["goals"]["folder"])
+    if data["goals"]["folder"] == data["changes"]["folder"]:
+        raise ConfigError("[goals] folder and [changes] folder must differ")
+    if not re.fullmatch(r"[a-z][a-z -]*[a-z]", data["goals"]["word"]):
+        raise ConfigError("[goals] word must be a lower-case word, not %r" % data["goals"]["word"])
     for key, value in out.items():
         _rel_path("[output] %s" % key, value)
     src = data["source"]
@@ -370,6 +385,9 @@ def _merge(user, where):
                 raise ConfigError("%s: unknown key %s in [%s]" % (where, key, table))
             _check_type("%s: [%s] %s" % (where, table, key), value, DEFAULTS[table][key])
             data[table][key] = list(value) if isinstance(value, list) else value
+    # A project that already uses the default goal letter for its changes keeps working: goals get O (for outcome).
+    if "goal" not in user.get("ids", {}) and data["ids"]["change"] == DEFAULTS["ids"]["goal"]:
+        data["ids"]["goal"] = "O"
     for key, name in IN_DOCS.items():
         if key not in user.get("output", {}):
             data["output"][key] = data["project"]["docs"].rstrip("/") + "/" + name
@@ -412,6 +430,9 @@ class Config:
     project_prefix = property(lambda self: self.data["ids"]["project_prefix"])
     # [changes]
     changes_folder = property(lambda self: self.data["changes"]["folder"])
+    # [goals]
+    goals_folder = property(lambda self: self.data["goals"]["folder"])
+    goal_word = property(lambda self: self.data["goals"]["word"])
     # [projects]
     projects = property(lambda self: {n: dict(e) for n, e in self.data["projects"].items()})
     # [init]

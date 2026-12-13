@@ -1717,9 +1717,11 @@ class ConfigTests(unittest.TestCase):
             "json": "target/design-overview.json", "baseline": "design/design-baseline.txt"})
         self.assertNotIn("pre-coding-checklist.md", shown["layout"]["top_level_ignore"])
         self.assertEqual(shown["ids"], {"prefix": "[A-Z]{2,3}", "decision": "D", "question": "Q", "research": "R",
-                                        "implementation": "I", "project_prefix": "P", "change": "C"})
+                                        "implementation": "I", "project_prefix": "P", "change": "C", "goal": "G"})
         self.assertEqual(shown["changes"], {"folder": "changes"})
-        self.assertEqual(sorted(shown["status"]), ["change", "decision", "implementation", "question", "research"])
+        self.assertEqual(shown["goals"], {"folder": "goals", "word": "goal"})
+        self.assertEqual(sorted(shown["status"]),
+                         ["change", "decision", "goal", "implementation", "question", "research"])
         self.assertTrue(shown["checks"]["changes"])
         self.assertEqual(shown["status"]["implementation"]["in progress"], "active")
 
@@ -1729,6 +1731,10 @@ class ConfigTests(unittest.TestCase):
         shown, written = tomllib.loads(r.stdout), tomllib.loads(VARIANT_TOML)
         for table in ("checks", "source", "evidence"):  # the file does not set these
             self.assertEqual(shown.pop(table), config.default_config().data[table])
+        # The goal settings are not in the file either; its changes use G, so goals get O (MI-D21).
+        self.assertEqual(shown.pop("goals"), config.default_config().data["goals"])
+        self.assertEqual(shown["status"].pop("goal"), config.default_config().data["status"]["goal"])
+        self.assertEqual(shown["ids"].pop("goal"), "O" if written["ids"].get("change") == "G" else "G")
         self.assertEqual(shown, written)
 
     def test_a_bad_config_is_refused_with_a_message(self):
@@ -3922,6 +3928,131 @@ class ReadyQueryTests(unittest.TestCase):
         # CX-D11: `ready to refine` is a query stage only, never a check finding (`item-unrefined` does not exist).
         rc = sh(repo, PY, "-m", "dq_design", "check", "--root", repo, env=PKG_ENV)
         self.assertNotIn("item-unrefined", rc.stderr)
+
+    def _goal(self, repo, number, status, needs, excludes=None):
+        ident = "P-G%d" % number
+        write(os.path.join(repo, "design", "goals", "%s-goal.md" % ident), "\n".join([
+            "# %s Goal %d" % (ident, number),
+            "",
+            "Summary: %s Status: %s Desc: An outcome." % (ident, status),
+            "",
+            "- *Created:* 2026-12-01",
+            "- *Needs:* %s" % needs,
+        ] + (["- *Excludes:* %s" % excludes] if excludes else []) + [
+            "- *Done when:* it works.",
+            "- *Outcome:*",
+            "",
+        ]))
+
+    def _ready_json(self, repo, *args):
+        r = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--json", *args, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    def test_mi_d21_goal_settings_and_summary_line(self):
+        _, repo = self._make_repo("dq-mi-d21-")
+        self._goal(repo, 1, "active", "`SC-I1`")
+        write(os.path.join(repo, "dq-design.toml"), 'schema = 1\n[goals]\nword = "milestone"\n[ids]\ngoal = "M"\n')
+        os.rename(os.path.join(repo, "design", "goals", "P-G1-goal.md"), os.path.join(repo, "design", "goals", "m.md"))
+        write(os.path.join(repo, "design", "goals", "m.md"),
+              "# P-M1 First\n\nSummary: P-M1 Status: active Desc: x.\n\n- *Needs:* `SC-I1`\n")
+        r = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--target", "P-M1", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("target P-M1 (milestone active): ", r.stdout)
+        # A project whose changes already use G keeps working, and its goals get O.
+        write(os.path.join(repo, "dq-design.toml"), 'schema = 1\n[ids]\nchange = "G"\n')
+        r = sh(repo, PY, "-m", "dq_design", "--root", repo, "--show-config", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('goal = "O"', r.stdout)
+        write(os.path.join(repo, "dq-design.toml"), 'schema = 1\n[ids]\ngoal = "C"\n')
+        r = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, env=PKG_ENV)
+        self.assertEqual(r.returncode, 2, r.stderr)
+        self.assertIn("goal and change must be different letters", r.stderr)
+
+    def test_mi_d22_goal_needs_another_goal_and_a_cycle_ends(self):
+        _, repo = self._make_repo("dq-mi-d22-")
+        self._goal(repo, 1, "planned", "`PA-I3`, `P-G2`")
+        self._goal(repo, 2, "planned", "`PB-I2`, `P-G1`")
+        data = self._ready_json(repo, "--target", "P-G2")
+        ids = {it["id"] for it in data["items"]} | {it["id"] for it in data["sections"]["blocked"]}
+        self.assertTrue({"PA-I3", "PB-I2"} <= ids, ids)
+        self.assertNotIn("PA-I8", ids)
+        self.assertEqual(data["target"]["kind"], "goal")
+
+    def test_mi_d23_membership_follows_the_links_and_excludes_choices(self):
+        _, repo = self._make_repo("dq-mi-d23-")
+
+        def scope(number):
+            data = self._ready_json(repo, "--target", "P-G%d" % number)
+            return {it["id"] for rs in data["sections"].values() for it in rs}, data["target"]
+
+        # An item pulls in what it depends on and what blocks it, and the decisions it covers.
+        self._goal(repo, 1, "active", "`SC-I1`")
+        ids, target = scope(1)
+        self.assertTrue({"SC-I1", "PB-I1", "PA-I2"} <= ids, ids)
+        # SC-I1, PB-I1, PA-I2, PA-I1 (done), SC-D1, PB-D1, PA-D1, and the items covering those decisions.
+        self.assertIn("PB-I2", ids)  # it covers PB-D1, which PB-I1 covers
+        self.assertIn("PA-Q1", ids)  # what blocks PB-I2
+        # A question pulls in only what answers it, not the item it blocks.
+        self._goal(repo, 2, "active", "`PA-Q1`")
+        ids, target = scope(2)
+        self.assertEqual((ids, target["done"], target["total"]), ({"PA-Q1"}, 0, 1))
+        # An excluded choice (one of the items a change spawned) is left out without a word.
+        self._goal(repo, 3, "active", "`P-C1`", excludes="`SC-I1`")
+        self.assertNotIn("SC-I1", scope(3)[0])
+        # An excluded hard dependency stays a member: the goal cannot be met without it.
+        self._goal(repo, 4, "active", "`SC-I1`", excludes="`PA-I2`")
+        self.assertIn("PA-I2", scope(4)[0])
+
+    def test_mi_d24_work_of_active_goals_is_ordered_first(self):
+        _, repo = self._make_repo("dq-mi-d24-")
+        first = self._ready_json(repo, "--next")["items"][0]["id"]
+        self.assertEqual(first, "PA-I2")
+        self._goal(repo, 1, "planned", "`PA-I5`")
+        self.assertEqual(self._ready_json(repo, "--next")["items"][0]["id"], "PA-I2")
+        # PA-I5 covers PA-D1, which every covering item shares, so PA-I2 is left out to tell the two apart.
+        self._goal(repo, 1, "active", "`PA-I5`", excludes="`PA-I2`")
+        item = self._ready_json(repo, "--next")["items"][0]
+        self.assertEqual((item["id"], item["goals"]), ("PA-I5", ["P-G1"]))
+        self.assertIn("for P-G1", item["reason"])
+
+    def test_mi_d25_settled_and_dropped_ids_and_progress(self):
+        _, repo = self._make_repo("dq-mi-d25-")
+        # PA-Q2 is settled by PA-D1: it pulls in the decision and the items that cover it.
+        self._goal(repo, 1, "active", "`PA-Q2`")
+        data = self._ready_json(repo, "--target", "P-G1")
+        ids = {it["id"] for rs in data["sections"].values() for it in rs}
+        self.assertTrue({"PA-I2", "PA-I5"} <= ids, ids)
+        self.assertGreater(data["target"]["done"], 0)
+        self.assertGreater(data["target"]["total"], data["target"]["done"])
+        # A dropped item is skipped when reached through a link, and counted as finished when named.
+        path = os.path.join(repo, "design", "platform", "alpha", "implementation.md")
+        apply(repo, [(os.path.relpath(path, repo), "Summary: PA-I1 Status: done", "Summary: PA-I1 Status: dropped")])
+        self._goal(repo, 2, "active", "`PA-I2`")
+        self._goal(repo, 3, "active", "`PA-I1`")
+        linked = self._ready_json(repo, "--target", "P-G2")["target"]
+        named = self._ready_json(repo, "--target", "P-G3")["target"]
+        self.assertEqual((linked["done"], linked["total"] - linked["done"] > 0), (1, True))  # only PA-D1 is finished
+        self.assertEqual((named["done"], named["total"]), (1, 1))
+
+    def test_mi_d26_folded_change_and_a_needed_goals_own_exclusions(self):
+        _, repo = self._make_repo("dq-mi-d26-")
+
+        def scope(number):
+            data = self._ready_json(repo, "--target", "P-G%d" % number)
+            return {it["id"] for rs in data["sections"].values() for it in rs}
+
+        # A folded change pulls in what the change it was folded into spawned.
+        write(os.path.join(repo, "design", "changes", "2026", "P-C3-folded.md"),
+              "# P-C3 Folded\n\nSummary: P-C3 Status: folded into P-C1 Scope: project Desc: x.\n")
+        self._goal(repo, 1, "active", "`P-C3`")
+        self.assertIn("SC-I1", scope(1))
+        # A goal another goal needs applies its own exclusions, and they do not reach the outer goal's own needs.
+        self._goal(repo, 2, "planned", "`P-C1`", excludes="`SC-I1`")
+        self._goal(repo, 3, "active", "`P-G2`")
+        self.assertNotIn("SC-I1", scope(3))
+        self._goal(repo, 3, "active", "`P-G2`, `SC-I1`")
+        self.assertIn("SC-I1", scope(3))
 
     def test_mi_d18_waves_scores_filters_waiting_change_progress_worktrees_and_since(self):
         tmp, repo = self._make_repo("dq-mi-d18-")

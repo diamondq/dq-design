@@ -322,3 +322,51 @@ def change_questions(body, grammar):
 
 def parse_changes(grammar):
     return [parse_change(p, grammar) for p in change_files(grammar)]
+
+
+def goal_files(grammar):
+    """The goal files: every .md directly in the [goals] folder of the docs, except a README.md (MI-D22)."""
+    folder = os.path.join(grammar.docs, *grammar.cfg.goals_folder.split("/"))
+    return sorted(p for p in glob.glob(os.path.join(folder, "*.md")) if os.path.basename(p).lower() != "readme.md")
+
+
+def _goal_refs(text, grammar):
+    """The ids a `Needs:` or `Excludes:` field names, of every kind, goals included."""
+    return list(OrderedDict.fromkeys(
+        grammar.expand(text) + grammar.change_re.findall(text) + grammar.goal_re.findall(text)))
+
+
+def parse_goal(path, grammar):
+    """One goal file (MI-D22): {id, title, file, line, n_summary, summary_first, summary_id, unreadable (Summary lines
+    that do not parse), status (the default word of its role, or None), desc, created, needs (ids), excludes (ids),
+    done_when, outcome}. The id is the one in the '# P-G1 Title' heading; None when there is no such heading."""
+    lines = read_text_lines(path, errors="replace")
+    out = {"id": None, "title": "", "file": grammar.rel(path), "line": 1, "n_summary": 0, "summary_first": False,
+           "summary_id": None, "unreadable": [], "status": None, "desc": ""}
+    start = 0
+    for n, line in enumerate(lines, 1):
+        h = grammar.goal_head_re.match(line)
+        if h:
+            out["id"], out["title"], out["line"], start = h.group(1), h.group(2).strip(), n, n
+            break
+    body = lines[start:]
+    sums = [l for l in body if l.startswith("Summary:")]
+    first = next((l for l in body if l.strip()), "")
+    out["n_summary"], out["summary_first"] = len(sums), first.startswith("Summary:")
+    for s in sums:
+        m = grammar.goal_summary_re.match(s)
+        if not m:
+            out["unreadable"].append(s)
+        elif out["summary_id"] is None:
+            out["summary_id"], out["status"], out["desc"] = m.group(1), grammar.goal_canon[m.group(2)], m.group(3).strip()
+    f = item_fields(body)
+    out["created"] = f.get("created", "").strip()
+    out["needs"] = _goal_refs(f.get("needs", ""), grammar)
+    out["excludes"] = _goal_refs(f.get("excludes", ""), grammar)
+    out["done_when"] = f.get("done when", "").strip()
+    out["outcome"] = f.get("outcome", "").strip()
+    return out
+
+
+def parse_goals(grammar):
+    return [parse_goal(p, grammar) for p in goal_files(grammar)]
