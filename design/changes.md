@@ -6,19 +6,21 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (3)
+### open (5)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C42](changes/2026/P-C42-link-another-projects-ids.md) | Link another project's ids through its checkout | OV | 2026-12-13 |  |  |
+| [P-C46](changes/2026/P-C46-working-rules-still-say-add-a-question.md) | The manual's working rules still say to add a question for a design gap | TC | 2026-12-13 |  |  |
+| [P-C47](changes/2026/P-C47-guide-and-implement-workflow-overlap.md) | The guide and the implement workflow restate each other | TC | 2026-12-13 |  |  |
 
 ### accepted (1)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
-| [P-C45](changes/2026/P-C45-fold-the-orca-skill-into-implement.md) | Replace the dq-design-orca skill with `skill --implement --worktrees` | TC | 2026-12-13 |  | `TC-D39`, `TC-D40`, `TC-D41`, `TC-D42`, `TC-D43`, `TC-D44`, `TC-D45`, `TC-I32`, `TC-I33`, `TC-I34`, `TC-I35` |
+| [P-C45](changes/2026/P-C45-fold-the-orca-skill-into-implement.md) | Replace the dq-design-orca skill with `skill --implement --worktrees` | TC | 2026-12-13 |  | `TC-D39`, `TC-D40`, `TC-D41`, `TC-D42`, `TC-D43`, `TC-D44`, `TC-D45`, `TC-D46`, `TC-I32`, `TC-I33`, `TC-I34`, `TC-I35` |
 
 ### deferred (1)
 
