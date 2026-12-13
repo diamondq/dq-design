@@ -2,11 +2,11 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* done  (as of 2026-12-13)
+*Status:* in progress  (as of 2026-12-13)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D41`, `MI-D7`, `MI-D21` to `MI-D25`, `TR-D13`.
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D42`, `MI-D7`, `MI-D21` to `MI-D25`, `TR-D13`.
 
 ## Seams
 
@@ -465,6 +465,20 @@ Summary: OV-I29 Status: done Blocked By: Desc: Render the root CHANGELOG.md with
 - *Evidence:* `src/dq_design/output/copies.py` (`has_changelog`, `write_copies`), `src/dq_design/output/html.py` (`render_html`),
   `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_ov_d40_changelog_copy`, `test_ov_d41_changelog_link`)
 
+### OV-I30 No count for a done goal in the goals index
+
+Summary: OV-I30 Status: todo Blocked By: Desc: Leave the Done cell of the goals index empty for a done goal.
+
+- *Covers:* `OV-D42`
+- *Deliverables:*
+  - Code: `src/dq_design/output/markdown.py` (`render_goals_index`)
+  - Unit tests: `tests/test_checks.py` (`ov_d42_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - `goals.md` has an empty Done cell for a done goal and the count for every other status
+  - `CHANGELOG.md` notes the change to the index (`TR-D5`), and unit tests pass
+- *Depends on items:* `OV-I28`
+
 
 ## Coverage
 
@@ -507,3 +521,4 @@ Summary: OV-I29 Status: done Blocked By: Desc: Render the root CHANGELOG.md with
 | `OV-D39` | `OV-I28` | `ov_d39_*` |
 | `OV-D40` | `OV-I29` | `ov_d40_*` |
 | `OV-D41` | `OV-I29` | `ov_d41_*` |
+| `OV-D42` | `OV-I30` | `ov_d42_*` |

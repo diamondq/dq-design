@@ -160,6 +160,14 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
 
 - **MI-D27** *(approved 2026-12-13)* Extends `MI-D20` (2): a goal's `Needs:` and `Excludes:` are fields where an
   id of this project must stand, so another project's id there is reported too.
+- **MI-D28** *(approved 2026-12-13; settles P-C43 question 1)* A decision pulls in the items that cover it only when a
+  goal's `Needs:`, a change or a question named there leads to it. A decision reached from an item's `Covers:` or
+  `Blocked By`, even through a question or a superseding decision, pulls in no other items: a real dependency between
+  items is what `Depends on items` and `Blocked By` record. It replaces the part of `MI-D23` that has every decision
+  pull in the items that cover it.
+- **MI-D29** *(approved 2026-12-13; settles P-C43 question 3)* A goal that needs a goal already `done` counts it as one
+  finished member and does not follow its links, so work written since it was closed does not reopen it through the
+  outer goal. It replaces, for a done goal only, the part of `MI-D23` that has a goal pull in what it needs.
 
 
 ## Questions

@@ -2,12 +2,12 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-13)
+*Status:* in progress  (as of 2026-12-13)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D22`, `MC-D3`, `MC-D7`, `MI-D20`, `MI-D6`, `MI-D7`,
-`MI-D9`, `MI-D10`, `MI-D15`, `MI-D16`, `MI-D19`, `MI-D21` to `MI-D25`.
+The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D23`, `MC-D3`, `MC-D7`, `MI-D20`, `MI-D6`, `MI-D7`,
+`MI-D9`, `MI-D10`, `MI-D15`, `MI-D16`, `MI-D19`, `MI-D21` to `MI-D25`, `MI-D28`, `MI-D29`.
 
 ## Seams
 
@@ -249,6 +249,22 @@ Summary: CX-I15 Status: done Blocked By: Desc: Report badly formed goal files, c
   ids), `src/dq_design/config.py` (the group `goals`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py`
   (the `goal-*` cases and `test_cx_d22_*`) passes
 
+### CX-I16 Check a done goal only as it is closed
+
+Summary: CX-I16 Status: todo Blocked By: Desc: Report unfinished or excluded-but-needed work of a done goal only while the goal is not yet done at git HEAD.
+
+- *Covers:* `CX-D23`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/goals.py`, `src/dq_design/checks/approval.py` (`EPHEMERAL`)
+  - Unit tests: `tests/test_checks.py` (`cx_d23_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - a goal newly `done` in the working tree reports `goal-done-unfinished` and `goal-excluded-needed`, and one `done` at
+    `HEAD` reports neither, also after a later item covers one of its decisions
+  - neither finding for a done goal can be written to the baseline, since it depends on `HEAD`
+  - `CHANGELOG.md` notes when the two kinds are reported (`TR-D5`), and unit tests pass
+- *Depends on items:* `CX-I15`
+
 
 ## Coverage
 
@@ -276,3 +292,4 @@ Summary: CX-I15 Status: done Blocked By: Desc: Report badly formed goal files, c
 | `CX-D20` | `CX-I13` | `cx_d20_*` |
 | `CX-D21` | `CX-I14` | `cx_d21_*` |
 | `CX-D22` | `CX-I15` | `cx_d22_*` |
+| `CX-D23` | `CX-I16` | `cx_d23_*` |

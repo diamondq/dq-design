@@ -129,6 +129,11 @@ what each one means are in `docs/conventions.md`.
   an excluded id; an active goal that needs deferred work, however it is reached; an active goal whose `Needs:` names
   dropped or rejected work (reached through a link, such work is skipped); a goal marked done while something it
   needs is unfinished; an active goal with no `Needs:` or no `Done when:`.
+- **CX-D23** *(approved 2026-12-13; settles P-C43 questions 2 and 5)* A `done` goal is checked as it is closed, not
+  ever after: `goal-done-unfinished` and `goal-excluded-needed` are reported for a `done` goal only while it is `done` in
+  the working tree and not yet `done` at git `HEAD`. So work written after a goal is closed cannot make it fail, and a
+  clean checkout, CI included, reports neither for a committed `done` goal. It replaces the part of `CX-D22` that checks
+  these on every run.
 
 
 ## Questions

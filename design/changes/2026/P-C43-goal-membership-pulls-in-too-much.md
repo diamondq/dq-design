@@ -1,9 +1,9 @@
 # P-C43 A goal pulls in work it does not need, and a done goal can be broken by later work
 
-Summary: P-C43 Status: open Scope: project Desc: A goal should need only what its end points are built on, and work added after it is done should not make it fail the checks.
+Summary: P-C43 Status: accepted Scope: project Desc: A goal should need only what its end points are built on, and work added after it is done should not make it fail the checks.
 
 - *Created:* 2026-12-13
-- *Spawned:*
+- *Spawned:* `MI-D28`, `MI-D29`, `CX-D23`, `OV-D42`, `MI-I13`, `CX-I16`, `OV-I30`
 - *Outcome:*
 
 Found on 2026-12-13 while writing the first goal of healthly, `healthly-P-G1` (its minimum viable product), with
@@ -51,7 +51,11 @@ question, still pulls in items written later.
 
 ## Questions to settle when accepted
 
-1. When does a decision pull in the items that cover it? Proposed: only when it is reached from something other than an
-   item's `Covers:` or `Blocked By`.
-2. What holds a `done` goal still? The choices are to record its members when it is marked `done`, to stop checking
-   `done` goals for unfinished work, or to leave work created after the goal was closed out of it.
+1. *(settled by MI-D28)* When does a decision pull in the items that cover it? Proposed: only when it is reached from
+   something other than an item's `Covers:` or `Blocked By`.
+2. *(settled by CX-D23)* What holds a `done` goal still? The choices are to record its members when it is marked `done`,
+   to stop checking `done` goals for unfinished work, or to leave work created after the goal was closed out of it.
+3. *(settled by MI-D29)* When a goal needs a goal that is already `done`, what does the outer goal pull in?
+4. *(settled by OV-D42)* What does the goals index show as the count of a `done` goal?
+5. *(settled by CX-D23)* Does the finding for an excluded hard dependency follow the same rule as unfinished work for a
+   `done` goal?

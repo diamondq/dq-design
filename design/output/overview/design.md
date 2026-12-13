@@ -234,6 +234,8 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
 - **OV-D41** *(approved 2026-12-13; settles P-C41 question 2)* When the copy of `OV-D40` exists, the HTML overview has
   a "Changelog" link to it at the top of the page, under the title, opening in a new tab (`OV-D8`). Without a
   `CHANGELOG.md` there is no link. The deferred pages (`OV-D15`) and `STATUS.md` do not link to it.
+- **OV-D42** *(approved 2026-12-13; settles P-C43 question 4)* The goals index (`OV-D39`) shows no done/total count
+  for a `done` goal: the cell is empty, so work written since it was closed never reads as unfinished work of it.
 
 
 ## Questions

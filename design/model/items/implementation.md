@@ -2,11 +2,11 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* done  (as of 2026-12-13)
+*Status:* in progress  (as of 2026-12-13)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `MI-D1` to `MI-D7`, `MI-D9` to `MI-D27`, `MC-D3`, `MC-D7`.
+The decisions an implementer must read, in order, and nothing else: `MI-D1` to `MI-D7`, `MI-D9` to `MI-D29`, `MC-D3`, `MC-D7`.
 
 ## Seams
 
@@ -204,6 +204,23 @@ Summary: MI-I12 Status: done Blocked By: Desc: Another project's id in a goal's 
 - *Evidence:* `src/dq_design/checks/cross.py` (`project-id-misplaced`), `docs/conventions.md`, `CHANGELOG.md`;
   `tests/test_checks.py` (`test_mi_d27_*`) passes
 
+### MI-I13 A goal pulls in only what its end points are built on
+
+Summary: MI-I13 Status: todo Blocked By: Desc: A decision reached from an item no longer pulls in other covering items, and a done goal needed by another goal is not followed.
+
+- *Covers:* `MI-D28`, `MI-D29`
+- *Deliverables:*
+  - Code: `src/dq_design/model/goals.py`
+  - Unit tests: `tests/test_checks.py` (`mi_d28_*`, `mi_d29_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - a goal's members follow `MI-D28`: covering items are pulled in through `Needs:`, a change or a question named
+    there, and not through an item's `Covers:` or `Blocked By`, also when a question or superseded decision lies between
+  - a decision reached both ways pulls in its covering items, whichever way is followed first
+  - a done goal needed by another goal is one finished member (`MI-D29`)
+  - `CHANGELOG.md` notes the change in what a goal needs (`TR-D5`), and unit tests pass
+- *Depends on items:* `MI-I11`
+
 
 ## Coverage
 
@@ -235,3 +252,5 @@ Summary: MI-I12 Status: done Blocked By: Desc: Another project's id in a goal's 
 | `MI-D25` | `MI-I11` | `mi_d25_*` |
 | `MI-D26` | `MI-I11` | `mi_d26_*` |
 | `MI-D27` | `MI-I12` | `mi_d27_*` |
+| `MI-D28` | `MI-I13` | `mi_d28_*` |
+| `MI-D29` | `MI-I13` | `mi_d29_*` |
