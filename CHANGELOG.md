@@ -11,7 +11,7 @@ completed, naming the change. A new standalone decision that belongs to no chang
 entry may refer to the implementation items for details. If a release goes out before a change is completed, its entry
 covers what that release holds.
 
-## Unreleased
+## 0.3.7 (2026-12-13)
 
 - **Revising an approved decision after a supersession** (`P-C49`). The approval guard now accepts a text change to an
   approved decision that at `HEAD` cited a superseded one (outside a sentence about replacement), when its tag keeps
