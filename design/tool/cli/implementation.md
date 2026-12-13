@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D34`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D35`.
 
 ## Seams
 
@@ -431,6 +431,20 @@ Summary: TC-I29 Status: done Blocked By: Desc: init adds dq-design.local.toml to
 - *Depends on items:* `MC-I3`, `TC-I28`
 - *Evidence:* `src/dq_design/cli.py` (`ignore_local_settings`), `src/dq_design/skill/guide.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d34_*`) passes
 
+### TC-I30 One record for a design gap
+
+Summary: TC-I30 Status: done Blocked By: Desc: The bundled guides tell an implementer to record a design gap as a proposed decision or an open question, never both.
+
+- *Covers:* `TC-D35`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/companions/dq-design-orca/SKILL.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d35_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - the three texts say which record to make and that it is never both; `CHANGELOG.md` notes it; and unit tests pass
+- *Depends on items:* `TC-I21`
+- *Evidence:* `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/companions/dq-design-orca/SKILL.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d35_*`)
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -469,3 +483,4 @@ Summary: TC-I29 Status: done Blocked By: Desc: init adds dq-design.local.toml to
 | `TC-D32` | `TC-I25`, `TC-I27` | `tc_d32_*` |
 | `TC-D33` | `TC-I28` | `tc_d33_*` |
 | `TC-D34` | `TC-I29` | `tc_d34_*` |
+| `TC-D35` | `TC-I30` | `tc_d35_*` |

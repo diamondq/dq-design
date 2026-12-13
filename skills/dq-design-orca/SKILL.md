@@ -74,7 +74,7 @@ Start directly in the Implementation Loop below.
 1. Read the subsystem's `implementation.md` (Reading list and Seams) and the item's `Covers:` decisions. Mark the item `in progress`.
 2. Implement code, tests (citing decision IDs and matching test-naming rules), and docs/manual updates together.
 3. **Blocking issues:** If a blocking issue arises (ambiguous design, behavior change needing a decision, missing prerequisite):
-   - Create the necessary `open` question(s), `proposed` decision(s), and/or prerequisite implementation item(s).
+   - For each gap in the design, create one of a `proposed` decision (when you can recommend an answer; it is itself the request for approval) or an `open` question (when you cannot), never both. Add any prerequisite implementation item(s).
    - Add them to the current item's `Blocked By:` and mark the item `blocked`.
    - Call `ORCA orchestration ask` summarizing the blockers and wait for the parent's `reply`.
    - Once the parent replies with user approval/answers, record them in `design.md`, unblock the item, and **loop back** to continue implementing (repeat if additional blockers arise).

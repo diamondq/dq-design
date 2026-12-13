@@ -3161,6 +3161,16 @@ class SkillTests(unittest.TestCase):
         self.assertIn("map from the pre-migration ids", migrate)
         self.assertNotIn("design/STATUS.md`, `design/README.md", migrate)
 
+    def test_tc_d35_a_design_gap_is_recorded_once(self):
+        r = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--no-config", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("record **one** of these in `design.md`, never both", r.stdout)
+        ref = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--reference", "conventions.md", env=PKG_ENV).stdout
+        self.assertIn("never both for the same gap", ref)
+        path = os.path.join(self.ROOT, "src", "dq_design", "skill", "companions", "dq-design-orca", "SKILL.md")
+        with open(path, encoding="utf-8") as fh:
+            self.assertIn("never both", fh.read())
+
     def test_tc_d8_skill_references_and_full(self):
         r = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--references", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)

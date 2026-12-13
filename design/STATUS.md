@@ -6,10 +6,10 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 2 | 2 | 34 | 1 | 2 | 19 | · | 3 | 41 | · | · | 152 | · | · | 12 | 103 | · | 2 | 2 | · | 96% |
+| **P: All of dq-design** |  | 2 | 2 | 34 | 1 | 2 | 19 | · | 3 | 41 | · | · | 153 | 1 | · | 12 | 104 | · | 1 | 3 | · | 96% |
 | &nbsp;&nbsp;Project-scoped |  | 1 | 1 | 16 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 32 | · | · | 1 | 13 | · | 1 | · | · | 93% |
-| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 24 | · | · | 1 | 10 | · | 1 | · | · | 91% |
+| **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 32 | 1 | · | 1 | 13 | · | · | 1 | · | 93% |
+| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 24 | 1 | · | 1 | 10 | · | · | 1 | · | 91% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | · | · | · | · | · | · | · | · | · | 8 | · | · | · | 3 | · | · | · | · | 100% |
 | **C: Checks** |  | 1 | · | 2 | · | · | 6 | · | 1 | 13 | · | · | 35 | · | · | 2 | 24 | · | · | 1 | · | 96% |
 | &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 2 | · | · | 4 | · | · | 6 | · | · | 22 | · | · | · | 14 | · | · | 1 | · | 93% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | 1 | 5 | · | 2 | 2 | · | · | 4 | · | · | 36 | · | · | 5 | 27 | · | 1 | 1 | · | 93% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | 1 | 5 | · | 2 | 2 | · | · | 4 | · | · | 36 | · | · | 5 | 27 | · | 1 | 1 | · | 93% |
-| **T: Tool** |  | · | · | 9 | · | · | 9 | · | · | 1 | · | · | 49 | · | · | 4 | 39 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 9 | · | · | 4 | · | · | 1 | · | · | 32 | · | · | 2 | 29 | · | · | · | · | 100% |
+| **T: Tool** |  | · | · | 9 | · | · | 9 | · | · | 1 | · | · | 50 | · | · | 4 | 40 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 9 | · | · | 4 | · | · | 1 | · | · | 33 | · | · | 2 | 30 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 17 | · | · | 2 | 10 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -32,31 +32,43 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 ## Blocked items
 
+<details><summary>Items and ids (<code>MI-</code>): 1 blocked</summary>
+
+- `MI-I11` waits on `MI-D26` (proposed decision): Goal files are read, each goal's members are computed from the links with its exclusions, and ready ranks the work of active goals first.
+
+</details>
+
 <details><summary>Cross-file checks (<code>CX-</code>): 1 blocked</summary>
 
-- `CX-I15` waits on `MI-I11` (item (todo)): Report badly formed goal files, cycles, hard dependencies on excluded ids, and active or done goals that disagree with their work.
+- `CX-I15` waits on `MI-I11` (item (blocked)): Report badly formed goal files, cycles, hard dependencies on excluded ids, and active or done goals that disagree with their work.
 
 </details>
 
 <details><summary>Overview (<code>OV-</code>): 1 blocked</summary>
 
-- `OV-I28` waits on `MI-I11` (item (todo)): Show each goal's progress, next item and what waits on the user in ready, STATUS.md, the HTML overview and a goals index.
+- `OV-I28` waits on `MI-I11` (item (blocked)): Show each goal's progress, next item and what waits on the user in ready, STATUS.md, the HTML overview and a goals index.
 
 </details>
 
 ## Waiting on a person
 
-Nothing is waiting on a person.
+<details><summary>Proposed decisions: Items and ids (<code>MI-</code>): 1</summary>
+
+- `MI-D26` (`design/model/items/design.md:155`) Cases found while building `MI-I11`.
+
+</details>
 
 ## Decide next: what blocks the most implementation items
 
-Nothing blocked waits on a person.
+| Blocker | Kind | Blocks | Items | Defined at |
+|---|---|---:|---|---|
+| `MI-D26` | proposed decision | 1 | `MI-I11` | `design/model/items/design.md:155` |
 
 ### Other things implementation items wait on
 
 | Blocker | Kind | Blocks | Items | Defined at |
 |---|---|---:|---|---|
-| `MI-I11` | item (todo) | 2 | `CX-I15`, `OV-I28` |  |
+| `MI-I11` | item (blocked) | 2 | `CX-I15`, `OV-I28` |  |
 
 ## Build order
 
@@ -67,7 +79,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 1 | `MC` | nothing | 3 / 3 |
 | 2 | `MI` | `MC` | 10 / 11 |
 | 3 | `CR` | `MI` | 3 / 3 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 80 / 83 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 81 / 84 |
 | 5 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem

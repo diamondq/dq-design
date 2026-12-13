@@ -7,6 +7,9 @@ minor version and is off by default; while the version is `0.x`, the minor versi
 
 ## Unreleased
 
+- **One record for a design gap** (`TC-D35`). The skill guide, `conventions.md` and the Orca companion skill now say to
+  record a gap found while implementing as a proposed decision or an open question, never both. No finding kind changes.
+
 - **Other projects' ids are checked, and a bare unknown prefix is a finding** (`CX-D20`, `P-C14`). **Breaking for a
   project that cites another project's ids bare** (healthly cites `PS-D21`): the new kind `id-unknown-prefix` is on by
   default and reports an id-shaped word (`PS-D21`) whose prefix is no subsystem of the project, in the design docs

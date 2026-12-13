@@ -38,7 +38,7 @@ When the user asks you to implement, accept or work on a change (such as `P-C28`
 ## Implementing the design
 
 1. **Start from the subsystem's `implementation.md`** (its Reading list and Seams), not from the whole design.
-2. **Never invent design decisions in code.** If the design is unclear, wrong or missing something, add an open question (or a `*(proposed)*` decision for the user to settle) to `design.md`, put it in the item's `Blocked By`, and stop that item. Never record a departure from the design in `implementation.md` (it has no "Deviations" section), and never mark an item `done` while a proposed decision stands behind it.
+2. **Never invent design decisions in code.** If the design is unclear, wrong or missing something, record **one** of these in `design.md`, never both for the same gap: a `*(proposed)*` decision when you can say what you think the answer should be (the proposal is the request for approval, so add no question asking for it), or an open question when you cannot recommend an answer (it needs facts or a preference only the user has). Put its id in the item's `Blocked By` and stop that item. Never record a departure from the design in `implementation.md` (it has no "Deviations" section), and never mark an item `done` while a proposed decision stands behind it.
 3. **Every item has one single-line `Summary:` directly under its `###` heading:**
    `Summary: <id> Status: <todo|blocked|in progress|done|dropped> Blocked By: <ids, comma-separated> Desc: <short outcome>`
    `Blocked By` is empty for `todo`, `done`, and `dropped`, and non-empty for `blocked`. `Depends on items` is the permanent record of what an item is built on and is not edited when those items finish.

@@ -341,6 +341,13 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   and changing no other line. Like `TC-D33` it is judged on every run: nothing is written when git already ignores that
   file name (`git check-ignore`).
 
+- **TC-D35** *(approved 2026-12-13; extends TC-D25)* A gap in the design found while implementing is recorded once, as
+  a proposed decision or as an open question, never both. A `*(proposed)*` decision is for when the implementer can say
+  what the answer should be; the proposal is the request for approval, so no question asks for it. An open question is
+  for when the implementer cannot recommend an answer (it needs facts or a preference only the user has). Its id goes in
+  the item's `Blocked By` and the item stops, as in `TC-D25` (6). The guide, `conventions.md` and the Orca companion
+  skill say so. No check reports a redundant pair: it cannot tell one from a question that existed before its proposal.
+
 ## Research
 
 - **TC-R1** *(done: research/TC-R1-agent-detection-signals.md)* Which environment variables and process facts tell a
