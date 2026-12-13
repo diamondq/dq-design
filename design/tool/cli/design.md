@@ -431,7 +431,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
 - **TC-R1** *(done: research/TC-R1-agent-detection-signals.md)* Which environment variables and process facts tell a
   process that Claude Code, OpenCode, Pi or Antigravity started it, and which command and folder show that each is
   installed? Observed on Windows with a probe script on 2026-12-09, for `P-C32`.
-- **TC-R2** *(todo)* How do the hooks or plugins of Claude Code, Antigravity and OpenCode let a command run when the
+- **TC-R2** *(done: research/TC-R2-agent-waiting-hooks.md)* How do the hooks or plugins of Claude Code, Antigravity and OpenCode let a command run when the
   agent is waiting for the user, for `P-C51`? For each: which events cover a question, the end of a turn and a
   permission prompt; how long the agent has waited when the event fires, and whether that can be set to 60 seconds;
   whether an answer cancels or prevents it; what the command is told, and how it can learn the id of the item of

@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 5 | · | 44 | 1 | 2 | 19 | · | 3 | 41 | 1 | · | 173 | · | · | 13 | 123 | · | · | · | · | 100% |
+| **P: All of dq-design** |  | 5 | · | 44 | 1 | 2 | 19 | · | 3 | 42 | · | · | 173 | · | · | 13 | 123 | · | · | · | · | 100% |
 | &nbsp;&nbsp;Project-scoped |  | 2 | · | 20 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 36 | · | · | 1 | 16 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 28 | · | · | 1 | 13 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | 1 | · | 6 | · | 2 | 2 | · | · | 4 | · | · | 37 | · | · | 5 | 30 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | 1 | · | 6 | · | 2 | 2 | · | · | 4 | · | · | 37 | · | · | 5 | 30 | · | · | · | · | 100% |
-| **T: Tool** |  | 1 | · | 14 | · | · | 9 | · | · | 1 | 1 | · | 63 | · | · | 5 | 50 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 1 | · | 14 | · | · | 4 | · | · | 1 | 1 | · | 46 | · | · | 3 | 40 | · | · | · | · | 100% |
+| **T: Tool** |  | 1 | · | 14 | · | · | 9 | · | · | 2 | · | · | 63 | · | · | 5 | 50 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 1 | · | 14 | · | · | 4 | · | · | 2 | · | · | 46 | · | · | 3 | 40 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 17 | · | · | 2 | 10 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -37,11 +37,7 @@ Nothing is blocked.
 
 ## Waiting on a person
 
-<details><summary>Research todo: Command line (<code>TC-</code>): 1</summary>
-
-- `TC-R2` (`design/tool/cli/design.md:434`) How do the hooks or plugins of Claude Code, Antigravity and OpenCode let a command run when the agent is waiting for the user, for `P-C51`?
-
-</details>
+Nothing is waiting on a person.
 
 ## Decide next: what blocks the most implementation items
 

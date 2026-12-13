@@ -22,22 +22,26 @@ message to the developer through [Apprise](https://github.com/caronc/apprise), a
 - Apprise is an optional extra (`dq-design[notify]`), imported only by `notify`. It was about 26 MB installed with its
   dependencies (Apprise 2.4.0, on Windows), and `TR-D13` allows one runtime dependency, so this needs a new decision.
 - The URLs hold tokens: `--show-config` masks them, and a URL in the committed `dq-design.toml` is a finding.
-- A message always names the id of the item of interest. It goes through a third-party service, so it carries the
-  project name, the id and a short summary of what is needed, never code or file contents.
+- A message names the id of the item of interest when the agent has one to give, and is sent without it otherwise. The
+  workflow has every question to the user name its id, so a hook can read it from the question. A permission prompt
+  needs no id, so the agent records no current item for a hook to read.
+- A message goes through a third-party service, so it carries the project name, any id and a short summary of what is
+  needed, never code or file contents.
+- The agents' hooks start and cancel the delayed send. The workflow text does it only for an agent with no hook
+  (`TC-R2`).
+- A notification is also sent, with no delay, when an implement run finishes or stops, for example when a commit fails
+  because the user is not there to give a passphrase.
 
 ## When to send
 
 The user is more interested in an agent's own hook than in a delayed send. A delayed send would be
 `dq-design notify --delay 60`, started in the background before asking and stopped on the answer. An agent cannot start
-one before a permission prompt. `TC-R2` finds out what the hooks of Claude Code, Antigravity and OpenCode can do.
+one before a permission prompt. `TC-R2` found that no agent waits a settable 60 seconds for every kind of waiting, so the
+hook would start and cancel a delayed send; only Claude Code's end of turn has a built-in 60 seconds. Antigravity has no
+event for a permission prompt.
 
 A git worktree does not have `dq-design.local.toml`, so notifications there depend on `P-C52`.
 
 ## Questions to settle when accepted
 
-1. Is the notification sent by the agent's hook, by a delayed send, or by the hook where the agent has a suitable one
-   and a delayed send elsewhere? Depends on `TC-R2`.
-2. Is a notification also sent, with no delay, when an implement run finishes or stops (for example when a commit fails
-   because the user is not there to give a passphrase)? Proposed: yes.
-3. Which id does a message name when the agent is not asking about one item, such as the question about committing?
-   Proposed: the run's target.
+None.
