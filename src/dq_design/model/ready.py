@@ -79,6 +79,44 @@ def _progress(members, state, grammar):
     return sum(1 for r in members if is_member_finished(r, state, grammar)), len(members)
 
 
+def _goal_summary(gid, state, grammar):
+    """One goal as the views show it (OV-D39): progress, the next item to start, and the open questions and proposed
+    decisions among what it needs. `nothing_left` marks a planned or active goal that only waits to be marked done."""
+    g = state["goals"][gid]
+    members = membership(gid, state["links"])[0]
+    done, total = _progress(members, state, grammar)
+    tags = state["tags"]
+    holding = sorted(
+        r for r in members
+        if r in tags and tags[r]["word"] in ("open", "open proposed by", "proposed")
+        and (grammar.mq in r or tags[r]["word"] == "proposed" and grammar.md in r)
+    )
+    return OrderedDict([
+        ("id", gid),
+        ("title", g["title"] or g["desc"]),
+        ("status", g["status"]),
+        ("description", g["desc"]),
+        ("file", g["file"]),
+        ("created", g["created"]),
+        ("needs", list(g["needs"])),
+        ("excludes", list(g["excludes"])),
+        ("done", done),
+        ("total", total),
+        ("next_ready", next(
+            (r["id"] for r in state["ready"] if r["id"] in members and r["stage"] == "ready to start"), None)),
+        ("holding", holding),
+        ("nothing_left", g["status"] in ("planned", "active") and total > 0 and done == total),
+    ])
+
+
+def goal_summaries(model, grammar):
+    """Every goal of the model with what it needs worked out, in file order (OV-D39). Nothing is taken from git."""
+    if not model.get("goals"):
+        return []
+    state = _analyze(model, grammar, include_git_age=False)
+    return [_goal_summary(gid, state, grammar) for gid in state["goals"]]
+
+
 def _resolve_blocker(ref, items, tags, changes, subs, grammar):
     """Resolve one Blocked By entry to its kind, live state, and whether it is finished (MI-D17)."""
     if ref in items:
@@ -588,6 +626,32 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
                     "where": "%s:%d" % (c["file"], c["line"]),
                 })
 
+    # A goal with nothing left waits on a person, who alone marks it done (OV-D39, MI-D22).
+    goal_state = {"items": items, "tags": tags, "changes": changes, "goals": goals}
+    for gid, g in goals.items():
+        if g["status"] not in ("planned", "active"):
+            continue
+        done, total = _progress(membership(gid, links)[0], goal_state, grammar)
+        if total and done == total:
+            waiting.append({
+                "id": gid,
+                "kind": "goal",
+                "layer": None,
+                "subsystem": None,
+                "status": g["status"],
+                "stage": "waiting",
+                "action": "close",
+                "title": g["title"] or g["desc"],
+                "reason": "nothing left of %d; check 'Done when:' and mark it done" % total,
+                "blockers": [],
+                "stale_blockers": [],
+                "wave": None,
+                "score": 0,
+                "score_parts": {"transitive_unblocks": 0, "chain_length": 0},
+                "unblocks": [],
+                "where": "%s:%d" % (g["file"], g["line"]),
+            })
+
     # Attach unblock counts to waiting items that are directly named in Blocked By.
     blocked_by_ref = {}
     for vid, rec in work.items():
@@ -650,24 +714,12 @@ def _resolve_target(target_id, state, grammar):
     """Compute target scope id set and target metadata (including change Spawned: progress) (MI-D18)."""
     items, tags, changes = state["items"], state["tags"], state["changes"]
     if target_id in state["goals"]:
-        g = state["goals"][target_id]
-        members = membership(target_id, state["links"])[0]
-        scope = set(members) | {target_id}
-        done, total = _progress(members, state, grammar)
-        next_ready = next(
-            (r["id"] for r in state["ready"] if r["id"] in scope and r["stage"] == "ready to start"),
-            None,
-        )
-        return scope, {
-            "id": target_id,
-            "kind": "goal",
-            "word": grammar.cfg.goal_word,
-            "title": g["title"] or g["desc"],
-            "status": g["status"],
-            "done": done,
-            "total": total,
-            "next_ready": next_ready,
-        }
+        summary = _goal_summary(target_id, state, grammar)
+        scope = set(membership(target_id, state["links"])[0]) | {target_id}
+        info = {"id": target_id, "kind": "goal", "word": grammar.cfg.goal_word}
+        info.update((k, summary[k]) for k in ("title", "status", "done", "total", "next_ready", "holding",
+                                               "nothing_left"))
+        return scope, info
     if target_id in changes:
         c = changes[target_id]
         spawned = list(c["spawned"])
@@ -952,6 +1004,13 @@ def query(
         result["section_totals"] = section_totals
         result["limit"] = limit
         result["subsystem_state"] = _subsystem_state(model, layer, subsystem)
+    if mode == "combined" and not target:
+        goals = [_goal_summary(gid, state, grammar) for gid, g in state["goals"].items()
+                 if g["status"] in ("active", "planned")]
+        if goals:
+            goals.sort(key=lambda g: g["status"] != "active")  # active ones first, else in file order
+            result["goals"] = goals
+            result["goal_word"] = grammar.cfg.goal_word
     if target_info is not None:
         result["target"] = target_info
     if waves is not None:

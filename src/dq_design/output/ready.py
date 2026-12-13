@@ -31,6 +31,9 @@ VALID_FIELDS = (
 SECTION_BUDGETS = {"ready": 10, "blocked": 3, "waiting": 3, "open_changes": 10}
 # OV-D37: rows of the per-subsystem state in the combined text view.
 SUBSYSTEM_BUDGET = 10
+# OV-D39: rows of the goals in the combined text view, and ids named per goal as holding it up.
+GOAL_BUDGET = 10
+HOLDING_BUDGET = 5
 
 # OV-D32: the command that lists the rest of a capped section.
 SECTION_MORE_COMMAND = {
@@ -155,6 +158,8 @@ def build_ai_guidance(result):
         )
         by_action = counts.get("waiting_by_action") or {}
         phrases = [p for a, p in _WAITING_ACTIONS if by_action.get(a)]
+        if any(r.get("kind") == "goal" for r in result.get("sections", {}).get("waiting", [])):
+            phrases = ["close finished changes and goals" if p == "close finished changes" else p for p in phrases]
         next_steps.append("Ask the user to %s." % (
             ", ".join(phrases) if phrases
             else "approve proposed decisions, answer open questions, or close finished changes"))
@@ -234,6 +239,8 @@ def next_step(result, target=None):
             text = "the user must answer question %s." % ident
         elif kind == "change" and action == "close":
             text = "close change %s (everything it spawned is done)." % ident
+        elif kind == "goal":
+            text = "the user must check goal %s and mark it done (nothing it needs is left)." % ident
         elif kind == "item":
             text = "the user must review in-progress item %s." % ident
         else:
@@ -317,6 +324,10 @@ def _preamble_lines(result, version):
             nxt = ", next: %s" % t["next_ready"] if t.get("next_ready") else ""
             what = "%s %s" % (t["word"], t["status"]) if t["kind"] == "goal" else t["status"]
             lines.append("target %s (%s): %d/%d done%s" % (t["id"], what, t["done"], t["total"], nxt))
+            if t.get("holding"):
+                lines.append("held up by: %s" % ", ".join(t["holding"]))
+            if t.get("nothing_left"):
+                lines.append("nothing left: check 'Done when:' and mark it done")
         else:
             lines.append("target %s (%s: %s)" % (t["id"], t["kind"], t["status"]))
     return lines
@@ -395,6 +406,8 @@ def render_json(result, ai=False, version=None):
         )
     if "subsystem_state" in result:
         payload["subsystem_state"] = result["subsystem_state"]  # OV-D37: a new key, none removed or renamed
+    if "goals" in result:
+        payload["goals"] = result["goals"]  # OV-D39: a new key, none removed or renamed
     if ai:
         payload["ai"] = build_ai_guidance(result)
     if "target" in result:
@@ -441,6 +454,29 @@ def _subsystem_state_lines(rows, budgeted):
         pct = "no items" if r["percent_done"] is None else "%d%% done" % r["percent_done"]
         lines.append("  %s-  %s, %d open items, %d open questions, %d proposed decisions" % (
             r["subsystem"], pct, r["open_items"], r["open_questions"], r["proposed_decisions"]))
+    if len(shown) < len(rows):
+        lines.append("  ... %d more (dq-design ready --all)" % (len(rows) - len(shown)))
+    return lines
+
+
+def _goal_lines(result, budgeted):
+    """OV-D39: one line per planned or active goal, within a budget like the other sections."""
+    rows = result["goals"]
+    shown = rows[:GOAL_BUDGET] if budgeted else rows
+    name = result["goal_word"].capitalize() + "s"
+    of = "%d of %d" % (len(shown), len(rows)) if len(shown) < len(rows) else str(len(rows))
+    lines = ["", "%s (%s):" % (name, of)]
+    for g in shown:
+        parts = ["%d/%d done" % (g["done"], g["total"])]
+        if g["next_ready"]:
+            parts.append("next: %s" % g["next_ready"])
+        if g["holding"]:
+            held = g["holding"][:HOLDING_BUDGET] if budgeted else g["holding"]
+            more = len(g["holding"]) - len(held)
+            parts.append("held up by: %s%s" % (", ".join(held), " and %d more" % more if more else ""))
+        if g["nothing_left"]:
+            parts.append("nothing left, mark it done")
+        lines.append("  %s  [%s]  %s  (%s)" % (g["id"], g["status"], g["title"], "; ".join(parts)))
     if len(shown) < len(rows):
         lines.append("  ... %d more (dq-design ready --all)" % (len(rows) - len(shown)))
     return lines
@@ -504,6 +540,8 @@ def render_text(result, explain=False, ai=False, version=None, all_items=False):
     else:
         for r in result["items"]:
             lines.append(_format_explain(r) if explain else _format_one_line(r))
+    if mode == "combined" and result.get("goals"):
+        lines.extend(_goal_lines(result, budgeted=not all_items and result.get("limit") is None))
     if mode == "combined" and result.get("subsystem_state"):
         lines.extend(_subsystem_state_lines(result["subsystem_state"], budgeted=not all_items and result.get("limit") is None))
     if "since" in result:

@@ -1,10 +1,11 @@
 # P-C40 Goals: named outcomes the design is working toward
 
-Summary: P-C40 Status: accepted Scope: project Desc: Add a goal, a new kind of item that names the end points of an outcome to finish (such as a minimum viable product), with membership computed from the links and several goals active at once.
+Summary: P-C40 Status: done Scope: project Desc: Add a goal, a new kind of item that names the end points of an outcome to finish (such as a minimum viable product), with membership computed from the links and several goals active at once.
 
 - *Created:* 2026-12-13
 - *Spawned:* `MI-D21`, `MI-D22`, `MI-D23`, `MI-D24`, `MI-D25`, `CX-D22`, `OV-D39`, `MI-I11`, `CX-I15`, `OV-I28`, `MI-D27`, `MI-I12`
-- *Outcome:*
+- *Outcome:* Goals can be written, checked and followed: `ready`, `STATUS.md`, the HTML overview and
+  `goals.md` show their progress.
 
 Raised by the user on 2026-12-13. Once a project is reasonably big there is usually an outcome to reach, such as a minimum
 viable product: a set of questions, decisions and implementation items that must be finished for it. More than one such

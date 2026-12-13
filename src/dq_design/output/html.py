@@ -495,6 +495,27 @@ def render_html(model, out_path, stale_days, grammar):
                          ids(", ".join(c["spawned"])), ids(c["desc"])))
         h.append("</tbody></table>")
 
+    goals = model.get("goal_summaries") or []
+    if goals:  # OV-D39: a project with no goal has no section
+        word = html.escape(grammar.cfg.goal_word)
+        h.append("<h2>%ss: planned and active</h2>" % word.capitalize())
+        h.append('<div class="mute">%s</div>' % link(grammar.cfg.docs + "/goals.md", "Every %s" % grammar.cfg.goal_word,
+                                                     files))
+        shown = sorted((g for g in goals if g["status"] in ("active", "planned")), key=lambda g: g["status"] != "active")
+        if not shown:
+            h.append('<div class="mute">No %s is planned or active.</div>' % word)
+        else:
+            h.append('<table class="rank"><thead><tr><th class="l">%s</th><th class="l">Status</th><th>Done</th>'
+                     '<th class="l">Next</th><th class="l">Held up by</th><th class="l">Description</th></tr></thead>'
+                     '<tbody>' % word.capitalize())
+            for g in shown:
+                nxt = "nothing left: mark it done" if g["nothing_left"] else ids(g["next_ready"] or "")
+                h.append('<tr><td class="l"><code>%s</code> %s</td><td class="l">%s</td><td>%d / %d</td>'
+                         '<td class="l">%s</td><td class="l">%s</td><td class="l">%s</td></tr>' % (
+                             html.escape(g["id"]), link(g["file"], g["title"] or g["id"], files), g["status"],
+                             g["done"], g["total"], nxt, ids(", ".join(g["holding"])), ids(g["description"])))
+            h.append("</tbody></table>")
+
     waiting = [b for b in model["blockers"] if b["waiting"]]
     other = [b for b in model["blockers"] if not b["waiting"]]
     h.append("<h2>Decide next: what blocks the most implementation items</h2>")

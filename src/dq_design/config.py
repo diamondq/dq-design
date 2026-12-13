@@ -22,7 +22,7 @@ relative to the project root and use `/`; `docs`-relative ones are named as such
                subsystem tables and diagram), stale_days
   [layout]     design_file, implementation_file, history_dir (files under it are registered but not counted),
                top_level_ignore (file names directly in docs that are not read as items; the readme and the Markdown
-               overview are always ignored too, and changes.md, the generated change index, is in the default list),
+               overview are always ignored too, and changes.md and goals.md, the generated indexes, are in the default list),
                unlisted_dirs (folders under docs, such as "tools", whose design.md need not
                be in a README table), diagram_aliases (entries like "KS=KE": a subsystem that may also use the diagram
                box KE for the layer-direction check; none by default)
@@ -120,7 +120,7 @@ CHECK_GROUPS = {
                 "change-folded", "change-questions-missing", "change-question-untagged", "change-question-ref"],
     "research": ["research-file-missing", "research-file-name"],
     "goals": ["goal-summary", "goal-file-name", "goal-created", "goal-incomplete", "goal-cycle",
-              "goal-excluded-needed", "goal-needs-deferred", "goal-needs-dead", "goal-done-unfinished"],
+              "goal-excluded-needed", "goal-needs-deferred", "goal-needs-dead", "goal-done-unfinished", "goals-stale"],
     "projects": ["id-unknown-prefix", "project-id-unresolved"],
     "readme": ["readme-no-layer", "readme-layer-heading", "readme-layer-duplicate", "readme-row-duplicate",
                "readme-row-malformed", "readme-row-before-layer", "readme-folder-missing"],
@@ -141,6 +141,8 @@ ALL_KINDS = sorted(set(OTHER_KINDS).union(*CHECK_GROUPS.values()))
 IN_DOCS = {"markdown": "STATUS.md", "baseline": "design-baseline.txt"}
 # The generated change index, written next to the Markdown overview in the docs folder (OV-D24).
 CHANGES_INDEX = "changes.md"
+# The generated goals index beside it (OV-D39), written only in a project that has goal files.
+GOALS_INDEX = "goals.md"
 
 PROJECT_KEYS = ("path", "url")  # the keys of a [projects.<name>] table (MC-D7)
 
@@ -150,7 +152,7 @@ DEFAULTS = {
         "design_file": "design.md",
         "implementation_file": "implementation.md",
         "history_dir": "history",
-        "top_level_ignore": ["README.md", "IMPLEMENTATION.md", "MIGRATION.md", "STATUS.md", CHANGES_INDEX],
+        "top_level_ignore": ["README.md", "IMPLEMENTATION.md", "MIGRATION.md", "STATUS.md", CHANGES_INDEX, GOALS_INDEX],
         "unlisted_dirs": [],
         "diagram_aliases": [],
     },

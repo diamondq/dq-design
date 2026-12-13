@@ -27,7 +27,7 @@ Three words are used throughout:
 | `<subsystem>/research/<id>-<slug>.md` | — | the findings of one research topic, named and headed after it | expected: a `done` topic names one |
 | `changes/<year>/<id>-<slug>.md`, `changes/<year>/<tracker>/...` | `[changes] folder` | one change per file, named and filed after its record | optional |
 | `history/**/*.md` | `[layout] history_dir` | preserved documents: their ids are registered, nothing is counted | optional |
-| `STATUS.md`, `changes.md`, `IMPLEMENTATION.md`, `MIGRATION.md`, `README.md` | `[layout] top_level_ignore` | nothing | optional |
+| `STATUS.md`, `changes.md`, `goals.md`, `IMPLEMENTATION.md`, `MIGRATION.md`, `README.md` | `[layout] top_level_ignore` | nothing | optional |
 | the manual pages | `[manual] folder` | the `covers` block and the stub marker (a check, not the model) | optional |
 
 - "The docs folder" is `[project] docs`, `design/` by default. This repository's own `docs/` is its manual instead.

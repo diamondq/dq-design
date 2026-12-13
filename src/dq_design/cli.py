@@ -609,10 +609,17 @@ def main(argv=None):
     status_path = at(cfg.markdown)
     index_rel = cfg.docs + "/" + config.CHANGES_INDEX
     index_path = at(index_rel)
+    goals_rel = cfg.docs + "/" + config.GOALS_INDEX
+    goals_path = at(goals_rel)
+    model["goal_summaries"] = ready_model.goal_summaries(model, grammar)
+    # OV-D39: the goals index exists only in a project that has goals (or had them, so it does not go stale).
+    goals_index = bool(model["goal_files"]) or os.path.exists(goals_path)
     if writes:
         if args.markdown:
             write(args.markdown, md_out.render_markdown(model, args.markdown, grammar))
             write(index_path, md_out.render_changes_index(model, index_path, grammar))
+            if goals_index:
+                write(goals_path, md_out.render_goals_index(model, goals_path, grammar))
         write(args.output, html_out.render_html(model, args.output, args.stale_days, grammar))
         for field, name, noun in DEFERRED_PAGES:  # OV-D15
             write(html_out.deferred_path(args.output, name),
@@ -624,6 +631,9 @@ def main(argv=None):
         findings.append(("status-stale", "%s is out of date; run python -m dq_design build" % cfg.markdown))
     if not args.markdown and cross.index_stale(index_path, md_out.render_changes_index(model, index_path, grammar)):
         findings.append(("changes-stale", "%s is out of date; run python -m dq_design build" % index_rel))
+    if not args.markdown and goals_index and cross.index_stale(
+            goals_path, md_out.render_goals_index(model, goals_path, grammar)):
+        findings.append(("goals-stale", "%s is out of date; run python -m dq_design build" % goals_rel))
     # The approved decisions against HEAD. [approval] bypass_env set to 1 (by the person who commits, never an agent)
     # turns these findings into notices.
     if cfg.enabled("approval_guard"):

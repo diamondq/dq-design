@@ -430,11 +430,12 @@ Summary: OV-I27 Status: done Blocked By: Desc: A non-zero accepted-change count 
 
 ### OV-I28 Show goals
 
-Summary: OV-I28 Status: todo Blocked By: Desc: Show each goal's progress, next item and what waits on the user in ready, STATUS.md, the HTML overview and a goals index.
+Summary: OV-I28 Status: done Blocked By: Desc: Show each goal's progress, next item and what waits on the user in ready, STATUS.md, the HTML overview and a goals index.
 
 - *Covers:* `OV-D39`
 - *Deliverables:*
-  - Code: `src/dq_design/output/html.py`, `src/dq_design/output/markdown.py`, `src/dq_design/output/json.py`
+  - Code: `src/dq_design/output/html.py`, `src/dq_design/output/markdown.py`, `src/dq_design/output/json.py`,
+    `src/dq_design/output/ready.py`, `src/dq_design/model/ready.py`, `src/dq_design/cli.py`
   - Unit tests: `tests/test_checks.py` (`ov_d39_*`)
   - Manual: `docs/conventions.md`
 - *Done when:*
@@ -442,7 +443,9 @@ Summary: OV-I28 Status: todo Blocked By: Desc: Show each goal's progress, next i
   - `ready` shows each goal's progress, next ready item and the questions and proposed decisions holding it up, and
     lists a goal with nothing left as waiting on the user
 - *Depends on items:* `MI-I11`
-- *Evidence:*
+- *Evidence:* `src/dq_design/output/markdown.py` (`render_goals_index`), `src/dq_design/output/html.py`,
+  `src/dq_design/model/ready.py` (`goal_summaries`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py`
+  (`test_ov_d39_*`) passes
 
 ### OV-I29 A copy of CHANGELOG.md, linked from the overview
 

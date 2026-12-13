@@ -14,7 +14,11 @@ minor version and is off by default; while the version is `0.x`, the minor versi
   what it needs is computed from the links, `ready` puts the work of active goals first, and
   `ready --target <goal id>` shows its progress and next item. New settings `[goals] folder` and `word`,
   `[ids] goal` and `[status.goal]`; a project whose change letter is `G` gets `O` for goals without doing anything.
-  The overview pages for goals are not in yet.
+- **Goals are shown** (`OV-D39`, `P-C40`). `ready` lists the planned and active goals with their progress, next
+  item and the open questions and proposed decisions holding them up, and a goal with nothing left waits on the
+  user. `STATUS.md` and the HTML overview get a goals section, and `build` writes the index `design/goals.md`; all
+  three appear only in a project that has goals. The JSON gets the key `goals`. New kind `goals-stale` in
+  `[checks] goals`.
 - **Goal checks** (`CX-D22`, `P-C40`). New kinds in the new group `[checks] goals`, on by default because they can
   only fire on goal files, which no project has yet: `goal-summary`, `goal-file-name`, `goal-created`,
   `goal-incomplete`, `goal-cycle`, `goal-excluded-needed`, `goal-needs-deferred`, `goal-needs-dead` and

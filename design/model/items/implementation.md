@@ -186,8 +186,6 @@ Summary: MI-I11 Status: done Blocked By: Desc: Goal files are read, each goal's 
 - *Depends on items:* `MI-I8`, `MI-I10`
 - *Evidence:* `src/dq_design/model/goals.py`; `tests/test_checks.py` (`test_mi_d21_*` to `test_mi_d26_*`) passes;
   `docs/conventions.md`, `docs/model-files.md`, `CHANGELOG.md`.
-- *Known gaps:*
-  - the goals index and the overview section (`MI-D25` (4)) [tracked: OV-I28]
 
 
 ### MI-I12 Another project's id in a goal is reported

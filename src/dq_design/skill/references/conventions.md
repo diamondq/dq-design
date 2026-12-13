@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -19,6 +19,7 @@ design/<folder>/<subsystem>/history/    preserved, superseded documents: registe
 design/changes/<year>/<id>-<slug>.md    one change each: an idea or request the design answers (see "Changes")
 design/changes/<year>/<tracker>/...     the same, for a change imported from a tracker
 design/changes.md                       generated index of the change files (build); never edited by hand
+design/goals.md                         generated index of the goals (build), when there are any
 design/STATUS.md                        generated Markdown overview (dq-design build); never edited by hand
 ```
 
@@ -431,6 +432,12 @@ decision). An excluded id that something needed depends on stays in the goal.
 `ready --target P-G1` limits the list to the goal and shows its progress (finished members out of all) and next
 item. In `ready`, work needed by more active goals comes first within a dependency wave.
 
+`ready` also lists every planned and active goal with its progress, its next ready item and the open questions and
+proposed decisions holding it up, and puts a goal with nothing left under what waits on a person (`close`).
+`STATUS.md` and the HTML overview have a section of the planned and active goals, and `build` writes
+`<docs>/goals.md`, the index of every goal by status, never edited by hand; an out-of-date one is `goals-stale`.
+A project with no goal has none of the three.
+
 Findings (the group `[checks] goals`, on by default):
 
 - `goal-summary`: no `# P-G1 Title` heading, not one `Summary:` line, one that is not directly under the heading, or one
@@ -443,7 +450,8 @@ Findings (the group `[checks] goals`, on by default):
 - `goal-needs-deferred`: an active goal that needs a deferred decision, question, research topic or change, however it
   is reached;
 - `goal-needs-dead`: an active goal whose own `Needs:` names dropped or rejected work;
-- `goal-done-unfinished`: a `done` goal with something it needs not finished.
+- `goal-done-unfinished`: a `done` goal with something it needs not finished;
+- `goals-stale`: `<docs>/goals.md` is out of date.
 
 A finding about something reached through links shows the chain, such as `P-G1 -> example-PC-I4 -> example-PC-I2`. A
 goal file that names an unknown id is a `dangling-ref`, and goal ids take part in `id-gap`. An unknown goal id is

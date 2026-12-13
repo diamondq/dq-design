@@ -71,6 +71,7 @@ def render_json(model, checks=(), next_step=None):
         "changes": [{"id": c["id"], "title": c["title"], "file": c["file"], "status": c["status"],
                      "detail": c["detail"], "scope": c["scope"], "spawned": c["spawned"], "description": c["desc"]}
                     for c in model["changes"]],
+        "goals": model.get("goal_summaries", []),  # OV-D39: an added key
         "blockers": model["blockers"],
         "diagram": {"boxes": [box(g) for g in model["diagram"]["groups"]], "edges": model["diagram"]["edges"]},
         "problems": model["problems"],

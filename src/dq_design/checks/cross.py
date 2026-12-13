@@ -22,7 +22,7 @@ from collections import OrderedDict, defaultdict
 from .. import git
 from ..grammar import TEST_LEAD
 from ..model.docs import FINISHED, LAYER_RE, change_files, goal_files
-from ..config import CHANGES_INDEX
+from ..config import CHANGES_INDEX, GOALS_INDEX
 from ..model.impl import item_fields, known_gaps, parse_impl, read_text_lines
 from .goals import check_goals
 from .projects import Projects, check_lines
@@ -752,7 +752,8 @@ def run(model, grammar):
     # CX-D20: another project's ids, cited as <project>-<id> or with a prefix that nobody knows, in the design docs
     # (history excluded) and the manual pages. The generated overview and change index are derived, so not read.
     generated = {os.path.normcase(os.path.abspath(os.path.join(repo, *cfg.markdown.split("/")))),
-                 os.path.normcase(os.path.join(docs, CHANGES_INDEX))}
+                 os.path.normcase(os.path.join(docs, CHANGES_INDEX)),
+                 os.path.normcase(os.path.join(docs, GOALS_INDEX))}
     skipped = os.path.normcase(os.path.join(docs, cfg.history_dir)) + os.sep
     pages = glob.glob(os.path.join(docs, "**", "*.md"), recursive=True)
     manual = os.path.join(repo, *cfg.manual_folder.split("/"))

@@ -388,6 +388,7 @@ CASES = {
     "goal-done-unfinished": [goal(1, "done", "`PX-I2`")],
     "dangling-ref#goal": [goal(1, "planned", "`P-G9`")],
     "id-gap#goal": [goal(2, "planned", "`PX-I2`")],
+    "goals-stale": [goal(1, "planned", "`PX-I2`")],
 }
 
 # Harmless changes that every check must let through: each case must leave the strict run clean. They pin the exemptions
@@ -1337,11 +1338,13 @@ class Checks(unittest.TestCase):
     def test_cx_d22_goal_findings_show_the_chain_and_follow_the_switch(self):
         broken = [goal(1, "active", "`PX-I2`", excludes="`PX-I1`", done_when="")]
         root = self.copy(broken)
+        run(root, "--markdown")
         rc, kinds, messages, problems, err = run(root, "--strict")
         self.assertEqual(rc, 1, err)
         self.assertTrue(any("P-G1 -> PX-I2 -> PX-I1" in m for m in messages), messages)
         self.assertEqual(kinds, {"goal-incomplete", "goal-excluded-needed"}, messages)
         apply(root, [("dq-design.toml", None, "schema = 1\n\n[checks]\ngoals = false\n")])
+        run(root, "--markdown")
         rc, kinds, messages, problems, err = run(root, "--strict")
         self.assertEqual((rc, messages), (0, []), err)
 
@@ -1351,11 +1354,13 @@ class Checks(unittest.TestCase):
                                 ("`PX-I2`,\n  `acme-P-G1`", "")):
             with self.subTest(needs=needs, excludes=excludes):
                 root = self.copy([acme, goal(1, "planned", needs, excludes=excludes)])
+                run(root, "--markdown")
                 rc, kinds, messages, problems, err = run(root, "--strict")
                 self.assertEqual(kinds, {"project-id-misplaced"}, messages)
         root = self.copy([acme, goal(1, "planned", "`PX-I2`")])
         with open(os.path.join(root, "design", "goals", "P-G1-goal.md"), "a", encoding="utf-8", newline="\n") as fh:
             fh.write("\nSee acme-PX-D88.\n")
+        run(root, "--markdown")
         rc, kinds, messages, problems, err = run(root, "--strict")
         self.assertEqual((rc, messages), (0, []), err)
 
@@ -4096,6 +4101,63 @@ class ReadyQueryTests(unittest.TestCase):
         named = self._ready_json(repo, "--target", "P-G3")["target"]
         self.assertEqual((linked["done"], linked["total"] - linked["done"] > 0), (1, True))  # only PA-D1 is finished
         self.assertEqual((named["done"], named["total"]), (1, 1))
+
+    def test_ov_d39_ready_shows_goals_and_a_goal_with_nothing_left_waits(self):
+        _, repo = self._make_repo("dq-ov-d39-")
+        self.assertNotIn("goals", self._ready_json(repo))
+        self._goal(repo, 1, "active", "`SC-I1`")
+        self._goal(repo, 2, "planned", "`PA-I1`")  # PA-I1 is done, and covers a decision others cover too
+        self._goal(repo, 3, "done", "`PA-I2`")
+        data = self._ready_json(repo)
+        goals = {g["id"]: g for g in data["goals"]}
+        self.assertEqual(sorted(goals), ["P-G1", "P-G2"])
+        self.assertTrue(goals["P-G1"]["holding"] and goals["P-G1"]["next_ready"], goals["P-G1"])
+        self.assertIn("PA-Q1", goals["P-G1"]["holding"])
+        r = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, env=PKG_ENV)
+        self.assertIn("Goals (2):", r.stdout)
+        self.assertIn("held up by: ", r.stdout)
+        r = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--target", "P-G1", env=PKG_ENV)
+        self.assertIn("held up by: ", r.stdout)
+        # A goal whose only member is finished waits on the user to mark it done.
+        write(os.path.join(repo, "design", "goals", "P-G2-goal.md"),
+              "# P-G2 Done already\n\nSummary: P-G2 Status: active Desc: x.\n\n- *Needs:* `PA-Q2`\n")
+        self._goal(repo, 4, "active", "`P-C4`")
+        write(os.path.join(repo, "design", "changes", "2026", "P-C4-gone.md"),
+              "# P-C4 Gone\n\nSummary: P-C4 Status: rejected Scope: project Desc: x.\n")
+        waiting = [w for w in self._ready_json(repo, "--waiting")["items"] if w["kind"] == "goal"]
+        self.assertEqual([(w["id"], w["action"]) for w in waiting], [("P-G4", "close")])
+
+    def test_ov_d39_status_page_and_goals_index(self):
+        _, repo = self._make_repo("dq-ov-d39-pages-")
+
+        def read(*parts):
+            with open(os.path.join(repo, *parts), encoding="utf-8") as fh:
+                return fh.read()
+
+        def cmd(*args):
+            return sh(repo, PY, "-m", "dq_design", *args, "--root", repo, env=PKG_ENV)
+
+        # Without goals there is no section, no index and no finding.
+        self.assertEqual(cmd("build").returncode, 0)
+        self.assertNotIn("Goals: planned", read("design", "STATUS.md"))
+        self.assertFalse(os.path.exists(os.path.join(repo, "design", "goals.md")))
+        self.assertNotIn("goals-stale", cmd("check").stderr)
+        self._goal(repo, 1, "active", "`SC-I1`")
+        self.assertIn("check[goals-stale]", cmd("check").stderr)
+        r = cmd("build")
+        self.assertNotIn("goals-stale", r.stderr)
+        self.assertIn("## Goals: planned and active", read("design", "STATUS.md"))
+        self.assertIn("## active (1)", read("design", "goals.md"))
+        self.assertIn("P-G1", read("design", "goals.md"))
+        page = read("target", "design-overview.html")
+        self.assertIn("<h2>Goals: planned and active</h2>", page)
+        self.assertIn("design/goals.md.html", page)
+        self.assertNotIn("goals-stale", cmd("check").stderr)
+        # Removing the last goal leaves an index that says there is none.
+        os.remove(os.path.join(repo, "design", "goals", "P-G1-goal.md"))
+        self.assertIn("check[goals-stale]", cmd("check").stderr)
+        cmd("build")
+        self.assertIn("No goal is recorded.", read("design", "goals.md"))
 
     def test_mi_d26_folded_change_and_a_needed_goals_own_exclusions(self):
         _, repo = self._make_repo("dq-mi-d26-")
