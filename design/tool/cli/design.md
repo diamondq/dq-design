@@ -426,6 +426,17 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   A decision whose own rule would change is superseded, and its citers are reviewed the same way. A revision (`CX-D24`)
   needs the user's approval, cites the new decision and says which one that supersedes.
 
+- **TC-D50** *(approved 2026-12-13; settles P-C52 questions 1 to 6)* `dq-design worktree-setup`, a command of its
+  own and not part of `init`, is run in a new git worktree and copies into it, from the main checkout,
+  `dq-design.local.toml` (whether or not it is listed) and the files that `[worktree] copy` (`MC-D9`) names. (1) The
+  main checkout is taken from git's list of worktrees; giving it on the command line is optional and overrides that.
+  (2) A file that already exists in the worktree is kept, and the command says so. (3) Only files that git ignores
+  are copied: a match that git does not ignore is skipped, and the command says so. (4) An entry that matches
+  nothing is reported and does not fail the command. (5) The local file is copied as it is. When a relative
+  `[projects]` `path` in it leads to a folder from the main checkout but not from the worktree, the command warns.
+- **TC-D51** *(approved 2026-12-13; extends TC-D39; see TC-D50)* The worktree variant of the implement workflow
+  tells each child to run `dq-design worktree-setup` in its worktree before anything else.
+
 ## Research
 
 - **TC-R1** *(done: research/TC-R1-agent-detection-signals.md)* Which environment variables and process facts tell a

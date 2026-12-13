@@ -1,9 +1,9 @@
 # P-C52 Copy listed git-ignored files into a new worktree
 
-Summary: P-C52 Status: open Scope: TC Desc: A new worktree gets the git-ignored files that the project lists, copied from the main checkout.
+Summary: P-C52 Status: accepted Scope: TC Desc: A new worktree gets the git-ignored files that the project lists, copied from the main checkout.
 
 - *Created:* 2026-12-13
-- *Spawned:*
+- *Spawned:* `MC-D9`, `TC-D50`, `TC-D51`, `TC-I41`
 
 A git worktree holds only what git tracks, so settings of one machine such as `dq-design.local.toml` (`MC-D8`) are
 missing in it. `P-C51` would then send no notifications from a worktree.
@@ -17,11 +17,11 @@ point somewhere else from a worktree.
 
 ## Questions to settle when accepted
 
-1. Is it an option of `init` or a command of its own? `init` is a loop of questions that writes only when an AI agent
+1. *(settled by TC-D50)* Is it an option of `init` or a command of its own? `init` is a loop of questions that writes only when an AI agent
    runs it (`TC-D31`, `TC-D32`). Proposed: a command of its own.
-2. Must the main root be given? Proposed: it is optional, and git's list of worktrees supplies it.
-3. Is `dq-design.local.toml` copied without being listed? Proposed: yes.
-4. What happens to a file that already exists in the worktree? Proposed: it is kept, and the command says so.
-5. May an entry be a folder or a pattern, and what happens when it matches nothing? Proposed: files and patterns inside
+2. *(settled by TC-D50)* Must the main root be given? Proposed: it is optional, and git's list of worktrees supplies it.
+3. *(settled by TC-D50)* Is `dq-design.local.toml` copied without being listed? Proposed: yes.
+4. *(settled by TC-D50)* What happens to a file that already exists in the worktree? Proposed: it is kept, and the command says so.
+5. *(settled by MC-D9)* May an entry be a folder or a pattern, and what happens when it matches nothing? Proposed: files and patterns inside
    the repository; an entry that matches nothing is reported and does not fail the command.
-6. What happens to a relative `[projects]` `path` in the copied local file?
+6. *(settled by TC-D50)* What happens to a relative `[projects]` `path` in the copied local file?

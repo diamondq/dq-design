@@ -6,7 +6,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (5)
+### open (4)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -14,7 +14,12 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C42](changes/2026/P-C42-link-another-projects-ids.md) | Link another project's ids through its checkout | OV | 2026-12-13 |  |  |
 | [P-C51](changes/2026/P-C51-notify-the-user.md) | Notify the user when an agent is waiting for them | project | 2026-12-13 |  | `TC-R2` |
-| [P-C52](changes/2026/P-C52-copy-ignored-files-into-new-worktrees.md) | Copy listed git-ignored files into a new worktree | TC | 2026-12-13 |  |  |
+
+### accepted (1)
+
+| Change | Title | Scope | Created | Source | Spawned |
+|---|---|---|---|---|---|
+| [P-C52](changes/2026/P-C52-copy-ignored-files-into-new-worktrees.md) | Copy listed git-ignored files into a new worktree | TC | 2026-12-13 |  | `MC-D9`, `TC-D50`, `TC-D51`, `TC-I41` |
 
 ### deferred (1)
 

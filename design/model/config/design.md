@@ -43,3 +43,7 @@ its docstring and in `dq-design --show-config`).
   settings and marks every value that came from the local file. (7) A generated file (`STATUS.md`, the changes index,
   the HTML copies, the JSON) never holds a value that came from the local file, nor a `[projects]` `path`, so it is
   the same on every machine. (8) A command-line option still wins (`MC-D6`).
+
+- **MC-D9** *(approved 2026-12-13; settles P-C52 question 5)* A `[worktree]` table lists, in `copy`, the
+  git-ignored files that a new worktree needs (`P-C52`). An entry is the path of a file or a glob pattern, relative
+  to the project root and inside the repository. The list is empty by default (`MC-D2`).
