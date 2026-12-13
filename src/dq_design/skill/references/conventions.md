@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -423,11 +423,13 @@ goal `done`: that nothing is left does not show that `Done when:` is met.
 What a goal needs, starting from `Needs:`:
 
 - an item pulls in its `Depends on items`, `Blocked By` and the decisions it covers;
-- a decision pulls in the items that cover it, and a superseded one its successor;
+- a decision pulls in the items that cover it when `Needs:`, or a change or question named there, leads to it, and
+  not when it is reached from an item's `Covers:` or `Blocked By`; a superseded one pulls in its successor;
 - a question pulls in what answers it (the decisions of `settled by` or `open proposed by`, or the question it was
   folded into), never what it blocks; a research topic pulls in nothing;
 - a change pulls in what it spawned (a folded one, the change it was folded into);
-- a goal pulls in what it needs, with its own exclusions.
+- a goal pulls in what it needs, with its own exclusions; a `done` one is a single finished member and is not
+  followed.
 
 Dropped and rejected work reached through a link is skipped; named in `Needs:`, it counts as finished. `Excludes:`
 leaves out an id that is one choice among several (something a goal or change lists, or one of the items covering a
@@ -440,6 +442,7 @@ item. In `ready`, work needed by more active goals comes first within a dependen
 proposed decisions holding it up, and puts a goal with nothing left under what waits on a person (`close`).
 `STATUS.md` and the HTML overview have a section of the planned and active goals, and `build` writes
 `<docs>/goals.md`, the index of every goal by status, never edited by hand; an out-of-date one is `goals-stale`.
+The index gives no count for a `done` goal.
 A project with no goal has none of the three.
 
 Findings (the group `[checks] goals`, on by default):
@@ -450,12 +453,17 @@ Findings (the group `[checks] goals`, on by default):
 - `goal-created`: no `Created:` date as `YYYY-MM-DD`;
 - `goal-incomplete`: an active goal whose `Needs:` names nothing, or with no `Done when:`;
 - `goal-cycle`: goals that need each other in a circle;
-- `goal-excluded-needed`: an excluded id that something needed depends on, in any goal that is not dropped;
+- `goal-excluded-needed`: an excluded id that something needed depends on, in a goal that is planned, active or newly
+  `done`;
 - `goal-needs-deferred`: an active goal that needs a deferred decision, question, research topic or change, however it
   is reached;
 - `goal-needs-dead`: an active goal whose own `Needs:` names dropped or rejected work;
-- `goal-done-unfinished`: a `done` goal with something it needs not finished;
+- `goal-done-unfinished`: a newly `done` goal with something it needs not finished;
 - `goals-stale`: `<docs>/goals.md` is out of date.
+
+A `done` goal is checked as it is closed, not ever after: it is newly `done` while it is `done` in the working tree
+and not yet at git `HEAD`, so work written later cannot make it fail. Neither finding of such a goal can be written
+to the baseline.
 
 A finding about something reached through links shows the chain, such as `P-G1 -> example-PC-I4 -> example-PC-I2`. A
 goal file that names an unknown id is a `dangling-ref`, and goal ids take part in `id-gap`. An unknown goal id is

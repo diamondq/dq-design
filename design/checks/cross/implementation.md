@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-13)
+*Status:* done  (as of 2026-12-13)
 
 ## Reading list
 
@@ -251,7 +251,7 @@ Summary: CX-I15 Status: done Blocked By: Desc: Report badly formed goal files, c
 
 ### CX-I16 Check a done goal only as it is closed
 
-Summary: CX-I16 Status: todo Blocked By: Desc: Report unfinished or excluded-but-needed work of a done goal only while the goal is not yet done at git HEAD.
+Summary: CX-I16 Status: done Blocked By: Desc: Report unfinished or excluded-but-needed work of a done goal only while the goal is not yet done at git HEAD.
 
 - *Covers:* `CX-D23`
 - *Deliverables:*
@@ -264,6 +264,8 @@ Summary: CX-I16 Status: todo Blocked By: Desc: Report unfinished or excluded-but
   - neither finding for a done goal can be written to the baseline, since it depends on `HEAD`
   - `CHANGELOG.md` notes when the two kinds are reported (`TR-D5`), and unit tests pass
 - *Depends on items:* `CX-I15`
+- *Evidence:* `src/dq_design/checks/goals.py` (`_done_at_head`), `src/dq_design/checks/approval.py` (`EPHEMERAL`,
+  `is_ephemeral`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d23_*`) passes
 
 
 ## Coverage

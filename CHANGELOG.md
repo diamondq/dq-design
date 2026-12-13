@@ -11,6 +11,16 @@ completed, naming the change. A new standalone decision that belongs to no chang
 entry may refer to the implementation items for details. If a release goes out before a change is completed, its entry
 covers what that release holds.
 
+## Unreleased
+
+- **A goal needs only what its end points are built on, and a done goal holds still** (`P-C43`). A decision reached
+  from an item no longer pulls in the other items that cover it; named in `Needs:`, or reached through a change or
+  question named there, it still does. A `done` goal that another goal needs is one finished member. Both change what a
+  goal needs, so its progress, its next item and the order of `ready` change too. `goal-done-unfinished` and
+  `goal-excluded-needed` are now reported for a `done` goal only while it is not yet `done` at git `HEAD`, and are
+  never written to the baseline for it (`goal-done-unfinished` never at all); run `baseline update` if yours holds one.
+  `design/goals.md` gives no count for a done goal. No finding kind is added or renamed, and no subject changes.
+
 ## 0.3.6 (2026-12-13)
 
 - **A copy of the changelog** (`OV-D40`, `OV-D41`, `P-C41`). When the repository root holds a `CHANGELOG.md`, `build`

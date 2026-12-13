@@ -336,11 +336,12 @@ def _goal_refs(text, grammar):
         grammar.expand(text) + grammar.change_re.findall(text) + grammar.goal_re.findall(text)))
 
 
-def parse_goal(path, grammar):
-    """One goal file (MI-D22): {id, title, file, line, n_summary, summary_first, summary_id, unreadable (Summary lines
+def parse_goal(path, grammar, lines=None):
+    """One goal file (MI-D22), read from `path` unless its `lines` are given (a copy at git HEAD): {id, title, file, line, n_summary, summary_first, summary_id, unreadable (Summary lines
     that do not parse), status (the default word of its role, or None), desc, created, needs (ids), excludes (ids),
     done_when, outcome}. The id is the one in the '# P-G1 Title' heading; None when there is no such heading."""
-    lines = read_text_lines(path, errors="replace")
+    if lines is None:
+        lines = read_text_lines(path, errors="replace")
     out = {"id": None, "title": "", "file": grammar.rel(path), "line": 1, "n_summary": 0, "summary_first": False,
            "summary_id": None, "unreadable": [], "status": None, "desc": ""}
     start = 0

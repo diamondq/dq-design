@@ -256,7 +256,7 @@ def readme_structure(grammar, layers, adv):
                 "or remove the row" % (at, row.group(3), prefix, cfg.design_file))
 
 
-def run(model, grammar):
+def run(model, grammar, config_path=None):
     """Runs all cross-file, source, manual and layout checks on `model`. Returns a list of (kind, message) pairs."""
     out = []
 
@@ -334,7 +334,7 @@ def run(model, grammar):
                 adv("change-folded", "%s (%s) is folded into %s; name one other change" % (
                     ident, where, c["detail"] or "nothing"))
 
-    check_goals(model, grammar, items, tags, changes, adv)  # CX-D22
+    check_goals(model, grammar, items, tags, changes, adv, config_path)  # CX-D22
 
     # ------------------------------------------------------------------ items
     tails = exact = roots = None

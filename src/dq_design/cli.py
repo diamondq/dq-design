@@ -625,7 +625,7 @@ def main(argv=None):
             write(html_out.deferred_path(args.output, name),
                   html_out.render_deferred(model, args.output, field, name, noun, grammar))
         html_out.write_copies(args.output, model["defined"], grammar)
-    findings = cross.run(model, grammar)
+    findings = cross.run(model, grammar, config_path=args.config)
     written = args.markdown and os.path.abspath(args.markdown) == os.path.abspath(status_path)
     if not written and cross.status_stale(status_path, md_out.render_markdown(model, status_path, grammar)):
         findings.append(("status-stale", "%s is out of date; run python -m dq_design build" % cfg.markdown))
@@ -660,8 +660,8 @@ def main(argv=None):
                         % (grammar.rel(args.baseline), version, baseline.BASELINE_FORMAT)))
     new, known, fixed = baseline.partition(findings, old, version, grammar)
     if args.update_baseline:
-        baselined = [(k, m) for k, m in findings if k not in approval.EPHEMERAL]
-        added = [f for f in new if f[0] not in approval.EPHEMERAL]
+        baselined = [f for f in findings if not approval.is_ephemeral(*f)]
+        added = [f for f in new if not approval.is_ephemeral(*f)]
         if added and not args.allow_new:
             for kind, msg in added:
                 print("check[%s]: %s" % (kind, msg), file=sys.stderr)
@@ -670,7 +670,7 @@ def main(argv=None):
             return 1
         baseline.write_baseline(args.baseline, [baseline.fingerprint(k, m, grammar=grammar) for k, m in baselined])
         print("baseline: %d entries (%d added, %d removed)" % (len(baselined), len(added), len(fixed)))
-        new = [f for f in new if f[0] in approval.EPHEMERAL]
+        new = [f for f in new if approval.is_ephemeral(*f)]
         fixed = []
     for kind, msg in new:
         print("check[%s]: %s" % (kind, msg), file=sys.stderr)

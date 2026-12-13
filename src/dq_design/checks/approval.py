@@ -33,7 +33,19 @@ EPHEMERAL = {
     "approved-date-invalid",
     "approved-undated-new",
     "approval-git-error",
+    "goal-done-unfinished",  # reported only for a goal not yet done at HEAD (CX-D23)
 }
+
+
+class HeadDependent(str):
+    """The message of one finding that depends on HEAD, of a kind that otherwise does not (CX-D23)."""
+
+
+def is_ephemeral(kind, msg):
+    """True for a finding that is never written to the baseline, nor matched against it."""
+    return kind in EPHEMERAL or isinstance(msg, HeadDependent)
+
+
 DATE_RE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
 
 

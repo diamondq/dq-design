@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-13)
+*Status:* done  (as of 2026-12-13)
 
 ## Reading list
 
@@ -467,7 +467,7 @@ Summary: OV-I29 Status: done Blocked By: Desc: Render the root CHANGELOG.md with
 
 ### OV-I30 No count for a done goal in the goals index
 
-Summary: OV-I30 Status: todo Blocked By: Desc: Leave the Done cell of the goals index empty for a done goal.
+Summary: OV-I30 Status: done Blocked By: Desc: Leave the Done cell of the goals index empty for a done goal.
 
 - *Covers:* `OV-D42`
 - *Deliverables:*
@@ -478,6 +478,8 @@ Summary: OV-I30 Status: todo Blocked By: Desc: Leave the Done cell of the goals 
   - `goals.md` has an empty Done cell for a done goal and the count for every other status
   - `CHANGELOG.md` notes the change to the index (`TR-D5`), and unit tests pass
 - *Depends on items:* `OV-I28`
+- *Evidence:* `src/dq_design/output/markdown.py` (`render_goals_index`), `docs/conventions.md`, `CHANGELOG.md`;
+  `tests/test_checks.py` (`test_ov_d42_*`) passes
 
 
 ## Coverage

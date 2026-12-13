@@ -1404,6 +1404,27 @@ class Checks(unittest.TestCase):
         rc, kinds, messages, problems, err = run(root, "--strict")
         self.assertEqual((rc, messages), (0, []), err)
 
+    def test_cx_d23_a_done_goal_is_checked_only_as_it_is_closed(self):
+        both = {"goal-done-unfinished", "goal-excluded-needed"}
+        root = self.copy([goal(1, "active", "`PX-I2`", excludes="`PX-I1`")])
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "active goal")
+        apply(root, [("design/goals/P-G1-goal.md", "Status: active", "Status: done")])
+        _, kinds, messages, _, err = run(root, "--strict")
+        self.assertEqual(kinds & both, both, messages)
+        # Neither can be written to the baseline.
+        r = sh(root, PY, "-m", "dq_design", "baseline", "update", "--allow-new", "--root", root, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(os.path.join(root, "design", "design-baseline.txt"), encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertFalse(any(kind in text for kind in both), text)
+        self.assertIn("check[goal-excluded-needed]", r.stderr)
+        # Once done at HEAD, neither is reported, whatever is written afterwards.
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "closed")
+        _, kinds, messages, _, err = run(root, "--strict")
+        self.assertEqual(kinds & both, set(), messages)
+
     def test_mi_d27_another_projects_id_in_a_goal_is_misplaced(self):
         acme = ("dq-design.toml", None, "schema = 1\n[projects.acme]\n")
         for needs, excludes in (("`PX-I2`, `acme-PX-D88`", ""), ("`PX-I2`", "`acme-PX-I7`"),
@@ -4113,9 +4134,9 @@ class ReadyQueryTests(unittest.TestCase):
         self._goal(repo, 1, "active", "`SC-I1`")
         ids, target = scope(1)
         self.assertTrue({"SC-I1", "PB-I1", "PA-I2"} <= ids, ids)
-        # SC-I1, PB-I1, PA-I2, PA-I1 (done), SC-D1, PB-D1, PA-D1, and the items covering those decisions.
-        self.assertIn("PB-I2", ids)  # it covers PB-D1, which PB-I1 covers
-        self.assertIn("PA-Q1", ids)  # what blocks PB-I2
+        # SC-I1, PB-I1, PA-I2, PA-I1 (done), SC-D1, PB-D1, PA-D1, and nothing else that covers those (MI-D28).
+        self.assertNotIn("PB-I2", ids)
+        self.assertNotIn("PA-Q1", ids)
         # A question pulls in only what answers it, not the item it blocks.
         self._goal(repo, 2, "active", "`PA-Q1`")
         ids, target = scope(2)
@@ -4126,6 +4147,62 @@ class ReadyQueryTests(unittest.TestCase):
         # An excluded hard dependency stays a member: the goal cannot be met without it.
         self._goal(repo, 4, "active", "`SC-I1`", excludes="`PA-I2`")
         self.assertIn("PA-I2", scope(4)[0])
+
+    def _scope(self, repo, number):
+        data = self._ready_json(repo, "--target", "P-G%d" % number)
+        return {it["id"] for rs in data["sections"].values() for it in rs}, data["target"]
+
+    def test_mi_d28_a_decision_pulls_in_covering_items_only_when_it_is_meant(self):
+        _, repo = self._make_repo("dq-mi-d28-")
+
+        def members(needs):
+            self._goal(repo, 1, "active", needs)
+            return self._scope(repo, 1)[0]
+
+        # PB-I1 and PB-I2 both cover PB-D1: from an item the decision brings no other item with it.
+        self.assertNotIn("PB-I2", members("`PB-I1`"))
+        self.assertTrue({"PB-I1", "PB-I2"} <= members("`PB-D1`"))
+        # Reached both ways, whichever is followed first.
+        self.assertIn("PB-I2", members("`PB-I1`, `PB-D1`"))
+        self.assertIn("PB-I2", members("`PB-D1`, `PB-I1`"))
+        # A change named in Needs means the whole of a decision it spawned.
+        write(os.path.join(repo, "design", "changes", "2026", "P-C5-beta.md"),
+              "# P-C5 Beta\n\nSummary: P-C5 Status: accepted Scope: project Desc: x.\n\n- *Spawned:* `PB-D1`\n")
+        self.assertTrue({"PB-I1", "PB-I2"} <= members("`P-C5`"))
+        # A question named in Needs does too; the same question behind an item's Blocked By does not.
+        self.assertIn("PA-I2", members("`PA-Q2`"))
+        apply(repo, [("design/platform/alpha/implementation.md", "Status: todo Blocked By: PA-I1",
+                      "Status: todo Blocked By: PA-Q2")])
+        self.assertNotIn("PA-I2", members("`PA-I5`"))
+        # A superseded decision passes on how it was reached.
+        apply(repo, [
+            ("design/platform/beta/design.md", "- **PB-D1** *(approved 2026-12-01)* Beta decision.",
+             "- **PB-D1** *(superseded by PB-D2)* Beta decision.\n- **PB-D2** *(approved 2026-12-01)* New one."),
+            ("design/platform/beta/implementation.md", "### PB-I1 Wave 1 item",
+             "### PB-I3 New work\n\nSummary: PB-I3 Status: todo Blocked By: Desc: x.\n\n- *Covers:* `PB-D2`\n\n"
+             "### PB-I1 Wave 1 item"),
+        ])
+        self.assertNotIn("PB-I3", members("`PB-I1`"))
+        self.assertIn("PB-I3", members("`PB-D1`"))
+
+    def test_mi_d29_a_done_goal_another_goal_needs_is_one_finished_member(self):
+        _, repo = self._make_repo("dq-mi-d29-")
+        self._goal(repo, 1, "done", "`PB-D1`")  # its items are unfinished
+        self._goal(repo, 2, "active", "`P-G1`")
+        ids, target = self._scope(repo, 2)
+        self.assertEqual((ids & {"PB-I1", "PB-I2"}, target["done"], target["total"]), (set(), 1, 1))
+        # A goal that is not done is still followed.
+        self._goal(repo, 1, "planned", "`PB-D1`")
+        self.assertTrue({"PB-I1", "PB-I2"} <= self._scope(repo, 2)[0])
+
+    def test_ov_d42_the_goals_index_has_no_count_for_a_done_goal(self):
+        _, repo = self._make_repo("dq-ov-d42-")
+        self._goal(repo, 1, "done", "`PA-I1`")
+        self._goal(repo, 2, "active", "`PA-I1`")
+        r = sh(repo, PY, "-m", "dq_design", "build", "--root", repo, env=PKG_ENV)
+        with open(os.path.join(repo, "design", "goals.md"), encoding="utf-8") as fh:
+            rows = {line.split("](")[0].lstrip("| ["): line.split(" | ") for line in fh if line.startswith("| [")}
+        self.assertEqual((rows["P-G1"][3], rows["P-G2"][3]), ("", "2 / 2"), r.stderr)
 
     def test_mi_d24_work_of_active_goals_is_ordered_first(self):
         _, repo = self._make_repo("dq-mi-d24-")
@@ -4161,8 +4238,8 @@ class ReadyQueryTests(unittest.TestCase):
     def test_ov_d39_ready_shows_goals_and_a_goal_with_nothing_left_waits(self):
         _, repo = self._make_repo("dq-ov-d39-")
         self.assertNotIn("goals", self._ready_json(repo))
-        self._goal(repo, 1, "active", "`SC-I1`")
-        self._goal(repo, 2, "planned", "`PA-I1`")  # PA-I1 is done, and covers a decision others cover too
+        self._goal(repo, 1, "active", "`SC-I1`, `PB-I2`")  # PB-I2 is blocked by the open PA-Q1
+        self._goal(repo, 2, "planned", "`PA-D1`")  # items covering it are not finished
         self._goal(repo, 3, "done", "`PA-I2`")
         data = self._ready_json(repo)
         goals = {g["id"]: g for g in data["goals"]}

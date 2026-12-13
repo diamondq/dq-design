@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-13)
+*Status:* done  (as of 2026-12-13)
 
 ## Reading list
 
@@ -206,7 +206,7 @@ Summary: MI-I12 Status: done Blocked By: Desc: Another project's id in a goal's 
 
 ### MI-I13 A goal pulls in only what its end points are built on
 
-Summary: MI-I13 Status: todo Blocked By: Desc: A decision reached from an item no longer pulls in other covering items, and a done goal needed by another goal is not followed.
+Summary: MI-I13 Status: done Blocked By: Desc: A decision reached from an item no longer pulls in other covering items, and a done goal needed by another goal is not followed.
 
 - *Covers:* `MI-D28`, `MI-D29`
 - *Deliverables:*
@@ -220,6 +220,8 @@ Summary: MI-I13 Status: todo Blocked By: Desc: A decision reached from an item n
   - a done goal needed by another goal is one finished member (`MI-D29`)
   - `CHANGELOG.md` notes the change in what a goal needs (`TR-D5`), and unit tests pass
 - *Depends on items:* `MI-I11`
+- *Evidence:* `src/dq_design/model/goals.py` (`Links.links`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py`
+  (`test_mi_d28_*`, `test_mi_d29_*`) passes
 
 
 ## Coverage

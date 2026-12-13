@@ -16,11 +16,15 @@ and `id-gap` of the cross-file checks."""
 import datetime
 import glob
 import os
+import posixpath
 import re
 from collections import OrderedDict
 
+from .. import git
+from ..model.docs import parse_goal
 from ..model.goals import Links, membership
 from ..model.ready import is_member_finished
+from .approval import HeadDependent, _head_grammar
 
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -88,8 +92,27 @@ def _cycle_checks(goals, adv):
             visit(n, [n])
 
 
-def check_goals(model, grammar, items, tags, changes, adv):
-    """CX-D22: the findings of the `goals` group."""
+def _done_at_head(grammar, config_path):
+    """The ids of the goals that are `done` at git HEAD, read with HEAD's own settings. Empty when git cannot tell (no
+    repository, no commit, an error), so that a done goal is then checked."""
+    head_g = _head_grammar(grammar, config_path)
+    folder = posixpath.normpath(posixpath.join(head_g.cfg.docs, head_g.cfg.goals_folder))
+    listed = git.run_git(grammar.repo, "ls-tree", "-z", "--name-only", "HEAD", "--", folder + "/")
+    done = set()
+    for path in (listed or "").split("\0"):
+        if not path.endswith(".md") or posixpath.basename(path).lower() == "readme.md":
+            continue
+        blob = git.run_git(grammar.repo, "show", "HEAD:./" + path)
+        if blob is None:
+            continue
+        goal = parse_goal(os.path.join(grammar.repo, *path.split("/")), head_g, blob.replace("\r\n", "\n").split("\n"))
+        if goal["status"] == "done":
+            done.add(goal["id"])
+    return done
+
+
+def check_goals(model, grammar, items, tags, changes, adv, config_path=None):
+    """CX-D22, CX-D23: the findings of the `goals` group."""
     _format_checks(model, grammar, adv)
     word = grammar.cfg.goal_word
     goals = OrderedDict((g["id"], g) for g in model.get("goals", []) if g["status"])
@@ -100,14 +123,18 @@ def check_goals(model, grammar, items, tags, changes, adv):
     def known(ident):
         return ident in items or ident in tags or ident in changes or ident in goals
 
+    closed = _done_at_head(grammar, config_path) if any(g["status"] == "done" for g in goals.values()) else set()
+
     for ident, g in goals.items():
         status, where = g["status"], "%s:%d" % (g["file"], g["line"])
-        if status == "dropped":
+        # CX-D23: a done goal is checked as it is closed, not ever after.
+        if status == "dropped" or (status == "done" and ident in closed):
             continue
         members, violations = membership(ident, links)
         for excluded, chain in violations:
-            adv("goal-excluded-needed", "%s (%s) excludes %s, but the %s cannot be met without it: %s"
-                % (ident, where, excluded, word, " -> ".join(chain)))
+            message = "%s (%s) excludes %s, but the %s cannot be met without it: %s" % (
+                ident, where, excluded, word, " -> ".join(chain))
+            adv("goal-excluded-needed", HeadDependent(message) if status == "done" else message)
         if status == "active":
             if not g["needs"]:
                 adv("goal-incomplete", "%s (%s) is active but its Needs line names nothing" % (ident, where))

@@ -234,8 +234,10 @@ def render_goals_index(model, out_path, grammar):
         o += ["## %s (%d)" % (status, len(group)), "",
               "| %s | Title | Created | Done | Needs | Excludes |" % word.capitalize(), "|---|---|---|---:|---|---|"]
         for g in group:
-            o.append("| %s | %s | %s | %d / %d | %s | %s |" % (
-                md_link(g["file"], g["id"], out_dir, grammar.repo), cell(g["title"]), cell(g["created"]), g["done"],
-                g["total"], ", ".join("`%s`" % i for i in g["needs"]), ", ".join("`%s`" % i for i in g["excludes"])))
+            # OV-D42: a done goal has no count, which later work would change.
+            count = "" if status == "done" else "%d / %d" % (g["done"], g["total"])
+            o.append("| %s | %s | %s | %s | %s | %s |" % (
+                md_link(g["file"], g["id"], out_dir, grammar.repo), cell(g["title"]), cell(g["created"]), count,
+                ", ".join("`%s`" % i for i in g["needs"]), ", ".join("`%s`" % i for i in g["excludes"])))
         o.append("")
     return "\n".join(o)

@@ -1,10 +1,11 @@
 # P-C43 A goal pulls in work it does not need, and a done goal can be broken by later work
 
-Summary: P-C43 Status: accepted Scope: project Desc: A goal should need only what its end points are built on, and work added after it is done should not make it fail the checks.
+Summary: P-C43 Status: done Scope: project Desc: A goal should need only what its end points are built on, and work added after it is done should not make it fail the checks.
 
 - *Created:* 2026-12-13
 - *Spawned:* `MI-D28`, `MI-D29`, `CX-D23`, `OV-D42`, `MI-I13`, `CX-I16`, `OV-I30`
-- *Outcome:*
+- *Outcome:* A decision reached from an item pulls in no other items, a needed goal that is done is not followed, a
+  done goal is checked only as it is closed, and the goals index gives it no count.
 
 Found on 2026-12-13 while writing the first goal of healthly, `healthly-P-G1` (its minimum viable product), with
 dq-design 0.3.6. The work of that goal was already finished.

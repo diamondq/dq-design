@@ -18,7 +18,7 @@ import re
 
 from .. import git
 from ..grammar import default_grammar
-from .approval import EPHEMERAL
+from .approval import is_ephemeral
 
 # The baseline file format. 1 (no format line): an entry is the kind and the whole message without file:line, so rewording
 # a message made every baselined finding of that kind look new. 2: an entry is the kind and the subjects of the message
@@ -83,7 +83,7 @@ def partition(findings, baseline, version=BASELINE_FORMAT, grammar=None):
     new, known = [], []
     for kind, msg in findings:
         fp = fingerprint(kind, msg, version, grammar)
-        if kind not in EPHEMERAL and left[fp] > 0:
+        if not is_ephemeral(kind, msg) and left[fp] > 0:
             left[fp] -= 1
             known.append((kind, msg))
         else:
