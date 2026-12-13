@@ -2,11 +2,11 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-10)
+*Status:* in progress  (as of 2026-12-13)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D35`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D38`.
 
 ## Seams
 
@@ -445,6 +445,19 @@ Summary: TC-I30 Status: done Blocked By: Desc: The bundled guides tell an implem
 - *Depends on items:* `TC-I21`
 - *Evidence:* `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/companions/dq-design-orca/SKILL.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d35_*`)
 
+### TC-I31 Serve the implement workflow from the skill command
+
+Summary: TC-I31 Status: todo Blocked By: Desc: `dq-design skill --implement` serves the workflow for implementing a change or a goal, and the guide and discovery stub point to it.
+
+- *Covers:* `TC-D36`, `TC-D37`, `TC-D38`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py`, `src/dq_design/skill/__init__.py`, the workflow text under `src/dq_design/skill/`, `src/dq_design/skill/guide.md`, `src/dq_design/skill/SKILL.md` and the installed stub copies
+  - Unit tests: `tests/test_checks.py` (`tc_d36_*`)
+  - Manual: `none: served via dq-design skill --implement`
+- *Done when:*
+  - `dq-design skill --implement` prints the workflow from an installed package, with every step and rule of `TC-D37` and `TC-D38`; `skill --full` and `skill --references` do not include it; the guide's rule for implementing a change points to it and no longer describes its own steps; the stub says when to run it; `dq-design-orca` is unchanged; `CHANGELOG.md` notes it; and unit tests pass
+- *Depends on items:* `TC-I4`, `TC-I13`, `TC-I19`, `TC-I30`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -484,3 +497,6 @@ Summary: TC-I30 Status: done Blocked By: Desc: The bundled guides tell an implem
 | `TC-D33` | `TC-I28` | `tc_d33_*` |
 | `TC-D34` | `TC-I29` | `tc_d34_*` |
 | `TC-D35` | `TC-I30` | `tc_d35_*` |
+| `TC-D36` | `TC-I31` | `tc_d36_*` |
+| `TC-D37` | `TC-I31` | `tc_d36_*` |
+| `TC-D38` | `TC-I31` | `tc_d36_*` |

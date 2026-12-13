@@ -14,6 +14,12 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C42](changes/2026/P-C42-link-another-projects-ids.md) | Link another project's ids through its checkout | OV | 2026-12-13 |  |  |
 
+### accepted (1)
+
+| Change | Title | Scope | Created | Source | Spawned |
+|---|---|---|---|---|---|
+| [P-C44](changes/2026/P-C44-implement-a-change-or-goal-with-subagents.md) | A defined process for implementing a change or a goal, one subagent per item | project | 2026-12-13 |  | `TC-D36`, `TC-D37`, `TC-D38`, `TC-I31` |
+
 ### deferred (1)
 
 | Change | Title | Scope | Created | Source | Spawned |

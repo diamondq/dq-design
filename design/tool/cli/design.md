@@ -347,6 +347,38 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   for when the implementer cannot recommend an answer (it needs facts or a preference only the user has). Its id goes in
   the item's `Blocked By` and the item stops, as in `TC-D25` (6). The guide, `conventions.md` and the Orca companion
   skill say so. No check reports a redundant pair: it cannot tell one from a question that existed before its proposal.
+- **TC-D36** *(approved 2026-12-13; extends TC-D8; settles P-C44 questions 1, 4 and 5)* The workflow for implementing a
+  change or a goal is part of the `dq-design` skill, not a companion skill. Its text is package data, served by
+  `dq-design skill --implement`; it is not a reference, and `skill --full` does not print it. The guide and the discovery
+  stub only say when to run that command. It replaces the guide's rule for implementing a change, including the
+  instruction `TC-D23` added there; the rule for implementing everything that is ready, which has no change or goal as
+  its target, stays. `dq-design-orca` does not change.
+- **TC-D37** *(approved 2026-12-13; settles P-C44 questions 2 and 3)* The run that `TC-D36` serves. The parent is the
+  session the user talks to, and it is given a change or a goal as the target.
+  (1) Before any code, the parent settles everything the target needs with the user: it accepts the open changes, puts
+  their open questions to the user, gets the decisions approved and records the implementation items.
+  (2) It asks once whether to commit after each item. The answer covers the whole run and the commit messages, which
+  the parent writes without asking again and lists at the end. With permission, the settled design is committed before
+  the first item. Without it, the run goes on, stages each finished item and proposes one commit message at the end.
+  (3) The parent takes the next item from `dq-design ready --target <id> --ai` and gives it to a subagent, which
+  implements it with its code, tests, docs and status updates, runs the tests and `build --strict`, and returns. A
+  subagent never commits.
+  (4) The parent reruns `build --strict`, looks over the changed files without doing a full code review, commits or
+  stages, and takes the next item. If a commit fails, the run stops with the work staged.
+  (5) At the end, a change whose `Spawned:` work is all finished is marked `done`. Only the user marks a goal `done`, so
+  the parent asks.
+  (6) When the target needs only one item, and where the agent has no subagents, the same steps run in the current
+  session.
+- **TC-D38** *(approved 2026-12-13; extends TC-D35 and TC-D37)* What an implementer in a `TC-D37` run does with what it
+  finds. (1) A gap is something the approved decisions do not settle that changes behaviour, an interface or a file
+  format; choices inside the code are the implementer's own. For a gap it records what `TC-D35` says, stops and returns
+  the pending ids. The parent stops too and puts them to the user, because the unfinished work is still in the tree; once
+  they are answered, a new subagent resumes the item. (2) Anything needed for the item to do what its `Covers:`
+  decisions say, including tests for its edge cases, is part of the item and is done, not recorded for later.
+  (3) Anything else it notices, such as a cleanup, an improvement or a bug in other code, it records as an `open` change
+  saying what was seen, where and during which item, and carries on without fixing it. The file is committed with the
+  item, it is not added to the target's `Spawned:`, and the parent lists these changes at the end. (4) A subagent may do
+  a research topic the target needs; the parent then stops for the user to act on the result.
 
 ## Research
 
