@@ -220,6 +220,12 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   accepted change is still work in progress that waits on someone to finish it. As for `open`, the highlight applies
   only to local rows (`tr.sub`), not rollup rows (`OV-D28`), and a zero cell is never highlighted. The legend of the
   overview names the accepted change among the yellow cells.
+- **OV-D39** *(approved 2026-12-13; settles P-C40 question 9)* The first version of goals (`MI-D21`) shows: each
+  goal's progress (done out of total) and its next ready item, with `ready --target <goal id>`; for each goal, the
+  open questions and proposed decisions holding it up, and the goals with nothing left to finish; a goals section in
+  `STATUS.md` and the HTML overview, and a goals index like `changes.md`. Showing the chain that pulled an id into a
+  goal as a query of its own, and listing the open work no active goal needs, are left for later.
+
 
 ## Questions
 

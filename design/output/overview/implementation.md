@@ -2,11 +2,11 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* done  (as of 2026-12-10)
+*Status:* in progress  (as of 2026-12-13)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D38`, `MI-D7`, `TR-D13`.
+The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D39`, `MI-D7`, `MI-D21` to `MI-D25`, `TR-D13`.
 
 ## Seams
 
@@ -428,6 +428,23 @@ Summary: OV-I27 Status: done Blocked By: Desc: A non-zero accepted-change count 
 - *Depends on items:* `OV-I25`
 - *Evidence:* `src/dq_design/output/html.py` (`ATTENTION`, the legend), `tests/test_checks.py` (`test_ov_d38_accepted_changes_are_yellow_like_open_ones`), `CHANGELOG.md` (Unreleased); `tests/test_checks.py` passes
 
+### OV-I28 Show goals
+
+Summary: OV-I28 Status: blocked Blocked By: MI-I11 Desc: Show each goal's progress, next item and what waits on the user in ready, STATUS.md, the HTML overview and a goals index.
+
+- *Covers:* `OV-D39`
+- *Deliverables:*
+  - Code: `src/dq_design/output/html.py`, `src/dq_design/output/markdown.py`, `src/dq_design/output/json.py`
+  - Unit tests: `tests/test_checks.py` (`ov_d39_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - `STATUS.md` and the HTML overview have a goals section, the goals index is written and a stale one reported
+  - `ready` shows each goal's progress, next ready item and the questions and proposed decisions holding it up, and
+    lists a goal with nothing left as waiting on the user
+- *Depends on items:* `MI-I11`
+- *Evidence:*
+
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -466,3 +483,4 @@ Summary: OV-I27 Status: done Blocked By: Desc: A non-zero accepted-change count 
 | `OV-D36` | `OV-I25` | `test_ov_d35_ov_d36_detail_rows_render_inline_markdown_without_path_and_line` |
 | `OV-D37` | `OV-I26` | `ov_d37_*` |
 | `OV-D38` | `OV-I27` | `test_ov_d38_accepted_changes_are_yellow_like_open_ones` |
+| `OV-D39` | `OV-I28` | `ov_d39_*` |

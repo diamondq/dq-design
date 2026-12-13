@@ -124,6 +124,12 @@ what each one means are in `docs/conventions.md`.
   matches a file by whole path segments (`tests` does not match `tests-old`). It is for a folder whose ids are fixtures
   of other projects, such as a test suite; an example id anywhere else is written with a listed project instead, such
   as `example-PC-D5`.
+- **CX-D22** *(approved 2026-12-13; settles P-C40 question 9)* Checks of goals in the first version (`MI-D22`,
+  `MI-D23`): unknown ids, numbering gaps, a badly formed goal file and a cycle between goals; a hard dependency on
+  an excluded id; an active goal that needs deferred work, however it is reached; an active goal whose `Needs:` names
+  dropped or rejected work (reached through a link, such work is skipped); a goal marked done while something it
+  needs is unfinished; an active goal with no `Needs:` or no `Done when:`.
+
 
 ## Questions
 

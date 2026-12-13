@@ -119,6 +119,39 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   `Spawned:`, `Blocked By`, `Covers:`, `Depends on items` and a `settled by` tag: a finding is reported there. The tool
   cannot know when another project's item is finished, so an item waiting on it would stay blocked for ever.
   (3) A bare id with a prefix that is no subsystem of this project is not this form: `CX-D20` says what is reported.
+- **MI-D21** *(approved 2026-12-13; settles P-C40 question 6)* Extends `MI-D2` with a sixth kind of item, the
+  *goal*: an outcome to finish, such as a minimum viable product; an open-ended theme is not a goal. The rules of
+  `MI-D2` for ids, retirement and gaps apply to it. Goals are numbered once for the whole project, like changes
+  (`MI-D7`), as `P-G1`: a goal cuts across subsystems, and what it touches moves while its id must not. Several goals
+  may be active at once. The kind's word (`goal`) and its letter (`G`) are settings, as for a change (`MI-D6`).
+- **MI-D22** *(approved 2026-12-13; settles P-C40 questions 2 to 5)* One file per goal (`MI-D13`),
+  `goals/<id>-<slug>.md` in the docs folder, in a flat folder. It has a heading with the id, a `Summary:` line, the
+  fields `Created:`, `Needs:` (the goal's end points), `Excludes:`, `Done when:` and `Outcome:`, then free text. It
+  has no scope and no questions section. `Needs:` may name another goal, which pulls in everything that goal needs;
+  a cycle between goals is reported. The statuses are planned, active, done and dropped; as for implementation items,
+  the overview's column for dropped is headed "cancelled" (`OV-D7`). Only a person marks a goal `done`: the tool
+  reports that nothing is left, and whether `Done when:` is met is a person's judgement.
+- **MI-D23** *(approved 2026-12-13; settles P-C40 questions 1 and 8)* A goal names only its end points, and what it
+  needs is computed. An item pulls in its `Depends on items`, its `Blocked By` and the decisions it covers; a
+  decision pulls in the items that cover it; a question or research topic pulls in only what answers it, not what it
+  blocks; a change pulls in what it spawned; a goal pulls in what it needs. No other kind gets a new field
+  (`MI-D10`). `Excludes:` lists ids left out of the goal. An excluded id reached as a choice (one of the items a
+  change spawned, or one of the items covering a decision) is left out silently. An excluded id reached as a hard
+  dependency (`Blocked By`, `Depends on items`, `Covers:`) is a finding that shows the chain of links, because the
+  goal cannot be met without it.
+- **MI-D24** *(approved 2026-12-13; settles P-C40 question 7; extends MI-D18)* Active goals affect the order of
+  `ready`: within a dependency wave, work needed by more active goals comes first and work no active goal needs comes
+  last.
+- **MI-D25** *(approved 2026-12-13)* Details of goals that `MI-D21` to `MI-D24` leave open. (1) The line is
+  `Summary: P-G1 Status: <status> Desc: <outcome>`; `Needs:` and `Excludes:` are comma-separated ids, like
+  `Spawned:`; the folder is a setting, `[goals] folder`, as `[changes] folder` is. (2) An id named or reached is
+  itself a member. A settled question pulls in the decisions that settle it, a folded one the question it was folded
+  into, and a superseded decision its successor. (3) Progress is finished members out of all members, finished as
+  for readiness (`MI-D17`); a change is finished when `done` or `rejected`, a goal when `done` or `dropped`. (4) The
+  goals index is `goals.md` in the docs folder; the overview's goals section lists the planned and active goals.
+  (5) The goal findings are a `[checks] goals` group, on by default, an exception to `TR-D5` as `CX-D6` is: they can
+  only fire on goal files, which no project has yet.
+
 
 ## Questions
 

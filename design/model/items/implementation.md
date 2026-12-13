@@ -2,11 +2,11 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* done  (as of 2026-12-10)
+*Status:* in progress  (as of 2026-12-13)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `MI-D1` to `MI-D7`, `MI-D9` to `MI-D20`, `MC-D3`, `MC-D7`.
+The decisions an implementer must read, in order, and nothing else: `MI-D1` to `MI-D7`, `MI-D9` to `MI-D25`, `MC-D3`, `MC-D7`.
 
 ## Seams
 
@@ -168,6 +168,24 @@ Summary: MI-I10 Status: done Blocked By: Desc: The id grammar reads <project>-<i
 - *Depends on items:* `MC-I3`
 - *Evidence:* `src/dq_design/grammar.py` (`Grammar.foreign_re`, `foreign_refs`), `src/dq_design/checks/cross.py` (`project-id-misplaced`), `docs/conventions.md`, `design/README.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_mi_d20_*`) passes
 
+### MI-I11 Read goals and compute what they need
+
+Summary: MI-I11 Status: todo Blocked By: Desc: Goal files are read, each goal's members are computed from the links with its exclusions, and ready ranks the work of active goals first.
+
+- *Covers:* `MI-D21`, `MI-D22`, `MI-D23`, `MI-D24`, `MI-D25`
+- *Deliverables:*
+  - Code: `src/dq_design/config.py`, `src/dq_design/grammar.py`, `src/dq_design/model/docs.py`, `src/dq_design/model/ready.py`
+  - Unit tests: `tests/test_checks.py` (`mi_d21_*` to `mi_d25_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - goal files are read, with the word and letter settings, and a goal's members follow `MI-D23`, including another
+    goal it needs, with excluded choices left out
+  - `ready` orders work needed by more active goals first within a wave, and `ready --target <goal id>` gives the
+    goal's progress and next ready item
+- *Depends on items:* `MI-I8`, `MI-I10`
+- *Evidence:*
+
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -191,3 +209,8 @@ Summary: MI-I10 Status: done Blocked By: Desc: The id grammar reads <project>-<i
 | `MI-D18` | `MI-I8` | `mi_d18_*` |
 | `MI-D19` | `MI-I9` | `mi_d19_*` |
 | `MI-D20` | `MI-I10` | `mi_d20_*` |
+| `MI-D21` | `MI-I11` | `mi_d21_*` |
+| `MI-D22` | `MI-I11` | `mi_d22_*` |
+| `MI-D23` | `MI-I11` | `mi_d23_*` |
+| `MI-D24` | `MI-I11` | `mi_d24_*` |
+| `MI-D25` | `MI-I11` | `mi_d25_*` |

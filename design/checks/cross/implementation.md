@@ -2,12 +2,12 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-10)
+*Status:* in progress  (as of 2026-12-13)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D21`, `MC-D3`, `MC-D7`, `MI-D20`, `MI-D6`, `MI-D7`,
-`MI-D9`, `MI-D10`, `MI-D15`, `MI-D16`, `MI-D19`.
+The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D22`, `MC-D3`, `MC-D7`, `MI-D20`, `MI-D6`, `MI-D7`,
+`MI-D9`, `MI-D10`, `MI-D15`, `MI-D16`, `MI-D19`, `MI-D21` to `MI-D25`.
 
 ## Seams
 
@@ -232,6 +232,22 @@ Summary: CX-I14 Status: done Blocked By: Desc: [checks] unknown_prefix_skip list
 - *Depends on items:* `CX-I13`
 - *Evidence:* `src/dq_design/config.py` (`unknown_prefix_skip`), `src/dq_design/checks/projects.py` (`skipped`), `dq-design.toml`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d21_*`) passes
 
+### CX-I15 Check goals
+
+Summary: CX-I15 Status: blocked Blocked By: MI-I11 Desc: Report badly formed goal files, cycles, hard dependencies on excluded ids, and active or done goals that disagree with their work.
+
+- *Covers:* `CX-D22`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py`, `src/dq_design/config.py`
+  - Unit tests: `tests/test_checks.py` (`cx_d22_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - every case of `CX-D22` has a finding with a test and a quiet case, the finding for an excluded hard dependency
+    shows the chain of links, and `CHANGELOG.md` names the new kinds
+- *Depends on items:* `MI-I11`
+- *Evidence:*
+
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -257,3 +273,4 @@ Summary: CX-I14 Status: done Blocked By: Desc: [checks] unknown_prefix_skip list
 | `CX-D19` | `CX-I12` | `cx_d19_*` |
 | `CX-D20` | `CX-I13` | `cx_d20_*` |
 | `CX-D21` | `CX-I14` | `cx_d21_*` |
+| `CX-D22` | `CX-I15` | `cx_d22_*` |
