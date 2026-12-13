@@ -461,7 +461,7 @@ Summary: TC-I31 Status: done Blocked By: Desc: `dq-design skill --implement` ser
 
 ### TC-I32 Serve the worktree variant of the implement workflow
 
-Summary: TC-I32 Status: todo Blocked By: Desc: `dq-design skill --implement --worktrees` serves the worktree variant of the implement workflow, with the Orca instructions under Orca.
+Summary: TC-I32 Status: done Blocked By: Desc: `dq-design skill --implement --worktrees` serves the worktree variant of the implement workflow, with the Orca instructions under Orca.
 
 - *Covers:* `TC-D39`, `TC-D43`, `TC-D44`, `TC-D45`, `TC-D46`
 - *Deliverables:*
@@ -473,10 +473,11 @@ Summary: TC-I32 Status: todo Blocked By: Desc: `dq-design skill --implement --wo
     that contradicts `TC-D37` or `TC-D38`, with the Orca instructions only under Orca, the tests do not depend on where
     they run, `CHANGELOG.md` notes it, and unit tests pass
 - *Depends on items:* `TC-I31`
+- *Evidence:* `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/skill/worktrees-orca.md`, `src/dq_design/skill/worktrees-git.md`, `src/dq_design/skill/__init__.py` (`load_implement_worktrees`, `under_orca`), `src/dq_design/cli.py` (`--worktrees`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d39_*`, `test_tc_d43_*`, `test_tc_d44_*`, `test_tc_d45_*`, `test_tc_d46_*`)
 
 ### TC-I33 Remove the dq-design-orca skill
 
-Summary: TC-I33 Status: blocked Blocked By: TC-I32 Desc: The companion skill and the companion-skill code are gone.
+Summary: TC-I33 Status: todo Blocked By: Desc: The companion skill and the companion-skill code are gone.
 
 - *Covers:* `TC-D40`
 - *Deliverables:*
@@ -492,7 +493,7 @@ Summary: TC-I33 Status: blocked Blocked By: TC-I32 Desc: The companion skill and
 
 ### TC-I34 Point the stub at the worktree variant
 
-Summary: TC-I34 Status: blocked Blocked By: TC-I32 Desc: The `dq-design` stub always leads a request for worktrees to the worktree variant.
+Summary: TC-I34 Status: todo Blocked By: Desc: The `dq-design` stub always leads a request for worktrees to the worktree variant.
 
 - *Covers:* `TC-D41`
 - *Deliverables:*

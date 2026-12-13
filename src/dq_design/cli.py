@@ -255,6 +255,9 @@ def run_skill(args):
         else:
             # TC-D15: fall back to walking up for dq-design.toml when git rev-parse fails.
             root = git.find_config_root(os.getcwd(), config.CONFIG_NAME) or os.getcwd()
+    if args.worktrees and not args.implement:
+        print("error: --worktrees needs --implement", file=sys.stderr)
+        return 2
     if args.action == "install-stub":
         # TC-D8, TC-D12: install all bundled skill stubs (dq-design and companion skills) into target.
         # TC-D20: --target names one folder; otherwise the folders of the installed agent tools (or forced by flag).
@@ -293,7 +296,7 @@ def run_skill(args):
             print("error: %s" % e, file=sys.stderr)
             return 2
     if args.implement:
-        sys.stdout.write(skill.render_implement(cfg=cfg, root=root))  # TC-D36
+        sys.stdout.write(skill.render_implement(cfg=cfg, root=root, worktrees=args.worktrees))  # TC-D36, TC-D39
     else:
         sys.stdout.write(skill.render_guide(cfg=cfg, root=root, full=args.full))
     return 0
@@ -429,6 +432,8 @@ def build_parser():
                            help="print the guide followed by every bundled reference")
             p.add_argument("--implement", action="store_true",
                            help="print the workflow for implementing a change or a goal")
+            p.add_argument("--worktrees", action="store_true",
+                           help="with --implement: the variant that implements each item in a child git worktree")
             p.add_argument("--no-config", action="store_true",
                            help="omit the effective project settings header")
             p.add_argument("--target", metavar="DIR",

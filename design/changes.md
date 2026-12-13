@@ -6,7 +6,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (5)
+### open (6)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -15,6 +15,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C42](changes/2026/P-C42-link-another-projects-ids.md) | Link another project's ids through its checkout | OV | 2026-12-13 |  |  |
 | [P-C46](changes/2026/P-C46-working-rules-still-say-add-a-question.md) | The manual's working rules still say to add a question for a design gap | TC | 2026-12-13 |  |  |
 | [P-C47](changes/2026/P-C47-guide-and-implement-workflow-overlap.md) | The guide and the implement workflow restate each other | TC | 2026-12-13 |  |  |
+| [P-C48](changes/2026/P-C48-parallel-worktrees-pick-the-same-id.md) | Parallel worktrees can give two records the same number | TC | 2026-12-13 |  |  |
 
 ### accepted (1)
 

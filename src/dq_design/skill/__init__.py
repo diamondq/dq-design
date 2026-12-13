@@ -48,6 +48,25 @@ def load_implement():
     return _read_resource("implement.md")
 
 
+def under_orca(environ=None):
+    """True when Orca's `ORCA_*` environment variables are present (TC-D39)."""
+    env = os.environ if environ is None else environ
+    return any(name.startswith("ORCA_") for name in env)
+
+
+def load_implement_worktrees(orca):
+    """Return the worktree variant of the implement workflow (TC-D39, TC-D43, TC-D44, TC-D45, TC-D46).
+
+    The sections it shares with the plain run are taken from that run's text, so the two cannot drift apart; only how the
+    worktrees are made and the children run depends on `orca`.
+    """
+    shared = {m.group(1): m.group(0).rstrip("\n")
+              for m in re.finditer(r"(?ms)^## ([^\n]+)\n.*?(?=^## |\Z)", load_implement())}
+    text = re.sub(r"(?m)^\{\{shared: (.+)\}\}$", lambda m: shared[m.group(1)], _read_resource("implement-worktrees.md"))
+    how = _read_resource("worktrees-orca.md" if orca else "worktrees-git.md")
+    return text.replace("{{worktrees}}", how.rstrip("\n"))
+
+
 def list_bundled_skills():
     """Return the ordered tuple of bundled skill names (TC-D12)."""
     return BUNDLED_SKILLS
@@ -139,9 +158,10 @@ def _header(cfg, root):
     return parts
 
 
-def render_implement(cfg=None, root=None):
-    """Render the implement workflow under the same header as the guide (TC-D36)."""
-    return "\n\n".join(_header(cfg, root) + [load_implement().rstrip("\n")]) + "\n"
+def render_implement(cfg=None, root=None, worktrees=False, environ=None):
+    """Render the implement workflow, or its worktree variant, under the same header as the guide (TC-D36, TC-D39)."""
+    text = load_implement_worktrees(under_orca(environ)) if worktrees else load_implement()
+    return "\n\n".join(_header(cfg, root) + [text.rstrip("\n")]) + "\n"
 
 
 def render_guide(cfg=None, root=None, full=False):

@@ -3353,6 +3353,84 @@ class SkillTests(unittest.TestCase):
             with open(os.path.join(self.ROOT, *rel, "SKILL.md"), encoding="utf-8") as fh:
                 self.assertIn("DQ_DESIGN skill --implement", fh.read(), rel)
 
+    def _skill_in(self, orca, *args):
+        """Run `skill` with the `ORCA_*` variables set or removed, so the result does not depend on where it runs."""
+        env = {k: v for k, v in os.environ.items() if not k.upper().startswith("ORCA_")}
+        env.update(PKG_ENV)
+        if orca:
+            env["ORCA_WORKTREE_ID"] = "x"
+        return subprocess.run([PY, "-m", "dq_design", "skill", *args], cwd=self.ROOT, capture_output=True, text=True,
+                              encoding="utf-8", env=env)
+
+    def _worktree_run(self, orca):
+        r = self._skill_in(orca, "--implement", "--worktrees", "--root", self.ROOT)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("{{", r.stdout)
+        return r.stdout
+
+    def test_tc_d39_skill_implement_worktrees_serves_the_variant(self):
+        for orca in (False, True):
+            text = self._worktree_run(orca)
+            self.assertTrue(text.startswith("**dq-design version:**"))
+            self.assertIn("## Effective project settings", text)
+            flat = " ".join(text.split())
+            for step in ("# dq-design: implementing with worktrees", "before any code", "what `git status` shows",
+                         "ready --order", "run in parallel", "after that one is merged", "question or pending ids",
+                         "git merge <branch>", "stop and ask the user", "build --strict", "not a full code review",
+                         "If a commit", "Only the user marks a goal `done`", "Ask the user to review",
+                         "Remove no worktree or branch before", "git branch -d <branch>",
+                         "changes behaviour, an interface or a file format", "give it to a new subagent",
+                         "recorded as an `open` change", "is not added to the target's `Spawned:`", "research topic"):
+                self.assertIn(step, flat, orca)
+            # P-C44's rules win where the old skill differed (TC-D38), and the plain run's own steps are replaced.
+            for old in ("`todo` implementation item", "## 3. Implement, one item at a time", "**never to commit"):
+                self.assertNotIn(old, flat, orca)
+        # The sections the two runs share are the same text.
+        plain = self._skill_in(False, "--implement", "--root", self.ROOT).stdout
+        gap = plain[plain.index("## A gap in the design"):plain.index("## Part of the item")]
+        self.assertIn(gap, self._worktree_run(False))
+        r = self._skill_in(False, "--worktrees")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("--worktrees needs --implement", r.stderr)
+
+    def test_tc_d39_orca_instructions_only_under_orca(self):
+        with_orca = self._worktree_run(True)
+        for text in ("ORCA orchestration worker-start", "--spec-file", "ORCA orchestration ask",
+                     "ORCA orchestration reply", "Never poll", "ORCA worktree rm"):
+            self.assertIn(text, with_orca)
+        self.assertNotIn("git worktree add", with_orca)
+        without = self._worktree_run(False)
+        self.assertNotIn("ORCA", without)
+        self.assertNotIn("Orca", without)
+        # The plain run is the same in both places.
+        self.assertEqual(self._skill_in(False, "--implement").stdout, self._skill_in(True, "--implement").stdout)
+
+    def test_tc_d43_the_target_may_be_items(self):
+        flat = " ".join(self._worktree_run(False).split())
+        self.assertIn("one or several implementation items, or, when the user names none, the items that are ready", flat)
+
+    def test_tc_d44_each_child_commits_and_the_parent_merges(self):
+        for orca in (False, True):
+            flat = " ".join(self._worktree_run(orca).split())
+            for rule in ("commit the finished item on its own branch", "commit the settled design now",
+                         "git merge <branch>", "the children's commits, your merges and the commit messages"):
+                self.assertIn(rule, flat)
+
+    def test_tc_d46_the_run_needs_permission_to_commit(self):
+        for orca in (False, True):
+            flat = " ".join(self._worktree_run(orca).split())
+            for rule in ("needs the user's permission to commit", "**No:** the run does not start"):
+                self.assertIn(rule, flat)
+            for no_stage_only in ("--squash", "propose one commit message", "if the user said not to commit"):
+                self.assertNotIn(no_stage_only, flat)
+
+    def test_tc_d45_without_orca_git_makes_the_worktrees(self):
+        flat = " ".join(self._worktree_run(False).split())
+        for rule in ("git worktree add", "Give** it to a subagent, told to work in that folder",
+                     "If you have no subagents, do the items in the worktrees yourself, one at a time",
+                     "git worktree remove <folder>"):
+            self.assertIn(rule, flat)
+
     def test_tc_d8_skill_references_and_full(self):
         r = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--references", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)

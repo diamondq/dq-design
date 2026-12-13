@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 5 | 1 | 38 | 1 | 2 | 19 | · | 3 | 41 | · | · | 170 | · | · | 12 | 113 | · | 1 | 3 | · | 97% |
+| **P: All of dq-design** |  | 6 | 1 | 38 | 1 | 2 | 19 | · | 3 | 41 | · | · | 170 | · | · | 12 | 114 | · | 2 | 1 | · | 97% |
 | &nbsp;&nbsp;Project-scoped |  | 1 | · | 19 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 36 | · | · | 1 | 16 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 28 | · | · | 1 | 13 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | 1 | · | 6 | · | 2 | 2 | · | · | 4 | · | · | 37 | · | · | 5 | 30 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | 1 | · | 6 | · | 2 | 2 | · | · | 4 | · | · | 37 | · | · | 5 | 30 | · | · | · | · | 100% |
-| **T: Tool** |  | 2 | 1 | 9 | · | · | 9 | · | · | 1 | · | · | 61 | · | · | 4 | 41 | · | 1 | 3 | · | 91% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 2 | 1 | 9 | · | · | 4 | · | · | 1 | · | · | 44 | · | · | 2 | 31 | · | 1 | 3 | · | 89% |
+| **T: Tool** |  | 3 | 1 | 9 | · | · | 9 | · | · | 1 | · | · | 61 | · | · | 4 | 42 | · | 2 | 1 | · | 93% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 3 | 1 | 9 | · | · | 4 | · | · | 1 | · | · | 44 | · | · | 2 | 32 | · | 2 | 1 | · | 91% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 17 | · | · | 2 | 10 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -31,14 +31,13 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C45 Replace the dq-design-orca skill with `skill --implement --worktrees`](changes/2026/P-C45-fold-the-orca-skill-into-implement.md) | accepted | TC | `TC-D39`, `TC-D40`, `TC-D41`, `TC-D42`, `TC-D43`, `TC-D44`, `TC-D45`, `TC-D46`, `TC-I32`, `TC-I33`, `TC-I34`, `TC-I35` | Remove the dq-design-orca companion skill and serve its workflow as the worktree variant of `dq-design skill --implement`. |
 | [P-C46 The manual's working rules still say to add a question for a design gap](changes/2026/P-C46-working-rules-still-say-add-a-question.md) | open | TC |  | The working rules in the conventions manual agree with `TC-D35` on how a design gap is recorded. |
 | [P-C47 The guide and the implement workflow restate each other](changes/2026/P-C47-guide-and-implement-workflow-overlap.md) | open | TC |  | `skill` and `skill --implement` state the steps for taking on a change and the rule for commit messages once, without a seeming conflict. |
+| [P-C48 Parallel worktrees can give two records the same number](changes/2026/P-C48-parallel-worktrees-pick-the-same-id.md) | open | TC |  | Records made by children running in parallel worktrees do not end up with the same id. |
 
 ## Blocked items
 
-<details><summary>Command line (<code>TC-</code>): 3 blocked</summary>
+<details><summary>Command line (<code>TC-</code>): 1 blocked</summary>
 
-- `TC-I33` waits on `TC-I32` (item (todo)): The companion skill and the companion-skill code are gone.
-- `TC-I34` waits on `TC-I32` (item (todo)): The `dq-design` stub always leads a request for worktrees to the worktree variant.
-- `TC-I35` waits on `TC-I33` (item (blocked)): Each leftover copy of the removed skill is reported, and an AI is told to delete it with the user's approval.
+- `TC-I35` waits on `TC-I33` (item (todo)): Each leftover copy of the removed skill is reported, and an AI is told to delete it with the user's approval.
 
 </details>
 
@@ -54,8 +53,7 @@ Nothing blocked waits on a person.
 
 | Blocker | Kind | Blocks | Items | Defined at |
 |---|---|---:|---|---|
-| `TC-I32` | item (todo) | 2 | `TC-I33`, `TC-I34` |  |
-| `TC-I33` | item (blocked) | 1 | `TC-I35` |  |
+| `TC-I33` | item (todo) | 1 | `TC-I35` |  |
 
 ## Build order
 
@@ -66,7 +64,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 1 | `MC` | nothing | 3 / 3 |
 | 2 | `MI` | `MC` | 13 / 13 |
 | 3 | `CR` | `MI` | 3 / 3 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 87 / 91 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 88 / 91 |
 | 5 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -75,8 +73,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 91%"]
-    TC["Command line<br/>89%"]
+  subgraph T["Tool · 93%"]
+    TC["Command line<br/>91%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
@@ -95,8 +93,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#afeba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#b3eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#aceba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#afeba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24
