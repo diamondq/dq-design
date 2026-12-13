@@ -536,6 +536,20 @@ Summary: TC-I36 Status: done Blocked By: Desc: The working rules in the conventi
 - *Depends on items:* `TC-I30`
 - *Evidence:* `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d35_*`)
 
+### TC-I37 The working rules name build --strict
+
+Summary: TC-I37 Status: done Blocked By: Desc: The working rules in the conventions manual name `build --strict` as the command that regenerates and checks.
+
+- *Covers:* `TC-D24`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/references/conventions.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d24_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - rule 4 of the working rules in both copies of the manual names `build --strict`; `CHANGELOG.md` notes it; and unit tests pass
+- *Depends on items:* `TC-I20`, `TC-I36`
+- *Evidence:* `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d24_*`)
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -563,7 +577,7 @@ Summary: TC-I36 Status: done Blocked By: Desc: The working rules in the conventi
 | `TC-D21` | `TC-I17` | `tc_d21_*` |
 | `TC-D22` | `TC-I18` | `tc_d22_*` |
 | `TC-D23` | `TC-I19` | `tc_d23_*` |
-| `TC-D24` | `TC-I20` | `tc_d24_*` |
+| `TC-D24` | `TC-I20`, `TC-I37` | `tc_d24_*` |
 | `TC-D25` | `TC-I21` | `tc_d25_*` |
 | `TC-D26` | none | no code: superseded by `TC-D27` |
 | `TC-D27` | `TC-I22`, `TC-I23` | `tc_d27_*` |

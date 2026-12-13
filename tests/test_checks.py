@@ -3321,6 +3321,12 @@ class SkillTests(unittest.TestCase):
         self.assertIn("record a proposed decision or an open question in `design.md`, never both", rules)
         self.assertNotIn("add a question", rules)
 
+    def test_tc_d24_the_working_rules_name_build_strict(self):
+        ref = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--reference", "conventions.md", env=PKG_ENV).stdout
+        rules = " ".join(ref.split("## Working rules for an implementer")[1].split())
+        self.assertIn("Run `dq-design build --strict`", rules)
+        self.assertNotIn("`dq-design --strict`", rules)
+
     def test_tc_d36_skill_implement_serves_the_workflow(self):
         def run(*args):
             r = sh(self.ROOT, PY, "-m", "dq_design", "skill", *args, env=PKG_ENV)

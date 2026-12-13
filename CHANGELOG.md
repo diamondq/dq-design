@@ -13,6 +13,9 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The manual's working rules name `build --strict`** (`P-C50`). Rule 4 of the working rules for an implementer in
+  `conventions.md` still said to regenerate the Markdown overview and run `dq-design --strict`; it now names
+  `dq-design build --strict`, which does both (`TC-D24`). No finding kind changes.
 - **The manual's working rules on a design gap** (`P-C46`). Rule 5 of the working rules for an implementer in
   `conventions.md` still said to add a question; it now agrees with `TC-D35`: a proposed decision or an open question,
   never both. No finding kind changes.
