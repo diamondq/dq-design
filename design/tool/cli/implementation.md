@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D45`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D46`.
 
 ## Seams
 
@@ -463,7 +463,7 @@ Summary: TC-I31 Status: done Blocked By: Desc: `dq-design skill --implement` ser
 
 Summary: TC-I32 Status: todo Blocked By: Desc: `dq-design skill --implement --worktrees` serves the worktree variant of the implement workflow, with the Orca instructions under Orca.
 
-- *Covers:* `TC-D39`, `TC-D43`, `TC-D44`, `TC-D45`
+- *Covers:* `TC-D39`, `TC-D43`, `TC-D44`, `TC-D45`, `TC-D46`
 - *Deliverables:*
   - Code: `src/dq_design/cli.py`, `src/dq_design/skill/__init__.py`, the workflow text under `src/dq_design/skill/`
   - Unit tests: `tests/test_checks.py` (`tc_d39_*`)
@@ -568,3 +568,4 @@ Summary: TC-I35 Status: blocked Blocked By: TC-I33 Desc: Each leftover copy of t
 | `TC-D43` | `TC-I32` | `tc_d43_*` |
 | `TC-D44` | `TC-I32` | `tc_d44_*` |
 | `TC-D45` | `TC-I32` | `tc_d45_*` |
+| `TC-D46` | `TC-I32` | `tc_d46_*` |

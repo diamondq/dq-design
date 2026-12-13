@@ -409,6 +409,10 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   permission the parent merges and commits; without it, it brings each branch in with `git merge --squash`, leaves the
   work staged and proposes one commit message at the end.
 - **TC-D45** *(approved 2026-12-13)* Extends `TC-D39`: without Orca, the parent makes each child worktree with `git worktree add` and gives it to a subagent that works in that folder. An agent without subagents does the items in the worktrees itself, one at a time.
+- **TC-D46** *(approved 2026-12-13)* Extends `TC-D44`: a worktree run needs the user's permission to commit. Without it
+  the run does not start, and nothing is brought back with `git merge --squash`: git refuses a second one over staged work
+  that touches the same file, and a new child worktree does not see work that is not committed. It replaces what `TC-D44`
+  says about a run without permission.
 
 ## Research
 

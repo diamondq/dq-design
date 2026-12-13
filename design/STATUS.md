@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 5 | 1 | 38 | 1 | 2 | 19 | · | 3 | 41 | · | · | 169 | 1 | · | 12 | 113 | · | · | 4 | · | 97% |
+| **P: All of dq-design** |  | 5 | 1 | 38 | 1 | 2 | 19 | · | 3 | 41 | · | · | 170 | · | · | 12 | 113 | · | 1 | 3 | · | 97% |
 | &nbsp;&nbsp;Project-scoped |  | 1 | · | 19 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 36 | · | · | 1 | 16 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 28 | · | · | 1 | 13 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | 1 | · | 6 | · | 2 | 2 | · | · | 4 | · | · | 37 | · | · | 5 | 30 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | 1 | · | 6 | · | 2 | 2 | · | · | 4 | · | · | 37 | · | · | 5 | 30 | · | · | · | · | 100% |
-| **T: Tool** |  | 2 | 1 | 9 | · | · | 9 | · | · | 1 | · | · | 60 | 1 | · | 4 | 41 | · | · | 4 | · | 91% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 2 | 1 | 9 | · | · | 4 | · | · | 1 | · | · | 43 | 1 | · | 2 | 31 | · | · | 4 | · | 89% |
+| **T: Tool** |  | 2 | 1 | 9 | · | · | 9 | · | · | 1 | · | · | 61 | · | · | 4 | 41 | · | 1 | 3 | · | 91% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 2 | 1 | 9 | · | · | 4 | · | · | 1 | · | · | 44 | · | · | 2 | 31 | · | 1 | 3 | · | 89% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 17 | · | · | 2 | 10 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -34,34 +34,27 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 ## Blocked items
 
-<details><summary>Command line (<code>TC-</code>): 4 blocked</summary>
+<details><summary>Command line (<code>TC-</code>): 3 blocked</summary>
 
-- `TC-I32` waits on `TC-D46` (proposed decision): `dq-design skill --implement --worktrees` serves the worktree variant of the implement workflow, with the Orca instructions under Orca.
-- `TC-I33` waits on `TC-I32` (item (blocked)): The companion skill and the companion-skill code are gone.
-- `TC-I34` waits on `TC-I32` (item (blocked)): The `dq-design` stub always leads a request for worktrees to the worktree variant.
+- `TC-I33` waits on `TC-I32` (item (todo)): The companion skill and the companion-skill code are gone.
+- `TC-I34` waits on `TC-I32` (item (todo)): The `dq-design` stub always leads a request for worktrees to the worktree variant.
 - `TC-I35` waits on `TC-I33` (item (blocked)): Each leftover copy of the removed skill is reported, and an AI is told to delete it with the user's approval.
 
 </details>
 
 ## Waiting on a person
 
-<details><summary>Proposed decisions: Command line (<code>TC-</code>): 1</summary>
-
-- `TC-D46` (`design/tool/cli/design.md:412`) Extends `TC-D44`, for a run where the user said not to commit.
-
-</details>
+Nothing is waiting on a person.
 
 ## Decide next: what blocks the most implementation items
 
-| Blocker | Kind | Blocks | Items | Defined at |
-|---|---|---:|---|---|
-| `TC-D46` | proposed decision | 1 | `TC-I32` | `design/tool/cli/design.md:412` |
+Nothing blocked waits on a person.
 
 ### Other things implementation items wait on
 
 | Blocker | Kind | Blocks | Items | Defined at |
 |---|---|---:|---|---|
-| `TC-I32` | item (blocked) | 2 | `TC-I33`, `TC-I34` |  |
+| `TC-I32` | item (todo) | 2 | `TC-I33`, `TC-I34` |  |
 | `TC-I33` | item (blocked) | 1 | `TC-I35` |  |
 
 ## Build order
