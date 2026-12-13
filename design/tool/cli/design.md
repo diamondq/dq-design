@@ -413,6 +413,10 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   the run does not start, and nothing is brought back with `git merge --squash`: git refuses a second one over staged work
   that touches the same file, and a new child worktree does not see work that is not committed. It replaces what `TC-D44`
   says about a run without permission.
+- **TC-D47** *(approved 2026-12-13; extends TC-D25 and TC-D37)* The commit question of `TC-D25` (5), and its approval of
+  the message, apply when a change is accepted without being implemented. In a run of `TC-D37`, the one question of
+  `TC-D37` (2) takes their place and covers the messages. A prompt that explicitly says to commit answers that question,
+  and nothing is asked.
 
 ## Research
 

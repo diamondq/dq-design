@@ -13,6 +13,11 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The guide and the implement workflow no longer restate each other** (`P-C47`). Section 1 of `skill --implement`,
+  with and without `--worktrees`, points to steps 1 to 3 of "Taking on a change" in the guide. Step 4 of the guide, the
+  commit question and the approval of its message, applies only when a change is accepted without being implemented. An
+  implement run does not ask about committing when the prompt already says to commit (`TC-D47`). No finding kind
+  changes.
 - **The manual's working rules name `build --strict`** (`P-C50`). Rule 4 of the working rules for an implementer in
   `conventions.md` still said to regenerate the Markdown overview and run `dq-design --strict`; it now names
   `dq-design build --strict`, which does both (`TC-D24`). No finding kind changes.

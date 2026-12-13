@@ -3327,6 +3327,21 @@ class SkillTests(unittest.TestCase):
         self.assertIn("Run `dq-design build --strict`", rules)
         self.assertNotIn("`dq-design --strict`", rules)
 
+    def test_tc_d47_the_steps_and_the_commit_rule_are_stated_once(self):
+        def run(orca, *args):
+            r = self._skill_in(orca, *args, "--no-config")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return " ".join(r.stdout.split())
+
+        guide = run(False)
+        self.assertIn("only when the change is accepted without being implemented", guide)
+        self.assertNotIn('also when the user said "implement" in the same turn', guide)
+        for text in (run(False, "--implement"), run(False, "--implement", "--worktrees"),
+                     run(True, "--implement", "--worktrees")):
+            self.assertIn('Do steps 1 to 3 of "Taking on a change" in the guide', text)
+            self.assertNotIn("put every open question to the user", text)
+            self.assertIn("If the user's prompt explicitly says to commit, that is a yes: do not ask.", text)
+
     def test_tc_d36_skill_implement_serves_the_workflow(self):
         def run(*args):
             r = sh(self.ROOT, PY, "-m", "dq_design", "skill", *args, env=PKG_ENV)

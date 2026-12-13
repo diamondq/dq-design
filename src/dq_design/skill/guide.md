@@ -31,8 +31,8 @@ When the user asks you to implement, accept or work on a change (such as `P-C28`
 1. **Accept the change.** Set its status to `accepted`.
 2. **Put every open question to the user, and wait.** Ask each one in the change's `## Questions to settle when accepted` section. Never answer one yourself and never start coding before the user has answered. Tag each answered question `*(settled by <id>)*` with the decision, item or question that settles it.
 3. **Record the decisions and items.** Write each decision the user made (the user approves it; see "Only the user approves") and each implementation item, and list them all in `Spawned:` (`build --strict` reports an `accepted` or `done` change that names nothing there).
-4. **Ask whether to commit the acceptance** (the change set to `accepted`, the answered questions, the recorded decisions and items) before implementing, also when the user said "implement" in the same turn. If the user's prompt explicitly says to commit, commit without asking. Otherwise commit only when the user answers yes. The commit message is the user's to approve.
-5. **Implement** the items: run `dq-design skill --implement` and follow it. Its one question about committing takes the place of the one in step 4.
+4. **Ask whether to commit the acceptance** (the change set to `accepted`, the answered questions, the recorded decisions and items), only when the change is accepted without being implemented. If the user's prompt explicitly says to commit, commit without asking. Otherwise commit only when the user answers yes. The commit message is the user's to approve. When the change is also to be implemented, skip this step: the workflow of step 5 has its own question about committing.
+5. **Implement** the items: run `dq-design skill --implement` and follow it.
 6. **Mark the change `done` last,** once everything in `Spawned:` is finished, with an `Outcome:`. A `done` change's question tags must name an approved decision, a `done` item or a settled question.
 
 ## Implementing the design

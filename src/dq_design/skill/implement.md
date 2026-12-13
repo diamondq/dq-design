@@ -6,12 +6,9 @@ first: its rules on approval, design gaps and item status apply here too.
 
 ## 1. Settle the design before any code
 
-Work through everything the target needs with the user:
-
-- accept the open changes it needs (a goal may need several);
-- put every open question to the user, and wait;
-- get the proposed decisions approved (only the user approves);
-- record the implementation items.
+Do steps 1 to 3 of "Taking on a change" in the guide for each open change the target needs; a goal may need several.
+A goal or an item may also wait on questions and proposed decisions outside those changes: settle them the same way,
+and record any implementation items still missing.
 
 `dq-design ready --ai --target <id>` shows what the target needs and what is waiting on the user. Write no code until
 nothing there waits on the user.
@@ -19,7 +16,7 @@ nothing there waits on the user.
 ## 2. Ask once about committing
 
 Ask the user once whether to commit after each item. Say that the answer covers the whole run and the commit messages,
-which you write without asking again.
+which you write without asking again. If the user's prompt explicitly says to commit, that is a yes: do not ask.
 
 - **Yes:** commit the settled design now, before the first item.
 - **No:** carry on, stage each finished item, and propose one commit message at the end.

@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D11`, `TC-D13` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D46`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D11`, `TC-D13` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D47`.
 
 ## Seams
 
@@ -550,6 +550,20 @@ Summary: TC-I37 Status: done Blocked By: Desc: The working rules in the conventi
 - *Depends on items:* `TC-I20`, `TC-I36`
 - *Evidence:* `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d24_*`)
 
+### TC-I38 State the steps and the commit rule once
+
+Summary: TC-I38 Status: done Blocked By: Desc: The guide and the implement workflow state the steps for taking on a change once, and their commit rules do not seem to conflict.
+
+- *Covers:* `TC-D47`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/guide.md`, `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d47_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - step 4 of the guide applies only to accepting without implementing; section 1 of the workflow points to steps 1 to 3 of the guide; both variants say that a prompt that says to commit is a yes; `CHANGELOG.md` notes it; and unit tests pass
+- *Depends on items:* `TC-I31`, `TC-I32`
+- *Evidence:* `src/dq_design/skill/guide.md`, `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d47_*`)
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -600,3 +614,4 @@ Summary: TC-I37 Status: done Blocked By: Desc: The working rules in the conventi
 | `TC-D44` | `TC-I32` | `tc_d44_*` |
 | `TC-D45` | `TC-I32` | `tc_d45_*` |
 | `TC-D46` | `TC-I32` | `tc_d46_*` |
+| `TC-D47` | `TC-I38` | `tc_d47_*` |

@@ -6,14 +6,13 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (6)
+### open (5)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C42](changes/2026/P-C42-link-another-projects-ids.md) | Link another project's ids through its checkout | OV | 2026-12-13 |  |  |
-| [P-C47](changes/2026/P-C47-guide-and-implement-workflow-overlap.md) | The guide and the implement workflow restate each other | TC | 2026-12-13 |  |  |
 | [P-C48](changes/2026/P-C48-parallel-worktrees-pick-the-same-id.md) | Parallel worktrees can give two records the same number | TC | 2026-12-13 |  |  |
 | [P-C49](changes/2026/P-C49-revise-approved-decisions-after-a-supersession.md) | Revise an approved decision when what it cites is superseded | project | 2026-12-13 |  |  |
 
@@ -23,7 +22,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (41)
+### done (42)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -67,6 +66,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C44](changes/2026/P-C44-implement-a-change-or-goal-with-subagents.md) | A defined process for implementing a change or a goal, one subagent per item | project | 2026-12-13 |  | `TC-D36`, `TC-D37`, `TC-D38`, `TC-I31` |
 | [P-C45](changes/2026/P-C45-fold-the-orca-skill-into-implement.md) | Replace the dq-design-orca skill with `skill --implement --worktrees` | TC | 2026-12-13 |  | `TC-D39`, `TC-D40`, `TC-D41`, `TC-D42`, `TC-D43`, `TC-D44`, `TC-D45`, `TC-D46`, `TC-I32`, `TC-I33`, `TC-I34`, `TC-I35` |
 | [P-C46](changes/2026/P-C46-working-rules-still-say-add-a-question.md) | The manual's working rules still say to add a question for a design gap | TC | 2026-12-13 |  | `TC-D35`, `TC-I36` |
+| [P-C47](changes/2026/P-C47-guide-and-implement-workflow-overlap.md) | The guide and the implement workflow restate each other | TC | 2026-12-13 |  | `TC-D47`, `TC-I38` |
 | [P-C50](changes/2026/P-C50-working-rules-name-an-old-command.md) | The manual's working rules name the old way to regenerate and check | TC | 2026-12-13 |  | `TC-D24`, `TC-I37` |
 
 ### rejected (2)

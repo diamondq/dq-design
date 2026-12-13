@@ -18,7 +18,7 @@ changes would get in the way of the merges, ask the user what to do with them.
 
 A worktree run needs the user's permission to commit: each child commits on its own branch, which is how its work is
 brought back, and you merge that branch into yours. Ask once, before the first worktree, and say that the answer covers
-the whole run: the children's commits, your merges and the commit messages, which are written without asking again.
+the whole run: the children's commits, your merges and the commit messages, which are written without asking again. If the user's prompt explicitly says to commit, that is a yes: do not ask.
 
 - **Yes:** commit the settled design now, before the first worktree. A new worktree holds only committed work.
 - **No:** the run does not start. Say so, and stop. `dq-design skill --implement` runs without worktrees and can leave

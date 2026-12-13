@@ -1,10 +1,12 @@
 # P-C47 The guide and the implement workflow restate each other
 
-Summary: P-C47 Status: open Scope: TC Desc: `skill` and `skill --implement` state the steps for taking on a change and the rule for commit messages once, without a seeming conflict.
+Summary: P-C47 Status: done Scope: TC Desc: `skill` and `skill --implement` state the steps for taking on a change and the rule for commit messages once, without a seeming conflict.
 
 - *Created:* 2026-12-13
-- *Spawned:*
-- *Outcome:*
+- *Spawned:* `TC-D47`, `TC-I38`
+- *Outcome:* Section 1 of the implement workflow points to steps 1 to 3 of "Taking on a change", and step 4 of the guide
+  applies only when a change is accepted without being implemented. A prompt that says to commit answers the run's
+  commit question (`TC-D47`).
 
 The `dq-design` stub has the agent read `dq-design skill` and then `dq-design skill --implement`, so both texts are in
 front of it at once. Seen in version 0.3.6, by reading the two served texts (`src/dq_design/skill/guide.md` and
