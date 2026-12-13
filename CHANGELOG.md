@@ -5,7 +5,7 @@ test names and paths it names) changed, because those can change what a project'
 reworded message that keeps its kind and subjects needs no baseline change, as of baseline format 2. A new check is a
 minor version and is off by default; while the version is `0.x`, the minor version is the third number (`TR-D18`).
 
-## Unreleased
+## 0.3.6 (2026-12-13)
 
 - **A copy of the changelog** (`OV-D40`, `OV-D41`, `P-C41`). When the repository root holds a `CHANGELOG.md`, `build`
   renders it with the copies of the docs, links the ids in it, opens that copy for links to it from the docs, and puts
