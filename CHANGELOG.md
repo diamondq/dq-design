@@ -1,9 +1,10 @@
 # Changelog
 
 Every release lists here any finding kind that was added, removed or renamed, and any message whose subjects (the ids,
-test names and paths it names) changed, because those can change what a project's `checks-baseline.txt` must hold. A
+test names and paths it names) changed, because those can change what a project's `design-baseline.txt` must hold. A
 reworded message that keeps its kind and subjects needs no baseline change, as of baseline format 2. A new check is a
-minor version and is off by default; while the version is `0.x`, the minor version is the third number (`TR-D18`).
+minor version, and its entry says when it is on by default; while the version is `0.x`, the minor version is the third
+number (`TR-D18`).
 
 ## 0.3.6 (2026-12-13)
 
