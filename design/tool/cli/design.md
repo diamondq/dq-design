@@ -60,13 +60,13 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   Windows CRLF in archived files, and expected `notice[newly-approved]` on historical approval dates). Update
   `src/dq_design/skill/guide.md` and the discovery stub (`src/dq_design/skill/SKILL.md`, `skills/dq-design/SKILL.md`)
   to advertise `migrate.md` and trigger on migration/adoption requests.
-- **TC-D12** *(approved 2026-12-08)* Extends `TC-D8`: bundle additional companion skills (starting with `dq-design-orca`, the Orca
+- **TC-D12** *(superseded by TC-D40)* Extends `TC-D8`: bundle additional companion skills (starting with `dq-design-orca`, the Orca
   worktree orchestration workflow for implementing `dq-design` changes and ready items) as package data under
   `src/dq_design/skill/` (keeping repo copies under `skills/<name>/SKILL.md` and `.agents/skills/<name>/SKILL.md` in
   sync via tests), and extend `dq-design skill install-stub` so installing into a skills directory automatically
   installs all bundled skill stubs (without overwriting existing files unless `--force` is given).
-- **TC-D13** *(approved 2026-12-08)* Extends `TC-D8`, `TC-D9`, `TC-D12`: stamp every bundled skill stub (`dq-design` and companion
-  skills such as `dq-design-orca`) with a version marker so installed stubs can be checked for staleness. When
+- **TC-D13** *(approved 2026-12-08; revised 2026-12-13)* Extends `TC-D8`, `TC-D9`, `TC-D40` (which supersedes `TC-D12`): stamp
+  every bundled skill stub with a version marker so installed stubs can be checked for staleness. When
   `dq-design` runs against a repository, if any bundled skill stub is installed in the repository's skill directories
   (such as `.agents/skills/`, `.claude/skills/`, or `skills/`) and its version marker is missing or out of date
   relative to the running `dq-design` package, emit a message advising the user to refresh it with
@@ -107,17 +107,17 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   redirected on Windows is UTF-8 and not the console code page. The tests decode the tool's output as UTF-8 and do not
   set `PYTHONIOENCODING` to make that work (`P-C31`).
 
-- **TC-D20** *(approved 2026-12-09)* Extends `TC-D8` and `TC-D12`: `skill install-stub` and `init` install the bundled
+- **TC-D20** *(approved 2026-12-09; revised 2026-12-13)* Extends `TC-D8` and `TC-D40` (which supersedes `TC-D12`): `skill install-stub` and `init` install the bundled
   stubs into the skills folder of each agent tool that is installed, and add `--claude` and `--agents` flags to force
   one. (1) `.claude/skills/` is installed when Claude Code is detected, and `.agents/skills/` when Antigravity or
   OpenCode is detected. (2) A tool is detected when its command (`claude`, `antigravity`, `opencode`) is on `PATH` or
   its per-user folder exists (such as `~/.claude`). (3) `--claude` forces the `.claude/skills/` install and `--agents`
   forces the `.agents/skills/` install; each flag skips detection for its own folder only, and both together install
   both. A folder with no flag still follows detection. (4) When nothing is detected and no flag is given, nothing is
-  installed and the tool says so, naming `--claude` and `--agents`; it exits 0. (5) The rules of `TC-D12` stay: no
-  overwrite without `--force`, the version marker is stamped, `DQ_DESIGN` is injected, and `--target` still names any
+  installed and the tool says so, naming `--claude` and `--agents`; it exits 0. (5) No overwrite without
+  `--force` (`TC-D8`), the version marker is stamped, `DQ_DESIGN` is injected, and `--target` still names any
   other folder. (6) `TC-D13` already checks `.claude/skills/`. A test keeps this repository's `.claude/skills/` copy in
-  sync with the bundled stub, as `TC-D12` does for `.agents/skills/` and `skills/` (`P-C30`).
+  sync with the bundled stub, as the superseded `TC-D12` did for `.agents/skills/` and `skills/` (`P-C30`).
 - **TC-D21** *(approved 2026-12-09)* Extends `TC-D20`: one table of AI agents in a new module `src/dq_design/agents.py` serves both
   the agents installed on the computer and the agent that is calling the tool. (1) Each agent is a record with its name,
   its command, its per-user folder, its own environment variable and its skills folder. The first release holds Claude

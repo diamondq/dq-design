@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D46`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D11`, `TC-D13` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D46`.
 
 ## Seams
 
@@ -123,15 +123,15 @@ Summary: TC-I7 Status: done Blocked By: Desc: Add src/dq_design/skill/references
 
 Summary: TC-I8 Status: done Blocked By: Desc: Bundle companion skills (starting with dq-design-orca) in the package and install all bundled skill stubs via skill install-stub.
 
-- *Covers:* `TC-D12`
+- *Covers:* `TC-D40`
 - *Deliverables:*
-  - Code: `src/dq_design/cli.py`, `src/dq_design/skill/__init__.py`, `src/dq_design/skill/`, `skills/dq-design-orca/SKILL.md`, `.agents/skills/dq-design-orca/SKILL.md`
-  - Unit tests: `tests/test_checks.py` (`tc_d12_*`)
+  - Code: `src/dq_design/cli.py`, `src/dq_design/skill/__init__.py`, `src/dq_design/skill/` (the companion skill's files are removed by `TC-I33`)
+  - Unit tests: `tests/test_checks.py` (`tc_d40_*`)
   - Manual: `none: README.md`
 - *Done when:*
   - `dq-design skill install-stub --target <dir>` installs both `dq-design/SKILL.md` and `dq-design-orca/SKILL.md` without overwriting existing files unless `--force` is given, package data matches the repo copies, and unit tests pass
 - *Depends on items:* `TC-I4`
-- *Evidence:* `src/dq_design/skill/__init__.py`, `src/dq_design/skill/companions/dq-design-orca/SKILL.md`, `src/dq_design/cli.py`, `skills/dq-design-orca/SKILL.md`, `.agents/skills/dq-design-orca/SKILL.md`, `pyproject.toml`; `tests/test_checks.py` (`test_tc_d12_companion_skills_bundled_and_installed_by_install_stub`) passes
+- *Evidence:* `src/dq_design/skill/__init__.py`, `src/dq_design/cli.py`, `pyproject.toml`; the companion skill's files and its test are removed by `TC-I33`
 
 ### TC-I9 Skill stub version stamping and staleness check
 
@@ -296,13 +296,13 @@ Summary: TC-I20 Status: done Blocked By: Desc: Make `build` always write `STATUS
 
 - *Covers:* `TC-D24`
 - *Deliverables:*
-  - Code: `src/dq_design/cli.py`, `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/migrate.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/companions/dq-design-orca/SKILL.md`
+  - Code: `src/dq_design/cli.py`, `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/migrate.md`, `src/dq_design/skill/references/conventions.md`, the companion skill (removed by `TC-I33`)
   - Unit tests: `tests/test_checks.py` (`tc_d24_*`)
   - Manual: `none: README.md`
 - *Done when:*
   - `build` and the default command write the Markdown without `--markdown`, `--markdown` still works and prints a deprecation line on stderr, `build` prints the `Next:` line on a clean run and accepts `--target`, `check` still writes no page, the stale messages and every skill, guide, manual and the README say `build --strict`, `CHANGELOG.md` records it, and unit tests pass
 - *Depends on items:* `TC-I19`
-- *Evidence:* `src/dq_design/cli.py` (`COMMAND_OPTIONS`, `main`), `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/migrate.md`, `src/dq_design/skill/companions/dq-design-orca/SKILL.md`, `README.md`; `tests/test_checks.py` (`test_tc_d24_*`) passes (122 passed)
+- *Evidence:* `src/dq_design/cli.py` (`COMMAND_OPTIONS`, `main`), `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/migrate.md`, `README.md`; `tests/test_checks.py` (`test_tc_d24_*`) passes (122 passed)
 
 ### TC-I21 Skill guide covers what projects restate
 
@@ -437,13 +437,13 @@ Summary: TC-I30 Status: done Blocked By: Desc: The bundled guides tell an implem
 
 - *Covers:* `TC-D35`
 - *Deliverables:*
-  - Code: `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/companions/dq-design-orca/SKILL.md`
+  - Code: `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/conventions.md`, the companion skill (removed by `TC-I33`)
   - Unit tests: `tests/test_checks.py` (`tc_d35_*`)
   - Manual: `docs/conventions.md`
 - *Done when:*
   - the three texts say which record to make and that it is never both; `CHANGELOG.md` notes it; and unit tests pass
 - *Depends on items:* `TC-I21`
-- *Evidence:* `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/companions/dq-design-orca/SKILL.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d35_*`)
+- *Evidence:* `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/conventions.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d35_*`)
 
 ### TC-I31 Serve the implement workflow from the skill command
 
@@ -477,7 +477,7 @@ Summary: TC-I32 Status: done Blocked By: Desc: `dq-design skill --implement --wo
 
 ### TC-I33 Remove the dq-design-orca skill
 
-Summary: TC-I33 Status: todo Blocked By: Desc: The companion skill and the companion-skill code are gone.
+Summary: TC-I33 Status: done Blocked By: Desc: The companion skill and the companion-skill code are gone.
 
 - *Covers:* `TC-D40`
 - *Deliverables:*
@@ -490,6 +490,7 @@ Summary: TC-I33 Status: todo Blocked By: Desc: The companion skill and the compa
     deleted, and unit tests pass
   - `TC-D12` is tagged `superseded by TC-D40`, and what cites it is updated
 - *Depends on items:* `TC-I32`
+- *Evidence:* `src/dq_design/skill/__init__.py` (`SKILL_NAME`, `install_stub`), `src/dq_design/cli.py`, `pyproject.toml`, `README.md`, `RELEASE-INSTRUCTIONS.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d40_*`)
 
 ### TC-I34 Point the stub at the worktree variant
 
@@ -507,7 +508,7 @@ Summary: TC-I34 Status: todo Blocked By: Desc: The `dq-design` stub always leads
 
 ### TC-I35 Report a leftover dq-design-orca skill
 
-Summary: TC-I35 Status: blocked Blocked By: TC-I33 Desc: Each leftover copy of the removed skill is reported, and an AI is told to delete it with the user's approval.
+Summary: TC-I35 Status: todo Blocked By: Desc: Each leftover copy of the removed skill is reported, and an AI is told to delete it with the user's approval.
 
 - *Covers:* `TC-D42`
 - *Deliverables:*
@@ -535,7 +536,7 @@ Summary: TC-I35 Status: blocked Blocked By: TC-I33 Desc: Each leftover copy of t
 | `TC-D9` | `TC-I5` | `tc_d9_*` |
 | `TC-D10` | `TC-I6` | `tc_d10_*` |
 | `TC-D11` | `TC-I7` | `tc_d11_*` |
-| `TC-D12` | `TC-I8` | `tc_d12_*` |
+| `TC-D12` | none | no code: superseded by `TC-D40` |
 | `TC-D13` | `TC-I9` | `tc_d13_*` |
 | `TC-D14` | `TC-I10` | `tc_d14_*` |
 | `TC-D15` | `TC-I11` | `tc_d15_*` |
@@ -563,7 +564,7 @@ Summary: TC-I35 Status: blocked Blocked By: TC-I33 Desc: Each leftover copy of t
 | `TC-D37` | `TC-I31` | `tc_d36_*` |
 | `TC-D38` | `TC-I31` | `tc_d36_*` |
 | `TC-D39` | `TC-I32` | `tc_d39_*` |
-| `TC-D40` | `TC-I33` | `tc_d40_*` |
+| `TC-D40` | `TC-I8`, `TC-I33` | `tc_d40_*` |
 | `TC-D41` | `TC-I34` | `tc_d41_*` |
 | `TC-D42` | `TC-I35` | `tc_d42_*` |
 | `TC-D43` | `TC-I32` | `tc_d43_*` |

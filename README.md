@@ -17,7 +17,7 @@ python -m dq_design build --strict             # write the HTML overview, design
 python -m dq_design check --strict             # the same checks, writing nothing (for a pre-commit hook or CI)
 python -m dq_design baseline update            # rewrite the baseline (adding to it needs --allow-new)
 python -m dq_design skill                      # print the version-matched AI usage guide (with local config)
-python -m dq_design skill install-stub         # write the bundled SKILL.md stubs for the agent tools found (--claude, --agents force)
+python -m dq_design skill install-stub         # write the SKILL.md stub for the agent tools found (--claude, --agents force)
 python -m dq_design --version                  # print the installed dq-design version and exit
 ```
 
@@ -57,7 +57,7 @@ src/dq_design/    cli.py, config.py, grammar.py, git.py,
                   output/ (HTML, Markdown, JSON renderers and HTML doc copies),
                   languages/ (one adapter per language),
                   skill/ (bundled AI usage guide, discovery stub and reference docs)
-skills/           bundled SKILL.md stubs (dq-design, dq-design-orca) for git-based skill loaders
+skills/           the dq-design SKILL.md stub for git-based skill loaders
 tests/            test_checks.py (fixture repositories, one case per finding kind, per language, per setting)
 docs/             the conventions
 design/           dq-design's own design tree

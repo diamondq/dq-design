@@ -16,7 +16,10 @@ covers what that release holds.
 - **The implement workflow with worktrees** (`P-C45`). `dq-design skill --implement --worktrees` prints the run of
   `skill --implement` with each item implemented in a child git worktree, in parallel where the items do not depend on
   each other. It also takes implementation items, or the ready ones, as its target, and it needs permission to commit.
-  Under Orca (`ORCA_*` environment variables) it has the Orca instructions. No finding kind changes.
+  Under Orca (`ORCA_*` environment variables) it has the Orca instructions. It replaces the `dq-design-orca` skill,
+  which is removed: `skill install-stub` and `init` now install only `dq-design`. An installed copy is left in place,
+  so delete the `dq-design-orca` folder from your skills folders (such as `.claude/skills/` and `.agents/skills/`).
+  No finding kind changes.
 - **A served workflow for implementing a change or a goal** (`P-C44`). `dq-design skill --implement` prints it: settle
   the design first, ask once about committing, then give each ready item to a subagent, check it and commit it. The
   guide's rule for implementing a change now points to it, and the discovery stub names it, so refresh installed stubs

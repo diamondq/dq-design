@@ -3317,9 +3317,6 @@ class SkillTests(unittest.TestCase):
         self.assertIn("record **one** of these in `design.md`, never both", r.stdout)
         ref = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--reference", "conventions.md", env=PKG_ENV).stdout
         self.assertIn("never both for the same gap", ref)
-        path = os.path.join(self.ROOT, "src", "dq_design", "skill", "companions", "dq-design-orca", "SKILL.md")
-        with open(path, encoding="utf-8") as fh:
-            self.assertIn("never both", fh.read())
 
     def test_tc_d36_skill_implement_serves_the_workflow(self):
         def run(*args):
@@ -3550,13 +3547,11 @@ class SkillTests(unittest.TestCase):
 
     def test_tc_d20_repo_claude_copy_matches_bundled_stub(self):
         from dq_design import skill as skill_mod
-        for name in skill_mod.list_bundled_skills():
-            claude_path = os.path.join(self.ROOT, ".claude", "skills", name, "SKILL.md")
-            agents_path = os.path.join(self.ROOT, ".agents", "skills", name, "SKILL.md")
-            if not os.path.isfile(claude_path):
-                continue
-            with open(claude_path, "rb") as fh1, open(agents_path, "rb") as fh2:
-                self.assertEqual(fh1.read(), fh2.read(), ".claude/skills/%s out of sync" % name)
+        name = skill_mod.SKILL_NAME
+        claude_path = os.path.join(self.ROOT, ".claude", "skills", name, "SKILL.md")
+        agents_path = os.path.join(self.ROOT, ".agents", "skills", name, "SKILL.md")
+        with open(claude_path, "rb") as fh1, open(agents_path, "rb") as fh2:
+            self.assertEqual(fh1.read(), fh2.read(), ".claude/skills/%s out of sync" % name)
 
     def test_tc_d21_calling_agent_uses_each_agents_own_variable(self):
         from dq_design import agents
@@ -3740,7 +3735,7 @@ class SkillTests(unittest.TestCase):
 
     def test_tc_d18_stub_triggers_on_design_ids_and_guide_has_taking_on_a_change(self):
         from dq_design import skill as skill_mod
-        stub = skill_mod.load_stub("dq-design")
+        stub = skill_mod.load_stub()
         description = stub.split("---")[1]
         for word in ("change", "decision", "question", "research", "implementation", "P-C28", "OV-D27",
                      "implement, accept or work on"):
@@ -3798,75 +3793,33 @@ class SkillTests(unittest.TestCase):
         self.assertIn("PYTHONPATH=src python -m dq_design", installed)
         self.assertIn("DQ_DESIGN ready --ai", installed)
 
-    def test_tc_d12_companion_skills_bundled_and_installed_by_install_stub(self):
-        from dq_design import skill as skill_mod
-
-        self.assertIn("dq-design", skill_mod.list_bundled_skills())
-        self.assertIn("dq-design-orca", skill_mod.list_bundled_skills())
-
-        # Every companion skill's package-data file, skills/ copy, and .agents/skills/ copy stay in sync with LF.
-        for name in skill_mod.COMPANION_SKILLS:
-            pkg_path = os.path.join(self.ROOT, "src", "dq_design", "skill", "companions", name, "SKILL.md")
-            repo_path = os.path.join(self.ROOT, "skills", name, "SKILL.md")
-            agents_path = os.path.join(self.ROOT, ".agents", "skills", name, "SKILL.md")
-            with open(pkg_path, "rb") as fh:
-                pkg_bytes = fh.read()
-            self.assertNotIn(b"\r\n", pkg_bytes, "%s has CRLF line endings" % pkg_path)
-            self.assertEqual(pkg_bytes.decode("utf-8"), skill_mod.load_stub(name))
-            for mirror in (repo_path, agents_path):
-                self.assertTrue(os.path.isfile(mirror), "missing mirror %s" % mirror)
-                with open(mirror, "rb") as fh:
-                    self.assertEqual(fh.read(), pkg_bytes, "%s out of sync with %s" % (mirror, pkg_path))
-
-        # install-stub into a skills directory installs both dq-design and dq-design-orca.
-        tmp = tempfile.mkdtemp(prefix="dq-tc-d12-")
+    def test_tc_d40_dq_design_is_the_only_skill_installed(self):
+        tmp = tempfile.mkdtemp(prefix="dq-tc-d40-")
         self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
         target = os.path.join(tmp, ".agents", "skills")
         r = sh(tmp, PY, "-m", "dq_design", "skill", "install-stub", "--root", tmp, "--target", target, env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
-        core_dest = os.path.join(target, "dq-design", "SKILL.md")
-        orca_dest = os.path.join(target, "dq-design-orca", "SKILL.md")
-        self.assertTrue(os.path.isfile(core_dest))
-        self.assertTrue(os.path.isfile(orca_dest))
-        with open(core_dest, "rb") as fh:
-            core_bytes = fh.read()
-        with open(orca_dest, "rb") as fh:
-            orca_bytes = fh.read()
-        self.assertNotIn(b"\r\n", core_bytes)
-        self.assertNotIn(b"\r\n", orca_bytes)
-        self.assertIn(b"name: dq-design\n", core_bytes)
-        self.assertIn(b"name: dq-design-orca\n", orca_bytes)
+        self.assertEqual(os.listdir(target), ["dq-design"])
+        self.assertEqual(r.stdout.count("wrote "), 1, r.stdout)
 
-        # Without --force, existing files are kept; removing one installs only the missing one.
-        with open(core_dest, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write("custom core\n")
-        os.remove(orca_dest)
-        r = sh(tmp, PY, "-m", "dq_design", "skill", "install-stub", "--root", tmp, "--target", target, env=PKG_ENV)
+        # A folder with the removed skill's name is an ordinary target.
+        other = os.path.join(tmp, "dq-design-orca")
+        r = sh(tmp, PY, "-m", "dq_design", "skill", "install-stub", "--root", tmp, "--target", other, env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("kept", r.stdout)
-        self.assertIn("wrote", r.stdout)
-        with open(core_dest, encoding="utf-8") as fh:
-            self.assertEqual(fh.read(), "custom core\n")
-        with open(orca_dest, "rb") as fh:
-            self.assertEqual(fh.read(), orca_bytes)
+        self.assertEqual(os.listdir(other), ["dq-design"])
 
-        # With --force, both are overwritten back to the bundled content.
-        with open(orca_dest, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write("custom orca\n")
-        r = sh(tmp, PY, "-m", "dq_design", "skill", "install-stub", "--root", tmp, "--target", target, "--force", env=PKG_ENV)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        with open(core_dest, "rb") as fh:
-            self.assertEqual(fh.read(), core_bytes)
-        with open(orca_dest, "rb") as fh:
-            self.assertEqual(fh.read(), orca_bytes)
-
-        # Passing .../dq-design-orca directly installs only that skill without double-nesting.
-        orca_only = os.path.join(tmp, "single", "dq-design-orca")
-        r = sh(tmp, PY, "-m", "dq_design", "skill", "install-stub", "--root", tmp, "--target", orca_only, env=PKG_ENV)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertTrue(os.path.isfile(os.path.join(orca_only, "SKILL.md")))
-        self.assertFalse(os.path.exists(os.path.join(orca_only, "dq-design-orca")))
-        self.assertFalse(os.path.exists(os.path.join(orca_only, "dq-design")))
+    def test_tc_d40_the_companion_skill_is_gone(self):
+        for folder in ("skills", ".agents/skills", ".claude/skills"):
+            self.assertEqual(os.listdir(os.path.join(self.ROOT, *folder.split("/"))), ["dq-design"], folder)
+        self.assertFalse(os.path.exists(os.path.join(self.ROOT, "src", "dq_design", "skill", "companions")))
+        named = ["pyproject.toml", "README.md", "RELEASE-INSTRUCTIONS.md", "docs/conventions.md"]
+        for dp, _, files in os.walk(os.path.join(self.ROOT, "src", "dq_design")):
+            named += [os.path.relpath(os.path.join(dp, f), self.ROOT) for f in files if f.endswith((".md", ".py"))]
+        for rel in named:
+            with open(os.path.join(self.ROOT, rel), encoding="utf-8") as fh:
+                text = fh.read()
+            self.assertNotIn("dq-design-orca", text, rel)
+            self.assertNotIn("companion", text.lower(), rel)
 
     def test_tc_d13_skill_stub_version_stamping_and_staleness_check(self):
         from dq_design import package_version, skill as skill_mod
@@ -3894,12 +3847,10 @@ class SkillTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertNotIn("install-stub --force", r.stderr)
         core_stub = os.path.join(repo, ".agents", "skills", "dq-design", "SKILL.md")
-        orca_stub = os.path.join(repo, ".agents", "skills", "dq-design-orca", "SKILL.md")
-        for path in (core_stub, orca_stub):
-            with open(path, encoding="utf-8") as fh:
-                text = fh.read()
-            self.assertIn(marker, text)
-            self.assertEqual(skill_mod.parse_stub_version(text), current)
+        with open(core_stub, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertIn(marker, text)
+        self.assertEqual(skill_mod.parse_stub_version(text), current)
 
         # Up-to-date stubs stay silent.
         for cmd in (["check", "--strict", "--root", repo], ["ready", "--root", repo], ["skill", "--root", repo]):
@@ -3907,17 +3858,17 @@ class SkillTests(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertNotIn("install-stub --force", r.stderr)
 
-        # Missing marker in .agents/skills/dq-design and outdated version in .claude/skills/dq-design-orca.
+        # Missing marker in .agents/skills/dq-design and outdated version in .claude/skills/dq-design.
         write(core_stub, "---\nname: dq-design\n---\n\n# dq-design\n")
-        claude_orca = os.path.join(repo, ".claude", "skills", "dq-design-orca", "SKILL.md")
-        write(claude_orca, "---\nname: dq-design-orca\n---\n\n<!-- dq-design-stub-version: 0.0.1 -->\n\n# orca\n")
+        claude_stub = os.path.join(repo, ".claude", "skills", "dq-design", "SKILL.md")
+        write(claude_stub, "---\nname: dq-design\n---\n\n<!-- dq-design-stub-version: 0.0.1 -->\n\n# old\n")
 
         # Advisory goes to stderr on check, ready --json (keeping stdout valid JSON), and skill; exit code stays 0.
         r = sh(repo, PY, "-m", "dq_design", "check", "--strict", "--root", repo, env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn(".agents/skills/dq-design/SKILL.md", r.stderr)
         self.assertIn("missing version marker", r.stderr)
-        self.assertIn(".claude/skills/dq-design-orca/SKILL.md", r.stderr)
+        self.assertIn(".claude/skills/dq-design/SKILL.md", r.stderr)
         self.assertIn("version 0.0.1", r.stderr)
         self.assertIn("dq-design skill install-stub --force", r.stderr)
 
@@ -3940,7 +3891,7 @@ class SkillTests(unittest.TestCase):
         r = sh(repo, PY, "-m", "dq_design", "check", "--strict", "--root", repo, env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertNotIn(".agents/skills/dq-design/SKILL.md", r.stderr)
-        self.assertIn(".claude/skills/dq-design-orca/SKILL.md", r.stderr)
+        self.assertIn(".claude/skills/dq-design/SKILL.md", r.stderr)
 
 
 class ReadyQueryTests(unittest.TestCase):

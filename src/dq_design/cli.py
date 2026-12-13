@@ -99,7 +99,7 @@ COMMANDS = {
     "check": "print the findings and write nothing but the JSON when asked",
     "baseline": "baseline update: rewrite the baseline from the current findings",
     "init": "write a starter dq-design.toml and a small docs tree",
-    "skill": "print the version-matched AI usage guide (or install bundled skill stubs)",
+    "skill": "print the version-matched AI usage guide (or install the skill stub)",
     "ready": "query ready, blocked or waiting work from the design without writing any file",
 }
 
@@ -189,10 +189,10 @@ def init_project(root, answers, claude=False, agents=False, changed=()):
     ignore_local_settings(root)  # TC-D34
     # TC-D28: the dq-design section goes once into the real instruction file; the other names link to it.
     instructions.sync(root, docs, installed, claude=claude, agents=agents, create_as=answers["instruction-file"])
-    # TC-D20: install the skill stubs for the agents named (never overwrites).
+    # TC-D20: install the skill stub for the agents named (never overwrites).
     for target in _tool_targets(root, argparse.Namespace(claude=claude, agents=agents, installed=installed)):
-        for dest, wrote in skill.install_stubs(target, force=False, root=root):
-            print(("wrote %s" if wrote else "kept %s (it exists)") % dest)
+        dest, wrote = skill.install_stub(target, force=False, root=root)
+        print(("wrote %s" if wrote else "kept %s (it exists)") % dest)
     if hooks:  # TC-D29: opt-in; the paths come from the project's settings, which may have been written before
         try:
             cfg = config.load(root)
@@ -229,7 +229,7 @@ def ignore_local_settings(root):
 
 
 def _warn_stale_stubs(root):
-    """Emit stderr advisories for installed bundled skill stubs that are missing or out of date (TC-D13)."""
+    """Emit stderr advisories for installed skill stubs that are missing or out of date (TC-D13)."""
     for msg in skill.format_stale_stub_warnings(root):
         print(msg, file=sys.stderr)
 
@@ -245,7 +245,7 @@ def _tool_targets(root, args):
 
 
 def run_skill(args):
-    """Serve the bundled AI usage guide/references or install bundled skill stubs (TC-D8, TC-D12, TC-D13)."""
+    """Serve the bundled AI usage guide/references or install the skill stub (TC-D8, TC-D13, TC-D40)."""
     if args.root:
         root = os.path.abspath(args.root)
     else:
@@ -259,7 +259,7 @@ def run_skill(args):
         print("error: --worktrees needs --implement", file=sys.stderr)
         return 2
     if args.action == "install-stub":
-        # TC-D8, TC-D12: install all bundled skill stubs (dq-design and companion skills) into target.
+        # TC-D8, TC-D40: install the dq-design skill stub into target.
         # TC-D20: --target names one folder; otherwise the folders of the installed agent tools (or forced by flag).
         if args.target:
             targets = [args.target]
@@ -268,11 +268,11 @@ def run_skill(args):
             if not targets:
                 return 0
         for target in targets:
-            for dest, wrote in skill.install_stubs(target, force=args.force, root=root):
-                if wrote:
-                    print("wrote %s" % dest)
-                else:
-                    print("kept %s (it exists; pass --force to overwrite)" % dest)
+            dest, wrote = skill.install_stub(target, force=args.force, root=root)
+            if wrote:
+                print("wrote %s" % dest)
+            else:
+                print("kept %s (it exists; pass --force to overwrite)" % dest)
         return 0
     _warn_stale_stubs(root)
     if args.references:
@@ -423,7 +423,7 @@ def build_parser():
             add_init_options(p)
         if command == "skill":
             p.add_argument("action", nargs="?", choices=["get", "install-stub"], default="get",
-                           help="get (default): print the guide; install-stub: write all bundled SKILL.md stubs")
+                           help="get (default): print the guide; install-stub: write the SKILL.md stub")
             p.add_argument("--references", action="store_true",
                            help="list the bundled reference document names and exit")
             p.add_argument("--reference", metavar="NAME",
@@ -437,7 +437,7 @@ def build_parser():
             p.add_argument("--no-config", action="store_true",
                            help="omit the effective project settings header")
             p.add_argument("--target", metavar="DIR",
-                           help="for install-stub: skills directory to write bundled <skill>/SKILL.md stubs into "
+                           help="for install-stub: skills directory to write dq-design/SKILL.md into "
                                 "(default: the folders of the installed agent tools, see --claude and --agents)")
             p.add_argument("--force", action="store_true",
                            help="for install-stub: overwrite existing SKILL.md files")
@@ -498,9 +498,9 @@ def _use_utf8_output():
 def add_tool_flags(p):
     """--claude and --agents force the .claude/skills and .agents/skills installs (TC-D20)."""
     p.add_argument("--claude", action="store_true",
-                   help="install the skill stubs into <root>/.claude/skills even if Claude Code is not found")
+                   help="install the skill stub into <root>/.claude/skills even if Claude Code is not found")
     p.add_argument("--agents", action="store_true",
-                   help="install the skill stubs into <root>/.agents/skills even if OpenCode, Antigravity or Pi is not found")
+                   help="install the skill stub into <root>/.agents/skills even if OpenCode, Antigravity or Pi is not found")
 
 
 def add_init_options(p):

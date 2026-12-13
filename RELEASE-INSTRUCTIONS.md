@@ -32,11 +32,8 @@ The version lives in more than one place. Change all of them in the same commit,
    heading above it only if the file's convention at the time calls for one; the 0.3.4 release left none.
 3. The skill stubs, which carry a `<!-- dq-design-stub-version: X.Y.Z -->` line:
    - `src/dq_design/skill/SKILL.md`
-   - `src/dq_design/skill/companions/dq-design-orca/SKILL.md`
-   - `skills/dq-design/SKILL.md` and `skills/dq-design-orca/SKILL.md` (the stubs published for git-based skill
-     loaders)
-   - `.claude/skills/dq-design/SKILL.md`, `.claude/skills/dq-design-orca/SKILL.md`,
-     `.agents/skills/dq-design/SKILL.md` and `.agents/skills/dq-design-orca/SKILL.md` (this repository's own copies)
+   - `skills/dq-design/SKILL.md` (the stub published for git-based skill loaders)
+   - `.claude/skills/dq-design/SKILL.md` and `.agents/skills/dq-design/SKILL.md` (this repository's own copies)
 
    Edit the version comment in each by hand (or with the Edit tool). Do **not** regenerate the published `skills/`
    stubs with `skill install-stub --force` from the source tree: it writes the local `PYTHONPATH=src python -m

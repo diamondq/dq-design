@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Bundled AI usage skill, companion skills, reference docs, and discovery stubs (TC-D8, TC-D11, TC-D12, TC-D13, TC-D17)."""
+"""Bundled AI usage skill, reference docs, and the discovery stub (TC-D8, TC-D11, TC-D13, TC-D17, TC-D40)."""
 from importlib import resources
 import os
 import re
@@ -21,11 +21,10 @@ from .. import agents as agents_mod, config, package_version
 # TC-D8, TC-D11: bundled reference docs served via `dq-design skill --reference <name>`.
 REFERENCES = ("conventions.md", "model-files.md", "readme-format.md", "migrate.md")
 
-# TC-D12: companion skills bundled alongside the core dq-design discovery stub.
-COMPANION_SKILLS = ("dq-design-orca",)
-BUNDLED_SKILLS = ("dq-design",) + COMPANION_SKILLS
+# TC-D40: the one skill the tool installs.
+SKILL_NAME = "dq-design"
 
-# TC-D13: HTML comment version marker stamped into every bundled SKILL.md stub and repo skill dirs to check.
+# TC-D13: HTML comment version marker stamped into the bundled SKILL.md stub and repo skill dirs to check.
 STUB_VERSION_RE = re.compile(r"<!--\s*dq-design-stub-version:\s*([^\s>]+)\s*-->")
 FRONTMATTER_RE = re.compile(r"\A(---\r?\n.*?\r?\n---\r?\n)", re.DOTALL)
 SKILL_DIRS = (".agents/skills", ".claude/skills", "skills")
@@ -67,18 +66,9 @@ def load_implement_worktrees(orca):
     return text.replace("{{worktrees}}", how.rstrip("\n"))
 
 
-def list_bundled_skills():
-    """Return the ordered tuple of bundled skill names (TC-D12)."""
-    return BUNDLED_SKILLS
-
-
-def load_stub(name="dq-design"):
-    """Return a bundled discovery SKILL.md stub by skill name (TC-D8, TC-D12)."""
-    if name == "dq-design":
-        return _read_resource("SKILL.md")
-    if name in COMPANION_SKILLS:
-        return _read_resource("companions", name, "SKILL.md")
-    raise KeyError(name)
+def load_stub():
+    """Return the bundled discovery SKILL.md stub (TC-D8)."""
+    return _read_resource("SKILL.md")
 
 
 def list_references():
@@ -174,26 +164,16 @@ def render_guide(cfg=None, root=None, full=False):
     return "\n\n".join(parts) + "\n"
 
 
-def stub_destination(target, name="dq-design"):
-    """Compute the SKILL.md destination path for one skill stub (TC-D8, TC-D12)."""
+def stub_destination(target):
+    """Compute the SKILL.md destination path for the skill stub (TC-D8): `target` is a skills folder, the skill's own
+    folder or the SKILL.md file itself."""
     norm = os.path.normpath(target)
     base = os.path.basename(norm)
     if base.lower() == "skill.md":
         return norm
-    if base == name:
+    if base == SKILL_NAME:
         return os.path.join(norm, "SKILL.md")
-    return os.path.join(norm, name, "SKILL.md")
-
-
-def stub_destinations(target):
-    """Compute (skill_name, dest_path) pairs for `install-stub` (TC-D8, TC-D12)."""
-    norm = os.path.normpath(target)
-    base = os.path.basename(norm)
-    if base.lower() == "skill.md":
-        return [("dq-design", norm)]
-    if base in BUNDLED_SKILLS:
-        return [(base, os.path.join(norm, "SKILL.md"))]
-    return [(name, os.path.join(norm, name, "SKILL.md")) for name in BUNDLED_SKILLS]
+    return os.path.join(norm, SKILL_NAME, "SKILL.md")
 
 
 DEFAULT_CLI_LINE = "Use `DQ_DESIGN` = `dq-design` for every command below."
@@ -238,41 +218,37 @@ def stamp_stub(text, version=None):
     return marker + "\n" + text
 
 
-def render_stub(root=None, name="dq-design", version=None):
-    """Render a bundled SKILL.md stub with version stamp and static DQ_DESIGN command for dq-design (TC-D8, TC-D12, TC-D13, TC-D17)."""
-    text = load_stub(name)
-    if name == "dq-design":
-        cmd = detect_cli_command(root)
-        if cmd == "PYTHONPATH=src python -m dq_design":
-            cli_line = (
-                "Use `DQ_DESIGN` = `PYTHONPATH=src python -m dq_design` "
-                "(Windows PowerShell: `$env:PYTHONPATH='src'; .venv\\Scripts\\python -m dq_design`) for every command below."
-            )
-        else:
-            cli_line = "Use `DQ_DESIGN` = `%s` for every command below." % cmd
-        text = text.replace(DEFAULT_CLI_LINE, cli_line, 1)
-    return stamp_stub(text, version=version)
+def render_stub(root=None, version=None):
+    """Render the bundled SKILL.md stub with version stamp and static DQ_DESIGN command (TC-D8, TC-D13, TC-D17)."""
+    cmd = detect_cli_command(root)
+    if cmd == "PYTHONPATH=src python -m dq_design":
+        cli_line = (
+            "Use `DQ_DESIGN` = `PYTHONPATH=src python -m dq_design` "
+            "(Windows PowerShell: `$env:PYTHONPATH='src'; .venv\\Scripts\\python -m dq_design`) for every command below."
+        )
+    else:
+        cli_line = "Use `DQ_DESIGN` = `%s` for every command below." % cmd
+    return stamp_stub(load_stub().replace(DEFAULT_CLI_LINE, cli_line, 1), version=version)
 
 
 def find_stale_stubs(root, expected_version=None):
-    """Return list of (rel_path, found_version) for installed bundled stubs missing or mismatching the version marker (TC-D13)."""
+    """Return list of (rel_path, found_version) for installed stubs missing or mismatching the version marker (TC-D13)."""
     if not root or not os.path.isdir(root):
         return []
     expected = expected_version or package_version()
     stale = []
     for skill_dir in SKILL_DIRS:
-        for name in BUNDLED_SKILLS:
-            rel_path = "%s/%s/SKILL.md" % (skill_dir, name)
-            full_path = os.path.join(root, *rel_path.split("/"))
-            if not os.path.isfile(full_path):
-                continue
-            try:
-                with open(full_path, encoding="utf-8", errors="replace") as fh:
-                    found = parse_stub_version(fh.read())
-            except OSError:
-                continue
-            if found != expected:
-                stale.append((rel_path, found))
+        rel_path = "%s/%s/SKILL.md" % (skill_dir, SKILL_NAME)
+        full_path = os.path.join(root, *rel_path.split("/"))
+        if not os.path.isfile(full_path):
+            continue
+        try:
+            with open(full_path, encoding="utf-8", errors="replace") as fh:
+                found = parse_stub_version(fh.read())
+        except OSError:
+            continue
+        if found != expected:
+            stale.append((rel_path, found))
     return stale
 
 
@@ -304,26 +280,13 @@ def tool_targets(root, claude=False, agents=False, installed=None):
     return targets
 
 
-def install_stub(target, force=False, root=None, name="dq-design"):
-    """Write one bundled SKILL.md stub to `target`; never overwrites unless `force` is True (TC-D8, TC-D12, TC-D17)."""
-    dest = stub_destination(target, name=name)
+def install_stub(target, force=False, root=None):
+    """Write the bundled SKILL.md stub under `target` and return (path, written); never overwrites unless `force` is True
+    (TC-D8, TC-D17)."""
+    dest = stub_destination(target)
     if os.path.exists(dest) and not force:
         return dest, False
     os.makedirs(os.path.dirname(os.path.abspath(dest)), exist_ok=True)
     with open(dest, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(render_stub(root=root, name=name))
+        fh.write(render_stub(root=root))
     return dest, True
-
-
-def install_stubs(target, force=False, root=None):
-    """Write all bundled SKILL.md stubs to `target`; never overwrites unless `force` is True (TC-D8, TC-D12, TC-D17)."""
-    results = []
-    for name, dest in stub_destinations(target):
-        if os.path.exists(dest) and not force:
-            results.append((dest, False))
-            continue
-        os.makedirs(os.path.dirname(os.path.abspath(dest)), exist_ok=True)
-        with open(dest, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(render_stub(root=root, name=name))
-        results.append((dest, True))
-    return results
