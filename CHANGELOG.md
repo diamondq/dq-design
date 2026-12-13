@@ -11,6 +11,13 @@ completed, naming the change. A new standalone decision that belongs to no chang
 entry may refer to the implementation items for details. If a release goes out before a change is completed, its entry
 covers what that release holds.
 
+## Unreleased
+
+- **A new worktree gets the ignored files it needs** (`P-C52`). `dq-design worktree-setup`, run in a new git
+  worktree, copies `dq-design.local.toml` and the files listed in the new `[worktree] copy` setting from the main
+  checkout (`TC-D50`, `MC-D9`). `skill --implement --worktrees` tells each child to run it first (`TC-D51`). No
+  finding kind changes.
+
 ## 0.3.7 (2026-12-13)
 
 - **Revising an approved decision after a supersession** (`P-C49`). The approval guard now accepts a text change to an

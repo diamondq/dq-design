@@ -53,6 +53,8 @@ relative to the project root and use `/`; `docs`-relative ones are named as such
                paths are not checked, e.g. build output that git ignores)
   [output]     html, markdown, json, baseline (markdown and baseline default to STATUS.md and design-baseline.txt in the
                docs folder, wherever [project] docs puts it)
+  [worktree]   copy (the git-ignored files that `worktree-setup` copies from the main checkout into a new worktree:
+               paths or glob patterns relative to the project root, with / as the separator; empty by default, MC-D9)
   [projects.N] other projects whose ids this one may cite as N-<id> (MC-D7): N is a lower-case name; path (the folder of a
                local checkout, relative to the project root or absolute) and url, both optional strings
   [checks]     approval_guard, manual, source, known_gaps, layout, changes, goals, research, readme, projects (each a group of finding kinds, on
@@ -166,6 +168,8 @@ DEFAULTS = {
     # The answers `init` was given, one key per question id, each a string (TC-D32 (3)); the keys are not fixed here,
     # because a later release adds a question without a change to this file.
     "init": {},
+    # The git-ignored files that `worktree-setup` copies into a new worktree (MC-D9).
+    "worktree": {"copy": []},
     # Other projects whose ids may be cited as <name>-<id> (MC-D7): name -> {"path": ..., "url": ...}, both optional.
     "projects": {},
     "status": STATUS_DEFAULTS,
@@ -327,6 +331,8 @@ def _validate(data):
     own = data["project"]["name"].lower()
     if own in data["projects"]:
         raise ConfigError("[projects.%s] is this project itself; list only other projects" % own)
+    for e in data["worktree"]["copy"]:
+        _rel_path("[worktree] copy entry", e)
     for d in data["checks"]["unknown_prefix_skip"]:
         _rel_path("[checks] unknown_prefix_skip entry", d)
     for k in data["checks"]["disable_kinds"]:
@@ -343,6 +349,7 @@ def _merge(user, where):
     data["manual"]["ignore_files"] = list(DEFAULTS["manual"]["ignore_files"])
     data["checks"]["disable_kinds"] = []
     data["checks"]["unknown_prefix_skip"] = []
+    data["worktree"]["copy"] = []
     for key in ("roots", "skip_dirs", "languages", "python_tests"):
         data["source"][key] = list(DEFAULTS["source"][key])
     for key in ("extensions", "ignore_dirs"):
@@ -439,6 +446,8 @@ class Config:
     goal_word = property(lambda self: self.data["goals"]["word"])
     # [projects]
     projects = property(lambda self: {n: dict(e) for n, e in self.data["projects"].items()})
+    # [worktree]
+    worktree_copy = property(lambda self: list(self.data["worktree"]["copy"]))
     # [init]
     init_answers = property(lambda self: dict(self.data["init"]))
     # [source]

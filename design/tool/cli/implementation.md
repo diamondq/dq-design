@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-13)
+*Status:* done  (as of 2026-12-13)
 
 ## Reading list
 
@@ -594,17 +594,17 @@ Summary: TC-I40 Status: done Blocked By: Desc: The guide says what to review whe
 
 ### TC-I41 Copy ignored files into a new worktree
 
-Summary: TC-I41 Status: todo Blocked By: Desc: worktree-setup copies the local settings and the listed git-ignored files from the main checkout, and a worktree child is told to run it first.
+Summary: TC-I41 Status: done Blocked By: Desc: worktree-setup copies the local settings and the listed git-ignored files from the main checkout, and a worktree child is told to run it first.
 
 - *Covers:* `MC-D9`, `TC-D50`, `TC-D51`
 - *Deliverables:*
-  - Code: `src/dq_design/cli.py`, `src/dq_design/config.py`, `src/dq_design/skill/implement-worktrees.md`
+  - Code: `src/dq_design/worktree.py`, `src/dq_design/cli.py`, `src/dq_design/config.py`, `src/dq_design/skill/implement-worktrees.md`
   - Unit tests: `tests/test_checks.py` (`mc_d9_*`, `tc_d50_*`, `tc_d51_*`)
   - Manual: `docs/conventions.md`
 - *Done when:*
   - in a new worktree the command copies the local file and the listed ignored files, keeps existing ones, reports skipped and unmatched entries and a broken relative project path; the worktree variant tells a child to run it first; `CHANGELOG.md` notes it; and unit tests pass
 - *Depends on items:* `MC-I3`, `TC-I32`
-- *Evidence:* none yet
+- *Evidence:* `src/dq_design/worktree.py`, `src/dq_design/cli.py`, `src/dq_design/config.py`, `src/dq_design/skill/implement-worktrees.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`WorktreeSetupTests`, `test_tc_d51_*`)
 
 ## Coverage
 

@@ -13,7 +13,7 @@
 # limitations under the License.
 """Build an overview page of the design: layers, subsystems and how far each has got.
 
-Command-line entry point for dq-design (build, check, baseline update, init, skill, ready).
+Command-line entry point for dq-design (build, check, baseline update, init, skill, ready, worktree-setup).
 """
 import argparse
 import collections
@@ -24,6 +24,7 @@ import sys
 from collections import OrderedDict
 
 from . import agents as agents_mod, config, git, hooks as hooks_mod, initq, instructions, package_version, skill
+from . import worktree as worktree_mod
 from .checks import approval, baseline, cross
 from .grammar import Grammar
 from .model import ready as ready_model
@@ -101,6 +102,8 @@ COMMANDS = {
     "init": "write a starter dq-design.toml and a small docs tree",
     "skill": "print the version-matched AI usage guide (or install the skill stub)",
     "ready": "query ready, blocked or waiting work from the design without writing any file",
+    "worktree-setup": "in a new git worktree, copy the local settings and the listed ignored files from the main "
+                      "checkout",
 }
 
 # Which options each command takes (the options themselves are in add_option).
@@ -112,6 +115,7 @@ COMMAND_OPTIONS = {
     "baseline": ("root", "config", "name", "stale-days", "baseline", "allow-new"),
     "skill": ("root", "config"),
     "ready": ("root", "config", "stale-days"),
+    "worktree-setup": ("root", "config"),
 }
 
 
@@ -311,6 +315,17 @@ def run_skill(args):
     return 0
 
 
+def run_worktree_setup(args):
+    """Copy the git-ignored files a new worktree needs from the main checkout (TC-D50)."""
+    root = os.path.abspath(args.root if args.root else git.default_root())
+    try:
+        worktree_mod.setup(root, args.main, args.config)
+    except (worktree_mod.SetupError, config.ConfigError, OSError) as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 2
+    return 0
+
+
 def run_ready(args, model, grammar):
     """Run the read-only ready-work query and print formatted output to stdout (TC-D10, TC-D16, TC-D2)."""
     modes = [
@@ -430,6 +445,9 @@ def build_parser():
             p.add_argument("action", choices=["update"], help="update: rewrite the baseline file")
         if command == "init":
             add_init_options(p)
+        if command == "worktree-setup":
+            p.add_argument("main", nargs="?", metavar="MAIN",
+                           help="the project root in the main checkout (default: from git's list of worktrees)")
         if command == "skill":
             p.add_argument("action", nargs="?", choices=["get", "install-stub"], default="get",
                            help="get (default): print the guide; install-stub: write the SKILL.md stub")
@@ -570,6 +588,8 @@ def main(argv=None):
         return run_init(args)
     if args.command == "skill":
         return run_skill(args)
+    if args.command == "worktree-setup":
+        return run_worktree_setup(args)
     if args.command == "baseline":
         args.update_baseline = True
     root = os.path.abspath(args.root if args.root else git.default_root())

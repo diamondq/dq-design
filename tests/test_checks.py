@@ -1909,7 +1909,7 @@ class ConfigTests(unittest.TestCase):
         r = sh(self.variant, PY, "-m", "dq_design", "--root", self.variant, "--show-config", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         shown, written = tomllib.loads(r.stdout), tomllib.loads(VARIANT_TOML)
-        for table in ("checks", "source", "evidence"):  # the file does not set these
+        for table in ("checks", "source", "evidence", "worktree"):  # the file does not set these
             self.assertEqual(shown.pop(table), config.default_config().data[table])
         # The goal settings are not in the file either; its changes use G, so goals get O (MI-D21).
         self.assertEqual(shown.pop("goals"), config.default_config().data["goals"])
@@ -2343,6 +2343,102 @@ class ProjectsConfigTests(unittest.TestCase):
                           "[checks]\ndisable_kinds = [\"local-config-tracked\"]\n"),
                           ("$git", "add", "dq-design.local.toml")])
         self.assertNotIn("local-config-tracked", run(root, "--strict")[1])
+
+
+class WorktreeSetupTests(unittest.TestCase):
+    """TC-D50 (`worktree-setup`) and MC-D9 (the [worktree] copy list)."""
+
+    SHARED = 'schema = 1\n\n[worktree]\ncopy = [".env", "certs/**", "absent/*.key", "notes.txt"]\n'
+    IGNORE = "dq-design.local.toml\n.env\ncerts/\n"
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="dq-worktree-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.main = os.path.join(self.tmp, "main")
+        self.tree = os.path.join(self.tmp, "elsewhere", "child")
+
+    def make(self, shared=SHARED, local=None, files=(), sub=""):
+        """A committed main checkout with a worktree of it; the ignored and untracked files exist only in the main."""
+        top = os.path.join(self.main, sub)
+        write(os.path.join(top, "dq-design.toml"), shared)
+        write(os.path.join(self.main, ".gitignore"), self.IGNORE)
+        git(self.main, "init", "-q")
+        git(self.main, "add", "-A")
+        git(self.main, "commit", "-q", "-m", "project")
+        git(self.main, "worktree", "add", "-q", "-b", "child", self.tree)
+        if local is not None:
+            write(os.path.join(top, "dq-design.local.toml"), local)
+        for path, text in files:
+            write(os.path.join(top, path), text)
+        return os.path.join(self.tree, sub)
+
+    def setup_worktree(self, root, *args):
+        r = sh(self.tmp, PY, "-m", "dq_design", "worktree-setup", "--root", root, *args, env=PKG_ENV)
+        return r.returncode, r.stdout.splitlines(), r.stderr
+
+    def read(self, *parts):
+        with open(os.path.join(*parts), encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_tc_d50_copies_the_local_file_and_the_listed_ignored_files(self):
+        root = self.make(local="schema = 1\n", files=[(".env", "A=1\n"), ("certs/a/b.pem", "pem\n"),
+                                                       ("notes.txt", "not ignored\n")])
+        rc, out, err = self.setup_worktree(root)
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(out, ["copied dq-design.local.toml", "copied .env", "copied certs/a/b.pem",
+                               "no file matches absent/*.key", "skipped notes.txt (git does not ignore it)"])
+        self.assertEqual(self.read(root, ".env"), "A=1\n")
+        self.assertEqual(self.read(root, "certs", "a", "b.pem"), "pem\n")
+        self.assertFalse(os.path.exists(os.path.join(root, "notes.txt")))
+
+    def test_tc_d50_a_file_of_the_worktree_is_kept(self):
+        root = self.make(files=[(".env", "main\n")])
+        write(os.path.join(root, ".env"), "mine\n")
+        rc, out, err = self.setup_worktree(root)
+        self.assertEqual(rc, 0, err)
+        self.assertIn("kept .env (it exists)", out)
+        self.assertEqual(self.read(root, ".env"), "mine\n")
+
+    def test_tc_d50_the_main_checkout_may_be_named(self):
+        root = self.make(files=[(".env", "main\n")])
+        other = os.path.join(self.tmp, "other")
+        write(os.path.join(other, ".env"), "other\n")
+        rc, _, err = self.setup_worktree(root, other)
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(self.read(root, ".env"), "other\n")
+
+    def test_tc_d50_a_project_in_a_subfolder_of_the_repository(self):
+        root = self.make(files=[(".env", "sub\n")], sub="tools/app")
+        rc, _, err = self.setup_worktree(root)
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(self.read(root, ".env"), "sub\n")
+
+    def test_tc_d50_the_main_checkout_itself_is_refused(self):
+        self.make()
+        rc, _, err = self.setup_worktree(self.main)
+        self.assertEqual(rc, 2, err)
+        self.assertIn("is the main checkout", err)
+
+    def test_tc_d50_warns_about_a_relative_project_path_that_leads_nowhere(self):
+        os.makedirs(os.path.join(self.tmp, "near"))
+        root = self.make(local='[projects.near]\npath = "../near"\n[projects.gone]\npath = "../gone"\n')
+        rc, _, err = self.setup_worktree(root)
+        self.assertEqual(rc, 0, err)
+        self.assertIn("warning: [projects.near] path ../near", err)
+        self.assertNotIn("gone", err)  # it leads nowhere from the main checkout too
+        self.assertIn('path = "../near"', self.read(root, "dq-design.local.toml"))  # copied as it is
+
+    def test_mc_d9_the_local_file_may_add_to_the_list(self):
+        root = self.make(shared="schema = 1\n", local='[worktree]\ncopy = [".env"]\n', files=[(".env", "A\n")])
+        rc, out, err = self.setup_worktree(root)
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(out, ["copied dq-design.local.toml", "copied .env"])
+
+    def test_mc_d9_the_list_is_empty_by_default_and_stays_inside_the_project(self):
+        self.assertEqual(config.default_config().worktree_copy, [])
+        for entry in ("../x", "/x", "C:/x", "a\\\\b", ""):
+            with self.assertRaises(config.ConfigError, msg=entry):
+                config.load_text('schema = 1\n[worktree]\ncopy = ["%s"]\n' % entry, "dq-design.toml")
 
 
 class LanguageTests(unittest.TestCase):
@@ -3479,6 +3575,11 @@ class SkillTests(unittest.TestCase):
                          "List the records you renumbered"):
                 self.assertIn(rule, flat, orca)
             self.assertNotIn("that is a design conflict too", flat, orca)
+
+    def test_tc_d51_a_child_sets_up_its_worktree_first(self):
+        for orca in (False, True):
+            flat = " ".join(self._worktree_run(orca).split())
+            self.assertIn("to run `dq-design worktree-setup` in that worktree before anything else", flat, orca)
 
     def test_tc_d43_the_target_may_be_items(self):
         flat = " ".join(self._worktree_run(False).split())

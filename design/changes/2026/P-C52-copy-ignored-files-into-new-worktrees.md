@@ -1,9 +1,12 @@
 # P-C52 Copy listed git-ignored files into a new worktree
 
-Summary: P-C52 Status: accepted Scope: TC Desc: A new worktree gets the git-ignored files that the project lists, copied from the main checkout.
+Summary: P-C52 Status: done Scope: TC Desc: A new worktree gets the git-ignored files that the project lists, copied from the main checkout.
 
 - *Created:* 2026-12-13
 - *Spawned:* `MC-D9`, `TC-D50`, `TC-D51`, `TC-I41`
+- *Outcome:* `dq-design worktree-setup` copies `dq-design.local.toml` and the ignored files of `[worktree] copy`
+  from the main checkout into a new worktree, and the worktree variant of the implement workflow tells each child to
+  run it first.
 
 A git worktree holds only what git tracks, so settings of one machine such as `dq-design.local.toml` (`MC-D8`) are
 missing in it. `P-C51` would then send no notifications from a worktree.

@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, CX-I17 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, CX-I17 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -603,12 +603,33 @@ parallel where the items do not depend on each other. Ask your agent to implemen
 - The target may also be one or several implementation items, or the ready items when you name none.
 - It needs your permission to commit: each child commits on its own branch and the parent merges it. Without the
   permission the run does not start.
+- Each child first runs `dq-design worktree-setup` in its worktree (see "Setting up a new worktree").
 - A child's questions are relayed to you.
 - When two children give a new record the same number, the parent renumbers one and tells you at the end.
 - After the merges, you review the result before any worktree or branch is removed.
 
 Under Orca (the `ORCA_*` environment variables are present) the text says how to do this with Orca workers; otherwise it
 uses `git worktree add` and subagents, and an agent without subagents does the items in the worktrees itself.
+
+## Setting up a new worktree
+
+A git worktree holds only what git tracks. `dq-design worktree-setup`, run in a new worktree, copies into it from the
+main checkout `dq-design.local.toml` and the files that `[worktree] copy` names (`TC-D50`, `MC-D9`):
+
+```toml
+[worktree]
+copy = [".env", "certs/*.pem"]
+```
+
+- An entry is a file or a glob pattern, relative to the project root, with `/` as the separator. It may not be
+  absolute or hold `..`. `**` matches any depth, and `*` does not match a name that starts with a dot. A folder is
+  not an entry: write `folder/**`. The list is empty by default, and the local file needs no entry.
+- The main checkout comes from `git worktree list`. `dq-design worktree-setup <path>` names another one.
+- A file that exists in the worktree is kept. A file that git does not ignore is skipped, so that it cannot be
+  committed by accident. An entry that matches no file is reported. None of these fails the command.
+- The local file is copied as it is. A relative `[projects]` `path` in it is relative to the project root, so the
+  command warns when it finds a folder from the main checkout but not from the worktree.
+- It exits 2 when it cannot run: in the main checkout itself, on settings it cannot use, or on a failed copy.
 
 ## Working rules for an implementer (human or agent)
 
