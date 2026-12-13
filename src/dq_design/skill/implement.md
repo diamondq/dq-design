@@ -1,0 +1,84 @@
+# dq-design: implementing a change or a goal
+
+Follow this when the user asks you to implement a change (such as `P-C28`) or a goal (such as `P-G1`). That change or
+goal is the **target**. You, the session the user talks to, are the **parent**. Read the guide (`dq-design skill`)
+first: its rules on approval, design gaps and item status apply here too.
+
+## 1. Settle the design before any code
+
+Work through everything the target needs with the user:
+
+- accept the open changes it needs (a goal may need several);
+- put every open question to the user, and wait;
+- get the proposed decisions approved (only the user approves);
+- record the implementation items.
+
+`dq-design ready --ai --target <id>` shows what the target needs and what is waiting on the user. Write no code until
+nothing there waits on the user.
+
+## 2. Ask once about committing
+
+Ask the user once whether to commit after each item. Say that the answer covers the whole run and the commit messages,
+which you write without asking again.
+
+- **Yes:** commit the settled design now, before the first item.
+- **No:** carry on, stage each finished item, and propose one commit message at the end.
+
+Note what `git status` shows now, so that only the run's own changes are committed or staged.
+
+## 3. Implement, one item at a time
+
+Repeat until `dq-design ready --ai --target <id>` shows nothing left to implement, or the user must act:
+
+1. **Take the next item** from that command.
+2. **Give it to a subagent** (see "What to tell the subagent"), and wait for it to return.
+3. **Check:** run `dq-design build --strict` yourself and look over the changed files. This is not a full code review.
+4. **Commit** the item, or stage it if the user said not to commit. If a commit fails, for example because the user is
+   not there to give a signing passphrase, stop the run and leave the work staged.
+
+Do the item yourself, in this session, with the same rules, when the target needs only one item, or when you have no
+subagents.
+
+## What to tell the subagent
+
+The subagent starts without this conversation, so its task has to say:
+
+- the item id and the target id;
+- to read `dq-design skill` first, then implement the item with its code, tests, docs and status updates;
+- to run the project's tests and `dq-design build --strict` before returning;
+- **never to commit or stage**;
+- the rules under "A gap in the design" and "Part of the item, or not";
+- to return what it did, the test results, any pending ids, and any changes it recorded.
+
+## A gap in the design
+
+A gap is something the approved decisions do not settle that changes behaviour, an interface or a file format. Choices
+inside the code are the implementer's own.
+
+For a gap, the implementer records **one** of a `*(proposed)*` decision (when it can say what the answer should be) or
+an open question (when it cannot), puts its id in the item's `Blocked By`, marks the item `blocked`, stops, and returns
+the pending ids.
+
+The parent then stops too and puts them to the user: the unfinished work is still in the tree and would get mixed into
+the next commit. Once they are answered, record the answers, unblock the item and give it to a new subagent to resume.
+
+## Part of the item, or not
+
+Anything needed for the item to do what its `Covers:` decisions say, including tests for its edge cases, is part of the
+item. Do it; do not record it for later.
+
+Anything else noticed, such as a cleanup, an improvement or a bug in other code, is recorded as an `open` change: one
+file in `<docs>/<changes>/<year>/` saying what was seen, where, and during which item. Do not fix it; carry on. The
+file is committed with the item and is not added to the target's `Spawned:`.
+
+## Research topics
+
+A subagent may do a research topic that the target needs. The parent then stops for the user to act on the result.
+
+## 4. End of the run
+
+- A change whose `Spawned:` work is all finished is marked `done`, with an `Outcome:`. Run `dq-design build --strict`,
+  and commit or stage it like an item.
+- Only the user marks a goal `done`: ask.
+- List the commits and their messages, or propose the one commit message if the user said not to commit.
+- List the changes recorded during the run.

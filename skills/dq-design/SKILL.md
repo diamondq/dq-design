@@ -8,9 +8,9 @@ description: >-
   `dq-design.toml`, `design.md`, `implementation.md`, `design/changes/`,
   `STATUS.md`), recording a new change or decision, settling a question,
   implementing a tracked item, running `dq-design` checks, or migrating an existing
-  repository to `dq-design`. Also use whenever a change, decision, question, research
-  or implementation id is mentioned (such as `P-C28` or `OV-D27`), and when asked to
-  implement, accept or work on one.
+  repository to `dq-design`. Also use whenever a change, goal, decision, question,
+  research or implementation id is mentioned (such as `P-C28` or `OV-D27`), and when
+  asked to implement, accept or work on one.
 ---
 
 <!-- dq-design-stub-version: 0.3.6 -->
@@ -39,6 +39,12 @@ Before you implement, accept or work on any change, decision, question, research
 
 ```text
 DQ_DESIGN skill
+```
+
+When asked to implement a change or a goal, also run this and follow it:
+
+```text
+DQ_DESIGN skill --implement
 ```
 
 Load a bundled reference on demand:

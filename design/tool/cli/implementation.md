@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-13)
+*Status:* done  (as of 2026-12-13)
 
 ## Reading list
 
@@ -447,7 +447,7 @@ Summary: TC-I30 Status: done Blocked By: Desc: The bundled guides tell an implem
 
 ### TC-I31 Serve the implement workflow from the skill command
 
-Summary: TC-I31 Status: todo Blocked By: Desc: `dq-design skill --implement` serves the workflow for implementing a change or a goal, and the guide and discovery stub point to it.
+Summary: TC-I31 Status: done Blocked By: Desc: `dq-design skill --implement` serves the workflow for implementing a change or a goal, and the guide and discovery stub point to it.
 
 - *Covers:* `TC-D36`, `TC-D37`, `TC-D38`
 - *Deliverables:*
@@ -457,6 +457,7 @@ Summary: TC-I31 Status: todo Blocked By: Desc: `dq-design skill --implement` ser
 - *Done when:*
   - `dq-design skill --implement` prints the workflow from an installed package, with every step and rule of `TC-D37` and `TC-D38`; `skill --full` and `skill --references` do not include it; the guide's rule for implementing a change points to it and no longer describes its own steps; the stub says when to run it; `dq-design-orca` is unchanged; `CHANGELOG.md` notes it; and unit tests pass
 - *Depends on items:* `TC-I4`, `TC-I13`, `TC-I19`, `TC-I30`
+- *Evidence:* `src/dq_design/skill/implement.md`, `src/dq_design/skill/__init__.py` (`render_implement`), `src/dq_design/cli.py` (`--implement`), `src/dq_design/skill/guide.md`, `src/dq_design/skill/SKILL.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d36_skill_implement_serves_the_workflow`) passes (236 passed)
 
 ## Coverage
 

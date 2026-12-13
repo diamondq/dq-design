@@ -1,9 +1,10 @@
 # P-C44 A defined process for implementing a change or a goal, one subagent per item
 
-Summary: P-C44 Status: accepted Scope: project Desc: An AI asked to implement a change or a goal should follow one served workflow that settles the design first, then hands each ready item to a subagent and commits it.
+Summary: P-C44 Status: done Scope: project Desc: An AI asked to implement a change or a goal should follow one served workflow that settles the design first, then hands each ready item to a subagent and commits it.
 
 - *Created:* 2026-12-13
 - *Spawned:* `TC-D36`, `TC-D37`, `TC-D38`, `TC-I31`
+- *Outcome:* `dq-design skill --implement` serves the workflow, and the guide and discovery stub point to it.
 
 The guide says how to take on a change, and `dq-design-orca` says how to run items in Orca worktrees. There is no
 process for working through a whole change or goal with plain subagents, one item at a time, and none that covers goals.

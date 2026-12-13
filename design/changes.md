@@ -14,19 +14,13 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C42](changes/2026/P-C42-link-another-projects-ids.md) | Link another project's ids through its checkout | OV | 2026-12-13 |  |  |
 
-### accepted (1)
-
-| Change | Title | Scope | Created | Source | Spawned |
-|---|---|---|---|---|---|
-| [P-C44](changes/2026/P-C44-implement-a-change-or-goal-with-subagents.md) | A defined process for implementing a change or a goal, one subagent per item | project | 2026-12-13 |  | `TC-D36`, `TC-D37`, `TC-D38`, `TC-I31` |
-
 ### deferred (1)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (37)
+### done (38)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -67,6 +61,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C40](changes/2026/P-C40-goals.md) | Goals: named outcomes the design is working toward | project | 2026-12-13 |  | `MI-D21`, `MI-D22`, `MI-D23`, `MI-D24`, `MI-D25`, `CX-D22`, `OV-D39`, `MI-I11`, `CX-I15`, `OV-I28`, `MI-D27`, `MI-I12` |
 | [P-C41](changes/2026/P-C41-changelog-in-the-html-copies.md) | A copy of CHANGELOG.md, linked from the overview | OV | 2026-12-13 |  | `OV-D40`, `OV-D41`, `OV-I29` |
 | [P-C43](changes/2026/P-C43-goal-membership-pulls-in-too-much.md) | A goal pulls in work it does not need, and a done goal can be broken by later work | project | 2026-12-13 |  | `MI-D28`, `MI-D29`, `CX-D23`, `OV-D42`, `MI-I13`, `CX-I16`, `OV-I30` |
+| [P-C44](changes/2026/P-C44-implement-a-change-or-goal-with-subagents.md) | A defined process for implementing a change or a goal, one subagent per item | project | 2026-12-13 |  | `TC-D36`, `TC-D37`, `TC-D38`, `TC-I31` |
 
 ### rejected (2)
 

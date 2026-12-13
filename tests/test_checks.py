@@ -3321,6 +3321,38 @@ class SkillTests(unittest.TestCase):
         with open(path, encoding="utf-8") as fh:
             self.assertIn("never both", fh.read())
 
+    def test_tc_d36_skill_implement_serves_the_workflow(self):
+        def run(*args):
+            r = sh(self.ROOT, PY, "-m", "dq_design", "skill", *args, env=PKG_ENV)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return r.stdout
+
+        title = "# dq-design: implementing a change or a goal"
+        text = run("--implement", "--root", self.ROOT)
+        self.assertTrue(text.startswith("**dq-design version:**"))
+        self.assertIn("## Effective project settings", text)
+        self.assertNotIn("## Effective project settings", run("--implement", "--no-config"))
+        flat = " ".join(text.split())
+        for rule in (title, "before any code", "Ask the user once whether to commit after each item",
+                     "propose one commit message at the end", "ready --ai --target <id>", "Give it to a subagent",
+                     "never to commit or stage", "build --strict", "not a full code review",
+                     "If a commit fails", "only one item, or when you have no subagents",
+                     "changes behaviour, an interface or a file format", "`Blocked By`",
+                     "give it to a new subagent", "is part of the item", "recorded as an `open` change",
+                     "is not added to the target's `Spawned:`", "research topic", "Only the user marks a goal `done`"):
+            self.assertIn(rule, flat)
+        # It is not a reference: neither the list nor --full has it.
+        self.assertNotIn("implement", run("--references"))
+        self.assertNotIn(title, run("--full", "--root", self.ROOT))
+        # The guide and the stubs only say when to run it.
+        guide = run("--no-config")
+        self.assertIn("**Implement a change or a goal:** run `dq-design skill --implement`", guide)
+        self.assertNotIn("build --strict --target <change id>", guide)
+        for rel in (("src", "dq_design", "skill"), ("skills", "dq-design"), (".agents", "skills", "dq-design"),
+                    (".claude", "skills", "dq-design")):
+            with open(os.path.join(self.ROOT, *rel, "SKILL.md"), encoding="utf-8") as fh:
+                self.assertIn("DQ_DESIGN skill --implement", fh.read(), rel)
+
     def test_tc_d8_skill_references_and_full(self):
         r = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--references", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)

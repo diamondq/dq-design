@@ -292,7 +292,10 @@ def run_skill(args):
         except config.ConfigError as e:
             print("error: %s" % e, file=sys.stderr)
             return 2
-    sys.stdout.write(skill.render_guide(cfg=cfg, root=root, full=args.full))
+    if args.implement:
+        sys.stdout.write(skill.render_implement(cfg=cfg, root=root))  # TC-D36
+    else:
+        sys.stdout.write(skill.render_guide(cfg=cfg, root=root, full=args.full))
     return 0
 
 
@@ -424,6 +427,8 @@ def build_parser():
                            help="print one bundled reference document (e.g. conventions.md)")
             p.add_argument("--full", action="store_true",
                            help="print the guide followed by every bundled reference")
+            p.add_argument("--implement", action="store_true",
+                           help="print the workflow for implementing a change or a goal")
             p.add_argument("--no-config", action="store_true",
                            help="omit the effective project settings header")
             p.add_argument("--target", metavar="DIR",

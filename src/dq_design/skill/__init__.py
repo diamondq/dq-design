@@ -43,6 +43,11 @@ def load_guide():
     return _read_resource("guide.md")
 
 
+def load_implement():
+    """Return the bundled workflow for implementing a change or a goal (TC-D36, TC-D37, TC-D38)."""
+    return _read_resource("implement.md")
+
+
 def list_bundled_skills():
     """Return the ordered tuple of bundled skill names (TC-D12)."""
     return BUNDLED_SKILLS
@@ -126,11 +131,22 @@ def format_project_settings(cfg, root=None):
     return "\n".join(lines) + "\n"
 
 
-def render_guide(cfg=None, root=None, full=False):
-    """Render the version-matched skill guide, optionally with project settings and all references (TC-D8, TC-D9)."""
-    parts = ["**dq-design version:** `%s`" % package_version()]  # TC-D9
+def _header(cfg, root):
+    """The version line, then the project's settings when there is a config (TC-D8, TC-D9)."""
+    parts = ["**dq-design version:** `%s`" % package_version()]
     if cfg is not None:
         parts.append(format_project_settings(cfg, root=root).rstrip("\n"))
+    return parts
+
+
+def render_implement(cfg=None, root=None):
+    """Render the implement workflow under the same header as the guide (TC-D36)."""
+    return "\n\n".join(_header(cfg, root) + [load_implement().rstrip("\n")]) + "\n"
+
+
+def render_guide(cfg=None, root=None, full=False):
+    """Render the version-matched skill guide, optionally with project settings and all references (TC-D8, TC-D9)."""
+    parts = _header(cfg, root)
     parts.append(load_guide().rstrip("\n"))
     if full:
         for ref in REFERENCES:

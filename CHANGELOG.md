@@ -13,6 +13,10 @@ covers what that release holds.
 
 ## Unreleased
 
+- **A served workflow for implementing a change or a goal** (`P-C44`). `dq-design skill --implement` prints it: settle
+  the design first, ask once about committing, then give each ready item to a subagent, check it and commit it. The
+  guide's rule for implementing a change now points to it, and the discovery stub names it, so refresh installed stubs
+  with `dq-design skill install-stub --force`. No finding kind changes.
 - **A goal needs only what its end points are built on, and a done goal holds still** (`P-C43`). A decision reached
   from an item no longer pulls in the other items that cover it; named in `Needs:`, or reached through a change or
   question named there, it still does. A `done` goal that another goal needs is one finished member. Both change what a
