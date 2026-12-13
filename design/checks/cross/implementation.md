@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-13)
+*Status:* done  (as of 2026-12-13)
 
 ## Reading list
 
@@ -234,18 +234,20 @@ Summary: CX-I14 Status: done Blocked By: Desc: [checks] unknown_prefix_skip list
 
 ### CX-I15 Check goals
 
-Summary: CX-I15 Status: todo Blocked By: Desc: Report badly formed goal files, cycles, hard dependencies on excluded ids, and active or done goals that disagree with their work.
+Summary: CX-I15 Status: done Blocked By: Desc: Report badly formed goal files, cycles, hard dependencies on excluded ids, and active or done goals that disagree with their work.
 
 - *Covers:* `CX-D22`
 - *Deliverables:*
-  - Code: `src/dq_design/checks/cross.py`, `src/dq_design/config.py`
+  - Code: `src/dq_design/checks/goals.py`, `src/dq_design/checks/cross.py`, `src/dq_design/config.py`
   - Unit tests: `tests/test_checks.py` (`cx_d22_*`)
   - Manual: `docs/conventions.md`
 - *Done when:*
   - every case of `CX-D22` has a finding with a test and a quiet case, the finding for an excluded hard dependency
     shows the chain of links, and `CHANGELOG.md` names the new kinds
 - *Depends on items:* `MI-I11`
-- *Evidence:*
+- *Evidence:* `src/dq_design/checks/goals.py`, `src/dq_design/checks/cross.py` (`dangling-ref` and `id-gap` for goal
+  ids), `src/dq_design/config.py` (the group `goals`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py`
+  (the `goal-*` cases and `test_cx_d22_*`) passes
 
 
 ## Coverage

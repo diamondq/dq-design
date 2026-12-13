@@ -224,6 +224,17 @@ BOTH = "The service stops cleanly."
 
 NO_CODE_ON = ("dq-design.toml", None, "schema = 1\n\n[checks]\nno_code_reason = true\n")
 
+def goal(number, status, needs, excludes="", done_when="It works.", created="2026-12-01", name=None):
+    """An edit that creates one goal file (MI-D22)."""
+    ident = "P-G%d" % number
+    lines = ["# %s Goal" % ident, "", "Summary: %s Status: %s Desc: An outcome." % (ident, status), "",
+             "- *Created:* %s" % created, "- *Needs:* %s" % needs, "- *Excludes:* %s" % excludes,
+             "- *Done when:* %s" % done_when, "- *Outcome:*", ""]
+    return ("design/goals/%s" % (name or "%s-goal.md" % ident), None, "\n".join(lines))
+
+
+DEFERRED_Q = (DES, "**PX-Q2** *(open)*", "**PX-Q2** *(deferred)*")
+
 # kinds -> edits that must make them appear. An edit is (path, old, new); old must occur exactly once. ("CRLF") rewrites
 # the file with CRLF line endings; old None creates the file.
 # CX-D20: a second project, a copy of the fixture in the folder `other`, listed in [projects] with that path.
@@ -361,6 +372,22 @@ CASES = {
                                   (DES, "*(done: research/PX-R1-ports.md)*", "*(done: findings/PX-R1-ports.md)*")],
     "dangling-ref#change": [(DES, BOTH, BOTH + " (see P-C9).")],
     "id-gap#change": [("design/changes/2026/P-C5-a-second-platform.md", None, FIXTURE[C3].replace("P-C3", "P-C5"))],
+    # Goals (CX-D22).
+    "goal-summary": [("design/goals/P-G1-goal.md", None, "# Not a goal\n")],
+    "goal-summary#other": [goal(1, "planned", "`PX-I2`"),
+                           ("design/goals/P-G1-goal.md", "Summary: P-G1", "Summary: P-G2")],
+    "goal-file-name": [goal(1, "planned", "`PX-I2`", name="first.md")],
+    "goal-file-name#folder": [goal(1, "planned", "`PX-I2`", name="2026/P-G1-goal.md")],
+    "goal-created": [goal(1, "planned", "`PX-I2`", created="soon")],
+    "goal-incomplete": [goal(1, "active", "")],
+    "goal-incomplete#done when": [goal(1, "active", "`PX-I2`", done_when="")],
+    "goal-cycle": [goal(1, "planned", "`P-G2`"), goal(2, "planned", "`P-G1`")],
+    "goal-excluded-needed": [goal(1, "planned", "`PX-I2`", excludes="`PX-I1`")],
+    "goal-needs-deferred": [DEFERRED_Q, goal(1, "active", "`PX-Q2`")],
+    "goal-needs-dead": [(C3, "Status: open", "Status: rejected"), goal(1, "active", "`P-C3`")],
+    "goal-done-unfinished": [goal(1, "done", "`PX-I2`")],
+    "dangling-ref#goal": [goal(1, "planned", "`P-G9`")],
+    "id-gap#goal": [goal(2, "planned", "`PX-I2`")],
 }
 
 # Harmless changes that every check must let through: each case must leave the strict run clean. They pin the exemptions
@@ -403,6 +430,16 @@ QUIET = {
     "a known gap that is accepted with a reason": [gap("an unfinished stand-in [accepted: nobody will close it]")],
     "a known gap tracked by an open question": [gap("an unfinished stand-in [tracked: PX-Q2]")],
     "a range in the reading list": [(IMPL, READING, "The decisions an implementer must read: `PX-D1` to `PX-D2`.")],
+    # Goals (CX-D22).
+    "a planned goal may be empty, and may need deferred work": [
+        DEFERRED_Q, goal(1, "planned", "", done_when=""), goal(2, "planned", "`PX-Q2`")],
+    "an active goal with Needs and Done when": [goal(1, "active", "`PX-I2`")],
+    "a done goal whose work is finished": [goal(1, "done", "`PX-I1`")],
+    "a goal may need another goal": [goal(1, "active", "`P-G2`"), goal(2, "planned", "`PX-I2`")],
+    "an excluded choice is no finding": [goal(1, "active", "`PX-I1`, `PX-I2`", excludes="`PX-I2`")],
+    "a dropped goal is not checked for what it needs": [goal(1, "dropped", "`PX-I2`", excludes="`PX-I1`")],
+    "an example goal id outside a goal file is not resolved": [
+        ("manual/start.md", "# Start", "# Start\nA goal is written P-G7.")],
     # Changes.
     "a change folded into another change": [(C3, "Status: open", "Status: folded into P-C1")],
     "a change deferred until an open question": [(C3, "Status: open", "Status: deferred until PX-Q2")],
@@ -1296,6 +1333,17 @@ class Checks(unittest.TestCase):
         self.assertIn("manual-covers-unknown", kinds)
         self.assertTrue(any("PX-I9" in m for m in messages), messages)
         self.assertFalse(any("ZZ-I9" in m for m in messages), messages)
+
+    def test_cx_d22_goal_findings_show_the_chain_and_follow_the_switch(self):
+        broken = [goal(1, "active", "`PX-I2`", excludes="`PX-I1`", done_when="")]
+        root = self.copy(broken)
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertEqual(rc, 1, err)
+        self.assertTrue(any("P-G1 -> PX-I2 -> PX-I1" in m for m in messages), messages)
+        self.assertEqual(kinds, {"goal-incomplete", "goal-excluded-needed"}, messages)
+        apply(root, [("dq-design.toml", None, "schema = 1\n\n[checks]\ngoals = false\n")])
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertEqual((rc, messages), (0, []), err)
 
     def test_cx_d15_change_question_checks_follow_the_status_and_the_switch(self):
         """CX-D15: the question checks fire per status, and `[checks] changes = false` turns them off."""

@@ -55,7 +55,7 @@ relative to the project root and use `/`; `docs`-relative ones are named as such
                docs folder, wherever [project] docs puts it)
   [projects.N] other projects whose ids this one may cite as N-<id> (MC-D7): N is a lower-case name; path (the folder of a
                local checkout, relative to the project root or absolute) and url, both optional strings
-  [checks]     approval_guard, manual, source, known_gaps, layout, changes, research, readme, projects (each a group of finding kinds, on
+  [checks]     approval_guard, manual, source, known_gaps, layout, changes, goals, research, readme, projects (each a group of finding kinds, on
                by default), no_code_reason (a 'none' row of the Coverage table must say "no code: <reason>"; off by
                default), disable_kinds (single finding kinds to turn off) and unknown_prefix_skip (folders whose files
                id-unknown-prefix does not read, CX-D21)
@@ -119,6 +119,8 @@ CHECK_GROUPS = {
                 "change-unfinished", "change-nothing-spawned", "change-outcome", "change-deferred-finished",
                 "change-folded", "change-questions-missing", "change-question-untagged", "change-question-ref"],
     "research": ["research-file-missing", "research-file-name"],
+    "goals": ["goal-summary", "goal-file-name", "goal-created", "goal-incomplete", "goal-cycle",
+              "goal-excluded-needed", "goal-needs-deferred", "goal-needs-dead", "goal-done-unfinished"],
     "projects": ["id-unknown-prefix", "project-id-unresolved"],
     "readme": ["readme-no-layer", "readme-layer-heading", "readme-layer-duplicate", "readme-row-duplicate",
                "readme-row-malformed", "readme-row-before-layer", "readme-folder-missing"],
@@ -175,7 +177,7 @@ DEFAULTS = {
         "baseline": "design/design-baseline.txt",
     },
     "checks": {"approval_guard": True, "manual": True, "source": True, "known_gaps": True, "layout": True,
-               "changes": True, "research": True, "readme": True, "projects": True, "no_code_reason": False, "disable_kinds": [], "unknown_prefix_skip": []},
+               "changes": True, "goals": True, "research": True, "readme": True, "projects": True, "no_code_reason": False, "disable_kinds": [], "unknown_prefix_skip": []},
 }
 
 

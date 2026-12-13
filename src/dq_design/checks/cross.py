@@ -21,9 +21,10 @@ from collections import OrderedDict, defaultdict
 
 from .. import git
 from ..grammar import TEST_LEAD
-from ..model.docs import FINISHED, LAYER_RE, change_files
+from ..model.docs import FINISHED, LAYER_RE, change_files, goal_files
 from ..config import CHANGES_INDEX
 from ..model.impl import item_fields, known_gaps, parse_impl, read_text_lines
+from .goals import check_goals
 from .projects import Projects, check_lines
 from .source import (
     HISTORY_WORDS,
@@ -333,6 +334,8 @@ def run(model, grammar):
                 adv("change-folded", "%s (%s) is folded into %s; name one other change" % (
                     ident, where, c["detail"] or "nothing"))
 
+    check_goals(model, grammar, items, tags, changes, adv)  # CX-D22
+
     # ------------------------------------------------------------------ items
     tails = exact = roots = None
     for p, im in impls.items():
@@ -610,11 +613,15 @@ def run(model, grammar):
     nonexistent_seen = set()
     # A change file records what a change led to, so it may name an item that was superseded or closed since.
     change_paths = {os.path.normcase(os.path.abspath(p)) for p in change_files(grammar)}
+    # Goal ids are resolved only in goal files: elsewhere a `P-G1` may be an example of the form (CX-D22).
+    goal_paths = {os.path.normcase(os.path.abspath(p)) for p in goal_files(grammar)}
+    goal_ids = {g["id"] for g in model.get("goal_files", []) if g["id"]}
     for path in sorted(glob.glob(os.path.join(docs, "**", "*.md"), recursive=True)):
         r = os.path.relpath(path, docs).replace("\\", "/")
         if r in grammar.top_level or "/%s/" % cfg.history_dir in "/" + r:
             continue
         in_change = os.path.normcase(os.path.abspath(path)) in change_paths
+        in_goal = os.path.normcase(os.path.abspath(path)) in goal_paths
         for n, line in enumerate(read_text_lines(path, errors="replace"), 1):
             dm = grammar.def_re.match(line)
             defined = dm.group(1) if dm else None
@@ -636,6 +643,10 @@ def run(model, grammar):
                     else:
                         adv("cites-closed", "%s cites %s, which is %s; cite what replaced it" % (
                             where, ident, tags[ident]["word"]))
+            for m in grammar.goal_re.finditer(line) if in_goal else ():
+                if m.group(0) not in goal_ids and (m.group(0), grammar.rel(path)) not in nonexistent_seen:
+                    nonexistent_seen.add((m.group(0), grammar.rel(path)))
+                    adv("dangling-ref", "%s:%d names %s, which does not exist" % (grammar.rel(path), n, m.group(0)))
             for m in grammar.change_re.finditer(line):
                 if m.group(0) not in changes and (m.group(0), grammar.rel(path)) not in nonexistent_seen:
                     nonexistent_seen.add((m.group(0), grammar.rel(path)))
@@ -694,6 +705,9 @@ def run(model, grammar):
         nums[(m.group(1), m.group(2))].add(int(m.group(3)))
     for ident in changes:
         nums[(cfg.project_prefix, cfg.letter("change"))].add(int(ident.rsplit(cfg.letter("change"), 1)[1]))
+    for g in model.get("goal_files", []):
+        if g["id"]:
+            nums[(cfg.project_prefix, cfg.letter("goal"))].add(int(g["id"].rsplit(cfg.letter("goal"), 1)[1]))
     for (p, k), ns in sorted(nums.items()):
         missing = [n for n in range(1, max(ns) + 1) if n not in ns]
         if missing:

@@ -283,7 +283,8 @@ def build(grammar):
         for s in layer["subsystems"]:
             s["changes"] = [c for c in changes if c["scope"] == s["prefix"]]
     goals, seen_goal = [], {}  # MI-D22
-    for g in parse_goals(grammar):
+    goal_files_list = parse_goals(grammar)
+    for g in goal_files_list:
         for line in g["unreadable"]:
             warn("%s: unreadable Summary line: %s" % (g["file"], line[:80]))
         if g["id"] is None:
@@ -310,6 +311,7 @@ def build(grammar):
         "changes": changes,
         "change_files": change_files_list,
         "goals": goals,
+        "goal_files": goal_files_list,
         "defined": defined,
         "order": order,
     }

@@ -14,7 +14,12 @@ minor version and is off by default; while the version is `0.x`, the minor versi
   what it needs is computed from the links, `ready` puts the work of active goals first, and
   `ready --target <goal id>` shows its progress and next item. New settings `[goals] folder` and `word`,
   `[ids] goal` and `[status.goal]`; a project whose change letter is `G` gets `O` for goals without doing anything.
-  The checks and the overview pages for goals are not in yet. No finding kind changes.
+  The overview pages for goals are not in yet.
+- **Goal checks** (`CX-D22`, `P-C40`). New kinds in the new group `[checks] goals`, on by default because they can
+  only fire on goal files, which no project has yet: `goal-summary`, `goal-file-name`, `goal-created`,
+  `goal-incomplete`, `goal-cycle`, `goal-excluded-needed`, `goal-needs-deferred`, `goal-needs-dead` and
+  `goal-done-unfinished`. `dangling-ref` also reports an unknown goal id in a goal file, and `id-gap` counts goal
+  ids. No existing subject changes.
 - **Other projects' ids are checked, and a bare unknown prefix is a finding** (`CX-D20`, `P-C14`). **Breaking for a
   project that cites another project's ids bare** (healthly cites `PS-D21`): the new kind `id-unknown-prefix` is on by
   default and reports an id-shaped word (`PS-D21`) whose prefix is no subsystem of the project, in the design docs

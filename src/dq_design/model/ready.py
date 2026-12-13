@@ -67,15 +67,16 @@ def _is_id_finished(ident, items, tags, changes, grammar):
     return False
 
 
+def is_member_finished(ident, state, grammar):
+    """True when one member of a goal is finished (MI-D25); `state` holds items, tags, changes and goals by id."""
+    if ident in state["goals"]:
+        return state["goals"][ident]["status"] in GOAL_FINISHED
+    return _is_id_finished(ident, state["items"], state["tags"], state["changes"], grammar)
+
+
 def _progress(members, state, grammar):
     """(done, total) of a goal's members (MI-D25)."""
-    goals = state["goals"]
-    done = sum(
-        1 for r in members
-        if (goals[r]["status"] in GOAL_FINISHED if r in goals
-            else _is_id_finished(r, state["items"], state["tags"], state["changes"], grammar))
-    )
-    return done, len(members)
+    return sum(1 for r in members if is_member_finished(r, state, grammar)), len(members)
 
 
 def _resolve_blocker(ref, items, tags, changes, subs, grammar):

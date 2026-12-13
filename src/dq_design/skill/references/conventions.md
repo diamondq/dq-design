@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -430,6 +430,24 @@ decision). An excluded id that something needed depends on stays in the goal.
 `ready --target P-G1` limits the list to the goal and shows its progress (finished members out of all) and next
 item. In `ready`, work needed by more active goals comes first within a dependency wave.
 
+Findings (the group `[checks] goals`, on by default):
+
+- `goal-summary`: no `# P-G1 Title` heading, not one `Summary:` line, one that is not directly under the heading, or one
+  that names another goal;
+- `goal-file-name`: a file that is not `<id>-<slug>.md`, or one in a folder under the goals folder, which is not read;
+- `goal-created`: no `Created:` date as `YYYY-MM-DD`;
+- `goal-incomplete`: an active goal whose `Needs:` names nothing, or with no `Done when:`;
+- `goal-cycle`: goals that need each other in a circle;
+- `goal-excluded-needed`: an excluded id that something needed depends on, in any goal that is not dropped;
+- `goal-needs-deferred`: an active goal that needs a deferred decision, question, research topic or change, however it
+  is reached;
+- `goal-needs-dead`: an active goal whose own `Needs:` names dropped or rejected work;
+- `goal-done-unfinished`: a `done` goal with something it needs not finished.
+
+A finding about something reached through links shows the chain, such as `P-G1 -> example-PC-I4 -> example-PC-I2`. A
+goal file that names an unknown id is a `dangling-ref`, and goal ids take part in `id-gap`. An unknown goal id is
+reported only in a goal file, so other pages may write one as an example.
+
 ## Manual pages
 
 Checked under `[checks] manual` (on by default; switch it off if the project keeps no user manual in the repository). Each
@@ -510,7 +528,7 @@ exists is kept, and the lines to add to it are printed. `init` prints `git confi
 per clone, and never runs it.
 
 A kind can be turned off alone (`[checks] disable_kinds`) or as a group (`[checks] approval_guard`, `manual`, `source`,
-`known_gaps`, `layout`, `changes`, `readme`, `no_code_reason`). `--show-config` prints the effective settings.
+`known_gaps`, `layout`, `changes`, `goals`, `readme`, `no_code_reason`). `--show-config` prints the effective settings.
 
 ### Other projects and the local settings file
 
