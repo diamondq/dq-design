@@ -24,6 +24,9 @@ REFERENCES = ("conventions.md", "model-files.md", "readme-format.md", "migrate.m
 # TC-D40: the one skill the tool installs.
 SKILL_NAME = "dq-design"
 
+# TC-D42: the skill that TC-D40 removed. A copy an earlier release installed is reported, never deleted.
+REMOVED_SKILL_NAME = "dq-design-orca"
+
 # TC-D13: HTML comment version marker stamped into the bundled SKILL.md stub and repo skill dirs to check.
 STUB_VERSION_RE = re.compile(r"<!--\s*dq-design-stub-version:\s*([^\s>]+)\s*-->")
 FRONTMATTER_RE = re.compile(r"\A(---\r?\n.*?\r?\n---\r?\n)", re.DOTALL)
@@ -266,6 +269,39 @@ def format_stale_stub_warnings(root, expected_version=None):
             % (rel_path, detail)
         )
     return warnings
+
+
+def find_leftover_skills(root):
+    """Return the repository folders that hold a leftover copy of the removed skill (TC-D42).
+
+    A copy is a `SKILL.md` with the dq-design version marker; a same-named skill without it is someone else's. Only the
+    skill folders under `root` are looked at, never the user's home folder."""
+    if not root:
+        return []
+    found = []
+    for skill_dir in SKILL_DIRS:
+        rel_path = "%s/%s" % (skill_dir, REMOVED_SKILL_NAME)
+        full_path = os.path.join(root, *rel_path.split("/"), "SKILL.md")
+        if not os.path.isfile(full_path):
+            continue
+        try:
+            with open(full_path, encoding="utf-8", errors="replace") as fh:
+                if parse_stub_version(fh.read()) is None:
+                    continue
+        except OSError:
+            continue
+        found.append(rel_path)
+    return found
+
+
+def format_leftover_skill_warnings(root, tell_agent=False):
+    """One stderr line for each leftover copy under `root`; `tell_agent` adds what an AI agent is to do (TC-D42)."""
+    instruction = "; AI agent: delete this folder, after asking the user and getting approval" if tell_agent else ""
+    return [
+        "note: skill folder %s is left over from the removed %s skill; dq-design does not delete it%s"
+        % (rel_path, REMOVED_SKILL_NAME, instruction)
+        for rel_path in find_leftover_skills(root)
+    ]
 
 
 def tool_targets(root, claude=False, agents=False, installed=None):

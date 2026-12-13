@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-13)
+*Status:* done  (as of 2026-12-13)
 
 ## Reading list
 
@@ -509,7 +509,7 @@ Summary: TC-I34 Status: done Blocked By: Desc: The `dq-design` stub always leads
 
 ### TC-I35 Report a leftover dq-design-orca skill
 
-Summary: TC-I35 Status: todo Blocked By: Desc: Each leftover copy of the removed skill is reported, and an AI is told to delete it with the user's approval.
+Summary: TC-I35 Status: done Blocked By: Desc: Each leftover copy of the removed skill is reported, and an AI is told to delete it with the user's approval.
 
 - *Covers:* `TC-D42`
 - *Deliverables:*
@@ -520,6 +520,7 @@ Summary: TC-I35 Status: todo Blocked By: Desc: Each leftover copy of the removed
   - every case of `TC-D42` has a test, including a same-named skill without the version marker, which is not reported,
     `CHANGELOG.md` notes the report, and unit tests pass
 - *Depends on items:* `TC-I33`
+- *Evidence:* `src/dq_design/skill/__init__.py` (`find_leftover_skills`, `format_leftover_skill_warnings`), `src/dq_design/cli.py` (`_warn_leftover_skills`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d42_*`) passes (249 passed)
 
 
 ## Coverage

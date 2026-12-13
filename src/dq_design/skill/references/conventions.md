@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -579,6 +579,13 @@ changed) unless git already ignores it (`TC-D34`).
 agent at `dq-design skill`. An existing file is kept unless `install-stub --force` is given. The skill, its description
 included, also names `skill --implement --worktrees`, so that asking for worktrees leads to those instructions. It says
 the same under Orca and outside it (`TC-D41`).
+
+Earlier releases also installed a `dq-design-orca` skill. A copy of it in the repository's `.agents/skills/`,
+`.claude/skills/` or `skills/` that carries the dq-design version marker is reported on stderr, one line each, by every
+`build`, `check`, `ready` and `skill` run, until the folder is deleted. It is not a finding, the exit status does not
+change, the user's home folder is not looked at, and the tool deletes nothing. When an AI agent is the caller, the line
+also tells it to delete the folder after asking you and getting your approval; `skill install-stub` does not say that
+(`TC-D42`).
 
 ## Implementing with worktrees
 

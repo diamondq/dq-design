@@ -3840,8 +3840,93 @@ class SkillTests(unittest.TestCase):
         for rel in named:
             with open(os.path.join(self.ROOT, rel), encoding="utf-8") as fh:
                 text = fh.read()
-            self.assertNotIn("dq-design-orca", text, rel)
+            # The report of a leftover copy and its manual text name the removed skill (TC-D42).
+            if rel.replace("\\", "/") not in ("docs/conventions.md", "src/dq_design/skill/__init__.py",
+                                              "src/dq_design/skill/references/conventions.md"):
+                self.assertNotIn("dq-design-orca", text, rel)
             self.assertNotIn("companion", text.lower(), rel)
+
+    def _leftover_repo(self):
+        """A clean fixture repository, and the environment of a caller that is no AI agent and has an empty home."""
+        tmp = tempfile.mkdtemp(prefix="dq-tc-d42-")
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        repo = os.path.join(tmp, "repo")
+        build_base(repo)
+        from dq_design import agents
+        names = [a.env for a in agents.AGENTS if a.env] + [agents.SHARED_VARIABLE]
+        env = {k: v for k, v in os.environ.items() if k.upper() not in names}
+        home = os.path.join(tmp, "home")
+        env.update(PKG_ENV, HOME=home, USERPROFILE=home)
+
+        def run(*args, **more):
+            return subprocess.run([PY, "-m", "dq_design", *args, "--root", repo], cwd=repo, capture_output=True,
+                                  text=True, encoding="utf-8", env=dict(env, **more))
+
+        return repo, home, run
+
+    def _leftover(self, root, skill_dir, marker="<!-- dq-design-stub-version: 0.0.1 -->\n"):
+        folder = os.path.join(root, *skill_dir.split("/"), "dq-design-orca")
+        write(os.path.join(folder, "SKILL.md"), "---\nname: dq-design-orca\n---\n\n%s\n# old\n" % marker)
+        return folder
+
+    def _leftover_lines(self, r):
+        return [line for line in r.stderr.splitlines() if "dq-design-orca" in line]
+
+    LEFTOVER_RUNS = (("build",), ("build", "--strict"), ("check", "--strict"), ("ready",), ("ready", "--ai"), ("skill",),
+                     ("skill", "--implement"), ("skill", "--references"))
+    LEFTOVER_INSTRUCTION = "delete this folder, after asking the user and getting approval"
+
+    def test_tc_d42_a_leftover_copy_is_reported_until_it_is_deleted(self):
+        repo, _, run = self._leftover_repo()
+        dirs = (".agents/skills", ".claude/skills", "skills")
+        folders = [self._leftover(repo, d) for d in dirs]
+        for args in self.LEFTOVER_RUNS + ((),):
+            r = run(*args)
+            self.assertEqual(r.returncode, 0, r.stderr)  # not a finding, and no change of the exit status
+            lines = self._leftover_lines(r)
+            self.assertEqual(len(lines), 3, (args, r.stderr))
+            for d, line in zip(dirs, lines):
+                self.assertIn("%s/dq-design-orca" % d, line)
+                self.assertNotIn(self.LEFTOVER_INSTRUCTION, line)
+            self.assertNotIn("check[", r.stderr)
+            self.assertNotIn("dq-design-orca skill", r.stdout)
+        for folder in folders:
+            self.assertTrue(os.path.isfile(os.path.join(folder, "SKILL.md")))  # the tool deletes nothing
+            shutil.rmtree(folder)
+        for args in self.LEFTOVER_RUNS:
+            self.assertEqual(self._leftover_lines(run(*args)), [], args)
+
+    def test_tc_d42_a_skill_without_the_marker_or_in_the_home_folder_is_not_reported(self):
+        repo, home, run = self._leftover_repo()
+        self._leftover(repo, ".claude/skills", marker="")
+        os.makedirs(os.path.join(repo, "skills", "dq-design-orca"))  # a folder with no SKILL.md
+        for d in (".agents/skills", ".claude/skills", "skills"):
+            self._leftover(home, d)
+        for args in self.LEFTOVER_RUNS:
+            r = run(*args)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(self._leftover_lines(r), [], args)
+
+    def test_tc_d42_an_ai_agent_is_told_to_delete_it_with_approval(self):
+        repo, _, run = self._leftover_repo()
+        self._leftover(repo, ".claude/skills")
+        for caller in ({"CLAUDECODE": "1"}, {"AI_AGENT": "some-new-agent"}):
+            for args in self.LEFTOVER_RUNS:
+                r = run(*args, **caller)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                lines = self._leftover_lines(r)
+                self.assertEqual(len(lines), 1, (args, r.stderr))
+                self.assertIn(self.LEFTOVER_INSTRUCTION, lines[0])
+
+    def test_tc_d42_install_stub_reports_without_the_instruction(self):
+        repo, _, run = self._leftover_repo()
+        folder = self._leftover(repo, ".claude/skills")
+        r = run("skill", "install-stub", "--claude", "--force", CLAUDECODE="1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        lines = self._leftover_lines(r)
+        self.assertEqual(len(lines), 1, r.stderr)
+        self.assertNotIn(self.LEFTOVER_INSTRUCTION, r.stderr)
+        self.assertTrue(os.path.isfile(os.path.join(folder, "SKILL.md")))
 
     def test_tc_d13_skill_stub_version_stamping_and_staleness_check(self):
         from dq_design import package_version, skill as skill_mod

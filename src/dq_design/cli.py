@@ -234,6 +234,14 @@ def _warn_stale_stubs(root):
         print(msg, file=sys.stderr)
 
 
+def _warn_leftover_skills(root, instruct=True):
+    """Emit a stderr line for each leftover copy of the removed skill; an AI agent that calls is also told to delete it,
+    unless `instruct` is False (TC-D42)."""
+    tell_agent = instruct and agents_mod.calling_agent() is not None
+    for msg in skill.format_leftover_skill_warnings(root, tell_agent=tell_agent):
+        print(msg, file=sys.stderr)
+
+
 def _tool_targets(root, args):
     """Skills folders for the installed agent tools, or forced by --claude / --agents; says so when none (TC-D20)."""
     targets = [t for _, t in skill.tool_targets(root, claude=args.claude, agents=args.agents,
@@ -255,6 +263,7 @@ def run_skill(args):
         else:
             # TC-D15: fall back to walking up for dq-design.toml when git rev-parse fails.
             root = git.find_config_root(os.getcwd(), config.CONFIG_NAME) or os.getcwd()
+    _warn_leftover_skills(root, instruct=args.action != "install-stub")  # TC-D42: every `skill` run
     if args.worktrees and not args.implement:
         print("error: --worktrees needs --implement", file=sys.stderr)
         return 2
@@ -604,6 +613,8 @@ def main(argv=None):
         args.baseline = at(cfg.baseline)
 
     _warn_stale_stubs(root)
+    if args.command != "baseline":  # TC-D42 (1): `build`, `check` and `ready`
+        _warn_leftover_skills(root)
     model = build(grammar)
     if args.command == "ready":
         return run_ready(args, model, grammar)

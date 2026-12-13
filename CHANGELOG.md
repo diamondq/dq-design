@@ -19,7 +19,9 @@ covers what that release holds.
   Under Orca (`ORCA_*` environment variables) it has the Orca instructions. It replaces the `dq-design-orca` skill,
   which is removed: `skill install-stub` and `init` now install only `dq-design`. An installed copy is left in place,
   so delete the `dq-design-orca` folder from your skills folders (such as `.claude/skills/` and `.agents/skills/`).
-  The installed `dq-design` skill now names the variant in its description and body, so refresh installed stubs with
+  `build`, `check`, `ready` and `skill` report each such copy in the repository on stderr until it is deleted, and tell
+  an AI agent that runs them to delete it after you approve (`skill install-stub` reports it without that). The
+  installed `dq-design` skill now names the variant in its description and body, so refresh installed stubs with
   `dq-design skill install-stub --force`. No finding kind changes.
 - **A served workflow for implementing a change or a goal** (`P-C44`). `dq-design skill --implement` prints it: settle
   the design first, ask once about committing, then give each ready item to a subagent, check it and commit it. The
