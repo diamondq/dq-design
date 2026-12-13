@@ -3426,6 +3426,16 @@ class SkillTests(unittest.TestCase):
         # The plain run is the same in both places.
         self.assertEqual(self._skill_in(False, "--implement").stdout, self._skill_in(True, "--implement").stdout)
 
+    def test_tc_d48_the_parent_renumbers_clashing_records(self):
+        for orca in (False, True):
+            flat = " ".join(self._worktree_run(orca).split())
+            for rule in ("not a conflict to ask the user about: renumber it",
+                         "The record already on your branch keeps its id", "every reference that branch added",
+                         "An id that was on your branch before the run never changes",
+                         "List the records you renumbered"):
+                self.assertIn(rule, flat, orca)
+            self.assertNotIn("that is a design conflict too", flat, orca)
+
     def test_tc_d43_the_target_may_be_items(self):
         flat = " ".join(self._worktree_run(False).split())
         self.assertIn("one or several implementation items, or, when the user names none, the items that are ready", flat)

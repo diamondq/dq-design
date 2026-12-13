@@ -1,10 +1,11 @@
 # P-C48 Parallel worktrees can give two records the same number
 
-Summary: P-C48 Status: open Scope: TC Desc: Records made by children running in parallel worktrees do not end up with the same id.
+Summary: P-C48 Status: done Scope: TC Desc: Records made by children running in parallel worktrees do not end up with the same id.
 
 - *Created:* 2026-12-13
-- *Spawned:*
-- *Outcome:*
+- *Spawned:* `TC-D48`, `TC-I39`
+- *Outcome:* In a worktree run the parent renumbers a new record that clashes at a merge, without asking the user, and
+  lists the old and new ids at the end.
 
 Seen while implementing `TC-I32`. Each child of a `skill --implement --worktrees` run takes the next free number in its
 own worktree, so two children that run in parallel and each record a change, a decision or a question can pick the same

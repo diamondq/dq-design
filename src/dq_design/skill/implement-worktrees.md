@@ -39,10 +39,14 @@ the whole run: the children's commits, your merges and the commit messages, whic
    user instead of merging.
 5. **Merge** each finished branch into yours with `git merge <branch>`. Regenerate generated files that conflict
    (`STATUS.md`, the changes and goals indexes, the HTML) in the next step. For a non-trivial conflict in code or
-   design, stop and ask the user. Two children can give a new record (a change, decision or question) the same number:
-   `build --strict` reports it, and that is a design conflict too.
+   design, stop and ask the user.
 6. **Check:** run `dq-design build --strict` and the project's tests on the merged tree, and look over the changed
-   files. This is not a full code review. Commit what the regeneration changed.
+   files. This is not a full code review. Commit what the regeneration and any renumbering changed.
+
+   Two children can give a new record (a change, decision, question, research topic or item) the same number. That is
+   not a conflict to ask the user about: renumber it. The record already on your branch keeps its id, and the one from
+   the branch you are merging gets the next free number, in its file name, its `Summary:` line and every reference that
+   branch added, test names included. An id that was on your branch before the run never changes.
 7. **Repeat** until nothing is left to implement in the target, or the user must act.
 
 If a commit or a merge commit fails, for example because the user is not there to give a signing passphrase, stop the
@@ -85,6 +89,7 @@ running children are brought back (section 3).
   and commit it.
 - Only the user marks a goal `done`: ask.
 - List the branches merged, the commits and their messages, and the results of the tests and checks.
+- List the records you renumbered, with their old and new ids.
 - List the changes recorded during the run.
 - Ask the user to review the merged result. **Remove no worktree or branch before the user says they are happy with
   it.**

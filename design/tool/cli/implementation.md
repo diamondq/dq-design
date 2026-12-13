@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D11`, `TC-D13` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D47`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D11`, `TC-D13` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D48`.
 
 ## Seams
 
@@ -564,6 +564,20 @@ Summary: TC-I38 Status: done Blocked By: Desc: The guide and the implement workf
 - *Depends on items:* `TC-I31`, `TC-I32`
 - *Evidence:* `src/dq_design/skill/guide.md`, `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d47_*`)
 
+### TC-I39 Renumber clashing records after a merge
+
+Summary: TC-I39 Status: done Blocked By: Desc: The worktree workflow has the parent renumber records that two children numbered alike, without asking the user.
+
+- *Covers:* `TC-D48`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/implement-worktrees.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d48_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - the worktree variant, with and without Orca, says which record keeps its id, what is changed with the other and that the pairs are listed at the end, and no longer treats a clash as a design conflict; `CHANGELOG.md` notes it; and unit tests pass
+- *Depends on items:* `TC-I32`
+- *Evidence:* `src/dq_design/skill/implement-worktrees.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d48_*`)
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -615,3 +629,4 @@ Summary: TC-I38 Status: done Blocked By: Desc: The guide and the implement workf
 | `TC-D45` | `TC-I32` | `tc_d45_*` |
 | `TC-D46` | `TC-I32` | `tc_d46_*` |
 | `TC-D47` | `TC-I38` | `tc_d47_*` |
+| `TC-D48` | `TC-I39` | `tc_d48_*` |

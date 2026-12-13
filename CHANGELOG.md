@@ -13,6 +13,10 @@ covers what that release holds.
 
 ## Unreleased
 
+- **A worktree run renumbers clashing records itself** (`P-C48`). Two children running in parallel can give a new
+  change, decision or other record the same number. `skill --implement --worktrees` now has the parent give the one it
+  is merging the next free number and list it at the end, instead of stopping to ask (`TC-D48`). No finding kind
+  changes.
 - **The guide and the implement workflow no longer restate each other** (`P-C47`). Section 1 of `skill --implement`,
   with and without `--worktrees`, points to steps 1 to 3 of "Taking on a change" in the guide. Step 4 of the guide, the
   commit question and the approval of its message, applies only when a change is accepted without being implemented. An

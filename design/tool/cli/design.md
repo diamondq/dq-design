@@ -417,6 +417,10 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   the message, apply when a change is accepted without being implemented. In a run of `TC-D37`, the one question of
   `TC-D37` (2) takes their place and covers the messages. A prompt that explicitly says to commit answers that question,
   and nothing is asked.
+- **TC-D48** *(approved 2026-12-13; extends TC-D39)* In a worktree run, two children can give a new record the same
+  number. The parent does not ask the user: the record already on its branch keeps its id, and the one from the branch
+  being merged gets the next free number, with every reference that branch added. The parent lists the old and new ids
+  at the end of the run. An id that was on the parent's branch before the run never changes.
 
 ## Research
 
