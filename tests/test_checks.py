@@ -4638,6 +4638,42 @@ class SkillTests(unittest.TestCase):
                      agent_hooks_mod.ANTIGRAVITY_HOOKS, agent_hooks_mod.ANTIGRAVITY_KEY):
             self.assertIn(name, texts[0])
 
+    def test_tc_d61_antigravity_implement_notes_notify_sandbox(self):
+        agent_vars = {a.env for a in agents_mod_tests.AGENTS if a.env} | {agents_mod_tests.SHARED_VARIABLE}
+
+        def run_skill(extra_env, *args):
+            env = {k: v for k, v in os.environ.items()
+                   if k not in agent_vars and not k.upper().startswith("ORCA_")}
+            env.update(PKG_ENV)
+            env.update(extra_env)
+            r = subprocess.run([PY, "-m", "dq_design", "skill", *args], cwd=self.ROOT, capture_output=True, text=True,
+                               encoding="utf-8", env=env)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return r.stdout
+
+        expected_note = (
+            "Under Antigravity, `dq-design notify` needs outbound network access; "
+            "if the command sandbox blocks it, retry outside the sandbox, and carry on only if the send still fails."
+        )
+        # Under Antigravity (via ANTIGRAVITY_AGENT or AI_AGENT=antigravity), both plain and worktree runs include it.
+        for ag_env in ({"ANTIGRAVITY_AGENT": "1"}, {"AI_AGENT": "antigravity"}):
+            for extra_args, orca_env in (
+                (("--implement", "--no-config"), {}),
+                (("--implement", "--worktrees", "--no-config"), {}),
+                (("--implement", "--worktrees", "--no-config"), {"ORCA_WORKTREE_ID": "x"}),
+            ):
+                flat = " ".join(run_skill({**ag_env, **orca_env}, *extra_args).split())
+                self.assertIn(expected_note, flat, (ag_env, extra_args, orca_env))
+                self.assertNotIn("If it fails, carry on.", flat, (ag_env, extra_args, orca_env))
+        # Non-Antigravity callers (no agent, other agents, or ANTIGRAVITY_AGENT=0) keep the original wording.
+        for other_env in ({}, {"CLAUDECODE": "1"}, {"OPENCODE": "1"}, {"PI_CODING_AGENT": "1"},
+                          {"ANTIGRAVITY_AGENT": "0"}):
+            for extra_args in (("--implement", "--no-config"), ("--implement", "--worktrees", "--no-config")):
+                flat = " ".join(run_skill(other_env, *extra_args).split())
+                self.assertIn("If it fails, carry on.", flat, (other_env, extra_args))
+                self.assertNotIn("Under Antigravity", flat, (other_env, extra_args))
+                self.assertNotIn("command sandbox", flat, (other_env, extra_args))
+
     def test_tc_d43_the_target_may_be_items(self):
         flat = " ".join(self._worktree_run(False).split())
         self.assertIn("one or several implementation items, or, when the user names none, the items that are ready", flat)

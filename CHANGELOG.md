@@ -13,6 +13,11 @@ covers what that release holds.
 
 ## Unreleased
 
+- **Antigravity command-sandbox note for `notify` in `skill --implement`** (`P-C59`, `TC-D61`, `TC-I49`). When
+  `dq-design skill --implement` (with or without `--worktrees`) detects Antigravity as the calling agent
+  (`ANTIGRAVITY_AGENT`), its `## Reaching the user` section notes that `dq-design notify` needs outbound network access
+  and should be retried outside the command sandbox if blocked, carrying on only if the send still fails. Other callers
+  keep the existing wording. No finding kind changes.
 - **Default command is now `ready` instead of `build`** (`P-C58`, `TC-D59`, `TC-D60`, `TC-I48`). Omitting the
   subcommand (`dq-design` or `python -m dq_design`) now runs the read-only `ready` query rather than `build`. The
   top-level parser accepts the shared options (`-V`/`--version`, `--root`, `--config`, `--show-config`,

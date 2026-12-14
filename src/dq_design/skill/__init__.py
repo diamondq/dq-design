@@ -45,9 +45,24 @@ def load_guide():
     return _read_resource("guide.md")
 
 
-def load_implement():
-    """Return the bundled workflow for implementing a change or a goal (TC-D36, TC-D37, TC-D38)."""
-    return _read_resource("implement.md")
+_NOTIFY_FAILURE_LINE = (
+    "- A summary is a few words on what is needed, never code or file contents. `notify` is safe to call when no URL is\n"
+    "  configured. If it fails, carry on."
+)
+_ANTIGRAVITY_NOTIFY_FAILURE_LINE = (
+    "- A summary is a few words on what is needed, never code or file contents. `notify` is safe to call when no URL is\n"
+    "  configured. Under Antigravity, `dq-design notify` needs outbound network access; if the command sandbox blocks it,\n"
+    "  retry outside the sandbox, and carry on only if the send still fails."
+)
+
+
+def load_implement(antigravity=False):
+    """Return the bundled workflow for implementing a change or a goal (TC-D36, TC-D37, TC-D38, TC-D61)."""
+    text = _read_resource("implement.md")
+    if antigravity:
+        # TC-D61: Antigravity's command sandbox blocks outbound network access, so note retrying outside the sandbox.
+        text = text.replace(_NOTIFY_FAILURE_LINE, _ANTIGRAVITY_NOTIFY_FAILURE_LINE, 1)
+    return text
 
 
 def under_orca(environ=None):
@@ -56,14 +71,14 @@ def under_orca(environ=None):
     return any(name.startswith("ORCA_") for name in env)
 
 
-def load_implement_worktrees(orca):
-    """Return the worktree variant of the implement workflow (TC-D39, TC-D43, TC-D44, TC-D45, TC-D46).
+def load_implement_worktrees(orca, antigravity=False):
+    """Return the worktree variant of the implement workflow (TC-D39, TC-D43, TC-D44, TC-D45, TC-D46, TC-D61).
 
     The sections it shares with the plain run are taken from that run's text, so the two cannot drift apart; only how the
     worktrees are made and the children run depends on `orca`.
     """
     shared = {m.group(1): m.group(0).rstrip("\n")
-              for m in re.finditer(r"(?ms)^## ([^\n]+)\n.*?(?=^## |\Z)", load_implement())}
+              for m in re.finditer(r"(?ms)^## ([^\n]+)\n.*?(?=^## |\Z)", load_implement(antigravity=antigravity))}
     text = re.sub(r"(?m)^\{\{shared: (.+)\}\}$", lambda m: shared[m.group(1)], _read_resource("implement-worktrees.md"))
     how = _read_resource("worktrees-orca.md" if orca else "worktrees-git.md")
     return text.replace("{{worktrees}}", how.rstrip("\n"))
@@ -152,8 +167,10 @@ def _header(cfg, root):
 
 
 def render_implement(cfg=None, root=None, worktrees=False, environ=None):
-    """Render the implement workflow, or its worktree variant, under the same header as the guide (TC-D36, TC-D39)."""
-    text = load_implement_worktrees(under_orca(environ)) if worktrees else load_implement()
+    """Render the implement workflow, or its worktree variant, under the same header as the guide (TC-D36, TC-D39, TC-D61)."""
+    antigravity = agents_mod.calling_agent(environ) == "antigravity"
+    text = (load_implement_worktrees(under_orca(environ), antigravity=antigravity)
+            if worktrees else load_implement(antigravity=antigravity))
     return "\n\n".join(_header(cfg, root) + [text.rstrip("\n")]) + "\n"
 
 

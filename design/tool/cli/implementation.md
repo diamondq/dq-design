@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-14)
+*Status:* done  (as of 2026-12-14)
 
 ## Reading list
 
@@ -723,7 +723,7 @@ Summary: TC-I48 Status: done Blocked By: Desc: Default omitting the subcommand t
 
 ### TC-I49 Antigravity sandbox note for `notify` in `skill --implement`
 
-Summary: TC-I49 Status: todo Blocked By: Desc: Dynamically include the Antigravity command-sandbox note for `dq-design notify` in `skill --implement` (with and without `--worktrees`).
+Summary: TC-I49 Status: done Blocked By: Desc: Dynamically include the Antigravity command-sandbox note for `dq-design notify` in `skill --implement` (with and without `--worktrees`).
 
 - *Covers:* `TC-D61`
 - *Deliverables:*
@@ -735,7 +735,7 @@ Summary: TC-I49 Status: todo Blocked By: Desc: Dynamically include the Antigravi
   - non-Antigravity callers (and non-agent callers) receive the unchanged wording
   - `CHANGELOG.md` notes the change and unit tests pass
 - *Depends on items:* `TC-I17`, `TC-I31`, `TC-I32`, `TC-I44`
-- *Evidence:*
+- *Evidence:* `src/dq_design/skill/__init__.py`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d61_antigravity_implement_notes_notify_sandbox`)
 
 ## Coverage
 
