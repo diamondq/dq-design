@@ -2710,6 +2710,18 @@ class NotifyTests(unittest.TestCase):
             self.assertIn("error", err, args)
         self.assertEqual((self.sent(), self.waiting()), ([], []))
 
+    def test_tc_d58_skip_end_needs_no_usable_settings_and_rejects_other_options(self):
+        write(os.path.join(self.root, "dq-design.toml"), "not toml [")
+        rc, out, err = self.notify("--skip-end")
+        self.assertEqual(rc, 0, err)
+        self.assertIn("skipped", out)
+        self.assertEqual(len(self.waiting()), 1)
+        for args in (("--skip-end", "x"), ("--skip-end", "--cancel", "k"), ("--skip-end", "--id", "P-C56"),
+                     ("--skip-end", "--delay", "5", "--key", "k")):
+            rc, _, err = self.notify(*args)
+            self.assertEqual(rc, 2, "%s: %s" % (args, err))
+            self.assertIn("error", err, args)
+
     def test_tr_d20_apprise_is_an_extra_and_no_dependency(self):
         with open(os.path.join(self.ROOT, "pyproject.toml"), "rb") as fh:
             project = tomllib.load(fh)["project"]
@@ -3070,6 +3082,78 @@ class AgentHookTests(AgentHookFixture):
                     agent_hooks_mod.handle(agent, event, self.root, payload, start=self.fail)
         self.assertEqual(self.waiting(), [])
 
+    def test_tc_d58_skip_end_suppresses_one_turn_across_all_three_agents(self):
+        # Claude Code: Stop does not consume the skip; idle_prompt consumes it, and the next turn sends again.
+        notify_mod.skip_end(self.root)
+        self.claude("Stop", last_assistant_message="Waiting for children?")
+        self.claude("Notification", notification_type="idle_prompt")
+        self.assertEqual(self.pending(), [])
+        self.claude("Stop", last_assistant_message="Approve TC-D58?")
+        self.claude("Notification", notification_type="idle_prompt")
+        self.assertEqual(self.pending(), [(0, "TC-D58: Claude Code finished its turn and is waiting for you")])
+        self.claude("UserPromptSubmit", prompt="yes")
+
+        # Claude Code: UserPromptSubmit before idle_prompt clears the pending skip so the next turn is not muted.
+        notify_mod.skip_end(self.root)
+        self.claude("Stop", last_assistant_message="Waiting for children.")
+        self.claude("UserPromptSubmit", prompt="child finished")
+        self.claude("Stop", last_assistant_message="Ready for review?")
+        self.claude("Notification", notification_type="idle_prompt")
+        self.assertEqual(self.pending(), [(0, "Claude Code finished its turn and is waiting for you")])
+        self.claude("UserPromptSubmit", prompt="ok")
+
+        # OpenCode: consumed by execution end, and also cleared by execution start.
+        notify_mod.skip_end(self.root)
+        self.opencode("session.execution.succeeded", subagent=False, text="Waiting?", sessionID="ses_1")
+        self.assertEqual(self.pending(), [])
+        self.opencode("session.execution.succeeded", subagent=False, text="TC-D58 ok?", sessionID="ses_1")
+        self.assertEqual(self.pending(), [(60, "TC-D58: OpenCode finished its turn and is waiting for you")])
+        self.opencode("session.execution.started", sessionID="ses_1")
+        notify_mod.skip_end(self.root)
+        self.opencode("session.execution.started", sessionID="ses_1")
+        self.opencode("session.execution.succeeded", subagent=False, text="Done?", sessionID="ses_1")
+        self.assertEqual(self.pending(), [(60, "OpenCode finished its turn and is waiting for you")])
+        self.opencode("session.execution.started", sessionID="ses_1")
+
+        # Antigravity: mid-turn PreInvocation (after tool call) does NOT clear skip; Stop consumes it.
+        notify_mod.skip_end(self.root)
+        self.antigravity("PreInvocation", invocationNum=2)
+        self.antigravity("Stop", fullyIdle=True, terminationReason="done")
+        self.assertEqual(self.pending(), [])
+        self.antigravity("Stop", fullyIdle=True, terminationReason="done")
+        self.assertEqual(self.pending(), [(60, "Antigravity finished its turn and is waiting for you")])
+
+    def test_tc_d58_skip_end_and_child_mute_leave_questions_and_permissions_active(self):
+        call = {"id": "t1", "name": "ask_question", "args": {"questions": [{"question": "TC-D58?"}]}}
+        form = {"id": "frm_1", "sessionID": "ses_1", "title": "Q", "fields": [{"description": "TC-D58?"}]}
+        for permanent in (False, True):
+            notify_mod.skip_end(self.root, permanent=permanent)
+            self.claude("PreToolUse", tool_name="AskUserQuestion", tool_input=self.QUESTION)
+            self.claude("PermissionRequest", tool_name="Bash", tool_input={})
+            self.opencode("form.created", form=form)
+            self.opencode("permission.asked", id="per_1", sessionID="ses_1")
+            self.antigravity("PreToolUse", toolCall=call)
+            self.assertEqual(len(self.pending()), 5, permanent)
+            self.claude("UserPromptSubmit", prompt="ok")
+            self.opencode("session.execution.started", sessionID="ses_1")
+            self.antigravity("PostToolUse", toolCall=call)
+            self.assertEqual(self.pending(), [], permanent)
+
+    def test_tc_d58_permanent_mute_survives_turns_and_isolates_projects(self):
+        notify_mod.skip_end(self.root, permanent=True)
+        for _ in range(2):
+            self.claude("UserPromptSubmit", prompt="next")
+            self.claude("Stop", last_assistant_message="TC-D58?")
+            self.claude("Notification", notification_type="idle_prompt")
+            self.opencode("session.execution.started", sessionID="ses_1")
+            self.opencode("session.execution.succeeded", subagent=False, text="TC-D58?", sessionID="ses_1")
+            self.antigravity("PreInvocation", invocationNum=1)
+            self.antigravity("Stop", fullyIdle=True)
+        self.assertEqual(self.pending(), [])
+        other = os.path.join(self.tmp, "other-project")
+        os.makedirs(other, exist_ok=True)
+        self.assertFalse(notify_mod.end_suppressed(other))
+
     # The written command lines, run as the agent runs them.
 
     def run_hook(self, command, payload, cwd, shell, env=None):
@@ -3316,6 +3400,27 @@ class WorktreeSetupTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(r.stdout.splitlines(), ["copied .env"])
         self.assertFalse(os.path.exists(os.path.join(root, "dq-design.local.toml")))
+
+    def test_tc_d58_child_flag_mutes_end_of_turn_in_worktree_only(self):
+        state = os.path.join(self.tmp, "notify-state")
+        os.makedirs(state, exist_ok=True)
+        env = dict(PKG_ENV, TMP=state, TEMP=state, TMPDIR=state)
+        old_tempdir = tempfile.tempdir
+        tempfile.tempdir = state
+        self.addCleanup(setattr, tempfile, "tempdir", old_tempdir)
+        root = self.make(shared="schema = 1\n")
+        r = sh(self.tmp, PY, "-m", "dq_design", "worktree-setup", "--root", root, env=env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse(notify_mod.end_suppressed(root))
+        r = sh(self.tmp, PY, "-m", "dq_design", "worktree-setup", "--root", root, "--child", env=env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("muted end-of-turn hook notifications in this worktree", r.stdout)
+        self.assertTrue(notify_mod.end_suppressed(root))
+        self.assertFalse(notify_mod.end_suppressed(self.main))
+        # Running --child in the main checkout fails and does not mute the main checkout.
+        r = sh(self.tmp, PY, "-m", "dq_design", "worktree-setup", "--root", self.main, "--child", env=env)
+        self.assertEqual(r.returncode, 2)
+        self.assertFalse(notify_mod.end_suppressed(self.main))
 
     def test_mc_d9_the_local_file_may_add_to_the_list(self):
         root = self.make(shared="schema = 1\n", local='[worktree]\ncopy = [".env"]\n', files=[(".env", "A\n")])
@@ -4468,7 +4573,14 @@ class SkillTests(unittest.TestCase):
     def test_tc_d51_a_child_sets_up_its_worktree_first(self):
         for orca in (False, True):
             flat = " ".join(self._worktree_run(orca).split())
-            self.assertIn("to run `dq-design worktree-setup` in that worktree before anything else", flat, orca)
+            self.assertIn("to run `dq-design worktree-setup --child` in that worktree before anything else", flat, orca)
+
+    def test_tc_d58_worktree_run_suppresses_end_of_turn_hooks(self):
+        non_orca = " ".join(self._worktree_run(False).split())
+        orca = " ".join(self._worktree_run(True).split())
+        self.assertNotIn("notify --skip-end", non_orca)
+        self.assertIn("**Wait:** run `dq-design notify --skip-end`, then end your turn", orca)
+        self.assertIn("run `dq-design notify --skip-end`, and end your turn", orca)
 
     def test_tc_d56_both_runs_say_how_to_reach_the_user(self):
         texts = [self._skill_in(False, "--implement", "--root", self.ROOT).stdout,

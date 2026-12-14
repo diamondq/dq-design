@@ -13,6 +13,12 @@ covers what that release holds.
 
 ## Unreleased
 
+- **End-of-turn hooks can be suppressed while waiting for other agents** (`P-C56`, `TC-D58`, `TC-I47`). `dq-design notify --skip-end`
+  suppresses the next end-of-turn agent hook notification for the project root and clears automatically; `dq-design worktree-setup --child`
+  mutes end-of-turn hook notifications in a child worktree for its lifetime. Question and permission-prompt hooks are
+  unaffected, and no committed hook file changes. The worktree implement workflow now tells children to run
+  `worktree-setup --child` and (under Orca) tells the parent to run `notify --skip-end` before ending its turn to wait
+  for children. No finding kind changes.
 - **`worktree-setup` runs with a settings file on another Windows drive** (`P-C57`). It ended with a `ValueError` and
   copied nothing when `--config` named a file on another drive than the project (`TC-I46`). No finding kind changes.
 - **The agent hooks are confirmed against the running agents** (`P-C55`, `TC-I45`). Run in Claude Code, OpenCode and

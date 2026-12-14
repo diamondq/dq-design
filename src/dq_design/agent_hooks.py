@@ -66,6 +66,7 @@ CLAUDE_EVENTS = (("PreToolUse", "AskUserQuestion"), ("PermissionRequest", None),
 # kind "cancel": the waiting sends of `key` whose tag starts with `tag`. kind "send": after `delay` seconds, the summary
 # `what`, replacing the waiting sends of the same tag. kind "note": keeps the id of a question for a later event that
 # does not carry the text; `item` "" forgets it. kind "release": lets the held sends of `key` be sent (TC-D57).
+# kind "clear_skip": clears a pending one-turn end-of-turn suppression for the project root (TC-D58).
 Action = namedtuple("Action", "kind key tag delay what item", defaults=("", 0, "", ""))
 
 
@@ -120,7 +121,7 @@ def _claude(event, data, id_re):
     if event == "SubagentStop":
         return [Action("cancel", key, _digest(agent))] if agent else []
     if event == "UserPromptSubmit":
-        return [Action("cancel", key), Action("note", key)]
+        return [Action("cancel", key), Action("note", key), Action("clear_skip", key)]
     if event == "Stop" and not agent:
         # The main agent's own sends only: a subagent in the background may still be waiting for the user.
         return [Action("cancel", key, _digest(None)),
@@ -171,7 +172,7 @@ def _opencode(event, payload, id_re):
     if event == "permission.replied" and data.get("requestID"):
         return [Action("cancel", key, _digest(data["requestID"]))]
     if event == "session.execution.started":
-        return [Action("cancel", key)]
+        return [Action("cancel", key), Action("clear_skip", key)]
     if event.startswith("session.execution."):
         actions = [Action("cancel", key)]
         # An interrupt by the user, a shutdown or a newer prompt leaves nobody to tell.
@@ -228,6 +229,8 @@ def handle(agent, event, root, payload, start=_start):
             notify_mod.cancel(root, key, action.tag)
         elif action.kind == "release":
             notify_mod.release(root, key)
+        elif action.kind == "clear_skip":
+            notify_mod.clear_skip_end(root)
         elif action.kind == "note":
             path = _note_path(root, key)
             if on and action.item:
@@ -236,7 +239,12 @@ def handle(agent, event, root, payload, start=_start):
             else:
                 with contextlib.suppress(FileNotFoundError):
                     os.remove(path)
-        elif on:
+        elif action.kind == "send":
+            # End-of-turn suppression is checked and consumed even without a URL so a skip never leaks to a later turn (TC-D58).
+            if action.what == "end" and notify_mod.end_suppressed(root):
+                continue
+            if not on:
+                continue
             item = action.item
             if item is None:
                 try:

@@ -68,8 +68,8 @@ The child starts without this conversation, so its task has to say:
 
 - the item id and the target id;
 - to work only in its own worktree, on its own branch;
-- to run `dq-design worktree-setup` in that worktree before anything else, which copies the local settings and the
-  listed git-ignored files from the main checkout;
+- to run `dq-design worktree-setup --child` in that worktree before anything else, which copies the local settings and
+  the listed git-ignored files from the main checkout and mutes end-of-turn hook notifications in that worktree;
 - to read `dq-design skill` first, then mark the item `in progress` and implement it with its code, tests, docs and
   status updates;
 - to run the project's tests and `dq-design build --strict` before returning;

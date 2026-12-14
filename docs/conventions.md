@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, TC-I43, TC-I44, TC-I45 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, TC-I43, TC-I44, TC-I45, TC-I47 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -606,6 +606,7 @@ urls = ["discord://webhook_id/webhook_token"]
 dq-design notify "summary" [--id P-C51]        send now
 dq-design notify "summary" --delay 60 --key K  send in 60 s unless cancelled
 dq-design notify --cancel K                    cancel
+dq-design notify --skip-end                    skip the next end-of-turn hook notification
 ```
 
 `notify` needs Apprise, which the extra `notify` installs: install the package as `dq-design[notify]` (from a checkout
@@ -623,6 +624,10 @@ of dq-design, `pip install -e ".[notify]"`). Nothing else imports it (`TR-D20`).
 - `notify --cancel KEY` stops every send that is waiting under that key, and exits 0 also when there is none. A second
   delayed send under a key does not replace the first; to replace it, cancel first. A key belongs to one project root,
   so two projects, or two worktrees, do not cancel each other's sends: give `--cancel` from the same root.
+- `notify --skip-end` suppresses the next end-of-turn agent hook notification for the project root (`TC-D58`), for when
+  an agent ends its turn to wait for other agents rather than for you. It needs no settings or configured URLs, exits 0,
+  and clears automatically once consumed by an end-of-turn event or on the next turn start (`UserPromptSubmit` in Claude
+  Code, `session.execution.started` in OpenCode). Question and permission-prompt hooks are unaffected.
 - A waiting send is an empty file in the folder `dq-design-notify` of the temporary directory; nothing is written in the
   project.
 
@@ -702,7 +707,7 @@ parallel where the items do not depend on each other. Ask your agent to implemen
 - The target may also be one or several implementation items, or the ready items when you name none.
 - It needs your permission to commit: each child commits on its own branch and the parent merges it. Without the
   permission the run does not start.
-- Each child first runs `dq-design worktree-setup` in its worktree (see "Setting up a new worktree").
+- Each child first runs `dq-design worktree-setup --child` in its worktree (see "Setting up a new worktree").
 - A child's questions are relayed to you.
 - When two children give a new record the same number, the parent renumbers one and tells you at the end.
 - After the merges, you review the result before any worktree or branch is removed.
@@ -728,6 +733,8 @@ copy = [".env", "certs/*.pem"]
   committed by accident. An entry that matches no file is reported. None of these fails the command.
 - The local file is copied as it is. A relative `[projects]` `path` in it is relative to the project root, so the
   command warns when it finds a folder from the main checkout but not from the worktree.
+- `--child` additionally mutes end-of-turn agent hook notifications in that worktree for its lifetime (`TC-D58`), while
+  leaving question and permission-prompt hooks active.
 - It exits 2 when it cannot run: in the main checkout itself, on settings it cannot use, or on a failed copy.
 
 ## Working rules for an implementer (human or agent)

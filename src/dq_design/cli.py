@@ -323,10 +323,10 @@ def run_skill(args):
 
 
 def run_worktree_setup(args):
-    """Copy the git-ignored files a new worktree needs from the main checkout (TC-D50)."""
+    """Copy the git-ignored files a new worktree needs from the main checkout (TC-D50, TC-D58)."""
     root = os.path.abspath(args.root if args.root else git.default_root())
     try:
-        worktree_mod.setup(root, args.main, args.config)
+        worktree_mod.setup(root, args.main, args.config, child=args.child)
     except (worktree_mod.SetupError, config.ConfigError, OSError) as e:
         print("error: %s" % e, file=sys.stderr)
         return 2
@@ -334,17 +334,23 @@ def run_worktree_setup(args):
 
 
 def run_notify(args):
-    """Send a message to the [notify] URLs, now (TC-D52) or after a delay, or cancel a delayed one (TC-D53).
+    """Send a message to the [notify] URLs, now (TC-D52) or after a delay, cancel a delayed one (TC-D53), or skip the
+    next end-of-turn hook notification (TC-D58).
 
-    Exit 0 when the message was sent, was cancelled or there is nowhere to send it, 1 when it could not be sent, 2 on a
-    wrong command line or a bad settings file."""
-    if args.cancel is not None:
+    Exit 0 when the message was sent, was cancelled, was skipped or there is nowhere to send it, 1 when it could not be
+    sent, 2 on a wrong command line or a bad settings file."""
+    if args.skip_end:
+        if any(v is not None for v in (args.summary, args.item_id, args.delay, args.key, args.cancel)):
+            problem = "--skip-end takes no message, --id, --delay, --key or --cancel"
+        else:
+            problem = None
+    elif args.cancel is not None:
         if any(v is not None for v in (args.summary, args.item_id, args.delay, args.key)):
             problem = "--cancel KEY takes no message, --id, --delay or --key"
         else:
             problem = None if args.cancel else "--cancel needs a key that is not empty"
     elif args.summary is None or not args.summary.strip():
-        problem = "give the summary of what is needed, or --cancel KEY"
+        problem = "give the summary of what is needed, --cancel KEY or --skip-end"
     elif (args.delay is None) != (args.key is None):
         problem = "--delay and --key go together"
     else:
@@ -354,6 +360,10 @@ def run_notify(args):
         return 2
     root = os.path.abspath(args.root if args.root else git.default_root())
     try:
+        if args.skip_end:  # TC-D58 (1): needs no settings or configured URLs
+            notify_mod.skip_end(root)
+            print("next end-of-turn hook notification will be skipped")
+            return 0
         if args.cancel is not None:  # needs no settings, so that a broken file does not leave a send waiting
             count = notify_mod.cancel(root, args.cancel)
             print("cancelled %d delayed send(s) of %s" % (count, args.cancel) if count
@@ -516,6 +526,8 @@ def build_parser():
         if command == "worktree-setup":
             p.add_argument("main", nargs="?", metavar="MAIN",
                            help="the project root in the main checkout (default: from git's list of worktrees)")
+            p.add_argument("--child", action="store_true",
+                           help="mute end-of-turn agent hook notifications in this worktree for its lifetime")
         if command == "notify":
             add_notify_options(p)
         if command == "skill":
@@ -610,6 +622,8 @@ def add_notify_options(p):
                    help="wait this long in this process, then send, unless --cancel comes first; needs --key")
     p.add_argument("--key", metavar="KEY", help="the name under which a delayed send can be cancelled")
     p.add_argument("--cancel", metavar="KEY", help="cancel the delayed sends of this project that wait under KEY")
+    p.add_argument("--skip-end", action="store_true",
+                   help="suppress the next end-of-turn agent hook notification for this project")
 
 
 def add_init_options(p):

@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-14)
+*Status:* done  (as of 2026-12-14)
 
 ## Reading list
 
@@ -687,7 +687,7 @@ Summary: TC-I46 Status: done Blocked By: Desc: worktree-setup runs when --config
 
 ### TC-I47 Suppress end-of-turn hooks while waiting for other agents
 
-Summary: TC-I47 Status: todo Blocked By: Desc: Add `notify --skip-end`, `worktree-setup --child`, and workflow instructions so end-of-turn hooks stay quiet while waiting for other agents.
+Summary: TC-I47 Status: done Blocked By: Desc: Add `notify --skip-end`, `worktree-setup --child`, and workflow instructions so end-of-turn hooks stay quiet while waiting for other agents.
 
 - *Covers:* `TC-D58`
 - *Deliverables:*
@@ -700,7 +700,7 @@ Summary: TC-I47 Status: todo Blocked By: Desc: Add `notify --skip-end`, `worktre
   - the worktree implement workflow names `worktree-setup --child` and (under Orca) `notify --skip-end`
   - `docs/conventions.md` and `CHANGELOG.md` document the change and unit tests pass
 - *Depends on items:* `TC-I41`, `TC-I42`, `TC-I43`, `TC-I44`
-- *Evidence:*
+- *Evidence:* `src/dq_design/notify.py`, `src/dq_design/agent_hooks.py`, `src/dq_design/worktree.py`, `src/dq_design/cli.py`, `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/skill/worktrees-orca.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d58_*`)
 
 ## Coverage
 

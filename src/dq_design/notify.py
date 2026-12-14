@@ -188,3 +188,26 @@ def cancel(root, key, tag=""):
     folder = state_dir()
     start = prefix(root, key) + tag
     return sum(_remove(os.path.join(folder, name)) for name in os.listdir(folder) if name.startswith(start))
+
+
+def _suppress_path(root, permanent=False):
+    return os.path.join(state_dir(), ("mute-end-" if permanent else "skip-end-") + prefix(root, "end"))
+
+
+def skip_end(root, permanent=False):
+    """Suppresses end-of-turn hook notifications for `root`: once, or permanently when `permanent` is True (TC-D58)."""
+    with open(_suppress_path(root, permanent=permanent), "wb"):
+        pass
+
+
+def clear_skip_end(root):
+    """Clears a pending one-turn end-of-turn suppression for `root`; leaves a permanent mute intact (TC-D58)."""
+    _remove(_suppress_path(root, permanent=False))
+
+
+def end_suppressed(root, consume=True):
+    """True when end-of-turn hook notifications for `root` are suppressed; consumes a one-turn skip (TC-D58)."""
+    if os.path.exists(_suppress_path(root, permanent=True)):
+        return True
+    path = _suppress_path(root, permanent=False)
+    return _remove(path) if consume else os.path.exists(path)
