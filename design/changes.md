@@ -18,19 +18,13 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C55](changes/2026/P-C55-probe-the-agent-hooks.md) | Confirm the agent hooks against the running agents | TC | 2026-12-13 |  |  |
 | [P-C56](changes/2026/P-C56-hooks-notify-while-agents-wait-for-agents.md) | The hooks notify the user while an agent is only waiting for other agents | TC | 2026-12-13 |  |  |
 
-### accepted (1)
-
-| Change | Title | Scope | Created | Source | Spawned |
-|---|---|---|---|---|---|
-| [P-C51](changes/2026/P-C51-notify-the-user.md) | Notify the user when an agent is waiting for them | project | 2026-12-13 |  | `TC-R2`, `TR-D20`, `MC-D10`, `TC-D52`, `TC-D53`, `TC-D54`, `TC-D55`, `TC-D56`, `MC-I4`, `TC-I42`, `TC-I43`, `TC-I44` |
-
 ### deferred (1)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (45)
+### done (46)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -78,6 +72,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C48](changes/2026/P-C48-parallel-worktrees-pick-the-same-id.md) | Parallel worktrees can give two records the same number | TC | 2026-12-13 |  | `TC-D48`, `TC-I39` |
 | [P-C49](changes/2026/P-C49-revise-approved-decisions-after-a-supersession.md) | Revise an approved decision when what it cites is superseded | project | 2026-12-13 |  | `CX-D24`, `TC-D49`, `CX-I17`, `TC-I40` |
 | [P-C50](changes/2026/P-C50-working-rules-name-an-old-command.md) | The manual's working rules name the old way to regenerate and check | TC | 2026-12-13 |  | `TC-D24`, `TC-I37` |
+| [P-C51](changes/2026/P-C51-notify-the-user.md) | Notify the user when an agent is waiting for them | project | 2026-12-13 |  | `TC-R2`, `TR-D20`, `MC-D10`, `TC-D52`, `TC-D53`, `TC-D54`, `TC-D55`, `TC-D56`, `MC-I4`, `TC-I42`, `TC-I43`, `TC-I44` |
 | [P-C52](changes/2026/P-C52-copy-ignored-files-into-new-worktrees.md) | Copy listed git-ignored files into a new worktree | TC | 2026-12-13 |  | `MC-D9`, `TC-D50`, `TC-D51`, `TC-I41` |
 
 ### rejected (2)

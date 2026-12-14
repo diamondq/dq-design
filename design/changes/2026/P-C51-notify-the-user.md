@@ -1,10 +1,13 @@
 # P-C51 Notify the user when an agent is waiting for them
 
-Summary: P-C51 Status: accepted Scope: project Desc: A `dq-design notify` command sends a message to the developer's own Apprise targets, and agents use it when they need the user.
+Summary: P-C51 Status: done Scope: project Desc: A `dq-design notify` command sends a message to the developer's own Apprise targets, and agents use it when they need the user.
 
 - *Created:* 2026-12-13
 - *Spawned:* `TC-R2`, `TR-D20`, `MC-D10`, `TC-D52`, `TC-D53`, `TC-D54`, `TC-D55`, `TC-D56`, `MC-I4`, `TC-I42`,
   `TC-I43`, `TC-I44`
+- *Outcome:* `dq-design notify` sends to the `[notify] urls`, now or after a delay; `init --agent-hooks` writes hooks for
+  Claude Code, OpenCode and Antigravity; and the implement workflow notifies the user. The hooks have not been observed
+  in a running agent (`P-C55`).
 
 An agent that needs an answer waits until the user happens to look. Add a command, `dq-design notify`, that sends a
 message to the developer through [Apprise](https://github.com/caronc/apprise), and have the implement workflow

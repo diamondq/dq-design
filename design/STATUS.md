@@ -6,8 +6,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 7 | 1 | 45 | 1 | 2 | 19 | · | 3 | 42 | · | · | 183 | · | · | 13 | 128 | · | · | · | · | 100% |
-| &nbsp;&nbsp;Project-scoped |  | 1 | 1 | 20 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| **P: All of dq-design** |  | 7 | · | 46 | 1 | 2 | 19 | · | 3 | 42 | · | · | 183 | · | · | 13 | 128 | · | · | · | · | 100% |
+| &nbsp;&nbsp;Project-scoped |  | 1 | · | 21 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | 1 | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 38 | · | · | 1 | 17 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 28 | · | · | 1 | 13 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | 1 | · | · | · | · | · | · | · | · | · | · | 10 | · | · | · | 4 | · | · | · | · | 100% |
@@ -28,7 +28,6 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C42 Link another project's ids through its checkout](changes/2026/P-C42-link-another-projects-ids.md) | open | OV |  | Turn a cited `&lt;project&gt;-&lt;id&gt;` into a hyperlink to its definition in the local checkout that the project's `[projects]` path names. |
-| [P-C51 Notify the user when an agent is waiting for them](changes/2026/P-C51-notify-the-user.md) | accepted | project | `TC-R2`, `TR-D20`, `MC-D10`, `TC-D52`, `TC-D53`, `TC-D54`, `TC-D55`, `TC-D56`, `MC-I4`, `TC-I42`, `TC-I43`, `TC-I44` | A `dq-design notify` command sends a message to the developer's own Apprise targets, and agents use it when they need the user. |
 | [P-C53 Some errors in the local settings file name the shared file](changes/2026/P-C53-local-value-errors-name-the-shared-file.md) | open | MC |  | A bad value in dq-design.local.toml that is found after the merge is reported as an error of dq-design.toml. |
 | [P-C54 A settings file on another Windows drive may stop the checks](changes/2026/P-C54-config-on-another-drive.md) | open | CX |  | The cross checks take the path of a settings file relative to the project, which Windows refuses across drives. |
 | [P-C55 Confirm the agent hooks against the running agents](changes/2026/P-C55-probe-the-agent-hooks.md) | open | TC |  | The notification hooks were written from documentation and source; run each in its agent and correct what differs. |
