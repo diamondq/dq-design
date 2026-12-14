@@ -11,7 +11,7 @@ completed, naming the change. A new standalone decision that belongs to no chang
 entry may refer to the implementation items for details. If a release goes out before a change is completed, its entry
 covers what that release holds.
 
-## Unreleased
+## 0.3.8 (2026-12-14)
 
 - **Antigravity command-sandbox note for `notify` in `skill --implement`** (`P-C59`, `TC-D61`, `TC-I49`). When
   `dq-design skill --implement` (with or without `--worktrees`) detects Antigravity as the calling agent
