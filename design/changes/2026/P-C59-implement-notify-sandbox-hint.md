@@ -1,9 +1,9 @@
 # P-C59 Note command sandbox for `notify` in `skill --implement` under Antigravity
 
-Summary: P-C59 Status: open Scope: TC Desc: When `dq-design skill --implement` runs under the Antigravity agent, include guidance to retry `dq-design notify` outside the command sandbox if network access is blocked.
+Summary: P-C59 Status: accepted Scope: TC Desc: When `dq-design skill --implement` runs under the Antigravity agent, include guidance to retry `dq-design notify` outside the command sandbox if network access is blocked.
 
 - *Created:* 2026-12-14
-- *Spawned:*
+- *Spawned:* `TC-D61`, `TC-I49`
 - *Outcome:*
 
 In `src/dq_design/skill/implement.md`, the "Reaching the user" section currently says:
@@ -16,5 +16,5 @@ When `dq-design skill --implement` detects that the Antigravity agent is running
 
 ## Questions to settle when accepted
 
-- Should this conditional note apply only to `dq-design skill --implement`, or also to `dq-design skill --implement --worktrees` (which uses the same "Reaching the user" section)?
-- Should it be emitted dynamically by `dq-design skill` when `ANTIGRAVITY_AGENT` is detected, and what exact wording should it use?
+- *(settled by TC-D61)* Should this conditional note apply only to `dq-design skill --implement`, or also to `dq-design skill --implement --worktrees` (which uses the same "Reaching the user" section)?
+- *(settled by TC-D61)* Should it be emitted dynamically by `dq-design skill` when `ANTIGRAVITY_AGENT` is detected, and what exact wording should it use?

@@ -494,6 +494,14 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   key when the run is clean, and takes `--target <id>`, exactly as `check` does (`TC-D22`, `TC-D23`). (4) `check` is
   unchanged and writes nothing (`TC-D2`); it is the command for a pre-commit hook or CI. (5) The stale-finding messages,
   the skill guide, the README and the manuals name `build --strict`, and `check --strict` only as the read-only variant.
+- **TC-D61** *(approved 2026-12-14; extends TC-D21, TC-D39 and TC-D56; settles P-C59)* When `dq-design skill --implement`
+  (with or without `--worktrees`) detects that the Antigravity agent is calling (`calling_agent(environ) == "antigravity"`,
+  via `ANTIGRAVITY_AGENT`), the rendered `## Reaching the user` section notes that `dq-design notify` requires outbound
+  network access and should be retried outside the command sandbox if blocked, carrying on only if the send still fails:
+  "A summary is a few words on what is needed, never code or file contents. `notify` is safe to call when no URL is
+  configured. Under Antigravity, `dq-design notify` needs outbound network access; if the command sandbox blocks it,
+  retry outside the sandbox, and carry on only if the send still fails." For all other callers, the existing wording is
+  unchanged.
 
 ## Research
 

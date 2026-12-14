@@ -2,11 +2,11 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-14)
+*Status:* in progress  (as of 2026-12-14)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D2` to `TC-D11`, `TC-D13` to `TC-D23`, `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D51`, `MC-D8`, `MC-D9`, `MC-D10`, `TC-D52` to `TC-D60`, `TR-D20`.
+The decisions an implementer must read, in order, and nothing else: `TC-D2` to `TC-D11`, `TC-D13` to `TC-D23`, `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D51`, `MC-D8`, `MC-D9`, `MC-D10`, `TC-D52` to `TC-D61`, `TR-D20`.
 
 ## Seams
 
@@ -721,6 +721,22 @@ Summary: TC-I48 Status: done Blocked By: Desc: Default omitting the subcommand t
 - *Depends on items:* `TC-I2`, `TC-I6`, `TC-I20`
 - *Evidence:* `src/dq_design/cli.py`, `.githooks/pre-commit`, `README.md`, `CLAUDE.md`, `RELEASE-INSTRUCTIONS.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d59_*`, `test_tc_d60_*`)
 
+### TC-I49 Antigravity sandbox note for `notify` in `skill --implement`
+
+Summary: TC-I49 Status: todo Blocked By: Desc: Dynamically include the Antigravity command-sandbox note for `dq-design notify` in `skill --implement` (with and without `--worktrees`).
+
+- *Covers:* `TC-D61`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/__init__.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d61_*`)
+  - Manual: `none: emitted dynamically in skill --implement output`
+- *Done when:*
+  - `dq-design skill --implement` and `dq-design skill --implement --worktrees` emit the Antigravity sandbox note in `## Reaching the user` when `calling_agent(environ) == "antigravity"`
+  - non-Antigravity callers (and non-agent callers) receive the unchanged wording
+  - `CHANGELOG.md` notes the change and unit tests pass
+- *Depends on items:* `TC-I17`, `TC-I31`, `TC-I32`, `TC-I44`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -785,3 +801,4 @@ Summary: TC-I48 Status: done Blocked By: Desc: Default omitting the subcommand t
 | `TC-D58` | `TC-I47` | `tc_d58_*` |
 | `TC-D59` | `TC-I48` | `tc_d59_*` |
 | `TC-D60` | `TC-I20`, `TC-I37`, `TC-I48` | `tc_d60_*` |
+| `TC-D61` | `TC-I49` | `tc_d61_*` |

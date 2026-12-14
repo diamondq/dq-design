@@ -6,14 +6,19 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (4)
+### open (3)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C42](changes/2026/P-C42-link-another-projects-ids.md) | Link another project's ids through its checkout | OV | 2026-12-13 |  |  |
-| [P-C59](changes/2026/P-C59-implement-notify-sandbox-hint.md) | Note command sandbox for `notify` in `skill --implement` under Antigravity | TC | 2026-12-14 |  |  |
+
+### accepted (1)
+
+| Change | Title | Scope | Created | Source | Spawned |
+|---|---|---|---|---|---|
+| [P-C59](changes/2026/P-C59-implement-notify-sandbox-hint.md) | Note command sandbox for `notify` in `skill --implement` under Antigravity | TC | 2026-12-14 |  | `TC-D61`, `TC-I49` |
 
 ### deferred (1)
 
