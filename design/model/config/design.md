@@ -47,3 +47,9 @@ its docstring and in `dq-design --show-config`).
 - **MC-D9** *(approved 2026-12-13; settles P-C52 question 5)* A `[worktree]` table lists, in `copy`, the
   git-ignored files that a new worktree needs (`P-C52`). An entry is the path of a file or a glob pattern, relative
   to the project root and inside the repository. The list is empty by default (`MC-D2`).
+
+- **MC-D10** *(approved 2026-12-13)* A `[notify]` table lists, in `urls`, the Apprise URLs that `notify` sends to (`P-C51`,
+  `TC-D52`). The list is empty by default. It usually sits in `dq-design.local.toml` (`MC-D8`), since it belongs to
+  one developer, and whoever's URLs are configured is the developer notified; there is no registration step. The URLs
+  hold tokens: `--show-config` masks each as `<scheme>://****`, and a URL in the committed `dq-design.toml` is a
+  finding of the new kind `notify-url-committed`.

@@ -181,3 +181,4 @@ Summary: TR-I10 Status: done Blocked By: Desc: .pre-commit-hooks.yaml, the READM
 | `TR-D17` | `TR-I8` | none |
 | `TR-D18` | `TR-I9` | none |
 | `TR-D19` | `TR-I10` | none |
+| `TR-D20` | `TC-I42` | `tr_d20_*` |

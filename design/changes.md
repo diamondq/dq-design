@@ -6,14 +6,19 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (4)
+### open (3)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C42](changes/2026/P-C42-link-another-projects-ids.md) | Link another project's ids through its checkout | OV | 2026-12-13 |  |  |
-| [P-C51](changes/2026/P-C51-notify-the-user.md) | Notify the user when an agent is waiting for them | project | 2026-12-13 |  | `TC-R2` |
+
+### accepted (1)
+
+| Change | Title | Scope | Created | Source | Spawned |
+|---|---|---|---|---|---|
+| [P-C51](changes/2026/P-C51-notify-the-user.md) | Notify the user when an agent is waiting for them | project | 2026-12-13 |  | `TC-R2`, `TR-D20`, `MC-D10`, `TC-D52`, `TC-D53`, `TC-D54`, `TC-D55`, `TC-D56`, `MC-I4`, `TC-I42`, `TC-I43`, `TC-I44` |
 
 ### deferred (1)
 

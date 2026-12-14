@@ -70,6 +70,9 @@ The package, its licence, its releases, its CI, and how projects (healthly first
   hook definition `.pre-commit-hooks.yaml` is removed from the repository, with the README line that points to it and
   the test that reads it. Projects run the check from a plain git hook that `init --hooks` writes (`TC-D29`). The
   framework route can come back with a new decision, tried first with `pre-commit try-repo`, if it is ever wanted.
+- **TR-D20** *(approved 2026-12-13)* Extends `TR-D13` (`P-C51`): Apprise is an optional extra, `dq-design[notify]`,
+  imported only by `notify`. It was about 26 MB installed with its dependencies (Apprise 2.4.0, on Windows), so it is
+  not a runtime dependency.
 
 ## Questions
 

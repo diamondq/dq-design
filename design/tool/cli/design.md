@@ -436,6 +436,29 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `[projects]` `path` in it leads to a folder from the main checkout but not from the worktree, the command warns.
 - **TC-D51** *(approved 2026-12-13; extends TC-D39; see TC-D50)* The worktree variant of the implement workflow
   tells each child to run `dq-design worktree-setup` in its worktree before anything else.
+- **TC-D52** *(approved 2026-12-13; extends TC-D1; see TR-D20 and MC-D10)* `dq-design notify "summary" [--id ID]` sends a
+  message to every configured URL. The title is the project name and the body is `ID: summary`, or the summary alone
+  when no id is given. A message goes through a third-party service, so it carries the project name, any id and a short
+  summary of what is needed, never code or file contents. With no URLs configured the command says so and exits 0, so a
+  workflow can always call it. With URLs configured but Apprise not installed, or a send that fails, it reports an
+  error, and the agent carries on.
+- **TC-D53** *(approved 2026-12-13; extends TC-D52)* `notify "summary" --delay SECONDS --key KEY` sends after that time,
+  unless `notify --cancel KEY` comes first.
+- **TC-D54** *(approved 2026-12-13; extends TC-D53; see TC-R2)* Hooks of Claude Code, OpenCode and Antigravity start and
+  cancel the delayed send: for a question, a permission prompt and the end of a turn, so that the user is notified
+  after 60 seconds without an answer, and an answer or a new prompt cancels it. Where the agent has already waited 60
+  seconds when the hook runs (Claude Code's end of turn) the message is sent at once. Antigravity has no event for a
+  permission prompt, so it is not covered. A hook's message names the id found in the question's text, when there is
+  one, and a fixed summary of what is needed; the agent records no current item for a hook to read. A hook does nothing
+  when no URL is configured or dq-design is not installed, and never changes what the agent is permitted to do.
+- **TC-D55** *(approved 2026-12-13; extends TC-D29, TC-D32 and TC-D54)* `init` installs the hooks, as it does the pre-commit
+  hook: a new question, answered with `--agent-hooks` or `--no-agent-hooks`, so a project already set up is asked it
+  on its next `init`. Yes writes committed project files for the agents named in `--install-for`. What a file already
+  holds is kept. There is no other command that installs them.
+- **TC-D56** *(approved 2026-12-13; extends TC-D37 and TC-D54)* The implement workflow has every question to the user name
+  its id. An agent with no hook starts the delayed send (60 seconds) itself before it asks, and cancels it on the
+  answer. A notification is also sent, with no delay, when an implement run finishes or stops, for example when a
+  commit fails because the user is not there to give a passphrase.
 
 ## Research
 

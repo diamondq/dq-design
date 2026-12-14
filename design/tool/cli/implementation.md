@@ -2,11 +2,11 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-13)
+*Status:* in progress  (as of 2026-12-13)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D11`, `TC-D13` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D51`, `MC-D8`, `MC-D9`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D11`, `TC-D13` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D51`, `MC-D8`, `MC-D9`, `MC-D10`, `TC-D52` to `TC-D56`, `TR-D20`.
 
 ## Seams
 
@@ -606,6 +606,51 @@ Summary: TC-I41 Status: done Blocked By: Desc: worktree-setup copies the local s
 - *Depends on items:* `MC-I3`, `TC-I32`
 - *Evidence:* `src/dq_design/worktree.py`, `src/dq_design/cli.py`, `src/dq_design/config.py`, `src/dq_design/skill/implement-worktrees.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`WorktreeSetupTests`, `test_tc_d51_*`)
 
+### TC-I42 The notify command
+
+Summary: TC-I42 Status: blocked Blocked By: MC-I4 Desc: dq-design notify sends a message through Apprise, now or after a delay that can be cancelled.
+
+- *Covers:* `TR-D20`, `TC-D52`, `TC-D53`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py`, `src/dq_design/notify.py`, `pyproject.toml`
+  - Unit tests: `tests/test_checks.py` (`tr_d20_*`, `tc_d52_*`, `tc_d53_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - `notify` behaves as `TC-D52` and `TC-D53` say, with Apprise imported only when sending, and the extra `notify` is in `pyproject.toml`
+  - `README.md` or the manual says how to install the extra, `CHANGELOG.md` notes it, and unit tests pass without Apprise installed
+- *Depends on items:* `MC-I4`
+- *Evidence:* none yet
+
+### TC-I43 Agent hooks written by init
+
+Summary: TC-I43 Status: blocked Blocked By: TC-I42 Desc: init asks whether to write notification hooks for Claude Code, OpenCode and Antigravity, which start and cancel the delayed send.
+
+- *Covers:* `TC-D54`, `TC-D55`
+- *Deliverables:*
+  - Code: `src/dq_design/agent_hooks.py`, `src/dq_design/initq.py`, `src/dq_design/cli.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d54_*`, `tc_d55_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - `init --agent-hooks` writes the files for the agents of `--install-for`, keeps what they hold, and a second run changes nothing
+  - each hook event of `TC-D54` starts or cancels the delayed send, tested with the agent's own input
+  - `CHANGELOG.md` notes it and unit tests pass
+- *Depends on items:* `TC-I42`
+- *Evidence:* none yet
+
+### TC-I44 The workflow notifies the user
+
+Summary: TC-I44 Status: blocked Blocked By: TC-I42 Desc: The implement workflow names ids in questions, covers agents with no hook, and notifies when a run ends.
+
+- *Covers:* `TC-D56`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d56_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - both variants of the served workflow say what `TC-D56` says; `CHANGELOG.md` notes it; and unit tests pass
+- *Depends on items:* `TC-I42`
+- *Evidence:* none yet
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -661,3 +706,8 @@ Summary: TC-I41 Status: done Blocked By: Desc: worktree-setup copies the local s
 | `TC-D49` | `TC-I40` | `tc_d49_*` |
 | `TC-D50` | `TC-I41` | `tc_d50_*` |
 | `TC-D51` | `TC-I41` | `tc_d51_*` |
+| `TC-D52` | `TC-I42` | `tc_d52_*` |
+| `TC-D53` | `TC-I42` | `tc_d53_*` |
+| `TC-D54` | `TC-I43` | `tc_d54_*` |
+| `TC-D55` | `TC-I43` | `tc_d55_*` |
+| `TC-D56` | `TC-I44` | `tc_d56_*` |

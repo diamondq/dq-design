@@ -2,11 +2,11 @@
 
 *Subsystem `MC` (configuration). Design: `design.md`. Implementation item IDs are `MC-I<n>`.*
 
-*Status:* done  (as of 2026-12-10)
+*Status:* in progress  (as of 2026-12-13)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `MC-D1` to `MC-D8`.
+The decisions an implementer must read, in order, and nothing else: `MC-D1` to `MC-D8`, `MC-D10`.
 
 ## Seams
 
@@ -61,6 +61,22 @@ Summary: MC-I3 Status: done Blocked By: Desc: dq-design.toml may list other proj
 - *Depends on items:* `MC-I1`
 - *Evidence:* `src/dq_design/config.py` (`[projects]`, `load_text`, `load`, `dump`), `src/dq_design/checks/cross.py` (`local-config-tracked`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`ProjectsConfigTests`, `test_mc_d7_*`, `test_mc_d8_*`) passes
 
+### MC-I4 The [notify] settings
+
+Summary: MC-I4 Status: todo Blocked By: Desc: dq-design.toml accepts [notify] urls, --show-config masks them, and a URL in the committed file is a finding.
+
+- *Covers:* `MC-D10`
+- *Deliverables:*
+  - Code: `src/dq_design/config.py`, `src/dq_design/checks/cross.py`
+  - Unit tests: `tests/test_checks.py` (`mc_d10_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - `[notify] urls` is read and validated, from either settings file, and `--show-config` masks every URL
+  - `notify-url-committed` is in `config.py`, is reported for a URL in `dq-design.toml`, not for one in the local file, and its message and baseline subject hold no URL
+  - `docs/conventions.md` (and its copy under `src/dq_design/skill/references/`) and `CHANGELOG.md` describe both, and this repository checks clean
+- *Depends on items:* `MC-I3`
+- *Evidence:* none yet
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -74,3 +90,4 @@ Summary: MC-I3 Status: done Blocked By: Desc: dq-design.toml may list other proj
 | `MC-D7` | `MC-I3` | `mc_d7_*` |
 | `MC-D8` | `MC-I3` | `mc_d8_*` |
 | `MC-D9` | `TC-I41` | `mc_d9_*` |
+| `MC-D10` | `MC-I4` | `mc_d10_*` |
