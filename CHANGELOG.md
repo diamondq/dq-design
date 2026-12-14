@@ -13,6 +13,10 @@ covers what that release holds.
 
 ## Unreleased
 
+- **Notifying the user** (`P-C51`, in progress). A new `[notify] urls` setting lists the Apprise URLs that
+  notifications go to, usually in `dq-design.local.toml`; `--show-config` masks them (`MC-D10`, `MC-I4`). New finding
+  kind `notify-url-committed`: a URL in the committed `dq-design.toml`. Its subjects are the file names
+  `dq-design.toml` and `dq-design.local.toml`, never the URL.
 - **A new worktree gets the ignored files it needs** (`P-C52`). `dq-design worktree-setup`, run in a new git
   worktree, copies `dq-design.local.toml` and the files listed in the new `[worktree] copy` setting from the main
   checkout (`TC-D50`, `MC-D9`). `skill --implement --worktrees` tells each child to run it first (`TC-D51`). No

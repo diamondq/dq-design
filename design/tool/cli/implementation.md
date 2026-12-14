@@ -608,7 +608,7 @@ Summary: TC-I41 Status: done Blocked By: Desc: worktree-setup copies the local s
 
 ### TC-I42 The notify command
 
-Summary: TC-I42 Status: blocked Blocked By: MC-I4 Desc: dq-design notify sends a message through Apprise, now or after a delay that can be cancelled.
+Summary: TC-I42 Status: todo Blocked By: Desc: dq-design notify sends a message through Apprise, now or after a delay that can be cancelled.
 
 - *Covers:* `TR-D20`, `TC-D52`, `TC-D53`
 - *Deliverables:*

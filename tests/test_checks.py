@@ -318,6 +318,7 @@ CASES = {
                              (IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2`, `acme-PX-D88`")],
     "local-config-tracked": [("dq-design.toml", None, "schema = 1\n"), ("dq-design.local.toml", None, "schema = 1\n"),
                              ("$git", "add", "dq-design.local.toml")],
+    "notify-url-committed": [("dq-design.toml", None, 'schema = 1\n[notify]\nurls = ["json://token@localhost"]\n')],
     "layer-direction": [(KX_DES, "*Depends on:* nothing.", "*Depends on:* `PX`.")],
     "done-open-question": [(DES, "The service starts and says so.", "The service starts and says so, once PX-Q2 is answered.")],
     "source-unknown-ref": [("core/src/start.rs", "// PX-D1", "// PX-D1 and PX-D99")],
@@ -1909,7 +1910,7 @@ class ConfigTests(unittest.TestCase):
         r = sh(self.variant, PY, "-m", "dq_design", "--root", self.variant, "--show-config", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         shown, written = tomllib.loads(r.stdout), tomllib.loads(VARIANT_TOML)
-        for table in ("checks", "source", "evidence", "worktree"):  # the file does not set these
+        for table in ("checks", "source", "evidence", "worktree", "notify"):  # the file does not set these
             self.assertEqual(shown.pop(table), config.default_config().data[table])
         # The goal settings are not in the file either; its changes use G, so goals get O (MI-D21).
         self.assertEqual(shown.pop("goals"), config.default_config().data["goals"])
@@ -2343,6 +2344,121 @@ class ProjectsConfigTests(unittest.TestCase):
                           "[checks]\ndisable_kinds = [\"local-config-tracked\"]\n"),
                           ("$git", "add", "dq-design.local.toml")])
         self.assertNotIn("local-config-tracked", run(root, "--strict")[1])
+
+
+class NotifyConfigTests(unittest.TestCase):
+    """MC-D10 (the [notify] table)."""
+
+    ONE = 'schema = 1\n\n[notify]\nurls = ["discord://123/s3cret"]\n'
+    TWO = 'schema = 1\n\n[notify]\nurls = ["mailtos://user:hunter2@example.com", "json://localhost/s3cret"]\n'
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-notify-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def copy(self, shared, local=None):
+        type(self).n += 1
+        top = os.path.join(self.tmp, "case%d" % self.n)
+        shutil.copytree(os.path.join(self.tmp, "base"), top)
+        root = os.path.join(top, "repo")
+        write(os.path.join(root, "dq-design.toml"), shared)
+        if local is not None:
+            write(os.path.join(root, "dq-design.local.toml"), local)
+        return root
+
+    def found(self, root, *args):
+        rc, kinds, messages, _, err = run(root, "--strict", *args)
+        return rc, [m for m in messages if m.startswith("notify-url-committed")], err
+
+    def shown(self, root):
+        r = sh(root, PY, "-m", "dq_design", "--root", root, "--show-config", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout
+
+    def test_mc_d10_the_list_is_empty_by_default(self):
+        self.assertEqual(config.default_config().notify_urls, [])
+        self.assertEqual(config.load_text("schema = 1\n[notify]\n", "t").notify_urls, [])
+
+    def test_mc_d10_the_urls_are_read_from_either_file(self):
+        self.assertEqual(config.load(self.copy(self.ONE)).notify_urls, ["discord://123/s3cret"])
+        self.assertEqual(config.load(self.copy("schema = 1\n", self.ONE)).notify_urls, ["discord://123/s3cret"])
+        self.assertEqual(len(config.load(self.copy(self.ONE, self.TWO)).notify_urls), 2)  # a list is replaced whole
+
+    def test_mc_d10_a_bad_value_stops_the_run_and_is_not_repeated(self):
+        for body, expected in [('urls = "json://s3cret"', "must be a list of strings"),
+                               ("urls = [3]", "must be a list of strings"),
+                               ('urls = ["s3cret"]', "entry 1 must be a URL"),
+                               ('urls = ["json://a", ""]', "entry 2 must be a URL"),
+                               ('urls = [" json://s3cret"]', "entry 1 must be a URL"),
+                               ('urls = ["json://s3cret "]', "entry 1 must be a URL"),
+                               ('urls = ["://s3cret"]', "entry 1 must be a URL"),
+                               ('urls = ["json://"]', "entry 1 must be a URL"),
+                               ('url = ["json://s3cret"]', "unknown key url in [notify]")]:
+            bad = "schema = 1\n[notify]\n%s\n" % body
+            for shared, local, name in ((bad, None, "dq-design.toml"), ("schema = 1\n", bad, "dq-design.local.toml")):
+                rc, _, err = self.found(self.copy(shared, local))
+                self.assertEqual(rc, 2, "%s: %s" % (body, err))
+                self.assertIn(expected, err, body)
+                self.assertIn(name, err, body)
+                self.assertNotIn("s3cret", err, body)
+
+    def test_mc_d10_show_config_masks_every_url(self):
+        out = self.shown(self.copy(self.TWO))
+        self.assertIn('urls = ["mailtos://****", "json://****"]\n', out)
+        for secret in ("s3cret", "hunter2", "example.com", "localhost"):
+            self.assertNotIn(secret, out)
+        out = self.shown(self.copy(self.ONE, self.TWO))
+        self.assertIn('urls = ["mailtos://****", "json://****"]  # from dq-design.local.toml', out)
+        self.assertNotIn("s3cret", out)
+        self.assertEqual(tomllib.loads(out)["notify"]["urls"], ["mailtos://****", "json://****"])
+
+    def test_mc_d10_each_url_of_the_shared_file_is_a_finding_without_the_url(self):
+        root = self.copy(self.TWO)
+        rc, messages, err = self.found(root)
+        self.assertEqual(rc, 1, err)
+        self.assertEqual(len(messages), 2, err)
+        for secret in ("s3cret", "hunter2", "example.com", "localhost", "://"):
+            self.assertNotIn(secret, err)
+        for message in messages:
+            self.assertEqual(subjects(message.split(": ", 1)[1], "notify-url-committed"),
+                             ["dq-design.local.toml", "dq-design.toml"])
+
+    def test_mc_d10_a_url_of_the_local_file_is_not_a_finding(self):
+        for shared in ("schema = 1\n", "schema = 1\n[notify]\nurls = []\n"):
+            rc, messages, err = self.found(self.copy(shared, self.TWO))
+            self.assertEqual((rc, messages), (0, []), err)
+
+    def test_mc_d10_a_url_of_the_shared_file_is_a_finding_though_the_local_list_replaces_it(self):
+        rc, messages, err = self.found(self.copy(self.ONE, "schema = 1\n[notify]\nurls = []\n"))
+        self.assertEqual((rc, len(messages)), (1, 1), err)
+
+    def test_mc_d10_the_baseline_holds_no_url_and_counts_each_one(self):
+        root = self.copy(self.ONE)
+        sh(root, PY, "-m", "dq_design", "baseline", "update", "--root", root, "--allow-new", env=PKG_ENV)
+        with open(os.path.join(root, "design", "design-baseline.txt"), encoding="utf-8") as fh:
+            baseline = fh.read()
+        self.assertIn("notify-url-committed dq-design.local.toml dq-design.toml\n", baseline)
+        self.assertNotIn("s3cret", baseline)
+        self.assertNotIn("discord", baseline)
+        self.assertEqual(self.found(root)[0], 0)
+        write(os.path.join(root, "dq-design.toml"), self.TWO)  # a second URL is new
+        self.assertEqual(self.found(root)[0], 1)
+
+    def test_mc_d10_a_file_named_by_config_is_checked_and_the_kind_can_be_turned_off(self):
+        root = self.copy("schema = 1\n")
+        write(os.path.join(root, "conf", "shared.toml"), self.ONE)
+        rc, messages, err = self.found(root, "--config", os.path.join(root, "conf", "shared.toml"))
+        self.assertEqual(len(messages), 1, err)
+        self.assertIn("conf/shared.toml", messages[0])
+        root = self.copy(self.ONE + '[checks]\ndisable_kinds = ["notify-url-committed"]\n')
+        self.assertEqual(self.found(root)[:2], (0, []))
 
 
 class WorktreeSetupTests(unittest.TestCase):

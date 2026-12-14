@@ -55,6 +55,8 @@ relative to the project root and use `/`; `docs`-relative ones are named as such
                docs folder, wherever [project] docs puts it)
   [worktree]   copy (the git-ignored files that `worktree-setup` copies from the main checkout into a new worktree:
                paths or glob patterns relative to the project root, with / as the separator; empty by default, MC-D9)
+  [notify]     urls (the Apprise URLs that notifications go to, each as <scheme>://..., MC-D10; they hold tokens, so
+               they belong in dq-design.local.toml: --show-config masks them, and one in dq-design.toml is a finding)
   [projects.N] other projects whose ids this one may cite as N-<id> (MC-D7): N is a lower-case name; path (the folder of a
                local checkout, relative to the project root or absolute) and url, both optional strings
   [checks]     approval_guard, manual, source, known_gaps, layout, changes, goals, research, readme, projects (each a group of finding kinds, on
@@ -135,7 +137,7 @@ OTHER_KINDS = [
     "header-status",
     "dangling-ref", "cites-superseded", "cites-closed", "reading-unknown", "reading-superseded", "reading-missing",
     "settled-superseded", "settled-unapproved", "settled-wrong-kind", "settled-no-settler", "open-proposed-stale",
-    "done-open-question", "layer-direction", "local-config-tracked", "project-id-misplaced",
+    "done-open-question", "layer-direction", "local-config-tracked", "notify-url-committed", "project-id-misplaced",
 ]
 ALL_KINDS = sorted(set(OTHER_KINDS).union(*CHECK_GROUPS.values()))
 
@@ -147,6 +149,7 @@ CHANGES_INDEX = "changes.md"
 GOALS_INDEX = "goals.md"
 
 PROJECT_KEYS = ("path", "url")  # the keys of a [projects.<name>] table (MC-D7)
+NOTIFY_URL = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*://\S(?:.*\S)?")  # an entry of [notify] urls (MC-D10)
 
 DEFAULTS = {
     "project": {"name": "", "docs": "design", "readme": "README.md", "stale_days": 14},
@@ -170,6 +173,8 @@ DEFAULTS = {
     "init": {},
     # The git-ignored files that `worktree-setup` copies into a new worktree (MC-D9).
     "worktree": {"copy": []},
+    # The Apprise URLs that notifications go to (MC-D10).
+    "notify": {"urls": []},
     # Other projects whose ids may be cited as <name>-<id> (MC-D7): name -> {"path": ..., "url": ...}, both optional.
     "projects": {},
     "status": STATUS_DEFAULTS,
@@ -350,6 +355,7 @@ def _merge(user, where):
     data["checks"]["disable_kinds"] = []
     data["checks"]["unknown_prefix_skip"] = []
     data["worktree"]["copy"] = []
+    data["notify"]["urls"] = []
     for key in ("roots", "skip_dirs", "languages", "python_tests"):
         data["source"][key] = list(DEFAULTS["source"][key])
     for key in ("extensions", "ignore_dirs"):
@@ -396,6 +402,11 @@ def _merge(user, where):
                 raise ConfigError("%s: unknown key %s in [%s]" % (where, key, table))
             _check_type("%s: [%s] %s" % (where, table, key), value, DEFAULTS[table][key])
             data[table][key] = list(value) if isinstance(value, list) else value
+    # MC-D10. Checked here rather than in _validate so that the message names the file that holds the URL; it must not
+    # repeat the value, which holds a token.
+    for i, url in enumerate(data["notify"]["urls"], 1):
+        if not NOTIFY_URL.fullmatch(url):
+            raise ConfigError("%s: [notify] urls entry %d must be a URL of the form <scheme>://..." % (where, i))
     # A project that already uses the default goal letter for its changes keeps working: goals get O (for outcome).
     if "goal" not in user.get("ids", {}) and data["ids"]["change"] == DEFAULTS["ids"]["goal"]:
         data["ids"]["goal"] = "O"
@@ -408,8 +419,10 @@ def _merge(user, where):
 class Config:
     """The validated settings. `data` is the merged nested dict (what --show-config prints)."""
 
-    def __init__(self, data, local_file=None, local_keys=()):
+    def __init__(self, data, local_file=None, local_keys=(), shared_file=None, shared_notify_urls=0):
         self.data = data
+        self.shared_file = shared_file  # the dq-design.toml that was read from disk, None for text without a file
+        self.shared_notify_urls = shared_notify_urls  # how many [notify] urls that file holds (MC-D10)
         self.local_file = local_file  # MC-D8: where dq-design.local.toml is (or would be), None for text without a file
         self.local_keys = frozenset(local_keys)  # the paths of the values that it set, as tuples of keys
 
@@ -448,6 +461,8 @@ class Config:
     projects = property(lambda self: {n: dict(e) for n, e in self.data["projects"].items()})
     # [worktree]
     worktree_copy = property(lambda self: list(self.data["worktree"]["copy"]))
+    # [notify]
+    notify_urls = property(lambda self: list(self.data["notify"]["urls"]))
     # [init]
     init_answers = property(lambda self: dict(self.data["init"]))
     # [source]
@@ -523,6 +538,10 @@ def load_text(text, where, local_text=None, local_where=None, local_file=None):
     user = _parse(text, where)
     if user.get("schema") != SCHEMA or isinstance(user.get("schema"), bool):
         raise ConfigError("%s: it must start with schema = %d" % (where, SCHEMA))
+    # MC-D10: counted before the local file is laid over, because a list there replaces the whole list
+    notify = user.get("notify")
+    urls = notify.get("urls") if isinstance(notify, dict) else None
+    shared_notify_urls = len(urls) if isinstance(urls, list) else 0
     local_keys = ()
     if local_text is not None:
         local = _parse(local_text, local_where)
@@ -536,7 +555,7 @@ def load_text(text, where, local_text=None, local_where=None, local_file=None):
         _validate(data)
     except ConfigError as e:
         raise ConfigError("%s: %s" % (where, e))
-    return Config(data, local_file, local_keys)
+    return Config(data, local_file, local_keys, where if local_file else None, shared_notify_urls)
 
 
 def _read(path):
@@ -601,6 +620,8 @@ def dump(cfg):
             continue
 
         def line(path, k, v):  # MC-D8 (6): a value that came from the local file says so
+            if path == ("notify", "urls"):  # MC-D10: the URLs hold tokens
+                v = ["%s://****" % url.partition("://")[0] for url in v]
             mark = "  # from %s" % LOCAL_NAME if path in cfg.local_keys else ""
             return "%s = %s%s" % (_key(k), _value(v), mark)
 

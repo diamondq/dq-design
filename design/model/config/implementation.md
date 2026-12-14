@@ -2,7 +2,7 @@
 
 *Subsystem `MC` (configuration). Design: `design.md`. Implementation item IDs are `MC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-13)
+*Status:* done  (as of 2026-12-13)
 
 ## Reading list
 
@@ -63,7 +63,7 @@ Summary: MC-I3 Status: done Blocked By: Desc: dq-design.toml may list other proj
 
 ### MC-I4 The [notify] settings
 
-Summary: MC-I4 Status: todo Blocked By: Desc: dq-design.toml accepts [notify] urls, --show-config masks them, and a URL in the committed file is a finding.
+Summary: MC-I4 Status: done Blocked By: Desc: dq-design.toml accepts [notify] urls, --show-config masks them, and a URL in the committed file is a finding.
 
 - *Covers:* `MC-D10`
 - *Deliverables:*
@@ -75,7 +75,7 @@ Summary: MC-I4 Status: todo Blocked By: Desc: dq-design.toml accepts [notify] ur
   - `notify-url-committed` is in `config.py`, is reported for a URL in `dq-design.toml`, not for one in the local file, and its message and baseline subject hold no URL
   - `docs/conventions.md` (and its copy under `src/dq_design/skill/references/`) and `CHANGELOG.md` describe both, and this repository checks clean
 - *Depends on items:* `MC-I3`
-- *Evidence:* none yet
+- *Evidence:* `src/dq_design/config.py` (`[notify]`, the mask in `dump`), `src/dq_design/checks/cross.py` (`notify-url-committed`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`NotifyConfigTests`, `test_mc_d10_*`) passes
 
 ## Coverage
 

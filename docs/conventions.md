@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, CX-I17 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, CX-I17 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -577,6 +577,25 @@ and JSON) never shows a `[projects]` path. A clean clone, such as CI, has no loc
 one: a setting that only hides findings on one machine shows up there. If git tracks the local file, the finding
 `local-config-tracked` is reported. `dq-design init` adds the file to `.gitignore` (one appended line, nothing else
 changed) unless git already ignores it (`TC-D34`).
+
+### Notification targets
+
+A `[notify]` table lists the [Apprise](https://github.com/caronc/apprise) URLs that notifications go to (`MC-D10`,
+`P-C51`):
+
+```toml
+[notify]
+urls = ["discord://webhook_id/webhook_token"]
+```
+
+- The list is empty by default. Whoever's URLs are configured is the developer notified, so it usually sits in
+  `dq-design.local.toml`; there is no registration step. A list in the local file replaces the one in `dq-design.toml`.
+- Each entry has the form `<scheme>://...`, with no space at either end. A bad entry stops the run with exit 2; the
+  message gives its file and position, never its value.
+- The URLs hold tokens: `--show-config` prints each as `<scheme>://****`.
+- A URL in the committed `dq-design.toml` (or the file `--config` names) is a finding of the kind
+  `notify-url-committed`, one per URL, also when the local file replaces the list. Neither its message nor its baseline
+  entry holds the URL. Move the URL to the local file, and replace the token if the file was pushed.
 
 ## The installed skill
 
