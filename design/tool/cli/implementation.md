@@ -2,11 +2,11 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-13)
+*Status:* done  (as of 2026-12-13)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D11`, `TC-D13` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D51`, `MC-D8`, `MC-D9`, `MC-D10`, `TC-D52` to `TC-D56`, `TR-D20`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D11`, `TC-D13` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D51`, `MC-D8`, `MC-D9`, `MC-D10`, `TC-D52` to `TC-D57`, `TR-D20`.
 
 ## Seams
 
@@ -653,12 +653,12 @@ Summary: TC-I44 Status: done Blocked By: Desc: The implement workflow names ids 
 
 ### TC-I45 Confirm the agent hooks in the running agents
 
-Summary: TC-I45 Status: todo Blocked By: Desc: Each written hook is run by its agent, and the hooks are corrected where the agent differs from its documentation.
+Summary: TC-I45 Status: done Blocked By: Desc: Each written hook is run by its agent, and the hooks are corrected where the agent differs from its documentation.
 
-- *Covers:* `TC-D54`, `TC-D55`
+- *Covers:* `TC-D54`, `TC-D55`, `TC-D57`
 - *Deliverables:*
   - Code: `src/dq_design/agent_hooks.py`, `src/dq_design/agent_files/`
-  - Unit tests: `tests/test_checks.py` (`tc_d54_*`, `tc_d55_*`), with the input the agents were observed to send
+  - Unit tests: `tests/test_checks.py` (`tc_d54_*`, `tc_d55_*`, `tc_d57_*`), with the input the agents were observed to send
   - Manual: `docs/conventions.md`
   - Research: the observations, added to `research/TC-R2-agent-waiting-hooks.md`
 - *Done when:*
@@ -668,7 +668,7 @@ Summary: TC-I45 Status: todo Blocked By: Desc: Each written hook is run by its a
   - what each agent does on a refused permission and on an interrupt is recorded
   - what differed is corrected, `CHANGELOG.md` notes it, and unit tests pass
 - *Depends on items:* `TC-I43`
-- *Evidence:*
+- *Evidence:* `design/tool/cli/research/TC-R2-agent-waiting-hooks.md`, `src/dq_design/agent_hooks.py`, `src/dq_design/notify.py`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d57_*`, `test_tc_d54_claude_an_approved_tool_that_fails_cancels`)
 
 ## Coverage
 
@@ -730,3 +730,4 @@ Summary: TC-I45 Status: todo Blocked By: Desc: Each written hook is run by its a
 | `TC-D54` | `TC-I43`, `TC-I45` | `tc_d54_*` |
 | `TC-D55` | `TC-I43`, `TC-I45` | `tc_d55_*` |
 | `TC-D56` | `TC-I44` | `tc_d56_*` |
+| `TC-D57` | `TC-I45` | `tc_d57_*` |

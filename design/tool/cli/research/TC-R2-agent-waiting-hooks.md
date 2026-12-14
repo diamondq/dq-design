@@ -88,6 +88,35 @@ findings were gathered on already has another tool's hooks in all three, so an i
   permission or an interrupt.
 - Desktop and IDE forms of the three agents, Linux and macOS.
 
+## Observed in the running agents
+
+Added on 2026-12-13 for `TC-I45`: the files `init` writes were run by Claude Code 2.1.346, OpenCode 2.4.3 and
+Antigravity CLI 1.5.30 on Windows, in a throwaway project whose `[notify]` URL was a local server. Where this differs
+from the sections above, this is what happens.
+
+All three loaded the files. A question and an unanswered end of turn each reached the server after about 60 seconds, as
+did a permission prompt in Claude Code and OpenCode. The delayed send outlived its hook, and an answer within the delay
+cancelled it.
+
+| | Claude Code | OpenCode | Antigravity |
+|---|---|---|---|
+| A permission refused | no event | `permission.replied`, then an interrupted execution (`shutdown`): nothing sent | no event, nothing sent |
+| A question dismissed | no event | `form.cancelled`, then as above: nothing sent | `PostToolUse`, then `Stop`: an end-of-turn message |
+| A reply interrupted | no event, nothing sent | interrupted (`user`): nothing sent | no event, nothing sent |
+
+- **Claude Code.** An `AskUserQuestion` dialog raises `PreToolUse`, then `PermissionRequest`, and after about 6 seconds
+  a `Notification` `permission_prompt`, as a permission prompt does. A tool that fails raises `PostToolUseFailure` and
+  not `PostToolUse`; the hooks now listen for both. Nothing is raised when a prompt is approved until the tool ends, so
+  a command approved and still running after 60 seconds sends "needs your permission". A refused prompt or a dismissed
+  question sent its message too. `TC-D57` then held these messages until the `permission_prompt` notification, and a
+  second run sent nothing for a refusal, a dismissal or an approval given within 6 seconds, and still sent for a prompt
+  left unanswered. The hooks are loaded only after the user trusts the folder.
+- **OpenCode.** The plugin runs in OpenCode's background service, whose folder is not the project; the launcher finds
+  the root from its own path.
+- **Antigravity.** A hook runs in `.agents`, under `cmd.exe`. `ask_question` reaches `PreToolUse`, and `allow` still
+  leaves the question to the user. The matcher names only `ask_question`, so the reply takes no part in other calls.
+- A send that is waiting when the agent is closed is still sent (seen in Antigravity).
+
 ## Sources
 
 - <https://code.claude.com/docs/en/hooks> and <https://code.claude.com/docs/en/hooks-guide>

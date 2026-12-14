@@ -16,9 +16,9 @@
 A URL holds a token, so no message of this module repeats one, and nothing Apprise (or a library it uses) logs, prints
 or raises is passed on. Apprise is an optional extra and is imported only when a message is sent (TR-D20).
 
-A delayed send that is waiting is an empty file in a folder of the user's temporary directory, named from a hash of the
+A delayed send that is waiting is a file in a folder of the user's temporary directory, named from a hash of the
 project root and the key. Cancelling removes the files of the key; the waiting process sends only when it can remove its
-own file, so a cancel and a send cannot both win.
+own file, so a cancel and a send cannot both win. A send that is held (TC-D57) is dropped unless it was released first.
 """
 import contextlib
 import hashlib
@@ -32,6 +32,7 @@ import warnings
 from . import config
 
 POLL_SECONDS = 0.5  # how often a waiting send looks whether it was cancelled
+HELD, RELEASED = b"?", b"!"  # what the marker of a held send holds, before and after its release
 
 NOT_INSTALLED = "Apprise is not installed; install dq-design with its extra, dq-design[notify]"
 
@@ -132,6 +133,33 @@ def mark(root, key, tag=""):
     return marker
 
 
+def hold(marker):
+    """Makes the send of `marker` wait for `release` as well as for its time (TC-D57)."""
+    with open(marker, "wb") as fh:
+        fh.write(HELD)
+
+
+def release(root, key):
+    """Releases every held send of `key` that is waiting in the project at `root`."""
+    folder = state_dir()
+    start = prefix(root, key)
+    for name in os.listdir(folder):
+        if name.startswith(start):
+            # "r+b" does not create: a send that was cancelled meanwhile stays cancelled.
+            with contextlib.suppress(FileNotFoundError, PermissionError), open(os.path.join(folder, name), "r+b") as fh:
+                if fh.read(1) == HELD:
+                    fh.seek(0)
+                    fh.write(RELEASED)
+
+
+def _held(marker):
+    try:
+        with open(marker, "rb") as fh:
+            return fh.read(1) == HELD
+    except OSError:  # cancelled: the removal that follows says so
+        return False
+
+
 def wait(root, key, seconds):
     """Waits `seconds` as a delayed send of `key`; True when it is still to be sent, False when it was cancelled
     (TC-D53)."""
@@ -150,7 +178,8 @@ def wait_for(marker, seconds):
     except BaseException:  # stopped while waiting: leave no marker behind
         _remove(marker)
         raise
-    return _remove(marker)
+    held = _held(marker)
+    return _remove(marker) and not held
 
 
 def cancel(root, key, tag=""):

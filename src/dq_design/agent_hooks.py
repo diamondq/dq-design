@@ -57,15 +57,15 @@ OPENCODE_PLUGIN = ".opencode/plugins/dq-design-notify.js"
 
 # Claude Code's events, each with its matcher (None for every call).
 CLAUDE_EVENTS = (("PreToolUse", "AskUserQuestion"), ("PermissionRequest", None), ("PostToolUse", None),
-                 ("UserPromptSubmit", None), ("Stop", None), ("SubagentStop", None),
-                 ("Notification", "idle_prompt"))
+                 ("PostToolUseFailure", None), ("UserPromptSubmit", None), ("Stop", None), ("SubagentStop", None),
+                 ("Notification", "idle_prompt|permission_prompt"))
 
 
 # ---- what a hook does (TC-D54) ----
 
 # kind "cancel": the waiting sends of `key` whose tag starts with `tag`. kind "send": after `delay` seconds, the summary
 # `what`, replacing the waiting sends of the same tag. kind "note": keeps the id of a question for a later event that
-# does not carry the text; `item` "" forgets it.
+# does not carry the text; `item` "" forgets it. kind "release": lets the held sends of `key` be sent (TC-D57).
 Action = namedtuple("Action", "kind key tag delay what item", defaults=("", 0, "", ""))
 
 
@@ -115,7 +115,7 @@ def _claude(event, data, id_re):
         if event == "PreToolUse":
             return [Action("send", key, tag, DELAY, "question", _id_in(data.get("tool_input"), id_re))]
         return [Action("send", key, tag, DELAY, "permission")]
-    if event == "PostToolUse":
+    if event in ("PostToolUse", "PostToolUseFailure"):  # a tool that fails raises only the second
         return [Action("cancel", key, _digest(agent) + _digest(tool))] if isinstance(tool, str) else []
     if event == "SubagentStop":
         return [Action("cancel", key, _digest(agent))] if agent else []
@@ -127,6 +127,9 @@ def _claude(event, data, id_re):
                 Action("note", key, item=_id_asked(data.get("last_assistant_message"), id_re))]
     if event == "Notification" and not agent and data.get("notification_type") == "idle_prompt":
         return [Action("cancel", key), Action("send", key, "", 0, "end", None)]  # None: the noted id
+    # A prompt is still open. A subagent's counts too.
+    if event == "Notification" and data.get("notification_type") == "permission_prompt":
+        return [Action("release", key)]
     return []
 
 
@@ -223,6 +226,8 @@ def handle(agent, event, root, payload, start=_start):
         key = "hook:%s:%s" % (agent, action.key)
         if action.kind == "cancel":
             notify_mod.cancel(root, key, action.tag)
+        elif action.kind == "release":
+            notify_mod.release(root, key)
         elif action.kind == "note":
             path = _note_path(root, key)
             if on and action.item:
@@ -240,8 +245,11 @@ def handle(agent, event, root, payload, start=_start):
                 except OSError:
                     item = ""
             notify_mod.cancel(root, key, action.tag)  # a second send does not replace the first
-            start(root, notify_mod.mark(root, key, action.tag), action.delay, SUMMARIES[action.what] % NAMES[agent],
-                  item)
+            marker = notify_mod.mark(root, key, action.tag)
+            # Claude Code raises nothing when a prompt is refused, so its prompts wait to be seen still open (TC-D57).
+            if agent == "claude" and action.what != "end":
+                notify_mod.hold(marker)
+            start(root, marker, action.delay, SUMMARIES[action.what] % NAMES[agent], item)
 
 
 def send(root, marker, delay, summary, item):

@@ -13,6 +13,12 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The agent hooks are confirmed against the running agents** (`P-C55`, `TC-I45`). Run in Claude Code, OpenCode and
+  Antigravity, they needed two corrections for Claude Code: a tool that fails now cancels the send
+  (`PostToolUseFailure`), and a message for a question or a permission prompt is sent only once the prompt has been seen
+  still open after about 6 seconds, because refusing one raises no event (`TC-D57`). No finding kind changes. A project
+  that wrote the hooks from an unreleased checkout deletes its `dq_design_hook.py` entries from `.claude/settings.json`
+  and runs `init` again.
 - **A settings file on another Windows drive no longer stops the checks** (`P-C54`). `check` and `build` ended with a
   `ValueError` when `--config` named a file on another drive than the project (`CX-I18`). No finding kind changes. A
   `notify-url-committed` finding for such a file names it by its full path, and so its subjects do too.

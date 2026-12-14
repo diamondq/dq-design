@@ -459,6 +459,11 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   its id. An agent with no hook starts the delayed send (60 seconds) itself before it asks, and cancels it on the
   answer. A notification is also sent, with no delay, when an implement run finishes or stops, for example when a
   commit fails because the user is not there to give a passphrase.
+- **TC-D57** *(approved 2026-12-13; extends TC-D54; see TC-R2)* Claude Code raises no event when a permission prompt is refused or a
+  question dismissed, and none for an approval until the tool ends. So its delayed send for a question or a permission
+  prompt is sent only if the `permission_prompt` notification, raised about six seconds into a prompt that is still
+  open, has come since; an answer within those seconds sends nothing. A later answer that raises no event can still
+  send one message, which is accepted.
 
 ## Research
 

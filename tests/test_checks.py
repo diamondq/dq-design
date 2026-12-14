@@ -42,6 +42,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(os.path.dirname(HERE), "src")
 sys.path.insert(0, SRC)  # the fingerprint functions are tested directly, from this checkout
 from dq_design import agent_hooks as agent_hooks_mod, agents as agents_mod_tests, config, initq as initq_mod, languages  # noqa: E402
+from dq_design import notify as notify_mod  # noqa: E402
 from dq_design.checks.baseline import fingerprint, subjects  # noqa: E402
 from dq_design.grammar import Grammar  # noqa: E402
 PY = sys.executable
@@ -2931,6 +2932,34 @@ class AgentHookTests(AgentHookFixture):
         self.assertEqual(self.pending(), [self.PERMITTED])
         self.claude("PostToolUse", tool_name="Bash", tool_input={})
         self.assertEqual(self.pending(), [])
+
+    def test_tc_d57_claude_a_prompt_is_sent_only_once_seen_still_open(self):
+        for agent_id in (None, "sub"):
+            for tool in ("Bash", "AskUserQuestion"):
+                event = "PreToolUse" if tool == "AskUserQuestion" else "PermissionRequest"
+                self.claude(event, tool_name=tool, tool_input={}, agent_id=agent_id)
+                marker = self.started[-1][2]
+                self.assertFalse(notify_mod.wait_for(marker, 0))  # refused or approved early: no notification came
+                self.claude(event, tool_name=tool, tool_input={}, agent_id=agent_id)
+                self.claude("Notification", notification_type="permission_prompt", agent_id=agent_id)
+                self.assertTrue(notify_mod.wait_for(self.started[-1][2], 0))
+        self.assertEqual(self.waiting(), [])
+        matcher = agent_hooks_mod.claude_entries()["Notification"][0]["matcher"]
+        self.assertEqual(matcher, "idle_prompt|permission_prompt")
+
+    def test_tc_d57_a_release_does_not_undo_a_cancel_and_other_agents_are_not_held(self):
+        self.claude("PermissionRequest", tool_name="Bash", tool_input={})
+        self.claude("PostToolUse", tool_name="Bash", tool_input={})
+        self.claude("Notification", notification_type="permission_prompt")
+        self.assertEqual(self.waiting(), [])
+        self.hook("opencode", "permission.asked", data={"sessionID": "s2", "id": "p1"})
+        self.assertTrue(notify_mod.wait_for(self.started[-1][2], 0))
+
+    def test_tc_d54_claude_an_approved_tool_that_fails_cancels(self):
+        self.claude("PermissionRequest", tool_name="Bash", tool_input={})
+        self.claude("PostToolUseFailure", tool_name="Bash", tool_input={}, error="Exit code 1", is_interrupt=False)
+        self.assertEqual((self.pending(), self.waiting()), ([], []))
+        self.assertIn("PostToolUseFailure", agent_hooks_mod.claude_entries())
 
     def test_tc_d54_claude_a_prompt_or_the_end_of_the_turn_cancels(self):
         for event in ("UserPromptSubmit", "Stop"):

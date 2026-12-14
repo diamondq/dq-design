@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, TC-I43, TC-I44 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, TC-I43, TC-I44, TC-I45 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -648,13 +648,18 @@ changes nothing. To get a newer release's version of a file, delete it (or its e
 | A question (send after 60 s) | `PreToolUse` of `AskUserQuestion` | `form.created` | `PreToolUse` of `ask_question` |
 | A permission prompt (send after 60 s) | `PermissionRequest` | `permission.asked` | no event, so not covered |
 | The end of a turn | `Notification` `idle_prompt`, sent at once | a finished or failed execution, send after 60 s | `Stop` with `fullyIdle`, send after 60 s |
-| The answer or a new prompt (cancel) | `PostToolUse`, `UserPromptSubmit`, `Stop`, `SubagentStop` | `form.replied`, `form.cancelled`, `permission.replied`, a started execution | `PostToolUse`, `PreInvocation` |
+| The answer or a new prompt (cancel) | `PostToolUse`, `PostToolUseFailure`, `UserPromptSubmit`, `Stop`, `SubagentStop` | `form.replied`, `form.cancelled`, `permission.replied`, a started execution | `PostToolUse`, `PreInvocation` |
 
 - The message has the project name as its title, and as its body a fixed line such as "Claude Code needs your
   permission", with an id before it when the question names one. It never holds the question's text, code or file
   contents. For the end of a turn the id is the first one in the last paragraph of the reply that has a `?`; Antigravity
   gives no reply text, so there it has none.
 - The end of a subagent's turn sends nothing. A question or a permission prompt inside a subagent does notify.
+- Claude Code raises no event when you refuse a permission prompt or dismiss a question, and none for an approval until
+  the tool ends. So its message for a question or a permission prompt is sent only if its `permission_prompt`
+  notification, about 6 seconds into a prompt that is still open, has come (`TC-D57`): an answer within those seconds
+  sends nothing. A later answer of one of these kinds can still send one message. Without that notification, nothing is
+  sent.
 - A hook does nothing without a URL in `[notify] urls` or without dq-design, prints nothing but the reply its agent
   requires, exits 0 and never changes what the agent is permitted to do: Antigravity's `PreToolUse` must answer, and
   answers `allow`, which leaves the call to the default permission policy.
@@ -665,7 +670,8 @@ changes nothing. To get a newer release's version of a file, delete it (or its e
   (OpenCode's plugin calls it the same way). The script runs `dq-design agent-hook <agent> <event> <root>` with the
   project's `.venv`, the Python on `PATH` or the `dq-design` command, whichever has it. `agent-hook` is internal: use
   `notify` for your own messages.
-- The hooks were written from the agents' documentation and source, and are not confirmed against a running agent.
+- The hooks were confirmed on Windows with Claude Code 2.1.346, OpenCode 2.4.3 and Antigravity CLI 1.5.30. An
+  interrupt sends nothing in any of them.
 
 The implement workflow (`dq-design skill --implement`, with or without `--worktrees`) uses `notify` too (`TC-D56`).
 Every question the agent asks you names its id. An agent with no hook starts a delayed send of 60 seconds before it
