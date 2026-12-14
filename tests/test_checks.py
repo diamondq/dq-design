@@ -32,6 +32,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import tomllib
 import unittest
 import urllib.parse
@@ -2459,6 +2460,225 @@ class NotifyConfigTests(unittest.TestCase):
         self.assertIn("conf/shared.toml", messages[0])
         root = self.copy(self.ONE + '[checks]\ndisable_kinds = ["notify-url-committed"]\n')
         self.assertEqual(self.found(root)[:2], (0, []))
+
+
+# A stand-in for Apprise: it records what it is given and, like the real one, may log, print or raise the URL. No test
+# of `notify` runs without it (or without the one that cannot be imported), so none can send a real message.
+FAKE_APPRISE = '''import json
+import logging
+import os
+import sys
+
+
+class Apprise:
+    def add(self, url):
+        self.url = url
+        logging.getLogger("apprise").error("adding %s", url)
+        return "unknown" not in url
+
+    def notify(self, body, title):
+        with open(os.environ["FAKE_APPRISE_LOG"], "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"url": self.url, "title": title, "body": body}) + "\\n")
+        print("posting to", self.url)
+        print("posting to", self.url, file=sys.stderr)
+        logging.getLogger("urllib3").critical("retrying %s", self.url)
+        if "boom" in self.url:
+            raise RuntimeError("cannot reach " + self.url)
+        return "refused" not in self.url
+'''
+
+
+class NotifyTests(unittest.TestCase):
+    """TC-D52 (`notify`), TC-D53 (the delayed send and its cancel) and TR-D20 (Apprise is an optional extra)."""
+
+    ROOT = os.path.dirname(HERE)
+    URL = "discord://123/s3cret"
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="dq-send-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.log = os.path.join(self.tmp, "sent.jsonl")
+        write(os.path.join(self.tmp, "fake", "apprise.py"), FAKE_APPRISE)
+        write(os.path.join(self.tmp, "none", "apprise.py"), "raise ImportError('no apprise here')\n")
+        os.makedirs(os.path.join(self.tmp, "state"))
+        self.root = self.project("app", [self.URL])
+
+    def project(self, folder, urls, name="Demo"):
+        root = os.path.join(self.tmp, folder)
+        write(os.path.join(root, "dq-design.toml"), "schema = 1\n[project]\nname = %s\n" % json.dumps(name))
+        write(os.path.join(root, "dq-design.local.toml"), "schema = 1\n[notify]\nurls = %s\n" % json.dumps(urls))
+        return root
+
+    def env(self, module="fake"):
+        state = os.path.join(self.tmp, "state")  # where the waiting sends are kept: the temporary directory
+        return dict(os.environ, PYTHONPATH=os.path.join(self.tmp, module) + os.pathsep + SRC, FAKE_APPRISE_LOG=self.log,
+                    TMPDIR=state, TEMP=state, TMP=state)
+
+    def command(self, *args, root=None):
+        return [PY, "-m", "dq_design", "notify", "--root", root or self.root, *args]
+
+    def notify(self, *args, root=None, module="fake"):
+        r = subprocess.run(self.command(*args, root=root), cwd=self.tmp, capture_output=True, text=True,
+                           encoding="utf-8", env=self.env(module), timeout=60)
+        return r.returncode, r.stdout, r.stderr
+
+    def sent(self):
+        if not os.path.exists(self.log):
+            return []
+        with open(self.log, encoding="utf-8") as fh:
+            return [json.loads(line) for line in fh]
+
+    def waiting(self):
+        return [f for _, _, files in os.walk(os.path.join(self.tmp, "state")) for f in files]
+
+    def start(self, *args, root=None, markers=1):
+        """A delayed send in the background, returned once `markers` sends are waiting."""
+        proc = subprocess.Popen(self.command(*args, root=root), cwd=self.tmp, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, text=True, encoding="utf-8", env=self.env())
+        self.addCleanup(self.stop, proc)
+        deadline = time.monotonic() + 30
+        while len(self.waiting()) < markers:
+            self.assertIsNone(proc.poll(), "the delayed send ended early")
+            self.assertLess(time.monotonic(), deadline, "the delayed send did not start")
+            time.sleep(0.05)
+        return proc
+
+    def stop(self, proc):
+        if proc.poll() is None:
+            proc.kill()
+        proc.communicate()
+
+    def finish(self, proc):
+        out, err = proc.communicate(timeout=30)
+        return proc.returncode, out, err
+
+    def test_tc_d52_every_url_gets_the_project_name_the_id_and_the_summary(self):
+        root = self.project("two", [self.URL, "json://localhost/t0ken"])
+        rc, out, err = self.notify("answer needed", "--id", "P-C51", root=root)
+        self.assertEqual((rc, out, err), (0, "sent to 2 of 2 URL(s)\n", ""))
+        self.assertEqual(self.sent(), [{"url": url, "title": "Demo", "body": "P-C51: answer needed"}
+                                       for url in (self.URL, "json://localhost/t0ken")])
+
+    def test_tc_d52_without_an_id_the_body_is_the_summary(self):
+        self.assertEqual(self.notify("run finished")[0], 0)
+        self.assertEqual(self.sent()[0]["body"], "run finished")
+
+    def test_tc_d52_the_title_is_the_folder_without_a_name_and_name_overrides(self):
+        root = self.project("shop", [self.URL])
+        write(os.path.join(root, "dq-design.toml"), "schema = 1\n")
+        self.assertEqual(self.notify("x", root=root)[0], 0)
+        self.assertEqual(self.notify("x", "--name", "Other", root=root)[0], 0)
+        self.assertEqual([m["title"] for m in self.sent()], ["shop", "Other"])
+
+    def test_tc_d52_with_no_url_it_says_so_and_exits_0_without_apprise(self):
+        bare = os.path.join(self.tmp, "bare")
+        os.makedirs(bare)
+        for root in (self.project("empty", []), bare):
+            for extra in ((), ("--delay", "600", "--key", "k")):
+                rc, out, err = self.notify("x", *extra, root=root, module="none")
+                self.assertEqual((rc, out, err), (0, "no URL in [notify] urls, so nothing was sent\n", ""))
+
+    def test_tc_d52_apprise_not_installed_is_an_error(self):
+        rc, out, err = self.notify("x", module="none")
+        self.assertEqual((rc, out), (1, ""))
+        self.assertIn("error: Apprise is not installed", err)
+        self.assertIn("dq-design[notify]", err)
+        self.assertNotIn("s3cret", err)
+
+    def test_tc_d52_a_failed_send_is_an_error_without_the_url_and_the_others_are_sent(self):
+        root = self.project("bad", ["unknown://s3cret", "refused://s3cret", "boom://s3cret", self.URL])
+        rc, out, err = self.notify("x", root=root)
+        self.assertEqual((rc, out), (1, "sent to 1 of 4 URL(s)\n"), err)
+        self.assertEqual(err.splitlines(), [
+            "error: [notify] urls entry 1 (unknown://****): Apprise does not accept this URL",
+            "error: [notify] urls entry 2 (refused://****): the send failed",
+            "error: [notify] urls entry 3 (boom://****): the send failed (RuntimeError)"])
+        self.assertEqual(self.sent()[-1]["url"], self.URL)
+
+    def test_tc_d52_a_bad_settings_file_is_an_error_without_the_url(self):
+        root = self.project("broken", ["s3cret"])
+        rc, out, err = self.notify("x", root=root)
+        self.assertEqual((rc, out), (2, ""))
+        self.assertIn("dq-design.local.toml", err)
+        self.assertNotIn("s3cret", err)
+
+    def test_tc_d53_it_sends_after_the_delay_and_leaves_nothing_behind(self):
+        started = time.monotonic()
+        rc, out, err = self.notify("x", "--delay", "1.5", "--key", "k")
+        self.assertGreaterEqual(time.monotonic() - started, 1.5)
+        self.assertEqual((rc, out, err), (0, "sent to 1 of 1 URL(s)\n", ""))
+        self.assertEqual(len(self.sent()), 1)
+        self.assertEqual(self.waiting(), [])
+
+    def test_tc_d53_a_cancel_before_the_time_stops_the_send(self):
+        proc = self.start("x", "--delay", "600", "--key", "k")
+        self.assertEqual(self.sent(), [])
+        self.assertEqual(self.notify("--cancel", "k"), (0, "cancelled 1 delayed send(s) of k\n", ""))
+        self.assertEqual(self.finish(proc), (0, "cancelled, so nothing was sent\n", ""))
+        self.assertEqual((self.sent(), self.waiting()), ([], []))
+
+    def test_tc_d53_one_cancel_stops_every_send_of_the_key(self):
+        one = self.start("x", "--delay", "600", "--key", "k")
+        two = self.start("y", "--delay", "600", "--key", "k", markers=2)
+        self.assertEqual(self.notify("--cancel", "k")[1], "cancelled 2 delayed send(s) of k\n")
+        self.assertEqual([self.finish(p)[0] for p in (one, two)], [0, 0])
+        self.assertEqual(self.sent(), [])
+
+    def test_tc_d53_another_key_or_project_does_not_cancel(self):
+        proc = self.start("x", "--delay", "600", "--key", "k")
+        other = self.project("other", [self.URL])
+        for args, root in ((("--cancel", "K2"), None), (("--cancel", "k"), other)):
+            rc, out, _ = self.notify(*args, root=root)
+            self.assertEqual((rc, out), (0, "no delayed send of %s is waiting\n" % args[1]))
+        self.assertEqual((proc.poll(), len(self.waiting())), (None, 1))
+
+    def test_tc_d53_an_earlier_cancel_does_not_stop_a_later_send(self):
+        self.assertEqual(self.notify("--cancel", "k")[0], 0)
+        self.assertEqual(self.notify("x", "--delay", "0", "--key", "k")[0], 0)
+        self.assertEqual(len(self.sent()), 1)
+
+    def test_tc_d53_a_key_may_hold_any_character(self):
+        key = "..\\a/b:c * ?"
+        proc = self.start("x", "--delay", "600", "--key", key)
+        self.assertEqual(self.notify("--cancel", key)[1], "cancelled 1 delayed send(s) of %s\n" % key)
+        self.assertEqual(self.finish(proc)[0], 0)
+
+    def test_tc_d53_cancel_needs_no_usable_settings(self):
+        proc = self.start("x", "--delay", "600", "--key", "k")
+        write(os.path.join(self.root, "dq-design.toml"), "not toml [")
+        self.assertEqual(self.notify("--cancel", "k")[0], 0)
+        self.assertEqual(self.finish(proc)[0], 0)
+        self.assertEqual(self.sent(), [])
+
+    def test_tc_d53_a_wrong_command_line_sends_nothing(self):
+        for args in ((), ("",), ("  ",), ("x", "--delay", "5"), ("x", "--key", "k"), ("x", "--delay", "-1", "--key", "k"),
+                     ("x", "--delay", "soon", "--key", "k"), ("x", "--delay", "nan", "--key", "k"),
+                     ("x", "--delay", "inf", "--key", "k"), ("x", "--delay", "1", "--key", ""), ("--cancel", ""),
+                     ("x", "--cancel", "k"), ("--cancel", "k", "--id", "P-C1"), ("--cancel", "k", "--key", "k")):
+            rc, _, err = self.notify(*args)
+            self.assertEqual(rc, 2, "%s: %s" % (args, err))
+            self.assertIn("error", err, args)
+        self.assertEqual((self.sent(), self.waiting()), ([], []))
+
+    def test_tr_d20_apprise_is_an_extra_and_no_dependency(self):
+        with open(os.path.join(self.ROOT, "pyproject.toml"), "rb") as fh:
+            project = tomllib.load(fh)["project"]
+        self.assertEqual([d for d in project["dependencies"] if "apprise" in d], [])
+        self.assertTrue(project["optional-dependencies"]["notify"][0].startswith("apprise"))
+
+    def test_tr_d20_only_the_send_imports_apprise(self):
+        found = []
+        for folder, _, files in os.walk(os.path.join(SRC, "dq_design")):
+            for name in (f for f in files if f.endswith(".py")):
+                with open(os.path.join(folder, name), encoding="utf-8") as fh:
+                    found += [(name, line) for line in fh.read().splitlines()
+                              if re.match(r"\s*(import|from)\s+apprise\b", line)]
+        self.assertEqual(found, [("notify.py", "            import apprise")])  # inside a function
+        write(os.path.join(self.tmp, "loud", "apprise.py"), "raise SystemExit(99)\n")  # ends a run that imports it
+        self.assertEqual(self.notify("--cancel", "k", module="loud")[0], 0)
+        r = subprocess.run([PY, "-m", "dq_design", "--root", self.root, "--show-config"], capture_output=True,
+                           text=True, encoding="utf-8", env=self.env("loud"), timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
 
 
 class WorktreeSetupTests(unittest.TestCase):

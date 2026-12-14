@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, CX-I17 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -596,6 +596,32 @@ urls = ["discord://webhook_id/webhook_token"]
 - A URL in the committed `dq-design.toml` (or the file `--config` names) is a finding of the kind
   `notify-url-committed`, one per URL, also when the local file replaces the list. Neither its message nor its baseline
   entry holds the URL. Move the URL to the local file, and replace the token if the file was pushed.
+
+### Sending a notification
+
+```text
+dq-design notify "summary" [--id P-C51]        send now
+dq-design notify "summary" --delay 60 --key K  send in 60 s unless cancelled
+dq-design notify --cancel K                    cancel
+```
+
+`notify` needs Apprise, which the extra `notify` installs: install the package as `dq-design[notify]` (from a checkout
+of dq-design, `pip install -e ".[notify]"`). Nothing else imports it (`TR-D20`).
+
+- Every URL of `[notify] urls` gets the message. Its title is the project name and its body is `ID: summary`, or the
+  summary alone without `--id` (`TC-D52`). A message goes through a third-party service: keep the summary short, and
+  put no code or file contents in it.
+- With no URL configured the command says so and exits 0, so a script can always call it.
+- It exits 1 when a message could not be sent: Apprise is not installed, or does not accept a URL, or a send failed.
+  Each failed URL is named by its position in the list and its scheme, never in full, and the others are still tried.
+  Nothing that Apprise itself logs or prints is shown. It exits 2 on a wrong command line or a bad settings file.
+- `--delay SECONDS` (0 or more) goes with `--key KEY`. The command waits in its own process, so run it in the
+  background, then sends (`TC-D53`). It reads the settings before it waits.
+- `notify --cancel KEY` stops every send that is waiting under that key, and exits 0 also when there is none. A second
+  delayed send under a key does not replace the first; to replace it, cancel first. A key belongs to one project root,
+  so two projects, or two worktrees, do not cancel each other's sends: give `--cancel` from the same root.
+- A waiting send is an empty file in the folder `dq-design-notify` of the temporary directory; nothing is written in the
+  project.
 
 ## The installed skill
 

@@ -13,17 +13,19 @@
 # limitations under the License.
 """Build an overview page of the design: layers, subsystems and how far each has got.
 
-Command-line entry point for dq-design (build, check, baseline update, init, skill, ready, worktree-setup).
+Command-line entry point for dq-design (build, check, baseline update, init, skill, ready, worktree-setup, notify).
 """
 import argparse
 import collections
 import datetime
 import json
+import math
 import os
 import sys
 from collections import OrderedDict
 
 from . import agents as agents_mod, config, git, hooks as hooks_mod, initq, instructions, package_version, skill
+from . import notify as notify_mod
 from . import worktree as worktree_mod
 from .checks import approval, baseline, cross
 from .grammar import Grammar
@@ -104,6 +106,7 @@ COMMANDS = {
     "ready": "query ready, blocked or waiting work from the design without writing any file",
     "worktree-setup": "in a new git worktree, copy the local settings and the listed ignored files from the main "
                       "checkout",
+    "notify": "send a message to the [notify] URLs, now or after a delay that can be cancelled",
 }
 
 # Which options each command takes (the options themselves are in add_option).
@@ -116,6 +119,7 @@ COMMAND_OPTIONS = {
     "skill": ("root", "config"),
     "ready": ("root", "config", "stale-days"),
     "worktree-setup": ("root", "config"),
+    "notify": ("root", "config", "name"),
 }
 
 
@@ -326,6 +330,56 @@ def run_worktree_setup(args):
     return 0
 
 
+def run_notify(args):
+    """Send a message to the [notify] URLs, now (TC-D52) or after a delay, or cancel a delayed one (TC-D53).
+
+    Exit 0 when the message was sent, was cancelled or there is nowhere to send it, 1 when it could not be sent, 2 on a
+    wrong command line or a bad settings file."""
+    if args.cancel is not None:
+        if any(v is not None for v in (args.summary, args.item_id, args.delay, args.key)):
+            problem = "--cancel KEY takes no message, --id, --delay or --key"
+        else:
+            problem = None if args.cancel else "--cancel needs a key that is not empty"
+    elif args.summary is None or not args.summary.strip():
+        problem = "give the summary of what is needed, or --cancel KEY"
+    elif (args.delay is None) != (args.key is None):
+        problem = "--delay and --key go together"
+    else:
+        problem = "--key needs a key that is not empty" if args.key == "" else None
+    if problem:
+        print("error: %s" % problem, file=sys.stderr)
+        return 2
+    root = os.path.abspath(args.root if args.root else git.default_root())
+    try:
+        if args.cancel is not None:  # needs no settings, so that a broken file does not leave a send waiting
+            count = notify_mod.cancel(root, args.cancel)
+            print("cancelled %d delayed send(s) of %s" % (count, args.cancel) if count
+                  else "no delayed send of %s is waiting" % args.cancel)
+            return 0
+        try:
+            cfg = config.load(root, args.config)
+        except config.ConfigError as e:
+            print("error: %s" % e, file=sys.stderr)
+            return 2
+        urls = cfg.notify_urls
+        if not urls:  # TC-D52: said, not an error, so that a workflow can always call it
+            print("no URL in [notify] urls, so nothing was sent")
+            return 0
+        if args.delay is not None and not notify_mod.wait(root, args.key, args.delay):
+            print("cancelled, so nothing was sent")
+            return 0
+        title = args.name or cfg.name or os.path.basename(root) or root
+        body = "%s: %s" % (args.item_id, args.summary) if args.item_id else args.summary
+        problems = notify_mod.send(urls, title, body)
+    except (notify_mod.NotifyError, OSError) as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 1
+    for line in problems:
+        print("error: %s" % line, file=sys.stderr)
+    print("sent to %d of %d URL(s)" % (len(urls) - len(problems), len(urls)))
+    return 1 if problems else 0
+
+
 def run_ready(args, model, grammar):
     """Run the read-only ready-work query and print formatted output to stdout (TC-D10, TC-D16, TC-D2)."""
     modes = [
@@ -377,6 +431,17 @@ def run_ready(args, model, grammar):
         print("error: %s" % e, file=sys.stderr)
         return 2
     return 0
+
+
+def seconds(text):
+    """The value of --delay: a number of seconds, not negative."""
+    try:
+        value = float(text)
+    except ValueError:
+        value = -1.0
+    if not math.isfinite(value) or value < 0:
+        raise argparse.ArgumentTypeError("%r is not a number of seconds, 0 or more" % text)
+    return value
 
 
 def add_option(p, name, top):
@@ -448,6 +513,8 @@ def build_parser():
         if command == "worktree-setup":
             p.add_argument("main", nargs="?", metavar="MAIN",
                            help="the project root in the main checkout (default: from git's list of worktrees)")
+        if command == "notify":
+            add_notify_options(p)
         if command == "skill":
             p.add_argument("action", nargs="?", choices=["get", "install-stub"], default="get",
                            help="get (default): print the guide; install-stub: write the SKILL.md stub")
@@ -530,6 +597,18 @@ def add_tool_flags(p):
                    help="install the skill stub into <root>/.agents/skills even if OpenCode, Antigravity or Pi is not found")
 
 
+def add_notify_options(p):
+    """The message of `notify` (TC-D52) and its delay and cancel (TC-D53)."""
+    p.add_argument("summary", nargs="?", metavar="SUMMARY",
+                   help="a short summary of what is needed; it goes through a third-party service, so never code or "
+                        "file contents")
+    p.add_argument("--id", dest="item_id", metavar="ID", help="the id the message is about, put before the summary")
+    p.add_argument("--delay", type=seconds, metavar="SECONDS",
+                   help="wait this long in this process, then send, unless --cancel comes first; needs --key")
+    p.add_argument("--key", metavar="KEY", help="the name under which a delayed send can be cancelled")
+    p.add_argument("--cancel", metavar="KEY", help="cancel the delayed sends of this project that wait under KEY")
+
+
 def add_init_options(p):
     """The options of `init`: one per question of `initq.QUESTIONS` (TC-D32), then the flags that are not answers."""
     for q in initq.QUESTIONS:
@@ -590,6 +669,8 @@ def main(argv=None):
         return run_skill(args)
     if args.command == "worktree-setup":
         return run_worktree_setup(args)
+    if args.command == "notify":
+        return run_notify(args)
     if args.command == "baseline":
         args.update_baseline = True
     root = os.path.abspath(args.root if args.root else git.default_root())

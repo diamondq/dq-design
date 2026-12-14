@@ -15,6 +15,8 @@ authors = [{ name = "DiamondQ Consulting Inc." }]
 dependencies = ["markdown-it-py>=3,<5"]
 
 [project.optional-dependencies]
+# TR-D20: Apprise sends the messages of `notify`, which alone imports it.
+notify = ["apprise>=1.9,<3"]
 # Only to run the tests in parallel (`python -m pytest -n auto`); `python -m unittest discover -s tests` needs only the
 # dependencies above.
 test = ["pytest>=8", "pytest-xdist>=3"]

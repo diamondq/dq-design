@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 5 | 1 | 45 | 1 | 2 | 19 | · | 3 | 42 | · | · | 183 | · | · | 13 | 125 | · | 1 | 2 | · | 98% |
+| **P: All of dq-design** |  | 5 | 1 | 45 | 1 | 2 | 19 | · | 3 | 42 | · | · | 183 | · | · | 13 | 126 | · | 2 | · | · | 98% |
 | &nbsp;&nbsp;Project-scoped |  | 1 | 1 | 20 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | 1 | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 38 | · | · | 1 | 17 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 28 | · | · | 1 | 13 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | 1 | · | 6 | · | 2 | 2 | · | · | 4 | · | · | 37 | · | · | 5 | 30 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | 1 | · | 6 | · | 2 | 2 | · | · | 4 | · | · | 37 | · | · | 5 | 30 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 15 | · | · | 9 | · | · | 2 | · | · | 71 | · | · | 5 | 51 | · | 1 | 2 | · | 94% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 15 | · | · | 4 | · | · | 2 | · | · | 53 | · | · | 3 | 41 | · | 1 | 2 | · | 93% |
+| **T: Tool** |  | · | · | 15 | · | · | 9 | · | · | 2 | · | · | 71 | · | · | 5 | 52 | · | 2 | · | · | 96% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 15 | · | · | 4 | · | · | 2 | · | · | 53 | · | · | 3 | 42 | · | 2 | · | · | 95% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 18 | · | · | 2 | 10 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -34,12 +34,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 ## Blocked items
 
-<details><summary>Command line (<code>TC-</code>): 2 blocked</summary>
-
-- `TC-I43` waits on `TC-I42` (item (todo)): init asks whether to write notification hooks for Claude Code, OpenCode and Antigravity, which start and cancel the delayed send.
-- `TC-I44` waits on `TC-I42` (item (todo)): The implement workflow names ids in questions, covers agents with no hook, and notifies when a run ends.
-
-</details>
+Nothing is blocked.
 
 ## Waiting on a person
 
@@ -48,12 +43,6 @@ Nothing is waiting on a person.
 ## Decide next: what blocks the most implementation items
 
 Nothing blocked waits on a person.
-
-### Other things implementation items wait on
-
-| Blocker | Kind | Blocks | Items | Defined at |
-|---|---|---:|---|---|
-| `TC-I42` | item (todo) | 2 | `TC-I43`, `TC-I44` |  |
 
 ## Build order
 
@@ -64,7 +53,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 1 | `MC` | nothing | 4 / 4 |
 | 2 | `MI` | `MC` | 13 / 13 |
 | 3 | `CR` | `MI` | 3 / 3 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 98 / 101 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 99 / 101 |
 | 5 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -73,8 +62,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 94%"]
-    TC["Command line<br/>93%"]
+  subgraph T["Tool · 96%"]
+    TC["Command line<br/>95%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
@@ -93,8 +82,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#abeba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#aceba2,stroke:#57606a,color:#1b1f24
+  style T fill:#a8eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#a9eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24

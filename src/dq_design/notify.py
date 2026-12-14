@@ -1,0 +1,145 @@
+# Copyright 2026 DiamondQ Consulting Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""`notify`: sends a message to the [notify] URLs through Apprise (TC-D52), now or after a delay (TC-D53).
+
+A URL holds a token, so no message of this module repeats one, and nothing Apprise (or a library it uses) logs, prints
+or raises is passed on. Apprise is an optional extra and is imported only when a message is sent (TR-D20).
+
+A delayed send that is waiting is an empty file in a folder of the user's temporary directory, named from a hash of the
+project root and the key. Cancelling removes the files of the key; the waiting process sends only when it can remove its
+own file, so a cancel and a send cannot both win.
+"""
+import contextlib
+import hashlib
+import io
+import logging
+import os
+import tempfile
+import time
+import warnings
+
+from . import config
+
+POLL_SECONDS = 0.5  # how often a waiting send looks whether it was cancelled
+
+NOT_INSTALLED = "Apprise is not installed; install dq-design with its extra, dq-design[notify]"
+
+
+class NotifyError(Exception):
+    """Nothing could be sent; the message says why."""
+
+
+@contextlib.contextmanager
+def _quiet():
+    """Silences logging, warnings, stdout and stderr, where Apprise and its libraries may write a URL."""
+    level = logging.root.manager.disable
+    logging.disable(logging.CRITICAL)
+    try:
+        with warnings.catch_warnings(), contextlib.redirect_stdout(io.StringIO()), \
+                contextlib.redirect_stderr(io.StringIO()):
+            warnings.simplefilter("ignore")
+            yield
+    finally:
+        logging.disable(level)
+
+
+def _load_apprise():
+    """The apprise module (TR-D20: imported here and nowhere else)."""
+    try:
+        with _quiet():
+            import apprise
+    except ImportError:
+        raise NotifyError(NOT_INSTALLED)
+    except Exception as e:  # a broken installation; the text of the error is not repeated
+        raise NotifyError("Apprise cannot be imported (%s)" % type(e).__name__)
+    return apprise
+
+
+def _send_one(apprise, url, title, body):
+    """Sends to one URL; returns None, or why it failed."""
+    try:
+        with _quiet():
+            target = apprise.Apprise()
+            if not target.add(url):
+                return "Apprise does not accept this URL"
+            if not target.notify(body=body, title=title):
+                return "the send failed"
+    except Exception as e:  # the text of the error may hold the URL
+        return "the send failed (%s)" % type(e).__name__
+    return None
+
+
+def send(urls, title, body):
+    """Sends to every URL, whether or not an earlier one failed; returns one line, without the URL, for each failure."""
+    apprise = _load_apprise()
+    problems = []
+    for number, url in enumerate(urls, 1):
+        why = _send_one(apprise, url, title, body)
+        if why:
+            problems.append("[notify] urls entry %d (%s): %s" % (number, config.mask_url(url), why))
+    return problems
+
+
+def state_dir():
+    """The folder of the waiting sends, one per user; created when missing."""
+    uid = os.getuid() if hasattr(os, "getuid") else None  # Windows has a temporary directory per user
+    path = os.path.join(tempfile.gettempdir(), "dq-design-notify" if uid is None else "dq-design-notify-%d" % uid)
+    os.makedirs(path, mode=0o700, exist_ok=True)
+    if uid is not None and os.stat(path).st_uid != uid:
+        raise OSError("%s belongs to another user" % path)
+    return path
+
+
+def _prefix(root, key):
+    """The start of the file names of the waiting sends of `key` in the project at `root`."""
+    text = os.path.normcase(os.path.realpath(root)) + "\0" + key
+    return hashlib.sha256(text.encode("utf-8", "surrogatepass")).hexdigest()[:32] + "-"
+
+
+def _remove(path):
+    """Removes a marker; False when another process already has."""
+    try:
+        os.remove(path)
+    except FileNotFoundError:
+        return False
+    except PermissionError:
+        if os.path.exists(path):  # Windows may refuse while another process is removing it
+            raise
+        return False
+    return True
+
+
+def wait(root, key, seconds):
+    """Waits `seconds` as a delayed send of `key`; True when it is still to be sent, False when it was cancelled
+    (TC-D53)."""
+    handle, marker = tempfile.mkstemp(prefix=_prefix(root, key), dir=state_dir())
+    os.close(handle)
+    deadline = time.monotonic() + seconds
+    try:
+        while os.path.exists(marker):
+            left = deadline - time.monotonic()
+            if left <= 0:
+                break
+            time.sleep(min(left, POLL_SECONDS))
+    except BaseException:  # stopped while waiting: leave no marker behind
+        _remove(marker)
+        raise
+    return _remove(marker)
+
+
+def cancel(root, key):
+    """Cancels every send of `key` that is waiting in the project at `root`; returns how many (TC-D53)."""
+    folder = state_dir()
+    prefix = _prefix(root, key)
+    return sum(_remove(os.path.join(folder, name)) for name in os.listdir(folder) if name.startswith(prefix))

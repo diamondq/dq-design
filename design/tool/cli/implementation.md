@@ -608,7 +608,7 @@ Summary: TC-I41 Status: done Blocked By: Desc: worktree-setup copies the local s
 
 ### TC-I42 The notify command
 
-Summary: TC-I42 Status: todo Blocked By: Desc: dq-design notify sends a message through Apprise, now or after a delay that can be cancelled.
+Summary: TC-I42 Status: done Blocked By: Desc: dq-design notify sends a message through Apprise, now or after a delay that can be cancelled.
 
 - *Covers:* `TR-D20`, `TC-D52`, `TC-D53`
 - *Deliverables:*
@@ -619,11 +619,11 @@ Summary: TC-I42 Status: todo Blocked By: Desc: dq-design notify sends a message 
   - `notify` behaves as `TC-D52` and `TC-D53` say, with Apprise imported only when sending, and the extra `notify` is in `pyproject.toml`
   - `README.md` or the manual says how to install the extra, `CHANGELOG.md` notes it, and unit tests pass without Apprise installed
 - *Depends on items:* `MC-I4`
-- *Evidence:* none yet
+- *Evidence:* `src/dq_design/notify.py`, `src/dq_design/cli.py`, `src/dq_design/config.py`, `pyproject.toml`, `README.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`NotifyTests`)
 
 ### TC-I43 Agent hooks written by init
 
-Summary: TC-I43 Status: blocked Blocked By: TC-I42 Desc: init asks whether to write notification hooks for Claude Code, OpenCode and Antigravity, which start and cancel the delayed send.
+Summary: TC-I43 Status: todo Blocked By: Desc: init asks whether to write notification hooks for Claude Code, OpenCode and Antigravity, which start and cancel the delayed send.
 
 - *Covers:* `TC-D54`, `TC-D55`
 - *Deliverables:*
@@ -639,7 +639,7 @@ Summary: TC-I43 Status: blocked Blocked By: TC-I42 Desc: init asks whether to wr
 
 ### TC-I44 The workflow notifies the user
 
-Summary: TC-I44 Status: blocked Blocked By: TC-I42 Desc: The implement workflow names ids in questions, covers agents with no hook, and notifies when a run ends.
+Summary: TC-I44 Status: todo Blocked By: Desc: The implement workflow names ids in questions, covers agents with no hook, and notifies when a run ends.
 
 - *Covers:* `TC-D56`
 - *Deliverables:*

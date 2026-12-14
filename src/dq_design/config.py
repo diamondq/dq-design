@@ -612,6 +612,11 @@ def with_init_answers(text, answers):
     return nl.join(new) + nl
 
 
+def mask_url(url):
+    """A [notify] URL as it may be shown: the scheme only, since the rest holds a token (MC-D10)."""
+    return "%s://****" % url.partition("://")[0]
+
+
 def dump(cfg):
     """The settings as the text of a dq-design.toml (what --show-config prints)."""
     out = ["# dq-design %s" % package_version(), "schema = %d" % SCHEMA]  # TC-D9
@@ -621,7 +626,7 @@ def dump(cfg):
 
         def line(path, k, v):  # MC-D8 (6): a value that came from the local file says so
             if path == ("notify", "urls"):  # MC-D10: the URLs hold tokens
-                v = ["%s://****" % url.partition("://")[0] for url in v]
+                v = [mask_url(url) for url in v]
             mark = "  # from %s" % LOCAL_NAME if path in cfg.local_keys else ""
             return "%s = %s%s" % (_key(k), _value(v), mark)
 
