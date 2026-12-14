@@ -1,10 +1,10 @@
 # P-C59 Note command sandbox for `notify` in `skill --implement` under Antigravity
 
-Summary: P-C59 Status: accepted Scope: TC Desc: When `dq-design skill --implement` runs under the Antigravity agent, include guidance to retry `dq-design notify` outside the command sandbox if network access is blocked.
+Summary: P-C59 Status: done Scope: TC Desc: When `dq-design skill --implement` runs under the Antigravity agent, include guidance to retry `dq-design notify` outside the command sandbox if network access is blocked.
 
 - *Created:* 2026-12-14
 - *Spawned:* `TC-D61`, `TC-I49`
-- *Outcome:*
+- *Outcome:* Implemented in `TC-I49` (`TC-D61`): `dq-design skill --implement` (with and without `--worktrees`) dynamically includes the Antigravity command-sandbox note for `dq-design notify` in `## Reaching the user` when `calling_agent(environ) == "antigravity"`, while keeping the existing wording for all other callers.
 
 In `src/dq_design/skill/implement.md`, the "Reaching the user" section currently says:
 

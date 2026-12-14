@@ -15,19 +15,13 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C42](changes/2026/P-C42-link-another-projects-ids.md) | Link another project's ids through its checkout | OV | 2026-12-13 |  |  |
 | [P-C60](changes/2026/P-C60-lf-test-skips-local-toml.md) | `test_every_text_file_has_lf_endings` should skip git-ignored `dq-design.local.toml` | TR | 2026-12-14 |  |  |
 
-### accepted (1)
-
-| Change | Title | Scope | Created | Source | Spawned |
-|---|---|---|---|---|---|
-| [P-C59](changes/2026/P-C59-implement-notify-sandbox-hint.md) | Note command sandbox for `notify` in `skill --implement` under Antigravity | TC | 2026-12-14 |  | `TC-D61`, `TC-I49` |
-
 ### deferred (1)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (52)
+### done (53)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -83,6 +77,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C56](changes/2026/P-C56-hooks-notify-while-agents-wait-for-agents.md) | The hooks notify the user while an agent is only waiting for other agents | TC | 2026-12-13 |  | `TC-D58`, `TC-I47` |
 | [P-C57](changes/2026/P-C57-worktree-setup-config-on-another-drive.md) | `worktree-setup` stops on a settings file on another Windows drive | TC | 2026-12-13 |  | `TC-I46` |
 | [P-C58](changes/2026/P-C58-default-command-is-ready.md) | Default command is `ready` instead of `build` | TC | 2026-12-14 |  | `TC-D59`, `TC-D60`, `TC-I48` |
+| [P-C59](changes/2026/P-C59-implement-notify-sandbox-hint.md) | Note command sandbox for `notify` in `skill --implement` under Antigravity | TC | 2026-12-14 |  | `TC-D61`, `TC-I49` |
 
 ### rejected (2)
 
