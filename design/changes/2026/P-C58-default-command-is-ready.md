@@ -1,10 +1,10 @@
 # P-C58 Default command is `ready` instead of `build`
 
-Summary: P-C58 Status: accepted Scope: TC Desc: Omitting the subcommand defaults to `ready` (read-only) rather than `build`, and plain `dq-design --ready` (and other `ready` flags) work without naming `ready`.
+Summary: P-C58 Status: done Scope: TC Desc: Omitting the subcommand defaults to `ready` (read-only) rather than `build`, and plain `dq-design --ready` (and other `ready` flags) work without naming `ready`.
 
 - *Created:* 2026-12-14
 - *Spawned:* `TC-D59`, `TC-D60`, `TC-I48`
-- *Outcome:*
+- *Outcome:* Omitting the subcommand now runs `ready` (read-only) instead of `build`, top-level options accept shared and `ready` flags (including `--ready` and boolean `--json`), and `build`-only top-level options are removed (`TC-D59`, `TC-D60`, `TC-I48`, superseding `TC-D1` and `TC-D24`). Updated CLI, pre-commit hook, docs, release instructions, tests and `CHANGELOG.md`.
 
 Running `dq-design` (or `python -m dq_design`) without a subcommand currently defaults to `build` (`TC-D1`), which
 rewrites `STATUS.md`, `changes.md` and the HTML overview. It should default to `ready` instead so an unqualified
