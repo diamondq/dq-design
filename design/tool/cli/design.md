@@ -478,6 +478,22 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   (4) The worktree implement workflow tells each child to run `dq-design worktree-setup --child` instead of
   `dq-design worktree-setup`, and under Orca tells the parent to run `dq-design notify --skip-end` before ending its turn
   to wait for children.
+- **TC-D59** *(approved 2026-12-14; supersedes TC-D1; settles P-C58 questions 1 and 2)* The commands are `build`,
+  `check`, `baseline update`, `init`, `skill`, `ready`, `worktree-setup` and `notify`. Omitting the subcommand defaults
+  to `ready` (read-only) rather than `build`. The top-level parser accepts the shared options (`-V`/`--version`,
+  `--root`, `--config`, `--show-config`, `--stale-days`) and every `ready` option (including `--ready` and boolean
+  `--json`), and removes the `build`-only top-level options (`--strict`, `-o`/`--output`, `--markdown`, `--baseline`,
+  `--update-baseline`, `--allow-new`, `--name`). Callers that build, check or update the baseline name `build`, `check`
+  or `baseline update` explicitly.
+- **TC-D60** *(approved 2026-12-14; supersedes TC-D24; adds to TC-D59, OV-D24 and TC-D22)* `build --strict` is the one
+  command that refreshes and verifies. (1) `build` always writes `STATUS.md` and the changes index, as well as the HTML
+  and the JSON; it no longer needs `--markdown`, and there is no way to turn the Markdown off. (2) `--markdown` is still
+  accepted by `build`, and does nothing except print one line on stderr that it is deprecated and no longer needed; it
+  is removed in a later release. A path given to it still names where `STATUS.md` goes, as before. (3) `build` runs the
+  same checks as `check`, exits 1 under `--strict` on a new finding, and ends with the `Next:` line and the `next` JSON
+  key when the run is clean, and takes `--target <id>`, exactly as `check` does (`TC-D22`, `TC-D23`). (4) `check` is
+  unchanged and writes nothing (`TC-D2`); it is the command for a pre-commit hook or CI. (5) The stale-finding messages,
+  the skill guide, the README and the manuals name `build --strict`, and `check --strict` only as the read-only variant.
 
 ## Research
 

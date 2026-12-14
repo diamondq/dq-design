@@ -1,9 +1,9 @@
 # P-C58 Default command is `ready` instead of `build`
 
-Summary: P-C58 Status: open Scope: TC Desc: Omitting the subcommand defaults to `ready` (read-only) rather than `build`, and plain `dq-design --ready` (and other `ready` flags) work without naming `ready`.
+Summary: P-C58 Status: accepted Scope: TC Desc: Omitting the subcommand defaults to `ready` (read-only) rather than `build`, and plain `dq-design --ready` (and other `ready` flags) work without naming `ready`.
 
 - *Created:* 2026-12-14
-- *Spawned:*
+- *Spawned:* `TC-D59`, `TC-D60`, `TC-I48`
 - *Outcome:*
 
 Running `dq-design` (or `python -m dq_design`) without a subcommand currently defaults to `build` (`TC-D1`), which
@@ -20,8 +20,10 @@ for `build`, so `dq-design --json ready` consumes `ready` as an output filename 
 
 ## Questions to settle when accepted
 
-- Which options stay at the top level when no subcommand is given: every `ready` option (including `--ready` and boolean
+- *(settled by TC-D59)* Which options stay at the top level when no subcommand is given: every `ready` option (including `--ready` and boolean
   `--json`), and should `build`-only top-level options (`--strict`, `-o`/`--output`, `--markdown`, `--baseline`,
   `--update-baseline`, `--allow-new`) be removed (with or without a hint pointing to `build` / `check` / `baseline update`)?
-- What callers, hooks, docs and tests (including `healthly`) invoke `dq-design` without `build` and need updating when
-  `TC-D1` is superseded?
+  (Answered: top-level accepts the shared options plus all `ready` options, and removes the `build`-only options.)
+- *(settled by TC-D59)* What callers, hooks, docs and tests (including `healthly`) invoke `dq-design` without `build` and need updating when
+  `TC-D1` is superseded? (Answered: update this repo's CLI, docs, release instructions and tests; no extra `healthly`
+  callers to note beyond `CHANGELOG.md`.)

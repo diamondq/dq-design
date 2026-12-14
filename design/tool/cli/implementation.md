@@ -2,11 +2,11 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-14)
+*Status:* in progress  (as of 2026-12-14)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D11`, `TC-D13` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D51`, `MC-D8`, `MC-D9`, `MC-D10`, `TC-D52` to `TC-D58`, `TR-D20`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D11`, `TC-D13` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D51`, `MC-D8`, `MC-D9`, `MC-D10`, `TC-D52` to `TC-D60`, `TR-D20`.
 
 ## Seams
 
@@ -702,6 +702,25 @@ Summary: TC-I47 Status: done Blocked By: Desc: Add `notify --skip-end`, `worktre
 - *Depends on items:* `TC-I41`, `TC-I42`, `TC-I43`, `TC-I44`
 - *Evidence:* `src/dq_design/notify.py`, `src/dq_design/agent_hooks.py`, `src/dq_design/worktree.py`, `src/dq_design/cli.py`, `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/skill/worktrees-orca.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d58_*`)
 
+### TC-I48 Default command is `ready`
+
+Summary: TC-I48 Status: todo Blocked By: Desc: Default omitting the subcommand to `ready`, accept shared and `ready` options at top level, and remove `build`-only top-level options.
+
+- *Covers:* `TC-D59`, `TC-D60`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d59_*`, `tc_d60_*`)
+  - Docs: `README.md`, `CLAUDE.md`, `GEMINI.md`, `RELEASE-INSTRUCTIONS.md`, `CHANGELOG.md`
+  - Manual: `none: README.md and CLI help`
+- *Done when:*
+  - running `dq-design` (or `python -m dq_design`) without a subcommand runs `ready` (read-only) and writes no files
+  - top-level parser accepts shared options (`-V`/`--version`, `--root`, `--config`, `--show-config`, `--stale-days`) and all `ready` options (including `--ready` and boolean `--json`) without naming `ready`
+  - `build`-only options (`--strict`, `-o`/`--output`, `--markdown`, `--baseline`, `--update-baseline`, `--allow-new`, `--name`) are no longer accepted at top level; `build`, `check` and `baseline update` keep their own options
+  - callers, docs, release instructions, tests and `CHANGELOG.md` are updated and unit tests pass
+  - `TC-D1` is tagged `superseded by TC-D59`, `TC-D24` is tagged `superseded by TC-D60`, and what cites them is updated
+- *Depends on items:* `TC-I2`, `TC-I6`, `TC-I20`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -764,3 +783,5 @@ Summary: TC-I47 Status: done Blocked By: Desc: Add `notify --skip-end`, `worktre
 | `TC-D56` | `TC-I44` | `tc_d56_*` |
 | `TC-D57` | `TC-I45` | `tc_d57_*` |
 | `TC-D58` | `TC-I47` | `tc_d58_*` |
+| `TC-D59` | `TC-I48` | `tc_d59_*` |
+| `TC-D60` | `TC-I48` | `tc_d60_*` |
