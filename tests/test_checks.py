@@ -547,7 +547,7 @@ def build_base(base):
     git(base, "add", "-A")
     git(base, "commit", "-q", "-m", "fixture")
     # STATUS.md is generated after the first commit, which no longer matters since it holds nothing from git (OV-D18).
-    r = sh(base, PY, "-m", "dq_design", "--root", base, "-o", os.path.join(base, "..", "status.html"), env=PKG_ENV)
+    r = sh(base, PY, "-m", "dq_design", "build", "--root", base, "-o", os.path.join(base, "..", "status.html"), env=PKG_ENV)
     assert r.returncode == 0, r.stderr
     git(base, "add", "-A")
     git(base, "commit", "-q", "-m", "status")
@@ -557,11 +557,17 @@ def run(root, *args, env=None):
     """Runs the checks in a copy of the fixture; returns (returncode, kinds, messages, problems, stderr).
 
     It runs the read-only `check` (TC-D2), so a stale STATUS.md or changes index is found, not repaired. The argument
-    "--markdown" in `args` stands for "write the pages first": it runs the default command, which builds (TC-D24)."""
+    "--markdown" in `args` stands for "write the pages first": it runs `build` (TC-D60). The argument
+    "--update-baseline" stands for `baseline update`."""
     out = os.path.join(root, "..", "out.json")
-    if "--markdown" in args or "--update-baseline" in args:  # the default command builds and takes both (TC-D24)
+    if "--update-baseline" in args:
+        args = tuple(a for a in args if a != "--update-baseline")
+        r = sh(root, PY, "-m", "dq_design", "baseline", "update", "--root", root, *args,
+               env=dict(PKG_ENV, **(env or {})))
+        return r.returncode, set(), [], [], r.stderr
+    if "--markdown" in args:  # `build` writes the Markdown too (TC-D60)
         args = tuple(a for a in args if a != "--markdown")
-        head, tail = [], ["-o", os.path.join(root, "..", "out.html")]
+        head, tail = ["build"], ["-o", os.path.join(root, "..", "out.html")]
     else:
         head, tail = ["check"], []
     r = sh(root, PY, "-m", "dq_design", *head, "--root", root, *tail, "--json", out, *args,
@@ -1133,7 +1139,7 @@ class Checks(unittest.TestCase):
             orig_des = fh.read()
         with open(os.path.join(root, DES), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(orig_des.replace("## Questions", "- **PX-D9** *(proposed)* Added.\n\n## Questions"))
-        # The generated STATUS.md lists the proposed decision, so build rewrites it (TC-D24) and its copy is refreshed too.
+        # The generated STATUS.md lists the proposed decision, so build rewrites it (TC-D60) and its copy is refreshed too.
         self.assertEqual(build(), (3, written - 3, 0))
         with open(ports_copy, encoding="utf-8") as fh:
             self.assertIn('<code><a href="../design.md.html#PX-D9">PX-D9</a></code>', fh.read())
@@ -1782,7 +1788,7 @@ def build_variant(base):
     git(base, "init", "-q")
     git(base, "add", "-A")
     git(base, "commit", "-q", "-m", "fixture")
-    r = sh(base, PY, "-m", "dq_design", "--root", base, env=PKG_ENV)
+    r = sh(base, PY, "-m", "dq_design", "build", "--root", base, env=PKG_ENV)
     assert r.returncode == 0, r.stderr
     git(base, "add", "-A")
     git(base, "commit", "-q", "-m", "status")
@@ -1793,7 +1799,7 @@ def run_json(root, *args):
     out = os.path.join(root, "..", "run.json")
     if os.path.exists(out):
         os.remove(out)
-    r = sh(root, PY, "-m", "dq_design", "--root", root, "-o", os.path.join(root, "..", "run.html"), "--json", out, *args,
+    r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", os.path.join(root, "..", "run.html"), "--json", out, *args,
            env=PKG_ENV)
     data = None
     if os.path.exists(out):
@@ -1956,7 +1962,7 @@ class ConfigTests(unittest.TestCase):
 
     def test_the_project_name_and_the_output_paths_come_from_the_config(self):
         root = self.copy(self.variant)
-        r = sh(root, PY, "-m", "dq_design", "--root", root, "--strict", "--json", env=PKG_ENV)
+        r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "--strict", "--json", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         with open(os.path.join(root, "out", "overview.html"), encoding="utf-8") as fh:
             page = fh.read()
@@ -1964,7 +1970,7 @@ class ConfigTests(unittest.TestCase):
         self.assertTrue(os.path.exists(os.path.join(root, "out", "overview.json")))
         with open(os.path.join(root, "notes", "STATUS-OVERVIEW.md"), encoding="utf-8") as fh:
             self.assertIn("# Acme design status", fh.read())
-        r = sh(root, PY, "-m", "dq_design", "--root", root, "--update-baseline", "--allow-new", env=PKG_ENV)
+        r = sh(root, PY, "-m", "dq_design", "baseline", "update", "--root", root, "--allow-new", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertTrue(os.path.exists(os.path.join(root, "notes", "baseline.txt")))
         self.assertFalse(os.path.exists(os.path.join(root, "design")))
@@ -2937,7 +2943,7 @@ class AgentHookTests(AgentHookFixture):
         self.assertEqual((self.pending(), self.waiting()), ([], []))
 
     def test_tc_d54_claude_a_permission_prompt_starts_the_send_and_names_no_id(self):
-        self.claude("PermissionRequest", tool_name="Bash", tool_input={"command": "rm TC-D1"})
+        self.claude("PermissionRequest", tool_name="Bash", tool_input={"command": "rm PX-D1"})
         self.assertEqual(self.pending(), [self.PERMITTED])
         self.claude("PostToolUse", tool_name="Read", tool_input={})  # another tool that ran meanwhile
         self.claude("PostToolUse", tool_name="Bash", tool_input={}, agent_id="sub")  # or a subagent's
@@ -3035,7 +3041,7 @@ class AgentHookTests(AgentHookFixture):
         form = {"id": "frm_1", "sessionID": "ses_1", "title": "Questions", "metadata": {"kind": "question"},
                 "fields": [{"key": "q0", "type": "string", "title": "Approve", "description": "PX-D60 ok? " + self.SECRET}]}
         self.opencode("form.created", form=form)
-        self.opencode("permission.asked", id="per_1", sessionID="ses_1", action="bash", resources=["TC-D1"])
+        self.opencode("permission.asked", id="per_1", sessionID="ses_1", action="bash", resources=["PX-D1"])
         self.assertEqual(self.pending(), [(60, "PX-D60: OpenCode has a question for you"),
                                           (60, "OpenCode needs your permission")])
         self.opencode("form.replied", id="frm_1", sessionID="ses_1", answer={})
@@ -3069,7 +3075,7 @@ class AgentHookTests(AgentHookFixture):
         for local in ("schema = 1\n[notify]\nurls = []\n", "not toml ["):
             write(os.path.join(self.root, "dq-design.local.toml"), local)
             self.claude("PermissionRequest", tool_name="Bash", tool_input={})
-            self.claude("Stop", last_assistant_message="TC-D1?")
+            self.claude("Stop", last_assistant_message="PX-D1?")
         os.remove(os.path.join(self.root, "dq-design.local.toml"))
         self.claude("PermissionRequest", tool_name="Bash", tool_input={})
         self.assertEqual((self.started, [n for _, _, f in os.walk(os.path.join(self.tmp, "state")) for n in f]), ([], []))
@@ -3761,7 +3767,7 @@ class CommandTests(unittest.TestCase):
 
     def test_options_may_come_before_or_after_the_command(self):
         root = self.copy(CASES["coverage-missing"])
-        before = cli(root, "--root", root, "--strict", "check")
+        before = cli(root, "--root", root, "check", "--strict")
         after = cli(root, "check", "--root", root, "--strict")
         self.assertEqual((before.returncode, after.returncode), (1, 1))
         self.assertEqual(before.stderr, after.stderr)
@@ -3779,28 +3785,63 @@ class CommandTests(unittest.TestCase):
 
     def test_no_command_and_unknown_command(self):
         root = self.copy()
-        self.assertEqual(cli(root, "--root", root, "--strict").returncode, 0)  # the old way: build
+        r = cli(root, "--root", root)
+        self.assertEqual(r.returncode, 0, r.stderr)  # TC-D59: default command is ready (read-only)
+        self.assertFalse(os.path.exists(os.path.join(root, "target", "design-overview.html")))
         self.assertEqual(cli(root, "frobnicate").returncode, 2)
         self.assertEqual(cli(root, "baseline", "--root", root).returncode, 2)  # needs `update`
         r = cli(root, "--help")
         self.assertEqual(r.returncode, 0)
-        for command in ("build", "check", "baseline", "init"):
+        for command in ("build", "check", "baseline", "init", "ready"):
             self.assertIn(command, r.stdout)
+
+    def test_tc_d59_default_command_is_ready_and_top_level_ready_flags_work(self):
+        root = self.copy()
+        html = os.path.join(root, "target", "design-overview.html")
+        # Plain invocation matches `ready` and writes nothing.
+        default = cli(root, "--root", root)
+        explicit = cli(root, "ready", "--root", root)
+        self.assertEqual((default.returncode, explicit.returncode), (0, 0), default.stderr)
+        self.assertEqual(default.stdout, explicit.stdout)
+        self.assertFalse(os.path.exists(html))
+        # Top-level ready flags work without naming `ready`.
+        for flags in (("--ready",), ("--blocked",), ("--waiting",), ("--next",), ("--order",), ("--tracks",),
+                      ("--ai",), ("--ids",), ("--json",), ("--ready", "--json"), ("--ai", "--json"),
+                      ("--target", "P-C2"), ("--layer", "P"), ("--limit", "1"), ("--all",)):
+            r1 = cli(root, "--root", root, *flags)
+            r2 = cli(root, "ready", "--root", root, *flags)
+            self.assertEqual((r1.returncode, r2.returncode), (0, 0), (flags, r1.stderr))
+            self.assertEqual(r1.stdout, r2.stdout, flags)
+        # Top-level --json before `ready` prints valid query JSON (no PATH conflict).
+        for argv in (("--json", "--root", root), ("--json", "--root", root, "ready"),
+                     ("--root", root, "--json", "ready")):
+            r = cli(root, *argv)
+            self.assertEqual(r.returncode, 0, (argv, r.stderr))
+            data = json.loads(r.stdout)
+            self.assertIn("mode", data)
+
+    def test_tc_d59_build_only_options_are_rejected_at_top_level(self):
+        root = self.copy()
+        for bad in (("--strict",), ("-o", "out.html"), ("--output", "out.html"), ("--markdown",),
+                    ("--baseline", "b.txt"), ("--update-baseline",), ("--allow-new",), ("--name", "X"),
+                    ("--strict", "check")):
+            r = cli(root, "--root", root, *bad)
+            self.assertEqual(r.returncode, 2, (bad, r.stdout, r.stderr))
 
     def test_tc_d22_a_clean_check_ends_with_a_next_line(self):
         root = self.copy()
-        for args in (("check",), ("check", "--strict"), ("--strict",)):
+        for args in (("check",), ("check", "--strict"), ("build", "--strict")):
             r = cli(root, "--root", root, *args)
             self.assertEqual(r.returncode, 0, r.stderr)
             lines = r.stdout.splitlines()
             self.assertRegex(lines[-1], r"^Next: ", args)
             # The existing summary line stays, just above it.
             self.assertRegex(lines[-2], r"^\d+ problems; findings: ", args)
-        # `baseline update` leaves the line out (`build` prints it too, TC-D24).
+        # `baseline update` leaves the line out (`build` prints it too, TC-D60).
         r = cli(root, "--root", root, "baseline", "update")
         self.assertNotIn("Next:", r.stdout)
 
-    def test_tc_d24_build_writes_the_markdown_without_a_flag_and_ends_with_next(self):
+    def test_tc_d60_build_writes_the_markdown_without_a_flag_and_ends_with_next(self):
         root = self.copy()
         status = os.path.join(root, "design", "STATUS.md")
         index = os.path.join(root, "design", "changes.md")
@@ -3815,10 +3856,8 @@ class CommandTests(unittest.TestCase):
         scoped = cli(root, "--root", root, "build", "--strict", "--target", "P-C2")
         self.assertEqual(scoped.returncode, 0, scoped.stderr)
         self.assertEqual(scoped.stdout.splitlines()[-1], "Next: nothing left to implement in P-C2.")
-        r = cli(root, "--root", root, "--strict")  # the default command builds too
-        self.assertEqual(r.returncode, 0, r.stderr)
 
-    def test_tc_d24_the_markdown_flag_is_deprecated_but_still_works(self):
+    def test_tc_d60_the_markdown_flag_is_deprecated_but_still_works(self):
         root = self.copy()
         os.remove(os.path.join(root, "design", "STATUS.md"))
         r = cli(root, "--root", root, "build", "--markdown", "--strict")
@@ -3826,7 +3865,7 @@ class CommandTests(unittest.TestCase):
         self.assertIn("--markdown is deprecated", r.stderr)
         self.assertTrue(os.path.exists(os.path.join(root, "design", "STATUS.md")))
 
-    def test_tc_d24_check_still_writes_no_page_and_says_to_run_build(self):
+    def test_tc_d60_check_still_writes_no_page_and_says_to_run_build(self):
         root = self.copy()
         status = os.path.join(root, "design", "STATUS.md")
         os.remove(status)
@@ -3865,8 +3904,8 @@ class CommandTests(unittest.TestCase):
         # Everything above the last line is the same with and without the target.
         self.assertEqual(scoped.stdout.splitlines()[:-1], plain.stdout.splitlines()[:-1])
         self.assertEqual(scoped.stderr, plain.stderr)
-        # An item as the target names itself, and the default command takes the option too.
-        for args in (("check", "--target", "PX-I2"), ("--strict", "--target", "PX-I2")):
+        # An item as the target names itself, and `build` takes the option too.
+        for args in (("check", "--target", "PX-I2"), ("build", "--strict", "--target", "PX-I2")):
             r = cli(root, "--root", root, *args)
             self.assertIn("implement PX-I2", r.stdout.splitlines()[-1], args)
 
@@ -4109,7 +4148,7 @@ class ExampleTests(unittest.TestCase):
         git(root, "commit", "-q", "-m", "status")
         rc, _, messages, problems, err = run(root, "--strict")
         self.assertEqual((rc, messages, problems), (0, [], []), err)
-        r = sh(root, PY, "-m", "dq_design", "--root", root, "-o", os.path.join(tmp, "o.html"), "--json", out,
+        r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", os.path.join(tmp, "o.html"), "--json", out,
                env=PKG_ENV)
         with open(out, encoding="utf-8") as fh:
             data = json.load(fh)
@@ -4447,7 +4486,7 @@ class SkillTests(unittest.TestCase):
         self.assertIn("record a proposed decision or an open question in `design.md`, never both", rules)
         self.assertNotIn("add a question", rules)
 
-    def test_tc_d24_the_working_rules_name_build_strict(self):
+    def test_tc_d60_the_working_rules_name_build_strict(self):
         ref = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--reference", "conventions.md", env=PKG_ENV).stdout
         rules = " ".join(ref.split("## Working rules for an implementer")[1].split())
         self.assertIn("Run `dq-design build --strict`", rules)

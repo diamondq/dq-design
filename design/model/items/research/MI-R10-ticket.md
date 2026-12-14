@@ -163,7 +163,7 @@ Roughly in order of how well each fits dq-design as it is.
   explicit and never overwrites a file (`TC-D3`), which is the right choice for a docs tree that people edit.
 - **The plugin system.** Any executable named `tk-<cmd>` in `PATH` is run for that command. It keeps the script small,
   but it is a code-execution surface and an installation-order puzzle that dq-design does not need for a fixed
-  command set (`TC-D1`).
+  command set (`TC-D59`).
 - **The symmetric `links` field.** A relationship stored in both files has to be kept in step by the CLI; dq-design's
   cross-references are prose, and `MI-D10` keeps change links on the change itself.
 - **`migrate-beads`.** A migration from another tracker's JSONL has no meaning for a project that never used it; the

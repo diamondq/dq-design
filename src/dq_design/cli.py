@@ -98,22 +98,22 @@ None.
 """
 
 COMMANDS = {
-    "build": "write the HTML overview (and Markdown and JSON when asked) and print the findings (the default when no "
-             "command is given)",
+    "build": "write the HTML overview (and Markdown and JSON when asked) and print the findings",
     "check": "print the findings and write nothing but the JSON when asked",
     "baseline": "baseline update: rewrite the baseline from the current findings",
     "init": "write a starter dq-design.toml and a small docs tree",
     "skill": "print the version-matched AI usage guide (or install the skill stub)",
-    "ready": "query ready, blocked or waiting work from the design without writing any file",
+    "ready": "query ready, blocked or waiting work from the design without writing any file (the default when no "
+             "command is given)",
     "worktree-setup": "in a new git worktree, copy the local settings and the listed ignored files from the main "
                       "checkout",
     "notify": "send a message to the [notify] URLs, now or after a delay that can be cancelled",
 }
 
-# Which options each command takes (the options themselves are in add_option).
+# Which options each command takes (the options themselves are in add_option; ready options are in add_ready_options).
+# TC-D59: top-level accepts shared options and all `ready` options, and omits `build`-only options.
 COMMAND_OPTIONS = {
-    None: ("root", "config", "show-config", "name", "output", "markdown", "json", "strict", "stale-days", "baseline",
-           "update-baseline", "allow-new", "target"),
+    None: ("root", "config", "show-config", "stale-days"),
     "build": ("root", "config", "name", "output", "markdown", "json", "strict", "stale-days", "baseline", "target"),
     "check": ("root", "config", "name", "json", "strict", "stale-days", "baseline", "target"),
     "baseline": ("root", "config", "name", "stale-days", "baseline", "allow-new"),
@@ -412,7 +412,7 @@ def run_ready(args, model, grammar):
         print("error: --all cannot be combined with --limit", file=sys.stderr)
         return 2
     mode = modes[0] if modes else "combined"
-    as_json = args.ready_json or (args.json is DEFAULT)
+    as_json = args.ready_json
     fmt_count = sum(bool(x) for x in (as_json, args.ids, args.field))
     if fmt_count > 1:
         print("error: choose at most one of --json, --ids, --field", file=sys.stderr)
@@ -458,10 +458,12 @@ def seconds(text):
 
 
 def add_option(p, name, top):
-    """One option of the command line. A command's own parser must not overwrite what was given before the command
-    (`--root X check`), so its options default to SUPPRESS; the top-level parser holds the real defaults."""
+    """One option of the command line. For options also on the top-level parser, a command's own parser defaults to
+    SUPPRESS so it does not overwrite what was given before the command (`--root X check`)."""
+    shared = name in COMMAND_OPTIONS[None] or name == "target"
+
     def d(value):
-        return value if top else argparse.SUPPRESS
+        return value if (top or not shared) else argparse.SUPPRESS
     if name == "root":
         p.add_argument("--root", metavar="DIR", default=d(None),
                        help="the project root (default: the git top level of the current directory)")
@@ -479,7 +481,7 @@ def add_option(p, name, top):
                        help="the HTML page (default [output] html, target/design-overview.html)")
     elif name == "markdown":
         p.add_argument("--markdown", nargs="?", const=DEFAULT, metavar="PATH", default=d(None),
-                       help="deprecated, no longer needed: build always writes the Markdown (TC-D24); a PATH still "
+                       help="deprecated, no longer needed: build always writes the Markdown (TC-D60); a PATH still "
                             "names where STATUS.md goes (default [output] markdown, STATUS.md in the docs folder)")
     elif name == "json":
         p.add_argument("--json", nargs="?", const=DEFAULT, metavar="PATH", default=d(None),
@@ -494,26 +496,69 @@ def add_option(p, name, top):
                        help="the ratchet: findings recorded here are tolerated, a new one fails --strict, and so does a "
                             "recorded one that is gone. A missing file is an empty baseline "
                             "(default [output] baseline, design-baseline.txt in the docs folder)")
-    elif name == "update-baseline":
-        p.add_argument("--update-baseline", action="store_true", default=d(False),
-                       help="rewrite the baseline from the current findings; refuses to add an entry without "
-                            "--allow-new (the same as the command `baseline update`)")
     elif name == "allow-new":
         p.add_argument("--allow-new", action="store_true", default=d(False),
-                       help="with --update-baseline or `baseline update`: accept findings that are not in the baseline yet")
+                       help="with `baseline update`: accept findings that are not in the baseline yet")
     elif name == "target":
         p.add_argument("--target", metavar="ID", default=d(None),
                        help="limit only the final `Next:` line to a change, item, decision or question and what it "
                             "depends on; the checks, the findings and the exit status still cover everything")
 
 
+def add_ready_options(p, top):
+    """Read-only ready-work query modes, filters, AI guidance and output formats (TC-D10, TC-D16, TC-D59)."""
+    def d(value):
+        return value if top else argparse.SUPPRESS
+    p.add_argument("--ready", action="store_true", dest="ready_only", default=d(False),
+                   help="show only ready items (the default with no mode flag is the combined view)")
+    p.add_argument("--blocked", action="store_true", default=d(False),
+                   help="show blocked items and their blocking entries with kind and live state")
+    p.add_argument("--waiting", action="store_true", default=d(False),
+                   help="show items waiting on a person (approve, answer, decide, review, close)")
+    p.add_argument("--next", action="store_true", dest="next_one", default=d(False),
+                   help="show only the single highest-ranked ready-to-start item")
+    p.add_argument("--order", action="store_true", default=d(False),
+                   help="group unfinished work by dependency wave (wave 0 ready now, wave 1 next, ...)")
+    p.add_argument("--tracks", action="store_true", default=d(False),
+                   help="group ready work by subsystem")
+    p.add_argument("--ai", action="store_true", default=d(False),
+                   help="include an AI guidance header and next-step summary (top-level 'ai' key in --json)")
+    p.add_argument("--explain", action="store_true", default=d(False),
+                   help="print full derivation (blockers, refinement preconditions, wave, score, unblocks)")
+    p.add_argument("--worktrees", action="store_true", default=d(False),
+                   help="show checkout branch/worktree and mark items in progress in sibling worktrees")
+    p.add_argument("--since", metavar="REF", default=d(None),
+                   help="include readiness and status delta since a git ref or date")
+    p.add_argument("--layer", metavar="LETTER", default=d(None),
+                   help="filter by layer letter (e.g. M, C, O, T)")
+    p.add_argument("--subsystem", metavar="PREFIX", default=d(None),
+                   help="filter by subsystem prefix (e.g. MI, OV)")
+    p.add_argument("--kind", metavar="KIND", default=d(None),
+                   help="filter by kind (item, research, decision, question, change)")
+    p.add_argument("--status", metavar="STATUS", default=d(None),
+                   help="filter by status or stage (todo, in-progress, blocked, ready-to-start, ready-to-refine, ...)")
+    p.add_argument("--target", metavar="ID", default=d(None),
+                   help="scope to the upstream subtree of an item, decision, or change (shows Spawned: progress)")
+    p.add_argument("--ids", action="store_true", default=d(False),
+                   help="print one id per line")
+    p.add_argument("--json", action="store_true", dest="ready_json", default=d(False),
+                   help="print versioned query JSON to stdout")
+    p.add_argument("--field", metavar="NAME", default=d(None),
+                   help="print one field value per item (id, kind, status, stage, title, reason, wave, score, where, ...)")
+    p.add_argument("--limit", type=int, metavar="N", default=d(None),
+                   help="cap the number of items returned (per section in the combined view)")
+    p.add_argument("--all", action="store_true", dest="all_items", default=d(False),
+                   help="show every item of every section in the combined view (no default row budgets)")
+
+
 def build_parser():
     ap = argparse.ArgumentParser(
         description=__doc__.split("\n")[0],
-        epilog="Without a command, `build` runs, so the options of earlier releases keep working.")
+        epilog="Without a command, `ready` runs (read-only).")
     ap.add_argument("-V", "--version", action="version", version="dq-design %s" % package_version())  # TC-D9
     for name in COMMAND_OPTIONS[None]:
         add_option(ap, name, True)
+    add_ready_options(ap, True)  # TC-D59: default command is `ready`
     sub = ap.add_subparsers(dest="command", metavar="{%s}" % ",".join(COMMANDS))
     for command, text in COMMANDS.items():
         p = sub.add_parser(command, help=text, description=text)
@@ -552,47 +597,7 @@ def build_parser():
                            help="for install-stub: overwrite existing SKILL.md files")
             add_tool_flags(p)
         if command == "ready":
-            # TC-D10, TC-D16: read-only ready-work query modes, filters, AI guidance and output formats.
-            p.add_argument("--ready", action="store_true", dest="ready_only",
-                           help="show only ready items (the default with no mode flag is the combined view)")
-            p.add_argument("--blocked", action="store_true",
-                           help="show blocked items and their blocking entries with kind and live state")
-            p.add_argument("--waiting", action="store_true",
-                           help="show items waiting on a person (approve, answer, decide, review, close)")
-            p.add_argument("--next", action="store_true", dest="next_one",
-                           help="show only the single highest-ranked ready-to-start item")
-            p.add_argument("--order", action="store_true",
-                           help="group unfinished work by dependency wave (wave 0 ready now, wave 1 next, ...)")
-            p.add_argument("--tracks", action="store_true",
-                           help="group ready work by subsystem")
-            p.add_argument("--ai", action="store_true",
-                           help="include an AI guidance header and next-step summary (top-level 'ai' key in --json)")
-            p.add_argument("--explain", action="store_true",
-                           help="print full derivation (blockers, refinement preconditions, wave, score, unblocks)")
-            p.add_argument("--worktrees", action="store_true",
-                           help="show checkout branch/worktree and mark items in progress in sibling worktrees")
-            p.add_argument("--since", metavar="REF",
-                           help="include readiness and status delta since a git ref or date")
-            p.add_argument("--layer", metavar="LETTER",
-                           help="filter by layer letter (e.g. M, C, O, T)")
-            p.add_argument("--subsystem", metavar="PREFIX",
-                           help="filter by subsystem prefix (e.g. MI, OV)")
-            p.add_argument("--kind", metavar="KIND",
-                           help="filter by kind (item, research, decision, question, change)")
-            p.add_argument("--status", metavar="STATUS",
-                           help="filter by status or stage (todo, in-progress, blocked, ready-to-start, ready-to-refine, ...)")
-            p.add_argument("--target", metavar="ID",
-                           help="scope to the upstream subtree of an item, decision, or change (shows Spawned: progress)")
-            p.add_argument("--ids", action="store_true",
-                           help="print one id per line")
-            p.add_argument("--json", action="store_true", dest="ready_json",
-                           help="print versioned query JSON to stdout")
-            p.add_argument("--field", metavar="NAME",
-                           help="print one field value per item (id, kind, status, stage, title, reason, wave, score, where, ...)")
-            p.add_argument("--limit", type=int, metavar="N",
-                           help="cap the number of items returned (per section in the combined view)")
-            p.add_argument("--all", action="store_true", dest="all_items",
-                           help="show every item of every section in the combined view (no default row budgets)")
+            add_ready_options(p, False)
     return ap
 
 
@@ -690,8 +695,6 @@ def main(argv=None):
         return run_worktree_setup(args)
     if args.command == "notify":
         return run_notify(args)
-    if args.command == "baseline":
-        args.update_baseline = True
     root = os.path.abspath(args.root if args.root else git.default_root())
     try:
         cfg = config.load(root, args.config)
@@ -704,7 +707,7 @@ def main(argv=None):
         print("# agents installed: %s" % (", ".join(a.name for a in agents_mod.installed_agents()) or "none"))
         print("# calling agent: %s" % (agents_mod.calling_agent() or "none"))
         return 0
-    if args.name:
+    if getattr(args, "name", None):
         cfg.data["project"]["name"] = args.name
     if args.stale_days is None:
         args.stale_days = cfg.stale_days
@@ -718,28 +721,36 @@ def main(argv=None):
     def at(rel_path):
         return os.path.join(grammar.repo, *rel_path.split("/"))
 
-    if args.output is None:
-        args.output = at(cfg.html)
-    writes = args.command in (None, "build")  # `check` and `baseline update` leave the pages alone (TC-D2)
-    if writes:
-        if args.markdown is not None:  # TC-D24: --markdown is deprecated, build always writes the Markdown
-            print("warning: --markdown is deprecated and no longer needed: build always writes the Markdown "
-                  "(it will be removed in a later release)", file=sys.stderr)
-        if args.markdown is None or args.markdown is DEFAULT:
-            args.markdown = at(cfg.markdown)
-    if args.json is DEFAULT:
-        args.json = at(cfg.json)
-    if args.baseline is None:
-        args.baseline = at(cfg.baseline)
-
     _warn_stale_stubs(root)
     if args.command != "baseline":  # TC-D42 (1): `build`, `check` and `ready`
         _warn_leftover_skills(root)
     model = build(grammar)
-    if args.command == "ready":
+    if args.command in (None, "ready"):  # TC-D59: omitting the subcommand defaults to `ready` (read-only)
         return run_ready(args, model, grammar)
+
+    writes = args.command == "build"  # `check` and `baseline update` leave the pages alone (TC-D2, TC-D60)
+    output_path = getattr(args, "output", None)
+    if output_path is None:
+        output_path = at(cfg.html)
+    markdown_path = getattr(args, "markdown", None)
+    if writes:
+        if markdown_path is not None:  # TC-D60: --markdown is deprecated, build always writes the Markdown
+            print("warning: --markdown is deprecated and no longer needed: build always writes the Markdown "
+                  "(it will be removed in a later release)", file=sys.stderr)
+        if markdown_path is None or markdown_path is DEFAULT:
+            markdown_path = at(cfg.markdown)
+    json_path = getattr(args, "json", None)
+    if json_path is DEFAULT:
+        json_path = at(cfg.json)
+    baseline_path = getattr(args, "baseline", None)
+    if baseline_path is None:
+        baseline_path = at(cfg.baseline)
+    update_baseline = args.command == "baseline"
+    allow_new = getattr(args, "allow_new", False)
+    strict = getattr(args, "strict", False)
+
     # TC-D23: --target scopes only the Next: line; an unknown id is an error, as for `ready`.
-    target = args.target if args.command in (None, "check", "build") else None
+    target = args.target if args.command in ("check", "build") else None
     scoped = None
     if target:
         try:
@@ -756,23 +767,23 @@ def main(argv=None):
     # OV-D39: the goals index exists only in a project that has goals (or had them, so it does not go stale).
     goals_index = bool(model["goal_files"]) or os.path.exists(goals_path)
     if writes:
-        if args.markdown:
-            write(args.markdown, md_out.render_markdown(model, args.markdown, grammar))
+        if markdown_path:
+            write(markdown_path, md_out.render_markdown(model, markdown_path, grammar))
             write(index_path, md_out.render_changes_index(model, index_path, grammar))
             if goals_index:
                 write(goals_path, md_out.render_goals_index(model, goals_path, grammar))
-        write(args.output, html_out.render_html(model, args.output, args.stale_days, grammar))
+        write(output_path, html_out.render_html(model, output_path, args.stale_days, grammar))
         for field, name, noun in DEFERRED_PAGES:  # OV-D15
-            write(html_out.deferred_path(args.output, name),
-                  html_out.render_deferred(model, args.output, field, name, noun, grammar))
-        html_out.write_copies(args.output, model["defined"], grammar)
+            write(html_out.deferred_path(output_path, name),
+                  html_out.render_deferred(model, output_path, field, name, noun, grammar))
+        html_out.write_copies(output_path, model["defined"], grammar)
     findings = cross.run(model, grammar, config_path=args.config)
-    written = args.markdown and os.path.abspath(args.markdown) == os.path.abspath(status_path)
+    written = markdown_path and os.path.abspath(markdown_path) == os.path.abspath(status_path)
     if not written and cross.status_stale(status_path, md_out.render_markdown(model, status_path, grammar)):
         findings.append(("status-stale", "%s is out of date; run python -m dq_design build" % cfg.markdown))
-    if not args.markdown and cross.index_stale(index_path, md_out.render_changes_index(model, index_path, grammar)):
+    if not markdown_path and cross.index_stale(index_path, md_out.render_changes_index(model, index_path, grammar)):
         findings.append(("changes-stale", "%s is out of date; run python -m dq_design build" % index_rel))
-    if not args.markdown and goals_index and cross.index_stale(
+    if not markdown_path and goals_index and cross.index_stale(
             goals_path, md_out.render_goals_index(model, goals_path, grammar)):
         findings.append(("goals-stale", "%s is out of date; run python -m dq_design build" % goals_rel))
     # The approved decisions against HEAD. [approval] bypass_env set to 1 (by the person who commits, never an agent)
@@ -787,29 +798,29 @@ def main(argv=None):
     off = cfg.disabled_kinds()  # a group switched off in [checks], and single kinds in disable_kinds
     findings = [f for f in findings if f[0] not in off]
     # A missing baseline is an empty one: every finding is then new.
-    if os.path.exists(args.baseline):
-        version, old = baseline.read_baseline(args.baseline)
+    if os.path.exists(baseline_path):
+        version, old = baseline.read_baseline(baseline_path)
     else:
         version, old = baseline.BASELINE_FORMAT, collections.Counter()
     if version > baseline.BASELINE_FORMAT:
         print("error: %s is baseline format %d; this dq-design reads up to format %d (upgrade dq-design)"
-              % (grammar.rel(args.baseline), version, baseline.BASELINE_FORMAT), file=sys.stderr)
+              % (grammar.rel(baseline_path), version, baseline.BASELINE_FORMAT), file=sys.stderr)
         return 2
     if version < baseline.BASELINE_FORMAT and old:
         notices.append(("baseline-format", "%s is baseline format %d, entries are matched the old way; run "
                         "python -m dq_design baseline update to write format %d"
-                        % (grammar.rel(args.baseline), version, baseline.BASELINE_FORMAT)))
+                        % (grammar.rel(baseline_path), version, baseline.BASELINE_FORMAT)))
     new, known, fixed = baseline.partition(findings, old, version, grammar)
-    if args.update_baseline:
+    if update_baseline:
         baselined = [f for f in findings if not approval.is_ephemeral(*f)]
         added = [f for f in new if not approval.is_ephemeral(*f)]
-        if added and not args.allow_new:
+        if added and not allow_new:
             for kind, msg in added:
                 print("check[%s]: %s" % (kind, msg), file=sys.stderr)
             print("refusing to add %d finding(s) to the baseline; fix them, or pass --allow-new" % len(added),
                   file=sys.stderr)
             return 1
-        baseline.write_baseline(args.baseline, [baseline.fingerprint(k, m, grammar=grammar) for k, m in baselined])
+        baseline.write_baseline(baseline_path, [baseline.fingerprint(k, m, grammar=grammar) for k, m in baselined])
         print("baseline: %d entries (%d added, %d removed)" % (len(baselined), len(added), len(fixed)))
         new = [f for f in new if approval.is_ephemeral(*f)]
         fixed = []
@@ -828,16 +839,16 @@ def main(argv=None):
     # TC-D22: a run that ends with no new findings says what to do next, from the model built above.
     clean = not (model["problems"] or new or fixed)
     step = None
-    if clean and args.command in (None, "check", "build"):
+    if clean and args.command in ("check", "build"):
         result = scoped or ready_model.query(model, grammar, mode="combined", stale_days=args.stale_days)
         step = ready_out.next_step(result, target=target)
-    if args.json:
-        write(args.json, json_out.render_json(model, findings, next_step=step))
+    if json_path:
+        write(json_path, json_out.render_json(model, findings, next_step=step))
     print("%d problems; findings: %d new, %d known (in %s), %d fixed; %d notices"
-          % (len(model["problems"]), len(new), len(known), grammar.rel(args.baseline), len(fixed), len(notices)))
-    if args.command in (None, "check", "build"):
-        for line in baseline.growth_notice(grammar, args.baseline):  # CR-D5: not a finding, never changes the exit status
+          % (len(model["problems"]), len(new), len(known), grammar.rel(baseline_path), len(fixed), len(notices)))
+    if args.command in ("check", "build"):
+        for line in baseline.growth_notice(grammar, baseline_path):  # CR-D5: not a finding, never changes the exit status
             print(line)
     if step:
         print(step["text"])
-    return 1 if (args.strict and not clean) else 0
+    return 1 if (strict and not clean) else 0

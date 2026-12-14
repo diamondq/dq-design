@@ -101,7 +101,7 @@ Roughly in order of how well each fits dq-design as it is.
 1. **A generated agent index as a fourth rendering.** An `llms.txt`-shaped file with the project, the layers and
    subsystems, the open work and the ids worth following, written from the model by `build` and pointing into the tree
    for depth. It is the one file a session reads first, so the full design does not have to be loaded. Mechanism: a
-   fourth rendering and an `[output]` setting, changing `OV-D1` ("one model, three renderings") and `TC-D1` (no new
+   fourth rendering and an `[output]` setting, changing `OV-D1` ("one model, three renderings") and `TC-D59` (no new
    command is needed; `build` already writes files). Like `STATUS.md`, it must contain nothing taken from git
    (`OV-D18`) and a stale copy can be a finding. One generator only: the checked-in `llms.txt` of AI Track Down says
    "Documentation-only project" and a 50,000-token budget while the CLI generates the same file from tickets, so the

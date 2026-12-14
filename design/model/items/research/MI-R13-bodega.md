@@ -88,7 +88,7 @@ Roughly in order of how well each fits dq-design as it is.
    `show --raw` fetch one ticket. A dq-design agent today reads a whole subsystem file or the overview to answer "what
    is this item, what blocks it, what cites it". A `dq-design show <id>` that prints one item's record — text, status,
    blockers, Coverage, citations — and a JSON output that keeps long text out of lists would cut what an agent reads
-   per item. Mechanism: a new command in the fixed set (`TC-D1`), reading the existing model (`OV-D1`) and adding the
+   per item. Mechanism: a new command in the fixed set (`TC-D59`), reading the existing model (`OV-D1`) and adding the
    summary/detail distinction to the JSON (`OV-D2`). It fits because it only reads what `build` already parses and
    stores nothing new.
 2. **`howto`: the tool prints the working rules.** `bodega howto` is one static screen of commands and a four-step
@@ -96,7 +96,7 @@ Roughly in order of how well each fits dq-design as it is.
    projects copy the `grep` lines, the finish ritual and the field rules into `CLAUDE.md` by hand, and that copy drifts
    from the release they pin. A `dq-design howto` (the rules in short, the ready-work `grep`, the paths to read) would
    keep every project in step; `init` (`TC-D3`) could emit the one-line include instead of a copy. Mechanism: a new
-   command (`TC-D1`) over the conventions, and what `init` writes (`TC-D3`). No network (`CX-D7`) and no new file.
+   command (`TC-D59`) over the conventions, and what `init` writes (`TC-D3`). No network (`CX-D7`) and no new file.
    Beads' `prime` adds live state; bodega's `howto` prints rules only, which is the smaller first step.
 3. **An `External:` line on a change.** A bodega ticket carries `external_ref` (a URL or issue number) while keeping
    its own id. dq-design's change is "an idea someone records or, later, a tracker ticket" (`MI-D6`), and `MI-Q1` and
@@ -108,7 +108,7 @@ Roughly in order of how well each fits dq-design as it is.
    statuses, types and dependency types, warns on a bad line and continues, prints what it would create under
    `--dry-run`, and can keep ids with `--preserve-ids`. When dq-design takes up `MI-Q1`/`MI-Q2`, that shape — one-way,
    an explicit mapping, a dry run, and an old-to-new id map built before anything is written — is the safe first step;
-   a two-way sync can wait. Mechanism: a new command (`TC-D1`) that writes change records (`MI-D6`); it stays outside
+   a two-way sync can wait. Mechanism: a new command (`TC-D59`) that writes change records (`MI-D6`); it stays outside
    `check` (`CX-D7`).
 5. **A place for findings made mid-item.** `bodega note` appends a timestamped line under `## Notes` and leaves the
    status alone; it is where an agent records what it found while working. In dq-design an item's `Evidence` exists
@@ -119,7 +119,7 @@ Roughly in order of how well each fits dq-design as it is.
    after showing what it would delete, and `--dry-run` on a destructive command is the part worth copying. dq-design
    keeps done items forever and agents read past them; moving those older than a cut-off into the subsystem's
    registered `history/` (`MI-D1`), leaving a one-line pointer, would shorten the files agents read. Mechanism: a new
-   command (`TC-D1`) over `history/` (`MI-D1`). Low fit: the design is a record, so the move needs a rule that the
+   command (`TC-D59`) over `history/` (`MI-D1`). Low fit: the design is a record, so the move needs a rule that the
    moved ids still resolve.
 
 ## What does not fit

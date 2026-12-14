@@ -19,7 +19,7 @@ dq_design`), not an installed release.
 2. Pick the version `X.Y.Z` from the user's request, or propose one from `CHANGELOG.md` (`## Unreleased`) and
    `TR-D18`, and confirm it if the user did not give it.
 3. Run the checks and the tests. Both must pass before going on:
-   - `PYTHONPATH=src python -m dq_design --strict check` (0 problems)
+   - `PYTHONPATH=src python -m dq_design check --strict` (0 problems)
    - `.venv\Scripts\python -m pytest -n auto -q` (about 30 seconds; wrap in a time limit)
 
 ## 2. Bump the version everywhere
@@ -48,7 +48,7 @@ out of date" notes for stubs that are in fact right. This is what went wrong aft
 1. Reinstall: `.venv\Scripts\pip install -e ".[test]"`. If `.venv` is missing, recreate it first with
    `python -m venv .venv`.
 2. Confirm: `PYTHONPATH=src python -m dq_design -V` prints `dq-design X.Y.Z`.
-3. Run `PYTHONPATH=src python -m dq_design --strict check` again. It must report 0 problems and print no
+3. Run `PYTHONPATH=src python -m dq_design check --strict` again. It must report 0 problems and print no
    "out of date" stub notes. A note that remains names a stub still carrying the old version; fix that file.
 
 ## 4. Verify, then propose the commit

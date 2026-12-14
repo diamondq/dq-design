@@ -152,7 +152,7 @@ Roughly in order of how well each idea fits dq-design as it is.
    trace only the artifact types it owns, which is how the tool is used "layer by layer according to team roles". A
    dq-design session that touches one subsystem currently runs the whole tree; a `check --scope <subsystem|layer>`
    (with the cross-file checks that reach outside reported as notices) would let it see its own result first.
-   Mechanism: the `check` command and its exit codes (`TC-D1`, `TC-D5`); a new option and probably a new finding
+   Mechanism: the `check` command and its exit codes (`TC-D59`, `TC-D5`); a new option and probably a new finding
    severity.
 5. **Point from an id to its definition, not only its name.** OFT's `--show-origin` and verbosity levels print
    `<absolute path>:<line>` for an item, "recognized by most IDEs and automatically turned into a link". dq-design's

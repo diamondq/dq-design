@@ -129,7 +129,7 @@ Roughly in order of how well each fits dq-design as it is.
    one place where two branches creating the same number can be noticed. As `adr new` does, it could ask the one
    question the file cannot answer ("does this supersede a decision?", "which change spawned it?") and write both ends
    in the same step. It fits because it only writes what `build` already parses; it needs a decision, because the
-   command list is fixed (`TC-D1`).
+   command list is fixed (`TC-D59`).
 
 2. **A `rejected` word for a decision, kept as a record.** Log4brains' status list keeps a decision that was turned
    down (`rejected`) as a record with its reasons, and a `draft` for one not yet put forward. dq-design's decision
@@ -143,7 +143,7 @@ Roughly in order of how well each fits dq-design as it is.
    `grep` lines in CLAUDE.md, and the overview's JSON already carries every item (`OV-D2`). A read-only
    `dq-design list --kind decision --status proposed --subsystem PC` with a `--json` pass-through would fit without
    touching a document; it is a smaller version of the `ready` command that `MI-R1` proposes, and would need the same
-   decision to extend the command list (`TC-D1`).
+   decision to extend the command list (`TC-D59`).
 
 4. **Search over the published records, indexed at build time.** Every page Log4brains writes is searchable, in the
    preview and in the published copy, because the build serialises a lunr index into the site: no server, no query

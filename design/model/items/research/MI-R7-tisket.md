@@ -116,7 +116,7 @@ Roughly in order of how well each fits dq-design as it is.
    script", and `issue show <ID> --field status` prints one value with no formatting. A dq-design agent currently greps
    for an id to find the file and parses prose to learn a status. `dq-design show example-XX-D5 --field status` and a path
    lookup would read what `build` already parses and write nothing (`TC-D2`). It changes the fixed command set
-   (`TC-D1`), so it is a change, but a small one and the best fit here.
+   (`TC-D59`), so it is a change, but a small one and the best fit here.
 2. **Divergence between branches, marked where the item is shown.** Tisket reads the same issue file from local and
    remote-tracking branches, compares `title`, `status`, `priority`, `assignee`, `due_date`, `labels` and `depends_on`
    field by field, adds a `*` after the status in the list, and names the differing branches and fields in `show`. It is
@@ -136,7 +136,7 @@ Roughly in order of how well each fits dq-design as it is.
 5. **A commitment-free session primer.** `tisket prime` prints what the tool is and how to use it; its output depends
    only on the binary version, it works outside a tracker, and "policy about when to use tisket belongs to the caller".
    A `prime` shaped that way would give each project the working rules of the release it pins, instead of copying them
-   into `CLAUDE.md` by hand. It touches the command set (`TC-D1`) and what `init` emits (`TC-D3`); the version-only
+   into `CLAUDE.md` by hand. It touches the command set (`TC-D59`) and what `init` emits (`TC-D3`); the version-only
    property is what makes it safe to cache.
 6. **Declared prefixes for ids that belong to another project.** Tisket only treats the text before the first colon as a
    tracker alias when `stores.yml` declares it, so an ordinary `x: y` keeps its old meaning, and `check` then verifies

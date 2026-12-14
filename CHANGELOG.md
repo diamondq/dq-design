@@ -13,6 +13,15 @@ covers what that release holds.
 
 ## Unreleased
 
+- **Default command is now `ready` instead of `build`** (`P-C58`, `TC-D59`, `TC-D60`, `TC-I48`). Omitting the
+  subcommand (`dq-design` or `python -m dq_design`) now runs the read-only `ready` query rather than `build`. The
+  top-level parser accepts the shared options (`-V`/`--version`, `--root`, `--config`, `--show-config`,
+  `--stale-days`) and every `ready` option (including `--ready` and boolean `--json`), and removes the `build`-only
+  top-level options (`--strict`, `-o`/`--output`, `--markdown`, `--baseline`, `--update-baseline`, `--allow-new`,
+  `--name`). This also resolves the top-level `--json` conflict with `dq-design --json ready`. Breaking CLI change:
+  callers that previously omitted `build` or passed `build`/`check` flags before the subcommand (such as
+  `dq-design --strict` or `dq-design --strict check`) must now name `build`, `check` or `baseline update` explicitly
+  (`dq-design build --strict`, `dq-design check --strict`). No finding kind changes.
 - **End-of-turn hooks can be suppressed while waiting for other agents** (`P-C56`, `TC-D58`, `TC-I47`). `dq-design notify --skip-end`
   suppresses the next end-of-turn agent hook notification for the project root and clears automatically; `dq-design worktree-setup --child`
   mutes end-of-turn hook notifications in a child worktree for its lifetime. Question and permission-prompt hooks are

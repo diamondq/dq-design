@@ -133,7 +133,7 @@ Roughly in order of how well each fits dq-design as it is.
    whose blockers are all done, then those unblocked by them) would let several sessions take a wave without two
    people picking the same item first. It is a pure read over what `build` already parses, so it fits the plain-text
    model, and it extends the `ready` candidate already recorded from Beads (`MI-R1`) rather than replacing it. The
-   mechanism is a command (`TC-D1`) and the HTML blocker rankings (`OV-D13`).
+   mechanism is a command (`TC-D59`) and the HTML blocker rankings (`OV-D13`).
 3. **An analysis pass that asks questions.** Before design, Kiro can run a deep analysis that produces clarifying
    questions, one at a time, each naming the requirements involved and suggesting fixes; the user answers in place.
    dq-design has mechanical cross-file checks and a question vocabulary, but no pass that says "this part of the design

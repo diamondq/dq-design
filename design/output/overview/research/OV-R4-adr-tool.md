@@ -115,14 +115,14 @@ Roughly in order of how well each fits dq-design as it is.
    writes an item at all (`init` only seeds a tree, `TC-D3`, `TC-D7`); an agent adds a bullet by hand and runs
    `build --markdown` afterwards. The transferable part is the closed set of statuses on the create path: the tool can
    only write a status word it knows, where dq-design's tag is typed and a wrong word is a finding after the fact
-   (`MI-D3`). Mechanism: the command list (`TC-D1`), the bullet and its tag (`MI-D3`), the numbering (`MI-D2`) and the
+   (`MI-D3`). Mechanism: the command list (`TC-D59`), the bullet and its tag (`MI-D3`), the numbering (`MI-D2`) and the
    rebuild (`OV-D1`). The awkward part is that a dq-design item is a bullet in an existing file whose section matters,
    so the command would also have to choose the section.
 3. **A next-id query read from the tree.** adr-tool derives its number from the folder rather than from a counter, so
    neither a person nor an agent has to work out the next one. In dq-design an agent scans the subsystem's `design.md`
    for the highest number by hand, and two branches can take the same one, which only the `duplicate-id` finding
    catches after a merge. A `dq-design next XX-D` (or `--json` for an agent) over the parsed model would answer it.
-   Mechanism: a command (`TC-D1`) and the numbering rule (`MI-D2`). The tool's own derivation is the caution: it counts
+   Mechanism: a command (`TC-D59`) and the numbering rule (`MI-D2`). The tool's own derivation is the caution: it counts
    the files, where dq-design's rule is the highest plus one, with the gap kept and reported rather than filled.
 
 The rest of the tool is too thin to teach anything: its commands, its template and its tests are all in service of

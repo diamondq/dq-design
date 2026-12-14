@@ -97,7 +97,7 @@ Roughly in order of how well each fits dq-design as it is.
    `check`, at commit or in CI, after the text is written. Making approval (or the step that flips `proposed` to
    `approved`) run the same checks first would fail where the fix is cheap and keep a finding from being committed.
    Mechanism: the checking command and the approval path (`CX-D1`, `CX-D3`); a precondition, or a new command that
-   supersedes the fixed command list (`TC-D1`).
+   supersedes the fixed command list (`TC-D59`).
 
 3. **A queue of what waits on the person.** The dashboard lists pending approvals and refuses to delete one, and the
    status response hands the agent the next step. dq-design has open questions, proposed decisions, `todo` research

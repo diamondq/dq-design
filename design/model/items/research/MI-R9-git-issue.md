@@ -102,7 +102,7 @@ lessons are mostly about *one step* being one command.
    the Coverage row, remove the id from every waiting item's `Blocked By` and flip those from `blocked` to `todo`.
    A `dq-design done XX-In` that does only the mechanical parts — after refusing while Evidence is empty, the same
    way `close` refuses a closed issue — would remove the step where a person forgets one of the five. It needs a new
-   command (`TC-D1`), the existing item line and its fields (`MI-D4`, `MI-D5`), and the `blocked-by-finished` finding
+   command (`TC-D59`), the existing item line and its fields (`MI-D4`, `MI-D5`), and the `blocked-by-finished` finding
    as the backstop (`CX-D1`). The `settle` idea in `research/MI-R3-backlog-md.md` (idea 1) is the same shape for questions;
    this one is for items.
 

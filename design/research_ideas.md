@@ -24,7 +24,7 @@ document: nothing here is decided, and each idea needs a change (or a question) 
   reports the stale `Blocked By` entries it skips.
 - *Idea:* `check --fix` rewrites only those one-answer repairs, names what it changed, offers a `--dry-run` preview,
   and refuses anything ambiguous (cycles, cross-references).
-- *Would change:* `TC-D2` (commands write nothing) and `TC-D1` (the command surface); the repairs themselves need a
+- *Would change:* `TC-D2` (commands write nothing) and `TC-D59` (the command surface); the repairs themselves need a
   decision on which findings qualify.
 
 ## 3. A `show <id>` lookup and a reverse "what cites this" view
@@ -36,7 +36,7 @@ document: nothing here is decided, and each idea needs a change (or a question) 
 - *Idea:* `show example-XX-D5 [--field status]` prints one record with its status, the items that cover it and the files and
   tests that cite it. Keeping the scan's locations also gives an "incoming links" list on the rendered copies
   (`OV-D11`) and a finding for an approved decision that nothing implements.
-- *Would change:* the command list (`TC-D1`), the JSON key set (`OV-D2`), the source scan (`CS-D8`), and possibly a new
+- *Would change:* the command list (`TC-D59`), the JSON key set (`OV-D2`), the source scan (`CS-D8`), and possibly a new
   finding kind.
 
 ## 4. A `rejected` status for decisions

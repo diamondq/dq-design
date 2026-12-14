@@ -7,7 +7,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
 
 ## Decisions
 
-- **TC-D1** *(approved 2026-12-06)* The commands are `build`, `check`, `baseline update` and `init`. No command means
+- **TC-D1** *(superseded by TC-D59)* The commands are `build`, `check`, `baseline update` and `init`. No command means
   `build`, and every option of earlier releases keeps working (`--strict`, `--stale-days`, `--baseline`, `-o`,
   `--markdown`, `--json`).
 - **TC-D2** *(approved 2026-12-06)* `check` writes nothing: no page, no Markdown.
@@ -38,7 +38,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `# dq-design <version>` TOML comment header; and `skill` always starts with a version header
   (`**dq-design version:** \`<version>\``) whether or not a `dq-design.toml` is loaded. The version comes from
   `importlib.metadata` (falling back to `dev` when package metadata is unavailable).
-- **TC-D10** *(approved 2026-12-08; settles TC-Q1, TC-Q2)* Extends `TC-D1`: add a read-only `ready` command (`dq-design ready` /
+- **TC-D10** *(approved 2026-12-08; settles TC-Q1, TC-Q2; revised 2026-12-14)* Extends `TC-D59` (which supersedes `TC-D1`): add a read-only `ready` command (`dq-design ready` /
   `python -m dq_design ready`) that writes nothing (`TC-D2`), takes `--root` for the repository root (`TC-D4`), includes
   the installed `dq-design` version in its output (`TC-D9`), and supports view modes (`--blocked`, `--waiting`,
   `--next`, `--order`, `--tracks`, `--explain`, `--worktrees`, `--since <ref|date>`), filters (`--layer`,
@@ -151,7 +151,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   <id>.`). The line is still printed only when the run has no new findings (`TC-D22`), and the JSON `next` key follows
   the target. (4) The skill guide tells an AI that is implementing a change to run `check --strict --target <change id>`
   after each item and follow its `Next:` line, in place of running `ready --target <change id>` (`TC-D22`).
-- **TC-D24** *(approved 2026-12-09; adds to TC-D1, OV-D24 and TC-D22)* `build --strict` is the one command that refreshes
+- **TC-D24** *(superseded by TC-D60)* `build --strict` is the one command that refreshes
   and verifies. (1) `build` (and the default command) always writes `STATUS.md` and the changes index, as well as the
   HTML and the JSON; it no longer needs `--markdown`, and there is no way to turn the Markdown off. (2) `--markdown` is
   still accepted, by `build` and the default command, and does nothing except print one line on stderr that it is
@@ -226,13 +226,13 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   platform refuses; the refusal is also simulated (`OSError` with Windows error 1314, `PermissionError`,
   `NotImplementedError`) so the pointer fallback is tested on every platform; a case holds a file that git checked out
   in place of a link. The suite is run on Windows and in WSL (`P-C35`).
-- **TC-D29** *(approved 2026-12-10; extends TC-D3; settles P-C34 questions 1 to 4 and 7)* `init --hooks` writes a plain
+- **TC-D29** *(approved 2026-12-10; extends TC-D3; settles P-C34 questions 1 to 4 and 7; revised 2026-12-14)* `init --hooks` writes a plain
   git pre-commit hook. (1) The hook is opt-in: `init` without `--hooks` writes none. With it, `init` writes
   `.githooks/pre-commit` and never touches `.git/hooks` or `.pre-commit-config.yaml`; the framework route is not
   offered (`TR-D19`). (2) `init` never changes git configuration. It prints the command that enables the hook, `git
   config core.hooksPath .githooks`, once per clone. (3) A hook file that already exists is never overwritten, merged
   or edited, as with every file of `TC-D3`; `init` says it was kept and prints the lines to add to it. (4) The hook
-  runs `check --strict` (`TC-D2`, `TC-D24`), so a commit never gets generated files that were not staged, and the
+  runs `check --strict` (`TC-D2`, `TC-D60`, which supersedes `TC-D24`), so a commit never gets generated files that were not staged, and the
   baseline-growth notice of `CR-D5` shows in its output. (5) The hook runs only when the commit stages a file under
   the docs folder, the baseline file or `dq-design.toml`. The script is generated: the docs folder and the baseline
   path are read from the project's settings when `init` runs, not hard-coded as `design/`, and a comment in the script
@@ -436,7 +436,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `[projects]` `path` in it leads to a folder from the main checkout but not from the worktree, the command warns.
 - **TC-D51** *(approved 2026-12-13; extends TC-D39; see TC-D50)* The worktree variant of the implement workflow
   tells each child to run `dq-design worktree-setup` in its worktree before anything else.
-- **TC-D52** *(approved 2026-12-13; extends TC-D1; see TR-D20 and MC-D10)* `dq-design notify "summary" [--id ID]` sends a
+- **TC-D52** *(approved 2026-12-13; extends TC-D59, which supersedes TC-D1; see TR-D20 and MC-D10; revised 2026-12-14)* `dq-design notify "summary" [--id ID]` sends a
   message to every configured URL. The title is the project name and the body is `ID: summary`, or the summary alone
   when no id is given. A message goes through a third-party service, so it carries the project name, any id and a short
   summary of what is needed, never code or file contents. With no URLs configured the command says so and exits 0, so a
@@ -511,7 +511,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
 
 - **TC-Q1** *(settled by TC-D10)* Should the query be one command (`ready` with `--blocked` and `--waiting`) or
   three separate commands (`ready`, `blocked`, `waiting`)? `TC-D10` proposes one `ready` command with mode flags to
-  keep the top-level command list small (`TC-D1`, `P-C19`).
+  keep the top-level command list small (`TC-D59`, which supersedes `TC-D1`, `P-C19`).
 - **TC-Q2** *(settled by TC-D10)* What should the subtree/change-scoping flag be named, given that `--root` is
   already the repository root (`TC-D4`)? `TC-D10` proposes `--target <id>` (alternatives: `--for <id>`, `--under <id>`,
   `--subtree <id>`).

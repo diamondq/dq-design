@@ -59,7 +59,7 @@ accessibility is a target there, not a check.
 | Record pages | none; the whole body sits in the panel | rendered copies with an anchor per id (`OV-D11`) |
 | Offline viewing | no: Bootstrap, jQuery, FontAwesome and Mermaid come from CDNs | inline CSS, no external assets, works without scripts (`OV-D19`) |
 | Theme | packaged Jinja template, `--template-dir` override | built-in renderer; `--name` sets the title (`OV-D3`) |
-| Preview | `--serve` and `--port` on localhost | writes files; no server command (`TC-D1`) |
+| Preview | `--serve` and `--port` on localhost | writes files; no server command (`TC-D59`) |
 
 The difference that matters most: adr-viewer only *shows* records and never resolves what they say about each other.
 dq-design already parses the relations, so the overlap is the presentation of status and supersession, which
@@ -94,7 +94,7 @@ Roughly in order of how well each fits dq-design as it is.
    and serve it with the standard library's `http.server`, printing the URL; the page already refreshes every 15
    seconds (`OV-D19`), so edits would appear on the next reload. It needs no new dependency, and it is the better half
    of adr-viewer's server, whose bottle app captures the HTML once and needs a restart per change. Candidate: a new
-   `TC` decision extending `TC-D1`'s command list; it is not the checker, so `CX-D7` is not at stake.
+   `TC` decision extending `TC-D59`'s command list; it is not the checker, so `CX-D7` is not at stake.
 5. **Show on the page which files were skipped.** adr-viewer prints what it could not parse to the console, which
    nobody reads after a build; a reader of the page cannot tell an omitted file from an empty one. `build` could carry
    the files it could not read onto the overview page, next to the counts, the way `check` reports them. Weak fit: in

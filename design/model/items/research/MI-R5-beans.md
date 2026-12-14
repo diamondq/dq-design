@@ -105,7 +105,7 @@ Roughly in order of how well each fits dq-design as it is.
 2. **An `archive` command that moves finished items into `history/`.** dq-design already registers `history/` and stops
    counting it (`MI-D1`), but nothing ever moves an item there, so done items stay in the file agents read. beans shows
    the shape: one command, applied to the items whose status is terminal, keeping the id and the links, still readable
-   and still queried, and reversible. A `dq-design archive` would change `TC-D1` (the command list) and use `MI-D1`;
+   and still queried, and reversible. A `dq-design archive` would change `TC-D59` (the command list) and use `MI-D1`;
    the ids stay resolvable because nothing is renumbered (`MI-D2`).
 3. **A primer generated from the tool's own grammar.** `beans prime` prints the rules, statuses, types and command
    examples from the same source as the parser, so the instructions cannot drift from the release. In dq-design each
@@ -124,7 +124,7 @@ Roughly in order of how well each fits dq-design as it is.
    parent and blocking, and every command takes `--json`, so an agent asks for the ids it needs rather than a file.
    dq-design's answer is the `grep` over `Summary:` lines in CLAUDE.md. A `ready` (and `blocked`) command with filters
    by subsystem and layer and `--json` would answer the same question in one call, as the `ready` candidate in
-   `MI-R1` proposed. It would change `TC-D1`; if both items are taken up, they share one change.
+   `MI-R1` proposed. It would change `TC-D59`; if both items are taken up, they share one change.
 6. **A rewrite that refuses an ambiguous edit.** `beans update --body-replace-old` errors when the text is absent or
    matches more than once, and the etag with `--if-match` fails a stale write instead of overwriting it. dq-design has
    no writer today, so this only matters once a `--fix` or an `archive` writes. It would then belong beside `TC-D2`,

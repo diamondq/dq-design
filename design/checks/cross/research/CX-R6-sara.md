@@ -94,7 +94,7 @@ adds an orphan rule dq-design does not have.
 
 Roughly in order of how well each fits dq-design as it is.
 
-1. **A `diff` command over git references.** Mechanism: the command set (`TC-D1`), the JSON shape (`OV-D2`), and the
+1. **A `diff` command over git references.** Mechanism: the command set (`TC-D59`), the JSON shape (`OV-D2`), and the
    git reads the approval guard already does (`CX-D3`). SARA rebuilds both graphs out of the commits and reports what
    was added, removed and modified, field by field, with added and removed links and a `--stat` summary. A
    `dq-design diff <ref> [<ref>]` would answer "what does this branch change in the design" before a merge: a new
@@ -102,14 +102,14 @@ Roughly in order of how well each fits dq-design as it is.
    diff that buries an approval among reflowed prose. It needs no new dependency, since the approval guard already reads
    decisions from `HEAD`. Candidate: a new command and a change or question on its scope (items only or changes too,
    body text or not, and whether a modified approved decision is shown as a finding).
-2. **`check --at <ref>`.** Mechanism: `check` and the command set (`TC-D1`), reusing the git helper behind the guard
+2. **`check --at <ref>`.** Mechanism: `check` and the command set (`TC-D59`), reusing the git helper behind the guard
    (`CX-D3`). SARA validates the committed state, so CI checks the commit rather than whatever the working tree holds
    at that moment. dq-design's `check` reads the working tree, while its guard already parses `HEAD`; a `--at` option
    would let a session check a branch's design without checking it out, and tighten the "clean before commit" rule to
    the thing that is actually committed. Candidate: a new option; the cost is that the check then needs the whole tree
    from a ref, not only the decisions, and the paths and evidence must resolve against that tree.
 3. **An edit command that rewrites one `Summary:` line.** Mechanism: the Summary line grammar (`MI-D4`) and the command
-   set (`TC-D1`). SARA's `sara edit <ID>` changes only the frontmatter entries whose value changes, re-parses the
+   set (`TC-D59`). SARA's `sara edit <ID>` changes only the frontmatter entries whose value changes, re-parses the
    patched file before writing, refuses to write when the patch would break it, and reports links that survive because
    the other file declares them. dq-design's line carries five fields and is edited by hand, which is where
    `blocked-by-finished`, `blocked-by-unknown` and stale statuses come from; a `dq-design rm-status` or

@@ -71,7 +71,7 @@ Roughly in order of how well each fits dq-design as it is.
    is the multi-file ritual CLAUDE.md describes: write the decision with `settles XX-Qn`, retag the question
    `settled by XX-Dn`, remove the id from every waiting item's `Blocked By`, update the Coverage row, then run
    `check`. One command — `dq-design settle XX-Qn` — writing the decision from the answer and doing the rest of that
-   edit would remove the step where a person forgets one of the five. It needs a new command (`TC-D1`), the tag
+   edit would remove the step where a person forgets one of the five. It needs a new command (`TC-D59`), the tag
    pair (`MI-D3` and its words, `MC-D3`), and a finding kind of its own if the command can be half-done (`CX-D1`) —
    though the existing `settled-*` checks already catch a pair that disagrees. Its "proposed" outcome is the right
    one for dq-design too: the command would write a `*(proposed)*` decision, and only the user's approval promotes it.
@@ -84,7 +84,7 @@ Roughly in order of how well each fits dq-design as it is.
    rather than guessed. dq-design's equivalent rules live in one long CLAUDE.md that every project copies by hand
    (`TC-D3` writes a config and a starter tree, not the rules), so a project can fall behind the release it pins.
    A `dq-design instructions` output, generated from the release and split by phase, plus a finding that the copied
-   snippet names an older version, would keep projects in step. New command under `TC-D1`, change to `TC-D3`; the
+   snippet names an older version, would keep projects in step. New command under `TC-D59`, change to `TC-D3`; the
    stale-snippet check is new.
 
 3. **A blocker list in both directions.** Task detail shows a `Dependency Graph`: `Depends on` (transitive, with
@@ -100,7 +100,7 @@ Roughly in order of how well each fits dq-design as it is.
    failing closed. Beads already put a `ready` command on the table (`MI-R1`, idea 1); the part worth taking on top
    of that is the explanation and the refusal to guess: a `dq-design ready` that prints why an item is not ready, and
    treats an unknown id in `Blocked By` as blocking rather than satisfied, while the `dangling-ref` finding is the
-   thing that reports it. New command (`TC-D1`) over the existing `Summary:` line (`MI-D4`).
+   thing that reports it. New command (`TC-D59`) over the existing `Summary:` line (`MI-D4`).
 
 5. **A reverse index from a source file to the items that name it.** A task can carry `modified_files`, and
    `backlog search --modified-file src/api.ts` finds every task that touched a path. That is the one piece of

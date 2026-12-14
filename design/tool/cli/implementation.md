@@ -2,11 +2,11 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-14)
+*Status:* done  (as of 2026-12-14)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D11`, `TC-D13` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D51`, `MC-D8`, `MC-D9`, `MC-D10`, `TC-D52` to `TC-D60`, `TR-D20`.
+The decisions an implementer must read, in order, and nothing else: `TC-D2` to `TC-D11`, `TC-D13` to `TC-D23`, `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D51`, `MC-D8`, `MC-D9`, `MC-D10`, `TC-D52` to `TC-D60`, `TR-D20`.
 
 ## Seams
 
@@ -33,7 +33,7 @@ Summary: TC-I1 Status: done Blocked By: Desc: The tool runs on any repository gi
 
 Summary: TC-I2 Status: done Blocked By: Desc: build, check, baseline update and init, with every earlier option still working.
 
-- *Covers:* `TC-D1`, `TC-D2`, `TC-D3`, `TC-D5`, `TC-D6`
+- *Covers:* `TC-D2`, `TC-D3`, `TC-D5`, `TC-D6`
 - *Deliverables:*
   - Code: `src/dq_design/cli.py` (`main`)
   - Unit tests: `tests/test_checks.py`
@@ -294,15 +294,15 @@ Summary: TC-I19 Status: done Blocked By: Desc: Add `--target <id>` to `check` an
 
 Summary: TC-I20 Status: done Blocked By: Desc: Make `build` always write `STATUS.md` and the changes index, print the `Next:` line and take `--target`, deprecate `--markdown`, and change the skills, README, manuals and stale messages to `build --strict`.
 
-- *Covers:* `TC-D24`
+- *Covers:* `TC-D60`
 - *Deliverables:*
   - Code: `src/dq_design/cli.py`, `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/migrate.md`, `src/dq_design/skill/references/conventions.md`, the companion skill (removed by `TC-I33`)
-  - Unit tests: `tests/test_checks.py` (`tc_d24_*`)
+  - Unit tests: `tests/test_checks.py` (`tc_d60_*`)
   - Manual: `none: README.md`
 - *Done when:*
   - `build` and the default command write the Markdown without `--markdown`, `--markdown` still works and prints a deprecation line on stderr, `build` prints the `Next:` line on a clean run and accepts `--target`, `check` still writes no page, the stale messages and every skill, guide, manual and the README say `build --strict`, `CHANGELOG.md` records it, and unit tests pass
 - *Depends on items:* `TC-I19`
-- *Evidence:* `src/dq_design/cli.py` (`COMMAND_OPTIONS`, `main`), `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/migrate.md`, `README.md`; `tests/test_checks.py` (`test_tc_d24_*`) passes (122 passed)
+- *Evidence:* `src/dq_design/cli.py` (`COMMAND_OPTIONS`, `main`), `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/migrate.md`, `README.md`; `tests/test_checks.py` (`test_tc_d60_*`) passes (122 passed)
 
 ### TC-I21 Skill guide covers what projects restate
 
@@ -540,15 +540,15 @@ Summary: TC-I36 Status: done Blocked By: Desc: The working rules in the conventi
 
 Summary: TC-I37 Status: done Blocked By: Desc: The working rules in the conventions manual name `build --strict` as the command that regenerates and checks.
 
-- *Covers:* `TC-D24`
+- *Covers:* `TC-D60`
 - *Deliverables:*
   - Code: `src/dq_design/skill/references/conventions.md`
-  - Unit tests: `tests/test_checks.py` (`tc_d24_*`)
+  - Unit tests: `tests/test_checks.py` (`tc_d60_*`)
   - Manual: `docs/conventions.md`
 - *Done when:*
   - rule 4 of the working rules in both copies of the manual names `build --strict`; `CHANGELOG.md` notes it; and unit tests pass
 - *Depends on items:* `TC-I20`, `TC-I36`
-- *Evidence:* `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d24_*`)
+- *Evidence:* `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d60_*`)
 
 ### TC-I38 State the steps and the commit rule once
 
@@ -704,7 +704,7 @@ Summary: TC-I47 Status: done Blocked By: Desc: Add `notify --skip-end`, `worktre
 
 ### TC-I48 Default command is `ready`
 
-Summary: TC-I48 Status: todo Blocked By: Desc: Default omitting the subcommand to `ready`, accept shared and `ready` options at top level, and remove `build`-only top-level options.
+Summary: TC-I48 Status: done Blocked By: Desc: Default omitting the subcommand to `ready`, accept shared and `ready` options at top level, and remove `build`-only top-level options.
 
 - *Covers:* `TC-D59`, `TC-D60`
 - *Deliverables:*
@@ -719,13 +719,13 @@ Summary: TC-I48 Status: todo Blocked By: Desc: Default omitting the subcommand t
   - callers, docs, release instructions, tests and `CHANGELOG.md` are updated and unit tests pass
   - `TC-D1` is tagged `superseded by TC-D59`, `TC-D24` is tagged `superseded by TC-D60`, and what cites them is updated
 - *Depends on items:* `TC-I2`, `TC-I6`, `TC-I20`
-- *Evidence:*
+- *Evidence:* `src/dq_design/cli.py`, `.githooks/pre-commit`, `README.md`, `CLAUDE.md`, `RELEASE-INSTRUCTIONS.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d59_*`, `test_tc_d60_*`)
 
 ## Coverage
 
 | Decision | Item | Test names |
 |---|---|---|
-| `TC-D1` | `TC-I2` | `tests/test_checks.py` |
+| `TC-D1` | none | no code: superseded by `TC-D59` |
 | `TC-D2` | `TC-I2` | `tests/test_checks.py` |
 | `TC-D3` | `TC-I2` | `tests/test_checks.py` |
 | `TC-D4` | `TC-I1` | `tests/test_checks.py` |
@@ -748,7 +748,7 @@ Summary: TC-I48 Status: todo Blocked By: Desc: Default omitting the subcommand t
 | `TC-D21` | `TC-I17` | `tc_d21_*` |
 | `TC-D22` | `TC-I18` | `tc_d22_*` |
 | `TC-D23` | `TC-I19` | `tc_d23_*` |
-| `TC-D24` | `TC-I20`, `TC-I37` | `tc_d24_*` |
+| `TC-D24` | none | no code: superseded by `TC-D60` |
 | `TC-D25` | `TC-I21` | `tc_d25_*` |
 | `TC-D26` | none | no code: superseded by `TC-D27` |
 | `TC-D27` | `TC-I22`, `TC-I23` | `tc_d27_*` |
@@ -784,4 +784,4 @@ Summary: TC-I48 Status: todo Blocked By: Desc: Default omitting the subcommand t
 | `TC-D57` | `TC-I45` | `tc_d57_*` |
 | `TC-D58` | `TC-I47` | `tc_d58_*` |
 | `TC-D59` | `TC-I48` | `tc_d59_*` |
-| `TC-D60` | `TC-I48` | `tc_d60_*` |
+| `TC-D60` | `TC-I20`, `TC-I37`, `TC-I48` | `tc_d60_*` |

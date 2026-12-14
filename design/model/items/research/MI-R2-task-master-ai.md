@@ -124,7 +124,7 @@ Roughly in order of how well each fits dq-design as it is.
    and `--all-tags`. dq-design answers with a `grep` that every project copies. A `dq-design ready` (and `blocked`) that
    reads what `build` already parses would fit the plain-text model and could include open questions and research as
    well as items. It touches `MI-D4` (the `Summary:`/`Blocked By` model it reads) and the fixed command set in
-   `TC-D1`, so it is a change, not a finding.
+   `TC-D59`, so it is a change, not a finding.
 2. **Topological levels in the overview.** `tm clusters` groups tasks into levels that can run in parallel and prints a
    table, an ASCII tree, a mermaid diagram or JSON. dq-design already derives build order from `Depends on items` and
    already ranks blockers in the HTML page (`OV-D13`); showing the levels, and letting the page be exported as mermaid

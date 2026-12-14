@@ -97,7 +97,7 @@ Roughly in order of how well each fits dq-design as it is.
    and agents read past them; the archive keeps the working set to what is live. OpenSpec moves a finished change whole
    to `changes/archive/YYYY-MM-DD-<name>/`, preserving proposal, specs and tasks for later reading. dq-design already
    has the instinct—`history/` is registered and not counted (`MI-D1`)—but changes have no such place. Mechanism: a
-   move step (the `baseline update` command, or a new one under `TC-D1`) and a `[changes]` setting; the layout decision
+   move step (the `baseline update` command, or a new one under `TC-D59`) and a `[changes]` setting; the layout decision
    is `MI-D8` (replaced by `MI-D15`). A decision that adds a dated archive folder is still needed, and the move must
    keep `Spawned:` links
    resolvable.
@@ -121,7 +121,7 @@ Roughly in order of how well each fits dq-design as it is.
    `openspec show --json --no-scenarios` and `-r <n>`, and with `instructions` returning only the one artifact's
    guidance. dq-design has `build --json` and the HTML page, but no way to print one decision with its status, settler,
    questions, coverage and items and nothing else. Mechanism: a new command over the model `build` already assembles;
-   `TC-D1` fixes the command list, so a decision superseding it is needed. `OV-D2` applies if it emits JSON. Small and
+   `TC-D59` fixes the command list, so a decision superseding it is needed. `OV-D2` applies if it emits JSON. Small and
    in keeping with the plain-text model.
 
 5. **A severity between a finding and a notice.** dq-design's findings are either baselined or fatal under `--strict`;
@@ -136,7 +136,7 @@ Roughly in order of how well each fits dq-design as it is.
    the CLI version (`--dry-run` previews the files). dq-design has `init` (`TC-D3`) writing a config and a starter tree,
    but each project copies the working rules into `CLAUDE.md` by hand and can drift from the release it pins. A
    generated prompt for an item or a subsystem—reading list, seams, the rules that apply—would replace some of that
-   copying. Mechanism: a new command or an `init` output; `TC-D1` and `TC-D3`. Beads' `bd prime` is the same idea
+   copying. Mechanism: a new command or an `init` output; `TC-D59` and `TC-D3`. Beads' `bd prime` is the same idea
    from the task side; this version reads the design rather than a tracker.
 
 7. **A delta summary on the change.** OpenSpec's change says exactly what it will do to the truth, and archive is the

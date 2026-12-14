@@ -120,7 +120,7 @@ Roughly in order of how well each fits dq-design as it is.
    would append the new bullet to the subsystem's `design.md` and change only the old decision's tag. It must obey the
    approval guard (`CX-D3`), which forbids editing an approved decision; whether retagging an approved decision as
    superseded counts as editing its text is a question to settle before such a command is written, and the command set
-   itself is fixed (`TC-D1`). Mechanisms: the tag vocabulary (`MI-D3`) and the command list (`TC-D1`).
+   itself is fixed (`TC-D59`). Mechanisms: the tag vocabulary (`MI-D3`) and the command list (`TC-D59`).
 3. **`init` seeds a first decision that demonstrates the format.** `adr init` writes record 0001, "Record architecture
    decisions", whose body states the practice and links to Nygard's article; the log is self-documenting from the first
    commit, and the first file is a worked example of the template. dq-design's `init` writes a starter tree with an

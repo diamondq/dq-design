@@ -50,7 +50,7 @@ input it consumes.
 | Gaps in ids | not checked | `id-gap` (`MI-D2`) |
 | Ignore rules | `.gitignore`, `.ignore`, and per-artifact `.mantraignore-<kind>` | `[source] roots`/`skip_dirs`, `[evidence] ignore_dirs` (`CS-D1`, `CS-D5`) |
 | Output | static HTML site, JSON, custom templates (minijinja) | HTML, `STATUS.md` and JSON from one model (`OV-D1`) |
-| CI use | `collect` then `report`; no fail-the-build gate documented | `check --strict` fails the run (`TC-D1`) |
+| CI use | `collect` then `report`; no fail-the-build gate documented | `check --strict` fails the run (`TC-D59`) |
 | Change detection | content hashes and metadata, an optional VCS link, rename hints | the approval guard compares the tree with `HEAD` (`CX-D3`) |
 | Scope | several products and baselines in one database | one design tree per repository (`MI-D1`) |
 

@@ -150,7 +150,7 @@ Roughly in order of how well each fits dq-design as it is.
 - **A changed-file check against a task's diff.** Zenflow ties a task to a branch, so its reviewer sees exactly that
   diff. dq-design has no notion of which commits belong to an item, and a changed-file finding would need one; it
   would also fire on lockfiles, formatting and generated files. Recorded so it is not raised again.
-- **Cron, webhook and event automations.** They need a background service; dq-design's commands are fixed (`TC-D1`)
+- **Cron, webhook and event automations.** They need a background service; dq-design's commands are fixed (`TC-D59`)
   and it runs when a person or an agent runs it.
 - **Blast mode and competing attempts.** Running several agents on the same task and picking the best is throughput
   work; in a design tree it would collide on ids and leave the reader with competing texts.

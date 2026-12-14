@@ -31,8 +31,9 @@ pytest-xdist, for running the tests in parallel; the package itself needs only `
 - Tests without pytest (about 70 seconds; the Python used needs `markdown-it-py`):
   `python -m unittest discover -s tests -v`
 - One test: `python -m unittest discover -s tests -v -k <test_name>` (or `.venv\Scripts\python -m pytest -k <test_name>`)
-- Run the tool: `python -m dq_design --root <repo> --strict` (`--root` defaults to the git top level of the current
-  directory). The tests run the package from `src/` via `PYTHONPATH`, whatever is installed.
+- Run the tool: `python -m dq_design build --root <repo> --strict` (`--root` defaults to the git top level of the
+  current directory; omitting the subcommand runs `ready`). The tests run the package from `src/` via `PYTHONPATH`,
+  whatever is installed.
 
 ## Architecture
 

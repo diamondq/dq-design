@@ -112,19 +112,19 @@ Roughly in order of how well each fits dq-design as it is.
 3. **A `settle` command that writes both sides.** `adrs status N superseded --by M` and `adrs link` edit both records
    in one call, which is the ritual dq-design asks for by hand: a decision in `design.md`, the question's tag, and the
    matching text. A `dq-design settle <Qn> <Dn>` could rewrite the two files and leave the approval to the user, so
-   `CX-D3` still catches an edit after an approved tag. It is a new command (`TC-D1`), and the transaction is two file
+   `CX-D3` still catches an edit after an approved tag. It is a new command (`TC-D59`), and the transaction is two file
    writes, so a failure in the second leaves a half edit the next `check` reports; that is no worse than today's manual
    edit.
 4. **A `search` command.** `adrs search` covers titles and bodies, case-insensitively by default, with `--status` and
    `--title` filters and match snippets in the MCP version. dq-design's agents grep the tree with patterns copied into
    each project. A `dq-design search` over the parsed model could return each hit with its owning subsystem and status,
-   and the same matching could serve the "what cites this id" question. It is a new command (`TC-D1`) that reads what
+   and the same matching could serve the "what cites this id" question. It is a new command (`TC-D59`) that reads what
    `build` already parses.
 5. **Filters on the listing.** `adrs list -l --status proposed --since ... --decider ...` answers "what is still open"
    in one call. dq-design's equivalent is the `grep` lines in CLAUDE.md, repeated per project and limited to one
    status. A `--status`/`--layer` option on a listing command (or on `build --only`) would save the copying, and could
    include open questions and research, which `adrs list` has no counterpart for. The mechanism is command options
-   (`TC-D1`).
+   (`TC-D59`).
 6. **A pre-commit hook, shipped.** `adrs` ships `.pre-commit-hooks.yaml`, so `adrs-doctor` runs on changed Markdown
    before a commit, and documents the CI step as the fallback. dq-design documents `check --strict` and leaves the
    wiring to each project. Shipping a hook (and a `pre-commit` snippet from `init`) would put the guard in the path of

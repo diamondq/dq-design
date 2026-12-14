@@ -128,7 +128,7 @@ Roughly in order of how well each fits dq-design as it is.
 
 ## What does not fit
 
-- **A Sphinx build as the way dq-design works.** dq-design is an offline checker whose commands are fixed (`TC-D1`);
+- **A Sphinx build as the way dq-design works.** dq-design is an offline checker whose commands are fixed (`TC-D59`);
   adding docutils and a Sphinx build to read the design would trade a fast, deterministic check for a documentation
   toolchain, and would make a design file unreadable until it was built.
 - **RST directives and a rendered HTML page as the primary artefact.** dq-design's items are Markdown bullets and

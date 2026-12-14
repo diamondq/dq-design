@@ -16,6 +16,7 @@ python -m dq_design worktree-setup               # in a new git worktree: copies
 python -m dq_design notify "summary" --id P-C1  # send a message to the [notify] urls (needs the extra notify, below); --delay 60 --key K waits first, and notify --cancel K stops it
 python -m dq_design init --hooks               # also write .githooks/pre-commit (runs check --strict when design files are staged); enable it with: git config core.hooksPath .githooks
 python -m dq_design init --agent-hooks         # also write hooks for the agents of --install-for that notify you when one waits for you (see "Agent hooks" in docs/conventions.md)
+python -m dq_design ready                      # query ready, blocked or waiting work without writing any file (the default when no command is given)
 python -m dq_design build --strict             # write the HTML overview, design/STATUS.md and the changes index, then check; exit 1 on any finding the baseline does not allow
 python -m dq_design check --strict             # the same checks, writing nothing (for a pre-commit hook or CI)
 python -m dq_design baseline update            # rewrite the baseline (adding to it needs --allow-new)
@@ -24,10 +25,12 @@ python -m dq_design skill install-stub         # write the SKILL.md stub for the
 python -m dq_design --version                  # print the installed dq-design version and exit
 ```
 
-(`dq-design ...` does the same once the package is installed.) Without a command, `build` runs, so `python -m dq_design
---strict` as in earlier releases still works. `--root` defaults to the git top level of the current directory. A
-project's settings go in `dq-design.toml` in the root (`--show-config` prints the effective ones). The findings go to
-stderr; `--json` writes the model and the findings as JSON (`"format": 1`).
+(`dq-design ...` does the same once the package is installed.) Without a command, `ready` runs (read-only), so
+`python -m dq_design` and `python -m dq_design --ready` work without naming `ready`; use `build --strict`,
+`check --strict` or `baseline update` explicitly to refresh, check or update the baseline. `--root` defaults to the git
+top level of the current directory. A project's settings go in `dq-design.toml` in the root (`--show-config` prints the
+effective ones). For `build` and `check`, findings go to stderr and `--json` writes the model and findings as JSON
+(`"format": 1`).
 
 `notify` sends through [Apprise](https://github.com/caronc/apprise), an optional extra: install the package as
 `dq-design[notify]` (from a checkout, `pip install -e ".[notify]"`), and see "Notification targets" in
