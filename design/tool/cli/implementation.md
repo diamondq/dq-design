@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-13)
+*Status:* in progress  (as of 2026-12-13)
 
 ## Reading list
 
@@ -651,6 +651,25 @@ Summary: TC-I44 Status: done Blocked By: Desc: The implement workflow names ids 
 - *Depends on items:* `TC-I42`
 - *Evidence:* `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d56_*`)
 
+### TC-I45 Confirm the agent hooks in the running agents
+
+Summary: TC-I45 Status: todo Blocked By: Desc: Each written hook is run by its agent, and the hooks are corrected where the agent differs from its documentation.
+
+- *Covers:* `TC-D54`, `TC-D55`
+- *Deliverables:*
+  - Code: `src/dq_design/agent_hooks.py`, `src/dq_design/agent_files/`
+  - Unit tests: `tests/test_checks.py` (`tc_d54_*`, `tc_d55_*`), with the input the agents were observed to send
+  - Manual: `docs/conventions.md`
+  - Research: the observations, added to `research/TC-R2-agent-waiting-hooks.md`
+- *Done when:*
+  - Claude Code, OpenCode and Antigravity have each loaded the files `init` writes and run the hooks for a question and for the end of a turn, and Claude Code and OpenCode for a permission prompt, with a message received at a local test URL
+  - an answer within the delay is seen to cancel the message, and the delayed send is seen to outlive its hook
+  - Antigravity is seen to run the command in the folder of `hooks.json` on Windows, and `allow` to change nothing that is permitted
+  - what each agent does on a refused permission and on an interrupt is recorded
+  - what differed is corrected, `CHANGELOG.md` notes it, and unit tests pass
+- *Depends on items:* `TC-I43`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -708,6 +727,6 @@ Summary: TC-I44 Status: done Blocked By: Desc: The implement workflow names ids 
 | `TC-D51` | `TC-I41` | `tc_d51_*` |
 | `TC-D52` | `TC-I42` | `tc_d52_*` |
 | `TC-D53` | `TC-I42` | `tc_d53_*` |
-| `TC-D54` | `TC-I43` | `tc_d54_*` |
-| `TC-D55` | `TC-I43` | `tc_d55_*` |
+| `TC-D54` | `TC-I43`, `TC-I45` | `tc_d54_*` |
+| `TC-D55` | `TC-I43`, `TC-I45` | `tc_d55_*` |
 | `TC-D56` | `TC-I44` | `tc_d56_*` |

@@ -1,9 +1,9 @@
 # P-C55 Confirm the agent hooks against the running agents
 
-Summary: P-C55 Status: open Scope: TC Desc: The notification hooks were written from documentation and source; run each in its agent and correct what differs.
+Summary: P-C55 Status: accepted Scope: TC Desc: The notification hooks were written from documentation and source; run each in its agent and correct what differs.
 
 - *Created:* 2026-12-13
-- *Spawned:*
+- *Spawned:* `TC-I45`
 
 Noted while implementing `TC-I43`. The tests give the hooks the input each agent is documented to send; no hook was run
 by Claude Code, OpenCode or Antigravity. To confirm: that each agent loads the written files and raises the events used

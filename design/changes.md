@@ -6,16 +6,21 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (6)
+### open (5)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C42](changes/2026/P-C42-link-another-projects-ids.md) | Link another project's ids through its checkout | OV | 2026-12-13 |  |  |
-| [P-C55](changes/2026/P-C55-probe-the-agent-hooks.md) | Confirm the agent hooks against the running agents | TC | 2026-12-13 |  |  |
 | [P-C56](changes/2026/P-C56-hooks-notify-while-agents-wait-for-agents.md) | The hooks notify the user while an agent is only waiting for other agents | TC | 2026-12-13 |  |  |
 | [P-C57](changes/2026/P-C57-worktree-setup-config-on-another-drive.md) | `worktree-setup` stops on a settings file on another Windows drive | TC | 2026-12-13 |  |  |
+
+### accepted (1)
+
+| Change | Title | Scope | Created | Source | Spawned |
+|---|---|---|---|---|---|
+| [P-C55](changes/2026/P-C55-probe-the-agent-hooks.md) | Confirm the agent hooks against the running agents | TC | 2026-12-13 |  | `TC-I45` |
 
 ### deferred (1)
 
