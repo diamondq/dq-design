@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | 1 | 49 | 1 | 2 | 19 | · | 3 | 42 | · | · | 184 | · | · | 13 | 132 | · | · | · | · | 100% |
+| **P: All of dq-design** |  | 4 | · | 50 | 1 | 2 | 19 | · | 3 | 42 | · | · | 184 | · | · | 13 | 132 | · | · | · | · | 100% |
 | &nbsp;&nbsp;Project-scoped |  | 1 | · | 21 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 3 | · | · | 2 | · | 2 | 23 | · | · | 38 | · | · | 1 | 18 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 28 | · | · | 1 | 13 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | 1 | · | 6 | · | 2 | 2 | · | · | 4 | · | · | 37 | · | · | 5 | 30 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | 1 | · | 6 | · | 2 | 2 | · | · | 4 | · | · | 37 | · | · | 5 | 30 | · | · | · | · | 100% |
-| **T: Tool** |  | 1 | 1 | 16 | · | · | 9 | · | · | 2 | · | · | 72 | · | · | 5 | 56 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 1 | 1 | 16 | · | · | 4 | · | · | 2 | · | · | 54 | · | · | 3 | 46 | · | · | · | · | 100% |
+| **T: Tool** |  | 1 | · | 17 | · | · | 9 | · | · | 2 | · | · | 72 | · | · | 5 | 56 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 1 | · | 17 | · | · | 4 | · | · | 2 | · | · | 54 | · | · | 3 | 46 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 18 | · | · | 2 | 10 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -29,7 +29,6 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C42 Link another project's ids through its checkout](changes/2026/P-C42-link-another-projects-ids.md) | open | OV |  | Turn a cited `&lt;project&gt;-&lt;id&gt;` into a hyperlink to its definition in the local checkout that the project's `[projects]` path names. |
 | [P-C56 The hooks notify the user while an agent is only waiting for other agents](changes/2026/P-C56-hooks-notify-while-agents-wait-for-agents.md) | open | TC |  | In a worktree run, the end-of-turn hook can notify the user when a parent or a child agent is waiting for another agent, not for the user. |
-| [P-C57 `worktree-setup` stops on a settings file on another Windows drive](changes/2026/P-C57-worktree-setup-config-on-another-drive.md) | accepted | TC | `TC-I46` | worktree-setup raises an error when --config names a file on another Windows drive than the project. |
 
 ## Blocked items
 
