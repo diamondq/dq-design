@@ -532,6 +532,15 @@ def _leaf_paths(table, prefix=()):
             yield prefix + (key,)
 
 
+def _error(user, where):
+    """The message of the first problem of the settings `user` once merged over the defaults, or None."""
+    try:
+        _validate(_merge(user, where))
+    except ConfigError as e:
+        return str(e)
+    return None
+
+
 def load_text(text, where, local_text=None, local_where=None, local_file=None):
     """Parse and validate a dq-design.toml from text (CX-D12), with the text of a dq-design.local.toml laid over it
     (MC-D8). A problem in the local file is reported under its own name."""
@@ -543,6 +552,7 @@ def load_text(text, where, local_text=None, local_where=None, local_file=None):
     urls = notify.get("urls") if isinstance(notify, dict) else None
     shared_notify_urls = len(urls) if isinstance(urls, list) else 0
     local_keys = ()
+    shared = user
     if local_text is not None:
         local = _parse(local_text, local_where)
         if "schema" in local and (local["schema"] != SCHEMA or isinstance(local["schema"], bool)):
@@ -554,7 +564,9 @@ def load_text(text, where, local_text=None, local_where=None, local_file=None):
     try:
         _validate(data)
     except ConfigError as e:
-        raise ConfigError("%s: %s" % (where, e))
+        # MC-D8: the local file is named unless the shared file has the same problem without it
+        blame = local_where if local_text is not None and _error(shared, where) != str(e) else where
+        raise ConfigError("%s: %s" % (blame, e))
     return Config(data, local_file, local_keys, where if local_file else None, shared_notify_urls)
 
 

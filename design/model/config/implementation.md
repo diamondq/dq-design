@@ -77,6 +77,21 @@ Summary: MC-I4 Status: done Blocked By: Desc: dq-design.toml accepts [notify] ur
 - *Depends on items:* `MC-I3`
 - *Evidence:* `src/dq_design/config.py` (`[notify]`, the mask in `dump`), `src/dq_design/checks/cross.py` (`notify-url-committed`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`NotifyConfigTests`, `test_mc_d10_*`) passes
 
+### MC-I5 A bad value of the local file names that file
+
+Summary: MC-I5 Status: done Blocked By: Desc: A value of dq-design.local.toml that is rejected after the two files are merged is reported as an error of the local file.
+
+- *Covers:* `MC-D8`
+- *Deliverables:*
+  - Code: `src/dq_design/config.py`
+  - Unit tests: `tests/test_checks.py` (`mc_d8_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - an error that only the local file's values cause names `dq-design.local.toml`, and one that `dq-design.toml` has on its own still names `dq-design.toml`
+  - `CHANGELOG.md` and `docs/conventions.md` (and its copy under `src/dq_design/skill/references/`) say so, and this repository checks clean
+- *Depends on items:* `MC-I3`
+- *Evidence:* `src/dq_design/config.py` (`load_text`, `_error`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_mc_d8_*`) passes
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -88,6 +103,6 @@ Summary: MC-I4 Status: done Blocked By: Desc: dq-design.toml accepts [notify] ur
 | `MC-D5` | `MC-I1` | `ConfigTests` |
 | `MC-D6` | `MC-I1` | `ConfigTests` |
 | `MC-D7` | `MC-I3` | `mc_d7_*` |
-| `MC-D8` | `MC-I3` | `mc_d8_*` |
+| `MC-D8` | `MC-I3`, `MC-I5` | `mc_d8_*` |
 | `MC-D9` | `TC-I41` | `mc_d9_*` |
 | `MC-D10` | `MC-I4` | `mc_d10_*` |

@@ -13,6 +13,9 @@ covers what that release holds.
 
 ## Unreleased
 
+- **A bad value in the local settings file names that file** (`P-C53`). A value in `dq-design.local.toml` that is
+  rejected after the two files are merged, such as `stale_days = 0`, was reported as an error of `dq-design.toml`
+  (`MC-I5`). No finding kind changes.
 - **Notifying the user** (`P-C51`). A new `[notify] urls` setting lists the Apprise URLs that
   notifications go to, usually in `dq-design.local.toml`; `--show-config` masks them (`MC-D10`, `MC-I4`). New finding
   kind `notify-url-committed`: a URL in the committed `dq-design.toml`. Its subjects are the file names

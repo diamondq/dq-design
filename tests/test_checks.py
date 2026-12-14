@@ -2154,6 +2154,23 @@ class ProjectsConfigTests(unittest.TestCase):
             self.assertIn("dq-design.local.toml", err)
             self.assertIn(expected, err)
 
+    def test_mc_d8_a_bad_value_names_the_file_that_causes_it(self):
+        ok = "schema = 1\n"
+        stale = "schema = 1\n[project]\nstale_days = 0\n"
+        same = "schema = 1\n[layout]\ndesign_file = 'implementation.md'\n"  # wrong only beside the other default
+        kinds = "schema = 1\n[checks]\ndisable_kinds = ['nope']\n"
+        for shared, local, name, expected in [
+                (ok, stale, "dq-design.local.toml", "stale_days"),
+                (ok, same, "dq-design.local.toml", "must differ"),
+                (stale, ok, "dq-design.toml", "stale_days"),
+                (stale, kinds, "dq-design.toml", "stale_days"),  # the shared file's error is the one reported
+                (kinds, stale, "dq-design.local.toml", "stale_days")]:
+            with self.assertRaises(config.ConfigError) as caught:
+                config.load_text(shared, "dq-design.toml", local, "dq-design.local.toml")
+            message = str(caught.exception)
+            self.assertTrue(message.startswith(name + ": "), message)
+            self.assertIn(expected, message)
+
     def test_mc_d8_the_local_file_may_leave_out_schema(self):
         root = self.copy([("dq-design.toml", None, self.SHARED),
                           ("dq-design.local.toml", None, '[projects.healthly]\npath = "../healthly"\n')])
