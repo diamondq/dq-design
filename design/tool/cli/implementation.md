@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-13)
+*Status:* done  (as of 2026-12-13)
 
 ## Reading list
 
@@ -672,7 +672,7 @@ Summary: TC-I45 Status: done Blocked By: Desc: Each written hook is run by its a
 
 ### TC-I46 worktree-setup with a settings file on another drive
 
-Summary: TC-I46 Status: todo Blocked By: Desc: worktree-setup runs when --config names a settings file on another Windows drive than the project.
+Summary: TC-I46 Status: done Blocked By: Desc: worktree-setup runs when --config names a settings file on another Windows drive than the project.
 
 - *Covers:* `TC-D50`, `MC-D8`
 - *Deliverables:*
@@ -683,6 +683,7 @@ Summary: TC-I46 Status: todo Blocked By: Desc: worktree-setup runs when --config
   - `worktree-setup` with `--config` naming a file on another drive than the project finishes without an error and copies the listed ignored files
   - `CHANGELOG.md` notes it and unit tests pass
 - *Depends on items:* `TC-I41`
+- *Evidence:* `src/dq_design/worktree.py`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d50_mc_d8_a_config_file_on_another_drive_is_read_where_it_is`) passes, and `worktree-setup` ran with `--config` on a mapped drive `Q:`
 
 ## Coverage
 

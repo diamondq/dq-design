@@ -83,8 +83,11 @@ def setup(root, main=None, config_path=None):
         raise SetupError("%s is the main checkout; run this in a new worktree, with --root or from inside it" % root)
     # The local file comes first: it is copied whether or not it is listed, and it may itself add to the list.
     folder = os.path.dirname(os.path.abspath(config_path)) if config_path else root
-    local = os.path.relpath(os.path.join(folder, config.LOCAL_NAME), root).replace(os.sep, "/")
-    if not local.startswith("../") and os.path.isfile(os.path.join(main, local)):
+    try:
+        local = os.path.relpath(os.path.join(folder, config.LOCAL_NAME), root).replace(os.sep, "/")
+    except ValueError:  # another Windows drive: outside the project, and read where it is (MC-D8)
+        local = None
+    if local and not local.startswith("../") and os.path.isfile(os.path.join(main, local)):
         _copy(root, main, local)
     cfg = config.load(root, config_path)
     done = {local}

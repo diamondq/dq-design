@@ -3305,6 +3305,18 @@ class WorktreeSetupTests(unittest.TestCase):
         self.assertNotIn("gone", err)  # it leads nowhere from the main checkout too
         self.assertIn('path = "../near"', self.read(root, "dq-design.local.toml"))  # copied as it is
 
+    def test_tc_d50_mc_d8_a_config_file_on_another_drive_is_read_where_it_is(self):
+        root = self.make(files=[(".env", "A\n")])
+        folder = os.path.join(self.tmp, "otherdrive")
+        write(os.path.join(folder, "shared.toml"), "schema = 1\n")
+        write(os.path.join(folder, "dq-design.local.toml"), '[worktree]\ncopy = [".env"]\n')
+        r = sh(self.tmp, PY, "-c", OTHER_DRIVE, "worktree-setup", "--root", root, "--config",
+               os.path.join(folder, "shared.toml"), env=PKG_ENV)
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.splitlines(), ["copied .env"])
+        self.assertFalse(os.path.exists(os.path.join(root, "dq-design.local.toml")))
+
     def test_mc_d9_the_local_file_may_add_to_the_list(self):
         root = self.make(shared="schema = 1\n", local='[worktree]\ncopy = [".env"]\n', files=[(".env", "A\n")])
         rc, out, err = self.setup_worktree(root)

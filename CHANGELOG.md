@@ -13,6 +13,8 @@ covers what that release holds.
 
 ## Unreleased
 
+- **`worktree-setup` runs with a settings file on another Windows drive** (`P-C57`). It ended with a `ValueError` and
+  copied nothing when `--config` named a file on another drive than the project (`TC-I46`). No finding kind changes.
 - **The agent hooks are confirmed against the running agents** (`P-C55`, `TC-I45`). Run in Claude Code, OpenCode and
   Antigravity, they needed two corrections for Claude Code: a tool that fails now cancels the send
   (`PostToolUseFailure`), and a message for a question or a permission prompt is sent only once the prompt has been seen
