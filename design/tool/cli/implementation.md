@@ -2,11 +2,11 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-13)
+*Status:* in progress  (as of 2026-12-14)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D11`, `TC-D13` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D51`, `MC-D8`, `MC-D9`, `MC-D10`, `TC-D52` to `TC-D57`, `TR-D20`.
+The decisions an implementer must read, in order, and nothing else: `TC-D1` to `TC-D11`, `TC-D13` to `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D51`, `MC-D8`, `MC-D9`, `MC-D10`, `TC-D52` to `TC-D58`, `TR-D20`.
 
 ## Seams
 
@@ -685,6 +685,23 @@ Summary: TC-I46 Status: done Blocked By: Desc: worktree-setup runs when --config
 - *Depends on items:* `TC-I41`
 - *Evidence:* `src/dq_design/worktree.py`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d50_mc_d8_a_config_file_on_another_drive_is_read_where_it_is`) passes, and `worktree-setup` ran with `--config` on a mapped drive `Q:`
 
+### TC-I47 Suppress end-of-turn hooks while waiting for other agents
+
+Summary: TC-I47 Status: todo Blocked By: Desc: Add `notify --skip-end`, `worktree-setup --child`, and workflow instructions so end-of-turn hooks stay quiet while waiting for other agents.
+
+- *Covers:* `TC-D58`
+- *Deliverables:*
+  - Code: `src/dq_design/notify.py`, `src/dq_design/agent_hooks.py`, `src/dq_design/worktree.py`, `src/dq_design/cli.py`, `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/skill/worktrees-orca.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d58_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - `dq-design notify --skip-end` suppresses the next end-of-turn hook for the project root across Claude Code, OpenCode and Antigravity, clears automatically, and leaves question and permission hooks active
+  - `dq-design worktree-setup --child` mutes end-of-turn hooks in that worktree for its lifetime while leaving question and permission hooks active
+  - the worktree implement workflow names `worktree-setup --child` and (under Orca) `notify --skip-end`
+  - `docs/conventions.md` and `CHANGELOG.md` document the change and unit tests pass
+- *Depends on items:* `TC-I41`, `TC-I42`, `TC-I43`, `TC-I44`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -746,3 +763,4 @@ Summary: TC-I46 Status: done Blocked By: Desc: worktree-setup runs when --config
 | `TC-D55` | `TC-I43`, `TC-I45` | `tc_d55_*` |
 | `TC-D56` | `TC-I44` | `tc_d56_*` |
 | `TC-D57` | `TC-I45` | `tc_d57_*` |
+| `TC-D58` | `TC-I47` | `tc_d58_*` |

@@ -464,6 +464,20 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   prompt is sent only if the `permission_prompt` notification, raised about six seconds into a prompt that is still
   open, has come since; an answer within those seconds sends nothing. A later answer that raises no event can still
   send one message, which is accepted.
+- **TC-D58** *(approved 2026-12-14; extends TC-D50, TC-D51, TC-D53, TC-D54 and TC-D56)* End-of-turn hook notifications
+  can be suppressed when an agent waits for other agents instead of the user, with no change to the committed hook files
+  (`TC-D55`).
+  (1) `dq-design notify --skip-end` suppresses the next end-of-turn hook notification for the project root and clears
+  automatically once consumed by an end-of-turn event or on the next turn start (`UserPromptSubmit` in Claude Code,
+  `session.execution.started` in OpenCode; not `PreInvocation` in Antigravity, which also fires mid-turn after tool
+  calls). It needs no settings or configured URLs and exits 0.
+  (2) `dq-design worktree-setup --child` additionally mutes end-of-turn hook notifications in that worktree for its
+  lifetime.
+  (3) Neither suppresses question or permission-prompt hooks, so a stalled permission prompt in a parent or child still
+  notifies.
+  (4) The worktree implement workflow tells each child to run `dq-design worktree-setup --child` instead of
+  `dq-design worktree-setup`, and under Orca tells the parent to run `dq-design notify --skip-end` before ending its turn
+  to wait for children.
 
 ## Research
 
