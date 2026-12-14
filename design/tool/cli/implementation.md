@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-13)
+*Status:* in progress  (as of 2026-12-13)
 
 ## Reading list
 
@@ -670,6 +670,20 @@ Summary: TC-I45 Status: done Blocked By: Desc: Each written hook is run by its a
 - *Depends on items:* `TC-I43`
 - *Evidence:* `design/tool/cli/research/TC-R2-agent-waiting-hooks.md`, `src/dq_design/agent_hooks.py`, `src/dq_design/notify.py`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d57_*`, `test_tc_d54_claude_an_approved_tool_that_fails_cancels`)
 
+### TC-I46 worktree-setup with a settings file on another drive
+
+Summary: TC-I46 Status: todo Blocked By: Desc: worktree-setup runs when --config names a settings file on another Windows drive than the project.
+
+- *Covers:* `TC-D50`, `MC-D8`
+- *Deliverables:*
+  - Code: `src/dq_design/worktree.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d50_*`)
+  - Manual: `none: nothing a user sets or runs changes`
+- *Done when:*
+  - `worktree-setup` with `--config` naming a file on another drive than the project finishes without an error and copies the listed ignored files
+  - `CHANGELOG.md` notes it and unit tests pass
+- *Depends on items:* `TC-I41`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -723,7 +737,7 @@ Summary: TC-I45 Status: done Blocked By: Desc: Each written hook is run by its a
 | `TC-D47` | `TC-I38` | `tc_d47_*` |
 | `TC-D48` | `TC-I39` | `tc_d48_*` |
 | `TC-D49` | `TC-I40` | `tc_d49_*` |
-| `TC-D50` | `TC-I41` | `tc_d50_*` |
+| `TC-D50` | `TC-I41`, `TC-I46` | `tc_d50_*` |
 | `TC-D51` | `TC-I41` | `tc_d51_*` |
 | `TC-D52` | `TC-I42` | `tc_d52_*` |
 | `TC-D53` | `TC-I42` | `tc_d53_*` |
