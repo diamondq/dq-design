@@ -101,10 +101,14 @@ def state_dir():
     return path
 
 
-def _prefix(root, key):
+def digest(text):
+    """A hash of `text` as hex, safe in a file name."""
+    return hashlib.sha256(text.encode("utf-8", "surrogatepass")).hexdigest()
+
+
+def prefix(root, key):
     """The start of the file names of the waiting sends of `key` in the project at `root`."""
-    text = os.path.normcase(os.path.realpath(root)) + "\0" + key
-    return hashlib.sha256(text.encode("utf-8", "surrogatepass")).hexdigest()[:32] + "-"
+    return digest(os.path.normcase(os.path.realpath(root)) + "\0" + key)[:32] + "-"
 
 
 def _remove(path):
@@ -120,11 +124,22 @@ def _remove(path):
     return True
 
 
+def mark(root, key, tag=""):
+    """Records a waiting send of `key` and returns its marker file; a `tag` (hex) lets `cancel` pick it out. A hook
+    marks before it starts the process that waits, so that a cancel right after it is not lost."""
+    handle, marker = tempfile.mkstemp(prefix=prefix(root, key) + tag, dir=state_dir())
+    os.close(handle)
+    return marker
+
+
 def wait(root, key, seconds):
     """Waits `seconds` as a delayed send of `key`; True when it is still to be sent, False when it was cancelled
     (TC-D53)."""
-    handle, marker = tempfile.mkstemp(prefix=_prefix(root, key), dir=state_dir())
-    os.close(handle)
+    return wait_for(mark(root, key), seconds)
+
+
+def wait_for(marker, seconds):
+    """`wait` for a send that `mark` has recorded."""
     deadline = time.monotonic() + seconds
     try:
         while os.path.exists(marker):
@@ -138,8 +153,9 @@ def wait(root, key, seconds):
     return _remove(marker)
 
 
-def cancel(root, key):
-    """Cancels every send of `key` that is waiting in the project at `root`; returns how many (TC-D53)."""
+def cancel(root, key, tag=""):
+    """Cancels every send of `key` that is waiting in the project at `root`, or only those whose tag starts with `tag`;
+    returns how many (TC-D53)."""
     folder = state_dir()
-    prefix = _prefix(root, key)
-    return sum(_remove(os.path.join(folder, name)) for name in os.listdir(folder) if name.startswith(prefix))
+    start = prefix(root, key) + tag
+    return sum(_remove(os.path.join(folder, name)) for name in os.listdir(folder) if name.startswith(start))

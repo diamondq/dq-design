@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, TC-I43 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -543,7 +543,7 @@ not, they list them under a heading that says by how many entries the file grew,
 not a finding; it never changes the findings, the JSON or the exit status. Nothing is printed when the file is unchanged,
 shrank, is new in the repository, or there is no git repository or `HEAD`.
 
-`dq-design init` asks before it writes (`TC-D32`). Each run reads the answers on the command line (`--name`, `--docs`, `--layer`, `--layer-name`, `--subsystem`, `--subsystem-name`, `--install-for`, `--instruction-file`, `--hooks` or `--no-hooks`) and, in a project that already has a `dq-design.toml`, the answers the project holds. While any is missing it writes nothing, prints the questions still open with their defaults, what they affect and their options, and exits 2. A default is shown but is not an answer. A question that depends on an earlier answer (the subsystem prefix depends on the layer letter) is asked once that answer is known. A wrong value is asked again with the reason. `--yes` takes the default for every question that has no answer yet, and `--json` prints the open questions as data. Every answer is stored in an `[init]` table of `dq-design.toml`, one key per question id, each a string, so a project that has been through `init` supplies its answers on the next run. For each question the command line comes first, then what the project's files hold (the name and docs folder in `[project]`, the first layer and subsystem in the README table, the real instruction file, the hook file), then the stored answer; when the files and the stored answer disagree, the files win, so a hand edit of the README is not undone. `init` therefore asks only the questions that have no answer, such as one that a newer release added, and a project from before the table existed is asked only what leaves no trace in its files (the agents to install for, a "no" to the hook). A command-line answer that differs from the project's replaces the stored one and `init` says so in one line; it never rewrites an existing file, so a change to `[project]` is made by editing it. When every answer is found, `init` writes the project and exits 0, but only when an AI agent runs it, as `calling_agent` of `TC-D21` finds (`TC-D31`). Any other caller still goes through the whole loop; when every answer is given it writes nothing, prints a message to run `init` from its AI agent and the full command with every answer plus `--force-human`, and exits 1. `--force-human` skips the test, for a person, a script, CI or the tests, and does not skip the questions; `--yes` does not override the test.
+`dq-design init` asks before it writes (`TC-D32`). Each run reads the answers on the command line (`--name`, `--docs`, `--layer`, `--layer-name`, `--subsystem`, `--subsystem-name`, `--install-for`, `--instruction-file`, `--hooks` or `--no-hooks`, `--agent-hooks` or `--no-agent-hooks`) and, in a project that already has a `dq-design.toml`, the answers the project holds. While any is missing it writes nothing, prints the questions still open with their defaults, what they affect and their options, and exits 2. A default is shown but is not an answer. A question that depends on an earlier answer (the subsystem prefix depends on the layer letter) is asked once that answer is known. A wrong value is asked again with the reason. `--yes` takes the default for every question that has no answer yet, and `--json` prints the open questions as data. Every answer is stored in an `[init]` table of `dq-design.toml`, one key per question id, each a string, so a project that has been through `init` supplies its answers on the next run. For each question the command line comes first, then what the project's files hold (the name and docs folder in `[project]`, the first layer and subsystem in the README table, the real instruction file, the hook file), then the stored answer; when the files and the stored answer disagree, the files win, so a hand edit of the README is not undone. `init` therefore asks only the questions that have no answer, such as one that a newer release added, and a project from before the table existed is asked only what leaves no trace in its files (the agents to install for, a "no" to the hook). A command-line answer that differs from the project's replaces the stored one and `init` says so in one line; it never rewrites an existing file, so a change to `[project]` is made by editing it. When every answer is found, `init` writes the project and exits 0, but only when an AI agent runs it, as `calling_agent` of `TC-D21` finds (`TC-D31`). Any other caller still goes through the whole loop; when every answer is given it writes nothing, prints a message to run `init` from its AI agent and the full command with every answer plus `--force-human`, and exits 1. `--force-human` skips the test, for a person, a script, CI or the tests, and does not skip the questions; `--yes` does not override the test.
 
 `init` writes the starter examples and the instruction section only when the project does not already have what they show (`TC-D33`). The example change is written only when the project has no change, meaning no `.md` file under the changes folder in any year folder. The example design layer (the starter layer and subsystem row in the README, and the subsystem's `design.md`) is written only when the project has no design document, meaning no `design.md` or `implementation.md` under the docs folder and no subsystem row in the README table; a project that has documents but no README gets a README with its explanation and no starter layer. Both are judged on every run from what the project has, so a project that has deleted all of its changes gets the example change again, as it gets back any file `init` defines. The real instruction file counts as having the section when it has the `<!-- dq-design:begin -->` and `<!-- dq-design:end -->` markers, or when it names the `dq-design` skill; in the second case `init` adds nothing and prints one line naming the file and the markers to put round the text. A run with the same version, the same effective answers and no other change to the project changes nothing.
 
@@ -552,6 +552,9 @@ commit stages a file under the docs folder, the baseline file or `dq-design.toml
 the project, so after moving the docs folder or the baseline, delete it and run `init --hooks` again. A hook file that
 exists is kept, and the lines to add to it are printed. `init` prints `git config core.hooksPath .githooks`, to run once
 per clone, and never runs it.
+
+`dq-design init --agent-hooks` writes the notification hooks of the agents in `--install-for` (`TC-D55`); see "Agent
+hooks" under "Notification targets".
 
 A kind can be turned off alone (`[checks] disable_kinds`) or as a group (`[checks] approval_guard`, `manual`, `source`,
 `known_gaps`, `layout`, `changes`, `goals`, `readme`, `no_code_reason`). `--show-config` prints the effective settings.
@@ -622,6 +625,47 @@ of dq-design, `pip install -e ".[notify]"`). Nothing else imports it (`TR-D20`).
   so two projects, or two worktrees, do not cancel each other's sends: give `--cancel` from the same root.
 - A waiting send is an empty file in the folder `dq-design-notify` of the temporary directory; nothing is written in the
   project.
+
+### Agent hooks
+
+`dq-design init --agent-hooks` writes hooks that start and cancel a delayed send, so that you are notified when an agent
+has waited 60 seconds for you (`TC-D54`, `TC-D55`). Only `init` installs them. They are project files, to commit, for
+the agents named in `--install-for`:
+
+| Agent | Files |
+|---|---|
+| Claude Code | `.claude/settings.json`, `.claude/hooks/dq_design_hook.py` |
+| OpenCode | `.opencode/plugins/dq-design-notify.js`, `.opencode/hooks/dq_design_hook.py` |
+| Antigravity | `.agents/hooks.json`, `.agents/hooks/dq_design_hook.py`, `.agents/dq_design_allow.json` |
+
+What a file holds is kept. To `.claude/settings.json`, `init` adds its hook to each event that has none naming
+`dq_design_hook.py`; to `.agents/hooks.json` it adds the entry `dq-design-notify` when there is none. A JSON file it
+cannot add to is left as it is, and the lines to add are printed. Any other file that exists is kept. A second run
+changes nothing. To get a newer release's version of a file, delete it (or its entry) and run `init` again.
+
+| When | Claude Code | OpenCode | Antigravity |
+|---|---|---|---|
+| A question (send after 60 s) | `PreToolUse` of `AskUserQuestion` | `form.created` | `PreToolUse` of `ask_question` |
+| A permission prompt (send after 60 s) | `PermissionRequest` | `permission.asked` | no event, so not covered |
+| The end of a turn | `Notification` `idle_prompt`, sent at once | a finished or failed execution, send after 60 s | `Stop` with `fullyIdle`, send after 60 s |
+| The answer or a new prompt (cancel) | `PostToolUse`, `UserPromptSubmit`, `Stop`, `SubagentStop` | `form.replied`, `form.cancelled`, `permission.replied`, a started execution | `PostToolUse`, `PreInvocation` |
+
+- The message has the project name as its title, and as its body a fixed line such as "Claude Code needs your
+  permission", with an id before it when the question names one. It never holds the question's text, code or file
+  contents. For the end of a turn the id is the first one in the last paragraph of the reply that has a `?`; Antigravity
+  gives no reply text, so there it has none.
+- The end of a subagent's turn sends nothing. A question or a permission prompt inside a subagent does notify.
+- A hook does nothing without a URL in `[notify] urls` or without dq-design, prints nothing but the reply its agent
+  requires, exits 0 and never changes what the agent is permitted to do: Antigravity's `PreToolUse` must answer, and
+  answers `allow`, which leaves the call to the default permission policy.
+- Claude Code's hooks run under `sh` (Git Bash on Windows; without Git Bash they do not work). Antigravity's run under
+  `sh` or, on Windows, `cmd`. The hooks need `python` or `python3` on `PATH`; on a machine with only `python3`, the
+  shell may note on stderr that `python` was not found.
+- The written command is `python <dir>/hooks/dq_design_hook.py <agent> <event>` with the event as JSON on stdin
+  (OpenCode's plugin calls it the same way). The script runs `dq-design agent-hook <agent> <event> <root>` with the
+  project's `.venv`, the Python on `PATH` or the `dq-design` command, whichever has it. `agent-hook` is internal: use
+  `notify` for your own messages.
+- The hooks were written from the agents' documentation and source, and are not confirmed against a running agent.
 
 ## The installed skill
 

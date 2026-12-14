@@ -15,6 +15,7 @@ python -m dq_design init                       # asks the questions still open a
 python -m dq_design worktree-setup               # in a new git worktree: copies dq-design.local.toml and the ignored files listed in [worktree] copy from the main checkout
 python -m dq_design notify "summary" --id P-C1  # send a message to the [notify] urls (needs the extra notify, below); --delay 60 --key K waits first, and notify --cancel K stops it
 python -m dq_design init --hooks               # also write .githooks/pre-commit (runs check --strict when design files are staged); enable it with: git config core.hooksPath .githooks
+python -m dq_design init --agent-hooks         # also write hooks for the agents of --install-for that notify you when one waits for you (see "Agent hooks" in docs/conventions.md)
 python -m dq_design build --strict             # write the HTML overview, design/STATUS.md and the changes index, then check; exit 1 on any finding the baseline does not allow
 python -m dq_design check --strict             # the same checks, writing nothing (for a pre-commit hook or CI)
 python -m dq_design baseline update            # rewrite the baseline (adding to it needs --allow-new)

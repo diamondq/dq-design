@@ -19,7 +19,11 @@ covers what that release holds.
   `dq-design.toml` and `dq-design.local.toml`, never the URL. New command `dq-design notify`: it sends a summary,
   with `--id` an id, to every URL under the project's name, now or after `--delay SECONDS --key KEY` unless
   `notify --cancel KEY` comes first (`TC-D52`, `TC-D53`, `TC-I42`). Apprise comes with the new extra
-  `dq-design[notify]` (`TR-D20`).
+  `dq-design[notify]` (`TR-D20`). `init` has a new question, answered with `--agent-hooks` or `--no-agent-hooks`
+  (default no), so a project already set up is asked it on its next `init`, and a caller that gives every answer
+  without `--yes` now has to give it too. Yes writes hooks for Claude Code, OpenCode and Antigravity (those in
+  `--install-for`) as project files, which notify the user of a question, a permission prompt (not in Antigravity) and
+  the end of a turn (`TC-D54`, `TC-D55`, `TC-I43`). They have not been run against the agents themselves.
 - **A new worktree gets the ignored files it needs** (`P-C52`). `dq-design worktree-setup`, run in a new git
   worktree, copies `dq-design.local.toml` and the files listed in the new `[worktree] copy` setting from the main
   checkout (`TC-D50`, `MC-D9`). `skill --implement --worktrees` tells each child to run it first (`TC-D51`). No

@@ -1,0 +1,407 @@
+# Copyright 2026 DiamondQ Consulting Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""The notification hooks of Claude Code, OpenCode and Antigravity: what `init` writes (TC-D55) and what a hook does
+with an event (TC-D54).
+
+The written files are small and stable: each runs `agent_files/dq_design_hook.py`, a copy in the project, which calls
+the internal command
+
+    dq-design agent-hook AGENT EVENT ROOT        (the event as JSON on stdin)
+
+so that what a hook does comes with the installed release and not with the committed files. That command starts a
+detached `dq-design agent-hook send ROOT MARKER SECONDS SUMMARY ID` for a delayed message. It prints nothing and always
+exits 0. A message carries the project name, an id named in the question and a fixed summary, never the question's text.
+"""
+import contextlib
+import json
+import os
+import re
+import subprocess
+import sys
+from collections import namedtuple
+from importlib import resources
+
+from . import config, notify as notify_mod
+from .grammar import Grammar
+
+COMMAND = "agent-hook"
+DELAY = 60  # seconds without an answer before the user is notified (TC-D54)
+
+AGENTS = ("claude", "opencode", "antigravity")
+NAMES = {"claude": "Claude Code", "opencode": "OpenCode", "antigravity": "Antigravity"}
+SUMMARIES = {
+    "question": "%s has a question for you",
+    "permission": "%s needs your permission",
+    "end": "%s finished its turn and is waiting for you",
+}
+
+LAUNCHER = "dq_design_hook.py"
+LAUNCHERS = {a: "%s/hooks/%s" % (folder, LAUNCHER)
+             for a, folder in (("claude", ".claude"), ("opencode", ".opencode"), ("antigravity", ".agents"))}
+CLAUDE_SETTINGS = ".claude/settings.json"
+ANTIGRAVITY_HOOKS = ".agents/hooks.json"
+ANTIGRAVITY_ALLOW = ".agents/dq_design_allow.json"
+ANTIGRAVITY_KEY = "dq-design-notify"
+OPENCODE_PLUGIN = ".opencode/plugins/dq-design-notify.js"
+
+# Claude Code's events, each with its matcher (None for every call).
+CLAUDE_EVENTS = (("PreToolUse", "AskUserQuestion"), ("PermissionRequest", None), ("PostToolUse", None),
+                 ("UserPromptSubmit", None), ("Stop", None), ("SubagentStop", None),
+                 ("Notification", "idle_prompt"))
+
+
+# ---- what a hook does (TC-D54) ----
+
+# kind "cancel": the waiting sends of `key` whose tag starts with `tag`. kind "send": after `delay` seconds, the summary
+# `what`, replacing the waiting sends of the same tag. kind "note": keeps the id of a question for a later event that
+# does not carry the text; `item` "" forgets it.
+Action = namedtuple("Action", "kind key tag delay what item", defaults=("", 0, "", ""))
+
+
+def _digest(value):
+    return notify_mod.digest(str(value or ""))[:8]
+
+
+def _strings(value, depth=0):
+    """Every string in a question's structure, in order."""
+    if isinstance(value, str):
+        yield value
+    elif depth < 8 and isinstance(value, (dict, list)):
+        for part in value.values() if isinstance(value, dict) else value:
+            yield from _strings(part, depth + 1)
+
+
+def _id_in(values, id_re):
+    """The first design id named in the strings of a question, or ""."""
+    for text in _strings(values):
+        found = id_re.search(text)
+        if found:
+            return found.group(0)
+    return ""
+
+
+def _id_asked(text, id_re):
+    """The id in the question that ends a turn: in the last paragraph that asks anything, or ""."""
+    if not isinstance(text, str):
+        return ""
+    for paragraph in reversed(re.split(r"\n\s*\n", text)):
+        if "?" in paragraph:
+            return _id_in(paragraph, id_re)
+    return ""
+
+
+def _claude(event, data, id_re):
+    key = data.get("session_id")
+    if not isinstance(key, str) or not key:
+        return []
+    agent = data.get("agent_id")  # set in a subagent
+    tool = data.get("tool_name")
+    if event in ("PreToolUse", "PermissionRequest"):
+        # A question is taken from PreToolUse only: the hooks run in the background, and two sends for it could cross.
+        if not isinstance(tool, str) or (event == "PreToolUse") != (tool == "AskUserQuestion"):
+            return []
+        tag = _digest(agent) + _digest(tool)
+        if event == "PreToolUse":
+            return [Action("send", key, tag, DELAY, "question", _id_in(data.get("tool_input"), id_re))]
+        return [Action("send", key, tag, DELAY, "permission")]
+    if event == "PostToolUse":
+        return [Action("cancel", key, _digest(agent) + _digest(tool))] if isinstance(tool, str) else []
+    if event == "SubagentStop":
+        return [Action("cancel", key, _digest(agent))] if agent else []
+    if event == "UserPromptSubmit":
+        return [Action("cancel", key), Action("note", key)]
+    if event == "Stop" and not agent:
+        # The main agent's own sends only: a subagent in the background may still be waiting for the user.
+        return [Action("cancel", key, _digest(None)),
+                Action("note", key, item=_id_asked(data.get("last_assistant_message"), id_re))]
+    if event == "Notification" and not agent and data.get("notification_type") == "idle_prompt":
+        return [Action("cancel", key), Action("send", key, "", 0, "end", None)]  # None: the noted id
+    return []
+
+
+def _antigravity(event, data, id_re):
+    key = data.get("conversationId")
+    if not isinstance(key, str) or not key:
+        return []
+    call = data.get("toolCall")
+    call = call if isinstance(call, dict) else {}
+    if event == "PreToolUse":
+        if call.get("name") != "ask_question":
+            return []
+        return [Action("send", key, _digest("question"), DELAY, "question", _id_in(call.get("args"), id_re))]
+    if event in ("PostToolUse", "PreInvocation"):
+        return [Action("cancel", key)]
+    if event == "Stop" and data.get("fullyIdle") is True:
+        root = data.get("rootConversationId")
+        if root and root != key:  # a subagent's turn
+            return [Action("cancel", key)]
+        return [Action("cancel", key), Action("send", key, "", DELAY, "end")]
+    return []
+
+
+def _opencode(event, payload, id_re):
+    data = payload.get("data")
+    if not isinstance(data, dict):
+        return []
+    form = data.get("form") if isinstance(data.get("form"), dict) else {}
+    key = data.get("sessionID") or form.get("sessionID")
+    if not isinstance(key, str) or not key:
+        return []
+    if event == "form.created" and form.get("id"):
+        return [Action("send", key, _digest(form["id"]), DELAY, "question",
+                       _id_in([form.get("title"), form.get("fields")], id_re))]
+    if event in ("form.replied", "form.cancelled") and data.get("id"):
+        return [Action("cancel", key, _digest(data["id"]))]
+    if event == "permission.asked" and data.get("id"):
+        return [Action("send", key, _digest(data["id"]), DELAY, "permission")]
+    if event == "permission.replied" and data.get("requestID"):
+        return [Action("cancel", key, _digest(data["requestID"]))]
+    if event == "session.execution.started":
+        return [Action("cancel", key)]
+    if event.startswith("session.execution."):
+        actions = [Action("cancel", key)]
+        # An interrupt by the user, a shutdown or a newer prompt leaves nobody to tell.
+        stopped = event == "session.execution.interrupted" and data.get("reason") != "inactivity"
+        if payload.get("subagent") is False and not stopped:
+            actions.append(Action("send", key, "", DELAY, "end", _id_asked(payload.get("text"), id_re)))
+        return actions
+    return []
+
+
+TRANSLATE = {"claude": _claude, "opencode": _opencode, "antigravity": _antigravity}
+
+
+def _note_path(root, key):
+    return os.path.join(notify_mod.state_dir(), "note-" + notify_mod.prefix(root, key))
+
+
+def _spawn(args, **options):
+    """Starts a process that outlives the hook and holds none of its handles."""
+    options.update(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
+    if os.name != "nt":
+        return subprocess.Popen(args, start_new_session=True, **options)
+    flags = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
+    try:  # out of the job of the agent's hook runner, where the job allows it
+        return subprocess.Popen(args, creationflags=flags | subprocess.CREATE_BREAKAWAY_FROM_JOB, **options)
+    except OSError:
+        return subprocess.Popen(args, creationflags=flags, **options)
+
+
+def _start(root, marker, delay, what, item):
+    try:
+        _spawn([sys.executable, "-P", "-m", "dq_design", COMMAND, "send", root, marker, str(delay), what, item],
+               cwd=os.path.dirname(marker))  # not the project: a waiting process must not hold its folder
+    except OSError:
+        with contextlib.suppress(OSError):
+            os.remove(marker)
+
+
+def handle(agent, event, root, payload, start=_start):
+    """Does what one event of one agent asks for; `start` begins a delayed send and is replaced by the tests."""
+    translate = TRANSLATE.get(agent)
+    if translate is None or not isinstance(payload, dict):
+        return
+    try:
+        cfg = config.load(root)
+    except (config.ConfigError, OSError):
+        cfg = None
+    # Without settings or a URL nothing is started; a cancel needs neither.
+    on = cfg is not None and bool(cfg.notify_urls)
+    id_re = Grammar(cfg, root).id_link_re if on else re.compile(r"(?!)")
+    for action in translate(event, payload, id_re):
+        key = "hook:%s:%s" % (agent, action.key)
+        if action.kind == "cancel":
+            notify_mod.cancel(root, key, action.tag)
+        elif action.kind == "note":
+            path = _note_path(root, key)
+            if on and action.item:
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(action.item)
+            else:
+                with contextlib.suppress(FileNotFoundError):
+                    os.remove(path)
+        elif on:
+            item = action.item
+            if item is None:
+                try:
+                    with open(_note_path(root, key), encoding="utf-8") as fh:
+                        item = fh.read()
+                except OSError:
+                    item = ""
+            notify_mod.cancel(root, key, action.tag)  # a second send does not replace the first
+            start(root, notify_mod.mark(root, key, action.tag), action.delay, SUMMARIES[action.what] % NAMES[agent],
+                  item)
+
+
+def send(root, marker, delay, summary, item):
+    """The waiting process of one delayed send."""
+    if not notify_mod.wait_for(marker, float(delay)):
+        return
+    cfg = config.load(root)
+    if cfg.notify_urls:
+        title = cfg.name or os.path.basename(root) or root
+        notify_mod.send(cfg.notify_urls, title, "%s: %s" % (item, summary) if item else summary)
+
+
+def main(argv):
+    """`dq-design agent-hook`, internal: prints nothing and returns 0 whatever it is given."""
+    try:
+        if argv[:1] == ["send"]:
+            send(*argv[1:])
+        else:
+            agent, event, root = argv
+            payload = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))
+            handle(agent, event, os.path.abspath(root), payload)
+    except Exception:
+        pass
+    return 0
+
+
+# ---- what `init` writes (TC-D55) ----
+
+def _resource(name):
+    return resources.files(__package__).joinpath("agent_files", name).read_text(encoding="utf-8")
+
+
+def claude_command(event):
+    """The command line of one Claude Code hook: POSIX sh (Git Bash on Windows)."""
+    run = '"$CLAUDE_PROJECT_DIR/%s" claude %s 2>/dev/null' % (LAUNCHERS["claude"], event)
+    return "python %s || python3 %s || exit 0" % (run, run)
+
+
+def antigravity_command(event):
+    """The command line of one Antigravity hook, for `sh -c` and for `cmd`, run in the folder of hooks.json.
+
+    The last part answers when no python runs the launcher."""
+    run = "hooks/%s antigravity %s" % (LAUNCHER, event)
+    name = os.path.basename(ANTIGRAVITY_ALLOW)
+    last = "cat %s || type %s" % (name, name) if event == "PreToolUse" else "echo {}"
+    return "python %s || python3 %s || %s" % (run, run, last)
+
+
+def claude_entries():
+    """The `hooks` table of .claude/settings.json: {event: [matcher group]}."""
+    entries = {}
+    for event, matcher in CLAUDE_EVENTS:
+        group = {} if matcher is None else {"matcher": matcher}
+        group["hooks"] = [{"type": "command", "command": claude_command(event), "timeout": 30, "async": True}]
+        entries[event] = [group]
+    return entries
+
+
+def antigravity_entry():
+    """The entry of .agents/hooks.json."""
+    def handler(event):
+        return {"type": "command", "command": antigravity_command(event), "timeout": 30}
+
+    tools = {event: [{"matcher": "ask_question", "hooks": [handler(event)]}]
+             for event in ("PreToolUse", "PostToolUse")}
+    return dict(tools, **{event: [handler(event)] for event in ("PreInvocation", "Stop")})
+
+
+def _merge_claude(data):
+    """Adds the hooks each event does not have yet; returns whether anything was added, None for an odd shape."""
+    hooks = data.setdefault("hooks", {})
+    if not isinstance(hooks, dict):
+        return None
+    added = False
+    for event, groups in claude_entries().items():
+        have = hooks.setdefault(event, [])
+        if not isinstance(have, list):
+            return None
+        if not any(LAUNCHER in text for text in _strings(have)):
+            have.extend(groups)
+            added = True
+    return added
+
+
+def _merge_antigravity(data):
+    if ANTIGRAVITY_KEY in data:
+        return False
+    data[ANTIGRAVITY_KEY] = antigravity_entry()
+    return True
+
+
+def _path(root, rel):
+    return os.path.join(root, *rel.split("/"))
+
+
+def _write(root, rel, text, newline="\n"):
+    path = _path(root, rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline=newline) as fh:
+        fh.write(text)
+
+
+def _add_file(root, rel, text):
+    if os.path.exists(_path(root, rel)):
+        print("kept %s (it exists)" % rel)
+    else:
+        _write(root, rel, text)
+        print("wrote %s" % rel)
+
+
+def _add_json(root, rel, merge, wanted):
+    """Adds the hooks to a JSON file that may hold other things; a file that cannot be added to is left as it is."""
+    path = _path(root, rel)
+    existed = os.path.exists(path)
+    text = ""
+    if existed:
+        with open(path, "rb") as fh:
+            text = fh.read().decode("utf-8", "replace")
+    try:
+        data = json.loads(text.lstrip("﻿")) if text.strip("﻿ \t\r\n") else {}
+        added = merge(data) if isinstance(data, dict) else None
+    except ValueError:
+        added = None
+    if added is None:
+        print("kept %s (dq-design cannot add to it); add these hooks to it:" % rel)
+        print(json.dumps(wanted, indent=2))
+        return
+    if not added:
+        print("kept %s (it has the hooks)" % rel)
+        return
+    indent = re.search(r"\n([ \t]+)\S", text)
+    new = json.dumps(data, indent=indent.group(1) if indent else 2, ensure_ascii=False) + "\n"
+    if text.startswith("﻿"):
+        new = "﻿" + new
+    _write(root, rel, new, newline="\r\n" if "\r\n" in text else "\n")
+    print("%s %s" % ("added the hooks to" if existed else "wrote", rel))
+
+
+def installed(root):
+    """Whether `init` has written agent hooks in this project (TC-D32 (4))."""
+    return any(os.path.exists(_path(root, rel)) for rel in LAUNCHERS.values())
+
+
+def install(root, names):
+    """Writes the project files of the hooks of the agents in `names`, keeping what they hold (TC-D55)."""
+    chosen = [a for a in AGENTS if a in names]
+    other = [n for n in names if n not in AGENTS]
+    if other:
+        print("no agent hooks for %s" % ", ".join(other))
+    if not chosen:
+        print("no agent hooks written: the agents to install for name none of %s" % ", ".join(AGENTS))
+        return
+    for agent in chosen:
+        _add_file(root, LAUNCHERS[agent], _resource(LAUNCHER))
+        if agent == "claude":
+            _add_json(root, CLAUDE_SETTINGS, _merge_claude, {"hooks": claude_entries()})
+        elif agent == "opencode":
+            _add_file(root, OPENCODE_PLUGIN, _resource(os.path.basename(OPENCODE_PLUGIN)))
+        else:
+            _add_file(root, ANTIGRAVITY_ALLOW, '{"decision":"allow"}\n')
+            _add_json(root, ANTIGRAVITY_HOOKS, _merge_antigravity, {ANTIGRAVITY_KEY: antigravity_entry()})
+    print("the hooks notify the URLs in [notify] urls (usually in %s) and need the extra dq-design[notify]"
+          % config.LOCAL_NAME)

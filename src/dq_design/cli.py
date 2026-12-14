@@ -25,6 +25,7 @@ import sys
 from collections import OrderedDict
 
 from . import agents as agents_mod, config, git, hooks as hooks_mod, initq, instructions, package_version, skill
+from . import agent_hooks
 from . import notify as notify_mod
 from . import worktree as worktree_mod
 from .checks import approval, baseline, cross
@@ -208,6 +209,8 @@ def init_project(root, answers, claude=False, agents=False, changed=()):
             print("error: %s" % e, file=sys.stderr)
             return 1  # TC-D32 (6): 2 means questions remain
         hooks_mod.install(root, cfg.docs, cfg.baseline)
+    if answers["agent-hooks"] == initq.YES:  # TC-D55
+        agent_hooks.install(root, names)
     print("next: edit the README table and design.md, then run `python -m dq_design build --strict` and commit "
           "(`python -m dq_design --show-config` lists every setting)")
     return 0
@@ -615,10 +618,9 @@ def add_init_options(p):
         by = initq.BY_ID[q.id]
         text = "%s Default: %s." % (by.ask, "the detected agents, else none" if q.id == "install-for" else
                                     "the name of the root folder" if q.id == "name" else "see the prompt")
-        if q.id == "hooks":
-            p.add_argument("--hooks", action=argparse.BooleanOptionalAction, default=argparse.SUPPRESS, dest="hooks",
-                           help="%s Answer with --hooks or --no-hooks (it prints the command that enables the hook and "
-                                "never runs it)" % q.ask)
+        if q.id in initq.FLAGS:
+            p.add_argument("--" + q.id, action=argparse.BooleanOptionalAction, default=argparse.SUPPRESS, dest=q.dest,
+                           help="%s Answer with --%s or --no-%s (%s)" % (q.ask, q.id, q.id, initq.FLAGS[q.id]))
         else:
             p.add_argument(q.option, dest=q.dest, metavar=q.metavar, default=argparse.SUPPRESS, help=text)
     add_tool_flags(p)
@@ -660,6 +662,9 @@ def run_init(args):
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv[:1] == [agent_hooks.COMMAND]:  # internal, for the hooks `init` writes: not in --help, never fails (TC-D54)
+        return agent_hooks.main(argv[1:])
     _use_utf8_output()
     ap = build_parser()
     args = ap.parse_args(argv)

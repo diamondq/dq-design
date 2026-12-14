@@ -41,7 +41,7 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(os.path.dirname(HERE), "src")
 sys.path.insert(0, SRC)  # the fingerprint functions are tested directly, from this checkout
-from dq_design import agents as agents_mod_tests, config, initq as initq_mod, languages  # noqa: E402
+from dq_design import agent_hooks as agent_hooks_mod, agents as agents_mod_tests, config, initq as initq_mod, languages  # noqa: E402
 from dq_design.checks.baseline import fingerprint, subjects  # noqa: E402
 from dq_design.grammar import Grammar  # noqa: E402
 PY = sys.executable
@@ -2679,6 +2679,469 @@ class NotifyTests(unittest.TestCase):
         r = subprocess.run([PY, "-m", "dq_design", "--root", self.root, "--show-config"], capture_output=True,
                            text=True, encoding="utf-8", env=self.env("loud"), timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
+
+
+class AgentHookFixture(unittest.TestCase):
+    """A project made by `init --agent-hooks`, with a temporary folder of its own for the waiting sends."""
+
+    URL = "discord://123/s3cret"
+    SECRET = "the password in secrets.py is hunter2"  # the text of a question, which no message may hold
+    LAUNCHERS = (".claude/hooks/dq_design_hook.py", ".opencode/hooks/dq_design_hook.py",
+                 ".agents/hooks/dq_design_hook.py")
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="dq-agent-hooks-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        state = os.path.join(self.tmp, "state")
+        os.makedirs(state)
+        previous = tempfile.tempdir
+        tempfile.tempdir = state
+        self.addCleanup(setattr, tempfile, "tempdir", previous)
+        self.log = os.path.join(self.tmp, "sent.jsonl")
+        write(os.path.join(self.tmp, "fake", "apprise.py"), FAKE_APPRISE)
+        home = os.path.join(self.tmp, "home")
+        os.makedirs(home)
+        # `python` on PATH is the Python of the tests; no real Apprise and no real home folder are reached.
+        self.env = dict(os.environ, PYTHONPATH=os.path.join(self.tmp, "fake") + os.pathsep + SRC,
+                        PATH=os.path.dirname(PY) + os.pathsep + os.environ["PATH"], FAKE_APPRISE_LOG=self.log,
+                        HOME=home, USERPROFILE=home, CLAUDECODE="1", TMPDIR=state, TEMP=state, TMP=state)
+        self.root = os.path.join(self.tmp, "a project")
+
+    def init(self, *args, root=None):
+        return subprocess.run([PY, "-m", "dq_design", "init", "--root", root or self.root, *args], cwd=self.tmp,
+                              capture_output=True, text=True, encoding="utf-8", env=self.env, timeout=60)
+
+    def make(self, agents="claude,opencode,antigravity", urls=True, root=None):
+        r = self.init("--yes", "--name", "Demo", "--install-for", agents, "--agent-hooks", root=root)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        if urls:
+            write(os.path.join(root or self.root, "dq-design.local.toml"),
+                  "schema = 1\n[notify]\nurls = %s\n" % json.dumps([self.URL]))
+        return r
+
+    def tree(self):
+        found = {}
+        for folder, _, names in os.walk(self.root):
+            for name in names:
+                path = os.path.join(folder, name)
+                with open(path, "rb") as fh:
+                    found[os.path.relpath(path, self.root).replace("\\", "/")] = fh.read()
+        return found
+
+    def json_of(self, rel):
+        with open(os.path.join(self.root, *rel.split("/")), encoding="utf-8") as fh:
+            return json.load(fh)
+
+    def waiting(self):
+        return [f for _, _, files in os.walk(os.path.join(self.tmp, "state")) for f in files
+                if not f.startswith("note-")]
+
+    def sent(self):
+        if not os.path.exists(self.log):
+            return []
+        with open(self.log, encoding="utf-8") as fh:
+            return [json.loads(line) for line in fh]
+
+
+class AgentHookInitTests(AgentHookFixture):
+    """TC-D55: `init` writes the hooks."""
+
+    FILES = (".claude/settings.json", ".agents/hooks.json", ".agents/dq_design_allow.json",
+             ".opencode/plugins/dq-design-notify.js") + AgentHookFixture.LAUNCHERS
+
+    def test_tc_d55_init_writes_the_files_of_the_named_agents(self):
+        r = self.make()
+        tree = self.tree()
+        for rel in self.FILES:
+            self.assertIn(rel, tree)
+            self.assertNotIn(b"\r\n", tree[rel], rel)
+            for machine in (self.tmp, sys.prefix):  # committed files: no path of this machine
+                for form in (machine, machine.replace("\\", "/"), machine.replace("\\", "\\\\")):
+                    self.assertNotIn(form.encode(), tree[rel], rel)
+        self.assertIn("need the extra dq-design[notify]", r.stdout)
+        with open(os.path.join(self.root, "dq-design.toml"), "rb") as fh:
+            self.assertEqual(tomllib.load(fh)["init"]["agent-hooks"], "yes")
+
+    def test_tc_d55_only_the_agents_of_install_for_get_hooks(self):
+        self.make("opencode,pi", urls=False)
+        tree = self.tree()
+        self.assertIn(".opencode/plugins/dq-design-notify.js", tree)
+        self.assertNotIn(".claude/settings.json", tree)
+        self.assertNotIn(".agents/hooks.json", tree)
+
+    def test_tc_d55_no_agent_hooks_and_the_default_write_none(self):
+        for args in (("--no-agent-hooks",), ()):
+            root = os.path.join(self.tmp, "none%d" % len(args))
+            r = self.init("--yes", "--install-for", "claude,opencode,antigravity", *args, root=root)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            for rel in self.FILES:
+                self.assertFalse(os.path.exists(os.path.join(root, *rel.split("/"))), rel)
+
+    def test_tc_d55_an_agent_without_hooks_is_said(self):
+        r = self.make("none", urls=False)
+        self.assertIn("no agent hooks written", r.stdout)
+        self.assertEqual([f for f in self.tree() if "dq_design_hook" in f], [])
+
+    def test_tc_d55_a_second_run_changes_nothing(self):
+        self.make()
+        before = self.tree()
+        r = self.init()  # every answer is now in the project
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.tree(), before)
+        self.assertIn("kept .claude/settings.json (it has the hooks)", r.stdout)
+
+    def test_tc_d55_what_the_files_hold_is_kept(self):
+        mine = [{"matcher": "Bash", "hooks": [{"type": "command", "command": "echo mine"}]}]
+        settings = os.path.join(self.root, ".claude", "settings.json")
+        write(settings, json.dumps({"permissions": {"allow": ["Read"]}, "hooks": {"PreToolUse": mine}}, indent=4))
+        write(os.path.join(self.root, ".agents", "hooks.json"), json.dumps({"theirs": {"Stop": []}}))
+        write(os.path.join(self.root, ".opencode", "plugins", "dq-design-notify.js"), "// edited\n")
+        self.make()
+        data = self.json_of(".claude/settings.json")
+        self.assertEqual(data["permissions"], {"allow": ["Read"]})
+        self.assertEqual(data["hooks"]["PreToolUse"][0], mine[0])
+        self.assertEqual(len(data["hooks"]["PreToolUse"]), 2)
+        self.assertEqual(self.json_of(".agents/hooks.json")["theirs"], {"Stop": []})
+        self.assertIn("dq-design-notify", self.json_of(".agents/hooks.json"))
+        self.assertEqual(self.tree()[".opencode/plugins/dq-design-notify.js"], b"// edited\n")
+        with open(settings, encoding="utf-8") as fh:
+            self.assertIn('\n    "permissions"', fh.read())  # the indentation of the file is kept
+
+    def test_tc_d55_a_file_it_cannot_add_to_is_left_alone(self):
+        for text in ("{ not json", '{"hooks": []}', "[1]", '{"hooks": {"Stop": {}}}'):
+            root = os.path.join(self.tmp, "odd%d" % len(text))
+            path = os.path.join(root, ".claude", "settings.json")
+            write(path, text)
+            r = self.make("claude", urls=False, root=root)
+            self.assertIn("dq-design cannot add to it", r.stdout, text)
+            with open(path, encoding="utf-8") as fh:
+                self.assertEqual(fh.read(), text)
+
+    def test_tc_d55_a_project_already_set_up_is_asked(self):
+        r = self.init("--yes", "--install-for", "claude")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        path = os.path.join(self.root, "dq-design.toml")
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        write(path, text.replace('agent-hooks = "no"\n', ""))
+        r = self.init()
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn("--agent-hooks (yes) or --no-agent-hooks (no)", r.stdout)
+        r = self.init("--agent-hooks")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(os.path.exists(os.path.join(self.root, ".claude", "settings.json")))
+
+    def test_tc_d55_the_written_files_answer_the_question(self):
+        self.make("claude", urls=False)
+        cfg = config.load(self.root)
+        write(os.path.join(self.root, "dq-design.toml"), "schema = 1\n")
+        self.assertEqual(initq_mod.known_answers(self.root, config.load(self.root))["agent-hooks"], "yes")
+        self.assertEqual(cfg.init_answers["agent-hooks"], "yes")
+
+
+class AgentHookTests(AgentHookFixture):
+    """TC-D54: each event of each agent, with the input that agent gives."""
+
+    def setUp(self):
+        super().setUp()
+        write(os.path.join(self.root, "dq-design.toml"), "schema = 1\n[project]\nname = \"Demo\"\n")
+        write(os.path.join(self.root, "dq-design.local.toml"),
+              "schema = 1\n[notify]\nurls = %s\n" % json.dumps([self.URL]))
+        self.started = []  # (delay, message body, marker)
+
+    def hook(self, agent, event, **payload):
+        def start(root, marker, delay, what, item):
+            self.started.append((delay, "%s: %s" % (item, what) if item else what, marker))
+        agent_hooks_mod.handle(agent, event, self.root, payload, start=start)
+
+    def pending(self):
+        """The messages that are still to be sent."""
+        return [(delay, body) for delay, body, marker in self.started if os.path.exists(marker)]
+
+    def claude(self, event, **payload):
+        self.hook("claude", event, session_id="s1", cwd="/elsewhere", hook_event_name=event, **payload)
+
+    QUESTION = {"questions": [{"question": "Approve PX-D60? " + AgentHookFixture.SECRET, "header": "Approve",
+                               "options": [{"label": "Yes", "description": "see PX-I2"}]}]}
+    ASKED = (60, "PX-D60: Claude Code has a question for you")
+    PERMITTED = (60, "Claude Code needs your permission")
+
+    def test_tc_d54_claude_a_question_starts_the_send_and_the_answer_cancels_it(self):
+        self.claude("PreToolUse", tool_name="AskUserQuestion", tool_input=self.QUESTION)
+        self.claude("PermissionRequest", tool_name="AskUserQuestion", tool_input=self.QUESTION)
+        self.assertEqual(len(self.started), 1)  # the permission event of a question adds no second send
+        self.assertEqual(self.pending(), [self.ASKED])
+        self.claude("PostToolUse", tool_name="AskUserQuestion", tool_input=self.QUESTION)
+        self.assertEqual((self.pending(), self.waiting()), ([], []))
+
+    def test_tc_d54_claude_a_permission_prompt_starts_the_send_and_names_no_id(self):
+        self.claude("PermissionRequest", tool_name="Bash", tool_input={"command": "rm TC-D1"})
+        self.assertEqual(self.pending(), [self.PERMITTED])
+        self.claude("PostToolUse", tool_name="Read", tool_input={})  # another tool that ran meanwhile
+        self.claude("PostToolUse", tool_name="Bash", tool_input={}, agent_id="sub")  # or a subagent's
+        self.assertEqual(self.pending(), [self.PERMITTED])
+        self.claude("PostToolUse", tool_name="Bash", tool_input={})
+        self.assertEqual(self.pending(), [])
+
+    def test_tc_d54_claude_a_prompt_or_the_end_of_the_turn_cancels(self):
+        for event in ("UserPromptSubmit", "Stop"):
+            self.claude("PermissionRequest", tool_name="Bash", tool_input={})
+            self.claude(event, prompt="go on")
+            self.assertEqual(self.pending(), [], event)
+        self.claude("PermissionRequest", tool_name="Bash", tool_input={}, agent_id="sub")
+        self.claude("Stop")  # the main agent's turn ends while a background subagent still waits
+        self.assertEqual(self.pending(), [self.PERMITTED])
+        self.claude("SubagentStop", agent_id="sub")
+        self.assertEqual(self.pending(), [])
+
+    def test_tc_d54_claude_the_idle_notification_sends_at_once_with_the_id_of_the_last_question(self):
+        self.claude("Stop", last_assistant_message="Done CX-D1 first.\n\nShall PX-D61 be approved? " + self.SECRET)
+        self.assertEqual(self.started, [])
+        self.claude("Notification", notification_type="idle_prompt", message="Claude is waiting for your input")
+        self.assertEqual(self.pending(), [(0, "PX-D61: Claude Code finished its turn and is waiting for you")])
+
+    def test_tc_d54_claude_a_turn_without_a_question_names_no_id(self):
+        self.claude("Stop", last_assistant_message="Shall PX-D61 be approved?")
+        self.claude("UserPromptSubmit", prompt="yes")
+        self.claude("Stop", last_assistant_message="PX-D61 is done.")
+        self.claude("Notification", notification_type="idle_prompt")
+        self.assertEqual(self.pending(), [(0, "Claude Code finished its turn and is waiting for you")])
+
+    def test_tc_d54_claude_a_subagent_ending_and_other_notifications_send_nothing(self):
+        self.claude("Stop", agent_id="sub", last_assistant_message="Shall PX-D61?")
+        self.claude("Notification", agent_id="sub", notification_type="idle_prompt")
+        self.claude("Notification", notification_type="permission_prompt")
+        self.claude("PreToolUse", tool_name="Bash", tool_input={})
+        self.assertEqual(self.started, [])
+
+    def antigravity(self, event, conversation="c1", **payload):
+        self.hook("antigravity", event, conversationId=conversation, rootConversationId="c1", cwd="/elsewhere",
+                  workspacePaths=[self.root], hookEventName=event, **payload)
+
+    def test_tc_d54_antigravity_a_question_starts_the_send_and_the_answer_cancels_it(self):
+        call = {"id": "t1", "name": "ask_question", "args": {"questions": [{"question": "TC-Q3: which? " + self.SECRET}]}}
+        for answer in ("PostToolUse", "PreInvocation"):
+            self.antigravity("PreToolUse", toolCall=call, stepIdx=3)
+            self.assertEqual(self.pending(), [(60, "TC-Q3: Antigravity has a question for you")])
+            self.antigravity(answer, toolCall=call)
+            self.assertEqual(self.pending(), [], answer)
+        self.antigravity("PreToolUse", toolCall={"name": "run_command", "args": {}})
+        self.assertEqual(self.pending(), [])
+
+    def test_tc_d54_antigravity_the_end_of_a_turn(self):
+        self.antigravity("Stop", fullyIdle=False, terminationReason="done")
+        self.antigravity("Stop", conversation="c2", fullyIdle=True)  # a subagent's
+        self.assertEqual(self.started, [])
+        self.antigravity("Stop", fullyIdle=True, terminationReason="done")
+        self.assertEqual(self.pending(), [(60, "Antigravity finished its turn and is waiting for you")])
+        self.antigravity("PreInvocation", invocationNum=1)
+        self.assertEqual(self.pending(), [])
+
+    def opencode(self, event, subagent=None, text=None, **data):
+        self.hook("opencode", event, type=event, data=data, **({} if subagent is None else {"subagent": subagent}),
+                  **({} if text is None else {"text": text}))
+
+    def test_tc_d54_opencode_a_form_and_a_permission(self):
+        form = {"id": "frm_1", "sessionID": "ses_1", "title": "Questions", "metadata": {"kind": "question"},
+                "fields": [{"key": "q0", "type": "string", "title": "Approve", "description": "PX-D60 ok? " + self.SECRET}]}
+        self.opencode("form.created", form=form)
+        self.opencode("permission.asked", id="per_1", sessionID="ses_1", action="bash", resources=["TC-D1"])
+        self.assertEqual(self.pending(), [(60, "PX-D60: OpenCode has a question for you"),
+                                          (60, "OpenCode needs your permission")])
+        self.opencode("form.replied", id="frm_1", sessionID="ses_1", answer={})
+        self.assertEqual(self.pending(), [(60, "OpenCode needs your permission")])
+        self.opencode("permission.replied", sessionID="ses_1", requestID="per_1", reply="once")
+        self.assertEqual(self.pending(), [])
+        self.opencode("form.created", form=form)
+        self.opencode("form.cancelled", id="frm_1", sessionID="ses_1")
+        self.assertEqual(self.pending(), [])
+
+    def test_tc_d54_opencode_the_end_of_a_turn_and_the_next_prompt(self):
+        for event in ("session.execution.succeeded", "session.execution.failed"):
+            self.opencode(event, subagent=False, text="Is TC-Q2 settled?", sessionID="ses_1")
+            self.assertEqual(self.pending(), [(60, "TC-Q2: OpenCode finished its turn and is waiting for you")])
+            self.opencode("session.execution.started", sessionID="ses_1")
+            self.assertEqual(self.pending(), [])
+        self.opencode("session.execution.succeeded", subagent=True, sessionID="ses_1")
+        self.opencode("session.execution.succeeded", sessionID="ses_1")  # not known whether it is a subagent's
+        for reason in ("user", "shutdown", "superseded"):
+            self.opencode("session.execution.interrupted", subagent=False, sessionID="ses_1", reason=reason)
+        self.assertEqual(self.pending(), [])
+        self.opencode("session.execution.interrupted", subagent=False, sessionID="ses_1", reason="inactivity")
+        self.assertEqual(len(self.pending()), 1)
+
+    def test_tc_d54_a_later_send_replaces_the_waiting_one(self):
+        for _ in range(3):
+            self.claude("PermissionRequest", tool_name="Bash", tool_input={})
+        self.assertEqual(len(self.waiting()), 1)
+
+    def test_tc_d54_without_a_url_or_settings_nothing_starts(self):
+        for local in ("schema = 1\n[notify]\nurls = []\n", "not toml ["):
+            write(os.path.join(self.root, "dq-design.local.toml"), local)
+            self.claude("PermissionRequest", tool_name="Bash", tool_input={})
+            self.claude("Stop", last_assistant_message="TC-D1?")
+        os.remove(os.path.join(self.root, "dq-design.local.toml"))
+        self.claude("PermissionRequest", tool_name="Bash", tool_input={})
+        self.assertEqual((self.started, [n for _, _, f in os.walk(os.path.join(self.tmp, "state")) for n in f]), ([], []))
+
+    def test_tc_d54_unexpected_input_does_nothing(self):
+        for agent in ("claude", "opencode", "antigravity", "other"):
+            for payload in (None, [], "x", {}, {"session_id": 1}, {"data": []}, {"conversationId": {}},
+                            {"session_id": "s", "tool_name": 3}, {"conversationId": "c", "toolCall": "x"}):
+                for event in ("PreToolUse", "PermissionRequest", "PostToolUse", "Stop", "form.created"):
+                    agent_hooks_mod.handle(agent, event, self.root, payload, start=self.fail)
+        self.assertEqual(self.waiting(), [])
+
+    # The written command lines, run as the agent runs them.
+
+    def run_hook(self, command, payload, cwd, shell, env=None):
+        argv = 'cmd /d /s /c "%s"' % command if shell == "cmd" else [shell, "-c", command]
+        started = time.monotonic()
+        r = subprocess.run(argv, cwd=cwd, input=payload.encode(), capture_output=True, env=env or self.env, timeout=50)
+        return r.returncode, r.stdout.decode().strip(), r.stderr.decode(), time.monotonic() - started
+
+    def claude_written(self, event, env=None, **payload):
+        command = [h["command"] for group in self.json_of(".claude/settings.json")["hooks"][event]
+                   for h in group["hooks"]][0]
+        env = dict(env or self.env, CLAUDE_PROJECT_DIR=self.root)
+        return self.run_hook(command, json.dumps(dict(payload, session_id="s1", hook_event_name=event)), self.tmp,
+                             shutil.which("sh"), env)
+
+    def antigravity_written(self, event, payload, env=None):
+        entry = self.json_of(".agents/hooks.json")["dq-design-notify"][event][0]
+        command = entry.get("hooks", [entry])[0]["command"]
+        shell = "cmd" if os.name == "nt" else "sh"
+        return self.run_hook(command, payload, os.path.join(self.root, ".agents"), shell, env)
+
+    def wait_until(self, what):
+        deadline = time.monotonic() + 30
+        while not what():
+            self.assertLess(time.monotonic(), deadline)
+            time.sleep(0.05)
+
+    @unittest.skipUnless(shutil.which("sh"), "needs sh")
+    def test_tc_d54_the_claude_command_returns_at_once_and_the_delayed_send_outlives_it(self):
+        self.make()
+        rc, out, err, took = self.claude_written("PermissionRequest", tool_name="Bash", tool_input={})
+        self.assertEqual((rc, out, err), (0, "", ""))
+        self.assertLess(took, 30)  # the pipes closed although a send waits for 60 s
+        self.assertEqual(len(self.waiting()), 1)
+        self.assertEqual(self.claude_written("PostToolUse", tool_name="Bash")[:3], (0, "", ""))
+        self.assertEqual((self.waiting(), self.sent()), ([], []))
+
+    @unittest.skipUnless(shutil.which("sh"), "needs sh")
+    def test_tc_d54_a_message_reaches_apprise_from_the_detached_process(self):
+        self.make()
+        self.claude_written("Stop", last_assistant_message="TC-D9? " + self.SECRET)
+        self.claude_written("Notification", notification_type="idle_prompt")
+        self.wait_until(lambda: self.sent())
+        self.assertEqual(self.sent(), [{"url": self.URL, "title": "Demo",
+                                        "body": "TC-D9: Claude Code finished its turn and is waiting for you"}])
+
+    def test_tc_d54_the_antigravity_command_answers_allow_and_waits_in_the_background(self):
+        self.make()
+        payload = json.dumps({"conversationId": "c1", "toolCall": {"name": "ask_question", "args": {}}})
+        rc, out, _, took = self.antigravity_written("PreToolUse", payload)
+        self.assertEqual((rc, json.loads(out)), (0, {"decision": "allow"}))
+        self.assertLess(took, 30)
+        self.assertEqual(len(self.waiting()), 1)
+        for event in ("PostToolUse", "PreInvocation"):
+            rc, out, _, _ = self.antigravity_written(event, payload)
+            self.assertEqual((rc, out), (0, "{}"), event)
+        self.assertEqual(self.waiting(), [])
+        self.assertEqual(self.antigravity_written("Stop", "garbage")[:2], (0, "{}"))
+
+    def test_tc_d54_without_dq_design_a_hook_is_silent_and_succeeds(self):
+        self.make()
+        write(os.path.join(self.tmp, "gone", "dq_design", "__init__.py"), "raise ImportError('not installed')\n")
+        env = dict(self.env, PYTHONPATH=os.path.join(self.tmp, "gone"))
+        if shutil.which("sh"):
+            self.assertEqual(self.claude_written("PermissionRequest", env=env, tool_name="Bash")[:3], (0, "", ""))
+        rc, out, _, _ = self.antigravity_written("PreToolUse", "{}", env=env)
+        self.assertEqual((rc, json.loads(out)), (0, {"decision": "allow"}))
+        self.assertEqual(self.waiting(), [])
+
+    def test_tc_d54_without_python_the_antigravity_command_still_answers(self):
+        self.make("antigravity")
+        empty = os.path.join(self.tmp, "empty")
+        os.makedirs(empty)
+        path = empty
+        if os.name != "nt":  # sh and cat, and no python
+            for tool in ("sh", "cat"):
+                os.symlink(shutil.which(tool), os.path.join(empty, tool))
+        else:
+            path = os.path.join(os.environ["SystemRoot"], "System32")
+        env = dict(self.env, PATH=path)
+        rc, out, _, _ = self.antigravity_written("PreToolUse", "{}", env=env)
+        self.assertEqual((rc, json.loads(out)), (0, {"decision": "allow"}))
+        self.assertEqual(self.antigravity_written("Stop", "{}", env=env)[:2], (0, "{}"))
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_tc_d54_the_opencode_plugin_passes_on_the_events(self):
+        self.make("opencode")
+        folder = os.path.join(self.root, ".opencode")
+        shutil.copy(os.path.join(folder, "plugins", "dq-design-notify.js"), os.path.join(folder, "plugins", "p.mjs"))
+        log = os.path.join(self.tmp, "hook.jsonl")
+        write(os.path.join(folder, "hooks", "dq_design_hook.py"),
+              "import json, sys\nwith open(%r, 'a') as fh:\n"
+              "    fh.write(json.dumps([sys.argv[1:], json.load(sys.stdin)]) + '\\n')\n" % log)
+        write(os.path.join(self.tmp, "drive.mjs"), OPENCODE_DRIVER)
+        r = subprocess.run(["node", os.path.join(self.tmp, "drive.mjs"), os.path.join(folder, "plugins", "p.mjs")],
+                           capture_output=True, text=True, encoding="utf-8", env=self.env, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(log, encoding="utf-8") as fh:
+            calls = [json.loads(line) for line in fh]
+        self.assertEqual([c[0] for c in calls], [["opencode", c[1]["type"]] for c in calls])
+        self.assertEqual([(c[1]["type"], c[1]["data"].get("sessionID"), c[1].get("subagent"), c[1].get("text"))
+                          for c in calls], [
+            ("form.created", None, None, None),
+            ("permission.replied", "root", None, None),
+            ("session.execution.started", "root", None, None),
+            ("session.execution.succeeded", "root", False, "Is TC-Q1 settled?"),
+            ("session.execution.succeeded", "child", True, None),
+            ("session.execution.failed", "unknown", True, None)])
+
+
+OPENCODE_DRIVER = r'''
+import { pathToFileURL } from "node:url"
+
+const plugin = (await import(pathToFileURL(process.argv[2]))).default
+const sessions = { root: { id: "root" }, child: { id: "child", parentID: "root" } }
+const events = [
+  { type: "form.created", data: { form: { id: "frm_1", sessionID: "root" } } },
+  { type: "session.created", data: { sessionID: "root" } },
+  { type: "permission.replied", data: { sessionID: "root", requestID: "per_1" } },
+  { type: "permission.replied", data: { sessionID: "x", requestID: "p" }, location: { directory: "/another" } },
+  { type: "session.execution.started", data: { sessionID: "root" } },
+  { type: "session.text.ended", data: { sessionID: "root", text: "Is TC-Q1 settled?" } },
+  { type: "session.execution.succeeded", data: { sessionID: "root" } },
+  { type: "session.execution.succeeded", data: { sessionID: "child" } },
+  { type: "session.execution.failed", data: { sessionID: "unknown" } },
+  null,
+  { type: "form.replied" },
+]
+let done
+const finished = new Promise((resolve) => (done = resolve))
+const cleanup = await plugin.setup({
+  location: { directory: "/here" },
+  session: {
+    get: async ({ sessionID }) => {
+      if (!sessions[sessionID]) throw new Error("no such session")
+      return sessions[sessionID]
+    },
+  },
+  event: {
+    subscribe: async function* () {
+      yield* events
+      done()
+    },
+  },
+})
+await finished
+await new Promise((resolve) => setTimeout(resolve, 5000))
+cleanup()
+await (await plugin.setup({}))
+'''
 
 
 class WorktreeSetupTests(unittest.TestCase):
@@ -5567,7 +6030,8 @@ class InitQuestionTests(unittest.TestCase):
         return os.path.join(self.tmp, "p%d" % self.n)
 
     ALL = ("--name", "Demo", "--docs", "design", "--layer", "P", "--layer-name", "Platform", "--subsystem", "PX",
-           "--subsystem-name", "Example", "--install-for", "none", "--instruction-file", "AGENTS.md", "--no-hooks")
+           "--subsystem-name", "Example", "--install-for", "none", "--instruction-file", "AGENTS.md", "--no-hooks",
+           "--no-agent-hooks")
 
     def test_tc_d32_no_answers_writes_nothing_and_asks_every_question(self):
         root = self.fresh()
@@ -5611,7 +6075,7 @@ class InitQuestionTests(unittest.TestCase):
         root = self.fresh()
         r = self.run_init(root, "--name", "Demo", "--docs", "notes/design", "--layer", "C", "--layer-name", "Core",
                           "--subsystem", "CK", "--subsystem-name", "Kernel Parts", "--install-for", "claude",
-                          "--instruction-file", "CLAUDE.md", "--hooks")
+                          "--instruction-file", "CLAUDE.md", "--hooks", "--agent-hooks")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         with open(os.path.join(root, "notes", "design", "README.md"), encoding="utf-8") as fh:
             readme = fh.read()
@@ -5622,6 +6086,7 @@ class InitQuestionTests(unittest.TestCase):
         self.assertTrue(os.path.exists(os.path.join(root, "CLAUDE.md")))
         self.assertTrue(os.path.exists(os.path.join(root, ".claude", "skills", "dq-design", "SKILL.md")))
         self.assertTrue(os.path.exists(os.path.join(root, ".githooks", "pre-commit")))
+        self.assertTrue(os.path.exists(os.path.join(root, ".claude", "settings.json")))
         git(root, "init", "-q")
         git(root, "add", "-A")
         git(root, "commit", "-q", "-m", "init")
@@ -5687,7 +6152,8 @@ class InitQuestionTests(unittest.TestCase):
         root = self.initialised()
         self.assertEqual(self.stored(root), {
             "name": "Demo", "docs": "design", "layer": "P", "layer-name": "Platform", "subsystem": "PX",
-            "subsystem-name": "Example", "install-for": "none", "instruction-file": "AGENTS.md", "hooks": "no"})
+            "subsystem-name": "Example", "install-for": "none", "instruction-file": "AGENTS.md", "hooks": "no",
+            "agent-hooks": "no"})
         with open(self.toml_path(root), encoding="utf-8") as fh:
             self.assertEqual(tomllib.loads(fh.read())["project"]["name"], "Demo")  # the rest of the file is as before
         shown = cli(root, "--show-config", "--root", root).stdout
@@ -5740,9 +6206,9 @@ class InitQuestionTests(unittest.TestCase):
         self.assertIn("Which AI agents", r.stdout)  # no file shows which agents the skills are for
         self.assertIn("git pre-commit hook", r.stdout)  # no hook file shows a "no"
         for q in initq_mod.QUESTIONS:
-            if q.id not in ("install-for", "hooks"):
+            if q.id not in ("install-for", "hooks", "agent-hooks"):
                 self.assertNotIn(q.ask, r.stdout, q.id)
-        r = self.run_init(root, "--install-for", "none", "--no-hooks")
+        r = self.run_init(root, "--install-for", "none", "--no-hooks", "--no-agent-hooks")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(self.stored(root)["layer"], "P")  # read back from the README, then stored
         self.assertEqual(self.stored(root)["instruction-file"], "AGENTS.md")

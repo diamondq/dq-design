@@ -24,7 +24,7 @@ import os
 import re
 from collections import namedtuple
 
-from . import agents as agents_mod, hooks, instructions
+from . import agent_hooks, agents as agents_mod, hooks, instructions
 
 # id: the key of the answer; option: the command-line option that carries it (the text shown to the AI); dest: the
 # argparse destination; metavar: the placeholder; ask: the question; affects: what the answer changes; default: a
@@ -35,6 +35,11 @@ Question = namedtuple("Question", "id option dest metavar ask affects default de
 DOCS_DEFAULT = "design"
 LAYER_DEFAULT = "P"
 YES, NO = "yes", "no"
+# The questions answered with --<id> or --no-<id>, and what `--help` says about each.
+FLAGS = {
+    "hooks": "it prints the command that enables the hook and never runs it",
+    "agent-hooks": "they are project files to commit; a hook does nothing without a URL in [notify] urls",
+}
 
 
 class Context:
@@ -178,6 +183,11 @@ QUESTIONS = (
              "Should init write a git pre-commit hook (.githooks/pre-commit) that runs `check --strict`?",
              "whether .githooks/pre-commit is written; init never changes git configuration (TC-D29)",
              _hooks_default, None, lambda value, answers, ctx: None),
+    Question("agent-hooks", "--agent-hooks / --no-agent-hooks", "agent_hooks", None,
+             "Should init write hooks that notify you when an agent in Claude Code, OpenCode or Antigravity is waiting "
+             "for you?",
+             "whether the hook files of the agents to install for are written in the project (TC-D55)",
+             _hooks_default, None, lambda value, answers, ctx: None),
 )
 
 BY_ID = {q.id: q for q in QUESTIONS}
@@ -207,6 +217,8 @@ def found_answers(root, cfg):
         found["instruction-file"] = real
     if os.path.exists(os.path.join(root, *hooks.HOOK_PATH.split("/"))):
         found["hooks"] = YES
+    if agent_hooks.installed(root):
+        found["agent-hooks"] = YES
     return found
 
 
@@ -240,13 +252,13 @@ def given_answers(args):
     """The answers on the command line, as {question id: value}; a question not answered is absent (TC-D32 (5)).
 
     The older flags `--claude` and `--agents` count as the answer to the agents question, with the detected agents as
-    its value, and `--hooks` and `--no-hooks` give "yes" and "no"."""
+    its value, and `--hooks` and `--no-hooks` (like the other flags of `FLAGS`) give "yes" and "no"."""
     answers = {}
     for q in QUESTIONS:
         value = getattr(args, q.dest, None)
         if value is None:
             continue
-        answers[q.id] = (YES if value else NO) if q.id == "hooks" else value
+        answers[q.id] = (YES if value else NO) if q.id in FLAGS else value
     if "install-for" not in answers and (getattr(args, "claude", False) or getattr(args, "agents", False)):
         answers["install-for"] = None  # filled with the default below
     return answers
@@ -309,17 +321,13 @@ def read_turn(args, ctx, yes=False, known=None):
 
 def option_text(q, value):
     """The option and its value as written on a command line, for the prompt and for the command printed in the end."""
-    if q.id == "hooks":
-        return "--hooks" if value == YES else "--no-hooks"
+    if q.id in FLAGS:
+        return ("--%s" if value == YES else "--no-%s") % q.id
     return "%s %s" % (q.option, quote(value))
 
 
 def quote(value):
     return value if re.fullmatch(r"[A-Za-z0-9_./:=,@+-]+", value) else json.dumps(value)
-
-
-def default_text(q, default):
-    return "yes" if (q.id == "hooks" and default == YES) else ("no" if q.id == "hooks" else default)
 
 
 COMMAND = "dq-design init"
@@ -357,8 +365,8 @@ def render_text(turn, command_prefix=COMMAND, human=False):
         lines.append("%d. %s" % (n, q.ask))
         if reason:
             lines.append("   Rejected: %s." % reason)
-        if q.id == "hooks":
-            lines.append("   Default (not an answer until given): no. Option: --hooks (yes) or --no-hooks (no)")
+        if q.id in FLAGS:
+            lines.append("   Default (not an answer until given): no. Option: --%s (yes) or --no-%s (no)" % (q.id, q.id))
         else:
             lines.append("   Default (not an answer until given): %s. Option: %s %s" % (default, q.option, q.metavar))
         lines.append("   Affects: %s." % q.affects)
@@ -372,7 +380,7 @@ def render_json(turn):
     """The same turn as data: status `asking`, the open questions and the answers given."""
     return json.dumps({
         "status": "asking",
-        "questions": [{"id": q.id, "ask": q.ask, "default": default_text(q, default), "affects": q.affects,
+        "questions": [{"id": q.id, "ask": q.ask, "default": default, "affects": q.affects,
                        "option": q.option, "rejected": reason} for q, default, reason in turn.open],
         "given": turn.given,
     }, indent=2) + "\n"

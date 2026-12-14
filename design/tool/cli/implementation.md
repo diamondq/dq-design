@@ -623,11 +623,11 @@ Summary: TC-I42 Status: done Blocked By: Desc: dq-design notify sends a message 
 
 ### TC-I43 Agent hooks written by init
 
-Summary: TC-I43 Status: todo Blocked By: Desc: init asks whether to write notification hooks for Claude Code, OpenCode and Antigravity, which start and cancel the delayed send.
+Summary: TC-I43 Status: done Blocked By: Desc: init asks whether to write notification hooks for Claude Code, OpenCode and Antigravity, which start and cancel the delayed send.
 
 - *Covers:* `TC-D54`, `TC-D55`
 - *Deliverables:*
-  - Code: `src/dq_design/agent_hooks.py`, `src/dq_design/initq.py`, `src/dq_design/cli.py`
+  - Code: `src/dq_design/agent_hooks.py`, `src/dq_design/agent_files/`, `src/dq_design/initq.py`, `src/dq_design/cli.py`, `src/dq_design/notify.py`, `pyproject.toml`
   - Unit tests: `tests/test_checks.py` (`tc_d54_*`, `tc_d55_*`)
   - Manual: `docs/conventions.md`
 - *Done when:*
@@ -635,7 +635,7 @@ Summary: TC-I43 Status: todo Blocked By: Desc: init asks whether to write notifi
   - each hook event of `TC-D54` starts or cancels the delayed send, tested with the agent's own input
   - `CHANGELOG.md` notes it and unit tests pass
 - *Depends on items:* `TC-I42`
-- *Evidence:* none yet
+- *Evidence:* `src/dq_design/agent_hooks.py`, `src/dq_design/agent_files/dq_design_hook.py`, `src/dq_design/agent_files/dq-design-notify.js`, `src/dq_design/initq.py`, `src/dq_design/cli.py`, `src/dq_design/notify.py`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`AgentHookInitTests`, `AgentHookTests`)
 
 ### TC-I44 The workflow notifies the user
 
