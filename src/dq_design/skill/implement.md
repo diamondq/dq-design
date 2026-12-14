@@ -4,6 +4,24 @@ Follow this when the user asks you to implement a change (such as `P-C28`) or a 
 goal is the **target**. You, the session the user talks to, are the **parent**. Read the guide (`dq-design skill`)
 first: its rules on approval, design gaps and item status apply here too.
 
+## Reaching the user
+
+The user may be away during the run.
+
+- **Name the id** in every question to the user: the change, goal, item, decision or question it is about, or the
+  target's when there is no narrower one.
+- **Look for hooks.** Your agent has dq-design's notification hooks when the project has, for Claude Code, a
+  `.claude/settings.json` that names `dq_design_hook.py`; for OpenCode, `.opencode/plugins/dq-design-notify.js`; for
+  Antigravity, a `dq-design-notify` entry in `.agents/hooks.json`. The hooks do the delayed send: start none yourself.
+- **With no hook,** before you ask, start `dq-design notify "<summary>" --id <id> --delay 60 --key <key>` in the
+  background, where `<key>` is one word such as the target id. As soon as the user answers, run
+  `dq-design notify --cancel <key>` in the same project root. A permission prompt cannot be covered this way.
+- **When the run finishes or stops,** for example because a commit failed, send
+  `dq-design notify "<summary>" --id <id>` at once, with hooks or without.
+- A summary is a few words on what is needed, never code or file contents. `notify` is safe to call when no URL is
+  configured. If it fails, carry on.
+- Only the parent notifies. A subagent sends nothing: it returns its question to you, and you ask the user.
+
 ## 1. Settle the design before any code
 
 Do steps 1 to 3 of "Taking on a change" in the guide for each open change the target needs; a goal may need several.
@@ -79,3 +97,4 @@ A subagent may do a research topic that the target needs. The parent then stops 
 - Only the user marks a goal `done`: ask.
 - List the commits and their messages, or propose the one commit message if the user said not to commit.
 - List the changes recorded during the run.
+- Send the notification, as "Reaching the user" says.

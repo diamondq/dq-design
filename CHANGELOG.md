@@ -24,6 +24,8 @@ covers what that release holds.
   without `--yes` now has to give it too. Yes writes hooks for Claude Code, OpenCode and Antigravity (those in
   `--install-for`) as project files, which notify the user of a question, a permission prompt (not in Antigravity) and
   the end of a turn (`TC-D54`, `TC-D55`, `TC-I43`). They have not been run against the agents themselves.
+  `skill --implement`, with and without `--worktrees`, now has every question name its id, has an agent with no hook
+  start and cancel the delayed send itself, and sends a notification when a run finishes or stops (`TC-D56`, `TC-I44`).
 - **A new worktree gets the ignored files it needs** (`P-C52`). `dq-design worktree-setup`, run in a new git
   worktree, copies `dq-design.local.toml` and the files listed in the new `[worktree] copy` setting from the main
   checkout (`TC-D50`, `MC-D9`). `skill --implement --worktrees` tells each child to run it first (`TC-D51`). No

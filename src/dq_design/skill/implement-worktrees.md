@@ -9,6 +9,8 @@ The **target** is a change (such as `P-C28`), a goal (such as `P-G1`), one or se
 user names none, the items that are ready. Read the guide (`dq-design skill`) first: its rules on approval, design gaps
 and item status apply here too.
 
+{{shared: Reaching the user}}
+
 {{shared: 1. Settle the design before any code}}
 
 ## 2. Ask once about committing
@@ -96,3 +98,4 @@ running children are brought back (section 3).
 - Ask the user to review the merged result. **Remove no worktree or branch before the user says they are happy with
   it.**
 - Then clean up as "Worktrees" says, and confirm that no child, worktree or branch of the run is left.
+- Send the notification, as "Reaching the user" says, when you ask for the review.

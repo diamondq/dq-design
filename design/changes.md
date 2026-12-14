@@ -6,7 +6,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (6)
+### open (7)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -16,6 +16,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C53](changes/2026/P-C53-local-value-errors-name-the-shared-file.md) | Some errors in the local settings file name the shared file | MC | 2026-12-13 |  |  |
 | [P-C54](changes/2026/P-C54-config-on-another-drive.md) | A settings file on another Windows drive may stop the checks | CX | 2026-12-13 |  |  |
 | [P-C55](changes/2026/P-C55-probe-the-agent-hooks.md) | Confirm the agent hooks against the running agents | TC | 2026-12-13 |  |  |
+| [P-C56](changes/2026/P-C56-hooks-notify-while-agents-wait-for-agents.md) | The hooks notify the user while an agent is only waiting for other agents | TC | 2026-12-13 |  |  |
 
 ### accepted (1)
 

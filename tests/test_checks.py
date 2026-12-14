@@ -4380,6 +4380,23 @@ class SkillTests(unittest.TestCase):
             flat = " ".join(self._worktree_run(orca).split())
             self.assertIn("to run `dq-design worktree-setup` in that worktree before anything else", flat, orca)
 
+    def test_tc_d56_both_runs_say_how_to_reach_the_user(self):
+        texts = [self._skill_in(False, "--implement", "--root", self.ROOT).stdout,
+                 self._worktree_run(False), self._worktree_run(True)]
+        for text in texts:
+            flat = " ".join(text.split())
+            for rule in ("**Name the id** in every question to the user", "`.claude/settings.json` that names",
+                         ".opencode/plugins/dq-design-notify.js", "`dq-design-notify` entry in `.agents/hooks.json`",
+                         "**With no hook,** before you ask", '--id <id> --delay 60 --key <key>` in the background',
+                         "`dq-design notify --cancel <key>` in the same project root",
+                         "**When the run finishes or stops,**", "at once, with hooks or without",
+                         "Only the parent notifies"):
+                self.assertIn(rule, flat)
+        # The names the text gives for the hooks are the ones `init` writes.
+        for name in (agent_hooks_mod.LAUNCHER, agent_hooks_mod.CLAUDE_SETTINGS, agent_hooks_mod.OPENCODE_PLUGIN,
+                     agent_hooks_mod.ANTIGRAVITY_HOOKS, agent_hooks_mod.ANTIGRAVITY_KEY):
+            self.assertIn(name, texts[0])
+
     def test_tc_d43_the_target_may_be_items(self):
         flat = " ".join(self._worktree_run(False).split())
         self.assertIn("one or several implementation items, or, when the user names none, the items that are ready", flat)

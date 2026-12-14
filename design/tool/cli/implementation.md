@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-13)
+*Status:* done  (as of 2026-12-13)
 
 ## Reading list
 
@@ -639,7 +639,7 @@ Summary: TC-I43 Status: done Blocked By: Desc: init asks whether to write notifi
 
 ### TC-I44 The workflow notifies the user
 
-Summary: TC-I44 Status: todo Blocked By: Desc: The implement workflow names ids in questions, covers agents with no hook, and notifies when a run ends.
+Summary: TC-I44 Status: done Blocked By: Desc: The implement workflow names ids in questions, covers agents with no hook, and notifies when a run ends.
 
 - *Covers:* `TC-D56`
 - *Deliverables:*
@@ -649,7 +649,7 @@ Summary: TC-I44 Status: todo Blocked By: Desc: The implement workflow names ids 
 - *Done when:*
   - both variants of the served workflow say what `TC-D56` says; `CHANGELOG.md` notes it; and unit tests pass
 - *Depends on items:* `TC-I42`
-- *Evidence:* none yet
+- *Evidence:* `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d56_*`)
 
 ## Coverage
 
