@@ -2478,6 +2478,38 @@ class NotifyConfigTests(unittest.TestCase):
         root = self.copy(self.ONE + '[checks]\ndisable_kinds = ["notify-url-committed"]\n')
         self.assertEqual(self.found(root)[:2], (0, []))
 
+    def test_cx_d12_mc_d10_a_config_file_on_another_drive_is_checked(self):
+        root = self.copy("schema = 1\n")
+        folder = os.path.join(os.path.dirname(root), "otherdrive")
+        write(os.path.join(folder, "shared.toml"), self.ONE)
+        write(os.path.join(folder, "dq-design.local.toml"), "schema = 1\n")
+        r = sh(root, PY, "-c", OTHER_DRIVE, "check", "--strict", "--root", root, "--config",
+               os.path.join(folder, "shared.toml"), env=PKG_ENV)
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertEqual(r.returncode, 1, r.stderr)  # the finding, not an error
+        self.assertIn("check[notify-url-committed]: %s:" % os.path.join(folder, "shared.toml").replace("\\", "/"), r.stderr)
+        self.assertNotIn("s3cret", r.stderr)
+
+
+# Runs the tool as if every path in a folder named `otherdrive` were on another Windows drive than the rest, where
+# os.path.relpath raises: a real second drive is not there on every machine.
+OTHER_DRIVE = '''import os
+import sys
+
+real = os.path.relpath
+
+
+def relpath(path, start=os.curdir):
+    if ("otherdrive" in os.fspath(path)) != ("otherdrive" in os.fspath(start)):
+        raise ValueError("path is on mount 'Q:', start on mount 'C:'")
+    return real(path, start)
+
+
+os.path.relpath = relpath
+from dq_design.cli import main
+sys.exit(main())
+'''
+
 
 # A stand-in for Apprise: it records what it is given and, like the real one, may log, print or raise the URL. No test
 # of `notify` runs without it (or without the one that cannot be imported), so none can send a real message.

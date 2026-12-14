@@ -152,6 +152,14 @@ class Grammar:
     def rel(self, path):
         return os.path.relpath(path, self.repo).replace("\\", "/")
 
+    def rel_on_drive(self, path):
+        """`rel` for a path the user chose, such as the --config file: None when it is on another Windows drive than
+        the repository, where there is no relative path."""
+        try:
+            return self.rel(path)
+        except ValueError:
+            return None
+
     def expand(self, text):
         """The ids a text names, in order and without repeats; a range ('example-PC-I9 to example-PC-I17') stands for every id in it."""
         ids = []

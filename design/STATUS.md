@@ -6,19 +6,19 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 6 | · | 47 | 1 | 2 | 19 | · | 3 | 42 | · | · | 183 | · | · | 13 | 129 | · | · | · | · | 100% |
+| **P: All of dq-design** |  | 6 | · | 48 | 1 | 2 | 19 | · | 3 | 42 | · | · | 183 | · | · | 13 | 130 | · | · | · | · | 100% |
 | &nbsp;&nbsp;Project-scoped |  | 1 | · | 21 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 3 | · | · | 2 | · | 2 | 23 | · | · | 38 | · | · | 1 | 18 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 28 | · | · | 1 | 13 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | 10 | · | · | · | 5 | · | · | · | · | 100% |
-| **C: Checks** |  | 2 | · | 2 | · | · | 6 | · | 1 | 13 | · | · | 37 | · | · | 2 | 27 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | 1 | · | 2 | · | · | 4 | · | · | 6 | · | · | 24 | · | · | · | 17 | · | · | · | · | 100% |
+| **C: Checks** |  | 1 | · | 3 | · | · | 6 | · | 1 | 13 | · | · | 37 | · | · | 2 | 28 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | 4 | · | · | 6 | · | · | 24 | · | · | · | 18 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 7 | · | · | 8 | · | · | 2 | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | 1 | · | 6 | · | 2 | 2 | · | · | 4 | · | · | 37 | · | · | 5 | 30 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | 1 | · | 6 | · | 2 | 2 | · | · | 4 | · | · | 37 | · | · | 5 | 30 | · | · | · | · | 100% |
-| **T: Tool** |  | 2 | · | 15 | · | · | 9 | · | · | 2 | · | · | 71 | · | · | 5 | 54 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 2 | · | 15 | · | · | 4 | · | · | 2 | · | · | 53 | · | · | 3 | 44 | · | · | · | · | 100% |
+| **T: Tool** |  | 3 | · | 15 | · | · | 9 | · | · | 2 | · | · | 71 | · | · | 5 | 54 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 3 | · | 15 | · | · | 4 | · | · | 2 | · | · | 53 | · | · | 3 | 44 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | · | · | · | 5 | · | · | · | · | · | 18 | · | · | 2 | 10 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -28,9 +28,9 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C42 Link another project's ids through its checkout](changes/2026/P-C42-link-another-projects-ids.md) | open | OV |  | Turn a cited `&lt;project&gt;-&lt;id&gt;` into a hyperlink to its definition in the local checkout that the project's `[projects]` path names. |
-| [P-C54 A settings file on another Windows drive may stop the checks](changes/2026/P-C54-config-on-another-drive.md) | open | CX |  | The cross checks take the path of a settings file relative to the project, which Windows refuses across drives. |
 | [P-C55 Confirm the agent hooks against the running agents](changes/2026/P-C55-probe-the-agent-hooks.md) | open | TC |  | The notification hooks were written from documentation and source; run each in its agent and correct what differs. |
 | [P-C56 The hooks notify the user while an agent is only waiting for other agents](changes/2026/P-C56-hooks-notify-while-agents-wait-for-agents.md) | open | TC |  | In a worktree run, the end-of-turn hook can notify the user when a parent or a child agent is waiting for another agent, not for the user. |
+| [P-C57 `worktree-setup` stops on a settings file on another Windows drive](changes/2026/P-C57-worktree-setup-config-on-another-drive.md) | open | TC |  | worktree-setup raises an error when --config names a file on another Windows drive than the project. |
 
 ## Blocked items
 
@@ -53,7 +53,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 1 | `MC` | nothing | 5 / 5 |
 | 2 | `MI` | `MC` | 13 / 13 |
 | 3 | `CR` | `MI` | 3 / 3 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 101 / 101 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 102 / 102 |
 | 5 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem

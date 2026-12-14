@@ -7,7 +7,7 @@
 ## Reading list
 
 The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D24`, `MC-D3`, `MC-D7`, `MI-D20`, `MI-D6`, `MI-D7`,
-`MI-D9`, `MI-D10`, `MI-D15`, `MI-D16`, `MI-D19`, `MI-D21` to `MI-D25`, `MI-D28`, `MI-D29`.
+`MI-D9`, `MI-D10`, `MI-D15`, `MI-D16`, `MI-D19`, `MI-D21` to `MI-D25`, `MI-D28`, `MI-D29`, `MC-D8`, `MC-D10`.
 
 ## Seams
 
@@ -282,6 +282,21 @@ Summary: CX-I17 Status: done Blocked By: Desc: The approval guard lets an approv
 - *Depends on items:* `CX-I2`
 - *Evidence:* `src/dq_design/checks/approval.py` (`_is_revision`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d24_*`)
 
+### CX-I18 A settings file on another drive
+
+Summary: CX-I18 Status: done Blocked By: Desc: The checks run when --config names a settings file on another Windows drive than the project.
+
+- *Covers:* `CX-D12`, `MC-D8`, `MC-D10`
+- *Deliverables:*
+  - Code: `src/dq_design/grammar.py`, `src/dq_design/checks/cross.py`, `src/dq_design/checks/approval.py`
+  - Unit tests: `tests/test_checks.py` (`cx_d12_*`, `mc_d10_*`)
+  - Manual: `none: nothing a user sets or runs changes`
+- *Done when:*
+  - `check --strict` with `--config` naming a file on another drive than the project finishes without an error
+  - a URL in that file is still reported as `notify-url-committed`, naming the file by its full path
+- *Depends on items:* `CX-I6`, `MC-I3`, `MC-I4`
+- *Evidence:* `rel_on_drive` in `src/dq_design/grammar.py`, used by `src/dq_design/checks/cross.py` and `src/dq_design/checks/approval.py`; `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d12_mc_d10_a_config_file_on_another_drive_is_checked`) passes, and `check --strict` ran with `--config` on a mapped drive `Q:`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -297,7 +312,7 @@ Summary: CX-I17 Status: done Blocked By: Desc: The approval guard lets an approv
 | `CX-D9` | `CX-I4` | `tests/test_checks.py` |
 | `CX-D10` | `CX-I5` | `cx_d10_*` |
 | `CX-D11` | none | no code: refinement stays in the `ready` query (`MI-I8`), no finding is added to `check` |
-| `CX-D12` | `CX-I6` | `cx_d12_*` |
+| `CX-D12` | `CX-I6`, `CX-I18` | `cx_d12_*` |
 | `CX-D13` | `CX-I7` | `cx_d13_*` |
 | `CX-D14` | `CX-I8` | `cx_d14_*` |
 | `CX-D15` | `CX-I9` | `cx_d15_*` |

@@ -769,14 +769,14 @@ def run(model, grammar, config_path=None):
         check_lines(grammar, projects, prefixes, path, lines, adv)
     # MC-D8 (4): the local settings file is for one machine, so git must not track it.
     if cfg.local_file:
-        rel = os.path.relpath(cfg.local_file, repo).replace("\\", "/")
-        if not rel.startswith("..") and (git.run_git(repo, "ls-files", "--", rel) or "").strip():
+        rel = grammar.rel_on_drive(cfg.local_file)
+        if rel and not rel.startswith("..") and (git.run_git(repo, "ls-files", "--", rel) or "").strip():
             adv("local-config-tracked", "%s is tracked by git, but it holds the settings of one machine; add it to "
                 ".gitignore and run git rm --cached %s" % (rel, rel))
     # MC-D10: a URL holds a token, so it does not belong in the committed file. One finding per URL, so that the baseline
     # counts them; the message must not repeat any of them.
     if cfg.shared_file:
-        rel = os.path.relpath(cfg.shared_file, repo).replace("\\", "/")
+        rel = grammar.rel_on_drive(cfg.shared_file) or os.path.abspath(cfg.shared_file).replace("\\", "/")
         for i in range(1, cfg.shared_notify_urls + 1):
             adv("notify-url-committed", "%s: [notify] urls entry %d is a URL with a token in a committed file; move it to "
                 "dq-design.local.toml, and replace the token if the file was pushed" % (rel, i))

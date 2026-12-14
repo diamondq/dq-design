@@ -13,9 +13,9 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C42](changes/2026/P-C42-link-another-projects-ids.md) | Link another project's ids through its checkout | OV | 2026-12-13 |  |  |
-| [P-C54](changes/2026/P-C54-config-on-another-drive.md) | A settings file on another Windows drive may stop the checks | CX | 2026-12-13 |  |  |
 | [P-C55](changes/2026/P-C55-probe-the-agent-hooks.md) | Confirm the agent hooks against the running agents | TC | 2026-12-13 |  |  |
 | [P-C56](changes/2026/P-C56-hooks-notify-while-agents-wait-for-agents.md) | The hooks notify the user while an agent is only waiting for other agents | TC | 2026-12-13 |  |  |
+| [P-C57](changes/2026/P-C57-worktree-setup-config-on-another-drive.md) | `worktree-setup` stops on a settings file on another Windows drive | TC | 2026-12-13 |  |  |
 
 ### deferred (1)
 
@@ -23,7 +23,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (47)
+### done (48)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -74,6 +74,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C51](changes/2026/P-C51-notify-the-user.md) | Notify the user when an agent is waiting for them | project | 2026-12-13 |  | `TC-R2`, `TR-D20`, `MC-D10`, `TC-D52`, `TC-D53`, `TC-D54`, `TC-D55`, `TC-D56`, `MC-I4`, `TC-I42`, `TC-I43`, `TC-I44` |
 | [P-C52](changes/2026/P-C52-copy-ignored-files-into-new-worktrees.md) | Copy listed git-ignored files into a new worktree | TC | 2026-12-13 |  | `MC-D9`, `TC-D50`, `TC-D51`, `TC-I41` |
 | [P-C53](changes/2026/P-C53-local-value-errors-name-the-shared-file.md) | Some errors in the local settings file name the shared file | MC | 2026-12-13 |  | `MC-I5` |
+| [P-C54](changes/2026/P-C54-config-on-another-drive.md) | A settings file on another Windows drive may stop the checks | CX | 2026-12-13 |  | `CX-I18` |
 
 ### rejected (2)
 

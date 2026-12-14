@@ -13,6 +13,9 @@ covers what that release holds.
 
 ## Unreleased
 
+- **A settings file on another Windows drive no longer stops the checks** (`P-C54`). `check` and `build` ended with a
+  `ValueError` when `--config` named a file on another drive than the project (`CX-I18`). No finding kind changes. A
+  `notify-url-committed` finding for such a file names it by its full path, and so its subjects do too.
 - **A bad value in the local settings file names that file** (`P-C53`). A value in `dq-design.local.toml` that is
   rejected after the two files are merged, such as `stale_days = 0`, was reported as an error of `dq-design.toml`
   (`MC-I5`). No finding kind changes.

@@ -103,8 +103,8 @@ def _is_live(rel_to_docs, grammar):
 def _head_grammar(grammar, config_path):
     """Grammar built from HEAD's config file (CX-D12): defaults if absent, current config if unreadable."""
     if config_path:
-        rel_cfg = os.path.relpath(os.path.abspath(config_path), grammar.repo).replace("\\", "/")
-        if rel_cfg.startswith(".."):
+        rel_cfg = grammar.rel_on_drive(os.path.abspath(config_path))
+        if rel_cfg is None or rel_cfg.startswith(".."):  # outside the repository, so HEAD has no copy
             return grammar
     else:
         rel_cfg = config.CONFIG_NAME
