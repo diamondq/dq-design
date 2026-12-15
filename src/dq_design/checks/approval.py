@@ -81,6 +81,38 @@ def _is_revision(ident, h, n, superseded, grammar, today):
     return _cites_a_superseded(ident, h["lines"], superseded, grammar)
 
 
+def _mod_ids(detail, g):
+    """{'modifies': [ids], 'modified by': [ids]} that the tag detail names (MI-D31)."""
+    out = {}
+    for word, regex in (("modifies", g.modifies_re), ("modified by", g.modified_by_re)):
+        out[word] = [i for m in regex.finditer(detail) for i in g.decision_id_re.findall(m.group(1))]
+    return out
+
+
+def _added_modifications(h, n, head_g, grammar):
+    """[(word, id)] that the tag of `n` names and the tag of `h` (at HEAD) did not (CX-D26)."""
+    before, after = _mod_ids(h["detail"], head_g), _mod_ids(n["detail"], grammar)
+    return [(w, i) for w in ("modifies", "modified by") for i in dict.fromkeys(after[w]) if i not in before[w]]
+
+
+def _unbacked_modification(ident, h, n, added, now_all, grammar):
+    """Why the tag-only edit from `h` to `n` is not allowed, or '' when it is (CX-D26): the approval date stays, and each
+    id added names an existing approved decision that names `ident` back."""
+    dates = [DATE_RE.search(d["detail"]) for d in (h, n)]
+    if [m and m.group(1) for m in dates][0] != [m and m.group(1) for m in dates][1]:
+        return "the approval date changed"
+    for word, other in added:
+        entry = now_all.get(other)
+        if entry is None:
+            return "%s does not exist" % other
+        if entry[1]["word"] != "approved":
+            return "%s is %s, not approved" % (other, entry[1]["word"] or "untagged")
+        back = _mod_ids(entry[1]["detail"], grammar)["modified by" if word == "modifies" else "modifies"]
+        if ident not in back:
+            return "%s does not say '%s %s' in its tag" % (other, "modified by" if word == "modifies" else "modifies", ident)
+    return ""
+
+
 def _in_docs(repo_rel, docs_rel):
     """Relative path under `docs_rel` for a repo-relative POSIX path, or None if outside."""
     docs_clean = docs_rel.strip("/")
@@ -281,6 +313,19 @@ def approval_guard(grammar, seen, config_path=None):
                 findings.append(("approved-text-changed", "%s is approved and its text was edited (%s); an approved "
                                  "decision changes only by a new decision that supersedes it, or, when it cites a "
                                  "superseded one, by a revision that adds 'revised <date>' to its tag" % (ident, where)))
+        elif n["word"] == "approved":
+            # CX-D26: a tag-only edit that adds `modifies` or `modified by` ids, backed by the decisions it names.
+            added = _added_modifications(h, n, head_g, grammar)
+            if not added:
+                continue
+            where = now_all.get(ident, ("",))[0]
+            bad = _unbacked_modification(ident, h, n, added, now_all, grammar)
+            if bad:
+                findings.append(("approved-text-changed", "%s is approved and its tag was edited (%s) to add %s, which is "
+                                 "not allowed: %s" % (ident, where, ", ".join("%s %s" % a for a in added), bad)))
+            else:
+                notices.append(("newly-modified", "%s (%s) is approved and now says %s; check the diff" % (
+                    ident, where, "; ".join("%s %s" % a for a in added))))
     for ident, n in sorted(now.items()):
         h = head.get(ident)
         if n["word"] != "approved" or (h and h["word"] == "approved"):

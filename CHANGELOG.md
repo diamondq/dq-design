@@ -13,6 +13,17 @@ covers what that release holds.
 
 ## Unreleased
 
+- **A decision can say it modifies an approved one** (`P-C66`, `MI-D31`, `CX-D26`, `MI-I15`, `CX-I20`). A decision's
+  tag may carry `modifies XX-Dn` and the decision it changes `modified by XX-Dn`; the status word is unchanged. The
+  approval guard allows a tag-only edit that adds either, when the decision named exists, is approved and names the
+  edited one back, and prints the new notice `newly-modified`; any other such edit is `approved-text-changed`. A new
+  kind, `modifies-mismatch`, is always on and reports an id that does not exist or a pair that does not agree. A new
+  kind, `modification-untagged`, is in a new check group, `[checks] modifications`, that is off by default: it reports a
+  decision worded as replacing part of, extending or amending part of an approved decision, with no `modifies` for it.
+  A project gets no new finding from a release until it uses the tags or switches the group on. The HTML copies of the
+  docs need no change: an id in a tag is already a link (`OV-D43`, `OV-I31`). `MI-D30` and `CX-D25` now say `modifies`
+  for `MI-D5` and `CX-D19`.
+
 - **The implement guide runs the test suite once per item** (`P-C64`, `TC-D67`, `TC-I55`). `skill --implement` has the
   subagent run the full suite once at the end and report the command and outcome; the parent runs only
   `build --strict` and reruns the suite only when the report names no result. The worktree variant is unchanged. No

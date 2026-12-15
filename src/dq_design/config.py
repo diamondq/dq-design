@@ -61,7 +61,8 @@ relative to the project root and use `/`; `docs`-relative ones are named as such
                local checkout, relative to the project root or absolute) and url, both optional strings
   [checks]     approval_guard, manual, source, known_gaps, layout, changes, goals, research, readme, projects (each a group of finding kinds, on
                by default), no_code_reason (a 'none' row of the Coverage table must say "no code: <reason>"; off by
-               default), disable_kinds (single finding kinds to turn off) and unknown_prefix_skip (folders whose files
+               default), modifications (a decision worded as replacing, extending or amending part of an approved one
+               must say `modifies` for it; off by default), disable_kinds (single finding kinds to turn off) and unknown_prefix_skip (folders whose files
                id-unknown-prefix does not read, CX-D21)
 
 A second file, `dq-design.local.toml`, next to the first, holds the settings of one machine (MC-D8): it is merged over
@@ -119,6 +120,7 @@ CHECK_GROUPS = {
     "known_gaps": ["gap-untracked", "gap-target-unknown", "gap-target-finished", "gap-target-self"],
     "layout": ["changes-stale", "folder-unlisted", "id-gap", "line-endings", "prefix-layer", "status-stale"],
     "no_code_reason": ["coverage-none-reason"],
+    "modifications": ["modification-untagged"],
     "changes": ["change-summary", "change-scope", "change-file-name", "change-created", "change-source",
                 "change-unfinished", "change-nothing-spawned", "change-outcome", "change-deferred-finished",
                 "change-folded", "change-questions-missing", "change-question-untagged", "change-question-ref"],
@@ -135,7 +137,7 @@ OTHER_KINDS = [
     "item-summary", "item-evidence", "evidence-missing-path", "deliverable-missing-path", "item-deviations",
     "depends-unknown", "depends-unfinished", "depends-cycle", "blocked-by-finished", "blocked-by-unknown",
     "header-status",
-    "dangling-ref", "cites-superseded", "cites-closed", "reading-list-unsupported",
+    "dangling-ref", "cites-superseded", "cites-closed", "reading-list-unsupported", "modifies-mismatch",
     "settled-superseded", "settled-unapproved", "settled-wrong-kind", "settled-no-settler", "open-proposed-stale",
     "done-open-question", "layer-direction", "local-config-tracked", "notify-url-committed", "project-id-misplaced",
 ]
@@ -188,7 +190,7 @@ DEFAULTS = {
         "baseline": "design/design-baseline.txt",
     },
     "checks": {"approval_guard": True, "manual": True, "source": True, "known_gaps": True, "layout": True,
-               "changes": True, "goals": True, "research": True, "readme": True, "projects": True, "no_code_reason": False, "disable_kinds": [], "unknown_prefix_skip": []},
+               "changes": True, "goals": True, "research": True, "readme": True, "projects": True, "no_code_reason": False, "modifications": False, "disable_kinds": [], "unknown_prefix_skip": []},
 }
 
 

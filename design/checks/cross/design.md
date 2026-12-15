@@ -13,7 +13,7 @@ what each one means are in `docs/conventions.md`.
   configuration does not know, so a new check cannot be added without a way to turn it off.
 - **CX-D2** *(approved 2026-12-06)* Groups of kinds are switched in `[checks]` (approval_guard, manual, source,
   known_gaps, layout, changes, no_code_reason), and single kinds with `disable_kinds`.
-- **CX-D3** *(approved 2026-12-06)* The approval guard compares the approved decisions of the working tree with git
+- **CX-D3** *(approved 2026-12-06; modified by CX-D26)* The approval guard compares the approved decisions of the working tree with git
   `HEAD`: an approved decision may not be edited, removed, reopened, or approved without a valid date. The person who
   really means it commits with the environment variable named by `[approval] bypass_env` set to `1` (default
   `DQ_DESIGN_ALLOW_APPROVED_EDIT`); automation and agents never set it. A guard finding is never written to the baseline.
@@ -96,7 +96,7 @@ what each one means are in `docs/conventions.md`.
   does not move into the `changes` group (`P-C35`). A `done` item that names a `*(proposed)*` decision in `Covers:` is
   a problem, and an item cannot depend on a decision (`Depends on items:` names items only, `depends-unknown`), so
   nothing else is checked. The finding names the decision and the item.
-- **CX-D19** *(approved 2026-12-10)* A `dropped` item is out of coverage (`P-C39`). (1) Every check on an item's
+- **CX-D19** *(approved 2026-12-10; modified by CX-D25)* A `dropped` item is out of coverage (`P-C39`). (1) Every check on an item's
   `Covers:` skips a dropped item: `coverage-mismatch` (both ways), `reading-missing`, `covers-unknown`,
   `covers-superseded` and `done-covers-proposed`; its Coverage row is not required, and a dropped item that a row still
   lists is not checked against its `Covers:`. (2) A dropped item does not count as covering: a decision whose Coverage
@@ -139,7 +139,7 @@ what each one means are in `docs/conventions.md`.
   `cites-superseded` reports (outside a sentence about replacement), and its tag keeps the approval date and gains a
   `revised <date>` that is not in the future. `build` and `check` print `notice[newly-revised]` for it. A second
   revision adds a second `revised <date>`.
-- **CX-D25** *(approved 2026-12-15; settles P-C65)* The checks on the `Reading list` (`reading-missing`,
+- **CX-D25** *(approved 2026-12-15; settles P-C65; modifies CX-D19)* The checks on the `Reading list` (`reading-missing`,
   `reading-unknown`, `reading-superseded`) are removed (`MI-D30`). In their place a new finding kind,
   `reading-list-unsupported`, is always on and reports each `## Reading list` heading in an `implementation.md`, naming
   the file and line. Its message says the section is no longer supported and that the AI should delete it; the ids it

@@ -134,6 +134,14 @@ def first_sentence(text):
     return text[:cut if cut > 0 else FIRST_SENTENCE_MAX].rstrip() + "…"
 
 
+def _tag_ids(regex, grammar, detail):
+    """The decision ids that a `modifies` or `modified by` list in a tag names (MI-D31); the status word is not touched."""
+    out = []
+    for m in regex.finditer(detail):
+        out.extend(grammar.decision_id_re.findall(m.group(1)))
+    return list(OrderedDict.fromkeys(out))
+
+
 def classify_items(path, counts, seen, waiting, files, history, grammar, tags, warn, deferred=None):
     """Counts the items (decisions, questions, research) of one markdown file. `waiting[prefix]` collects
     {ident, path, line, field, text} of every item that waits on a person: an open question, a proposed
@@ -175,7 +183,9 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
         c[field] += 1
         tags[ident] = {"word": word, "detail": detail, "refs": grammar.expand_refs(detail),
                        "where": "%s:%d" % (grammar.rel(path), lineno),
-                       "settles": grammar.settles_re.findall(rest)}
+                       "settles": grammar.settles_re.findall(rest),
+                       "modifies": _tag_ids(grammar.modifies_re, grammar, detail),
+                       "modified_by": _tag_ids(grammar.modified_by_re, grammar, detail)}
         if field in ("d_proposed", "q_open", "r_todo"):
             waiting.setdefault(prefix, []).append(
                 {"ident": ident, "path": grammar.rel(path), "line": lineno, "field": field,

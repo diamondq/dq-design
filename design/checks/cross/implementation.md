@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-15)
+*Status:* done  (as of 2026-12-15)
 
 ## Seams
 
@@ -312,7 +312,7 @@ Summary: CX-I19 Status: done Blocked By: Desc: The three Reading list checks are
 
 ### CX-I20 Guard and check the modifies tags
 
-Summary: CX-I20 Status: blocked Blocked By: MI-I15 Desc: The approval guard allows a backed tag-only edit adding modifies or modified by, and the checks report a mismatch and, when switched on, an untagged modification.
+Summary: CX-I20 Status: done Blocked By: Desc: The approval guard allows a backed tag-only edit adding modifies or modified by, and the checks report a mismatch and, when switched on, an untagged modification.
 
 - *Covers:* `CX-D26`
 - *Deliverables:*
@@ -330,6 +330,9 @@ Summary: CX-I20 Status: blocked Blocked By: MI-I15 Desc: The approval guard allo
     case
   - `CHANGELOG.md` names the new kinds, the group and the notice (`TR-D5`), and unit tests pass
 - *Depends on items:* `MI-I15`, `CX-I19`
+- *Evidence:* `src/dq_design/checks/approval.py` (`_added_modifications`, `_unbacked_modification`),
+  `src/dq_design/checks/cross.py` (`modifies-mismatch`, `modification-untagged`), `src/dq_design/config.py`
+  (`modifications` group), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d26_*`) passes
 
 ## Coverage
 

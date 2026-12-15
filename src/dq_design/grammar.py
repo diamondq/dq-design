@@ -90,6 +90,11 @@ class Grammar:
         self.id_link_re = re.compile(
             r"\b(?:%s(?:%s)-[%s%s%s%s]\d+|%s)(?![\w-])" % (nf, p, kd, kq, kr, ki, self.change_id_pat))
         self.settles_re = re.compile(r"\bsettles (%s-%s\d+)" % (p, kq))
+        # MI-D31: `modifies XX-Dn[, XX-Dm]` and `modified by XX-Dn[, XX-Dm]` in a decision's tag.
+        dec = r"%s-%s\d+" % (p, kd)
+        self.modifies_re = re.compile(r"\bmodifies\s+(%s(?:\s*,\s*%s)*)" % (dec, dec))
+        self.modified_by_re = re.compile(r"\bmodified by\s+(%s(?:\s*,\s*%s)*)" % (dec, dec))
+        self.decision_id_re = re.compile(dec)
 
         # Per kind letter: counter of each canonical status, project words, and written -> canonical maps.
         self.tags_map, self.status_words, self.tag_canon = {}, {}, {}

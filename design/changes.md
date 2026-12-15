@@ -14,19 +14,13 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C42](changes/2026/P-C42-link-another-projects-ids.md) | Link another project's ids through its checkout | OV | 2026-12-13 |  |  |
 
-### accepted (1)
-
-| Change | Title | Scope | Created | Source | Spawned |
-|---|---|---|---|---|---|
-| [P-C66](changes/2026/P-C66-modified-by-tag-on-approved-decisions.md) | A decision can modify an approved decision and the approved one says so | project | 2026-12-15 |  | `MI-D31`, `CX-D26`, `OV-D43`, `MI-I15`, `CX-I20`, `OV-I31` |
-
 ### deferred (1)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (59)
+### done (60)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -89,6 +83,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C63](changes/2026/P-C63-implement-guide-steers-gaps-away-from-changes.md) | The implement guide lets an implementer defer too much to changes | TC | 2026-12-15 |  | `TC-D63`, `TC-I51` |
 | [P-C64](changes/2026/P-C64-implement-runs-the-suite-once.md) | The implement guide makes the test suite run twice per item | TC | 2026-12-15 |  | `TC-D67`, `TC-I55` |
 | [P-C65](changes/2026/P-C65-drop-the-reading-list.md) | Drop the Reading list from implementation.md | project | 2026-12-15 |  | `MI-D30`, `CX-D25`, `MI-I14`, `CX-I19` |
+| [P-C66](changes/2026/P-C66-modified-by-tag-on-approved-decisions.md) | A decision can modify an approved decision and the approved one says so | project | 2026-12-15 |  | `MI-D31`, `CX-D26`, `OV-D43`, `MI-I15`, `CX-I20`, `OV-I31` |
 
 ### rejected (2)
 

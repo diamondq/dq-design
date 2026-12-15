@@ -1,10 +1,10 @@
 # P-C66 A decision can modify an approved decision and the approved one says so
 
-Summary: P-C66 Status: accepted Scope: project Desc: a decision that changes part of an approved decision says `modifies XX-Dn` in its tag, and the tool lets the approved decision gain `modified by XX-Dn` in its tag, so a reader of either finds the other.
+Summary: P-C66 Status: done Scope: project Desc: a decision that changes part of an approved decision says `modifies XX-Dn` in its tag, and the tool lets the approved decision gain `modified by XX-Dn` in its tag, so a reader of either finds the other.
 
 - *Created:* 2026-12-15
 - *Spawned:* `MI-D31`, `CX-D26`, `OV-D43`, `MI-I15`, `CX-I20`, `OV-I31`
-- *Outcome:*
+- *Outcome:* Decisions and approved decisions can carry `modifies` and `modified by` tags (MI-D31); the approval guard allows the backed tag-only edit, `modifies-mismatch` checks the pairs, and `modification-untagged` (off by default) reports wording that needs them (CX-D26); the HTML copies link them (OV-D43). First uses: MI-D30 modifies MI-D5, CX-D25 modifies CX-D19.
 
 Seen while implementing `P-C65`. `MI-D30` takes `Reading list` out of the section names that the approved `MI-D5`
 fixes, and `CX-D25` takes `reading-missing` out of `CX-D19`. Neither old decision can be edited, and superseding them

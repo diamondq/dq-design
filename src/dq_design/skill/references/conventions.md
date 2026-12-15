@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -123,6 +123,13 @@ says `settles XX-Qn` and the question names it in `settled by`; the two must agr
 is only partly answered stays `settled by` and ends with `Still open: ...` in its text. A deferred item that names what it
 waits on is a problem once that thing is finished ("decide it now").
 
+A decision that changes part of an approved decision, without superseding it, says so in its tag with
+`modifies XX-Dn` (`*(approved 2026-12-15; modifies example-PC-D5)*`), and the approved decision it changes carries
+`modified by XX-Dn` (`*(approved 2026-12-06; modified by example-PC-D30)*`); several ids are separated by commas. Use
+the tags when a new decision replaces, extends or amends part of an approved one, and not only a sentence in its text.
+The tags leave the status word alone: the decision stays `approved`, and its role in Coverage, rollups and the ready
+query is as before (`MI-D31`). The words are fixed and not configurable.
+
 A project maps its own words to these roles in `[status.<kind>]`; the roles are fixed, the words are free.
 
 ### Approved decisions are guarded
@@ -138,7 +145,7 @@ An approved decision does not change in place. The approval guard compares the w
 | `approved-date-invalid` | an approval date is not a date, or is in the future |
 | `approval-git-error` | `.git` is present, but `git` failed when checking against `HEAD` (includes git's `stderr`) |
 
-To change an approved decision, add a decision that supersedes it. The one edit that is allowed is a revision
+To change an approved decision, add a decision that supersedes it. Two edits are allowed. One adds `modifies` or `modified by` ids to the tag (`CX-D26`): the text and the approval date stay, and each id named is an approved decision that names this one back; that is a `notice[newly-modified]`, and `modifies-mismatch` reports a pair that does not agree. `[checks] modifications` (off by default) adds `modification-untagged`, for a decision worded as changing part of an approved one with no `modifies`. The other is a revision
 (`CX-D24`): a decision that at `HEAD` cited a superseded decision, outside a sentence about replacement (as
 `cites-superseded` reports it), may change its text when its tag keeps the approval date and gains
 `; revised YYYY-MM-DD`, not in the future. That is a `notice[newly-revised]`. The user approves a revision; it
@@ -553,7 +560,7 @@ per clone, and never runs it.
 hooks" under "Notification targets".
 
 A kind can be turned off alone (`[checks] disable_kinds`) or as a group (`[checks] approval_guard`, `manual`, `source`,
-`known_gaps`, `layout`, `changes`, `goals`, `readme`, `no_code_reason`). `--show-config` prints the effective settings.
+`known_gaps`, `layout`, `changes`, `goals`, `readme`, `no_code_reason`, `modifications`). `--show-config` prints the effective settings.
 
 ### Other projects and the local settings file
 

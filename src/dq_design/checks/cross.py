@@ -21,7 +21,7 @@ from collections import OrderedDict, defaultdict
 
 from .. import git
 from ..grammar import TEST_LEAD
-from ..model.docs import FINISHED, LAYER_RE, change_files, goal_files
+from ..model.docs import FINISHED, LAYER_RE, change_files, goal_files, parse_decisions
 from ..config import CHANGES_INDEX, GOALS_INDEX
 from ..model.impl import item_fields, known_gaps, parse_impl, read_text_lines
 from .goals import check_goals
@@ -40,6 +40,8 @@ from .source import (
 
 # What a 'none' row of the Coverage table must say in its last column: "no code: <reason>", where a qualifier may sit
 # between 'no code' and the colon ("no code in KD: ...", "no code here: ...").
+# CX-D26: the words by which a decision says it changes part of another, for `modification-untagged`.
+MODIFY_WORDS = re.compile(r"\b(?:replaces (?:the )?part of|extends|amends|changes (?:the )?part of)\b", re.I)
 NO_CODE_RE = re.compile(r"^no code\b[^:]*:\s*\S", re.I)
 LIVE_DECISION = ("approved", "proposed")
 # The one-item file name of a change: the full id, a hyphen, a lowercase ASCII slug, `.md` (MI-D13, MI-D15).
@@ -564,6 +566,39 @@ def run(model, grammar, config_path=None):
                 adv("open-proposed-stale", "%s (%s) is open proposed by %s, which is %s; it should be %s" % (
                     q, t["where"], d, tags[d]["word"],
                     "settled by it" if tags[d]["word"] == "approved" else "open or pointed at a live decision"))
+
+    # ------------------------------------------------- modifies and modified by (MI-D31, CX-D26)
+    # The two tags must agree. A superseded decision's tag is replaced by `superseded by`, so a pair whose other side
+    # is superseded loses nothing; citing a modified decision is no finding.
+    for ident, t in tags.items():
+        for field, back, phrase in (("modifies", "modified_by", "modifies"), ("modified_by", "modifies", "modified by")):
+            for target in t[field]:
+                tt = tags.get(target)
+                if tt is None:
+                    if target not in seen:
+                        adv("modifies-mismatch", "%s (%s) says %s %s, which does not exist" % (ident, t["where"], phrase, target))
+                elif tt["word"] != "superseded by" and ident not in tt[back]:
+                    adv("modifies-mismatch", "%s (%s) says %s %s, but %s does not say %s %s in its tag" % (
+                        ident, t["where"], phrase, target, target, "modified by" if field == "modifies" else "modifies", ident))
+    for path in sorted(glob.glob(os.path.join(docs, "**", "*.md"), recursive=True)):
+        r = os.path.relpath(path, docs).replace("\\", "/")
+        if r in grammar.top_level or "/%s/" % cfg.history_dir in "/" + r:
+            continue
+        for ident, d in parse_decisions(read_text_lines(path, errors="replace"), grammar).items():
+            t = tags.get(ident)
+            if t is None or t["word"] == "superseded by":
+                continue
+            text = d["detail"] + " " + d["text"]
+            named = set()
+            for m in grammar.id_re.finditer(text):
+                base = "%s-%s%s" % m.groups()
+                if base == ident or base in named or base in t["modifies"] or base not in tags or tags[base]["word"] != "approved":
+                    continue
+                if MODIFY_WORDS.search(sentence_at(text, m.start())):
+                    named.add(base)
+                    adv("modification-untagged", "%s (%s) says it changes part of %s: the AI should add 'modifies %s' to the "
+                        "tag of %s, and 'modified by %s' to the tag of %s (a tag-only edit, which the approval guard allows "
+                        "once both are written)" % (ident, t["where"], base, base, ident, ident, base))
 
     # ------------------------------------------------- research findings files (MI-D13, MI-D14)
     # A done research topic names its findings file after the word of its tag ("done: research/<file>.md"). The path is

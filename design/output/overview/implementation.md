@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-15)
+*Status:* done  (as of 2026-12-15)
 
 ## Seams
 
@@ -479,7 +479,7 @@ Summary: OV-I30 Status: done Blocked By: Desc: Leave the Done cell of the goals 
 
 ### OV-I31 Show modifies and modified by in the copies
 
-Summary: OV-I31 Status: blocked Blocked By: MI-I15 Desc: The HTML copies of the docs show a decision's modifies and modified by ids as links beside it.
+Summary: OV-I31 Status: done Blocked By: Desc: The HTML copies of the docs show a decision's modifies and modified by ids as links beside it.
 
 - *Covers:* `OV-D43`
 - *Deliverables:*
@@ -491,6 +491,8 @@ Summary: OV-I31 Status: blocked Blocked By: MI-I15 Desc: The HTML copies of the 
     decision's anchor, and a decision without them is rendered as before
   - `CHANGELOG.md` notes the change to the copies (`TR-D5`), and unit tests pass
 - *Depends on items:* `MI-I15`, `OV-I29`
+- *Evidence:* `src/dq_design/output/copies.py` (an id in a tag is already linked, `OV-D22`, so no code changed);
+  `tests/test_checks.py` (`test_ov_d43_*`) passes
 
 ## Coverage
 

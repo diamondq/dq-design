@@ -221,6 +221,7 @@ READING_LIST = "## Reading list\n\nThe decisions an implementer must read: `PX-D
 BOTH = "The service stops cleanly."
 
 NO_CODE_ON = ("dq-design.toml", None, "schema = 1\n\n[checks]\nno_code_reason = true\n")
+MODIFICATIONS_ON = ("dq-design.toml", None, "schema = 1\n\n[checks]\nmodifications = true\n")
 
 def goal(number, status, needs, excludes="", done_when="It works.", created="2026-12-01", name=None):
     """An edit that creates one goal file (MI-D22)."""
@@ -251,6 +252,10 @@ CASES = {
                                                 "| `PX-D3` | none | no code: |")],
     "coverage-none-reason#bare": [NO_CODE_ON, (IMPL, "| `PX-D3` | none | no code: spelling, proposed |",
                                                "| `PX-D3` | none |  |")],
+    "modifies-mismatch": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; modifies PX-D1)*")],
+    "modifies-mismatch#unknown": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; modifies PX-D77)*")],
+    # off by default: the case switches the group on in dq-design.toml
+    "modification-untagged": [MODIFICATIONS_ON, (DES, "A flag is spelled `--quiet`.", "A flag is spelled `--quiet`. It extends PX-D1.")],
     "coverage-mismatch": [(IMPL, "| `PX-D2` | `PX-I2` |", "| `PX-D2` | `PX-I1` |")],
     "coverage-tests": [(IMPL, "| `PX-D1` | `PX-I1` | `px_d1_*` |", "| `PX-D1` | `PX-I1` | `px_d9_*` |")],
     "covers-unknown": [(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2`, `PX-D88`")],
@@ -1158,6 +1163,20 @@ class Checks(unittest.TestCase):
         with open(ports_copy, encoding="utf-8") as fh:
             self.assertIn("<code>PX-D9</code>", fh.read())
 
+    def test_ov_d43_modifies_and_modified_by_ids_are_links_in_the_copy(self):
+        root = self.copy([
+            (DES, "- **PX-D1** *(approved 2026-12-01)*", "- **PX-D1** *(approved 2026-12-01; modified by PX-D2, PX-D3)*"),
+            (DES, "- **PX-D2** *(approved 2026-12-01)*", "- **PX-D2** *(approved 2026-12-01; modifies PX-D1)*")])
+        page = os.path.join(root, "..", "mods.html")
+        r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", page, env=PKG_ENV)
+        with open(os.path.join(root, "..", "mods.files", *DES.split("/")) + ".html", encoding="utf-8") as fh:
+            copy = fh.read()
+        self.assertIn('<em>(approved 2026-12-01; modified by <a href="#PX-D2">PX-D2</a>, <a href="#PX-D3">PX-D3</a>)</em>',
+                      copy, r.stdout + r.stderr)
+        self.assertIn('<em>(approved 2026-12-01; modifies <a href="#PX-D1">PX-D1</a>)</em>', copy)
+        # A decision without the tags is rendered as before.
+        self.assertIn("<strong>PX-D3</strong> <em>(proposed)</em>", copy)
+
     @classmethod
     def case_runs(cls):
         """One run of every CASES and PROBLEMS entry, on 8 threads, made once and shared by the tests that need them."""
@@ -1214,6 +1233,25 @@ class Checks(unittest.TestCase):
         rc, kinds, messages, problems, err = run(self.copy([(IMPL, "## Seams", omit)]))
         self.assertIn("reading-list-unsupported", kinds, messages)
         self.assertNotIn("reading-missing", kinds, messages)
+
+    def test_mi_d31_modifies_and_modified_by_are_read_from_the_tag_and_leave_the_status_alone(self):
+        from dq_design import config
+        from dq_design.grammar import Grammar
+        from dq_design.model import build as build_model
+
+        root = self.copy([
+            (DES, "- **PX-D1** *(approved 2026-12-01)*", "- **PX-D1** *(approved 2026-12-01; modified by PX-D2, PX-D3)*"),
+            (DES, "- **PX-D2** *(approved 2026-12-01)*", "- **PX-D2** *(approved 2026-12-01; modifies PX-D1)*")])
+        model = build_model.build(Grammar(config.load(root, None), root))
+        d1, d2, d3 = (model["tags"]["PX-D%d" % n] for n in (1, 2, 3))
+        self.assertEqual((d1["word"], d1["modified_by"], d1["modifies"]), ("approved", ["PX-D2", "PX-D3"], []))
+        self.assertEqual((d2["word"], d2["modifies"], d2["modified_by"]), ("approved", ["PX-D1"], []))
+        self.assertEqual((d3["modifies"], d3["modified_by"]), ([], []))
+        # The status role is as without the suffix: the same counts as the unchanged fixture.
+        plain_root = self.copy(())
+        plain = build_model.build(Grammar(config.load(plain_root, None), plain_root))
+        self.assertEqual({k: t["word"] for k, t in model["tags"].items()},
+                         {k: t["word"] for k, t in plain["tags"].items()})
 
     DROP_I2 = [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc: The service stops.",
                 "Summary: PX-I2 Status: dropped Blocked By: Desc: The service stops."),
@@ -1319,6 +1357,60 @@ class Checks(unittest.TestCase):
                 ("only mentions it as replaced", history, revised % "2026-12-02")):
             refused, noticed, err = guard(at_head, new)
             self.assertEqual((refused, noticed), (True, False), "%s\n%s" % (why, err))
+
+    def test_cx_d26_a_backed_tag_only_edit_adding_modifies_is_a_notice_and_other_edits_are_refused(self):
+        d1, d2 = "**PX-D1** *(approved 2026-12-01)*", "**PX-D2** *(approved 2026-12-01)*"
+        base = "- **PX-D1** *(approved 2026-12-01)* The service starts and says so."
+
+        def guard(*edits):
+            root = self.copy()
+            apply(root, [(DES, "- **PX-D3** *(proposed)*", "- **PX-D3** *(approved 2026-12-01)*")])
+            git(root, "commit", "--allow-empty", "-am", "D3 as approved")
+            apply(root, edits)
+            _, kinds, messages, _, err = run(root)
+            return kinds, messages, err
+
+        both = [(DES, d1, "**PX-D1** *(approved 2026-12-01; modified by PX-D2)*"),
+                (DES, d2, "**PX-D2** *(approved 2026-12-01; modifies PX-D1)*")]
+        kinds, messages, err = guard(*both)
+        self.assertNotIn("approved-text-changed", kinds, messages)
+        self.assertNotIn("modifies-mismatch", kinds, messages)
+        self.assertIn("notice[newly-modified]: PX-D1", err)
+        self.assertIn("notice[newly-modified]: PX-D2", err)
+        # Only one side written: the edited decision names one that does not name it back.
+        kinds, messages, err = guard(both[0])
+        self.assertIn("approved-text-changed", kinds, messages)
+        self.assertIn("modifies-mismatch", kinds, messages)
+        self.assertNotIn("newly-modified", err)
+        # A target that does not exist, a proposed target, a changed text and a changed approval date are refused.
+        kinds, messages, err = guard((DES, d1, "**PX-D1** *(approved 2026-12-01; modified by PX-D77)*"))
+        self.assertIn("approved-text-changed", kinds, messages)
+        kinds, messages, err = guard((DES, "- **PX-D3** *(approved 2026-12-01)*", "- **PX-D3** *(proposed; modifies PX-D1)*"),
+                                     (DES, d1, "**PX-D1** *(approved 2026-12-01; modified by PX-D3)*"))
+        self.assertIn("approved-text-changed", kinds, messages)
+        kinds, messages, err = guard(both[0], both[1], (DES, "The service starts and says so.", "The service starts."))
+        self.assertIn("approved-text-changed", kinds, messages)
+        kinds, messages, err = guard(both[0], (DES, d2, "**PX-D2** *(approved 2026-11-01; modifies PX-D1)*"))
+        self.assertIn("approved-text-changed", kinds, messages)
+        # Citing a modified decision is no finding, and a superseded base needs no tag on its other side.
+        kinds, messages, err = guard(*both, (DES, "The service stops cleanly.", "The service stops cleanly (see PX-D1)."))
+        self.assertNotIn("modifies-mismatch", kinds, messages)
+
+    def test_cx_d26_modification_untagged_is_off_by_default_and_quiet_when_the_decision_names_the_base(self):
+        text = (DES, "A flag is spelled `--quiet`.", "A flag is spelled `--quiet`. It extends PX-D1.")
+        _, kinds, messages, _, _ = run(self.copy([text]))
+        self.assertNotIn("modification-untagged", kinds, messages)  # off by default
+        _, kinds, messages, _, _ = run(self.copy([MODIFICATIONS_ON, text]))
+        hits = [m for m in messages if m.startswith("modification-untagged")]
+        self.assertEqual(len(hits), 1, messages)
+        self.assertIn("modifies PX-D1", hits[0])  # tells the AI what to add
+        self.assertIn("modified by PX-D3", hits[0])
+        # Quiet when the decision already names the base (the pair is a mismatch for modifies-mismatch, not this kind).
+        _, kinds, messages, _, _ = run(self.copy([MODIFICATIONS_ON, text, (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; modifies PX-D1)*")]))
+        self.assertNotIn("modification-untagged", kinds, messages)
+        # Quiet for a sentence that only names the decision.
+        _, kinds, messages, _, _ = run(self.copy([MODIFICATIONS_ON, (DES, "A flag is spelled `--quiet`.", "A flag is spelled `--quiet`, as PX-D1 says.")]))
+        self.assertNotIn("modification-untagged", kinds, messages)
 
     def test_cx_d12_moving_docs_folder_follows_head_config(self):
         """CX-D12: moving [project] docs (e.g. docs/ -> design/) is quiet for unchanged decisions (including undated
@@ -1687,7 +1779,7 @@ class Checks(unittest.TestCase):
         src = "\n".join(open(os.path.join(checks_dir, f), encoding="utf-8").read()
                         for f in sorted(os.listdir(checks_dir)) if f.endswith(".py"))
         emitted = set(re.findall(r'\(\(?"([a-z]+(?:-[a-z]+)+)"\s*,', src))
-        emitted -= {"newly-approved", "newly-revised"}  # notices, not findings; their own tests cover them
+        emitted -= {"newly-approved", "newly-revised", "newly-modified"}  # notices, not findings; their own tests cover them
         tested = {k.split("#")[0] for k in CASES} | {"status-stale"}
         missing = sorted(emitted - tested - UNTESTED)
         self.assertEqual(missing, [], "checks/ reports these kinds and no case in CASES breaks the fixture for them")
@@ -1974,7 +2066,7 @@ class ConfigTests(unittest.TestCase):
                         for f in sorted(os.listdir(checks_dir)) if f.endswith(".py"))
         emitted = set(re.findall(r'\(\(?"([a-z]+(?:-[a-z]+)+)"\s*,', src)) | {"evidence-missing-path",
                                                                                 "deliverable-missing-path", "status-stale"}
-        emitted -= {"newly-approved", "newly-revised"}  # notices, not findings
+        emitted -= {"newly-approved", "newly-revised", "newly-modified"}  # notices, not findings
         self.assertEqual(sorted(emitted - set(config.ALL_KINDS)), [], "kinds the code reports that the config does not know")
         tested = {k.split("#")[0] for k in CASES} | {"status-stale"}
         self.assertEqual(sorted(set(config.ALL_KINDS) - tested), [], "kinds the config lists that no case breaks")
