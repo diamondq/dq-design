@@ -7271,6 +7271,30 @@ class StateCommandTests(unittest.TestCase):
             self.assertIn(phrase, plain)
         self.assertNotIn("Do not rerun the test suite", " ".join(self.implement("--worktrees").split()))
 
+    def test_tc_d68_implement_guides_record_what_the_ai_works_on(self):
+        no_state = "Tell it to set no `implementing` key itself"
+        ag = {"ANTIGRAVITY_AGENT": "1", "ANTIGRAVITY_CONVERSATION_ID": "A"}
+        for extra in ((), ("--worktrees",)):
+            plain = " ".join(self.implement(*extra).split())
+            for phrase in ("## Recording what you work on", "`dq-design state implementing-goal <id>`",
+                           "`dq-design state implementing-change <id>`", "`dq-design state implementing <id>`",
+                           "`dq-design state <key> --delete`", "stop and report it"):
+                self.assertIn(phrase, plain, extra)
+        worktrees = " ".join(self.implement("--worktrees").split())
+        self.assertIn("each child sets and deletes its own `implementing`", worktrees)
+        self.assertIn("`dq-design state implementing <item id>` before it starts the item", worktrees)
+        self.assertNotIn(no_state, worktrees)
+        claude = " ".join(self.implement().split())
+        oc = " ".join(self.implement(session=None, OPENCODE="1", OPENCODE_SESSION_ID="O").split())
+        self.assertIn(no_state, claude)
+        self.assertIn(no_state, oc)
+        for name, text in {"antigravity": self.implement(session=None, **ag),
+                           "unknown": self.implement(session=None, AI_AGENT="other"),
+                           "none": self.implement(session=None)}.items():
+            self.assertNotIn(no_state, text, name)
+            self.assertNotIn("{{", text, name)
+        self.assertNotIn("{{", claude + oc + worktrees)
+
     def test_tc_d66_implement_guide_names_the_subagent_instruction_for_the_calling_agent_only(self):
         scope = "tell it to add `--scope <name>`"
         ag = {"ANTIGRAVITY_AGENT": "1", "ANTIGRAVITY_CONVERSATION_ID": "A"}

@@ -843,6 +843,24 @@ Summary: TC-I55 Status: done Blocked By: Desc: Reword `skill --implement` so the
 - *Depends on items:* `TC-I54`
 - *Evidence:* `src/dq_design/skill/implement.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d67_implement_guide_runs_the_suite_once_per_item`)
 
+### TC-I56 Implement guide records what the AI works on
+
+Summary: TC-I56 Status: done Blocked By: Desc: Add the shared section "Recording what you work on" to both implement guides, the parent's and the child's own rules, and the no-state sentence for Claude Code and OpenCode.
+
+- *Covers:* `TC-D68`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/skill/__init__.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d68_*`)
+  - Docs: `CHANGELOG.md`
+  - Manual: `none: skill text`
+- *Done when:*
+  - both guides carry the shared section with the three commands, the `--delete` clearing and the stop-and-report rule
+  - `skill --implement` tells the parent to set the keys before handing an item over, and Claude Code and OpenCode get the sentence that the subagent sets none, while Antigravity, an unknown agent and a non-agent caller do not
+  - `skill --implement --worktrees` tells the child to set and delete `implementing` itself, and its `--scope` sentence is unchanged
+  - `CHANGELOG.md` notes the change and unit tests pass
+- *Depends on items:* `TC-I55`
+- *Evidence:* `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/skill/__init__.py` (`subagent_no_state_instruction`, `render_implement`), `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d68_implement_guides_record_what_the_ai_works_on`)
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -914,3 +932,4 @@ Summary: TC-I55 Status: done Blocked By: Desc: Reword `skill --implement` so the
 | `TC-D65` | `TC-I52` | `tc_d65_*` |
 | `TC-D66` | `TC-I52`, `TC-I53`, `TC-I54` | `tc_d66_*` |
 | `TC-D67` | `TC-I55` | `tc_d67_*` |
+| `TC-D68` | `TC-I56` | `tc_d68_*` |

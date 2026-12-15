@@ -22,6 +22,18 @@ The user may be away during the run.
   configured. If it fails, carry on.
 - Only the parent notifies. A subagent sends nothing: it returns its question to you, and you ask the user.
 
+## Recording what you work on
+
+Record what you are working on with `dq-design state`, so the session shows it. If a `state` call fails, stop and report
+it.
+
+- **A goal:** `dq-design state implementing-goal <id>` as soon as you start working on it.
+- **A change:** `dq-design state implementing-change <id>` as soon as you start working on it, after the goal call when
+  the change is part of a goal. Each later change of a goal replaces the earlier value.
+- **Each implementation item:** `dq-design state implementing <id>` before you start its work. The value moves on to the
+  next item. A standalone item with no change or goal needs only this call.
+- **At the very end of the run,** delete each key you set: `dq-design state <key> --delete`.
+
 ## 1. Settle the design before any code
 
 Do steps 1 to 3 of "Taking on a change" in the guide for each open change the target needs; a goal may need several.
@@ -45,7 +57,7 @@ Note what `git status` shows now, so that only the run's own changes are committ
 
 Repeat until `dq-design ready --ai --target <id>` shows nothing left to implement, or the user must act:
 
-1. **Take the next item** from that command.
+1. **Take the next item** from that command, and record it (see "Recording what you work on").
 2. **Give it to a subagent** (see "What to tell the subagent"), and wait for it to return.
 3. **Check:** run `dq-design build --strict` yourself and look over the changed files. This is not a full code review.
    Do not rerun the test suite: trust the result the subagent reported. Run the suite yourself only when its report
@@ -69,6 +81,7 @@ The subagent starts without this conversation, so its task has to say:
 - to return what it did, the test result (the command it ran and the outcome), any pending ids, and any changes it recorded, each with a one-line reason it
   is not part of the item.
 
+{{subagent-no-state}}
 {{subagent-state}}
 
 ## A gap in the design

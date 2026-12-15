@@ -567,6 +567,20 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   it trusts the reported result and runs only `dq-design build --strict`. (3) When the subagent's report names no test
   result, the parent runs the suite itself. This replaces the rerun of the checks that `TC-D37` (4) describes, for the
   suite only.
+- **TC-D68** *(approved 2026-12-15; extends TC-D37, TC-D64 and TC-D66; settles P-C68)* The implement guide has the AI
+  record what it is working on with `dq-design state`. (1) Both guides (`skill --implement`, with or without
+  `--worktrees`) carry one shared section, "Recording what you work on": on a goal, `state implementing-goal <id>` as
+  soon as work starts; on a change, `state implementing-change <id>` as soon as work starts, after the goal call when the
+  change is part of a goal, each later change replacing the earlier value; before each implementation item, `state
+  implementing <id>`, the value moving on with each item (a standalone item needs only this one). (2) At the very end of
+  the run the AI deletes each key it set with `state <key> --delete`, with no value. (3) When a `state` call fails, the
+  AI stops and reports it. (4) In `skill --implement` the parent sets all three keys in its own layer, before it hands an
+  item to a subagent, and the subagent sets none. For Claude Code and OpenCode only (the agents that get the `--scope`
+  sentence of `TC-D66` (3)) the guide adds one short sentence telling the parent to say so to the subagent; Antigravity,
+  an unknown agent and a caller that is not an agent get no such sentence. (5) In `skill --implement --worktrees` the
+  children are separate sessions that cannot see the parent's state: the parent sets the goal and change keys in its own
+  session, and each child sets `implementing <item id>` in its own session before it starts and deletes it before it
+  returns. The `--scope` sentence of `TC-D66` (3) is not changed there.
 
 ## Research
 

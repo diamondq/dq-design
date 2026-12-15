@@ -178,6 +178,18 @@ _OPENCODE_SCOPE_SENTENCE = (
 )
 
 
+_NO_STATE_MARKER = "{{subagent-no-state}}\n"
+_NO_STATE_SENTENCE = (
+    "Tell it to set no `implementing` key itself: you set them before you hand it the item.\n"
+)
+
+
+def subagent_no_state_instruction(agent):
+    """The sentence that tells a delegating agent to keep a subagent from setting the `implementing` keys, for the two
+    agents that get the `--scope` sentence, or "" for the others (TC-D68 (4))."""
+    return _NO_STATE_SENTENCE if agent in ("claude", "opencode") else ""
+
+
 def subagent_state_instruction(agent):
     """The sentence that tells a delegating agent how a subagent names its state layer, or "" for the other agents
     (TC-D66 (3)). It never mentions `DQ_DESIGN_SCOPE`."""
@@ -196,6 +208,7 @@ def render_implement(cfg=None, root=None, worktrees=False, environ=None):
     text = (load_implement_worktrees(under_orca(environ), antigravity=antigravity)
             if worktrees else load_implement(antigravity=antigravity))
     sentence = subagent_state_instruction(agent)
+    text = text.replace(_NO_STATE_MARKER, subagent_no_state_instruction(agent))
     text = text.replace(_STATE_MARKER, sentence + "\n\n" if sentence else "")
     return "\n\n".join(_header(cfg, root) + [text.rstrip("\n")]) + "\n"
 

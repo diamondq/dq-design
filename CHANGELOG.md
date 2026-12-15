@@ -13,6 +13,13 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The implement guide records what the AI works on** (`P-C68`, `TC-D68`, `TC-I56`). `skill --implement` (with or
+  without `--worktrees`) has a shared section telling the AI to run `dq-design state implementing-goal <id>` and
+  `implementing-change <id>` as soon as it starts a goal or change and `implementing <id>` before each item, to delete
+  each key it set with `state <key> --delete` at the end, and to stop and report when a call fails. In the plain run the
+  parent sets the keys and, for Claude Code and OpenCode only, is told to say that the subagent sets none; in the
+  worktree run each child sets and deletes its own `implementing`. No finding kind or subject changes.
+
 - **`ready --ai` text output is compact** (`P-C67`, `OV-D44`, `OV-I32`). It prints the header, the target line without
   `next:`, one `AI Guidance: <instruction>` line (ask the user, present the open changes, `Finish <id>`, `Start <id>`,
   `Refine <id>`, resolve a blocker, or ask what to do next; waiting on a person comes first), and one `- ` line per

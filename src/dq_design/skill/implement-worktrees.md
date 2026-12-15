@@ -11,6 +11,11 @@ and item status apply here too.
 
 {{shared: Reaching the user}}
 
+{{shared: Recording what you work on}}
+
+In this run you set the goal and change keys in your own session. A child is a separate session and cannot see yours, so
+each child sets and deletes its own `implementing` (see "What to tell the child").
+
 {{shared: 1. Settle the design before any code}}
 
 ## 2. Ask once about committing
@@ -70,6 +75,8 @@ The child starts without this conversation, so its task has to say:
 - to work only in its own worktree, on its own branch;
 - to run `dq-design worktree-setup --child` in that worktree before anything else, which copies the local settings and
   the listed git-ignored files from the main checkout and mutes end-of-turn hook notifications in that worktree;
+- to run `dq-design state implementing <item id>` before it starts the item, to run `dq-design state implementing
+  --delete` before returning, and to stop and report when a `state` call fails;
 - to read `dq-design skill` first, then mark the item `in progress` and implement it with its code, tests, docs and
   status updates;
 - to run the project's tests and `dq-design build --strict` before returning;
