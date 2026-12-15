@@ -502,6 +502,13 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   configured. Under Antigravity, `dq-design notify` needs outbound network access; if the command sandbox blocks it,
   retry outside the sandbox, and carry on only if the send still fails." For all other callers, the existing wording is
   unchanged.
+- **TC-D62** *(approved 2026-12-15; extends TC-D59; settles P-C61)* The help puts the command first. (1) The usage line
+  is `dq-design [shared options] <command> [options]`, and the top-level help lists the commands with one line each and
+  says that `ready` runs when no command is given. (2) The top-level help shows only the shared options `-h`, `-V`,
+  `--root`, `--config` and `--show-config`. (3) The `ready` options and `--stale-days` are still accepted before the
+  command, exactly as `TC-D59` says, so scripts, hooks and the skill stubs keep working, but they are hidden from the
+  top-level help. (4) `--stale-days` and the `ready` options are shown in the help of the commands that take them
+  (`ready`, `build`, `check`, `baseline`).
 
 ## Research
 

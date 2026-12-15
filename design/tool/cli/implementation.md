@@ -2,11 +2,11 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-14)
+*Status:* done  (as of 2026-12-15)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D2` to `TC-D11`, `TC-D13` to `TC-D23`, `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D51`, `MC-D8`, `MC-D9`, `MC-D10`, `TC-D52` to `TC-D61`, `TR-D20`.
+The decisions an implementer must read, in order, and nothing else: `TC-D2` to `TC-D11`, `TC-D13` to `TC-D23`, `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D51`, `MC-D8`, `MC-D9`, `MC-D10`, `TC-D52` to `TC-D62`, `TR-D20`.
 
 ## Seams
 
@@ -737,6 +737,25 @@ Summary: TC-I49 Status: done Blocked By: Desc: Dynamically include the Antigravi
 - *Depends on items:* `TC-I17`, `TC-I31`, `TC-I32`, `TC-I44`
 - *Evidence:* `src/dq_design/skill/__init__.py`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d61_antigravity_implement_notes_notify_sandbox`)
 
+### TC-I50 Help shows the command first
+
+Summary: TC-I50 Status: done Blocked By: Desc: Show the command first in `--help`, keep only the shared options in the top-level help, and hide the top-level `ready` options and `--stale-days` while still accepting them.
+
+- *Covers:* `TC-D62`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d62_*`)
+  - Docs: `CHANGELOG.md`
+  - Manual: `none: CLI help`
+- *Done when:*
+  - the top-level usage line reads `dq-design [shared options] <command> [options]` and the help names `ready` as the default command
+  - the top-level help lists only `-h`, `-V`, `--root`, `--config` and `--show-config` as options
+  - `dq-design --json --ready` and `dq-design --stale-days 3` still work
+  - `dq-design ready --help`, `build --help`, `check --help` and `baseline --help` show `--stale-days`, and `ready --help` shows the `ready` options
+  - `CHANGELOG.md` notes the change and unit tests pass
+- *Depends on items:* `TC-I48`
+- *Evidence:* `src/dq_design/cli.py`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d62_top_level_help_shows_command_first_and_only_shared_options`)
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -802,3 +821,4 @@ Summary: TC-I49 Status: done Blocked By: Desc: Dynamically include the Antigravi
 | `TC-D59` | `TC-I48` | `tc_d59_*` |
 | `TC-D60` | `TC-I20`, `TC-I37`, `TC-I48` | `tc_d60_*` |
 | `TC-D61` | `TC-I49` | `tc_d61_*` |
+| `TC-D62` | `TC-I50` | `tc_d62_*` |

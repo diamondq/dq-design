@@ -124,6 +124,10 @@ COMMAND_OPTIONS = {
 }
 
 
+# TC-D62: the options the top-level help shows (the argparse dests of -h, -V and the shared options).
+TOP_LEVEL_HELP_DESTS = ("help", "version", "root", "config", "show_config")
+
+
 def write(path, text):
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
@@ -553,12 +557,18 @@ def add_ready_options(p, top):
 
 def build_parser():
     ap = argparse.ArgumentParser(
+        prog="dq-design",
+        usage="%(prog)s [shared options] <command> [options]",  # TC-D62
         description=__doc__.split("\n")[0],
-        epilog="Without a command, `ready` runs (read-only).")
+        epilog="Without a command, `ready` runs (read-only). Run `%(prog)s <command> --help` for a command's options.")
     ap.add_argument("-V", "--version", action="version", version="dq-design %s" % package_version())  # TC-D9
     for name in COMMAND_OPTIONS[None]:
         add_option(ap, name, True)
     add_ready_options(ap, True)  # TC-D59: default command is `ready`
+    # TC-D62: still accepted before the command, but the top-level help shows only the shared options.
+    for action in ap._actions:
+        if action.dest not in TOP_LEVEL_HELP_DESTS and action.option_strings:
+            action.help = argparse.SUPPRESS
     sub = ap.add_subparsers(dest="command", metavar="{%s}" % ",".join(COMMANDS))
     for command, text in COMMANDS.items():
         p = sub.add_parser(command, help=text, description=text)

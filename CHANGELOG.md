@@ -11,6 +11,14 @@ completed, naming the change. A new standalone decision that belongs to no chang
 entry may refer to the implementation items for details. If a release goes out before a change is completed, its entry
 covers what that release holds.
 
+## Unreleased
+
+- **`--help` shows the command first** (`P-C61`, `TC-D62`, `TC-I50`). The usage line is now
+  `dq-design [shared options] <command> [options]`, and the top-level help lists only `-h`, `-V`, `--root`, `--config`
+  and `--show-config`. The `ready` options and `--stale-days` are still accepted before the command, but are hidden
+  from the top-level help; each command's own help (`ready --help`, `build --help`, ...) shows its options. No finding
+  kind changes.
+
 ## 0.3.8 (2026-12-14)
 
 - **Antigravity command-sandbox note for `notify` in `skill --implement`** (`P-C59`, `TC-D61`, `TC-I49`). When

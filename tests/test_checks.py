@@ -3820,6 +3820,29 @@ class CommandTests(unittest.TestCase):
             data = json.loads(r.stdout)
             self.assertIn("mode", data)
 
+    def test_tc_d62_top_level_help_shows_command_first_and_only_shared_options(self):
+        root = self.copy()
+        top = cli(root, "--help")
+        self.assertEqual(top.returncode, 0, top.stderr)
+        self.assertIn("[shared options] <command> [options]", top.stdout)
+        self.assertIn("`ready` runs", top.stdout)
+        for shown in ("--root", "--config", "--show-config", "--version"):
+            self.assertIn(shown, top.stdout)
+        for hidden in ("--stale-days", "--ready", "--blocked", "--target", "--json", "--layer", "--limit"):
+            self.assertNotIn(hidden, top.stdout, hidden)
+        # Each command's own help shows its options.
+        for command, options in (("ready", ("--blocked", "--target", "--json", "--stale-days")),
+                                 ("build", ("--strict", "--stale-days")), ("check", ("--strict", "--stale-days")),
+                                 ("baseline", ("--allow-new", "--stale-days"))):
+            r = cli(root, command, "--help")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            for option in options:
+                self.assertIn(option, r.stdout, (command, option))
+        # The hidden options are still accepted before the command.
+        for argv in (("--json", "--ready"), ("--stale-days", "3"), ("--blocked",)):
+            r = cli(root, "--root", root, *argv)
+            self.assertEqual(r.returncode, 0, (argv, r.stderr))
+
     def test_tc_d59_build_only_options_are_rejected_at_top_level(self):
         root = self.copy()
         for bad in (("--strict",), ("-o", "out.html"), ("--output", "out.html"), ("--markdown",),
