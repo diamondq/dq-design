@@ -67,6 +67,8 @@ The subagent starts without this conversation, so its task has to say:
 - to return what it did, the test results, any pending ids, and any changes it recorded, each with a one-line reason it
   is not part of the item.
 
+{{subagent-state}}
+
 ## A gap in the design
 
 A gap is something the approved decisions do not settle that changes behaviour, an interface or a file format. Choices

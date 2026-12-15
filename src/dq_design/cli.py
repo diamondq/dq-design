@@ -273,6 +273,19 @@ def _tool_targets(root, args):
     return targets
 
 
+def _remember_implement_loaded(cfg, root, config_path=None):
+    """Set `implement=loaded` in the calling session's state; does nothing without a session, and a failure never fails
+    the guide (TC-D64 (6), TC-D66)."""
+    try:
+        if cfg is None:
+            cfg = config.load(root, config_path)
+        layers = state_mod.find_layers(os.path.join(root, *cfg.docs.split("/")))
+        if layers is not None:
+            state_mod.set_value(layers, "implement", "loaded")
+    except (OSError, config.ConfigError):
+        pass
+
+
 def run_skill(args):
     """Serve the bundled AI usage guide/references or install the skill stub (TC-D8, TC-D13, TC-D40)."""
     if args.root:
@@ -326,6 +339,7 @@ def run_skill(args):
             print("error: %s" % e, file=sys.stderr)
             return 2
     if args.implement:
+        _remember_implement_loaded(cfg, root, args.config)  #TC-D64 (6)
         sys.stdout.write(skill.render_implement(cfg=cfg, root=root, worktrees=args.worktrees))  # TC-D36, TC-D39
     else:
         sys.stdout.write(skill.render_guide(cfg=cfg, root=root, full=args.full))

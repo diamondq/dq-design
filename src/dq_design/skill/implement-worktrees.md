@@ -80,6 +80,8 @@ The child starts without this conversation, so its task has to say:
 - to return its branch, its commits, what it did, the test results, any pending ids, and any changes it recorded, each
   with a one-line reason it is not part of the item.
 
+{{subagent-state}}
+
 {{shared: A gap in the design}}
 
 With worktrees the unfinished work is in the stopped child's worktree, not in your tree, and you stop only after the

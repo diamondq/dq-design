@@ -18,7 +18,9 @@ covers what that release holds.
   files with a layer for each subagent under `<docs>/state/` (git-ignored by a `.gitignore` inside it). Every call
   removes state files last written more than 7 days ago. The new `state` command (`TC-D64`, `TC-I53`) gets, sets and
   deletes a key of the calling session (`dq-design state <key> [<value>] [--delete] [--scope] [--parent-session]`).
-  No finding kind changes.
+  `skill --implement` (with or without `--worktrees`) sets `implement=loaded` in the calling session and, for Claude
+  Code and OpenCode only, tells the implementer to give each subagent `--scope <name>` (and, for OpenCode,
+  `--parent-session`) (`TC-D64`, `TC-D66`, `TC-I54`). No finding kind changes.
 
 - **The implement guide no longer lets an implementer defer work to changes** (`P-C63`, `TC-D63`, `TC-I51`). Both
   `skill --implement` guides now treat a doubt whether something is a gap as a gap, never record a change for a covered

@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-15)
+*Status:* done  (as of 2026-12-15)
 
 ## Reading list
 
@@ -814,7 +814,7 @@ Summary: TC-I53 Status: done Blocked By: Desc: Add `dq-design state <key> [<valu
 
 ### TC-I54 Implement guide sets state and names the subagent instruction
 
-Summary: TC-I54 Status: todo Blocked By: Desc: Make `skill --implement` set `implement=loaded` and emit the per-agent subagent instruction for `state`, and nothing for the other agents.
+Summary: TC-I54 Status: done Blocked By: Desc: Make `skill --implement` set `implement=loaded` and emit the per-agent subagent instruction for `state`, and nothing for the other agents.
 
 - *Covers:* `TC-D64`, `TC-D66`
 - *Deliverables:*
@@ -828,7 +828,7 @@ Summary: TC-I54 Status: todo Blocked By: Desc: Make `skill --implement` set `imp
   - the guide text does not mention `DQ_DESIGN_SCOPE`, and the output of the other agents is not longer than before
   - `CHANGELOG.md` notes the change and unit tests pass
 - *Depends on items:* `TC-I53`, `TC-I51`
-- *Evidence:*
+- *Evidence:* `src/dq_design/skill/__init__.py` (`subagent_state_instruction`, `render_implement`), `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/cli.py` (`_remember_implement_loaded`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`StateCommandTests`: `test_tc_d64_skill_implement_sets_implement_loaded_in_the_calling_session`, `test_tc_d66_implement_guide_names_the_subagent_instruction_for_the_calling_agent_only`)
 
 ## Coverage
 

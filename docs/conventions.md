@@ -699,6 +699,9 @@ for one agent session (`TC-D64`, `TC-D65`, `TC-D66`).
   writes only its own layer, and a delete hides the parent's value from that subagent without changing the parent.
   Antigravity finds the layers itself. In Claude Code and OpenCode the subagent adds `--scope <name>` to each call;
   in OpenCode it also adds `--parent-session <the parent's OPENCODE_SESSION_ID>`.
+- `dq-design skill --implement` (with or without `--worktrees`) sets `implement=loaded` in the calling session, and only
+  when the caller has a session. For Claude Code and OpenCode its output also tells the implementer to pass that option
+  to each subagent; the output for Antigravity, an unknown agent and a caller that is not an agent does not.
 
 ## The installed skill
 

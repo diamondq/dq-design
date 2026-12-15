@@ -7057,6 +7057,48 @@ class StateCommandTests(unittest.TestCase):
         self.state("ag", "sub-value", session=None, **sub)
         self.assertEqual(self.state("ag", session=None, **root).stdout, "root-value\n")
 
+    def implement(self, *args, session="imp", **env):
+        e = dict(PKG_ENV, **self.NO_AGENT)
+        if session:
+            e.update({"CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": session})
+        e.update(env)
+        r = sh(self.root, PY, "-m", "dq_design", "skill", "--implement", "--root", self.root, *args, env=e)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("{{", r.stdout)
+        return r.stdout
+
+    def test_tc_d64_skill_implement_sets_implement_loaded_in_the_calling_session(self):
+        self.assertEqual(self.state("implement", session="imp-a").returncode, 1)
+        self.implement(session="imp-a")
+        self.assertEqual(self.state("implement", session="imp-a").stdout, "loaded\n")
+        self.implement("--worktrees", session="imp-b")
+        self.assertEqual(self.state("implement", session="imp-b").stdout, "loaded\n")
+        self.assertEqual(self.state("implement", session="imp-c").returncode, 1)  # another session is untouched
+        before = set(os.listdir(os.path.join(self.root, "design", "state")))
+        self.implement(session=None)  # no session: nothing is written and the guide still prints
+        self.assertEqual(set(os.listdir(os.path.join(self.root, "design", "state"))), before)
+
+    def test_tc_d66_implement_guide_names_the_subagent_instruction_for_the_calling_agent_only(self):
+        scope = "tell it to add `--scope <name>`"
+        ag = {"ANTIGRAVITY_AGENT": "1", "ANTIGRAVITY_CONVERSATION_ID": "A"}
+        for extra in ((), ("--worktrees",)):
+            claude = " ".join(self.implement(*extra).split())
+            self.assertIn(scope, claude)
+            self.assertIn("its gets still see yours", claude)
+            self.assertNotIn("--parent-session", claude)
+            oc = " ".join(self.implement(*extra, session=None, OPENCODE="1", OPENCODE_SESSION_ID="O").split())
+            self.assertIn(scope, oc)
+            self.assertIn("`--parent-session <your OPENCODE_SESSION_ID>`", oc)
+            others = {"antigravity": self.implement(*extra, session=None, **ag),
+                      "unknown": self.implement(*extra, session=None, AI_AGENT="other"),
+                      "none": self.implement(*extra, session=None)}
+            for name, text in others.items():
+                self.assertNotIn("--scope", text, name)
+                self.assertNotIn("--parent-session", text, name)
+            self.assertNotIn("DQ_DESIGN_SCOPE", claude + oc + "".join(others.values()))
+            self.assertEqual(len(others["unknown"]), len(others["none"]))
+            self.assertLess(len(others["none"]), len(claude))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

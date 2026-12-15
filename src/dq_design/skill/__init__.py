@@ -166,11 +166,37 @@ def _header(cfg, root):
     return parts
 
 
+_STATE_MARKER = "{{subagent-state}}\n\n"
+_SCOPE_SENTENCE = (
+    "When you delegate work to a subagent, tell it to add `--scope <name>` (a short name, different for each subagent) "
+    "to every `dq-design state` call. Its sets then stay in its own layer and its gets still see yours."
+)
+_OPENCODE_SCOPE_SENTENCE = (
+    "When you delegate work to a subagent, tell it to add `--scope <name>` (a short name, different for each subagent) "
+    "to every `dq-design state` call, and to add `--parent-session <your OPENCODE_SESSION_ID>`. Its sets then stay in "
+    "its own layer and its gets still see yours."
+)
+
+
+def subagent_state_instruction(agent):
+    """The sentence that tells a delegating agent how a subagent names its state layer, or "" for the other agents
+    (TC-D66 (3)). It never mentions `DQ_DESIGN_SCOPE`."""
+    if agent == "claude":
+        return _SCOPE_SENTENCE
+    if agent == "opencode":
+        return _OPENCODE_SCOPE_SENTENCE
+    return ""
+
+
 def render_implement(cfg=None, root=None, worktrees=False, environ=None):
-    """Render the implement workflow, or its worktree variant, under the same header as the guide (TC-D36, TC-D39, TC-D61)."""
-    antigravity = agents_mod.calling_agent(environ) == "antigravity"
+    """Render the implement workflow, or its worktree variant, under the same header as the guide (TC-D36, TC-D39, TC-D61,
+    TC-D66)."""
+    agent = agents_mod.calling_agent(environ)
+    antigravity = agent == "antigravity"
     text = (load_implement_worktrees(under_orca(environ), antigravity=antigravity)
             if worktrees else load_implement(antigravity=antigravity))
+    sentence = subagent_state_instruction(agent)
+    text = text.replace(_STATE_MARKER, sentence + "\n\n" if sentence else "")
     return "\n\n".join(_header(cfg, root) + [text.rstrip("\n")]) + "\n"
 
 
