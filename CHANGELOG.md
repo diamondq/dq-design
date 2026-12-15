@@ -13,6 +13,12 @@ covers what that release holds.
 
 ## Unreleased
 
+- **`ready --ai` text output is compact** (`P-C67`, `OV-D44`, `OV-I32`). It prints the header, the target line without
+  `next:`, one `AI Guidance: <instruction>` line (ask the user, present the open changes, `Finish <id>`, `Start <id>`,
+  `Refine <id>`, resolve a blocker, or ask what to do next; waiting on a person comes first), and one `- ` line per
+  item, with no section headings, subsystems, follow-up hint or wave. The text without `--ai` and `ready --ai --json`
+  are unchanged. No finding kind or subject changes.
+
 - **A decision can say it modifies an approved one** (`P-C66`, `MI-D31`, `CX-D26`, `MI-I15`, `CX-I20`). A decision's
   tag may carry `modifies XX-Dn` and the decision it changes `modified by XX-Dn`; the status word is unchanged. The
   approval guard allows a tag-only edit that adds either, when the decision named exists, is approved and names the

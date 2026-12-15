@@ -143,7 +143,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   (project and layer) stay centered with a slight leftward offset (`text-indent: -1.2rem`) rather than flush left, while
   zero dots (`·`) remain centered; the yellow waiting-on-a-person highlight applies only to local rows (`tr.sub`), not
   rollup rows.
-- **OV-D29** *(approved 2026-12-08; settles OV-Q1)* Output formats for the ready-work query (`P-C19`):
+- **OV-D29** *(approved 2026-12-08; settles OV-Q1; modified by OV-D44)* Output formats for the ready-work query (`P-C19`):
   - Default human output starts with a versioned count header (`dq-design <version> · ready: <n> — <SS> <k>, ...`,
     matching `TC-D9`), followed by one line per item with id, status/stage, title and short reason (wave and unblock
     count for ready items; blocking entries with kind and live state for blocked items; needed action for waiting items).
@@ -154,7 +154,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   - `--json` emits a dedicated query JSON object starting with `"format": 1` and `"version": "<version>"` (leaving
     `build --json`'s `OV-D2` contract untouched), carrying counts, checkout context and structured item records (`id`,
     `kind`, `status`, `stage`, `title`, `reason`, `blockers`, `wave`, `score`, `unblocks`, `where`).
-- **OV-D30** *(approved 2026-12-08; settles OV-Q2)* Extends `OV-D29`:
+- **OV-D30** *(approved 2026-12-08; settles OV-Q2; modified by OV-D44)* Extends `OV-D29`:
   - **Combined default view:** when `ready` is called with no mode flag (`TC-D16`), render a single combined overview
     covering ready items, blocked items, waiting items, and `open` changes (one line per change: id, scope, title) with
     a versioned summary header showing counts across all four buckets so one command answers "what's next?" even when
@@ -165,7 +165,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
     `--json`, attach that guidance under the top-level key `"ai"` with shape
     `{"state": "<short-state>", "summary": "<1-2 sentence explanation>", "next_steps": ["<action>", ...]}` (keeping
     `"format": 1` per `OV-D2`). (`P-C25`)
-- **OV-D31** *(approved 2026-12-08)* Refines `OV-D30`'s `--ai` guidance (`build_ai_guidance()`):
+- **OV-D31** *(approved 2026-12-08; modified by OV-D44)* Refines `OV-D30`'s `--ai` guidance (`build_ai_guidance()`):
   - Never suggest running `dq-design ready --next` when the top `ready to start` item is already named in the guidance
     (or when the ready list is already present in the output), so the guidance does not invite an unnecessary second
     query.
@@ -175,7 +175,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   - Phrase `next_steps` as direct, unambiguous instructions to answer the user from the current output (naming the top
     ready or in-progress item and any pending user actions), reserving follow-up commands (`--explain`, `--blocked`,
     `--waiting`, `--target`) for when the user asks to drill into a specific item or bucket.
-- **OV-D32** *(approved 2026-12-08)* Bounds the combined `ready` text output so it fits an agent's tool-output budget
+- **OV-D32** *(approved 2026-12-08; modified by OV-D44)* Bounds the combined `ready` text output so it fits an agent's tool-output budget
   (`P-C27`). Extends `OV-D30`:
   - **Scope:** the cap applies to every combined `ready` text render (no mode flag, with or without `--ai`), not only
     `--ai`. Explicit single-section modes (`--ready`, `--blocked`, `--waiting`, `--next`, `--order`, `--tracks`,
@@ -209,7 +209,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   decision or a research topic that is still to do shows the item's id (a link to its definition, `OV-D11`) and its
   text, and no longer the path and line number of the file that holds it. The link says where the item is, so the path
   and line only used width, as the "Defined at" column of `OV-D13` did.
-- **OV-D37** *(approved 2026-12-10; settles P-C35 question 6)* Extends `OV-D30` and `TC-D25`: the AI no longer reads
+- **OV-D37** *(approved 2026-12-10; settles P-C35 question 6; modified by OV-D44)* Extends `OV-D30` and `TC-D25`: the AI no longer reads
   `STATUS.md`, so `ready` gets a compact state per subsystem so that nothing is lost (`P-C35`). (1) The combined `ready`
   view and `ready --ai` list, for each subsystem that has work not yet done, its prefix, the percent of its items that
   are done and the number of open items, questions and proposed decisions, in the bounded budget of `OV-D32`.
@@ -238,6 +238,28 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   for a `done` goal: the cell is empty, so work written since it was closed never reads as unfinished work of it.
 - **OV-D43** *(approved 2026-12-15; P-C66)* The copies of the docs in the HTML overview (`OV-D11`) show a
   decision's `modifies` and `modified by` ids (`MI-D31`) as links to the decisions named, beside the decision.
+- **OV-D44** *(approved 2026-12-15; settles P-C67; modifies OV-D29, OV-D30, OV-D31, OV-D32, OV-D37)* The text output
+  of `ready --ai` is compact, because an AI reads it after every item and each extra line costs tokens. The text
+  output without `--ai` and `ready --ai --json` (the `"ai"` key of `OV-D30`) are unchanged. In `--ai` text:
+  - **One instruction.** The `AI guidance [state]: ...` line and the `next:` lines are replaced by one line,
+    `AI Guidance: <instruction>`, with a single instruction that names at most one id. It is the first of these that
+    applies: (1) something waits on a person: `Ask the user to <actions>` (the actions of `OV-D31`, no id);
+    (2) there are open changes: `Present the open changes, and accept one`; (3) an item is in progress:
+    `Finish <id>`; (4) an item is ready to start: `Start <id>`; (5) an item is ready to refine: `Refine <id>`;
+    (6) only blocked items remain: `Nothing is ready. Resolve the blocker of <id>`, naming the blocker that most blocked
+    items name; (7) nothing is left: `This target is done. Ask the user what to do next` (`Nothing is left. Ask the user
+    what to do next` when there is no target, and `Check 'Done when:' and mark <target id> done` for a target with
+    nothing left to implement that is not yet done). Waiting comes first even when items are ready, so that the user's
+    part is done early and the user can go away while the rest is built. The id is the highest-ranked item of its kind.
+  - **No follow-up hint.** The hint to run `--explain`, `--blocked`, `--waiting` or `--target` is dropped (`OV-D31`).
+  - **No subsystems.** The per-subsystem state of `OV-D37` is not printed (it stays in `--json` and in the output
+    without `--ai`).
+  - **A flat list.** The section headings, the blank lines and the counts in them are dropped (`OV-D32`). Each item is
+    one line starting with `- `, in the order ready, in progress, blocked, waiting, open changes, and its bracketed
+    tag names the bucket (`[ready to start]`, `[blocked]`, `[waiting: approve]`, `[open change]`). The section budgets
+    and the `... N more (<command>)` line of `OV-D32` stay, as `- ... N more (<command>)`.
+  - **No wave.** The ready item's reason loses `wave <n>` (`OV-D29`); `unblocks <n>` and the rest stay.
+  - **The target line** drops `, next: <id>` (the instruction names it): `target P-C66 (accepted): 3/6 done`.
 
 
 ## Questions

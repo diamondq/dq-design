@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -284,10 +284,11 @@ one line per item:
   `--waiting` (proposed decisions to approve, open questions to answer, deferred items whose target finished, stale or
   proposed-covering `in progress` items to review, and `accepted` changes whose `Spawned:` work is all finished without
   an `Outcome:` to close), `--next` (single highest-ranked `ready to start` item), `--order` (dependency waves from
-  `Depends on items`), `--tracks` (grouped by subsystem), `--ai` (concise AI guidance header and next-step summary in
-  text, or top-level `"ai": {"state", "summary", "next_steps"}` in `--json`; it names the top item instead of
-  suggesting `--next`, gives the waiting count by action such as `51 approve, 66 answer` (also `counts.waiting_by_action`
-  in `--json`), and tells the agent to answer from the output and drill in only when asked), `--explain` (full derivation of blockers,
+  `Depends on items`), `--tracks` (grouped by subsystem), `--ai` (compact text for an agent: the header, then one `AI Guidance: <instruction>` line, then a flat list of `- ` item lines
+  with no headings, subsystems or wave; the instruction is the first that applies of asking the user to approve, answer or
+  close what waits on a person, presenting the open changes, `Finish <id>`, `Start <id>`, `Refine <id>`, resolving the
+  blocker of blocked items, or asking what to do next; `--json` carries top-level `"ai": {"state", "summary",
+  "next_steps"}` and `counts.waiting_by_action`), `--explain` (full derivation of blockers,
   refinement, wave, score and unblocks), `--worktrees` (checkout branch/worktree and sibling worktree `in progress`
   markers without merging state), `--since <ref|date>` (readiness and status delta since a git ref or date).
 - **Goals**: within a wave, work needed by more active goals comes first (see "Goals"), and `--target <goal id>`

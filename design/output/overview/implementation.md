@@ -494,6 +494,25 @@ Summary: OV-I31 Status: done Blocked By: Desc: The HTML copies of the docs show 
 - *Evidence:* `src/dq_design/output/copies.py` (an id in a tag is already linked, `OV-D22`, so no code changed);
   `tests/test_checks.py` (`test_ov_d43_*`) passes
 
+### OV-I32 Compact `ready --ai` text output
+
+Summary: OV-I32 Status: done Blocked By: Desc: The text output of ready --ai has one AI Guidance instruction, a flat list of items, and no subsystems, follow-up hint or wave.
+
+- *Covers:* `OV-D44`
+- *Deliverables:*
+  - Code: `src/dq_design/output/ready.py`
+  - Unit tests: `tests/test_checks.py` (`ov_d44_*`), and the tests that assert on the old `--ai` text
+  - Manual: `docs/conventions.md`, `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/conventions.md`
+- *Done when:*
+  - `ready --ai` prints the header, the target line without `next:`, one `AI Guidance:` line whose instruction follows the
+    order of `OV-D44` (including waiting before ready work), then one `- ` line per item, with no headings, subsystems,
+    follow-up hint or wave
+  - the output without `--ai` and `ready --ai --json` are unchanged
+  - the manual pages describe the new output, `CHANGELOG.md` notes it, and unit tests pass
+- *Depends on items:* `OV-I26`
+- *Evidence:* `src/dq_design/output/ready.py` (`build_ai_instruction`, `render_text`); `tests/test_checks.py`
+  (`test_ov_d44_*`) passes; `CHANGELOG.md` (Unreleased)
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -537,3 +556,4 @@ Summary: OV-I31 Status: done Blocked By: Desc: The HTML copies of the docs show 
 | `OV-D41` | `OV-I29` | `ov_d41_*` |
 | `OV-D42` | `OV-I30` | `ov_d42_*` |
 | `OV-D43` | `OV-I31` | `ov_d43_*` |
+| `OV-D44` | `OV-I32` | `ov_d44_*` |

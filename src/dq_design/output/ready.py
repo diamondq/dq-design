@@ -13,6 +13,7 @@
 # limitations under the License.
 """Output renderers for the ready-work query (OV-D29, OV-D30, TC-D9)."""
 import json
+import re
 from collections import OrderedDict
 
 from .. import package_version
@@ -69,9 +70,13 @@ def _header_line(result, version):
     return "dq-design %s · %s: %d — %s" % (version, label, n, facets)
 
 
-def _format_open_change(rec):
-    """One-line format for an open change in the combined view: id, scope, title (OV-D30)."""
+def _format_open_change(rec, ai=False):
+    """One-line format for an open change in the combined view: id, scope, title (OV-D30).
+
+    In the flat `--ai` list (OV-D44) there is no heading, so the tag names the bucket and the scope follows the title."""
     scope = rec.get("scope") or "project"
+    if ai:
+        return "%s  [open change]  %s  (%s)" % (rec["id"], rec["title"], scope)
     return "%s  [%s]  %s" % (rec["id"], scope, rec["title"])
 
 
@@ -196,15 +201,60 @@ def build_ai_guidance(result):
         ("next_steps", next_steps),
     ])
 
+def _all_records(result):
+    """Every item record of a query result, whether it is sectioned or a flat list."""
+    if "sections" in result:
+        return [r for key in ("ready", "blocked", "waiting", "open_changes") for r in result["sections"].get(key) or []]
+    return list(result.get("items") or [])
+
+
+def build_ai_instruction(result):
+    """The one instruction of the `AI Guidance:` line in `ready --ai` text, naming at most one id (OV-D44)."""
+    counts = result["counts"]
+    records = _all_records(result)
+
+    def first_id(stage):
+        return next((r["id"] for r in records if r.get("stage") == stage), None)
+
+    if counts.get("waiting", 0) > 0:
+        by_action = counts.get("waiting_by_action") or {}
+        phrases = [p for a, p in _WAITING_ACTIONS if by_action.get(a)]
+        if any(r.get("kind") == "goal" for r in result.get("sections", {}).get("waiting", [])):
+            phrases = ["close finished changes and goals" if p == "close finished changes" else p for p in phrases]
+        return "Ask the user to %s" % (
+            ", ".join(phrases) if phrases
+            else "approve proposed decisions, answer open questions, or close finished changes")
+    if counts.get("open_changes", 0) > 0:
+        return "Present the open changes, and accept one"
+    ident = first_id("in progress")
+    if counts.get("in_progress", 0) > 0 or ident:
+        return "Finish %s" % ident if ident else "Finish the in-progress item"
+    ident = first_id("ready to start")
+    if counts.get("ready_to_start", 0) > 0 or ident:
+        return "Start %s" % ident if ident else "Start the highest-ranked ready-to-start item"
+    ident = first_id("ready to refine")
+    if counts.get("ready_to_refine", 0) > 0 or ident:
+        return "Refine %s" % ident if ident else "Refine the highest-ranked ready-to-refine item"
+    blockers = OrderedDict()
+    for r in records:
+        if r.get("stage") == "blocked":
+            for b in r.get("blockers") or []:
+                blockers[b["id"]] = blockers.get(b["id"], 0) + 1
+    if counts.get("blocked", 0) > 0 or blockers:
+        if blockers:
+            return "Nothing is ready. Resolve the blocker of %s" % max(blockers, key=blockers.get)
+        return "Nothing is ready. Resolve the blockers of the blocked items"
+    target = result.get("target")
+    if target is None:
+        return "Nothing is left. Ask the user what to do next"
+    if target.get("nothing_left"):
+        return "Check 'Done when:' and mark %s done" % target["id"]
+    return "This target is done. Ask the user what to do next"
+
+
 def _ai_lines(result):
-    """Format AI guidance lines for text output (OV-D30)."""
-    g = build_ai_guidance(result)
-    lines = [
-        "AI guidance [%s]: %s" % (g["state"], g["summary"]),
-    ]
-    for step in g["next_steps"]:
-        lines.append("  next: %s" % step)
-    return lines
+    """The single `AI Guidance:` line of `ready --ai` text output (OV-D44)."""
+    return ["AI Guidance: %s" % build_ai_instruction(result)]
 
 
 _NEXT_PICK = ("ready to start", "in progress", "ready to refine")
@@ -264,9 +314,17 @@ def _next(state, ident, text):
     return OrderedDict([("state", state), ("id", ident), ("text", "Next: " + text)])
 
 
-def _format_one_line(rec):
+_WAVE_REASON = re.compile(r"^wave \d+(?:, |$)")
+
+
+def _format_one_line(rec, ai=False):
+    """One item line; with `ai` (compact `--ai` text, OV-D44) the wave is left out and a waiting item says so."""
     badge = rec.get("action") if rec.get("stage") == "waiting" else (rec.get("stage") or rec.get("status") or "")
+    if ai and rec.get("stage") == "waiting":
+        badge = "waiting: %s" % badge
     reason = rec.get("reason") or ""
+    if ai:
+        reason = _WAVE_REASON.sub("", reason)
     extra = []
     if rec.get("other_worktrees"):
         branches = ", ".join(w["branch"] for w in rec["other_worktrees"])
@@ -313,7 +371,7 @@ def _format_explain(rec):
     return "\n".join(lines)
 
 
-def _preamble_lines(result, version):
+def _preamble_lines(result, version, ai=False):
     lines = [_header_line(result, version)]
     if "worktrees" in result:
         ck = result["checkout"]
@@ -321,7 +379,8 @@ def _preamble_lines(result, version):
     if "target" in result:
         t = result["target"]
         if t["kind"] in ("change", "goal"):
-            nxt = ", next: %s" % t["next_ready"] if t.get("next_ready") else ""
+            # OV-D44: the `--ai` instruction names the next item, so the target line does not.
+            nxt = ", next: %s" % t["next_ready"] if t.get("next_ready") and not ai else ""
             what = "%s %s" % (t["word"], t["status"]) if t["kind"] == "goal" else t["status"]
             lines.append("target %s (%s): %d/%d done%s" % (t["id"], what, t["done"], t["total"], nxt))
             if t.get("holding"):
@@ -485,9 +544,11 @@ def _goal_lines(result, budgeted):
 def render_text(result, explain=False, ai=False, version=None, all_items=False):
     """Render human-readable text output: combined, one-line, --explain, --order, or --tracks (OV-D29, OV-D30)."""
     version = version or package_version()
-    lines = _preamble_lines(result, version)
+    lines = _preamble_lines(result, version, ai=ai)
     if ai:
         lines.extend(_ai_lines(result))
+    # OV-D44: `--ai` text is a flat list with no headings or blank lines (`--explain` keeps its multi-line records).
+    compact = ai and not explain
     mode = result["mode"]
     if mode == "combined" and "sections" in result:
         section_defs = (
@@ -506,21 +567,24 @@ def render_text(result, explain=False, ai=False, version=None, all_items=False):
                 continue
             if budgeted:
                 items = items[:SECTION_BUDGETS[key]]
-            lines.append("")
-            if len(items) < total:
-                note = ""
-                if key == "waiting" and _waiting_breakdown(result["counts"]):
-                    note = ": " + _waiting_breakdown(result["counts"])
-                lines.append("%s (%d of %d%s):" % (heading, len(items), total, note))
-            else:
-                lines.append("%s (%d):" % (heading, len(items)))
+            indent = "- " if compact else "  "
+            if not compact:
+                lines.append("")
+                if len(items) < total:
+                    note = ""
+                    if key == "waiting" and _waiting_breakdown(result["counts"]):
+                        note = ": " + _waiting_breakdown(result["counts"])
+                    lines.append("%s (%d of %d%s):" % (heading, len(items), total, note))
+                else:
+                    lines.append("%s (%d):" % (heading, len(items)))
             for r in items:
                 if key == "open_changes" and not explain:
-                    lines.append("  " + _format_open_change(r))
+                    lines.append(indent + _format_open_change(r, ai=compact))
                 else:
-                    lines.append("  " + (_format_explain(r).replace("\n", "\n  ") if explain else _format_one_line(r)))
+                    lines.append(indent + (
+                        _format_explain(r).replace("\n", "\n  ") if explain else _format_one_line(r, ai=compact)))
             if len(items) < total:
-                lines.append("  ... %d more (%s)" % (total - len(items), SECTION_MORE_COMMAND[key]))
+                lines.append("%s... %d more (%s)" % (indent, total - len(items), SECTION_MORE_COMMAND[key]))
     elif mode == "order" and "waves" in result:
         for w, items in result["waves"].items():
             label = "Wave %d (ready):" % w if w == 0 else "Wave %d:" % w
@@ -539,10 +603,13 @@ def render_text(result, explain=False, ai=False, version=None, all_items=False):
                 lines.append("  " + (_format_explain(r).replace("\n", "\n  ") if explain else _format_one_line(r)))
     else:
         for r in result["items"]:
-            lines.append(_format_explain(r) if explain else _format_one_line(r))
+            lines.append("- " + _format_one_line(r, ai=True) if compact
+                         else (_format_explain(r) if explain else _format_one_line(r)))
     if mode == "combined" and result.get("goals"):
-        lines.extend(_goal_lines(result, budgeted=not all_items and result.get("limit") is None))
-    if mode == "combined" and result.get("subsystem_state"):
+        goal_lines = _goal_lines(result, budgeted=not all_items and result.get("limit") is None)
+        lines.extend(goal_lines[1:] if compact else goal_lines)
+    # OV-D44: `--ai` text leaves out the per-subsystem state (`ready --json` and the plain text keep it).
+    if mode == "combined" and result.get("subsystem_state") and not ai:
         lines.extend(_subsystem_state_lines(result["subsystem_state"], budgeted=not all_items and result.get("limit") is None))
     if "since" in result:
         lines.extend(_since_lines(result["since"]))

@@ -45,7 +45,7 @@ When the user asks you to implement, accept or work on a change (such as `P-C28`
    `Summary: <id> Status: <todo|blocked|in progress|done|dropped> Blocked By: <ids, comma-separated> Desc: <short outcome>`
    `Blocked By` is empty for `todo`, `done`, and `dropped`, and non-empty for `blocked`. `Depends on items` is the permanent record of what an item is built on and is not edited when those items finish.
 4. **Find work with `dq-design ready` (do not rely on memory):**
-   - What is next: `dq-design ready --ai` (ready, blocked and waiting items and open changes, with AI guidance)
+   - What is next: `dq-design ready --ai` (one `AI Guidance:` instruction, then the ready, blocked and waiting items and open changes)
    - Progress toward a change or item: `dq-design ready --ai --target P-C19`
    - `dq-design ready --help` lists the other views, for the rare case.
 5. **Write code, tests, and docs together.** Cite the decision ID in code comments and name tests after the decision (default: `<prefix>_d<n>_*`, optionally with `test_`). Update any referenced manual page's `<!-- covers: ... -->` comment if `[checks] manual` is enabled.

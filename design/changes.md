@@ -20,7 +20,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (60)
+### done (61)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -84,6 +84,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C64](changes/2026/P-C64-implement-runs-the-suite-once.md) | The implement guide makes the test suite run twice per item | TC | 2026-12-15 |  | `TC-D67`, `TC-I55` |
 | [P-C65](changes/2026/P-C65-drop-the-reading-list.md) | Drop the Reading list from implementation.md | project | 2026-12-15 |  | `MI-D30`, `CX-D25`, `MI-I14`, `CX-I19` |
 | [P-C66](changes/2026/P-C66-modified-by-tag-on-approved-decisions.md) | A decision can modify an approved decision and the approved one says so | project | 2026-12-15 |  | `MI-D31`, `CX-D26`, `OV-D43`, `MI-I15`, `CX-I20`, `OV-I31` |
+| [P-C67](changes/2026/P-C67-compact-ai-ready-output.md) | Compact `ready --ai` output with one instruction | OV | 2026-12-15 |  | `OV-D44`, `OV-I32` |
 
 ### rejected (2)
 

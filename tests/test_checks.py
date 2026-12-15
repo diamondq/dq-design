@@ -6063,8 +6063,8 @@ class ReadyQueryTests(unittest.TestCase):
 
         # --ai text output includes guidance header and next steps.
         txt_ai = ready_out.render_text(res, ai=True)
-        self.assertIn("AI guidance [work-available]:", txt_ai)
-        self.assertIn("  next: ", txt_ai)
+        self.assertIn("AI Guidance: ", txt_ai)
+        self.assertNotIn("  next: ", txt_ai)
 
         # --ai --json attaches structured guidance under top-level "ai" key while keeping format=1.
         js_ai = json.loads(ready_out.render_json(res, ai=True))
@@ -6092,6 +6092,89 @@ class ReadyQueryTests(unittest.TestCase):
         g_open = ready_out.build_ai_guidance(empty_res)
         self.assertEqual(g_open["state"], "open-changes")
         self.assertIn("open change", g_open["summary"])
+
+    def test_ov_d44_ai_instruction_is_one_line_in_a_fixed_order(self):
+        from dq_design.output import ready as ready_out
+
+        def result(counts, records=(), waiting=(), target=None):
+            c = {"ready": 0, "ready_to_start": 0, "ready_to_refine": 0, "in_progress": 0, "blocked": 0,
+                 "waiting": 0, "open_changes": 0}
+            c.update(counts)
+            res = {"mode": "combined", "counts": c,
+                   "sections": {"ready": list(records), "blocked": [], "waiting": list(waiting), "open_changes": []}}
+            if target:
+                res["target"] = target
+            return res
+
+        start = {"id": "PA-I2", "stage": "ready to start"}
+        prog = {"id": "PA-I1", "stage": "in progress"}
+        refine = {"id": "PA-I4", "stage": "ready to refine"}
+        text = ready_out.build_ai_instruction
+        # Waiting on a person comes first, even with ready work, and names no id.
+        got = text(result({"waiting": 2, "waiting_by_action": {"approve": 1, "answer": 1}, "ready_to_start": 1,
+                           "open_changes": 1}, [start]))
+        self.assertEqual(got, "Ask the user to approve proposed decisions, answer open questions")
+        # Then open changes, then in progress, then ready to start, then ready to refine.
+        self.assertEqual(text(result({"open_changes": 1, "ready_to_start": 1}, [start])),
+                         "Present the open changes, and accept one")
+        self.assertEqual(text(result({"in_progress": 1, "ready_to_start": 1}, [start, prog])), "Finish PA-I1")
+        self.assertEqual(text(result({"ready_to_start": 1}, [start])), "Start PA-I2")
+        self.assertEqual(text(result({"ready_to_refine": 1}, [refine])), "Refine PA-I4")
+        # Only blocked items: the blocker that most of them name.
+        res = result({"blocked": 2})
+        res["sections"]["blocked"] = [
+            {"id": "PA-I5", "stage": "blocked", "blockers": [{"id": "PA-Q1"}, {"id": "PA-I2"}]},
+            {"id": "PA-I6", "stage": "blocked", "blockers": [{"id": "PA-I2"}]}]
+        self.assertEqual(text(res), "Nothing is ready. Resolve the blocker of PA-I2")
+        # Nothing left.
+        self.assertEqual(text(result({})), "Nothing is left. Ask the user what to do next")
+        self.assertEqual(text(result({}, target={"id": "P-C1", "nothing_left": False})),
+                         "This target is done. Ask the user what to do next")
+        self.assertEqual(text(result({}, target={"id": "P-C1", "nothing_left": True})),
+                         "Check 'Done when:' and mark P-C1 done")
+
+    def test_ov_d44_ai_text_is_a_flat_list_without_subsystems_hint_or_wave(self):
+        from dq_design import config
+        from dq_design.grammar import Grammar
+        from dq_design.model import build as build_model
+        from dq_design.model import ready as ready_model
+        from dq_design.output import ready as ready_out
+
+        _, repo = self._make_repo("dq-ov-d44-")
+        write(
+            os.path.join(repo, "design", "changes", "2026", "P-C9-candidate-idea.md"),
+            "# P-C9 Candidate idea\n\n"
+            "Summary: P-C9 Status: open Scope: project Desc: Try a new query mode.\n\n"
+            "- *Created:* 2026-12-08\n"
+            "- *Spawned:*\n"
+            "- *Outcome:*\n",
+        )
+        grammar = Grammar(config.load(repo, None), repo)
+        res = ready_model.query(build_model.build(grammar), grammar, mode="combined")
+        plain = ready_out.render_text(res)
+        ai = ready_out.render_text(res, ai=True)
+        # The plain text is as before: headings, wave and subsystems.
+        self.assertIn("Ready (", plain)
+        self.assertIn("wave ", plain)
+        self.assertIn("Subsystems (", plain)
+        self.assertNotIn("AI Guidance", plain)
+        # The `--ai` text has one guidance line and a flat list.
+        lines = ai.splitlines()
+        self.assertEqual(len([ln for ln in lines if ln.startswith("AI Guidance:")]), 1)
+        self.assertNotIn("AI guidance [", ai)
+        self.assertNotIn("Subsystems", ai)
+        self.assertNotIn("Answer from this output", ai)
+        self.assertNotIn("--explain", ai)
+        self.assertNotIn("wave ", ai)
+        self.assertFalse([ln for ln in lines if not ln])
+        for heading in ("Ready (", "Blocked (", "Waiting on a person (", "Open changes ("):
+            self.assertNotIn(heading, ai)
+        items = [ln for ln in lines if ln.startswith("- ")]
+        self.assertTrue(items)
+        self.assertTrue(any("[ready to start]" in ln and "unblocks " in ln for ln in items))
+        self.assertTrue(any(ln.startswith("- P-C9  [open change]  Candidate idea") for ln in items))
+        # The JSON keeps its `ai` key.
+        self.assertIn("ai", json.loads(ready_out.render_json(res, ai=True)))
 
     def test_ov_d31_ai_guidance_names_top_item_and_waiting_breakdown(self):
         from dq_design.output import ready as ready_out
@@ -6265,8 +6348,8 @@ class ReadyQueryTests(unittest.TestCase):
         # `--ai` adds AI guidance in text and under top-level "ai" in JSON.
         rai = sh(repo, PY, "-m", "dq_design", "ready", "--ai", "--root", repo, env=PKG_ENV)
         self.assertEqual(rai.returncode, 0, rai.stderr)
-        self.assertIn("AI guidance [work-available]:", rai.stdout)
-        self.assertIn("  next: ", rai.stdout)
+        self.assertIn("AI Guidance: ", rai.stdout)
+        self.assertNotIn("  next: ", rai.stdout)
 
         rjs = sh(repo, PY, "-m", "dq_design", "ready", "--ai", "--json", "--root", repo, env=PKG_ENV)
         self.assertEqual(rjs.returncode, 0, rjs.stderr)
