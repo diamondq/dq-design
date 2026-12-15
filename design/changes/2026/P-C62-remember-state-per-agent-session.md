@@ -1,10 +1,10 @@
 # P-C62 Remember state for the current agent session across dq-design calls
 
-Summary: P-C62 Status: accepted Scope: TC Desc: a new `dq-design state <key> [<value>] [--delete]` command stores and reads small pieces of state for the calling agent's session, with a subagent layer that overrides the parent's without changing it, for every supported agent.
+Summary: P-C62 Status: done Scope: TC Desc: a new `dq-design state <key> [<value>] [--delete]` command stores and reads small pieces of state for the calling agent's session, with a subagent layer that overrides the parent's without changing it, for every supported agent.
 
 - *Created:* 2026-12-15
 - *Spawned:* TC-D64, TC-D65, TC-D66, TC-I52, TC-I53, TC-I54
-- *Outcome:*
+- *Outcome:* `dq-design state <key> [<value>] [--delete] [--scope] [--parent-session]` stores per-session state in a git-ignored folder under the design folder, with subagent layers for Claude Code, OpenCode and Antigravity, pruned after 7 days on any call. `skill --implement` sets `implement=loaded` and carries the per-agent subagent instruction (TC-D64 to TC-D66, TC-I52 to TC-I54).
 
 Each `dq-design` call is a separate process, so it forgets everything the previous call in the same agent session did. For example, `dq-design skill --implement` prints the full implement guide each time, because nothing records that this session has already loaded it, and no later call can tell that the implement workflow is in progress.
 
