@@ -2,11 +2,11 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-15)
+*Status:* in progress  (as of 2026-12-15)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D2` to `TC-D11`, `TC-D13` to `TC-D23`, `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D51`, `MC-D8`, `MC-D9`, `MC-D10`, `TC-D52` to `TC-D63`, `TR-D20`.
+The decisions an implementer must read, in order, and nothing else: `TC-D2` to `TC-D11`, `TC-D13` to `TC-D23`, `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D51`, `MC-D8`, `MC-D9`, `MC-D10`, `TC-D52` to `TC-D66`, `TR-D20`.
 
 ## Seams
 
@@ -774,6 +774,62 @@ Summary: TC-I51 Status: done Blocked By: Desc: Reword the implement guides so ga
 - *Depends on items:* `TC-I49`
 - *Evidence:* `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/checks/cross.py`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d63_a_known_gap_can_be_tracked_by_a_change`, `test_tc_d63_implement_guides_say_how_to_record_changes`)
 
+### TC-I52 Session identifiers and the layer store
+
+Summary: TC-I52 Status: todo Blocked By: Desc: Add the session identifier to the agent table, the folder of per-session state files with layers and tombstones, and the 7-day pruning that runs at the start of every call.
+
+- *Covers:* `TC-D65`, `TC-D66`
+- *Deliverables:*
+  - Code: `src/dq_design/agents.py`, `src/dq_design/state.py`, `src/dq_design/cli.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d65_*`, `tc_d66_*`)
+  - Docs: `CHANGELOG.md`
+  - Manual: `none: internal store, used through the state command`
+- *Done when:*
+  - Claude Code, OpenCode and Antigravity name their session variable, and `calling_agent` behaves as before
+  - the store reads layers innermost first, writes only the innermost layer, writes a tombstone for a delete, and finds the layers for each agent as `TC-D66` (2) says, including the Antigravity root conversation id
+  - files are written under `<docs>/state/` with a `.gitignore` holding `*`, named from the safe characters of the agent and session id
+  - every `dq-design` call removes state files last written more than 7 days ago and a removal failure does not fail the call
+  - `CHANGELOG.md` notes the change and unit tests pass
+- *Depends on items:* `TC-I17`
+- *Evidence:*
+
+### TC-I53 The `state` command
+
+Summary: TC-I53 Status: blocked Blocked By: TC-I52 Desc: Add `dq-design state <key> [<value>] [--delete] [--scope] [--parent-session]` with its exit codes, key and value rules and the no-session error.
+
+- *Covers:* `TC-D64`, `TC-D66`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d64_*`)
+  - Docs: `README.md`, `CHANGELOG.md`, `src/dq_design/skill/references/conventions.md`
+  - Manual: `none: README.md and CLI help`
+- *Done when:*
+  - get, set, delete and delete-if-equal behave and exit as `TC-D64` (1) to (3) say
+  - a key outside `[a-z0-9._-]+` and a value with a line break are refused, and a call with no session prints an error and exits 2
+  - `--scope`, `DQ_DESIGN_SCOPE` and `--parent-session` select layers as `TC-D66` (2) says, and a subagent's set and delete do not change what its parent reads
+  - `state` is listed in the top-level help with one line (`TC-D62`)
+  - `CHANGELOG.md` notes the change and unit tests pass
+- *Depends on items:* `TC-I52`
+- *Evidence:*
+
+### TC-I54 Implement guide sets state and names the subagent instruction
+
+Summary: TC-I54 Status: blocked Blocked By: TC-I53 Desc: Make `skill --implement` set `implement=loaded` and emit the per-agent subagent instruction for `state`, and nothing for the other agents.
+
+- *Covers:* `TC-D64`, `TC-D66`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/__init__.py`, `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d66_*`)
+  - Docs: `CHANGELOG.md`, `src/dq_design/skill/references/conventions.md`
+  - Manual: `none: emitted dynamically in skill --implement output`
+- *Done when:*
+  - `skill --implement` (with and without `--worktrees`) sets `implement=loaded` in the calling session, and does nothing when the caller has no session
+  - the Claude Code output carries the `--scope` sentence of `TC-D66` (3), the OpenCode output carries it with `--parent-session`, and the Antigravity, unknown-agent and non-agent output carries neither
+  - the guide text does not mention `DQ_DESIGN_SCOPE`, and the output of the other agents is not longer than before
+  - `CHANGELOG.md` notes the change and unit tests pass
+- *Depends on items:* `TC-I53`, `TC-I51`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -841,3 +897,6 @@ Summary: TC-I51 Status: done Blocked By: Desc: Reword the implement guides so ga
 | `TC-D61` | `TC-I49` | `tc_d61_*` |
 | `TC-D62` | `TC-I50` | `tc_d62_*` |
 | `TC-D63` | `TC-I51` | `tc_d63_*` |
+| `TC-D64` | `TC-I53`, `TC-I54` | `tc_d64_*` |
+| `TC-D65` | `TC-I52` | `tc_d65_*` |
+| `TC-D66` | `TC-I52`, `TC-I53`, `TC-I54` | `tc_d66_*` |

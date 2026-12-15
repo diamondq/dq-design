@@ -522,6 +522,45 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   guide text, not a setting), and asks before a third change from one item is recorded. (8) The `Known gaps` check
   accepts a change id as a `[tracked:]` target, and counts a change as finished when it is `done`, `rejected` or
   `folded into`.
+- **TC-D64** *(approved 2026-12-15; extends TC-D59, which supersedes TC-D1; see TC-D21; settles P-C62)* The `state`
+  command remembers small pieces of state for one agent session: `dq-design state <key> [<value>] [--delete]
+  [--scope <name>] [--parent-session <id>]`. (1) With a value it sets the key, prints nothing and exits 0. (2) Without a
+  value it gets the key: it prints the value and exits 0, or prints nothing and exits 1 when the key is missing or
+  deleted. (3) With `--delete` it deletes the key and exits 0; when a value is also given it deletes only when the key
+  currently equals the value, and otherwise does nothing and exits 1. (4) A key matches `[a-z0-9._-]+` and a value is
+  one line. (5) Every call needs a session identifier (`TC-D65`): when none is found, `state` prints an error and exits
+  2, and never falls back to the working directory. (6) `dq-design skill --implement` (with or without `--worktrees`)
+  sets `implement=loaded` in the calling session; nothing reads it yet. (7) `state` is a command of its own and is listed
+  in the help like the others (`TC-D62`).
+- **TC-D65** *(approved 2026-12-15; extends TC-D21; settles P-C62)* Where state lives and who owns it. (1) The session
+  identifier is one more field of each agent in the table of `TC-D21`: `CLAUDE_CODE_SESSION_ID` for Claude Code,
+  `OPENCODE_SESSION_ID` for OpenCode and `ANTIGRAVITY_CONVERSATION_ID` for Antigravity (measured in P-C62); an agent
+  without the field has no session, and a new agent is added when its variable has been measured. (2) State is stored in
+  a folder named `state` inside the design docs folder (the folder `dq-design.toml` names), one JSON file per agent and
+  session id, and the folder holds its own `.gitignore` containing `*` so that git ignores it without a change to the
+  project's `.gitignore`. A file name uses only the characters of the session id that are safe in a file name. (3)
+  Every `dq-design` call, not only `state`, first removes the state files last written more than 7 days ago (the number
+  is in the code, not a setting), and a failure to remove one never fails the call. (4) A new session id (a `/clear` in
+  Claude Code, for example) starts with no state.
+- **TC-D66** *(approved 2026-12-15; extends TC-D64 and TC-D65; settles P-C62)* A subagent has its own layer of state on
+  top of its parent's. (1) A call reads layers from the innermost out: the first layer that has the key decides, and a
+  tombstone (a deleted key) ends the search with the key missing. A set writes only the innermost layer. A delete
+  writes a tombstone in the innermost layer, so the parent's value does not show through again for that subagent, and
+  the parent's own layer is not changed. The parent's later changes are visible to the subagent unless the subagent has
+  set or deleted that key. (2) Layers are found as follows. Antigravity: when `ANTIGRAVITY_ROOT_CONVERSATION_ID` differs
+  from `ANTIGRAVITY_CONVERSATION_ID` the call is in a subagent, the layer is its conversation id and the parent layer
+  is the root conversation id; nothing is passed. Claude Code (a subagent's environment is the same as its parent's,
+  measured in P-C62): `--scope <name>` (or the variable `DQ_DESIGN_SCOPE`) names a subagent layer inside the session's
+  own file, on top of the session layer. OpenCode (a subagent has its own session id and nothing names its parent):
+  `--scope <name>` is the same, and `--parent-session <id>`, which the parent takes from its own
+  `OPENCODE_SESSION_ID`, names the parent's session whose layer sits below. (3) `skill --implement` (with or without
+  `--worktrees`) tells the implementer how to start a subagent, and only for the calling agent, to keep the guide short
+  (`TC-D61` does the same for `notify`): Claude Code: "When you delegate work to a subagent, tell it to add `--scope
+  <name>` (a short name, different for each subagent) to every `dq-design state` call. Its sets then stay in its own
+  layer and its gets still see yours."; OpenCode: the same, plus "and to add `--parent-session <your
+  OPENCODE_SESSION_ID>`"; Antigravity, an unknown agent and a caller that is not an agent: nothing. The guide does not
+  mention `DQ_DESIGN_SCOPE`. A subagent that does not follow the instruction writes into its parent's layer; that
+  limit is accepted.
 
 ## Research
 

@@ -6,14 +6,19 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (4)
+### open (3)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C42](changes/2026/P-C42-link-another-projects-ids.md) | Link another project's ids through its checkout | OV | 2026-12-13 |  |  |
-| [P-C62](changes/2026/P-C62-remember-state-per-agent-session.md) | Remember state for the current agent session across dq-design calls | TC | 2026-12-15 |  |  |
+
+### accepted (1)
+
+| Change | Title | Scope | Created | Source | Spawned |
+|---|---|---|---|---|---|
+| [P-C62](changes/2026/P-C62-remember-state-per-agent-session.md) | Remember state for the current agent session across dq-design calls | TC | 2026-12-15 |  | `TC-D64`, `TC-D65`, `TC-D66`, `TC-I52`, `TC-I53`, `TC-I54` |
 
 ### deferred (1)
 
