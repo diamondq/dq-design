@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* done  (as of 2026-12-15)
+*Status:* in progress  (as of 2026-12-15)
 
 ## Seams
 
@@ -239,6 +239,21 @@ Summary: MI-I14 Status: done Blocked By: Desc: The tool does not read a Reading 
   `docs/model-files.md`, `examples/minimal/design/platform/example/implementation.md`, `CHANGELOG.md`;
   `tests/test_checks.py` (`test_mi_d30_*`) passes
 
+### MI-I15 Read modifies and modified by in a decision's tag
+
+Summary: MI-I15 Status: todo Blocked By: Desc: The parser reads `modifies` and `modified by` ids from a decision's tag without changing its status, and the docs and guide tell the AI to use them.
+
+- *Covers:* `MI-D31`
+- *Deliverables:*
+  - Code: `src/dq_design/model/docs.py`, `src/dq_design/grammar.py`
+  - Unit tests: `tests/test_checks.py` (`mi_d31_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - the ids after `modifies` and `modified by` in an approved or proposed tag are in the model, and the decision's status
+    word and role are as without them
+  - `docs/conventions.md` and the guide (`dq-design skill`) say when to use the tags, and unit tests pass
+- *Depends on items:* `MI-I14`
+
 
 ## Coverage
 
@@ -273,3 +288,4 @@ Summary: MI-I14 Status: done Blocked By: Desc: The tool does not read a Reading 
 | `MI-D28` | `MI-I13` | `mi_d28_*` |
 | `MI-D29` | `MI-I13` | `mi_d29_*` |
 | `MI-D30` | `MI-I14` | `mi_d30_*` |
+| `MI-D31` | `MI-I15` | `mi_d31_*` |

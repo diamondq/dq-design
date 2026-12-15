@@ -146,6 +146,18 @@ what each one means are in `docs/conventions.md`.
   names are not moved. The tool never deletes it itself, so a project that consumes a release with this check cleans
   itself up on its first `build --strict`. The kind stays; it is not a transition aid to be dropped later. It replaces
   `reading-missing` in the list of checks that `CX-D19` (1) says skip a dropped item.
+- **CX-D26** *(approved 2026-12-15; settles P-C66 questions 1 to 3; modifies CX-D3)* The approval guard accepts a
+  tag-only edit of an approved decision that adds `modifies` or `modified by` ids (`MI-D31`), only when, in the working
+  tree, each id named is a decision that exists, is not dropped and names the edited one back (`modifies` and
+  `modified by` pair up). The text and the approval date stay as at `HEAD`; `build` and `check` print
+  `notice[newly-modified]` for it. Any other edit of the tag stays `approved-text-changed`. (2) A new kind,
+  `modifies-mismatch`, always on, reports a `modifies` or `modified by` that names no existing decision or has no
+  matching tag on the other side. Citing a modified decision is no finding. (3) A new kind, `modification-untagged`, in
+  a check group of its own that is off by default, reports a decision whose text says it replaces, extends, amends or
+  changes part of an approved decision, without naming that decision in `modifies`. Its message tells the AI to add
+  `modifies` to this decision and `modified by` to the base, which (1) allows. The tool never edits a decision
+  itself and does not retrofit the decisions already worded that way (`CX-D24`, `MI-D27`, `MI-D28`, `MI-D29`); with the
+  group on, it reports them and the AI fixes them.
 
 
 ## Questions

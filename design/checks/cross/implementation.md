@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-15)
+*Status:* in progress  (as of 2026-12-15)
 
 ## Seams
 
@@ -310,6 +310,27 @@ Summary: CX-I19 Status: done Blocked By: Desc: The three Reading list checks are
 - *Evidence:* `src/dq_design/checks/cross.py` (`reading-list-unsupported`), `src/dq_design/config.py` (`OTHER_KINDS`),
   `src/dq_design/model/impl.py`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d25_*`) passes
 
+### CX-I20 Guard and check the modifies tags
+
+Summary: CX-I20 Status: blocked Blocked By: MI-I15 Desc: The approval guard allows a backed tag-only edit adding modifies or modified by, and the checks report a mismatch and, when switched on, an untagged modification.
+
+- *Covers:* `CX-D26`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/approval.py`, `src/dq_design/checks/cross.py`, `src/dq_design/config.py`
+  - Unit tests: `tests/test_checks.py` (`cx_d26_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - a tag-only edit adding `modifies` or `modified by` passes with `notice[newly-modified]` when the other side names it
+    back, and stays `approved-text-changed` otherwise, with a changed text or approval date, or with a dropped or
+    unknown target
+  - `modifies-mismatch` reports an unknown id and a pair that does not agree, and no finding for a decision that cites a
+    modified one
+  - `modification-untagged` is in a group that is off by default, reports a decision worded as replacing, extends,
+    amends or changing part of an approved decision with no `modifies` for it, tells the AI what to add, and has a quiet
+    case
+  - `CHANGELOG.md` names the new kinds, the group and the notice (`TR-D5`), and unit tests pass
+- *Depends on items:* `MI-I15`, `CX-I19`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -339,3 +360,4 @@ Summary: CX-I19 Status: done Blocked By: Desc: The three Reading list checks are
 | `CX-D23` | `CX-I16` | `cx_d23_*` |
 | `CX-D24` | `CX-I17` | `cx_d24_*` |
 | `CX-D25` | `CX-I19` | `cx_d25_*` |
+| `CX-D26` | `CX-I20` | `cx_d26_*` |

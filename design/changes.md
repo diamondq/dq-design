@@ -15,6 +15,12 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C42](changes/2026/P-C42-link-another-projects-ids.md) | Link another project's ids through its checkout | OV | 2026-12-13 |  |  |
 | [P-C64](changes/2026/P-C64-implement-runs-the-suite-once.md) | The implement guide makes the test suite run twice per item | TC | 2026-12-15 |  |  |
 
+### accepted (1)
+
+| Change | Title | Scope | Created | Source | Spawned |
+|---|---|---|---|---|---|
+| [P-C66](changes/2026/P-C66-modified-by-tag-on-approved-decisions.md) | A decision can modify an approved decision and the approved one says so | project | 2026-12-15 |  | `MI-D31`, `CX-D26`, `OV-D43`, `MI-I15`, `CX-I20`, `OV-I31` |
+
 ### deferred (1)
 
 | Change | Title | Scope | Created | Source | Spawned |

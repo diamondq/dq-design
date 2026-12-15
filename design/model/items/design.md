@@ -173,6 +173,14 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   names in `Covers:`. A list of the decisions to read had to name every decision the items cover, so it only repeated
   the Coverage table. It replaces `Reading list` in the section names that `MI-D5` fixes. The ids a list named are not
   moved anywhere.
+- **MI-D31** *(approved 2026-12-15; settles P-C66 question 4)* A decision's status tag may carry `modifies XX-Dn`
+  (`*(approved 2026-12-15; modifies MI-D5)*`), and a decision that another one modifies carries `modified by XX-Dn`
+  (`*(approved 2026-12-06; modified by MI-D30)*`), each with several ids separated by commas. A decision that says in its
+  text that it replaces, extends or changes part of an approved decision names that decision in `modifies`; the tag
+  `modified by` on the base is how a reader of the base finds it. Both stay on a decision whose status word is unchanged,
+  so its role in Coverage, rollups and the ready query is unchanged (`MC-D3`); `superseded by` still replaces a
+  decision as a whole. The words `modifies` and `modified by` are fixed, like `revised` and `settles`, and are not
+  configurable.
 
 
 ## Questions

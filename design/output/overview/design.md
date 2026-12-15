@@ -236,6 +236,8 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   `CHANGELOG.md` there is no link. The deferred pages (`OV-D15`) and `STATUS.md` do not link to it.
 - **OV-D42** *(approved 2026-12-13; settles P-C43 question 4)* The goals index (`OV-D39`) shows no done/total count
   for a `done` goal: the cell is empty, so work written since it was closed never reads as unfinished work of it.
+- **OV-D43** *(approved 2026-12-15; P-C66)* The copies of the docs in the HTML overview (`OV-D11`) show a
+  decision's `modifies` and `modified by` ids (`MI-D31`) as links to the decisions named, beside the decision.
 
 
 ## Questions
