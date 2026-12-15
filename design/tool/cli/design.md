@@ -509,6 +509,19 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   command, exactly as `TC-D59` says, so scripts, hooks and the skill stubs keep working, but they are hidden from the
   top-level help. (4) `--stale-days` and the `ready` options are shown in the help of the commands that take them
   (`ready`, `build`, `check`, `baseline`).
+- **TC-D63** *(approved 2026-12-15; extends TC-D21 and TC-D39; settles P-C63)* The implement guide (`skill --implement`
+  and `--implement --worktrees`) steers an implementer away from deferring work to changes. (1) A doubt whether
+  something is a gap or an observation is treated as a gap. (2) A decision the item `Covers:` that the implementer
+  cannot meet is a gap, or part of the item, and never a change. (3) Before recording a change, the implementer looks
+  for an open one with the same cause or symptom and adds to it; the subagent's or child's task says so, since it
+  starts without the conversation. (4) A change is recorded only for something outside the item that needs a decision
+  or work of its own, not for each flaky test, each cleanup or each place the same thing recurs. (5) For each change it
+  recorded, the implementer returns a one-line reason it is not part of the item, which the parent checks before the
+  commit. (6) The implementer also adds the change to the item's `Known gaps` as `[tracked: <change id>]`, so it shows
+  with the item. (7) The parent tells the user as soon as the run has recorded 3 changes (the number is written in the
+  guide text, not a setting), and asks before a third change from one item is recorded. (8) The `Known gaps` check
+  accepts a change id as a `[tracked:]` target, and counts a change as finished when it is `done`, `rejected` or
+  `folded into`.
 
 ## Research
 

@@ -386,18 +386,18 @@ def run(model, grammar, config_path=None):
                             adv("gap-untracked", "%s (%s): [accepted:] needs a reason: %s" % (it["id"], where, head))
                         targets = None
                         break
-                    ids = grammar.expand(val)
+                    ids = list(OrderedDict.fromkeys(grammar.expand(val) + grammar.change_re.findall(val)))  # TC-D63 (8)
                     if not ids:
                         adv("gap-untracked", "%s (%s): [tracked:] names no id: %s" % (it["id"], where, head))
                     targets.extend(ids)
                 if not targets:
                     continue
-                for t in targets:
-                    if t not in items and t not in tags:
+                for t in targets:  # TC-D63 (8): a change is a target too
+                    if t not in items and t not in tags and t not in changes:
                         adv("gap-target-unknown", "%s (%s): the gap is tracked by %s, which does not exist" % (it["id"], where, t))
-                known = [t for t in targets if t in items or t in tags]
+                known = [t for t in targets if t in items or t in tags or t in changes]
                 if known and all(
-                        state(t) in ("done", "dropped", "settled by", "folded into", "superseded by")
+                        state(t) in ("done", "dropped", "rejected", "settled by", "folded into", "superseded by")
                         for t in known):
                     adv("gap-target-finished", "%s (%s): every target of this gap (%s) is already finished; close the gap or "
                         "track what is left: %s" % (it["id"], where, ", ".join(known), head))

@@ -302,7 +302,7 @@ one line per item:
 What an item leaves unfinished on purpose (a stand-in, a hook nothing calls yet). Not a place for departures from the
 design. One bullet per gap, each ending in what follows it up, so a gap on a `done` item is not lost:
 
-- `[tracked: example-PC-I9]`: the item, question or proposed decision that closes it (more than one is fine);
+- `[tracked: example-PC-I9]`: the item, question, proposed decision or change that closes it (more than one is fine);
 - `[accepted: <reason>]`: nobody will close it, and why.
 
 Findings: `gap-untracked` (neither marker, an empty reason, or no id), `gap-target-unknown`, `gap-target-finished` (every

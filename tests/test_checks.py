@@ -608,6 +608,20 @@ class Checks(unittest.TestCase):
         rc, kinds, messages, problems, err = run(self.base, "--strict")
         self.assertEqual((rc, messages, problems), (0, [], []), err)
 
+    def test_tc_d63_a_known_gap_can_be_tracked_by_a_change(self):
+        # P-C3 is open in the fixture: a gap tracked by it is fine.
+        root = self.copy([gap("an unfinished stand-in [tracked: P-C3]")])
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertEqual((set(kinds), rc), (set(), 0), (messages, err))
+        # A change that does not exist is still unknown.
+        root = self.copy([gap("an unfinished stand-in [tracked: P-C99]")])
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertIn("gap-target-unknown", kinds, messages)
+        # A finished change (P-C2 is done) leaves nothing to track the gap.
+        root = self.copy([gap("an unfinished stand-in [tracked: P-C2]")])
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertIn("gap-target-finished", kinds, messages)
+
     def test_project_name_defaults_to_the_root_folder_and_can_be_set(self):
         status = os.path.join(self.base, "design", "STATUS.md")
         with open(status, encoding="utf-8") as fh:
@@ -4579,6 +4593,16 @@ class SkillTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertNotIn("{{", r.stdout)
         return r.stdout
+
+    def test_tc_d63_implement_guides_say_how_to_record_changes(self):
+        plain = self._skill_in(False, "--implement", "--root", self.ROOT)
+        self.assertEqual(plain.returncode, 0, plain.stderr)
+        for worktrees, text in ((False, plain.stdout), (True, self._worktree_run(False))):
+            flat = " ".join(text.split())
+            for phrase in ("it is a gap", "never a change", "search the open changes for one with the same cause",
+                           "`[tracked: <change id>]`", "one line giving the reason", "has recorded 3 changes",
+                           "look for an open change with the same cause or symptom"):
+                self.assertIn(phrase, flat, (worktrees, phrase))
 
     def test_tc_d39_skill_implement_worktrees_serves_the_variant(self):
         for orca in (False, True):

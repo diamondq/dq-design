@@ -74,9 +74,11 @@ The child starts without this conversation, so its task has to say:
   status updates;
 - to run the project's tests and `dq-design build --strict` before returning;
 - to **commit the finished item on its own branch**, and never to merge;
-- the rules under "A gap in the design" and "Part of the item, or not";
+- the rules under "A gap in the design" and "Part of the item, or not", including to look for an open change with the
+  same cause or symptom before recording one, and to add each change it records to the item's `Known gaps`;
 - how to reach you with a question (see "Worktrees");
-- to return its branch, its commits, what it did, the test results, any pending ids, and any changes it recorded.
+- to return its branch, its commits, what it did, the test results, any pending ids, and any changes it recorded, each
+  with a one-line reason it is not part of the item.
 
 {{shared: A gap in the design}}
 

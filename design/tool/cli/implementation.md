@@ -6,7 +6,7 @@
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TC-D2` to `TC-D11`, `TC-D13` to `TC-D23`, `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D51`, `MC-D8`, `MC-D9`, `MC-D10`, `TC-D52` to `TC-D62`, `TR-D20`.
+The decisions an implementer must read, in order, and nothing else: `TC-D2` to `TC-D11`, `TC-D13` to `TC-D23`, `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D51`, `MC-D8`, `MC-D9`, `MC-D10`, `TC-D52` to `TC-D63`, `TR-D20`.
 
 ## Seams
 
@@ -756,6 +756,24 @@ Summary: TC-I50 Status: done Blocked By: Desc: Show the command first in `--help
 - *Depends on items:* `TC-I48`
 - *Evidence:* `src/dq_design/cli.py`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d62_top_level_help_shows_command_first_and_only_shared_options`)
 
+### TC-I51 Implement guide: do not defer to changes
+
+Summary: TC-I51 Status: done Blocked By: Desc: Reword the implement guides so gaps and covered decisions are not deferred to changes, changes are deduplicated, reported with a reason and tracked in `Known gaps`, and the parent tells the user at 3 changes; let the `Known gaps` check accept change ids.
+
+- *Covers:* `TC-D63`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/checks/cross.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d63_*`)
+  - Docs: `CHANGELOG.md`, `src/dq_design/skill/references/conventions.md`
+  - Manual: `none: skill text and a check`
+- *Done when:*
+  - both implement guides carry the wording of `TC-D63` (1) to (7), and both subagent and child task lists name the duplicate search, the one-line reason and the `Known gaps` entry
+  - a `Known gaps` bullet tracked by an existing change id raises no `gap-target-unknown`, and one tracked by a finished change raises `gap-target-finished`
+  - `conventions.md` says a change id is a valid `[tracked:]` target
+  - `CHANGELOG.md` notes the change (and that `gap-target-unknown` and `gap-target-finished` now cover changes) and unit tests pass
+- *Depends on items:* `TC-I49`
+- *Evidence:* `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/checks/cross.py`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d63_a_known_gap_can_be_tracked_by_a_change`, `test_tc_d63_implement_guides_say_how_to_record_changes`)
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -822,3 +840,4 @@ Summary: TC-I50 Status: done Blocked By: Desc: Show the command first in `--help
 | `TC-D60` | `TC-I20`, `TC-I37`, `TC-I48` | `tc_d60_*` |
 | `TC-D61` | `TC-I49` | `tc_d61_*` |
 | `TC-D62` | `TC-I50` | `tc_d62_*` |
+| `TC-D63` | `TC-I51` | `tc_d63_*` |

@@ -1,10 +1,10 @@
 # P-C63 The implement guide lets an implementer defer too much to changes
 
-Summary: P-C63 Status: open Scope: TC Desc: `dq-design skill --implement` steers an implementer to settle gaps and finish what the item covers, and records a change only for what is truly outside the item.
+Summary: P-C63 Status: done Scope: TC Desc: `dq-design skill --implement` steers an implementer to settle gaps and finish what the item covers, and records a change only for what is truly outside the item.
 
 - *Created:* 2026-12-15
-- *Spawned:*
-- *Outcome:*
+- *Spawned:* `TC-D63`, `TC-I51`
+- *Outcome:* Both implement guides steer an implementer to treat doubts and unmet covered decisions as gaps, deduplicate changes, report a reason for each and track it in `Known gaps`; the parent tells the user at 3 changes (`TC-D63`, `TC-I51`).
 
 Seen in the `healthly` repository (`C:\DQGitHub\healthly`), where one run of `skill --implement` for a hardened
 self-upgrade (about 20 items over several days) left 25 changes in that repository. The agent that did the run, asked why, read
@@ -39,8 +39,8 @@ What to change in the wording (the guide, and `implement-worktrees.md` where it 
 
 ## Questions to settle when accepted
 
-1. How many changes in one run, or from one item, is "a few": a fixed number in the guide, or a project setting?
-2. Should the guide say what the implementer returns for a change it recorded (a one-line reason it is not part of the item), so
+1. *(settled by TC-D63)* How many changes in one run, or from one item, is "a few": a fixed number in the guide, or a project setting?
+2. *(settled by TC-D63)* Should the guide say what the implementer returns for a change it recorded (a one-line reason it is not part of the item), so
    that the parent can check it before the commit?
-3. Does a change recorded during an item belong in the item's own record (for example its `Known gaps`), so that it shows with
+3. *(settled by TC-D63)* Does a change recorded during an item belong in the item's own record (for example its `Known gaps`), so that it shows with
    the item and not only in the list at the end of the run?

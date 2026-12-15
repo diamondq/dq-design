@@ -13,6 +13,14 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The implement guide no longer lets an implementer defer work to changes** (`P-C63`, `TC-D63`, `TC-I51`). Both
+  `skill --implement` guides now treat a doubt whether something is a gap as a gap, never record a change for a covered
+  decision the item cannot meet, tell the implementer to look for an open change with the same cause before recording
+  one, to add each change to the item's `Known gaps`, and to return a one-line reason for each. The parent tells the user
+  once the run has recorded 3 changes and asks before a third from one item. A `Known gaps` bullet may now be
+  `[tracked: <change id>]`: `gap-target-unknown` and `gap-target-finished` (now also for a `rejected` target) cover
+  changes, so a bullet that named a change id before, and was reported unknown, is no longer reported.
+
 - **`--help` shows the command first** (`P-C61`, `TC-D62`, `TC-I50`). The usage line is now
   `dq-design [shared options] <command> [options]`, and the top-level help lists only `-h`, `-V`, `--root`, `--config`
   and `--show-config`. The `ready` options and `--stale-days` are still accepted before the command, but are hidden

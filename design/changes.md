@@ -6,7 +6,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (5)
+### open (4)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -14,7 +14,6 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C42](changes/2026/P-C42-link-another-projects-ids.md) | Link another project's ids through its checkout | OV | 2026-12-13 |  |  |
 | [P-C62](changes/2026/P-C62-remember-state-per-agent-session.md) | Remember state for the current agent session across dq-design calls | TC | 2026-12-15 |  |  |
-| [P-C63](changes/2026/P-C63-implement-guide-steers-gaps-away-from-changes.md) | The implement guide lets an implementer defer too much to changes | TC | 2026-12-15 |  |  |
 
 ### deferred (1)
 
@@ -22,7 +21,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (55)
+### done (56)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -81,6 +80,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C59](changes/2026/P-C59-implement-notify-sandbox-hint.md) | Note command sandbox for `notify` in `skill --implement` under Antigravity | TC | 2026-12-14 |  | `TC-D61`, `TC-I49` |
 | [P-C60](changes/2026/P-C60-lf-test-skips-local-toml.md) | `test_every_text_file_has_lf_endings` should skip git-ignored `dq-design.local.toml` | TR | 2026-12-14 |  | `TR-D21`, `TR-I11` |
 | [P-C61](changes/2026/P-C61-help-shows-command-first.md) | Refactor `--help` to show the command first, then its own options | TC | 2026-12-15 |  | `TC-D62`, `TC-I50` |
+| [P-C63](changes/2026/P-C63-implement-guide-steers-gaps-away-from-changes.md) | The implement guide lets an implementer defer too much to changes | TC | 2026-12-15 |  | `TC-D63`, `TC-I51` |
 
 ### rejected (2)
 

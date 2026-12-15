@@ -62,13 +62,17 @@ The subagent starts without this conversation, so its task has to say:
 - to read `dq-design skill` first, then implement the item with its code, tests, docs and status updates;
 - to run the project's tests and `dq-design build --strict` before returning;
 - **never to commit or stage**;
-- the rules under "A gap in the design" and "Part of the item, or not";
-- to return what it did, the test results, any pending ids, and any changes it recorded.
+- the rules under "A gap in the design" and "Part of the item, or not", including to look for an open change with the
+  same cause or symptom before recording one, and to add each change it records to the item's `Known gaps`;
+- to return what it did, the test results, any pending ids, and any changes it recorded, each with a one-line reason it
+  is not part of the item.
 
 ## A gap in the design
 
 A gap is something the approved decisions do not settle that changes behaviour, an interface or a file format. Choices
-inside the code are the implementer's own.
+inside the code are the implementer's own. When in doubt whether something is a gap or only an observation, it is a gap.
+A decision the item `Covers:` that the implementer cannot meet is a gap too (or part of the item, if it can be met with
+more work), never a change.
 
 For a gap, the implementer records **one** of a `*(proposed)*` decision (when it can say what the answer should be) or
 an open question (when it cannot), puts its id in the item's `Blocked By`, marks the item `blocked`, stops, and returns
@@ -82,9 +86,20 @@ the next commit. Once they are answered, record the answers, unblock the item an
 Anything needed for the item to do what its `Covers:` decisions say, including tests for its edge cases, is part of the
 item. Do it; do not record it for later.
 
-Anything else noticed, such as a cleanup, an improvement or a bug in other code, is recorded as an `open` change: one
-file in `<docs>/<changes>/<year>/` saying what was seen, where, and during which item. Do not fix it; carry on. The
-file is committed with the item and is not added to the target's `Spawned:`.
+Anything else noticed that is outside the item and needs a decision or work of its own, such as a cleanup, an
+improvement or a bug in other code, is recorded as an `open` change: one file in `<docs>/<changes>/<year>/` saying what
+was seen, where, and during which item. Do not fix it; carry on. The file is committed with the item and is not added
+to the target's `Spawned:`. Record a change only for that, not for each flaky test, each cleanup or each place the same
+thing recurs.
+
+- **Look first.** Before recording a change, search the open changes for one with the same cause or symptom, and add to
+  it instead of recording another.
+- **Track it with the item.** Add the change to the item's `Known gaps` as `[tracked: <change id>]`, so it shows with
+  the item and not only in the list at the end of the run.
+- **Say why.** For each change recorded, the implementer returns one line giving the reason it is not part of the item.
+  The parent checks these before committing, and moves any that are a gap or part of the item back into the item.
+- **Count them.** As soon as the run has recorded 3 changes, the parent tells the user, and does not wait for the end of
+  the run. Before a third change from one item is recorded, the parent asks the user.
 
 ## Research topics
 
