@@ -7089,6 +7089,13 @@ class StateCommandTests(unittest.TestCase):
         self.implement(session=None)  # no session: nothing is written and the guide still prints
         self.assertEqual(set(os.listdir(os.path.join(self.root, "design", "state"))), before)
 
+    def test_tc_d67_implement_guide_runs_the_suite_once_per_item(self):
+        plain = " ".join(self.implement().split())
+        for phrase in ("full test suite once, at the end of its work", "the command it ran and the outcome",
+                       "Do not rerun the test suite", "only when its report names no test result"):
+            self.assertIn(phrase, plain)
+        self.assertNotIn("Do not rerun the test suite", " ".join(self.implement("--worktrees").split()))
+
     def test_tc_d66_implement_guide_names_the_subagent_instruction_for_the_calling_agent_only(self):
         scope = "tell it to add `--scope <name>`"
         ag = {"ANTIGRAVITY_AGENT": "1", "ANTIGRAVITY_CONVERSATION_ID": "A"}

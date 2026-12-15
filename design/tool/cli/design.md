@@ -561,6 +561,12 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   OPENCODE_SESSION_ID>`"; Antigravity, an unknown agent and a caller that is not an agent: nothing. The guide does not
   mention `DQ_DESIGN_SCOPE`. A subagent that does not follow the instruction writes into its parent's layer; that
   limit is accepted.
+- **TC-D67** *(approved 2026-12-15; extends TC-D37; settles P-C64)* In `skill --implement` (not the worktree variant, whose
+  parent runs the tests on the merged tree), the test suite runs once per item. (1) The subagent runs the full test
+  suite once, at the end of its work, and reports the command and its outcome. (2) The parent does not rerun the suite:
+  it trusts the reported result and runs only `dq-design build --strict`. (3) When the subagent's report names no test
+  result, the parent runs the suite itself. This replaces the rerun of the checks that `TC-D37` (4) describes, for the
+  suite only.
 
 ## Research
 

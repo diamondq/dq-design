@@ -13,6 +13,11 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The implement guide runs the test suite once per item** (`P-C64`, `TC-D67`, `TC-I55`). `skill --implement` has the
+  subagent run the full suite once at the end and report the command and outcome; the parent runs only
+  `build --strict` and reruns the suite only when the report names no result. The worktree variant is unchanged. No
+  finding kind or subject changes.
+
 - **The Reading list is gone from `implementation.md`** (`P-C65`, `MI-D30`, `CX-D25`, `MI-I14`, `CX-I19`). The section
   only repeated the Coverage table, because `reading-missing` made every covered decision appear in it. The finding
   kinds `reading-missing`, `reading-unknown` and `reading-superseded` are removed, and the tool no longer reads the

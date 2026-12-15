@@ -48,6 +48,8 @@ Repeat until `dq-design ready --ai --target <id>` shows nothing left to implemen
 1. **Take the next item** from that command.
 2. **Give it to a subagent** (see "What to tell the subagent"), and wait for it to return.
 3. **Check:** run `dq-design build --strict` yourself and look over the changed files. This is not a full code review.
+   Do not rerun the test suite: trust the result the subagent reported. Run the suite yourself only when its report
+   names no test result.
 4. **Commit** the item, or stage it if the user said not to commit. If a commit fails, for example because the user is
    not there to give a signing passphrase, stop the run and leave the work staged.
 
@@ -60,11 +62,11 @@ The subagent starts without this conversation, so its task has to say:
 
 - the item id and the target id;
 - to read `dq-design skill` first, then implement the item with its code, tests, docs and status updates;
-- to run the project's tests and `dq-design build --strict` before returning;
+- to run the project's full test suite once, at the end of its work, and `dq-design build --strict` before returning;
 - **never to commit or stage**;
 - the rules under "A gap in the design" and "Part of the item, or not", including to look for an open change with the
   same cause or symptom before recording one, and to add each change it records to the item's `Known gaps`;
-- to return what it did, the test results, any pending ids, and any changes it recorded, each with a one-line reason it
+- to return what it did, the test result (the command it ran and the outcome), any pending ids, and any changes it recorded, each with a one-line reason it
   is not part of the item.
 
 {{subagent-state}}

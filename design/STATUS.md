@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | 1 | 58 | 1 | 2 | 19 | · | 3 | 42 | · | · | 197 | · | · | 15 | 143 | · | 1 | 2 | · | 98% |
+| **P: All of dq-design** |  | 3 | 1 | 59 | 1 | 2 | 19 | · | 3 | 42 | · | · | 198 | · | · | 15 | 144 | · | 1 | 2 | · | 98% |
 | &nbsp;&nbsp;Project-scoped |  | 1 | 1 | 22 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 3 | · | · | 2 | · | 2 | 23 | · | · | 40 | · | · | 1 | 19 | · | 1 | · | · | 95% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 30 | · | · | 1 | 14 | · | 1 | · | · | 93% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | 1 | · | 6 | · | 2 | 2 | · | · | 4 | · | · | 38 | · | · | 5 | 30 | · | · | 1 | · | 97% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | 1 | · | 6 | · | 2 | 2 | · | · | 4 | · | · | 38 | · | · | 5 | 30 | · | · | 1 | · | 97% |
-| **T: Tool** |  | 1 | · | 24 | · | · | 9 | · | · | 2 | · | · | 80 | · | · | 7 | 65 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 1 | · | 23 | · | · | 4 | · | · | 2 | · | · | 61 | · | · | 5 | 54 | · | · | · | · | 100% |
+| **T: Tool** |  | · | · | 25 | · | · | 9 | · | · | 2 | · | · | 81 | · | · | 7 | 66 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 24 | · | · | 4 | · | · | 2 | · | · | 62 | · | · | 5 | 55 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | 1 | · | · | 5 | · | · | · | · | · | 19 | · | · | 2 | 11 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -28,7 +28,6 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C42 Link another project's ids through its checkout](changes/2026/P-C42-link-another-projects-ids.md) | open | OV |  | Turn a cited `&lt;project&gt;-&lt;id&gt;` into a hyperlink to its definition in the local checkout that the project's `[projects]` path names. |
-| [P-C64 The implement guide makes the test suite run twice per item](changes/2026/P-C64-implement-runs-the-suite-once.md) | open | TC |  | `dq-design skill --implement` has the subagent run the full test suite once at the end and report the result, and the parent trust that result, rerunning the suite only when the report names none, and otherwise run only `build --strict`. |
 | [P-C66 A decision can modify an approved decision and the approved one says so](changes/2026/P-C66-modified-by-tag-on-approved-decisions.md) | accepted | project | `MI-D31`, `CX-D26`, `OV-D43`, `MI-I15`, `CX-I20`, `OV-I31` | a decision that changes part of an approved decision says `modifies XX-Dn` in its tag, and the tool lets the approved decision gain `modified by XX-Dn` in its tag, so a reader of either finds the other. |
 
 ## Blocked items
@@ -68,7 +67,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 1 | `MC` | nothing | 5 / 5 |
 | 2 | `MI` | `MC` | 14 / 15 |
 | 3 | `CR` | `MI` | 3 / 3 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 114 / 116 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 115 / 117 |
 | 5 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem

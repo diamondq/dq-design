@@ -826,6 +826,23 @@ Summary: TC-I54 Status: done Blocked By: Desc: Make `skill --implement` set `imp
 - *Depends on items:* `TC-I53`, `TC-I51`
 - *Evidence:* `src/dq_design/skill/__init__.py` (`subagent_state_instruction`, `render_implement`), `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/cli.py` (`_remember_implement_loaded`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`StateCommandTests`: `test_tc_d64_skill_implement_sets_implement_loaded_in_the_calling_session`, `test_tc_d66_implement_guide_names_the_subagent_instruction_for_the_calling_agent_only`)
 
+### TC-I55 Implement guide runs the suite once per item
+
+Summary: TC-I55 Status: done Blocked By: Desc: Reword `skill --implement` so the subagent runs the full suite once at the end and reports it, and the parent runs only `build --strict` unless the report names no result.
+
+- *Covers:* `TC-D67`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/implement.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d67_*`)
+  - Docs: `CHANGELOG.md`
+  - Manual: `none: skill text`
+- *Done when:*
+  - the "Check" step and "What to tell the subagent" say what `TC-D67` (1) to (3) say
+  - `implement-worktrees.md` is unchanged
+  - `CHANGELOG.md` notes the change and unit tests pass
+- *Depends on items:* `TC-I54`
+- *Evidence:* `src/dq_design/skill/implement.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d67_implement_guide_runs_the_suite_once_per_item`)
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -896,3 +913,4 @@ Summary: TC-I54 Status: done Blocked By: Desc: Make `skill --implement` set `imp
 | `TC-D64` | `TC-I53`, `TC-I54` | `tc_d64_*` |
 | `TC-D65` | `TC-I52` | `tc_d65_*` |
 | `TC-D66` | `TC-I52`, `TC-I53`, `TC-I54` | `tc_d66_*` |
+| `TC-D67` | `TC-I55` | `tc_d67_*` |
