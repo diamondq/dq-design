@@ -13,7 +13,7 @@
 # limitations under the License.
 """Build an overview page of the design: layers, subsystems and how far each has got.
 
-Command-line entry point for dq-design (build, check, baseline update, init, skill, ready, worktree-setup, notify).
+Command-line entry point for dq-design (build, check, baseline update, init, skill, ready, worktree-setup, notify, state).
 """
 import argparse
 import collections
@@ -21,6 +21,7 @@ import datetime
 import json
 import math
 import os
+import re
 import sys
 from collections import OrderedDict
 
@@ -109,6 +110,7 @@ COMMANDS = {
     "worktree-setup": "in a new git worktree, copy the local settings and the listed ignored files from the main "
                       "checkout",
     "notify": "send a message to the [notify] URLs, now or after a delay that can be cancelled",
+    "state": "get, set or delete a small piece of state kept for this agent session",
 }
 
 # Which options each command takes (the options themselves are in add_option; ready options are in add_ready_options).
@@ -122,7 +124,10 @@ COMMAND_OPTIONS = {
     "ready": ("root", "config", "stale-days"),
     "worktree-setup": ("root", "config"),
     "notify": ("root", "config", "name"),
+    "state": ("root", "config"),
 }
+
+STATE_KEY = re.compile(r"[a-z0-9._-]+")  # TC-D64 (4)
 
 
 # TC-D62: the options the top-level help shows (the argparse dests of -h, -V and the shared options).
@@ -398,6 +403,49 @@ def run_notify(args):
     return 1 if problems else 0
 
 
+def run_state(args):
+    """Get, set or delete one key of the calling session's state (TC-D64, TC-D66).
+
+    Exit 0 when a value was printed, set or deleted, 1 when a get found no value or a delete-if-equal did not match, 2 on
+    a wrong command line, a bad settings file or no session identifier."""
+    if not STATE_KEY.fullmatch(args.key):
+        print("error: a key may only hold lower-case letters, digits, '.', '_' and '-' (got %r)" % args.key,
+              file=sys.stderr)
+        return 2
+    if args.value is not None and ("\n" in args.value or "\r" in args.value):
+        print("error: a value is one line", file=sys.stderr)
+        return 2
+    root = os.path.abspath(args.root if args.root else git.default_root())
+    try:
+        cfg = config.load(root, args.config)
+    except config.ConfigError as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 2
+    layers = state_mod.find_layers(os.path.join(root, *cfg.docs.split("/")), scope=args.scope,
+                                   parent_session=args.parent_session)
+    if layers is None:  # TC-D64 (5): never fall back to the working directory
+        print("error: no session identifier found: state needs an agent session (Claude Code, OpenCode or Antigravity) "
+              "that sets one", file=sys.stderr)
+        return 2
+    try:
+        if args.delete:
+            if args.value is not None and state_mod.get(layers, args.key) != args.value:
+                return 1
+            state_mod.delete(layers, args.key)
+            return 0
+        if args.value is not None:
+            state_mod.set_value(layers, args.key, args.value)
+            return 0
+    except OSError as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 1
+    found = state_mod.get(layers, args.key)
+    if found is None:
+        return 1
+    print(found)
+    return 0
+
+
 def run_ready(args, model, grammar):
     """Run the read-only ready-work query and print formatted output to stdout (TC-D10, TC-D16, TC-D2)."""
     modes = [
@@ -586,6 +634,8 @@ def build_parser():
                            help="mute end-of-turn agent hook notifications in this worktree for its lifetime")
         if command == "notify":
             add_notify_options(p)
+        if command == "state":
+            add_state_options(p)
         if command == "skill":
             p.add_argument("action", nargs="?", choices=["get", "install-stub"], default="get",
                            help="get (default): print the guide; install-stub: write the SKILL.md stub")
@@ -640,6 +690,19 @@ def add_notify_options(p):
     p.add_argument("--cancel", metavar="KEY", help="cancel the delayed sends of this project that wait under KEY")
     p.add_argument("--skip-end", action="store_true",
                    help="suppress the next end-of-turn agent hook notification for this project")
+
+
+def add_state_options(p):
+    """The key, value and layer options of `state` (TC-D64, TC-D66)."""
+    p.add_argument("key", metavar="KEY", help="the key: lower-case letters, digits, '.', '_' and '-'")
+    p.add_argument("value", nargs="?", metavar="VALUE",
+                   help="one line: set the key to it (with --delete: delete only when the key equals it); "
+                        "without it the key is printed (exit 1 when missing or deleted)")
+    p.add_argument("--delete", action="store_true", help="delete the key")
+    p.add_argument("--scope", metavar="NAME",
+                   help="a subagent layer of this session: sets and deletes stay in it, gets also see the session's layer")
+    p.add_argument("--parent-session", metavar="ID",
+                   help="OpenCode subagent: the parent's session id, whose layer sits below this session's")
 
 
 def add_init_options(p):
@@ -720,7 +783,9 @@ def main(argv=None):
         return run_worktree_setup(args)
     if args.command == "notify":
         return run_notify(args)
-    root = os.path.abspath(args.root if args.root else git.default_root())
+    if args.command == "state":
+        return run_state(args)
+    root =os.path.abspath(args.root if args.root else git.default_root())
     try:
         cfg = config.load(root, args.config)
     except config.ConfigError as e:

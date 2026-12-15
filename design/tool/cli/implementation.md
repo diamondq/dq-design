@@ -795,7 +795,7 @@ Summary: TC-I52 Status: done Blocked By: Desc: Add the session identifier to the
 
 ### TC-I53 The `state` command
 
-Summary: TC-I53 Status: todo Blocked By: Desc: Add `dq-design state <key> [<value>] [--delete] [--scope] [--parent-session]` with its exit codes, key and value rules and the no-session error.
+Summary: TC-I53 Status: done Blocked By: Desc: Add `dq-design state <key> [<value>] [--delete] [--scope] [--parent-session]` with its exit codes, key and value rules and the no-session error.
 
 - *Covers:* `TC-D64`, `TC-D66`
 - *Deliverables:*
@@ -810,11 +810,11 @@ Summary: TC-I53 Status: todo Blocked By: Desc: Add `dq-design state <key> [<valu
   - `state` is listed in the top-level help with one line (`TC-D62`)
   - `CHANGELOG.md` notes the change and unit tests pass
 - *Depends on items:* `TC-I52`
-- *Evidence:*
+- *Evidence:* `src/dq_design/cli.py` (`run_state`, `add_state_options`), `README.md`, `src/dq_design/skill/references/conventions.md` ("Session state"), `CHANGELOG.md`; `tests/test_checks.py` (`StateCommandTests`: `test_tc_d64_*`, `test_tc_d66_*`)
 
 ### TC-I54 Implement guide sets state and names the subagent instruction
 
-Summary: TC-I54 Status: blocked Blocked By: TC-I53 Desc: Make `skill --implement` set `implement=loaded` and emit the per-agent subagent instruction for `state`, and nothing for the other agents.
+Summary: TC-I54 Status: todo Blocked By: Desc: Make `skill --implement` set `implement=loaded` and emit the per-agent subagent instruction for `state`, and nothing for the other agents.
 
 - *Covers:* `TC-D64`, `TC-D66`
 - *Deliverables:*

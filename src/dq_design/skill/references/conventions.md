@@ -682,6 +682,24 @@ The implement workflow (`dq-design skill --implement`, with or without `--worktr
 Every question the agent asks you names its id. An agent with no hook starts a delayed send of 60 seconds before it
 asks and cancels it on your answer. When a run finishes or stops, a notification is sent at once, with hooks or without.
 
+## Session state
+
+`dq-design state <key> [<value>] [--delete] [--scope <name>] [--parent-session <id>]` remembers small pieces of state
+for one agent session (`TC-D64`, `TC-D65`, `TC-D66`).
+
+- With a value it sets the key, prints nothing and exits 0. Without one it prints the value and exits 0, or prints
+  nothing and exits 1 when the key is missing or deleted. `--delete` deletes the key and exits 0; with a value too, it
+  deletes only when the key currently equals the value, and otherwise does nothing and exits 1.
+- A key matches `[a-z0-9._-]+` and a value is one line; anything else exits 2, as does a call with no session
+  identifier (`CLAUDE_CODE_SESSION_ID`, `OPENCODE_SESSION_ID` or `ANTIGRAVITY_CONVERSATION_ID`). It never falls back to
+  the working directory.
+- State is stored in `<docs>/state/` (git-ignored by a `.gitignore` inside it), one file per agent and session id; every
+  call removes the files last written more than 7 days ago.
+- A subagent has its own layer on top of its parent's: a get reads its own layer first and then the parent's, a set
+  writes only its own layer, and a delete hides the parent's value from that subagent without changing the parent.
+  Antigravity finds the layers itself. In Claude Code and OpenCode the subagent adds `--scope <name>` to each call;
+  in OpenCode it also adds `--parent-session <the parent's OPENCODE_SESSION_ID>`.
+
 ## The installed skill
 
 `dq-design skill install-stub` and `dq-design init` install one skill, `dq-design`: a short `SKILL.md` that points an AI

@@ -6961,5 +6961,102 @@ class StateStoreTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
 
 
+class StateCommandTests(unittest.TestCase):
+    """TC-D64 and TC-D66: the `state` command."""
+
+    NO_AGENT = {"CLAUDECODE": "", "OPENCODE": "", "ANTIGRAVITY_AGENT": "", "PI_CODING_AGENT": "", "AI_AGENT": "",
+                "CLAUDE_CODE_SESSION_ID": "", "OPENCODE_SESSION_ID": "", "ANTIGRAVITY_CONVERSATION_ID": "",
+                "ANTIGRAVITY_ROOT_CONVERSATION_ID": "", "DQ_DESIGN_SCOPE": ""}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-statecmd-")
+        cls.root = os.path.join(cls.tmp, "repo")
+        build_base(cls.root)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def state(self, *args, session="s1", **env):
+        e = dict(PKG_ENV, **self.NO_AGENT)
+        if session:
+            e.update({"CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": session})
+        e.update(env)
+        return sh(self.root, PY, "-m", "dq_design", "state", "--root", self.root, *args, env=e)
+
+    def test_tc_d64_set_get_delete_and_delete_if_equal(self):
+        r = self.state("a.b-c_1", "hello world")
+        self.assertEqual((r.returncode, r.stdout, r.stderr), (0, "", ""))
+        r = self.state("a.b-c_1")
+        self.assertEqual((r.returncode, r.stdout), (0, "hello world\n"))
+        r = self.state("a.b-c_1", "other", "--delete")  # not equal: nothing happens
+        self.assertEqual((r.returncode, r.stdout), (1, ""))
+        self.assertEqual(self.state("a.b-c_1").stdout, "hello world\n")
+        r = self.state("a.b-c_1", "hello world", "--delete")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        r = self.state("a.b-c_1")
+        self.assertEqual((r.returncode, r.stdout), (1, ""))
+        self.state("k2", "v")
+        self.assertEqual(self.state("k2", "--delete").returncode, 0)
+        self.assertEqual(self.state("k2").returncode, 1)
+        self.assertEqual(self.state("never-set").returncode, 1)
+        self.assertEqual(self.state("a.b-c_1", "v2", "--delete").returncode, 1)  # a deleted key equals nothing
+
+    def test_tc_d64_bad_key_or_value_is_refused_and_no_session_exits_2(self):
+        for key in ("Upper", "a b", "a/b", "a:b"):
+            r = self.state(key, "v")
+            self.assertEqual(r.returncode, 2, key)
+            self.assertIn("key", r.stderr)
+        r = self.state("k", "line one\nline two")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("one line", r.stderr)
+        for argv in (("k",), ("k", "v"), ("k", "--delete")):
+            r = self.state(*argv, session=None)
+            self.assertEqual((r.returncode, r.stdout), (2, ""), argv)
+            self.assertIn("no session identifier", r.stderr)
+        self.assertFalse(os.path.exists(os.path.join(self.root, "state")))  # no fallback to the working directory
+
+    def test_tc_d64_state_is_stored_in_the_ignored_state_folder_and_listed_in_the_help(self):
+        self.state("stored", "1", session="stored-sid")
+        folder = os.path.join(self.root, "design", "state")
+        self.assertIn("claude-stored-sid.json", os.listdir(folder))
+        self.assertIn(".gitignore", os.listdir(folder))
+        self.assertEqual(self.state("stored", session="other-sid").returncode, 1)
+        top = cli(self.root, "--help").stdout
+        self.assertRegex(top, r"\n\s+state\s+get, set or delete")
+        self.assertIn("--scope", cli(self.root, "state", "--help").stdout)
+
+    def test_tc_d66_scope_gives_a_subagent_its_own_layer_in_claude_code(self):
+        self.state("lay", "parent", session="lay-sid")
+        self.assertEqual(self.state("lay", "--scope", "sub", session="lay-sid").stdout, "parent\n")
+        self.state("lay", "child", "--scope", "sub", session="lay-sid")
+        self.assertEqual(self.state("lay", "--scope", "sub", session="lay-sid").stdout, "child\n")
+        self.assertEqual(self.state("lay", session="lay-sid").stdout, "parent\n")
+        self.state("lay", "--delete", "--scope", "sub", session="lay-sid")
+        self.assertEqual(self.state("lay", "--scope", "sub", session="lay-sid").returncode, 1)
+        self.assertEqual(self.state("lay", session="lay-sid").stdout, "parent\n")
+        # DQ_DESIGN_SCOPE names the same layer.
+        self.state("lay", "viaenv", session="lay-sid", DQ_DESIGN_SCOPE="envsub")
+        self.assertEqual(self.state("lay", "--scope", "envsub", session="lay-sid").stdout, "viaenv\n")
+        self.assertEqual(self.state("lay", session="lay-sid").stdout, "parent\n")
+
+    def test_tc_d66_opencode_parent_session_and_antigravity_root_conversation(self):
+        oc = {"CLAUDECODE": "", "OPENCODE": "1"}
+        self.state("oc", "from-parent", session=None, OPENCODE="1", OPENCODE_SESSION_ID="P")
+        r = self.state("oc", session=None, **dict(oc, OPENCODE_SESSION_ID="C"))
+        self.assertEqual(r.returncode, 1)
+        r = self.state("oc", "--parent-session", "P", session=None, **dict(oc, OPENCODE_SESSION_ID="C"))
+        self.assertEqual(r.stdout, "from-parent\n")
+        self.state("oc", "mine", "--parent-session", "P", session=None, **dict(oc, OPENCODE_SESSION_ID="C"))
+        self.assertEqual(self.state("oc", session=None, OPENCODE="1", OPENCODE_SESSION_ID="P").stdout, "from-parent\n")
+        root = {"ANTIGRAVITY_AGENT": "1", "ANTIGRAVITY_CONVERSATION_ID": "R", "ANTIGRAVITY_ROOT_CONVERSATION_ID": "R"}
+        self.state("ag", "root-value", session=None, **root)
+        sub = dict(root, ANTIGRAVITY_CONVERSATION_ID="S")
+        self.assertEqual(self.state("ag", session=None, **sub).stdout, "root-value\n")
+        self.state("ag", "sub-value", session=None, **sub)
+        self.assertEqual(self.state("ag", session=None, **root).stdout, "root-value\n")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
