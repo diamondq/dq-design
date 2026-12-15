@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 7 | · | 53 | 1 | 2 | 19 | · | 3 | 42 | · | · | 186 | · | · | 15 | 135 | · | · | · | · | 100% |
+| **P: All of dq-design** |  | 6 | · | 54 | 1 | 2 | 19 | · | 3 | 42 | · | · | 187 | · | · | 15 | 136 | · | · | · | · | 100% |
 | &nbsp;&nbsp;Project-scoped |  | 1 | · | 21 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 3 | · | · | 2 | · | 2 | 23 | · | · | 38 | · | · | 1 | 18 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 28 | · | · | 1 | 13 | · | · | · | · | 100% |
@@ -17,9 +17,9 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | 1 | · | 6 | · | 2 | 2 | · | · | 4 | · | · | 37 | · | · | 5 | 30 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | 1 | · | 6 | · | 2 | 2 | · | · | 4 | · | · | 37 | · | · | 5 | 30 | · | · | · | · | 100% |
-| **T: Tool** |  | 4 | · | 20 | · | · | 9 | · | · | 2 | · | · | 74 | · | · | 7 | 59 | · | · | · | · | 100% |
+| **T: Tool** |  | 3 | · | 21 | · | · | 9 | · | · | 2 | · | · | 75 | · | · | 7 | 60 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 3 | · | 20 | · | · | 4 | · | · | 2 | · | · | 56 | · | · | 5 | 49 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | 1 | · | · | · | · | 5 | · | · | · | · | · | 18 | · | · | 2 | 10 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | 1 | · | · | 5 | · | · | · | · | · | 19 | · | · | 2 | 11 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
 
@@ -28,7 +28,6 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C42 Link another project's ids through its checkout](changes/2026/P-C42-link-another-projects-ids.md) | open | OV |  | Turn a cited `&lt;project&gt;-&lt;id&gt;` into a hyperlink to its definition in the local checkout that the project's `[projects]` path names. |
-| [P-C60 `test_every_text_file_has_lf_endings` should skip git-ignored `dq-design.local.toml`](changes/2026/P-C60-lf-test-skips-local-toml.md) | open | TR |  | Skip `dq-design.local.toml` (or git-ignored files) in `PackagingTests.test_every_text_file_has_lf_endings` so a user's local CRLF file does not fail the test suite. |
 | [P-C61 Refactor `--help` to show the command first, then its own options](changes/2026/P-C61-help-shows-command-first.md) | open | TC |  | `dq-design --help` presents the command as the first parameter and lists each command's own options under that command, instead of one flat list of options for every command. |
 | [P-C62 Remember state for the current agent session across dq-design calls](changes/2026/P-C62-remember-state-per-agent-session.md) | open | TC |  | dq-design can store and read small pieces of state keyed by the calling agent's session, so a later call in the same session knows what an earlier one did (for example that `skill --implement` was already run), for every supported agent. |
 | [P-C63 The implement guide lets an implementer defer too much to changes](changes/2026/P-C63-implement-guide-steers-gaps-away-from-changes.md) | open | TC |  | `dq-design skill --implement` steers an implementer to settle gaps and finish what the item covers, and records a change only for what is truly outside the item. |
@@ -54,7 +53,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 1 | `MC` | nothing | 5 / 5 |
 | 2 | `MI` | `MC` | 13 / 13 |
 | 3 | `CR` | `MI` | 3 / 3 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 107 / 107 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 108 / 108 |
 | 5 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem

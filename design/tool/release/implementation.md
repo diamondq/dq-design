@@ -2,11 +2,11 @@
 
 *Subsystem `TR` (packaging and release). Design: `design.md`. Implementation item IDs are `TR-I<n>`.*
 
-*Status:* done  (as of 2026-12-10)
+*Status:* done  (as of 2026-12-15)
 
 ## Reading list
 
-The decisions an implementer must read, in order, and nothing else: `TR-D2` to `TR-D6`, `TR-D8` to `TR-D19`.
+The decisions an implementer must read, in order, and nothing else: `TR-D2` to `TR-D6`, `TR-D8` to `TR-D19`, `TR-D21`.
 
 ## Seams
 
@@ -160,6 +160,20 @@ Summary: TR-I10 Status: done Blocked By: Desc: .pre-commit-hooks.yaml, the READM
 - *Depends on items:* none
 - *Evidence:* the hook definition file, its README line and its test removed; `CHANGELOG.md`; `check --strict` passes
 
+### TR-I11 LF test checks only git-tracked files
+
+Summary: TR-I11 Status: done Blocked By: Desc: PackagingTests.test_every_text_file_has_lf_endings reads the file list from git ls-files, so git-ignored local files are not checked.
+
+- *Covers:* `TR-D21`
+- *Deliverables:*
+  - Unit tests: `tests/test_checks.py` (`test_every_text_file_has_lf_endings` takes its files from `git ls-files` instead of walking the tree)
+  - Manual: `none: test change only`
+- *Done when:*
+  - the test passes with a CRLF `dq-design.local.toml` present in the repository folder, and still fails for a tracked text file with CRLF endings; `CHANGELOG.md` needs no entry (no finding kind changes); `python -m dq_design build --strict` passes
+- *Depends on items:* none
+- *Evidence:* `tests/test_checks.py` (`PackagingTests.test_every_text_file_has_lf_endings` reads `git ls-files`); checked by hand: a CRLF
+  git-ignored local settings file passes, a CRLF tracked file fails; `check --strict` passes
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -182,3 +196,4 @@ Summary: TR-I10 Status: done Blocked By: Desc: .pre-commit-hooks.yaml, the READM
 | `TR-D18` | `TR-I9` | none |
 | `TR-D19` | `TR-I10` | none |
 | `TR-D20` | `TC-I42` | `tr_d20_*` |
+| `TR-D21` | `TR-I11` | `test_every_text_file_has_lf_endings` |

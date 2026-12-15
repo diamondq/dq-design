@@ -4102,13 +4102,16 @@ class PackagingTests(unittest.TestCase):
         self.assertTrue(callable(getattr(importlib.import_module(module), func)))
 
     def test_every_text_file_has_lf_endings(self):
-        for dirpath, dirs, files in os.walk(self.ROOT):
-            dirs[:] = [d for d in dirs if d not in (".git", ".venv", "__pycache__", "build", "dist")
-                       and not d.endswith(".egg-info")]
-            for f in files:
-                if f.endswith((".py", ".md", ".toml", ".yaml", ".yml", ".txt")):
-                    with open(os.path.join(dirpath, f), "rb") as fh:
-                        self.assertNotIn(b"\r\n", fh.read(), os.path.join(dirpath, f))
+        """TR-D9, TR-D21: only the files git tracks are checked, so a git-ignored local file (for example
+        dq-design.local.toml) with CRLF endings does not fail the test or print its contents."""
+        listing = subprocess.run(["git", "ls-files", "-z"], cwd=self.ROOT, capture_output=True)
+        if listing.returncode != 0:
+            self.skipTest("not a git checkout")
+        for name in listing.stdout.decode("utf-8").split("\0"):
+            path = os.path.join(self.ROOT, name)
+            if name.endswith((".py", ".md", ".toml", ".yaml", ".yml", ".txt")) and os.path.isfile(path):
+                with open(path, "rb") as fh:
+                    self.assertNotIn(b"\r\n", fh.read(), path)
 
 
 class OverviewTests(unittest.TestCase):

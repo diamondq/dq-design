@@ -73,6 +73,10 @@ The package, its licence, its releases, its CI, and how projects (healthly first
 - **TR-D20** *(approved 2026-12-13)* Extends `TR-D13` (`P-C51`): Apprise is an optional extra, `dq-design[notify]`,
   imported only by `notify`. It was about 26 MB installed with its dependencies (Apprise 2.4.0, on Windows), so it is
   not a runtime dependency.
+- **TR-D21** *(approved 2026-12-15)* Refines `TR-D9` (`P-C60`): the test of the LF rule checks only the files git
+  tracks (`git ls-files`), not every file under the repository folder. A git-ignored file such as the machine-local
+  `dq-design.local.toml` (`MC-D8`) is outside the rule, so a local CRLF copy does not fail the test suite or print the
+  file's contents (which may hold notification URLs) in the assertion diff.
 
 ## Questions
 
