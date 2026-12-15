@@ -4,10 +4,6 @@
 
 *Status:* done  (as of 2026-12-13)
 
-## Reading list
-
-The decisions an implementer must read, in order, and nothing else: `OV-D1` to `OV-D4`, `OV-D7`, `OV-D8`, `OV-D11` to `OV-D15`, `OV-D17` to `OV-D42`, `MI-D7`, `MI-D21` to `MI-D25`, `TR-D13`.
-
 ## Seams
 
 - *Needs:* the model (`MI`), the findings (`CX`) and their split (`CR`).

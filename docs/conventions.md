@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, TC-I43, TC-I44, TC-I45, TC-I47 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -170,10 +170,6 @@ it. There is no "Deviations" section
 
 *Status:* not started | in progress | done  (as of <date>)
 
-## Reading list
-
-The decisions an implementer must read, in order, and nothing else: `example-PC-D1`..`example-PC-D7`, `example-PD-D1`.
-
 ## Seams
 
 - *Needs:* ...
@@ -209,8 +205,8 @@ Summary: example-PC-I1 Status: blocked Blocked By: example-PM-Q3 Desc: One comma
 What the checks read from it:
 
 - **Header `*Status:*`**: `not started`, `in progress` or `done`. It must agree with the items (`header-status`).
-- **Reading list**: every decision the items cover is listed, and every id listed exists and is not superseded
-  (`reading-missing`, `reading-unknown`, `reading-superseded`).
+- **No Reading list**: a `## Reading list` section is no longer supported (`reading-list-unsupported`). Delete it; the
+  ids it names are not moved anywhere. An implementer starts from Seams and the decisions the next item covers.
 - **Coverage**: a row for every live (approved or proposed) decision of the subsystem, `none` or the item that implements
   it, and the test-name prefix (`coverage-missing`, `coverage-unknown`, `coverage-unknown-item`, `coverage-row`,
   `coverage-mismatch`). A row for another subsystem's decision is allowed. With `[checks] no_code_reason = true` a `none`
@@ -222,7 +218,7 @@ What the checks read from it:
   decision that is still proposed (`covers-unknown`, `covers-superseded`, `done-covers-proposed`). A `done` item whose
   decision depends on a still-open question is reported (`done-open-question`). A decision covered in the table must be
   in the item's `Covers` and the reverse (`coverage-mismatch`). A `dropped` item's `Covers` is not checked by any of
-  these, nor by `reading-missing`.
+  these.
 - **Depends on items**: the permanent list of what the item is built on; ids must exist, may not form a circle, and an
   unfinished one must also be in `Blocked By` (`depends-unknown`, `depends-cycle`, `depends-unfinished`). It is not
   edited when those items finish. The build order of the subsystems shown in the overview is derived from it.
@@ -760,7 +756,7 @@ copy = [".env", "certs/*.pem"]
 
 ## Working rules for an implementer (human or agent)
 
-1. Read the subsystem's Reading list and Seams, and nothing else first.
+1. Read the subsystem's Seams, then the decisions the next item covers, and nothing else first.
 2. Take the next item whose Summary says `todo` (or `in progress` with nothing in `Blocked By`), and say which decisions
    it covers before changing code.
 3. Write code, tests and docs together; cite the decision in the test name and in a comment.

@@ -2,12 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-13)
-
-## Reading list
-
-The decisions an implementer must read, in order, and nothing else: `CX-D1` to `CX-D24`, `MC-D3`, `MC-D7`, `MI-D20`, `MI-D6`, `MI-D7`,
-`MI-D9`, `MI-D10`, `MI-D15`, `MI-D16`, `MI-D19`, `MI-D21` to `MI-D25`, `MI-D28`, `MI-D29`, `MC-D8`, `MC-D10`.
+*Status:* done  (as of 2026-12-15)
 
 ## Seams
 
@@ -297,6 +292,24 @@ Summary: CX-I18 Status: done Blocked By: Desc: The checks run when --config name
 - *Depends on items:* `CX-I6`, `MC-I3`, `MC-I4`
 - *Evidence:* `rel_on_drive` in `src/dq_design/grammar.py`, used by `src/dq_design/checks/cross.py` and `src/dq_design/checks/approval.py`; `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d12_mc_d10_a_config_file_on_another_drive_is_checked`) passes, and `check --strict` ran with `--config` on a mapped drive `Q:`
 
+### CX-I19 Report a leftover Reading list
+
+Summary: CX-I19 Status: done Blocked By: Desc: The three Reading list checks are gone and a new always-on kind reports each Reading list heading, telling the AI to delete it.
+
+- *Covers:* `CX-D25`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py`, `src/dq_design/model/impl.py`, `src/dq_design/config.py`
+  - Unit tests: `tests/test_checks.py` (`cx_d25_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - `reading-missing`, `reading-unknown` and `reading-superseded` no longer exist, in the code, the configuration or the tests
+  - `reading-list-unsupported` is known to the configuration, always on, and reports a `## Reading list` heading with the
+    file and line and a message that says the section is unsupported and the AI should delete it; no finding without the heading
+  - `CHANGELOG.md` names the removed and the new kind and says a project with the section gets the new error until it deletes it (`TR-D5`), and unit tests pass
+- *Depends on items:* `CX-I17`, `MI-I14`
+- *Evidence:* `src/dq_design/checks/cross.py` (`reading-list-unsupported`), `src/dq_design/config.py` (`OTHER_KINDS`),
+  `src/dq_design/model/impl.py`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d25_*`) passes
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -325,3 +338,4 @@ Summary: CX-I18 Status: done Blocked By: Desc: The checks run when --config name
 | `CX-D22` | `CX-I15` | `cx_d22_*` |
 | `CX-D23` | `CX-I16` | `cx_d23_*` |
 | `CX-D24` | `CX-I17` | `cx_d24_*` |
+| `CX-D25` | `CX-I19` | `cx_d25_*` |

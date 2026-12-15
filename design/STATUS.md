@@ -6,13 +6,13 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | · | 57 | 1 | 2 | 19 | · | 3 | 42 | · | · | 192 | · | · | 15 | 141 | · | · | · | · | 100% |
-| &nbsp;&nbsp;Project-scoped |  | 1 | · | 21 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| **M: Model** |  | · | · | 3 | · | · | 2 | · | 2 | 23 | · | · | 38 | · | · | 1 | 18 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 28 | · | · | 1 | 13 | · | · | · | · | 100% |
+| **P: All of dq-design** |  | 4 | · | 58 | 1 | 2 | 19 | · | 3 | 42 | · | · | 194 | · | · | 15 | 143 | · | · | · | · | 100% |
+| &nbsp;&nbsp;Project-scoped |  | 1 | · | 22 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| **M: Model** |  | · | · | 3 | · | · | 2 | · | 2 | 23 | · | · | 39 | · | · | 1 | 19 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 29 | · | · | 1 | 14 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | 10 | · | · | · | 5 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 3 | · | · | 6 | · | 1 | 13 | · | · | 37 | · | · | 2 | 28 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | 4 | · | · | 6 | · | · | 24 | · | · | · | 18 | · | · | · | · | 100% |
+| **C: Checks** |  | 1 | · | 3 | · | · | 6 | · | 1 | 13 | · | · | 38 | · | · | 2 | 29 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | 4 | · | · | 6 | · | · | 25 | · | · | · | 19 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 7 | · | · | 8 | · | · | 2 | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | 1 | · | 6 | · | 2 | 2 | · | · | 4 | · | · | 37 | · | · | 5 | 30 | · | · | · | · | 100% |
@@ -49,9 +49,9 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 5 / 5 |
-| 2 | `MI` | `MC` | 13 / 13 |
+| 2 | `MI` | `MC` | 14 / 14 |
 | 3 | `CR` | `MI` | 3 / 3 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 113 / 113 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 114 / 114 |
 | 5 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem

@@ -13,6 +13,15 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The Reading list is gone from `implementation.md`** (`P-C65`, `MI-D30`, `CX-D25`, `MI-I14`, `CX-I19`). The section
+  only repeated the Coverage table, because `reading-missing` made every covered decision appear in it. The finding
+  kinds `reading-missing`, `reading-unknown` and `reading-superseded` are removed, and the tool no longer reads the
+  section. A new kind, `reading-list-unsupported`, is always on and reports each `## Reading list` heading (file and
+  line), telling the AI to delete it; the tool never deletes it. A project whose `implementation.md` files still have
+  the section therefore gets one new finding per file until it deletes the section, and any baseline entry of the three
+  removed kinds becomes fixed. The ids a list named are not moved anywhere. The working rule is now "read Seams, then
+  the decisions the next item covers" (`docs/conventions.md`, `dq-design skill`).
+
 - **Session identifiers and the state store** (`P-C62`, `TC-D65`, `TC-D66`, `TC-I52`). Each of Claude Code, OpenCode
   and Antigravity now names its session variable in the agent table, and `dq_design.state` keeps per-session state
   files with a layer for each subagent under `<docs>/state/` (git-ignored by a `.gitignore` inside it). Every call

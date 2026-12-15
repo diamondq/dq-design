@@ -531,21 +531,10 @@ def run(model, grammar, config_path=None):
 
     # ------------------------------------------------------------------ references
     for p, im in impls.items():
-        f = subs[p]["impl"]
-        all_reading = grammar.expand(im["reading"])
-        reading = [i for i in all_reading if grammar.md in i]
-        for d in all_reading:
-            if grammar.mi in d:
-                if d not in items:
-                    adv("reading-unknown", "%s: the reading list names %s, which does not exist" % (f, d))
-            elif d not in tags:
-                adv("reading-unknown", "%s: the reading list names %s, which %s" % (f, d, "is only in history/" if d in seen else "does not exist"))
-            elif tags[d]["word"] == "superseded by":
-                adv("reading-superseded", "%s: the reading list names %s, which is superseded" % (f, d))
-        own = sorted({d for it in im["items"] if it["status"] != "dropped" for d in it["covers"]
-                      if d.startswith(p + "-")} - set(reading))
-        if reading and own:
-            adv("reading-missing", "%s: decisions covered by its items but not in its reading list: %s" % (f, ", ".join(own)))
+        if im["reading_list"]:  # no longer supported (CX-D25, MI-D30); the tool never deletes it itself
+            adv("reading-list-unsupported", "%s:%d has a Reading list section, which is no longer supported: the AI should "
+                "delete the section (an implementer starts from Seams and the decisions the next item covers)"
+                % (subs[p]["impl"], im["reading_list"]))
     for q, t in tags.items():
         if t["word"] != "settled by":
             continue

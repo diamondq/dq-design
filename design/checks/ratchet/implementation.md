@@ -4,10 +4,6 @@
 
 *Status:* done  (as of 2026-12-10)
 
-## Reading list
-
-The decisions an implementer must read, in order, and nothing else: `CR-D1` to `CR-D5`.
-
 ## Seams
 
 - *Needs:* the findings (`CX`, `CS`).

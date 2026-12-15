@@ -134,12 +134,15 @@ def classify_impl(path, counts, seen, blocked, grammar, impl_status, warn):
 
 
 def parse_impl(path, grammar):
-    """{header: {...}, items: [...], coverage: [...], reading: text} of one implementation.md."""
+    """{header: {...}, items: [...], coverage: [...], reading_list: line} of one implementation.md.
+
+    The Reading list is not read (MI-D30); `reading_list` is the line of its heading, or 0, for reading-list-unsupported.
+    """
     lines = read_text_lines(path, errors="replace")
     secs = sections(lines)
     head = secs["header"][1]
     out = {"status": header_field(head, "Status") or "", "items": [], "coverage": [], "has_coverage": False,
-           "reading": " ".join(secs.get("Reading list", (0, []))[1]), "deviations": [], "path": path}
+           "reading_list": secs.get("Reading list", (0, []))[0], "deviations": [], "path": path}
     for n, line in enumerate(lines, 1):
         if re.match(r"^#+\s+.*deviations", line, re.I):
             out["deviations"].append(n)

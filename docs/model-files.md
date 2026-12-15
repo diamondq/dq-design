@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8 -->
+<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14 -->
 # The files the model is read from
 
 dq-design reads a tree of Markdown files into one in-memory model and checks that model. This page is the file-by-file
@@ -23,7 +23,7 @@ Three words are used throughout:
 | `README.md`, in the docs folder | `[project] readme` | layers, subsystem rows, the diagram | yes: the tool stops with exit 2 without it |
 | `<subsystem>/design.md` | `[layout] design_file` | the subsystem's decisions, questions and research | expected: a subsystem without one is a problem |
 | any other `*.md` in a subsystem folder | — | more items, same grammar (`process.md`, `wasm.md`, ...) | optional |
-| `<subsystem>/implementation.md` | `[layout] implementation_file` | the status, reading list, items and Coverage table | optional |
+| `<subsystem>/implementation.md` | `[layout] implementation_file` | the status, items and Coverage table | optional |
 | `<subsystem>/research/<id>-<slug>.md` | — | the findings of one research topic, named and headed after it | expected: a `done` topic names one |
 | `changes/<year>/<id>-<slug>.md`, `changes/<year>/<tracker>/...` | `[changes] folder` | one change per file, named and filed after its record | optional |
 | `history/**/*.md` | `[layout] history_dir` | preserved documents: their ids are registered, nothing is counted | optional |
@@ -149,12 +149,12 @@ A worked file is in `conventions.md`, "The implementation file", and in
 | Section | Required | Read as |
 |---|---|---|
 | the text before the first `## ` heading | no | the header, for `*Status:*` |
-| `## Reading list` | no (but complete when present) | ids and ranges, one list |
 | `## Seams` | no | nothing: free text for the reader |
 | `## Items` | no | nothing: items are found by their heading anywhere in the file |
 | `## Coverage` | when the subsystem has a live decision | table rows |
 
-Section names are matched exactly, with two hashes and a space. Any other `## ` section is ignored.
+Section names are matched exactly, with two hashes and a space. Any other `## ` section is ignored, except `## Reading
+list`, which is no longer supported and is reported (`reading-list-unsupported`).
 
 ### The header *Status:*
 
@@ -362,7 +362,7 @@ A page under `[manual] folder` (`docs/` in this repository) is read by the manua
 |---|---|
 | the README | each layer's letter and name, each subsystem's prefix, name and folder, and the diagram's groups and edges |
 | `design.md` and the other files | per item: its tag word, the ids in the tag, the ids it settles, its file and line; per waiting or deferred item, the first sentence of its text; per subsystem, a count of each status |
-| `implementation.md` | the header status, the reading-list ids, each item's Summary fields and body, its Covers, Depends, Evidence and Manual, and the Coverage rows |
+| `implementation.md` | the header status, each item's Summary fields and body, its Covers, Depends, Evidence and Manual, and the Coverage rows |
 | `changes/**/*.md` | the id, title, status, scope, description, Created, Source, Spawned, Outcome and file |
 | `history/` | the ids, as defined, so a live citation resolves |
 | manual pages | the ids in the covers block, and whether the page is a stub |

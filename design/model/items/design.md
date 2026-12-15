@@ -168,6 +168,11 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
 - **MI-D29** *(approved 2026-12-13; settles P-C43 question 3)* A goal that needs a goal already `done` counts it as one
   finished member and does not follow its links, so work written since it was closed does not reopen it through the
   outer goal. It replaces, for a done goal only, the part of `MI-D23` that has a goal pull in what it needs.
+- **MI-D30** *(approved 2026-12-15; settles P-C65)* `Reading list` is no longer a section of `implementation.md`: the
+  tool does not read it, and an implementer starts from the subsystem's `Seams` and the decisions that the next item
+  names in `Covers:`. A list of the decisions to read had to name every decision the items cover, so it only repeated
+  the Coverage table. It replaces `Reading list` in the section names that `MI-D5` fixes. The ids a list named are not
+  moved anywhere.
 
 
 ## Questions

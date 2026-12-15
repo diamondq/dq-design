@@ -4,10 +4,6 @@
 
 *Status:* done  (as of 2026-12-15)
 
-## Reading list
-
-The decisions an implementer must read, in order, and nothing else: `TR-D2` to `TR-D6`, `TR-D8` to `TR-D19`, `TR-D21`.
-
 ## Seams
 
 - *Needs:* the command line (`TC`).

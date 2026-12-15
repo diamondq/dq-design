@@ -139,6 +139,13 @@ what each one means are in `docs/conventions.md`.
   `cites-superseded` reports (outside a sentence about replacement), and its tag keeps the approval date and gains a
   `revised <date>` that is not in the future. `build` and `check` print `notice[newly-revised]` for it. A second
   revision adds a second `revised <date>`.
+- **CX-D25** *(approved 2026-12-15; settles P-C65)* The checks on the `Reading list` (`reading-missing`,
+  `reading-unknown`, `reading-superseded`) are removed (`MI-D30`). In their place a new finding kind,
+  `reading-list-unsupported`, is always on and reports each `## Reading list` heading in an `implementation.md`, naming
+  the file and line. Its message says the section is no longer supported and that the AI should delete it; the ids it
+  names are not moved. The tool never deletes it itself, so a project that consumes a release with this check cleans
+  itself up on its first `build --strict`. The kind stays; it is not a transition aid to be dropped later. It replaces
+  `reading-missing` in the list of checks that `CX-D19` (1) says skip a dropped item.
 
 
 ## Questions

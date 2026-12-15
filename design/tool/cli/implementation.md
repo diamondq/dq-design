@@ -4,10 +4,6 @@
 
 *Status:* done  (as of 2026-12-15)
 
-## Reading list
-
-The decisions an implementer must read, in order, and nothing else: `TC-D2` to `TC-D11`, `TC-D13` to `TC-D23`, `TC-D25`, `TC-D27` to `TC-D29`, `TC-D31` to `TC-D51`, `MC-D8`, `MC-D9`, `MC-D10`, `TC-D52` to `TC-D66`, `TR-D20`.
-
 ## Seams
 
 - *Needs:* everything below it.

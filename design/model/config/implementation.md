@@ -4,10 +4,6 @@
 
 *Status:* done  (as of 2026-12-13)
 
-## Reading list
-
-The decisions an implementer must read, in order, and nothing else: `MC-D1` to `MC-D8`, `MC-D10`.
-
 ## Seams
 
 - *Needs:* nothing.

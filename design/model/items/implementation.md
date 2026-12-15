@@ -2,11 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* done  (as of 2026-12-13)
-
-## Reading list
-
-The decisions an implementer must read, in order, and nothing else: `MI-D1` to `MI-D7`, `MI-D9` to `MI-D29`, `MC-D3`, `MC-D7`.
+*Status:* done  (as of 2026-12-15)
 
 ## Seams
 
@@ -223,6 +219,26 @@ Summary: MI-I13 Status: done Blocked By: Desc: A decision reached from an item n
 - *Evidence:* `src/dq_design/model/goals.py` (`Links.links`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py`
   (`test_mi_d28_*`, `test_mi_d29_*`) passes
 
+### MI-I14 The Reading list is no longer a section
+
+Summary: MI-I14 Status: done Blocked By: Desc: The tool does not read a Reading list, the docs and guide send an implementer to Seams and the item's covered decisions, and this repository's files have no such section.
+
+- *Covers:* `MI-D30`
+- *Deliverables:*
+  - Code: `src/dq_design/model/impl.py`
+  - Unit tests: `tests/test_checks.py` (`mi_d30_*`)
+  - Manual: `docs/conventions.md`, `docs/model-files.md`
+- *Done when:*
+  - `parse_impl` no longer returns the section's text, and the section is gone from the format in `docs/conventions.md`,
+    `docs/model-files.md`, their bundled copies, the guide's working rule and `examples/minimal`
+  - the working rule says to read Seams, then the decisions the next item covers
+  - no `implementation.md` in `design/` has a `Reading list`, and the fixtures and tests use none
+  - `CHANGELOG.md` notes the removal of the section, and unit tests pass
+- *Depends on items:* `MI-I13`
+- *Evidence:* `src/dq_design/model/impl.py` (`parse_impl`), `src/dq_design/skill/guide.md`, `docs/conventions.md`,
+  `docs/model-files.md`, `examples/minimal/design/platform/example/implementation.md`, `CHANGELOG.md`;
+  `tests/test_checks.py` (`test_mi_d30_*`) passes
+
 
 ## Coverage
 
@@ -256,3 +272,4 @@ Summary: MI-I13 Status: done Blocked By: Desc: A decision reached from an item n
 | `MI-D27` | `MI-I12` | `mi_d27_*` |
 | `MI-D28` | `MI-I13` | `mi_d28_*` |
 | `MI-D29` | `MI-I13` | `mi_d29_*` |
+| `MI-D30` | `MI-I14` | `mi_d30_*` |

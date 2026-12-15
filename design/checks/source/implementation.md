@@ -4,10 +4,6 @@
 
 *Status:* done  (as of 2026-12-10)
 
-## Reading list
-
-The decisions an implementer must read, in order, and nothing else: `CS-D1`, `CS-D2`, `CS-D5` to `CS-D10`, `CX-D20`, `MI-D20`.
-
 ## Seams
 
 - *Needs:* the settings (`MC`) and the ids of the tree (`MI`).

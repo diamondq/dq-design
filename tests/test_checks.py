@@ -156,10 +156,6 @@ None.
 
 *Status:* in progress  (as of 2026-12-01)
 
-## Reading list
-
-The decisions an implementer must read: `PX-D1`, `PX-D2`.
-
 ## Seams
 
 - *Needs:* nothing.
@@ -221,7 +217,7 @@ def gap(text):
             "- *Depends on items:* `PX-I1`\n- *Evidence:*\n- *Known gaps:* %s\n" % text)
 
 
-READING = "The decisions an implementer must read: `PX-D1`, `PX-D2`."
+READING_LIST = "## Reading list\n\nThe decisions an implementer must read: `PX-D1`, `PX-D3`.\n\n## Seams"
 BOTH = "The service stops cleanly."
 
 NO_CODE_ON = ("dq-design.toml", None, "schema = 1\n\n[checks]\nno_code_reason = true\n")
@@ -280,9 +276,7 @@ CASES = {
     "dangling-ref": [(DES, BOTH, BOTH + " (see PX-D99).")],
     "cites-superseded": [D3_SUPERSEDED, (DES, BOTH, "The service stops cleanly, like PX-D3 says.")],
     "cites-closed": [(DES, "**PX-Q2** *(open)*", "**PX-Q2** *(dropped)*"), (DES, BOTH, "The service stops cleanly, see PX-Q2.")],
-    "reading-unknown": [(IMPL, READING, READING[:-1] + ", `PX-D77`.")],
-    "reading-superseded": [D3_SUPERSEDED, (IMPL, READING, READING[:-1] + ", `PX-D3`.")],
-    "reading-missing": [(IMPL, READING, "The decisions an implementer must read: `PX-D1`.")],
+    "reading-list-unsupported": [(IMPL, "## Seams", READING_LIST)],
     "settled-superseded": [D3_SUPERSEDED, (DES, "(settled by PX-D2)", "(settled by PX-D3)")],
     "settled-unapproved": [(DES, "(settled by PX-D2)", "(settled by PX-D3)")],
     "settled-wrong-kind": [(DES, "(settled by PX-D2)", "(settled by PX-Q2)")],
@@ -433,7 +427,6 @@ QUIET = {
     "a proposed decision may be cited in code": [("core/src/start.rs", "// PX-D1", "// PX-D1, PX-D3")],
     "a known gap that is accepted with a reason": [gap("an unfinished stand-in [accepted: nobody will close it]")],
     "a known gap tracked by an open question": [gap("an unfinished stand-in [tracked: PX-Q2]")],
-    "a range in the reading list": [(IMPL, READING, "The decisions an implementer must read: `PX-D1` to `PX-D2`.")],
     # Goals (CX-D22).
     "a planned goal may be empty, and may need deferred work": [
         DEFERRED_Q, goal(1, "planned", "", done_when=""), goal(2, "planned", "`PX-Q2`")],
@@ -1200,15 +1193,37 @@ class Checks(unittest.TestCase):
         quiet = run(self.copy(()))
         self.assertNotIn("done-covers-proposed", quiet[1])
 
+    def test_cx_d25_a_reading_list_heading_is_reported_and_says_to_delete_it(self):
+        runs = dict(self.case_runs())
+        rc, kinds, messages, problems, err = runs["reading-list-unsupported"]
+        hits = [m for m in messages if m.startswith("reading-list-unsupported")]
+        self.assertEqual(len(hits), 1, messages)
+        self.assertRegex(hits[0], r"implementation\.md:\d+")  # names the file and the line
+        self.assertIn("no longer supported", hits[0])
+        self.assertIn("delete", hits[0])  # tells the AI what to do
+        # The list is not read any more: one that omits PX-D2 and names the proposed PX-D3 raises only the heading.
+        for gone in ("reading-missing", "reading-unknown", "reading-superseded"):
+            self.assertNotIn(gone, kinds, messages)
+        # Quiet: the unchanged fixture has no such section.
+        quiet = run(self.copy(()))
+        self.assertNotIn("reading-list-unsupported", quiet[1])
+
+    def test_mi_d30_the_tool_does_not_read_a_reading_list(self):
+        # A list that omits a covered decision used to raise reading-missing; now only the heading is reported.
+        omit = "## Reading list\n\nThe decisions an implementer must read: `PX-D1`.\n\n## Seams"
+        rc, kinds, messages, problems, err = run(self.copy([(IMPL, "## Seams", omit)]))
+        self.assertIn("reading-list-unsupported", kinds, messages)
+        self.assertNotIn("reading-missing", kinds, messages)
+
     DROP_I2 = [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc: The service stops.",
                 "Summary: PX-I2 Status: dropped Blocked By: Desc: The service stops."),
                (IMPL, "- *Evidence:*\n\n## Coverage", "- *Evidence:* moved into PY-I1.\n\n## Coverage")]
 
     def test_cx_d19_a_dropped_item_is_out_of_the_covers_and_coverage_checks(self):
         gone = (IMPL, "| `PX-D2` | `PX-I2` | `px_d2_*` |", "| `PX-D2` | none | no code: moved to another subsystem |")
-        covers = ("coverage-mismatch", "reading-missing", "covers-unknown", "covers-superseded", "done-covers-proposed")
-        # The dropped item is not in the table and its Covers still names PX-D2, and PX-D2 is not in the reading list.
-        rc, kinds, messages, problems, err = run(self.copy(self.DROP_I2 + [gone, (IMPL, READING, "The decisions: `PX-D1`.")]))
+        covers = ("coverage-mismatch", "covers-unknown", "covers-superseded", "done-covers-proposed")
+        # The dropped item is not in the table and its Covers still names PX-D2.
+        rc, kinds, messages, problems, err = run(self.copy(self.DROP_I2 + [gone]))
         self.assertFalse(set(covers) & set(kinds), messages)
         # Still listed in the table, with a Covers that does not name the decision: not checked either.
         rc, kinds, messages, problems, err = run(self.copy(self.DROP_I2 + [
@@ -1663,7 +1678,7 @@ class Checks(unittest.TestCase):
     def test_a_line_shift_does_not_make_a_baselined_finding_new(self):
         root = self.copy(CASES["gap-untracked"])
         self.assertEqual(run(root, "--update-baseline", "--allow-new")[0], 0)
-        apply(root, [(IMPL, "## Reading list", "Some added text above.\n\nMore.\n\n## Reading list")])
+        apply(root, [(IMPL, "## Seams", "Some added text above.\n\nMore.\n\n## Seams")])
         rc, _, _, _, err = run(root, "--strict")
         self.assertEqual(rc, 0, err)
 
@@ -5372,10 +5387,6 @@ class ReadyQueryTests(unittest.TestCase):
             "# Alpha: implementation",
             "",
             "*Status:* in progress",
-            "",
-            "## Reading list",
-            "",
-            "`PA-D1`, `PA-D2`.",
             "",
             "## Items",
             "",

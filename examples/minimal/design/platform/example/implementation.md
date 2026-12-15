@@ -7,10 +7,6 @@
 This file is a worked example of the implementation file (see `docs/conventions.md` in the dq-design repository). It holds
 the plan, the status and the traceability, never a decision: it cites ids and the reader follows them.
 
-## Reading list
-
-The decisions an implementer must read, in order, and nothing else: `PX-D1`, `PX-D2`.
-
 ## Seams
 
 - *Needs:* nothing from another subsystem yet.
