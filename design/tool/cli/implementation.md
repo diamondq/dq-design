@@ -776,7 +776,7 @@ Summary: TC-I51 Status: done Blocked By: Desc: Reword the implement guides so ga
 
 ### TC-I52 Session identifiers and the layer store
 
-Summary: TC-I52 Status: todo Blocked By: Desc: Add the session identifier to the agent table, the folder of per-session state files with layers and tombstones, and the 7-day pruning that runs at the start of every call.
+Summary: TC-I52 Status: done Blocked By: Desc: Add the session identifier to the agent table, the folder of per-session state files with layers and tombstones, and the 7-day pruning that runs at the start of every call.
 
 - *Covers:* `TC-D65`, `TC-D66`
 - *Deliverables:*
@@ -791,11 +791,11 @@ Summary: TC-I52 Status: todo Blocked By: Desc: Add the session identifier to the
   - every `dq-design` call removes state files last written more than 7 days ago and a removal failure does not fail the call
   - `CHANGELOG.md` notes the change and unit tests pass
 - *Depends on items:* `TC-I17`
-- *Evidence:*
+- *Evidence:* `src/dq_design/agents.py`, `src/dq_design/state.py`, `src/dq_design/cli.py` (`_prune_state`), `CHANGELOG.md`; `tests/test_checks.py` (`StateStoreTests`: `test_tc_d65_*`, `test_tc_d66_*`)
 
 ### TC-I53 The `state` command
 
-Summary: TC-I53 Status: blocked Blocked By: TC-I52 Desc: Add `dq-design state <key> [<value>] [--delete] [--scope] [--parent-session]` with its exit codes, key and value rules and the no-session error.
+Summary: TC-I53 Status: todo Blocked By: Desc: Add `dq-design state <key> [<value>] [--delete] [--scope] [--parent-session]` with its exit codes, key and value rules and the no-session error.
 
 - *Covers:* `TC-D64`, `TC-D66`
 - *Deliverables:*

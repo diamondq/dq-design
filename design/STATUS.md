@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | 1 | 56 | 1 | 2 | 19 | · | 3 | 42 | · | · | 192 | · | · | 15 | 138 | · | 1 | 2 | · | 98% |
+| **P: All of dq-design** |  | 4 | 1 | 56 | 1 | 2 | 19 | · | 3 | 42 | · | · | 192 | · | · | 15 | 139 | · | 1 | 1 | · | 99% |
 | &nbsp;&nbsp;Project-scoped |  | 1 | · | 21 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 3 | · | · | 2 | · | 2 | 23 | · | · | 38 | · | · | 1 | 18 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 28 | · | · | 1 | 13 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | 1 | · | 6 | · | 2 | 2 | · | · | 4 | · | · | 37 | · | · | 5 | 30 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | 1 | · | 6 | · | 2 | 2 | · | · | 4 | · | · | 37 | · | · | 5 | 30 | · | · | · | · | 100% |
-| **T: Tool** |  | 1 | 1 | 23 | · | · | 9 | · | · | 2 | · | · | 80 | · | · | 7 | 62 | · | 1 | 2 | · | 95% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 1 | 1 | 22 | · | · | 4 | · | · | 2 | · | · | 61 | · | · | 5 | 51 | · | 1 | 2 | · | 94% |
+| **T: Tool** |  | 1 | 1 | 23 | · | · | 9 | · | · | 2 | · | · | 80 | · | · | 7 | 63 | · | 1 | 1 | · | 97% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 1 | 1 | 22 | · | · | 4 | · | · | 2 | · | · | 61 | · | · | 5 | 52 | · | 1 | 1 | · | 96% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | 1 | · | · | 5 | · | · | · | · | · | 19 | · | · | 2 | 11 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -33,10 +33,9 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 ## Blocked items
 
-<details><summary>Command line (<code>TC-</code>): 2 blocked</summary>
+<details><summary>Command line (<code>TC-</code>): 1 blocked</summary>
 
-- `TC-I53` waits on `TC-I52` (item (todo)): Add `dq-design state <key> [<value>] [--delete] [--scope] [--parent-session]` with its exit codes, key and value rules and the no-session error.
-- `TC-I54` waits on `TC-I53` (item (blocked)): Make `skill --implement` set `implement=loaded` and emit the per-agent subagent instruction for `state`, and nothing for the other agents.
+- `TC-I54` waits on `TC-I53` (item (todo)): Make `skill --implement` set `implement=loaded` and emit the per-agent subagent instruction for `state`, and nothing for the other agents.
 
 </details>
 
@@ -52,8 +51,7 @@ Nothing blocked waits on a person.
 
 | Blocker | Kind | Blocks | Items | Defined at |
 |---|---|---:|---|---|
-| `TC-I52` | item (todo) | 1 | `TC-I53` |  |
-| `TC-I53` | item (blocked) | 1 | `TC-I54` |  |
+| `TC-I53` | item (todo) | 1 | `TC-I54` |  |
 
 ## Build order
 
@@ -64,7 +62,7 @@ Derived from the `Depends on items` of every implementation item, rolled up to s
 | 1 | `MC` | nothing | 5 / 5 |
 | 2 | `MI` | `MC` | 13 / 13 |
 | 3 | `CR` | `MI` | 3 / 3 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 110 / 113 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 111 / 113 |
 | 5 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -73,8 +71,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 95%"]
-    TC["Command line<br/>94%"]
+  subgraph T["Tool · 97%"]
+    TC["Command line<br/>96%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
@@ -93,8 +91,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a9eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#abeba2,stroke:#57606a,color:#1b1f24
+  style T fill:#a7eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#a8eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24

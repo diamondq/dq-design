@@ -42,7 +42,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(os.path.dirname(HERE), "src")
 sys.path.insert(0, SRC)  # the fingerprint functions are tested directly, from this checkout
 from dq_design import agent_hooks as agent_hooks_mod, agents as agents_mod_tests, config, initq as initq_mod, languages  # noqa: E402
-from dq_design import notify as notify_mod  # noqa: E402
+from dq_design import notify as notify_mod, state as state_mod  # noqa: E402
 from dq_design.checks.baseline import fingerprint, subjects  # noqa: E402
 from dq_design.grammar import Grammar  # noqa: E402
 PY = sys.executable
@@ -6839,6 +6839,126 @@ class InitQuestionTests(unittest.TestCase):
         for q in initq_mod.QUESTIONS:
             self.assertIn(q.option.split(" ")[0], guide, q.id)
         self.assertEqual(len(initq_mod.question_ids()), len(set(initq_mod.question_ids())))
+
+
+class StateStoreTests(unittest.TestCase):
+    """TC-D65 and TC-D66: session identifiers and the layer store."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="dq-state-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.docs = os.path.join(self.tmp, "design")
+        os.makedirs(self.docs)
+
+    def layers(self, env, **kw):
+        return state_mod.find_layers(self.docs, env, **kw)
+
+    def test_tc_d65_each_agent_names_its_session_variable(self):
+        by_name = {a.name: a.session for a in agents_mod_tests.AGENTS}
+        self.assertEqual(by_name["claude"], "CLAUDE_CODE_SESSION_ID")
+        self.assertEqual(by_name["opencode"], "OPENCODE_SESSION_ID")
+        self.assertEqual(by_name["antigravity"], "ANTIGRAVITY_CONVERSATION_ID")
+        self.assertIsNone(by_name["pi"])
+        self.assertIsNone(by_name["gemini"])
+
+    def test_tc_d65_session_of_and_calling_agent_behave(self):
+        self.assertEqual(agents_mod_tests.session_of({"CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": " s1 "}), ("claude", "s1"))
+        self.assertIsNone(agents_mod_tests.session_of({"CLAUDECODE": "1"}))
+        self.assertIsNone(agents_mod_tests.session_of({"PI_CODING_AGENT": "1", "CLAUDE_CODE_SESSION_ID": "x"}))
+        self.assertIsNone(agents_mod_tests.session_of({"AI_AGENT": "other"}))
+        self.assertEqual(agents_mod_tests.calling_agent({"CLAUDECODE": "1"}), "claude")
+        self.assertEqual(agents_mod_tests.calling_agent({"AI_AGENT": "other"}), "other")
+        self.assertIsNone(agents_mod_tests.calling_agent({}))
+        self.assertIsNone(self.layers({}))
+
+    def test_tc_d65_files_are_in_the_state_folder_with_a_gitignore_and_a_safe_name(self):
+        env = {"CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": "a/b:c d"}
+        layers = self.layers(env)
+        state_mod.set_value(layers, "k", "v")
+        folder = os.path.join(self.docs, "state")
+        self.assertEqual(sorted(os.listdir(folder)), [".gitignore", "claude-a_b_c_d.json"])
+        with open(os.path.join(folder, ".gitignore"), encoding="utf-8", newline="") as f:
+            self.assertEqual(f.read(), "*\n")
+        self.assertEqual(state_mod.get(self.layers(env), "k"), "v")
+        other = self.layers({"CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": "new"})
+        self.assertIsNone(state_mod.get(other, "k"))  # TC-D65 (4): a new session id starts with no state
+
+    def test_tc_d66_a_set_writes_the_innermost_layer_and_a_delete_writes_a_tombstone(self):
+        base = {"CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": "s"}
+        parent = self.layers(base)
+        state_mod.set_value(parent, "a", "1")
+        state_mod.set_value(parent, "b", "2")
+        child = self.layers(base, scope="sub")
+        self.assertEqual(len(child), 2)
+        self.assertEqual(state_mod.get(child, "a"), "1")
+        state_mod.set_value(child, "a", "child")
+        state_mod.delete(child, "b")
+        self.assertEqual(state_mod.get(child, "a"), "child")
+        self.assertIsNone(state_mod.get(child, "b"))
+        self.assertEqual(state_mod.get(parent, "a"), "1")
+        self.assertEqual(state_mod.get(parent, "b"), "2")
+        state_mod.set_value(parent, "c", "3")  # the parent's later change shows in the child
+        self.assertEqual(state_mod.get(child, "c"), "3")
+        state_mod.set_value(parent, "b", "4")  # but not for a key the child deleted
+        self.assertIsNone(state_mod.get(child, "b"))
+        self.assertEqual(state_mod.get(self.layers(dict(base, DQ_DESIGN_SCOPE="sub")), "a"), "child")
+
+    def test_tc_d66_opencode_layers_use_scope_and_parent_session(self):
+        parent = self.layers({"AI_AGENT": "opencode", "OPENCODE": "1", "OPENCODE_SESSION_ID": "P"})
+        state_mod.set_value(parent, "k", "from-parent")
+        child_env = {"OPENCODE": "1", "OPENCODE_SESSION_ID": "C"}
+        self.assertIsNone(state_mod.get(self.layers(child_env), "k"))
+        child = self.layers(child_env, parent_session="P")
+        self.assertEqual(len(child), 2)
+        self.assertEqual(state_mod.get(child, "k"), "from-parent")
+        state_mod.set_value(child, "k", "mine")
+        self.assertEqual(state_mod.get(parent, "k"), "from-parent")
+        scoped = self.layers(child_env, scope="x", parent_session="P")
+        self.assertEqual(len(scoped), 3)
+        state_mod.delete(scoped, "k")
+        self.assertIsNone(state_mod.get(scoped, "k"))
+        self.assertEqual(state_mod.get(child, "k"), "mine")
+
+    def test_tc_d66_antigravity_uses_the_root_conversation_id(self):
+        root_env = {"ANTIGRAVITY_AGENT": "1", "ANTIGRAVITY_CONVERSATION_ID": "R", "ANTIGRAVITY_ROOT_CONVERSATION_ID": "R"}
+        root = self.layers(root_env)
+        self.assertEqual(len(root), 1)
+        state_mod.set_value(root, "k", "root")
+        sub_env = dict(root_env, ANTIGRAVITY_CONVERSATION_ID="S")
+        sub = self.layers(sub_env, scope="ignored")
+        self.assertEqual(len(sub), 2)
+        self.assertEqual(state_mod.get(sub, "k"), "root")
+        state_mod.set_value(sub, "k", "sub")
+        self.assertEqual(state_mod.get(root, "k"), "root")
+        self.assertEqual(sorted(os.listdir(os.path.join(self.docs, "state"))),
+                         [".gitignore", "antigravity-R.json", "antigravity-S.json"])
+
+    def test_tc_d65_prune_removes_files_older_than_7_days_and_never_fails(self):
+        layers = self.layers({"CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": "old"})
+        state_mod.set_value(layers, "k", "v")
+        state_mod.set_value(self.layers({"CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": "new"}), "k", "v")
+        folder = os.path.join(self.docs, "state")
+        old = time.time() - 8 * 86400
+        os.utime(os.path.join(folder, "claude-old.json"), (old, old))
+        self.assertEqual(state_mod.prune(self.docs), 1)
+        self.assertEqual(sorted(os.listdir(folder)), [".gitignore", "claude-new.json"])
+        self.assertEqual(state_mod.prune(os.path.join(self.tmp, "missing")), 0)
+
+    def test_tc_d65_every_call_prunes_old_state_files(self):
+        root = os.path.join(self.tmp, "repo")
+        build_base(root)
+        folder = os.path.join(root, "design", "state")
+        write(os.path.join(folder, "claude-old.json"), "{}\n")
+        write(os.path.join(folder, "claude-new.json"), "{}\n")
+        old = time.time() - 8 * 86400
+        os.utime(os.path.join(folder, "claude-old.json"), (old, old))
+        r = sh(root, PY, "-m", "dq_design", "--root", root, "skill", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(sorted(os.listdir(folder)), ["claude-new.json"])
+        os.utime(os.path.join(folder, "claude-new.json"), (old, old))
+        write(os.path.join(root, "dq-design.toml"), "schema = 99\n[broken\n")  # a bad settings file never fails a prune
+        r = sh(root, PY, "-m", "dq_design", "--root", root, "skill", "--no-config", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
 
 
 if __name__ == "__main__":

@@ -26,6 +26,7 @@ from collections import OrderedDict
 
 from . import agents as agents_mod, config, git, hooks as hooks_mod, initq, instructions, package_version, skill
 from . import agent_hooks
+from . import state as state_mod
 from . import notify as notify_mod
 from . import worktree as worktree_mod
 from .checks import approval, baseline, cross
@@ -690,6 +691,19 @@ def run_init(args):
     return init_project(root, turn.answers, claude=args.claude, agents=args.agents, changed=turn.changed)
 
 
+def _prune_state(args):
+    """Remove state files last written more than 7 days ago, at the start of every call (TC-D65 (3)). It never fails
+    the call: a missing folder, a bad settings file or a file that cannot be removed is ignored here."""
+    if args.command == "init":
+        return
+    try:
+        root = os.path.abspath(args.root if args.root else git.default_root())
+        cfg = config.load(root, args.config)
+        state_mod.prune(os.path.join(root, *cfg.docs.split("/")))
+    except (Exception, SystemExit):  # noqa: BLE001 - housekeeping must not fail a call (default_root exits outside git)
+        pass
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else list(argv)
     if argv[:1] == [agent_hooks.COMMAND]:  # internal, for the hooks `init` writes: not in --help, never fails (TC-D54)
@@ -697,6 +711,7 @@ def main(argv=None):
     _use_utf8_output()
     ap = build_parser()
     args = ap.parse_args(argv)
+    _prune_state(args)
     if args.command == "init":
         return run_init(args)
     if args.command == "skill":

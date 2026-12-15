@@ -11,18 +11,24 @@ from collections import namedtuple
 # name: the short name reported; commands: executables looked up on PATH; folders: per-user folders under the home
 # directory; env: the variable the agent sets in every process it starts (None when it sets none); skills: the folder
 # `install-stub` writes to; instructions: the project file the agent reads its instructions from (TC-D28).
-Agent = namedtuple("Agent", "name commands folders env skills instructions")
+#
+# session: the variable that holds the agent's session identifier (TC-D65 (1)), None when the agent has none.
+Agent = namedtuple("Agent", "name commands folders env skills instructions session", defaults=(None,))
+
+# Set in an Antigravity subagent: the conversation id of the root conversation (TC-D66 (2)).
+ANTIGRAVITY_ROOT_VARIABLE = "ANTIGRAVITY_ROOT_CONVERSATION_ID"
 
 CLAUDE_SKILLS = ".claude/skills"
 AGENTS_SKILLS = ".agents/skills"
 
 AGENTS = (
-    Agent("claude", ("claude",), (".claude",), "CLAUDECODE", CLAUDE_SKILLS, "CLAUDE.md"),
+    Agent("claude", ("claude",), (".claude",), "CLAUDECODE", CLAUDE_SKILLS, "CLAUDE.md",
+          "CLAUDE_CODE_SESSION_ID"),
     Agent("opencode", ("opencode",), (".opencode", os.path.join(".config", "opencode")), "OPENCODE", AGENTS_SKILLS,
-          "AGENTS.md"),
+          "AGENTS.md", "OPENCODE_SESSION_ID"),
     Agent("antigravity", ("agy", "antigravity"),
           (".antigravity", os.path.join(".gemini", "antigravity"), os.path.join(".gemini", "antigravity-cli")),
-          "ANTIGRAVITY_AGENT", AGENTS_SKILLS, "GEMINI.md"),
+          "ANTIGRAVITY_AGENT", AGENTS_SKILLS, "GEMINI.md", "ANTIGRAVITY_CONVERSATION_ID"),
     Agent("pi", ("pi",), (".pi",), "PI_CODING_AGENT", AGENTS_SKILLS, "AGENTS.md"),
     # Gemini CLI sets no variable of its own, so it is only ever found installed and never names a caller (TC-D28 (1)).
     Agent("gemini", ("gemini",), (), None, AGENTS_SKILLS, "GEMINI.md"),
@@ -61,3 +67,16 @@ def calling_agent(environ=None):
             return agent.name
     shared = (env.get(SHARED_VARIABLE) or "").strip()
     return shared or None
+
+
+def session_of(environ=None):
+    """`(agent name, session id)` for the calling agent, or None when it has no session variable or none is set (TC-D65 (1)).
+
+    Only an agent in the table with a `session` field has a session; the id is the variable's value, stripped."""
+    env = os.environ if environ is None else environ
+    name = calling_agent(env)
+    for agent in AGENTS:
+        if agent.name == name and agent.session:
+            sid = (env.get(agent.session) or "").strip()
+            return (name, sid) if sid else None
+    return None
