@@ -124,6 +124,12 @@ def find_layers(docs_path, environ=None, scope=None, parent_session=None):
     return layers
 
 
+def in_subagent(layers):
+    """True when the layers include a subagent layer: a scope was given, or there is more than the session's own layer
+    (OpenCode with a parent session, Antigravity with a root conversation) (TC-D69 (3))."""
+    return bool(layers) and (layers[0].scope is not None or len(layers) > 1)
+
+
 def get(layers, key):
     """The value of a key, or None when it is missing or deleted: the first layer that has the key decides (TC-D66 (1))."""
     for layer in layers:

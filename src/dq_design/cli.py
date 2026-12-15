@@ -273,15 +273,20 @@ def _tool_targets(root, args):
     return targets
 
 
-def _remember_implement_loaded(cfg, root, config_path=None):
-    """Set `implement=loaded` in the calling session's state; does nothing without a session, and a failure never fails
-    the guide (TC-D64 (6), TC-D66)."""
+def _remember_implement_loaded(cfg, root, config_path=None, worktrees=False):
+    """Set `implement=loaded` in the calling session's state, and `implement-worktrees=loaded` for the worktree guide
+    or delete it for the plain one; does nothing without a session, and a failure never fails the guide (TC-D64 (6),
+    TC-D66, TC-D69 (1))."""
     try:
         if cfg is None:
             cfg = config.load(root, config_path)
         layers = state_mod.find_layers(os.path.join(root, *cfg.docs.split("/")))
         if layers is not None:
             state_mod.set_value(layers, "implement", "loaded")
+            if worktrees:
+                state_mod.set_value(layers, "implement-worktrees", "loaded")
+            else:
+                state_mod.delete(layers, "implement-worktrees")
     except (OSError, config.ConfigError):
         pass
 
@@ -339,7 +344,7 @@ def run_skill(args):
             print("error: %s" % e, file=sys.stderr)
             return 2
     if args.implement:
-        _remember_implement_loaded(cfg, root, args.config)  #TC-D64 (6)
+        _remember_implement_loaded(cfg, root, args.config, worktrees=args.worktrees)  # TC-D64 (6), TC-D69 (1)
         sys.stdout.write(skill.render_implement(cfg=cfg, root=root, worktrees=args.worktrees))  # TC-D36, TC-D39
     else:
         sys.stdout.write(skill.render_guide(cfg=cfg, root=root, full=args.full))
@@ -460,6 +465,27 @@ def run_state(args):
     return 0
 
 
+def _ai_context(args, grammar):
+    """What `ready --ai` reads from the calling session's state for the subagent nudge (OV-D45, TC-D69), or None when
+    there is no session or the state cannot be read: a failure here never fails `ready`."""
+    try:
+        if not grammar.docs:
+            return None
+        layers = state_mod.find_layers(grammar.docs, scope=args.scope, parent_session=args.parent_session)
+        if layers is None:
+            return None
+        return {
+            "agent": agents_mod.calling_agent(),
+            "implement": state_mod.get(layers, "implement") == "loaded",
+            "worktrees": state_mod.get(layers, "implement-worktrees") == "loaded",
+            "subagent": state_mod.in_subagent(layers),
+            "implementing": [v for v in (state_mod.get(layers, "implementing-change"),
+                                         state_mod.get(layers, "implementing-goal")) if v],
+        }
+    except OSError:
+        return None
+
+
 def run_ready(args, model, grammar):
     """Run the read-only ready-work query and print formatted output to stdout (TC-D10, TC-D16, TC-D2)."""
     modes = [
@@ -506,7 +532,9 @@ def run_ready(args, model, grammar):
         elif args.field:
             sys.stdout.write(ready_out.render_field(result, args.field))
         else:
-            sys.stdout.write(ready_out.render_text(result, explain=args.explain, ai=args.ai, all_items=args.all_items))
+            sys.stdout.write(ready_out.render_text(
+                result, explain=args.explain, ai=args.ai, all_items=args.all_items,
+                ai_context=_ai_context(args, grammar) if args.ai else None))
     except ready_model.QueryError as e:
         print("error: %s" % e, file=sys.stderr)
         return 2
@@ -616,6 +644,10 @@ def add_ready_options(p, top):
                    help="cap the number of items returned (per section in the combined view)")
     p.add_argument("--all", action="store_true", dest="all_items", default=d(False),
                    help="show every item of every section in the combined view (no default row budgets)")
+    p.add_argument("--scope", metavar="NAME", default=d(None),
+                   help="a subagent's layer of the session's state, as for `state` (tells --ai the caller is a subagent)")
+    p.add_argument("--parent-session", metavar="ID", default=d(None),
+                   help="OpenCode subagent: the parent's session id, as for `state`")
 
 
 def build_parser():

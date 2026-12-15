@@ -522,7 +522,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   guide text, not a setting), and asks before a third change from one item is recorded. (8) The `Known gaps` check
   accepts a change id as a `[tracked:]` target, and counts a change as finished when it is `done`, `rejected` or
   `folded into`.
-- **TC-D64** *(approved 2026-12-15; extends TC-D59, which supersedes TC-D1; see TC-D21; settles P-C62)* The `state`
+- **TC-D64** *(approved 2026-12-15; extends TC-D59, which supersedes TC-D1; see TC-D21; settles P-C62; modified by TC-D69)* The `state`
   command remembers small pieces of state for one agent session: `dq-design state <key> [<value>] [--delete]
   [--scope <name>] [--parent-session <id>]`. (1) With a value it sets the key, prints nothing and exits 0. (2) Without a
   value it gets the key: it prints the value and exits 0, or prints nothing and exits 1 when the key is missing or
@@ -542,7 +542,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   Every `dq-design` call, not only `state`, first removes the state files last written more than 7 days ago (the number
   is in the code, not a setting), and a failure to remove one never fails the call. (4) A new session id (a `/clear` in
   Claude Code, for example) starts with no state.
-- **TC-D66** *(approved 2026-12-15; extends TC-D64 and TC-D65; settles P-C62)* A subagent has its own layer of state on
+- **TC-D66** *(approved 2026-12-15; extends TC-D64 and TC-D65; settles P-C62; modified by TC-D69)* A subagent has its own layer of state on
   top of its parent's. (1) A call reads layers from the innermost out: the first layer that has the key decides, and a
   tombstone (a deleted key) ends the search with the key missing. A set writes only the innermost layer. A delete
   writes a tombstone in the innermost layer, so the parent's value does not show through again for that subagent, and
@@ -581,6 +581,17 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   children are separate sessions that cannot see the parent's state: the parent sets the goal and change keys in its own
   session, and each child sets `implementing <item id>` in its own session before it starts and deletes it before it
   returns. The `--scope` sentence of `TC-D66` (3) is not changed there.
+- **TC-D69** *(approved 2026-12-15; settles P-C69; modifies TC-D64, TC-D66)* `ready` can tell a subagent from its parent,
+  and the session records which implement guide it loaded, so that `ready --ai` can nudge (`OV-D45`). (1) `skill
+  --implement --worktrees` sets `implement-worktrees=loaded` in the calling session next to `implement=loaded`, and a
+  plain `skill --implement` deletes `implement-worktrees` from it; a failure to write or delete never fails the guide
+  (`TC-D64` (6) says nothing reads `implement` yet: `OV-D45` now reads both). (2) `ready` takes `--scope <name>` and
+  `--parent-session <id>` with the meaning they have for `state` (`TC-D66` (2)) and finds its layers the same way. (3) A
+  caller is in a subagent when its layers include a subagent layer: a scope was given, or the layers are more than the
+  session's own (OpenCode with `--parent-session`, Antigravity with a root conversation other than its own). (4) A
+  caller with no session identifier has no state: `ready` reads nothing and never fails over state, and every other
+  output of `ready` is unchanged by it. (5) The sentence of `TC-D66` (3) now says "to every `dq-design state` and
+  `dq-design ready` call", in both guides.
 
 ## Research
 

@@ -169,12 +169,13 @@ def _header(cfg, root):
 _STATE_MARKER = "{{subagent-state}}\n\n"
 _SCOPE_SENTENCE = (
     "When you delegate work to a subagent, tell it to add `--scope <name>` (a short name, different for each subagent) "
-    "to every `dq-design state` call. Its sets then stay in its own layer and its gets still see yours."
+    "to every `dq-design state` and `dq-design ready` call. Its sets then stay in its own layer and its gets still see "
+    "yours."
 )
 _OPENCODE_SCOPE_SENTENCE = (
     "When you delegate work to a subagent, tell it to add `--scope <name>` (a short name, different for each subagent) "
-    "to every `dq-design state` call, and to add `--parent-session <your OPENCODE_SESSION_ID>`. Its sets then stay in "
-    "its own layer and its gets still see yours."
+    "to every `dq-design state` and `dq-design ready` call, and to add `--parent-session <your OPENCODE_SESSION_ID>`. "
+    "Its sets then stay in its own layer and its gets still see yours."
 )
 
 

@@ -513,6 +513,25 @@ Summary: OV-I32 Status: done Blocked By: Desc: The text output of ready --ai has
 - *Evidence:* `src/dq_design/output/ready.py` (`build_ai_instruction`, `render_text`); `tests/test_checks.py`
   (`test_ov_d44_*`) passes; `CHANGELOG.md` (Unreleased)
 
+### OV-I33 Nudge toward a subagent in ready --ai
+
+Summary: OV-I33 Status: done Blocked By: Desc: ready --ai says Start <id> in a subagent while the plain implement guide is in use, the caller is not a subagent and two or more items of the target remain.
+
+- *Covers:* `OV-D45`
+- *Deliverables:*
+  - Code: `src/dq_design/output/ready.py`, `src/dq_design/cli.py`
+  - Unit tests: `tests/test_checks.py` (`ov_d45_*`)
+  - Docs: `CHANGELOG.md`
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - `build_ai_instruction` says `Start <id> in a subagent` exactly when the six conditions of `OV-D45` hold, and `Start <id>` otherwise
+  - a subagent (a `--scope` call), the worktree guide, a target that is not the one being implemented, a single remaining item, Antigravity and a caller without a session get no nudge
+  - the plain text, `--ai --json` and the other instructions are unchanged, and `ready` never fails over state
+  - `CHANGELOG.md` notes the change and unit tests pass
+- *Depends on items:* `OV-I32`, `TC-I57`
+- *Evidence:* `src/dq_design/output/ready.py` (`_wants_subagent`, `build_ai_instruction`), `src/dq_design/cli.py`
+  (`_ai_context`); `tests/test_checks.py` (`test_ov_d45_*`) passes
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -557,3 +576,4 @@ Summary: OV-I32 Status: done Blocked By: Desc: The text output of ready --ai has
 | `OV-D42` | `OV-I30` | `ov_d42_*` |
 | `OV-D43` | `OV-I31` | `ov_d43_*` |
 | `OV-D44` | `OV-I32` | `ov_d44_*` |
+| `OV-D45` | `OV-I33` | `ov_d45_*` |

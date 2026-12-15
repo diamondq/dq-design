@@ -208,8 +208,24 @@ def _all_records(result):
     return list(result.get("items") or [])
 
 
-def build_ai_instruction(result):
-    """The one instruction of the `AI Guidance:` line in `ready --ai` text, naming at most one id (OV-D44)."""
+def _wants_subagent(result, context):
+    """True when `Start <id>` should say `in a subagent` (OV-D45): the plain implement guide is in use, the caller is
+    not a subagent, and two or more items of the target being implemented remain."""
+    if not context or context.get("agent") not in ("claude", "opencode"):
+        return False
+    if not context.get("implement") or context.get("worktrees") or context.get("subagent"):
+        return False
+    target = result.get("target")
+    if not target or target.get("id") not in (context.get("implementing") or ()):
+        return False
+    counts = result["counts"]
+    return counts.get("ready", 0) + counts.get("blocked", 0) >= 2
+
+
+def build_ai_instruction(result, context=None):
+    """The one instruction of the `AI Guidance:` line in `ready --ai` text, naming at most one id (OV-D44).
+
+    `context` is what the calling session's state says (OV-D45), or None."""
     counts = result["counts"]
     records = _all_records(result)
 
@@ -231,7 +247,9 @@ def build_ai_instruction(result):
         return "Finish %s" % ident if ident else "Finish the in-progress item"
     ident = first_id("ready to start")
     if counts.get("ready_to_start", 0) > 0 or ident:
-        return "Start %s" % ident if ident else "Start the highest-ranked ready-to-start item"
+        if not ident:
+            return "Start the highest-ranked ready-to-start item"
+        return "Start %s in a subagent" % ident if _wants_subagent(result, context) else "Start %s" % ident
     ident = first_id("ready to refine")
     if counts.get("ready_to_refine", 0) > 0 or ident:
         return "Refine %s" % ident if ident else "Refine the highest-ranked ready-to-refine item"
@@ -252,9 +270,9 @@ def build_ai_instruction(result):
     return "This target is done. Ask the user what to do next"
 
 
-def _ai_lines(result):
+def _ai_lines(result, context=None):
     """The single `AI Guidance:` line of `ready --ai` text output (OV-D44)."""
-    return ["AI Guidance: %s" % build_ai_instruction(result)]
+    return ["AI Guidance: %s" % build_ai_instruction(result, context)]
 
 
 _NEXT_PICK = ("ready to start", "in progress", "ready to refine")
@@ -541,12 +559,12 @@ def _goal_lines(result, budgeted):
     return lines
 
 
-def render_text(result, explain=False, ai=False, version=None, all_items=False):
+def render_text(result, explain=False, ai=False, version=None, all_items=False, ai_context=None):
     """Render human-readable text output: combined, one-line, --explain, --order, or --tracks (OV-D29, OV-D30)."""
     version = version or package_version()
     lines = _preamble_lines(result, version, ai=ai)
     if ai:
-        lines.extend(_ai_lines(result))
+        lines.extend(_ai_lines(result, ai_context))
     # OV-D44: `--ai` text is a flat list with no headings or blank lines (`--explain` keeps its multi-line records).
     compact = ai and not explain
     mode = result["mode"]

@@ -13,6 +13,13 @@ covers what that release holds.
 
 ## Unreleased
 
+- **`ready --ai` nudges the agent to use a subagent** (`P-C69`, `TC-D69`, `OV-D45`, `TC-I57`, `OV-I33`). While the
+  plain implement guide is in use, a parent in Claude Code or OpenCode that is implementing a change or goal and runs
+  `ready --ai --target <that id>` with two or more items left is told `Start <id> in a subagent`. `ready` takes
+  `--scope` and `--parent-session` (as `state` does) so that a subagent is not nudged, the guide's subagent sentence
+  now names `dq-design ready` calls too, and `skill --implement --worktrees` sets `implement-worktrees=loaded` in the
+  session (a plain run deletes it). No finding kind or subject changes.
+
 - **The implement guide records what the AI works on** (`P-C68`, `TC-D68`, `TC-I56`). `skill --implement` (with or
   without `--worktrees`) has a shared section telling the AI to run `dq-design state implementing-goal <id>` and
   `implementing-change <id>` as soon as it starts a goal or change and `implementing <id>` before each item, to delete

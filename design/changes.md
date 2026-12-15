@@ -20,7 +20,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (62)
+### done (63)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -86,6 +86,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C66](changes/2026/P-C66-modified-by-tag-on-approved-decisions.md) | A decision can modify an approved decision and the approved one says so | project | 2026-12-15 |  | `MI-D31`, `CX-D26`, `OV-D43`, `MI-I15`, `CX-I20`, `OV-I31` |
 | [P-C67](changes/2026/P-C67-compact-ai-ready-output.md) | Compact `ready --ai` output with one instruction | OV | 2026-12-15 |  | `OV-D44`, `OV-I32` |
 | [P-C68](changes/2026/P-C68-implement-guide-records-what-it-works-on.md) | The implement guide records what the AI is working on | TC | 2026-12-15 |  | `TC-D68`, `TC-I56` |
+| [P-C69](changes/2026/P-C69-nudge-the-agent-toward-subagents.md) | `ready --ai` nudges the agent to start an item in a subagent | project | 2026-12-15 |  | `TC-D69`, `OV-D45`, `TC-I57`, `OV-I33` |
 
 ### rejected (2)
 

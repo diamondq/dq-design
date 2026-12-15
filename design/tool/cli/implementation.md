@@ -861,6 +861,26 @@ Summary: TC-I56 Status: done Blocked By: Desc: Add the shared section "Recording
 - *Depends on items:* `TC-I55`
 - *Evidence:* `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/skill/__init__.py` (`subagent_no_state_instruction`, `render_implement`), `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d68_implement_guides_record_what_the_ai_works_on`)
 
+### TC-I57 ready tells a subagent from its parent, and the session records the worktree guide
+
+Summary: TC-I57 Status: done Blocked By: Desc: ready takes --scope and --parent-session and reports whether the caller is a subagent; skill --implement --worktrees sets implement-worktrees=loaded and a plain run deletes it; the subagent sentence names ready.
+
+- *Covers:* `TC-D69`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py`, `src/dq_design/state.py`, `src/dq_design/skill/__init__.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d69_*`)
+  - Docs: `CHANGELOG.md`
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - `ready` and `ready --ai` accept `--scope` and `--parent-session`, and a helper says whether the caller is in a subagent (a scope layer, or more layers than the session's own)
+  - `skill --implement --worktrees` sets `implement-worktrees=loaded` and a plain `skill --implement` deletes it, without ever failing the guide
+  - the sentence telling the parent how a subagent names its layer says `dq-design state` and `dq-design ready` calls
+  - `CHANGELOG.md` notes the change and unit tests pass
+- *Depends on items:* `TC-I56`
+- *Evidence:* `src/dq_design/cli.py` (`_remember_implement_loaded`, the `--scope` and `--parent-session` options of
+  `ready`), `src/dq_design/state.py` (`in_subagent`), `src/dq_design/skill/__init__.py`; `tests/test_checks.py`
+  (`test_tc_d69_*`) passes
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -933,3 +953,4 @@ Summary: TC-I56 Status: done Blocked By: Desc: Add the shared section "Recording
 | `TC-D66` | `TC-I52`, `TC-I53`, `TC-I54` | `tc_d66_*` |
 | `TC-D67` | `TC-I55` | `tc_d67_*` |
 | `TC-D68` | `TC-I56` | `tc_d68_*` |
+| `TC-D69` | `TC-I57` | `tc_d69_*` |

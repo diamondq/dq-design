@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -701,11 +701,17 @@ for one agent session (`TC-D64`, `TC-D65`, `TC-D66`).
   call removes the files last written more than 7 days ago.
 - A subagent has its own layer on top of its parent's: a get reads its own layer first and then the parent's, a set
   writes only its own layer, and a delete hides the parent's value from that subagent without changing the parent.
-  Antigravity finds the layers itself. In Claude Code and OpenCode the subagent adds `--scope <name>` to each call;
-  in OpenCode it also adds `--parent-session <the parent's OPENCODE_SESSION_ID>`.
+  Antigravity finds the layers itself. In Claude Code and OpenCode the subagent adds `--scope <name>` to each `state`
+  and `ready` call; in OpenCode it also adds `--parent-session <the parent's OPENCODE_SESSION_ID>`. `ready` takes the
+  same two options, and with them `ready --ai` knows the caller is a subagent.
 - `dq-design skill --implement` (with or without `--worktrees`) sets `implement=loaded` in the calling session, and only
-  when the caller has a session. For Claude Code and OpenCode its output also tells the implementer to pass that option
-  to each subagent; the output for Antigravity, an unknown agent and a caller that is not an agent does not.
+  when the caller has a session. With `--worktrees` it also sets `implement-worktrees=loaded`; a plain run deletes that
+  key. For Claude Code and OpenCode its output also tells the implementer to pass that option to each subagent; the
+  output for Antigravity, an unknown agent and a caller that is not an agent does not.
+- `ready --ai` reads that state. While the plain guide is in use (`implement=loaded`, no `implement-worktrees`), the
+  caller is not a subagent (Claude Code or OpenCode) and `implementing-change` or `implementing-goal` names the
+  `--target` being queried, with two or more of its items ready or blocked, the instruction is `Start <id> in a
+  subagent`. Without a session or readable state it is `Start <id>`.
 
 ## The installed skill
 

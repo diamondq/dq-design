@@ -238,7 +238,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   for a `done` goal: the cell is empty, so work written since it was closed never reads as unfinished work of it.
 - **OV-D43** *(approved 2026-12-15; P-C66)* The copies of the docs in the HTML overview (`OV-D11`) show a
   decision's `modifies` and `modified by` ids (`MI-D31`) as links to the decisions named, beside the decision.
-- **OV-D44** *(approved 2026-12-15; settles P-C67; modifies OV-D29, OV-D30, OV-D31, OV-D32, OV-D37)* The text output
+- **OV-D44** *(approved 2026-12-15; settles P-C67; modifies OV-D29, OV-D30, OV-D31, OV-D32, OV-D37; modified by OV-D45)* The text output
   of `ready --ai` is compact, because an AI reads it after every item and each extra line costs tokens. The text
   output without `--ai` and `ready --ai --json` (the `"ai"` key of `OV-D30`) are unchanged. In `--ai` text:
   - **One instruction.** The `AI guidance [state]: ...` line and the `next:` lines are replaced by one line,
@@ -260,6 +260,16 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
     and the `... N more (<command>)` line of `OV-D32` stay, as `- ... N more (<command>)`.
   - **No wave.** The ready item's reason loses `wave <n>` (`OV-D29`); `unblocks <n>` and the rest stay.
   - **The target line** drops `, next: <id>` (the instruction names it): `target P-C66 (accepted): 3/6 done`.
+- **OV-D45** *(approved 2026-12-15; settles P-C69; modifies OV-D44)* Refines instruction (4) of `OV-D44` in the text of
+  `ready --ai`: it reads `Start <id> in a subagent` when all of these hold, and `Start <id>` otherwise. (1) The calling
+  session's state (`TC-D64`, `TC-D66`) has `implement=loaded` and has no `implement-worktrees=loaded` (`TC-D69`): the
+  plain implement guide is the one in use. (2) The caller is not in a subagent (`TC-D69` (3)). (3) The state has
+  `implementing-change` or `implementing-goal`. (4) The query is a target view (`--target <id>`) and `<id>` is the value
+  of one of those two keys. (5) Two or more items of the target remain: the ready items (ready to start, ready to
+  refine and in progress) and the blocked items, not the waiting ones and not the open changes. (6) The calling agent is
+  Claude Code or OpenCode, the two that get the `--scope` sentence (`TC-D66` (3)). When the state cannot be read there is
+  no nudge and `ready` does not fail. The other instructions of `OV-D44`, `ready` without `--ai`, and `ready --ai
+  --json` are unchanged.
 
 
 ## Questions

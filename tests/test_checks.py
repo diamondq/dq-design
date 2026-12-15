@@ -7171,6 +7171,13 @@ class StateCommandTests(unittest.TestCase):
         e.update(env)
         return sh(self.root, PY, "-m", "dq_design", "state", "--root", self.root, *args, env=e)
 
+    def ready(self, *args, session="s1", **env):
+        e = dict(PKG_ENV, **self.NO_AGENT)
+        if session:
+            e.update({"CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": session})
+        e.update(env)
+        return sh(self.root, PY, "-m", "dq_design", *args, "--root", self.root, env=e)
+
     def test_tc_d64_set_get_delete_and_delete_if_equal(self):
         r = self.state("a.b-c_1", "hello world")
         self.assertEqual((r.returncode, r.stdout, r.stderr), (0, "", ""))
@@ -7242,6 +7249,91 @@ class StateCommandTests(unittest.TestCase):
         self.assertEqual(self.state("ag", session=None, **sub).stdout, "root-value\n")
         self.state("ag", "sub-value", session=None, **sub)
         self.assertEqual(self.state("ag", session=None, **root).stdout, "root-value\n")
+
+    def test_tc_d69_worktree_guide_records_itself_and_a_plain_guide_clears_it(self):
+        self.implement("--worktrees", session="wt")
+        self.assertEqual(self.state("implement", session="wt").stdout, "loaded\n")
+        self.assertEqual(self.state("implement-worktrees", session="wt").stdout, "loaded\n")
+        self.implement(session="wt")  # a plain run in the same session deletes the worktree key
+        self.assertEqual(self.state("implement", session="wt").stdout, "loaded\n")
+        self.assertEqual(self.state("implement-worktrees", session="wt").returncode, 1)
+        self.implement(session="wt-plain")
+        self.assertEqual(self.state("implement-worktrees", session="wt-plain").returncode, 1)
+        # No session: the guide is still printed and nothing is written.
+        self.implement("--worktrees", session=None)
+
+    def test_tc_d69_ready_takes_scope_and_parent_session_and_the_guide_names_ready(self):
+        from dq_design import state as state_mod
+        for argv in (("ready", "--ai", "--scope", "sub"), ("--ai", "--scope", "sub", "--parent-session", "P"),
+                     ("ready", "--scope", "sub", "--json")):
+            r = self.ready(*argv, session="rd-sid")
+            self.assertEqual(r.returncode, 0, (argv, r.stderr))
+        text = " ".join(self.implement().split())
+        self.assertIn("to every `dq-design state` and `dq-design ready` call", text)
+        oc = " ".join(self.implement(session=None, OPENCODE="1", OPENCODE_SESSION_ID="O").split())
+        self.assertIn("to every `dq-design state` and `dq-design ready` call, and to add `--parent-session", oc)
+        # A subagent is a caller with a scope layer, or with more layers than the session's own.
+        docs = os.path.join(self.root, "design")
+        env = {"CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": "sub-sid"}
+        self.assertFalse(state_mod.in_subagent(state_mod.find_layers(docs, environ=env)))
+        self.assertTrue(state_mod.in_subagent(state_mod.find_layers(docs, environ=env, scope="x")))
+        oc_env = {"OPENCODE": "1", "OPENCODE_SESSION_ID": "O"}
+        self.assertTrue(state_mod.in_subagent(state_mod.find_layers(docs, environ=oc_env, parent_session="P")))
+        self.assertFalse(state_mod.in_subagent(state_mod.find_layers(docs, environ=oc_env)))
+        self.assertFalse(state_mod.in_subagent(None))
+
+    def test_ov_d45_start_says_in_a_subagent_only_when_all_six_conditions_hold(self):
+        from dq_design.output import ready as ready_out
+
+        def result(target="P-C9", ready=1, blocked=1):
+            return {"mode": "combined", "target": {"id": target, "nothing_left": False},
+                    "counts": {"ready": ready, "ready_to_start": ready, "ready_to_refine": 0, "in_progress": 0,
+                               "blocked": blocked, "waiting": 0, "open_changes": 0},
+                    "sections": {"ready": [{"id": "PA-I2", "stage": "ready to start"}], "blocked": [],
+                                 "waiting": [], "open_changes": []}}
+
+        ctx = {"agent": "claude", "implement": True, "worktrees": False, "subagent": False, "implementing": ["P-C9"]}
+        text = ready_out.build_ai_instruction
+        self.assertEqual(text(result(), ctx), "Start PA-I2 in a subagent")
+        self.assertEqual(text(result(), dict(ctx, agent="opencode")), "Start PA-I2 in a subagent")
+        self.assertEqual(text(result(ready=2, blocked=0), ctx), "Start PA-I2 in a subagent")
+        # Each condition on its own turns the nudge off.
+        for name, got in {
+            "no state": text(result(), None),
+            "implement not loaded": text(result(), dict(ctx, implement=False)),
+            "worktree guide": text(result(), dict(ctx, worktrees=True)),
+            "subagent": text(result(), dict(ctx, subagent=True)),
+            "nothing implementing": text(result(), dict(ctx, implementing=[])),
+            "another target": text(result("P-C1"), ctx),
+            "a single item": text(result(blocked=0), ctx),
+            "antigravity": text(result(), dict(ctx, agent="antigravity")),
+            "unknown agent": text(result(), dict(ctx, agent=None)),
+        }.items():
+            self.assertEqual(got, "Start PA-I2", name)
+        no_target = result()
+        del no_target["target"]
+        self.assertEqual(text(no_target, ctx), "Start PA-I2")
+        # A goal counts as well as a change, and the other instructions are untouched.
+        self.assertEqual(text(result("P-G1"), dict(ctx, implementing=["P-G1"])), "Start PA-I2 in a subagent")
+        waiting = result()
+        waiting["counts"]["waiting"] = 1
+        self.assertTrue(text(waiting, ctx).startswith("Ask the user to"))
+
+    def test_ov_d45_the_nudge_reads_the_session_state_and_never_fails_ready(self):
+        sid = {"session": "nudge-sid"}
+        self.assertEqual(self.ready("ready", "--ai", **sid).returncode, 0)
+        self.state("implement", "loaded", **sid)
+        self.state("implementing-change", "P-C404", **sid)
+        for argv in (("ready", "--ai", "--target", "P-C404"), ("ready", "--ai", "--scope", "s"), ("ready", "--ai")):
+            r = self.ready(*argv, **sid)
+            self.assertIn(r.returncode, (0, 2), argv)  # an unknown target is an error, not a crash
+            self.assertNotIn("Traceback", r.stderr)
+            self.assertNotIn("in a subagent", r.stdout)
+        plain = self.ready("ready", **sid).stdout
+        self.assertNotIn("AI Guidance", plain)
+        with_ai = self.ready("ready", "--ai", "--json", **sid).stdout
+        self.assertIn('"ai"', with_ai)
+        self.assertNotIn("in a subagent", with_ai)
 
     def implement(self, *args, session="imp", **env):
         e = dict(PKG_ENV, **self.NO_AGENT)
