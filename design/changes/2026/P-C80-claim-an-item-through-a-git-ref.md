@@ -1,6 +1,6 @@
 # P-C80 Claim an item through a git ref, so two sessions on two machines do not take the same one
 
-Summary: P-C80 Status: open Scope: TC Desc: an explicit `claim` command takes an item by pushing a ref named after it, the remote refuses a second claim, and `ready` reads the claims so it reports the item as held and `--next` skips it.
+Summary: P-C80 Status: accepted Scope: TC Desc: an explicit `claim` command takes an item by pushing a ref named after it, the remote refuses a second claim, and `ready` reads the claims so it reports the item as held and `--next` skips it.
 
 - *Created:* 2026-12-16
 - *Spawned:* `TC-D84`, `TC-I69`, `TC-I70`, `TC-I71`
