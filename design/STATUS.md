@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 6 | · | 66 | 1 | 2 | 19 | · | 3 | 45 | · | · | 208 | · | · | 15 | 157 | · | · | · | · | 100% |
+| **P: All of dq-design** |  | 6 | · | 66 | 1 | 2 | 19 | · | 3 | 45 | · | · | 213 | · | · | 15 | 157 | · | 1 | 3 | · | 98% |
 | &nbsp;&nbsp;Project-scoped |  | 4 | · | 26 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 3 | · | · | 2 | · | 2 | 23 | · | · | 43 | · | · | 1 | 23 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 33 | · | · | 1 | 18 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | 1 | · | 7 | · | 2 | 2 | · | · | 4 | · | · | 40 | · | · | 5 | 33 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | 1 | · | 7 | · | 2 | 2 | · | · | 4 | · | · | 40 | · | · | 5 | 33 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 27 | · | · | 9 | · | · | 5 | · | · | 84 | · | · | 7 | 69 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 26 | · | · | 4 | · | · | 5 | · | · | 65 | · | · | 5 | 58 | · | · | · | · | 100% |
+| **T: Tool** |  | · | · | 27 | · | · | 9 | · | · | 5 | · | · | 89 | · | · | 7 | 69 | · | 1 | 3 | · | 95% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 26 | · | · | 4 | · | · | 5 | · | · | 70 | · | · | 5 | 58 | · | 1 | 3 | · | 94% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | 1 | · | · | 5 | · | · | · | · | · | 19 | · | · | 2 | 11 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -30,11 +30,17 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C42 Link another project's ids through its checkout](changes/2026/P-C42-link-another-projects-ids.md) | open | OV |  | Turn a cited `&lt;project&gt;-&lt;id&gt;` into a hyperlink to its definition in the local checkout that the project's `[projects]` path names. |
 | [P-C73 A command that prints one item's definition](changes/2026/P-C73-show-command-prints-one-item.md) | open | project |  | add a read-only command that prints the definition of one or several ids (decision, question, research topic, implementation item, change, goal), so an AI agent no longer finds an id with grep and reads it with a guessed sed range. |
 | [P-C74 Point the guides and skills at `ready --next --ai`](changes/2026/P-C74-guides-point-ai-at-ready-next-ai.md) | open | project |  | change the guide, the skills, the instruction section and the docs so that an AI agent asks "what is next" with `ready --next --ai` (one item) instead of `ready --ai` (every ready, blocked and waiting item and open change). |
-| [P-C75 Reduce the tokens an AI agent spends using dq-design](changes/2026/P-C75-reduce-token-use-for-ai-agents.md) | open | project | `TC-R3`, `TC-R4`, `TC-R5` | find out where an AI agent's tokens go when it works with a dq-design tree (the guides and skill text, command output, the design files it reads), then cut the largest sources without losing what the agent needs to act correctly. |
+| [P-C75 Reduce the tokens an AI agent spends using dq-design](changes/2026/P-C75-reduce-token-use-for-ai-agents.md) | open | project | `TC-R3`, `TC-R4`, `TC-R5`, `TC-D71`, `TC-D72`, `TC-D73`, `TC-D74`, `TC-D75`, `TC-I59`, `TC-I60`, `TC-I61`, `TC-I62` | find out where an AI agent's tokens go when it works with a dq-design tree (the guides and skill text, command output, the design files it reads), then cut the largest sources without losing what the agent needs to act correctly. |
 
 ## Blocked items
 
-Nothing is blocked.
+<details><summary>Command line (<code>TC-</code>): 3 blocked</summary>
+
+- `TC-I60` waits on `TC-I59` (item (todo)): `build` prints one line for the files it wrote and lists them with `--verbose`.
+- `TC-I61` waits on `TC-I59` (item (todo)): `skill` prints a core, and the `init` options and the decision procedures move to the `init.md` and `decisions.md` references, each named in one line of the core.
+- `TC-I62` waits on `TC-I59` (item (todo)): `skill --reference <name> --section <heading>` prints one section, and `--references` lists the headings.
+
+</details>
 
 ## Waiting on a person
 
@@ -43,6 +49,12 @@ Nothing is waiting on a person.
 ## Decide next: what blocks the most implementation items
 
 Nothing blocked waits on a person.
+
+### Other things implementation items wait on
+
+| Blocker | Kind | Blocks | Items | Defined at |
+|---|---|---:|---|---|
+| `TC-I59` | item (todo) | 3 | `TC-I60`, `TC-I61`, `TC-I62` |  |
 
 ## Build order
 
@@ -53,7 +65,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | 1 | `MC` | nothing | 5 / 5 |
 | 2 | `MI` | `MC` | 18 / 18 |
 | 3 | `CR` | `MI` | 3 / 3 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 124 / 124 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 124 / 128 |
 | 5 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -62,8 +74,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 100%"]
-    TC["Command line<br/>100%"]
+  subgraph T["Tool · 95%"]
+    TC["Command line<br/>94%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
@@ -82,8 +94,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#aaeba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#aceba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24

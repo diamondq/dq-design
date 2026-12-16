@@ -605,6 +605,49 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   be read or parsed means not present. (4) The test is one function in `agent_hooks.py`, built from the same checks that
   `init` uses to decide it has nothing to add, so the two cannot disagree. The bullet for when the run finishes or stops,
   and the Antigravity sandbox note on the notify line, are unchanged.
+- **TC-D71** *(approved 2026-12-15)* The rule for what a command prints or the guide says, for `P-C75`. (1) A command's default
+  output is the minimum an AI agent needs to act, and more comes with a flag (`--verbose`, `--json`, a section name).
+  (2) A default output is cut when the cut saves more than about 500 bytes on a typical run, even if an agent then
+  needs a second call for the rest: a second call costs 130 to 250 tokens, about 500 bytes (`TC-R3`). A smaller
+  saving is not worth a second call. (3) Text that no agent acts on, such as the absolute paths of files written, may
+  be cut whatever its size. (4) The rule is about the output an agent reads; a person's view (`STATUS.md`, the HTML
+  pages, `--help`) is not cut for it. (5) The measure is bytes, converted to tokens with the ratio of each kind of
+  output (`TC-D75`).
+- **TC-D72** *(approved 2026-12-15)* `build` prints what it wrote as one line, for `P-C75` (`TC-R4` cut 1). Instead of one line
+  per file with an absolute path (7 `wrote ...` lines and 1 `copies in ...` line, about 580 bytes, on every run) it
+  prints `wrote N files (STATUS.md, the changes index, the HTML pages)` and the count of HTML copies written, and with
+  `--verbose` it prints the list as it did. A line that carries a result is unchanged: the problem count, the
+  findings line, the notices and `Next:`. Warnings and errors name their file as before.
+- **TC-D73** *(approved 2026-12-15)* The guide has a core and references, for `P-C75` (`TC-R4` cuts 2 and 3; answer to question 4
+  of `P-C75`). (1) `dq-design skill` prints a core: the starting point, what to run, and the rules that must never be
+  broken ("IDs are permanent", "Only the user approves" with the bypass rule, and "put the open questions of `init` to
+  the user, never answer them"). (2) The detail moves to `--reference` files: the `init` options and settings to
+  `init.md`, and the procedures for superseding, modifying, settling and the change lifecycle to `decisions.md`; they
+  join the references the guide already names. (3) Each reference is named in one line of the core that says when to
+  load it (for example "before superseding or modifying a decision, settling a question or recording a change, load
+  `decisions.md`"), so that an agent can tell what it has not read. (4) `conventions.md` stays the full contract: a new
+  reference is a shorter statement of it and not a second source of truth, and a test fails when a rule the core names
+  is missing from its reference or when a reference contradicts `conventions.md` in a fact the test lists. (5) A
+  subagent's short text (`TC-R4` cut 4) is not decided here; it is looked at again once the core exists.
+- **TC-D74** *(approved 2026-12-15)* A section of a reference can be loaded alone, for `P-C75` (`TC-R4` cut 5). `dq-design skill
+  --reference <name> --section <heading>` prints the section whose heading matches (a case-insensitive prefix, with its
+  subsections) and nothing else; a heading that matches nothing or more than one prints the list of headings and exits
+  2. `--references` lists the headings of each file. Without `--section` a reference is printed whole, as now. The
+  option is additive: nothing that works today changes (`TC-D8`).
+- **TC-D75** *(approved 2026-12-15)* A snapshot of output sizes holds each cut, for `P-C75`. (1) `design/token-baseline.json`
+  holds the size in bytes of each measured output (a clean `build --strict`, `skill`, `skill --implement`, `ready --ai`,
+  `ready --next --ai` and the like) on the test fixture, not on this repository or healthly, so that a changed number
+  means a changed tool and not a changed tree. (2) A test regenerates the numbers and fails when one is above the
+  snapshot, and also when one is below it, with a message to run `baseline update`, so that the snapshot only shrinks,
+  like `design-baseline.txt`, and a cut is recorded in the commit that makes it. A small tolerance may allow for
+  trivial wording changes. (3) `measure --compare` prints, per output and per scenario (the five of `TC-R3`: what is
+  next, implement one item, settle a question, run the checks and fix findings, record a new change), the size
+  before and after and the saving, in bytes and in tokens at the ratio of the kind of output; it also runs against this
+  repository and healthly, whose numbers drift as items are added and are not snapshotted. It is built from
+  `tools/token_measure.py` and the three layout scripts. (4) An implementation item that cuts size cites the diff of
+  the snapshot in its `Evidence`. (5) Real token counts are not used in the tests; they recalibrate the ratios once per
+  release. (6) Bytes only: words appear in the report only. (7) `P-C73` and `P-C74` are related work: their items count
+  toward the snapshot but are not absorbed.
 
 ## Research
 

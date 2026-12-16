@@ -15,7 +15,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C42](changes/2026/P-C42-link-another-projects-ids.md) | Link another project's ids through its checkout | OV | 2026-12-13 |  |  |
 | [P-C73](changes/2026/P-C73-show-command-prints-one-item.md) | A command that prints one item's definition | project | 2026-12-15 |  |  |
 | [P-C74](changes/2026/P-C74-guides-point-ai-at-ready-next-ai.md) | Point the guides and skills at `ready --next --ai` | project | 2026-12-15 |  |  |
-| [P-C75](changes/2026/P-C75-reduce-token-use-for-ai-agents.md) | Reduce the tokens an AI agent spends using dq-design | project | 2026-12-15 |  | `TC-R3`, `TC-R4`, `TC-R5` |
+| [P-C75](changes/2026/P-C75-reduce-token-use-for-ai-agents.md) | Reduce the tokens an AI agent spends using dq-design | project | 2026-12-15 |  | `TC-R3`, `TC-R4`, `TC-R5`, `TC-D71`, `TC-D72`, `TC-D73`, `TC-D74`, `TC-D75`, `TC-I59`, `TC-I60`, `TC-I61`, `TC-I62` |
 
 ### deferred (1)
 

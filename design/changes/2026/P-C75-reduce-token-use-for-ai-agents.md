@@ -3,7 +3,7 @@
 Summary: P-C75 Status: open Scope: project Desc: find out where an AI agent's tokens go when it works with a dq-design tree (the guides and skill text, command output, the design files it reads), then cut the largest sources without losing what the agent needs to act correctly.
 
 - *Created:* 2026-12-15
-- *Spawned:* TC-R3, TC-R4, TC-R5
+- *Spawned:* TC-R3, TC-R4, TC-R5, TC-D71, TC-D72, TC-D73, TC-D74, TC-D75, TC-I59, TC-I60, TC-I61, TC-I62
 - *Outcome:*
 
 An agent pays for every byte it reads: the skill and guide text on each session start, the output of `ready`, `build`

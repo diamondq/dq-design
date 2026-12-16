@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-15)
+*Status:* in progress  (as of 2026-12-15)
 
 ## Seams
 
@@ -899,6 +899,76 @@ Summary: TC-I58 Status: done Blocked By: Desc: `agent_hooks.present(agent, root)
 - *Implementation Item Dependencies:* `TC-I57`
 - *Evidence:* `src/dq_design/agent_hooks.py` (`present`, `_names_launcher`, `_has_antigravity`), `src/dq_design/skill/implement.md`, `src/dq_design/skill/__init__.py` (`apply_hooks`, `render_implement`), `CHANGELOG.md`; `tests/test_checks.py` (`AgentHookPresentTests`: `test_tc_d70_*`)
 
+### TC-I59 Size snapshot and measure --compare
+
+Summary: TC-I59 Status: todo Blocked By: Desc: `design/token-baseline.json` holds the size in bytes of each measured output on the test fixture, a test holds it so that it only shrinks, and `measure --compare` reports before and after per output and per scenario.
+
+- *Covers:* `TC-D75`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py`, `src/dq_design/measure.py`, `design/token-baseline.json`
+  - Unit tests: `tests/test_checks.py` (`tc_d75_*`)
+  - Docs: `CHANGELOG.md`
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - the snapshot holds the size of each output of `TC-D75` on the test fixture, and `baseline update` rewrites it
+  - a test fails when a size is above the snapshot and when it is below it, with a message to run `baseline update`
+  - `measure --compare` prints before and after per output and per scenario, with the saving in bytes and tokens, and runs against a repository given by `--root` without writing a file
+  - `CHANGELOG.md` notes the change and unit tests pass
+- *Implementation Item Dependencies:* nothing
+- *Evidence:* pending
+
+### TC-I60 build prints what it wrote as one line
+
+Summary: TC-I60 Status: blocked Blocked By: TC-I59 Desc: `build` prints one line for the files it wrote and lists them with `--verbose`.
+
+- *Covers:* `TC-D72`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d72_*`)
+  - Docs: `CHANGELOG.md`
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - a clean `build` prints the one line and the result lines, and `build --verbose` prints the list as before
+  - the size of a clean `build --strict` on the fixture is in the snapshot, lower than before
+  - `CHANGELOG.md` notes the change and unit tests pass
+- *Implementation Item Dependencies:* `TC-I59`
+- *Evidence:* pending
+
+### TC-I61 The guide has a core and references
+
+Summary: TC-I61 Status: blocked Blocked By: TC-I59 Desc: `skill` prints a core, and the `init` options and the decision procedures move to the `init.md` and `decisions.md` references, each named in one line of the core.
+
+- *Covers:* `TC-D73`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/init.md`, `src/dq_design/skill/references/decisions.md`, `src/dq_design/skill/__init__.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d73_*`)
+  - Docs: `CHANGELOG.md`
+  - Manual: `none: skill text`
+- *Done when:*
+  - the core keeps the starting point, what to run and the three rules that must never be broken, and one line for each reference saying when to load it
+  - a test fails when a rule the core names is missing from its reference, or a listed fact in a reference differs from `conventions.md`
+  - the size of `skill` on the fixture is in the snapshot, lower than before
+  - `CHANGELOG.md` notes the change and unit tests pass
+- *Implementation Item Dependencies:* `TC-I59`
+- *Evidence:* pending
+
+### TC-I62 Load one section of a reference
+
+Summary: TC-I62 Status: blocked Blocked By: TC-I59 Desc: `skill --reference <name> --section <heading>` prints one section, and `--references` lists the headings.
+
+- *Covers:* `TC-D74`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py`, `src/dq_design/skill/__init__.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d74_*`)
+  - Docs: `CHANGELOG.md`
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - a prefix that matches one heading prints that section with its subsections, and a prefix that matches none or several prints the headings and exits 2
+  - `--reference <name>` without `--section` prints the whole file as before
+  - `CHANGELOG.md` notes the change and unit tests pass
+- *Implementation Item Dependencies:* `TC-I59`
+- *Evidence:* pending
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -973,3 +1043,8 @@ Summary: TC-I58 Status: done Blocked By: Desc: `agent_hooks.present(agent, root)
 | `TC-D68` | `TC-I56` | `tc_d68_*` |
 | `TC-D69` | `TC-I57` | `tc_d69_*` |
 | `TC-D70` | `TC-I58` | `tc_d70_*` |
+| `TC-D71` | none | no code: the rule applied by `TC-I60` and `TC-I61` |
+| `TC-D72` | `TC-I60` | `tc_d72_*` |
+| `TC-D73` | `TC-I61` | `tc_d73_*` |
+| `TC-D74` | `TC-I62` | `tc_d74_*` |
+| `TC-D75` | `TC-I59` | `tc_d75_*` |
