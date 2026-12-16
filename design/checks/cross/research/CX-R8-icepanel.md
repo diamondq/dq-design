@@ -20,6 +20,19 @@ IcePanel is a hosted tool for C4 architecture modelling and diagramming. Decisio
 - **Adoption cost for dq-design.** A service. Decision records are not in the JSON export, so nothing can be read back
   into a repository.
 
+## What is unique about it
+
+- **A decision record that locks on approval.** Selecting "Approved" marks it "finalized", and editing is allowed only
+  "as long as the record is in progress or rejected". It is the only commercial decision tool here that comes close to
+  dq-design's approved-record rule.
+- **Drafts as the change proposal for the whole model.** A draft is an isolated copy of changes to objects, connections,
+  diagrams, tags and flows, with In-progress, Merged and Archived states; a merge lists the changes and who proposed
+  them, and is blocked while conflicts remain.
+- **Agent write access is off by default.** The MCP server reads and writes model objects and decision records, but write
+  access needs an "OAuth write access" setting, and its example prompt is "Does this architecture reflect our decision
+  records?".
+- **Decisions and the C4 model in one hosted tool,** with no export that can be edited and imported back.
+
 ## What it models
 
 - **A decision record.** Title, summary, status, related links and sections for context, decisions and other

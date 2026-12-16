@@ -20,6 +20,17 @@ implementation of C4. The DSL describes one model and produces many diagrams.
 - **Cost of adopting for dq-design.** Java 21 (or Docker) and, for the server, a licence. dq-design would not adopt it;
   it would only read the same decision files.
 
+## What is unique about it
+
+- **Decisions are attached to a model scope.** `!adrs <path>` in the DSL attaches a directory of decisions to a
+  workspace, a software system or a container, so a decision is read next to the part of the architecture it concerns.
+- **It imports the existing formats.** Built-in importers for adr-tools (the default), MADR and Log4brains, and a custom
+  importer can be a class or a JAR in a `plugins` folder.
+- **Status drives appearance.** An element style with the tag `Decision:Status` colours a decision by status in the
+  decision view.
+- **The tool is open and the model is code.** The core, the CLI and `lite` are open source (the server needs a licence),
+  and an open MCP server validates and exports the DSL.
+
 ## What it models
 
 - **Decisions.** "Each ADR has an ID, title, date and status (e.g. 'Proposed', 'Accepted', 'Superseded', etc), along with

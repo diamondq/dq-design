@@ -21,6 +21,18 @@ terminal, the web, Linear and Jira.
 - **Cost of adopting for dq-design.** A paid cloud or desktop product. dq-design would only interoperate (an
   `AGENTS.md` and the tree), never adopt it.
 
+## What is unique about it
+
+- **A readiness score for the repository itself.** Agent Readiness grades a repository (and each application in a
+  monorepo) at five levels, and "To unlock a level, you must pass 80% of the criteria from the previous level"; `/readiness-fix`
+  repairs what is missing. No other tool in this survey scores the repository before an agent works in it.
+- **It retired its own one-shot plan.** Missions planned everything upfront and are "being deprecated, and workstreams
+  replace it": a standing goal with an orchestrator, a fleet of agents and a shared folder.
+- **A fresh worker per feature, with git as the hand-off.** "Each feature gets a fresh worker session with clean
+  context", and validation workers run at the end of each milestone.
+- **A planning gate that cannot edit.** In Spec Mode the agent must call `ExitSpecMode` to ask for approval and must not
+  edit files while planning.
+
 ## What it models
 
 - **A Mission.** "A set of features organized into milestones"; validation workers run at the end of each milestone.

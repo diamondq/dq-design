@@ -24,6 +24,16 @@ It has a free CLI and editor extensions, and a Cloud product with a free plan.
 - **Price.** The CLI and extensions are free. The prices of the Cloud paid tiers were not stated on any page read; the
   `specstory.com/pricing` URL showed the price list of a different product, RunStory.
 
+## What is unique about it
+
+- **It is the one commercial product here whose primary artifact is files in the repository.** Every session becomes
+  Markdown under `.specstory/history/`; the other tools in `P-C20` keep the record in a service.
+- **It is agent-neutral.** The same recorder covers Claude Code, Codex, Cursor, Copilot, Gemini and about eight more, and
+  `resume` rebuilds a conversation in the format of a different agent from the one that started it.
+- **History is turned into skills.** The "Lore" skill reads `.specstory/history` and generates agent skills from it, so
+  the recording feeds the next session without anyone writing a summary.
+- **Secrets are removed on save by default.** Redaction (`[redaction] enabled = true`) is on unless switched off.
+
 ## What it models
 
 Almost nothing beyond the transcript.

@@ -19,6 +19,17 @@ device development.
 - **Maturity.** The newest post read, "Ketryx 2.6", is dated 2024-03-29. No current release or app version was stated.
 - **Adoption cost for dq-design.** A hosted service and a Jira connector; not adoptable.
 
+## What is unique about it
+
+- **An overlay, not a replacement.** "Requirements and architecture live in Jira or other tools, while your software
+  detailed design and automated tests live in your Git repository"; Ketryx adds the validated record on top.
+- **Approval rules per document type.** "How many approvals each document needs, and from whom, depending on the type of
+  document", for example a policy needing 10 approvers in a set order.
+- **Release gating on traceability.** "Approvers can now gate releases until all pull requests have been tied to the
+  appropriate Jira items", and "the system will block approvals unless the required documents are in place".
+- **Tests found by a tag in code,** with a live matrix claimed to have "no coverage gaps", and AI-drafted requirements
+  that are "human reviewed and approved through a Part 11-compliant workflow".
+
 ## What it models
 
 - **Items.** Requirements (a Jira issue type "Requirement"), specifications, tests (cases and executions), risks,

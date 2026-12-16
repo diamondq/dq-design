@@ -20,6 +20,18 @@ pages.
 - **Adoption cost for dq-design.** None: dq-design would only publish files that Cursor reads (an `AGENTS.md`, a
   `.cursor/rules/` file, a `hooks.json`).
 
+## What is unique about it
+
+- **Four ways a rule applies.** A rule file is Always Apply, Apply Intelligently (by its description), Apply to Specific
+  Files (by glob) or Apply Manually, so a rule costs context only where it is relevant. A rule can reference a file instead
+  of copying it, which "prevents them from becoming stale as code changes".
+- **A reviewer with its own rules file.** Bugbot reads `.cursor/BUGBOT.md` files, found by walking up from the changed
+  files, capped at 30,000 characters each and 100,000 in total, and ordinary project rules do not apply to it unless a
+  `BUGBOT.md` links them. It also learns rules from merged or closed pull requests.
+- **Hooks that block, with a stated failure mode.** `hooks.json` hooks can observe, block or modify, and "a crash or
+  timeout fails open unless `failClosed` is set".
+- **Plans are files.** A plan is Markdown saved to `.cursor/plans/` and waits for approval before building.
+
 ## What it models
 
 - **Rules.** `.cursor/rules/*.mdc` files with frontmatter `description`, `globs` and `alwaysApply`, in four kinds: Always

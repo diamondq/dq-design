@@ -17,6 +17,17 @@ plan and Business and Enterprise tiers.
   2026-04-23.
 - **Adoption cost for dq-design.** A service; only a sync would touch it.
 
+## What is unique about it
+
+- **An agent is a delegate, not an assignee.** "Assigning an issue to your app now sets it as the `delegate`, not the
+  `assignee`": the person stays accountable and the agent is a contributor. Agents are not billable users.
+- **Sessions with a derived state.** An `AgentSession` is pending, active, error, awaitingInput, complete or stale, with
+  `stale` computed from the last activity; the agent must answer a webhook within 5 seconds and emit a first activity
+  within 10, or it is marked unresponsive.
+- **A typed activity stream with a rule about who speaks.** Five activity types (thought, elicitation, action, response,
+  error), and "An agent cannot generate a `prompt` type activity". Plans are replaced in full on each update.
+- **Opt-out words in the code link.** `skip` or `ignore` before an id stops a pull request from linking.
+
 ## What it models
 
 - **Issues.** "The fundamental unit of work", belonging to a team and moving through that team's workflow of ordered

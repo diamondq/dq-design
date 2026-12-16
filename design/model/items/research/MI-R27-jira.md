@@ -19,6 +19,18 @@ Jira is Atlassian's commercial work tracker. Agents reach it through the Atlassi
 - **Price and licence.** Not stated on the pages read (no free tier, no per-user figures).
 - **Adoption cost for dq-design.** A service. dq-design would only read or write through a sync, never depend on it.
 
+## What is unique about it
+
+- **The largest tracker surface, with a two-tier tool list.** About 60 Jira tools are behind the server, but only 12
+  primary tools are visible at connection; the rest are reached through `discover` and `execute*`, which keeps the
+  schema small.
+- **Plan first, apply on commit.** Some tools "return a plan and apply it only on an explicit commit" (a screen update,
+  a hierarchy conversion).
+- **Agents inside the workflow.** An agent can be mentioned in a comment, added to a workflow transition or to a board
+  column, and works "private at first" until a person shares the output.
+- **Workflows with rules per transition.** One tool can list "every status, every transition, and the rules that gate
+  each one" (disabled by default).
+
 ## What it models
 
 - **Work items.** Types (including sub-tasks), statuses, workflow transitions, fields (custom fields reached by a

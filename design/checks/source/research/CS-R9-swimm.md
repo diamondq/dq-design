@@ -19,6 +19,18 @@ Its docs say "Swimm's patented Auto-sync feature" keeps snippets current.
 - **Adoption cost for dq-design.** A paid product and a CLI whose setup is by contacting Swimm. It needs a full git clone
   (not a shallow one) and `user.name` and `user.email` set.
 
+## What is unique about it
+
+- **Documentation that points at code and notices when the code moves.** It is the mirror image of dq-design, where code
+  points at design ids: a snippet, a smart token (a function name, variable or value) or a path is bound to prose, and a
+  path "is tracked when renamed, moved or deleted".
+- **Auto-sync in CI.** It "automatically keeps code snippets up to date with routine code changes via your CI", asking
+  whether the code moved, the change is trivial or the code vanished; only an impactful change fails the check and marks
+  the doc "potentially out of date". Its own blog says the behaviour cannot be fully predicted.
+- **Two outcomes for a failure.** Block the pull request, or open an issue to resolve within a time frame; blocking is
+  "completely up to you".
+- **The CLI never sends code.** "The CLI never sends your code to Swimm's servers."
+
 ## What it models
 
 - **Docs in the repository.** "All docs will be saved under the `.swm` folder once the docs are committed", as Markdown

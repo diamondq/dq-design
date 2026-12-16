@@ -22,6 +22,19 @@ request integrations and an MCP server for agents. The MCP repository has been r
 - **Adoption cost for dq-design.** A subscription and a binary; not adoptable, and a different domain (code quality, not
   design).
 
+## What is unique about it
+
+- **A gate on the change, not on the score.** The pull request check is a delta against the target branch, so the baseline
+  is the branch and no baseline file is stored: "No matter what baseline we start from, we never want our code to become
+  harder to read".
+- **A deterministic score computed locally.** Code Health runs from 10 (optimal) to 1 across "25+ factors", on the user's
+  machine, with function-level detail from a separate feature.
+- **Gates as code with first-match-wins.** `.codescene/custom-quality-gates.json` is tried in order, and "if none matches
+  all gates are disabled".
+- **Agent instructions with a number and a loop.** The repository's `AGENTS.md` gives a target, a step size ("3-5 small,
+  reviewable steps") and a re-run after each step, and says not to mark changes ready "unless risks are explicitly
+  accepted".
+
 ## What it models
 
 - **Code Health.** A score from 10 (optimal) down to 1, per file, "an aggregated metric built on 25+ factors" (the

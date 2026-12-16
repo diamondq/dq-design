@@ -187,7 +187,8 @@ Second pass, 2026-12-16 (the nearest workflow neighbours, the review tools and t
 
 Added from this pass on: each findings file has a "What is unique about it" section straight after "What it is", so that
 what sets a product apart is recorded, not only what it shares with dq-design. This is one heading more than the nine
-questions of P-C18; the eleven first-pass files do not have it yet.
+questions of P-C18. The eleven first-pass files were given the same section afterwards, written only from what each file
+already recorded, with no new research.
 
 Limits of the second pass: `CS-R13`, `CS-R22` and `CS-R23` are thin. The PTC product pages and help-centre home refused
 the fetch tool (HTTP 403) and the Dassault page returned 404, so those three rest on search-result summaries and say so

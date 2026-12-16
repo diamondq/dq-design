@@ -16,6 +16,17 @@ Copilot coding agent (now documented under "Copilot in the cloud") can be given 
 - **Maturity.** Issue statuses are "in public preview and subject to change".
 - **Adoption cost for dq-design.** None to read through `gh`; a sync would depend on the network and a token.
 
+## What is unique about it
+
+- **The tracker sits beside the code, and the link runs both ways.** A closing keyword in a pull request description
+  links it and, on merge, closes the issue; the keyword counts only if the pull request targets the default branch, and the
+  limits are 10 issues per pull request and 10 pull requests per issue.
+- **Dependencies readable without a service client.** `gh issue view N --json blockedBy,blocking` returns blockers, and
+  `gh issue create --blocked-by N` writes them, so an agent needs only the CLI.
+- **Status moves with the pull request, but never closes.** A linked draft pull request moves the issue to In progress, a
+  ready one to In review; automatic changes never close or reopen an issue.
+- **A human gate the agent cannot press.** Workflows the agent triggers wait for "Approve and run workflows".
+
 ## What it models
 
 - **Ids.** `#n`, or `OWNER/REPOSITORY#n` across repositories.
