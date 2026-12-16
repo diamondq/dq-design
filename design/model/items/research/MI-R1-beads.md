@@ -1,7 +1,8 @@
 # MI-R1 What dq-design can learn from Beads
 
 Findings for `MI-R1`, gathered on 2026-12-06 from the Beads repository's documentation (sources at the end). Nothing
-here is decided: each idea is only a candidate, and none has become a change.
+here is decided: each idea is only a candidate. The text below describes dq-design as it was on that date; the section
+"What dq-design has taken up since" (added 2026-12-16) says which ideas have since become changes and decisions.
 
 ## What Beads is
 
@@ -107,6 +108,40 @@ Roughly in order of how well each fits dq-design as it is.
 11. **Templates for repeated work.** Formulas and molecules turn a recurring procedure (a release, an adoption
     checklist) into a dependency-ordered set of items. Low fit now: dq-design has few repeated procedures. Their
     note that agents read "numbered steps" as a sequence when nothing says so is a fair warning for dq-design's docs.
+
+## What dq-design has taken up since
+
+Added 2026-12-16. The "Where it overlaps" table and the list above still describe dq-design on 2026-12-06. Only the
+ideas that have a change or decision are listed; ideas 2, 3, 5, 6, 7 and 9 to 11 have none (idea 2 and idea 3's
+session primer are still in `design/research_ideas.md` and the `P-C20` survey).
+
+- **Idea 1, `ready` instead of a grep: done.** `P-C19` added the read-only `dq-design ready` with two-stage readiness,
+  `--blocked`, `--waiting`, `--order`, `--tracks`, `--next`, `--explain`, `--worktrees`, `--since`, `--target`, and the
+  machine outputs `--ids`, `--field`, `--limit` and `--json` (`MI-D17`, `MI-D18`, `CX-D11`, `OV-D29`, `TC-D10`;
+  items `MI-I8`, `OV-I21`, `TC-I6`). It was refined by `P-C25` (a combined default view with open changes, and `--ai`
+  guidance: `TC-D16`, `OV-D30`), `P-C27` (bounded output with `--all` and `--limit`: `OV-D32` to `OV-D34`) and `P-C58`
+  (omitting the subcommand runs `ready`: `TC-D59`). `ready --next --ai` is the command agents are told to run
+  (`TC-D78`), and `show <id>` reads one item (`P-C73`: `TC-D77`).
+- **Idea 4, claiming: partly done, and a claim recorded as a change.**
+  - *Done:* `ready --worktrees` marks an item `in progress` on a sibling local worktree, so a session sees that
+    another session has it (`MI-D18`, `MI-I8`). It reads local worktrees only, and it reports, never takes.
+  - *Rejected for the files:* `P-C19` ("What does not fit") rejected an assignee, claim or lease field in the item
+    files, since a field is visible to others only after a merge.
+  - *Recorded, not implemented:* `P-C80` (open) takes the atomic part of Beads' claim through a git ref instead:
+    `claim <id>` pushes `refs/<namespace>/<id>`, the remote refuses a second claim, `release <id>` deletes it, and
+    `ready` marks a held item and `--next` skips it (`TC-D84`; items `TC-I69` to `TC-I71`). The age of a claim is the
+    lease, and a holder who claims again renews it; there is no heartbeat or `reclaim`, and `release --force` takes a
+    stale one. A `[claims]` table holds a switch (`enabled`, default on), the remote, the namespace (default
+    `dq-design/claims`) and the stale age (default 2 days). The `implement` guides tell an agent to claim a change,
+    research topic or implementation item before starting and to release it when done. The ids problem named in the
+    idea is unchanged: ids stay sequential and the renumbering after a merge is `TC-I39`.
+- **Idea 8, `init` writes the agent instructions: done, and more.** `init` writes the `dq-design` section of the
+  agent instruction file, as one real file and links to it: `AGENTS.md`, `CLAUDE.md` and `GEMINI.md` (`P-C35`:
+  `TC-D27`, `TC-D28`), and skips what the project already has (`P-C37`: `TC-D33`). It also writes a plain git
+  pre-commit hook that runs `check --strict` with `init --hooks` (`P-C34`: `TC-D29`), and the agent hooks of Claude
+  Code, OpenCode and Antigravity with `init --agent-hooks` (`P-C51`: `TC-D54`, `TC-D55`). Those hooks start and cancel
+  the delayed notification to the user, not a session primer as `bd setup` does. `init` stores its answers in an
+  `[init]` table and asks only the questions with no answer (`P-C38`: `TC-D32`).
 
 ## What does not fit
 

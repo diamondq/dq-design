@@ -11,11 +11,13 @@ has not handled. `in progress` says nothing about who. Two agent sessions, or tw
 `ready --next`, get the same item and both start it; they find out at merge time, if at all.
 
 What exists today. `implement-worktrees.md` is safe within one run: its parent picks the ids and hands one to each
-child, so there is one dispatcher. Nothing helps independent sessions or people. `P-C19` ("What does not fit") rejected
+child, so there is one dispatcher. `ready --worktrees` (`MI-D18`) marks an item that is `in progress` in a sibling
+local worktree, so independent sessions on one machine can see each other's work, but only on one machine, and only
+once the status has been written. Nothing helps two people on two computers. `P-C19` ("What does not fit") rejected
 assignee, claim, lease and lock (`MI-R1` idea 4, `MI-R4` idea 1, `MI-R11` ideas 1 and 2, `MI-R14` idea 3, `MI-R15`
-idea 2), because a field in a file is visible to others only after a merge, so it cannot be atomic. It allowed one
-thing, that the query may *report* who holds an item on another branch, and that was never built. This change takes the
-one part of the idea that git can do atomically.
+idea 2), because a field in a file is visible to others only after a merge, so it cannot be atomic. It allowed the query
+to *report* who holds an item, which became `--worktrees`. This change takes the one part of the idea that git can do
+atomically, and works across machines.
 
 The idea. Git refuses to create a ref on the remote that already exists unless the push is forced, and when two people
 push the same new ref at once the server accepts one and rejects the other. That is a first-claim-wins with no database
