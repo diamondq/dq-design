@@ -20,7 +20,10 @@ covers what that release holds.
   section of a reference, and `--references` lists each file's headings under its name. `dq-design measure` (with
   `--json` and `--compare`) reports the size of each output an AI agent reads, and `design/token-baseline.json` holds
   those sizes on a fixture, so that `baseline update` refuses growth without `--allow-new`; the size tests and the
-  finding kind `size-grew` are new. No other finding kind or subject changes.
+  finding kind `size-grew` are new. `skill --implement` tells a subagent to read `dq-design skill` and nothing else
+  from the guide, since the parent's `skill --implement` was the largest text a subagent loaded; a separate, shorter
+  text for subagents (`TC-R4` cut 4) was measured and dropped (`TC-D73` item 5). No other finding kind or subject
+  changes.
 
 ## 0.3.9 (2026-12-15)
 
