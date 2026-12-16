@@ -811,6 +811,31 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   one line saying that claims are switched off in `dq-design.toml`, and exit 2, and `check --claims` does the same;
   `--no-claims` is accepted and does nothing. The other `[claims]` keys are still validated, so a typo shows, and are
   unused. The `claim-stale` and `claim-finished` kinds are never produced.
+- **TC-D85** *(approved 2026-12-16; settles P-C81 questions 1 to 5)* Performance is tracked by a timing report in the
+  tool, repositories of known size, and a committed baseline that is compared by hand from time to time. Nothing about
+  it is a gate. (1) *The report.* A switch turns on a timing report for `build`, `check` and `ready`; there is no
+  command-line option for it, so the command surface (`TC-D59`) is unchanged. The switch is the environment variable
+  `DQ_DESIGN_TIMINGS` (`1` prints the report, any other non-empty value is a file path that also receives the report
+  as JSON) or the `dq-design.toml` setting `[perf] timings = true` (default `false`, with `[perf] json` for the file
+  path, default empty), validated in `config.py` and shown by `--show-config`. The environment variable wins over the
+  setting. With the switch off, the recorder does nothing measurable and writes nothing. (2) *What it records.* A
+  `time.perf_counter` span around each major phase (git calls, parsing the docs, assembling the model, each check
+  group, each renderer, the HTML copies), the number of git subprocess calls and the total time in them, and the
+  counts the run was on (decisions, questions, research topics, changes, implementation items, files, bytes). The
+  table goes to stderr at the end of the run, so stdout and the JSON of `ready` are unchanged, and `check` still writes
+  nothing to the repository (`TC-D2`). The hook is part of the package and adds no dependency (`TR-D13`). (3) *Fixtures.*
+  `tools/perf.py generate` builds a throwaway git repository of a stated number of items (the baseline uses 100, 1,000
+  and 5,000), with a realistic mix: statuses of every kind, decisions that cite each other, changes that spawn items,
+  items that block each other, and source and test files that cite ids. The same seed gives the same repository.
+  (4) *Baseline.* `design/perf-baseline.json`, beside `design/token-baseline.json` (`TC-D75`), holds for each size the
+  counts, the number of git calls, each phase's share of the total, and the absolute times tagged with the machine
+  and the Python version. `tools/perf.py baseline` rewrites it, and `RELEASE-INSTRUCTIONS.md` has a step that runs
+  `tools/perf.py compare`. (5) *Compare.* `tools/perf.py compare` runs the same sizes and prints each phase that is a
+  hotspot, and always exits 0. A phase is flagged when its share of the total rose by more than 10 points since the
+  baseline, or when its time between two sizes grew by more than 25% more than the item count did. The number of git
+  calls is compared exactly. Absolute times are shown and never flagged. The two thresholds are constants at the top of
+  the script. (6) `CHANGELOG.md` notes the setting and the environment variable (`TR-D5`); the generator, the
+  baseline and the compare script are not part of a release.
 
 ## Research
 
@@ -846,6 +871,10 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `P-C75`? For example an agent that must read a whole `design.md` to get the status of one decision, tags and summary
   lines that repeat what the `Summary:` already says, or a file split that would let `show` read less. For each idea:
   the tokens saved, and what it would change for healthly and for `TR-D5` (finding kinds, subjects and the baseline).
+- **TC-R6** *(todo)* Where does the time go today, for `P-C81`? Profile `ready`, `build` and `check` once with
+  `cProfile` on this repository and on a generated one of 1,000 items; how much two runs on one machine differ (so the
+  tolerance of `TC-D85` rests on a measurement); whether the HTML copies dominate `build`, and whether "rewritten only
+  when stale" (`OV-D12`) keeps a second run cheap at scale; and how much of the time is git subprocess calls.
 
 ## Questions
 

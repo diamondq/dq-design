@@ -1139,6 +1139,55 @@ Summary: TC-I71 Status: blocked Blocked By: TC-I70 Desc: `ready` marks held item
   - `measure` was run and `CHANGELOG.md` notes the new `ready` output, and unit tests pass
 - *Implementation Item Dependencies:* `TC-I70`
 
+### TC-I72 The fixture generator
+
+Summary: TC-I72 Status: todo Blocked By: Desc: `tools/perf.py generate` builds a throwaway git repository of a stated number of items with a realistic mix, the same every time for one seed.
+
+- *Covers:* `TC-D85`
+- *Deliverables:*
+  - Code: `tools/perf.py` (the `generate` subcommand)
+  - Unit tests: `tests/test_checks.py` (`tc_d85_*`: a small generated repository builds with `build --strict` and no problems, and two runs with one seed give the same files)
+  - Docs: none beyond the script's help
+  - Manual: none: it is a development tool, not part of a release
+- *Done when:*
+  - the generated repository has the stated number of items, with every status, decisions citing each other, changes spawning items, items blocking each other, and source and test files citing ids
+  - `build --strict` on the generated repository reports no problems
+  - the same seed gives the same repository, and unit tests pass
+- *Implementation Item Dependencies:* nothing
+
+### TC-I73 The timing report
+
+Summary: TC-I73 Status: blocked Blocked By: TC-R6 Desc: `DQ_DESIGN_TIMINGS` and `[perf] timings` turn on a per-phase timing report with git call counts and item counts, and cost nothing when off.
+
+- *Covers:* `TC-D85`
+- *Deliverables:*
+  - Code: `src/dq_design/` (a small span recorder and the spans in the phases `TC-R6` shows matter), `src/dq_design/config.py` (the `[perf]` table), `src/dq_design/git.py` (count the calls)
+  - Unit tests: `tests/test_checks.py` (`tc_d85_*`: the report appears on stderr with the switch on, in neither stdout nor the JSON of `ready`, `check` writes nothing, the environment variable wins over the setting, and with the switch off nothing is printed)
+  - Docs: `CHANGELOG.md`, `--show-config`
+  - Manual: `docs/conventions.md` ("Timing the tool", the setting and the variable; its `covers` comment also names `TC-I73`)
+- *Done when:*
+  - the switch works as `TC-D85` (1) and (2) say, and the table lists the phases, the git call count and time, and the counts of the run
+  - with the switch off, a run is not measurably slower and prints and writes nothing extra
+  - `measure` was run and unit tests pass
+- *Implementation Item Dependencies:* nothing
+
+### TC-I74 The baseline, the compare script and the release step
+
+Summary: TC-I74 Status: blocked Blocked By: TC-I72, TC-I73 Desc: `tools/perf.py baseline` and `compare` write and read `design/perf-baseline.json`, and the release instructions run the comparison.
+
+- *Covers:* `TC-D85`
+- *Deliverables:*
+  - Code: `tools/perf.py` (`baseline` and `compare`), `design/perf-baseline.json`
+  - Unit tests: `tests/test_checks.py` (`tc_d85_*`: `compare` flags a phase whose share rose more than 10 points and one that grew faster than the item count by more than 25%, flags a changed git call count, never flags absolute times, and always exits 0)
+  - Docs: `RELEASE-INSTRUCTIONS.md` (the step), `CLAUDE.md` if the commands belong there
+  - Manual: none
+- *Done when:*
+  - `baseline` runs the three sizes and writes the counts, git calls, shares and times with the machine and the Python version
+  - `compare` prints the hotspots as `TC-D85` (5) says and exits 0 whatever it finds
+  - `RELEASE-INSTRUCTIONS.md` has the step, and a first baseline is committed
+  - unit tests pass
+- *Implementation Item Dependencies:* `TC-I72`, `TC-I73`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1227,3 +1276,4 @@ Summary: TC-I71 Status: blocked Blocked By: TC-I70 Desc: `ready` marks held item
 | `TC-D82` | `TC-I68` | `tc_d82_*` |
 | `TC-D83` | none | no code: the edits to approved decisions that TC-D81 calls for |
 | `TC-D84` | `TC-I69`, `TC-I70`, `TC-I71` | `tc_d84_*` |
+| `TC-D85` | `TC-I72`, `TC-I73`, `TC-I74` | `tc_d85_*` |
