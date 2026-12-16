@@ -87,12 +87,12 @@ test-name rule, and the checks on the files an implementation item names.
 - **CS-R10** *(done: research/CS-R10-codescene.md)* CodeScene is a commercial code-health tool with deterministic gates and an MCP server that gives
   agents a quality target. Find out what dq-design could learn from it: gates as a ratchet, and a machine-readable target
   for an agent (`P-C20`).
-- **CS-R11** *(todo)* Jama Connect is a quote-only requirements product with live traceability across requirements,
+- **CS-R11** *(done: research/CS-R11-jama-connect.md)* Jama Connect is a quote-only requirements product with live traceability across requirements,
   risks and tests. Find out what dq-design could learn from it: its trace model and what a coverage view shows
   (`P-C20`).
-- **CS-R12** *(todo)* Siemens Polarion ALM is a quote-only ALM with requirements and test traceability, on-premises or
+- **CS-R12** *(done: research/CS-R12-polarion.md)* Siemens Polarion ALM is a quote-only ALM with requirements and test traceability, on-premises or
   SaaS. Find out what dq-design could learn from it: its trace links and baselines (`P-C20`).
-- **CS-R13** *(todo)* PTC Codebeamer is a quote-only ALM with requirements, risk, test and variant traceability. Find
+- **CS-R13** *(done: research/CS-R13-codebeamer.md)* PTC Codebeamer is a quote-only ALM with requirements, risk, test and variant traceability. Find
   out what dq-design could learn from it: its trace model and how a variant is handled (`P-C20`).
 - **CS-R14** *(todo)* IBM DOORS Next and ELM is a quote-only classic requirements tool with traceability, on-premises or
   SaaS. Find out what dq-design could learn from it: its link types and how a change in a requirement marks its links
@@ -112,9 +112,9 @@ test-name rule, and the checks on the files an implementation item names.
   out what dq-design could learn from it: how its document control and traceability record who approved what (`P-C20`).
 - **CS-R21** *(todo)* Cameo and MagicDraw is Dassault's quote-only SysML modelling tools with requirements traceability.
   Find out what dq-design could learn from it: its requirement-to-element traces and its validation rules (`P-C20`).
-- **CS-R22** *(todo)* Reqtify is a quote-only tool for requirement-to-code-to-test traceability. Find out what dq-design
+- **CS-R22** *(done: research/CS-R22-reqtify.md)* Reqtify is a quote-only tool for requirement-to-code-to-test traceability. Find out what dq-design
   could learn from it: how it finds the link from a requirement to code and to a test (`P-C20`).
-- **CS-R23** *(todo)* Pure Variants is a quote-only variant management tool with requirement-to-code-to-test
+- **CS-R23** *(done: research/CS-R23-pure-variants.md)* Pure Variants is a quote-only variant management tool with requirement-to-code-to-test
   traceability. Find out what dq-design could learn from it: how variants change what a trace covers (`P-C20`).
 - **CS-R24** *(todo)* LDRA is a quote-only tool for DO-178 and IEC 62304 traceability from code and tests. Find out what
   dq-design could learn from it: how it proves that code and tests trace to a requirement (`P-C20`).

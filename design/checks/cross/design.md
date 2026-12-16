@@ -221,12 +221,12 @@ what each one means are in `docs/conventions.md`.
   the model elements they affect, and its status and link checks (`P-C20`).
 - **CX-R8** *(done: research/CX-R8-icepanel.md)* IcePanel is a per-seat SaaS that keeps a C4 model and architecture decision records in one tool.
   Find out what dq-design could learn from it: how a decision links to model elements and how it is reviewed (`P-C20`).
-- **CX-R9** *(todo)* Qodo is a commercial repository-aware review tool, priced per seat plus credits. Find out what
+- **CX-R9** *(done: research/CX-R9-qodo.md)* Qodo is a commercial repository-aware review tool, priced per seat plus credits. Find out what
   dq-design could learn from it: how it checks a change against the repository's own rules (`P-C20`).
-- **CX-R10** *(todo)* CodeRabbit is a commercial review tool, priced per seat plus credits, that reviews a pull request
+- **CX-R10** *(done: research/CX-R10-coderabbit.md)* CodeRabbit is a commercial review tool, priced per seat plus credits, that reviews a pull request
   against the repository. Find out what dq-design could learn from it: how it is told what to check, and how findings
   are tracked (`P-C20`).
-- **CX-R11** *(todo)* Greptile is a commercial review tool that indexes the whole codebase as a graph before it reviews
+- **CX-R11** *(done: research/CX-R11-greptile.md)* Greptile is a commercial review tool that indexes the whole codebase as a graph before it reviews
   a change. Find out what dq-design could learn from it: how a graph of the code finds a broken link between a change
   and its context (`P-C20`).
 - **CX-R12** *(todo)* Decision Studio is a commercial Atlassian Marketplace app that keeps a decision register across a

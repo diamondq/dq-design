@@ -6,14 +6,14 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 2 | 1 | 74 | 1 | 2 | 19 | · | 3 | 56 | 72 | · | 224 | · | · | 15 | 171 | · | 1 | 2 | · | 98% |
+| **P: All of dq-design** |  | 2 | 1 | 74 | 1 | 2 | 19 | · | 3 | 68 | 60 | · | 224 | · | · | 15 | 171 | · | 1 | 2 | · | 98% |
 | &nbsp;&nbsp;Project-scoped |  | · | 1 | 29 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| **M: Model** |  | · | · | 3 | · | · | 2 | · | 2 | 29 | 25 | · | 43 | · | · | 1 | 23 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 29 | 25 | · | 33 | · | · | 1 | 18 | · | · | · | · | 100% |
+| **M: Model** |  | · | · | 3 | · | · | 2 | · | 2 | 33 | 21 | · | 43 | · | · | 1 | 23 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 33 | 21 | · | 33 | · | · | 1 | 18 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | 10 | · | · | · | 5 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 3 | · | · | 6 | · | 1 | 18 | 36 | · | 41 | · | · | 2 | 32 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | 4 | · | · | 8 | 17 | · | 28 | · | · | · | 22 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 10 | 19 | · | 8 | · | · | 2 | 7 | · | · | · | · | 100% |
+| **C: Checks** |  | 1 | · | 3 | · | · | 6 | · | 1 | 26 | 28 | · | 41 | · | · | 2 | 32 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | 4 | · | · | 11 | 14 | · | 28 | · | · | · | 22 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 15 | 14 | · | 8 | · | · | 2 | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 8 | · | 2 | 2 | · | · | 4 | 11 | · | 42 | · | · | 5 | 37 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 8 | · | 2 | 2 | · | · | 4 | 11 | · | 42 | · | · | 5 | 37 | · | · | · | · | 100% |
@@ -40,7 +40,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 ## Waiting on a person
 
-<details><summary>Research todo: Items and ids (<code>MI-</code>): 25</summary>
+<details><summary>Research todo: Items and ids (<code>MI-</code>): 21</summary>
 
 - `MI-R30` (`design/model/items/design.md:318`) GitLab Premium and Ultimate is a commercial DevOps platform whose Ultimate tier adds requirements, compliance frameworks and traceability over merge requests.
 - `MI-R31` (`design/model/items/design.md:321`) Azure DevOps Boards is a per-user commercial tracker with work items, test plans and requirement-to-test links.
@@ -55,11 +55,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 - `MI-R40` (`design/model/items/design.md:346`) Airtable is a commercial database SaaS used as a planning tool, with AI add-ons.
 - `MI-R41` (`design/model/items/design.md:348`) Wrike is a commercial planning SaaS with AI add-ons and no repository coupling.
 - `MI-R42` (`design/model/items/design.md:350`) Hive is a commercial planning SaaS with AI add-ons and no repository coupling.
-- `MI-R43` (`design/model/items/design.md:352`) Cognition Devin is a commercial autonomous engineer that takes a ticket to a pull request in a cloud VM.
-- `MI-R44` (`design/model/items/design.md:355`) Warp Factories is a commercial terminal product whose issues from Linear, Jira, GitHub, GitLab or Slack drive fleets of agents that end in reviewed pull requests.
-- `MI-R45` (`design/model/items/design.md:358`) Augment Code is a commercial coding agent whose Context Engine indexes the codebase so agents spend fewer tokens searching.
 - `MI-R46` (`design/model/items/design.md:361`) Sourcegraph is a commercial code search and codebase context product for agents, with Amp billed by usage.
-- `MI-R47` (`design/model/items/design.md:363`) GitHub Copilot is a commercial coding assistant with custom instructions, Spaces, a coding agent and code review (the coding agent beyond what `MI-R29` read).
 - `MI-R48` (`design/model/items/design.md:366`) SpecFlow.ai is a paid generator of product requirement documents from one-line ideas.
 - `MI-R49` (`design/model/items/design.md:368`) CrewPE is a closed spec-driven pilot with no published price.
 - `MI-R50` (`design/model/items/design.md:370`) Mem0 is an open-core agent memory service ($19 and $249 a month) that keeps memory in a service.
@@ -70,11 +66,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 </details>
 
-<details><summary>Research todo: Cross-file checks (<code>CX-</code>): 17</summary>
+<details><summary>Research todo: Cross-file checks (<code>CX-</code>): 14</summary>
 
-- `CX-R9` (`design/checks/cross/design.md:224`) Qodo is a commercial repository-aware review tool, priced per seat plus credits.
-- `CX-R10` (`design/checks/cross/design.md:226`) CodeRabbit is a commercial review tool, priced per seat plus credits, that reviews a pull request against the repository.
-- `CX-R11` (`design/checks/cross/design.md:229`) Greptile is a commercial review tool that indexes the whole codebase as a graph before it reviews a change.
 - `CX-R12` (`design/checks/cross/design.md:232`) Decision Studio is a commercial Atlassian Marketplace app that keeps a decision register across a Confluence site.
 - `CX-R13` (`design/checks/cross/design.md:235`) Decision Log for Confluence is a commercial Atlassian Marketplace app that keeps a decision register with status, owner, date and supersedes.
 - `CX-R14` (`design/checks/cross/design.md:238`) SAP LeanIX is a quote-only enterprise-architecture suite (buyers report about $19,000 to $91,000 a year) that keeps architecture decisions beside fact sheets.
@@ -92,11 +85,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 </details>
 
-<details><summary>Research todo: Source traceability (<code>CS-</code>): 19</summary>
+<details><summary>Research todo: Source traceability (<code>CS-</code>): 14</summary>
 
-- `CS-R11` (`design/checks/source/design.md:90`) Jama Connect is a quote-only requirements product with live traceability across requirements, risks and tests.
-- `CS-R12` (`design/checks/source/design.md:93`) Siemens Polarion ALM is a quote-only ALM with requirements and test traceability, on-premises or SaaS.
-- `CS-R13` (`design/checks/source/design.md:95`) PTC Codebeamer is a quote-only ALM with requirements, risk, test and variant traceability.
 - `CS-R14` (`design/checks/source/design.md:97`) IBM DOORS Next and ELM is a quote-only classic requirements tool with traceability, on-premises or SaaS.
 - `CS-R15` (`design/checks/source/design.md:100`) Perforce Helix RM is a quote-only requirements tool with requirements-to-test traceability.
 - `CS-R16` (`design/checks/source/design.md:102`) Visure Requirements is a quote-only requirements tool for ISO 29148 with end-to-end traceability.
@@ -105,8 +95,6 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 - `CS-R19` (`design/checks/source/design.md:108`) Greenlight Guru is a quote-only quality management system for regulated products with traceability and document control.
 - `CS-R20` (`design/checks/source/design.md:111`) Veeva Vault is a quote-only quality and document control system with regulated traceability.
 - `CS-R21` (`design/checks/source/design.md:113`) Cameo and MagicDraw is Dassault's quote-only SysML modelling tools with requirements traceability.
-- `CS-R22` (`design/checks/source/design.md:115`) Reqtify is a quote-only tool for requirement-to-code-to-test traceability.
-- `CS-R23` (`design/checks/source/design.md:117`) Pure Variants is a quote-only variant management tool with requirement-to-code-to-test traceability.
 - `CS-R24` (`design/checks/source/design.md:119`) LDRA is a quote-only tool for DO-178 and IEC 62304 traceability from code and tests.
 - `CS-R25` (`design/checks/source/design.md:121`) VectorCAST is a quote-only tool for DO-178 and IEC 62304 traceability from code and tests.
 - `CS-R26` (`design/checks/source/design.md:123`) Parasoft is a quote-only tool for DO-178 and IEC 62304 traceability from code and tests.

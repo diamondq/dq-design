@@ -349,18 +349,18 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   dq-design could learn from it: its dependencies and approvals, and whether anything is worth borrowing (`P-C20`).
 - **MI-R42** *(todo)* Hive is a commercial planning SaaS with AI add-ons and no repository coupling. Find out what
   dq-design could learn from it: its actions and dependencies, and whether anything is worth borrowing (`P-C20`).
-- **MI-R43** *(todo)* Cognition Devin is a commercial autonomous engineer that takes a ticket to a pull request in a
+- **MI-R43** *(done: research/MI-R43-devin.md)* Cognition Devin is a commercial autonomous engineer that takes a ticket to a pull request in a
   cloud VM. Find out what dq-design could learn from it: what it is given to read before it starts, and how its plan is
   approved (`P-C20`).
-- **MI-R44** *(todo)* Warp Factories is a commercial terminal product whose issues from Linear, Jira, GitHub, GitLab or
+- **MI-R44** *(done: research/MI-R44-warp-factories.md)* Warp Factories is a commercial terminal product whose issues from Linear, Jira, GitHub, GitLab or
   Slack drive fleets of agents that end in reviewed pull requests. Find out what dq-design could learn from it: how an
   issue becomes a task for an agent and how a fleet is kept apart (`P-C20`).
-- **MI-R45** *(todo)* Augment Code is a commercial coding agent whose Context Engine indexes the codebase so agents
+- **MI-R45** *(done: research/MI-R45-augment-code.md)* Augment Code is a commercial coding agent whose Context Engine indexes the codebase so agents
   spend fewer tokens searching. Find out what dq-design could learn from it: how it keeps what an agent reads small,
   against `ready --next --ai` and `show` (`P-C20`).
 - **MI-R46** *(todo)* Sourcegraph is a commercial code search and codebase context product for agents, with Amp billed
   by usage. Find out what dq-design could learn from it: how it gives an agent only the context it needs (`P-C20`).
-- **MI-R47** *(todo)* GitHub Copilot is a commercial coding assistant with custom instructions, Spaces, a coding agent
+- **MI-R47** *(done: research/MI-R47-github-copilot.md)* GitHub Copilot is a commercial coding assistant with custom instructions, Spaces, a coding agent
   and code review (the coding agent beyond what `MI-R29` read). Find out what dq-design could learn from it: its custom
   instructions and Spaces as steering for an agent (`P-C20`).
 - **MI-R48** *(todo)* SpecFlow.ai is a paid generator of product requirement documents from one-line ideas. Find out
