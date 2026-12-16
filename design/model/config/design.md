@@ -30,7 +30,7 @@ its docstring and in `dq-design --show-config`).
   address. The project itself may not be listed. A bad name or a value that is not a string stops the run with exit 2
   (`MC-D1`). A listed name with neither key only makes the form `<project>-<id>` known (`MI-D20`).
 
-- **MC-D8** *(approved 2026-12-10; settles P-C14 question 1)* A second file, `dq-design.local.toml`, holds the settings
+- **MC-D8** *(approved 2026-12-10; settles P-C14 question 1; modified by OV-D47)* A second file, `dq-design.local.toml`, holds the settings
   that belong to one machine, such as the `path` of a `[projects]` entry, so they need not be committed.
   (1) It is looked up next to `dq-design.toml` (or next to the file `--config` names), and it is optional: a missing
   file is no error and no finding. (2) It is merged over `dq-design.toml` before validation: tables are merged key by

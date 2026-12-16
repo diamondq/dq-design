@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* done  (as of 2026-12-16)
+*Status:* in progress  (as of 2026-12-16)
 
 ## Seams
 
@@ -585,6 +585,23 @@ Summary: OV-I36 Status: done Blocked By: Desc: `ready --next` returns one item f
 - *Implementation Item Dependencies:* `OV-I35`, `OV-I34`
 - *Evidence:* `src/dq_design/model/ready.py` (`_next_item`, `lowest_id`, and the `next` mode of `query`; the fallback of `OV-I34` is removed), `src/dq_design/output/ready.py` (`_next_instruction`, and `render_text` for an open change returned by `--next`), `docs/conventions.md` and its bundled copy (the `--next` line); `tests/test_checks.py` (`test_ov_d46_next_returns_the_one_item_the_guidance_names`; `test_mi_d17_*`, `test_mi_d24_*`, `test_ov_d29_*` and `test_tc_d77_the_next_hint_*` now filter with `--status ready-to-start` where they mean the ready items) passes. `CHANGELOG.md` has the entry for `OV-D46` under Unreleased.
 
+### OV-I37 Link another project's ids through its checkout
+
+Summary: OV-I37 Status: todo Blocked By: Desc: the HTML pages and the HTML copies of the docs link a cited `<project>-<id>` to its definition in the checkout of a project with a `[projects]` `path`.
+
+- *Covers:* `OV-D47`
+- *Deliverables:*
+  - Code: `src/dq_design/output/html.py`, `src/dq_design/output/copies.py`
+  - Unit tests: `tests/test_checks.py` (`ov_d47_*`)
+  - Docs: `CHANGELOG.md`
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - in the overview, the deferred pages and the HTML copies, a `<project>-<id>` of a project with a `path` links to the id's anchor in that project's own built HTML copy when it exists, else to its Markdown file
+  - an id not found in the checkout, and a project with only a `url`, stay plain text
+  - `STATUS.md`, the indexes and the JSON hold no `path` and nothing made from it
+  - `CHANGELOG.md` notes the change and unit tests pass
+- *Implementation Item Dependencies:* `OV-I6`, `OV-I16`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -631,3 +648,4 @@ Summary: OV-I36 Status: done Blocked By: Desc: `ready --next` returns one item f
 | `OV-D44` | `OV-I32` | `ov_d44_*` |
 | `OV-D45` | `OV-I33` | `ov_d45_*` |
 | `OV-D46` | `OV-I35`, `OV-I36` | `ov_d46_*` |
+| `OV-D47` | `OV-I37` | `ov_d47_*` |

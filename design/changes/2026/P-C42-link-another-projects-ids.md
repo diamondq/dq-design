@@ -1,9 +1,9 @@
 # P-C42 Link another project's ids through its checkout
 
-Summary: P-C42 Status: open Scope: OV Desc: Turn a cited `<project>-<id>` into a hyperlink to its definition in the local checkout that the project's `[projects]` path names.
+Summary: P-C42 Status: accepted Scope: OV Desc: Turn a cited `<project>-<id>` into a hyperlink to its definition in the local checkout that the project's `[projects]` path names.
 
 - *Created:* 2026-12-13
-- *Spawned:*
+- *Spawned:* `OV-D47`, `OV-I37`
 - *Outcome:*
 
 Raised by the user on 2026-12-13. A `<project>-<id>` such as `healthly-PS-D21` is plain text in the HTML overview and
@@ -18,8 +18,8 @@ narrows that rule.
 
 ## Questions to settle when accepted
 
-1. Which generated files may hold a link into a checkout, given `MC-D8` (7)? The HTML pages are built under `target/`,
-   while `STATUS.md` and the indexes are committed.
-2. What does the link open: the other project's Markdown file, a copy of that file rendered into this project's copies
-   folder (which can carry an anchor on the id), or the copy the other project has built itself?
-3. Where are cited ids linked: the overview and deferred pages, the copies of the docs, or both?
+1. *(settled by OV-D47)* Which generated files may hold a link into a checkout, given `MC-D8` (7)? The HTML pages are
+   built under `target/`, while `STATUS.md` and the indexes are committed.
+2. *(settled by OV-D47)* What does the link open: the other project's Markdown file, a copy of that file rendered into
+   this project's copies folder (which can carry an anchor on the id), or the copy the other project has built itself?
+3. *(settled by OV-D47)* Where are cited ids linked: the overview and deferred pages, the copies of the docs, or both?

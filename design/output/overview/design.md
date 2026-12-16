@@ -292,6 +292,17 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   --target` scopes it (`TC-D10`); an open change is in scope only when the target is that change or a goal that holds it.
   (5) *Unchanged.* The `Next:` line of `check` (`TC-D22`), the order of the list under the line in the full view
   (`OV-D44`), `ready --json` without `--next`, the `ai` key of `OV-D30`, and the options and exit codes of `ready`.
+- **OV-D47** *(approved 2026-12-16; settles P-C42 questions 1 to 3; modifies MC-D8)* A cited `<project>-<id>` (`MI-D20`)
+  of a project that has a `path` in `[projects]` (`MC-D7`) is a link to the id's definition in that checkout. (1) *Which
+  files.* Only the HTML pages, which `build` writes under `target/` and which are not committed, may hold such a link,
+  so they may hold a link made from a `[projects]` `path`. This narrows (7) of `MC-D8`: `STATUS.md`, the changes and
+  goals indexes, the JSON and the other committed generated files still never hold a `path` or anything made from it.
+  (2) *Where.* The links are made in the overview and the deferred pages (`OV-D15`) and in the HTML copies of the docs
+  (`OV-D11`), wherever a `<project>-<id>` is shown. (3) *The target.* The link opens the id's anchor (`OV-D11`) in the
+  HTML copy that the other project has built itself in its checkout, when that copy exists. When it does not, the link
+  opens the other project's Markdown file that defines the id. When the id is not found there, or the project has only
+  a `url`, the text stays plain, as before. (4) *Unchanged.* The finding for an id that is missing or superseded in the
+  checkout (`CX-D20`), and the settings of `MC-D7`.
 
 ## Questions
 
