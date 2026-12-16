@@ -478,7 +478,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   (4) The worktree implement workflow tells each child to run `dq-design worktree-setup --child` instead of
   `dq-design worktree-setup`, and under Orca tells the parent to run `dq-design notify --skip-end` before ending its turn
   to wait for children.
-- **TC-D59** *(approved 2026-12-14; supersedes TC-D1; settles P-C58 questions 1 and 2)* The commands are `build`,
+- **TC-D59** *(approved 2026-12-14; supersedes TC-D1; settles P-C58 questions 1 and 2; modified by TC-D84)* The commands are `build`,
   `check`, `baseline update`, `init`, `skill`, `ready`, `worktree-setup` and `notify`. Omitting the subcommand defaults
   to `ready` (read-only) rather than `build`. The top-level parser accepts the shared options (`-V`/`--version`,
   `--root`, `--config`, `--show-config`, `--stale-days`) and every `ready` option (including `--ready` and boolean
@@ -765,6 +765,52 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   that build the test-name rule from `[ids]` were reviewed and stand: only `[ids] prefix` still feeds the rule, and
   the decision letter in it is the fixed `D`. (7) Decisions and research that cite `MC-D3` or `MC-D4` for the roles
   keep their meaning: the roles are unchanged.
+- **TC-D84** *(approved 2026-12-16; modifies TC-D59; settles P-C80 questions 1 to 8)* A claim made through a git ref
+  keeps two sessions, on one machine or on two, from taking the same item. (1) *Commands.* `claim <id>` and `release
+  <id>` are commands of their own, added to the list of `TC-D59`. `claim` pushes the ref `refs/<namespace>/<id>`
+  to the remote, where the namespace is a setting (4) that defaults to `dq-design/claims`. The ref points at a commit made with `git commit-tree` on the empty tree and with signing off, so the
+  working tree, the index and the current branch are untouched and no passphrase is asked for. The commit message names
+  the holder: the git user name and the folder name of the worktree, never an email address. An implementation item, a
+  change, a research topic or a goal may be claimed while it is not finished. (2) *First claim wins.* The push is made without force. A
+  rejected push means someone holds the item: the command prints who and since when, and exits 1. The same holder (the
+  same user name and worktree folder) claiming again renews the claim: the ref is replaced by a new commit with a push
+  that names the commit it saw (`--force-with-lease`), so a claim that someone else took in between is never
+  overwritten, and the date, which is the date of the claim commit, starts again. (3) *Release.* `release <id>` deletes
+  the ref. It refuses a ref held by another holder unless `--force`, which is also how a stale claim is reclaimed.
+  Nothing releases a claim by itself. The `implement` guide and the `implement --worktrees` guide each have a step,
+  before any work starts, that says to `claim` the id being started on, whether it is a change, a research topic or an
+  implementation item, and to `release` it when it is done (when it is marked `done`, and in a worktree run once the
+  parent has merged the child's branch, so a claim is never given up while the work is still outside the main
+  branch); `docs/` says the same. The guide names the three kinds
+  because they are the work an agent starts on; a goal is claimable, but an agent working through a goal claims the
+  changes and items it takes up. For an implementation item the claim comes before the item is marked `in progress`,
+  and for a change before it is accepted. A claim that is refused stops that id and the agent takes the next ready
+  one, or tells the user when nothing else is ready. In a worktree run the parent claims for each child's id and
+  releases each one after the merge of that child's branch, and a child that is started by hand claims and releases
+  its own. (4) *Settings.* A `[claims]` table in `dq-design.toml` has `enabled` (default `true`, see (10)),
+  `remote` (default `origin`), `namespace` (default `dq-design/claims`, the part of the ref name between `refs/` and the id: it must make a valid
+  ref name, and may not start with `heads/` or `tags/`, which would turn a claim into a branch or a tag) and
+  `stale_days` (default 2), validated in `config.py`. A repository with no remote keeps the claim as a local ref in the
+  same namespace, which the worktrees of the repository share, so the same commands work. (5) *`ready`.* When there is a
+  remote, `ready` reads the claims by default with one `git ls-remote` and a short timeout, and `--no-claims` turns
+  that off. An item held by someone else is marked `held by <who> since <date>` in the text and in `--json`, and
+  `--next` skips it; an item held by the same holder is not skipped. A claim older than `stale_days` is marked stale,
+  and a claim on a finished item is noted; it stays held until it is released. When the remote cannot be reached,
+  `ready` works as before and says once that the claims were not checked. (6) *`check`.* `check` and `build` make no
+  network call unless given `--claims`. With it they read the claims and report `claim-stale` and `claim-finished` as
+  findings, new kinds in `config.py`. `TC-D2` stands: neither writes. (7) *`show`.* `show` does not read claims; it
+  stays an offline lookup. (8) *Before the code.* The first implementation item checks on a bare repository, and on the
+  remote this project uses, that a second unrelated commit pushed to an existing claim ref is refused, that `git
+  commit-tree` asks for no passphrase, and what `ls-remote` costs. (9) `CHANGELOG.md` notes the new commands and the
+  new `ready` output (`TR-D5`), and the guide, the help texts and `docs/` say it. The stub is static text and says
+  nothing about claims: `ready` is what reports them. (10) *The switch.* `[claims] enabled = false` turns the whole
+  feature off for a project, and the texts that mention claims are left out, not merely unused. `ready`, `check` and
+  `build` then make no claim call, print no claim note and no "claims not checked" line, and the JSON of `ready` has
+  none of the claim keys. The guides, the references and the help leave out every step and sentence about claiming
+  (`implement` no longer says to claim or release, and no claim option is described). `claim` and `release` stop with
+  one line saying that claims are switched off in `dq-design.toml`, and exit 2, and `check --claims` does the same;
+  `--no-claims` is accepted and does nothing. The other `[claims]` keys are still validated, so a typo shows, and are
+  unused. The `claim-stale` and `claim-finished` kinds are never produced.
 
 ## Research
 

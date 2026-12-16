@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-16)
+*Status:* in progress  (as of 2026-12-16)
 
 ## Seams
 
@@ -1081,6 +1081,64 @@ Summary: TC-I68 Status: done Blocked By: Desc: `show` prints the decisions a dec
 - *Implementation Item Dependencies:* nothing
 - *Evidence:* `src/dq_design/model/show.py` (`_successors`: the step back over `modifies`), `src/dq_design/skill/references/conventions.md` and `docs/conventions.md` ("Reading one id (`show`)"), `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d82_a_decision_prints_the_decisions_it_modifies_after_it_to_the_end_of_the_chain`, `test_tc_d82_an_item_prints_item_then_decision_then_bases`, `test_tc_d82_a_cycle_of_modifications_stops_where_it_comes_back`, `test_tc_d82_no_follow_prints_none_of_the_bases_and_brief_prints_them_briefly`, `test_tc_d82_json_carries_the_bases_with_the_new_why`, `test_tc_d82_a_plain_citation_in_the_text_is_not_followed`). `measure --compare`: `skill --reference conventions.md` 65298 to 65653 bytes; the "implement one item" scenario is unchanged (17801).
 
+### TC-I69 Check how git treats a claim ref
+
+Summary: TC-I69 Status: todo Blocked By: Desc: three facts `TC-D84` rests on are checked on a bare repository and on the project's remote, and the answers are written down.
+
+- *Covers:* `TC-D84`
+- *Deliverables:*
+  - Unit tests: `tests/test_checks.py` (`tc_d84_*`: a second unrelated commit pushed to an existing claim ref on a bare repository is refused, a push that names the commit it saw replaces it, and `git commit-tree` with signing off makes the commit with no prompt)
+  - Docs: the findings go in the evidence of this item, and in `TC-D84` if any of them is false
+  - Manual: none: it records facts for `TC-I70` and changes no behaviour
+- *Done when:*
+  - the push of a second unrelated commit to an existing `refs/dq-design/claims/<id>` is refused without force, and a renewal with `--force-with-lease` replaces it, on a bare repository and on the remote this project uses
+  - `git commit-tree` makes the claim commit with `commit.gpgsign` set and asks for no passphrase
+  - the time `git ls-remote` takes on the remote is noted, and a short timeout is chosen for `ready`
+  - a fact that turns out false is put to the user as a change to `TC-D84`, not worked around
+- *Implementation Item Dependencies:* nothing
+
+### TC-I70 The claim and release commands
+
+Summary: TC-I70 Status: blocked Blocked By: TC-I69 Desc: `claim <id>` and `release <id>` take and give back an item through a git ref, with the `[claims]` settings.
+
+- *Covers:* `TC-D84`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py` (the two commands), `src/dq_design/git.py` (the push, the delete, `ls-remote` and the claim commit), `src/dq_design/config.py` (`[claims] enabled`, `remote`, `namespace` and `stale_days`, validated, `--show-config`)
+  - Unit tests: `tests/test_checks.py` (`tc_d84_*`, on a bare repository)
+  - Docs: `CHANGELOG.md`, the help texts
+  - Manual: `docs/conventions.md` ("Claiming an item"; its `covers` comment names `TC-I70`)
+- *Done when:*
+  - `claim` of an implementation item, a change, a research topic or a goal that is not finished takes the ref, and a second holder is refused with who and since when, exit 1
+  - the same holder (user name and worktree folder) claiming again renews it, and a claim taken in between is not overwritten
+  - `release` deletes it, refuses another holder's unless `--force`, and no email address is in a claim
+  - with `[claims] enabled = false` (default `true`) `claim` and `release` print one line saying claims are switched off and exit 2
+  - the ref is `refs/<namespace>/<id>`, the namespace defaults to `dq-design/claims`, and one that is not a valid ref name or starts with `heads/` or `tags/` stops the run with exit 2
+  - with no remote the claim is a local ref that the worktrees share
+  - the working tree, the index and the current branch are untouched, and unit tests pass
+- *Implementation Item Dependencies:* `TC-I69`
+
+### TC-I71 Ready and check read the claims
+
+Summary: TC-I71 Status: blocked Blocked By: TC-I70 Desc: `ready` marks held items and `--next` skips them, `check --claims` reports stale and finished claims, and the guides say to claim and release.
+
+- *Covers:* `TC-D84`
+- *Deliverables:*
+  - Code: `src/dq_design/model/` (the claims on the ready model, text and `--json`), `src/dq_design/cli.py` (`--no-claims`, `--claims`), `src/dq_design/config.py` (`claim-stale` and `claim-finished` in `CHECK_GROUPS` or `OTHER_KINDS`)
+  - Unit tests: `tests/test_checks.py` (`tc_d84_*`)
+  - Docs: the guide, `implement` and `implement --worktrees`, the stub, `CHANGELOG.md`, `design/token-baseline.json` if a size changes
+  - Manual: `docs/conventions.md` ("Claiming an item", for the `ready` output; its `covers` comment also names `TC-I71`)
+- *Done when:*
+  - `ready` reads the claims with one `ls-remote` and a short timeout, marks an item held by someone else `held by <who> since <date>` in text and `--json`, and `--next` skips it but not one held by the same holder
+  - a claim older than `stale_days` is marked stale and a claim on a finished item is noted, and an unreachable remote is said once
+  - `--no-claims` turns the read off, and `show` reads no claims
+  - with `[claims] enabled = false` there is no claim call, note or JSON key in `ready`, `check` and `build`, `check --claims` exits 2 with the switched-off line, and the guide, the `implement` guides, the references and the help say nothing about claiming (a test renders each with the switch off and finds no mention)
+  - the stub says nothing about claims
+  - `check` and `build` make no network call without `--claims`, and with it report `claim-stale` and `claim-finished`
+  - the `implement` guide and the `implement --worktrees` guide each have a step before any work starts that says to claim the change, research topic or implementation item being started on (an item before it is marked `in progress`, a change before it is accepted) and to release it when it is done, to take the next ready id when a claim is refused, and, in a worktree run, that the parent claims for each child's id and releases it after merging that child's branch
+  - a test reads both guides with claims on and finds the step, and the claim of a research topic is marked held in `ready`
+  - `measure` was run and `CHANGELOG.md` notes the new `ready` output, and unit tests pass
+- *Implementation Item Dependencies:* `TC-I70`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1168,3 +1226,4 @@ Summary: TC-I68 Status: done Blocked By: Desc: `show` prints the decisions a dec
 | `TC-D81` | `TC-I67` | `tc_d81_*` |
 | `TC-D82` | `TC-I68` | `tc_d82_*` |
 | `TC-D83` | none | no code: the edits to approved decisions that TC-D81 calls for |
+| `TC-D84` | `TC-I69`, `TC-I70`, `TC-I71` | `tc_d84_*` |

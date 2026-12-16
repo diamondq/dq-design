@@ -81,4 +81,5 @@ document: nothing here is decided, and each idea needs a change (or a question) 
 - A `diff` over git refs (`CX-R6`) and a timeline from git (`MI-R4`): larger, and they overlap with `ready --since`.
 - Archiving finished changes (`MI-R16`, `MI-R4`): worth doing once the changes folder is unwieldy.
 - Test results as recorded facts (`CS-R5`, `CS-R6`): needs a runner or JUnit parsing, which strains `TR-D13`.
-- Claim, lease and assignee fields: already rejected in `P-C19`.
+- Claim, lease and assignee fields in the files: rejected in `P-C19`. A claim made through a git ref instead of a
+  field is recorded as `P-C80`.

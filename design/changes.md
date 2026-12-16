@@ -6,11 +6,12 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (1)
+### open (2)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
+| [P-C80](changes/2026/P-C80-claim-an-item-through-a-git-ref.md) | Claim an item through a git ref, so two sessions on two machines do not take the same one | TC | 2026-12-16 |  | `TC-D84`, `TC-I69`, `TC-I70`, `TC-I71` |
 
 ### accepted (1)
 
