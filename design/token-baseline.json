@@ -8,7 +8,7 @@
     "ready --json": 5399,
     "ready --next --ai": 162,
     "skill": 7634,
-    "skill --implement": 8110,
+    "skill --implement": 8203,
     "skill --implement --worktrees": 13395,
     "skill --reference conventions.md": 64753,
     "skill --reference conventions.md --section Changes": 7042,

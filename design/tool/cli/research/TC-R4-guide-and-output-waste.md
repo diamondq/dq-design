@@ -93,6 +93,21 @@ These follow from the user's answers to questions 3 and 4 and are proposals, not
 - The implementation items, if the user accepts them: cut 1; cuts 2 and 3 together (one guide split, one test that every
   rule the core names exists in a reference); cut 5; cut 4 later, after cuts 1 to 3 show what is left.
 
+## Cut 4 looked at again (2026-12-16)
+
+Measured after `TC-I61` (the core) and `TC-I62` (a section of a reference), with `measure --compare` and the served
+text. The sizes are **measured**, the conclusion is a **judgment**.
+
+- `skill` is now 7.7 KB (it was 12.8 KB plus the 0.4 KB header). Of its sections, the rules that must never be broken
+  (1.4 KB), implementing the design (2.7 KB), verification (1.1 KB) and the settings header (0.4 KB) are what a subagent
+  needs; only part of the starting point (1.8 KB) is not. A `skill --implementer` of about 5 KB would save 2 to 3 KB
+  (under 1 K tokens) a subagent, not the 8 to 15 KB estimated above.
+- `skill --implement` is 8.6 KB and unchanged. It is the parent's guide, and 6 of the 12 subagents that loaded the guide
+  loaded it too. Not loading it is the larger saving, and it needs one clause in "What to tell the subagent", about
+  150 bytes, and no new text.
+- Result: cut 4 as a separate text is dropped, and the clause replaces it (`TC-D73` item 5). The 12 and 6 subagents
+  are from the transcripts before the core existed; whether the clause stops the second load is not measured.
+
 ## Limits of these findings
 
 - The savings per session are averages over 69 sessions of one agent on one project; a session that never runs `init`

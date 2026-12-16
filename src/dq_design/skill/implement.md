@@ -72,7 +72,8 @@ subagents.
 The subagent starts without this conversation, so its task has to say:
 
 - the item id and the target id;
-- to read `dq-design skill` first, then implement the item with its code, tests, docs and status updates;
+- to read `dq-design skill` first and nothing else from the guide (never `skill --implement`, which is for the parent
+  alone), then implement the item with its code, tests, docs and status updates;
 - to run the project's full test suite once, at the end of its work, and `dq-design build --strict` before returning;
 - **never to commit or stage**;
 - the rules under "A gap in the design" and "Part of the item, or not", including to look for an open change with the

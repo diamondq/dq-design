@@ -628,7 +628,11 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `decisions.md`"), so that an agent can tell what it has not read. (4) `conventions.md` stays the full contract: a new
   reference is a shorter statement of it and not a second source of truth, and a test fails when a rule the core names
   is missing from its reference or when a reference contradicts `conventions.md` in a fact the test lists. (5) A
-  subagent's short text (`TC-R4` cut 4) is not decided here; it is looked at again once the core exists.
+  subagent's short text (`TC-R4` cut 4) is not made. It was looked at again once the core existed (2026-12-16): the
+  core is 7.7 KB and a subagent needs most of it, so a separate text would save about 2 to 3 KB a subagent, and it
+  would be a third text to keep in step with the core and `conventions.md`. The waste is the parent's `skill
+  --implement` (8.6 KB), which half of the subagents loaded. "What to tell the subagent" tells a subagent to read
+  `dq-design skill` and nothing else from the guide.
 - **TC-D74** *(approved 2026-12-15)* A section of a reference can be loaded alone, for `P-C75` (`TC-R4` cut 5). `dq-design skill
   --reference <name> --section <heading>` prints the section whose heading matches (a case-insensitive prefix, with its
   subsections) and nothing else; a heading that matches nothing or more than one prints the list of headings and exits
