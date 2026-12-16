@@ -119,7 +119,7 @@ COMMANDS = {
 # TC-D59: top-level accepts shared options and all `ready` options, and omits `build`-only options.
 COMMAND_OPTIONS = {
     None: ("root", "config", "show-config", "stale-days"),
-    "build": ("root", "config", "name", "output", "markdown", "json", "strict", "stale-days", "baseline", "target"),
+    "build": ("root", "config", "name", "output", "markdown", "json", "strict", "verbose", "stale-days", "baseline", "target"),
     "check": ("root", "config", "name", "json", "strict", "stale-days", "baseline", "target"),
     "baseline": ("root", "config", "name", "stale-days", "baseline", "allow-new"),
     "skill": ("root", "config"),
@@ -137,11 +137,12 @@ STATE_KEY = re.compile(r"[a-z0-9._-]+")  # TC-D64 (4)
 TOP_LEVEL_HELP_DESTS = ("help", "version", "root", "config", "show_config")
 
 
-def write(path, text):
+def write(path, text, say=True):
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)
-    print("wrote %s" % path)
+    if say:
+        print("wrote %s" % path)
 
 
 def store_answers(root, answers, changed=()):
@@ -649,6 +650,9 @@ def add_option(p, name, top):
                        help="also write JSON (default [output] json, target/design-overview.json)")
     elif name == "strict":
         p.add_argument("--strict", action="store_true", default=d(False), help="exit 1 if any problem was found")
+    elif name == "verbose":
+        p.add_argument("--verbose", action="store_true", default=d(False),
+                       help="list every file written (the default prints one line with the count)")
     elif name == "stale-days":
         p.add_argument("--stale-days", type=int, default=d(None),
                        help="flag a change or a waiting item older than this many days (default [project] stale_days, 14)")
@@ -984,16 +988,25 @@ def main(argv=None):
     # OV-D39: the goals index exists only in a project that has goals (or had them, so it does not go stale).
     goals_index = bool(model["goal_files"]) or os.path.exists(goals_path)
     if writes:
+        verbose = getattr(args, "verbose", False)
+        said = []  # TC-D72: the files written, printed as one line unless --verbose
+
+        def put(path, text):
+            write(path, text, say=verbose)
+            said.append(path)
         if markdown_path:
-            write(markdown_path, md_out.render_markdown(model, markdown_path, grammar))
-            write(index_path, md_out.render_changes_index(model, index_path, grammar))
+            put(markdown_path, md_out.render_markdown(model, markdown_path, grammar))
+            put(index_path, md_out.render_changes_index(model, index_path, grammar))
             if goals_index:
-                write(goals_path, md_out.render_goals_index(model, goals_path, grammar))
-        write(output_path, html_out.render_html(model, output_path, args.stale_days, grammar))
+                put(goals_path, md_out.render_goals_index(model, goals_path, grammar))
+        put(output_path, html_out.render_html(model, output_path, args.stale_days, grammar))
         for field, name, noun in DEFERRED_PAGES:  # OV-D15
-            write(html_out.deferred_path(output_path, name),
-                  html_out.render_deferred(model, output_path, field, name, noun, grammar))
-        html_out.write_copies(output_path, model["defined"], grammar)
+            put(html_out.deferred_path(output_path, name),
+                html_out.render_deferred(model, output_path, field, name, noun, grammar))
+        copied = html_out.write_copies(output_path, model["defined"], grammar, say=verbose)
+        if not verbose:
+            print("wrote %d files (STATUS.md, the changes index, the HTML pages); %d HTML copies written"
+                  % (len(said), copied))
     findings = cross.run(model, grammar, config_path=args.config)
     written = markdown_path and os.path.abspath(markdown_path) == os.path.abspath(status_path)
     if not written and cross.status_stale(status_path, md_out.render_markdown(model, status_path, grammar)):

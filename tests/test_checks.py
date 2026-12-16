@@ -987,7 +987,7 @@ class Checks(unittest.TestCase):
         page = os.path.join(root, "..", "c.html")
 
         def build():
-            r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", page, env=PKG_ENV)
+            r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", page, "--verbose", env=PKG_ENV)
             m = re.search(r"(\d+) written, (\d+) unchanged, (\d+) removed", r.stdout)
             self.assertTrue(m, r.stdout + r.stderr)
             return tuple(int(n) for n in m.groups())
@@ -1024,7 +1024,7 @@ class Checks(unittest.TestCase):
             fh.write("\nSee [the log](%sCHANGELOG.md#x) and `%sCHANGELOG.md`.\n" % (up, up))
 
         def build():
-            r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", page, env=PKG_ENV)
+            r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", page, "--verbose", env=PKG_ENV)
             self.assertRegex(r.stdout, r"\d+ written, \d+ unchanged, \d+ removed", r.stderr)
             with open(design_copy, encoding="utf-8") as fh:
                 return fh.read()
@@ -1137,7 +1137,7 @@ class Checks(unittest.TestCase):
             fh.write("\nWait for `PX-D9`.\n")
 
         def build():
-            r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", page, env=PKG_ENV)
+            r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", page, "--verbose", env=PKG_ENV)
             m = re.search(r"(\d+) written, (\d+) unchanged, (\d+) removed", r.stdout)
             self.assertTrue(m, r.stdout + r.stderr)
             return tuple(int(n) for n in m.groups())
@@ -7726,6 +7726,50 @@ class MeasureTests(unittest.TestCase):
         self.assertEqual(self.measure.tokens("build --strict", 220), 100)
         self.assertEqual(self.measure.tokens("skill", 290), 100)
         self.assertEqual(self.measure.tokens("ready --ai", 260), 100)
+
+
+class BuildOutputTests(unittest.TestCase):
+    """TC-D72: `build` prints what it wrote as one line, and `--verbose` lists the files."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-build-out-")
+        cls.root = os.path.join(cls.tmp, "repo")
+        build_base(cls.root)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def build(self, *extra):
+        return sh(self.root, PY, "-m", "dq_design", "build", "--root", self.root, *extra, env=PKG_ENV)
+
+    def test_tc_d72_a_clean_build_prints_one_line_for_the_files_and_the_result_lines(self):
+        r = self.build("--strict")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        lines = r.stdout.splitlines()
+        wrote = [ln for ln in lines if ln.startswith("wrote ")]
+        self.assertEqual(len(wrote), 1, r.stdout)
+        self.assertRegex(wrote[0], r"^wrote \d+ files \(STATUS\.md, the changes index, the HTML pages\); \d+ HTML copies written$")
+        self.assertNotIn("copies in", r.stdout)
+        self.assertNotIn(self.root, wrote[0])
+        self.assertTrue(any(ln.startswith("0 problems") for ln in lines), r.stdout)
+
+    def test_tc_d72_verbose_lists_every_file_as_before(self):
+        r = self.build("--verbose")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        wrote = [ln for ln in r.stdout.splitlines() if ln.startswith("wrote ")]
+        self.assertGreaterEqual(len(wrote), 3, r.stdout)
+        self.assertTrue(any("STATUS.md" in ln for ln in wrote), r.stdout)
+        self.assertIn("copies in ", r.stdout)
+        self.assertNotIn("files (", r.stdout)
+
+    def test_tc_d72_the_files_are_still_written_without_verbose(self):
+        status = os.path.join(self.root, "design", "STATUS.md")
+        if os.path.exists(status):
+            os.remove(status)
+        self.build()
+        self.assertTrue(os.path.exists(status))
 
 
 if __name__ == "__main__":

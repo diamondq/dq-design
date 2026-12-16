@@ -919,7 +919,7 @@ Summary: TC-I59 Status: done Blocked By: Desc: `design/token-baseline.json` hold
 
 ### TC-I60 build prints what it wrote as one line
 
-Summary: TC-I60 Status: todo Blocked By: Desc: `build` prints one line for the files it wrote and lists them with `--verbose`.
+Summary: TC-I60 Status: done Blocked By: Desc: `build` prints one line for the files it wrote and lists them with `--verbose`.
 
 - *Covers:* `TC-D72`
 - *Deliverables:*
@@ -932,7 +932,7 @@ Summary: TC-I60 Status: todo Blocked By: Desc: `build` prints one line for the f
   - the size of a clean `build --strict` on the fixture is in the snapshot, lower than before
   - `CHANGELOG.md` notes the change and unit tests pass
 - *Implementation Item Dependencies:* `TC-I59`
-- *Evidence:* pending
+- *Evidence:* `src/dq_design/cli.py` (`write` with `say`, the `put` helper and the one-line print in the `build` path, the `--verbose` option), `src/dq_design/output/html.py` (`write_copies` returns the count and prints its line only with `say`), `docs/conventions.md` and its bundled copy; `tests/test_checks.py` (`BuildOutputTests`: `test_tc_d72_*`) passes. Snapshot diff of `design/token-baseline.json` (`baseline update`, no `--allow-new`): `build --strict` 563 to 227 bytes (336 saved, about 153 tokens); `skill --reference conventions.md` went from 64822 to 64807 bytes (the manual line was paid for by trimming other wording of that file), and the total went from 142752 to 142401 bytes. `CHANGELOG.md` has no entry yet: its rule gives one entry per change when the change is completed, so `P-C75` writes it when its last item is done.
 
 ### TC-I61 The guide has a core and references
 

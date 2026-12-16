@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, TC-I59 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, TC-I59, TC-I60 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -403,6 +403,8 @@ change). A change id that does not exist is a `dangling-ref` wherever it is cite
 linking to its file. It is generated like `STATUS.md` and never edited by hand; one that is missing or out of date is
 `changes-stale`.
 
+`build` prints the files it wrote as one line; `--verbose` lists them (`TC-D72`).
+
 In the overview, the Changes columns come first. A change counts in its own row and rolls up into the layer and top
 rows above it; rollup rows show plain totals (slightly offset left from center in HTML, without the yellow highlight),
 and whenever the project or a layer has changes scoped directly to itself, an indented sub-row appears immediately
@@ -581,14 +583,12 @@ A kind can be turned off alone (`[checks] disable_kinds`) or as a group (`[check
 ### The size of what an agent reads (`measure`)
 
 `dq-design measure` prints how many bytes each output that an AI agent reads has (`build --strict`, `check`, `skill`,
-`skill --implement`, `skill --implement --worktrees`, `ready --ai`, `ready --next --ai`, `ready --json`, and each
+`skill --implement`, `skill --implement --worktrees`, `ready --ai`, `ready --next --ai`, `ready --json`, each
 `skill --reference` file), then the five scenarios of `P-C75` (what is next, implement one item, settle a question, run
 the checks and fix findings, record a new change), each the sum of the outputs the agent reads, in bytes and in tokens
-(`TC-D75`). Tokens are bytes divided by 2.2 for `build`, 2.9 for the guide and 2.6 for any other output, the ratios
-measured on real sessions, and are for the report only. The design files an agent opens are not counted. It writes no
-file.
-
-- Without `--root` it measures a small built-in fixture, so that a changed number means a changed tool and not a changed
+(`TC-D75`). Tokens are bytes divided by 2.2 for `build`, 2.9 for the guide and 2.6 for any other output, ratios
+from real sessions, for the report only. The design files an agent opens are not counted.
+- Without `--root` it measures a built-in fixture, so that a changed number means a changed tool and not a changed
   tree. With `--root <repo>` it measures a copy of that repository (nothing in `<repo>` is written), whose numbers drift
   as the tree grows. The agent environment variables are removed, so the guide does not depend on who runs it.
 - `--json` prints the sizes as the JSON of the snapshot. `--compare [BEFORE]` prints before, after and the saving per
@@ -597,9 +597,8 @@ file.
 - `<docs>/token-baseline.json` is the snapshot: the fixture's size of each output, in bytes. A test regenerates the sizes
   and fails when one is above the snapshot or below it by more than a tolerance of 8 bytes, with a message to run
   `baseline update`. `baseline update` rewrites the snapshot when the file exists in the project's docs folder (a
-  project that does not keep one is not affected). Like the findings baseline it only shrinks: a size above the snapshot
-  is refused (`check[size-grew]`) without `--allow-new`, which an automated implementer never passes. A change that cuts
-  size cites the difference of the snapshot in its `Evidence`.
+  project without one is not affected). It only shrinks: a size above the snapshot is refused (`check[size-grew]`) without `--allow-new`, which an implementer never passes. A change that cuts size
+  cites the snapshot difference in its `Evidence`.
 
 ### Other projects and the local settings file
 

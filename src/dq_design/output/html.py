@@ -244,14 +244,17 @@ def ids_html(text, defined, files, grammar):
     return "".join(parts)
 
 
-def write_copies(out_path, defined, grammar):
-    """Brings the rendered copies of the docs next to the page up to date (OV-D11, OV-D12, OV-D22; `copies.py`)."""
+def write_copies(out_path, defined, grammar, say=True):
+    """Brings the rendered copies of the docs next to the page up to date (OV-D11, OV-D12, OV-D22; `copies.py`).
+    Returns the number written; prints the folder line only when `say` (TC-D72)."""
     folder = copies_dir(out_path)
     written, kept, removed = copies.write_copies(
         grammar.repo, grammar.cfg.docs, folder,
         grammar.copy_def_re, grammar.copy_item_head_re,
         defined, grammar.id_link_re, grammar.change_id_re)
-    print("copies in %s: %d written, %d unchanged, %d removed" % (folder, written, kept, removed))
+    if say:
+        print("copies in %s: %d written, %d unchanged, %d removed" % (folder, written, kept, removed))
+    return written
 
 
 def render_deferred(model, out_path, field, name, noun, grammar):
