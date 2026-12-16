@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-16)
+*Status:* done  (as of 2026-12-16)
 
 ## Seams
 
@@ -1026,7 +1026,7 @@ Summary: TC-I65 Status: done Blocked By: Desc: every bundled Markdown file is fi
 
 ### TC-I66 The guide lists the item types
 
-Summary: TC-I66 Status: todo Blocked By: Desc: the guide has an "Item types" list that says what each of the six types is, where it lives, its starting status and who may move it on.
+Summary: TC-I66 Status: done Blocked By: Desc: the guide has an "Item types" list that says what each of the six types is, where it lives, its starting status and who may move it on.
 
 - *Covers:* `TC-D80`
 - *Deliverables:*
@@ -1040,6 +1040,7 @@ Summary: TC-I66 Status: todo Blocked By: Desc: the guide has an "Item types" lis
   - the "IDs are permanent" rule no longer repeats the id letters
   - the size snapshot is checked with `measure --compare`, `CHANGELOG.md` notes the change and unit tests pass
 - *Implementation Item Dependencies:* `TC-I65`
+- *Evidence:* `src/dq_design/skill/guide.md` ("Item types" list; the folder lines of "Starting point" moved into it; the "IDs are permanent" rule points at it), `CHANGELOG.md`, `design/token-baseline.json`; `tests/test_checks.py` (`test_tc_d80_the_guide_lists_the_six_item_types`). The user approved the size increase on 2026-12-16: `skill` 7604 to 8484 bytes (about 304 tokens), raised with `baseline update --allow-new`; no other output changed.
 
 ## Coverage
 

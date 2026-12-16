@@ -14,12 +14,11 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C78](changes/2026/P-C78-remove-configurable-words-and-ids.md) | Remove the configurable words and ids | TC | 2026-12-16 |  |  |
 | [P-C79](changes/2026/P-C79-show-follows-modifies.md) | Show follows a decision to what it modifies | TC | 2026-12-16 |  |  |
 
-### accepted (2)
+### accepted (1)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  | `MI-R24`, `MI-R25`, `MI-R26`, `MI-R27`, `MI-R28`, `MI-R29`, `CX-R7`, `CX-R8`, `CS-R8`, `CS-R9`, `CS-R10` |
-| [P-C76](changes/2026/P-C76-guide-defines-the-item-types.md) | The guide defines the item types | TC | 2026-12-16 |  | `TC-D80`, `TC-I66` |
 
 ### deferred (1)
 
@@ -27,7 +26,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (71)
+### done (72)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -101,6 +100,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C73](changes/2026/P-C73-show-command-prints-one-item.md) | A command that prints one item's definition | project | 2026-12-15 |  | `TC-D77`, `TC-I63` |
 | [P-C74](changes/2026/P-C74-guides-point-ai-at-ready-next-ai.md) | Point the guides and skills at `ready --next --ai` | project | 2026-12-15 |  | `TC-D78`, `TC-I64`, `OV-I34` |
 | [P-C75](changes/2026/P-C75-reduce-token-use-for-ai-agents.md) | Reduce the tokens an AI agent spends using dq-design | project | 2026-12-15 |  | `TC-R3`, `TC-R4`, `TC-R5`, `TC-D71`, `TC-D72`, `TC-D73`, `TC-D74`, `TC-D75`, `TC-D76`, `TC-I59`, `TC-I60`, `TC-I61`, `TC-I62` |
+| [P-C76](changes/2026/P-C76-guide-defines-the-item-types.md) | The guide defines the item types | TC | 2026-12-16 |  | `TC-D80`, `TC-I66` |
 | [P-C77](changes/2026/P-C77-one-renderer-for-the-bundled-text.md) | One renderer for the bundled text | TC | 2026-12-16 |  | `TC-D79`, `TC-I65` |
 
 ### rejected (2)

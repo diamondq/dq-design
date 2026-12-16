@@ -6598,6 +6598,24 @@ class ReadyQueryTests(unittest.TestCase):
         self.assertNotIn("`dq-design ready --ai` for what is next", guide)
         self.assertIn("dq-design ready --next --ai", instructions.section("design"))
 
+    def test_tc_d80_the_guide_lists_the_six_item_types(self):
+        _, repo = self._make_repo("dq-tc-d80-")
+        guide = sh(repo, PY, "-m", "dq_design", "skill", "--root", repo, env=PKG_ENV).stdout
+        self.assertIn("## Item types", guide)
+        section = guide.split("## Item types", 1)[1].split("\n## ", 1)[0]
+        for name in ("Decision", "Question", "Research topic", "Implementation item", "Change", "Goal"):
+            self.assertIn("- **%s**" % name, section)
+        # Where each lives, where it starts, and who moves it on.
+        self.assertIn("design.md", section)
+        self.assertIn("implementation.md", section)
+        self.assertIn("-<slug>.md", section)
+        for start in ("`*(proposed)*`", "`*(open)*`", "`*(todo)*`", "`todo`", "`open`", "`planned`"):
+            self.assertIn(start, section)
+        self.assertIn("only the user approves it", section)
+        self.assertIn("only the user marks it `done`", section)
+        # The id letters are said once, in the list, not again in the rule.
+        self.assertNotIn("question (`-Q<n>`)", guide)
+
     def test_ov_d46_next_returns_the_one_item_the_guidance_names(self):
         from dq_design import config
         from dq_design.grammar import Grammar

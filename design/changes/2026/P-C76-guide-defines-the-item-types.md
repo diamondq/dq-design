@@ -1,10 +1,11 @@
 # P-C76 The guide defines the item types
 
-Summary: P-C76 Status: accepted Scope: TC Desc: The guide an AI agent loads says what each item type is, where it starts and who may move it on, so that an agent that reads only the skill and the guide picks the right type.
+Summary: P-C76 Status: done Scope: TC Desc: The guide an AI agent loads says what each item type is, where it starts and who may move it on, so that an agent that reads only the skill and the guide picks the right type.
 
 - *Created:* 2026-12-16
 - *Spawned:* `TC-D80`, `TC-I66`
-- *Outcome:*
+- *Outcome:* `dq-design skill` has an "Item types" list for the six types (`TC-D80`, `TC-I66`). The guide grew from
+  7604 to 8484 bytes (about 304 tokens), which the user approved on 2026-12-16.
 
 Raised by the user on 2026-12-16: an agent that only runs the `dq-design` skill and its guide does not learn that a goal
 is an item type of its own. The guide and the stub mention goals only in passing (`--target`, `show`, "implement a change

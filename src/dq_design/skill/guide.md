@@ -7,9 +7,16 @@
 Start at `<docs>/README.md`, which names the layers and subsystems (each with its id prefix and folder) that the overview, id prefixes and checks are built on (`dq-design skill --reference readme-format.md` has the grammar), and run `dq-design ready --next --ai` for what is next.
 - Files under `[layout] history_dir` (`history/`) are registered but not counted, and a reference to an id found only there is reported.
 - A project may record its own rules, such as which installation to run, in its own `CLAUDE.md`.
-- Decisions, questions and research topics live in `<docs>/<layer>/<subsystem>/design.md`.
-- Implementation items live in `<docs>/<layer>/<subsystem>/implementation.md`.
-- Ideas and requests live in `<docs>/<changes>/<year>/<id>-<slug>.md` (indexed by the generated `<docs>/changes.md`).
+
+## Item types
+
+Pick the type by what you have. Each starts in the status shown (the default words; `conventions.md` lists the others, and the checks reject a wrong one).
+- **Decision** (`-D<n>`): something settled about behaviour. In `<docs>/<layer>/<subsystem>/design.md`. Starts `*(proposed)*`; only the user approves it.
+- **Question** (`-Q<n>`): a choice not yet made, with no answer you can recommend. In `design.md`. Starts `*(open)*`; a decision the user approves settles it.
+- **Research topic** (`-R<n>`): fact-finding, not a choice. In `design.md`, with the findings in `research/<id>-<slug>.md`. Starts `*(todo)*`.
+- **Implementation item** (`-I<n>`): a unit of work, a `###` heading in `<docs>/<layer>/<subsystem>/implementation.md`. Starts `todo`.
+- **Change** (`P-C12`): an idea or request recorded for later or still to be worked out, one file in `<docs>/<changes>/<year>/<id>-<slug>.md` (indexed by the generated `<docs>/changes.md`). Starts `open`; it is accepted when the user asks you to take it on.
+- **Goal** (`P-G1`): an outcome to finish, which names only its end points. One file in `<docs>/<goals>/<id>-<slug>.md`. Starts `planned`; only the user marks it `done`.
 
 Load a bundled reference when its line applies, and not before:
 - Before superseding or modifying a decision, settling a question, recording a change or taking one on, load `dq-design skill --reference decisions.md`.
@@ -21,7 +28,7 @@ Load a bundled reference when its line applies, and not before:
 
 ## Rules that must never be broken
 
-- **IDs are permanent.** Every decision (`-D<n>`), question (`-Q<n>`), research topic (`-R<n>`), and implementation item (`-I<n>`) carries the prefix of its subsystem from `<docs>/README.md`. When adding a new subsystem to `<docs>/README.md`, name its prefix `<L><S>-` (its parent layer's single capital letter followed by one or two letters for the subsystem, e.g. `PX-` under `## P: Platform`; a mismatch is reported as `prefix-layer`). Give a new item the next number in its subsystem; never renumber, reuse, or delete one (retire it with a status). Every decision, question, and research topic starts with a status tag (`*(proposed)*`, `*(approved DATE)*`, `*(open)*`, `*(settled by XX-Dn)*`, ...).
+- **IDs are permanent.** Every decision, question, research topic and implementation item (see "Item types") carries the prefix of its subsystem from `<docs>/README.md`. When adding a new subsystem to `<docs>/README.md`, name its prefix `<L><S>-` (its parent layer's single capital letter followed by one or two letters for the subsystem, e.g. `PX-` under `## P: Platform`; a mismatch is reported as `prefix-layer`). Give a new item the next number in its subsystem; never renumber, reuse, or delete one (retire it with a status). Every decision, question, and research topic starts with a status tag (`*(proposed)*`, `*(approved DATE)*`, `*(open)*`, `*(settled by XX-Dn)*`, ...).
 - **Only the user approves.** Write `*(approved YYYY-MM-DD)*` (today's date) only for a decision the user just made in this conversation; never promote a `*(proposed)*` decision on your own; never edit, delete, or reopen an approved decision (add a new decision that supersedes it; the one exception is the revision in `decisions.md`). `build --strict` reports approval-guard violations, and **an agent must never set the approval-guard bypass environment variable** (`[approval] bypass_env`, here `{{setting.bypass-env}}`).
 - **Put the open questions of `init` to the user, never answer them yourself.** A default is not an answer.
 

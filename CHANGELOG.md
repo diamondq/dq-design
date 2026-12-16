@@ -13,6 +13,12 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The guide defines the item types** (`P-C76`, `TC-D80`, `TC-I66`). `dq-design skill` has an "Item types" list: one
+  line each for a decision, question, research topic, implementation item, change and goal, saying what it is, where
+  it lives, the status it starts in and who may move it on (only the user approves a decision or marks a goal `done`).
+  A goal is no longer named only in passing. The id letters are said once, in the list, and the folder lines of
+  "Starting point" moved into it. The guide grows by the list (see `design/token-baseline.json`). No finding kind or
+  subject changes.
 - **One strict renderer for the bundled text** (`P-C77`, `TC-D79`, `TC-I65`). The guide, the implement workflows,
   the stub and the references are filled in by one renderer (`src/dq_design/skill/render.py`) with one placeholder
   syntax, `{{kind.key}}`: `setting.<key>` for the project's settings (the docs folder, the README, the changes and
