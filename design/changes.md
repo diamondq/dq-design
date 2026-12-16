@@ -6,22 +6,22 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (6)
+### open (5)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C76](changes/2026/P-C76-guide-defines-the-item-types.md) | The guide defines the item types | TC | 2026-12-16 |  |  |
-| [P-C77](changes/2026/P-C77-one-renderer-for-the-bundled-text.md) | One renderer for the bundled text | TC | 2026-12-16 |  |  |
 | [P-C78](changes/2026/P-C78-remove-configurable-words-and-ids.md) | Remove the configurable words and ids | TC | 2026-12-16 |  |  |
 | [P-C79](changes/2026/P-C79-show-follows-modifies.md) | Show follows a decision to what it modifies | TC | 2026-12-16 |  |  |
 
-### accepted (1)
+### accepted (2)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C42](changes/2026/P-C42-link-another-projects-ids.md) | Link another project's ids through its checkout | OV | 2026-12-13 |  | `OV-D47`, `OV-I37` |
+| [P-C77](changes/2026/P-C77-one-renderer-for-the-bundled-text.md) | One renderer for the bundled text | TC | 2026-12-16 |  | `TC-D79`, `TC-I65` |
 
 ### deferred (1)
 

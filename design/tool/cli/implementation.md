@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-16)
+*Status:* in progress  (as of 2026-12-16)
 
 ## Seams
 
@@ -1005,6 +1005,24 @@ Summary: TC-I64 Status: done Blocked By: Desc: every place that names `ready --a
 - *Implementation Item Dependencies:* `OV-I34`
 - *Evidence:* `src/dq_design/skill/guide.md` (the start sentence and item 4), `src/dq_design/skill/SKILL.md` and its three copies (`skills/`, `.claude/skills/`, `.agents/skills/`), `src/dq_design/instructions.py`, `src/dq_design/skill/implement.md` (the loop of step 3), `src/dq_design/skill/references/migrate.md`, `docs/conventions.md` and its bundled copy. Left as they were on purpose: `implement.md` step 1 and `implement-worktrees.md` step 3, which need the full view (what waits on the user, every ready item), and the manual's descriptions of the command. The `cli.py` help texts name no `ready --ai` advice. `tests/test_checks.py` (`test_tc_d25_guide_covers_what_projects_restate`, `test_tc_d41_*`, `test_tc_d78_*`) passes. Snapshot diff of `design/token-baseline.json` (`baseline update`, no `--allow-new`): `skill` 7616 to 7607 bytes; `skill --reference conventions.md` 64742 to 64722. `CHANGELOG.md` has the entry for `P-C74` under Unreleased.
 
+### TC-I65 One renderer for the bundled text
+
+Summary: TC-I65 Status: todo Blocked By: Desc: every bundled Markdown file is filled in by one strict `{{kind.key}}` renderer that reads settings through one lookup module, and the old markers move onto it.
+
+- *Covers:* `TC-D79`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/render.py` (new: renderer and settings lookup), `src/dq_design/skill/__init__.py` (the markers, sentence constants and settings block move onto it), `src/dq_design/cli.py` (`--show-config` reads through the lookup)
+  - Unit tests: `tests/test_checks.py` (`tc_d79_*`)
+  - Docs: `CHANGELOG.md`, `src/dq_design/skill/` (the guide, the implement guides, the stub, the references use placeholders)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - one renderer with the `{{kind.key}}` syntax fills in every bundled text, and `shared`, `if-no-hooks`, `subagent-state`, `subagent-no-state`, `hooks-present` and `worktrees` are includes, conditionals or values of it
+  - an unknown placeholder, or a `{{` left after rendering, is an error; `{{{{` writes a literal `{{`
+  - the guide's settings block and `--show-config` read settings through the lookup module of the renderer
+  - a test renders every bundled file, and a test renders them with the `build_variant` settings and fails if a default setting value survives in the text
+  - the stubs stay neutral, the size snapshot is checked with `measure --compare`, `CHANGELOG.md` notes the change and unit tests pass
+- *Implementation Item Dependencies:* `TC-I61`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1087,3 +1105,4 @@ Summary: TC-I64 Status: done Blocked By: Desc: every place that names `ready --a
 | `TC-D76` | none | no code: `P-C75` changes no layout or grammar |
 | `TC-D77` | `TC-I63` | `tc_d77_*` |
 | `TC-D78` | `TC-I64`, `OV-I34` | `tc_d78_*` |
+| `TC-D79` | `TC-I65` | `tc_d79_*` |

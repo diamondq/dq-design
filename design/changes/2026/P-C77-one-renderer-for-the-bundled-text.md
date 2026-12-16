@@ -1,9 +1,9 @@
 # P-C77 One renderer for the bundled text
 
-Summary: P-C77 Status: open Scope: TC Desc: The guides and references fill in the text that varies (settings, calling agent, hooks, shared sections) through one strict renderer, instead of four ways of filling in text.
+Summary: P-C77 Status: accepted Scope: TC Desc: The guides and references fill in the text that varies (settings, calling agent, hooks, shared sections) through one strict renderer, instead of four ways of filling in text.
 
 - *Created:* 2026-12-16
-- *Spawned:*
+- *Spawned:* `TC-D79`, `TC-I65`
 - *Outcome:*
 
 Raised by the user on 2026-12-16, while recording P-C76: the bundled Markdown is filled in by different mechanisms, and
@@ -43,12 +43,13 @@ The token baseline (`TC-D75`) is checked with `measure --compare`.
 
 ## Questions to settle when accepted
 
-1. Which placeholder syntax: `{{kind.key}}` as above, or another form that is easy to tell from the Markdown around it
-   and from the existing markers?
-2. Does the renderer apply to the references (`conventions.md`, `model-files.md`, ...), or only to the guide, the
-   implement workflows and the stub? The references mention the docs folder and the changes folder in many places, and
-   an example id (the made-up `example-PC-D5`) must stay as written.
-3. Where does the lookup of settings live: in `grammar.py` beside `Grammar`, or a module of its own?
-4. Are the existing markers moved in this change, or left until a later one?
-5. Is the strict leftover-`{{` check too strict for text that shows the marker syntax itself (a reference on how the
-   renderer works)? If so, how is such text written?
+1. *(settled by TC-D79)* Which placeholder syntax: `{{kind.key}}` as above, or another form that is easy to tell from
+   the Markdown around it and from the existing markers?
+2. *(settled by TC-D79)* Does the renderer apply to the references (`conventions.md`, `model-files.md`, ...), or only
+   to the guide, the implement workflows and the stub? The references mention the docs folder and the changes folder in
+   many places, and an example id (the made-up `example-PC-D5`) must stay as written.
+3. *(settled by TC-D79)* Where does the lookup of settings live: in `grammar.py` beside `Grammar`, or a module of its
+   own?
+4. *(settled by TC-D79)* Are the existing markers moved in this change, or left until a later one?
+5. *(settled by TC-D79)* Is the strict leftover-`{{` check too strict for text that shows the marker syntax itself (a
+   reference on how the renderer works)? If so, how is such text written?

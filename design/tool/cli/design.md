@@ -693,6 +693,19 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   sibling worktree are not its concern. (5) *Decisions.* `TC-D10`, `TC-D16` and `OV-D44` still describe the command and
   stay as they are, except that `TC-D17` (3), `TC-D25` (2) and (7) and `OV-D44` (the output of `--next --ai`) are
   modified by this decision.
+- **TC-D79** *(approved 2026-12-16; settles P-C77 questions 1 to 5)* One strict renderer fills in all the bundled
+  Markdown. (1) *Syntax.* A placeholder is `{{kind.key}}` (for example `{{setting.docs}}`, `{{agent.name}}`), standard
+  library only (`TR-D13`; no template engine). (2) *Scope.* It renders every bundled text: the guide, the implement
+  guides, the stub and the references. The references name the docs folder and the changes folder through placeholders;
+  the made-up example ids (`example-PC-D5`) stay written out. (3) *Lookup.* The settings lookup is a module of its own
+  (for example `src/dq_design/skill/render.py`), not part of `grammar.py`; the renderer, the guide's settings block and
+  `--show-config` all read settings through it. (4) *Existing markers.* `shared`, `if-no-hooks`, `subagent-state`,
+  `subagent-no-state`, `hooks-present` and `worktrees` move onto the renderer in the same change, as includes,
+  conditionals or values. (5) *Strictness.* An unknown placeholder, or a `{{` left after rendering, is an error. Text
+  that shows the syntax itself writes `{{{{` for a literal `{{`. A test renders every bundled file, and another renders
+  them with the `build_variant` settings and fails if a default setting value survives in the text. The checked-in
+  stubs stay neutral and point at `dq-design skill`. The id letters, status words and goal word are not placeholders
+  (`P-C78`). The size snapshot (`TC-D75`) is checked with `measure --compare`.
 
 ## Research
 
