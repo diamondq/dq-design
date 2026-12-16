@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-16)
+*Status:* done  (as of 2026-12-16)
 
 ## Seams
 
@@ -1044,7 +1044,7 @@ Summary: TC-I66 Status: done Blocked By: Desc: the guide has an "Item types" lis
 
 ### TC-I67 Remove the configurable words and ids
 
-Summary: TC-I67 Status: todo Blocked By: Desc: the id letters, status words and goal word are fixed constants, a project file that sets them stops the run, and the texts state them as plain text.
+Summary: TC-I67 Status: done Blocked By: Desc: the id letters, status words and goal word are fixed constants, a project file that sets them stops the run, and the texts state them as plain text.
 
 - *Covers:* `TC-D81`
 - *Deliverables:*
@@ -1059,6 +1059,7 @@ Summary: TC-I67 Status: todo Blocked By: Desc: the id letters, status words and 
   - the approved decisions named in `TC-D81` (6) are superseded or modified with the user's approval
   - the size snapshot is checked with `measure --compare`, `CHANGELOG.md` notes the removal and unit tests pass
 - *Implementation Item Dependencies:* `TC-I66`
+- *Evidence:* `src/dq_design/config.py` (`LETTERS`, `GOAL_WORD`, the removed keys), `src/dq_design/grammar.py` (no translation), `src/dq_design/model/docs.py`, `src/dq_design/model/impl.py`, `src/dq_design/skill/__init__.py`, `src/dq_design/cli.py`, `docs/conventions.md`, `docs/model-files.md`, the bundled references, `CHANGELOG.md`; `tests/test_checks.py` (`test_a_bad_config_is_refused_with_a_message`, `test_mi_d21_goal_summary_line_and_tc_d81_the_goal_word_and_letter_are_fixed`, `test_the_defaults_are_the_agreed_ones`). The approved decisions are modified by `TC-D83`. `measure --compare`: `skill --reference conventions.md` 65661 to 65400 bytes, `model-files.md` 23107 to 22946.
 
 ### TC-I68 Show follows a decision to what it modifies
 
@@ -1166,3 +1167,4 @@ Summary: TC-I68 Status: done Blocked By: Desc: `show` prints the decisions a dec
 | `TC-D80` | `TC-I66` | `tc_d80_*` |
 | `TC-D81` | `TC-I67` | `tc_d81_*` |
 | `TC-D82` | `TC-I68` | `tc_d82_*` |
+| `TC-D83` | none | no code: the edits to approved decisions that TC-D81 calls for |

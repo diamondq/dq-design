@@ -1,10 +1,10 @@
 # P-C78 Remove the configurable words and ids
 
-Summary: P-C78 Status: accepted Scope: TC Desc: The id letters, the status words and the goal word stop being settings: the tool uses one fixed vocabulary, so the guides, the references and the output can state it as plain text.
+Summary: P-C78 Status: done Scope: TC Desc: The id letters, the status words and the goal word stop being settings: the tool uses one fixed vocabulary, so the guides, the references and the output can state it as plain text.
 
 - *Created:* 2026-12-16
 - *Spawned:* `TC-D81`, `TC-I67`
-- *Outcome:*
+- *Outcome:* The id letters, the status words and the goal word are fixed constants (`TC-D81`, `TC-I67`); a project file that sets one stops the run. The approved decisions that called them settings are modified by `TC-D83`, which modifies `MC-D3` and `MC-D4` instead of superseding them.
 
 Raised by the user on 2026-12-16, while recording P-C76. The guides, the references and the tool's output name the default
 words (`*(approved)*`, `todo`, `-D<n>`, "goal") although `[ids]`, `[status.<kind>]` and `[goals] word` let a project

@@ -1882,7 +1882,7 @@ class Checks(unittest.TestCase):
 # ------------------------------------------------------------------------------------------------- the config file
 
 # A project whose settings differ from the defaults in every table: other folder and file names, a narrower prefix, other id
-# letters, other status words, other output paths. variant() rewrites FIXTURE to match, and the result must check clean.
+# project prefix, other output paths (the id letters and the status words are fixed, TC-D81). variant() rewrites FIXTURE to match, and the result must check clean.
 VARIANT_TOML = """schema = 1
 
 [project]
@@ -1910,49 +1910,10 @@ ignore_files = ["INDEX.md"]
 
 [ids]
 prefix = "[KP][XY]"
-decision = "A"
-question = "B"
-research = "C"
-implementation = "E"
 project_prefix = "W"
-change = "G"
 
 [changes]
 folder = "requests"
-
-[status.decision]
-draft = "proposed"
-ratified = "approved"
-parked = "deferred"
-"replaced by" = "superseded"
-
-[status.question]
-raised = "open"
-"raised pending" = "open-proposed"
-parked = "deferred"
-"resolved by" = "settled"
-"merged into" = "folded"
-withdrawn = "dropped"
-
-[status.research]
-planned = "todo"
-parked = "deferred"
-finished = "done"
-
-[status.implementation]
-"to-do" = "todo"
-waiting = "blocked"
-working = "active"
-finished = "done"
-withdrawn = "dropped"
-
-[status.change]
-new = "open"
-taken = "accepted"
-parked = "deferred"
-finished = "done"
-declined = "rejected"
-"merged into" = "folded"
 
 [output]
 html = "out/overview.html"
@@ -1960,12 +1921,6 @@ markdown = "notes/STATUS-OVERVIEW.md"
 json = "out/overview.json"
 baseline = "notes/baseline.txt"
 """
-LETTERS = {"D": "A", "Q": "B", "R": "C", "I": "E"}
-TAG_WORDS = {"A": {"proposed": "draft", "approved": "ratified", "superseded by": "replaced by"},
-             "B": {"open": "raised", "settled by": "resolved by", "dropped": "withdrawn"},
-             "C": {"done": "finished", "todo": "planned"}}
-
-
 def variant(path, text):
     """One file of FIXTURE as the project of VARIANT_TOML writes it: (new path, new text)."""
     if path == "design/README.md":
@@ -1973,25 +1928,13 @@ def variant(path, text):
     elif path.startswith("manual/"):
         path = "guides/" + path[len("manual/"):]
     elif path.startswith("design/changes/"):
-        path = re.sub(r"P-C(\d+)-", r"W-G\1-", "notes/requests/" + path[len("design/changes/"):])
-        text = text.replace("Status: open", "Status: new").replace("Status: accepted", "Status: taken")
+        path = re.sub(r"P-C(\d+)-", r"W-C\1-", "notes/requests/" + path[len("design/changes/"):])
     elif path.startswith("design/"):
         path = "notes/" + path[len("design/"):]
         path = re.sub(r"/design\.md$", "/design-notes.md", path)
         path = re.sub(r"/implementation\.md$", "/impl.md", path)
-        path = path.replace("/research/PX-R1-", "/research/PX-C1-")
     text = text.replace("manual/", "guides/").replace("<!-- covers:", "<!-- applies-to:")
-    text = re.sub(r"\b([A-Z]{2})-([DQRI])(\d+)", lambda m: "%s-%s%s" % (m.group(1), LETTERS[m.group(2)], m.group(3)), text)
-    text = re.sub(r"\b([a-z]{2})_d(\d+)_", r"\1_a\2_", text)  # test names carry the lower-cased decision letter
-    text = re.sub(r"\bP-C(\d+)", r"W-G\1", text)  # change ids: the project prefix and the change letter
-
-    def tag(m):
-        words = TAG_WORDS[m.group(2)]
-        return m.group(1) + words.get(m.group(3), m.group(3))
-
-    text = re.sub(r"^(\s*- \*\*[A-Z]{2}-([ABC])\d+\*\* \*\()(proposed|approved|superseded by|open|settled by|dropped|done)",
-                  tag, text, flags=re.M)
-    text = text.replace("Status: done", "Status: finished").replace("Status: todo", "Status: to-do")
+    text = re.sub(r"\bP-C(\d+)", r"W-C\1", text)  # change ids: the project prefix
     return path, text
 
 
@@ -2038,16 +1981,15 @@ CONFIG_ERRORS = [
     ("schema = 1\n[project]\ndocs = '/abs'\n", "relative to the project root"),
     ("schema = 1\n[project]\ndocs = '../up'\n", "inside the project root"),
     ("schema = 1\n[layout]\ndesign_file = 'a/b.md'\n", "plain name"),
-    ("schema = 1\n[ids]\ndecision = 'd'\n", "one capital letter"),
-    ("schema = 1\n[ids]\ndecision = 'Q'\n", "must differ"),
+    ("schema = 1\n[ids]\ndecision = 'D'\n", "unknown key decision in [ids]"),  # TC-D81: fixed, not a setting
+    ("schema = 1\n[ids]\ngoal = 'G'\n", "unknown key goal in [ids]"),
+    ("schema = 1\n[goals]\nword = 'goal'\n", "unknown key word in [goals]"),
     ("schema = 1\n[ids]\nprefix = '([A-Z]{2})'\n", "capturing groups"),
     ("schema = 1\n[ids]\nprefix = '[A-Z'\n", "not a valid regex"),
     ("schema = 1\n[source]\ntest_name = '[a-z'\n", "[source] test_name is not a valid regex"),
     ("schema = 1\n[source]\ntest_name = '^px_d(?P<number>[0-9]+)'\n", "needs the named groups"),
     ("schema = 1\n[source]\npython_tests = []\n", "python_tests needs at least one glob pattern"),
-    ("schema = 1\n[status.nothing]\nx = 'y'\n", "unknown table [status.nothing]"),
-    ("schema = 1\n[status.decision]\nproposed = 'maybe'\n", "roles of a decision"),
-    ("schema = 1\n[status.decision]\n", "at least one status word"),
+    ("schema = 1\n[status.decision]\nproposed = 'maybe'\n", "unknown table [status]"),
     ("schema = 1\n[checks]\ndisable_kinds = ['made-up']\n", "not a finding kind"),
     ("schema = 1\n[source]\nlanguages = ['cobol']\n", "the adapters are"),
     ("schema = 1\n[source]\nroots = ['/abs']\n", "relative to the project root"),
@@ -2055,8 +1997,7 @@ CONFIG_ERRORS = [
     ("schema = 1\n[project\n", "dq-design.toml"),
     ("schema = 1\n[ids]\nproject_prefix = 'PX'\n", "could be a subsystem prefix"),
     ("schema = 1\n[ids]\nproject_prefix = 'p'\n", "must be capital letters"),
-    ("schema = 1\n[ids]\nchange = 'CC'\n", "change must be one capital letter"),
-    ("schema = 1\n[status.change]\nopen = 'pending'\n", "roles of a change"),
+    ("schema = 1\n[ids]\nchange = 'C'\n", "unknown key change in [ids]"),
     ("schema = 1\n[changes]\nfolder = '../up'\n", "inside the project root"),
     ("schema = 1\n[projects.Healthly]\n", "lower-case letters and digits"),
     ("schema = 1\n[projects.health-ly]\n", "lower-case letters and digits"),
@@ -2120,14 +2061,11 @@ class ConfigTests(unittest.TestCase):
             "html": "target/design-overview.html", "markdown": "design/STATUS.md",
             "json": "target/design-overview.json", "baseline": "design/design-baseline.txt"})
         self.assertNotIn("pre-coding-checklist.md", shown["layout"]["top_level_ignore"])
-        self.assertEqual(shown["ids"], {"prefix": "[A-Z]{2,3}", "decision": "D", "question": "Q", "research": "R",
-                                        "implementation": "I", "project_prefix": "P", "change": "C", "goal": "G"})
+        self.assertEqual(shown["ids"], {"prefix": "[A-Z]{2,3}", "project_prefix": "P"})
         self.assertEqual(shown["changes"], {"folder": "changes"})
-        self.assertEqual(shown["goals"], {"folder": "goals", "word": "goal"})
-        self.assertEqual(sorted(shown["status"]),
-                         ["change", "decision", "goal", "implementation", "question", "research"])
+        self.assertEqual(shown["goals"], {"folder": "goals"})
+        self.assertNotIn("status", shown)
         self.assertTrue(shown["checks"]["changes"])
-        self.assertEqual(shown["status"]["implementation"]["in progress"], "active")
 
     def test_a_config_round_trips_through_show_config(self):
         r = sh(self.variant, PY, "-m", "dq_design", "--root", self.variant, "--show-config", env=PKG_ENV)
@@ -2135,10 +2073,7 @@ class ConfigTests(unittest.TestCase):
         shown, written = tomllib.loads(r.stdout), tomllib.loads(VARIANT_TOML)
         for table in ("checks", "source", "evidence", "worktree", "notify"):  # the file does not set these
             self.assertEqual(shown.pop(table), config.default_config().data[table])
-        # The goal settings are not in the file either; its changes use G, so goals get O (MI-D21).
-        self.assertEqual(shown.pop("goals"), config.default_config().data["goals"])
-        self.assertEqual(shown["status"].pop("goal"), config.default_config().data["status"]["goal"])
-        self.assertEqual(shown["ids"].pop("goal"), "O" if written["ids"].get("change") == "G" else "G")
+        self.assertEqual(shown.pop("goals"), config.default_config().data["goals"])  # the file does not set them either
         self.assertEqual(shown, written)
 
     def test_a_bad_config_is_refused_with_a_message(self):
@@ -2196,17 +2131,14 @@ class ConfigTests(unittest.TestCase):
         rc, _, _, _, err = run(root, "--strict")
         self.assertEqual(rc, 2, err)  # its docs folder is not the default one
         # Each setting counts: put the config back with one setting changed and the project no longer checks clean.
-        for old, new in [('decision = "A"', 'decision = "D"'), ('docs = "notes"', 'docs = "design"'),
+        for old, new in [('docs = "notes"', 'docs = "design"'),
                          ('design_file = "design-notes.md"', 'design_file = "design.md"'),
                          ('prefix = "[KP][XY]"', 'prefix = "[PQ][XY]"'),
-                         ('ratified = "approved"', 'endorsed = "approved"'),
-                         ('"to-do" = "todo"', 'todo = "todo"'),
                          ('folder = "guides"', 'folder = "manual"'),
                          ('covers_keyword = "applies-to"', 'covers_keyword = "covers"'),
                          ('unlisted_dirs = ["scratch"]', 'unlisted_dirs = []'),
                          ('folder = "requests"', 'folder = "changes"'),
-                         ('project_prefix = "W"', 'project_prefix = "Z"'),
-                         ('taken = "accepted"', 'take = "accepted"')]:
+                         ('project_prefix = "W"', 'project_prefix = "Z"')]:
             root = self.copy(self.variant)
             write(os.path.join(root, "dq-design.toml"), VARIANT_TOML.replace(old, new))
             rc, _, _, _, err = run(root, "--strict")
@@ -4746,16 +4678,14 @@ class SkillTests(unittest.TestCase):
                 'schema = 1\n\n'
                 '[project]\nname = "sample"\ndocs = "mydocs"\n\n'
                 '[approval]\nbypass_env = "SAMPLE_ALLOW_APPROVED_EDIT"\n\n'
-                '[checks]\nmanual = false\n\n'
-                '[status.decision]\ndraft = "proposed"\naccepted = "approved"\n'
-                'later = "deferred"\n"replaced by" = "superseded"\n'
+                '[checks]\nmanual = false\n'
             )
         r = sh(tmp, PY, "-m", "dq_design", "skill", "--root", tmp, env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("## Effective project settings", r.stdout)
         self.assertIn("`mydocs/`", r.stdout)
         self.assertIn("`SAMPLE_ALLOW_APPROVED_EDIT`", r.stdout)
-        self.assertIn("`draft` (proposed)", r.stdout)
+        self.assertNotIn("Custom status words", r.stdout)  # TC-D81: the status words are fixed
         self.assertIn("Manual checks:** disabled", r.stdout)
         self.assertIn("# dq-design: AI Usage Guide", r.stdout)
 
@@ -6054,25 +5984,29 @@ class ReadyQueryTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         return json.loads(r.stdout)
 
-    def test_mi_d21_goal_settings_and_summary_line(self):
+    def test_mi_d21_goal_summary_line_reads_and_tc_d81_the_goal_word_is_fixed(self):
         _, repo = self._make_repo("dq-mi-d21-")
         self._goal(repo, 1, "active", "`SC-I1`")
-        write(os.path.join(repo, "dq-design.toml"), 'schema = 1\n[goals]\nword = "milestone"\n[ids]\ngoal = "M"\n')
-        os.rename(os.path.join(repo, "design", "goals", "P-G1-goal.md"), os.path.join(repo, "design", "goals", "m.md"))
-        write(os.path.join(repo, "design", "goals", "m.md"),
-              "# P-M1 First\n\nSummary: P-M1 Status: active Desc: x.\n\n- *Needs:* `SC-I1`\n")
-        r = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--target", "P-M1", env=PKG_ENV)
+        r = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--target", "P-G1", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("target P-M1 (milestone active): ", r.stdout)
-        # A project whose changes already use G keeps working, and its goals get O.
-        write(os.path.join(repo, "dq-design.toml"), 'schema = 1\n[ids]\nchange = "G"\n')
-        r = sh(repo, PY, "-m", "dq_design", "--root", repo, "--show-config", env=PKG_ENV)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn('goal = "O"', r.stdout)
-        write(os.path.join(repo, "dq-design.toml"), 'schema = 1\n[ids]\ngoal = "C"\n')
-        r = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, env=PKG_ENV)
-        self.assertEqual(r.returncode, 2, r.stderr)
-        self.assertIn("goal and change must be different letters", r.stderr)
+        self.assertIn("target P-G1 (goal active): ", r.stdout)
+        # TC-D81: the word and the letter are not settings, so a file that sets one stops the run.
+        for text, key in (('[goals]\nword = "milestone"\n', "unknown key word in [goals]"),
+                          ('[ids]\ngoal = "M"\n', "unknown key goal in [ids]"),
+                          ('[ids]\nchange = "G"\n', "unknown key change in [ids]")):
+            write(os.path.join(repo, "dq-design.toml"), "schema = 1\n" + text)
+            r = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, env=PKG_ENV)
+            self.assertEqual(r.returncode, 2, r.stderr)
+            self.assertIn(key, r.stderr)
+
+    def test_tc_d81_a_project_file_that_sets_a_status_table_or_an_id_letter_stops_the_run(self):
+        _, repo = self._make_repo("dq-tc-d81-")
+        for text, key in (('[status.decision]\nproposed = "draft"\n', "unknown table [status]"),
+                          ('[ids]\ndecision = "A"\n', "unknown key decision in [ids]")):
+            write(os.path.join(repo, "dq-design.toml"), "schema = 1\n" + text)
+            r = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, env=PKG_ENV)
+            self.assertEqual(r.returncode, 2, r.stderr)
+            self.assertIn(key, r.stderr)
 
     def test_mi_d22_goal_needs_another_goal_and_a_cycle_ends(self):
         _, repo = self._make_repo("dq-mi-d22-")

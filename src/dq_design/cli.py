@@ -177,7 +177,7 @@ def init_project(root, answers, claude=False, agents=False, changed=()):
     names = [n.strip() for n in answers["install-for"].split(",") if n.strip() and n.strip() != "none"]
     installed = [a for a in agents_mod.AGENTS if a.name in names]
     folder = initq._slug(answers["subsystem-name"])
-    change_id = "%s-%s1" % (config.DEFAULTS["ids"]["project_prefix"], config.DEFAULTS["ids"]["change"])
+    change_id = "%s-%s1" % (config.DEFAULTS["ids"]["project_prefix"], config.LETTERS["change"])
     # TC-D33: the examples show a new project the shape; a project that has changes or design documents is left without.
     try:
         cfg = config.load(root)

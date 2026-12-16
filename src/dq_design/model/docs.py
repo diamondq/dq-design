@@ -173,7 +173,7 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
                  % (ident, grammar.rel(path), lineno, ", ".join("*(%s)*" % w for w in grammar.status_words[kind])))
             continue
         written, detail = tag.group(1), tag.group(2)
-        word = grammar.tag_canon[kind].get(written)  # the default word of the role: the checks work with those
+        word = written if written in grammar.tags_map[kind] else None  # one of the words of this kind (TC-D81)
         if word is None:
             warn("%s (%s:%d) is a %s but has the tag *(%s)*, which is not one of %s"
                  % (ident, grammar.rel(path), lineno, grammar.kind_name[kind], written,
@@ -234,7 +234,7 @@ def parse_decisions(lines, grammar):
             j += 1
         text = " ".join(" ".join(block).split())
         t = grammar.guard_tag_re.match(text)
-        out[m.group(1)] = {"word": grammar.decision_canon[t.group(1)] if t else None, "detail": t.group(2) if t else "",
+        out[m.group(1)] = {"word": t.group(1) if t else None, "detail": t.group(2) if t else "",
                            "text": text[t.end():] if t else text, "lines": lines[i:j]}
     return out
 
@@ -277,7 +277,7 @@ def parse_change(path, grammar):
         if not m:
             out["unreadable"].append(s)
         elif out["summary_id"] is None:
-            out["summary_id"], out["status"] = m.group(1), grammar.change_canon[m.group(2)]
+            out["summary_id"], out["status"] = m.group(1), m.group(2)
             out["detail"], out["scope"], out["desc"] = m.group(3).strip(), m.group(4), m.group(5).strip()
     f = item_fields(body)
     out["created"] = f.get("created", "").strip()
@@ -369,7 +369,7 @@ def parse_goal(path, grammar, lines=None):
         if not m:
             out["unreadable"].append(s)
         elif out["summary_id"] is None:
-            out["summary_id"], out["status"], out["desc"] = m.group(1), grammar.goal_canon[m.group(2)], m.group(3).strip()
+            out["summary_id"], out["status"], out["desc"] = m.group(1), m.group(2), m.group(3).strip()
     f = item_fields(body)
     out["created"] = f.get("created", "").strip()
     out["needs"] = _goal_refs(f.get("needs", ""), grammar)

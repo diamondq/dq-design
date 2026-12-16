@@ -21,7 +21,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   Messages and generated files name `python -m dq_design`, never the old `docs/build-overview.py`.
 - **TC-D7** *(approved 2026-12-06)* The starter tree that `init` writes also holds one example change, `P-C1` in the
   changes folder, scoped to the project and `open`, so that it can be edited or deleted without a finding.
-- **TC-D8** *(approved 2026-12-08)* Add a `skill` command (`dq-design skill` / `python -m dq_design skill`) that serves a
+- **TC-D8** *(approved 2026-12-08; modified by TC-D83)* Add a `skill` command (`dq-design skill` / `python -m dq_design skill`) that serves a
   version-matched AI usage skill directly from the installed package using the discovery-stub pattern. The package
   bundles a compact workflow guide (extracted from the generic design-workflow rules in `CLAUDE.md`) and the reference
   docs (`docs/conventions.md`, `docs/model-files.md`, `docs/readme-format.md`) as package data read via
@@ -693,7 +693,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   sibling worktree are not its concern. (5) *Decisions.* `TC-D10`, `TC-D16` and `OV-D44` still describe the command and
   stay as they are, except that `TC-D17` (3), `TC-D25` (2) and (7) and `OV-D44` (the output of `--next --ai`) are
   modified by this decision.
-- **TC-D79** *(approved 2026-12-16; settles P-C77 questions 1 to 5)* One strict renderer fills in all the bundled
+- **TC-D79** *(approved 2026-12-16; settles P-C77 questions 1 to 5; modified by TC-D83)* One strict renderer fills in all the bundled
   Markdown. (1) *Syntax.* A placeholder is `{{kind.key}}` (for example `{{setting.docs}}`, `{{agent.name}}`), standard
   library only (`TR-D13`; no template engine). (2) *Scope.* It renders every bundled text: the guide, the implement
   guides, the stub and the references. The references name the docs folder and the changes folder through placeholders;
@@ -706,7 +706,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   them with the `build_variant` settings and fails if a default setting value survives in the text. The checked-in
   stubs stay neutral and point at `dq-design skill`. The id letters, status words and goal word are not placeholders
   (`P-C78`). The size snapshot (`TC-D75`) is checked with `measure --compare`.
-- **TC-D80** *(approved 2026-12-16; settles P-C76 questions 1 to 4)* The guide defines the item types. (1) *Where.*
+- **TC-D80** *(approved 2026-12-16; settles P-C76 questions 1 to 4; modified by TC-D83)* The guide defines the item types. (1) *Where.*
   `src/dq_design/skill/guide.md` carries an "Item types" list of about 20 lines, one line per type (decision, question,
   research topic, implementation item, change, goal), not `SKILL.md`, which stays a neutral discovery stub. The list
   replaces the repeated id letters in the "IDs are permanent" rule. (2) *Content of a line.* What the type is, where it
@@ -752,6 +752,19 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   ("Reading one id (`show`)") say it, `CHANGELOG.md` notes the output change (`TR-D5`), and `measure` is run to see what
   the longer output does to the "implement one item" scenario of `P-C75`. (7) This decision answers `P-C79` and
   modifies `TC-D77`, which carries `modified by TC-D82` in its tag.
+- **TC-D83** *(approved 2026-12-16; modifies MC-D3, MC-D4, MI-D6, MI-D21, TC-D8, TC-D79, TC-D80)* The
+  edits to approved decisions that `TC-D81` (6) calls for. (1) `MC-D3` (a `[status.<kind>]` table maps words to roles)
+  and `MC-D4` (the kind is called `implementation` in the settings) are modified, not superseded as `TC-D81` (6) said,
+  by the user's choice of 2026-12-16: the table and the setting go, the status words and the kind names are fixed
+  constants in `config.py`, and the roles and the rest of both stand. Superseding them would have made 34 citations,
+  among them approved decisions and research, cite a superseded decision, though what they cite is unchanged. (2) `MI-D6` and `MI-D21` are modified:
+  the sentences that make the word and the letter of a change, and of a goal, settings no longer hold; the letters are
+  `C` and `G` and the word is "goal". (3) `TC-D8` is modified: the guide's settings block reports no non-default status
+  words. (4) `TC-D79` and `TC-D80` are modified where they call the words configurable: they are fixed. (5) `MI-D3` is
+  not revised: `MC-D3` is no longer superseded, so its citation stands. (6) The decisions of `design/checks/source/design.md`
+  that build the test-name rule from `[ids]` were reviewed and stand: only `[ids] prefix` still feeds the rule, and
+  the decision letter in it is the fixed `D`. (7) Decisions and research that cite `MC-D3` or `MC-D4` for the roles
+  keep their meaning: the roles are unchanged.
 
 ## Research
 

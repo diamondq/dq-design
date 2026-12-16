@@ -24,7 +24,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
 - **MI-D5** *(approved 2026-12-06; modified by MI-D30, MI-D32)* The section and field names of the implementation file (`Reading list`, `Coverage`,
   `Known gaps`, `Covers`, `Depends on items`, `Evidence`, `Manual:`, ...) and the README grammar are fixed and
   documented (`docs/conventions.md`, `docs/readme-format.md`), not configurable. Layer letters are one capital.
-- **MI-D6** *(approved 2026-12-06)* A *change* is a request from outside the design that the design must answer: an idea
+- **MI-D6** *(approved 2026-12-06; modified by TC-D83)* A *change* is a request from outside the design that the design must answer: an idea
   someone records or, later, a tracker ticket. It is the reason for questions, decisions, research and implementation
   items; it replaces none of them. The kind is called change and its letter is `C`: not "proposal" (it clashes with the
   decision status proposed), not "issue" or "request" (`I` and `R` are taken). The word and the letter are settings.
@@ -119,7 +119,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   `Spawned:`, `Blocked By`, `Covers:`, `Depends on items` and a `settled by` tag: a finding is reported there. The tool
   cannot know when another project's item is finished, so an item waiting on it would stay blocked for ever.
   (3) A bare id with a prefix that is no subsystem of this project is not this form: `CX-D20` says what is reported.
-- **MI-D21** *(approved 2026-12-13; settles P-C40 question 6)* Extends `MI-D2` with a sixth kind of item, the
+- **MI-D21** *(approved 2026-12-13; settles P-C40 question 6; modified by TC-D83)* Extends `MI-D2` with a sixth kind of item, the
   *goal*: an outcome to finish, such as a minimum viable product; an open-ended theme is not a goal. The rules of
   `MI-D2` for ids, retirement and gaps apply to it. Goals are numbered once for the whole project, like changes
   (`MI-D7`), as `P-G1`: a goal cuts across subsystems, and what it touches moves while its id must not. Several goals

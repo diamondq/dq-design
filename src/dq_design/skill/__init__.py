@@ -185,14 +185,6 @@ def format_project_settings(cfg, root=None):
             id_diffs.append("%s=`%s`" % (key, val))
     if id_diffs:
         lines.append("- **Custom ID settings:** " + ", ".join(id_diffs))
-    # Highlight any non-default status vocabularies.
-    status_diffs = []
-    for kind in config.STATUS_KINDS:
-        if cfg.data["status"][kind] != config.STATUS_DEFAULTS[kind]:
-            pairs = ", ".join("`%s` (%s)" % (w, r) for w, r in cfg.data["status"][kind].items())
-            status_diffs.append("%s: %s" % (kind, pairs))
-    if status_diffs:
-        lines.append("- **Custom status words:** " + "; ".join(status_diffs))
     # Highlight disabled check groups or kinds.
     disabled_groups = [g for g in config.CHECK_GROUPS if not cfg.enabled(g)]
     disabled_single = list(cfg.data["checks"]["disable_kinds"])

@@ -120,7 +120,7 @@ def classify_impl(path, counts, seen, blocked, grammar, impl_status, warn):
         if c is None:
             warn("%s in %s: prefix %s- is in no README table" % (ident, grammar.rel(path), m.group(1)))
             continue
-        status = grammar.item_canon[m.group(3)]  # the default word of the role
+        status = m.group(3)
         blocked_by = m.group(4)
         impl_status[ident] = status
         if status == "blocked" and not blocked_by:
@@ -175,7 +175,7 @@ def parse_impl(path, grammar):
         first = next((l for l in body if l.strip()), "")
         it["n_summary"], it["summary_first"] = len(sums), first.startswith("Summary:")
         m = grammar.summary_re.match(sums[0]) if sums else None
-        it["status"] = grammar.item_canon[m.group(3)] if m else None
+        it["status"] = m.group(3) if m else None
         it["blocked_by"] = [b.strip() for b in m.group(4).split(",") if b.strip()] if m else []
         it["summary_id"] = "%s-%s%s" % (m.group(1), grammar.ki, m.group(2)) if m else None
         it["desc"] = m.group(5).strip() if m else ""

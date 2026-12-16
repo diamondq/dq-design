@@ -96,17 +96,12 @@ class Grammar:
         self.modified_by_re = re.compile(r"\bmodified by\s+(%s(?:\s*,\s*%s)*)" % (dec, dec))
         self.decision_id_re = re.compile(dec)
 
-        # Per kind letter: counter of each canonical status, project words, and written -> canonical maps.
-        self.tags_map, self.status_words, self.tag_canon = {}, {}, {}
+        # Per kind letter: the counter of each status word and the words (TC-D81: fixed, so nothing is translated).
+        self.tags_map, self.status_words = {}, {}
         for kind, letter in (("decision", kd), ("question", kq), ("research", kr)):
-            self.tags_map[letter] = {config.CANON_WORD[kind][role]: config.COUNTERS[kind][role]
-                                     for role in cfg.data["status"][kind].values()}
+            self.tags_map[letter] = {word: config.COUNTERS[kind][role]
+                                     for word, role in config.STATUS_DEFAULTS[kind].items()}
             self.status_words[letter] = cfg.status_words(kind)
-            self.tag_canon[letter] = cfg.status_canon(kind)
-        self.item_canon = cfg.status_canon("implementation")
-        self.decision_canon = cfg.status_canon("decision")
-        self.change_canon = cfg.status_canon("change")
-        self.goal_canon = cfg.status_canon("goal")
         self.kind_name = {kd: "decision", kq: "question", kr: "research item"}
 
         # Cross-file, implementation, change, manual, source and approval-guard regexes

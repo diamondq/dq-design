@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18 -->
+<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18, TC-I67 -->
 # The files the model is read from
 
 dq-design reads a tree of Markdown files into one in-memory model and checks that model. This page is the file-by-file
@@ -69,7 +69,7 @@ A decision, question or research topic is a bullet:
 - A `-` bullet, indented or not, then the id in double asterisks, then the status tag. `*` and `+` bullets are not
   items.
 - The id is `<prefix>-<letter><number>`: `D`, `Q` and `R` here, `I` in an implementation file, `C` in a change. The
-  letters come from `[ids]`; the prefix from the README row.
+  letters are fixed; the prefix is the one in the README row.
 - The parser reads no headings: `## Decisions` and `## Questions` are conventions, and a decision written under
   `## Questions` is still a decision.
 - An id defined twice is a problem; the first definition is the one kept.
@@ -78,7 +78,7 @@ A decision, question or research topic is a bullet:
 ### The status tag
 
 Every decision, question and research topic has exactly one tag, on the item's first line, directly after the id: `*(`
-a word `)*`. The word must be one of the words `[status.<kind>]` gives that kind (the defaults below); everything up to
+a word `)*`. The word must be one of the words below for that kind; everything up to
 the first `)` is the tag's detail. A missing tag, or a word that belongs to another kind, is a problem: the id stays
 registered (so text that cites it is not dangling), but the item is not counted and has no status.
 
@@ -98,8 +98,7 @@ registered (so text that cites it is not dangling), but the item is not counted 
 | | `*(deferred)*`, `*(deferred until XX-Dn)*` | not now; not until | deferred |
 | | `*(done: research/example-PC-R1-ports.md)*` | finished; the findings are in that file | done |
 
-A `[status.<kind>]` table you give replaces the default table of that kind: the words are free, the roles are fixed, and
-a role with no word can never be used.
+The words are fixed and no setting changes them (`TC-D81`).
 
 ### What a tag's detail holds
 
@@ -184,7 +183,7 @@ Summary: <id> Status: <status> Blocked By: <blocked> Desc: <description>
 ```
 
 - `<id>` is the implementation item's own id; naming another id is `item-summary`.
-- `<status>` is one of `todo`, `blocked`, `in progress`, `done`, `dropped` (`[status.implementation]` renames them).
+- `<status>` is one of `todo`, `blocked`, `in progress`, `done`, `dropped`.
 - `<blocked>` is a comma-and-space list of ids, or of bare subsystem prefixes when no implementation item of that subsystem exists
   yet. It is empty unless the status is `blocked`, and a `blocked` implementation item must name something: the parser reports both a
   `blocked` item with an empty list and a non-empty list on any other status.
@@ -258,7 +257,7 @@ One file per goal, directly in `[goals] folder`; a `README.md` there is not a go
 | Part | Form | What is read |
 |---|---|---|
 | heading | `# P-G1 <title>` | the goal's id |
-| Summary line | `Summary: P-G1 Status: <status> Desc: <outcome>` | the status, a word of `[status.goal]` |
+| Summary line | `Summary: P-G1 Status: <status> Desc: <outcome>` | the status, one of `planned`, `active`, `done`, `dropped` |
 | `Needs` | `- *Needs:* \`example-PC-I4\`, \`P-C12\`` | every id, of any kind, other goals included |
 | `Excludes` | `- *Excludes:* \`example-PC-I7\`` | every id, as for `Needs` |
 | `Created`, `Done when`, `Outcome` | `- *Done when:* <text>` | the text |
@@ -294,7 +293,7 @@ Free text: the request, its background, the discussion.
   Summary: <id> Status: <status> Scope: <scope> Desc: <description>
   ```
 
-- The Summary line names the heading's id, the status is one of the words `[status.change]` gives, the scope is
+- The Summary line names the heading's id, the status is one of the change statuses, the scope is
   `project`, a layer letter or a subsystem prefix (`change-scope`), and `Desc:` is a one-sentence outcome.
 - An unreadable Summary line is a problem.
 

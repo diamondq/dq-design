@@ -31,16 +31,14 @@ relative to the project root and use `/`; `docs`-relative ones are named as such
   [manual]     folder (the manual pages, relative to the project root), covers_keyword (a page starts with
                <!-- covers: ID, ID -->), stub_marker (a page that carries it is a stub), ignore_files (page names that are
                not pages). The whole group of checks is switched by [checks] manual.
-  [ids]        prefix (a regex without groups for the subsystem prefix), decision / question / research / implementation
-               (the letter of each kind of id: example-PC-D5 is decision 5 of subsystem PC), project_prefix and change (a change
-               is numbered for the whole project: P-C12 is change 12; the project prefix is capitals that the subsystem
-               prefix regex does not match)
+  [ids]        prefix (a regex without groups for the subsystem prefix) and project_prefix (a change or goal is numbered
+               for the whole project: P-C12 is change 12; the project prefix is capitals that the subsystem prefix regex
+               does not match). The letters of the kinds (D, Q, R, I, C, G) are fixed (LETTERS), TC-D81.
   [changes]    folder (the change files, relative to the docs folder; one file per change)
-  [goals]      folder (the goal files, relative to the docs folder; one file per goal, MI-D22) and word (what the
-               project calls a goal in output, MI-D21; its letter is [ids] goal)
-  [status.K]   one table per kind (decision, question, research, implementation, change, goal): the status words a project
-               writes, each mapped to the role it plays. A table you give replaces the default table of that kind. The
-               roles are fixed (see STATUS_DEFAULTS); a role with no word can never be used.
+  [goals]      folder (the goal files, relative to the docs folder; one file per goal, MI-D22)
+
+The status words of each kind are fixed too (STATUS_DEFAULTS). The id letters, the status words and the goal word stopped
+being settings (TC-D81), so a file that sets one is an unknown key.
   [source]     roots (the folders, relative to the project root, scanned for code and tests), skip_dirs (folder names not
                entered), languages (the adapters in the languages package: rust, python, wit, java), test_name (a regex,
                matched at the start of a function name, with the named groups `prefix` and `number`, that says which
@@ -80,9 +78,11 @@ CONFIG_NAME = "dq-design.toml"
 LOCAL_NAME = "dq-design.local.toml"  # MC-D8: the settings of one machine, ignored by git
 KINDS = ("decision", "question", "research", "implementation")  # the kinds of a subsystem's ids
 STATUS_KINDS = KINDS + ("change", "goal")  # every kind with a status table; changes and goals are numbered project-wide
+# TC-D81: the letter of each kind of id, fixed. example-PC-D5 is decision 5 of subsystem PC; P-C12 is change 12.
+LETTERS = {"decision": "D", "question": "Q", "research": "R", "implementation": "I", "change": "C", "goal": "G"}
+GOAL_WORD = "goal"  # what output calls a goal (TC-D81)
 
-# The status words of the default vocabulary and the role each plays. The roles are what the checks understand; a project
-# may spell them differently ([status.K]) but cannot add a role.
+# The status words of each kind and the role each plays (TC-D81: fixed, not settings). The checks compare the words.
 STATUS_DEFAULTS = {
     "decision": {"proposed": "proposed", "approved": "approved", "deferred": "deferred", "superseded by": "superseded"},
     "question": {"open": "open", "open proposed by": "open-proposed", "deferred": "deferred", "settled by": "settled",
@@ -107,7 +107,6 @@ COUNTERS = {
                "rejected": "c_rejected", "folded": "c_folded"},
     "goal": {"planned": "g_planned", "active": "g_active", "done": "g_done", "dropped": "g_dropped"},
 }
-# The checks and the code refer to a status by the default word of its role; a project's word is translated at the edge.
 CANON_WORD = {k: {role: word for word, role in table.items()} for k, table in STATUS_DEFAULTS.items()}
 
 # The finding kinds that a switch in [checks] turns off. Every other kind is always on (disable_kinds can turn one off).
@@ -167,10 +166,9 @@ DEFAULTS = {
     "approval": {"bypass_env": "DQ_DESIGN_ALLOW_APPROVED_EDIT"},
     "manual": {"folder": "manual", "covers_keyword": "covers", "stub_marker": "<!-- stub -->",
                "ignore_files": ["README.md", "SUMMARY.md"]},
-    "ids": {"prefix": "[A-Z]{2,3}", "decision": "D", "question": "Q", "research": "R", "implementation": "I",
-            "project_prefix": "P", "change": "C", "goal": "G"},
+    "ids": {"prefix": "[A-Z]{2,3}", "project_prefix": "P"},
     "changes": {"folder": "changes"},
-    "goals": {"folder": "goals", "word": "goal"},
+    "goals": {"folder": "goals"},
     # The answers `init` was given, one key per question id, each a string (TC-D32 (3)); the keys are not fixed here,
     # because a later release adds a question without a change to this file.
     "init": {},
@@ -180,7 +178,6 @@ DEFAULTS = {
     "notify": {"urls": []},
     # Other projects whose ids may be cited as <name>-<id> (MC-D7): name -> {"path": ..., "url": ...}, both optional.
     "projects": {},
-    "status": STATUS_DEFAULTS,
     "source": {"roots": ["core", "tools"], "skip_dirs": ["target", "node_modules", ".git"],
                "languages": ["rust", "python", "wit"], "test_name": "", "python_tests": ["test_*"]},
     "evidence": {"extensions": [".rs", ".py", ".wit", ".md", ".sh", ".ps1"], "ignore_dirs": ["target"]},
@@ -271,31 +268,15 @@ def _validate(data):
         raise ConfigError("[ids] prefix must not contain capturing groups (use (?:...))")
     if rx.match(""):
         raise ConfigError("[ids] prefix must not match the empty string")
-    letters = [ids[k] for k in KINDS]
-    for k in KINDS:
-        if not re.fullmatch(r"[A-Z]", ids[k]):
-            raise ConfigError("[ids] %s must be one capital letter, not %r" % (k, ids[k]))
-    if len(set(letters)) != len(letters):
-        raise ConfigError("[ids] the letters of the four kinds must differ: %s" % ", ".join(letters))
-    # A change id has the project prefix, which no subsystem prefix can be, so its letter may equal another kind's.
-    if not re.fullmatch(r"[A-Z]", ids["change"]):
-        raise ConfigError("[ids] change must be one capital letter, not %r" % ids["change"])
     if not re.fullmatch(r"[A-Z]+", ids["project_prefix"]):
         raise ConfigError("[ids] project_prefix must be capital letters, not %r" % ids["project_prefix"])
     if rx.fullmatch(ids["project_prefix"]):
         raise ConfigError("[ids] project_prefix %r could be a subsystem prefix (it matches [ids] prefix)"
                           % ids["project_prefix"])
     _rel_path("[changes] folder", data["changes"]["folder"])
-    # A goal id and a change id share the project prefix, so only their letters tell them apart (MI-D21).
-    if not re.fullmatch(r"[A-Z]", ids["goal"]):
-        raise ConfigError("[ids] goal must be one capital letter, not %r" % ids["goal"])
-    if ids["goal"] == ids["change"]:
-        raise ConfigError("[ids] goal and change must be different letters, not both %r" % ids["goal"])
     _rel_path("[goals] folder", data["goals"]["folder"])
     if data["goals"]["folder"] == data["changes"]["folder"]:
         raise ConfigError("[goals] folder and [changes] folder must differ")
-    if not re.fullmatch(r"[a-z][a-z -]*[a-z]", data["goals"]["word"]):
-        raise ConfigError("[goals] word must be a lower-case word, not %r" % data["goals"]["word"])
     for key, value in out.items():
         _rel_path("[output] %s" % key, value)
     src = data["source"]
@@ -327,15 +308,6 @@ def _validate(data):
         languages.by_extension(src["languages"])
     except ValueError as e:
         raise ConfigError("[source] languages: %s" % e)
-    for kind, table in data["status"].items():
-        if not table:
-            raise ConfigError("[status.%s] must keep at least one status word" % kind)
-        for word, role in table.items():
-            if not word or word != word.strip() or any(c in word for c in ")*\n"):
-                raise ConfigError("[status.%s] the word %r is not usable (no ')' or '*', no edge spaces)" % (kind, word))
-            if role not in COUNTERS[kind]:
-                raise ConfigError("[status.%s] %r is mapped to %r; the roles of a %s are: %s"
-                                  % (kind, word, role, kind, ", ".join(COUNTERS[kind])))
     own = data["project"]["name"].lower()
     if own in data["projects"]:
         raise ConfigError("[projects.%s] is this project itself; list only other projects" % own)
@@ -350,7 +322,7 @@ def _validate(data):
 
 def _merge(user, where):
     """The defaults overridden by the user's tables; an unknown table or key is an error."""
-    data = {t: (dict(v) if t not in ("status", "projects") else {k: dict(w) for k, w in v.items()}) for t, v in DEFAULTS.items()}
+    data = {t: (dict(v) if t != "projects" else {k: dict(w) for k, w in v.items()}) for t, v in DEFAULTS.items()}
     data["projects"] = {}
     for key in ("top_level_ignore", "unlisted_dirs", "diagram_aliases"):
         data["layout"][key] = list(DEFAULTS["layout"][key])
@@ -370,15 +342,6 @@ def _merge(user, where):
             raise ConfigError("%s: unknown table [%s]" % (where, table))
         if not isinstance(body, dict):
             raise ConfigError("%s: [%s] must be a table" % (where, table))
-        if table == "status":
-            for kind, words in body.items():
-                if kind not in STATUS_KINDS:
-                    raise ConfigError("%s: unknown table [status.%s]; the kinds are %s"
-                                      % (where, kind, ", ".join(STATUS_KINDS)))
-                if not isinstance(words, dict) or not all(isinstance(r, str) for r in words.values()):
-                    raise ConfigError("%s: [status.%s] must map each status word to a role (a string)" % (where, kind))
-                data["status"][kind] = dict(words)  # replaces the default table of the kind
-            continue
         if table == "projects":  # MC-D7: any lower-case name, each with the optional keys path and url
             for name, entry in body.items():
                 if not re.fullmatch(r"[a-z][a-z0-9]*", name):
@@ -410,9 +373,6 @@ def _merge(user, where):
     for i, url in enumerate(data["notify"]["urls"], 1):
         if not NOTIFY_URL.fullmatch(url):
             raise ConfigError("%s: [notify] urls entry %d must be a URL of the form <scheme>://..." % (where, i))
-    # A project that already uses the default goal letter for its changes keeps working: goals get O (for outcome).
-    if "goal" not in user.get("ids", {}) and data["ids"]["change"] == DEFAULTS["ids"]["goal"]:
-        data["ids"]["goal"] = "O"
     for key, name in IN_DOCS.items():
         if key not in user.get("output", {}):
             data["output"][key] = data["project"]["docs"].rstrip("/") + "/" + name
@@ -459,7 +419,7 @@ class Config:
     changes_folder = property(lambda self: self.data["changes"]["folder"])
     # [goals]
     goals_folder = property(lambda self: self.data["goals"]["folder"])
-    goal_word = property(lambda self: self.data["goals"]["word"])
+    goal_word = property(lambda self: GOAL_WORD)
     # [projects]
     projects = property(lambda self: {n: dict(e) for n, e in self.data["projects"].items()})
     # [worktree]
@@ -484,16 +444,12 @@ class Config:
     baseline = property(lambda self: self.data["output"]["baseline"])
 
     def letter(self, kind):
-        """The letter of a kind of id: letter("decision") is "D" by default."""
-        return self.data["ids"][kind]
+        """The letter of a kind of id: letter("decision") is "D" (TC-D81)."""
+        return LETTERS[kind]
 
     def status_words(self, kind):
         """The status words of a kind, in the order of the table."""
-        return list(self.data["status"][kind])
-
-    def status_canon(self, kind):
-        """{the project's word: the default word of its role} for one kind."""
-        return {w: CANON_WORD[kind][role] for w, role in self.data["status"][kind].items()}
+        return list(STATUS_DEFAULTS[kind])
 
     def disabled_kinds(self):
         """Every finding kind that is switched off, by its group or by disable_kinds."""
@@ -645,7 +601,7 @@ def dump(cfg):
             mark = "  # from %s" % LOCAL_NAME if path in cfg.local_keys else ""
             return "%s = %s%s" % (_key(k), _value(v), mark)
 
-        if table in ("status", "projects"):
+        if table == "projects":
             for sub, words in body.items():
                 out += ["", "[%s.%s]" % (table, _key(sub))] + [line((table, sub, w), w, r) for w, r in words.items()]
         else:

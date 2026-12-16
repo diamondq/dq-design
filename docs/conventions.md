@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -133,7 +133,7 @@ the tags when a new decision replaces, extends or amends part of an approved one
 The tags leave the status word alone: the decision stays `approved`, and its role in Coverage, rollups and the ready
 query is as before (`MI-D31`). The words are fixed and not configurable.
 
-A project maps its own words to these roles in `[status.<kind>]`; the roles are fixed, the words are free.
+The words and the id letters are the same in every project; no setting changes them (`TC-D81`).
 
 ### Approved decisions are guarded
 
@@ -263,7 +263,7 @@ Summary: <id> Status: <status> Blocked By: <blocked_items> Desc: <description>
 ```
 
 - `<id>` is the implementation item's own id.
-- `<status>` is `todo`, `blocked`, `in progress`, `done` or `dropped` (`[status.implementation]` renames them).
+- `<status>` is `todo`, `blocked`, `in progress`, `done` or `dropped`.
 - `<blocked_items>` is a comma-and-space list: each entry an id (`example-KC-Q4`, `example-KC-I2`) or a bare subsystem prefix (`TS`) when
   no implementation item of it exists yet. Empty is written as nothing: `Blocked By: Desc: ...`.
 - `<description>` is a one-sentence outcome. It never contains `Status:` or `Blocked By:`.
@@ -331,7 +331,7 @@ Switch the group off with `[checks] known_gaps = false`.
 A change is a request from outside the design that the design must answer: an idea someone records, or (later) a
 ticket from an issue tracker. It is the reason questions, decisions, research and implementation items exist; it does
 not replace them. Changes are numbered for the whole project, with the project prefix (`[ids] project_prefix`, default
-`P`) and the change letter (`[ids] change`, default `C`): `P-C12`. The id never changes, so the scope of a change is a
+`P`) and the change letter `C`: `P-C12`. The id never changes, so the scope of a change is a
 field and not part of the id: an idea that starts project-wide and narrows to one subsystem keeps its number.
 
 Each change is one file in the changes folder (`[changes] folder`, here `design/changes/`), named
@@ -355,7 +355,7 @@ Free text: the request, its background, the discussion.
 
 - **Summary line**: exactly one, directly under the heading, naming the heading's id. `Desc:` is a one-sentence outcome.
 - **Scope**: `project`, a layer letter (`P`) or a subsystem prefix (`PC`).
-- **Status** (`[status.change]` renames them):
+- **Status**:
 
 | Status | Meaning |
 |---|---|
@@ -423,8 +423,7 @@ definitions, a relative link to it from a doc opens the copy, and the overview h
 
 A goal is an outcome to finish, such as a minimum viable product. It names only its end points; what it needs is
 computed from the links. An open-ended theme is not a goal. Several goals may be active at once. Goals are numbered
-for the whole project, with the project prefix and the goal letter (`[ids] goal`, default `G`; `O` in a project
-whose change letter is `G`): `P-G1`. `[goals] word` is what output calls one (default `goal`).
+for the whole project, with the project prefix and the goal letter `G`: `P-G1`.
 
 Each goal is one file directly in the goals folder (`[goals] folder`, here `design/goals/`), named
 `<id>-<slug>.md`. A `README.md` there is not a goal.
@@ -441,7 +440,7 @@ Summary: P-G1 Status: active Desc: A user can do the one thing end to end.
 - *Outcome:* (once closed)
 ```
 
-The statuses are `planned`, `active`, `done` and `dropped` (`[status.goal]` renames them). Only a person marks a
+The statuses are `planned`, `active`, `done` and `dropped`. Only a person marks a
 goal `done`: that nothing is left does not show that `Done when:` is met.
 
 What a goal needs, starting from `Needs:`:

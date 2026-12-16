@@ -13,6 +13,14 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The id letters, status words and goal word are no longer settings** (`P-C78`, `TC-D81`, `TC-I67`). Removed from
+  `dq-design.toml`: the `[ids]` keys `decision`, `question`, `research`, `implementation`, `change` and `goal`, every
+  `[status.<kind>]` table and `[goals] word`. The letters are D, Q, R, I, C and G, the words are the former defaults,
+  and the goal word is "goal". A file that still sets one of them stops the run with the unknown-key error (exit 2); there
+  is no deprecation release. `[ids] prefix` and `project_prefix` stay. `Grammar` no longer translates words
+  (`tag_canon`, `item_canon`, `decision_canon`, `change_canon`, `goal_canon` are gone), the guide's settings block no
+  longer reports "Custom status words", and `--show-config` prints no `[status.*]` tables. A project that never set
+  these keys is not affected, and no finding kind or subject changes.
 - **`show` follows a decision to what it modifies** (`P-C79`, `TC-D82`, `TC-I68`). A decision with `modifies` ids in
   its tag now also prints each of those decisions, in full, after it, headed `modified by <id>`, and follows every chain
   of them to its end (each id once, a cycle stops). `--no-follow` stops it, `--brief` prints the bases briefly and
