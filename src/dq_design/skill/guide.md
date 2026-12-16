@@ -4,7 +4,7 @@
 
 ## Starting point
 
-Start at `<docs>/README.md`, which names the layers and subsystems (each with its id prefix and folder) that the overview, id prefixes and checks are built on (`dq-design skill --reference readme-format.md` has the grammar), and run `dq-design ready --ai` for what is next.
+Start at `<docs>/README.md`, which names the layers and subsystems (each with its id prefix and folder) that the overview, id prefixes and checks are built on (`dq-design skill --reference readme-format.md` has the grammar), and run `dq-design ready --next --ai` for what is next.
 - Files under `[layout] history_dir` (`history/`) are registered but not counted, and a reference to an id found only there is reported.
 - A project may record its own rules, such as which installation to run, in its own `CLAUDE.md`.
 - Decisions, questions and research topics live in `<docs>/<layer>/<subsystem>/design.md`.
@@ -33,8 +33,8 @@ Load a bundled reference when its line applies, and not before:
    `Summary: <id> Status: <todo|blocked|in progress|done|dropped> Blocked By: <ids, comma-separated> Desc: <short outcome>`
    `Blocked By` is empty for `todo`, `done`, and `dropped`, and non-empty for `blocked`. `Implementation Item Dependencies` is the permanent record of what an implementation item is built on and is not edited when those implementation items finish. The fields differ: `Covers:` takes the decisions the implementation item implements, `Blocked By` the ids that are unfinished and in the way, `Implementation Item Dependencies` the implementation items it is built on, and `Builds On` any other id (of any kind) it rests on without waiting for it; `Builds On` blocks nothing.
 4. **Find work with `dq-design ready` (do not rely on memory):**
-   - What is next: `dq-design ready --ai` (one `AI Guidance:` instruction, then the ready, blocked and waiting items and open changes)
-   - Progress toward a change or implementation item: `dq-design ready --ai --target P-C19`
+   - What is next: `dq-design ready --next --ai`, or `dq-design ready --next --ai --target P-C19` for an assigned id
+   - An overview, blocked or waiting items, or an open change to pick: `dq-design ready --ai`
    - `dq-design ready --help` lists the other views.
 5. **Write code, tests, and docs together.** Cite the decision ID in code comments and name tests after the decision (default: `<prefix>_d<n>_*`, optionally with `test_`). Update a referenced manual page's `<!-- covers: ... -->` comment if `[checks] manual` is on.
 6. **Update status and unblock dependents in the same change.** When you finish an implementation item, settle a question, or record the user's approval of a decision:

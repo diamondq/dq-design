@@ -26,13 +26,13 @@ Use `DQ_DESIGN` = `dq-design` for every command below.
 
 ## Quick read-only queries
 
-For "what's next?", ready work, blocked items, waiting items, or open changes, run one command directly (no need to load the full editing guide first):
+For "what's next?", run one command directly (no need to load the full editing guide first):
 
 ```text
-DQ_DESIGN ready --ai
+DQ_DESIGN ready --next --ai
 ```
 
-Add `--json` for machine-readable output, or `--ready` / `--blocked` / `--waiting` / `--next` to focus on one view.
+With a change, goal or item assigned, add `--target <id>`. For an overview, blocked items, waiting items, or open changes, run `DQ_DESIGN ready --ai`. Add `--json` for machine-readable output, or `--ready` / `--blocked` / `--waiting` to focus on one view.
 
 To read one or more ids (decision, question, research topic, item, change, goal), run `DQ_DESIGN show <id>...` instead of grep and sed. An item also prints the decisions it covers. `--brief` prints the heading and first paragraph, `--no-follow` only the ids asked for.
 

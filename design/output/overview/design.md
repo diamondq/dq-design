@@ -238,7 +238,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   for a `done` goal: the cell is empty, so work written since it was closed never reads as unfinished work of it.
 - **OV-D43** *(approved 2026-12-15; P-C66)* The copies of the docs in the HTML overview (`OV-D11`) show a
   decision's `modifies` and `modified by` ids (`MI-D31`) as links to the decisions named, beside the decision.
-- **OV-D44** *(approved 2026-12-15; settles P-C67; modifies OV-D29, OV-D30, OV-D31, OV-D32, OV-D37; modified by OV-D45)* The text output
+- **OV-D44** *(approved 2026-12-15; settles P-C67; modifies OV-D29, OV-D30, OV-D31, OV-D32, OV-D37; modified by OV-D45, TC-D78)* The text output
   of `ready --ai` is compact, because an AI reads it after every item and each extra line costs tokens. The text
   output without `--ai` and `ready --ai --json` (the `"ai"` key of `OV-D30`) are unchanged. In `--ai` text:
   - **One instruction.** The `AI guidance [state]: ...` line and the `next:` lines are replaced by one line,

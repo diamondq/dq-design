@@ -625,6 +625,14 @@ def render_text(result, explain=False, ai=False, version=None, all_items=False, 
                          else (_format_explain(r) if explain else _format_one_line(r)))
         if ai and mode == "next" and result["items"]:  # TC-D77 (5): how to read the item
             lines.append("read it with: dq-design show %s" % result["items"][0]["id"])
+        if compact and mode == "next" and result.get("fallback"):  # TC-D78 (2), OV-I34
+            key, rs = result["fallback"]
+            shown = rs if all_items else rs[:SECTION_BUDGETS[key]]
+            for r in shown:
+                lines.append("- " + (_format_open_change(r, ai=True) if key == "open_changes"
+                                     else _format_one_line(r, ai=True)))
+            if len(shown) < len(rs):
+                lines.append("- ... %d more (%s)" % (len(rs) - len(shown), SECTION_MORE_COMMAND[key]))
     if mode == "combined" and result.get("goals"):
         goal_lines = _goal_lines(result, budgeted=not all_items and result.get("limit") is None)
         lines.extend(goal_lines[1:] if compact else goal_lines)

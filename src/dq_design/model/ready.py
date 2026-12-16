@@ -999,6 +999,19 @@ def query(
         "items": selected,
         "subs": {p: s["name"] for p, s in state["subs"].items()},
     }
+    if mode == "next" and not selected:
+        # TC-D78 (2), OV-D44: nothing to start, so `--next --ai` lists what its guidance line names. The same order
+        # as `build_ai_instruction`; the JSON output does not carry it.
+        pools = (
+            ("waiting", f_waiting),
+            ("open_changes", f_open_changes),
+            ("ready", [r for r in f_ready if r["stage"] == "in progress"]),
+            ("ready", [r for r in f_ready if r["stage"] == "ready to refine"]),
+            ("blocked", f_blocked),
+        )
+        fallback = next(((key, rs) for key, rs in pools if rs), None)
+        if fallback is not None:
+            result["fallback"] = fallback
     if sections is not None:
         result["sections"] = sections
         result["section_totals"] = section_totals

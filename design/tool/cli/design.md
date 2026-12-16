@@ -85,7 +85,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `--ai` (include an AI guidance header and next-step summary in text output, or attach structured guidance in `--json`
   per `OV-D30`) to `dq-design ready`. Calling `dq-design ready` with no mode flag (`--ready`, `--blocked`, `--waiting`,
   `--next`, `--order`, `--tracks`) selects the combined default view (`OV-D30`, `P-C25`).
-- **TC-D17** *(approved 2026-12-08)* Extends `TC-D8`: compact the `dq-design` discovery `SKILL.md` stub for fast,
+- **TC-D17** *(approved 2026-12-08; modified by TC-D78)* Extends `TC-D8`: compact the `dq-design` discovery `SKILL.md` stub for fast,
   low-token read-only queries: (1) add "what's next" trigger phrases (e.g., "what's next", "what to work on next",
   "ready work") to the frontmatter `description`; (2) replace the multi-step "Resolve the CLI for this repository"
   section with a static `DQ_DESIGN` command definition injected by `dq-design skill install-stub` (detecting whether the
@@ -161,7 +161,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   does (`TC-D22`, `TC-D23`). (4) `check` is unchanged and writes nothing (`TC-D2`); it is the command for a pre-commit
   hook or CI. (5) The stale-finding messages, the skill guide, the companion skills, the README and the manuals name
   `build --strict`, and `check --strict` only as the read-only variant (`P-C33`).
-- **TC-D25** *(approved 2026-12-10)* Extends `TC-D8`: the skill guide (`src/dq_design/skill/guide.md`) and the bundled
+- **TC-D25** *(approved 2026-12-10; modified by TC-D78)* Extends `TC-D8`: the skill guide (`src/dq_design/skill/guide.md`) and the bundled
   references cover what a project would otherwise restate in its own CLAUDE.md (`P-C35`). (1) The guide says in one
   sentence what `<docs>/README.md` is for: it names the layers and subsystems (each with its id prefix and folder) that
   the overview, the id prefixes and the checks are built on, and `readme-format.md` has the grammar. (2) The guide no
@@ -675,6 +675,24 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   not exist prints an error naming it and the exit code is 1, and the other ids still print. A retired id (dropped or
   superseded) prints with its status in the header, a superseded one following its successor as in (3). An id found
   only under the history folder prints headed `history, not counted`.
+- **TC-D78** *(approved 2026-12-16; modifies TC-D17, TC-D25, OV-D44; settles P-C74 questions 1 to 4)* An agent that asks what is
+  next runs `dq-design ready --next --ai` (one item), not `ready --ai` (every ready, blocked and waiting item and open
+  change). (1) *Wording.* Every place that names `ready --ai` as the way to find work names `ready --next --ai` instead:
+  the stub quick-read section (`TC-D17` (3)), the guide and its item 4 (`TC-D25` (2) and (7)), the implement guides, the
+  references, the instruction section that `init` writes, the help texts and `docs/`. A session that has a change, a goal
+  or an item assigned, in a worktree or not, runs `ready --next --ai --target <id>`. The full `ready --ai` stays, and the
+  guide says when to use it: the user asks for an overview, what is blocked or what is waiting, or an open change has to
+  be picked. (2) *Nothing ready.* When `ready --next --ai` finds no item to start, finish or refine, its text output
+  still has the `AI Guidance:` line of `OV-D44` and then lists what that line names, as the flat list of `OV-D44` does:
+  the open changes for `Present the open changes, and accept one`, the waiting items for `Ask the user to <actions>`,
+  and the blocked items for `Nothing is ready. Resolve the blocker of <id>`; one call is enough. `ready --next --ai
+  --json` and the output without `--ai` are unchanged. (3) *Stub.* The stub carries the package version as before, so
+  the next release refreshes it, and a project that has an older stub gets the existing out-of-date warning; no new
+  version rule is added, and the release is recorded in `CHANGELOG.md`. (4) *Worktrees.* `--next` gets no rule about
+  worktrees: a session in a worktree already has its item and passes it with `--target`, so items in progress in a
+  sibling worktree are not its concern. (5) *Decisions.* `TC-D10`, `TC-D16` and `OV-D44` still describe the command and
+  stay as they are, except that `TC-D17` (3), `TC-D25` (2) and (7) and `OV-D44` (the output of `--next --ai`) are
+  modified by this decision.
 
 ## Research
 

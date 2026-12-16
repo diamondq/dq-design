@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* done  (as of 2026-12-15)
+*Status:* done  (as of 2026-12-16)
 
 ## Seams
 
@@ -531,6 +531,23 @@ Summary: OV-I33 Status: done Blocked By: Desc: ready --ai says Start <id> in a s
 - *Implementation Item Dependencies:* `OV-I32`, `TC-I57`
 - *Evidence:* `src/dq_design/output/ready.py` (`_wants_subagent`, `build_ai_instruction`), `src/dq_design/cli.py`
   (`_ai_context`); `tests/test_checks.py` (`test_ov_d45_*`) passes
+
+### OV-I34 ready --next --ai lists what its guidance names
+
+Summary: OV-I34 Status: done Blocked By: Desc: when nothing is ready, the text of `ready --next --ai` lists the open changes, waiting items or blocked items that its `AI Guidance:` line names.
+
+- *Covers:* `TC-D78`
+- *Deliverables:*
+  - Code: `src/dq_design/output/ready.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d78_*`)
+  - Docs: `CHANGELOG.md`
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - with no item to start, finish or refine, `ready --next --ai` prints the `AI Guidance:` line and then the flat `- ` list of the bucket the instruction names (open changes, waiting items or blocked items)
+  - with an item to start, finish or refine the output is as before, and `--next --ai --json` and the output without `--ai` are unchanged
+  - the size snapshot holds the new output, `CHANGELOG.md` notes the change and unit tests pass
+- *Implementation Item Dependencies:* `OV-I32`
+- *Evidence:* `src/dq_design/model/ready.py` (`query`: the `fallback` pool of the `next` mode), `src/dq_design/output/ready.py` (`render_text`: the flat list and the `... N more` line under the budgets of `OV-D44`), `docs/conventions.md` and its bundled copy (the `--next` line); `tests/test_checks.py` (`test_tc_d78_next_ai_lists_what_its_guidance_names_when_nothing_is_ready_to_start`) passes. `CHANGELOG.md` has the entry for `P-C74` under Unreleased.
 
 ## Coverage
 

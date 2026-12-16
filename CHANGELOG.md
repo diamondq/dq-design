@@ -13,6 +13,15 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The guides point at `ready --next --ai`** (`P-C74`, `TC-D78`, `TC-I64`, `OV-I34`). The guide, the stub skill (and its
+  installed copies, which refresh with the next release's version), the instruction section that `init` writes,
+  `skill --implement` and `migrate.md` tell an agent to ask what is next with `ready --next --ai` (with `--target <id>`
+  for an assigned id), one item instead of every ready, blocked and waiting item and open change; the full `ready --ai`
+  stays for an overview, blocked or waiting items, or picking an open change. When nothing is ready to start,
+  `ready --next --ai` now lists the items its `AI Guidance:` line names (waiting items, open changes, items in progress
+  or to refine, or blocked items), so one call is enough; the JSON and the text without `--ai` are unchanged. The sizes
+  of `skill` and `skill --reference conventions.md` fall (9 and 20 bytes, held in `design/token-baseline.json`). No
+  finding kind or subject changes.
 - **`dq-design show <id>...`** (`P-C73`, `TC-D77`, `TC-I63`). A new read-only command prints the definition of each
   id (decision, question, research topic, implementation item, change or goal) under a header with its kind, status,
   blockers, file and lines, so an agent no longer finds an id with grep and reads it with a guessed sed range. It

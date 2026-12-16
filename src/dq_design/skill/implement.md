@@ -54,7 +54,7 @@ Note what `git status` shows now, so that only the run's own changes are committ
 
 ## 3. Implement, one item at a time
 
-Repeat until `dq-design ready --ai --target <id>` shows nothing left to implement, or the user must act:
+Repeat until `dq-design ready --next --ai --target <id>` shows nothing left to implement, or the user must act:
 
 1. **Take the next item** from that command, and record it (see "Recording what you work on").
 2. **Give it to a subagent** (see "What to tell the subagent"), and wait for it to return.

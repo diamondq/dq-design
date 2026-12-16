@@ -988,6 +988,23 @@ Summary: TC-I63 Status: done Blocked By: Desc: `dq-design show <id>...` prints e
 - *Implementation Item Dependencies:* `TC-I59`
 - *Evidence:* `src/dq_design/model/show.py` (new: `locate`, `show`, `brief`, `header`, `render_text`, `render_json`), `src/dq_design/cli.py` (`show` command, `run_show`), `src/dq_design/output/ready.py` (the hint on `ready --ai --next`), `src/dq_design/skill/guide.md` (step 1 names `show`), the stub `src/dq_design/skill/SKILL.md` and its installed copies, `docs/conventions.md` and its bundled copy (new "Reading one id (`show`)", paid for by trimming the `ready` text); `tests/test_checks.py` (`ShowTests`, `test_tc_d77_*`) passes. Snapshot diff of `design/token-baseline.json` (`baseline update --allow-new`, the growth accepted by the user): `ready --next --ai` 162 to 197 bytes (the hint); `skill` 7634 to 7616; `skill --reference conventions.md` 64753 to 64742. `CHANGELOG.md` has the entry for `P-C73` under Unreleased.
 
+### TC-I64 The guides and skills point at ready --next --ai
+
+Summary: TC-I64 Status: done Blocked By: Desc: every place that names `ready --ai` as the way to find work names `ready --next --ai` (with `--target <id>` for an assigned id), and the guide says when the full `ready --ai` is for.
+
+- *Covers:* `TC-D78`
+- *Deliverables:*
+  - Code: `src/dq_design/instructions.py`, `src/dq_design/cli.py` (help texts)
+  - Unit tests: `tests/test_checks.py` (`tc_d78_*`)
+  - Docs: `CHANGELOG.md`, `src/dq_design/skill/` (the guide, `SKILL.md`, the implement guides, the references), `skills/dq-design/SKILL.md`, the installed stubs under `.agents/` and `.claude/`
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - the guide, the stub quick-read section, the implement guides, the references, the instruction section that `init` writes, the help texts and `docs/` name `ready --next --ai` for what is next, and `ready --next --ai --target <id>` for a session with an assigned id
+  - the guide says the full `ready --ai` is for an overview, what is blocked or waiting, or picking an open change
+  - the size snapshot holds the new outputs, `CHANGELOG.md` notes the change (and that the stub refreshes with the release) and unit tests pass
+- *Implementation Item Dependencies:* `OV-I34`
+- *Evidence:* `src/dq_design/skill/guide.md` (the start sentence and item 4), `src/dq_design/skill/SKILL.md` and its three copies (`skills/`, `.claude/skills/`, `.agents/skills/`), `src/dq_design/instructions.py`, `src/dq_design/skill/implement.md` (the loop of step 3), `src/dq_design/skill/references/migrate.md`, `docs/conventions.md` and its bundled copy. Left as they were on purpose: `implement.md` step 1 and `implement-worktrees.md` step 3, which need the full view (what waits on the user, every ready item), and the manual's descriptions of the command. The `cli.py` help texts name no `ready --ai` advice. `tests/test_checks.py` (`test_tc_d25_guide_covers_what_projects_restate`, `test_tc_d41_*`, `test_tc_d78_*`) passes. Snapshot diff of `design/token-baseline.json` (`baseline update`, no `--allow-new`): `skill` 7616 to 7607 bytes; `skill --reference conventions.md` 64742 to 64722. `CHANGELOG.md` has the entry for `P-C74` under Unreleased.
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1069,3 +1086,4 @@ Summary: TC-I63 Status: done Blocked By: Desc: `dq-design show <id>...` prints e
 | `TC-D75` | `TC-I59` | `tc_d75_*` |
 | `TC-D76` | none | no code: `P-C75` changes no layout or grammar |
 | `TC-D77` | `TC-I63` | `tc_d77_*` |
+| `TC-D78` | `TC-I64`, `OV-I34` | `tc_d78_*` |

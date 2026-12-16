@@ -4760,7 +4760,7 @@ class SkillTests(unittest.TestCase):
         self.assertIn("Ask whether to commit the acceptance", decisions)  # moved to decisions.md (TC-D73)
         self.assertNotIn("Ask whether to commit the acceptance", guide)
         self.assertIn("never mark an implementation item `done` while a proposed decision stands behind it", guide)
-        self.assertIn("dq-design ready --ai --target P-C19", guide)
+        self.assertIn("dq-design ready --next --ai --target P-C19", guide)  # TC-D78 (1)
         self.assertIn("dq-design ready --help", guide)
         for dropped in ("--blocked", "--waiting", "--tracks", "grep -rnE", "small gap"):
             self.assertNotIn(dropped, guide)
@@ -5440,6 +5440,7 @@ class SkillTests(unittest.TestCase):
         self.assertIn("what to work on next", stub)
         self.assertIn("ready work", stub)
         self.assertIn("Quick read-only queries", stub)
+        self.assertIn("DQ_DESIGN ready --next --ai", stub)  # TC-D78 (1)
         self.assertIn("DQ_DESIGN ready --ai", stub)
         self.assertNotIn("Resolve the CLI for this repository", stub)
 
@@ -6444,6 +6445,42 @@ class ReadyQueryTests(unittest.TestCase):
         # The JSON keeps its `ai` key.
         self.assertIn("ai", json.loads(ready_out.render_json(res, ai=True)))
 
+    def test_tc_d78_next_ai_lists_what_its_guidance_names_when_nothing_is_ready_to_start(self):
+        from dq_design import config
+        from dq_design.grammar import Grammar
+        from dq_design.model import build as build_model
+        from dq_design.model import ready as ready_model
+        from dq_design.output import ready as ready_out
+
+        _, repo = self._make_repo("dq-tc-d78-")
+        write(
+            os.path.join(repo, "design", "changes", "2026", "P-C9-candidate-idea.md"),
+            "# P-C9 Candidate idea\n\n"
+            "Summary: P-C9 Status: open Scope: project Desc: Try a new query mode.\n\n"
+            "- *Created:* 2026-12-08\n"
+            "- *Spawned:*\n"
+            "- *Outcome:*\n",
+        )
+        grammar = Grammar(config.load(repo, None), repo)
+        model = build_model.build(grammar)
+        # An item to start: the one item, as before, and no list.
+        res = ready_model.query(model, grammar, mode="next")
+        self.assertEqual(len(res["items"]), 1)
+        self.assertNotIn("fallback", res)
+        # Nothing to start (the filter leaves no item): the guidance line, then what it names. Waiting comes first.
+        res = ready_model.query(model, grammar, mode="next", kind="change")
+        self.assertEqual(res["items"], [])
+        lines = ready_out.render_text(res, ai=True).splitlines()
+        self.assertIn("AI Guidance: Ask the user to close finished changes", lines)
+        self.assertTrue([ln for ln in lines if ln.startswith("- P-C2  [waiting: close]")])
+        self.assertFalse([ln for ln in lines if "[open change]" in ln])
+        self.assertFalse([ln for ln in lines if ln.startswith("read it with")])
+        # Without `--ai` and in JSON the output is as before.
+        self.assertNotIn("P-C9", ready_out.render_text(res))
+        payload = json.loads(ready_out.render_json(res, ai=True))
+        self.assertEqual(payload["items"], [])
+        self.assertNotIn("fallback", payload)
+
     def test_ov_d31_ai_guidance_names_top_item_and_waiting_breakdown(self):
         from dq_design.output import ready as ready_out
 
@@ -6631,6 +6668,7 @@ class ReadyQueryTests(unittest.TestCase):
         # Bundled skill guide documents `ready --ai` and points to `ready --help` for the rest (TC-D25).
         rsk = sh(repo, PY, "-m", "dq_design", "skill", "--root", repo, env=PKG_ENV)
         self.assertEqual(rsk.returncode, 0, rsk.stderr)
+        self.assertIn("dq-design ready --next --ai", rsk.stdout)  # TC-D78 (1)
         self.assertIn("dq-design ready --ai", rsk.stdout)
         self.assertIn("dq-design ready --help", rsk.stdout)
 

@@ -6,14 +6,13 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (4)
+### open (3)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  |  |
 | [P-C42](changes/2026/P-C42-link-another-projects-ids.md) | Link another project's ids through its checkout | OV | 2026-12-13 |  |  |
-| [P-C74](changes/2026/P-C74-guides-point-ai-at-ready-next-ai.md) | Point the guides and skills at `ready --next --ai` | project | 2026-12-15 |  |  |
 
 ### deferred (1)
 
@@ -21,7 +20,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (68)
+### done (69)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -92,6 +91,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C71](changes/2026/P-C71-item-wording-and-depends-on-implementation-items.md) | Say "implementation item" where only implementation items are meant, and rename `Depends on items` | project | 2026-12-15 |  | `MI-D32`, `MI-D33`, `CX-D27`, `MI-I16`, `MI-I17`, `CX-I21` |
 | [P-C72](changes/2026/P-C72-builds-on-field-for-any-kind-of-item.md) | A `Builds On` field for items of any kind | project | 2026-12-15 |  | `MI-D34`, `CX-D28`, `MI-I18`, `CX-I22` |
 | [P-C73](changes/2026/P-C73-show-command-prints-one-item.md) | A command that prints one item's definition | project | 2026-12-15 |  | `TC-D77`, `TC-I63` |
+| [P-C74](changes/2026/P-C74-guides-point-ai-at-ready-next-ai.md) | Point the guides and skills at `ready --next --ai` | project | 2026-12-15 |  | `TC-D78`, `TC-I64`, `OV-I34` |
 | [P-C75](changes/2026/P-C75-reduce-token-use-for-ai-agents.md) | Reduce the tokens an AI agent spends using dq-design | project | 2026-12-15 |  | `TC-R3`, `TC-R4`, `TC-R5`, `TC-D71`, `TC-D72`, `TC-D73`, `TC-D74`, `TC-D75`, `TC-D76`, `TC-I59`, `TC-I60`, `TC-I61`, `TC-I62` |
 
 ### rejected (2)

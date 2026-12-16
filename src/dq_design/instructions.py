@@ -41,7 +41,7 @@ def section(docs):
         "## Design (dq-design)",
         "",
         "This project keeps its design with dq-design. Use the `dq-design` skill for every design query and rule: run "
-        "`dq-design skill` to load it, `dq-design ready --ai` for what to do next, and `dq-design build --strict` "
+        "`dq-design skill` to load it, `dq-design ready --next --ai` for what to do next, and `dq-design build --strict` "
         "before every commit. `%s/README.md` names the layers and subsystems." % docs,
         "",
         "Rules that belong to this project alone (which installation of dq-design to run, where a map of old ids is) "
