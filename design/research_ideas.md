@@ -8,7 +8,11 @@ document: nothing here is decided, and each idea needs a change (or a question) 
 
 - *Research:* `CS-R3` (Doorstop), `CS-R7` (ReqView).
 - *Gap:* a done item's `Covers:`, Evidence and Coverage rows name decisions, and nothing notices when one of those
-  decisions is edited or superseded afterwards.
+  decisions is edited afterwards. (Checked 2026-12-16: the superseded case is already covered. `covers-superseded`,
+  `covers-unknown`, `done-covers-proposed` and `done-open-question` in `cross.py` check a `Covers:` line, and
+  `coverage-unknown` and `coverage-mismatch` check the Coverage rows. What is left is an edit to a decision that is
+  still live, which the approval guard (`CX-D3`) stops only for an approved decision, and only without the user's
+  override. Whether `modified by` should also make a covering item suspect is part of the same question.)
 - *Idea:* record a fingerprint of the cited decision when the item is finished (Doorstop stores the parent's
   fingerprint on each link; ReqView flags the link when the parent changes), and report the item as suspect when the
   decision no longer matches, until someone re-reads it and clears it.
@@ -31,13 +35,26 @@ document: nothing here is decided, and each idea needs a change (or a question) 
 
 - *Research:* `MI-R7` (tisket), `MI-R13` (bodega), `MI-R16` (OpenSpec), `CS-R2` (StrictDoc), `CS-R7` (ReqView),
   `MI-R3` (Backlog.md), `MI-R18` (Kiro); `CS-R6` (Sphinx-needs) ideas 2 and 4 use the same data.
-- *Gap:* an agent reading one decision greps for it or loads a whole subsystem file. The source scan finds every file
-  and line that cites an id, then discards the location.
-- *Idea:* `show example-XX-D5 [--field status]` prints one record with its status, the items that cover it and the files and
-  tests that cite it. Keeping the scan's locations also gives an "incoming links" list on the rendered copies
-  (`OV-D11`) and a finding for an approved decision that nothing implements.
-- *Would change:* the command list (`TC-D59`), the JSON key set (`OV-D2`), the source scan (`CS-D8`), and possibly a new
-  finding kind.
+- *Done since this was written:* `dq-design show <id>...` (`P-C73`, `TC-D77`, `TC-I63`; `P-C79`, `TC-D82`) prints the
+  definition of each id with `--brief`, `--json` and `--no-follow`. It follows forward only: the decisions an item
+  covers, what supersedes or modifies a decision, and the decisions a decision modifies. For an item it also prints the
+  Coverage rows of the decisions it covers.
+- *Gap that remains (checked 2026-12-16):* `show` reads the model only and never runs the source scan, so it has no
+  reverse view.
+  - Printing a decision does not say which items cover it (`cross.py` builds `covered_by` while checking, and it is not
+    kept in the model), nor print its Coverage row.
+  - It does not say which files and tests cite it. The scan's `refs` do keep the file, line and text of every citation
+    (so the old note that it discards the location is wrong), but only `check_source` uses them.
+  - There is no `--field`, which `ready --field` has, so a script that wants one value still reads the whole record.
+  - The rendered copies (`OV-D11`) have an anchor on each definition but no list of what cites it.
+  - An approved decision that nothing implements is largely caught by `coverage-missing` and `coverage-tests`. What no
+    check does is ask that code or a test cite it, since a Coverage row may say `none, no code: <reason>` on purpose.
+- *Idea:* give `show` an opt-in reverse section (`--cited-by`, so the default output stays small, `P-C75`) listing the
+  covering items, the Coverage row and the citing files and lines, and add `--field`. Keeping `covered_by` and the
+  scan's locations in the model also gives an "incoming links" list on the rendered copies.
+- *Would change:* the `show` decisions (`TC-D77`, `TC-D82`, modified in the same way), the JSON key set (`OV-D2`), the
+  cost of `show`, which would then run the source scan (`CS-D8`), and perhaps a finding for a decision with no
+  citation in code. The scan's cost on a large repository needs measuring (`measure`, `P-C75`).
 
 ## 4. A `rejected` status for decisions
 
