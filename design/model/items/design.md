@@ -21,7 +21,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
 - **MI-D4** *(approved 2026-12-06)* An implementation item is a heading followed directly by exactly one single-line
   `Summary:` line (id, status, `Blocked By`, description), so that plain `grep` finds the work. Its statuses are todo,
   blocked, in progress, done and dropped.
-- **MI-D5** *(approved 2026-12-06; modified by MI-D30)* The section and field names of the implementation file (`Reading list`, `Coverage`,
+- **MI-D5** *(approved 2026-12-06; modified by MI-D30, MI-D32)* The section and field names of the implementation file (`Reading list`, `Coverage`,
   `Known gaps`, `Covers`, `Depends on items`, `Evidence`, `Manual:`, ...) and the README grammar are fixed and
   documented (`docs/conventions.md`, `docs/readme-format.md`), not configurable. Layer letters are one capital.
 - **MI-D6** *(approved 2026-12-06)* A *change* is a request from outside the design that the design must answer: an idea
@@ -88,7 +88,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   into two stages using existing fields (`MI-D5`), in the query only (`CX-D11`): `ready to refine` (blockers clear, but
   design preconditions are unmet: no `Covers:` line or a covered decision still `*(proposed)*`) and `ready to start`
   (both blockers and design preconditions met; `--next` picks only from `ready to start`).
-- **MI-D18** *(approved 2026-12-08)* Ready-work ordering, filtering, waiting queue, change progress and checkout context
+- **MI-D18** *(approved 2026-12-08; modified by MI-D32)* Ready-work ordering, filtering, waiting queue, change progress and checkout context
   are derived from the existing model with no new item fields (`MI-D5`):
   - **Dependency waves** from `Depends on items` (wave 0 is ready now, wave 1 becomes ready when wave 0 finishes, and so
     on), extending subsystem build order (`OV-D1`) to item level.
@@ -111,7 +111,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   `*(settled by <id>)*` tag (after the list number) naming one or several decisions, items or questions that answer it
   (`P-C29`).
 
-- **MI-D20** *(approved 2026-12-10; settles P-C14 questions 1 and 4)* An id of another project is written
+- **MI-D20** *(approved 2026-12-10; settles P-C14 questions 1 and 4; modified by MI-D32)* An id of another project is written
   `<project>-<id>`, such as `healthly-PS-D21` or `healthly-PS-D27`: `<project>` is a name listed in `[projects]`
   (`MC-D7`) and the id keeps its own grammar (layer, subsystem, kind letter, number). (1) The form is read wherever ids
   are read: the design docs, the manual pages, source comments and test names. It is never counted, covered or
@@ -131,7 +131,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   a cycle between goals is reported. The statuses are planned, active, done and dropped; as for implementation items,
   the overview's column for dropped is headed "cancelled" (`OV-D7`). Only a person marks a goal `done`: the tool
   reports that nothing is left, and whether `Done when:` is met is a person's judgement.
-- **MI-D23** *(approved 2026-12-13; settles P-C40 questions 1 and 8)* A goal names only its end points, and what it
+- **MI-D23** *(approved 2026-12-13; settles P-C40 questions 1 and 8; modified by MI-D32)* A goal names only its end points, and what it
   needs is computed. An item pulls in its `Depends on items`, its `Blocked By` and the decisions it covers; a
   decision pulls in the items that cover it; a question or research topic pulls in only what answers it, not what it
   blocks; a change pulls in what it spawned; a goal pulls in what it needs. No other kind gets a new field
@@ -181,6 +181,19 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   so its role in Coverage, rollups and the ready query is unchanged (`MC-D3`); `superseded by` still replaces a
   decision as a whole. The words `modifies` and `modified by` are fixed, like `revised` and `settles`, and are not
   configurable.
+- **MI-D32** *(approved 2026-12-15; settles P-C71 questions 1 and 2; modifies MI-D5, MI-D18, MI-D20, MI-D23)* The field `Depends on items` of an implementation item is
+  renamed `Implementation Item Dependencies`, so that its name says what it takes. Its rules do not change: it keeps only
+  the ids of implementation items, which must exist and may not form a circle, an unfinished one must also be in
+  `Blocked By`, it is read for ordering and for what a goal needs and not for readiness (`MI-D18`, `MI-D23`). An id of
+  another kind is not accepted there; the other kinds go in a field of their own (`P-C72`). The decision replaces the
+  one name `Depends on items` in `MI-D5`, `MI-D18`, `MI-D20` and `MI-D23`, which stand otherwise.
+- **MI-D33** *(approved 2026-12-15; settles P-C71 question 3)* "Item" stays the generic word for every kind: decision, question,
+  research topic, implementation item, change and goal (`MI-D2`, `MI-D21`). Where a sentence means only implementation
+  items it says "implementation item", and where it means a kind it names the kind (decision, research topic and so on).
+  A list of kinds ends with "design, research and implementation items" where that reads naturally. The design
+  documents, the guide, the bundled references, `docs/`, the help texts and the messages of the checks follow this.
+  `Spawned:` keeps its name, because it takes the ids of every kind. An approved decision whose wording is unclear is
+  not edited: this decision is what a reader applies to it.
 
 
 ## Questions

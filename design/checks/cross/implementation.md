@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-15)
+*Status:* in progress  (as of 2026-12-15)
 
 ## Seams
 
@@ -334,6 +334,20 @@ Summary: CX-I20 Status: done Blocked By: Desc: The approval guard allows a backe
   `src/dq_design/checks/cross.py` (`modifies-mismatch`, `modification-untagged`), `src/dq_design/config.py`
   (`modifications` group), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d26_*`) passes
 
+### CX-I21 Report the old name of Implementation Item Dependencies
+
+Summary: CX-I21 Status: blocked Blocked By: MI-I16 Desc: A new always-on kind reports each `Depends on items` field, naming the new field name and telling the AI to rename it.
+
+- *Covers:* `CX-D27`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py`, `src/dq_design/config.py`
+  - Unit tests: `tests/test_checks.py` (`cx_d27_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - `depends-on-items-renamed` is known to the configuration, always on, and reports a `Depends on items` field with the file and line and a message that gives the new name and tells the AI to rename it; no finding without the old field
+  - `CHANGELOG.md` names the new kind and says a project with the old field gets the new error until it renames it (`TR-D5`), and unit tests pass
+- *Depends on items:* `MI-I16`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -364,3 +378,4 @@ Summary: CX-I20 Status: done Blocked By: Desc: The approval guard allows a backe
 | `CX-D24` | `CX-I17` | `cx_d24_*` |
 | `CX-D25` | `CX-I19` | `cx_d25_*` |
 | `CX-D26` | `CX-I20` | `cx_d26_*` |
+| `CX-D27` | `CX-I21` | `cx_d27_*` |

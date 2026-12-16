@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* done  (as of 2026-12-15)
+*Status:* in progress  (as of 2026-12-15)
 
 ## Seams
 
@@ -257,6 +257,32 @@ Summary: MI-I15 Status: done Blocked By: Desc: The parser reads `modifies` and `
   `modified_by_re`), `src/dq_design/skill/guide.md`, `docs/conventions.md`; `tests/test_checks.py`
   (`test_mi_d31_*`) passes
 
+### MI-I16 Rename Depends on items to Implementation Item Dependencies
+
+Summary: MI-I16 Status: todo Blocked By: Desc: The field is read, documented and written as `Implementation Item Dependencies` everywhere, with the same rules as before.
+
+- *Covers:* `MI-D32`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py`, `src/dq_design/model/build.py`, `src/dq_design/model/ready.py`, `src/dq_design/model/goals.py`, `src/dq_design/model/impl.py`, `src/dq_design/output/markdown.py`
+  - Unit tests: `tests/test_checks.py` (`mi_d32_*`)
+  - Manual: `docs/conventions.md`, `docs/model-files.md`
+- *Done when:*
+  - the parser reads `Implementation Item Dependencies` with the rules of the old field, and the old name is no longer read as a field
+  - the guide, the docs and their bundled copies, the help and overview texts, `examples/minimal`, the fixtures and tests, and every `implementation.md` in `design/` use the new name
+  - `CHANGELOG.md` records the rename (`TR-D5`), and unit tests pass
+- *Depends on items:* `MI-I15`
+
+### MI-I17 Say implementation item where only implementation items are meant
+
+Summary: MI-I17 Status: blocked Blocked By: MI-I16 Desc: The design documents, guide, references, docs, help texts and check messages name the kind wherever "item" does not mean every kind.
+
+- *Deliverables:*
+  - Manual: `docs/conventions.md`, `docs/model-files.md`, `src/dq_design/skill/guide.md`
+- *Done when:*
+  - each sentence in those files, in the help texts and in the check messages that means only implementation items says "implementation item", and each that means a kind names it (`MI-D33`)
+  - approved decisions are not edited, and `build --strict` is clean
+- *Depends on items:* `MI-I16`
+
 
 ## Coverage
 
@@ -292,3 +318,5 @@ Summary: MI-I15 Status: done Blocked By: Desc: The parser reads `modifies` and `
 | `MI-D29` | `MI-I13` | `mi_d29_*` |
 | `MI-D30` | `MI-I14` | `mi_d30_*` |
 | `MI-D31` | `MI-I15` | `mi_d31_*` |
+| `MI-D32` | `MI-I16` | `mi_d32_*` |
+| `MI-D33` | none | no code: a wording rule for the design texts, applied by `MI-I17` |

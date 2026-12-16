@@ -158,6 +158,11 @@ what each one means are in `docs/conventions.md`.
   `modifies` to this decision and `modified by` to the base, which (1) allows. The tool never edits a decision
   itself and does not retrofit the decisions already worded that way (`CX-D24`, `MI-D27`, `MI-D28`, `MI-D29`); with the
   group on, it reports them and the AI fixes them.
+- **CX-D27** *(approved 2026-12-15; settles P-C71)* A new finding kind, `depends-on-items-renamed`, is always on and reports each
+  field `Depends on items` in an `implementation.md`, naming the file and line (`MI-D32`). Its message gives the new name,
+  `Implementation Item Dependencies`, and says the AI should rename the field. The tool never edits the file itself, so a
+  project that consumes a release with this check cleans itself up on its first `build --strict`, as for
+  `reading-list-unsupported` (`CX-D25`). The kind stays; it is not a transition aid to be dropped later.
 
 
 ## Questions
