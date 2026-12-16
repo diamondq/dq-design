@@ -5907,11 +5907,14 @@ class ReadyQueryTests(unittest.TestCase):
         self.assertEqual(b_by_id["PB-I2"]["blockers"][0]["kind"], "question")
         self.assertEqual(b_by_id["PB-I2"]["blockers"][0]["state"], "open")
 
-        # --next picks only from `ready to start` (skips `ready to refine` even when filtered).
+        # --next returns the one item of the first non-empty row (OV-D46): a waiting decision comes first.
         rn = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--next", "--json", env=PKG_ENV)
         self.assertEqual(rn.returncode, 0, rn.stderr)
         n_items = json.loads(rn.stdout)["items"]
-        self.assertEqual([it["id"] for it in n_items], ["PA-I2"])
+        self.assertEqual([it["id"] for it in n_items], ["PA-D2"])
+        # With a stage filter it still skips `ready to refine` in favour of `ready to start`.
+        rn = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--next", "--status", "ready-to-start", "--json", env=PKG_ENV)
+        self.assertEqual([it["id"] for it in json.loads(rn.stdout)["items"]], ["PA-I2"])
 
         # CX-D11: `ready to refine` is a query stage only, never a check finding (`item-unrefined` does not exist).
         rc = sh(repo, PY, "-m", "dq_design", "check", "--root", repo, env=PKG_ENV)
@@ -6068,13 +6071,13 @@ class ReadyQueryTests(unittest.TestCase):
 
     def test_mi_d24_work_of_active_goals_is_ordered_first(self):
         _, repo = self._make_repo("dq-mi-d24-")
-        first = self._ready_json(repo, "--next")["items"][0]["id"]
+        first = self._ready_json(repo, "--next", "--status", "ready-to-start")["items"][0]["id"]
         self.assertEqual(first, "PA-I2")
         self._goal(repo, 1, "planned", "`PA-I5`")
-        self.assertEqual(self._ready_json(repo, "--next")["items"][0]["id"], "PA-I2")
+        self.assertEqual(self._ready_json(repo, "--next", "--status", "ready-to-start")["items"][0]["id"], "PA-I2")
         # PA-I5 covers PA-D1, which every covering item shares, so PA-I2 is left out to tell the two apart.
         self._goal(repo, 1, "active", "`PA-I5`", excludes="`PA-I2`")
-        item = self._ready_json(repo, "--next")["items"][0]
+        item = self._ready_json(repo, "--next", "--status", "ready-to-start")["items"][0]
         self.assertEqual((item["id"], item["goals"]), ("PA-I5", ["P-G1"]))
         self.assertIn("for P-G1", item["reason"])
 
@@ -6271,7 +6274,7 @@ class ReadyQueryTests(unittest.TestCase):
         rtrk = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--tracks", env=PKG_ENV)
         self.assertIn("PA (Alpha): 6", rtrk.stdout)
 
-        rnxt = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--next", env=PKG_ENV)
+        rnxt = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--next", "--status", "ready-to-start", env=PKG_ENV)
         self.assertEqual(len(rnxt.stdout.splitlines()), 2)
         self.assertIn("PA-I2", rnxt.stdout)
 
@@ -6383,12 +6386,12 @@ class ReadyQueryTests(unittest.TestCase):
         got = text(result({"waiting": 2, "waiting_by_action": {"approve": 1, "answer": 1}, "ready_to_start": 1,
                            "open_changes": 1}, [start]))
         self.assertEqual(got, "Ask the user to approve proposed decisions, answer open questions")
-        # Then open changes, then in progress, then ready to start, then ready to refine.
-        self.assertEqual(text(result({"open_changes": 1, "ready_to_start": 1}, [start])),
-                         "Present the open changes, and accept one")
+        # Then in progress, ready to start, ready to refine, and only then open changes (OV-D46 (1)).
+        self.assertEqual(text(result({"open_changes": 1, "ready_to_start": 1}, [start])), "Start PA-I2")
         self.assertEqual(text(result({"in_progress": 1, "ready_to_start": 1}, [start, prog])), "Finish PA-I1")
         self.assertEqual(text(result({"ready_to_start": 1}, [start])), "Start PA-I2")
-        self.assertEqual(text(result({"ready_to_refine": 1}, [refine])), "Refine PA-I4")
+        self.assertEqual(text(result({"ready_to_refine": 1, "open_changes": 1}, [refine])), "Refine PA-I4")
+        self.assertEqual(text(result({"open_changes": 1})), "Ask the user to accept an open change")
         # Only blocked items: the blocker that most of them name.
         res = result({"blocked": 2})
         res["sections"]["blocked"] = [
@@ -6401,6 +6404,32 @@ class ReadyQueryTests(unittest.TestCase):
                          "This target is done. Ask the user what to do next")
         self.assertEqual(text(result({}, target={"id": "P-C1", "nothing_left": True})),
                          "Check 'Done when:' and mark P-C1 done")
+
+    def test_ov_d46_open_changes_rank_below_implementation_work_and_a_target_names_the_lowest_one(self):
+        from dq_design.output import ready as ready_out
+
+        def result(counts, changes=(), target=None, blocked=()):
+            c = {"ready": 0, "ready_to_start": 0, "ready_to_refine": 0, "in_progress": 0, "blocked": len(blocked),
+                 "waiting": 0, "open_changes": len(changes)}
+            c.update(counts)
+            res = {"mode": "combined", "counts": c,
+                   "sections": {"ready": [], "blocked": list(blocked), "waiting": [],
+                                "open_changes": [{"id": i, "stage": "open change"} for i in changes]}}
+            if target:
+                res["target"] = target
+            return res
+
+        text = ready_out.build_ai_instruction
+        # Without a target an agent is told to ask the user; it never accepts a change on its own.
+        self.assertEqual(text(result({}, ["P-C10", "P-C9"])), "Ask the user to accept an open change")
+        # With a target the lowest id in scope is named, by number.
+        target = {"id": "P-C9", "nothing_left": False}
+        self.assertEqual(text(result({}, ["P-C10", "P-C9"], target)), "Ask the user whether to accept P-C9")
+        # Open changes still rank above blocked items.
+        blocked = [{"id": "PA-I5", "stage": "blocked", "blockers": [{"id": "PA-I2"}]}]
+        self.assertEqual(text(result({}, ["P-C9"], blocked=blocked)), "Ask the user to accept an open change")
+        # Nothing in scope: the rows after it apply.
+        self.assertEqual(text(result({}, [], target)), "This target is done. Ask the user what to do next")
 
     def test_ov_d44_ai_text_is_a_flat_list_without_subsystems_hint_or_wave(self):
         from dq_design import config
@@ -6445,7 +6474,17 @@ class ReadyQueryTests(unittest.TestCase):
         # The JSON keeps its `ai` key.
         self.assertIn("ai", json.loads(ready_out.render_json(res, ai=True)))
 
-    def test_tc_d78_next_ai_lists_what_its_guidance_names_when_nothing_is_ready_to_start(self):
+    def test_tc_d78_the_guide_and_the_instruction_section_name_ready_next_ai(self):
+        from dq_design import instructions
+
+        _, repo = self._make_repo("dq-tc-d78-")
+        guide = sh(repo, PY, "-m", "dq_design", "skill", "--root", repo, env=PKG_ENV).stdout
+        self.assertIn("dq-design ready --next --ai", guide)
+        self.assertIn("dq-design ready --ai", guide)  # the full view stays, for an overview
+        self.assertNotIn("`dq-design ready --ai` for what is next", guide)
+        self.assertIn("dq-design ready --next --ai", instructions.section("design"))
+
+    def test_ov_d46_next_returns_the_one_item_the_guidance_names(self):
         from dq_design import config
         from dq_design.grammar import Grammar
         from dq_design.model import build as build_model
@@ -6463,23 +6502,34 @@ class ReadyQueryTests(unittest.TestCase):
         )
         grammar = Grammar(config.load(repo, None), repo)
         model = build_model.build(grammar)
-        # An item to start: the one item, as before, and no list.
-        res = ready_model.query(model, grammar, mode="next")
-        self.assertEqual(len(res["items"]), 1)
-        self.assertNotIn("fallback", res)
-        # Nothing to start (the filter leaves no item): the guidance line, then what it names. Waiting comes first.
-        res = ready_model.query(model, grammar, mode="next", kind="change")
+        def next_text(**kw):
+            res = ready_model.query(model, grammar, mode="next", **kw)
+            return res, ready_out.render_text(res, ai=True).splitlines()
+
+        # The line and the one item come from the same row (OV-D46 (2), (3)). Waiting comes first.
+        res, lines = next_text()
+        self.assertEqual([r["id"] for r in res["items"]], ["PA-D2"])
+        self.assertIn("AI Guidance: Ask the user to approve PA-D2", lines)
+        self.assertTrue([ln for ln in lines if ln.startswith("- PA-D2  [waiting: approve]")])
+        self.assertEqual(lines[-1], "read it with: dq-design show PA-D2")
+        res, lines = next_text(status="ready-to-start")
+        self.assertEqual([r["id"] for r in res["items"]], ["PA-I2"])
+        self.assertIn("AI Guidance: Start PA-I2", lines)
+        res, lines = next_text(kind="change")
+        self.assertEqual([r["id"] for r in res["items"]], ["P-C2"])
+        self.assertIn("AI Guidance: Ask the user to close P-C2", lines)
+        # An open change: no single item without a target, the one change with it. An agent only asks.
+        res, lines = next_text(kind="change", status="open")
         self.assertEqual(res["items"], [])
-        lines = ready_out.render_text(res, ai=True).splitlines()
-        self.assertIn("AI Guidance: Ask the user to close finished changes", lines)
-        self.assertTrue([ln for ln in lines if ln.startswith("- P-C2  [waiting: close]")])
-        self.assertFalse([ln for ln in lines if "[open change]" in ln])
-        self.assertFalse([ln for ln in lines if ln.startswith("read it with")])
-        # Without `--ai` and in JSON the output is as before.
-        self.assertNotIn("P-C9", ready_out.render_text(res))
-        payload = json.loads(ready_out.render_json(res, ai=True))
-        self.assertEqual(payload["items"], [])
-        self.assertNotIn("fallback", payload)
+        self.assertIn("AI Guidance: Ask the user to accept an open change. "
+                      "Get the list via dq-design ready --ai --kind change", lines)
+        res, lines = next_text(kind="change", status="open", target="P-C9")
+        self.assertEqual([r["id"] for r in res["items"]], ["P-C9"])
+        self.assertIn("AI Guidance: Ask the user whether to accept P-C9", lines)
+        self.assertTrue([ln for ln in lines if ln.startswith("- P-C9  [open change]")])
+        # Without `--ai` the text names the same item, and the JSON carries it in `items`.
+        self.assertIn("P-C9", ready_out.render_text(res))
+        self.assertEqual([i["id"] for i in json.loads(ready_out.render_json(res, ai=True))["items"]], ["P-C9"])
 
     def test_ov_d31_ai_guidance_names_top_item_and_waiting_breakdown(self):
         from dq_design.output import ready as ready_out
@@ -8057,7 +8107,7 @@ class ShowTests(unittest.TestCase):
         self.assertEqual(self.heads(r), ["PA-D2", "PA-D3"])
 
     def test_tc_d77_the_next_hint_is_on_ready_next_ai_only(self):
-        r = cli(self.root, "ready", "--root", self.root, "--next", "--ai")
+        r = cli(self.root, "ready", "--root", self.root, "--next", "--ai", "--status", "ready-to-start")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(r.stdout.splitlines()[-1], "read it with: dq-design show PA-I1")
         for args in (("--ai",), ("--next",), ("--ready", "--ai")):

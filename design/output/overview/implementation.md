@@ -549,6 +549,42 @@ Summary: OV-I34 Status: done Blocked By: Desc: when nothing is ready, the text o
 - *Implementation Item Dependencies:* `OV-I32`
 - *Evidence:* `src/dq_design/model/ready.py` (`query`: the `fallback` pool of the `next` mode), `src/dq_design/output/ready.py` (`render_text`: the flat list and the `... N more` line under the budgets of `OV-D44`), `docs/conventions.md` and its bundled copy (the `--next` line); `tests/test_checks.py` (`test_tc_d78_next_ai_lists_what_its_guidance_names_when_nothing_is_ready_to_start`) passes. `CHANGELOG.md` has the entry for `P-C74` under Unreleased.
 
+### OV-I35 One priority for the AI Guidance line
+
+Summary: OV-I35 Status: done Blocked By: Desc: the `AI Guidance:` line follows the seven rows of `OV-D46`, with open changes after implementation work and the new wording for waiting items and open changes.
+
+- *Covers:* `OV-D46`
+- *Deliverables:*
+  - Code: `src/dq_design/output/ready.py` (`build_ai_instruction`)
+  - Unit tests: `tests/test_checks.py` (`ov_d46_*`), and the tests that assert on the old order
+  - Docs: `CHANGELOG.md`
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - the line follows waiting, in progress, ready to start (items and `todo` research topics), ready to refine, open changes, blocked, nothing left, and the first row with something in scope decides
+  - in the full view, row 5 says `Ask the user to accept an open change` without a pointer; with `--target` it says `Ask the user whether to accept <id>` naming the open change with the lowest id in scope; the other lines are as in `OV-D44` and `OV-D45`
+  - the list under the line, `--json` and the `ai` key are unchanged
+  - `CHANGELOG.md` notes the change and unit tests pass
+- *Implementation Item Dependencies:* `OV-I32`, `OV-I33`
+- *Evidence:* `src/dq_design/output/ready.py` (`build_ai_instruction`: open changes after ready to refine and before blocked, `Ask the user to accept an open change`, and with `--target` `Ask the user whether to accept <id>`; the lowest id is `lowest_id` of `src/dq_design/model/ready.py`); `tests/test_checks.py` (`test_ov_d46_open_changes_rank_below_implementation_work_and_a_target_names_the_lowest_one`, and `test_ov_d44_ai_instruction_is_one_line_in_a_fixed_order` for the new order) passes. `CHANGELOG.md` has the entry for `OV-D46` under Unreleased.
+
+### OV-I36 `ready --next` returns the one item the guidance names
+
+Summary: OV-I36 Status: done Blocked By: Desc: `ready --next` returns one item from the first non-empty row of `OV-D46`, in text, with `--ai` and in `--json`, and the `--next --ai` line names that item; the fallback list of `OV-I34` goes.
+
+- *Covers:* `OV-D46`
+- *Deliverables:*
+  - Code: `src/dq_design/model/ready.py` (the `next` mode), `src/dq_design/output/ready.py`
+  - Unit tests: `tests/test_checks.py` (`ov_d46_*`), and the tests that assert on `--next`
+  - Docs: `CHANGELOG.md`, `src/dq_design/skill/guide.md`
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - `--next` returns the best waiting item (approve, answer, decide, review, close, then score, then id), the top in-progress, ready-to-start or ready-to-refine item, with `--target` the open change with the lowest id in scope, or the top-ranked blocked item, and no item for open changes without `--target` and for nothing left
+  - the `--next --ai` line is the line of that row: `Ask the user to <action> <id>`, `Finish <id>`, `Start <id>`, `Refine <id>`, `Ask the user to accept an open change. Get the list via dq-design ready --ai --kind change`, `Ask the user whether to accept <id>`, or `Nothing is ready. Resolve the blocker of <id>` for the returned item
+  - the line and the item come from the same row, there is no fallback list, `ready` without `--next`, the `Next:` line of `check` and the options and exit codes are unchanged
+  - the size snapshot holds the new output, `CHANGELOG.md` notes the change and unit tests pass
+- *Implementation Item Dependencies:* `OV-I35`, `OV-I34`
+- *Evidence:* `src/dq_design/model/ready.py` (`_next_item`, `lowest_id`, and the `next` mode of `query`; the fallback of `OV-I34` is removed), `src/dq_design/output/ready.py` (`_next_instruction`, and `render_text` for an open change returned by `--next`), `docs/conventions.md` and its bundled copy (the `--next` line); `tests/test_checks.py` (`test_ov_d46_next_returns_the_one_item_the_guidance_names`; `test_mi_d17_*`, `test_mi_d24_*`, `test_ov_d29_*` and `test_tc_d77_the_next_hint_*` now filter with `--status ready-to-start` where they mean the ready items) passes. `CHANGELOG.md` has the entry for `OV-D46` under Unreleased.
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -594,3 +630,4 @@ Summary: OV-I34 Status: done Blocked By: Desc: when nothing is ready, the text o
 | `OV-D43` | `OV-I31` | `ov_d43_*` |
 | `OV-D44` | `OV-I32` | `ov_d44_*` |
 | `OV-D45` | `OV-I33` | `ov_d45_*` |
+| `OV-D46` | `OV-I35`, `OV-I36` | `ov_d46_*` |

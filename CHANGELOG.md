@@ -13,6 +13,16 @@ covers what that release holds.
 
 ## Unreleased
 
+- **`ready --next` returns the one item the guidance names** (`OV-D46`, `OV-I35`, `OV-I36`). The `AI Guidance:` line of
+  `ready --ai` and `ready --next` follows one order: waiting on a person, in progress, ready to start, ready to refine,
+  open changes, blocked. Open changes now rank below all implementation work (they were second). `ready --next` returns
+  the one item of the first non-empty row, in the plain text, with `--ai` and in `--json`, where it returned only a
+  ready-to-start item, so a waiting item or an item in progress can now come first; use `--status ready-to-start` for
+  the old pick. Its line names that item (`Ask the user to <action> <id>`, `Finish`, `Start`, `Refine`, `Nothing is
+  ready. Resolve the blocker of <id>`), and for open changes says `Ask the user to accept an open change. Get the list
+  via dq-design ready --ai --kind change` (`Ask the user whether to accept <id>` with `--target`, never accepting it
+  itself). The list that `--next --ai` printed when nothing was ready to start is gone. No finding kind or subject
+  changes.
 - **The guides point at `ready --next --ai`** (`P-C74`, `TC-D78`, `TC-I64`, `OV-I34`). The guide, the stub skill (and its
   installed copies, which refresh with the next release's version), the instruction section that `init` writes,
   `skill --implement` and `migrate.md` tell an agent to ask what is next with `ready --next --ai` (with `--target <id>`

@@ -675,7 +675,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   not exist prints an error naming it and the exit code is 1, and the other ids still print. A retired id (dropped or
   superseded) prints with its status in the header, a superseded one following its successor as in (3). An id found
   only under the history folder prints headed `history, not counted`.
-- **TC-D78** *(approved 2026-12-16; modifies TC-D17, TC-D25, OV-D44; settles P-C74 questions 1 to 4)* An agent that asks what is
+- **TC-D78** *(approved 2026-12-16; modifies TC-D17, TC-D25, OV-D44; settles P-C74 questions 1 to 4; modified by OV-D46)* An agent that asks what is
   next runs `dq-design ready --next --ai` (one item), not `ready --ai` (every ready, blocked and waiting item and open
   change). (1) *Wording.* Every place that names `ready --ai` as the way to find work names `ready --next --ai` instead:
   the stub quick-read section (`TC-D17` (3)), the guide and its item 4 (`TC-D25` (2) and (7)), the implement guides, the

@@ -17,7 +17,7 @@ import re
 from collections import OrderedDict
 
 from .. import package_version
-from ..model.ready import QueryError
+from ..model.ready import QueryError, lowest_id
 
 QUERY_JSON_FORMAT = 1
 
@@ -222,10 +222,36 @@ def _wants_subagent(result, context):
     return counts.get("ready", 0) + counts.get("blocked", 0) >= 2
 
 
+def _next_instruction(result, context):
+    """The `AI Guidance:` line of `ready --next --ai`: the line of the row of the one item returned (OV-D46 (2), (3))."""
+    items = result["items"]
+    if not items:
+        if result["counts"].get("open_changes", 0) > 0:  # row 5 without a target: no single item
+            return "Ask the user to accept an open change. Get the list via dq-design ready --ai --kind change"
+        return None
+    rec = items[0]
+    stage = rec.get("stage")
+    if stage == "waiting":
+        return "Ask the user to %s %s" % (rec["action"], rec["id"])
+    if stage == "in progress":
+        return "Finish %s" % rec["id"]
+    if stage == "ready to start":
+        return "Start %s in a subagent" % rec["id"] if _wants_subagent(result, context) else "Start %s" % rec["id"]
+    if stage == "ready to refine":
+        return "Refine %s" % rec["id"]
+    if stage == "open":
+        return "Ask the user whether to accept %s" % rec["id"]
+    return "Nothing is ready. Resolve the blocker of %s" % rec["id"]
+
+
 def build_ai_instruction(result, context=None):
     """The one instruction of the `AI Guidance:` line in `ready --ai` text, naming at most one id (OV-D44).
 
     `context` is what the calling session's state says (OV-D45), or None."""
+    if result["mode"] == "next":
+        line = _next_instruction(result, context)
+        if line:
+            return line
     counts = result["counts"]
     records = _all_records(result)
 
@@ -240,8 +266,6 @@ def build_ai_instruction(result, context=None):
         return "Ask the user to %s" % (
             ", ".join(phrases) if phrases
             else "approve proposed decisions, answer open questions, or close finished changes")
-    if counts.get("open_changes", 0) > 0:
-        return "Present the open changes, and accept one"
     ident = first_id("in progress")
     if counts.get("in_progress", 0) > 0 or ident:
         return "Finish %s" % ident if ident else "Finish the in-progress item"
@@ -253,6 +277,11 @@ def build_ai_instruction(result, context=None):
     ident = first_id("ready to refine")
     if counts.get("ready_to_refine", 0) > 0 or ident:
         return "Refine %s" % ident if ident else "Refine the highest-ranked ready-to-refine item"
+    if counts.get("open_changes", 0) > 0:  # OV-D46 (1): after all implementation work, before blocked items
+        changes = result.get("sections", {}).get("open_changes", [])
+        if result.get("target") is not None and changes:
+            return "Ask the user whether to accept %s" % lowest_id(changes)["id"]  # never accepted by the agent itself
+        return "Ask the user to accept an open change"
     blockers = OrderedDict()
     for r in records:
         if r.get("stage") == "blocked":
@@ -621,18 +650,13 @@ def render_text(result, explain=False, ai=False, version=None, all_items=False, 
                 lines.append("  " + (_format_explain(r).replace("\n", "\n  ") if explain else _format_one_line(r)))
     else:
         for r in result["items"]:
+            if compact and r.get("stage") == "open":  # `--next --target <change>` (OV-D46 (3))
+                lines.append("- " + _format_open_change(r, ai=True))
+                continue
             lines.append("- " + _format_one_line(r, ai=True) if compact
                          else (_format_explain(r) if explain else _format_one_line(r)))
         if ai and mode == "next" and result["items"]:  # TC-D77 (5): how to read the item
             lines.append("read it with: dq-design show %s" % result["items"][0]["id"])
-        if compact and mode == "next" and result.get("fallback"):  # TC-D78 (2), OV-I34
-            key, rs = result["fallback"]
-            shown = rs if all_items else rs[:SECTION_BUDGETS[key]]
-            for r in shown:
-                lines.append("- " + (_format_open_change(r, ai=True) if key == "open_changes"
-                                     else _format_one_line(r, ai=True)))
-            if len(shown) < len(rs):
-                lines.append("- ... %d more (%s)" % (len(rs) - len(shown), SECTION_MORE_COMMAND[key]))
     if mode == "combined" and result.get("goals"):
         goal_lines = _goal_lines(result, budgeted=not all_items and result.get("limit") is None)
         lines.extend(goal_lines[1:] if compact else goal_lines)

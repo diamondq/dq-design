@@ -143,7 +143,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   (project and layer) stay centered with a slight leftward offset (`text-indent: -1.2rem`) rather than flush left, while
   zero dots (`·`) remain centered; the yellow waiting-on-a-person highlight applies only to local rows (`tr.sub`), not
   rollup rows.
-- **OV-D29** *(approved 2026-12-08; settles OV-Q1; modified by OV-D44)* Output formats for the ready-work query (`P-C19`):
+- **OV-D29** *(approved 2026-12-08; settles OV-Q1; modified by OV-D44, OV-D46)* Output formats for the ready-work query (`P-C19`):
   - Default human output starts with a versioned count header (`dq-design <version> · ready: <n> — <SS> <k>, ...`,
     matching `TC-D9`), followed by one line per item with id, status/stage, title and short reason (wave and unblock
     count for ready items; blocking entries with kind and live state for blocked items; needed action for waiting items).
@@ -238,7 +238,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   for a `done` goal: the cell is empty, so work written since it was closed never reads as unfinished work of it.
 - **OV-D43** *(approved 2026-12-15; P-C66)* The copies of the docs in the HTML overview (`OV-D11`) show a
   decision's `modifies` and `modified by` ids (`MI-D31`) as links to the decisions named, beside the decision.
-- **OV-D44** *(approved 2026-12-15; settles P-C67; modifies OV-D29, OV-D30, OV-D31, OV-D32, OV-D37; modified by OV-D45, TC-D78)* The text output
+- **OV-D44** *(approved 2026-12-15; settles P-C67; modifies OV-D29, OV-D30, OV-D31, OV-D32, OV-D37; modified by OV-D45, TC-D78, OV-D46)* The text output
   of `ready --ai` is compact, because an AI reads it after every item and each extra line costs tokens. The text
   output without `--ai` and `ready --ai --json` (the `"ai"` key of `OV-D30`) are unchanged. In `--ai` text:
   - **One instruction.** The `AI guidance [state]: ...` line and the `next:` lines are replaced by one line,
@@ -270,7 +270,28 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   Claude Code or OpenCode, the two that get the `--scope` sentence (`TC-D66` (3)). When the state cannot be read there is
   no nudge and `ready` does not fail. The other instructions of `OV-D44`, `ready` without `--ai`, and `ready --ai
   --json` are unchanged.
-
+- **OV-D46** *(approved 2026-12-16; modifies OV-D29, OV-D44, TC-D78)* The `AI Guidance:` line of `ready --ai` and `ready --next`
+  follow one priority over the types of work, and `--next` always returns the one item of the first row that has
+  anything in scope. (1) *The rows.* The first row with something in scope decides; the rows are, in order:
+  (1) *waiting on a person* (a proposed decision to approve, an open question to answer, a deferred decision to decide,
+  an item to review, a finished change or goal to close); (2) implementation items *in progress*; (3) implementation
+  items and `todo` research topics *ready to start*; (4) implementation items *ready to refine*; (5) *open changes*;
+  (6) *blocked* implementation items; (7) nothing is left. This moves open changes from second place of `OV-D44` to
+  after all implementation work and before blocked items; the rest of the order is that of `OV-D44`. (2) *The line.* Row 1: `Ask the user to <actions>` in the full view (the actions of `OV-D31`, no id), and
+  `Ask the user to <action> <id>` under `--next`. Rows 2 to 4: `Finish <id>`, `Start <id>` (or `Start <id> in a subagent`,
+  `OV-D45`) and `Refine <id>`. Row 5 without `--target`: `Ask the user to accept an open change` in the full view, which
+  lists them, and with `Get the list via dq-design ready --ai --kind change` appended under `--next`. Row 5 with
+  `--target`: `Ask the user whether to accept <id>`, an agent never accepts a change on its own. Row 6:
+  `Nothing is ready. Resolve the blocker of <id>`, where under `--next` `<id>` is the top-ranked blocked item and in
+  the full view it is the item that most blocked items name, as in `OV-D44`. Row 7 is as in `OV-D44`. (3) *`--next`.*
+  `--next` returns one item, in the plain text, with `--ai` and in `--json`: row 1 the best waiting item (the order of
+  `OV-D29`: approve, answer, decide, review, close, then the higher score, then the id), rows 2 to 4 the top-ranked item of
+  the stage, row 5 with `--target` the open change with the lowest id in scope, row 6 the top-ranked blocked item, and
+  for row 5 without `--target` and row 7 no item. The line and the item come from the same row; there is no fallback
+  list, which replaces (2) of `TC-D78`. (4) *`--target`.* Every row looks only inside the target's scope as `ready
+  --target` scopes it (`TC-D10`); an open change is in scope only when the target is that change or a goal that holds it.
+  (5) *Unchanged.* The `Next:` line of `check` (`TC-D22`), the order of the list under the line in the full view
+  (`OV-D44`), `ready --json` without `--next`, the `ai` key of `OV-D30`, and the options and exit codes of `ready`.
 
 ## Questions
 

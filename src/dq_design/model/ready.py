@@ -826,6 +826,27 @@ def _matches_filters(rec, layer=None, subsystem=None, kind=None, status=None, sc
     return True
 
 
+def lowest_id(records):
+    """The record with the lowest id by number (`P-C9` before `P-C10`)."""
+    return min(records, key=lambda r: [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", r["id"])])
+
+
+def _next_item(waiting, ready, open_changes, blocked, has_target):
+    """The one item `--next` returns (OV-D46 (3)): the first row with something in scope decides.
+
+    The rows are waiting on a person (already ranked: approve, answer, decide, review, close, then score), in progress,
+    ready to start, ready to refine, open changes (an item only with a target: the lowest id), and blocked."""
+    if waiting:
+        return waiting[:1]
+    for stage in ("in progress", "ready to start", "ready to refine"):
+        rows = [r for r in ready if r["stage"] == stage]
+        if rows:
+            return rows[:1]
+    if open_changes:
+        return [lowest_id(open_changes)] if has_target else []
+    return blocked[:1]
+
+
 def _subsystem_counts(records):
     by_sub = OrderedDict()
     for r in records:
@@ -935,9 +956,8 @@ def query(
     elif mode == "waiting":
         selected = f_waiting
     elif mode == "next":
-        # `--next` picks only from `ready to start` (MI-D17).
-        candidates = [r for r in f_ready if r["stage"] == "ready to start"]
-        selected = candidates[:1]
+        # OV-D46 (3): the one item of the first row with something in scope, the row the `AI Guidance:` line names.
+        selected = _next_item(f_waiting, f_ready, f_open_changes, f_blocked, bool(target))
     elif mode == "order":
         # Dependency waves across all unfinished items that have a wave number (MI-D18).
         ordered = [r for r in (f_ready + f_blocked) if r["wave"] is not None]
@@ -999,19 +1019,6 @@ def query(
         "items": selected,
         "subs": {p: s["name"] for p, s in state["subs"].items()},
     }
-    if mode == "next" and not selected:
-        # TC-D78 (2), OV-D44: nothing to start, so `--next --ai` lists what its guidance line names. The same order
-        # as `build_ai_instruction`; the JSON output does not carry it.
-        pools = (
-            ("waiting", f_waiting),
-            ("open_changes", f_open_changes),
-            ("ready", [r for r in f_ready if r["stage"] == "in progress"]),
-            ("ready", [r for r in f_ready if r["stage"] == "ready to refine"]),
-            ("blocked", f_blocked),
-        )
-        fallback = next(((key, rs) for key, rs in pools if rs), None)
-        if fallback is not None:
-            result["fallback"] = fallback
     if sections is not None:
         result["sections"] = sections
         result["section_totals"] = section_totals
