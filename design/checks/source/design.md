@@ -78,3 +78,12 @@ test-name rule, and the checks on the files an implementation item names.
 - **CS-R7** *(done: research/CS-R7-reqview.md)* ReqView is a commercial requirements tool that keeps JSON documents in git
   with typed traceability links and suspect flags. Find out what dq-design could learn from it: suspect citations, an
   impact view, and a state of its own for an unresolved cross-project citation.
+- **CS-R8** *(done: research/CS-R8-ketryx.md)* Ketryx is a commercial overlay on Jira and GitHub or GitLab with live requirements, risk and test
+  traceability, release gates and approvals. Find out what dq-design could learn from it: gates that block a release, and
+  how an approval is recorded and enforced (`P-C20`).
+- **CS-R9** *(done: research/CS-R9-swimm.md)* Swimm is a commercial documentation tool that links text to code snippets and flags when a snippet
+  changes. Find out what dq-design could learn from it: how a link to code is kept fresh, the mirror image of code citing
+  design ids (`P-C20`).
+- **CS-R10** *(done: research/CS-R10-codescene.md)* CodeScene is a commercial code-health tool with deterministic gates and an MCP server that gives
+  agents a quality target. Find out what dq-design could learn from it: gates as a ratchet, and a machine-readable target
+  for an agent (`P-C20`).

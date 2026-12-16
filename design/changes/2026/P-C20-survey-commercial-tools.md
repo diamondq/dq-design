@@ -1,9 +1,9 @@
 # P-C20 Survey commercial tools that overlap dq-design
 
-Summary: P-C20 Status: open Scope: project Desc: Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting.
+Summary: P-C20 Status: accepted Scope: project Desc: Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting.
 
 - *Created:* 2026-12-07
-- *Spawned:*
+- *Spawned:* `MI-R24`, `MI-R25`, `MI-R26`, `MI-R27`, `MI-R28`, `MI-R29`, `CX-R7`, `CX-R8`, `CS-R8`, `CS-R9`, `CS-R10`
 - *Outcome:*
 
 Recorded on 2026-12-07 from a web-search survey of closed-source, paid and commercial products, as the companion to P-C18,
@@ -159,6 +159,47 @@ What the reading did not establish: whether each tool truly enforces (rather tha
 text of the open-core products; and the figures for the vendors that publish no price. Where sources disagreed, the vendor
 page was preferred; for Traycer the P-C18 item (`MI-R22`) is the record, because the sources there disagree on whether the
 desktop app became open source. The prices above were read in December 2026 and will drift.
+
+## Progress
+
+The change is worked in passes, so it stays `accepted` until every group below is surveyed or the user drops what is
+left. Each pass adds its research items to `Spawned:` and moves the tools from "Not yet surveyed" to "Surveyed".
+
+### Surveyed
+
+First pass, 2026-12-16 (priority subset: the nearest neighbours and the trackers with MCP servers), 11 research items,
+all `done`:
+
+- **Jira** (`MI-R27`), **Linear** (`MI-R28`), **GitHub Issues and Projects** (`MI-R29`), from the trackers group.
+- **Factory** (`MI-R25`), **Cursor** (`MI-R26`), **SpecStory** (`MI-R24`), from the spec-driven group.
+- **Structurizr** (`CX-R7`), **IcePanel** (`CX-R8`), from the decision-records group.
+- **Ketryx** (`CS-R8`), from the traceability group.
+- **Swimm** (`CS-R9`) and **CodeScene** (`CS-R10`), from the adjacent group.
+
+Numbers for the next pass continue from `MI-R29`, `CX-R8`, `CS-R10` and `OV-R4`.
+
+### Not yet surveyed
+
+- **Trackers:** GitLab Premium/Ultimate, Azure DevOps Boards, YouTrack, Shortcut, Plane, and the one-line group (Asana,
+  ClickUp, monday, Height, Notion, Airtable, Wrike, Hive).
+- **Spec-driven, planning and memory:** Cognition Devin, Warp Factories, Augment Code, Sourcegraph, GitHub Copilot
+  (beyond the coding agent read in `MI-R29`), Qodo, CodeRabbit and Greptile, SpecFlow.ai and CrewPE.
+- **Decision records and enterprise architecture:** Decision Studio and Decision Log for Confluence, SAP LeanIX, Ardoq,
+  Sparx Enterprise Architect, the enterprise-architecture suites (Avolution Abacus, Bizzdesign, ARIS, MEGA HOPEX,
+  ADOIT), Confluence and Notion as decision logs.
+- **Requirements and traceability:** Jama Connect, Siemens Polarion, PTC Codebeamer, IBM DOORS Next, Perforce Helix RM,
+  Visure, Modern Requirements4DevOps, SpiraTeam, Greenlight Guru and Veeva Vault, Cameo and MagicDraw, Reqtify and Pure
+  Variants, LDRA, VectorCAST and Parasoft, TestRail, Xray and qTest.
+- **Adjacent:** the engineering-intelligence tools (LinearB, Jellyfish, Faros, Swarmia, DX, Haystack, Waydev), service
+  catalogues and scorecards (Cortex, OpsLevel, Roadie), docs hosting (Mintlify, GitBook, ReadMe, Read the Docs) and agent
+  memory (Mem0, Zep, Letta, Pieces, Supermemory).
+
+Most of the quote-only suites publish little, so a later pass may record a tool as not researchable (a findings file that
+says so, as the template allows) rather than leave it open.
+
+Limits of the first pass: the findings come from public pages read through a fetch tool on 2026-12-16. The Ketryx
+documentation site is behind a login, so `CS-R8` rests on marketing pages; several prices were not on the pages read. Each
+findings file lists its gaps under "Not verified".
 
 ## Questions to settle when accepted
 

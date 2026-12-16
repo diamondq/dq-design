@@ -216,3 +216,8 @@ what each one means are in `docs/conventions.md`.
 - **CX-R6** *(done: research/CX-R6-sara.md)* SARA is a Rust CLI that validates requirements-as-code graphs (broken links,
   cycles, orphans) and diffs them across branches. Find out what dq-design could learn from it: `diff <ref>`,
   `check --at <ref>`, and a command that rewrites only one `Summary:` line.
+- **CX-R7** *(done: research/CX-R7-structurizr.md)* Structurizr server is a commercial tool that keeps architecture decision records with an id, title,
+  date and status beside a C4 model in workspace DSL files. Find out what dq-design could learn from it: decisions tied to
+  the model elements they affect, and its status and link checks (`P-C20`).
+- **CX-R8** *(done: research/CX-R8-icepanel.md)* IcePanel is a per-seat SaaS that keeps a C4 model and architecture decision records in one tool.
+  Find out what dq-design could learn from it: how a decision links to model elements and how it is reviewed (`P-C20`).

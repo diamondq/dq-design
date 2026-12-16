@@ -297,3 +297,21 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
 - **MI-R23** *(done: research/MI-R23-cline-memory-bank.md)* Cline Memory Bank is a Markdown directory convention
   (`memory-bank/`) that an agent must read and refresh across sessions. Find out what dq-design could learn from it: a
   short current-focus file, stale `in progress` detection, and a written step for stopping work.
+- **MI-R24** *(done: research/MI-R24-specstory.md)* SpecStory is a freemium tool that saves each AI coding session as Markdown in `.specstory/history/`
+  in the repository. Find out what dq-design could learn from it: recording what an agent found as a file in git, and
+  what that costs in repository size and context (`P-C20`).
+- **MI-R25** *(done: research/MI-R25-factory.md)* Factory (Droid) is a commercial agent platform that turns Linear or Jira tickets into approved
+  Missions and then pull requests. Find out what dq-design could learn from it: how a Mission is approved, how parallel
+  agents are kept apart, and what Agent Readiness checks (`P-C20`).
+- **MI-R26** *(done: research/MI-R26-cursor.md)* Cursor is a commercial AI editor with rules files, plan mode, cloud agents and Bugbot review. Find
+  out what dq-design could learn from it: how rules files steer an agent, how plans are approved, and how its review
+  checks a change against them (`P-C20`).
+- **MI-R27** *(done: research/MI-R27-jira.md)* Jira (Atlassian) is the commercial tracker with an official Rovo MCP server and the `acli` CLI for
+  agents. Find out what dq-design could learn from it: how an agent finds and claims work, and what the deferred tracker
+  sync questions `MI-Q1` and `MI-Q2` would meet in it (`P-C20`).
+- **MI-R28** *(done: research/MI-R28-linear.md)* Linear is a commercial tracker with a remote MCP server and agents that can be assigned an issue and
+  open a pull request. Find out what dq-design could learn from it: its agent assignment, its statuses and its
+  issue-to-pull-request link (`P-C20`).
+- **MI-R29** *(done: research/MI-R29-github-issues.md)* GitHub Issues and Projects are the commercial tracker beside the repository, with issue to pull
+  request links. Find out what dq-design could learn from them: the link both ways, and how the Copilot coding agent
+  takes an issue to a branch (`P-C20`).
