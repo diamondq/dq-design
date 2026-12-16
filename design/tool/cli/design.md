@@ -636,7 +636,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   baseline already covers, printed again; headers, tables and long ids that carry little; and detail in the guide that
   could move to on-demand `--reference` files. For each: the tokens saved per session, what an agent would lose, and
   whether it is reversible.
-- **TC-R5** *(todo)* Does the layout or grammar of the design files cost tokens that no output change can recover, for
+- **TC-R5** *(done: research/TC-R5-design-file-layout.md)* Does the layout or grammar of the design files cost tokens that no output change can recover, for
   `P-C75`? For example an agent that must read a whole `design.md` to get the status of one decision, tags and summary
   lines that repeat what the `Summary:` already says, or a file split that would let `show` read less. For each idea:
   the tokens saved, and what it would change for healthly and for `TR-D5` (finding kinds, subjects and the baseline).
