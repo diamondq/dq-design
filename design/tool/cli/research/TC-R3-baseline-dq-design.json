@@ -1,0 +1,312 @@
+{
+  "commands": {
+    "skill": {
+      "bytes": 13196,
+      "words": 1995
+    },
+    "skill --implement": {
+      "bytes": 8445,
+      "words": 1518
+    },
+    "skill --implement --worktrees": {
+      "bytes": 13626,
+      "words": 2384
+    },
+    "ready --ai": {
+      "bytes": 1040,
+      "words": 173
+    },
+    "ready --next --ai": {
+      "bytes": 214,
+      "words": 40
+    },
+    "ready --json": {
+      "bytes": 11366,
+      "words": 1020
+    },
+    "check": {
+      "bytes": 143,
+      "words": 21
+    }
+  },
+  "references": {
+    "conventions.md": {
+      "bytes": 62717,
+      "words": 9929
+    },
+    "model-files.md": {
+      "bytes": 23113,
+      "words": 3870
+    },
+    "readme-format.md": {
+      "bytes": 5082,
+      "words": 826
+    },
+    "migrate.md": {
+      "bytes": 8345,
+      "words": 1172
+    }
+  },
+  "files": {
+    "AGENTS.md": {
+      "bytes": 5393,
+      "words": 740
+    },
+    "CLAUDE.md": {
+      "bytes": 5393,
+      "words": 740
+    },
+    ".claude/skills/dq-design/SKILL.md": {
+      "bytes": 2535,
+      "words": 349
+    },
+    "design/changes.md": {
+      "bytes": 14928,
+      "words": 1843
+    },
+    "design/checks/cross/design.md": {
+      "bytes": 21556,
+      "words": 3320
+    },
+    "design/checks/cross/implementation.md": {
+      "bytes": 25759,
+      "words": 3207
+    },
+    "design/checks/cross/research/CX-R1-spec-workflow-mcp.md": {
+      "bytes": 16280,
+      "words": 2384
+    },
+    "design/checks/cross/research/CX-R2-superpowers.md": {
+      "bytes": 21259,
+      "words": 3308
+    },
+    "design/checks/cross/research/CX-R3-adr-tools.md": {
+      "bytes": 15096,
+      "words": 2357
+    },
+    "design/checks/cross/research/CX-R4-adrlint.md": {
+      "bytes": 17614,
+      "words": 2823
+    },
+    "design/checks/cross/research/CX-R5-adrs.md": {
+      "bytes": 16307,
+      "words": 2566
+    },
+    "design/checks/cross/research/CX-R6-sara.md": {
+      "bytes": 17988,
+      "words": 2727
+    },
+    "design/checks/ratchet/design.md": {
+      "bytes": 2690,
+      "words": 451
+    },
+    "design/checks/ratchet/implementation.md": {
+      "bytes": 2775,
+      "words": 396
+    },
+    "design/checks/source/design.md": {
+      "bytes": 6817,
+      "words": 1013
+    },
+    "design/checks/source/implementation.md": {
+      "bytes": 6357,
+      "words": 789
+    },
+    "design/checks/source/research/CS-R1-tessl.md": {
+      "bytes": 15521,
+      "words": 2461
+    },
+    "design/checks/source/research/CS-R2-strictdoc.md": {
+      "bytes": 16447,
+      "words": 2536
+    },
+    "design/checks/source/research/CS-R3-doorstop.md": {
+      "bytes": 19116,
+      "words": 2962
+    },
+    "design/checks/source/research/CS-R4-openfasttrace.md": {
+      "bytes": 19854,
+      "words": 3176
+    },
+    "design/checks/source/research/CS-R5-mantra.md": {
+      "bytes": 13617,
+      "words": 2068
+    },
+    "design/checks/source/research/CS-R6-sphinx-needs.md": {
+      "bytes": 15945,
+      "words": 2387
+    },
+    "design/checks/source/research/CS-R7-reqview.md": {
+      "bytes": 23532,
+      "words": 3600
+    },
+    "design/model/config/design.md": {
+      "bytes": 4627,
+      "words": 759
+    },
+    "design/model/config/implementation.md": {
+      "bytes": 5648,
+      "words": 755
+    },
+    "design/model/items/design.md": {
+      "bytes": 30103,
+      "words": 4689
+    },
+    "design/model/items/implementation.md": {
+      "bytes": 19686,
+      "words": 2472
+    },
+    "design/model/items/research/MI-R1-beads.md": {
+      "bytes": 11265,
+      "words": 1783
+    },
+    "design/model/items/research/MI-R10-ticket.md": {
+      "bytes": 16898,
+      "words": 2742
+    },
+    "design/model/items/research/MI-R11-grite.md": {
+      "bytes": 19360,
+      "words": 3016
+    },
+    "design/model/items/research/MI-R12-git-aint.md": {
+      "bytes": 19774,
+      "words": 3083
+    },
+    "design/model/items/research/MI-R13-bodega.md": {
+      "bytes": 16930,
+      "words": 2680
+    },
+    "design/model/items/research/MI-R14-sprint-md.md": {
+      "bytes": 11676,
+      "words": 1857
+    },
+    "design/model/items/research/MI-R15-trackboi.md": {
+      "bytes": 21544,
+      "words": 3338
+    },
+    "design/model/items/research/MI-R16-openspec.md": {
+      "bytes": 19125,
+      "words": 2851
+    },
+    "design/model/items/research/MI-R17-spec-kit.md": {
+      "bytes": 18443,
+      "words": 2710
+    },
+    "design/model/items/research/MI-R18-kiro.md": {
+      "bytes": 19470,
+      "words": 3069
+    },
+    "design/model/items/research/MI-R19-bmad-method.md": {
+      "bytes": 16456,
+      "words": 2511
+    },
+    "design/model/items/research/MI-R2-task-master-ai.md": {
+      "bytes": 18145,
+      "words": 2767
+    },
+    "design/model/items/research/MI-R20-zenflow.md": {
+      "bytes": 18925,
+      "words": 2967
+    },
+    "design/model/items/research/MI-R21-gsd.md": {
+      "bytes": 22722,
+      "words": 3441
+    },
+    "design/model/items/research/MI-R22-traycer.md": {
+      "bytes": 20455,
+      "words": 3206
+    },
+    "design/model/items/research/MI-R23-cline-memory-bank.md": {
+      "bytes": 13029,
+      "words": 2078
+    },
+    "design/model/items/research/MI-R3-backlog-md.md": {
+      "bytes": 18226,
+      "words": 2820
+    },
+    "design/model/items/research/MI-R4-taskmd.md": {
+      "bytes": 21002,
+      "words": 3268
+    },
+    "design/model/items/research/MI-R5-beans.md": {
+      "bytes": 15758,
+      "words": 2461
+    },
+    "design/model/items/research/MI-R6-ai-track-down.md": {
+      "bytes": 16578,
+      "words": 2478
+    },
+    "design/model/items/research/MI-R7-tisket.md": {
+      "bytes": 18365,
+      "words": 2904
+    },
+    "design/model/items/research/MI-R8-git-issues.md": {
+      "bytes": 15561,
+      "words": 2471
+    },
+    "design/model/items/research/MI-R9-git-issue.md": {
+      "bytes": 17180,
+      "words": 2786
+    },
+    "design/output/overview/design.md": {
+      "bytes": 29915,
+      "words": 4777
+    },
+    "design/output/overview/implementation.md": {
+      "bytes": 33470,
+      "words": 4156
+    },
+    "design/output/overview/research/OV-R1-log4brains.md": {
+      "bytes": 18874,
+      "words": 3014
+    },
+    "design/output/overview/research/OV-R2-adrscope.md": {
+      "bytes": 13753,
+      "words": 2160
+    },
+    "design/output/overview/research/OV-R3-adr-viewer.md": {
+      "bytes": 13528,
+      "words": 2143
+    },
+    "design/output/overview/research/OV-R4-adr-tool.md": {
+      "bytes": 15848,
+      "words": 2556
+    },
+    "design/README.md": {
+      "bytes": 1831,
+      "words": 288
+    },
+    "design/research_ideas.md": {
+      "bytes": 4499,
+      "words": 715
+    },
+    "design/STATUS.md": {
+      "bytes": 7936,
+      "words": 1477
+    },
+    "design/tool/cli/design.md": {
+      "bytes": 70195,
+      "words": 11129
+    },
+    "design/tool/cli/implementation.md": {
+      "bytes": 68254,
+      "words": 8359
+    },
+    "design/tool/cli/research/TC-R1-agent-detection-signals.md": {
+      "bytes": 4248,
+      "words": 604
+    },
+    "design/tool/cli/research/TC-R2-agent-waiting-hooks.md": {
+      "bytes": 8975,
+      "words": 1365
+    },
+    "design/tool/release/design.md": {
+      "bytes": 7974,
+      "words": 1164
+    },
+    "design/tool/release/implementation.md": {
+      "bytes": 9702,
+      "words": 1305
+    }
+  }
+}

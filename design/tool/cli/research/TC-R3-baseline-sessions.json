@@ -1,0 +1,343 @@
+{
+  "sessions": 90,
+  "sessions_running_dq_design": 69,
+  "sessions_loading_guide_more_than_once": 8,
+  "build_strict_calls_per_dq_session": 4.4,
+  "read_totals": {
+    "grep_tool_in_design_calls": 291,
+    "grep_tool_in_design_bytes": 697589,
+    "whole_reads": 214,
+    "whole_read_bytes": 998038,
+    "ranged_reads": 283,
+    "ranged_read_bytes": 1183849,
+    "shell_calls": 282,
+    "shell_bytes": 1055366,
+    "grep_tool_repo_wide_calls": 147,
+    "grep_tool_repo_wide_bytes": 464466,
+    "bytes_in_subagents": 1072867
+  },
+  "skill_tool_loads": 57,
+  "dq_design_commands": {
+    "dq-design skill": {
+      "calls": 70,
+      "bytes": 756767
+    },
+    "dq-design build --strict": {
+      "calls": 235,
+      "bytes": 383770
+    },
+    "dq-design skill --implement": {
+      "calls": 21,
+      "bytes": 164501
+    },
+    "dq-design build --strict --target": {
+      "calls": 68,
+      "bytes": 112469
+    },
+    "dq-design build --markdown": {
+      "calls": 82,
+      "bytes": 78804
+    },
+    "dq-design skill --reference": {
+      "calls": 7,
+      "bytes": 47008
+    },
+    "dq-design check --strict": {
+      "calls": 40,
+      "bytes": 35965
+    },
+    "dq-design ready --ai --target": {
+      "calls": 20,
+      "bytes": 35452
+    },
+    "dq-design import": {
+      "calls": 8,
+      "bytes": 14916
+    },
+    "dq-design skill --implement --worktrees": {
+      "calls": 1,
+      "bytes": 13031
+    },
+    "dq-design state": {
+      "calls": 8,
+      "bytes": 9116
+    },
+    "dq-design ready --help": {
+      "calls": 3,
+      "bytes": 8707
+    },
+    "dq-design build": {
+      "calls": 8,
+      "bytes": 7449
+    },
+    "dq-design ready --ai": {
+      "calls": 8,
+      "bytes": 6966
+    },
+    "dq-design baseline": {
+      "calls": 6,
+      "bytes": 5984
+    },
+    "dq-design ready --next --target": {
+      "calls": 8,
+      "bytes": 5267
+    },
+    "dq-design ready --target": {
+      "calls": 8,
+      "bytes": 4548
+    },
+    "dq-design build --help": {
+      "calls": 2,
+      "bytes": 4247
+    },
+    "dq-design state --help": {
+      "calls": 3,
+      "bytes": 4046
+    },
+    "dq-design skill --help": {
+      "calls": 2,
+      "bytes": 3543
+    },
+    "dq-design init --yes": {
+      "calls": 1,
+      "bytes": 2506
+    },
+    "dq-design ready --json": {
+      "calls": 2,
+      "bytes": 2107
+    },
+    "dq-design init --hooks": {
+      "calls": 1,
+      "bytes": 1967
+    },
+    "dq-design ready --ai --next": {
+      "calls": 1,
+      "bytes": 1784
+    },
+    "dq-design skill --force --target": {
+      "calls": 3,
+      "bytes": 1760
+    },
+    "dq-design check --json --strict": {
+      "calls": 2,
+      "bytes": 1334
+    },
+    "dq-design init": {
+      "calls": 3,
+      "bytes": 1262
+    },
+    "dq-design skill --agents --claude --force": {
+      "calls": 2,
+      "bytes": 1176
+    },
+    "dq-design ready --explain --target": {
+      "calls": 1,
+      "bytes": 1150
+    },
+    "dq-design init --install-for --no-hooks": {
+      "calls": 1,
+      "bytes": 1090
+    },
+    "dq-design notify --id": {
+      "calls": 3,
+      "bytes": 1052
+    },
+    "dq-design baseline --allow-new": {
+      "calls": 1,
+      "bytes": 643
+    },
+    "dq-design init --install-for": {
+      "calls": 1,
+      "bytes": 639
+    },
+    "dq-design check --strict --target": {
+      "calls": 1,
+      "bytes": 625
+    },
+    "dq-design build --config": {
+      "calls": 2,
+      "bytes": 582
+    },
+    "dq-design ready --explain --next": {
+      "calls": 1,
+      "bytes": 541
+    },
+    "dq-design init --hooks --strict": {
+      "calls": 2,
+      "bytes": 515
+    },
+    "dq-design check": {
+      "calls": 2,
+      "bytes": 487
+    },
+    "dq-design check --config --strict": {
+      "calls": 1,
+      "bytes": 486
+    },
+    "dq-design skill --agents --claude": {
+      "calls": 1,
+      "bytes": 425
+    },
+    "dq-design notify --delay --id --key": {
+      "calls": 1,
+      "bytes": 425
+    },
+    "dq-design skill --force": {
+      "calls": 1,
+      "bytes": 419
+    },
+    "dq-design build --markdown --strict": {
+      "calls": 1,
+      "bytes": 393
+    },
+    "dq-design check --baseline --config --strict": {
+      "calls": 1,
+      "bytes": 376
+    },
+    "dq-design check --config --json": {
+      "calls": 1,
+      "bytes": 286
+    },
+    "dq-design ready --next": {
+      "calls": 1,
+      "bytes": 227
+    },
+    "dq-design check --json": {
+      "calls": 1,
+      "bytes": 82
+    },
+    "dq-design notify --cancel": {
+      "calls": 1,
+      "bytes": 35
+    },
+    "dq-design ready --field --next": {
+      "calls": 1,
+      "bytes": 31
+    }
+  },
+  "design_file_reads": {
+    "C:/DQGitHub/dq-design/design/tool/cli/implementation.md": {
+      "calls": 77,
+      "bytes": 368715
+    },
+    "C:/DQGitHub/dq-design/design/tool/cli/design.md": {
+      "calls": 62,
+      "bytes": 333740
+    },
+    "C:/DQGitHub/dq-design/design/model/items/design.md": {
+      "calls": 14,
+      "bytes": 164167
+    },
+    "C:/DQGitHub/dq-design/design/output/overview/design.md": {
+      "calls": 23,
+      "bytes": 159200
+    },
+    "C:/DQGitHub/dq-design/design/checks/cross/implementation.md": {
+      "calls": 25,
+      "bytes": 143346
+    },
+    "C:/DQGitHub/dq-design/design/checks/cross/design.md": {
+      "calls": 20,
+      "bytes": 121244
+    },
+    "C:/DQGitHub/dq-design/design/output/overview/implementation.md": {
+      "calls": 33,
+      "bytes": 110278
+    },
+    "C:/DQGitHub/dq-design/design/model/items/implementation.md": {
+      "calls": 21,
+      "bytes": 91195
+    },
+    "C:/DQGitHub/dq-design/design/tool/release/design.md": {
+      "calls": 14,
+      "bytes": 66406
+    },
+    "C:/DQGitHub/dq-design/design/changes/2026/P-C19-ready-work-query.md": {
+      "calls": 3,
+      "bytes": 62298
+    },
+    "C:/DQGitHub/dq-design/design/tool/cli/research/TC-R2-agent-waiting-hooks.md": {
+      "calls": 7,
+      "bytes": 48895
+    },
+    "C:/DQGitHub/dq-design/design/tool/release/implementation.md": {
+      "calls": 13,
+      "bytes": 30587
+    },
+    "C:/DQGitHub/dq-design/design/changes/2026/P-C35-skill-covers-what-projects-restate.md": {
+      "calls": 3,
+      "bytes": 28250
+    },
+    "C:/DQGitHub/dq-design/design/changes/2026/P-C18-survey-overlapping-tools.md": {
+      "calls": 2,
+      "bytes": 27946
+    },
+    "C:/DQGitHub/dq-design/design/README.md": {
+      "calls": 14,
+      "bytes": 27730
+    },
+    "C:/DQGitHub/dq-design/design/changes/2026/P-C51-notify-the-user.md": {
+      "calls": 8,
+      "bytes": 25356
+    },
+    "C:/DQGitHub/dq-design/design/model/config/design.md": {
+      "calls": 5,
+      "bytes": 23067
+    },
+    "C:/DQGitHub/dq-design/design/changes/2026/P-C43-goal-membership-pulls-in-too-much.md": {
+      "calls": 6,
+      "bytes": 22582
+    },
+    "C:/DQGitHub/dq-design/README.md": {
+      "calls": 12,
+      "bytes": 21504
+    },
+    "C:/DQGitHub/dq-design/design/model/config/implementation.md": {
+      "calls": 4,
+      "bytes": 19848
+    },
+    "C:/DQGitHub/dq-design/design/STATUS.md": {
+      "calls": 2,
+      "bytes": 17898
+    },
+    "C:/DQGitHub/dq-design/design/changes/2026/P-C62-remember-state-per-agent-session.md": {
+      "calls": 3,
+      "bytes": 17140
+    },
+    "C:/Users/me/AppData/Local/Temp/claude/s/849257310639/scratchpad/README.md": {
+      "calls": 2,
+      "bytes": 14046
+    },
+    "C:/DQGitHub/dq-design/design/changes/2026/P-C20-survey-commercial-tools.md": {
+      "calls": 2,
+      "bytes": 13817
+    },
+    "C:/DQGitHub/dq-design/design/changes/2026/P-C30-install-stubs-for-claude.md": {
+      "calls": 6,
+      "bytes": 12057
+    }
+  },
+  "design_file_rereads_in_a_session": 270,
+  "top_sessions": [
+    {
+      "session": "9d6a1514-5840-4774-883d-2616b698ed43",
+      "bytes": 624811
+    },
+    {
+      "session": "dd5c8bd3-981e-495a-b824-ce42b891ca32",
+      "bytes": 571183
+    },
+    {
+      "session": "b0b53743-4686-4017-869a-f83795ec699d",
+      "bytes": 266304
+    },
+    {
+      "session": "5b4b2529-5ad0-46bf-bc58-ae49a0a09613",
+      "bytes": 220043
+    },
+    {
+      "session": "ac81ef7b-1b2f-4c5d-901b-eaa9572e24f5",
+      "bytes": 215565
+    }
+  ]
+}

@@ -1,0 +1,2107 @@
+{
+ "summary": {
+  "samples_over_200_tokens": 419,
+  "bytes_per_token_min": 0.08,
+  "bytes_per_token_p10": 1.03,
+  "bytes_per_token_median": 1.95,
+  "bytes_per_token_p90": 2.8,
+  "bytes_per_token_max": 3.43
+ },
+ "samples": [
+  {
+   "kind": "Read design file",
+   "bytes": 12989,
+   "tokens": 5044
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 2358,
+   "tokens": 1007
+  },
+  {
+   "kind": "dq-design build --help",
+   "bytes": 2386,
+   "tokens": 741
+  },
+  {
+   "kind": "dq-design ready --ai",
+   "bytes": 811,
+   "tokens": 325
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 4370,
+   "tokens": 1465
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 1589,
+   "tokens": 763
+  },
+  {
+   "kind": "dq-design check --strict",
+   "bytes": 524,
+   "tokens": 257
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 1523,
+   "tokens": 1206
+  },
+  {
+   "kind": "dq-design skill --implement",
+   "bytes": 4702,
+   "tokens": 6344
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 12083,
+   "tokens": 6711
+  },
+  {
+   "kind": "dq-design ready --ai --target",
+   "bytes": 851,
+   "tokens": 390
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 418,
+   "tokens": 771
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 7805,
+   "tokens": 2851
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 3193,
+   "tokens": 1445
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 727,
+   "tokens": 351
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 727,
+   "tokens": 474
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 614,
+   "tokens": 391
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 730,
+   "tokens": 533
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 410,
+   "tokens": 236
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 747,
+   "tokens": 513
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 559,
+   "tokens": 427
+  },
+  {
+   "kind": "dq-design ready --json",
+   "bytes": 947,
+   "tokens": 446
+  },
+  {
+   "kind": "dq-design ready --json",
+   "bytes": 1160,
+   "tokens": 574
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 527,
+   "tokens": 657
+  },
+  {
+   "kind": "dq-design check --strict",
+   "bytes": 755,
+   "tokens": 515
+  },
+  {
+   "kind": "dq-design check --strict",
+   "bytes": 290,
+   "tokens": 245
+  },
+  {
+   "kind": "dq-design check --strict --target",
+   "bytes": 625,
+   "tokens": 246
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 450,
+   "tokens": 485
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 1036,
+   "tokens": 492
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 885,
+   "tokens": 332
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 8827,
+   "tokens": 3155
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1510,
+   "tokens": 769
+  },
+  {
+   "kind": "dq-design check --strict",
+   "bytes": 6804,
+   "tokens": 3140
+  },
+  {
+   "kind": "dq-design check --strict",
+   "bytes": 2707,
+   "tokens": 1086
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 5330,
+   "tokens": 2734
+  },
+  {
+   "kind": "dq-design skill --implement",
+   "bytes": 7775,
+   "tokens": 6787
+  },
+  {
+   "kind": "dq-design ready --ai --target",
+   "bytes": 893,
+   "tokens": 383
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1704,
+   "tokens": 607
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1419,
+   "tokens": 686
+  },
+  {
+   "kind": "dq-design state --help",
+   "bytes": 1187,
+   "tokens": 7440
+  },
+  {
+   "kind": "dq-design skill --implement --worktrees",
+   "bytes": 13031,
+   "tokens": 4381
+  },
+  {
+   "kind": "dq-design state",
+   "bytes": 4342,
+   "tokens": 1846
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 623,
+   "tokens": 401
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 603,
+   "tokens": 629
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 2874,
+   "tokens": 1020
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 12083,
+   "tokens": 4172
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 709,
+   "tokens": 322
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 265,
+   "tokens": 419
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 698,
+   "tokens": 358
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 627,
+   "tokens": 452
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1066,
+   "tokens": 494
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1017,
+   "tokens": 530
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 720,
+   "tokens": 356
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 9142,
+   "tokens": 3206
+  },
+  {
+   "kind": "dq-design baseline",
+   "bytes": 1628,
+   "tokens": 610
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 1137,
+   "tokens": 514
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 627,
+   "tokens": 275
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 632,
+   "tokens": 345
+  },
+  {
+   "kind": "dq-design ready --next --target",
+   "bytes": 2257,
+   "tokens": 1182
+  },
+  {
+   "kind": "dq-design check --strict",
+   "bytes": 855,
+   "tokens": 354
+  },
+  {
+   "kind": "dq-design init --hooks",
+   "bytes": 1967,
+   "tokens": 925
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 448,
+   "tokens": 256
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 486,
+   "tokens": 236
+  },
+  {
+   "kind": "dq-design ready --next --target",
+   "bytes": 1499,
+   "tokens": 703
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 886,
+   "tokens": 423
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 567,
+   "tokens": 257
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 703,
+   "tokens": 287
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1396,
+   "tokens": 777
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 716,
+   "tokens": 461
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1010,
+   "tokens": 360
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 1191,
+   "tokens": 1273
+  },
+  {
+   "kind": "dq-design skill --agents --claude --force",
+   "bytes": 584,
+   "tokens": 1268
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1904,
+   "tokens": 1409
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 3117,
+   "tokens": 1185
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 739,
+   "tokens": 322
+  },
+  {
+   "kind": "dq-design skill --help",
+   "bytes": 1785,
+   "tokens": 520
+  },
+  {
+   "kind": "dq-design skill --agents --claude",
+   "bytes": 425,
+   "tokens": 221
+  },
+  {
+   "kind": "dq-design skill --agents --claude --force",
+   "bytes": 592,
+   "tokens": 382
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 12083,
+   "tokens": 4172
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 815,
+   "tokens": 494
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 6758,
+   "tokens": 2519
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 614,
+   "tokens": 407
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 12083,
+   "tokens": 4172
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 601,
+   "tokens": 439
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1809,
+   "tokens": 702
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1204,
+   "tokens": 504
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 2504,
+   "tokens": 1155
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 784,
+   "tokens": 398
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 571,
+   "tokens": 334
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 322,
+   "tokens": 256
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 262,
+   "tokens": 272
+  },
+  {
+   "kind": "dq-design check --strict",
+   "bytes": 345,
+   "tokens": 293
+  },
+  {
+   "kind": "dq-design check --strict",
+   "bytes": 567,
+   "tokens": 470
+  },
+  {
+   "kind": "dq-design check --strict",
+   "bytes": 883,
+   "tokens": 362
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 437,
+   "tokens": 279
+  },
+  {
+   "kind": "dq-design check --strict",
+   "bytes": 236,
+   "tokens": 204
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 143,
+   "tokens": 349
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 304,
+   "tokens": 837
+  },
+  {
+   "kind": "dq-design check --strict",
+   "bytes": 375,
+   "tokens": 243
+  },
+  {
+   "kind": "dq-design check --config --json",
+   "bytes": 286,
+   "tokens": 201
+  },
+  {
+   "kind": "dq-design check --strict",
+   "bytes": 1134,
+   "tokens": 471
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 543,
+   "tokens": 563
+  },
+  {
+   "kind": "dq-design check --strict",
+   "bytes": 855,
+   "tokens": 760
+  },
+  {
+   "kind": "dq-design baseline",
+   "bytes": 1026,
+   "tokens": 315
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 645,
+   "tokens": 285
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 424,
+   "tokens": 213
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 424,
+   "tokens": 213
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 379,
+   "tokens": 221
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 1034,
+   "tokens": 555
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 682,
+   "tokens": 547
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 425,
+   "tokens": 213
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 425,
+   "tokens": 313
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 379,
+   "tokens": 294
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 2214,
+   "tokens": 933
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 1128,
+   "tokens": 791
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1658,
+   "tokens": 1058
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 1622,
+   "tokens": 834
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 1251,
+   "tokens": 703
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1810,
+   "tokens": 1063
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 13274,
+   "tokens": 4558
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1583,
+   "tokens": 599
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 693,
+   "tokens": 329
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 693,
+   "tokens": 418
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 693,
+   "tokens": 551
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 12615,
+   "tokens": 4374
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 814,
+   "tokens": 382
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1096,
+   "tokens": 393
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 721,
+   "tokens": 609
+  },
+  {
+   "kind": "dq-design check --strict",
+   "bytes": 1458,
+   "tokens": 574
+  },
+  {
+   "kind": "dq-design ready --ai --target",
+   "bytes": 1270,
+   "tokens": 592
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1414,
+   "tokens": 730
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 455,
+   "tokens": 244
+  },
+  {
+   "kind": "dq-design state --help",
+   "bytes": 1526,
+   "tokens": 517
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 372,
+   "tokens": 291
+  },
+  {
+   "kind": "dq-design state",
+   "bytes": 969,
+   "tokens": 532
+  },
+  {
+   "kind": "dq-design state",
+   "bytes": 443,
+   "tokens": 210
+  },
+  {
+   "kind": "dq-design skill --implement",
+   "bytes": 546,
+   "tokens": 324
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 737,
+   "tokens": 673
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 844,
+   "tokens": 489
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 824,
+   "tokens": 612
+  },
+  {
+   "kind": "dq-design ready --ai",
+   "bytes": 837,
+   "tokens": 376
+  },
+  {
+   "kind": "dq-design ready --explain --target",
+   "bytes": 1150,
+   "tokens": 528
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 749,
+   "tokens": 581
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 994,
+   "tokens": 676
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 801,
+   "tokens": 526
+  },
+  {
+   "kind": "dq-design ready --ai",
+   "bytes": 765,
+   "tokens": 342
+  },
+  {
+   "kind": "dq-design skill --force --target",
+   "bytes": 973,
+   "tokens": 497
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 1150,
+   "tokens": 712
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 12107,
+   "tokens": 6852
+  },
+  {
+   "kind": "dq-design ready --ai --target",
+   "bytes": 1086,
+   "tokens": 507
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 746,
+   "tokens": 490
+  },
+  {
+   "kind": "dq-design check --strict",
+   "bytes": 634,
+   "tokens": 250
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 836,
+   "tokens": 712
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 705,
+   "tokens": 309
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1032,
+   "tokens": 419
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1411,
+   "tokens": 740
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 571,
+   "tokens": 416
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1821,
+   "tokens": 798
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1589,
+   "tokens": 768
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 1535,
+   "tokens": 761
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 797,
+   "tokens": 495
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 12083,
+   "tokens": 4172
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 880,
+   "tokens": 409
+  },
+  {
+   "kind": "dq-design skill --force",
+   "bytes": 419,
+   "tokens": 248
+  },
+  {
+   "kind": "dq-design skill --help",
+   "bytes": 1758,
+   "tokens": 645
+  },
+  {
+   "kind": "dq-design skill --force --target",
+   "bytes": 459,
+   "tokens": 239
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 12638,
+   "tokens": 4383
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 4206,
+   "tokens": 1560
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 716,
+   "tokens": 334
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 679,
+   "tokens": 260
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1259,
+   "tokens": 796
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 343,
+   "tokens": 310
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 470,
+   "tokens": 303
+  },
+  {
+   "kind": "dq-design skill --implement",
+   "bytes": 8582,
+   "tokens": 2778
+  },
+  {
+   "kind": "dq-design state",
+   "bytes": 406,
+   "tokens": 524
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 570,
+   "tokens": 522
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 2181,
+   "tokens": 934
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 308,
+   "tokens": 450
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1422,
+   "tokens": 835
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 296,
+   "tokens": 300
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 1562,
+   "tokens": 757
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 3696,
+   "tokens": 1853
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 764,
+   "tokens": 318
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 945,
+   "tokens": 393
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 570,
+   "tokens": 376
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 7805,
+   "tokens": 2851
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1693,
+   "tokens": 680
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1005,
+   "tokens": 373
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 2780,
+   "tokens": 1289
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 2868,
+   "tokens": 1242
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 2693,
+   "tokens": 1282
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 740,
+   "tokens": 346
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 298,
+   "tokens": 267
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 731,
+   "tokens": 342
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 696,
+   "tokens": 443
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 2229,
+   "tokens": 880
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 22033,
+   "tokens": 7934
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1736,
+   "tokens": 870
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 3459,
+   "tokens": 1677
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1346,
+   "tokens": 755
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 643,
+   "tokens": 379
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 845,
+   "tokens": 391
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 252,
+   "tokens": 256
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 2129,
+   "tokens": 675
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1064,
+   "tokens": 390
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 5753,
+   "tokens": 2498
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 618,
+   "tokens": 266
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 2007,
+   "tokens": 846
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 451,
+   "tokens": 207
+  },
+  {
+   "kind": "dq-design baseline",
+   "bytes": 1826,
+   "tokens": 773
+  },
+  {
+   "kind": "dq-design baseline --allow-new",
+   "bytes": 643,
+   "tokens": 312
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 2030,
+   "tokens": 642
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 519,
+   "tokens": 603
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 4536,
+   "tokens": 1495
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 388,
+   "tokens": 501
+  },
+  {
+   "kind": "dq-design ready --ai",
+   "bytes": 905,
+   "tokens": 392
+  },
+  {
+   "kind": "dq-design init --yes",
+   "bytes": 2506,
+   "tokens": 1465
+  },
+  {
+   "kind": "dq-design init",
+   "bytes": 861,
+   "tokens": 311
+  },
+  {
+   "kind": "dq-design import",
+   "bytes": 2034,
+   "tokens": 870
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 2185,
+   "tokens": 1415
+  },
+  {
+   "kind": "dq-design baseline",
+   "bytes": 399,
+   "tokens": 260
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1458,
+   "tokens": 575
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 771,
+   "tokens": 621
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 303,
+   "tokens": 249
+  },
+  {
+   "kind": "dq-design init --install-for",
+   "bytes": 639,
+   "tokens": 229
+  },
+  {
+   "kind": "dq-design init --install-for --no-hooks",
+   "bytes": 1090,
+   "tokens": 459
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 305,
+   "tokens": 384
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 939,
+   "tokens": 562
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 10923,
+   "tokens": 3781
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 7143,
+   "tokens": 3154
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 730,
+   "tokens": 334
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 326,
+   "tokens": 341
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 243,
+   "tokens": 203
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 562,
+   "tokens": 674
+  },
+  {
+   "kind": "dq-design state --help",
+   "bytes": 1333,
+   "tokens": 4868
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 628,
+   "tokens": 336
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 623,
+   "tokens": 282
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1474,
+   "tokens": 1409
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1212,
+   "tokens": 585
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 5052,
+   "tokens": 1768
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 9350,
+   "tokens": 3284
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1299,
+   "tokens": 575
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 662,
+   "tokens": 421
+  },
+  {
+   "kind": "dq-design import",
+   "bytes": 9912,
+   "tokens": 4144
+  },
+  {
+   "kind": "dq-design import",
+   "bytes": 219,
+   "tokens": 211
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 455,
+   "tokens": 221
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 728,
+   "tokens": 316
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 9258,
+   "tokens": 3284
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 3426,
+   "tokens": 1455
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 341,
+   "tokens": 491
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1048,
+   "tokens": 472
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 9142,
+   "tokens": 3206
+  },
+  {
+   "kind": "dq-design ready --ai --target",
+   "bytes": 4491,
+   "tokens": 1710
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1801,
+   "tokens": 701
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 1960,
+   "tokens": 1213
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 463,
+   "tokens": 584
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 8827,
+   "tokens": 3155
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 731,
+   "tokens": 452
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 332,
+   "tokens": 368
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 234,
+   "tokens": 227
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 234,
+   "tokens": 227
+  },
+  {
+   "kind": "dq-design ready --ai --target",
+   "bytes": 582,
+   "tokens": 238
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 234,
+   "tokens": 227
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 8752,
+   "tokens": 3127
+  },
+  {
+   "kind": "dq-design build",
+   "bytes": 3641,
+   "tokens": 1852
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 911,
+   "tokens": 608
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1280,
+   "tokens": 719
+  },
+  {
+   "kind": "dq-design ready --help",
+   "bytes": 3627,
+   "tokens": 1072
+  },
+  {
+   "kind": "dq-design ready --explain --next",
+   "bytes": 541,
+   "tokens": 283
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 13274,
+   "tokens": 4558
+  },
+  {
+   "kind": "dq-design skill --reference",
+   "bytes": 7871,
+   "tokens": 2832
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 819,
+   "tokens": 382
+  },
+  {
+   "kind": "dq-design ready --ai --next",
+   "bytes": 1784,
+   "tokens": 821
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 15830,
+   "tokens": 5401
+  },
+  {
+   "kind": "dq-design ready --ai --target",
+   "bytes": 6758,
+   "tokens": 2853
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 12760,
+   "tokens": 5764
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1431,
+   "tokens": 796
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 822,
+   "tokens": 610
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 3828,
+   "tokens": 2256
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 376,
+   "tokens": 290
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 6630,
+   "tokens": 4719
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1111,
+   "tokens": 3769
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 2633,
+   "tokens": 1963
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 8401,
+   "tokens": 4352
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 613,
+   "tokens": 567
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1063,
+   "tokens": 470
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 12083,
+   "tokens": 4172
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 2054,
+   "tokens": 798
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 898,
+   "tokens": 411
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 643,
+   "tokens": 294
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 511,
+   "tokens": 300
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 462,
+   "tokens": 209
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 4660,
+   "tokens": 1774
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 733,
+   "tokens": 380
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1509,
+   "tokens": 667
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 511,
+   "tokens": 324
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 6450,
+   "tokens": 2346
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 828,
+   "tokens": 304
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 796,
+   "tokens": 480
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 25212,
+   "tokens": 27366
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 2189,
+   "tokens": 884
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 859,
+   "tokens": 474
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 1098,
+   "tokens": 772
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1767,
+   "tokens": 848
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1160,
+   "tokens": 612
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 2483,
+   "tokens": 1321
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1639,
+   "tokens": 935
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 8812,
+   "tokens": 3990
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1690,
+   "tokens": 596
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 686,
+   "tokens": 464
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 165,
+   "tokens": 293
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 165,
+   "tokens": 293
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 165,
+   "tokens": 293
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 1464,
+   "tokens": 1676
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 8827,
+   "tokens": 3155
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 3771,
+   "tokens": 1673
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 772,
+   "tokens": 574
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 822,
+   "tokens": 558
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 604,
+   "tokens": 438
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 2555,
+   "tokens": 1012
+  },
+  {
+   "kind": "dq-design ready --ai",
+   "bytes": 1304,
+   "tokens": 1070
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 433,
+   "tokens": 333
+  },
+  {
+   "kind": "dq-design check --strict",
+   "bytes": 144,
+   "tokens": 466
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 357,
+   "tokens": 227
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 754,
+   "tokens": 357
+  },
+  {
+   "kind": "dq-design build --strict --target",
+   "bytes": 503,
+   "tokens": 230
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 12083,
+   "tokens": 6287
+  },
+  {
+   "kind": "dq-design ready --ai --target",
+   "bytes": 2499,
+   "tokens": 862
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 898,
+   "tokens": 383
+  },
+  {
+   "kind": "dq-design build --help",
+   "bytes": 1861,
+   "tokens": 648
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 644,
+   "tokens": 311
+  },
+  {
+   "kind": "dq-design ready --ai --target",
+   "bytes": 4148,
+   "tokens": 1368
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 998,
+   "tokens": 514
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 680,
+   "tokens": 326
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 507,
+   "tokens": 425
+  },
+  {
+   "kind": "dq-design check --strict",
+   "bytes": 903,
+   "tokens": 587
+  },
+  {
+   "kind": "dq-design check --strict",
+   "bytes": 424,
+   "tokens": 380
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 1595,
+   "tokens": 1086
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 503,
+   "tokens": 331
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 503,
+   "tokens": 330
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 782,
+   "tokens": 825
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1207,
+   "tokens": 820
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 1119,
+   "tokens": 828
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 576,
+   "tokens": 367
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 4976,
+   "tokens": 2552
+  },
+  {
+   "kind": "dq-design build",
+   "bytes": 1480,
+   "tokens": 658
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1571,
+   "tokens": 965
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 1598,
+   "tokens": 827
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 1172,
+   "tokens": 670
+  },
+  {
+   "kind": "dq-design build",
+   "bytes": 750,
+   "tokens": 329
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 1045,
+   "tokens": 490
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 894,
+   "tokens": 417
+  },
+  {
+   "kind": "dq-design check --json --strict",
+   "bytes": 990,
+   "tokens": 566
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 2563,
+   "tokens": 1183
+  },
+  {
+   "kind": "dq-design build",
+   "bytes": 397,
+   "tokens": 346
+  },
+  {
+   "kind": "dq-design build",
+   "bytes": 397,
+   "tokens": 397
+  },
+  {
+   "kind": "dq-design build",
+   "bytes": 409,
+   "tokens": 219
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1012,
+   "tokens": 532
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 12083,
+   "tokens": 4172
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 812,
+   "tokens": 494
+  },
+  {
+   "kind": "dq-design skill --implement",
+   "bytes": 7775,
+   "tokens": 2559
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 654,
+   "tokens": 504
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 2122,
+   "tokens": 759
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 884,
+   "tokens": 504
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 587,
+   "tokens": 332
+  },
+  {
+   "kind": "dq-design check --strict",
+   "bytes": 1397,
+   "tokens": 855
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 462,
+   "tokens": 335
+  },
+  {
+   "kind": "dq-design check --strict",
+   "bytes": 2360,
+   "tokens": 1037
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 377,
+   "tokens": 293
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 888,
+   "tokens": 824
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 319,
+   "tokens": 783
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1236,
+   "tokens": 529
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 734,
+   "tokens": 434
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 480,
+   "tokens": 357
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 1189,
+   "tokens": 686
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 478,
+   "tokens": 203
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 461,
+   "tokens": 204
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 7053,
+   "tokens": 4032
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 3567,
+   "tokens": 2191
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 18246,
+   "tokens": 6233
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 873,
+   "tokens": 567
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1815,
+   "tokens": 1416
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 529,
+   "tokens": 340
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1743,
+   "tokens": 1840
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 425,
+   "tokens": 373
+  },
+  {
+   "kind": "dq-design notify --id",
+   "bytes": 534,
+   "tokens": 258
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 1798,
+   "tokens": 21438
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 882,
+   "tokens": 422
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 871,
+   "tokens": 768
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1432,
+   "tokens": 810
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 3081,
+   "tokens": 1236
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 420,
+   "tokens": 401
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 16563,
+   "tokens": 5629
+  },
+  {
+   "kind": "dq-design ready --ai --target",
+   "bytes": 4508,
+   "tokens": 1987
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1685,
+   "tokens": 839
+  },
+  {
+   "kind": "dq-design skill",
+   "bytes": 16563,
+   "tokens": 5629
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 3081,
+   "tokens": 1123
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 12161,
+   "tokens": 6055
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 13770,
+   "tokens": 5816
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 5462,
+   "tokens": 2750
+  },
+  {
+   "kind": "dq-design ready --ai",
+   "bytes": 962,
+   "tokens": 383
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 913,
+   "tokens": 412
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 541,
+   "tokens": 312
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 692,
+   "tokens": 481
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 692,
+   "tokens": 329
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 705,
+   "tokens": 396
+  },
+  {
+   "kind": "dq-design check --config --strict",
+   "bytes": 486,
+   "tokens": 244
+  },
+  {
+   "kind": "dq-design build --markdown",
+   "bytes": 1706,
+   "tokens": 756
+  },
+  {
+   "kind": "dq-design check --baseline --config --strict",
+   "bytes": 376,
+   "tokens": 206
+  },
+  {
+   "kind": "dq-design check --strict",
+   "bytes": 360,
+   "tokens": 404
+  },
+  {
+   "kind": "dq-design skill --implement",
+   "bytes": 8582,
+   "tokens": 7276
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 2569,
+   "tokens": 931
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1146,
+   "tokens": 918
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 727,
+   "tokens": 479
+  },
+  {
+   "kind": "dq-design state",
+   "bytes": 2381,
+   "tokens": 1072
+  },
+  {
+   "kind": "dq-design check --strict",
+   "bytes": 1271,
+   "tokens": 787
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 1081,
+   "tokens": 646
+  },
+  {
+   "kind": "Read design file",
+   "bytes": 470,
+   "tokens": 208
+  },
+  {
+   "kind": "dq-design build --strict",
+   "bytes": 269,
+   "tokens": 229
+  }
+ ]
+}

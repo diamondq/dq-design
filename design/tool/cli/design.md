@@ -617,12 +617,19 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   whether an answer cancels or prevents it; what the command is told, and how it can learn the id of the item of
   interest; whether subagents and worktrees trigger it; and where the hook is configured, so that `init` could install
   it.
-- **TC-R3** *(todo)* Where do an AI agent's tokens go when it works with a dq-design tree, for `P-C75`? For each typical
+- **TC-R3** *(done: research/TC-R3-agent-token-use.md)* Where do an AI agent's tokens go when it works with a dq-design tree, for `P-C75`? For each typical
   session (what is next, implement one item, settle a question, run the checks and fix findings, record a new change):
   which things the agent reads in order (the skill and guide text, the output of `ready`, `show`, `build` and `check`,
   the overview files, the design and implementation files it opens), how large each is, and how much of it the agent
-  uses. Leave a baseline and a script that repeats the measurement on a fixture, in bytes and words, and check once
-  against real token counts that the proxy tracks them.
+  uses. Method: (1) list the static text (stub, guide, implement guides, references, the instruction section) and the
+  command output an agent can read; (2) find what agents really read in the Claude Code session transcripts of this
+  project (the `dq_design` commands, the `Read` calls on `design/` files, the size of each result, what is read twice),
+  and fill the gaps of the five scenarios by running the commands by hand; (3) measure in bytes and words with a script
+  kept in the repository, run against this repository and against healthly (read-only commands only), because many
+  outputs grow with the number of items; (4) count real tokens for a sample of about ten outputs with the Claude API
+  token counter and report whether the bytes-to-tokens ratio is stable enough for the proxy; (5) estimate by hand, on a
+  sample, how much of each output the agent used, and say that this is an estimate. Leave the baseline, the findings
+  file and the script, so that a later change can be compared against the baseline.
 - **TC-R4** *(todo)* Which parts of the guide text and the command output waste tokens, and which cuts save the most for
   the least risk, for `P-C75`? Candidates to test: text repeated between the guide, the stub, the skills and the
   instruction section; full listings where one item or a change since the last run would do; accepted findings that the

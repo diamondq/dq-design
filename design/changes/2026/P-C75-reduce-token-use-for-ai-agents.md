@@ -22,13 +22,24 @@ How it is worked, as proposed (the answers below are the user's to give):
   output is the minimum needed to act, and that more is asked for with a flag) are proposed to the user for approval.
 - The implementation items come from those decisions and are added to `Spawned:` then. Each carries a test that holds
   a size ceiling on a fixture, so a later change cannot quietly undo a cut.
+- A way to compare against the baseline when a cut is made, as proposed, and built right after `TC-R3` (it needs the
+  measurement script that topic leaves). A committed snapshot, `design/token-baseline.json`, holds the size in bytes of
+  each measured output on the test fixture, not on this repository or healthly, so that a changed number means a changed
+  tool and not a changed tree. A test regenerates the numbers and fails when one is above the snapshot, and also when one
+  is below it, with a message to run `baseline update`, so that the snapshot only shrinks, like the findings baseline
+  (`design-baseline.txt`), and a cut is recorded in the commit that makes it. A small tolerance may allow for trivial
+  wording changes. A `measure --compare` report prints before and after per output and per scenario, with the saving, and
+  also runs against this repository and healthly, whose numbers drift as items are added and are not snapshotted. An
+  implementation item's `Evidence` cites the diff of the snapshot. Real token counts are not used in the tests; they
+  recalibrate the bytes-to-tokens ratio once per release. Bytes only: words are close to redundant and appear in the
+  report only.
 - `P-C73` and `P-C74` are related work and are cited, not absorbed: their items count toward this change's baseline.
 
 ## Questions to settle when accepted
 
-1. How is a token measured? Bytes or words of output are a cheap proxy that runs offline in the tests; real counts need
-   the token-counting endpoint of the Claude API, which needs a key and a network. Is the proxy enough for the ceilings,
-   with real counts used only once in `TC-R3` to check that the proxy tracks them?
+1. How is a token measured? Bytes of output are a cheap proxy that runs offline in the tests; real counts need the
+   token-counting endpoint of the Claude API, which needs a key and a network. Is the proxy enough for the snapshot
+   and the ceilings, with real counts used only in `TC-R3` (and once per release) to check that the proxy tracks them?
 2. Which agent sessions are the scenarios? Proposed: what is next, implement one item, settle a question, run the checks
    and fix findings, and record a new change. Are there others you want counted, or one you want weighted more?
 3. How much may the default output shrink at the cost of a second call? One call that prints everything is expensive,

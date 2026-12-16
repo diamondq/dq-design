@@ -1,0 +1,528 @@
+{
+  "commands": {
+    "skill": {
+      "bytes": 13197,
+      "words": 1995
+    },
+    "skill --implement": {
+      "bytes": 8244,
+      "words": 1483
+    },
+    "skill --implement --worktrees": {
+      "bytes": 13425,
+      "words": 2349
+    },
+    "ready --ai": {
+      "bytes": 3057,
+      "words": 490
+    },
+    "ready --next --ai": {
+      "bytes": 213,
+      "words": 37
+    },
+    "ready --json": {
+      "bytes": 285437,
+      "words": 24200
+    },
+    "check": {
+      "bytes": 144,
+      "words": 21
+    }
+  },
+  "references": {
+    "conventions.md": {
+      "bytes": 62717,
+      "words": 9929
+    },
+    "model-files.md": {
+      "bytes": 23113,
+      "words": 3870
+    },
+    "readme-format.md": {
+      "bytes": 5082,
+      "words": 826
+    },
+    "migrate.md": {
+      "bytes": 8345,
+      "words": 1172
+    }
+  },
+  "files": {
+    "AGENTS.md": {
+      "bytes": 8256,
+      "words": 1316
+    },
+    "CLAUDE.md": {
+      "bytes": 8256,
+      "words": 1316
+    },
+    ".claude/skills/dq-design/SKILL.md": {
+      "bytes": 2443,
+      "words": 340
+    },
+    "design/actions/ai-agent/design.md": {
+      "bytes": 8384,
+      "words": 1333
+    },
+    "design/actions/ai-agent/wasm.md": {
+      "bytes": 2550,
+      "words": 367
+    },
+    "design/actions/approvals/design.md": {
+      "bytes": 18309,
+      "words": 3073
+    },
+    "design/actions/approvals/implementation.md": {
+      "bytes": 47435,
+      "words": 6969
+    },
+    "design/actions/approvals/plan.md": {
+      "bytes": 4068,
+      "words": 605
+    },
+    "design/changes.md": {
+      "bytes": 7151,
+      "words": 943
+    },
+    "design/goals/P-G1-mvp.md": {
+      "bytes": 2347,
+      "words": 350
+    },
+    "design/goals.md": {
+      "bytes": 1135,
+      "words": 150
+    },
+    "design/kinds/checks/design.md": {
+      "bytes": 19186,
+      "words": 2920
+    },
+    "design/kinds/checks/implementation.md": {
+      "bytes": 32500,
+      "words": 4720
+    },
+    "design/kinds/checks/process.md": {
+      "bytes": 9346,
+      "words": 1493
+    },
+    "design/kinds/checks/wasm.md": {
+      "bytes": 3578,
+      "words": 535
+    },
+    "design/kinds/discovery/design.md": {
+      "bytes": 10870,
+      "words": 1781
+    },
+    "design/kinds/discovery/implementation.md": {
+      "bytes": 27330,
+      "words": 3964
+    },
+    "design/kinds/discovery/process.md": {
+      "bytes": 1004,
+      "words": 165
+    },
+    "design/kinds/discovery/research/KD-R1-discovery-methods.md": {
+      "bytes": 8640,
+      "words": 1431
+    },
+    "design/kinds/discovery/wasm.md": {
+      "bytes": 9282,
+      "words": 1404
+    },
+    "design/kinds/events/design.md": {
+      "bytes": 14557,
+      "words": 2398
+    },
+    "design/kinds/events/handlers/design.md": {
+      "bytes": 14231,
+      "words": 2324
+    },
+    "design/kinds/events/handlers/implementation.md": {
+      "bytes": 35264,
+      "words": 5471
+    },
+    "design/kinds/events/handlers/process.md": {
+      "bytes": 1006,
+      "words": 165
+    },
+    "design/kinds/events/handlers/wasm.md": {
+      "bytes": 4428,
+      "words": 583
+    },
+    "design/kinds/events/implementation.md": {
+      "bytes": 36740,
+      "words": 5593
+    },
+    "design/kinds/events/sources/design.md": {
+      "bytes": 8024,
+      "words": 1309
+    },
+    "design/kinds/events/sources/implementation.md": {
+      "bytes": 30977,
+      "words": 4561
+    },
+    "design/kinds/events/sources/process.md": {
+      "bytes": 1176,
+      "words": 195
+    },
+    "design/kinds/events/sources/research/KS-R1-os-event-sources.md": {
+      "bytes": 12231,
+      "words": 1929
+    },
+    "design/kinds/events/sources/research/polling.md": {
+      "bytes": 4696,
+      "words": 808
+    },
+    "design/kinds/events/sources/source.md": {
+      "bytes": 3257,
+      "words": 476
+    },
+    "design/kinds/events/sources/wasm.md": {
+      "bytes": 11163,
+      "words": 1835
+    },
+    "design/kinds/push/design.md": {
+      "bytes": 3494,
+      "words": 550
+    },
+    "design/MIGRATION.md": {
+      "bytes": 20014,
+      "words": 3530
+    },
+    "design/model/notifications/design.md": {
+      "bytes": 7727,
+      "words": 1208
+    },
+    "design/model/notifications/implementation.md": {
+      "bytes": 23488,
+      "words": 3171
+    },
+    "design/model/notifications/notifier.md": {
+      "bytes": 2956,
+      "words": 421
+    },
+    "design/model/paths/design.md": {
+      "bytes": 6733,
+      "words": 1038
+    },
+    "design/model/paths/implementation.md": {
+      "bytes": 10201,
+      "words": 1521
+    },
+    "design/model/paths/language.md": {
+      "bytes": 32954,
+      "words": 5189
+    },
+    "design/model/state/design.md": {
+      "bytes": 10293,
+      "words": 1689
+    },
+    "design/model/state/implementation.md": {
+      "bytes": 11743,
+      "words": 1688
+    },
+    "design/model/topology/design.md": {
+      "bytes": 18542,
+      "words": 3035
+    },
+    "design/model/topology/implementation.md": {
+      "bytes": 18202,
+      "words": 2773
+    },
+    "design/model/topology/vocabulary.md": {
+      "bytes": 11287,
+      "words": 1957
+    },
+    "design/overview/design.md": {
+      "bytes": 7928,
+      "words": 1110
+    },
+    "design/overview/implementation.md": {
+      "bytes": 12565,
+      "words": 1874
+    },
+    "design/overview/research/OP-R1-existing-tools.md": {
+      "bytes": 44305,
+      "words": 5929
+    },
+    "design/platform/control/design.md": {
+      "bytes": 53889,
+      "words": 8728
+    },
+    "design/platform/control/implementation.md": {
+      "bytes": 60643,
+      "words": 8768
+    },
+    "design/platform/control/research/linux-unix-socket.md": {
+      "bytes": 8056,
+      "words": 1321
+    },
+    "design/platform/control/research/windows-named-pipe.md": {
+      "bytes": 9425,
+      "words": 1393
+    },
+    "design/platform/fleet/design.md": {
+      "bytes": 20150,
+      "words": 3347
+    },
+    "design/platform/fleet/implementation.md": {
+      "bytes": 41317,
+      "words": 5956
+    },
+    "design/platform/matrix/design.md": {
+      "bytes": 22398,
+      "words": 3580
+    },
+    "design/platform/matrix/implementation.md": {
+      "bytes": 35127,
+      "words": 4959
+    },
+    "design/platform/matrix/research/PM-R1-matrix-rust.md": {
+      "bytes": 49579,
+      "words": 8064
+    },
+    "design/platform/service/design.md": {
+      "bytes": 42990,
+      "words": 6663
+    },
+    "design/platform/service/implementation.md": {
+      "bytes": 45592,
+      "words": 6557
+    },
+    "design/platform/service/licenses.md": {
+      "bytes": 50726,
+      "words": 5910
+    },
+    "design/platform/service/project-structure.md": {
+      "bytes": 6640,
+      "words": 941
+    },
+    "design/platform/service/research/PS-R1-linux-static-build.md": {
+      "bytes": 9345,
+      "words": 1432
+    },
+    "design/platform/service/research/windows-self-update.md": {
+      "bytes": 8373,
+      "words": 1375
+    },
+    "design/platform/storage/config-keys.md": {
+      "bytes": 17062,
+      "words": 2926
+    },
+    "design/platform/storage/design.md": {
+      "bytes": 10952,
+      "words": 1696
+    },
+    "design/platform/storage/implementation.md": {
+      "bytes": 21514,
+      "words": 3026
+    },
+    "design/platform/watchdog/design.md": {
+      "bytes": 32825,
+      "words": 5478
+    },
+    "design/platform/watchdog/implementation.md": {
+      "bytes": 43996,
+      "words": 6150
+    },
+    "design/README.md": {
+      "bytes": 11339,
+      "words": 1783
+    },
+    "design/STATUS.md": {
+      "bytes": 47945,
+      "words": 7354
+    },
+    "design/tool-platform/adapters/checkmk.md": {
+      "bytes": 13213,
+      "words": 2288
+    },
+    "design/tool-platform/adapters/design.md": {
+      "bytes": 14093,
+      "words": 2148
+    },
+    "design/tool-platform/adapters/implementation.md": {
+      "bytes": 18625,
+      "words": 2864
+    },
+    "design/tool-platform/adapters/nagios.md": {
+      "bytes": 11459,
+      "words": 1897
+    },
+    "design/tool-platform/adapters/research/RD-R1-protocols.md": {
+      "bytes": 8212,
+      "words": 1150
+    },
+    "design/tool-platform/sandbox/design.md": {
+      "bytes": 23419,
+      "words": 3712
+    },
+    "design/tool-platform/sandbox/implementation.md": {
+      "bytes": 44681,
+      "words": 6480
+    },
+    "design/tool-platform/sandbox/research/RS-R1-wasm.md": {
+      "bytes": 39584,
+      "words": 6633
+    },
+    "design/tool-platform/sandbox/research/RS-R2-s4u.md": {
+      "bytes": 5623,
+      "words": 860
+    },
+    "design/tool-platform/sandbox/research/RS-R3-wasm.md": {
+      "bytes": 4276,
+      "words": 728
+    },
+    "design/tool-platform/sandbox/research/RS-R4-s4u.md": {
+      "bytes": 1205,
+      "words": 183
+    },
+    "design/tool-platform/scheduler/design.md": {
+      "bytes": 14391,
+      "words": 2503
+    },
+    "design/tool-platform/scheduler/implementation.md": {
+      "bytes": 31172,
+      "words": 4585
+    },
+    "design/tool-platform/scheduler/research/RH-R1-run-limits.md": {
+      "bytes": 9020,
+      "words": 1547
+    },
+    "design/tool-platform/tool-api/canonical-json.md": {
+      "bytes": 4963,
+      "words": 798
+    },
+    "design/tool-platform/tool-api/design.md": {
+      "bytes": 43150,
+      "words": 6746
+    },
+    "design/tool-platform/tool-api/fixtures.md": {
+      "bytes": 9571,
+      "words": 1563
+    },
+    "design/tool-platform/tool-api/grants.md": {
+      "bytes": 5761,
+      "words": 986
+    },
+    "design/tool-platform/tool-api/host-interface.md": {
+      "bytes": 32128,
+      "words": 4765
+    },
+    "design/tool-platform/tool-api/implementation.md": {
+      "bytes": 79535,
+      "words": 11381
+    },
+    "design/tool-platform/tool-api/research/shims.md": {
+      "bytes": 5275,
+      "words": 874
+    },
+    "design/tool-platform/tool-api/research/timesync.md": {
+      "bytes": 3091,
+      "words": 489
+    },
+    "design/tool-platform/tool-api/testing-tools.md": {
+      "bytes": 12679,
+      "words": 2057
+    },
+    "design/tool-platform/tool-api/tool-model.md": {
+      "bytes": 5473,
+      "words": 823
+    },
+    "design/tool-platform/tool-packaging/design.md": {
+      "bytes": 16722,
+      "words": 2567
+    },
+    "design/tool-platform/tool-packaging/implementation.md": {
+      "bytes": 25003,
+      "words": 3577
+    },
+    "design/tool-platform/tool-packaging/manifest.md": {
+      "bytes": 9402,
+      "words": 1464
+    },
+    "design/tool-platform/tool-packaging/research/RP-R1-runtimes.md": {
+      "bytes": 23815,
+      "words": 3811
+    },
+    "design/tools/checks/disk-smart/design.md": {
+      "bytes": 5001,
+      "words": 800
+    },
+    "design/tools/checks/fs-space/design.md": {
+      "bytes": 4215,
+      "words": 632
+    },
+    "design/tools/checks/nic-link/design.md": {
+      "bytes": 3951,
+      "words": 653
+    },
+    "design/tools/discovery/discover-disks/design.md": {
+      "bytes": 5389,
+      "words": 848
+    },
+    "design/tools/discovery/discover-host/design.md": {
+      "bytes": 6684,
+      "words": 1041
+    },
+    "design/tools/discovery/discover-host/implementation.md": {
+      "bytes": 11248,
+      "words": 1657
+    },
+    "design/tools/discovery/discover-nics/design.md": {
+      "bytes": 4285,
+      "words": 671
+    },
+    "design/trust/distribution/design.md": {
+      "bytes": 40598,
+      "words": 6636
+    },
+    "design/trust/distribution/implementation.md": {
+      "bytes": 48354,
+      "words": 6881
+    },
+    "design/trust/distribution/research/review-deepseek-v4-1-flash.md": {
+      "bytes": 31009,
+      "words": 5527
+    },
+    "design/trust/distribution/research/review-gemini-neon.md": {
+      "bytes": 15865,
+      "words": 2214
+    },
+    "design/trust/distribution/research/review-opus-5-5.md": {
+      "bytes": 25020,
+      "words": 3866
+    },
+    "design/trust/distribution/research/TD-R1-upgrade-hardening-reviews.md": {
+      "bytes": 11022,
+      "words": 1928
+    },
+    "design/trust/signing/design.md": {
+      "bytes": 34063,
+      "words": 5585
+    },
+    "design/trust/signing/implementation.md": {
+      "bytes": 30432,
+      "words": 4389
+    },
+    "design/trust/signing/research/linux-package-signing.md": {
+      "bytes": 13433,
+      "words": 1967
+    },
+    "design/trust/signing/research/TS-R1-distribution-verification.md": {
+      "bytes": 13422,
+      "words": 2187
+    },
+    "design/trust/signing/research/TS-R2-hardware-tokens.md": {
+      "bytes": 5841,
+      "words": 924
+    },
+    "design/trust/signing/research/TS-R3-attestations-and-registries.md": {
+      "bytes": 13296,
+      "words": 2064
+    },
+    "design/trust/signing/research/windows-signing.md": {
+      "bytes": 21715,
+      "words": 3112
+    }
+  }
+}
