@@ -270,6 +270,11 @@ CASES = {
     "item-manual#page": [(IMPL, "  - Manual: `manual/start.md`", "  - Manual: `manual/missing.md`")],
     "depends-unknown": [(IMPL, "- *Implementation Item Dependencies:* `PX-I1`", "- *Implementation Item Dependencies:* `PX-I55`")],
     "depends-unfinished": [(IMPL, "Summary: PX-I1 Status: done", "Summary: PX-I1 Status: todo")],
+    "depends-wrong-kind": [(IMPL, "- *Implementation Item Dependencies:* `PX-I1`", "- *Implementation Item Dependencies:* `PX-D1`")],
+    "builds-on-unknown": [(IMPL, "- *Implementation Item Dependencies:* `PX-I1`",
+                           "- *Implementation Item Dependencies:* `PX-I1`\n- *Builds On:* `PX-D99`")],
+    "builds-on-retired": [D3_SUPERSEDED, (IMPL, "- *Implementation Item Dependencies:* `PX-I1`",
+                                          "- *Implementation Item Dependencies:* `PX-I1`\n- *Builds On:* `PX-D3`")],
     "depends-cycle": [(IMPL, "- *Implementation Item Dependencies:* none", "- *Implementation Item Dependencies:* `PX-I2`")],
     "blocked-by-finished": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: blocked Blocked By: PX-I1 Desc")],
     "blocked-by-unknown": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: blocked Blocked By: PX-I66 Desc")],
@@ -1248,6 +1253,35 @@ class Checks(unittest.TestCase):
         self.assertIn("rename", hits[0])  # tells the AI what to do
         # Quiet: the unchanged fixture uses only the new name.
         self.assertNotIn("depends-on-items-renamed", run(self.copy(()))[1])
+
+    def test_cx_d28_builds_on_and_wrong_ids_in_implementation_item_dependencies_are_reported(self):
+        dep = "- *Implementation Item Dependencies:* `PX-I1`"
+
+        def hits(kind, edits):
+            return [m for m in run(self.copy(edits))[2] if m.startswith(kind)]
+
+        # Quiet: ids of every kind that exist, a finished one included, are no finding; neither is an empty or `none` field.
+        quiet = [(IMPL, dep, dep + "\n- *Builds On:* `PX-D1`, `PX-Q1`, `PX-I1`, `PX-Q2`")]
+        for kind in ("builds-on-unknown", "builds-on-retired", "depends-wrong-kind"):
+            self.assertEqual(hits(kind, quiet), [], kind)
+        self.assertEqual(hits("depends-wrong-kind", [(IMPL, dep, "- *Implementation Item Dependencies:* none")]), [])
+        # An id that does not exist.
+        found = hits("builds-on-unknown", [(IMPL, dep, dep + "\n- *Builds On:* `PX-D99`")])
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("PX-D99", found[0])
+        # A retired id: a superseded decision. It blocks nothing, so it is the only finding about the item.
+        edits = [D3_SUPERSEDED, (IMPL, dep, dep + "\n- *Builds On:* `PX-D3`")]
+        found = hits("builds-on-retired", edits)
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("PX-D3", found[0])
+        self.assertIn("review", found[0])
+        # An id of another kind, and a word that is no id, in Implementation Item Dependencies: both named, with the way out.
+        found = hits("depends-wrong-kind", [(IMPL, dep, "- *Implementation Item Dependencies:* `PX-I1`, `PX-D1` and later")])
+        self.assertEqual(len(found), 1, found)
+        self.assertRegex(found[0], r"implementation\.md:\d+")
+        for needle in ("PX-D1", "later", "Builds On"):
+            self.assertIn(needle, found[0])
+        self.assertNotIn("PX-I1,", found[0])
 
     def test_mi_d30_the_tool_does_not_read_a_reading_list(self):
         # A list that omits a covered decision used to raise reading-missing; now only the heading is reported.
@@ -5854,6 +5888,24 @@ class ReadyQueryTests(unittest.TestCase):
     def _scope(self, repo, number):
         data = self._ready_json(repo, "--target", "P-G%d" % number)
         return {it["id"] for rs in data["sections"].values() for it in rs}, data["target"]
+
+    def test_mi_d34_builds_on_pulls_into_a_goal_blocks_nothing_and_is_not_a_hard_link(self):
+        _, repo = self._make_repo("dq-mi-d34-")
+        core = "design/service/core/implementation.md"
+        old = "- *Implementation Item Dependencies:* `PB-I1`"
+        # An id of any kind (here an implementation item and a decision) is read from the field.
+        apply(repo, [(core, old, old + "\n- *Builds On:* `PA-I3`, `PA-D1`")])
+        self._goal(repo, 1, "active", "`SC-I1`")
+        ids, _ = self._scope(repo, 1)
+        self.assertIn("PA-I3", ids)  # pulled into the goal like the other links (only items are listed there)
+        # It blocks nothing: PA-I3 is unfinished and not in Blocked By, and SC-I1 is still ready once PB-I1 is.
+        r = run(repo)
+        own = [m for m in r[2] if "SC-I1" in m and m.split(":", 1)[0] in ("depends-unfinished", "depends-unknown", "blocked-by-unknown")]
+        self.assertEqual(own, [])
+        # Not a hard link: an excluded id it names is left out silently, where a hard one is a finding.
+        self._goal(repo, 2, "active", "`SC-I1`", excludes="`PA-I3`")
+        self.assertNotIn("PA-I3", self._scope(repo, 2)[0])
+        self.assertNotIn("goal-excluded-needed", run(repo)[1])
 
     def test_mi_d28_a_decision_pulls_in_covering_items_only_when_it_is_meant(self):
         _, repo = self._make_repo("dq-mi-d28-")

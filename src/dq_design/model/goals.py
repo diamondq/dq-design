@@ -54,7 +54,8 @@ class Links:
         if ident in self.items:
             it = self.items[ident]
             hard = it["depends"] + it["blocked_by"] + it["covers"]
-            return [(t, True, excludes, False) for t in hard]
+            # Builds On (MI-D34) is a link that is not hard: an excluded id reached this way is left out silently.
+            return [(t, True, excludes, False) for t in hard] + [(t, False, excludes, False) for t in it["builds_on"]]
         if ident in self.tags:
             t = self.tags[ident]
             out = []

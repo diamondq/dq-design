@@ -289,6 +289,21 @@ Summary: MI-I17 Status: done Blocked By: Desc: The design documents, guide, refe
 - *Evidence:* `src/dq_design/skill/guide.md`, `docs/conventions.md` and `docs/model-files.md` and their bundled copies,
   `src/dq_design/cli.py` (help texts), `src/dq_design/checks/cross.py` (messages); `build --strict` and the test suite pass
 
+### MI-I18 Read the Builds On field
+
+Summary: MI-I18 Status: done Blocked By: Desc: The parser reads `Builds On` ids of any kind, and a goal pulls them in without making them hard dependencies.
+
+- *Covers:* `MI-D34`
+- *Deliverables:*
+  - Code: `src/dq_design/model/impl.py`, `src/dq_design/model/goals.py`
+  - Unit tests: `tests/test_checks.py` (`mi_d34_*`)
+  - Manual: `docs/conventions.md`, `docs/model-files.md`, `src/dq_design/skill/guide.md`
+- *Done when:*
+  - an item's `Builds On` ids are parsed (kept raw as well) and are read for neither readiness nor ordering, so an unfinished id there blocks nothing
+  - a goal pulls in the ids as links that are not hard, so an excluded one is left out silently; an id of another project is accepted
+  - the guide, `docs/conventions.md` and `docs/model-files.md` (and the bundled copies) say how `Covers:`, `Blocked By`, `Implementation Item Dependencies` and `Builds On` differ, and `CHANGELOG.md` records the field
+- *Evidence:* `src/dq_design/model/impl.py` (`builds_on`), `src/dq_design/model/goals.py`, `src/dq_design/skill/guide.md`,
+  `docs/conventions.md`, `docs/model-files.md`; `tests/test_checks.py` (`test_mi_d34_*`) passes
 
 ## Coverage
 
@@ -326,3 +341,4 @@ Summary: MI-I17 Status: done Blocked By: Desc: The design documents, guide, refe
 | `MI-D31` | `MI-I15` | `mi_d31_*` |
 | `MI-D32` | `MI-I16` | `mi_d32_*` |
 | `MI-D33` | `MI-I17` | `tests/test_checks.py` |
+| `MI-D34` | `MI-I18` | `mi_d34_*` |

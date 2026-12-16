@@ -194,6 +194,15 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   documents, the guide, the bundled references, `docs/`, the help texts and the messages of the checks follow this.
   `Spawned:` keeps its name, because it takes the ids of every kind. An approved decision whose wording is unclear is
   not edited: this decision is what a reader applies to it.
+- **MI-D34** *(approved 2026-12-15; settles P-C72 questions 1, 2 and 4)* An implementation item may carry the field `Builds On`: the
+  ids, of any kind (decision, question, research topic, implementation item, change, goal), that the item rests on
+  without covering them (`Covers:`) or waiting for them (`Blocked By`). (1) It is a permanent record, like
+  `Implementation Item Dependencies` (`MI-D32`): it is not edited when what it names finishes, and it is never read
+  for readiness or ordering, so an unfinished id there blocks nothing; `Blocked By` stays the only field that
+  blocks. (2) Extends `MI-D23`: an item pulls in its `Builds On` ids too, as a link that is not a hard dependency, so
+  an excluded id reached this way is left out silently. (3) An id of another project (`MI-D20`) may stand there: it
+  is checked as `CX-D20` says and never blocks, so the rule that keeps it out of the other link fields does not
+  apply. The field name is fixed, like the other field names (`MI-D5`).
 
 
 ## Questions

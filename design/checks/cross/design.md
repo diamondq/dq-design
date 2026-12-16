@@ -163,6 +163,15 @@ what each one means are in `docs/conventions.md`.
   `Implementation Item Dependencies`, and says the AI should rename the field. The tool never edits the file itself, so a
   project that consumes a release with this check cleans itself up on its first `build --strict`, as for
   `reading-list-unsupported` (`CX-D25`). The kind stays; it is not a transition aid to be dropped later.
+- **CX-D28** *(approved 2026-12-15; settles P-C72 questions 2 and 3)* Checks of `Builds On` (`MI-D34`) and of
+  `Implementation Item Dependencies` (`MI-D32`), three new always-on kinds. (1) `builds-on-unknown` reports an id in
+  `Builds On` of this project that does not exist. (2) `builds-on-retired` reports an id there that is dropped (an
+  implementation item, question, research topic or goal), superseded (a decision) or rejected (a change); the message
+  tells the AI to review whether the item still rests on it. It blocks nothing. (3) `depends-wrong-kind` reports each id
+  of another kind, and each word that is no id, in `Implementation Item Dependencies`, naming the file and line; its
+  message says to move an id to `Builds On`. This replaces the silent drop that the field had; an empty field or `none`
+  is no finding, and an id of another project is reported as `project-id-misplaced` already. The tool never edits the
+  file. `CHANGELOG.md` names the three kinds as a breaking change for a project that has such ids (`TR-D5`).
 
 
 ## Questions

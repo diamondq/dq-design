@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -198,6 +198,7 @@ Summary: example-PC-I1 Status: blocked Blocked By: example-PM-Q3 Desc: One comma
 - *Done when:*
   - an observable outcome, checkable by a test or a command
 - *Implementation Item Dependencies:* `example-PC-I0`, `example-PD-I2`
+- *Builds On:* `example-PC-D1`, `example-PC-R1`
 - *Evidence:* files or test run, once done; empty before
 - *Known gaps:* (optional, see below)
 
@@ -231,6 +232,17 @@ What the checks read from it:
 - **Implementation Item Dependencies**: the permanent list of the implementation items an implementation item is built on; ids must exist, may not form a circle, and an
   unfinished one must also be in `Blocked By` (`depends-unknown`, `depends-cycle`, `depends-unfinished`). It is not
   edited when those implementation items finish. The build order of the subsystems shown in the overview is derived from it.
+- **Builds On** (`MI-D34`): the permanent list of ids of any kind (decision, question, research topic, implementation
+  item, change, goal) that an implementation item rests on without covering them or waiting for them. It is not edited
+  when they finish, it is never read for readiness or ordering, so an unfinished id there blocks nothing, and a goal
+  that needs the implementation item pulls the ids in (as links that are not hard: an excluded one is left out
+  silently). An id of another project (`example-PC-D1` form) may stand there. Which field to use: `Covers:` for the
+  decisions the implementation item implements, `Blocked By` for ids that are unfinished and in the way,
+  `Implementation Item Dependencies` for the implementation items it is built on, `Builds On` for any other id it rests on.
+  An id that does not exist is reported (`builds-on-unknown`), and so is one that is dropped, superseded or rejected
+  (`builds-on-retired`; review whether the implementation item still rests on it). Neither blocks anything. An id of
+  another kind, or a word that is no id, in `Implementation Item Dependencies` is reported too
+  (`depends-wrong-kind`): move the id to `Builds On` (`CX-D28`).
 - **Evidence** (and **Deliverables**): a `done` or `dropped` implementation item has a non-empty Evidence (`item-evidence`). For a `done`
   item, a file named in backticks in Evidence or Deliverables must exist (`evidence-missing-path`,
   `deliverable-missing-path`): a path starting at a top-level entry of the repository must be exactly there, a bare or
@@ -433,7 +445,8 @@ goal `done`: that nothing is left does not show that `Done when:` is met.
 
 What a goal needs, starting from `Needs:`:
 
-- an item pulls in its `Implementation Item Dependencies`, `Blocked By` and the decisions it covers;
+- an item pulls in its `Implementation Item Dependencies`, `Blocked By` and the decisions it covers, and its
+  `Builds On` ids as links that are not hard (`MI-D34`);
 - a decision pulls in the items that cover it when `Needs:`, or a change or question named there, leads to it, and
   not when it is reached from an item's `Covers:` or `Blocked By`; a superseded one pulls in its successor;
 - a question pulls in what answers it (the decisions of `settled by` or `open proposed by`, or the question it was

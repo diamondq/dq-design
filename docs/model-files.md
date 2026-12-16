@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17 -->
+<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18 -->
 # The files the model is read from
 
 dq-design reads a tree of Markdown files into one in-memory model and checks that model. This page is the file-by-file
@@ -215,13 +215,16 @@ not start a field: a `  - Code: ...` line under `Deliverables` is appended to th
 | `Deliverables` | `- *Deliverables:*` with nested bullets | no | its text, for the paths of a `done` implementation item (each backticked path with a known extension must exist); the labels (`Code:`, `Unit tests:`, ...) are free |
 | `Done when` | `- *Done when:*` with bullets | no | nothing |
 | `Implementation Item Dependencies` | `- *Implementation Item Dependencies:* \`example-PC-I0\`` | no | only implementation item ids are kept; they must exist, may not form a circle, and an unfinished one must also be in `Blocked By` |
+| `Builds On` | `- *Builds On:* \`example-PC-D1\`, \`example-PC-R1\`` | no | ids of any kind that the item rests on; read for what a goal pulls in, never for readiness or ordering (`MI-D34`) |
 | `Evidence` | `- *Evidence:*` | yes, for `done` and `dropped` | non-empty once spaces, backticks, `.`, `*` and `_` are ignored; for `done`, its paths must exist |
 | `Known gaps` | `- *Known gaps:*` with one bullet per gap | no | each bullet's `[tracked: ID]` or `[accepted: reason]` marker |
 | `Manual` | a `Manual:` line, normally under `Deliverables` | yes, unless `dropped`, when `[checks] manual` is on | a `[manual] folder` page, `generated`, or `none: <why>` |
 
 Only `Evidence` and `Manual` are required by a check; the others are conventions that the checks read when they are
-there. `Covers` and `Implementation Item Dependencies` keep only ids of the right kind: a word, or an id of another kind, is dropped
+there. `Covers` keeps only ids of the right kind: a word, or an id of another kind, is dropped
 without a message, so a malformed id is silent (a well-formed id that does not exist is still reported).
+`Implementation Item Dependencies` keeps only implementation item ids too, but reports what it drops
+(`depends-wrong-kind`); `Builds On` keeps ids of every kind (`builds-on-unknown`, `builds-on-retired`).
 
 ### The Coverage table
 

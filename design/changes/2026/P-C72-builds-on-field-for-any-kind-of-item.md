@@ -1,9 +1,12 @@
 # P-C72 A `Builds On` field for items of any kind
 
-Summary: P-C72 Status: open Scope: project Desc: add a field `Builds On` to an implementation item that records, permanently, the ids of any kind that the item rests on without covering them or waiting for them.
+Summary: P-C72 Status: done Scope: project Desc: add a field `Builds On` to an implementation item that records, permanently, the ids of any kind that the item rests on without covering them or waiting for them.
 
 - *Created:* 2026-12-15
-- *Spawned:*
+- *Spawned:* MI-D34, CX-D28, MI-I18, CX-I22
+- *Outcome:* An implementation item may carry `Builds On` (`MI-D34`, `MI-I18`): ids of any kind, blocking nothing, pulled
+  into a goal as links that are not hard. Three new always-on kinds (`CX-D28`, `CX-I22`) report an unknown or retired
+  id there and an id of the wrong kind in `Implementation Item Dependencies`. The guide, `docs/` and `CHANGELOG.md` say so.
 
 Found together with `P-C71`. `Implementation Item Dependencies` takes only implementation items (`MI-D32`). `Covers:`
 takes the decisions an item implements, and `Blocked By` takes any id while it is unfinished. Nothing records that an
@@ -24,11 +27,11 @@ What to change, as proposed (the answers below are the user's to give):
 
 ## Questions to settle when accepted
 
-1. Is `Builds On` the final name? (The user chose it on 2026-12-15 over `Related Items`, which says nothing about what the
+1. *(settled by MI-D34)* Is `Builds On` the final name? (The user chose it on 2026-12-15 over `Related Items`, which says nothing about what the
    tool does with it.)
-2. Do its ids pull into a goal (`MI-D23`), and does a dropped or superseded id in it give a finding?
-3. Should an id of the wrong kind in `Implementation Item Dependencies`, or a word that is no id, be reported with a
+2. *(settled by MI-D34, CX-D28)* Do its ids pull into a goal (`MI-D23`), and does a dropped or superseded id in it give a finding?
+3. *(settled by CX-D28)* Should an id of the wrong kind in `Implementation Item Dependencies`, or a word that is no id, be reported with a
    message that points to `Builds On`, instead of being dropped without a message as `docs/model-files.md` says today? A
    silent drop is what let the original misreading go unnoticed.
-4. May an id that names another project's item (`MI-D20`) stand in `Builds On`? It cannot be tracked, so it would never
+4. *(settled by MI-D34)* May an id that names another project's item (`MI-D20`) stand in `Builds On`? It cannot be tracked, so it would never
    block, which suits this field, but the cross-project form is not allowed in the other link fields.

@@ -13,6 +13,14 @@ covers what that release holds.
 
 ## Unreleased
 
+- **A `Builds On` field for items of any kind** (`P-C72`, `MI-D34`, `CX-D28`, `MI-I18`, `CX-I22`). An implementation
+  item may now carry `Builds On`, a permanent list of ids of any kind that it rests on without covering or waiting for
+  them; it blocks nothing, and a goal pulls the ids in as links that are not hard. Three new kinds are always on:
+  `builds-on-unknown` (an id that does not exist), `builds-on-retired` (a dropped, superseded or rejected id) and
+  `depends-wrong-kind`, which reports an id of another kind or a word that is no id in `Implementation Item
+  Dependencies`, where it was dropped silently before. This is a breaking change for a project that has such ids there:
+  it gets the new error until it moves them to `Builds On` or deletes them. No other finding kind or subject changes.
+
 - **Say "implementation item" where only implementation items are meant, and rename `Depends on items`** (`P-C71`,
   `MI-D32`, `MI-D33`, `CX-D27`, `MI-I16`, `MI-I17`, `CX-I21`). The field `Depends on items` of an implementation item
   is now `Implementation Item Dependencies`, with the same rules; the old name is no longer read. A new kind,

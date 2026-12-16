@@ -351,6 +351,24 @@ Summary: CX-I21 Status: done Blocked By: Desc: A new always-on kind reports each
   `src/dq_design/config.py` (`OTHER_KINDS`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py`
   (`test_cx_d27_*`) passes
 
+### CX-I22 Check Builds On and report wrong ids in Implementation Item Dependencies
+
+Summary: CX-I22 Status: done Blocked By: Desc: Three new always-on kinds report an unknown or retired `Builds On` id and an id of the wrong kind (or a non-id word) in `Implementation Item Dependencies`.
+
+- *Covers:* `CX-D28`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py`, `src/dq_design/config.py`
+  - Unit tests: `tests/test_checks.py` (`cx_d28_*`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - `builds-on-unknown`, `builds-on-retired` and `depends-wrong-kind` are known to the configuration, always on, and report as `CX-D28` says, with the file and line where the item has one; no finding for an empty field, `none`, or an id of another project
+  - the false-positive cases pass: a finished or approved id in `Builds On` is no finding, and a valid `Implementation Item Dependencies` is no finding
+  - `CHANGELOG.md` names the three kinds as a breaking change (`TR-D5`), and unit tests pass
+- *Implementation Item Dependencies:* `MI-I18`
+- *Evidence:* `src/dq_design/checks/cross.py` (`builds-on-unknown`, `builds-on-retired`, `depends-wrong-kind`),
+  `src/dq_design/config.py` (`OTHER_KINDS`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py`
+  (`test_cx_d28_*`) passes
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -382,3 +400,4 @@ Summary: CX-I21 Status: done Blocked By: Desc: A new always-on kind reports each
 | `CX-D25` | `CX-I19` | `cx_d25_*` |
 | `CX-D26` | `CX-I20` | `cx_d26_*` |
 | `CX-D27` | `CX-I21` | `cx_d27_*` |
+| `CX-D28` | `CX-I22` | `cx_d28_*` |

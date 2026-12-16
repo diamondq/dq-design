@@ -183,6 +183,8 @@ def parse_impl(path, grammar):
         it["covers_raw"] = f.get("covers")
         it["covers"] = [i for i in grammar.expand(f.get("covers", "")) if grammar.md in i]
         it["depends"] = [i for i in grammar.expand(f.get("implementation item dependencies", "")) if grammar.mi in i]
+        it["depends_raw"] = f.get("implementation item dependencies")
+        it["builds_on"] = grammar.expand(f.get("builds on", ""))  # any kind of id; blocks nothing (MI-D34)
         it["evidence"] = re.sub(r"[\s`.*_]", "", f.get("evidence", ""))
         mm = re.search(r"\*?Manual:\*?\s*(.*)", "\n".join(body))
         it["manual"] = mm.group(1).strip().replace("`", "") if mm else None

@@ -291,6 +291,8 @@ def run(model, grammar, config_path=None):
             return changes[ident]["status"]
         return tags[ident]["word"] if ident in tags else None
 
+    goal_status = {g["id"]: g["status"] for g in model.get("goal_files", []) if g["id"]}
+
     def finished(ident):
         return state(ident) in FINISHED or state(ident) in ("done", "dropped", "rejected")
 
@@ -435,6 +437,30 @@ def run(model, grammar, config_path=None):
                         and d not in it["blocked_by"]:
                     adv("depends-unfinished", "%s (%s) is %s but depends on %s, which is %s and not in Blocked By"
                         % (it["id"], where, it["status"], d, items[d]["status"]))
+            # CX-D28: what the field `Implementation Item Dependencies` does not keep is reported, not dropped silently.
+            raw = it["depends_raw"]
+            if raw:
+                rest = grammar.id_re.sub(" ", grammar.range_re.sub(" ", raw))
+                if grammar.foreign_re:
+                    rest = grammar.foreign_re.sub(" ", rest)  # project-id-misplaced reports these
+                wrong = [i for i in grammar.expand(raw) if grammar.mi not in i]
+                words = [w for w in re.findall(r"[^\s`,;.*()]+", rest) if w.lower() not in ("none", "nothing", "and")]
+                if wrong or words:
+                    adv("depends-wrong-kind", "%s (%s): Implementation Item Dependencies holds only implementation items, but it "
+                        "names %s; move an id of another kind to Builds On and delete a word that is no id"
+                        % (it["id"], where, ", ".join(wrong + words)))
+            # CX-D28: Builds On ids (MI-D34) must exist, and one that is retired is to be reviewed; neither blocks anything.
+            for b in it["builds_on"]:
+                if b in goal_status:
+                    word = goal_status[b]
+                elif b in items or b in tags or b in changes:
+                    word = state(b)
+                else:
+                    adv("builds-on-unknown", "%s (%s) builds on %s, which does not exist" % (it["id"], where, b))
+                    continue
+                if word in ("dropped", "superseded by", "rejected"):
+                    adv("builds-on-retired", "%s (%s) builds on %s, which is %s; review whether the item still rests on it"
+                        % (it["id"], where, b, word))
 
     # Cycles among the items' dependencies.
     color, reported = {}, set()
