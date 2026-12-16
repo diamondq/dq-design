@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 5 | · | 69 | 1 | 2 | 19 | · | 3 | 45 | · | · | 216 | · | · | 15 | 164 | · | · | · | · | 100% |
+| **P: All of dq-design** |  | 6 | · | 69 | 1 | 2 | 19 | · | 3 | 45 | · | · | 216 | · | · | 15 | 164 | · | · | · | · | 100% |
 | &nbsp;&nbsp;Project-scoped |  | 1 | · | 29 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 3 | · | · | 2 | · | 2 | 23 | · | · | 43 | · | · | 1 | 23 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 33 | · | · | 1 | 18 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | 1 | · | 7 | · | 2 | 2 | · | · | 4 | · | · | 40 | · | · | 5 | 34 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | 1 | · | 7 | · | 2 | 2 | · | · | 4 | · | · | 40 | · | · | 5 | 34 | · | · | · | · | 100% |
-| **T: Tool** |  | 2 | · | 27 | · | · | 9 | · | · | 5 | · | · | 92 | · | · | 7 | 75 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 2 | · | 26 | · | · | 4 | · | · | 5 | · | · | 73 | · | · | 5 | 64 | · | · | · | · | 100% |
+| **T: Tool** |  | 3 | · | 27 | · | · | 9 | · | · | 5 | · | · | 92 | · | · | 7 | 75 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 3 | · | 26 | · | · | 4 | · | · | 5 | · | · | 73 | · | · | 5 | 64 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | 1 | · | · | 5 | · | · | · | · | · | 19 | · | · | 2 | 11 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -29,7 +29,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C42 Link another project's ids through its checkout](changes/2026/P-C42-link-another-projects-ids.md) | open | OV |  | Turn a cited `&lt;project&gt;-&lt;id&gt;` into a hyperlink to its definition in the local checkout that the project's `[projects]` path names. |
 | [P-C76 The guide defines the item types](changes/2026/P-C76-guide-defines-the-item-types.md) | open | TC |  | The guide an AI agent loads says what each item type is, where it starts and who may move it on, so that an agent that reads only the skill and the guide picks the right type. |
-| [P-C77 One renderer for the bundled text](changes/2026/P-C77-one-renderer-for-the-bundled-text.md) | open | TC |  | The guides, references and generated output take their words (type names, id letters, status words) from one vocabulary through one renderer, instead of four ways of filling in text. |
+| [P-C77 One renderer for the bundled text](changes/2026/P-C77-one-renderer-for-the-bundled-text.md) | open | TC |  | The guides and references fill in the text that varies (settings, calling agent, hooks, shared sections) through one strict renderer, instead of four ways of filling in text. |
+| [P-C78 Remove the configurable words and ids](changes/2026/P-C78-remove-configurable-words-and-ids.md) | open | TC |  | The id letters, the status words and the goal word stop being settings: the tool uses one fixed vocabulary, so the guides, the references and the output can state it as plain text. |
 
 ## Blocked items
 
