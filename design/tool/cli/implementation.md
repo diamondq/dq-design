@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-16)
+*Status:* in progress  (as of 2026-12-16)
 
 ## Seams
 
@@ -969,6 +969,25 @@ Summary: TC-I62 Status: done Blocked By: Desc: `skill --reference <name> --secti
 - *Implementation Item Dependencies:* `TC-I59`
 - *Evidence:* `src/dq_design/skill/__init__.py` (`reference_headings`, which skips fenced code, `format_headings`, `reference_section`), `src/dq_design/cli.py` (`run_skill`: `--section`, and `--references` now prints each name with its headings indented under it, so `measure` reads the names from the lines that are not indented), `src/dq_design/measure.py` (the new output `skill --reference conventions.md --section Changes`), `src/dq_design/skill/guide.md` (the `conventions.md` line names `--section`; wording trimmed elsewhere in the file), `docs/conventions.md` and its bundled copy (the option, in "The size of what an agent reads"; the measure text trimmed to pay for it); `tests/test_checks.py` (`test_tc_d74_*`, and `test_tc_d8_skill_references_and_full` for the indented headings) passes. Snapshot diff of `design/token-baseline.json` (`baseline update`, no `--allow-new`): `skill` 7658 to 7634 bytes; `skill --reference conventions.md` 64758 to 64753; new `skill --reference conventions.md --section Changes` 7042 (a section load costs 7042 bytes where the whole file costs 64753, 57711 saved on the call); total 143298 to 150311 bytes because the section load is a new output. `CHANGELOG.md` has the entry for `P-C75` under Unreleased.
 
+### TC-I63 The show command
+
+Summary: TC-I63 Status: todo Blocked By: Desc: `dq-design show <id>...` prints each id's definition, follows `Covers` and superseded or modified decisions, and `ready --ai --next` hints at it.
+
+- *Covers:* `TC-D77`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py`, `src/dq_design/model/`, `src/dq_design/output/`
+  - Unit tests: `tests/test_checks.py` (`tc_d77_*`)
+  - Docs: `CHANGELOG.md`, the guide (`src/dq_design/skill/guide.md`), the stub skill
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - each id prints from its heading or tagged line to the start of the next sibling, under a header with kind, status, blockers, file and line; several ids print in one call, each once
+  - an implementation item prints whole and its `Covers` decisions follow; a superseded or modified decision follows to its successor, with cycles cut; `--no-follow`, `--brief` and `--json` work
+  - an unknown id errors with exit 1 while the others print; retired and history-only ids print with their status in the header
+  - `ready --ai --next` ends with the hint and `ready --ai` does not; the guide, the stub skill and `docs/` name `show` instead of grep and sed
+  - the size snapshot holds the new outputs, `CHANGELOG.md` notes the change and unit tests pass
+- *Implementation Item Dependencies:* `TC-I59`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1049,3 +1068,4 @@ Summary: TC-I62 Status: done Blocked By: Desc: `skill --reference <name> --secti
 | `TC-D74` | `TC-I62` | `tc_d74_*` |
 | `TC-D75` | `TC-I59` | `tc_d75_*` |
 | `TC-D76` | none | no code: `P-C75` changes no layout or grammar |
+| `TC-D77` | `TC-I63` | `tc_d77_*` |

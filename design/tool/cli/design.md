@@ -657,6 +657,24 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   finding kind, a subject or the grammar for the sake of size must state its cost to healthly and go in `CHANGELOG.md`
   (`TR-D5`). The idea of moving done implementation items to a second file is looked at again once `show` exists and
   the snapshot of `TC-D75` shows how much of a session the reads of `implementation.md` still are.
+- **TC-D77** *(approved 2026-12-16; extends TC-D59; settles P-C73 questions 1 to 5)* `dq-design show <id>...` prints the
+  definition of each id, so an agent no longer finds an id with grep and reads it with a guessed sed range. (1) It is a
+  subcommand of its own, read-only, and writes nothing. (2) Each id prints from its heading or tagged line to the start
+  of the next sibling, under a short header with its kind, status, blockers, and file and line. Several ids go in one
+  call, and an id prints once per call. `--brief` prints only the header, the title and the first paragraph, and
+  `--json` gives the same data for machines. (3) It follows references forward without being asked, because its reader
+  is an AI: for an implementation item it also prints each decision in `Covers`; for a decision that is `superseded by`
+  or `modified by` another it also prints that other decision, and so on down the chain, with cycles cut. A superseded
+  decision prints as its header, heading and tag only, followed in full by its successor. Other kinds (decision,
+  question, research topic, change, goal) print only their own definition. Ordinary citations in the text are not
+  followed. Each added section is headed with why it is there (for example `covered by TC-I62`). `--no-follow`
+  prints only the ids asked for. (4) An implementation item prints whole: `Summary:`, `Covers`, `Deliverables`, `Done
+  when`, `Evidence` and the `Coverage` rows of its decisions, since the agent that implements it needs them all. (5)
+  `ready --ai --next` ends with a hint line, `read it with: dq-design show <id>`, and `ready --ai` without `--next`
+  does not. The guide, the stub skill and `docs/` tell agents to use `show` instead of grep and sed. (6) An id that does
+  not exist prints an error naming it and the exit code is 1, and the other ids still print. A retired id (dropped or
+  superseded) prints with its status in the header, a superseded one following its successor as in (3). An id found
+  only under the history folder prints headed `history, not counted`.
 
 ## Research
 
