@@ -617,6 +617,22 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   whether an answer cancels or prevents it; what the command is told, and how it can learn the id of the item of
   interest; whether subagents and worktrees trigger it; and where the hook is configured, so that `init` could install
   it.
+- **TC-R3** *(todo)* Where do an AI agent's tokens go when it works with a dq-design tree, for `P-C75`? For each typical
+  session (what is next, implement one item, settle a question, run the checks and fix findings, record a new change):
+  which things the agent reads in order (the skill and guide text, the output of `ready`, `show`, `build` and `check`,
+  the overview files, the design and implementation files it opens), how large each is, and how much of it the agent
+  uses. Leave a baseline and a script that repeats the measurement on a fixture, in bytes and words, and check once
+  against real token counts that the proxy tracks them.
+- **TC-R4** *(todo)* Which parts of the guide text and the command output waste tokens, and which cuts save the most for
+  the least risk, for `P-C75`? Candidates to test: text repeated between the guide, the stub, the skills and the
+  instruction section; full listings where one item or a change since the last run would do; accepted findings that the
+  baseline already covers, printed again; headers, tables and long ids that carry little; and detail in the guide that
+  could move to on-demand `--reference` files. For each: the tokens saved per session, what an agent would lose, and
+  whether it is reversible.
+- **TC-R5** *(todo)* Does the layout or grammar of the design files cost tokens that no output change can recover, for
+  `P-C75`? For example an agent that must read a whole `design.md` to get the status of one decision, tags and summary
+  lines that repeat what the `Summary:` already says, or a file split that would let `show` read less. For each idea:
+  the tokens saved, and what it would change for healthly and for `TR-D5` (finding kinds, subjects and the baseline).
 
 ## Questions
 
