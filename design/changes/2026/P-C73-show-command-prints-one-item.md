@@ -1,10 +1,10 @@
 # P-C73 A command that prints one item's definition
 
-Summary: P-C73 Status: accepted Scope: project Desc: add a read-only command that prints the definition of one or several ids (decision, question, research topic, implementation item, change, goal), so an AI agent no longer finds an id with grep and reads it with a guessed sed range.
+Summary: P-C73 Status: done Scope: project Desc: add a read-only command that prints the definition of one or several ids (decision, question, research topic, implementation item, change, goal), so an AI agent no longer finds an id with grep and reads it with a guessed sed range.
 
 - *Created:* 2026-12-15
 - *Spawned:* TC-D77, TC-I63
-- *Outcome:*
+- *Outcome:* `dq-design show <id>...` (`TC-D77`, `TC-I63`) prints the definition of each id and follows `Covers` and superseded or modified decisions; `ready --ai --next` ends with a hint to it.
 
 Found while asking whether the usual agent flow is token efficient. An agent runs `ready` or `ready --next` to learn the
 next id, then reads the details with a grep for the id followed by a sed range. That costs two round trips, and the

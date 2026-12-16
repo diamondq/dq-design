@@ -6,8 +6,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | 1 | 67 | 1 | 2 | 19 | · | 3 | 45 | · | · | 215 | · | · | 15 | 161 | · | 1 | · | · | 99% |
-| &nbsp;&nbsp;Project-scoped |  | 2 | 1 | 27 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| **P: All of dq-design** |  | 4 | · | 68 | 1 | 2 | 19 | · | 3 | 45 | · | · | 215 | · | · | 15 | 162 | · | · | · | · | 100% |
+| &nbsp;&nbsp;Project-scoped |  | 2 | · | 28 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 3 | · | · | 2 | · | 2 | 23 | · | · | 43 | · | · | 1 | 23 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 33 | · | · | 1 | 18 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | 10 | · | · | · | 5 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | 1 | · | 7 | · | 2 | 2 | · | · | 4 | · | · | 40 | · | · | 5 | 33 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | 1 | · | 7 | · | 2 | 2 | · | · | 4 | · | · | 40 | · | · | 5 | 33 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 27 | · | · | 9 | · | · | 5 | · | · | 91 | · | · | 7 | 73 | · | 1 | · | · | 99% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 26 | · | · | 4 | · | · | 5 | · | · | 72 | · | · | 5 | 62 | · | 1 | · | · | 98% |
+| **T: Tool** |  | · | · | 27 | · | · | 9 | · | · | 5 | · | · | 91 | · | · | 7 | 74 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 26 | · | · | 4 | · | · | 5 | · | · | 72 | · | · | 5 | 63 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | 1 | · | · | 5 | · | · | · | · | · | 19 | · | · | 2 | 11 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -28,7 +28,6 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C42 Link another project's ids through its checkout](changes/2026/P-C42-link-another-projects-ids.md) | open | OV |  | Turn a cited `&lt;project&gt;-&lt;id&gt;` into a hyperlink to its definition in the local checkout that the project's `[projects]` path names. |
-| [P-C73 A command that prints one item's definition](changes/2026/P-C73-show-command-prints-one-item.md) | accepted | project | `TC-D77`, `TC-I63` | add a read-only command that prints the definition of one or several ids (decision, question, research topic, implementation item, change, goal), so an AI agent no longer finds an id with grep and reads it with a guessed sed range. |
 | [P-C74 Point the guides and skills at `ready --next --ai`](changes/2026/P-C74-guides-point-ai-at-ready-next-ai.md) | open | project |  | change the guide, the skills, the instruction section and the docs so that an AI agent asks "what is next" with `ready --next --ai` (one item) instead of `ready --ai` (every ready, blocked and waiting item and open change). |
 
 ## Blocked items
@@ -52,7 +51,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | 1 | `MC` | nothing | 5 / 5 |
 | 2 | `MI` | `MC` | 18 / 18 |
 | 3 | `CR` | `MI` | 3 / 3 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 128 / 129 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 129 / 129 |
 | 5 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -61,8 +60,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 99%"]
-    TC["Command line<br/>98%"]
+  subgraph T["Tool · 100%"]
+    TC["Command line<br/>100%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
@@ -81,8 +80,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a4eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a5eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24

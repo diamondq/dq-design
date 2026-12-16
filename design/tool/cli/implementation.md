@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-16)
+*Status:* done  (as of 2026-12-16)
 
 ## Seams
 
@@ -971,7 +971,7 @@ Summary: TC-I62 Status: done Blocked By: Desc: `skill --reference <name> --secti
 
 ### TC-I63 The show command
 
-Summary: TC-I63 Status: todo Blocked By: Desc: `dq-design show <id>...` prints each id's definition, follows `Covers` and superseded or modified decisions, and `ready --ai --next` hints at it.
+Summary: TC-I63 Status: done Blocked By: Desc: `dq-design show <id>...` prints each id's definition, follows `Covers` and superseded or modified decisions, and `ready --ai --next` hints at it.
 
 - *Covers:* `TC-D77`
 - *Deliverables:*
@@ -986,7 +986,7 @@ Summary: TC-I63 Status: todo Blocked By: Desc: `dq-design show <id>...` prints e
   - `ready --ai --next` ends with the hint and `ready --ai` does not; the guide, the stub skill and `docs/` name `show` instead of grep and sed
   - the size snapshot holds the new outputs, `CHANGELOG.md` notes the change and unit tests pass
 - *Implementation Item Dependencies:* `TC-I59`
-- *Evidence:*
+- *Evidence:* `src/dq_design/model/show.py` (new: `locate`, `show`, `brief`, `header`, `render_text`, `render_json`), `src/dq_design/cli.py` (`show` command, `run_show`), `src/dq_design/output/ready.py` (the hint on `ready --ai --next`), `src/dq_design/skill/guide.md` (step 1 names `show`), the stub `src/dq_design/skill/SKILL.md` and its installed copies, `docs/conventions.md` and its bundled copy (new "Reading one id (`show`)", paid for by trimming the `ready` text); `tests/test_checks.py` (`ShowTests`, `test_tc_d77_*`) passes. Snapshot diff of `design/token-baseline.json` (`baseline update --allow-new`, the growth accepted by the user): `ready --next --ai` 162 to 197 bytes (the hint); `skill` 7634 to 7616; `skill --reference conventions.md` 64753 to 64742. `CHANGELOG.md` has the entry for `P-C73` under Unreleased.
 
 ## Coverage
 

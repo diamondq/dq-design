@@ -34,6 +34,8 @@ DQ_DESIGN ready --ai
 
 Add `--json` for machine-readable output, or `--ready` / `--blocked` / `--waiting` / `--next` to focus on one view.
 
+To read one or more ids (decision, question, research topic, item, change, goal), run `DQ_DESIGN show <id>...` instead of grep and sed. An item also prints the decisions it covers. `--brief` prints the heading and first paragraph, `--no-follow` only the ids asked for.
+
 ## Load the version-matched guide before editing design docs
 
 Before you implement, accept or work on any change, decision, question, research topic or item, or edit design docs, run `DQ_DESIGN skill` and read all of it first. Load the compact workflow guide (prepended with this repository's effective `dq-design.toml` settings):

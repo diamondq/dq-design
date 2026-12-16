@@ -34,6 +34,7 @@ from . import worktree as worktree_mod
 from .checks import approval, baseline, cross
 from .grammar import Grammar
 from .model import ready as ready_model
+from .model import show as show_model
 from .model.build import DEFERRED_PAGES, build
 from .output import html as html_out
 from .output import json as json_out
@@ -113,6 +114,7 @@ COMMANDS = {
     "notify": "send a message to the [notify] URLs, now or after a delay that can be cancelled",
     "state": "get, set or delete a small piece of state kept for this agent session",
     "measure": "print the size of what an AI agent reads from dq-design, and compare it with an earlier run",
+    "show": "print the definition of one or more ids (and the decisions an item covers); read-only",
 }
 
 # Which options each command takes (the options themselves are in add_option; ready options are in add_ready_options).
@@ -128,6 +130,7 @@ COMMAND_OPTIONS = {
     "notify": ("root", "config", "name"),
     "state": ("root", "config"),
     "measure": (),  # its own --root (TC-D75): the repository to measure, not the project the tool runs in
+    "show": ("root", "config"),
 }
 
 STATE_KEY = re.compile(r"[a-z0-9._-]+")  # TC-D64 (4)
@@ -621,6 +624,18 @@ def run_ready(args, model, grammar):
     return 0
 
 
+def run_show(args, model, grammar):
+    """Print the definition of each id (TC-D77). Exit 1 when an id is not defined; the others still print."""
+    records, missing = show_model.show(args.show_ids, model, grammar, follow=not args.no_follow)
+    if args.show_json:
+        sys.stdout.write(show_model.render_json(records, missing, brief_form=args.brief))
+    else:
+        sys.stdout.write(show_model.render_text(records, brief_form=args.brief))
+    for ident in missing:
+        print("error: %s is not defined in any file" % ident, file=sys.stderr)
+    return 1 if missing else 0
+
+
 def seconds(text):
     """The value of --delay: a number of seconds, not negative."""
     try:
@@ -792,6 +807,15 @@ def build_parser():
             add_tool_flags(p)
         if command == "ready":
             add_ready_options(p, False)
+        if command == "show":
+            p.add_argument("show_ids", nargs="+", metavar="ID", help="the ids to print (decision, question, research topic, "
+                           "implementation item, change or goal)")
+            p.add_argument("--brief", action="store_true",
+                           help="print only the header, the heading and the first paragraph of each id")
+            p.add_argument("--no-follow", action="store_true",
+                           help="print only the ids asked for (by default an item also prints the decisions it covers, "
+                                "and a decision the decisions that replace or change it)")
+            p.add_argument("--json", action="store_true", dest="show_json", help="print JSON instead of text")
     return ap
 
 
@@ -963,6 +987,8 @@ def main(argv=None):
     model = build(grammar)
     if args.command in (None, "ready"):  # TC-D59: omitting the subcommand defaults to `ready` (read-only)
         return run_ready(args, model, grammar)
+    if args.command == "show":  # TC-D77: read-only
+        return run_show(args, model, grammar)
 
     writes = args.command == "build"  # `check` and `baseline update` leave the pages alone (TC-D2, TC-D60)
     output_path = getattr(args, "output", None)

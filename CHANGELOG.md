@@ -13,6 +13,13 @@ covers what that release holds.
 
 ## Unreleased
 
+- **`dq-design show <id>...`** (`P-C73`, `TC-D77`, `TC-I63`). A new read-only command prints the definition of each
+  id (decision, question, research topic, implementation item, change or goal) under a header with its kind, status,
+  blockers, file and lines, so an agent no longer finds an id with grep and reads it with a guessed sed range. It
+  follows references forward: an item also prints the decisions it covers (with their `Coverage` rows), and a decision
+  also prints what supersedes or modifies it. `--no-follow`, `--brief` and `--json` change that. An id no file defines
+  is an error and exit 1. `ready --ai --next` ends with a `read it with: dq-design show <id>` line (35 bytes more, held
+  in `design/token-baseline.json`). No finding kind or subject changes.
 - **Fewer tokens for an AI agent** (`P-C75`, `TC-D71` to `TC-D76`, `TC-I59` to `TC-I62`). `build` prints what it wrote
   as one line (the list comes back with `--verbose`). `skill` prints a core, and the `init` options and the procedures
   for superseding, modifying, settling and taking on a change moved to two new references, `init.md` and

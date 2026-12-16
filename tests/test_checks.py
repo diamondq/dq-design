@@ -7878,5 +7878,158 @@ class BuildOutputTests(unittest.TestCase):
         self.assertTrue(os.path.exists(status))
 
 
+class ShowTests(unittest.TestCase):
+    """TC-D77: `dq-design show <id>...` prints the definition of each id and follows references forward."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-show-")
+        cls.root = os.path.join(cls.tmp, "repo")
+        git(cls.tmp, "init", "-q", cls.root)
+        write(os.path.join(cls.root, "design", "README.md"), "\n".join([
+            "# Sample design", "", "## P: Platform", "", "| Prefix | Name | Folder |", "|---|---|---|",
+            "| `PA-` | Alpha | `platform/alpha/` |", ""]))
+        write(os.path.join(cls.root, "design", "platform", "alpha", "design.md"), "\n".join([
+            "# Alpha", "", "## Decisions", "",
+            "- **PA-D1** *(approved 2026-12-01; modified by PA-D4)* First decision, which goes on",
+            "  over a second line.",
+            "- **PA-D2** *(superseded by PA-D3)* Old decision, which goes on",
+            "  over a second line.",
+            "- **PA-D3** *(approved 2026-12-02; supersedes PA-D2)* Replacement decision.",
+            "- **PA-D4** *(approved 2026-12-03; modifies PA-D1)* Change to the first one.",
+            "- **PA-D5** *(superseded by PA-D6)* Loop one.",
+            "- **PA-D6** *(superseded by PA-D5)* Loop two.",
+            "",
+            "## Questions", "",
+            "- **PA-Q1** *(open)* Open question one?", "",
+            "A paragraph that ends the question.", ""]))
+        write(os.path.join(cls.root, "design", "history", "old.md"), "- **PA-D9** *(approved 2026-01-01)* Old text.\n")
+        write(os.path.join(cls.root, "design", "platform", "alpha", "implementation.md"), "\n".join([
+            "# Alpha: implementation", "", "*Status:* in progress", "", "## Items", "",
+            "### PA-I1 First item", "",
+            "Summary: PA-I1 Status: todo Blocked By: Desc: First.", "",
+            "- *Covers:* `PA-D2`, `PA-D1`", "- *Evidence:*", "",
+            "### PA-I2 Second item", "",
+            "Summary: PA-I2 Status: blocked Blocked By: PA-Q1 Desc: Second.", "",
+            "- *Covers:* `PA-D3`", "- *Evidence:*", "",
+            "## Coverage", "",
+            "| Decision | Item | Test names |", "|---|---|---|",
+            "| `PA-D1` | `PA-I1` | `pa_d1_*` |", "| `PA-D2` | none | no code: superseded |",
+            "| `PA-D3` | `PA-I2` | `pa_d3_*` |", ""]))
+        write(os.path.join(cls.root, "design", "changes", "2026", "P-C1-one.md"), "\n".join([
+            "# P-C1 One", "", "Summary: P-C1 Status: open Scope: project Desc: x.", "",
+            "- *Created:* 2026-12-01", "- *Spawned:*", "- *Outcome:*", ""]))
+        git(cls.root, "add", "-A")
+        git(cls.root, "commit", "-q", "-m", "fixture")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def show(self, *args):
+        return cli(self.root, "show", "--root", self.root, *args)
+
+    def heads(self, r):
+        return [ln.split(" (")[0][3:] for ln in r.stdout.splitlines() if ln.startswith("== ")]
+
+    def test_tc_d77_a_decision_prints_its_own_lines_under_a_header_and_nothing_after_it(self):
+        r = self.show("PA-D3", "--no-follow")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.splitlines()[0],
+                         "== PA-D3 (decision, approved 2026-12-02; supersedes PA-D2); design/platform/alpha/design.md:9-9 ==")
+        self.assertIn("Replacement decision.", r.stdout)
+        self.assertNotIn("PA-D4", r.stdout.split("\n", 1)[1])
+
+    def test_tc_d77_a_bullet_ends_at_the_next_sibling_and_keeps_its_continuation_line(self):
+        r = self.show("PA-D1", "--no-follow")
+        self.assertIn("over a second line.", r.stdout)
+        self.assertIn("design.md:5-6 ==", r.stdout)
+        self.assertNotIn("PA-D2", r.stdout.split("\n", 1)[1])
+
+    def test_tc_d77_a_question_ends_before_the_paragraph_that_follows_it(self):
+        r = self.show("PA-Q1")
+        self.assertIn("Open question one?", r.stdout)
+        self.assertNotIn("A paragraph", r.stdout)
+
+    def test_tc_d77_several_ids_in_one_call_each_print_once(self):
+        r = self.show("PA-D4", "PA-D4", "PA-D3", "--no-follow")
+        self.assertEqual(self.heads(r), ["PA-D4", "PA-D3"])
+
+    def test_tc_d77_an_item_prints_whole_with_its_coverage_rows_and_follows_covers(self):
+        r = self.show("PA-I1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("### PA-I1 First item", r.stdout)
+        self.assertIn("- *Covers:* `PA-D2`, `PA-D1`", r.stdout)
+        self.assertIn("| `PA-D1` | `PA-I1` | `pa_d1_*` |", r.stdout)
+        self.assertNotIn("PA-I2 Second item", r.stdout)
+        self.assertEqual(self.heads(r), ["PA-I1", "PA-D2", "PA-D3", "PA-D1", "PA-D4"])
+        self.assertIn("covered by PA-I1 ==", r.stdout)
+        self.assertIn("supersedes PA-D2 ==", r.stdout)
+        self.assertIn("modifies PA-D1 ==", r.stdout)
+
+    def test_tc_d77_a_superseded_decision_that_was_followed_to_keeps_only_its_first_line(self):
+        r = self.show("PA-I1")
+        old = r.stdout.split("\n== PA-D2", 1)[1].split("\n== PA-D3", 1)[0]
+        self.assertIn("Old decision, which goes on", old)
+        self.assertNotIn("over a second line", old)
+        full = self.show("PA-D2", "--no-follow")
+        self.assertIn("over a second line", full.stdout)
+
+    def test_tc_d77_no_follow_prints_only_the_ids_asked_for(self):
+        self.assertEqual(self.heads(self.show("PA-I1", "--no-follow")), ["PA-I1"])
+
+    def test_tc_d77_a_cycle_of_replacements_stops_where_it_comes_back(self):
+        self.assertEqual(self.heads(self.show("PA-D5")), ["PA-D5", "PA-D6"])
+
+    def test_tc_d77_a_change_prints_its_whole_file_and_follows_nothing(self):
+        r = self.show("P-C1")
+        self.assertEqual(self.heads(r), ["P-C1"])
+        self.assertIn("- *Outcome:*", r.stdout)
+
+    def test_tc_d77_brief_prints_the_heading_and_first_paragraph(self):
+        r = self.show("PA-I2", "--brief", "--no-follow")
+        self.assertIn("### PA-I2 Second item", r.stdout)
+        self.assertIn("Summary: PA-I2 Status: blocked", r.stdout)
+        self.assertNotIn("Covers", r.stdout)
+        self.assertIn("blocked by PA-Q1;", r.stdout)
+
+    def test_tc_d77_json_gives_the_same_records(self):
+        data = json.loads(self.show("PA-I2", "PA-D77", "--json").stdout)
+        self.assertEqual([i["id"] for i in data["items"]], ["PA-I2", "PA-D3"])
+        self.assertEqual(data["missing"], ["PA-D77"])
+        first = data["items"][0]
+        self.assertEqual((first["kind"], first["status"], first["blocked_by"]), ("item", "blocked", ["PA-Q1"]))
+        self.assertEqual(data["items"][1]["why"], "covered by PA-I2")
+
+    def test_tc_d77_an_unknown_id_is_an_error_and_the_others_still_print(self):
+        r = self.show("PA-D77", "PA-D4", "--no-follow")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("error: PA-D77 is not defined in any file", r.stderr)
+        self.assertEqual(self.heads(r), ["PA-D4"])
+
+    def test_tc_d77_an_id_found_only_in_history_prints_headed_as_history(self):
+        r = self.show("PA-D9")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("history, not counted", r.stdout.splitlines()[0])
+        self.assertIn("Old text.", r.stdout)
+
+    def test_tc_d77_a_retired_id_prints_with_its_status_and_follows_its_successor(self):
+        r = self.show("PA-D2")
+        self.assertIn("== PA-D2 (decision, superseded by PA-D3);", r.stdout)
+        self.assertEqual(self.heads(r), ["PA-D2", "PA-D3"])
+
+    def test_tc_d77_the_next_hint_is_on_ready_next_ai_only(self):
+        r = cli(self.root, "ready", "--root", self.root, "--next", "--ai")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.splitlines()[-1], "read it with: dq-design show PA-I1")
+        for args in (("--ai",), ("--next",), ("--ready", "--ai")):
+            self.assertNotIn("read it with", cli(self.root, "ready", "--root", self.root, *args).stdout)
+
+    def test_tc_d77_show_writes_nothing(self):
+        before = sh(self.root, "git", "status", "--porcelain").stdout
+        self.show("PA-I1", "PA-D1", "P-C1")
+        self.assertEqual(sh(self.root, "git", "status", "--porcelain").stdout, before)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

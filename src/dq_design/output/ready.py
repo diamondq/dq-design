@@ -623,6 +623,8 @@ def render_text(result, explain=False, ai=False, version=None, all_items=False, 
         for r in result["items"]:
             lines.append("- " + _format_one_line(r, ai=True) if compact
                          else (_format_explain(r) if explain else _format_one_line(r)))
+        if ai and mode == "next" and result["items"]:  # TC-D77 (5): how to read the item
+            lines.append("read it with: dq-design show %s" % result["items"][0]["id"])
     if mode == "combined" and result.get("goals"):
         goal_lines = _goal_lines(result, budgeted=not all_items and result.get("limit") is None)
         lines.extend(goal_lines[1:] if compact else goal_lines)

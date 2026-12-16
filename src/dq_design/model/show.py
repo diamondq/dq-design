@@ -1,0 +1,210 @@
+# Copyright 2026 DiamondQ Consulting Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""The definition of one id, for `dq-design show` (TC-D77): from its heading or tagged line to the start of the next
+sibling, with the ids it points at followed forward (the decisions an item covers, the decisions that replace or
+change a decision)."""
+import os
+import re
+
+from .docs import first_sentence
+from .impl import parse_impl, read_text_lines
+
+KIND_RE = re.compile(r"-([A-Z])\d+$")
+
+
+def _trim(lines):
+    """The lines without the blank ones at the end."""
+    lines = list(lines)
+    while lines and not lines[-1].strip():
+        lines.pop()
+    return lines
+
+
+def _bullet_end(lines, start, grammar):
+    """The index after the last line of the bullet that starts at `start`: its indented continuation, up to the next
+    bullet that defines an id, the next heading or the next line that is not indented (as `parse_decisions` reads it)."""
+    j = start + 1
+    while j < len(lines):
+        nxt = lines[j]
+        if grammar.def_re.match(nxt) or nxt.startswith("#") or (nxt.strip() and not nxt.startswith((" ", "\t"))):
+            break
+        j += 1
+    return j
+
+
+def _record(ident, kind, status, file, line, lines, history=False, blocked_by=()):
+    lines = _trim(lines)
+    return {"id": ident, "kind": kind, "status": status, "blocked_by": list(blocked_by), "file": file, "line": line,
+            "end_line": line + len(lines) - 1, "history": history, "why": None, "lines": lines}
+
+
+def _design_record(ident, model, grammar):
+    rel = model["seen"][ident]
+    path = os.path.join(grammar.repo, *rel.split("/"))
+    lines = read_text_lines(path, errors="replace")
+    letter = KIND_RE.search(ident).group(1)
+    for i, line in enumerate(lines):
+        m = grammar.item_re.match(line)
+        if m and "%s-%s%s" % (m.group(1), m.group(2), m.group(3)) == ident:
+            break
+    else:
+        return None
+    block = lines[i:_bullet_end(lines, i, grammar)]
+    rest = m.group(4)
+    t = model["tags"].get(ident)
+    history = t is None
+    if t:
+        status = (t["word"] + t["detail"]).strip()
+    else:
+        tag = grammar.tag_re.match(rest)
+        status = (tag.group(1) + tag.group(2)).strip() if tag else None
+    return _record(ident, grammar.kind_name[letter], status, rel, i + 1, block, history=history)
+
+
+def _impl_record(ident, model, grammar):
+    rel = model["defined"][ident]
+    parsed = parse_impl(os.path.join(grammar.repo, *rel.split("/")), grammar)
+    for it in parsed["items"]:
+        if it["id"] == ident:
+            lines = read_text_lines(os.path.join(grammar.repo, *rel.split("/")), errors="replace")
+            block = lines[it["line"] - 1:it["line"] + len(it["body"])]
+            rec = _record(ident, "item", it["status"], rel, it["line"], block, blocked_by=it["blocked_by"])
+            # TC-D77 (4): the Coverage rows of the decisions the item covers, as written, after the item.
+            rows = [lines[c["line"] - 1] for c in parsed["coverage"] if c["id"] in it["covers"]]
+            if rows:
+                rec["lines"] += ["", "Coverage rows:"] + rows
+            return rec, it
+    return None, None
+
+
+def _whole_file_record(ident, kind, rec, grammar):
+    path = os.path.join(grammar.repo, *rec["file"].split("/"))
+    lines = read_text_lines(path, errors="replace")
+    status = rec["status"]
+    detail = (rec.get("detail") or "").strip()
+    if status and detail:
+        status = "%s %s" % (status, detail)
+    return _record(ident, kind, status, rec["file"], rec["line"], lines[rec["line"] - 1:])
+
+
+def locate(ident, model, grammar):
+    """The record of one id, or None when no file defines it. {id, kind, status, blocked_by, file, line, end_line,
+    history, why, lines}, plus `covers` for an item."""
+    if ident in model["seen"]:
+        return _design_record(ident, model, grammar)
+    for c in model["changes"]:
+        if c["id"] == ident:
+            return _whole_file_record(ident, "change", c, grammar)
+    for g in model["goals"]:
+        if g["id"] == ident:
+            return _whole_file_record(ident, "goal", g, grammar)
+    if ident in model["defined"]:
+        rec, it = _impl_record(ident, model, grammar)
+        if rec is not None:
+            rec["covers"] = list(it["covers"])
+        return rec
+    return None
+
+
+def _successors(rec, model):
+    """What a decision points forward to, as (id, why): the decisions that replace it, the ones that change it."""
+    t = model["tags"].get(rec["id"])
+    if not t:
+        return []
+    out = []
+    if t["word"] == "superseded by":
+        out += [(r, "supersedes %s" % rec["id"]) for r in t["refs"]]
+    out += [(r, "modifies %s" % rec["id"]) for r in t["modified_by"]]
+    return out
+
+
+def show(idents, model, grammar, follow=True):
+    """({records in the order to print}, [ids that no file defines]). A followed record has `why`, the reason it is
+    there; each id appears once (a cycle stops where it comes back). A superseded decision that was only followed to
+    keeps its first line (TC-D77 (3))."""
+    out, missing, seen = [], [], set()
+
+    def add(ident, why=None):
+        if ident in seen:
+            return
+        seen.add(ident)
+        rec = locate(ident, model, grammar)
+        if rec is None:
+            if why is None:
+                missing.append(ident)
+            return
+        rec["why"] = why
+        if why and rec["kind"] == "decision" and rec["status"] and rec["status"].startswith("superseded by"):
+            rec["lines"] = rec["lines"][:1]
+            rec["end_line"] = rec["line"]
+        out.append(rec)
+        if not follow:
+            return
+        if rec["kind"] == "item":
+            for d in rec.get("covers", ()):
+                add(d, "covered by %s" % ident)
+        elif rec["kind"] == "decision":
+            for nxt, reason in _successors(rec, model):
+                add(nxt, reason)
+
+    for ident in idents:
+        add(ident)
+    return out, missing
+
+
+def brief(rec):
+    """The lines of a brief record: the heading (or the first line of a bullet) and the first paragraph after it."""
+    lines = rec["lines"]
+    if rec["kind"] in ("decision", "question", "research item"):
+        text = " ".join(l.strip() for l in lines)
+        return [first_sentence(re.sub(r"^-\s+", "", text))]
+    out = lines[:1]
+    para = []
+    for line in lines[1:]:
+        if line.strip():
+            para.append(line)
+        elif para:
+            break
+    return out + ([""] + para if para else [])
+
+
+def header(rec):
+    """The one line above a record: id, kind, status, blockers, where it is, and why it is there when it was followed."""
+    parts = ["%s (%s%s)" % (rec["id"], rec["kind"], ", " + rec["status"] if rec["status"] else "")]
+    if rec["blocked_by"]:
+        parts.append("blocked by %s" % ", ".join(rec["blocked_by"]))
+    parts.append("%s:%d-%d" % (rec["file"], rec["line"], rec["end_line"]))
+    if rec["history"]:
+        parts.append("history, not counted")
+    if rec["why"]:
+        parts.append(rec["why"])
+    return "== " + "; ".join(parts) + " =="
+
+
+def render_text(records, brief_form=False):
+    blocks = []
+    for rec in records:
+        body = brief(rec) if brief_form else rec["lines"]
+        blocks.append("\n".join([header(rec)] + body))
+    return "\n\n".join(blocks) + ("\n" if blocks else "")
+
+
+def render_json(records, missing, brief_form=False):
+    import json
+    items = []
+    for rec in records:
+        item = {k: v for k, v in rec.items() if k not in ("lines", "covers")}
+        item["text"] = "\n".join(brief(rec) if brief_form else rec["lines"])
+        items.append(item)
+    return json.dumps({"items": items, "missing": missing}, indent=2) + "\n"

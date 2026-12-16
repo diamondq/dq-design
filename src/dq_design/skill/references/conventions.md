@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, TC-I59, TC-I60, TC-I62 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, TC-I59, TC-I60, TC-I62, TC-I63 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -276,10 +276,8 @@ Summary: <id> Status: <status> Blocked By: <blocked_items> Desc: <description>
 An entry clears when an implementation item is `done`, a question or research topic is settled or done, a decision is approved, or a bare
 subsystem gets the implementation item that provides what is needed (the entry is then replaced by that id). An entry that names an id
 that does not exist, or one already finished, is reported (`blocked-by-unknown`, `blocked-by-finished`). A wrong number
-of Summary lines, one not directly under the heading, or one naming another id is `item-summary`. Because the line is
-regular, ordinary `grep` finds the work: `grep -rnE "^Summary: .* Status: (todo|in progress) Blocked By: Desc: "`.
-Prefer the read-only `dq-design ready` command (see "Querying ready work" below), which computes readiness, blockers,
-waves, scores and waiting items directly from the parsed model.
+of Summary lines, one not directly under the heading, or one naming another id is `item-summary`. To find the work, use
+the read-only `dq-design ready` (see "Querying ready work" below).
 
 ### Querying ready work
 
@@ -287,21 +285,19 @@ waves, scores and waiting items directly from the parsed model.
 one line per item:
 
 - **Combined default view**: with no mode flag, prints a single compact overview covering ready items, blocked items,
-  waiting items, and `open` changes (one line per change: id, scope, title) with a versioned summary header across all
-  four buckets so one command answers "what's next?" even when `ready: 0`.
+  waiting items, and `open` changes (one line per change: id, scope, title) under a summary header, so one command
+  answers "what's next?".
 - **Ready (`--ready`)**: unfinished `todo` / `in progress` implementation items whose `Blocked By` entries are all
   finished, plus `todo` research topics. Ready `todo` items are split into `ready to refine` (missing `Covers:` or
   covering a `*(proposed)*` decision) and `ready to start` (design preconditions met). Unknown ids and bare subsystem
   prefixes in `Blocked By` fail closed (blocking); already-finished entries do not block readiness and are reported as
-  stale while `build --strict` remains the authority.
+  stale.
 - **Modes and guidance**: `--ready` (ready items only), `--blocked` (complement with per-blocker kind and live state),
   `--waiting` (proposed decisions to approve, open questions to answer, deferred items whose target finished, stale or
   proposed-covering `in progress` items to review, and `accepted` changes whose `Spawned:` work is all finished without
   an `Outcome:` to close), `--next` (single highest-ranked `ready to start` item), `--order` (dependency waves from
-  `Implementation Item Dependencies`), `--tracks` (grouped by subsystem), `--ai` (compact text for an agent: the header, then one `AI Guidance: <instruction>` line, then a flat list of `- ` item lines
-  with no headings, subsystems or wave; the instruction is the first that applies of asking the user to approve, answer or
-  close what waits on a person, presenting the open changes, `Finish <id>`, `Start <id>`, `Refine <id>`, resolving the
-  blocker of blocked items, or asking what to do next; `--json` carries top-level `"ai": {"state", "summary",
+  `Implementation Item Dependencies`), `--tracks` (grouped by subsystem), `--ai` (compact text for an agent: the header, one `AI Guidance: <instruction>` line, then a flat list of `- ` item lines
+  with no headings, subsystems or wave; `--json` carries top-level `"ai": {"state", "summary",
   "next_steps"}` and `counts.waiting_by_action`), `--explain` (full derivation of blockers,
   refinement, wave, score and unblocks), `--worktrees` (checkout branch/worktree and sibling worktree `in progress`
   markers without merging state), `--since <ref|date>` (readiness and status delta since a git ref or date).
@@ -313,7 +309,7 @@ one line per item:
   uncapped by default and adds `sections_meta` with `total`, `shown` and `truncated` per section).
 - **Bounded combined view**: combined text output shows at most 10 `Ready`, 10 `Open changes`, 3 `Blocked` and 3
   `Waiting` rows, with `N of M` headers, `... N more (<command>)` lines and, for `Waiting`, the breakdown by action.
-- **Subsystem state**: the combined view ends with a `Subsystems` list (at most 10 rows unless `--all` or `--limit`): for each subsystem with an open item, open question or proposed decision, its percent of items done and those three counts, the same figures as the `STATUS.md` rollups; `--json` carries them under `subsystem_state`.
+- **Subsystem state**: the combined view ends with a `Subsystems` list (at most 10 rows unless `--all` or `--limit`): each subsystem's percent done and its open counts; `--json` carries it under `subsystem_state`.
 
 ### Known gaps
 
@@ -579,6 +575,15 @@ hooks" under "Notification targets".
 
 A kind can be turned off alone (`[checks] disable_kinds`) or as a group (`[checks] approval_guard`, `manual`, `source`,
 `known_gaps`, `layout`, `changes`, `goals`, `readme`, `no_code_reason`, `modifications`). `--show-config` prints the effective settings.
+
+### Reading one id (`show`)
+
+`dq-design show <id>...` prints each id's definition (`TC-D77`), read-only, under a header
+`== ID (kind, status); file:first-last ==`: a bullet to the next one, an item with its `Coverage` rows, a change or goal
+whole. It follows forward: an item prints the decisions it `Covers`, and a decision `superseded by` or `modified by`
+another prints that one too, once each, the header saying why (`covered by`, `supersedes`, `modifies`). `--no-follow`
+stops that, `--brief` prints the heading and first paragraph, `--json` prints JSON. An unknown id is an error and exit 1,
+the others still print. `ready --ai --next` ends with a `read it with: dq-design show <id>` hint.
 
 ### The size of what an agent reads (`measure`)
 
