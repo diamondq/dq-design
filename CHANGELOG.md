@@ -13,6 +13,14 @@ covers what that release holds.
 
 ## Unreleased
 
+- **Say "implementation item" where only implementation items are meant, and rename `Depends on items`** (`P-C71`,
+  `MI-D32`, `MI-D33`, `CX-D27`, `MI-I16`, `MI-I17`, `CX-I21`). The field `Depends on items` of an implementation item
+  is now `Implementation Item Dependencies`, with the same rules; the old name is no longer read. A new kind,
+  `depends-on-items-renamed`, is always on and reports each bullet that still has the old name (file and line), telling
+  the AI to rename it, so a project that consumes this release gets the new error until it has renamed the field in its
+  `implementation.md` files. The wording of the guide, the references and `docs/` now says "implementation item" where
+  only implementation items are meant. No other finding kind or subject changes.
+
 - **The implement guide checks the calling agent's hooks** (`P-C70`, `TC-D70`, `TC-I58`). `skill --implement` (with or
   without `--worktrees`) no longer lists the hook files of Claude Code, OpenCode and Antigravity. The tool looks in the
   project for the calling agent's hooks (the launcher copy, and the settings file, plugin or `hooks.json` entry that

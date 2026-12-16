@@ -348,11 +348,11 @@ def run(model, grammar, config_path=None):
         st = im["status"].lower()
         if statuses:
             if st.startswith("done") and any(s not in ("done", "dropped") for s in statuses):
-                adv("header-status", "%s says the subsystem is done but some items are not" % f)
+                adv("header-status", "%s says the subsystem is done but some implementation items are not" % f)
             elif st.startswith("not started") and any(s in ("done", "in progress") for s in statuses):
-                adv("header-status", "%s says not started but an item is under way or done" % f)
+                adv("header-status", "%s says not started but an implementation item is under way or done" % f)
             elif st.startswith("in progress") and all(s in ("done", "dropped") for s in statuses):
-                adv("header-status", "%s says in progress but every item is done or dropped" % f)
+                adv("header-status", "%s says in progress but every implementation item is done or dropped" % f)
         for it in im["items"]:
             where = "%s:%d" % (f, it["line"])
             if it["n_summary"] != 1:
@@ -404,7 +404,7 @@ def run(model, grammar, config_path=None):
                     adv("gap-target-finished", "%s (%s): every target of this gap (%s) is already finished; close the gap or "
                         "track what is left: %s" % (it["id"], where, ", ".join(known), head))
                 if known and all(t == it["id"] for t in known):
-                    adv("gap-target-self", "%s (%s): the gap is tracked by its own item: %s" % (it["id"], where, head))
+                    adv("gap-target-self", "%s (%s): the gap is tracked by its own implementation item: %s" % (it["id"], where, head))
             # A done item's Evidence and Deliverables name files; each must exist (a bare name matches the tail of a file).
             if it["status"] == "done":
                 fields = item_fields(it["body"])
@@ -449,7 +449,7 @@ def run(model, grammar, config_path=None):
                 key = frozenset(cyc)
                 if key not in reported:
                     reported.add(key)
-                    adv("depends-cycle", "items depend on each other in a circle: " + " -> ".join(cyc))
+                    adv("depends-cycle", "implementation items depend on each other in a circle: " + " -> ".join(cyc))
             elif d not in color:
                 visit(d, stack + [d])
         color[n] = 2
@@ -504,14 +504,14 @@ def run(model, grammar, config_path=None):
             for r in rs:
                 ids = [i for i in grammar.expand(r["items"]) if grammar.mi in i]
                 if not ids and not re.search(r"\bnone\b", r["items"], re.I):
-                    adv("coverage-row", "%s:%d: the row of %s names no item and not 'none'" % (f, r["line"], d))
+                    adv("coverage-row", "%s:%d: the row of %s names no implementation item and not 'none'" % (f, r["line"], d))
                 elif not ids and not NO_CODE_RE.match(r["tests"]):
                     adv("coverage-none-reason", "%s:%d: the row of %s says 'none' without 'no code: <reason>'"
                         % (f, r["line"], d))
                 # A dropped item is out of coverage (CX-D19): a row that lists only dropped items is a row with no item.
                 dropped_ids = [i for i in ids if i in items and items[i]["status"] == "dropped"]
                 if ids and len(dropped_ids) == len(ids) and not NO_CODE_RE.match(r["tests"]):
-                    adv("coverage-none-reason", "%s:%d: the row of %s lists only dropped items (%s) without 'no code: <reason>'"
+                    adv("coverage-none-reason", "%s:%d: the row of %s lists only dropped implementation items (%s) without 'no code: <reason>'"
                         % (f, r["line"], d, ", ".join(dropped_ids)))
                 for i in ids:
                     listed.add(i)
@@ -537,6 +537,9 @@ def run(model, grammar, config_path=None):
             adv("reading-list-unsupported", "%s:%d has a Reading list section, which is no longer supported: the AI should "
                 "delete the section (an implementer starts from Seams and the decisions the next item covers)"
                 % (subs[p]["impl"], im["reading_list"]))
+        for n in im["old_depends"]:  # the field was renamed (CX-D27, MI-D32); the tool never edits the file itself
+            adv("depends-on-items-renamed", "%s:%d uses the field `Depends on items`, which was renamed `Implementation Item "
+                "Dependencies` and is no longer read: the AI should rename the field" % (subs[p]["impl"], n))
     for q, t in tags.items():
         if t["word"] != "settled by":
             continue
@@ -746,7 +749,7 @@ def run(model, grammar, config_path=None):
                 adv("line-endings", "%s has CRLF line endings (the repository uses LF)" % grammar.rel(path))
     # MI-D20 (2), MI-D27: another project's id (`healthly-PS-D21`) is not allowed where an id of this project must stand.
     if grammar.foreign_re:
-        field_re = re.compile(r"^\s*-\s+\*(Covers|Depends on items|Spawned):\*(.*)$")
+        field_re = re.compile(r"^\s*-\s+\*(Covers|Implementation Item Dependencies|Spawned):\*(.*)$")
         blocked_re = re.compile(r"^Summary:.*?Blocked By:(.*?)(?:Desc:|$)")
         settled_re = re.compile(r"\*\(settled by([^)]*)\)\*")
         paths = [p for s in subs.values() for p in (s["design"], s["impl"]) if p]

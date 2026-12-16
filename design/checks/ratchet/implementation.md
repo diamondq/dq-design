@@ -22,7 +22,7 @@ Summary: CR-I1 Status: done Blocked By: Desc: Findings already in the baseline a
   - Manual: `docs/conventions.md`
 - *Done when:*
   - healthly's baseline behaves as with healthly's own script (the golden run)
-- *Depends on items:* `MI-I1`
+- *Implementation Item Dependencies:* `MI-I1`
 - *Evidence:* extracted in Phase A; `tests/test_checks.py` passes
 
 ### CR-I2 Baseline format 2
@@ -37,7 +37,7 @@ Summary: CR-I2 Status: done Blocked By: Desc: A baseline entry is the kind plus 
   - Release note: `CHANGELOG.md`
 - *Done when:*
   - every finding of every test case names a subject, and a format-1 file is upgraded by `baseline update`
-- *Depends on items:* `CR-I1`
+- *Implementation Item Dependencies:* `CR-I1`
 - *Evidence:* `tests/test_checks.py` passes; golden run unchanged (Phase B step 2)
 
 ### CR-I3 Baseline-growth notice
@@ -51,7 +51,7 @@ Summary: CR-I3 Status: done Blocked By: Desc: check and build list the baseline 
   - Manual: `docs/conventions.md`
 - *Done when:*
   - every case of `CR-D5` (2) to (4) has a test: a grown baseline lists the added lines, an unchanged or shrunk one prints nothing, and so do a directory outside git, a repository with no `HEAD` and a baseline new in the repository; the findings, the JSON and the exit status are the same with and without the notice; `CHANGELOG.md` notes it
-- *Depends on items:* `CR-I2`
+- *Implementation Item Dependencies:* `CR-I2`
 - *Evidence:* `tests/test_checks.py` (`test_cr_d5_*`) passes
 
 ## Coverage

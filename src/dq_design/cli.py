@@ -596,7 +596,7 @@ def add_option(p, name, top):
                        help="with `baseline update`: accept findings that are not in the baseline yet")
     elif name == "target":
         p.add_argument("--target", metavar="ID", default=d(None),
-                       help="limit only the final `Next:` line to a change, item, decision or question and what it "
+                       help="limit only the final `Next:` line to a change, implementation item, decision or question and what it "
                             "depends on; the checks, the findings and the exit status still cover everything")
 
 
@@ -629,11 +629,11 @@ def add_ready_options(p, top):
     p.add_argument("--subsystem", metavar="PREFIX", default=d(None),
                    help="filter by subsystem prefix (e.g. MI, OV)")
     p.add_argument("--kind", metavar="KIND", default=d(None),
-                   help="filter by kind (item, research, decision, question, change)")
+                   help="filter by kind (item for implementation items, research, decision, question, change)")
     p.add_argument("--status", metavar="STATUS", default=d(None),
                    help="filter by status or stage (todo, in-progress, blocked, ready-to-start, ready-to-refine, ...)")
     p.add_argument("--target", metavar="ID", default=d(None),
-                   help="scope to the upstream subtree of an item, decision, or change (shows Spawned: progress)")
+                   help="scope to the upstream subtree of an implementation item, decision, or change (shows Spawned: progress)")
     p.add_argument("--ids", action="store_true", default=d(False),
                    help="print one id per line")
     p.add_argument("--json", action="store_true", dest="ready_json", default=d(False),
@@ -694,7 +694,7 @@ def build_parser():
             p.add_argument("--implement", action="store_true",
                            help="print the workflow for implementing a change or a goal")
             p.add_argument("--worktrees", action="store_true",
-                           help="with --implement: the variant that implements each item in a child git worktree")
+                           help="with --implement: the variant that implements each implementation item in a child git worktree")
             p.add_argument("--no-config", action="store_true",
                            help="omit the effective project settings header")
             p.add_argument("--target", metavar="DIR",

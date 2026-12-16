@@ -22,7 +22,7 @@ Summary: TC-I1 Status: done Blocked By: Desc: The tool runs on any repository gi
   - Manual: `none: README.md`
 - *Done when:*
   - the tests build a fixture repository and run `python -m dq_design --root <fixture>` on it
-- *Depends on items:* nothing
+- *Implementation Item Dependencies:* nothing
 - *Evidence:* Phase A step 3; `tests/test_checks.py` passes
 
 ### TC-I2 Commands
@@ -36,7 +36,7 @@ Summary: TC-I2 Status: done Blocked By: Desc: build, check, baseline update and 
   - Manual: `none: README.md`
 - *Done when:*
   - `check` writes no file, `init` never overwrites, and a run without a command behaves as before
-- *Depends on items:* `TC-I1`, `MC-I1`
+- *Implementation Item Dependencies:* `TC-I1`, `MC-I1`
 - *Evidence:* released in 0.2.0; `tests/test_checks.py` passes
 
 ### TC-I3 Example change from init
@@ -50,7 +50,7 @@ Summary: TC-I3 Status: done Blocked By: Desc: init writes an open example change
   - Manual: `none: README.md`
 - *Done when:*
   - `init` writes `design/changes/<year>/P-C1-example-change.md` with an open change, and `check --strict` on the new tree is clean
-- *Depends on items:* `TC-I2`, `MI-I3`
+- *Implementation Item Dependencies:* `TC-I2`, `MI-I3`
 - *Evidence:* `test_init_writes_a_tree_that_checks_clean_and_never_overwrites` passes
 
 ### TC-I4 CLI-served AI usage skill and discovery stub
@@ -65,7 +65,7 @@ Summary: TC-I4 Status: done Blocked By: Desc: Bundle the usage guide and docs re
   - Manual: `none: README.md`
 - *Done when:*
   - `dq-design skill`, `--references`, `--reference <name>`, `--full`, and `install-stub` work from an installed package, prepend effective `dq-design.toml` settings when in a repo, and pass unit tests
-- *Depends on items:* `TC-I2`
+- *Implementation Item Dependencies:* `TC-I2`
 - *Evidence:* `tests/test_checks.py` (`test_tc_d8_*`, 65 passed, 139 subtests passed)
 
 ### TC-I5 CLI version output
@@ -79,7 +79,7 @@ Summary: TC-I5 Status: done Blocked By: Desc: Add -V/--version to the CLI and in
   - Manual: `none: README.md`
 - *Done when:*
   - `-V` and `--version` print `dq-design <version>` and exit `0`, `--show-config` starts with `# dq-design <version>` and round-trips through TOML, and `skill` starts with the version header with or without a config file
-- *Depends on items:* `TC-I2`, `TC-I4`
+- *Implementation Item Dependencies:* `TC-I2`, `TC-I4`
 - *Evidence:* `tests/test_checks.py` (`test_tc_d9_cli_version_flag_show_config_and_skill_header` passes)
 
 ### TC-I6 Ready-work CLI command
@@ -95,7 +95,7 @@ Summary: TC-I6 Status: done Blocked By: Desc: Expose the read-only ready-work qu
   - `dq-design ready` (with all mode, filter and output flags) runs read-only against `--root`, prints the versioned
     output from `OV-I21`, updates the bundled skill guide to prefer `dq-design ready` over raw `grep`, and passes unit
     tests
-- *Depends on items:* `TC-I2`, `TC-I5`, `MI-I8`, `OV-I21`
+- *Implementation Item Dependencies:* `TC-I2`, `TC-I5`, `MI-I8`, `OV-I21`
 - *Evidence:* `src/dq_design/cli.py`, `src/dq_design/skill/guide.md`, `tests/test_checks.py` (`test_tc_d10_*`), `docs/conventions.md`, `CHANGELOG.md` (Unreleased)
 
 ### TC-I7 Bundled migration reference
@@ -112,7 +112,7 @@ Summary: TC-I7 Status: done Blocked By: Desc: Add src/dq_design/skill/references
     `dq-design skill --references`, `--reference migrate.md`, and `--full` serve it, `guide.md` and `SKILL.md`
     advertise it, and unit tests pass (with the reference-sync test scoped to references that have a `docs/` manual
     counterpart)
-- *Depends on items:* `TC-I4`
+- *Implementation Item Dependencies:* `TC-I4`
 - *Evidence:* `tests/test_checks.py` (`test_tc_d11_bundled_migration_reference` and all 7 `SkillTests` pass)
 
 ### TC-I8 Bundle companion skills and install all stubs
@@ -126,7 +126,7 @@ Summary: TC-I8 Status: done Blocked By: Desc: Bundle companion skills (starting 
   - Manual: `none: README.md`
 - *Done when:*
   - `dq-design skill install-stub --target <dir>` installs both `dq-design/SKILL.md` and `dq-design-orca/SKILL.md` without overwriting existing files unless `--force` is given, package data matches the repo copies, and unit tests pass
-- *Depends on items:* `TC-I4`
+- *Implementation Item Dependencies:* `TC-I4`
 - *Evidence:* `src/dq_design/skill/__init__.py`, `src/dq_design/cli.py`, `pyproject.toml`; the companion skill's files and its test are removed by `TC-I33`
 
 ### TC-I9 Skill stub version stamping and staleness check
@@ -140,7 +140,7 @@ Summary: TC-I9 Status: done Blocked By: Desc: Stamp installed skill stubs with a
   - Manual: `none: README.md`
 - *Done when:*
   - Installed skill stubs carry a version marker, running `dq-design` against a repo with a missing or out-of-date stub prints an update message naming `dq-design skill install-stub --force`, up-to-date or absent stubs stay silent, and unit tests pass
-- *Depends on items:* `TC-I4`, `TC-I5`, `TC-I8`
+- *Implementation Item Dependencies:* `TC-I4`, `TC-I5`, `TC-I8`
 - *Evidence:* `src/dq_design/skill/__init__.py` (`stub_version_marker`, `parse_stub_version`, `stamp_stub`, `find_stale_stubs`, `format_stale_stub_warnings`), `src/dq_design/cli.py` (`_warn_stale_stubs`), stamped stubs under `src/dq_design/skill/`, `skills/`, and `.agents/skills/`; `tests/test_checks.py` (`test_tc_d13_skill_stub_version_stamping_and_staleness_check`) passes
 
 ### TC-I10 Resilient git calls and failure diagnostics
@@ -154,7 +154,7 @@ Summary: TC-I10 Status: done Blocked By: Desc: Isolate read-only git calls from 
   - Manual: `none: internal git helper and CLI error diagnostic`
 - *Done when:*
   - read-only git helpers isolate from unreadable global/system git config, capture git `stderr` on failure, `default_root()` surfaces git `stderr` when `rev-parse` fails, and unit tests pass
-- *Depends on items:* `TC-I1`
+- *Implementation Item Dependencies:* `TC-I1`
 - *Evidence:* `src/dq_design/git.py` (`_run_git_raw`, `run_git_result`, `run_git`, `default_root`, `extract_tree`); `tests/test_checks.py` (`test_tc_d14_git_retries_isolated_on_bad_global_config_and_surfaces_stderr`) passes
 
 ### TC-I11 Config-file root discovery fallback
@@ -168,7 +168,7 @@ Summary: TC-I11 Status: done Blocked By: Desc: Resolve default --root by walking
   - Manual: `none: README.md`
 - *Done when:*
   - `default_root()` and `skill` resolve `--root` by walking up for `dq-design.toml` in the order settled by `TC-Q4`, work in a directory without git when `dq-design.toml` is present in cwd or an ancestor, and pass unit tests
-- *Depends on items:* `TC-I1`, `TC-I10`
+- *Implementation Item Dependencies:* `TC-I1`, `TC-I10`
 - *Evidence:* `src/dq_design/git.py` (`find_config_root`, `default_root`), `src/dq_design/cli.py` (`run_skill`); `tests/test_checks.py` (`test_tc_d15_default_root_and_skill_fall_back_to_config_walkup`) passes
 
 ### TC-I12 Combined default ready, --ready filter, and --ai CLI flag
@@ -182,7 +182,7 @@ Summary: TC-I12 Status: done Blocked By: Desc: Make `dq-design ready` default to
   - Manual: `docs/conventions.md`
 - *Done when:*
   - `dq-design ready` with no mode flag runs the combined view, `--ready` selects ready-only items (mutually exclusive with other mode flags), `--ai` passes through to text and JSON renderers, `guide.md` documents the updated flags, and unit tests pass
-- *Depends on items:* `TC-I6`, `OV-I22`
+- *Implementation Item Dependencies:* `TC-I6`, `OV-I22`
 - *Evidence:* `src/dq_design/cli.py`, `src/dq_design/skill/guide.md`, `tests/test_checks.py` (`test_tc_d16_ready_combined_default_explicit_ready_and_ai_flag`), `docs/conventions.md`
 
 ### TC-I13 Compact SKILL.md stub with static CLI injection and next-work triggers
@@ -196,7 +196,7 @@ Summary: TC-I13 Status: done Blocked By: Desc: Update SKILL.md with "what's next
   - Manual: `none: README.md`
 - *Done when:*
   - `SKILL.md` frontmatter includes "what's next" trigger phrases, includes a brief "Quick read-only queries" section pointing to `ready --ai`, `skill install-stub` injects the appropriate static `DQ_DESIGN` command for self-repo vs consuming repo, `.agents/skills/dq-design/SKILL.md` is refreshed, and unit tests pass
-- *Depends on items:* `TC-I4`, `TC-I12`
+- *Implementation Item Dependencies:* `TC-I4`, `TC-I12`
 - *Evidence:* `src/dq_design/skill/SKILL.md`, `src/dq_design/skill/__init__.py` (`detect_cli_command`, `render_stub`, `install_stub`), `src/dq_design/cli.py`, `skills/dq-design/SKILL.md`, `.agents/skills/dq-design/SKILL.md`; `tests/test_checks.py` (`test_tc_d17_compact_skill_stub_triggers_and_static_cli_injection`) passes
 
 ### TC-I14 Stub triggers and Taking-on-a-change guide
@@ -212,7 +212,7 @@ Summary: TC-I14 Status: done Blocked By: Desc: Widen the stub's triggers to desi
   - the stub description names change, decision, question, research and item ids and the verbs implement, accept and
     work on, its body says to run `DQ_DESIGN skill` and read all of it first, the guide has a "Taking on a change"
     section, this repository's installed stubs are regenerated with the new version stamp, and unit tests pass
-- *Depends on items:* `TC-I13`
+- *Implementation Item Dependencies:* `TC-I13`
 - *Evidence:* the widened `description` and the "run `DQ_DESIGN skill` and read all of it first" line in `src/dq_design/skill/SKILL.md`; the "Taking on a change" section in `src/dq_design/skill/guide.md`; `skills/dq-design/SKILL.md`, `.agents/skills/dq-design/SKILL.md` and `.claude/skills/dq-design/SKILL.md` regenerated with `skill install-stub --force` (the version stamp stays `0.3.3`, the package version); `tests/test_checks.py` (`test_tc_d18_stub_triggers_on_design_ids_and_guide_has_taking_on_a_change`) passes
 
 ### TC-I15 UTF-8 for all text input and output
@@ -227,7 +227,7 @@ Summary: TC-I15 Status: done Blocked By: Desc: Make `main()` write UTF-8 to stdo
 - *Done when:*
   - `main()` reconfigures stdout and stderr to UTF-8, no `open` of a text file in `src/` or `tests/` lacks an explicit
     encoding, the nine tests named in `P-C31` pass on Windows, and unit tests pass
-- *Depends on items:* `TC-I2`
+- *Implementation Item Dependencies:* `TC-I2`
 - *Evidence:* `src/dq_design/cli.py` (`_use_utf8_output`, called first in `main`); `tests/test_checks.py` (`test_tc_d19_output_is_utf8_whatever_the_console_code_page`); `pytest -n auto` passes (96 passed), including the nine tests named in `P-C31`
 
 ### TC-I16 Install stubs for the agent tools that are installed
@@ -241,7 +241,7 @@ Summary: TC-I16 Status: done Blocked By: Desc: Detect Claude Code, Antigravity a
   - Manual: `none: README.md`
 - *Done when:*
   - detection (command on `PATH` or per-user folder) picks the folders, `--claude` and `--agents` force their own folder, nothing detected installs nothing and prints a message naming both flags, `init` follows the same rules, `--target` still works, a test keeps `.claude/skills/` in sync with the bundled stub, and unit tests pass
-- *Depends on items:* `TC-I8`, `TC-I9`
+- *Implementation Item Dependencies:* `TC-I8`, `TC-I9`
 - *Evidence:* `src/dq_design/skill/__init__.py` (`tool_targets`), `src/dq_design/cli.py` (`_tool_targets`, `add_tool_flags`, `init_project`); `tests/test_checks.py` (`test_tc_d20_*`) passes (104 passed)
 
 ### TC-I17 One table of AI agents: installed agents and the calling agent
@@ -255,7 +255,7 @@ Summary: TC-I17 Status: done Blocked By: Desc: Add `src/dq_design/agents.py` wit
   - Manual: `none: README.md`
 - *Done when:*
   - each agent's command or per-user folder marks it installed (Antigravity as `agy` or `~/.gemini/antigravity-cli`, Pi as `pi` or `~/.pi`), the caller is found from the per-agent variable with exact names, then from `AI_AGENT` (raw value when unknown), and otherwise is not an agent, `ORCA_*` and `CLAUDE_CODE_PLUGIN_DIRS` never count, the environment is never printed, `install-stub` and `init` use the table, `--show-config` lists the installed agents and the caller, and unit tests pass
-- *Depends on items:* `TC-I16`
+- *Implementation Item Dependencies:* `TC-I16`
 - *Evidence:* `src/dq_design/agents.py` (`AGENTS`, `installed_agents`, `calling_agent`), `src/dq_design/skill/__init__.py` (`tool_targets`), `src/dq_design/cli.py` (`--show-config`, `_tool_targets`); `tests/test_checks.py` (`test_tc_d21_*`) passes (110 passed)
 
 ### TC-I18 Next-step line after a clean check
@@ -269,7 +269,7 @@ Summary: TC-I18 Status: done Blocked By: Desc: Print a `Next:` line after the ou
   - Manual: `none: README.md`
 - *Done when:*
   - a clean `check` and a clean `check --strict` print one `Next:` line for each of the states (item to implement, decision to settle, question to answer, change to close, nothing left, blocked on something outside), the line is also printed when only baselined findings remain, it is not printed when there are new findings or problems, no existing output line is removed, `--json` output carries a `next` key, the model is built once, and unit tests pass
-- *Depends on items:* `TC-I6`
+- *Implementation Item Dependencies:* `TC-I6`
 - *Evidence:* `src/dq_design/output/ready.py` (`next_step`), `src/dq_design/cli.py` (`main`), `src/dq_design/output/json.py` (`render_json`); `tests/test_checks.py` (`test_tc_d22_*`) passes (114 passed)
 
 ### TC-I19 Limit the Next line with check --target
@@ -283,7 +283,7 @@ Summary: TC-I19 Status: done Blocked By: Desc: Add `--target <id>` to `check` an
   - Manual: `none: README.md`
 - *Done when:*
   - `--target <id>` is accepted by `check` and the default command and scopes the query as `ready --target` does, an unknown id exits 2, the checks, findings, baseline, summary line and exit status are the same with and without it, the `Next:` line never names an item outside the target and reports a decision, question, review or closing waiting inside it, a target with nothing left says `Next: nothing left to implement in <id>.`, the JSON `next` key follows the target, the skill guide names `check --strict --target <change id>` for implementing a change, and unit tests pass
-- *Depends on items:* `TC-I18`
+- *Implementation Item Dependencies:* `TC-I18`
 - *Evidence:* `src/dq_design/cli.py` (`COMMAND_OPTIONS`, `add_option`, `main`), `src/dq_design/output/ready.py` (`next_step`), `src/dq_design/skill/guide.md`; `tests/test_checks.py` (`test_tc_d23_*`) passes (119 passed)
 
 ### TC-I20 build always writes Markdown, checks, and prints Next
@@ -297,7 +297,7 @@ Summary: TC-I20 Status: done Blocked By: Desc: Make `build` always write `STATUS
   - Manual: `none: README.md`
 - *Done when:*
   - `build` and the default command write the Markdown without `--markdown`, `--markdown` still works and prints a deprecation line on stderr, `build` prints the `Next:` line on a clean run and accepts `--target`, `check` still writes no page, the stale messages and every skill, guide, manual and the README say `build --strict`, `CHANGELOG.md` records it, and unit tests pass
-- *Depends on items:* `TC-I19`
+- *Implementation Item Dependencies:* `TC-I19`
 - *Evidence:* `src/dq_design/cli.py` (`COMMAND_OPTIONS`, `main`), `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/migrate.md`, `README.md`; `tests/test_checks.py` (`test_tc_d60_*`) passes (122 passed)
 
 ### TC-I21 Skill guide covers what projects restate
@@ -311,7 +311,7 @@ Summary: TC-I21 Status: done Blocked By: Desc: The guide and references say what
   - Manual: `docs/conventions.md`
 - *Done when:*
   - the guide has the README sentence, no pointer to `STATUS.md`, the `history/` rule, the commit-ask step, the item 2 and item 4 wording of `TC-D25`; `migrate.md` recommends the old-id map and no longer points CLAUDE.md at `STATUS.md`; no bundled text repeats the small-gap route; `CHANGELOG.md` notes it; and unit tests pass
-- *Depends on items:* `TC-I20`
+- *Implementation Item Dependencies:* `TC-I20`
 - *Evidence:* `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/migrate.md`, `src/dq_design/skill/references/conventions.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d25_*`) passes
 
 ### TC-I22 init explains the README
@@ -325,7 +325,7 @@ Summary: TC-I22 Status: done Blocked By: Desc: init writes explanatory README te
   - Manual: `docs/readme-format.md`
 - *Done when:*
   - the README `init` writes has the text of `TC-D27` and checks clean; `examples/minimal/` and `readme-format.md` carry the same text and a test fails when they differ; `CHANGELOG.md` notes it; and unit tests pass
-- *Depends on items:* `TC-I21`
+- *Implementation Item Dependencies:* `TC-I21`
 - *Evidence:* `src/dq_design/cli.py` (`README_INTRO`, `README_LAYER_TEXT`, `INIT_README`), `examples/minimal/design/README.md`, `src/dq_design/skill/references/readme-format.md`, `docs/readme-format.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d27_*`) passes
 
 ### TC-I23 Agent instruction files: one real file and links
@@ -339,7 +339,7 @@ Summary: TC-I23 Status: done Blocked By: Desc: init writes the dq-design section
   - Manual: `none: README.md`
 - *Done when:*
   - every case of `TC-D28` (2) to (6) has a test, including the simulated link failures and a git-checked-out link file; real-symlink tests skip when the platform refuses; running `init` twice changes nothing; `CHANGELOG.md` notes it; the suite passes on Windows and in WSL
-- *Depends on items:* `TC-I22`
+- *Implementation Item Dependencies:* `TC-I22`
 - *Evidence:* `src/dq_design/instructions.py`, `src/dq_design/agents.py` (`instructions` field, Gemini CLI entry), `src/dq_design/cli.py` (`init_project`), `README.md`, `CHANGELOG.md`; `tests/test_checks.py` (`InstructionFileTests`, `test_tc_d28_*`) passes on Windows (137 passed) and in WSL (137 passed)
 
 ### TC-I24 init --hooks writes a git pre-commit hook
@@ -353,7 +353,7 @@ Summary: TC-I24 Status: done Blocked By: Desc: init --hooks writes .githooks/pre
   - Manual: `docs/conventions.md`, `README.md`
 - *Done when:*
   - every case of `TC-D29` (1) to (8) has a test, including the script run in a throwaway git repository under `sh`; the generated file has LF endings; running `init --hooks` twice changes nothing; the skill guide and `migrate.md` mention `init --hooks`; `CHANGELOG.md` notes it; the suite passes on Windows (Git Bash) and in WSL
-- *Depends on items:* `TC-I23`, `CR-I3`
+- *Implementation Item Dependencies:* `TC-I23`, `CR-I3`
 - *Evidence:* `src/dq_design/hooks.py`, `src/dq_design/cli.py` (`--hooks`), `README.md`, `CHANGELOG.md`; `tests/test_checks.py` (`HookTests`, `test_tc_d29_*`) passes
 
 ### TC-I25 init asks questions until every answer is given
@@ -367,7 +367,7 @@ Summary: TC-I25 Status: done Blocked By: Desc: init reads its answers from the c
   - Manual: `README.md`, `docs/conventions.md`
 - *Done when:*
   - every case of `TC-D32` (1) to (7) has a test, including a dependent question, a wrong value asked again, an existing `dq-design.toml` asking nothing, and a repeat run changing nothing; a test fails when the question table, `init --help` and the skill guide differ; the skill guide and `migrate.md` describe the loop; `CHANGELOG.md` notes it; and the suite passes on Windows and in WSL
-- *Depends on items:* `TC-I24`
+- *Implementation Item Dependencies:* `TC-I24`
 - *Evidence:* `src/dq_design/initq.py` (`QUESTIONS`, `read_turn`), `src/dq_design/cli.py` (`add_init_options`, `run_init`, `init_project`), `src/dq_design/instructions.py` (`create_as`), `README.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`InitQuestionTests`, `test_tc_d32_*`) passes on Windows (161 passed) and in WSL (161 passed)
 
 ### TC-I26 init writes only when an AI agent runs it
@@ -381,7 +381,7 @@ Summary: TC-I26 Status: done Blocked By: Desc: init refuses to write unless the 
   - Manual: `docs/conventions.md`
 - *Done when:*
   - every case of `TC-D31` (1) to (4) has a test, with the detection of `TC-D21` replaced; the existing tests and the examples call `init` with `--yes --force-human`; the skill guide and `migrate.md` mention `--force-human`; `CHANGELOG.md` notes the change for `healthly` and other callers; and the suite passes on Windows and in WSL
-- *Depends on items:* `TC-I25`, `TC-I17`
+- *Implementation Item Dependencies:* `TC-I25`, `TC-I17`
 - *Evidence:* `src/dq_design/cli.py` (`run_init`, `--force-human`), `src/dq_design/initq.py` (`render_command`, `NOT_AN_AGENT`), `README.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`InitQuestionTests`, `test_tc_d31_*`) passes on Windows and in WSL
 
 ### TC-I27 init remembers its answers and asks only what is new
@@ -395,7 +395,7 @@ Summary: TC-I27 Status: done Blocked By: Desc: init stores every answer in an [i
   - Manual: `docs/conventions.md`, `README.md`
 - *Done when:*
   - every case of `TC-D32` (1) to (11) has a test, including a new question asked in an initialised project with every earlier answer kept, a stored answer overruled by the README, a changed command-line answer stored with one line saying so, an older project with no `[init]` section, `--yes` filling in only the new questions, and a repeat run changing nothing; the existing `tc_d30_*` tests are renamed or moved; the skill guide, `migrate.md` and `--show-config` describe the section; `CHANGELOG.md` notes it for `healthly` (`TR-D5`); and the suite passes on Windows and in WSL
-- *Depends on items:* `TC-I25`, `TC-I26`
+- *Implementation Item Dependencies:* `TC-I25`, `TC-I26`
 - *Evidence:* `src/dq_design/initq.py` (`found_answers`, `known_answers`, `read_turn`), `src/dq_design/cli.py` (`store_answers`, `init_project`, `run_init`), `src/dq_design/config.py` (`[init]`, `with_init_answers`), `README.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`InitQuestionTests`, `test_tc_d32_*`) passes on Windows (176 passed) and in WSL (176 passed)
 
 ### TC-I28 init leaves out the examples and the section a project already has
@@ -409,7 +409,7 @@ Summary: TC-I28 Status: done Blocked By: Desc: init writes the example change, t
   - Manual: `docs/conventions.md`
 - *Done when:*
   - every case of `TC-D33` (1) to (6) has a test, including a project with changes, one with only a README row, one with only an `implementation.md`, one with none of them, a hand-written instruction file that names the skill, and a second run changing nothing; the skill guide and `migrate.md` say what `init` leaves out; `CHANGELOG.md` notes the change of a finding or output for `healthly` (`TR-D5`); and the suite passes on Windows and in WSL
-- *Depends on items:* `TC-I25`
+- *Implementation Item Dependencies:* `TC-I25`
 - *Evidence:* `src/dq_design/cli.py` (`init_project`, `INIT_README_BARE`), `src/dq_design/initq.py` (`existing_content`), `src/dq_design/instructions.py` (`NAMES_SKILL`, `sync`), `README.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`InitQuestionTests`, `test_tc_d33_*`) passes on Windows (184 passed) and in WSL (184 passed)
 
 ### TC-I29 init ignores the local settings file
@@ -424,7 +424,7 @@ Summary: TC-I29 Status: done Blocked By: Desc: init adds dq-design.local.toml to
 - *Done when:*
   - `init` in a project with no `.gitignore`, one without the line, and one that already ignores the file (by pattern too) gives a line, one added line, and no change, and a second run changes nothing
   - the skill guide and `CHANGELOG.md` mention it, and this repository checks clean
-- *Depends on items:* `MC-I3`, `TC-I28`
+- *Implementation Item Dependencies:* `MC-I3`, `TC-I28`
 - *Evidence:* `src/dq_design/cli.py` (`ignore_local_settings`), `src/dq_design/skill/guide.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d34_*`) passes
 
 ### TC-I30 One record for a design gap
@@ -438,7 +438,7 @@ Summary: TC-I30 Status: done Blocked By: Desc: The bundled guides tell an implem
   - Manual: `docs/conventions.md`
 - *Done when:*
   - the three texts say which record to make and that it is never both; `CHANGELOG.md` notes it; and unit tests pass
-- *Depends on items:* `TC-I21`
+- *Implementation Item Dependencies:* `TC-I21`
 - *Evidence:* `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/conventions.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d35_*`)
 
 ### TC-I31 Serve the implement workflow from the skill command
@@ -452,7 +452,7 @@ Summary: TC-I31 Status: done Blocked By: Desc: `dq-design skill --implement` ser
   - Manual: `none: served via dq-design skill --implement`
 - *Done when:*
   - `dq-design skill --implement` prints the workflow from an installed package, with every step and rule of `TC-D37` and `TC-D38`; `skill --full` and `skill --references` do not include it; the guide's rule for implementing a change points to it and no longer describes its own steps; the stub says when to run it; `dq-design-orca` is unchanged; `CHANGELOG.md` notes it; and unit tests pass
-- *Depends on items:* `TC-I4`, `TC-I13`, `TC-I19`, `TC-I30`
+- *Implementation Item Dependencies:* `TC-I4`, `TC-I13`, `TC-I19`, `TC-I30`
 - *Evidence:* `src/dq_design/skill/implement.md`, `src/dq_design/skill/__init__.py` (`render_implement`), `src/dq_design/cli.py` (`--implement`), `src/dq_design/skill/guide.md`, `src/dq_design/skill/SKILL.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d36_skill_implement_serves_the_workflow`) passes (236 passed)
 
 ### TC-I32 Serve the worktree variant of the implement workflow
@@ -468,7 +468,7 @@ Summary: TC-I32 Status: done Blocked By: Desc: `dq-design skill --implement --wo
   - `skill --implement --worktrees` prints the run with every step of `dq-design-orca` that `TC-D39` keeps and no rule
     that contradicts `TC-D37` or `TC-D38`, with the Orca instructions only under Orca, the tests do not depend on where
     they run, `CHANGELOG.md` notes it, and unit tests pass
-- *Depends on items:* `TC-I31`
+- *Implementation Item Dependencies:* `TC-I31`
 - *Evidence:* `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/skill/worktrees-orca.md`, `src/dq_design/skill/worktrees-git.md`, `src/dq_design/skill/__init__.py` (`load_implement_worktrees`, `under_orca`), `src/dq_design/cli.py` (`--worktrees`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d39_*`, `test_tc_d43_*`, `test_tc_d44_*`, `test_tc_d45_*`, `test_tc_d46_*`)
 
 ### TC-I33 Remove the dq-design-orca skill
@@ -485,7 +485,7 @@ Summary: TC-I33 Status: done Blocked By: Desc: The companion skill and the compa
     `install-stub` installs only `dq-design`, `CHANGELOG.md` notes the removal and that an installed copy has to be
     deleted, and unit tests pass
   - `TC-D12` is tagged `superseded by TC-D40`, and what cites it is updated
-- *Depends on items:* `TC-I32`
+- *Implementation Item Dependencies:* `TC-I32`
 - *Evidence:* `src/dq_design/skill/__init__.py` (`SKILL_NAME`, `install_stub`), `src/dq_design/cli.py`, `pyproject.toml`, `README.md`, `RELEASE-INSTRUCTIONS.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d40_*`)
 
 ### TC-I34 Point the stub at the worktree variant
@@ -500,7 +500,7 @@ Summary: TC-I34 Status: done Blocked By: Desc: The `dq-design` stub always leads
 - *Done when:*
   - an installed stub names the variant in its description and body, is the same under Orca and outside it,
     `CHANGELOG.md` notes it, and unit tests pass
-- *Depends on items:* `TC-I32`
+- *Implementation Item Dependencies:* `TC-I32`
 - *Evidence:* `src/dq_design/skill/SKILL.md`, `skills/dq-design/SKILL.md`, `.agents/skills/dq-design/SKILL.md`, `.claude/skills/dq-design/SKILL.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d41_*`) passes (245 passed)
 
 ### TC-I35 Report a leftover dq-design-orca skill
@@ -515,7 +515,7 @@ Summary: TC-I35 Status: done Blocked By: Desc: Each leftover copy of the removed
 - *Done when:*
   - every case of `TC-D42` has a test, including a same-named skill without the version marker, which is not reported,
     `CHANGELOG.md` notes the report, and unit tests pass
-- *Depends on items:* `TC-I33`
+- *Implementation Item Dependencies:* `TC-I33`
 - *Evidence:* `src/dq_design/skill/__init__.py` (`find_leftover_skills`, `format_leftover_skill_warnings`), `src/dq_design/cli.py` (`_warn_leftover_skills`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d42_*`) passes (249 passed)
 
 ### TC-I36 The working rules say the same about a design gap
@@ -529,7 +529,7 @@ Summary: TC-I36 Status: done Blocked By: Desc: The working rules in the conventi
   - Manual: `docs/conventions.md`
 - *Done when:*
   - rule 5 of the working rules in both copies of the manual agrees with `TC-D35`; `CHANGELOG.md` notes it; and unit tests pass
-- *Depends on items:* `TC-I30`
+- *Implementation Item Dependencies:* `TC-I30`
 - *Evidence:* `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d35_*`)
 
 ### TC-I37 The working rules name build --strict
@@ -543,7 +543,7 @@ Summary: TC-I37 Status: done Blocked By: Desc: The working rules in the conventi
   - Manual: `docs/conventions.md`
 - *Done when:*
   - rule 4 of the working rules in both copies of the manual names `build --strict`; `CHANGELOG.md` notes it; and unit tests pass
-- *Depends on items:* `TC-I20`, `TC-I36`
+- *Implementation Item Dependencies:* `TC-I20`, `TC-I36`
 - *Evidence:* `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d60_*`)
 
 ### TC-I38 State the steps and the commit rule once
@@ -557,7 +557,7 @@ Summary: TC-I38 Status: done Blocked By: Desc: The guide and the implement workf
   - Manual: `docs/conventions.md`
 - *Done when:*
   - step 4 of the guide applies only to accepting without implementing; section 1 of the workflow points to steps 1 to 3 of the guide; both variants say that a prompt that says to commit is a yes; `CHANGELOG.md` notes it; and unit tests pass
-- *Depends on items:* `TC-I31`, `TC-I32`
+- *Implementation Item Dependencies:* `TC-I31`, `TC-I32`
 - *Evidence:* `src/dq_design/skill/guide.md`, `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d47_*`)
 
 ### TC-I39 Renumber clashing records after a merge
@@ -571,7 +571,7 @@ Summary: TC-I39 Status: done Blocked By: Desc: The worktree workflow has the par
   - Manual: `docs/conventions.md`
 - *Done when:*
   - the worktree variant, with and without Orca, says which record keeps its id, what is changed with the other and that the pairs are listed at the end, and no longer treats a clash as a design conflict; `CHANGELOG.md` notes it; and unit tests pass
-- *Depends on items:* `TC-I32`
+- *Implementation Item Dependencies:* `TC-I32`
 - *Evidence:* `src/dq_design/skill/implement-worktrees.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d48_*`)
 
 ### TC-I40 Tell the AI to review what cites a superseded decision
@@ -585,7 +585,7 @@ Summary: TC-I40 Status: done Blocked By: Desc: The guide says what to review whe
   - Manual: `docs/conventions.md`
 - *Done when:*
   - the guide says to review the citing and depending decisions, when one is superseded rather than revised, and that the user approves a revision and what it cites; `CHANGELOG.md` notes it; and unit tests pass
-- *Depends on items:* `CX-I17`
+- *Implementation Item Dependencies:* `CX-I17`
 - *Evidence:* `src/dq_design/skill/guide.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d49_*`)
 
 ### TC-I41 Copy ignored files into a new worktree
@@ -599,7 +599,7 @@ Summary: TC-I41 Status: done Blocked By: Desc: worktree-setup copies the local s
   - Manual: `docs/conventions.md`
 - *Done when:*
   - in a new worktree the command copies the local file and the listed ignored files, keeps existing ones, reports skipped and unmatched entries and a broken relative project path; the worktree variant tells a child to run it first; `CHANGELOG.md` notes it; and unit tests pass
-- *Depends on items:* `MC-I3`, `TC-I32`
+- *Implementation Item Dependencies:* `MC-I3`, `TC-I32`
 - *Evidence:* `src/dq_design/worktree.py`, `src/dq_design/cli.py`, `src/dq_design/config.py`, `src/dq_design/skill/implement-worktrees.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`WorktreeSetupTests`, `test_tc_d51_*`)
 
 ### TC-I42 The notify command
@@ -614,7 +614,7 @@ Summary: TC-I42 Status: done Blocked By: Desc: dq-design notify sends a message 
 - *Done when:*
   - `notify` behaves as `TC-D52` and `TC-D53` say, with Apprise imported only when sending, and the extra `notify` is in `pyproject.toml`
   - `README.md` or the manual says how to install the extra, `CHANGELOG.md` notes it, and unit tests pass without Apprise installed
-- *Depends on items:* `MC-I4`
+- *Implementation Item Dependencies:* `MC-I4`
 - *Evidence:* `src/dq_design/notify.py`, `src/dq_design/cli.py`, `src/dq_design/config.py`, `pyproject.toml`, `README.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`NotifyTests`)
 
 ### TC-I43 Agent hooks written by init
@@ -630,7 +630,7 @@ Summary: TC-I43 Status: done Blocked By: Desc: init asks whether to write notifi
   - `init --agent-hooks` writes the files for the agents of `--install-for`, keeps what they hold, and a second run changes nothing
   - each hook event of `TC-D54` starts or cancels the delayed send, tested with the agent's own input
   - `CHANGELOG.md` notes it and unit tests pass
-- *Depends on items:* `TC-I42`
+- *Implementation Item Dependencies:* `TC-I42`
 - *Evidence:* `src/dq_design/agent_hooks.py`, `src/dq_design/agent_files/dq_design_hook.py`, `src/dq_design/agent_files/dq-design-notify.js`, `src/dq_design/initq.py`, `src/dq_design/cli.py`, `src/dq_design/notify.py`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`AgentHookInitTests`, `AgentHookTests`)
 
 ### TC-I44 The workflow notifies the user
@@ -644,7 +644,7 @@ Summary: TC-I44 Status: done Blocked By: Desc: The implement workflow names ids 
   - Manual: `docs/conventions.md`
 - *Done when:*
   - both variants of the served workflow say what `TC-D56` says; `CHANGELOG.md` notes it; and unit tests pass
-- *Depends on items:* `TC-I42`
+- *Implementation Item Dependencies:* `TC-I42`
 - *Evidence:* `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d56_*`)
 
 ### TC-I45 Confirm the agent hooks in the running agents
@@ -663,7 +663,7 @@ Summary: TC-I45 Status: done Blocked By: Desc: Each written hook is run by its a
   - Antigravity is seen to run the command in the folder of `hooks.json` on Windows, and `allow` to change nothing that is permitted
   - what each agent does on a refused permission and on an interrupt is recorded
   - what differed is corrected, `CHANGELOG.md` notes it, and unit tests pass
-- *Depends on items:* `TC-I43`
+- *Implementation Item Dependencies:* `TC-I43`
 - *Evidence:* `design/tool/cli/research/TC-R2-agent-waiting-hooks.md`, `src/dq_design/agent_hooks.py`, `src/dq_design/notify.py`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d57_*`, `test_tc_d54_claude_an_approved_tool_that_fails_cancels`)
 
 ### TC-I46 worktree-setup with a settings file on another drive
@@ -678,7 +678,7 @@ Summary: TC-I46 Status: done Blocked By: Desc: worktree-setup runs when --config
 - *Done when:*
   - `worktree-setup` with `--config` naming a file on another drive than the project finishes without an error and copies the listed ignored files
   - `CHANGELOG.md` notes it and unit tests pass
-- *Depends on items:* `TC-I41`
+- *Implementation Item Dependencies:* `TC-I41`
 - *Evidence:* `src/dq_design/worktree.py`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d50_mc_d8_a_config_file_on_another_drive_is_read_where_it_is`) passes, and `worktree-setup` ran with `--config` on a mapped drive `Q:`
 
 ### TC-I47 Suppress end-of-turn hooks while waiting for other agents
@@ -695,7 +695,7 @@ Summary: TC-I47 Status: done Blocked By: Desc: Add `notify --skip-end`, `worktre
   - `dq-design worktree-setup --child` mutes end-of-turn hooks in that worktree for its lifetime while leaving question and permission hooks active
   - the worktree implement workflow names `worktree-setup --child` and (under Orca) `notify --skip-end`
   - `docs/conventions.md` and `CHANGELOG.md` document the change and unit tests pass
-- *Depends on items:* `TC-I41`, `TC-I42`, `TC-I43`, `TC-I44`
+- *Implementation Item Dependencies:* `TC-I41`, `TC-I42`, `TC-I43`, `TC-I44`
 - *Evidence:* `src/dq_design/notify.py`, `src/dq_design/agent_hooks.py`, `src/dq_design/worktree.py`, `src/dq_design/cli.py`, `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/skill/worktrees-orca.md`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d58_*`)
 
 ### TC-I48 Default command is `ready`
@@ -714,7 +714,7 @@ Summary: TC-I48 Status: done Blocked By: Desc: Default omitting the subcommand t
   - `build`-only options (`--strict`, `-o`/`--output`, `--markdown`, `--baseline`, `--update-baseline`, `--allow-new`, `--name`) are no longer accepted at top level; `build`, `check` and `baseline update` keep their own options
   - callers, docs, release instructions, tests and `CHANGELOG.md` are updated and unit tests pass
   - `TC-D1` is tagged `superseded by TC-D59`, `TC-D24` is tagged `superseded by TC-D60`, and what cites them is updated
-- *Depends on items:* `TC-I2`, `TC-I6`, `TC-I20`
+- *Implementation Item Dependencies:* `TC-I2`, `TC-I6`, `TC-I20`
 - *Evidence:* `src/dq_design/cli.py`, `.githooks/pre-commit`, `README.md`, `CLAUDE.md`, `RELEASE-INSTRUCTIONS.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d59_*`, `test_tc_d60_*`)
 
 ### TC-I49 Antigravity sandbox note for `notify` in `skill --implement`
@@ -730,7 +730,7 @@ Summary: TC-I49 Status: done Blocked By: Desc: Dynamically include the Antigravi
   - `dq-design skill --implement` and `dq-design skill --implement --worktrees` emit the Antigravity sandbox note in `## Reaching the user` when `calling_agent(environ) == "antigravity"`
   - non-Antigravity callers (and non-agent callers) receive the unchanged wording
   - `CHANGELOG.md` notes the change and unit tests pass
-- *Depends on items:* `TC-I17`, `TC-I31`, `TC-I32`, `TC-I44`
+- *Implementation Item Dependencies:* `TC-I17`, `TC-I31`, `TC-I32`, `TC-I44`
 - *Evidence:* `src/dq_design/skill/__init__.py`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d61_antigravity_implement_notes_notify_sandbox`)
 
 ### TC-I50 Help shows the command first
@@ -749,7 +749,7 @@ Summary: TC-I50 Status: done Blocked By: Desc: Show the command first in `--help
   - `dq-design --json --ready` and `dq-design --stale-days 3` still work
   - `dq-design ready --help`, `build --help`, `check --help` and `baseline --help` show `--stale-days`, and `ready --help` shows the `ready` options
   - `CHANGELOG.md` notes the change and unit tests pass
-- *Depends on items:* `TC-I48`
+- *Implementation Item Dependencies:* `TC-I48`
 - *Evidence:* `src/dq_design/cli.py`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d62_top_level_help_shows_command_first_and_only_shared_options`)
 
 ### TC-I51 Implement guide: do not defer to changes
@@ -767,7 +767,7 @@ Summary: TC-I51 Status: done Blocked By: Desc: Reword the implement guides so ga
   - a `Known gaps` bullet tracked by an existing change id raises no `gap-target-unknown`, and one tracked by a finished change raises `gap-target-finished`
   - `conventions.md` says a change id is a valid `[tracked:]` target
   - `CHANGELOG.md` notes the change (and that `gap-target-unknown` and `gap-target-finished` now cover changes) and unit tests pass
-- *Depends on items:* `TC-I49`
+- *Implementation Item Dependencies:* `TC-I49`
 - *Evidence:* `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/checks/cross.py`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d63_a_known_gap_can_be_tracked_by_a_change`, `test_tc_d63_implement_guides_say_how_to_record_changes`)
 
 ### TC-I52 Session identifiers and the layer store
@@ -786,7 +786,7 @@ Summary: TC-I52 Status: done Blocked By: Desc: Add the session identifier to the
   - files are written under `<docs>/state/` with a `.gitignore` holding `*`, named from the safe characters of the agent and session id
   - every `dq-design` call removes state files last written more than 7 days ago and a removal failure does not fail the call
   - `CHANGELOG.md` notes the change and unit tests pass
-- *Depends on items:* `TC-I17`
+- *Implementation Item Dependencies:* `TC-I17`
 - *Evidence:* `src/dq_design/agents.py`, `src/dq_design/state.py`, `src/dq_design/cli.py` (`_prune_state`), `CHANGELOG.md`; `tests/test_checks.py` (`StateStoreTests`: `test_tc_d65_*`, `test_tc_d66_*`)
 
 ### TC-I53 The `state` command
@@ -805,7 +805,7 @@ Summary: TC-I53 Status: done Blocked By: Desc: Add `dq-design state <key> [<valu
   - `--scope`, `DQ_DESIGN_SCOPE` and `--parent-session` select layers as `TC-D66` (2) says, and a subagent's set and delete do not change what its parent reads
   - `state` is listed in the top-level help with one line (`TC-D62`)
   - `CHANGELOG.md` notes the change and unit tests pass
-- *Depends on items:* `TC-I52`
+- *Implementation Item Dependencies:* `TC-I52`
 - *Evidence:* `src/dq_design/cli.py` (`run_state`, `add_state_options`), `README.md`, `src/dq_design/skill/references/conventions.md` ("Session state"), `CHANGELOG.md`; `tests/test_checks.py` (`StateCommandTests`: `test_tc_d64_*`, `test_tc_d66_*`)
 
 ### TC-I54 Implement guide sets state and names the subagent instruction
@@ -823,7 +823,7 @@ Summary: TC-I54 Status: done Blocked By: Desc: Make `skill --implement` set `imp
   - the Claude Code output carries the `--scope` sentence of `TC-D66` (3), the OpenCode output carries it with `--parent-session`, and the Antigravity, unknown-agent and non-agent output carries neither
   - the guide text does not mention `DQ_DESIGN_SCOPE`, and the output of the other agents is not longer than before
   - `CHANGELOG.md` notes the change and unit tests pass
-- *Depends on items:* `TC-I53`, `TC-I51`
+- *Implementation Item Dependencies:* `TC-I53`, `TC-I51`
 - *Evidence:* `src/dq_design/skill/__init__.py` (`subagent_state_instruction`, `render_implement`), `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/cli.py` (`_remember_implement_loaded`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`StateCommandTests`: `test_tc_d64_skill_implement_sets_implement_loaded_in_the_calling_session`, `test_tc_d66_implement_guide_names_the_subagent_instruction_for_the_calling_agent_only`)
 
 ### TC-I55 Implement guide runs the suite once per item
@@ -840,7 +840,7 @@ Summary: TC-I55 Status: done Blocked By: Desc: Reword `skill --implement` so the
   - the "Check" step and "What to tell the subagent" say what `TC-D67` (1) to (3) say
   - `implement-worktrees.md` is unchanged
   - `CHANGELOG.md` notes the change and unit tests pass
-- *Depends on items:* `TC-I54`
+- *Implementation Item Dependencies:* `TC-I54`
 - *Evidence:* `src/dq_design/skill/implement.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d67_implement_guide_runs_the_suite_once_per_item`)
 
 ### TC-I56 Implement guide records what the AI works on
@@ -858,7 +858,7 @@ Summary: TC-I56 Status: done Blocked By: Desc: Add the shared section "Recording
   - `skill --implement` tells the parent to set the keys before handing an item over, and Claude Code and OpenCode get the sentence that the subagent sets none, while Antigravity, an unknown agent and a non-agent caller do not
   - `skill --implement --worktrees` tells the child to set and delete `implementing` itself, and its `--scope` sentence is unchanged
   - `CHANGELOG.md` notes the change and unit tests pass
-- *Depends on items:* `TC-I55`
+- *Implementation Item Dependencies:* `TC-I55`
 - *Evidence:* `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/skill/__init__.py` (`subagent_no_state_instruction`, `render_implement`), `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d68_implement_guides_record_what_the_ai_works_on`)
 
 ### TC-I57 ready tells a subagent from its parent, and the session records the worktree guide
@@ -876,7 +876,7 @@ Summary: TC-I57 Status: done Blocked By: Desc: ready takes --scope and --parent-
   - `skill --implement --worktrees` sets `implement-worktrees=loaded` and a plain `skill --implement` deletes it, without ever failing the guide
   - the sentence telling the parent how a subagent names its layer says `dq-design state` and `dq-design ready` calls
   - `CHANGELOG.md` notes the change and unit tests pass
-- *Depends on items:* `TC-I56`
+- *Implementation Item Dependencies:* `TC-I56`
 - *Evidence:* `src/dq_design/cli.py` (`_remember_implement_loaded`, the `--scope` and `--parent-session` options of
   `ready`), `src/dq_design/state.py` (`in_subagent`), `src/dq_design/skill/__init__.py`; `tests/test_checks.py`
   (`test_tc_d69_*`) passes
@@ -896,7 +896,7 @@ Summary: TC-I58 Status: done Blocked By: Desc: `agent_hooks.present(agent, root)
   - the plain and worktree guides print one hook line and no "With no hook" bullet when the caller's hooks are present, and the bullet and no hook line otherwise, including for Pi, Gemini, an unknown agent and a non-agent caller
   - tests cover each case, including a settings file that does not name the launcher, a missing launcher copy, an `.agents/hooks.json` without the entry, and an unreadable file
   - `CHANGELOG.md` notes the change and unit tests pass
-- *Depends on items:* `TC-I57`
+- *Implementation Item Dependencies:* `TC-I57`
 - *Evidence:* `src/dq_design/agent_hooks.py` (`present`, `_names_launcher`, `_has_antigravity`), `src/dq_design/skill/implement.md`, `src/dq_design/skill/__init__.py` (`apply_hooks`, `render_implement`), `CHANGELOG.md`; `tests/test_checks.py` (`AgentHookPresentTests`: `test_tc_d70_*`)
 
 ## Coverage

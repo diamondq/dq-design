@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14 -->
+<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17 -->
 # The files the model is read from
 
 dq-design reads a tree of Markdown files into one in-memory model and checks that model. This page is the file-by-file
@@ -150,7 +150,7 @@ A worked file is in `conventions.md`, "The implementation file", and in
 |---|---|---|
 | the text before the first `## ` heading | no | the header, for `*Status:*` |
 | `## Seams` | no | nothing: free text for the reader |
-| `## Items` | no | nothing: items are found by their heading anywhere in the file |
+| `## Items` | no | nothing: implementation items are found by their heading anywhere in the file |
 | `## Coverage` | when the subsystem has a live decision | table rows |
 
 Section names are matched exactly, with two hashes and a space. Any other `## ` section is ignored, except `## Reading
@@ -159,11 +159,11 @@ list`, which is no longer supported and is reported (`reading-list-unsupported`)
 ### The header *Status:*
 
 `*Status:* not started`, `in progress` or `done`, optionally with `(as of <date>)` after it. The checks compare the
-first words only (`done (as of 2026-12-06)` is `done`), and only to report a disagreement with the items
-(`header-status`): `done` with an item not done, `not started` with an item under way or done, `in progress` with every
-item done or dropped. A missing header is not reported.
+first words only (`done (as of 2026-12-06)` is `done`), and only to report a disagreement with the implementation items
+(`header-status`): `done` with an implementation item not done, `not started` with one under way or done, `in progress` with every
+implementation item done or dropped. A missing header is not reported.
 
-### The items
+### The implementation items
 
 ```markdown
 ### example-PC-I1 Command model
@@ -171,9 +171,9 @@ item done or dropped. A missing header is not reported.
 Summary: example-PC-I1 Status: todo Blocked By: Desc: One command model serves the console and chat.
 ```
 
-- `### <id> <title>`: three hashes, the item id at the start, then anything. The title is optional.
+- `### <id> <title>`: three hashes, the implementation item id at the start, then anything. The title is optional.
 - The body runs to the next `## ` heading or the next `### <id>` heading. Another `### ` heading does not end it.
-- Items are read wherever they are in the file, not only under `## Items`.
+- Implementation items are read wherever they are in the file, not only under `## Items`.
 
 ### The Summary line
 
@@ -183,19 +183,19 @@ Exactly one, on its own line directly under the heading (the first non-blank lin
 Summary: <id> Status: <status> Blocked By: <blocked> Desc: <description>
 ```
 
-- `<id>` is the item's own id; naming another id is `item-summary`.
+- `<id>` is the implementation item's own id; naming another id is `item-summary`.
 - `<status>` is one of `todo`, `blocked`, `in progress`, `done`, `dropped` (`[status.implementation]` renames them).
-- `<blocked>` is a comma-and-space list of ids, or of bare subsystem prefixes when no item of that subsystem exists
-  yet. It is empty unless the status is `blocked`, and a `blocked` item must name something: the parser reports both a
+- `<blocked>` is a comma-and-space list of ids, or of bare subsystem prefixes when no implementation item of that subsystem exists
+  yet. It is empty unless the status is `blocked`, and a `blocked` implementation item must name something: the parser reports both a
   `blocked` item with an empty list and a non-empty list on any other status.
 - `<description>` is a one-sentence outcome and must not contain `Status:` or `Blocked By:`.
-- The parser reads every line that starts with `Summary:`, whether or not it is under an item heading, so a Summary
-  copied into prose can define an item twice. A line that does not parse is a problem.
+- The parser reads every line that starts with `Summary:`, whether or not it is under an implementation item heading, so a Summary
+  copied into prose can define an implementation item twice. A line that does not parse is a problem.
 
 | Status | `Blocked By` | Means |
 |---|---|---|
 | `todo` | empty | ready to implement |
-| `blocked` | not empty | waits on a person or another item |
+| `blocked` | not empty | waits on a person or an unfinished id |
 | `in progress` | empty (work that found a dependency becomes `blocked`, which is the only status that may list one) | under way |
 | `done` | empty | code, tests and docs exist (see Evidence) |
 | `dropped` | empty | will not be built; the reason goes in Evidence |
@@ -203,24 +203,24 @@ Summary: <id> Status: <status> Blocked By: <blocked> Desc: <description>
 An entry clears when the thing it names finishes. An entry that names nothing, or something already finished, is
 `blocked-by-unknown` or `blocked-by-finished`.
 
-### The item fields
+### The implementation item fields
 
 A field is a bullet at the left margin: `- *<Name>:*` followed by its text, which continues until the next blank line
-or the next field. The name is letters and spaces only (`Depends on items`, not `Depends-on-items`). Nested bullets do
+or the next field. The name is letters and spaces only (`Implementation Item Dependencies`, not `Implementation-Item-Dependencies`). Nested bullets do
 not start a field: a `  - Code: ...` line under `Deliverables` is appended to the field above it.
 
 | Field | Form | Required | What is read |
 |---|---|---|---|
-| `Covers` | `- *Covers:* \`example-PC-D2\`, \`example-PC-D3\`` | no (a Coverage row naming the item makes it required) | only decision ids are kept; they must exist and not be superseded, and a `done` item may not cover a proposed decision |
-| `Deliverables` | `- *Deliverables:*` with nested bullets | no | its text, for the paths of a `done` item (each backticked path with a known extension must exist); the labels (`Code:`, `Unit tests:`, ...) are free |
+| `Covers` | `- *Covers:* \`example-PC-D2\`, \`example-PC-D3\`` | no (a Coverage row naming the implementation item makes it required) | only decision ids are kept; they must exist and not be superseded, and a `done` implementation item may not cover a proposed decision |
+| `Deliverables` | `- *Deliverables:*` with nested bullets | no | its text, for the paths of a `done` implementation item (each backticked path with a known extension must exist); the labels (`Code:`, `Unit tests:`, ...) are free |
 | `Done when` | `- *Done when:*` with bullets | no | nothing |
-| `Depends on items` | `- *Depends on items:* \`example-PC-I0\`` | no | only item ids are kept; they must exist, may not form a circle, and an unfinished one must also be in `Blocked By` |
+| `Implementation Item Dependencies` | `- *Implementation Item Dependencies:* \`example-PC-I0\`` | no | only implementation item ids are kept; they must exist, may not form a circle, and an unfinished one must also be in `Blocked By` |
 | `Evidence` | `- *Evidence:*` | yes, for `done` and `dropped` | non-empty once spaces, backticks, `.`, `*` and `_` are ignored; for `done`, its paths must exist |
 | `Known gaps` | `- *Known gaps:*` with one bullet per gap | no | each bullet's `[tracked: ID]` or `[accepted: reason]` marker |
 | `Manual` | a `Manual:` line, normally under `Deliverables` | yes, unless `dropped`, when `[checks] manual` is on | a `[manual] folder` page, `generated`, or `none: <why>` |
 
 Only `Evidence` and `Manual` are required by a check; the others are conventions that the checks read when they are
-there. `Covers` and `Depends on items` keep only ids of the right kind: a word, or an id of another kind, is dropped
+there. `Covers` and `Implementation Item Dependencies` keep only ids of the right kind: a word, or an id of another kind, is dropped
 without a message, so a malformed id is silent (a well-formed id that does not exist is still reported).
 
 ### The Coverage table
@@ -235,9 +235,9 @@ without a message, so a malformed id is silent (a well-formed id that does not e
 ```
 
 - One row per live decision (approved or proposed) of the subsystem; a missing row is `coverage-missing`.
-- The first cell is the decision id in backticks, the second the items (or `none`), the third the test names.
+- The first cell is the decision id in backticks, the second the implementation items (or `none`), the third the test names.
 - A `none` row needs `no code: <reason>` only when `[checks] no_code_reason = true`.
-- A row may name another subsystem's decision; a row of this subsystem's item must be matched by that item's `Covers`
+- A row may name another subsystem's decision; a row of this subsystem's implementation item must be matched by that item's `Covers`
   and the reverse (`coverage-mismatch`).
 - With no live decision the section is not needed, and a subsystem with no Coverage section and no live decision is
   not reported.

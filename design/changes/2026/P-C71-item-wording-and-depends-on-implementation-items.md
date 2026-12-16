@@ -1,9 +1,14 @@
 # P-C71 Say "implementation item" where only implementation items are meant, and rename `Depends on items`
 
-Summary: P-C71 Status: accepted Scope: project Desc: keep "item" as the generic word for every kind (decision, question, research topic, implementation item, change, goal), make every sentence that means only implementation items say so, and rename the field `Depends on items` to `Implementation Item Dependencies`.
+Summary: P-C71 Status: done Scope: project Desc: keep "item" as the generic word for every kind (decision, question, research topic, implementation item, change, goal), make every sentence that means only implementation items say so, and rename the field `Depends on items` to `Implementation Item Dependencies`.
 
 - *Created:* 2026-12-15
 - *Spawned:* `MI-D32`, `MI-D33`, `CX-D27`, `MI-I16`, `MI-I17`, `CX-I21`
+- *Outcome:* The field is `Implementation Item Dependencies` (`MI-D32`) in the parser, the checks, the docs, the guide,
+  the example, the tests and every `implementation.md` here, and the always-on `depends-on-items-renamed` reports the old
+  name and tells the AI to rename it (`CX-D27`). "Item" stays the generic word; the guide, `docs/conventions.md`,
+  `docs/model-files.md`, the help texts and the messages of the checks that mean only implementation items now say so
+  (`MI-D33`). Approved decisions and the change and research files were not reworded.
 
 Found in another session that used dq-design. The agent read "items" in `Depends on items` as implementation items only,
 while the user meant the generic word. Both senses are in the design today:

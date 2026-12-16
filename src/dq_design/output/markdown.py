@@ -155,7 +155,7 @@ def render_markdown(model, out_path, grammar):
     if other:
         o += ["### Other things implementation items wait on", ""] + md_rank(other, "")
     o += ["## Build order", "",
-          "Derived from the `Depends on items` of every implementation item, rolled up to subsystems; nothing here is "
+          "Derived from the `Implementation Item Dependencies` of every implementation item, rolled up to subsystems; nothing here is "
           "written by hand. A step builds on the steps above it. Subsystems that depend on each other share a step "
           "and are built together behind their seams. Only subsystems with an `implementation.md` are listed.", "",
           "| Step | Subsystems | Builds on | Items done |", "|---:|---|---|---:|"]

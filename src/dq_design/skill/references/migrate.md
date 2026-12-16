@@ -64,7 +64,7 @@ Tailor `dq-design.toml` to the repository instead of leaving defaults that do no
 ## Conversion gotchas to preempt
 
 - **`<L><S>-` prefix convention (`prefix-layer`):** Every subsystem prefix must begin with its parent layer's single capital letter (`## F: Foundation` -> `FV-`, not `VS-`). Mismatches fail `build --strict` with `prefix-layer`.
-- **`Depends on items` forces `Blocked By` (`depends-unfinished`):** When converting flat Markdown checklists into `implementation.md`, any item whose `Depends on items:` names an unfinished item must be `Status: blocked` with that dependency in `Blocked By:`, never `Status: todo`.
+- **`Implementation Item Dependencies` forces `Blocked By` (`depends-unfinished`):** When converting flat Markdown checklists into `implementation.md`, any item whose `Implementation Item Dependencies:` names an unfinished item must be `Status: blocked` with that dependency in `Blocked By:`, never `Status: todo`.
 - **Bidirectional `settled by` / `settles`:** Every question tagged `*(settled by XX-Dn)*` requires a matching `; settles YY-Qn` in `XX-Dn`'s status tag, and every `settles` requires the matching `settled by` on the question.
 - **`done` changes (`change-unfinished`):** A completed effort (`Status: done`) can only list finished IDs in `Spawned:`. Open follow-up questions discovered during that effort belong in a new change or stand alone.
 - **Windows CRLF in archived files:** Legacy docs on Windows often have CRLF line endings. Normalise files moved into `design/history/` to LF and add `.gitattributes` (`design/**/*.md text eol=lf`) during migration.

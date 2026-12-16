@@ -137,7 +137,8 @@ OTHER_KINDS = [
     "item-summary", "item-evidence", "evidence-missing-path", "deliverable-missing-path", "item-deviations",
     "depends-unknown", "depends-unfinished", "depends-cycle", "blocked-by-finished", "blocked-by-unknown",
     "header-status",
-    "dangling-ref", "cites-superseded", "cites-closed", "reading-list-unsupported", "modifies-mismatch",
+    "dangling-ref", "cites-superseded", "cites-closed", "reading-list-unsupported", "depends-on-items-renamed",
+    "modifies-mismatch",
     "settled-superseded", "settled-unapproved", "settled-wrong-kind", "settled-no-settler", "open-proposed-stale",
     "done-open-question", "layer-direction", "local-config-tracked", "notify-url-committed", "project-id-misplaced",
 ]

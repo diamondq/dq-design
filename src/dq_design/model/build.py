@@ -111,7 +111,7 @@ def rank_blockers(blocked, prefixes, tags, impl_status):
 
 
 def build_order(layers, grammar):
-    """The build order of the subsystems, derived from the items' 'Depends on items' (nothing is written by hand).
+    """The build order of the subsystems, derived from the items' 'Implementation Item Dependencies' (nothing is written by hand).
 
     Returns a list of steps, lowest first. A step is {"members": [prefixes], "needs": {prefix: [prefixes it builds on]},
     "done": n, "total": n}. Subsystems that depend on each other (a cycle) share a step and are built together behind

@@ -21,7 +21,7 @@ Summary: TR-I1 Status: done Blocked By: Desc: An installable package with no dep
   - Manual: `none: README.md`
 - *Done when:*
   - `pip install -e .` works and every source file carries the Apache header
-- *Depends on items:* nothing
+- *Implementation Item Dependencies:* nothing
 - *Evidence:* commit `c6bcf77`; `pyproject.toml`, `LICENSE`
 
 ### TR-I2 Golden runs
@@ -34,7 +34,7 @@ Summary: TR-I2 Status: done Blocked By: Desc: Each behaviour change of the extra
   - Manual: `none: tools outside the repository`
 - *Done when:*
   - every Phase A and Phase B step has an identical (or deliberately and documentedly different) comparison
-- *Depends on items:* nothing
+- *Implementation Item Dependencies:* nothing
 - *Evidence:* the results of each comparison in `design/history/TODO.md`; the tools and the snapshots (old, new,
   v010, brokenold and brokennew to brokennew5) were deleted afterwards (`TR-D16`)
 
@@ -48,7 +48,7 @@ Summary: TR-I3 Status: done Blocked By: Desc: healthly runs the tagged package i
   - Manual: `none: CHANGELOG.md`
 - *Done when:*
   - healthly's hook and `--strict` run pass with the pinned package and without the old scripts
-- *Depends on items:* `TR-I1`, `TR-I2`, `TC-I1`
+- *Implementation Item Dependencies:* `TR-I1`, `TR-I2`, `TC-I1`
 - *Evidence:* tag `v0.1.0`; healthly's docs/requirements.txt pins it
 
 ### TR-I4 CI, change log and release 0.2.0
@@ -63,7 +63,7 @@ Summary: TR-I4 Status: done Blocked By: Desc: Tests run on Linux and Windows in 
   - Manual: `none: CHANGELOG.md`
 - *Done when:*
   - CI is green on Linux and Windows, and healthly is on `v0.2.0`
-- *Depends on items:* `TR-I3`, `TC-I2`
+- *Implementation Item Dependencies:* `TR-I3`, `TC-I2`
 - *Evidence:* tag `v0.2.0`; `.github/workflows/test.yml` green on GitHub
 
 ### TR-I5 Release 0.3.0 and bump healthly
@@ -77,7 +77,7 @@ Summary: TR-I5 Status: done Blocked By: Desc: Changes and the design/ default ar
   - Manual: `none: CHANGELOG.md`
 - *Done when:*
   - healthly's `--strict` run is clean on `v0.3.0` (with `docs = "docs"` the code finds only `status-stale` there, which the regeneration clears)
-- *Depends on items:* `MI-I3`, `MI-I4`, `CX-I3`, `OV-I3`, `OV-I4`, `TR-I4`
+- *Implementation Item Dependencies:* `MI-I3`, `MI-I4`, `CX-I3`, `OV-I3`, `OV-I4`, `TR-I4`
 - *Evidence:* tag `v0.3.0`; `CHANGELOG.md` (0.3.0); healthly's dq-design.toml has `docs = "docs"` and its
   docs/requirements.txt pins `@v0.3.0`
 
@@ -93,7 +93,7 @@ Summary: TR-I6 Status: done Blocked By: Desc: dq-design's design lives in design
   - Manual: `none: the design tree is internal`
 - *Done when:*
   - `python -m dq_design check --strict` passes on this repository with an empty baseline
-- *Depends on items:* nothing
+- *Implementation Item Dependencies:* nothing
 - *Evidence:* `dq-design.toml`, `design/README.md`, `design/history/TODO.md`
 
 ### TR-I7 The markdown-it-py dependency
@@ -107,7 +107,7 @@ Summary: TR-I7 Status: done Blocked By: Desc: The package declares markdown-it-p
   - Manual: `none: CHANGELOG.md (Unreleased)`
 - *Done when:*
   - `pip install -e .` brings in markdown-it-py, and the tests pass with it
-- *Depends on items:* `TR-I1`
+- *Implementation Item Dependencies:* `TR-I1`
 - *Evidence:* `tests/test_checks.py` passes in `.venv` (markdown-it-py 4.3.0); the comparison of the four libraries is
   in `TR-D13`
 
@@ -125,7 +125,7 @@ Summary: TR-I8 Status: done Blocked By: Desc: Split build_overview.py and impl_c
   - Manual: `none: internal code organization`
 - *Done when:*
   - `build_overview.py`, `impl_checks.py` and top-level `copies.py` are replaced by the layered layout, module-level mutable globals are gone, and the full test suite and `python -m dq_design check --strict` pass
-- *Depends on items:* `TR-I1`, `TR-I7`
+- *Implementation Item Dependencies:* `TR-I1`, `TR-I7`
 - *Evidence:* `src/dq_design/grammar.py`, `src/dq_design/git.py`, `src/dq_design/cli.py`, `src/dq_design/model/`,
   `src/dq_design/checks/`, `src/dq_design/output/`, `pyproject.toml`, `tests/test_checks.py`
 
@@ -139,7 +139,7 @@ Summary: TR-I9 Status: done Blocked By: Desc: The named change and research file
   - Manual: `none: CHANGELOG.md`
 - *Done when:*
   - `python -m dq_design check --strict` passes on this repository with `pyproject.toml` at 0.3.1 and `CHANGELOG.md` dated
-- *Depends on items:* `MI-I5`, `MI-I6`, `MI-I7`, `OV-I14`, `OV-I15`, `OV-I16`, `OV-I17`, `CX-I4`, `TR-I8`
+- *Implementation Item Dependencies:* `MI-I5`, `MI-I6`, `MI-I7`, `OV-I14`, `OV-I15`, `OV-I16`, `OV-I17`, `CX-I4`, `TR-I8`
 - *Evidence:* tag `v0.3.1`; `CHANGELOG.md` (0.3.1); `pyproject.toml` version 0.3.1
 
 ### TR-I10 Remove the pre-commit framework hook definition
@@ -153,7 +153,7 @@ Summary: TR-I10 Status: done Blocked By: Desc: .pre-commit-hooks.yaml, the READM
   - Manual: `none: README.md`
 - *Done when:*
   - no file or test names `.pre-commit-hooks.yaml` except `CHANGELOG.md` history and the design docs; `CHANGELOG.md` notes the removal; `python -m dq_design check --strict` passes
-- *Depends on items:* none
+- *Implementation Item Dependencies:* none
 - *Evidence:* the hook definition file, its README line and its test removed; `CHANGELOG.md`; `check --strict` passes
 
 ### TR-I11 LF test checks only git-tracked files
@@ -166,7 +166,7 @@ Summary: TR-I11 Status: done Blocked By: Desc: PackagingTests.test_every_text_fi
   - Manual: `none: test change only`
 - *Done when:*
   - the test passes with a CRLF `dq-design.local.toml` present in the repository folder, and still fails for a tracked text file with CRLF endings; `CHANGELOG.md` needs no entry (no finding kind changes); `python -m dq_design build --strict` passes
-- *Depends on items:* none
+- *Implementation Item Dependencies:* none
 - *Evidence:* `tests/test_checks.py` (`PackagingTests.test_every_text_file_has_lf_endings` reads `git ls-files`); checked by hand: a CRLF
   git-ignored local settings file passes, a CRLF tracked file fails; `check --strict` passes
 

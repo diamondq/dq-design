@@ -22,7 +22,7 @@ Summary: OV-I1 Status: done Blocked By: Desc: HTML, Markdown and JSON are render
   - Manual: `docs/conventions.md`
 - *Done when:*
   - healthly's overview is identical to the one of healthly's own script (the golden run)
-- *Depends on items:* `MI-I1`
+- *Implementation Item Dependencies:* `MI-I1`
 - *Evidence:* golden run identical (Phase A step 4, Phase B step 1)
 
 ### OV-I2 JSON format number
@@ -36,7 +36,7 @@ Summary: OV-I2 Status: done Blocked By: Desc: The JSON output starts with "forma
   - Manual: `none: CHANGELOG.md (0.2.0)`
 - *Done when:*
   - the JSON's first key is the format
-- *Depends on items:* `OV-I1`
+- *Implementation Item Dependencies:* `OV-I1`
 - *Evidence:* released in 0.2.0; `tests/test_checks.py` passes
 
 ### OV-I3 Changes in the overview
@@ -50,7 +50,7 @@ Summary: OV-I3 Status: done Blocked By: Desc: The Changes columns come first, ro
   - Manual: `docs/conventions.md`
 - *Done when:*
   - the fixture's changes are counted in their scope's row and every row above it, in HTML, Markdown and JSON
-- *Depends on items:* `OV-I1`, `MI-I3`
+- *Implementation Item Dependencies:* `OV-I1`, `MI-I3`
 - *Evidence:* `tests/test_checks.py` passes (47 tests). It also listed the deferred changes, which `OV-D14` replaced
   (`OV-I10`).
 
@@ -64,7 +64,7 @@ Summary: OV-I4 Status: done Blocked By: Desc: The HTML page uses the full width,
   - Manual: `none: CHANGELOG.md (Unreleased)`
 - *Done when:*
   - healthly's overview fits a laptop window without horizontal scrolling
-- *Depends on items:* `OV-I3`
+- *Implementation Item Dependencies:* `OV-I3`
 - *Evidence:* commits `64ba74a`, `ae6916a`
 
 ### OV-I5 Links open in a new tab
@@ -78,7 +78,7 @@ Summary: OV-I5 Status: done Blocked By: Desc: Links from the HTML overview to de
   - Manual: `none: CHANGELOG.md (Unreleased)`
 - *Done when:*
   - every link to a file in the fixture's overview has `target="_blank"`, and no in-page toggle has
-- *Depends on items:* `OV-I3`
+- *Implementation Item Dependencies:* `OV-I3`
 - *Evidence:* `tests/test_checks.py` passes
 
 ### OV-I6 Ids link to their definition
@@ -93,7 +93,7 @@ Summary: OV-I6 Status: done Blocked By: Desc: Every defined id on the HTML page 
 - *Done when:*
   - every link of the fixture's overview to a file opens its copy, and every id link's anchor is on the element that
     defines the id
-- *Depends on items:* `OV-I5`
+- *Implementation Item Dependencies:* `OV-I5`
 - *Evidence:* `tests/test_checks.py` passes. First built with text fragments (commit `ae1bc18`), which a plain-text
   copy replaced (commit `bc9b938`, Chromium ignores text fragments in a plain-text file), which the rendered copies of
   `OV-I7` replaced.
@@ -111,7 +111,7 @@ Summary: OV-I7 Status: done Blocked By: Desc: build renders every Markdown file 
 - *Done when:*
   - a copy renders tables, lists nested by two spaces and `<placeholder>` text, has the anchors on the definitions,
     and rewrites its links
-- *Depends on items:* `OV-I6`, `TR-I7`
+- *Implementation Item Dependencies:* `OV-I6`, `TR-I7`
 - *Evidence:* `tests/test_checks.py` passes; dq-design's own copies checked in Orca's browser (`#OV-I5` and `#TR-Q4`
   scroll to and highlight their heading and list item)
 
@@ -126,7 +126,7 @@ Summary: OV-I8 Status: done Blocked By: Desc: A build rewrites only the copies w
   - Manual: `none: CHANGELOG.md (Unreleased)`
 - *Done when:*
   - a second build of an unchanged tree writes no copy, a changed source rewrites only its copy, a removed one loses it
-- *Depends on items:* `OV-I7`
+- *Implementation Item Dependencies:* `OV-I7`
 - *Evidence:* `tests/test_checks.py` passes; healthly's 110 copies: 110 written on the first build, 0 on the second
 
 ### OV-I9 No "Defined at" column in the HTML blocker rankings
@@ -140,7 +140,7 @@ Summary: OV-I9 Status: done Blocked By: Desc: The HTML page's blocker rankings d
   - Manual: `none: CHANGELOG.md (Unreleased)`
 - *Done when:*
   - the fixture's HTML page has a blocker ranking without "Defined at", and its `STATUS.md` still has the column
-- *Depends on items:* `OV-I6`
+- *Implementation Item Dependencies:* `OV-I6`
 - *Evidence:* `tests/test_checks.py` passes
 
 ### OV-I10 Deferred items on pages of their own
@@ -157,7 +157,7 @@ Summary: OV-I10 Status: done Blocked By: Desc: Deferred changes, questions, rese
   - the fixture with a deferred change, question, research topic and decision writes the four pages with their
     entries and anchors, the overview's later headers and counts link to them, and neither page's Changes list nor
     `STATUS.md` lists the deferred change
-- *Depends on items:* `OV-I3`, `OV-I6`
+- *Implementation Item Dependencies:* `OV-I3`, `OV-I6`
 - *Evidence:* `tests/test_checks.py` passes (55 tests); dq-design's own build lists `P-C6` under Project and `P-C10`
   under `CS` on the changes page, and the `CS` row's later count opens `P-C10`'s entry
 
@@ -173,7 +173,7 @@ Summary: OV-I11 Status: done Blocked By: Desc: The HTML page remembers its open 
 - *Done when:*
   - the fixture's page has hidden detail rows and a script that saves the open ones to `sessionStorage` on each
     toggle and reopens them on load
-- *Depends on items:* `OV-I4`
+- *Implementation Item Dependencies:* `OV-I4`
 - *Evidence:* `tests/test_checks.py` passes. It covered `OV-D16`, which `OV-D19` replaced; `OV-I14` implements the
   replacement.
 
@@ -189,7 +189,7 @@ Summary: OV-I12 Status: done Blocked By: Desc: Waiting and deferred items show t
 - *Done when:*
   - a wrapped open question and a wrapped deferred question of the fixture show their whole first sentence and
     nothing after it, in `STATUS.md`, the overview and the deferred page, and a nested list item is left out
-- *Depends on items:* `OV-I10`
+- *Implementation Item Dependencies:* `OV-I10`
 - *Evidence:* `tests/test_checks.py` passes
 
 ### OV-I13 Nothing from git in STATUS.md
@@ -204,7 +204,7 @@ Summary: OV-I13 Status: done Blocked By: Desc: STATUS.md drops the Last change a
 - *Done when:*
   - in a fixture with nothing committed, `STATUS.md` is generated, committed with the docs, and `check --strict` finds
     no `status-stale`
-- *Depends on items:* `OV-I1`
+- *Implementation Item Dependencies:* `OV-I1`
 - *Evidence:* `tests/test_checks.py` passes
 
 ### OV-I14 The overview works without scripts
@@ -222,7 +222,7 @@ Summary: OV-I14 Status: done Blocked By: Desc: Detail rows open with CSS alone, 
   - the script saves the checked boxes to `sessionStorage` on each toggle and before its 15-second reload, and checks
     them again on load
   - a `scripting: none` rule shortens the headers below 1000 pixels and makes every link to a deferred page plain text
-- *Depends on items:* `OV-I10`, `OV-I11`
+- *Implementation Item Dependencies:* `OV-I10`, `OV-I11`
 - *Evidence:* `tests/test_checks.py` passes (60 tests). In Chrome on 2026-12-06, dq-design's own page opened a row
   and kept it open across the reload. In a frame sandboxed without scripts, a row opened by its label, the headers
   showed their first letters at 420 pixels wide, and the deferred-page links could not be clicked.
@@ -240,7 +240,7 @@ Summary: OV-I15 Status: done Blocked By: Desc: Every defined id in a rendered HT
   - a rendered copy turns defined decision, question, research, implementation item and change ids in prose and inline
     code into relative links to their definitions (and `#<id>` for same-file targets), leaves undefined ids, code
     blocks, existing links and an id's own definition unlinked, and refreshes copies when the defined-id map changes
-- *Depends on items:* `OV-I7`, `OV-I8`
+- *Implementation Item Dependencies:* `OV-I7`, `OV-I8`
 - *Evidence:* `tests/test_checks.py` passes (61 tests).
 
 ### OV-I16 Link a docs path, not an id inside it
@@ -255,7 +255,7 @@ Summary: OV-I16 Status: done Blocked By: Desc: A relative path of a docs Markdow
 - *Done when:*
   - the findings path after a `done:` tag renders as a link to its copy, while the id at the start of that file name
     stays text and a path naming no docs file stays text
-- *Depends on items:* `OV-I15`
+- *Implementation Item Dependencies:* `OV-I15`
 - *Evidence:* `tests/test_checks.py` passes (61 tests).
 
 ### OV-I17 A generated index of the change files
@@ -269,7 +269,7 @@ Summary: OV-I17 Status: done Blocked By: Desc: `build --markdown` writes `design
   - Manual: `docs/conventions.md`
 - *Done when:*
   - `build --markdown` writes the one page, the changes grouped by year then status with the id linking to its file, and a missing or stale one is `changes-stale`
-- *Depends on items:* `MI-I6`
+- *Implementation Item Dependencies:* `MI-I6`
 - *Evidence:* `design/changes.md` is generated by `build --markdown` (`src/dq_design/output/markdown.py`); a stale or
   missing one is `changes-stale`, with a case in `tests/test_checks.py`; `CHANGELOG.md` (Unreleased);
   `tests/test_checks.py` passes (61 tests).
@@ -285,7 +285,7 @@ Summary: OV-I18 Status: done Blocked By: Desc: The root row in the HTML overview
   - Manual: `none: CHANGELOG.md (Unreleased)`
 - *Done when:*
   - both `design-overview.html` and `STATUS.md` label the top row `<project_prefix>: All of <name>` (e.g. `P: All of dq-design`)
-- *Depends on items:* `OV-I1`
+- *Implementation Item Dependencies:* `OV-I1`
 - *Evidence:* `tests/test_checks.py` (`test_ov_d25_root_row_has_project_prefix`); `CHANGELOG.md` (Unreleased)
 
 ### OV-I19 Dedicated direct-change sub-rows and out-dented rollup totals
@@ -301,7 +301,7 @@ Summary: OV-I19 Status: done Blocked By: Desc: Rollup rows show only totals (out
   - rollup rows in HTML and `STATUS.md` show plain totals without `(own)`
   - whenever the project or a layer has changes scoped directly to itself, an indented sub-row beneath it shows those local change counts
   - in HTML, rollup count cells are left-aligned (out-dented) while local row count cells remain centered
-- *Depends on items:* `OV-I3`, `OV-I13`
+- *Implementation Item Dependencies:* `OV-I3`, `OV-I13`
 - *Evidence:* `tests/test_checks.py` (`test_ov_d26_direct_change_subrows_and_outdented_totals`); `docs/conventions.md`; `CHANGELOG.md` (Unreleased)
 
 ### OV-I20 Interactive change cells across all change columns
@@ -316,7 +316,7 @@ Summary: OV-I20 Status: done Blocked By: Desc: Every non-zero change cell in the
 - *Done when:*
   - on subsystem rows and direct project-/layer-scoped sub-rows, every non-zero change column (`open`, `accepted`, `done`, `later`, `rejected`) toggles an inline list of its changes
   - on project and layer rollup rows, every non-zero change total (including `later`) links to `changes.md.html` in a new tab, while the `later` column header still links to `design-overview-deferred-changes.html`
-- *Depends on items:* `OV-I10`, `OV-I14`, `OV-I17`, `OV-I19`
+- *Implementation Item Dependencies:* `OV-I10`, `OV-I14`, `OV-I17`, `OV-I19`
 - *Evidence:* `tests/test_checks.py` (`test_ov_d27_all_change_cells_are_interactive`); `docs/conventions.md`; `CHANGELOG.md` (Unreleased)
 
 ### OV-I21 Ready-work query output renderers
@@ -331,7 +331,7 @@ Summary: OV-I21 Status: done Blocked By: Desc: Render ready, blocked and waiting
 - *Done when:*
   - default text output includes the versioned count header and one line per item, `--explain`, `--order`, `--tracks`,
     `--next`, `--ids`, `--field` and `--limit` format each view, and `--json` emits the versioned query JSON shape
-- *Depends on items:* `MI-I8`, `OV-I2`
+- *Implementation Item Dependencies:* `MI-I8`, `OV-I2`
 - *Evidence:* `src/dq_design/output/ready.py`, `tests/test_checks.py` (`test_ov_d29_*`), `docs/conventions.md`, `CHANGELOG.md` (Unreleased)
 
 ### OV-I22 Combined default ready view and --ai guidance output
@@ -347,7 +347,7 @@ Summary: OV-I22 Status: done Blocked By: Desc: Render the combined default ready
   - combined mode renders ready, blocked, waiting, and open changes (id, scope, title) in one compact output and JSON
     object; `--ready` renders ready-only output; `--ai` adds the guidance header and next-step summary in text and under
     the top-level JSON key settled by `OV-Q2`; and unit tests pass
-- *Depends on items:* `OV-I21`
+- *Implementation Item Dependencies:* `OV-I21`
 - *Evidence:* `src/dq_design/model/ready.py`, `src/dq_design/output/ready.py`, `tests/test_checks.py` (`test_ov_d30_combined_view_open_changes_and_ai_guidance`), `docs/conventions.md`
 
 ### OV-I23 Clearer `--ai` guidance with waiting-action breakdown
@@ -361,7 +361,7 @@ Summary: OV-I23 Status: done Blocked By: Desc: Update `build_ai_guidance()` so i
   - Manual: `docs/conventions.md`
 - *Done when:*
   - `build_ai_guidance()` never suggests `dq-design ready --next` when `top_start` is already named, includes non-zero waiting action counts (`approve`, `answer`, `decide`, `review`, `close`), and directs the AI to answer from the current output unless drilling into a specific item or bucket; unit tests pass
-- *Depends on items:* `OV-I22`
+- *Implementation Item Dependencies:* `OV-I22`
 - *Evidence:* `src/dq_design/output/ready.py` (`build_ai_guidance`), `src/dq_design/model/ready.py` (`waiting_by_action`), `tests/test_checks.py` (`test_ov_d31_ai_guidance_names_top_item_and_waiting_breakdown`), `docs/conventions.md`, `CHANGELOG.md` (Unreleased)
 
 ### OV-I24 Bounded combined ready output
@@ -379,7 +379,7 @@ Summary: OV-I24 Status: done Blocked By: Desc: Cap the combined `ready` text out
     everything and conflicts with `--limit`; `--limit <n>` applies a uniform cap with the same indicators; `--json` is
     uncapped by default and each section carries `total`, `shown` and `truncated`; `CHANGELOG.md` notes the change to
     plain `ready` output; and unit tests pass
-- *Depends on items:* `OV-I22`
+- *Implementation Item Dependencies:* `OV-I22`
 - *Evidence:* `src/dq_design/model/ready.py`, `src/dq_design/output/ready.py`, `src/dq_design/cli.py`, `tests/test_checks.py` (`test_ov_d32_ov_d33_ov_d34_bounded_combined_output`), `docs/conventions.md`, `CHANGELOG.md` (Unreleased)
 
 ### OV-I25 Inline Markdown and no path in the overview's detail rows
@@ -393,7 +393,7 @@ Summary: OV-I25 Status: done Blocked By: Desc: The HTML overview renders inline 
   - Manual: `none: CHANGELOG.md (Unreleased)`
 - *Done when:*
   - `ids_html` renders emphasis and code spans, keeps raw HTML as escaped text, keeps only the text of a Markdown link, and still links defined ids in text and code spans; a detail row of an open question, proposed decision or research topic shows the id and text and no path and line; `CHANGELOG.md` notes the change to the HTML page; and unit tests pass
-- *Depends on items:* `OV-I20`
+- *Implementation Item Dependencies:* `OV-I20`
 - *Evidence:* `src/dq_design/output/html.py`, `tests/test_checks.py` (`test_ov_d35_ov_d36_detail_rows_render_inline_markdown_without_path_and_line`), `CHANGELOG.md` (Unreleased)
 
 ### OV-I26 Per-subsystem state in ready
@@ -407,7 +407,7 @@ Summary: OV-I26 Status: done Blocked By: Desc: The combined ready view, ready --
   - Manual: `docs/conventions.md`
 - *Done when:*
   - the text and JSON output carry the figures of `OV-D37` within the budget of `OV-D32`, no JSON key is removed or renamed, the figures equal the `STATUS.md` rollups, `CHANGELOG.md` notes it, and unit tests pass
-- *Depends on items:* `OV-I24`
+- *Implementation Item Dependencies:* `OV-I24`
 - *Evidence:* `src/dq_design/model/ready.py` (`_subsystem_state`), `src/dq_design/output/ready.py` (`_subsystem_state_lines`, `render_json`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_ov_d37_*`) passes
 
 ### OV-I27 Yellow background for accepted changes
@@ -421,7 +421,7 @@ Summary: OV-I27 Status: done Blocked By: Desc: A non-zero accepted-change count 
   - Manual: `none: CHANGELOG.md (Unreleased)`
 - *Done when:*
   - a non-zero `c_accepted` cell on a local row is highlighted like `c_open`, a zero cell and a rollup row are not, the legend names accepted changes, `CHANGELOG.md` notes the change to the HTML page, and unit tests pass
-- *Depends on items:* `OV-I25`
+- *Implementation Item Dependencies:* `OV-I25`
 - *Evidence:* `src/dq_design/output/html.py` (`ATTENTION`, the legend), `tests/test_checks.py` (`test_ov_d38_accepted_changes_are_yellow_like_open_ones`), `CHANGELOG.md` (Unreleased); `tests/test_checks.py` passes
 
 ### OV-I28 Show goals
@@ -438,7 +438,7 @@ Summary: OV-I28 Status: done Blocked By: Desc: Show each goal's progress, next i
   - `STATUS.md` and the HTML overview have a goals section, the goals index is written and a stale one reported
   - `ready` shows each goal's progress, next ready item and the questions and proposed decisions holding it up, and
     lists a goal with nothing left as waiting on the user
-- *Depends on items:* `MI-I11`
+- *Implementation Item Dependencies:* `MI-I11`
 - *Evidence:* `src/dq_design/output/markdown.py` (`render_goals_index`), `src/dq_design/output/html.py`,
   `src/dq_design/model/ready.py` (`goal_summaries`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py`
   (`test_ov_d39_*`) passes
@@ -457,7 +457,7 @@ Summary: OV-I29 Status: done Blocked By: Desc: Render the root CHANGELOG.md with
     the copy, and the HTML overview links to it under the title
   - without the file there is no copy and no link, and removing the file removes the copy
   - `CHANGELOG.md` notes the change to the HTML output (`TR-D5`), and unit tests pass
-- *Depends on items:* `OV-I7`, `OV-I15`, `OV-I16`
+- *Implementation Item Dependencies:* `OV-I7`, `OV-I15`, `OV-I16`
 - *Evidence:* `src/dq_design/output/copies.py` (`has_changelog`, `write_copies`), `src/dq_design/output/html.py` (`render_html`),
   `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_ov_d40_changelog_copy`, `test_ov_d41_changelog_link`)
 
@@ -473,7 +473,7 @@ Summary: OV-I30 Status: done Blocked By: Desc: Leave the Done cell of the goals 
 - *Done when:*
   - `goals.md` has an empty Done cell for a done goal and the count for every other status
   - `CHANGELOG.md` notes the change to the index (`TR-D5`), and unit tests pass
-- *Depends on items:* `OV-I28`
+- *Implementation Item Dependencies:* `OV-I28`
 - *Evidence:* `src/dq_design/output/markdown.py` (`render_goals_index`), `docs/conventions.md`, `CHANGELOG.md`;
   `tests/test_checks.py` (`test_ov_d42_*`) passes
 
@@ -490,7 +490,7 @@ Summary: OV-I31 Status: done Blocked By: Desc: The HTML copies of the docs show 
   - in the HTML copy of a design file, each id after `modifies` or `modified by` in a decision's tag links to that
     decision's anchor, and a decision without them is rendered as before
   - `CHANGELOG.md` notes the change to the copies (`TR-D5`), and unit tests pass
-- *Depends on items:* `MI-I15`, `OV-I29`
+- *Implementation Item Dependencies:* `MI-I15`, `OV-I29`
 - *Evidence:* `src/dq_design/output/copies.py` (an id in a tag is already linked, `OV-D22`, so no code changed);
   `tests/test_checks.py` (`test_ov_d43_*`) passes
 
@@ -509,7 +509,7 @@ Summary: OV-I32 Status: done Blocked By: Desc: The text output of ready --ai has
     follow-up hint or wave
   - the output without `--ai` and `ready --ai --json` are unchanged
   - the manual pages describe the new output, `CHANGELOG.md` notes it, and unit tests pass
-- *Depends on items:* `OV-I26`
+- *Implementation Item Dependencies:* `OV-I26`
 - *Evidence:* `src/dq_design/output/ready.py` (`build_ai_instruction`, `render_text`); `tests/test_checks.py`
   (`test_ov_d44_*`) passes; `CHANGELOG.md` (Unreleased)
 
@@ -528,7 +528,7 @@ Summary: OV-I33 Status: done Blocked By: Desc: ready --ai says Start <id> in a s
   - a subagent (a `--scope` call), the worktree guide, a target that is not the one being implemented, a single remaining item, Antigravity and a caller without a session get no nudge
   - the plain text, `--ai --json` and the other instructions are unchanged, and `ready` never fails over state
   - `CHANGELOG.md` notes the change and unit tests pass
-- *Depends on items:* `OV-I32`, `TC-I57`
+- *Implementation Item Dependencies:* `OV-I32`, `TC-I57`
 - *Evidence:* `src/dq_design/output/ready.py` (`_wants_subagent`, `build_ai_instruction`), `src/dq_design/cli.py`
   (`_ai_context`); `tests/test_checks.py` (`test_ov_d45_*`) passes
 

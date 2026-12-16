@@ -14,7 +14,7 @@
 """What a goal needs, computed from the links of the design (MI-D23, MI-D25, MI-D28, MI-D29).
 
 A goal names only its end points. From each the links are followed, and a link is one of two sorts. A *hard* link is
-something the source cannot do without (an item's `Blocked By`, `Depends on items` and `Covers:`, a question's deciding
+something the source cannot do without (an item's `Blocked By`, `Implementation Item Dependencies` and `Covers:`, a question's deciding
 decisions, a folded or superseded id's successor). A *choice* is one of several things listed (what a goal or a change
 names, the items covering a decision). `Excludes:` leaves a choice out silently; an excluded id reached by a hard link
 stays a member and is reported as a violation, because the goal cannot be met without it.

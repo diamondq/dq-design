@@ -176,7 +176,7 @@ Summary: PX-I1 Status: done Blocked By: Desc: The service starts.
   - Manual: `manual/start.md`
 - *Done when:*
   - It starts.
-- *Depends on items:* none
+- *Implementation Item Dependencies:* none
 - *Evidence:* `core/src/start.rs`, `core/tests/px_i1.rs` (1 test).
 
 ### PX-I2 Stop
@@ -192,7 +192,7 @@ Summary: PX-I2 Status: todo Blocked By: Desc: The service stops.
   - Manual: none: internal
 - *Done when:*
   - It stops.
-- *Depends on items:* `PX-I1`
+- *Implementation Item Dependencies:* `PX-I1`
 - *Evidence:*
 
 ## Coverage
@@ -213,8 +213,8 @@ D3_SUPERSEDED = (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(superseded by PX-D1
 
 def gap(text):
     """An edit that gives PX-I2 a Known gaps line."""
-    return (IMPL, "- *Depends on items:* `PX-I1`\n- *Evidence:*\n",
-            "- *Depends on items:* `PX-I1`\n- *Evidence:*\n- *Known gaps:* %s\n" % text)
+    return (IMPL, "- *Implementation Item Dependencies:* `PX-I1`\n- *Evidence:*\n",
+            "- *Implementation Item Dependencies:* `PX-I1`\n- *Evidence:*\n- *Known gaps:* %s\n" % text)
 
 
 READING_LIST = "## Reading list\n\nThe decisions an implementer must read: `PX-D1`, `PX-D3`.\n\n## Seams"
@@ -268,9 +268,9 @@ CASES = {
     "item-deviations": [(IMPL, "## Coverage", "## Deviations\n\nNone.\n\n## Coverage")],
     "item-manual": [(IMPL, "  - Manual: none: internal\n- *Done when:*\n  - It stops.", "- *Done when:*\n  - It stops.")],
     "item-manual#page": [(IMPL, "  - Manual: `manual/start.md`", "  - Manual: `manual/missing.md`")],
-    "depends-unknown": [(IMPL, "- *Depends on items:* `PX-I1`", "- *Depends on items:* `PX-I55`")],
+    "depends-unknown": [(IMPL, "- *Implementation Item Dependencies:* `PX-I1`", "- *Implementation Item Dependencies:* `PX-I55`")],
     "depends-unfinished": [(IMPL, "Summary: PX-I1 Status: done", "Summary: PX-I1 Status: todo")],
-    "depends-cycle": [(IMPL, "- *Depends on items:* none", "- *Depends on items:* `PX-I2`")],
+    "depends-cycle": [(IMPL, "- *Implementation Item Dependencies:* none", "- *Implementation Item Dependencies:* `PX-I2`")],
     "blocked-by-finished": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: blocked Blocked By: PX-I1 Desc")],
     "blocked-by-unknown": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: blocked Blocked By: PX-I66 Desc")],
     "header-status": [(IMPL, "*Status:* in progress", "*Status:* done")],
@@ -282,6 +282,7 @@ CASES = {
     "cites-superseded": [D3_SUPERSEDED, (DES, BOTH, "The service stops cleanly, like PX-D3 says.")],
     "cites-closed": [(DES, "**PX-Q2** *(open)*", "**PX-Q2** *(dropped)*"), (DES, BOTH, "The service stops cleanly, see PX-Q2.")],
     "reading-list-unsupported": [(IMPL, "## Seams", READING_LIST)],
+    "depends-on-items-renamed": [(IMPL, "- *Implementation Item Dependencies:* `PX-I1`", "- *Depends on items:* `PX-I1`")],
     "settled-superseded": [D3_SUPERSEDED, (DES, "(settled by PX-D2)", "(settled by PX-D3)")],
     "settled-unapproved": [(DES, "(settled by PX-D2)", "(settled by PX-D3)")],
     "settled-wrong-kind": [(DES, "(settled by PX-D2)", "(settled by PX-Q2)")],
@@ -1226,6 +1227,27 @@ class Checks(unittest.TestCase):
         # Quiet: the unchanged fixture has no such section.
         quiet = run(self.copy(()))
         self.assertNotIn("reading-list-unsupported", quiet[1])
+
+    def test_mi_d32_the_field_is_read_under_its_new_name_and_not_under_the_old_one(self):
+        # The new name is read: an unknown id in it is reported, as for the old name before.
+        new = [(IMPL, "- *Implementation Item Dependencies:* `PX-I1`", "- *Implementation Item Dependencies:* `PX-I55`")]
+        self.assertIn("depends-unknown", run(self.copy(new))[1])
+        # The old name is not read: the same unknown id raises no depends-unknown, only the rename finding.
+        old = [(IMPL, "- *Implementation Item Dependencies:* `PX-I1`", "- *Depends on items:* `PX-I55`")]
+        rc, kinds, messages, problems, err = run(self.copy(old))
+        self.assertNotIn("depends-unknown", kinds, messages)
+        self.assertIn("depends-on-items-renamed", kinds, messages)
+
+    def test_cx_d27_the_old_field_name_is_reported_and_says_to_rename_it(self):
+        old = [(IMPL, "- *Implementation Item Dependencies:* `PX-I1`", "- *Depends on items:* `PX-I1`")]
+        rc, kinds, messages, problems, err = run(self.copy(old))
+        hits = [m for m in messages if m.startswith("depends-on-items-renamed")]
+        self.assertEqual(len(hits), 1, messages)
+        self.assertRegex(hits[0], r"implementation\.md:\d+")  # names the file and the line
+        self.assertIn("Implementation Item Dependencies", hits[0])  # gives the new name
+        self.assertIn("rename", hits[0])  # tells the AI what to do
+        # Quiet: the unchanged fixture uses only the new name.
+        self.assertNotIn("depends-on-items-renamed", run(self.copy(()))[1])
 
     def test_mi_d30_the_tool_does_not_read_a_reading_list(self):
         # A list that omits a covered decision used to raise reading-missing; now only the heading is reported.
@@ -2355,7 +2377,7 @@ class ProjectsConfigTests(unittest.TestCase):
 
     def test_mi_d20_the_form_is_reported_where_an_id_of_this_project_must_stand(self):
         for edit in [(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2`, `acme-PX-D88`"),
-                     (IMPL, "- *Depends on items:* `PX-I1`", "- *Depends on items:* `PX-I1`, `acme-PX-I5`"),
+                     (IMPL, "- *Implementation Item Dependencies:* `PX-I1`", "- *Implementation Item Dependencies:* `PX-I1`, `acme-PX-I5`"),
                      (IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc",
                       "Summary: PX-I2 Status: blocked Blocked By: acme-PX-I66 Desc"),
                      (C1, "- *Spawned:* `PX-D3`", "- *Spawned:* `PX-D3`, `acme-PX-D9`"),
@@ -2368,7 +2390,7 @@ class ProjectsConfigTests(unittest.TestCase):
                              messages)
 
     def test_mi_d20_the_form_in_a_wrapped_value_is_reported_on_its_own_line(self):
-        wrapped = (IMPL, "- *Depends on items:* `PX-I1`", "- *Depends on items:* `PX-I1`,\n  `acme-PX-I5`")
+        wrapped = (IMPL, "- *Implementation Item Dependencies:* `PX-I1`", "- *Implementation Item Dependencies:* `PX-I1`,\n  `acme-PX-I5`")
         rc, kinds, messages, _, err = run(self.copy([self.HEALTHLY, wrapped]))
         self.assertIn("project-id-misplaced", kinds, messages)
 
@@ -4701,7 +4723,7 @@ class SkillTests(unittest.TestCase):
         self.assertNotIn("Start at `<docs>/STATUS.md`", guide)
         self.assertIn("registered but not counted", guide)
         self.assertIn("Ask whether to commit the acceptance", guide)
-        self.assertIn("never mark an item `done` while a proposed decision stands behind it", guide)
+        self.assertIn("never mark an implementation item `done` while a proposed decision stands behind it", guide)
         self.assertIn("dq-design ready --ai --target P-C19", guide)
         self.assertIn("dq-design ready --help", guide)
         for dropped in ("--blocked", "--waiting", "--tracks", "grep -rnE", "small gap"):
@@ -5575,7 +5597,7 @@ class ReadyQueryTests(unittest.TestCase):
             "Summary: PA-I1 Status: done Blocked By: Desc: Finished base work.",
             "",
             "- *Covers:* `PA-D1`",
-            "- *Depends on items:* nothing",
+            "- *Implementation Item Dependencies:* nothing",
             "- *Evidence:* done",
             "",
             "### PA-I2 Ready to start root",
@@ -5583,14 +5605,14 @@ class ReadyQueryTests(unittest.TestCase):
             "Summary: PA-I2 Status: todo Blocked By: Desc: Ready work that unblocks PB-I1 and SC-I1.",
             "",
             "- *Covers:* `PA-D1`",
-            "- *Depends on items:* `PA-I1`",
+            "- *Implementation Item Dependencies:* `PA-I1`",
             "- *Evidence:*",
             "",
             "### PA-I3 Ready to refine no covers",
             "",
             "Summary: PA-I3 Status: todo Blocked By: Desc: Missing Covers line.",
             "",
-            "- *Depends on items:* nothing",
+            "- *Implementation Item Dependencies:* nothing",
             "- *Evidence:*",
             "",
             "### PA-I4 Ready to refine proposed decision",
@@ -5598,7 +5620,7 @@ class ReadyQueryTests(unittest.TestCase):
             "Summary: PA-I4 Status: todo Blocked By: Desc: Covers a proposed decision.",
             "",
             "- *Covers:* `PA-D2`",
-            "- *Depends on items:* nothing",
+            "- *Implementation Item Dependencies:* nothing",
             "- *Evidence:*",
             "",
             "### PA-I5 Ready with stale finished blocker",
@@ -5606,7 +5628,7 @@ class ReadyQueryTests(unittest.TestCase):
             "Summary: PA-I5 Status: todo Blocked By: PA-I1 Desc: Blocked By lists already-done PA-I1.",
             "",
             "- *Covers:* `PA-D1`",
-            "- *Depends on items:* `PA-I1`",
+            "- *Implementation Item Dependencies:* `PA-I1`",
             "- *Evidence:*",
             "",
             "### PA-I6 Blocked by unknown id",
@@ -5614,7 +5636,7 @@ class ReadyQueryTests(unittest.TestCase):
             "Summary: PA-I6 Status: todo Blocked By: PA-I99 Desc: Fail-closed on unknown id.",
             "",
             "- *Covers:* `PA-D1`",
-            "- *Depends on items:* nothing",
+            "- *Implementation Item Dependencies:* nothing",
             "- *Evidence:*",
             "",
             "### PA-I7 Blocked by bare subsystem",
@@ -5622,7 +5644,7 @@ class ReadyQueryTests(unittest.TestCase):
             "Summary: PA-I7 Status: blocked Blocked By: PB Desc: Fail-closed on bare subsystem prefix.",
             "",
             "- *Covers:* `PA-D1`",
-            "- *Depends on items:* nothing",
+            "- *Implementation Item Dependencies:* nothing",
             "- *Evidence:*",
             "",
             "### PA-I8 Active covering proposed decision",
@@ -5630,7 +5652,7 @@ class ReadyQueryTests(unittest.TestCase):
             "Summary: PA-I8 Status: in progress Blocked By: Desc: Active work covering proposed PA-D2.",
             "",
             "- *Covers:* `PA-D2`",
-            "- *Depends on items:* nothing",
+            "- *Implementation Item Dependencies:* nothing",
             "- *Evidence:*",
             "",
         ]))
@@ -5654,7 +5676,7 @@ class ReadyQueryTests(unittest.TestCase):
             "Summary: PB-I1 Status: blocked Blocked By: PA-I2 Desc: Depends on PA-I2.",
             "",
             "- *Covers:* `PB-D1`",
-            "- *Depends on items:* `PA-I2`",
+            "- *Implementation Item Dependencies:* `PA-I2`",
             "- *Evidence:*",
             "",
             "### PB-I2 Blocked on open question",
@@ -5662,7 +5684,7 @@ class ReadyQueryTests(unittest.TestCase):
             "Summary: PB-I2 Status: blocked Blocked By: PA-Q1 Desc: Waiting on open question.",
             "",
             "- *Covers:* `PB-D1`",
-            "- *Depends on items:* nothing",
+            "- *Implementation Item Dependencies:* nothing",
             "- *Evidence:*",
             "",
         ]))
@@ -5686,7 +5708,7 @@ class ReadyQueryTests(unittest.TestCase):
             "Summary: SC-I1 Status: blocked Blocked By: PB-I1 Desc: Depends on PB-I1.",
             "",
             "- *Covers:* `SC-D1`",
-            "- *Depends on items:* `PB-I1`",
+            "- *Implementation Item Dependencies:* `PB-I1`",
             "- *Evidence:*",
             "",
         ]))

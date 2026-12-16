@@ -331,7 +331,7 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
                     "line": w["line"],
                 }
 
-    # Dependency waves from `Depends on items` (MI-D18).
+    # Dependency waves from `Implementation Item Dependencies` (MI-D18).
     wave_cache = {}
     visiting_wave = set()
 
@@ -691,7 +691,7 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
 
 
 def _collect_upstream(seed_ids, items):
-    """Collect seed_ids plus all transitive upstream Depends on items and Blocked By ids."""
+    """Collect seed_ids plus all transitive upstream Implementation Item Dependencies and Blocked By ids."""
     scope = set()
     q = deque(seed_ids)
     while q:

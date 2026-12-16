@@ -25,7 +25,7 @@ Summary: PX-I1 Status: done Blocked By: Desc: A second start of the service is r
   - Manual: `none: nothing a user sees changes`
 - *Done when:*
   - starting the service twice fails the second time with a message, and the test says so
-- *Depends on items:* nothing
+- *Implementation Item Dependencies:* nothing
 - *Evidence:* `core/src/service.py`, `core/tests/test_service.py` (passing)
 
 ### PX-I2 Startup message
@@ -39,7 +39,7 @@ Summary: PX-I2 Status: blocked Blocked By: PX-Q1 Desc: The service says that it 
   - Manual: `none: nothing a user sees changes`
 - *Done when:*
   - the start prints one line naming the port, and the test says so
-- *Depends on items:* `PX-I1`
+- *Implementation Item Dependencies:* `PX-I1`
 - *Evidence:*
 - *Known gaps:*
   - the port is a stand-in until the question is answered `[tracked: PX-Q1]`

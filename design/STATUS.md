@@ -6,13 +6,13 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | 1 | 64 | 1 | 2 | 19 | · | 3 | 42 | · | · | 206 | · | · | 15 | 152 | · | 1 | 2 | · | 98% |
-| &nbsp;&nbsp;Project-scoped |  | 2 | 1 | 24 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| **M: Model** |  | · | · | 3 | · | · | 2 | · | 2 | 23 | · | · | 42 | · | · | 1 | 20 | · | 1 | 1 | · | 91% |
-| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 32 | · | · | 1 | 15 | · | 1 | 1 | · | 88% |
+| **P: All of dq-design** |  | 4 | · | 65 | 1 | 2 | 19 | · | 3 | 42 | · | · | 206 | · | · | 15 | 155 | · | · | · | · | 100% |
+| &nbsp;&nbsp;Project-scoped |  | 2 | · | 25 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| **M: Model** |  | · | · | 3 | · | · | 2 | · | 2 | 23 | · | · | 42 | · | · | 1 | 22 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 23 | · | · | 32 | · | · | 1 | 17 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | 10 | · | · | · | 5 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 3 | · | · | 6 | · | 1 | 13 | · | · | 40 | · | · | 2 | 30 | · | · | 1 | · | 97% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | 4 | · | · | 6 | · | · | 27 | · | · | · | 20 | · | · | 1 | · | 95% |
+| **C: Checks** |  | 1 | · | 3 | · | · | 6 | · | 1 | 13 | · | · | 40 | · | · | 2 | 31 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | 4 | · | · | 6 | · | · | 27 | · | · | · | 21 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 7 | · | · | 8 | · | · | 2 | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | 1 | · | 7 | · | 2 | 2 | · | · | 4 | · | · | 40 | · | · | 5 | 33 | · | · | · | · | 100% |
@@ -28,22 +28,11 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | open | project |  | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C42 Link another project's ids through its checkout](changes/2026/P-C42-link-another-projects-ids.md) | open | OV |  | Turn a cited `&lt;project&gt;-&lt;id&gt;` into a hyperlink to its definition in the local checkout that the project's `[projects]` path names. |
-| [P-C71 Say "implementation item" where only implementation items are meant, and rename `Depends on items`](changes/2026/P-C71-item-wording-and-depends-on-implementation-items.md) | accepted | project | `MI-D32`, `MI-D33`, `CX-D27`, `MI-I16`, `MI-I17`, `CX-I21` | keep "item" as the generic word for every kind (decision, question, research topic, implementation item, change, goal), make every sentence that means only implementation items say so, and rename the field `Depends on items` to `Implementation Item Dependencies`. |
 | [P-C72 A `Builds On` field for items of any kind](changes/2026/P-C72-builds-on-field-for-any-kind-of-item.md) | open | project |  | add a field `Builds On` to an implementation item that records, permanently, the ids of any kind that the item rests on without covering them or waiting for them. |
 
 ## Blocked items
 
-<details><summary>Items and ids (<code>MI-</code>): 1 blocked</summary>
-
-- `MI-I17` waits on `MI-I16` (item (todo)): The design documents, guide, references, docs, help texts and check messages name the kind wherever "item" does not mean every kind.
-
-</details>
-
-<details><summary>Cross-file checks (<code>CX-</code>): 1 blocked</summary>
-
-- `CX-I21` waits on `MI-I16` (item (todo)): A new always-on kind reports each `Depends on items` field, naming the new field name and telling the AI to rename it.
-
-</details>
+Nothing is blocked.
 
 ## Waiting on a person
 
@@ -53,22 +42,16 @@ Nothing is waiting on a person.
 
 Nothing blocked waits on a person.
 
-### Other things implementation items wait on
-
-| Blocker | Kind | Blocks | Items | Defined at |
-|---|---|---:|---|---|
-| `MI-I16` | item (todo) | 2 | `MI-I17`, `CX-I21` |  |
-
 ## Build order
 
-Derived from the `Depends on items` of every implementation item, rolled up to subsystems; nothing here is written by hand. A step builds on the steps above it. Subsystems that depend on each other share a step and are built together behind their seams. Only subsystems with an `implementation.md` are listed.
+Derived from the `Implementation Item Dependencies` of every implementation item, rolled up to subsystems; nothing here is written by hand. A step builds on the steps above it. Subsystems that depend on each other share a step and are built together behind their seams. Only subsystems with an `implementation.md` are listed.
 
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 5 / 5 |
-| 2 | `MI` | `MC` | 15 / 17 |
+| 2 | `MI` | `MC` | 17 / 17 |
 | 3 | `CR` | `MI` | 3 / 3 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 122 / 123 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 123 / 123 |
 | 5 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -84,13 +67,13 @@ flowchart TB
   subgraph O["Output · 100%"]
     OV["Overview<br/>100%"]
   end
-  subgraph C["Checks · 97%"]
-    CX["Cross-file checks<br/>95%"]
+  subgraph C["Checks · 100%"]
+    CX["Cross-file checks<br/>100%"]
     CS["Source traceability<br/>100%"]
     CR["Ratchet<br/>100%"]
   end
-  subgraph M["Model · 91%"]
-    MI["Items and ids<br/>88%"]
+  subgraph M["Model · 100%"]
+    MI["Items and ids<br/>100%"]
     MC["Configuration<br/>100%"]
   end
   T --> O
@@ -102,11 +85,11 @@ flowchart TB
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style C fill:#a7eba2,stroke:#57606a,color:#1b1f24
-  style CX fill:#a9eba2,stroke:#57606a,color:#1b1f24
+  style C fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style CX fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CR fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style M fill:#b0eba2,stroke:#57606a,color:#1b1f24
-  style MI fill:#b4eba2,stroke:#57606a,color:#1b1f24
+  style M fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style MI fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style MC fill:#a2eba2,stroke:#57606a,color:#1b1f24
 ```

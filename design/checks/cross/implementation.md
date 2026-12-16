@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-15)
+*Status:* done  (as of 2026-12-15)
 
 ## Seams
 
@@ -22,7 +22,7 @@ Summary: CX-I1 Status: done Blocked By: Desc: Every finding kind is known to the
   - Manual: `none: the kinds and switches are in docs/conventions.md, documented by CX-I2`
 - *Done when:*
   - a test fails when a kind is emitted that the configuration does not know
-- *Depends on items:* `MC-I1`
+- *Implementation Item Dependencies:* `MC-I1`
 - *Evidence:* `ConfigTests` passes
 
 ### CX-I2 Policy features as settings
@@ -36,7 +36,7 @@ Summary: CX-I2 Status: done Blocked By: Desc: The approval guard's bypass variab
   - Manual: `docs/conventions.md`
 - *Done when:*
   - healthly's behaviour is reproduced with healthly's values in a config file
-- *Depends on items:* `CX-I1`, `MC-I2`
+- *Implementation Item Dependencies:* `CX-I1`, `MC-I2`
 - *Evidence:* golden run identical (Phase B step 8); `tests/test_checks.py` passes
 
 ### CX-I3 Change checks
@@ -50,7 +50,7 @@ Summary: CX-I3 Status: done Blocked By: Desc: The change-* kinds, change ids in 
   - Manual: `docs/conventions.md`
 - *Done when:*
   - each change kind has a case that fires and a quiet case, and the switch turns the group off
-- *Depends on items:* `CX-I1`, `MI-I3`
+- *Implementation Item Dependencies:* `CX-I1`, `MI-I3`
 - *Evidence:* `tests/test_checks.py` passes (47 tests)
 
 ### CX-I4 A finding names its fix
@@ -65,7 +65,7 @@ Summary: CX-I4 Status: done Blocked By: Desc: A finding about a name, a folder o
 - *Done when:*
   - an old flat change file and an old slug-only findings file each produce a message that names the `git mv`, the
     heading or the tag to change
-- *Depends on items:* `MI-I5`, `MI-I7`
+- *Implementation Item Dependencies:* `MI-I5`, `MI-I7`
 - *Evidence:* `change-file-name`, `change-created`, `change-source`, `research-file-missing` and `research-file-name`
   name the repair in `src/dq_design/checks/cross.py`; `CHANGELOG.md` (Unreleased); `tests/test_checks.py` passes
   (61 tests).
@@ -82,7 +82,7 @@ Summary: CX-I5 Status: done Blocked By: Desc: Enforce that every subsystem prefi
 - *Done when:*
   - a subsystem whose prefix does not start with its layer's letter raises `prefix-layer` with a fix message, and
     `[checks] layout = false` or `disable_kinds = ["prefix-layer"]` turns it off
-- *Depends on items:* `CX-I1`, `CX-I4`
+- *Implementation Item Dependencies:* `CX-I1`, `CX-I4`
 - *Evidence:* `prefix-layer` in `src/dq_design/checks/cross.py`, `src/dq_design/config.py` and
   `src/dq_design/grammar.py`; docs and skill guide updated; `tests/test_checks.py` (`test_cx_d10_*`) passes.
 
@@ -100,7 +100,7 @@ Summary: CX-I6 Status: done Blocked By: Desc: Compare moved and renamed design f
     individual design files produces no approval findings and no `newly-approved` notices for unchanged decisions
     (including undated pre-existing approvals), while edits, reopenings, and removals during a move still emit
     `approved-text-changed`, `approved-reopened`, and `approved-removed`
-- *Depends on items:* `CX-I2`
+- *Implementation Item Dependencies:* `CX-I2`
 - *Evidence:* `approval_guard` in `src/dq_design/checks/approval.py`, `load_text` in `src/dq_design/config.py`, and
   `src/dq_design/cli.py`; `docs/conventions.md` updated; `tests/test_checks.py` (`test_cx_d12_*`) passes.
 
@@ -115,7 +115,7 @@ Summary: CX-I7 Status: done Blocked By: Desc: Fail closed with an explicit ephem
   - Manual: `docs/conventions.md`
 - *Done when:*
   - a git failure inside a directory with `.git` emits an ephemeral `approval-git-error` finding containing git's `stderr` (quiet in non-git directories), `docs/conventions.md` and `CHANGELOG.md` document the kind, and unit tests pass
-- *Depends on items:* `CX-I6`, `TC-I10`
+- *Implementation Item Dependencies:* `CX-I6`, `TC-I10`
 - *Evidence:* `approval-git-error` in `src/dq_design/checks/approval.py` (`EPHEMERAL`, `_is_unborn_repo`, `_git_error_finding`, `approval_guard`) and `src/dq_design/config.py`; `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, and `CHANGELOG.md` updated; `tests/test_checks.py` (`test_cx_d13_approval_guard_fails_closed_on_git_error_and_quiet_without_git`, `CASES["approval-git-error"]`) passes
 
 ### CX-I8 Ignore manual markers in Markdown code and skip unknown-prefix ids
@@ -129,7 +129,7 @@ Summary: CX-I8 Status: done Blocked By: Desc: Ignore covers blocks and stub mark
   - Manual: `docs/conventions.md`, `docs/model-files.md`
 - *Done when:*
   - a covers block or stub marker inside a fenced code block or inline code span is ignored while a real marker outside code is still detected; an id with a non-project prefix inside a covers block does not emit `manual-covers-unknown`; the temporary `[manual] stub_marker` override in `dq-design.toml` is removed; docs and unit tests pass
-- *Depends on items:* `CX-I2`
+- *Implementation Item Dependencies:* `CX-I2`
 - *Evidence:* `_strip_markdown_code` and `manual_checks` in `src/dq_design/checks/source.py` and `src/dq_design/checks/cross.py`; temporary `[manual] stub_marker` override removed from `dq-design.toml`; `docs/conventions.md`, `docs/model-files.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/model-files.md`, and `CHANGELOG.md` updated; `tests/test_checks.py` (`test_cx_d14_manual_markers_in_code_fences_and_inline_spans_are_ignored`, `test_cx_d14_manual_covers_skips_non_project_prefixes`) passes
 
 ### CX-I9 Change question checks
@@ -145,7 +145,7 @@ Summary: CX-I9 Status: done Blocked By: Desc: Widen change-nothing-spawned to do
   - each new kind and the widened kind has a case that fires and a quiet case, the status rules of `CX-D15` hold for
     `open`, `accepted` and `done` changes, the switch turns them off, `CHANGELOG.md` notes the kinds, and this
     repository checks clean without baselining
-- *Depends on items:* `CX-I3`, `MI-I9`
+- *Implementation Item Dependencies:* `CX-I3`, `MI-I9`
 - *Evidence:* `question_ref_problem`, `change_question_checks` and the widened `change-nothing-spawned` in `src/dq_design/checks/cross.py`; the three kinds in `[checks] changes` in `src/dq_design/config.py`; `docs/conventions.md`, `src/dq_design/skill/references/conventions.md` and `CHANGELOG.md` updated; `tests/test_checks.py` (`CASES["change-questions-missing"]`, `change-question-untagged`, `change-question-ref#*`, `change-nothing-spawned#done`, and the quiet cases for open, accepted and done changes) passes; the nine untagged questions of `P-C25`, `P-C26`, `P-C27` and `P-C31` are now tagged, so this repository checks clean without baselining
 
 ### CX-I10 README structure checks
@@ -159,7 +159,7 @@ Summary: CX-I10 Status: done Blocked By: Desc: Add the README structure findings
   - Manual: `docs/conventions.md`
 - *Done when:*
   - each kind of `CX-D16` has a case that fires and a quiet case, none repeats an existing finding, the `readme` group switches them off, `CHANGELOG.md` notes the kinds and the one-time `baseline update`, and this repository checks clean without baselining
-- *Depends on items:* `CX-I5`
+- *Implementation Item Dependencies:* `CX-I5`
 - *Evidence:* `src/dq_design/checks/cross.py` (`readme_structure`), `src/dq_design/config.py` (`CHECK_GROUPS`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d16_*`, the `readme-*` cases) passes
 
 ### CX-I11 Done item on a proposed decision
@@ -173,7 +173,7 @@ Summary: CX-I11 Status: done Blocked By: Desc: A done item that covers a decisio
   - Manual: `docs/conventions.md`
 - *Done when:*
   - `done-covers-proposed` fires for a `done` item that covers a proposed decision and is quiet for approved ones and for items not done, and this repository checks clean
-- *Depends on items:* `CX-I9`
+- *Implementation Item Dependencies:* `CX-I9`
 - *Evidence:* `src/dq_design/checks/cross.py` (`done-covers-proposed`), `docs/conventions.md`; `tests/test_checks.py` (`test_cx_d17_*`) passes
 
 ### CX-I12 Dropped items are out of coverage
@@ -189,7 +189,7 @@ Summary: CX-I12 Status: done Blocked By: Desc: The coverage and Covers checks sk
   - a dropped item that a Coverage row lists or does not list raises no `coverage-mismatch`, `reading-missing`, `covers-unknown`, `covers-superseded` or `done-covers-proposed`
   - a row whose items are all dropped is reported by `coverage-none-reason` unless it says `none` with `no code: <reason>`
   - `docs/conventions.md` (and its copy under `src/dq_design/skill/references/`) says a dropped item is out of coverage and an item may cover another subsystem's decision, `CHANGELOG.md` notes the change, and this repository checks clean
-- *Depends on items:* `CX-I11`
+- *Implementation Item Dependencies:* `CX-I11`
 - *Evidence:* `src/dq_design/checks/cross.py` (the coverage and reading checks), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d19_*`) passes
 
 ### CX-I13 Another project's cited ids are checked
@@ -207,7 +207,7 @@ Summary: CX-I13 Status: done Blocked By: Desc: A cited <project>-<id> is looked 
   - an id that mistypes the project's own prefix (a `CZ` for the `CX` of a decision) and a bare id of another project (healthly's `PS` decisions) are reported as `id-unknown-prefix`, the same id written with the project name is not, and the switch turns the kind off
   - this repository lists `healthly` in its `dq-design.toml`, writes its healthly ids with the project name, and checks clean with and without a local `path`
   - `CHANGELOG.md` records the two kinds and the default-on breaking change for healthly (`TR-D5`)
-- *Depends on items:* `MI-I10`, `MC-I3`
+- *Implementation Item Dependencies:* `MI-I10`, `MC-I3`
 - *Evidence:* `src/dq_design/checks/projects.py`, `src/dq_design/checks/cross.py`, `src/dq_design/config.py` (the group `projects`), `docs/conventions.md`, `dq-design.toml`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d20_*`) passes
 
 ### CX-I14 Folders where an unknown prefix is not read
@@ -224,7 +224,7 @@ Summary: CX-I14 Status: done Blocked By: Desc: [checks] unknown_prefix_skip list
   - a bad entry (not a relative path) stops the run with exit 2
   - this repository lists `tests`, lists `example` in `[projects]`, writes its example ids in `design/`, `docs/` and `src/` as `example-<id>`, no longer turns the kind off, and checks clean
   - `docs/conventions.md` (and its copy under `src/dq_design/skill/references/`) and `CHANGELOG.md` describe the setting
-- *Depends on items:* `CX-I13`
+- *Implementation Item Dependencies:* `CX-I13`
 - *Evidence:* `src/dq_design/config.py` (`unknown_prefix_skip`), `src/dq_design/checks/projects.py` (`skipped`), `dq-design.toml`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d21_*`) passes
 
 ### CX-I15 Check goals
@@ -239,7 +239,7 @@ Summary: CX-I15 Status: done Blocked By: Desc: Report badly formed goal files, c
 - *Done when:*
   - every case of `CX-D22` has a finding with a test and a quiet case, the finding for an excluded hard dependency
     shows the chain of links, and `CHANGELOG.md` names the new kinds
-- *Depends on items:* `MI-I11`
+- *Implementation Item Dependencies:* `MI-I11`
 - *Evidence:* `src/dq_design/checks/goals.py`, `src/dq_design/checks/cross.py` (`dangling-ref` and `id-gap` for goal
   ids), `src/dq_design/config.py` (the group `goals`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py`
   (the `goal-*` cases and `test_cx_d22_*`) passes
@@ -258,7 +258,7 @@ Summary: CX-I16 Status: done Blocked By: Desc: Report unfinished or excluded-but
     `HEAD` reports neither, also after a later item covers one of its decisions
   - neither finding for a done goal can be written to the baseline, since it depends on `HEAD`
   - `CHANGELOG.md` notes when the two kinds are reported (`TR-D5`), and unit tests pass
-- *Depends on items:* `CX-I15`
+- *Implementation Item Dependencies:* `CX-I15`
 - *Evidence:* `src/dq_design/checks/goals.py` (`_done_at_head`), `src/dq_design/checks/approval.py` (`EPHEMERAL`,
   `is_ephemeral`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d23_*`) passes
 
@@ -274,7 +274,7 @@ Summary: CX-I17 Status: done Blocked By: Desc: The approval guard lets an approv
   - Manual: `docs/conventions.md`
 - *Done when:*
   - a revision passes with `notice[newly-revised]`; the edit stays `approved-text-changed` without a new valid revised date, with a changed approval date, without a superseded citation at `HEAD`, or when the only mention is in a sentence about replacement; `CHANGELOG.md` notes the notice and the message; and unit tests pass
-- *Depends on items:* `CX-I2`
+- *Implementation Item Dependencies:* `CX-I2`
 - *Evidence:* `src/dq_design/checks/approval.py` (`_is_revision`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d24_*`)
 
 ### CX-I18 A settings file on another drive
@@ -289,7 +289,7 @@ Summary: CX-I18 Status: done Blocked By: Desc: The checks run when --config name
 - *Done when:*
   - `check --strict` with `--config` naming a file on another drive than the project finishes without an error
   - a URL in that file is still reported as `notify-url-committed`, naming the file by its full path
-- *Depends on items:* `CX-I6`, `MC-I3`, `MC-I4`
+- *Implementation Item Dependencies:* `CX-I6`, `MC-I3`, `MC-I4`
 - *Evidence:* `rel_on_drive` in `src/dq_design/grammar.py`, used by `src/dq_design/checks/cross.py` and `src/dq_design/checks/approval.py`; `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d12_mc_d10_a_config_file_on_another_drive_is_checked`) passes, and `check --strict` ran with `--config` on a mapped drive `Q:`
 
 ### CX-I19 Report a leftover Reading list
@@ -306,7 +306,7 @@ Summary: CX-I19 Status: done Blocked By: Desc: The three Reading list checks are
   - `reading-list-unsupported` is known to the configuration, always on, and reports a `## Reading list` heading with the
     file and line and a message that says the section is unsupported and the AI should delete it; no finding without the heading
   - `CHANGELOG.md` names the removed and the new kind and says a project with the section gets the new error until it deletes it (`TR-D5`), and unit tests pass
-- *Depends on items:* `CX-I17`, `MI-I14`
+- *Implementation Item Dependencies:* `CX-I17`, `MI-I14`
 - *Evidence:* `src/dq_design/checks/cross.py` (`reading-list-unsupported`), `src/dq_design/config.py` (`OTHER_KINDS`),
   `src/dq_design/model/impl.py`, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d25_*`) passes
 
@@ -329,14 +329,14 @@ Summary: CX-I20 Status: done Blocked By: Desc: The approval guard allows a backe
     amends or changing part of an approved decision with no `modifies` for it, tells the AI what to add, and has a quiet
     case
   - `CHANGELOG.md` names the new kinds, the group and the notice (`TR-D5`), and unit tests pass
-- *Depends on items:* `MI-I15`, `CX-I19`
+- *Implementation Item Dependencies:* `MI-I15`, `CX-I19`
 - *Evidence:* `src/dq_design/checks/approval.py` (`_added_modifications`, `_unbacked_modification`),
   `src/dq_design/checks/cross.py` (`modifies-mismatch`, `modification-untagged`), `src/dq_design/config.py`
   (`modifications` group), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d26_*`) passes
 
 ### CX-I21 Report the old name of Implementation Item Dependencies
 
-Summary: CX-I21 Status: blocked Blocked By: MI-I16 Desc: A new always-on kind reports each `Depends on items` field, naming the new field name and telling the AI to rename it.
+Summary: CX-I21 Status: done Blocked By: Desc: A new always-on kind reports each `Depends on items` field, naming the new field name and telling the AI to rename it.
 
 - *Covers:* `CX-D27`
 - *Deliverables:*
@@ -346,7 +346,10 @@ Summary: CX-I21 Status: blocked Blocked By: MI-I16 Desc: A new always-on kind re
 - *Done when:*
   - `depends-on-items-renamed` is known to the configuration, always on, and reports a `Depends on items` field with the file and line and a message that gives the new name and tells the AI to rename it; no finding without the old field
   - `CHANGELOG.md` names the new kind and says a project with the old field gets the new error until it renames it (`TR-D5`), and unit tests pass
-- *Depends on items:* `MI-I16`
+- *Implementation Item Dependencies:* `MI-I16`
+- *Evidence:* `src/dq_design/checks/cross.py` (`depends-on-items-renamed`), `src/dq_design/model/impl.py` (`old_depends`),
+  `src/dq_design/config.py` (`OTHER_KINDS`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py`
+  (`test_cx_d27_*`) passes
 
 ## Coverage
 

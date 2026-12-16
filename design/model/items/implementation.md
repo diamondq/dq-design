@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-15)
+*Status:* done  (as of 2026-12-15)
 
 ## Seams
 
@@ -22,7 +22,7 @@ Summary: MI-I1 Status: done Blocked By: Desc: The README, the subsystem folders,
   - Manual: `docs/conventions.md`
 - *Done when:*
   - healthly's docs tree reads to the same overview as with healthly's own script (the golden run)
-- *Depends on items:* nothing
+- *Implementation Item Dependencies:* nothing
 - *Evidence:* extracted from healthly in Phase A and checked by the golden run (`TR-I2`); `tests/test_checks.py` passes
 
 ### MI-I2 Document the conventions and the README grammar
@@ -36,7 +36,7 @@ Summary: MI-I2 Status: done Blocked By: Desc: A project can write a design tree 
   - Manual: `docs/readme-format.md`
 - *Done when:*
   - the example tree checks clean under `--strict`, and its items and diagram are read
-- *Depends on items:* `MI-I1`
+- *Implementation Item Dependencies:* `MI-I1`
 - *Evidence:* `docs/conventions.md`, `docs/readme-format.md`, `examples/minimal/design/platform/example/implementation.md`; `ExampleTests` passes
 
 ### MI-I3 Change items
@@ -50,7 +50,7 @@ Summary: MI-I3 Status: done Blocked By: Desc: Change files in the changes folder
   - Manual: `docs/conventions.md`
 - *Done when:*
   - the fixture's three changes and the example's three changes are read, and a duplicate id or unreadable Summary line is a problem
-- *Depends on items:* `MI-I1`, `MC-I1`
+- *Implementation Item Dependencies:* `MI-I1`, `MC-I1`
 - *Evidence:* `examples/minimal/design/changes/2026/P-C1-refuse-a-second-start.md`; `tests/test_checks.py` passes (47 tests). It read the one flat changes folder of `MI-D8`, which `MI-D15` replaced.
 
 ### MI-I4 Default docs folder design/
@@ -64,7 +64,7 @@ Summary: MI-I4 Status: done Blocked By: Desc: Without settings, the design lives
   - Manual: `docs/conventions.md`
 - *Done when:*
   - a project with no settings and no `design/` folder stops with exit 2 and a message naming `[project] docs`
-- *Depends on items:* `MC-I1`
+- *Implementation Item Dependencies:* `MC-I1`
 - *Evidence:* `CHANGELOG.md` (Unreleased); `tests/test_checks.py` passes
 
 ### MI-I5 Name research findings after their item
@@ -78,7 +78,7 @@ Summary: MI-I5 Status: done Blocked By: Desc: A done research topic's findings f
   - Manual: `docs/conventions.md`
 - *Done when:*
   - every findings file is named and headed after its topic and `check --strict` is clean, and a missing or misnamed file is reported
-- *Depends on items:* `MI-I1`, `MI-I3`
+- *Implementation Item Dependencies:* `MI-I1`, `MI-I3`
 - *Evidence:* the 40 files renamed and reheaded (`design/model/items/research/MI-R1-beads.md`); `CHANGELOG.md` (Unreleased); `tests/test_checks.py` passes
 
 ### MI-I6 Name and file the change files
@@ -92,7 +92,7 @@ Summary: MI-I6 Status: done Blocked By: Desc: A change file is `<id>-<slug>.md` 
   - Manual: `docs/conventions.md`, `docs/model-files.md`
 - *Done when:*
   - a change under `changes/2026/` and one under `changes/2026/jira/` are read with their Created and Source, and every change file of this project and of `examples/minimal/` is moved, named and dated by the scheme
-- *Depends on items:* `MI-I3`
+- *Implementation Item Dependencies:* `MI-I3`
 - *Evidence:* the 22 change files moved to `design/changes/2026/<id>-<slug>.md` (e.g.
   `design/changes/2026/P-C1-extract-healthly-design-tooling.md`), and `examples/minimal/design/changes/2026/` likewise;
   `CHANGELOG.md` (Unreleased); `tests/test_checks.py` passes (61 tests).
@@ -108,7 +108,7 @@ Summary: MI-I7 Status: done Blocked By: Desc: A change file whose name, year fol
   - Manual: `docs/conventions.md`
 - *Done when:*
   - a misnamed file, a missing or misplaced Created date and a source that names no folder are each reported, and this project's migrated tree is clean
-- *Depends on items:* `MI-I6`
+- *Implementation Item Dependencies:* `MI-I6`
 - *Evidence:* the messages that name the `git mv` and the field to add, in `src/dq_design/checks/cross.py`; each kind
   has a case in `tests/test_checks.py`; `CHANGELOG.md` (Unreleased); `tests/test_checks.py` passes (61 tests).
 
@@ -126,7 +126,7 @@ Summary: MI-I8 Status: done Blocked By: Desc: Compute readiness, two-stage refin
     and state (fail-closed on unknown ids and bare subsystem prefixes), dependency waves, transitive unblock and chain
     scores, filters/tracks/target subtree (including change `Spawned:` progress), the waiting queue, sibling worktree
     `in progress` markers, and `--since` deltas deterministically from the parsed model
-- *Depends on items:* `MI-I1`, `MI-I3`
+- *Implementation Item Dependencies:* `MI-I1`, `MI-I3`
 - *Evidence:* `src/dq_design/model/ready.py`, `src/dq_design/git.py`, `tests/test_checks.py` (`test_mi_d17_*`, `test_mi_d18_*`), `docs/conventions.md`, `CHANGELOG.md` (Unreleased)
 
 ### MI-I9 Questions section in every change
@@ -142,7 +142,7 @@ Summary: MI-I9 Status: done Blocked By: Desc: Document the required questions se
   - the model reads each change's questions and their `settled by` ids, `docs/conventions.md` and
     `docs/model-files.md` describe the section and the tag, the example change from `init` has the section, and every
     change file in this repository has it (`None.` where there are no questions)
-- *Depends on items:* `MI-I6`
+- *Implementation Item Dependencies:* `MI-I6`
 - *Evidence:* `change_questions` in `src/dq_design/model/docs.py` and `INIT_CHANGE` in `src/dq_design/cli.py`;
   `docs/conventions.md`, `docs/model-files.md` and their copies under `src/dq_design/skill/references/` updated; the 27
   change files that lacked the section (24 in `design/changes/`, 3 in `examples/minimal/`) now have it;
@@ -150,7 +150,7 @@ Summary: MI-I9 Status: done Blocked By: Desc: Document the required questions se
 
 ### MI-I10 The cross-project id form
 
-Summary: MI-I10 Status: done Blocked By: Desc: The id grammar reads <project>-<id> for a listed project and keeps it out of the project's own ids, and a Spawned, Blocked By, Covers, Depends on items or settled-by field that holds one is reported.
+Summary: MI-I10 Status: done Blocked By: Desc: The id grammar reads <project>-<id> for a listed project and keeps it out of the project's own ids, and a Spawned, Blocked By, Covers, Implementation Item Dependencies or settled-by field that holds one is reported.
 
 - *Covers:* `MI-D20`
 - *Deliverables:*
@@ -161,7 +161,7 @@ Summary: MI-I10 Status: done Blocked By: Desc: The id grammar reads <project>-<i
   - `healthly-PS-D21` and `healthly-PS-D27` are read as another project's ids and are not counted, covered or resolved in this tree, including inside a longer word-bounded text
   - the five fields of `MI-D20` (2) report the form with a finding (the kind is added to `config.py`)
   - `docs/conventions.md` (and its copy under `src/dq_design/skill/references/`) and `design/README.md` (which now says the tool skips another project's ids) describe the form, and this repository checks clean
-- *Depends on items:* `MC-I3`
+- *Implementation Item Dependencies:* `MC-I3`
 - *Evidence:* `src/dq_design/grammar.py` (`Grammar.foreign_re`, `foreign_refs`), `src/dq_design/checks/cross.py` (`project-id-misplaced`), `docs/conventions.md`, `design/README.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_mi_d20_*`) passes
 
 ### MI-I11 Read goals and compute what they need
@@ -179,7 +179,7 @@ Summary: MI-I11 Status: done Blocked By: Desc: Goal files are read, each goal's 
     goal it needs, with excluded choices left out
   - `ready` orders work needed by more active goals first within a wave, and `ready --target <goal id>` gives the
     goal's progress and next ready item
-- *Depends on items:* `MI-I8`, `MI-I10`
+- *Implementation Item Dependencies:* `MI-I8`, `MI-I10`
 - *Evidence:* `src/dq_design/model/goals.py`; `tests/test_checks.py` (`test_mi_d21_*` to `test_mi_d26_*`) passes;
   `docs/conventions.md`, `docs/model-files.md`, `CHANGELOG.md`.
 
@@ -196,7 +196,7 @@ Summary: MI-I12 Status: done Blocked By: Desc: Another project's id in a goal's 
 - *Done when:*
   - `project-id-misplaced` fires for another project's id in a goal's `Needs:` or `Excludes:`, and is quiet for one in
     the goal's free text
-- *Depends on items:* `MI-I10`, `MI-I11`
+- *Implementation Item Dependencies:* `MI-I10`, `MI-I11`
 - *Evidence:* `src/dq_design/checks/cross.py` (`project-id-misplaced`), `docs/conventions.md`, `CHANGELOG.md`;
   `tests/test_checks.py` (`test_mi_d27_*`) passes
 
@@ -215,7 +215,7 @@ Summary: MI-I13 Status: done Blocked By: Desc: A decision reached from an item n
   - a decision reached both ways pulls in its covering items, whichever way is followed first
   - a done goal needed by another goal is one finished member (`MI-D29`)
   - `CHANGELOG.md` notes the change in what a goal needs (`TR-D5`), and unit tests pass
-- *Depends on items:* `MI-I11`
+- *Implementation Item Dependencies:* `MI-I11`
 - *Evidence:* `src/dq_design/model/goals.py` (`Links.links`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py`
   (`test_mi_d28_*`, `test_mi_d29_*`) passes
 
@@ -234,7 +234,7 @@ Summary: MI-I14 Status: done Blocked By: Desc: The tool does not read a Reading 
   - the working rule says to read Seams, then the decisions the next item covers
   - no `implementation.md` in `design/` has a `Reading list`, and the fixtures and tests use none
   - `CHANGELOG.md` notes the removal of the section, and unit tests pass
-- *Depends on items:* `MI-I13`
+- *Implementation Item Dependencies:* `MI-I13`
 - *Evidence:* `src/dq_design/model/impl.py` (`parse_impl`), `src/dq_design/skill/guide.md`, `docs/conventions.md`,
   `docs/model-files.md`, `examples/minimal/design/platform/example/implementation.md`, `CHANGELOG.md`;
   `tests/test_checks.py` (`test_mi_d30_*`) passes
@@ -252,14 +252,14 @@ Summary: MI-I15 Status: done Blocked By: Desc: The parser reads `modifies` and `
   - the ids after `modifies` and `modified by` in an approved or proposed tag are in the model, and the decision's status
     word and role are as without them
   - `docs/conventions.md` and the guide (`dq-design skill`) say when to use the tags, and unit tests pass
-- *Depends on items:* `MI-I14`
+- *Implementation Item Dependencies:* `MI-I14`
 - *Evidence:* `src/dq_design/model/docs.py` (`classify_items`), `src/dq_design/grammar.py` (`modifies_re`,
   `modified_by_re`), `src/dq_design/skill/guide.md`, `docs/conventions.md`; `tests/test_checks.py`
   (`test_mi_d31_*`) passes
 
 ### MI-I16 Rename Depends on items to Implementation Item Dependencies
 
-Summary: MI-I16 Status: todo Blocked By: Desc: The field is read, documented and written as `Implementation Item Dependencies` everywhere, with the same rules as before.
+Summary: MI-I16 Status: done Blocked By: Desc: The field is read, documented and written as `Implementation Item Dependencies` everywhere, with the same rules as before.
 
 - *Covers:* `MI-D32`
 - *Deliverables:*
@@ -270,18 +270,24 @@ Summary: MI-I16 Status: todo Blocked By: Desc: The field is read, documented and
   - the parser reads `Implementation Item Dependencies` with the rules of the old field, and the old name is no longer read as a field
   - the guide, the docs and their bundled copies, the help and overview texts, `examples/minimal`, the fixtures and tests, and every `implementation.md` in `design/` use the new name
   - `CHANGELOG.md` records the rename (`TR-D5`), and unit tests pass
-- *Depends on items:* `MI-I15`
+- *Implementation Item Dependencies:* `MI-I15`
+- *Evidence:* `src/dq_design/model/impl.py` (`parse_impl`), `src/dq_design/checks/cross.py`, `src/dq_design/skill/guide.md`,
+  `docs/conventions.md`, `docs/model-files.md`, `examples/minimal/design/platform/example/implementation.md`,
+  `CHANGELOG.md`; `tests/test_checks.py` (`test_mi_d32_*`) passes
 
 ### MI-I17 Say implementation item where only implementation items are meant
 
-Summary: MI-I17 Status: blocked Blocked By: MI-I16 Desc: The design documents, guide, references, docs, help texts and check messages name the kind wherever "item" does not mean every kind.
+Summary: MI-I17 Status: done Blocked By: Desc: The design documents, guide, references, docs, help texts and check messages name the kind wherever "item" does not mean every kind.
 
+- *Covers:* `MI-D33`
 - *Deliverables:*
   - Manual: `docs/conventions.md`, `docs/model-files.md`, `src/dq_design/skill/guide.md`
 - *Done when:*
   - each sentence in those files, in the help texts and in the check messages that means only implementation items says "implementation item", and each that means a kind names it (`MI-D33`)
   - approved decisions are not edited, and `build --strict` is clean
-- *Depends on items:* `MI-I16`
+- *Implementation Item Dependencies:* `MI-I16`
+- *Evidence:* `src/dq_design/skill/guide.md`, `docs/conventions.md` and `docs/model-files.md` and their bundled copies,
+  `src/dq_design/cli.py` (help texts), `src/dq_design/checks/cross.py` (messages); `build --strict` and the test suite pass
 
 
 ## Coverage
@@ -319,4 +325,4 @@ Summary: MI-I17 Status: blocked Blocked By: MI-I16 Desc: The design documents, g
 | `MI-D30` | `MI-I14` | `mi_d30_*` |
 | `MI-D31` | `MI-I15` | `mi_d31_*` |
 | `MI-D32` | `MI-I16` | `mi_d32_*` |
-| `MI-D33` | none | no code: a wording rule for the design texts, applied by `MI-I17` |
+| `MI-D33` | `MI-I17` | `tests/test_checks.py` |

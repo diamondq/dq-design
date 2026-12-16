@@ -22,7 +22,7 @@ Summary: MC-I1 Status: done Blocked By: Desc: dq-design.toml sets layout, ids, s
   - Manual: `none: the settings are listed by --show-config and in the docstring of config.py`
 - *Done when:*
   - a variant project with non-default settings in every table checks clean with the same counts as the default fixture
-- *Depends on items:* nothing
+- *Implementation Item Dependencies:* nothing
 - *Evidence:* `src/dq_design/config.py`; `ConfigTests` passes; golden run identical (Phase B step 3)
 
 ### MC-I2 Generic defaults
@@ -36,7 +36,7 @@ Summary: MC-I2 Status: done Blocked By: Desc: The defaults carry no healthly pol
   - Manual: `none: CHANGELOG.md says what a project must now set`
 - *Done when:*
   - the broken healthly copy, run with healthly's settings in a config file, gives the same output as before
-- *Depends on items:* `MC-I1`
+- *Implementation Item Dependencies:* `MC-I1`
 - *Evidence:* `CHANGELOG.md` (0.2.0, "Upgrading from 0.1.0"); golden run identical (Phase B step 8)
 
 ### MC-I3 The projects table and the local settings file
@@ -54,7 +54,7 @@ Summary: MC-I3 Status: done Blocked By: Desc: dq-design.toml may list other proj
   - the new finding kind `local-config-tracked` is in `config.py` and is reported when git tracks the file
   - a generated file is the same with and without a local file that sets `[projects]` paths
   - `CHANGELOG.md` and `docs/conventions.md` (and its copy under `src/dq_design/skill/references/`) describe both, and this repository checks clean
-- *Depends on items:* `MC-I1`
+- *Implementation Item Dependencies:* `MC-I1`
 - *Evidence:* `src/dq_design/config.py` (`[projects]`, `load_text`, `load`, `dump`), `src/dq_design/checks/cross.py` (`local-config-tracked`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`ProjectsConfigTests`, `test_mc_d7_*`, `test_mc_d8_*`) passes
 
 ### MC-I4 The [notify] settings
@@ -70,7 +70,7 @@ Summary: MC-I4 Status: done Blocked By: Desc: dq-design.toml accepts [notify] ur
   - `[notify] urls` is read and validated, from either settings file, and `--show-config` masks every URL
   - `notify-url-committed` is in `config.py`, is reported for a URL in `dq-design.toml`, not for one in the local file, and its message and baseline subject hold no URL
   - `docs/conventions.md` (and its copy under `src/dq_design/skill/references/`) and `CHANGELOG.md` describe both, and this repository checks clean
-- *Depends on items:* `MC-I3`
+- *Implementation Item Dependencies:* `MC-I3`
 - *Evidence:* `src/dq_design/config.py` (`[notify]`, the mask in `dump`), `src/dq_design/checks/cross.py` (`notify-url-committed`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`NotifyConfigTests`, `test_mc_d10_*`) passes
 
 ### MC-I5 A bad value of the local file names that file
@@ -85,7 +85,7 @@ Summary: MC-I5 Status: done Blocked By: Desc: A value of dq-design.local.toml th
 - *Done when:*
   - an error that only the local file's values cause names `dq-design.local.toml`, and one that `dq-design.toml` has on its own still names `dq-design.toml`
   - `CHANGELOG.md` and `docs/conventions.md` (and its copy under `src/dq_design/skill/references/`) say so, and this repository checks clean
-- *Depends on items:* `MC-I3`
+- *Implementation Item Dependencies:* `MC-I3`
 - *Evidence:* `src/dq_design/config.py` (`load_text`, `_error`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_mc_d8_*`) passes
 
 ## Coverage

@@ -134,18 +134,22 @@ def classify_impl(path, counts, seen, blocked, grammar, impl_status, warn):
 
 
 def parse_impl(path, grammar):
-    """{header: {...}, items: [...], coverage: [...], reading_list: line} of one implementation.md.
+    """{header: {...}, items: [...], coverage: [...], reading_list: line, old_depends: [lines]} of one implementation.md.
 
     The Reading list is not read (MI-D30); `reading_list` is the line of its heading, or 0, for reading-list-unsupported.
+    The field `Depends on items` is not read either (MI-D32); `old_depends` holds the lines of its bullets, for
+    depends-on-items-renamed (CX-D27).
     """
     lines = read_text_lines(path, errors="replace")
     secs = sections(lines)
     head = secs["header"][1]
     out = {"status": header_field(head, "Status") or "", "items": [], "coverage": [], "has_coverage": False,
-           "reading_list": secs.get("Reading list", (0, []))[0], "deviations": [], "path": path}
+           "reading_list": secs.get("Reading list", (0, []))[0], "deviations": [], "old_depends": [], "path": path}
     for n, line in enumerate(lines, 1):
         if re.match(r"^#+\s+.*deviations", line, re.I):
             out["deviations"].append(n)
+        if re.match(r"^\s*-\s+\*Depends on items:\*", line, re.I):
+            out["old_depends"].append(n)
     if "Coverage" in secs:
         out["has_coverage"] = True
         start, body = secs["Coverage"]
@@ -178,7 +182,7 @@ def parse_impl(path, grammar):
         f = item_fields(body)
         it["covers_raw"] = f.get("covers")
         it["covers"] = [i for i in grammar.expand(f.get("covers", "")) if grammar.md in i]
-        it["depends"] = [i for i in grammar.expand(f.get("depends on items", "")) if grammar.mi in i]
+        it["depends"] = [i for i in grammar.expand(f.get("implementation item dependencies", "")) if grammar.mi in i]
         it["evidence"] = re.sub(r"[\s`.*_]", "", f.get("evidence", ""))
         mm = re.search(r"\*?Manual:\*?\s*(.*)", "\n".join(body))
         it["manual"] = mm.group(1).strip().replace("`", "") if mm else None

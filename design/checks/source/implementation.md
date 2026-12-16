@@ -22,7 +22,7 @@ Summary: CS-I1 Status: done Blocked By: Desc: The source scan reads the configur
   - Manual: `none: docs/conventions.md describes the scan, documented by CX-I2`
 - *Done when:*
   - the broken healthly copy gives the same findings as before, and Java `@Test` / `@Disabled` work
-- *Depends on items:* `MC-I1`
+- *Implementation Item Dependencies:* `MC-I1`
 - *Evidence:* golden run identical (Phase B step 4); `tests/test_checks.py` passes
 
 ### CS-I2 Test-name rule
@@ -36,7 +36,7 @@ Summary: CS-I2 Status: done Blocked By: Desc: One regex with the groups prefix a
   - Manual: `none: in the docstring of config.py`
 - *Done when:*
   - a camel-case rule finds `pcD5Starts`, and the default rule behaves as before
-- *Depends on items:* `CS-I1`
+- *Implementation Item Dependencies:* `CS-I1`
 - *Evidence:* golden run identical (Phase B step 5); `tests/test_checks.py` passes
 
 ### CS-I3 Evidence and deliverable paths
@@ -50,7 +50,7 @@ Summary: CS-I3 Status: done Blocked By: Desc: Which backticked tokens are paths,
   - Manual: `none: in the docstring of config.py`
 - *Done when:*
   - `:line` is stripped after every listed extension, and the default list checks what it checked before
-- *Depends on items:* `MC-I1`
+- *Implementation Item Dependencies:* `MC-I1`
 - *Evidence:* golden run identical (Phase B step 6); `tests/test_checks.py` passes
 
 ### CS-I4 Language matrix tests
@@ -63,7 +63,7 @@ Summary: CS-I4 Status: done Blocked By: Desc: The same scenarios run end to end 
   - Manual: `none: tests only`
 - *Done when:*
   - an adapter that is not in the matrix fails a test
-- *Depends on items:* `CS-I1`
+- *Implementation Item Dependencies:* `CS-I1`
 - *Evidence:* `LanguageMatrixTests` passes
 
 ### CS-I5 Python tests told by name
@@ -81,7 +81,7 @@ Summary: CS-I5 Status: done Blocked By: Desc: A Python def is a test only when i
 - *Done when:*
   - a Python `def helper` is no test, `test_px_d1_a` is a test named after `example-PX-D1`, a Coverage `px_d1_*` finds it, and
     `python_tests` changes which names count
-- *Depends on items:* `CS-I1`, `CS-I2`
+- *Implementation Item Dependencies:* `CS-I1`, `CS-I2`
 - *Evidence:* `tests/test_checks.py` passes; healthly has no Python function named after a decision
 
 ### CS-I6 Resilient repo_files fallback on git failure
@@ -95,7 +95,7 @@ Summary: CS-I6 Status: done Blocked By: Desc: Distinguish failed git ls-files fr
   - Manual: `none: internal path-listing fallback for CS-D5`
 - *Done when:*
   - `repo_files()` falls back to walking the repository filesystem (skipping `.git` and `[source] skip_dirs`) when `git ls-files` fails rather than returning an empty set, and unit tests pass
-- *Depends on items:* `CS-I3`, `TC-I10`
+- *Implementation Item Dependencies:* `CS-I3`, `TC-I10`
 - *Evidence:* `repo_files` in `src/dq_design/checks/source.py` and `src/dq_design/checks/cross.py`; `CHANGELOG.md` updated; `tests/test_checks.py` (`test_cs_d9_repo_files_falls_back_to_os_walk_on_git_failure`) passes
 
 ### CS-I7 The source scan reads another project's ids
@@ -110,7 +110,7 @@ Summary: CS-I7 Status: done Blocked By: Desc: The scan reads <project>-<id> in c
 - *Done when:*
   - in a comment of every language adapter, `healthly-PS-D21` is read and checked, a bare `healthly-PS-D21` is reported as `id-unknown-prefix`, and an id of the project's own is unchanged
   - this repository's source and tests check clean
-- *Depends on items:* `CX-I13`
+- *Implementation Item Dependencies:* `CX-I13`
 - *Evidence:* `src/dq_design/checks/source.py` (`scan_source` keeps the files), `src/dq_design/checks/cross.py` (the source files go through `check_lines`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cs_d10_*`) passes
 
 ## Coverage

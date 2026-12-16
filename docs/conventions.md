@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -72,7 +72,7 @@ An id of another project is written `<project>-<id>`, such as `healthly-PS-D21` 
 project is listed in `[projects]` (see "Other projects and the local settings file"), and the id keeps its own grammar.
 The tool reads the form in the design docs, the manual pages, source comments and test names, and it is never counted,
 covered or looked up in this project's tree, even when its prefix is also a subsystem here. It may not stand where an
-id of this project must: `Spawned:`, `Blocked By`, `Covers:`, `Depends on items`, a goal's `Needs:` and
+id of this project must: `Spawned:`, `Blocked By`, `Covers:`, `Implementation Item Dependencies`, a goal's `Needs:` and
 `Excludes:`, and a `settled by` tag (a finding of
 the kind `project-id-misplaced`), because the tool cannot know when another project's item is finished.
 
@@ -165,9 +165,9 @@ off with `[checks] approval_guard = false`.
 them. If building shows that a decision is wrong, unclear or missing, the implementer records one of two things in
 `design.md`, never both for the same gap: a proposed decision when there is an answer to recommend (the proposal is the
 request for approval, so no question asks for it), or an open question when there is none. The implementer puts its id
-in the item's `Blocked By` and stops that item; an item is not marked `done` while a proposed decision stands behind
+in the implementation item's `Blocked By` and stops that item; an implementation item is not marked `done` while a proposed decision stands behind
 it. There is no "Deviations" section
-(`item-deviations`). A worked file, with a done and a blocked item, is
+(`item-deviations`). A worked file, with a done and a blocked implementation item, is
 `examples/minimal/design/platform/example/implementation.md`.
 
 ````markdown
@@ -197,7 +197,7 @@ Summary: example-PC-I1 Status: blocked Blocked By: example-PM-Q3 Desc: One comma
   - End-to-end: `<path>` or `none: <why>`
 - *Done when:*
   - an observable outcome, checkable by a test or a command
-- *Depends on items:* `example-PC-I0`, `example-PD-I2`
+- *Implementation Item Dependencies:* `example-PC-I0`, `example-PD-I2`
 - *Evidence:* files or test run, once done; empty before
 - *Known gaps:* (optional, see below)
 
@@ -211,25 +211,27 @@ Summary: example-PC-I1 Status: blocked Blocked By: example-PM-Q3 Desc: One comma
 
 What the checks read from it:
 
-- **Header `*Status:*`**: `not started`, `in progress` or `done`. It must agree with the items (`header-status`).
+- **Header `*Status:*`**: `not started`, `in progress` or `done`. It must agree with the implementation items (`header-status`).
 - **No Reading list**: a `## Reading list` section is no longer supported (`reading-list-unsupported`). Delete it; the
-  ids it names are not moved anywhere. An implementer starts from Seams and the decisions the next item covers.
-- **Coverage**: a row for every live (approved or proposed) decision of the subsystem, `none` or the item that implements
+  ids it names are not moved anywhere. An implementer starts from Seams and the decisions the next implementation item covers.
+- **No `Depends on items`**: the field was renamed `Implementation Item Dependencies` (`MI-D32`), and a bullet with the
+  old name is reported (`depends-on-items-renamed`) and not read. Rename it; the ids stay as they are.
+- **Coverage**: a row for every live (approved or proposed) decision of the subsystem, `none` or the implementation item that implements
   it, and the test-name prefix (`coverage-missing`, `coverage-unknown`, `coverage-unknown-item`, `coverage-row`,
   `coverage-mismatch`). A row for another subsystem's decision is allowed. With `[checks] no_code_reason = true` a `none`
-  row must say `no code: <reason>` (`coverage-none-reason`; off by default). A `dropped` item is out of coverage: it need
+  row must say `no code: <reason>` (`coverage-none-reason`; off by default). A `dropped` implementation item is out of coverage: it need
   not be listed, and a row that lists only dropped items counts as a row with no item, so it needs the same `no code:
-  <reason>`. An item may cover a decision of another subsystem (`example-PD-I4` implements `example-PM-D6`); that subsystem's table
+  <reason>`. An implementation item may cover a decision of another subsystem (`example-PD-I4` implements `example-PM-D6`); that subsystem's table
   lists it or not.
-- **Covers**: the decisions an item implements; they must exist, not be superseded, and a `done` item may not cover a
-  decision that is still proposed (`covers-unknown`, `covers-superseded`, `done-covers-proposed`). A `done` item whose
+- **Covers**: the decisions an implementation item implements; they must exist, not be superseded, and a `done` implementation item may not cover a
+  decision that is still proposed (`covers-unknown`, `covers-superseded`, `done-covers-proposed`). A `done` implementation item whose
   decision depends on a still-open question is reported (`done-open-question`). A decision covered in the table must be
-  in the item's `Covers` and the reverse (`coverage-mismatch`). A `dropped` item's `Covers` is not checked by any of
+  in the implementation item's `Covers` and the reverse (`coverage-mismatch`). A `dropped` implementation item's `Covers` is not checked by any of
   these.
-- **Depends on items**: the permanent list of what the item is built on; ids must exist, may not form a circle, and an
+- **Implementation Item Dependencies**: the permanent list of the implementation items an implementation item is built on; ids must exist, may not form a circle, and an
   unfinished one must also be in `Blocked By` (`depends-unknown`, `depends-cycle`, `depends-unfinished`). It is not
-  edited when those items finish. The build order of the subsystems shown in the overview is derived from it.
-- **Evidence** (and **Deliverables**): a `done` or `dropped` item has a non-empty Evidence (`item-evidence`). For a `done`
+  edited when those implementation items finish. The build order of the subsystems shown in the overview is derived from it.
+- **Evidence** (and **Deliverables**): a `done` or `dropped` implementation item has a non-empty Evidence (`item-evidence`). For a `done`
   item, a file named in backticks in Evidence or Deliverables must exist (`evidence-missing-path`,
   `deliverable-missing-path`): a path starting at a top-level entry of the repository must be exactly there, a bare or
   partial one must match the end of some file; patterns, type paths, operating-system paths and build output are not
@@ -239,16 +241,16 @@ What the checks read from it:
 
 ### The Summary line
 
-Every item has exactly one, on its own line directly under its heading, no bullet, on a single line:
+Every implementation item has exactly one, on its own line directly under its heading, no bullet, on a single line:
 
 ```
 Summary: <id> Status: <status> Blocked By: <blocked_items> Desc: <description>
 ```
 
-- `<id>` is the item's own id.
+- `<id>` is the implementation item's own id.
 - `<status>` is `todo`, `blocked`, `in progress`, `done` or `dropped` (`[status.implementation]` renames them).
 - `<blocked_items>` is a comma-and-space list: each entry an id (`example-KC-Q4`, `example-KC-I2`) or a bare subsystem prefix (`TS`) when
-  no item of it exists yet. Empty is written as nothing: `Blocked By: Desc: ...`.
+  no implementation item of it exists yet. Empty is written as nothing: `Blocked By: Desc: ...`.
 - `<description>` is a one-sentence outcome. It never contains `Status:` or `Blocked By:`.
 
 | Status | `Blocked By` |
@@ -259,8 +261,8 @@ Summary: <id> Status: <status> Blocked By: <blocked_items> Desc: <description>
 | `done` | empty; code, tests and docs exist (see Evidence) |
 | `dropped` | empty; the reason goes in Evidence |
 
-An entry clears when an item is `done`, a question or research topic is settled or done, a decision is approved, or a bare
-subsystem gets the item that provides what is needed (the entry is then replaced by that id). An entry that names an id
+An entry clears when an implementation item is `done`, a question or research topic is settled or done, a decision is approved, or a bare
+subsystem gets the implementation item that provides what is needed (the entry is then replaced by that id). An entry that names an id
 that does not exist, or one already finished, is reported (`blocked-by-unknown`, `blocked-by-finished`). A wrong number
 of Summary lines, one not directly under the heading, or one naming another id is `item-summary`. Because the line is
 regular, ordinary `grep` finds the work: `grep -rnE "^Summary: .* Status: (todo|in progress) Blocked By: Desc: "`.
@@ -284,7 +286,7 @@ one line per item:
   `--waiting` (proposed decisions to approve, open questions to answer, deferred items whose target finished, stale or
   proposed-covering `in progress` items to review, and `accepted` changes whose `Spawned:` work is all finished without
   an `Outcome:` to close), `--next` (single highest-ranked `ready to start` item), `--order` (dependency waves from
-  `Depends on items`), `--tracks` (grouped by subsystem), `--ai` (compact text for an agent: the header, then one `AI Guidance: <instruction>` line, then a flat list of `- ` item lines
+  `Implementation Item Dependencies`), `--tracks` (grouped by subsystem), `--ai` (compact text for an agent: the header, then one `AI Guidance: <instruction>` line, then a flat list of `- ` item lines
   with no headings, subsystems or wave; the instruction is the first that applies of asking the user to approve, answer or
   close what waits on a person, presenting the open changes, `Finish <id>`, `Start <id>`, `Refine <id>`, resolving the
   blocker of blocked items, or asking what to do next; `--json` carries top-level `"ai": {"state", "summary",
@@ -303,10 +305,10 @@ one line per item:
 
 ### Known gaps
 
-What an item leaves unfinished on purpose (a stand-in, a hook nothing calls yet). Not a place for departures from the
-design. One bullet per gap, each ending in what follows it up, so a gap on a `done` item is not lost:
+What an implementation item leaves unfinished on purpose (a stand-in, a hook nothing calls yet). Not a place for departures from the
+design. One bullet per gap, each ending in what follows it up, so a gap on a `done` implementation item is not lost:
 
-- `[tracked: example-PC-I9]`: the item, question, proposed decision or change that closes it (more than one is fine);
+- `[tracked: example-PC-I9]`: the implementation item, question, proposed decision or change that closes it (more than one is fine);
 - `[accepted: <reason>]`: nobody will close it, and why.
 
 Findings: `gap-untracked` (neither marker, an empty reason, or no id), `gap-target-unknown`, `gap-target-finished` (every
@@ -365,7 +367,7 @@ Free text: the request, its background, the discussion.
 - **Questions to settle when accepted**: every change has a `## Questions to settle when accepted` section, whatever
   its status; a change with no questions says `None.` there. The questions are a plain numbered list, not separate `-Q`
   items, because a change can come from an outside source. A question may start, after its number, with a
-  `*(settled by <id>)*` tag naming one or several decisions, items or questions that answer it (the ids may be in
+  `*(settled by <id>)*` tag naming one or several decisions, implementation items or questions that answer it (the ids may be in
   backticks), as in `1. *(settled by example-PC-D9)* Which formats?`.
 
 Findings (the group `[checks] changes`, on by default): `change-summary` (no heading, not one Summary line, not directly
@@ -377,8 +379,8 @@ something that is not finished), `change-nothing-spawned` (an `accepted` or `don
 `Spawned`), `change-questions-missing` (no `## Questions to settle when accepted` section, in any status),
 `change-question-untagged` (an `accepted` or `done` change has a question with no `*(settled by ...)*` tag; `open`,
 `deferred` and `rejected` changes need none), `change-question-ref` (a tag names an id that does not exist or whose
-status is not allowed: an `accepted` change allows a decision that is proposed or approved, an item that is not dropped,
-or a question in any state; a `done` change allows an approved decision, a `done` item or a settled question; a
+status is not allowed: an `accepted` change allows a decision that is proposed or approved, an implementation item that is not dropped,
+or a question in any state; a `done` change allows an approved decision, a `done` implementation item or a settled question; a
 superseded decision is always rejected, and a tag that is present is checked in every status),
 `change-outcome` (a `done` or `rejected` change with an empty `Outcome`), `change-deferred-finished` (deferred until
 something that is finished: decide it now), `change-folded` (folded into nothing, itself or something that is not a
@@ -431,7 +433,7 @@ goal `done`: that nothing is left does not show that `Done when:` is met.
 
 What a goal needs, starting from `Needs:`:
 
-- an item pulls in its `Depends on items`, `Blocked By` and the decisions it covers;
+- an item pulls in its `Implementation Item Dependencies`, `Blocked By` and the decisions it covers;
 - a decision pulls in the items that cover it when `Needs:`, or a change or question named there, leads to it, and
   not when it is reached from an item's `Covers:` or `Blocked By`; a superseded one pulls in its successor;
 - a question pulls in what answers it (the decisions of `settled by` or `open proposed by`, or the question it was
