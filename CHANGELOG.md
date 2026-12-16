@@ -13,6 +13,11 @@ covers what that release holds.
 
 ## Unreleased
 
+- **Another project's ids link through its checkout** (`P-C42`, `OV-D47`, `OV-I37`). In the HTML overview, the
+  deferred pages and the HTML copies of the docs, a cited `<project>-<id>` of a project with a `[projects]` `path` is a
+  link to the id's anchor in the HTML copy that project built itself, or, when it has none, to its Markdown file. An id
+  the checkout does not define, and a project with only a `url`, stay plain text. `STATUS.md`, the indexes and the JSON
+  never hold the path. No finding kind or subject changes.
 - **`ready --next` returns the one item the guidance names** (`OV-D46`, `OV-I35`, `OV-I36`). The `AI Guidance:` line of
   `ready --ai` and `ready --next` follows one order: waiting on a person, in progress, ready to start, ready to refine,
   open changes, blocked. Open changes now rank below all implementation work (they were second). `ready --next` returns

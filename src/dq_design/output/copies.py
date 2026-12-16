@@ -165,24 +165,36 @@ def _link_paths(children, path, docs, back, sources):
     return out
 
 
-def _split_ids(content, path, defined, id_link_re, change_id_re, skip_first=None):
+def _split_ids(content, path, defined, id_link_re, change_id_re, skip_first=None, foreign_re=None, foreign=None):
     """Splits `content` into text and link tokens for every defined id it contains, skipping the first match of
-    `skip_first` (the id's own definition). Returns (tokens, changed, skip_remaining)."""
+    `skip_first` (the id's own definition). A `<project>-<id>` that `foreign` resolves links into that project's
+    checkout (OV-D47). Returns (tokens, changed, skip_remaining)."""
     out, pos, changed = [], 0, False
-    for m in id_link_re.finditer(content):
+    found = [(m, False) for m in id_link_re.finditer(content)]
+    if foreign_re and foreign:
+        found = sorted(found + [(m, True) for m in foreign_re.finditer(content)], key=lambda pair: pair[0].start())
+    for m, other in found:
+        if m.start() < pos:
+            continue
         ident = m.group(0)
-        if skip_first == ident:
-            skip_first = None
-            continue
-        target = defined.get(ident)
-        if target is None:
-            continue
+        if other:
+            href = foreign.href(m.group(1), m.group(2))
+            if href is None:
+                continue
+        else:
+            if skip_first == ident:
+                skip_first = None
+                continue
+            target = defined.get(ident)
+            if target is None:
+                continue
+            href = _id_href(ident, target, path, change_id_re)
         if m.start() > pos:
             t = Token("text", "", 0)
             t.content = content[pos:m.start()]
             out.append(t)
         a = Token("link_open", "a", 1)
-        a.attrSet("href", _id_href(ident, target, path, change_id_re))
+        a.attrSet("href", href)
         lbl = Token("text", "", 0)
         lbl.content = ident
         out.extend([a, lbl, Token("link_close", "a", -1)])
@@ -198,7 +210,7 @@ def _split_ids(content, path, defined, id_link_re, change_id_re, skip_first=None
 
 
 def render(text, path, docs, back, def_re, item_head_re, defined=None, id_link_re=None, change_id_re=None,
-           sources=None):
+           sources=None, foreign_re=None, foreign=None):
     """The body of one copy: `text` (the Markdown of `path`) as HTML, with the anchors and links described above.
     `def_re` matches the start of a definition's list item (`**XX-Dn**`), `item_head_re` an item's heading. When
     `defined` and `id_link_re` are given, every defined id in prose and inline code becomes a link to its definition
@@ -252,7 +264,7 @@ def render(text, path, docs, back, def_re, item_head_re, defined=None, id_link_r
                     new_children.append(c)
                 elif defined and id_link_re and link_depth == 0 and c.type in ("text", "code_inline"):
                     pieces, changed, skip_first = _split_ids(
-                        c.content, path, defined, id_link_re, change_id_re, skip_first)
+                        c.content, path, defined, id_link_re, change_id_re, skip_first, foreign_re, foreign)
                     if not changed:
                         new_children.append(c)
                     elif c.type == "code_inline":
@@ -269,7 +281,7 @@ def render(text, path, docs, back, def_re, item_head_re, defined=None, id_link_r
     return md.renderer.render(tokens, md.options, {})
 
 
-def stamp_base(docs, folder, def_re, item_head_re, id_link_re=None, change_id_re=None):
+def stamp_base(docs, folder, def_re, item_head_re, id_link_re=None, change_id_re=None, foreign_re=None):
     """What every copy depends on besides its own source: this renderer (its code and markdown-it-py's version), the
     docs folder, where the copies live, and the id patterns."""
     with open(__file__, "rb") as fh:
@@ -279,15 +291,19 @@ def stamp_base(docs, folder, def_re, item_head_re, id_link_re=None, change_id_re
         parts.append(id_link_re.pattern)
     if change_id_re is not None:
         parts.append(change_id_re.pattern)
+    if foreign_re is not None:
+        parts.append(foreign_re.pattern)
     for part in parts:
         h.update(b"\0" + part.encode("utf-8"))
     return h
 
 
-def write_copies(repo, docs, folder, def_re, item_head_re, defined=None, id_link_re=None, change_id_re=None):
+def write_copies(repo, docs, folder, def_re, item_head_re, defined=None, id_link_re=None, change_id_re=None,
+                 foreign_re=None, foreign=None):
     """Brings the copies folder up to date with every Markdown file under the docs folder (`docs`, relative to `repo`)
-    and the changelog at the root of `repo` (OV-D40): writes the copies that are missing or stale, removes those whose source is gone. Returns (written, kept, removed)."""
-    base = stamp_base(docs, folder, def_re, item_head_re, id_link_re, change_id_re)
+    and the changelog at the root of `repo` (OV-D40): writes the copies that are missing or stale, removes those whose source is gone. Returns (written, kept, removed).
+    `foreign_re` and `foreign` (`foreign.py`) link another project's ids through its checkout (OV-D47)."""
+    base = stamp_base(docs, folder, def_re, item_head_re, id_link_re, change_id_re, foreign_re)
     want = {}
     for dirpath, dirnames, filenames in os.walk(os.path.join(repo, *docs.split("/"))):
         dirnames.sort()
@@ -313,6 +329,9 @@ def write_copies(repo, docs, folder, def_re, item_head_re, defined=None, id_link
             # definition refreshes the copies that need it.
             for ident in sorted(set(id_link_re.findall(text))):
                 h.update(("\0%s=%s" % (ident, defined.get(ident) or "")).encode("utf-8"))
+        if foreign_re is not None and foreign:  # OV-D47: where each cited id of another project now links
+            for project, ident in sorted({(m.group(1), m.group(2)) for m in foreign_re.finditer(text)}):
+                h.update(("\0%s-%s=%s" % (project, ident, foreign.href(project, ident) or "")).encode("utf-8"))
         # OV-D12, OV-D23: a path named here that gets, or loses, a copy changes the copy.
         for ref in sorted({m.group(1) for m in _PATH_RE.finditer(text)}):
             found = posixpath.normpath(posixpath.join(posixpath.dirname(rel), ref)) in sources
@@ -330,7 +349,8 @@ def write_copies(repo, docs, folder, def_re, item_head_re, defined=None, id_link
                 '<div class="src"><a href="%s">%s</a> &mdash; rendered by dq-design for the design overview; edit '
                 "the file itself</div>\n<main>\n%s</main>\n</body></html>\n" % (
                     first, html.escape(rel), CSS, html.escape(urllib.parse.quote(original)), html.escape(rel),
-                    render(text, rel, docs, back, def_re, item_head_re, defined, id_link_re, change_id_re, sources)))
+                    render(text, rel, docs, back, def_re, item_head_re, defined, id_link_re, change_id_re, sources,
+                           foreign_re, foreign)))
         os.makedirs(os.path.dirname(target), exist_ok=True)
         with open(target, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(page)

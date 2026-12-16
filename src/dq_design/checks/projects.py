@@ -29,6 +29,7 @@ class Projects:
     def __init__(self, grammar):
         self.grammar = grammar
         self.models = {}
+        self.grammars = {}  # project -> the Grammar of its checkout, for a project whose model was read (OV-D47)
 
     def model(self, project):
         """The model of a project's design tree, or None when it cannot be checked."""
@@ -44,6 +45,7 @@ class Projects:
                 return None
             with contextlib.redirect_stderr(io.StringIO()):  # its own warnings are not ours to print
                 self.models[project] = build(other)
+            self.grammars[project] = other
         except Exception:  # a checkout that this version cannot read is not checked
             self.models[project] = None
         return self.models[project]

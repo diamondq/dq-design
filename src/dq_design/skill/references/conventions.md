@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -75,6 +75,11 @@ covered or looked up in this project's tree, even when its prefix is also a subs
 id of this project must: `Spawned:`, `Blocked By`, `Covers:`, `Implementation Item Dependencies`, a goal's `Needs:` and
 `Excludes:`, and a `settled by` tag (a finding of
 the kind `project-id-misplaced`), because the tool cannot know when another project's item is finished.
+
+In the HTML pages and the HTML copies of the docs, a cited `<project>-<id>` of a project with a `path` is a link to
+the id's definition in that checkout (`OV-D47`): its anchor in the HTML copy that project built itself, when that copy
+exists, else its Markdown file. An id the checkout does not define, and a project with only a `url`, stay plain text.
+The HTML is built under `target/` and not committed, so it may hold the path in the link.
 
 Two checks look at other projects' ids in the design docs (not the history folder), the manual pages and the source
 scan's files, comments and test names included (`CX-D20`, `CS-D10`), both in the group `[checks] projects`, on by
@@ -622,8 +627,8 @@ the project root or absolute) and `url` are both optional strings. A path is a p
 kept out of git. It is optional, may omit `schema`, and is laid over `dq-design.toml` before the settings are
 validated: tables are merged key by key and the local value wins, while a scalar or a list replaces the whole value. It
 may set any table the shared file may, with the same checks, and an error in it, or one that only its values cause, names it. `--show-config` marks every
-value that came from it with `# from dq-design.local.toml`. A generated file (`STATUS.md`, the changes index, the HTML
-and JSON) never shows a `[projects]` path. A clean clone, such as CI, has no local file, so its result is the shared
+value that came from it with `# from dq-design.local.toml`. A committed generated file (`STATUS.md`, the indexes and the
+JSON) never shows a `[projects]` path; only the uncommitted HTML pages link into a checkout (`OV-D47`). A clean clone, such as CI, has no local file, so its result is the shared
 one: a setting that only hides findings on one machine shows up there. If git tracks the local file, the finding
 `local-config-tracked` is reported. `dq-design init` adds the file to `.gitignore` (one appended line, nothing else
 changed) unless git already ignores it (`TC-D34`).

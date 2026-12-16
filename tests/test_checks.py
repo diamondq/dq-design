@@ -26,6 +26,7 @@ import datetime
 import html
 import json
 import os
+import pathlib
 import re
 import shlex
 import shutil
@@ -1066,6 +1067,43 @@ class Checks(unittest.TestCase):
         for other in (status, os.path.join(root, "..", "c-deferred-changes.html")):
             with open(other, encoding="utf-8") as fh:
                 self.assertNotIn("CHANGELOG", fh.read())
+
+    def test_ov_d47_another_projects_ids_link_through_its_checkout_in_the_html_pages_only(self):
+        """OV-D47: a cited `<project>-<id>` of a project with a path links to the other project's Markdown file, or
+        to its own built copy when it has one; an id it does not define and a project with only a url stay text;
+        STATUS.md and the JSON never hold a path."""
+        cite = (DES, BOTH, BOTH + " (see other-PX-D1 and `other-P-C1`, other-PX-D77, and gone-PX-D1).")
+        root = self.copy(OTHER_PROJECT + [cite])
+        with open(os.path.join(root, "dq-design.toml"), "a", encoding="utf-8", newline="\n") as fh:
+            fh.write('[projects.gone]\nurl = "https://example.com/gone"\n')
+        page = os.path.join(root, "..", "c.html")
+        status = os.path.join(root, "..", "status.md")
+        data = os.path.join(root, "..", "c.json")
+        design_copy = os.path.join(root, "..", "c.files", *DES.split("/")) + ".html"
+
+        def build():
+            r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", page, "--markdown", status,
+                   "--json", data, env=PKG_ENV)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            with open(design_copy, encoding="utf-8") as fh:
+                return fh.read()
+
+        other_root = os.path.join(root, "other")
+        md_uri = pathlib.Path(os.path.join(other_root, *DES.split("/"))).as_uri()
+        out = build()  # the other project has built no copy: the link opens its Markdown file
+        self.assertIn('<a href="%s">other-PX-D1</a>' % md_uri, out)
+        self.assertRegex(out, r'<code><a href="file:[^"]*/P-C1-[^"]*\.md">other-P-C1</a></code>')
+        self.assertNotIn(">other-PX-D77</a>", out)
+        self.assertNotIn(">gone-PX-D1</a>", out)
+        for committed in (status, data):
+            with open(committed, encoding="utf-8") as fh:
+                text = fh.read()
+            self.assertNotIn("file:", text)
+            self.assertNotIn(other_root.replace("\\", "/"), text.replace("\\\\", "/"))
+        r = sh(other_root, PY, "-m", "dq_design", "build", "--root", other_root, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        built = pathlib.Path(os.path.join(other_root, "target", "design-overview.files", *DES.split("/")) + ".html").as_uri()
+        self.assertIn('<a href="%s#PX-D1">other-PX-D1</a>' % built, build())  # the stamp noticed the new copy
 
     def test_copy_links_defined_ids(self):
         """OV-D22: rendered copies turn defined ids in prose and inline code into relative links to their definitions,

@@ -22,6 +22,7 @@ from collections import OrderedDict
 
 from ..model.build import DEFERRED_PAGES, LIVE_CHANGE, blocker_kind, percent
 from . import COLUMNS, LABEL_MEANS, N_COLS, copies, days_ago, has_own_changes, heat_color, pct_text
+from .foreign import links as foreign_links
 
 # Which fields get a colour when non-zero (a zero cell is never highlighted). The three that wait on
 # a person get a light yellow background; a blocked implementation item gets red text.
@@ -215,11 +216,25 @@ def ids_html(text, defined, files, grammar):
         href = copy_href(path, files, None if grammar.change_id_re.fullmatch(m.group(0)) else m.group(0))
         return '<a href="%s" target="_blank" rel="noopener">%s</a>' % (html.escape(href), m.group(0))
 
+    foreign = foreign_links(grammar)
+
+    def foreign_sub(m):  # OV-D47: another project's id, a link only when its checkout defines it
+        href = foreign.href(m.group(1), m.group(2))
+        if href is None:
+            return html.escape(m.group(0))
+        return '<a href="%s" target="_blank" rel="noopener">%s</a>' % (html.escape(href), m.group(0))
+
     def link_ids(content):
         out, pos = [], 0
-        for m in grammar.id_link_re.finditer(content):
+        found = [(m, sub) for m in grammar.id_link_re.finditer(content)]
+        if foreign:
+            found = sorted(found + [(m, foreign_sub) for m in grammar.foreign_re.finditer(content)],
+                           key=lambda pair: pair[0].start())
+        for m, make in found:
+            if m.start() < pos:
+                continue
             out.append(html.escape(content[pos:m.start()]))
-            out.append(sub(m))
+            out.append(make(m))
             pos = m.end()
         out.append(html.escape(content[pos:]))
         return "".join(out)
@@ -251,7 +266,7 @@ def write_copies(out_path, defined, grammar, say=True):
     written, kept, removed = copies.write_copies(
         grammar.repo, grammar.cfg.docs, folder,
         grammar.copy_def_re, grammar.copy_item_head_re,
-        defined, grammar.id_link_re, grammar.change_id_re)
+        defined, grammar.id_link_re, grammar.change_id_re, grammar.foreign_re, foreign_links(grammar))
     if say:
         print("copies in %s: %d written, %d unchanged, %d removed" % (folder, written, kept, removed))
     return written

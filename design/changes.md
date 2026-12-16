@@ -16,11 +16,10 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C78](changes/2026/P-C78-remove-configurable-words-and-ids.md) | Remove the configurable words and ids | TC | 2026-12-16 |  |  |
 | [P-C79](changes/2026/P-C79-show-follows-modifies.md) | Show follows a decision to what it modifies | TC | 2026-12-16 |  |  |
 
-### accepted (2)
+### accepted (1)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
-| [P-C42](changes/2026/P-C42-link-another-projects-ids.md) | Link another project's ids through its checkout | OV | 2026-12-13 |  | `OV-D47`, `OV-I37` |
 | [P-C77](changes/2026/P-C77-one-renderer-for-the-bundled-text.md) | One renderer for the bundled text | TC | 2026-12-16 |  | `TC-D79`, `TC-I65` |
 
 ### deferred (1)
@@ -29,7 +28,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (69)
+### done (70)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -69,6 +68,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C39](changes/2026/P-C39-dropped-items-in-coverage-checks.md) | Handle dropped implementation items in the coverage checks | project | 2026-12-10 |  | `CX-D19`, `CX-I12` |
 | [P-C40](changes/2026/P-C40-goals.md) | Goals: named outcomes the design is working toward | project | 2026-12-13 |  | `MI-D21`, `MI-D22`, `MI-D23`, `MI-D24`, `MI-D25`, `CX-D22`, `OV-D39`, `MI-I11`, `CX-I15`, `OV-I28`, `MI-D27`, `MI-I12` |
 | [P-C41](changes/2026/P-C41-changelog-in-the-html-copies.md) | A copy of CHANGELOG.md, linked from the overview | OV | 2026-12-13 |  | `OV-D40`, `OV-D41`, `OV-I29` |
+| [P-C42](changes/2026/P-C42-link-another-projects-ids.md) | Link another project's ids through its checkout | OV | 2026-12-13 |  | `OV-D47`, `OV-I37` |
 | [P-C43](changes/2026/P-C43-goal-membership-pulls-in-too-much.md) | A goal pulls in work it does not need, and a done goal can be broken by later work | project | 2026-12-13 |  | `MI-D28`, `MI-D29`, `CX-D23`, `OV-D42`, `MI-I13`, `CX-I16`, `OV-I30` |
 | [P-C44](changes/2026/P-C44-implement-a-change-or-goal-with-subagents.md) | A defined process for implementing a change or a goal, one subagent per item | project | 2026-12-13 |  | `TC-D36`, `TC-D37`, `TC-D38`, `TC-I31` |
 | [P-C45](changes/2026/P-C45-fold-the-orca-skill-into-implement.md) | Replace the dq-design-orca skill with `skill --implement --worktrees` | TC | 2026-12-13 |  | `TC-D39`, `TC-D40`, `TC-D41`, `TC-D42`, `TC-D43`, `TC-D44`, `TC-D45`, `TC-D46`, `TC-I32`, `TC-I33`, `TC-I34`, `TC-I35` |

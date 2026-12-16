@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-16)
+*Status:* done  (as of 2026-12-16)
 
 ## Seams
 
@@ -587,7 +587,7 @@ Summary: OV-I36 Status: done Blocked By: Desc: `ready --next` returns one item f
 
 ### OV-I37 Link another project's ids through its checkout
 
-Summary: OV-I37 Status: todo Blocked By: Desc: the HTML pages and the HTML copies of the docs link a cited `<project>-<id>` to its definition in the checkout of a project with a `[projects]` `path`.
+Summary: OV-I37 Status: done Blocked By: Desc: the HTML pages and the HTML copies of the docs link a cited `<project>-<id>` to its definition in the checkout of a project with a `[projects]` `path`.
 
 - *Covers:* `OV-D47`
 - *Deliverables:*
@@ -601,6 +601,7 @@ Summary: OV-I37 Status: todo Blocked By: Desc: the HTML pages and the HTML copie
   - `STATUS.md`, the indexes and the JSON hold no `path` and nothing made from it
   - `CHANGELOG.md` notes the change and unit tests pass
 - *Implementation Item Dependencies:* `OV-I6`, `OV-I16`
+- *Evidence:* `src/dq_design/output/foreign.py` (`ForeignLinks`), `src/dq_design/output/html.py` (`ids_html`), `src/dq_design/output/copies.py` (`_split_ids`, the stamp), `src/dq_design/checks/projects.py` (`Projects.grammars`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_ov_d47_another_projects_ids_link_through_its_checkout_in_the_html_pages_only`)
 
 ## Coverage
 
