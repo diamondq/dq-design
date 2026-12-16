@@ -87,3 +87,44 @@ test-name rule, and the checks on the files an implementation item names.
 - **CS-R10** *(done: research/CS-R10-codescene.md)* CodeScene is a commercial code-health tool with deterministic gates and an MCP server that gives
   agents a quality target. Find out what dq-design could learn from it: gates as a ratchet, and a machine-readable target
   for an agent (`P-C20`).
+- **CS-R11** *(todo)* Jama Connect is a quote-only requirements product with live traceability across requirements,
+  risks and tests. Find out what dq-design could learn from it: its trace model and what a coverage view shows
+  (`P-C20`).
+- **CS-R12** *(todo)* Siemens Polarion ALM is a quote-only ALM with requirements and test traceability, on-premises or
+  SaaS. Find out what dq-design could learn from it: its trace links and baselines (`P-C20`).
+- **CS-R13** *(todo)* PTC Codebeamer is a quote-only ALM with requirements, risk, test and variant traceability. Find
+  out what dq-design could learn from it: its trace model and how a variant is handled (`P-C20`).
+- **CS-R14** *(todo)* IBM DOORS Next and ELM is a quote-only classic requirements tool with traceability, on-premises or
+  SaaS. Find out what dq-design could learn from it: its link types and how a change in a requirement marks its links
+  suspect (`P-C20`).
+- **CS-R15** *(todo)* Perforce Helix RM is a quote-only requirements tool with requirements-to-test traceability. Find
+  out what dq-design could learn from it: its trace links to tests (`P-C20`).
+- **CS-R16** *(todo)* Visure Requirements is a quote-only requirements tool for ISO 29148 with end-to-end traceability.
+  Find out what dq-design could learn from it: its trace views and what it reports as untraced (`P-C20`).
+- **CS-R17** *(todo)* Modern Requirements4DevOps is a per-user requirements and traceability product inside Azure
+  DevOps. Find out what dq-design could learn from it: how it adds traceability over work items (`P-C20`).
+- **CS-R18** *(todo)* SpiraTeam is a quote-only Inflectra product with requirements and test traceability. Find out what
+  dq-design could learn from it: its trace links and coverage reports (`P-C20`).
+- **CS-R19** *(todo)* Greenlight Guru is a quote-only quality management system for regulated products with traceability
+  and document control. Find out what dq-design could learn from it: how it ties a design control to its evidence
+  (`P-C20`).
+- **CS-R20** *(todo)* Veeva Vault is a quote-only quality and document control system with regulated traceability. Find
+  out what dq-design could learn from it: how its document control and traceability record who approved what (`P-C20`).
+- **CS-R21** *(todo)* Cameo and MagicDraw is Dassault's quote-only SysML modelling tools with requirements traceability.
+  Find out what dq-design could learn from it: its requirement-to-element traces and its validation rules (`P-C20`).
+- **CS-R22** *(todo)* Reqtify is a quote-only tool for requirement-to-code-to-test traceability. Find out what dq-design
+  could learn from it: how it finds the link from a requirement to code and to a test (`P-C20`).
+- **CS-R23** *(todo)* Pure Variants is a quote-only variant management tool with requirement-to-code-to-test
+  traceability. Find out what dq-design could learn from it: how variants change what a trace covers (`P-C20`).
+- **CS-R24** *(todo)* LDRA is a quote-only tool for DO-178 and IEC 62304 traceability from code and tests. Find out what
+  dq-design could learn from it: how it proves that code and tests trace to a requirement (`P-C20`).
+- **CS-R25** *(todo)* VectorCAST is a quote-only tool for DO-178 and IEC 62304 traceability from code and tests. Find
+  out what dq-design could learn from it: how it traces tests to requirements and reports coverage (`P-C20`).
+- **CS-R26** *(todo)* Parasoft is a quote-only tool for DO-178 and IEC 62304 traceability from code and tests. Find out
+  what dq-design could learn from it: how it traces code and tests to requirements (`P-C20`).
+- **CS-R27** *(todo)* TestRail is a per-user test management tool with test-to-requirement traceability only. Find out
+  what dq-design could learn from it: its requirement-to-test coverage report (`P-C20`).
+- **CS-R28** *(todo)* Xray is a per-user test management tool inside Jira with test-to-requirement traceability only.
+  Find out what dq-design could learn from it: its coverage of a requirement by tests (`P-C20`).
+- **CS-R29** *(todo)* qTest is a per-user test management tool with test-to-requirement traceability only. Find out what
+  dq-design could learn from it: its requirement-to-test coverage report (`P-C20`).

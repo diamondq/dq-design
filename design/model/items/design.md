@@ -315,3 +315,67 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
 - **MI-R29** *(done: research/MI-R29-github-issues.md)* GitHub Issues and Projects are the commercial tracker beside the repository, with issue to pull
   request links. Find out what dq-design could learn from them: the link both ways, and how the Copilot coding agent
   takes an issue to a branch (`P-C20`).
+- **MI-R30** *(todo)* GitLab Premium and Ultimate is a commercial DevOps platform whose Ultimate tier adds requirements,
+  compliance frameworks and traceability over merge requests. Find out what dq-design could learn from it: how
+  requirements and compliance frameworks link to merge requests, and what an agent can read of them (`P-C20`).
+- **MI-R31** *(todo)* Azure DevOps Boards is a per-user commercial tracker with work items, test plans and
+  requirement-to-test links. Find out what dq-design could learn from it: its work item links and states, and how a
+  requirement reaches a test (`P-C20`).
+- **MI-R32** *(todo)* YouTrack is the JetBrains commercial tracker, SaaS or on-premises, with issues, boards and custom
+  workflows. Find out what dq-design could learn from it: its custom workflows and how they constrain a status change
+  (`P-C20`).
+- **MI-R33** *(todo)* Shortcut is a commercial tracker for issues and sprints. Find out what dq-design could learn from
+  it: how its stories and iterations model blocked work and ready work (`P-C20`).
+- **MI-R34** *(todo)* Plane is an open-core tracker (AGPL core) with a paid cloud, work items and an official MCP
+  server. Find out what dq-design could learn from it: its work item model and what its MCP server gives an agent
+  (`P-C20`).
+- **MI-R35** *(todo)* Asana is a commercial planning SaaS with AI add-ons and no repository coupling. Find out what
+  dq-design could learn from it: how its dependencies and statuses compare with `Blocked By`, and whether anything is
+  worth borrowing at all (`P-C20`).
+- **MI-R36** *(todo)* ClickUp is a commercial planning SaaS with AI add-ons and no repository coupling. Find out what
+  dq-design could learn from it: its task dependencies and custom statuses, and what its AI agents are given to read
+  (`P-C20`).
+- **MI-R37** *(todo)* monday is a commercial planning SaaS with AI add-ons and no repository coupling. Find out what
+  dq-design could learn from it: its dependency columns and automations, and what its agents are given to read
+  (`P-C20`).
+- **MI-R38** *(todo)* Height is a commercial planning SaaS with AI add-ons and no repository coupling. Find out what
+  dq-design could learn from it: its tasks and dependencies, and whether anything is worth borrowing (`P-C20`).
+- **MI-R39** *(todo)* Notion is a commercial workspace used for planning and for decision logs by template and
+  convention. Find out what dq-design could learn from it: its databases as a work queue and its decision-log templates,
+  which have no checks (`P-C20`).
+- **MI-R40** *(todo)* Airtable is a commercial database SaaS used as a planning tool, with AI add-ons. Find out what
+  dq-design could learn from it: its linked records and views as a work queue (`P-C20`).
+- **MI-R41** *(todo)* Wrike is a commercial planning SaaS with AI add-ons and no repository coupling. Find out what
+  dq-design could learn from it: its dependencies and approvals, and whether anything is worth borrowing (`P-C20`).
+- **MI-R42** *(todo)* Hive is a commercial planning SaaS with AI add-ons and no repository coupling. Find out what
+  dq-design could learn from it: its actions and dependencies, and whether anything is worth borrowing (`P-C20`).
+- **MI-R43** *(todo)* Cognition Devin is a commercial autonomous engineer that takes a ticket to a pull request in a
+  cloud VM. Find out what dq-design could learn from it: what it is given to read before it starts, and how its plan is
+  approved (`P-C20`).
+- **MI-R44** *(todo)* Warp Factories is a commercial terminal product whose issues from Linear, Jira, GitHub, GitLab or
+  Slack drive fleets of agents that end in reviewed pull requests. Find out what dq-design could learn from it: how an
+  issue becomes a task for an agent and how a fleet is kept apart (`P-C20`).
+- **MI-R45** *(todo)* Augment Code is a commercial coding agent whose Context Engine indexes the codebase so agents
+  spend fewer tokens searching. Find out what dq-design could learn from it: how it keeps what an agent reads small,
+  against `ready --next --ai` and `show` (`P-C20`).
+- **MI-R46** *(todo)* Sourcegraph is a commercial code search and codebase context product for agents, with Amp billed
+  by usage. Find out what dq-design could learn from it: how it gives an agent only the context it needs (`P-C20`).
+- **MI-R47** *(todo)* GitHub Copilot is a commercial coding assistant with custom instructions, Spaces, a coding agent
+  and code review (the coding agent beyond what `MI-R29` read). Find out what dq-design could learn from it: its custom
+  instructions and Spaces as steering for an agent (`P-C20`).
+- **MI-R48** *(todo)* SpecFlow.ai is a paid generator of product requirement documents from one-line ideas. Find out
+  what dq-design could learn from it: how an idea becomes a structured requirement, against a change (`P-C20`).
+- **MI-R49** *(todo)* CrewPE is a closed spec-driven pilot with no published price. Find out what dq-design could learn
+  from it: its spec-to-work flow, if enough is published to read (`P-C20`).
+- **MI-R50** *(todo)* Mem0 is an open-core agent memory service ($19 and $249 a month) that keeps memory in a service.
+  Find out what dq-design could learn from it: what it remembers and how, as the opposite of files in the repository
+  (`P-C20`).
+- **MI-R51** *(todo)* Zep is a commercial agent memory service ($125 and $375 a month) that keeps memory in a service.
+  Find out what dq-design could learn from it: what it remembers and how, as the opposite of files in the repository
+  (`P-C20`).
+- **MI-R52** *(todo)* Letta is an agent memory product that keeps memory outside the repository. Find out what dq-design
+  could learn from it: what it remembers and how, as the opposite of files in the repository (`P-C20`).
+- **MI-R53** *(todo)* Pieces is an agent memory product that keeps memory outside the repository. Find out what
+  dq-design could learn from it: what it remembers and how, as the opposite of files in the repository (`P-C20`).
+- **MI-R54** *(todo)* Supermemory is an agent memory product that keeps memory outside the repository. Find out what
+  dq-design could learn from it: what it remembers and how, as the opposite of files in the repository (`P-C20`).

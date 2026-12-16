@@ -3,7 +3,7 @@
 Summary: P-C20 Status: accepted Scope: project Desc: Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting.
 
 - *Created:* 2026-12-07
-- *Spawned:* `MI-R24`, `MI-R25`, `MI-R26`, `MI-R27`, `MI-R28`, `MI-R29`, `CX-R7`, `CX-R8`, `CS-R8`, `CS-R9`, `CS-R10`
+- *Spawned:* `MI-R24`, `MI-R25`, `MI-R26`, `MI-R27`, `MI-R28`, `MI-R29`, `CX-R7`, `CX-R8`, `CS-R8`, `CS-R9`, `CS-R10`, `MI-R30`, `MI-R31`, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R43`, `MI-R44`, `MI-R45`, `MI-R46`, `MI-R47`, `MI-R48`, `MI-R49`, `MI-R50`, `MI-R51`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R9`, `CX-R10`, `CX-R11`, `CX-R12`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R23`, `CX-R24`, `CX-R25`, `CS-R11`, `CS-R12`, `CS-R13`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R22`, `CS-R23`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15`
 - *Outcome:*
 
 Recorded on 2026-12-07 from a web-search survey of closed-source, paid and commercial products, as the companion to P-C18,
@@ -176,9 +176,14 @@ all `done`:
 - **Ketryx** (`CS-R8`), from the traceability group.
 - **Swimm** (`CS-R9`) and **CodeScene** (`CS-R10`), from the adjacent group.
 
-Numbers for the next pass continue from `MI-R29`, `CX-R8`, `CS-R10` and `OV-R4`.
 
-### Not yet surveyed
+### Recorded, research not started
+
+On 2026-12-16 a research item was recorded for every tool below that was not yet surveyed, one per tool, as `todo` with no findings file. The research itself is not done. Each item went to the subsystem whose ideas it would change: trackers, spec-driven tools and agent memory to `MI-` (`MI-R30` to `MI-R54`); the review tools, decision records, enterprise architecture and service catalogues to `CX-` (`CX-R9` to `CX-R25`); requirements and traceability to `CS-` (`CS-R11` to `CS-R29`); engineering intelligence and docs hosting to `OV-` (`OV-R5` to `OV-R15`). Cameo and MagicDraw share one item. The change stays `accepted` until each item is `done`.
+
+Numbers for any further item continue from `MI-R54`, `CX-R25`, `CS-R29` and `OV-R15`.
+
+### Not yet surveyed (a research item is recorded for each)
 
 - **Trackers:** GitLab Premium/Ultimate, Azure DevOps Boards, YouTrack, Shortcut, Plane, and the one-line group (Asana,
   ClickUp, monday, Height, Notion, Airtable, Wrike, Hive).

@@ -221,3 +221,51 @@ what each one means are in `docs/conventions.md`.
   the model elements they affect, and its status and link checks (`P-C20`).
 - **CX-R8** *(done: research/CX-R8-icepanel.md)* IcePanel is a per-seat SaaS that keeps a C4 model and architecture decision records in one tool.
   Find out what dq-design could learn from it: how a decision links to model elements and how it is reviewed (`P-C20`).
+- **CX-R9** *(todo)* Qodo is a commercial repository-aware review tool, priced per seat plus credits. Find out what
+  dq-design could learn from it: how it checks a change against the repository's own rules (`P-C20`).
+- **CX-R10** *(todo)* CodeRabbit is a commercial review tool, priced per seat plus credits, that reviews a pull request
+  against the repository. Find out what dq-design could learn from it: how it is told what to check, and how findings
+  are tracked (`P-C20`).
+- **CX-R11** *(todo)* Greptile is a commercial review tool that indexes the whole codebase as a graph before it reviews
+  a change. Find out what dq-design could learn from it: how a graph of the code finds a broken link between a change
+  and its context (`P-C20`).
+- **CX-R12** *(todo)* Decision Studio is a commercial Atlassian Marketplace app that keeps a decision register across a
+  Confluence site. Find out what dq-design could learn from it: its status, owner, date and supersedes fields, and its
+  status history (`P-C20`).
+- **CX-R13** *(todo)* Decision Log for Confluence is a commercial Atlassian Marketplace app that keeps a decision
+  register with status, owner, date and supersedes. Find out what dq-design could learn from it: its status history and
+  how a superseded decision is shown (`P-C20`).
+- **CX-R14** *(todo)* SAP LeanIX is a quote-only enterprise-architecture suite (buyers report about $19,000 to $91,000 a
+  year) that keeps architecture decisions beside fact sheets. Find out what dq-design could learn from it: how a
+  decision attaches to a fact sheet and what its governance checks (`P-C20`).
+- **CX-R15** *(todo)* Ardoq is a quote-only enterprise-architecture product for decision governance. Find out what
+  dq-design could learn from it: how its decisions are governed and linked, if enough is published to read (`P-C20`).
+- **CX-R16** *(todo)* Sparx Enterprise Architect is a perpetual-licence modelling tool that keeps requirements,
+  traceability and decisions in a file or database. Find out what dq-design could learn from it: its traceability links
+  and what its model validation checks (`P-C20`).
+- **CX-R17** *(todo)* Avolution Abacus is a quote-only enterprise-architecture suite with decisions as one artifact
+  type. Find out what dq-design could learn from it: how a decision is related to the rest of the model, if enough is
+  published to read (`P-C20`).
+- **CX-R18** *(todo)* Bizzdesign is a quote-only enterprise-architecture suite with decisions as one artifact type. Find
+  out what dq-design could learn from it: how a decision is related to the rest of the model, if enough is published to
+  read (`P-C20`).
+- **CX-R19** *(todo)* Software AG ARIS is a quote-only enterprise-architecture suite with decisions as one artifact
+  type. Find out what dq-design could learn from it: how a decision is related to the rest of the model, if enough is
+  published to read (`P-C20`).
+- **CX-R20** *(todo)* MEGA HOPEX is a quote-only enterprise-architecture suite with decisions as one artifact type. Find
+  out what dq-design could learn from it: how a decision is related to the rest of the model, if enough is published to
+  read (`P-C20`).
+- **CX-R21** *(todo)* ADOIT is a quote-only enterprise-architecture suite with decisions as one artifact type. Find out
+  what dq-design could learn from it: how a decision is related to the rest of the model, if enough is published to read
+  (`P-C20`).
+- **CX-R22** *(todo)* Confluence is a commercial wiki used for decision logs by template and convention, with no checks.
+  Find out what dq-design could learn from it: what a decision-log template leaves unchecked, as the case for `check`
+  (`P-C20`).
+- **CX-R23** *(todo)* Cortex is a commercial service catalogue (reported median about $75,000 a year) with standards as
+  scorecards. Find out what dq-design could learn from it: how a scorecard rule is written and tracked over time,
+  against `check --strict` (`P-C20`).
+- **CX-R24** *(todo)* OpsLevel is a commercial service catalogue (reported median about $28,800 a year) with scorecards
+  and an MCP server for agents. Find out what dq-design could learn from it: its checks as scorecards and what its MCP
+  server gives an agent (`P-C20`).
+- **CX-R25** *(todo)* Roadie is a commercial service catalogue with scorecards. Find out what dq-design could learn from
+  it: its scorecards as checks over catalogue entries (`P-C20`).

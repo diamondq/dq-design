@@ -327,3 +327,30 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
 - **OV-R4** *(done: research/OV-R4-adr-tool.md)* adr-tool (npm, dormant) writes MADR decision files and appends each to a
   README index. Find out what dq-design could learn from it: a generated block inside a hand-kept README, creating a
   record and its index line in one step, and a `next-id` query.
+- **OV-R5** *(todo)* LinearB is a commercial engineering intelligence tool (about $29 to $59 per contributor a month)
+  that reports delivery metrics and AI usage. Find out what dq-design could learn from it: its delivery metrics as the
+  nearest analogue to the overview's rollups (`P-C20`).
+- **OV-R6** *(todo)* Jellyfish is a quote-only engineering intelligence tool (about $30,800 for 15 seats) that reports
+  delivery metrics and AI usage. Find out what dq-design could learn from it: its rollups and how it presents them
+  (`P-C20`).
+- **OV-R7** *(todo)* Faros is a commercial engineering intelligence tool (quote, or about $15 per user a month) that
+  reports delivery metrics and AI usage. Find out what dq-design could learn from it: its rollups and how it presents
+  them (`P-C20`).
+- **OV-R8** *(todo)* Swarmia is a commercial engineering intelligence tool (about $45 per developer a month) that
+  reports delivery metrics and AI usage. Find out what dq-design could learn from it: its rollups and how it presents
+  them (`P-C20`).
+- **OV-R9** *(todo)* DX is a commercial engineering intelligence tool that reports delivery metrics and AI usage. Find
+  out what dq-design could learn from it: its rollups and how it presents them (`P-C20`).
+- **OV-R10** *(todo)* Haystack is a commercial engineering intelligence tool that reports delivery metrics. Find out
+  what dq-design could learn from it: its rollups and how it presents them (`P-C20`).
+- **OV-R11** *(todo)* Waydev is a commercial engineering intelligence tool that reports delivery metrics and AI usage.
+  Find out what dq-design could learn from it: its rollups and how it presents them (`P-C20`).
+- **OV-R12** *(todo)* Mintlify is a commercial docs hosting product that publishes documentation only, with no design
+  model. Find out what dq-design could learn from it: how it publishes and searches Markdown, against the HTML copies of
+  the docs (`P-C20`).
+- **OV-R13** *(todo)* GitBook is a commercial docs hosting product that publishes documentation only, with no design
+  model. Find out what dq-design could learn from it: how it publishes, versions and searches Markdown (`P-C20`).
+- **OV-R14** *(todo)* ReadMe is a commercial docs hosting product that publishes documentation only, with no design
+  model. Find out what dq-design could learn from it: how it publishes and keeps docs current (`P-C20`).
+- **OV-R15** *(todo)* Read the Docs is a docs hosting product that publishes documentation only, with no design model.
+  Find out what dq-design could learn from it: how it builds and versions docs from files in git (`P-C20`).
