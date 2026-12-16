@@ -6,7 +6,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (6)
+### open (7)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -16,6 +16,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C76](changes/2026/P-C76-guide-defines-the-item-types.md) | The guide defines the item types | TC | 2026-12-16 |  |  |
 | [P-C77](changes/2026/P-C77-one-renderer-for-the-bundled-text.md) | One renderer for the bundled text | TC | 2026-12-16 |  |  |
 | [P-C78](changes/2026/P-C78-remove-configurable-words-and-ids.md) | Remove the configurable words and ids | TC | 2026-12-16 |  |  |
+| [P-C79](changes/2026/P-C79-show-follows-modifies.md) | Show follows a decision to what it modifies | TC | 2026-12-16 |  |  |
 
 ### deferred (1)
 
