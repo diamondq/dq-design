@@ -114,6 +114,55 @@ def load_reference(name):
     return _read_resource("references", resolved)
 
 
+_HEADING_RE = re.compile(r"^(#{1,6})[ \t]+(.*?)[ \t]*$")
+_FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+
+
+def reference_headings(text):
+    """The Markdown headings of a reference as `(level, title, first_line, end_line)`, in order (TC-D74).
+
+    The section of a heading runs to the next heading of the same or a higher level, so it holds its subsections. A `#`
+    line inside a fenced code block is code, not a heading."""
+    lines = text.splitlines()
+    found = []
+    fence = None
+    for i, line in enumerate(lines):
+        m = _FENCE_RE.match(line)
+        if m:
+            if fence is None:
+                fence = m.group(1)
+            elif m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence):
+                fence = None
+            continue
+        if fence is None:
+            h = _HEADING_RE.match(line)
+            if h:
+                found.append([len(h.group(1)), h.group(2).rstrip("#").rstrip() or h.group(2), i, len(lines)])
+    for n, entry in enumerate(found):
+        for later in found[n + 1:]:
+            if later[0] <= entry[0]:
+                entry[3] = later[2]
+                break
+    return [tuple(e) for e in found]
+
+
+def format_headings(text):
+    """The headings of a reference, one per line, indented by level (TC-D74)."""
+    return "".join("%s%s %s\n" % ("  " * (level - 1), "#" * level, title)
+                   for level, title, _, _ in reference_headings(text))
+
+
+def reference_section(text, prefix):
+    """The section whose heading starts with `prefix` (case-insensitive), with its subsections, or None when the prefix
+    matches no heading or more than one (TC-D74)."""
+    want = prefix.strip().lstrip("#").strip().lower()
+    hits = [h for h in reference_headings(text) if h[1].lower().startswith(want)]
+    if len(hits) != 1:
+        return None
+    lines = text.splitlines()
+    return "\n".join(lines[hits[0][2]:hits[0][3]]).rstrip("\n") + "\n"
+
+
 def format_project_settings(cfg, root=None):
     """Format a concise Markdown block of the repository's effective dq-design settings (TC-D8)."""
     project_name = cfg.name or (os.path.basename(os.path.abspath(root)) if root else "(default)")

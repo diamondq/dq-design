@@ -44,6 +44,9 @@ COMMANDS = {
     "ready --ai": ["ready", "--ai"],
     "ready --next --ai": ["ready", "--next", "--ai"],
     "ready --json": ["ready", "--json"],
+    # TC-D74: one section of the longest reference, what an agent loads instead of the whole file.
+    "skill --reference conventions.md --section Changes": ["skill", "--reference", "conventions.md", "--section",
+                                                           "Changes"],
 }
 REFERENCE = "skill --reference "
 
@@ -267,7 +270,7 @@ def _measure_in(root):
     env = _env()
     sizes = {}
     names = dict(COMMANDS)
-    for ref in _run(["skill", "--references"], root, env).split():
+    for ref in [ln for ln in _run(["skill", "--references"], root, env).splitlines() if ln and ln[0] != " "]:
         names[REFERENCE + ref] = ["skill", "--reference", ref]
     for name, args in names.items():
         sizes[name] = len(_run(args, root, env).encode("utf-8"))

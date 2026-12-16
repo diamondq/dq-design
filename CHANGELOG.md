@@ -11,6 +11,17 @@ completed, naming the change. A new standalone decision that belongs to no chang
 entry may refer to the implementation items for details. If a release goes out before a change is completed, its entry
 covers what that release holds.
 
+## Unreleased
+
+- **Fewer tokens for an AI agent** (`P-C75`, `TC-D71` to `TC-D76`, `TC-I59` to `TC-I62`). `build` prints what it wrote
+  as one line (the list comes back with `--verbose`). `skill` prints a core, and the `init` options and the procedures
+  for superseding, modifying, settling and taking on a change moved to two new references, `init.md` and
+  `decisions.md`, each named in one line of the core. `skill --reference <name> --section <heading>` prints one
+  section of a reference, and `--references` lists each file's headings under its name. `dq-design measure` (with
+  `--json` and `--compare`) reports the size of each output an AI agent reads, and `design/token-baseline.json` holds
+  those sizes on a fixture, so that `baseline update` refuses growth without `--allow-new`; the size tests and the
+  finding kind `size-grew` are new. No other finding kind or subject changes.
+
 ## 0.3.9 (2026-12-15)
 
 - **A `Builds On` field for items of any kind** (`P-C72`, `MI-D34`, `CX-D28`, `MI-I18`, `CX-I22`). An implementation

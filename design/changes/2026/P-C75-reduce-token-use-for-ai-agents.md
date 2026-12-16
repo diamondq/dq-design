@@ -1,10 +1,10 @@
 # P-C75 Reduce the tokens an AI agent spends using dq-design
 
-Summary: P-C75 Status: accepted Scope: project Desc: find out where an AI agent's tokens go when it works with a dq-design tree (the guides and skill text, command output, the design files it reads), then cut the largest sources without losing what the agent needs to act correctly.
+Summary: P-C75 Status: done Scope: project Desc: find out where an AI agent's tokens go when it works with a dq-design tree (the guides and skill text, command output, the design files it reads), then cut the largest sources without losing what the agent needs to act correctly.
 
 - *Created:* 2026-12-15
 - *Spawned:* TC-R3, TC-R4, TC-R5, TC-D71, TC-D72, TC-D73, TC-D74, TC-D75, TC-D76, TC-I59, TC-I60, TC-I61, TC-I62
-- *Outcome:*
+- *Outcome:* Measured first (`TC-R3`, `TC-R4`, `TC-R5`), then cut: `build` prints one line for what it wrote (`TC-D72`, 563 to 227 bytes); `skill` prints a core of 7634 bytes instead of 13196, with `init.md` and `decisions.md` as references (`TC-D73`); `skill --reference <name> --section <heading>` loads one section, 7042 bytes instead of 64753 for the whole of `conventions.md` (`TC-D74`); `design/token-baseline.json` and `measure --compare` hold the sizes so that they only shrink (`TC-D75`). The layout of the design files is unchanged (`TC-D76`). Items `TC-I59` to `TC-I62`; `CHANGELOG.md` entry under Unreleased.
 
 An agent pays for every byte it reads: the skill and guide text on each session start, the output of `ready`, `build`
 and `check`, the generated overviews, and the decision and implementation files it opens to understand one item.

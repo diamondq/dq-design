@@ -4881,7 +4881,7 @@ class SkillTests(unittest.TestCase):
                      "is not added to the target's `Spawned:`", "research topic", "Only the user marks a goal `done`"):
             self.assertIn(rule, flat)
         # It is not a reference: neither the list nor --full has it.
-        self.assertNotIn("implement", run("--references"))
+        self.assertNotIn("implement", [ln for ln in run("--references").splitlines() if not ln.startswith(" ")])
         self.assertNotIn(title, run("--full", "--root", self.ROOT))
         # The guide and the stubs only say when to run it.
         guide = run("--no-config")
@@ -5061,11 +5061,56 @@ class SkillTests(unittest.TestCase):
                      "git worktree remove <folder>"):
             self.assertIn(rule, flat)
 
+    def _skill_ref(self, *args):
+        return sh(self.ROOT, PY, "-m", "dq_design", "skill", *args, env=PKG_ENV)
+
+    def test_tc_d74_a_prefix_prints_one_section_with_its_subsections(self):
+        with open(os.path.join(self.ROOT, "src", "dq_design", "skill", "references", "decisions.md"),
+                  encoding="utf-8") as fh:
+            whole = fh.read()
+        r = self._skill_ref("--reference", "decisions.md", "--section", "superseding")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(r.stdout.startswith("## Superseding a decision\n"))
+        self.assertNotIn("## Modifying part of a decision", r.stdout)
+        self.assertIn(r.stdout.rstrip("\n"), whole)
+        # The top heading holds the whole file, subsections included.
+        r = self._skill_ref("--reference", "decisions", "--section", "Decisions, questions")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.rstrip("\n"), whole.rstrip("\n"))
+
+    def test_tc_d74_no_match_or_several_print_the_headings_and_exit_2(self):
+        for prefix in ("no such heading", "s"):  # none; and `Superseding` and `Settling` both start with s
+            r = self._skill_ref("--reference", "decisions.md", "--section", prefix)
+            self.assertEqual(r.returncode, 2, prefix)
+            self.assertIn("## Superseding a decision", r.stdout)
+            self.assertIn("## Settling a question", r.stdout)
+            self.assertNotIn("review every decision that cites it", r.stdout)
+        r = self._skill_ref("--section", "x")
+        self.assertEqual(r.returncode, 2)
+
+    def test_tc_d74_a_heading_inside_a_fenced_block_is_not_a_heading(self):
+        from dq_design import skill
+        text = "# One\n\n```text\n# not a heading\n```\n\n~~~\n## nor this\n~~~\n\n## Two\n\nbody\n\n# Three\n"
+        self.assertEqual([h[1] for h in skill.reference_headings(text)], ["One", "Two", "Three"])
+        self.assertIsNone(skill.reference_section(text, "not"))
+        self.assertEqual(skill.reference_section(text, "one"), "# One\n\n```text\n# not a heading\n```\n\n~~~\n## nor "
+                                                                "this\n~~~\n\n## Two\n\nbody\n")
+        self.assertEqual(skill.reference_section(text, "two"), "## Two\n\nbody\n")
+
+    def test_tc_d74_references_lists_the_headings_of_each_file(self):
+        r = self._skill_ref("--references")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        lines = r.stdout.splitlines()
+        i = lines.index("decisions.md")
+        self.assertEqual(lines[i + 1], "  # Decisions, questions and changes: the procedures")
+        self.assertIn("    ## Taking on a change", lines)
+
     def test_tc_d8_skill_references_and_full(self):
         r = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--references", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(r.stdout.splitlines(), ["conventions.md", "model-files.md", "readme-format.md", "migrate.md",
-                                                  "decisions.md", "init.md"])
+        self.assertEqual([ln for ln in r.stdout.splitlines() if not ln.startswith(" ")],
+                         ["conventions.md", "model-files.md", "readme-format.md", "migrate.md", "decisions.md",
+                          "init.md"])  # TC-D74: the headings of each file are indented under its name
 
         with open(os.path.join(self.ROOT, "docs", "conventions.md"), encoding="utf-8") as fh:
             conventions = fh.read()

@@ -327,9 +327,14 @@ def run_skill(args):
                 print("kept %s (it exists; pass --force to overwrite)" % dest)
         return 0
     _warn_stale_stubs(root)
+    if args.section and not args.reference:
+        print("error: --section needs --reference NAME", file=sys.stderr)
+        return 2
     if args.references:
-        for name in skill.list_references():
+        for name in skill.list_references():  # TC-D74: each name, then its headings indented under it
             print(name)
+            sys.stdout.write("".join("  " + line + "\n" for line in skill.format_headings(
+                skill.load_reference(name)).splitlines()))
         return 0
     if args.reference:
         try:
@@ -338,6 +343,14 @@ def run_skill(args):
             print("error: unknown reference %r; available: %s"
                   % (args.reference, ", ".join(skill.list_references())), file=sys.stderr)
             return 2
+        if args.section:  # TC-D74
+            part = skill.reference_section(text, args.section)
+            if part is None:
+                print("error: --section %r matches no heading or more than one in %s; the headings are:"
+                      % (args.section, skill.resolve_reference_name(args.reference)), file=sys.stderr)
+                sys.stdout.write(skill.format_headings(text))
+                return 2
+            text = part
         sys.stdout.write(text)
         return 0
     cfg = None
@@ -761,6 +774,8 @@ def build_parser():
                            help="list the bundled reference document names and exit")
             p.add_argument("--reference", metavar="NAME",
                            help="print one bundled reference document (e.g. conventions.md)")
+            p.add_argument("--section", metavar="HEADING",
+                           help="with --reference: print only the section whose heading starts with HEADING")
             p.add_argument("--full", action="store_true",
                            help="print the guide followed by every bundled reference")
             p.add_argument("--implement", action="store_true",

@@ -4,9 +4,9 @@
 
 ## Starting point
 
-Start at `<docs>/README.md`, which names the layers and subsystems (each with its id prefix and folder) that the overview, the id prefixes and the checks are built on (`dq-design skill --reference readme-format.md` has the grammar), and run `dq-design ready --ai` for what is next.
+Start at `<docs>/README.md`, which names the layers and subsystems (each with its id prefix and folder) that the overview, id prefixes and checks are built on (`dq-design skill --reference readme-format.md` has the grammar), and run `dq-design ready --ai` for what is next.
 - Files under `[layout] history_dir` (`history/`) are registered but not counted, and a reference to an id found only there is reported.
-- A project may record its own rules, such as which installation of the tool to run, in its own `CLAUDE.md`.
+- A project may record its own rules, such as which installation to run, in its own `CLAUDE.md`.
 - Decisions, questions and research topics live in `<docs>/<layer>/<subsystem>/design.md`.
 - Implementation items live in `<docs>/<layer>/<subsystem>/implementation.md`.
 - Ideas and requests live in `<docs>/<changes>/<year>/<id>-<slug>.md` (indexed by the generated `<docs>/changes.md`).
@@ -14,7 +14,7 @@ Start at `<docs>/README.md`, which names the layers and subsystems (each with it
 Load a bundled reference when its line applies, and not before:
 - Before superseding or modifying a decision, settling a question, recording a change or taking one on, load `dq-design skill --reference decisions.md`.
 - Before running `dq-design init`, or when `init` prints open questions, load `dq-design skill --reference init.md`.
-- For the full contract (status tags, `implementation.md`, changes, manual pages, code traceability, baseline ratchet), load `dq-design skill --reference conventions.md`.
+- For the full contract (status tags, `implementation.md`, changes, manual pages, code traceability, baseline ratchet), load `dq-design skill --reference conventions.md` (`--section <heading>` for one part).
 - For the file-by-file parser reference (required vs. expected vs. optional fields), load `dq-design skill --reference model-files.md`.
 - For layer headings, subsystem tables and Mermaid diagram grammar, load `dq-design skill --reference readme-format.md`.
 - To adopt `dq-design` in an existing repository (the end-to-end workflow and conversion gotchas), load `dq-design skill --reference migrate.md`.
@@ -27,7 +27,7 @@ Load a bundled reference when its line applies, and not before:
 
 ## Implementing the design
 
-1. **Start from the subsystem's `implementation.md`** (its Seams, then the decisions the next implementation item covers), not from the whole design.
+1. **Start from the subsystem's `implementation.md`** (its Seams, then the decisions the next item covers), not from the whole design.
 2. **Never invent design decisions in code.** If the design is unclear, wrong or missing something, record **one** of these in `design.md`, never both for the same gap: a `*(proposed)*` decision when you can say what you think the answer should be (the proposal is the request for approval, so add no question asking for it), or an open question when you cannot recommend an answer (it needs facts or a preference only the user has). Put its id in the implementation item's `Blocked By` and stop that item. Never record a departure from the design in `implementation.md` (it has no "Deviations" section), and never mark an implementation item `done` while a proposed decision stands behind it.
 3. **Every implementation item has one single-line `Summary:` directly under its `###` heading:**
    `Summary: <id> Status: <todo|blocked|in progress|done|dropped> Blocked By: <ids, comma-separated> Desc: <short outcome>`
@@ -35,8 +35,8 @@ Load a bundled reference when its line applies, and not before:
 4. **Find work with `dq-design ready` (do not rely on memory):**
    - What is next: `dq-design ready --ai` (one `AI Guidance:` instruction, then the ready, blocked and waiting items and open changes)
    - Progress toward a change or implementation item: `dq-design ready --ai --target P-C19`
-   - `dq-design ready --help` lists the other views, for the rare case.
-5. **Write code, tests, and docs together.** Cite the decision ID in code comments and name tests after the decision (default: `<prefix>_d<n>_*`, optionally with `test_`). Update any referenced manual page's `<!-- covers: ... -->` comment if `[checks] manual` is enabled.
+   - `dq-design ready --help` lists the other views.
+5. **Write code, tests, and docs together.** Cite the decision ID in code comments and name tests after the decision (default: `<prefix>_d<n>_*`, optionally with `test_`). Update a referenced manual page's `<!-- covers: ... -->` comment if `[checks] manual` is on.
 6. **Update status and unblock dependents in the same change.** When you finish an implementation item, settle a question, or record the user's approval of a decision:
    - Update the implementation item's `Summary`, `Evidence`, header `*Status:*`, and `Coverage` table.
    - Grep for every implementation item whose `Blocked By` names it, remove the entry, and change `blocked` to `todo` when `Blocked By` becomes empty.

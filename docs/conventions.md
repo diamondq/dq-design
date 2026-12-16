@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, TC-I59, TC-I60 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, TC-I59, TC-I60, TC-I62 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -585,19 +585,21 @@ A kind can be turned off alone (`[checks] disable_kinds`) or as a group (`[check
 `dq-design measure` prints the size in bytes of each output an AI agent reads (`build --strict`, `check`, `skill`,
 `skill --implement`, `skill --implement --worktrees`, `ready --ai`, `ready --next --ai`, `ready --json`, each
 `skill --reference` file), then the five scenarios of `P-C75` (what is next, implement one item, settle a question, run
-the checks and fix findings, record a new change), each the sum of the outputs the agent reads, in bytes and in tokens
-(`TC-D75`). Tokens are bytes divided by 2.2 for `build`, 2.9 for the guide and 2.6 for any other output (ratios
-from real sessions, for the report only). The design files an agent opens are not counted.
-- Without `--root` it measures a built-in fixture, so that a changed number means a changed tool and not a changed
-  tree. With `--root <repo>` it measures a copy of that repository (nothing in `<repo>` is written), whose numbers drift
-  as the tree grows. The agent environment variables are removed, so the guide does not depend on who runs it.
+the checks and fix findings, record a new change), each the sum of its outputs, in bytes and tokens (`TC-D75`). Tokens
+are bytes divided by 2.2 for `build`, 2.9 for the guide and 2.6 for any other output (for the report only). Design
+files an agent opens are not counted.
+- Without `--root` it measures a built-in fixture, so a changed number means a changed tool, not a changed tree. With `--root <repo>` it measures a copy of that repository (nothing in `<repo>` is written), whose numbers
+  drift. The agent environment variables are removed.
 - `--json` prints the sizes as the snapshot's JSON. `--compare [BEFORE]` prints before, after and the saving per
-  output and per scenario; BEFORE is a file written by `measure --json`, and by default the project's
-  `<docs>/token-baseline.json`, which holds the fixture's sizes and so cannot be the default for `--root`.
-- `<docs>/token-baseline.json` is the snapshot: the fixture's size of each output, in bytes. A test regenerates the sizes
-  and fails when one is above the snapshot or below it by more than a tolerance of 8 bytes, with a message to run
-  `baseline update`. `baseline update` rewrites the snapshot when the file exists in the project's docs folder. It only shrinks: a size above the snapshot is refused (`check[size-grew]`) without `--allow-new`, which an implementer never passes. A change that cuts size
-  cites the snapshot difference in its `Evidence`.
+  output and scenario; BEFORE is a file from `measure --json`, by default `<docs>/token-baseline.json` (the fixture's
+  sizes, so not the default for `--root`).
+- `<docs>/token-baseline.json` is the snapshot, in bytes. A test fails when a size is above it or below it by more
+  than 8 bytes, with a message to run `baseline update`, which rewrites it when the file exists. It only shrinks: a
+  size above it is refused (`check[size-grew]`) without `--allow-new`, which an implementer never passes. A change
+  that cuts size cites the snapshot difference in its `Evidence`.
+- `dq-design skill --reference <name> --section <heading>` prints one section of a reference (`TC-D74`): the
+  heading is a case-insensitive prefix, and the section holds its subsections. A prefix that matches none or several
+  prints the headings and exits 2; `--references` lists them for each file.
 
 ### Other projects and the local settings file
 
