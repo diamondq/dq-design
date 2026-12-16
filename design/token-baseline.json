@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "unit": "bytes",
+  "outputs": {
+    "build --strict": 563,
+    "check": 143,
+    "ready --ai": 415,
+    "ready --json": 5399,
+    "ready --next --ai": 162,
+    "skill": 13196,
+    "skill --implement": 8122,
+    "skill --implement --worktrees": 13390,
+    "skill --reference conventions.md": 64822,
+    "skill --reference migrate.md": 8345,
+    "skill --reference model-files.md": 23113,
+    "skill --reference readme-format.md": 5082
+  }
+}

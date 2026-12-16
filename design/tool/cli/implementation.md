@@ -901,7 +901,7 @@ Summary: TC-I58 Status: done Blocked By: Desc: `agent_hooks.present(agent, root)
 
 ### TC-I59 Size snapshot and measure --compare
 
-Summary: TC-I59 Status: todo Blocked By: Desc: `design/token-baseline.json` holds the size in bytes of each measured output on the test fixture, a test holds it so that it only shrinks, and `measure --compare` reports before and after per output and per scenario.
+Summary: TC-I59 Status: done Blocked By: Desc: `design/token-baseline.json` holds the size in bytes of each measured output on the test fixture, a test holds it so that it only shrinks, and `measure --compare` reports before and after per output and per scenario.
 
 - *Covers:* `TC-D75`
 - *Deliverables:*
@@ -915,11 +915,11 @@ Summary: TC-I59 Status: todo Blocked By: Desc: `design/token-baseline.json` hold
   - `measure --compare` prints before and after per output and per scenario, with the saving in bytes and tokens, and runs against a repository given by `--root` without writing a file
   - `CHANGELOG.md` notes the change and unit tests pass
 - *Implementation Item Dependencies:* nothing
-- *Evidence:* pending
+- *Evidence:* `src/dq_design/measure.py` (`collect`, `differences`, `growth`, `render_compare`), `src/dq_design/cli.py` (`run_measure`, `_update_sizes`), `design/token-baseline.json` (the first snapshot, 12 outputs; the size of each is the starting point for `TC-I60` to `TC-I62`), `docs/conventions.md`; `tests/test_checks.py` (`MeasureTests`: `test_tc_d75_*`). `CHANGELOG.md` has no entry yet: its rule gives one entry per change when the change is completed, so `P-C75` writes it when its last item is done.
 
 ### TC-I60 build prints what it wrote as one line
 
-Summary: TC-I60 Status: blocked Blocked By: TC-I59 Desc: `build` prints one line for the files it wrote and lists them with `--verbose`.
+Summary: TC-I60 Status: todo Blocked By: Desc: `build` prints one line for the files it wrote and lists them with `--verbose`.
 
 - *Covers:* `TC-D72`
 - *Deliverables:*
@@ -936,7 +936,7 @@ Summary: TC-I60 Status: blocked Blocked By: TC-I59 Desc: `build` prints one line
 
 ### TC-I61 The guide has a core and references
 
-Summary: TC-I61 Status: blocked Blocked By: TC-I59 Desc: `skill` prints a core, and the `init` options and the decision procedures move to the `init.md` and `decisions.md` references, each named in one line of the core.
+Summary: TC-I61 Status: todo Blocked By: Desc: `skill` prints a core, and the `init` options and the decision procedures move to the `init.md` and `decisions.md` references, each named in one line of the core.
 
 - *Covers:* `TC-D73`
 - *Deliverables:*
@@ -954,7 +954,7 @@ Summary: TC-I61 Status: blocked Blocked By: TC-I59 Desc: `skill` prints a core, 
 
 ### TC-I62 Load one section of a reference
 
-Summary: TC-I62 Status: blocked Blocked By: TC-I59 Desc: `skill --reference <name> --section <heading>` prints one section, and `--references` lists the headings.
+Summary: TC-I62 Status: todo Blocked By: Desc: `skill --reference <name> --section <heading>` prints one section, and `--references` lists the headings.
 
 - *Covers:* `TC-D74`
 - *Deliverables:*

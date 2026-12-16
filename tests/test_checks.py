@@ -7571,5 +7571,162 @@ class StateCommandTests(unittest.TestCase):
             self.assertLess(len(others["none"]), len(claude))
 
 
+class MeasureTests(unittest.TestCase):
+    """TC-D75: the size snapshot (design/token-baseline.json), `baseline update` and `measure --compare`."""
+
+    SNAPSHOT = os.path.join(os.path.dirname(HERE), "design", "token-baseline.json")
+
+    @classmethod
+    def setUpClass(cls):
+        from dq_design import measure
+        cls.measure = measure
+        cls.sizes = measure.collect()  # the fixture, once for the class (about 10 seconds)
+        cls.tmp = tempfile.mkdtemp(prefix="dq-measure-test-")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def snapshot_of(self, sizes, name="before.json"):
+        path = os.path.join(self.tmp, name)
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(self.measure.render_snapshot(sizes))
+        return path
+
+    def project_with_snapshot(self, sizes):
+        """A fixture project whose docs folder holds a size snapshot made of `sizes`."""
+        root = os.path.join(self.tmp, "p%d" % len(os.listdir(self.tmp)), "repo")
+        build_base(root)
+        with open(os.path.join(root, "design", "token-baseline.json"), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(self.measure.render_snapshot(sizes))
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "snapshot")
+        return root
+
+    def test_tc_d75_the_snapshot_holds_the_size_of_each_output_on_the_fixture(self):
+        # Fails above the snapshot (a growth) and below it (a cut not recorded): run `baseline update`.
+        held = self.measure.read_snapshot(self.SNAPSHOT)
+        diff = self.measure.differences(held, self.sizes)
+        self.assertEqual(diff, [], "the sizes of the outputs differ from design/token-baseline.json; a cut or a growth "
+                                   "is recorded with `python -m dq_design baseline update`:\n" + "\n".join(diff))
+        for name in ("build --strict", "skill", "skill --implement", "ready --ai", "ready --next --ai", "check"):
+            self.assertIn(name, held)
+        self.assertTrue(any(k.startswith("skill --reference ") for k in held))
+
+    def test_tc_d75_a_size_above_or_below_the_snapshot_is_a_difference(self):
+        held = dict(self.sizes)
+        self.assertEqual(self.measure.differences(held, self.sizes), [])
+        within = dict(held, skill=held["skill"] + self.measure.TOLERANCE)
+        self.assertEqual(self.measure.differences(within, held), [])
+        above = dict(held, skill=held["skill"] - 100)  # the tool now prints 100 bytes more than the snapshot holds
+        below = dict(held, skill=held["skill"] + 100)
+        self.assertEqual(len(self.measure.differences(above, held)), 1)
+        self.assertIn("above", self.measure.differences(above, held)[0])
+        self.assertIn("below", self.measure.differences(below, held)[0])
+        extra = dict(held, brand_new=1)
+        self.assertIn("no longer measured", self.measure.differences(extra, held)[0])
+        self.assertIn("not in the snapshot", self.measure.differences(held, extra)[0])
+
+    def test_tc_d75_the_fixture_does_not_depend_on_the_calling_agent(self):
+        # The guide and `ready` differ by the calling agent; the measure strips it, so an agent's session measures the same.
+        agent = dict(PKG_ENV, CLAUDECODE="1", AI_AGENT="claude", CLAUDE_CODE_SESSION_ID="s")
+        r = sh(self.tmp, PY, "-m", "dq_design", "measure", "--json", env=agent)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.measure.differences(self.sizes, json.loads(r.stdout)["outputs"]), [])
+
+    def test_tc_d75_baseline_update_rewrites_the_snapshot(self):
+        bigger = {k: v + 500 for k, v in self.sizes.items()}
+        root = self.project_with_snapshot(bigger)
+        r = sh(root, PY, "-m", "dq_design", "baseline", "update", "--root", root, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("sizes:", r.stdout)
+        with open(os.path.join(root, "design", "token-baseline.json"), encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), self.measure.render_snapshot(self.sizes))
+
+    def test_tc_d75_baseline_update_refuses_to_raise_a_size_without_allow_new(self):
+        smaller = dict(self.sizes, skill=self.sizes["skill"] - 400)
+        root = self.project_with_snapshot(smaller)
+        path = os.path.join(root, "design", "token-baseline.json")
+        r = sh(root, PY, "-m", "dq_design", "baseline", "update", "--root", root, env=PKG_ENV)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("check[size-grew]: skill is", r.stderr)
+        self.assertIn("--allow-new", r.stderr)
+        with open(path, encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), self.measure.render_snapshot(smaller))
+        r = sh(root, PY, "-m", "dq_design", "baseline", "update", "--allow-new", "--root", root, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(path, encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), self.measure.render_snapshot(self.sizes))
+
+    def test_tc_d75_baseline_update_without_a_snapshot_writes_none(self):
+        root = os.path.join(self.tmp, "plain", "repo")
+        build_base(root)
+        r = sh(root, PY, "-m", "dq_design", "baseline", "update", "--root", root, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("sizes:", r.stdout)
+        self.assertFalse(os.path.exists(os.path.join(root, "design", "token-baseline.json")))
+
+    def test_tc_d75_compare_prints_before_after_and_the_saving_per_output_and_scenario(self):
+        before = dict(self.sizes, **{"build --strict": self.sizes["build --strict"] + 580,
+                                     "skill": self.sizes["skill"] + 2900})
+        path = self.snapshot_of(before)
+        cwd = tempfile.mkdtemp(prefix="cwd", dir=self.tmp)
+        r = sh(cwd, PY, "-m", "dq_design", "measure", "--compare", path, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        rows = {line.split("  ")[0].strip(): line.split() for line in r.stdout.splitlines() if line.strip()}
+        build = rows["build --strict"]  # name words, then before, after, saved, tokens
+        self.assertEqual(build[-4:], [str(before["build --strict"]), str(self.sizes["build --strict"]), "580",
+                                      str(round(before["build --strict"] / 2.2) - round(self.sizes["build --strict"] / 2.2))])
+        self.assertEqual(rows["skill"][-2], "2900")
+        self.assertEqual(rows["skill"][-1], str(round(before["skill"] / 2.9) - round(self.sizes["skill"] / 2.9)))
+        self.assertEqual(rows["ready --ai"][-2], "0")
+        for scenario in self.measure.SCENARIOS:
+            self.assertIn(scenario, rows)
+        self.assertEqual(rows["what is next"][-2], "2900")  # it reads the guide once
+        self.assertEqual(rows["implement one item"][-2], str(2900 + 4 * 580))  # the guide once and 4 builds
+        self.assertEqual(rows["run the checks and fix findings"][-2], str(4 * 580))
+        self.assertEqual(os.listdir(cwd), [])  # the report wrote no file
+
+    def test_tc_d75_compare_without_a_file_reads_the_snapshot_and_a_root_needs_a_file(self):
+        root = self.project_with_snapshot(dict(self.sizes, skill=self.sizes["skill"] + 700))
+        r = sh(root, PY, "-m", "dq_design", "measure", "--compare", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        skill = [l.split() for l in r.stdout.splitlines() if l.startswith("skill ")][0]
+        self.assertEqual(skill[1:4], [str(self.sizes["skill"] + 700), str(self.sizes["skill"]), "700"])
+        r = sh(root, PY, "-m", "dq_design", "measure", "--root", root, "--compare", env=PKG_ENV)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("name the file of an earlier run", r.stderr)
+        r = sh(self.tmp, PY, "-m", "dq_design", "measure", "--compare", os.path.join(self.tmp, "none.json"), env=PKG_ENV)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("error:", r.stderr)
+
+    def test_tc_d75_measure_runs_against_a_given_repository_and_writes_nothing_in_it(self):
+        root = os.path.join(self.tmp, "given", "repo")
+        build_base(root)
+        git(root, "status", "--short")
+        r = sh(root, PY, "-m", "dq_design", "measure", "--root", root, "--json", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        first = json.loads(r.stdout)["outputs"]
+        self.assertIn("build --strict", first)
+        self.assertEqual(sh(root, "git", "status", "--short").stdout, "")  # not a file written, not a file changed
+        self.assertFalse(os.path.exists(os.path.join(root, "target")))
+        before = self.snapshot_of(dict(first, skill=first["skill"] + 50), "root-before.json")
+        r = sh(root, PY, "-m", "dq_design", "measure", "--root", root, "--compare", before, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual([l.split()[1:4] for l in r.stdout.splitlines() if l.startswith("skill ")][0],
+                         [str(first["skill"] + 50), str(first["skill"]), "50"])
+        self.assertEqual(sh(root, "git", "status", "--short").stdout, "")
+
+    def test_tc_d75_the_five_scenarios_are_reported_with_the_ratio_of_their_kind(self):
+        self.assertEqual(list(self.measure.SCENARIOS), ["what is next", "implement one item", "settle a question",
+                                                        "run the checks and fix findings", "record a new change"])
+        report = self.measure.render_report(self.sizes)
+        for name in self.measure.SCENARIOS:
+            self.assertIn(name, report)
+        self.assertEqual(self.measure.tokens("build --strict", 220), 100)
+        self.assertEqual(self.measure.tokens("skill", 290), 100)
+        self.assertEqual(self.measure.tokens("ready --ai", 260), 100)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

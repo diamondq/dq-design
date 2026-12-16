@@ -28,6 +28,7 @@ from collections import OrderedDict
 from . import agents as agents_mod, config, git, hooks as hooks_mod, initq, instructions, package_version, skill
 from . import agent_hooks
 from . import state as state_mod
+from . import measure as measure_mod
 from . import notify as notify_mod
 from . import worktree as worktree_mod
 from .checks import approval, baseline, cross
@@ -111,6 +112,7 @@ COMMANDS = {
                       "checkout",
     "notify": "send a message to the [notify] URLs, now or after a delay that can be cancelled",
     "state": "get, set or delete a small piece of state kept for this agent session",
+    "measure": "print the size of what an AI agent reads from dq-design, and compare it with an earlier run",
 }
 
 # Which options each command takes (the options themselves are in add_option; ready options are in add_ready_options).
@@ -125,6 +127,7 @@ COMMAND_OPTIONS = {
     "worktree-setup": ("root", "config"),
     "notify": ("root", "config", "name"),
     "state": ("root", "config"),
+    "measure": (),  # its own --root (TC-D75): the repository to measure, not the project the tool runs in
 }
 
 STATE_KEY = re.compile(r"[a-z0-9._-]+")  # TC-D64 (4)
@@ -422,6 +425,69 @@ def run_notify(args):
     return 1 if problems else 0
 
 
+def _snapshot_file(name):
+    """The snapshot of the project the tool runs in (TC-D75): `name` as given, or the docs folder's file by default."""
+    if name != measure_mod.SNAPSHOT_NAME:
+        return name
+    root = git.default_root()
+    return measure_mod.snapshot_path(os.path.join(root, *config.load(root).docs.split("/")))
+
+
+def run_measure(args):
+    """Print the sizes of what an agent reads, or compare them with an earlier run (TC-D75). Writes no file.
+
+    Exit 0 when it printed, 2 on a wrong command line or an unreadable `--compare` file."""
+    root = getattr(args, "root", None)
+    if root is not None and not os.path.isdir(root):
+        print("error: %s is not a folder" % root, file=sys.stderr)
+        return 2
+    before = None
+    if args.compare is not None:
+        try:
+            before = measure_mod.read_snapshot(_snapshot_file(args.compare))
+        except (ValueError, OSError, SystemExit, config.ConfigError) as e:
+            print("error: %s" % e, file=sys.stderr)
+            return 2
+        if root is not None and args.compare == measure_mod.SNAPSHOT_NAME:
+            print("error: the snapshot holds the sizes on the built-in fixture; name the file of an earlier run "
+                  "(`measure --root %s --json`) to compare with" % root, file=sys.stderr)
+            return 2
+    try:
+        after = measure_mod.collect(os.path.abspath(root) if root else None)
+    except (OSError, RuntimeError) as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 2
+    if args.measure_json:
+        sys.stdout.write(measure_mod.render_snapshot(after))
+    elif before is not None:
+        sys.stdout.write(measure_mod.render_compare(before, after))
+    else:
+        sys.stdout.write(measure_mod.render_report(after))
+    return 0
+
+
+def _update_sizes(path, grammar, allow_new):
+    """Rewrite the size snapshot from the fixture (TC-D75 (1), (2)); like the findings baseline it only shrinks, so a
+    size above the snapshot is refused without --allow-new. Returns an exit code, 0 when it is written."""
+    try:
+        old = measure_mod.read_snapshot(path)
+        new = measure_mod.collect()
+    except (ValueError, OSError, RuntimeError) as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 1
+    grown = measure_mod.growth(old, new)
+    if grown and not allow_new:
+        for name in grown:
+            print("check[size-grew]: %s is %d bytes, the snapshot has %d" % (name, new[name], old[name]), file=sys.stderr)
+        print("refusing to raise %d size(s) in %s; cut them, or pass --allow-new" % (len(grown), grammar.rel(path)),
+              file=sys.stderr)
+        return 1
+    measure_mod.write_snapshot(path, new)
+    print("sizes: %d outputs in %s (%d bytes in all, was %d)" % (len(new), grammar.rel(path), sum(new.values()),
+                                                             sum(old.values())))
+    return 0
+
+
 def run_state(args):
     """Get, set or delete one key of the calling session's state (TC-D64, TC-D66).
 
@@ -682,6 +748,8 @@ def build_parser():
             add_notify_options(p)
         if command == "state":
             add_state_options(p)
+        if command == "measure":
+            add_measure_options(p)
         if command == "skill":
             p.add_argument("action", nargs="?", choices=["get", "install-stub"], default="get",
                            help="get (default): print the guide; install-stub: write the SKILL.md stub")
@@ -736,6 +804,17 @@ def add_notify_options(p):
     p.add_argument("--cancel", metavar="KEY", help="cancel the delayed sends of this project that wait under KEY")
     p.add_argument("--skip-end", action="store_true",
                    help="suppress the next end-of-turn agent hook notification for this project")
+
+
+def add_measure_options(p):
+    """The options of `measure` (TC-D75)."""
+    p.add_argument("--root", metavar="DIR", default=argparse.SUPPRESS,
+                   help="measure a copy of this repository instead of the built-in fixture (nothing is written in it)")
+    p.add_argument("--compare", nargs="?", const=measure_mod.SNAPSHOT_NAME, metavar="BEFORE",
+                   help="print the sizes before (a file written by `measure --json`; by default the project's "
+                        "%s, which holds the fixture's sizes) and after, and the saving" % measure_mod.SNAPSHOT_NAME)
+    p.add_argument("--json", action="store_true", dest="measure_json",
+                   help="print the sizes as the JSON of the snapshot, to keep for a later --compare")
 
 
 def add_state_options(p):
@@ -831,6 +910,8 @@ def main(argv=None):
         return run_notify(args)
     if args.command == "state":
         return run_state(args)
+    if args.command == "measure":
+        return run_measure(args)
     root =os.path.abspath(args.root if args.root else git.default_root())
     try:
         cfg = config.load(root, args.config)
@@ -956,6 +1037,11 @@ def main(argv=None):
             print("refusing to add %d finding(s) to the baseline; fix them, or pass --allow-new" % len(added),
                   file=sys.stderr)
             return 1
+        sizes_file = measure_mod.snapshot_path(grammar.docs)  # TC-D75 (1): a project that keeps the snapshot updates it
+        if os.path.isfile(sizes_file):
+            code = _update_sizes(sizes_file, grammar, allow_new)
+            if code:
+                return code
         baseline.write_baseline(baseline_path, [baseline.fingerprint(k, m, grammar=grammar) for k, m in baselined])
         print("baseline: %d entries (%d added, %d removed)" % (len(baselined), len(added), len(fixed)))
         new = [f for f in new if approval.is_ephemeral(*f)]
