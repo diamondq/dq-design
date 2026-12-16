@@ -11,7 +11,7 @@ completed, naming the change. A new standalone decision that belongs to no chang
 entry may refer to the implementation items for details. If a release goes out before a change is completed, its entry
 covers what that release holds.
 
-## Unreleased
+## 0.3.9 (2026-12-15)
 
 - **A `Builds On` field for items of any kind** (`P-C72`, `MI-D34`, `CX-D28`, `MI-I18`, `CX-I22`). An implementation
   item may now carry `Builds On`, a permanent list of ids of any kind that it rests on without covering or waiting for
