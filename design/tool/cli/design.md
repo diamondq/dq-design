@@ -630,7 +630,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   token counter and report whether the bytes-to-tokens ratio is stable enough for the proxy; (5) estimate by hand, on a
   sample, how much of each output the agent used, and say that this is an estimate. Leave the baseline, the findings
   file and the script, so that a later change can be compared against the baseline.
-- **TC-R4** *(todo)* Which parts of the guide text and the command output waste tokens, and which cuts save the most for
+- **TC-R4** *(done: research/TC-R4-guide-and-output-waste.md)* Which parts of the guide text and the command output waste tokens, and which cuts save the most for
   the least risk, for `P-C75`? Candidates to test: text repeated between the guide, the stub, the skills and the
   instruction section; full listings where one item or a change since the last run would do; accepted findings that the
   baseline already covers, printed again; headers, tables and long ids that carry little; and detail in the guide that

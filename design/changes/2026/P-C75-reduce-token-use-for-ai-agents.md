@@ -40,11 +40,24 @@ How it is worked, as proposed (the answers below are the user's to give):
 1. How is a token measured? Bytes of output are a cheap proxy that runs offline in the tests; real counts need the
    token-counting endpoint of the Claude API, which needs a key and a network. Is the proxy enough for the snapshot
    and the ceilings, with real counts used only in `TC-R3` (and once per release) to check that the proxy tracks them?
+   **Answered 2026-12-15:** yes. The tests and the snapshot use bytes. `measure --compare` converts to tokens with the
+   ratio of each kind of output (`TC-R3` found the usual 4 bytes per token wrong by 1.5 to 2 times for this text, though
+   bytes track tokens well within one kind), and real counts recalibrate the ratios once per release.
 2. Which agent sessions are the scenarios? Proposed: what is next, implement one item, settle a question, run the checks
    and fix findings, and record a new change. Are there others you want counted, or one you want weighted more?
+   **Answered 2026-12-15:** the five proposed, with equal weight.
 3. How much may the default output shrink at the cost of a second call? One call that prints everything is expensive,
    while an agent that needs three calls pays for each call's own overhead too.
+   **Answered 2026-12-15:** a default output may be cut when the cut saves more than about 500 bytes on a typical run,
+   even if the agent then needs a second call for the rest. `TC-R3` measured a second call at 130 to 250 tokens of
+   fixed overhead, about 500 bytes, so a smaller saving is not worth the extra call. Text no agent acts on may be cut
+   whatever its size.
 4. May the guide and skill text be split so that detail loads only when it is needed (as the `--reference` files
    already are), even though an agent may then skip a rule it did not know to load?
+   **Answered 2026-12-15:** yes, with a pointer. The always-loaded text keeps a short core (the starting point, what to
+   run, the rules that must never be broken), and detail moves to `--reference` files, each named in one line of the
+   core that says when to load it, so that an agent can tell what it has not read.
 5. Is a change of a finding kind, a subject or a file grammar acceptable for this goal, given that healthly must keep
    working with every release (`TR-D5`), or is `TC-R5` to treat the layout as fixed and look only at output and text?
+   **Answered 2026-12-15:** yes, if costed. `TC-R5` may propose changes to a finding kind, a subject or the grammar;
+   each states its cost to healthly and goes in `CHANGELOG.md` (`TR-D5`).

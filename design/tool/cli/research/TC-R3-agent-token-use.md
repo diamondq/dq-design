@@ -141,8 +141,9 @@ repository's own guide and outputs say, not measured.
 2. The guide text is a fixed 17% of bytes and is loaded in nearly every session, even when only `ready` is needed. It
    is the cheapest to cut and the easiest to measure (a fixed size).
 3. Every `build --strict` of today's version prints about 600 bytes that are never acted on. The transcripts hold 303
-   runs; if each had printed them, that is about 180 KB, or 80 K tokens, for nothing (older versions may have printed
-   fewer lines, so this is an upper bound).
+   runs; if each had printed them, that is about 180 KB, or 80 K tokens, for nothing. This is an upper bound: the
+   `wrote` and `copies` lines actually captured total 59 KB in 237 outputs (about 27 K tokens), because older
+   versions printed fewer lines (`TC-R4` has the corrected figure).
 4. `ready --json` and the overview files grow with the tree (healthly's is 25 times this repository's); the commands
    an agent uses (`ready --ai`, `ready --next --ai`, `check`) grow slowly. A ceiling test on this repository's fixture
    will not see the growth; the report that also runs on healthly should.
