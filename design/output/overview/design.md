@@ -303,6 +303,20 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   opens the other project's Markdown file that defines the id. When the id is not found there, or the project has only
   a `url`, the text stays plain, as before. (4) *Unchanged.* The finding for an id that is missing or superseded in the
   checkout (`CX-D20`), and the settings of `MC-D7`.
+- **OV-D48** *(approved 2026-12-16; settles P-C82 questions 1 and 2)* Adds to `OV-D14`: in the table of open and accepted
+  changes, in the HTML page and in `STATUS.md`, the Spawned column counts what is not pending and lists only what is.
+  (1) *Not-pending.* A spawned id is not-pending exactly when `_is_id_finished` (`model/ready.py`) is true for it: a
+  decision that is approved or superseded; a question that is settled, folded or dropped; a research topic that is done;
+  an implementation item that is done or dropped; a change that is done, rejected or folded. Every other id is pending:
+  an open or proposed id, a todo, blocked or in progress item, an open or accepted change, any deferred id, and an id
+  that does not resolve, so a typo stays visible. The word is "not-pending", because "done" and "settled" already mean
+  something narrower. (2) *The cell.* It reads `<n> not-pending` followed by the pending ids, in the order of the
+  `Spawned:` line, for example `3 not-pending, TC-D85, TC-I73`. With nothing pending it reads `5 not-pending`. With
+  nothing not-pending it is the plain list, with no `0 not-pending`. A change that spawned nothing shows an empty cell,
+  as before. (3) *One rule.* A single helper splits the ids and both renderers use it. (4) *Unchanged.* The Spawned
+  column of the Markdown table of every change (`changes.md`, `OV-D24`) lists every id; the JSON holds the full
+  `spawned` list and no new field; an accepted change whose spawned ids are all not-pending is not highlighted
+  (`ready` already says it can be closed).
 
 ## Questions
 
