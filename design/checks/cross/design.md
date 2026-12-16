@@ -229,7 +229,7 @@ what each one means are in `docs/conventions.md`.
 - **CX-R11** *(done: research/CX-R11-greptile.md)* Greptile is a commercial review tool that indexes the whole codebase as a graph before it reviews
   a change. Find out what dq-design could learn from it: how a graph of the code finds a broken link between a change
   and its context (`P-C20`).
-- **CX-R12** *(todo)* Decision Studio is a commercial Atlassian Marketplace app that keeps a decision register across a
+- **CX-R12** *(done: research/CX-R12-decision-studio.md)* Decision Studio is a commercial Atlassian Marketplace app that keeps a decision register across a
   Confluence site. Find out what dq-design could learn from it: its status, owner, date and supersedes fields, and its
   status history (`P-C20`).
 - **CX-R13** *(todo)* Decision Log for Confluence is a commercial Atlassian Marketplace app that keeps a decision
@@ -261,10 +261,10 @@ what each one means are in `docs/conventions.md`.
 - **CX-R22** *(todo)* Confluence is a commercial wiki used for decision logs by template and convention, with no checks.
   Find out what dq-design could learn from it: what a decision-log template leaves unchecked, as the case for `check`
   (`P-C20`).
-- **CX-R23** *(todo)* Cortex is a commercial service catalogue (reported median about $75,000 a year) with standards as
+- **CX-R23** *(done: research/CX-R23-cortex.md)* Cortex is a commercial service catalogue (reported median about $75,000 a year) with standards as
   scorecards. Find out what dq-design could learn from it: how a scorecard rule is written and tracked over time,
   against `check --strict` (`P-C20`).
-- **CX-R24** *(todo)* OpsLevel is a commercial service catalogue (reported median about $28,800 a year) with scorecards
+- **CX-R24** *(done: research/CX-R24-opslevel.md)* OpsLevel is a commercial service catalogue (reported median about $28,800 a year) with scorecards
   and an MCP server for agents. Find out what dq-design could learn from it: its checks as scorecards and what its MCP
   server gives an agent (`P-C20`).
 - **CX-R25** *(todo)* Roadie is a commercial service catalogue with scorecards. Find out what dq-design could learn from

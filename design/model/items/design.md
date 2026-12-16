@@ -315,10 +315,10 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
 - **MI-R29** *(done: research/MI-R29-github-issues.md)* GitHub Issues and Projects are the commercial tracker beside the repository, with issue to pull
   request links. Find out what dq-design could learn from them: the link both ways, and how the Copilot coding agent
   takes an issue to a branch (`P-C20`).
-- **MI-R30** *(todo)* GitLab Premium and Ultimate is a commercial DevOps platform whose Ultimate tier adds requirements,
+- **MI-R30** *(done: research/MI-R30-gitlab.md)* GitLab Premium and Ultimate is a commercial DevOps platform whose Ultimate tier adds requirements,
   compliance frameworks and traceability over merge requests. Find out what dq-design could learn from it: how
   requirements and compliance frameworks link to merge requests, and what an agent can read of them (`P-C20`).
-- **MI-R31** *(todo)* Azure DevOps Boards is a per-user commercial tracker with work items, test plans and
+- **MI-R31** *(done: research/MI-R31-azure-devops-boards.md)* Azure DevOps Boards is a per-user commercial tracker with work items, test plans and
   requirement-to-test links. Find out what dq-design could learn from it: its work item links and states, and how a
   requirement reaches a test (`P-C20`).
 - **MI-R32** *(todo)* YouTrack is the JetBrains commercial tracker, SaaS or on-premises, with issues, boards and custom
@@ -367,10 +367,10 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   what dq-design could learn from it: how an idea becomes a structured requirement, against a change (`P-C20`).
 - **MI-R49** *(todo)* CrewPE is a closed spec-driven pilot with no published price. Find out what dq-design could learn
   from it: its spec-to-work flow, if enough is published to read (`P-C20`).
-- **MI-R50** *(todo)* Mem0 is an open-core agent memory service ($19 and $249 a month) that keeps memory in a service.
+- **MI-R50** *(done: research/MI-R50-mem0.md)* Mem0 is an open-core agent memory service ($19 and $249 a month) that keeps memory in a service.
   Find out what dq-design could learn from it: what it remembers and how, as the opposite of files in the repository
   (`P-C20`).
-- **MI-R51** *(todo)* Zep is a commercial agent memory service ($125 and $375 a month) that keeps memory in a service.
+- **MI-R51** *(done: research/MI-R51-zep.md)* Zep is a commercial agent memory service ($125 and $375 a month) that keeps memory in a service.
   Find out what dq-design could learn from it: what it remembers and how, as the opposite of files in the repository
   (`P-C20`).
 - **MI-R52** *(todo)* Letta is an agent memory product that keeps memory outside the repository. Find out what dq-design

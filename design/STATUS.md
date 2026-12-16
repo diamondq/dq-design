@@ -6,13 +6,13 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 2 | 1 | 74 | 1 | 2 | 19 | · | 3 | 68 | 60 | · | 224 | · | · | 15 | 171 | · | 1 | 2 | · | 98% |
+| **P: All of dq-design** |  | 2 | 1 | 74 | 1 | 2 | 19 | · | 3 | 75 | 53 | · | 224 | · | · | 15 | 171 | · | 1 | 2 | · | 98% |
 | &nbsp;&nbsp;Project-scoped |  | · | 1 | 29 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| **M: Model** |  | · | · | 3 | · | · | 2 | · | 2 | 33 | 21 | · | 43 | · | · | 1 | 23 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 33 | 21 | · | 33 | · | · | 1 | 18 | · | · | · | · | 100% |
+| **M: Model** |  | · | · | 3 | · | · | 2 | · | 2 | 37 | 17 | · | 43 | · | · | 1 | 23 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 37 | 17 | · | 33 | · | · | 1 | 18 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | 10 | · | · | · | 5 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 3 | · | · | 6 | · | 1 | 26 | 28 | · | 41 | · | · | 2 | 32 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | 4 | · | · | 11 | 14 | · | 28 | · | · | · | 22 | · | · | · | · | 100% |
+| **C: Checks** |  | 1 | · | 3 | · | · | 6 | · | 1 | 29 | 25 | · | 41 | · | · | 2 | 32 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | 4 | · | · | 14 | 11 | · | 28 | · | · | · | 22 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 15 | 14 | · | 8 | · | · | 2 | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 8 | · | 2 | 2 | · | · | 4 | 11 | · | 42 | · | · | 5 | 37 | · | · | · | · | 100% |
@@ -40,10 +40,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 ## Waiting on a person
 
-<details><summary>Research todo: Items and ids (<code>MI-</code>): 21</summary>
+<details><summary>Research todo: Items and ids (<code>MI-</code>): 17</summary>
 
-- `MI-R30` (`design/model/items/design.md:318`) GitLab Premium and Ultimate is a commercial DevOps platform whose Ultimate tier adds requirements, compliance frameworks and traceability over merge requests.
-- `MI-R31` (`design/model/items/design.md:321`) Azure DevOps Boards is a per-user commercial tracker with work items, test plans and requirement-to-test links.
 - `MI-R32` (`design/model/items/design.md:324`) YouTrack is the JetBrains commercial tracker, SaaS or on-premises, with issues, boards and custom workflows.
 - `MI-R33` (`design/model/items/design.md:327`) Shortcut is a commercial tracker for issues and sprints.
 - `MI-R34` (`design/model/items/design.md:329`) Plane is an open-core tracker (AGPL core) with a paid cloud, work items and an official MCP server.
@@ -58,17 +56,14 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 - `MI-R46` (`design/model/items/design.md:361`) Sourcegraph is a commercial code search and codebase context product for agents, with Amp billed by usage.
 - `MI-R48` (`design/model/items/design.md:366`) SpecFlow.ai is a paid generator of product requirement documents from one-line ideas.
 - `MI-R49` (`design/model/items/design.md:368`) CrewPE is a closed spec-driven pilot with no published price.
-- `MI-R50` (`design/model/items/design.md:370`) Mem0 is an open-core agent memory service ($19 and $249 a month) that keeps memory in a service.
-- `MI-R51` (`design/model/items/design.md:373`) Zep is a commercial agent memory service ($125 and $375 a month) that keeps memory in a service.
 - `MI-R52` (`design/model/items/design.md:376`) Letta is an agent memory product that keeps memory outside the repository.
 - `MI-R53` (`design/model/items/design.md:378`) Pieces is an agent memory product that keeps memory outside the repository.
 - `MI-R54` (`design/model/items/design.md:380`) Supermemory is an agent memory product that keeps memory outside the repository.
 
 </details>
 
-<details><summary>Research todo: Cross-file checks (<code>CX-</code>): 14</summary>
+<details><summary>Research todo: Cross-file checks (<code>CX-</code>): 11</summary>
 
-- `CX-R12` (`design/checks/cross/design.md:232`) Decision Studio is a commercial Atlassian Marketplace app that keeps a decision register across a Confluence site.
 - `CX-R13` (`design/checks/cross/design.md:235`) Decision Log for Confluence is a commercial Atlassian Marketplace app that keeps a decision register with status, owner, date and supersedes.
 - `CX-R14` (`design/checks/cross/design.md:238`) SAP LeanIX is a quote-only enterprise-architecture suite (buyers report about $19,000 to $91,000 a year) that keeps architecture decisions beside fact sheets.
 - `CX-R15` (`design/checks/cross/design.md:241`) Ardoq is a quote-only enterprise-architecture product for decision governance.
@@ -79,8 +74,6 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 - `CX-R20` (`design/checks/cross/design.md:255`) MEGA HOPEX is a quote-only enterprise-architecture suite with decisions as one artifact type.
 - `CX-R21` (`design/checks/cross/design.md:258`) ADOIT is a quote-only enterprise-architecture suite with decisions as one artifact type.
 - `CX-R22` (`design/checks/cross/design.md:261`) Confluence is a commercial wiki used for decision logs by template and convention, with no checks.
-- `CX-R23` (`design/checks/cross/design.md:264`) Cortex is a commercial service catalogue (reported median about $75,000 a year) with standards as scorecards.
-- `CX-R24` (`design/checks/cross/design.md:267`) OpsLevel is a commercial service catalogue (reported median about $28,800 a year) with scorecards and an MCP server for agents.
 - `CX-R25` (`design/checks/cross/design.md:270`) Roadie is a commercial service catalogue with scorecards.
 
 </details>

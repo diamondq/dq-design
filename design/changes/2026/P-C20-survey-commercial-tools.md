@@ -185,7 +185,19 @@ Second pass, 2026-12-16 (the nearest workflow neighbours, the review tools and t
 - **Jama Connect** (`CS-R11`), **Siemens Polarion** (`CS-R12`), **PTC Codebeamer** (`CS-R13`), **Reqtify** (`CS-R22`) and
   **pure::variants** (`CS-R23`), from the traceability group.
 
-Added from this pass on: each findings file has a "What is unique about it" section straight after "What it is", so that
+Third pass, 2026-12-16 (the remaining trackers with requirement links, a decision register, the service-catalogue
+scorecards and agent memory), 7 research items, all `done`:
+
+- **GitLab Premium and Ultimate** (`MI-R30`) and **Azure DevOps Boards** (`MI-R31`), from the trackers group.
+- **Mem0** (`MI-R50`) and **Zep** (`MI-R51`), the two agent-memory services kept as the contrast to files in the repository.
+- **Decision Studio** (`CX-R12`), from the decision-records group.
+- **Cortex** (`CX-R23`) and **OpsLevel** (`CX-R24`), from the service catalogues and scorecards.
+
+Limits of the third pass: `CX-R12` is thin, because the Marketplace pricing tab did not load and the listing and vendor
+docs say nothing of ids, links or an API. The "reported median" prices for Cortex and OpsLevel quoted above were not on the
+pages read. `MI-R31` could not read Azure DevOps's traceability or field-rules pages (404).
+
+Added from the second pass on: each findings file has a "What is unique about it" section straight after "What it is", so that
 what sets a product apart is recorded, not only what it shares with dq-design. This is one heading more than the nine
 questions of P-C18. The eleven first-pass files were given the same section afterwards, written only from what each file
 already recorded, with no new research.
@@ -199,7 +211,7 @@ summaries and are marked. `MI-R47` did not read how the Copilot cloud agent keep
 
 ### Recorded, research not started
 
-On 2026-12-16 a research item was recorded for every tool below that was not yet surveyed, one per tool, as `todo` with no findings file. The second pass above has since done 12 of them; the rest are still `todo`. Each item went to the subsystem whose ideas it would change: trackers, spec-driven tools and agent memory to `MI-` (`MI-R30` to `MI-R54`); the review tools, decision records, enterprise architecture and service catalogues to `CX-` (`CX-R9` to `CX-R25`); requirements and traceability to `CS-` (`CS-R11` to `CS-R29`); engineering intelligence and docs hosting to `OV-` (`OV-R5` to `OV-R15`). Cameo and MagicDraw share one item. The change stays `accepted` until each item is `done`.
+On 2026-12-16 a research item was recorded for every tool below that was not yet surveyed, one per tool, as `todo` with no findings file. The second and third passes above have since done 19 of them; the rest are still `todo`. Each item went to the subsystem whose ideas it would change: trackers, spec-driven tools and agent memory to `MI-` (`MI-R30` to `MI-R54`); the review tools, decision records, enterprise architecture and service catalogues to `CX-` (`CX-R9` to `CX-R25`); requirements and traceability to `CS-` (`CS-R11` to `CS-R29`); engineering intelligence and docs hosting to `OV-` (`OV-R5` to `OV-R15`). Cameo and MagicDraw share one item. The change stays `accepted` until each item is `done`.
 
 Numbers for any further item continue from `MI-R54`, `CX-R25`, `CS-R29` and `OV-R15`.
 
