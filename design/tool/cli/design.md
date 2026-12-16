@@ -455,7 +455,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   hook: a new question, answered with `--agent-hooks` or `--no-agent-hooks`, so a project already set up is asked it
   on its next `init`. Yes writes committed project files for the agents named in `--install-for`. What a file already
   holds is kept. There is no other command that installs them.
-- **TC-D56** *(approved 2026-12-13; extends TC-D37 and TC-D54)* The implement workflow has every question to the user name
+- **TC-D56** *(approved 2026-12-13; extends TC-D37 and TC-D54; modified by TC-D70)* The implement workflow has every question to the user name
   its id. An agent with no hook starts the delayed send (60 seconds) itself before it asks, and cancels it on the
   answer. A notification is also sent, with no delay, when an implement run finishes or stops, for example when a
   commit fails because the user is not there to give a passphrase.
@@ -592,6 +592,19 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   caller with no session identifier has no state: `ready` reads nothing and never fails over state, and every other
   output of `ready` is unchanged by it. (5) The sentence of `TC-D66` (3) now says "to every `dq-design state` and
   `dq-design ready` call", in both guides.
+- **TC-D70** *(approved 2026-12-15; settles P-C70; modifies TC-D56)* The implement guide (both variants, in the shared
+  section "Reaching the user") says only what applies to the calling agent's notification hooks, and the tool checks the
+  project for them. (1) When the caller is Claude Code, OpenCode or Antigravity and its hooks are present in the project,
+  the guide has one short line saying the hooks do the delayed send and the agent starts none itself, and has no "With no
+  hook" bullet. (2) When the caller is one of the three and its hooks are not present, the guide has no hook line and
+  keeps the "With no hook" bullet. A caller with no hooks (Pi, Gemini CLI, an unknown agent, or no agent) gets the same
+  as that: nothing about hooks, and the "With no hook" bullet. (3) A caller's hooks are present when: for Claude Code,
+  `.claude/settings.json` names `dq_design_hook.py` in at least one event and `.claude/hooks/dq_design_hook.py` exists;
+  for OpenCode, `.opencode/plugins/dq-design-notify.js` and `.opencode/hooks/dq_design_hook.py` exist; for Antigravity,
+  `.agents/hooks.json` has the `dq-design-notify` entry and `.agents/hooks/dq_design_hook.py` exists. A file that cannot
+  be read or parsed means not present. (4) The test is one function in `agent_hooks.py`, built from the same checks that
+  `init` uses to decide it has nothing to add, so the two cannot disagree. The bullet for when the run finishes or stops,
+  and the Antigravity sandbox note on the notify line, are unchanged.
 
 ## Research
 

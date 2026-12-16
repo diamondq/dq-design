@@ -336,14 +336,23 @@ def _merge_claude(data):
         have = hooks.setdefault(event, [])
         if not isinstance(have, list):
             return None
-        if not any(LAUNCHER in text for text in _strings(have)):
+        if not _names_launcher(have):
             have.extend(groups)
             added = True
     return added
 
 
+def _names_launcher(value):
+    """Whether a hook table, or part of one, runs the launcher."""
+    return any(LAUNCHER in text for text in _strings(value))
+
+
+def _has_antigravity(data):
+    return ANTIGRAVITY_KEY in data
+
+
 def _merge_antigravity(data):
-    if ANTIGRAVITY_KEY in data:
+    if _has_antigravity(data):
         return False
     data[ANTIGRAVITY_KEY] = antigravity_entry()
     return True
@@ -399,6 +408,33 @@ def _add_json(root, rel, merge, wanted):
 def installed(root):
     """Whether `init` has written agent hooks in this project (TC-D32 (4))."""
     return any(os.path.exists(_path(root, rel)) for rel in LAUNCHERS.values())
+
+
+def _read_object(root, rel):
+    """A JSON file's top-level object, or None when it is missing, unreadable or not an object."""
+    try:
+        with open(_path(root, rel), "rb") as fh:
+            data = json.loads(fh.read().decode("utf-8", "replace").lstrip("﻿"))
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def present(agent, root):
+    """Whether the project has the hooks of one agent, with the same tests as the merges of `install` (TC-D70).
+
+    The launcher copy must exist, and the agent's own file must hold the hooks: for Claude Code, a settings file that
+    names the launcher in any event; for OpenCode, the plugin file; for Antigravity, the `dq-design-notify` entry.
+    Anything unreadable counts as not present, and so does an agent with no hooks."""
+    if agent not in AGENTS or not root or not os.path.isfile(_path(root, LAUNCHERS[agent])):
+        return False
+    if agent == "opencode":
+        return os.path.isfile(_path(root, OPENCODE_PLUGIN))
+    if agent == "claude":
+        data = _read_object(root, CLAUDE_SETTINGS)
+        return data is not None and _names_launcher(data.get("hooks"))
+    data = _read_object(root, ANTIGRAVITY_HOOKS)
+    return data is not None and _has_antigravity(data)
 
 
 def install(root, names):

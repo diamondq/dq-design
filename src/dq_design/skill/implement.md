@@ -10,9 +10,8 @@ The user may be away during the run.
 
 - **Name the id** in every question to the user: the change, goal, item, decision or question it is about, or the
   target's when there is no narrower one.
-- **Look for hooks.** Your agent has dq-design's notification hooks when the project has, for Claude Code, a
-  `.claude/settings.json` that names `dq_design_hook.py`; for OpenCode, `.opencode/plugins/dq-design-notify.js`; for
-  Antigravity, a `dq-design-notify` entry in `.agents/hooks.json`. The hooks do the delayed send: start none yourself.
+{{hooks-present}}
+{{if-no-hooks}}
 - **With no hook,** before you ask, start `dq-design notify "<summary>" --id <id> --delay 60 --key <key>` in the
   background, where `<key>` is one word such as the target id. As soon as the user answers, run
   `dq-design notify --cancel <key>` in the same project root. A permission prompt cannot be covered this way.

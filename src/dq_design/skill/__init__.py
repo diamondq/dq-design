@@ -16,7 +16,7 @@ from importlib import resources
 import os
 import re
 
-from .. import agents as agents_mod, config, package_version
+from .. import agent_hooks, agents as agents_mod, config, package_version
 
 # TC-D8, TC-D11: bundled reference docs served via `dq-design skill --reference <name>`.
 REFERENCES = ("conventions.md", "model-files.md", "readme-format.md", "migrate.md")
@@ -201,13 +201,31 @@ def subagent_state_instruction(agent):
     return ""
 
 
+_HOOKS_PRESENT_MARKER = "{{hooks-present}}\n"
+# The marker line, then the bullet it stands before: its first line and the lines indented under it.
+_IF_NO_HOOKS_RE = re.compile(r"\{\{if-no-hooks\}\}\n(- .*\n(?:  .*\n)*)")
+
+
+def apply_hooks(text, agent, root):
+    """Say only what applies to the calling agent's notification hooks (TC-D70).
+
+    When the project has the agent's hooks, the marker becomes one line and the "With no hook" bullet goes. Otherwise the
+    marker goes and the bullet stays, for an agent whose hooks are missing and for one that has none."""
+    if agent_hooks.present(agent, root):
+        line = ("- **Hooks.** %s's notification hooks are in this project: they do the delayed send, so start none "
+                "yourself.\n" % agent_hooks.NAMES[agent])
+        return _IF_NO_HOOKS_RE.sub("", text.replace(_HOOKS_PRESENT_MARKER, line))
+    return _IF_NO_HOOKS_RE.sub(r"\1", text.replace(_HOOKS_PRESENT_MARKER, ""))
+
+
 def render_implement(cfg=None, root=None, worktrees=False, environ=None):
     """Render the implement workflow, or its worktree variant, under the same header as the guide (TC-D36, TC-D39, TC-D61,
-    TC-D66)."""
+    TC-D66, TC-D70)."""
     agent = agents_mod.calling_agent(environ)
     antigravity = agent == "antigravity"
     text = (load_implement_worktrees(under_orca(environ), antigravity=antigravity)
             if worktrees else load_implement(antigravity=antigravity))
+    text = apply_hooks(text, agent, root)
     sentence = subagent_state_instruction(agent)
     text = text.replace(_NO_STATE_MARKER, subagent_no_state_instruction(agent))
     text = text.replace(_STATE_MARKER, sentence + "\n\n" if sentence else "")

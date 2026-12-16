@@ -13,6 +13,13 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The implement guide checks the calling agent's hooks** (`P-C70`, `TC-D70`, `TC-I58`). `skill --implement` (with or
+  without `--worktrees`) no longer lists the hook files of Claude Code, OpenCode and Antigravity. The tool looks in the
+  project for the calling agent's hooks (the launcher copy, and the settings file, plugin or `hooks.json` entry that
+  `init` writes): when they are there the guide has one line saying so and drops the "With no hook" bullet; otherwise,
+  and for an agent with no hooks, it has no hook line and keeps the bullet. A new function, `agent_hooks.present`, shares
+  its checks with `init`. No finding kind or subject changes.
+
 - **`ready --ai` nudges the agent to use a subagent** (`P-C69`, `TC-D69`, `OV-D45`, `TC-I57`, `OV-I33`). While the
   plain implement guide is in use, a parent in Claude Code or OpenCode that is implementing a change or goal and runs
   `ready --ai --target <that id>` with two or more items left is told `Start <id> in a subagent`. `ready` takes

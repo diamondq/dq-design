@@ -881,6 +881,24 @@ Summary: TC-I57 Status: done Blocked By: Desc: ready takes --scope and --parent-
   `ready`), `src/dq_design/state.py` (`in_subagent`), `src/dq_design/skill/__init__.py`; `tests/test_checks.py`
   (`test_tc_d69_*`) passes
 
+### TC-I58 Implement guide checks the calling agent's hooks
+
+Summary: TC-I58 Status: done Blocked By: Desc: `agent_hooks.present(agent, root)` says whether a project has an agent's hooks, and the implement guide prints one hook line or the no-hook bullet from it instead of listing all three agents' files.
+
+- *Covers:* `TC-D70`
+- *Deliverables:*
+  - Code: `src/dq_design/agent_hooks.py`, `src/dq_design/skill/implement.md`, `src/dq_design/skill/__init__.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d70_*`)
+  - Docs: `CHANGELOG.md`
+  - Manual: `none: skill text`
+- *Done when:*
+  - one function in `agent_hooks.py` answers whether the hooks of Claude Code, OpenCode or Antigravity are present, sharing its checks with `init`'s merge functions, and `init` behaves as before
+  - the plain and worktree guides print one hook line and no "With no hook" bullet when the caller's hooks are present, and the bullet and no hook line otherwise, including for Pi, Gemini, an unknown agent and a non-agent caller
+  - tests cover each case, including a settings file that does not name the launcher, a missing launcher copy, an `.agents/hooks.json` without the entry, and an unreadable file
+  - `CHANGELOG.md` notes the change and unit tests pass
+- *Depends on items:* `TC-I57`
+- *Evidence:* `src/dq_design/agent_hooks.py` (`present`, `_names_launcher`, `_has_antigravity`), `src/dq_design/skill/implement.md`, `src/dq_design/skill/__init__.py` (`apply_hooks`, `render_implement`), `CHANGELOG.md`; `tests/test_checks.py` (`AgentHookPresentTests`: `test_tc_d70_*`)
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -954,3 +972,4 @@ Summary: TC-I57 Status: done Blocked By: Desc: ready takes --scope and --parent-
 | `TC-D67` | `TC-I55` | `tc_d67_*` |
 | `TC-D68` | `TC-I56` | `tc_d68_*` |
 | `TC-D69` | `TC-I57` | `tc_d69_*` |
+| `TC-D70` | `TC-I58` | `tc_d70_*` |

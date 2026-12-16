@@ -3028,6 +3028,96 @@ class AgentHookInitTests(AgentHookFixture):
         self.assertEqual(cfg.init_answers["agent-hooks"], "yes")
 
 
+class AgentHookPresentTests(AgentHookFixture):
+    """TC-D70: the implement guide checks the project for the calling agent's hooks."""
+
+    LINE = " notification hooks are in this project"
+    NO_HOOK = "**With no hook,** before you ask"
+
+    def guide(self, agent_env, *args, root=None):
+        agent_vars = {a.env for a in agents_mod_tests.AGENTS if a.env} | {agents_mod_tests.SHARED_VARIABLE}
+        env = {k: v for k, v in self.env.items() if k not in agent_vars}
+        env.update(agent_env)
+        r = subprocess.run([PY, "-m", "dq_design", "skill", "--implement", *args, "--root", root or self.root],
+                           cwd=self.tmp, capture_output=True, text=True, encoding="utf-8", env=env, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("{{", r.stdout)
+        return " ".join(r.stdout.split())
+
+    def test_tc_d70_present_follows_the_files_init_writes(self):
+        self.assertFalse(any(agent_hooks_mod.present(a, self.root) for a in agent_hooks_mod.AGENTS))
+        self.make(urls=False)
+        for agent in agent_hooks_mod.AGENTS:
+            self.assertTrue(agent_hooks_mod.present(agent, self.root), agent)
+        for agent in ("pi", "gemini", "", None):
+            self.assertFalse(agent_hooks_mod.present(agent, self.root), agent)
+        self.assertFalse(agent_hooks_mod.present("claude", None))
+
+    def test_tc_d70_one_agent_installed_is_the_only_one_present(self):
+        self.make("opencode", urls=False)
+        self.assertEqual([a for a in agent_hooks_mod.AGENTS if agent_hooks_mod.present(a, self.root)], ["opencode"])
+
+    def test_tc_d70_a_file_without_the_hooks_is_not_present(self):
+        self.make(urls=False)
+        settings = os.path.join(self.root, ".claude", "settings.json")
+        hooks = os.path.join(self.root, ".agents", "hooks.json")
+        for text in ('{"hooks": {}}', '{"permissions": {"allow": []}}', "[1, 2]", "not json", ""):
+            write(settings, text)
+            self.assertFalse(agent_hooks_mod.present("claude", self.root), text)
+        write(settings, '{"hooks": {"Stop": [{"hooks": [{"command": "python .claude/hooks/dq_design_hook.py x"}]}]}}')
+        self.assertTrue(agent_hooks_mod.present("claude", self.root))  # one event is enough
+        for text in ('{"other": {}}', "not json", "[]"):
+            write(hooks, text)
+            self.assertFalse(agent_hooks_mod.present("antigravity", self.root), text)
+        write(hooks, '{"dq-design-notify": {}}')
+        self.assertTrue(agent_hooks_mod.present("antigravity", self.root))
+
+    def test_tc_d70_a_missing_launcher_copy_is_not_present(self):
+        self.make(urls=False)
+        for agent, rel in agent_hooks_mod.LAUNCHERS.items():
+            os.remove(os.path.join(self.root, *rel.split("/")))
+            self.assertFalse(agent_hooks_mod.present(agent, self.root), agent)
+
+    def test_tc_d70_the_guide_says_one_line_when_the_callers_hooks_are_present(self):
+        self.make(urls=False)
+        callers = {"claude": {"CLAUDECODE": "1"}, "opencode": {"OPENCODE": "1"},
+                   "antigravity": {"ANTIGRAVITY_AGENT": "1"}}
+        names = {"claude": "Claude Code's", "opencode": "OpenCode's", "antigravity": "Antigravity's"}
+        for extra in ((), ("--worktrees",)):
+            for agent, env in callers.items():
+                text = self.guide(env, *extra)
+                self.assertIn(names[agent] + self.LINE + ": they do the delayed send, so start none yourself.", text)
+                self.assertEqual(text.count(self.LINE), 1, agent)
+                self.assertNotIn(self.NO_HOOK, text, agent)
+                self.assertNotIn("Look for hooks", text, agent)
+                self.assertNotIn(".opencode/plugins", text, agent)
+                self.assertIn("**When the run finishes or stops,**", text, agent)
+
+    def test_tc_d70_the_guide_keeps_the_no_hook_bullet_when_the_caller_has_no_hooks_here(self):
+        self.make(urls=False)
+        other = os.path.join(self.tmp, "other project")
+        os.makedirs(other)
+        for extra in ((), ("--worktrees",)):
+            cases = (
+                {"CLAUDECODE": "1"},  # a hook-capable caller, in a project with none
+                {"PI_CODING_AGENT": "1"}, {"AI_AGENT": "other"}, {},  # callers with no hooks, in a project with all
+            )
+            for env in cases:
+                for root in (other, self.root):
+                    if env.get("CLAUDECODE") and root == self.root:
+                        continue
+                    text = self.guide(env, *extra, root=root)
+                    self.assertNotIn(self.LINE, text, (env, root))
+                    self.assertIn(self.NO_HOOK, text, (env, root))
+                    self.assertIn("`dq-design notify --cancel <key>` in the same project root", text, (env, root))
+                    self.assertNotIn("Look for hooks", text, (env, root))
+
+    def test_tc_d70_the_antigravity_note_stays_with_the_bullet(self):
+        self.make(urls=False)
+        text = self.guide({"ANTIGRAVITY_AGENT": "1"})
+        self.assertIn("Under Antigravity, `dq-design notify` needs outbound network access", text)
+
+
 class AgentHookTests(AgentHookFixture):
     """TC-D54: each event of each agent, with the input that agent gives."""
 
@@ -4783,17 +4873,15 @@ class SkillTests(unittest.TestCase):
                  self._worktree_run(False), self._worktree_run(True)]
         for text in texts:
             flat = " ".join(text.split())
-            for rule in ("**Name the id** in every question to the user", "`.claude/settings.json` that names",
-                         ".opencode/plugins/dq-design-notify.js", "`dq-design-notify` entry in `.agents/hooks.json`",
+            # This repository has no agent hooks, so the "With no hook" bullet stays (TC-D70 has the other case).
+            for rule in ("**Name the id** in every question to the user",
                          "**With no hook,** before you ask", '--id <id> --delay 60 --key <key>` in the background',
                          "`dq-design notify --cancel <key>` in the same project root",
                          "**When the run finishes or stops,**", "at once, with hooks or without",
                          "Only the parent notifies"):
                 self.assertIn(rule, flat)
-        # The names the text gives for the hooks are the ones `init` writes.
-        for name in (agent_hooks_mod.LAUNCHER, agent_hooks_mod.CLAUDE_SETTINGS, agent_hooks_mod.OPENCODE_PLUGIN,
-                     agent_hooks_mod.ANTIGRAVITY_HOOKS, agent_hooks_mod.ANTIGRAVITY_KEY):
-            self.assertIn(name, texts[0])
+            self.assertNotIn("Look for hooks", flat)
+            self.assertNotIn(".opencode/plugins/dq-design-notify.js", flat)
 
     def test_tc_d61_antigravity_implement_notes_notify_sandbox(self):
         agent_vars = {a.env for a in agents_mod_tests.AGENTS if a.env} | {agents_mod_tests.SHARED_VARIABLE}
