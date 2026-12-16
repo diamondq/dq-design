@@ -8119,6 +8119,12 @@ class ShowTests(unittest.TestCase):
             "- **PA-D4** *(approved 2026-12-03; modifies PA-D1)* Change to the first one.",
             "- **PA-D5** *(superseded by PA-D6)* Loop one.",
             "- **PA-D6** *(superseded by PA-D5)* Loop two.",
+            "- **PA-D7** *(approved 2026-12-04; modifies PA-D8)* Top of a chain, written as a change.",
+            "- **PA-D8** *(approved 2026-12-04; modifies PA-D10; modified by PA-D7)* Middle of the chain.",
+            "- **PA-D10** *(approved 2026-12-04; modified by PA-D8)* End of the chain.",
+            "- **PA-D11** *(approved 2026-12-04)* Only cites PA-D1 in its text.",
+            "- **PA-D12** *(approved 2026-12-04; modifies PA-D13; modified by PA-D13)* Cycle one.",
+            "- **PA-D13** *(approved 2026-12-04; modifies PA-D12; modified by PA-D12)* Cycle two.",
             "",
             "## Questions", "",
             "- **PA-Q1** *(open)* Open question one?", "",
@@ -8132,10 +8138,13 @@ class ShowTests(unittest.TestCase):
             "### PA-I2 Second item", "",
             "Summary: PA-I2 Status: blocked Blocked By: PA-Q1 Desc: Second.", "",
             "- *Covers:* `PA-D3`", "- *Evidence:*", "",
+            "### PA-I3 Third item", "",
+            "Summary: PA-I3 Status: todo Blocked By: Desc: Third.", "",
+            "- *Covers:* `PA-D7`", "- *Evidence:*", "",
             "## Coverage", "",
             "| Decision | Item | Test names |", "|---|---|---|",
             "| `PA-D1` | `PA-I1` | `pa_d1_*` |", "| `PA-D2` | none | no code: superseded |",
-            "| `PA-D3` | `PA-I2` | `pa_d3_*` |", ""]))
+            "| `PA-D3` | `PA-I2` | `pa_d3_*` |", "| `PA-D7` | `PA-I3` | `pa_d7_*` |", ""]))
         write(os.path.join(cls.root, "design", "changes", "2026", "P-C1-one.md"), "\n".join([
             "# P-C1 One", "", "Summary: P-C1 Status: open Scope: project Desc: x.", "",
             "- *Created:* 2026-12-01", "- *Spawned:*", "- *Outcome:*", ""]))
@@ -8237,6 +8246,33 @@ class ShowTests(unittest.TestCase):
         r = self.show("PA-D2")
         self.assertIn("== PA-D2 (decision, superseded by PA-D3);", r.stdout)
         self.assertEqual(self.heads(r), ["PA-D2", "PA-D3"])
+
+    def test_tc_d82_a_decision_prints_the_decisions_it_modifies_after_it_to_the_end_of_the_chain(self):
+        r = self.show("PA-D7")
+        self.assertEqual(self.heads(r), ["PA-D7", "PA-D8", "PA-D10"])
+        self.assertIn("modified by PA-D7 ==", r.stdout)
+        self.assertIn("modified by PA-D8 ==", r.stdout)
+        self.assertIn("End of the chain.", r.stdout)
+
+    def test_tc_d82_an_item_prints_item_then_decision_then_bases(self):
+        self.assertEqual(self.heads(self.show("PA-I3")), ["PA-I3", "PA-D7", "PA-D8", "PA-D10"])
+
+    def test_tc_d82_a_cycle_of_modifications_stops_where_it_comes_back(self):
+        self.assertEqual(self.heads(self.show("PA-D12")), ["PA-D12", "PA-D13"])
+
+    def test_tc_d82_no_follow_prints_none_of_the_bases_and_brief_prints_them_briefly(self):
+        self.assertEqual(self.heads(self.show("PA-D7", "--no-follow")), ["PA-D7"])
+        r = self.show("PA-D7", "--brief")
+        self.assertEqual(self.heads(r), ["PA-D7", "PA-D8", "PA-D10"])
+        self.assertEqual(len(r.stdout.strip().splitlines()), 3 * 3 - 1)
+
+    def test_tc_d82_json_carries_the_bases_with_the_new_why(self):
+        data = json.loads(self.show("PA-D7", "--json").stdout)
+        self.assertEqual([(i["id"], i["why"]) for i in data["items"]],
+                         [("PA-D7", None), ("PA-D8", "modified by PA-D7"), ("PA-D10", "modified by PA-D8")])
+
+    def test_tc_d82_a_plain_citation_in_the_text_is_not_followed(self):
+        self.assertEqual(self.heads(self.show("PA-D11")), ["PA-D11"])
 
     def test_tc_d77_the_next_hint_is_on_ready_next_ai_only(self):
         r = cli(self.root, "ready", "--root", self.root, "--next", "--ai", "--status", "ready-to-start")

@@ -1062,7 +1062,7 @@ Summary: TC-I67 Status: todo Blocked By: Desc: the id letters, status words and 
 
 ### TC-I68 Show follows a decision to what it modifies
 
-Summary: TC-I68 Status: todo Blocked By: Desc: `show` prints the decisions a decision modifies after it, following every chain to its end, and the docs say so.
+Summary: TC-I68 Status: done Blocked By: Desc: `show` prints the decisions a decision modifies after it, following every chain to its end, and the docs say so.
 
 - *Covers:* `TC-D82`
 - *Deliverables:*
@@ -1078,6 +1078,7 @@ Summary: TC-I68 Status: todo Blocked By: Desc: `show` prints the decisions a dec
   - `measure` was run on the "implement one item" scenario of `P-C75` and `CHANGELOG.md` notes the change
   - `TC-D77` carries `modified by TC-D82` once the user approved `TC-D82`, and unit tests pass
 - *Implementation Item Dependencies:* nothing
+- *Evidence:* `src/dq_design/model/show.py` (`_successors`: the step back over `modifies`), `src/dq_design/skill/references/conventions.md` and `docs/conventions.md` ("Reading one id (`show`)"), `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d82_a_decision_prints_the_decisions_it_modifies_after_it_to_the_end_of_the_chain`, `test_tc_d82_an_item_prints_item_then_decision_then_bases`, `test_tc_d82_a_cycle_of_modifications_stops_where_it_comes_back`, `test_tc_d82_no_follow_prints_none_of_the_bases_and_brief_prints_them_briefly`, `test_tc_d82_json_carries_the_bases_with_the_new_why`, `test_tc_d82_a_plain_citation_in_the_text_is_not_followed`). `measure --compare`: `skill --reference conventions.md` 65298 to 65653 bytes; the "implement one item" scenario is unchanged (17801).
 
 ## Coverage
 

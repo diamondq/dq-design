@@ -118,7 +118,8 @@ def locate(ident, model, grammar):
 
 
 def _successors(rec, model):
-    """What a decision points forward to, as (id, why): the decisions that replace it, the ones that change it."""
+    """What a decision points to, as (id, why): forward to the decisions that replace it or change it, and back to the
+    ones it modifies."""
     t = model["tags"].get(rec["id"])
     if not t:
         return []
@@ -126,6 +127,8 @@ def _successors(rec, model):
     if t["word"] == "superseded by":
         out += [(r, "supersedes %s" % rec["id"]) for r in t["refs"]]
     out += [(r, "modifies %s" % rec["id"]) for r in t["modified_by"]]
+    # TC-D82 (1), (2): and back to the decisions it modifies, whose unchanged parts it depends on.
+    out += [(r, "modified by %s" % rec["id"]) for r in t["modifies"]]
     return out
 
 

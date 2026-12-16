@@ -12,13 +12,12 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 
-### accepted (3)
+### accepted (2)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  | `MI-R24`, `MI-R25`, `MI-R26`, `MI-R27`, `MI-R28`, `MI-R29`, `CX-R7`, `CX-R8`, `CS-R8`, `CS-R9`, `CS-R10`, `MI-R30`, `MI-R31`, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R43`, `MI-R44`, `MI-R45`, `MI-R46`, `MI-R47`, `MI-R48`, `MI-R49`, `MI-R50`, `MI-R51`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R9`, `CX-R10`, `CX-R11`, `CX-R12`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R23`, `CX-R24`, `CX-R25`, `CS-R11`, `CS-R12`, `CS-R13`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R22`, `CS-R23`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15` |
 | [P-C78](changes/2026/P-C78-remove-configurable-words-and-ids.md) | Remove the configurable words and ids | TC | 2026-12-16 |  | `TC-D81`, `TC-I67` |
-| [P-C79](changes/2026/P-C79-show-follows-modifies.md) | Show follows a decision to what it modifies | TC | 2026-12-16 |  | `TC-D82`, `TC-I68` |
 
 ### deferred (1)
 
@@ -26,7 +25,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (72)
+### done (73)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -102,6 +101,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C75](changes/2026/P-C75-reduce-token-use-for-ai-agents.md) | Reduce the tokens an AI agent spends using dq-design | project | 2026-12-15 |  | `TC-R3`, `TC-R4`, `TC-R5`, `TC-D71`, `TC-D72`, `TC-D73`, `TC-D74`, `TC-D75`, `TC-D76`, `TC-I59`, `TC-I60`, `TC-I61`, `TC-I62` |
 | [P-C76](changes/2026/P-C76-guide-defines-the-item-types.md) | The guide defines the item types | TC | 2026-12-16 |  | `TC-D80`, `TC-I66` |
 | [P-C77](changes/2026/P-C77-one-renderer-for-the-bundled-text.md) | One renderer for the bundled text | TC | 2026-12-16 |  | `TC-D79`, `TC-I65` |
+| [P-C79](changes/2026/P-C79-show-follows-modifies.md) | Show follows a decision to what it modifies | TC | 2026-12-16 |  | `TC-D82`, `TC-I68` |
 
 ### rejected (2)
 

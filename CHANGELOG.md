@@ -13,6 +13,11 @@ covers what that release holds.
 
 ## Unreleased
 
+- **`show` follows a decision to what it modifies** (`P-C79`, `TC-D82`, `TC-I68`). A decision with `modifies` ids in
+  its tag now also prints each of those decisions, in full, after it, headed `modified by <id>`, and follows every chain
+  of them to its end (each id once, a cycle stops). `--no-follow` stops it, `--brief` prints the bases briefly and
+  `--json` carries them with the new `why`. Plain citations in the text are still not followed, and `ready --ai --next`
+  is unchanged. The output of `show` grows for such a decision. No finding kind or subject changes.
 - **The guide defines the item types** (`P-C76`, `TC-D80`, `TC-I66`). `dq-design skill` has an "Item types" list: one
   line each for a decision, question, research topic, implementation item, change and goal, saying what it is, where
   it lives, the status it starts in and who may move it on (only the user approves a decision or marks a goal `done`).
