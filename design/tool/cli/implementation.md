@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-16)
+*Status:* in progress  (as of 2026-12-16)
 
 ## Seams
 
@@ -1042,6 +1042,43 @@ Summary: TC-I66 Status: done Blocked By: Desc: the guide has an "Item types" lis
 - *Implementation Item Dependencies:* `TC-I65`
 - *Evidence:* `src/dq_design/skill/guide.md` ("Item types" list; the folder lines of "Starting point" moved into it; the "IDs are permanent" rule points at it), `CHANGELOG.md`, `design/token-baseline.json`; `tests/test_checks.py` (`test_tc_d80_the_guide_lists_the_six_item_types`). The user approved the size increase on 2026-12-16: `skill` 7604 to 8484 bytes (about 304 tokens), raised with `baseline update --allow-new`; no other output changed.
 
+### TC-I67 Remove the configurable words and ids
+
+Summary: TC-I67 Status: todo Blocked By: Desc: the id letters, status words and goal word are fixed constants, a project file that sets them stops the run, and the texts state them as plain text.
+
+- *Covers:* `TC-D81`
+- *Deliverables:*
+  - Code: `src/dq_design/config.py` (removed keys, constants), `src/dq_design/grammar.py` (no translation), the checks that compared translated words, `--show-config`, the guide's settings block
+  - Unit tests: `tests/test_checks.py` (`tc_d81_*`; the `build_variant` fixture loses the non-default ids and status words)
+  - Docs: `CHANGELOG.md`, `design/token-baseline.json` (snapshot update)
+  - Manual: `docs/conventions.md` and `docs/model-files.md` lose the `[ids]` kind letters, `[status.<kind>]` and `[goals] word` (and their `covers` comments name `TC-D81`)
+- *Done when:*
+  - a project file that sets a removed key stops the run with exit 2
+  - `Grammar` has no word translation and the checks compare the fixed words
+  - the guide, the references, the manual and `--show-config` no longer mention the removed settings
+  - the approved decisions named in `TC-D81` (6) are superseded or modified with the user's approval
+  - the size snapshot is checked with `measure --compare`, `CHANGELOG.md` notes the removal and unit tests pass
+- *Implementation Item Dependencies:* `TC-I66`
+
+### TC-I68 Show follows a decision to what it modifies
+
+Summary: TC-I68 Status: todo Blocked By: Desc: `show` prints the decisions a decision modifies after it, following every chain to its end, and the docs say so.
+
+- *Covers:* `TC-D82`
+- *Deliverables:*
+  - Code: `src/dq_design/` (the `show` command: the backward step over `modifies`, in both directions, with cycles cut)
+  - Unit tests: `tests/test_checks.py` (`tc_d82_*`)
+  - Docs: `src/dq_design/skill/references/conventions.md` ("Reading one id (`show`)"), `CHANGELOG.md`, `design/token-baseline.json`
+  - Manual: `docs/conventions.md` ("Reading one id (`show`)"; its `covers` comment names `TC-I68`)
+- *Done when:*
+  - a decision with `modifies` ids prints each base in full after it, headed `modified by <id>`, and an implementation item prints item, decision, bases
+  - a chain of any length is followed to its end, each id prints once and a cycle stops
+  - `--no-follow` prints none of them, `--brief` prints the bases briefly and `--json` carries them with the new `why`
+  - plain citations in the text are not followed and `ready --ai --next` keeps its hint
+  - `measure` was run on the "implement one item" scenario of `P-C75` and `CHANGELOG.md` notes the change
+  - `TC-D77` carries `modified by TC-D82` once the user approved `TC-D82`, and unit tests pass
+- *Implementation Item Dependencies:* nothing
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1126,3 +1163,5 @@ Summary: TC-I66 Status: done Blocked By: Desc: the guide has an "Item types" lis
 | `TC-D78` | `TC-I64`, `OV-I34` | `tc_d78_*` |
 | `TC-D79` | `TC-I65` | `tc_d79_*` |
 | `TC-D80` | `TC-I66` | `tc_d80_*` |
+| `TC-D81` | `TC-I67` | `tc_d81_*` |
+| `TC-D82` | `TC-I68` | `tc_d82_*` |

@@ -1,9 +1,9 @@
 # P-C78 Remove the configurable words and ids
 
-Summary: P-C78 Status: open Scope: TC Desc: The id letters, the status words and the goal word stop being settings: the tool uses one fixed vocabulary, so the guides, the references and the output can state it as plain text.
+Summary: P-C78 Status: accepted Scope: TC Desc: The id letters, the status words and the goal word stop being settings: the tool uses one fixed vocabulary, so the guides, the references and the output can state it as plain text.
 
 - *Created:* 2026-12-16
-- *Spawned:*
+- *Spawned:* `TC-D81`, `TC-I67`
 - *Outcome:*
 
 Raised by the user on 2026-12-16, while recording P-C76. The guides, the references and the tool's output name the default
@@ -40,12 +40,12 @@ variable, the calling agent, hooks).
 
 ## Questions to settle when accepted
 
-1. Which of the `[ids]` keys stay? The subsystem `prefix` pattern and `project_prefix` shape the ids a project writes
+1. *(settled by TC-D81)* Which of the `[ids]` keys stay? The subsystem `prefix` pattern and `project_prefix` shape the ids a project writes
    (and `project_prefix` keeps change ids apart from subsystem prefixes), so the proposal keeps them. Is that right, or
    does the whole `[ids]` table go?
-2. The status words become fixed, but the roles behind them stay in `config.py` as constants. Is it enough that they are
+2. *(settled by TC-D81)* The status words become fixed, but the roles behind them stay in `config.py` as constants. Is it enough that they are
    constants, or should the tables stay as a documented list in one place?
-3. Which approved decisions does this supersede or modify, and is the list in the proposal complete? An audit of the
+3. *(settled by TC-D81)* Which approved decisions does this supersede or modify, and is the list in the proposal complete? An audit of the
    design tree (`dq-design show` on each cited id) settles it before the decisions are written.
-4. Does the removal land in one release, or in two steps (first the settings and translation, then the clean-up of the
+4. *(settled by TC-D81)* Does the removal land in one release, or in two steps (first the settings and translation, then the clean-up of the
    texts)?

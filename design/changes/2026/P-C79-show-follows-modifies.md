@@ -1,9 +1,9 @@
 # P-C79 Show follows a decision to what it modifies
 
-Summary: P-C79 Status: open Scope: TC Desc: `show` prints a decision's `modifies` targets after it, following every chain, so an agent that opens a decision written as a change to older ones also reads the parts of those that still stand.
+Summary: P-C79 Status: accepted Scope: TC Desc: `show` prints a decision's `modifies` targets after it, following every chain, so an agent that opens a decision written as a change to older ones also reads the parts of those that still stand.
 
 - *Created:* 2026-12-16
-- *Spawned:*
+- *Spawned:* `TC-D82`, `TC-I68`
 - *Outcome:*
 
 Raised by the user on 2026-12-16, while trying `dq-design show` on an overview item about the `AI Guidance:` line of

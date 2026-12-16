@@ -657,7 +657,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   finding kind, a subject or the grammar for the sake of size must state its cost to healthly and go in `CHANGELOG.md`
   (`TR-D5`). The idea of moving done implementation items to a second file is looked at again once `show` exists and
   the snapshot of `TC-D75` shows how much of a session the reads of `implementation.md` still are.
-- **TC-D77** *(approved 2026-12-16; extends TC-D59; settles P-C73 questions 1 to 5)* `dq-design show <id>...` prints the
+- **TC-D77** *(approved 2026-12-16; extends TC-D59; settles P-C73 questions 1 to 5; modified by TC-D82)* `dq-design show <id>...` prints the
   definition of each id, so an agent no longer finds an id with grep and reads it with a guessed sed range. (1) It is a
   subcommand of its own, read-only, and writes nothing. (2) Each id prints from its heading or tagged line to the start
   of the next sibling, under a short header with its kind, status, blockers, and file and line. Several ids go in one
@@ -720,6 +720,38 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   stubs of `SKILL.md`, installed by `skill install-stub` and unaffected by this change. The definitions are taken from
   `conventions.md` and `decisions.md` so they do not drift, and the size added is held by the token baseline (`TC-D75`)
   and checked with `measure --compare`.
+- **TC-D81** *(approved 2026-12-16; settles P-C78 questions 1 to 4)* The id letters, the status words and the goal word
+  stop being settings. (1) *Removed.* The `[ids]` kind letters (`decision`, `question`, `research`, `implementation`,
+  `change`, `goal`), every `[status.<kind>]` table and `[goals] word`. The letters are D, Q, R, I, C and G, the words
+  are the default table of each kind, and the goal word is "goal". `[ids] prefix` and `project_prefix` stay, since they
+  shape the ids a project writes. (2) *Loud.* A project file that still sets a removed key stops the run with the
+  unknown-key error (exit 2, `MC-D1`); there is no deprecation release. (3) *No translation.* `Grammar` loses
+  `tag_canon`, `item_canon`, `decision_canon`, `change_canon` and the per-kind word maps, and the checks compare the
+  fixed words. The words and roles stay as constants in `config.py`, listed in the manual as plain text. (4) *Text.*
+  The guide, the references and the output state the fixed vocabulary as plain text; the guide's settings block no
+  longer reports custom ids or status words, and `--show-config`, the `config.py` docstring and the manual lose the
+  removed settings. The `build_variant` fixture keeps the settings that remain. (5) *One release.* The settings, the
+  translation and the text clean-up land together, with an entry in `CHANGELOG.md` (`TR-D5`). (6) *Approved decisions
+  affected* (the audit of the design tree; each edit to an approved decision waits for the user's approval, see
+  `decisions.md`): `MC-D3` and `MC-D4` are superseded; `MI-D6` and `MI-D21` are modified (the "word and letter are
+  settings" sentences go); `MI-D3` cites `MC-D3` and is revised to cite this decision; `TC-D8` is modified (the guide
+  reports no non-default status words); `TC-D79` and `TC-D80` are modified where they call the words configurable; and
+  the decisions of `design/checks/source/design.md` that build the test-name rule from `[ids]` are reviewed for the
+  removed keys.
+- **TC-D82** *(approved 2026-12-16; modifies TC-D77)* `show` also follows a decision back to the decisions it
+  `modifies`, since a decision written as a change to older ones cannot be read without the parts of those that still
+  stand. (1) A decision with `modifies` ids in its tag also prints each of those decisions, in full, after it, headed
+  `modified by <id>`, naming the decision just printed (the same style as `covered by` and `supersedes`). (2) A record that is followed to is followed on in the same way, in
+  both directions: forward to what supersedes it or modifies it, and back to what it modifies. Every chain is followed
+  to its end, however long; each id prints once and a cycle stops where it comes back, as in `TC-D77` (3). There is no
+  cut at a fixed number of steps, because the reader would take where the output stops for the end of the chain. (3)
+  For an implementation item that covers a decision with `modifies` ids, the chain is item, decision, bases. (4)
+  `--no-follow` stops it with the rest, `--brief` prints the bases as it prints every followed record, and `--json`
+  carries the new records with the new `why`. (5) Plain citations in a decision's text are still not followed, and
+  `show` is the only command that changes: `ready --ai --next` keeps its hint. (6) `docs/` and `conventions.md`
+  ("Reading one id (`show`)") say it, `CHANGELOG.md` notes the output change (`TR-D5`), and `measure` is run to see what
+  the longer output does to the "implement one item" scenario of `P-C75`. (7) This decision answers `P-C79` and
+  modifies `TC-D77`, which carries `modified by TC-D82` in its tag.
 
 ## Research
 
