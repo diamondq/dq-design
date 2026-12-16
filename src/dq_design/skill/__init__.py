@@ -19,7 +19,7 @@ import re
 from .. import agent_hooks, agents as agents_mod, config, package_version
 
 # TC-D8, TC-D11: bundled reference docs served via `dq-design skill --reference <name>`.
-REFERENCES = ("conventions.md", "model-files.md", "readme-format.md", "migrate.md")
+REFERENCES = ("conventions.md", "model-files.md", "readme-format.md", "migrate.md", "decisions.md", "init.md")
 
 # TC-D40: the one skill the tool installs.
 SKILL_NAME = "dq-design"

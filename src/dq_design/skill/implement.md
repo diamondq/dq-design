@@ -35,7 +35,7 @@ it.
 
 ## 1. Settle the design before any code
 
-Do steps 1 to 3 of "Taking on a change" in the guide for each open change the target needs; a goal may need several.
+Do steps 1 to 3 of "Taking on a change" in `decisions.md` for each open change the target needs; a goal may need several.
 A goal or an item may also wait on questions and proposed decisions outside those changes: settle them the same way,
 and record any implementation items still missing.
 
@@ -64,7 +64,7 @@ Repeat until `dq-design ready --ai --target <id>` shows nothing left to implemen
 4. **Commit** the item, or stage it if the user said not to commit. If a commit fails, for example because the user is
    not there to give a signing passphrase, stop the run and leave the work staged.
 
-Do the item yourself, in this session, with the same rules, when the target needs only one item, or when you have no
+Do the item yourself, with the same rules, when the target needs only one item, or when you have no
 subagents.
 
 ## What to tell the subagent

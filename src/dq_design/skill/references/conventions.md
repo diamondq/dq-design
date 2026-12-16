@@ -582,22 +582,21 @@ A kind can be turned off alone (`[checks] disable_kinds`) or as a group (`[check
 
 ### The size of what an agent reads (`measure`)
 
-`dq-design measure` prints how many bytes each output that an AI agent reads has (`build --strict`, `check`, `skill`,
+`dq-design measure` prints the size in bytes of each output an AI agent reads (`build --strict`, `check`, `skill`,
 `skill --implement`, `skill --implement --worktrees`, `ready --ai`, `ready --next --ai`, `ready --json`, each
 `skill --reference` file), then the five scenarios of `P-C75` (what is next, implement one item, settle a question, run
 the checks and fix findings, record a new change), each the sum of the outputs the agent reads, in bytes and in tokens
-(`TC-D75`). Tokens are bytes divided by 2.2 for `build`, 2.9 for the guide and 2.6 for any other output, ratios
-from real sessions, for the report only. The design files an agent opens are not counted.
+(`TC-D75`). Tokens are bytes divided by 2.2 for `build`, 2.9 for the guide and 2.6 for any other output (ratios
+from real sessions, for the report only). The design files an agent opens are not counted.
 - Without `--root` it measures a built-in fixture, so that a changed number means a changed tool and not a changed
   tree. With `--root <repo>` it measures a copy of that repository (nothing in `<repo>` is written), whose numbers drift
   as the tree grows. The agent environment variables are removed, so the guide does not depend on who runs it.
-- `--json` prints the sizes as the JSON of the snapshot. `--compare [BEFORE]` prints before, after and the saving per
+- `--json` prints the sizes as the snapshot's JSON. `--compare [BEFORE]` prints before, after and the saving per
   output and per scenario; BEFORE is a file written by `measure --json`, and by default the project's
   `<docs>/token-baseline.json`, which holds the fixture's sizes and so cannot be the default for `--root`.
 - `<docs>/token-baseline.json` is the snapshot: the fixture's size of each output, in bytes. A test regenerates the sizes
   and fails when one is above the snapshot or below it by more than a tolerance of 8 bytes, with a message to run
-  `baseline update`. `baseline update` rewrites the snapshot when the file exists in the project's docs folder (a
-  project without one is not affected). It only shrinks: a size above the snapshot is refused (`check[size-grew]`) without `--allow-new`, which an implementer never passes. A change that cuts size
+  `baseline update`. `baseline update` rewrites the snapshot when the file exists in the project's docs folder. It only shrinks: a size above the snapshot is refused (`check[size-grew]`) without `--allow-new`, which an implementer never passes. A change that cuts size
   cites the snapshot difference in its `Evidence`.
 
 ### Other projects and the local settings file

@@ -4756,7 +4756,9 @@ class SkillTests(unittest.TestCase):
         self.assertIn("Start at `<docs>/README.md`, which names the layers and subsystems", guide)
         self.assertNotIn("Start at `<docs>/STATUS.md`", guide)
         self.assertIn("registered but not counted", guide)
-        self.assertIn("Ask whether to commit the acceptance", guide)
+        decisions = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--reference", "decisions.md", env=PKG_ENV).stdout
+        self.assertIn("Ask whether to commit the acceptance", decisions)  # moved to decisions.md (TC-D73)
+        self.assertNotIn("Ask whether to commit the acceptance", guide)
         self.assertIn("never mark an implementation item `done` while a proposed decision stands behind it", guide)
         self.assertIn("dq-design ready --ai --target P-C19", guide)
         self.assertIn("dq-design ready --help", guide)
@@ -4791,14 +4793,72 @@ class SkillTests(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             return " ".join(r.stdout.split())
 
-        guide = run(False)
+        guide = run(False, "--reference", "decisions.md")  # the steps moved to decisions.md (TC-D73)
         self.assertIn("only when the change is accepted without being implemented", guide)
         self.assertNotIn('also when the user said "implement" in the same turn', guide)
         for text in (run(False, "--implement"), run(False, "--implement", "--worktrees"),
                      run(True, "--implement", "--worktrees")):
-            self.assertIn('Do steps 1 to 3 of "Taking on a change" in the guide', text)
+            self.assertIn('Do steps 1 to 3 of "Taking on a change" in `decisions.md`', text)
             self.assertNotIn("put every open question to the user", text)
             self.assertIn("If the user's prompt explicitly says to commit, that is a yes: do not ask.", text)
+
+    # TC-D73: the facts that decisions.md and init.md restate from conventions.md. Each must be in both.
+    TC_D73_FACTS = {
+        "decisions.md": ("`modifies XX-Dn`", "`modified by", "settles XX-Qn", "`; revised YYYY-MM-DD`", "`cites-superseded`",
+                         "`## Questions to settle when accepted`", "Spawned", "Outcome", "Created", "Scope",
+                         "`accepted`", "`open`", "`done`", "`*(settled by"),
+        "init.md": ("`--yes`", "`--json`", "`--force-human`", "`[init]`", "`dq-design.local.toml`", "exits 2",
+                    "`--agent-hooks`", "`--hooks`", ".githooks/pre-commit", "git config core.hooksPath .githooks",
+                    "60 seconds", "`.gitignore`"),
+    }
+
+    def test_tc_d73_the_core_names_its_references_and_each_rule_is_in_its_reference(self):
+        from dq_design import skill as skill_mod
+        core = " ".join(sh(self.ROOT, PY, "-m", "dq_design", "skill", "--no-config", env=PKG_ENV).stdout.split())
+        # Each reference is named in one line of the core that says when to load it.
+        raw = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--no-config", env=PKG_ENV).stdout.splitlines()
+        lines = [l for l in raw if l.startswith("- ") and "--reference" in l]
+        for name in skill_mod.REFERENCES:
+            named = [l for l in lines if "--reference %s`" % name in l]
+            self.assertEqual(len(named), 1, name)
+            self.assertRegex(named[0], r"^- (Before|For|To|When) ", name)
+        # The rules the core never lets go are in the core itself; what the moved text carries is in its reference.
+        for rule in ("**IDs are permanent.**", "**Only the user approves.**", "`DQ_DESIGN_ALLOW_APPROVED_EDIT`",
+                     "never set the approval-guard bypass environment variable",
+                     "Put the open questions of `init` to the user, never answer them yourself"):
+            self.assertIn(rule, core)
+        for moved in ("Ask whether to commit the acceptance", "Superseding a decision", "`modifies XX-Dn`",
+                      "settles XX-Qn", "`; revised YYYY-MM-DD`", "A change records an idea"):
+            self.assertNotIn(moved, core)
+        decisions = " ".join(skill_mod.load_reference("decisions.md").split())
+        for rule in ("When you supersede a decision, review every decision that cites it",
+                     "When a new decision changes part of an approved one",
+                     "When the user settles a question, add a decision",
+                     "A change records an idea, not every piece of work", "## Taking on a change",
+                     "Put every open question to the user, and wait", "Mark the change `done` last",
+                     "only with the user's approval", "Only the user approves"):
+            self.assertIn(rule, decisions)
+        init = " ".join(skill_mod.load_reference("init.md").split())
+        self.assertIn("Put those questions to the user, never answer them yourself", init)
+        self.assertIn("A default is not an answer", init)
+        for q in initq_mod.QUESTIONS:
+            self.assertIn(q.option.split(" ")[0], init, q.id)
+        self.assertNotIn("--no-hooks", core)
+
+    def test_tc_d73_a_listed_fact_in_a_reference_is_the_one_in_conventions(self):
+        from dq_design import skill as skill_mod
+        with open(os.path.join(self.ROOT, "docs", "conventions.md"), encoding="utf-8") as fh:
+            conventions = " ".join(fh.read().split())
+        for name, facts in self.TC_D73_FACTS.items():
+            ref = " ".join(skill_mod.load_reference(name).split())
+            for fact in facts:
+                self.assertIn(fact, ref, "%s lost %s" % (name, fact))
+                self.assertIn(fact, conventions, "%s states %s, conventions.md does not" % (name, fact))
+        # The init options are the ones conventions.md lists, and the bypass variable has the same name.
+        for q in initq_mod.QUESTIONS:
+            self.assertIn(q.option.split(" ")[0], conventions, q.id)
+        for name in ("decisions.md", "init.md"):
+            self.assertNotIn("DQ_DESIGN_ALLOW_APPROVED_EDIT", skill_mod.load_reference(name))
 
     def test_tc_d36_skill_implement_serves_the_workflow(self):
         def run(*args):
@@ -4895,7 +4955,7 @@ class SkillTests(unittest.TestCase):
         self.assertEqual(self._skill_in(False, "--implement").stdout, self._skill_in(True, "--implement").stdout)
 
     def test_tc_d49_the_guide_says_how_to_revise_after_a_supersession(self):
-        r = self._skill_in(False, "--no-config")
+        r = self._skill_in(False, "--reference", "decisions.md")  # moved to decisions.md (TC-D73)
         self.assertEqual(r.returncode, 0, r.stderr)
         for rule in ("review every decision that cites it", "depend on it without citing it",
                      "is superseded too", "only with the user's approval", "says which one that supersedes",
@@ -5004,7 +5064,8 @@ class SkillTests(unittest.TestCase):
     def test_tc_d8_skill_references_and_full(self):
         r = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--references", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(r.stdout.splitlines(), ["conventions.md", "model-files.md", "readme-format.md", "migrate.md"])
+        self.assertEqual(r.stdout.splitlines(), ["conventions.md", "model-files.md", "readme-format.md", "migrate.md",
+                                                  "decisions.md", "init.md"])
 
         with open(os.path.join(self.ROOT, "docs", "conventions.md"), encoding="utf-8") as fh:
             conventions = fh.read()
@@ -5314,7 +5375,7 @@ class SkillTests(unittest.TestCase):
                      "implement, accept or work on"):
             self.assertIn(word, " ".join(description.split()))
         self.assertIn("run `DQ_DESIGN skill` and read all of it first", stub)
-        guide = skill_mod.load_guide()
+        guide = skill_mod.load_reference("decisions.md")  # the section moved to decisions.md (TC-D73)
         self.assertIn("## Taking on a change", guide)
         section = guide.split("## Taking on a change")[1].split("\n## ")[0]
         for step in ("Accept the change", "open question", "wait", "Spawned:", "done", "last"):

@@ -936,7 +936,7 @@ Summary: TC-I60 Status: done Blocked By: Desc: `build` prints one line for the f
 
 ### TC-I61 The guide has a core and references
 
-Summary: TC-I61 Status: todo Blocked By: Desc: `skill` prints a core, and the `init` options and the decision procedures move to the `init.md` and `decisions.md` references, each named in one line of the core.
+Summary: TC-I61 Status: done Blocked By: Desc: `skill` prints a core, and the `init` options and the decision procedures move to the `init.md` and `decisions.md` references, each named in one line of the core.
 
 - *Covers:* `TC-D73`
 - *Deliverables:*
@@ -950,7 +950,7 @@ Summary: TC-I61 Status: todo Blocked By: Desc: `skill` prints a core, and the `i
   - the size of `skill` on the fixture is in the snapshot, lower than before
   - `CHANGELOG.md` notes the change and unit tests pass
 - *Implementation Item Dependencies:* `TC-I59`
-- *Evidence:* pending
+- *Evidence:* `src/dq_design/skill/guide.md` (the core: starting point, the reference list with when to load each, "Rules that must never be broken" with ids, only the user approves with the bypass rule and the one-sentence `init` rule, then "Implementing the design" and "Verification before committing"), `src/dq_design/skill/references/decisions.md` (the change record, superseding, modifying, settling and "Taking on a change", moved word for word) and `references/init.md` (the `init` options and settings and the two hook bullets, moved word for word), `src/dq_design/skill/__init__.py` (`REFERENCES`), the stub `src/dq_design/skill/SKILL.md` and the installed copies, `src/dq_design/skill/implement.md` (step 1 now says "in `decisions.md`"); `docs/conventions.md` and its bundled copy only trimmed (they describe no guide text); `tests/test_checks.py` (`SkillTests`: `test_tc_d73_*`; `test_tc_d25_*`, `test_tc_d47_*`, `test_tc_d49_*`, `test_tc_d18_*` and `test_tc_d8_*` now read the moved text from `decisions.md` or the new reference list) passes. Snapshot diff of `design/token-baseline.json` (`baseline update`, no `--allow-new`): `skill` 13196 to 7658 bytes (5538 saved, about 1910 tokens at 2.9 bytes a token); `skill --implement` 8122 to 8110; `skill --implement --worktrees` 13390 to 13395 (within the tolerance); `skill --reference conventions.md` 64807 to 64758; new `skill --reference decisions.md` 4107 and `skill --reference init.md` 2384 (loaded only when needed); total 142401 to 143298 because the two references are new outputs. `CHANGELOG.md` has no entry yet: its rule gives one entry per change when the change is completed, so `P-C75` writes it when its last item is done.
 
 ### TC-I62 Load one section of a reference
 

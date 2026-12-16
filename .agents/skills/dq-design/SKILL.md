@@ -62,6 +62,8 @@ DQ_DESIGN skill --reference conventions.md
 DQ_DESIGN skill --reference model-files.md
 DQ_DESIGN skill --reference readme-format.md
 DQ_DESIGN skill --reference migrate.md
+DQ_DESIGN skill --reference decisions.md
+DQ_DESIGN skill --reference init.md
 ```
 
 Use `DQ_DESIGN --show-config` for the full effective configuration and `DQ_DESIGN --help` for CLI flags.
