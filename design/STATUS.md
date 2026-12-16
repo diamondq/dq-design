@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | 1 | 71 | 1 | 2 | 19 | · | 3 | 56 | · | · | 219 | · | · | 15 | 168 | · | · | · | · | 100% |
+| **P: All of dq-design** |  | 3 | 2 | 71 | 1 | 2 | 19 | · | 3 | 56 | · | · | 220 | · | · | 15 | 168 | · | 1 | · | · | 99% |
 | &nbsp;&nbsp;Project-scoped |  | · | 1 | 29 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 3 | · | · | 2 | · | 2 | 29 | · | · | 43 | · | · | 1 | 23 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 29 | · | · | 33 | · | · | 1 | 18 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 8 | · | 2 | 2 | · | · | 4 | · | · | 42 | · | · | 5 | 37 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 8 | · | 2 | 2 | · | · | 4 | · | · | 42 | · | · | 5 | 37 | · | · | · | · | 100% |
-| **T: Tool** |  | 3 | · | 28 | · | · | 9 | · | · | 5 | · | · | 93 | · | · | 7 | 76 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 3 | · | 27 | · | · | 4 | · | · | 5 | · | · | 74 | · | · | 5 | 65 | · | · | · | · | 100% |
+| **T: Tool** |  | 2 | 1 | 28 | · | · | 9 | · | · | 5 | · | · | 94 | · | · | 7 | 76 | · | 1 | · | · | 99% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 2 | 1 | 27 | · | · | 4 | · | · | 5 | · | · | 75 | · | · | 5 | 65 | · | 1 | · | · | 98% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | 1 | · | · | 5 | · | · | · | · | · | 19 | · | · | 2 | 11 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -27,7 +27,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 |---|---|---|---|---|
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | accepted | project | `MI-R24`, `MI-R25`, `MI-R26`, `MI-R27`, `MI-R28`, `MI-R29`, `CX-R7`, `CX-R8`, `CS-R8`, `CS-R9`, `CS-R10` | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
-| [P-C76 The guide defines the item types](changes/2026/P-C76-guide-defines-the-item-types.md) | open | TC |  | The guide an AI agent loads says what each item type is, where it starts and who may move it on, so that an agent that reads only the skill and the guide picks the right type. |
+| [P-C76 The guide defines the item types](changes/2026/P-C76-guide-defines-the-item-types.md) | accepted | TC | `TC-D80`, `TC-I66` | The guide an AI agent loads says what each item type is, where it starts and who may move it on, so that an agent that reads only the skill and the guide picks the right type. |
 | [P-C78 Remove the configurable words and ids](changes/2026/P-C78-remove-configurable-words-and-ids.md) | open | TC |  | The id letters, the status words and the goal word stop being settings: the tool uses one fixed vocabulary, so the guides, the references and the output can state it as plain text. |
 | [P-C79 Show follows a decision to what it modifies](changes/2026/P-C79-show-follows-modifies.md) | open | TC |  | `show` prints a decision's `modifies` targets after it, following every chain, so an agent that opens a decision written as a change to older ones also reads the parts of those that still stand. |
 
@@ -52,7 +52,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | 1 | `MC` | nothing | 5 / 5 |
 | 2 | `MI` | `MC` | 18 / 18 |
 | 3 | `CR` | `MI` | 3 / 3 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 135 / 135 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 135 / 136 |
 | 5 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -61,8 +61,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 100%"]
-    TC["Command line<br/>100%"]
+  subgraph T["Tool · 99%"]
+    TC["Command line<br/>98%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
@@ -81,8 +81,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#a4eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#a5eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24

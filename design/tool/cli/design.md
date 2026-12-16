@@ -706,6 +706,20 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   them with the `build_variant` settings and fails if a default setting value survives in the text. The checked-in
   stubs stay neutral and point at `dq-design skill`. The id letters, status words and goal word are not placeholders
   (`P-C78`). The size snapshot (`TC-D75`) is checked with `measure --compare`.
+- **TC-D80** *(approved 2026-12-16; settles P-C76 questions 1 to 4)* The guide defines the item types. (1) *Where.*
+  `src/dq_design/skill/guide.md` carries an "Item types" list of about 20 lines, one line per type (decision, question,
+  research topic, implementation item, change, goal), not `SKILL.md`, which stays a neutral discovery stub. The list
+  replaces the repeated id letters in the "IDs are permanent" rule. (2) *Content of a line.* What the type is, where it
+  lives, the status it starts in, and who may move it on where that is not the agent (only the user approves a
+  decision, only the user marks a goal `done`). It does not list every status: the full lists are in `conventions.md`,
+  the words are configurable per project, and the checks reject a wrong one. The starting statuses are `*(proposed)*`
+  (decision), `*(open)*` (question), `*(todo)*` (research topic), `todo` (implementation item), `open` (change) and
+  `planned` (goal). (3) *Research topic against question.* In one clause: a research topic is fact-finding, a question
+  is a choice still to be made. (4) *Copies.* There are no copies of the guide: it is bundled in the package and
+  printed by `dq-design skill`. The three checked-in copies (`skills/`, `.claude/skills/`, `.agents/skills/`) are
+  stubs of `SKILL.md`, installed by `skill install-stub` and unaffected by this change. The definitions are taken from
+  `conventions.md` and `decisions.md` so they do not drift, and the size added is held by the token baseline (`TC-D75`)
+  and checked with `measure --compare`.
 
 ## Research
 

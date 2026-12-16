@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-16)
+*Status:* in progress  (as of 2026-12-16)
 
 ## Seams
 
@@ -1024,6 +1024,23 @@ Summary: TC-I65 Status: done Blocked By: Desc: every bundled Markdown file is fi
 - *Implementation Item Dependencies:* `TC-I61`
 - *Evidence:* `src/dq_design/skill/render.py` (`render`, `lookup`), `src/dq_design/skill/__init__.py` (`_values`, `render_implement`, `render_reference`, `render_guide`, `render_stub`, `format_project_settings`), `src/dq_design/cli.py` (`run_skill`, `--show-config`), the bundled guides, stub and references, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d79_every_bundled_text_renders_with_nothing_left_over`, `test_tc_d79_no_default_setting_survives_in_a_project_with_other_settings`, `test_tc_d79_the_renderer_is_strict`, `test_tc_d79_show_config_and_the_guide_read_the_same_lookup`)
 
+### TC-I66 The guide lists the item types
+
+Summary: TC-I66 Status: todo Blocked By: Desc: the guide has an "Item types" list that says what each of the six types is, where it lives, its starting status and who may move it on.
+
+- *Covers:* `TC-D80`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/guide.md` (the "Item types" list; the "IDs are permanent" rule refers to it instead of repeating the id letters)
+  - Unit tests: `tests/test_checks.py` (`tc_d80_*`)
+  - Docs: `CHANGELOG.md`, `design/token-baseline.json` (snapshot update)
+  - Manual: none: `docs/conventions.md` already defines each type, and the guide takes its text from there
+- *Done when:*
+  - the guide lists decision, question, research topic, implementation item, change and goal, one line each, with where it lives, its starting status and who may move it on
+  - the definitions match `conventions.md` and `decisions.md`, and a test fails if the guide omits a type
+  - the "IDs are permanent" rule no longer repeats the id letters
+  - the size snapshot is checked with `measure --compare`, `CHANGELOG.md` notes the change and unit tests pass
+- *Implementation Item Dependencies:* `TC-I65`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1107,3 +1124,4 @@ Summary: TC-I65 Status: done Blocked By: Desc: every bundled Markdown file is fi
 | `TC-D77` | `TC-I63` | `tc_d77_*` |
 | `TC-D78` | `TC-I64`, `OV-I34` | `tc_d78_*` |
 | `TC-D79` | `TC-I65` | `tc_d79_*` |
+| `TC-D80` | `TC-I66` | `tc_d80_*` |

@@ -1,9 +1,9 @@
 # P-C76 The guide defines the item types
 
-Summary: P-C76 Status: open Scope: TC Desc: The guide an AI agent loads says what each item type is, where it starts and who may move it on, so that an agent that reads only the skill and the guide picks the right type.
+Summary: P-C76 Status: accepted Scope: TC Desc: The guide an AI agent loads says what each item type is, where it starts and who may move it on, so that an agent that reads only the skill and the guide picks the right type.
 
 - *Created:* 2026-12-16
-- *Spawned:*
+- *Spawned:* `TC-D80`, `TC-I66`
 - *Outcome:*
 
 Raised by the user on 2026-12-16: an agent that only runs the `dq-design` skill and its guide does not learn that a goal
@@ -28,9 +28,11 @@ and held by the token baseline (`TC-D75`).
 
 ## Questions to settle when accepted
 
-1. Is the list of item types in the guide (about 20 lines) worth its tokens, or should it be shorter, or in `SKILL.md`
-   instead?
-2. Do the lines show the starting status and who may move it on, as proposed, or all statuses, or none?
-3. How does a research topic differ from a question in one clause (proposed: fact-finding, not a choice)?
-4. Do the guide's other copies (`.agents/skills/`, `.claude/skills/`, `skills/dq-design/`) come from `guide.md` and the
-   stub by a command, or are they edited by hand?
+1. *(settled by TC-D80)* Is the list of item types in the guide (about 20 lines) worth its tokens, or should it be
+   shorter, or in `SKILL.md` instead?
+2. *(settled by TC-D80)* Do the lines show the starting status and who may move it on, as proposed, or all statuses, or
+   none?
+3. *(settled by TC-D80)* How does a research topic differ from a question in one clause (proposed: fact-finding, not a
+   choice)?
+4. *(settled by TC-D80)* Do the guide's other copies (`.agents/skills/`, `.claude/skills/`, `skills/dq-design/`) come
+   from `guide.md` and the stub by a command, or are they edited by hand?

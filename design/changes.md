@@ -6,20 +6,20 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (4)
+### open (3)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
-| [P-C76](changes/2026/P-C76-guide-defines-the-item-types.md) | The guide defines the item types | TC | 2026-12-16 |  |  |
 | [P-C78](changes/2026/P-C78-remove-configurable-words-and-ids.md) | Remove the configurable words and ids | TC | 2026-12-16 |  |  |
 | [P-C79](changes/2026/P-C79-show-follows-modifies.md) | Show follows a decision to what it modifies | TC | 2026-12-16 |  |  |
 
-### accepted (1)
+### accepted (2)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  | `MI-R24`, `MI-R25`, `MI-R26`, `MI-R27`, `MI-R28`, `MI-R29`, `CX-R7`, `CX-R8`, `CS-R8`, `CS-R9`, `CS-R10` |
+| [P-C76](changes/2026/P-C76-guide-defines-the-item-types.md) | The guide defines the item types | TC | 2026-12-16 |  | `TC-D80`, `TC-I66` |
 
 ### deferred (1)
 
