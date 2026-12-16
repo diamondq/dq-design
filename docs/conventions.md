@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -24,7 +24,7 @@ design/STATUS.md                        generated Markdown overview (dq-design b
 ```
 
 The folder and file names, the docs folder and the output files are settings (`[project]`, `[layout]`, `[output]`). The
-docs folder is `design/` by default, so that a project's `docs/` stays free for its documentation; `[project] docs`
+docs folder is `design/` here (its own folder, so that a project's `docs/` can stay free for its documentation); `[project] docs`
 moves it, and `STATUS.md` and the baseline move with it unless `[output]` names them.
 Items may sit in `design.md` and in any other Markdown file of a subsystem's folder (`wasm.md`, `process.md`, ...), except
 the files in `[layout] top_level_ignore` and the README. An item belongs to the subsystem its prefix names, wherever it is
@@ -76,10 +76,8 @@ id of this project must: `Spawned:`, `Blocked By`, `Covers:`, `Implementation It
 `Excludes:`, and a `settled by` tag (a finding of
 the kind `project-id-misplaced`), because the tool cannot know when another project's item is finished.
 
-In the HTML pages and the HTML copies of the docs, a cited `<project>-<id>` of a project with a `path` is a link to
-the id's definition in that checkout (`OV-D47`): its anchor in the HTML copy that project built itself, when that copy
-exists, else its Markdown file. An id the checkout does not define, and a project with only a `url`, stay plain text.
-The HTML is built under `target/` and not committed, so it may hold the path in the link.
+In the HTML pages, a cited `<project>-<id>` of a project with a `path` links to its definition in that checkout: the
+project's own built HTML copy when it has one, else its Markdown file (`OV-D47`). Other ids stay text.
 
 Two checks look at other projects' ids in the design docs (not the history folder), the manual pages and the source
 scan's files, comments and test names included (`CX-D20`, `CS-D10`), both in the group `[checks] projects`, on by
@@ -198,7 +196,7 @@ Summary: example-PC-I1 Status: blocked Blocked By: example-PM-Q3 Desc: One comma
   - Code: `core/src/command.rs`
   - Unit tests: `core/tests/pc_i1.rs` (`pc_d2_*`)
   - Api: rustdoc
-  - Manual: `manual/command.md`, or `generated`, or `none: <why>`
+  - Manual: `docs/command.md`, or `generated`, or `none: <why>`
   - End-to-end: `<path>` or `none: <why>`
 - *Done when:*
   - an observable outcome, checkable by a test or a command
@@ -336,7 +334,7 @@ not replace them. Changes are numbered for the whole project, with the project p
 `P`) and the change letter (`[ids] change`, default `C`): `P-C12`. The id never changes, so the scope of a change is a
 field and not part of the id: an idea that starts project-wide and narrows to one subsystem keeps its number.
 
-Each change is one file in the changes folder (`[changes] folder`, default `design/changes/`), named
+Each change is one file in the changes folder (`[changes] folder`, here `design/changes/`), named
 `<id>-<slug>.md` like every one-item file: `P-C12-plugin-support.md`. It is filed by the year of its `Created:` date,
 `changes/2026/P-C12-plugin-support.md`, or, when it was imported from a tracker, one folder deeper:
 `changes/2026/jira/P-C12-plugin-support.md`. The path is fixed for the life of the change: a change that closes does
@@ -428,7 +426,7 @@ computed from the links. An open-ended theme is not a goal. Several goals may be
 for the whole project, with the project prefix and the goal letter (`[ids] goal`, default `G`; `O` in a project
 whose change letter is `G`): `P-G1`. `[goals] word` is what output calls one (default `goal`).
 
-Each goal is one file directly in the goals folder (`[goals] folder`, default `design/goals/`), named
+Each goal is one file directly in the goals folder (`[goals] folder`, here `design/goals/`), named
 `<id>-<slug>.md`. A `README.md` there is not a goal.
 
 ```markdown
@@ -553,7 +551,7 @@ The group is `[checks] source`.
 ## Findings, the baseline and the ratchet
 
 Every run prints `check[kind]: message` lines on stderr. `--strict` fails (exit 1) on any finding the baseline does not
-allow. The baseline (`[output] baseline`, default `design/design-baseline.txt`) lists the findings that already existed
+allow. The baseline (`[output] baseline`, here `design/design-baseline.txt`) lists the findings that already existed
 when the tool was adopted: a finding is identified by its kind and the *subjects* of its message (item ids, test names,
 file paths without `:line`), so editing a line above it or rewording a message does not make it new. `--strict` fails
 on any finding not in the file, and on any entry in it that is no longer found (`--update-baseline` removes it). The file
@@ -774,6 +772,10 @@ Earlier releases also installed a `dq-design-orca` skill. A copy of it in the re
 change, the user's home folder is not looked at, and the tool deletes nothing. When an AI agent is the caller, the line
 also tells it to delete the folder after asking you and getting your approval; `skill install-stub` does not say that
 (`TC-D42`).
+
+The stub names no setting. The guides and references print this project's settings through one strict renderer
+(`TC-D79`); `--show-config` ends with the placeholders it reads, such as `{{setting.docs}}`. An unknown placeholder or
+a stray `{{` is an error; `{{{{` writes a literal `{{`.
 
 ## Implementing with worktrees
 

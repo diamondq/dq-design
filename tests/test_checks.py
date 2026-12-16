@@ -5168,6 +5168,79 @@ class SkillTests(unittest.TestCase):
         self.assertIn("# The files the model is read from", r.stdout)
         self.assertIn("# The docs README: layers, subsystems and the diagram", r.stdout)
 
+    def bundled_texts(self, cfg, root):
+        """Every bundled text rendered for `cfg`: name -> text (TC-D79)."""
+        from dq_design import skill as skill_mod
+        texts = {"guide": skill_mod.render_guide(cfg, root), "implement": skill_mod.render_implement(cfg, root),
+                 "stub": skill_mod.render_stub(root)}
+        for orca in ({}, {"ORCA_X": "1"}):  # the git rules and the Orca rules of the worktree variant
+            texts["worktrees" + ("-orca" if orca else "")] = skill_mod.render_implement(cfg, root, True, environ=orca)
+        for agent in ("claude", "opencode", "antigravity", "codex"):  # the sentences that depend on the calling agent
+            texts["implement-" + agent] = skill_mod.render_implement(cfg, root, environ={agents_mod_tests.SHARED_VARIABLE: agent})
+        for name in skill_mod.list_references():
+            texts[name] = skill_mod.render_reference(name, cfg, root)
+        return texts
+
+    def test_tc_d79_every_bundled_text_renders_with_nothing_left_over(self):
+        from dq_design import config as config_mod
+        for cfg in (None, config_mod.default_config(), config_mod.load(self.ROOT)):
+            for name, text in self.bundled_texts(cfg, self.ROOT).items():
+                # conventions.md shows the syntax itself, in code spans written with the literal `{{{{`
+                text = "\n".join(ln for ln in text.splitlines() if "`{{" not in ln)
+                self.assertNotIn("{{", text, name)
+                self.assertNotIn("}}", text, name)
+
+    def test_tc_d79_no_default_setting_survives_in_a_project_with_other_settings(self):
+        """The text names the docs folder, the README, the changes folder, the bypass variable, the manual folder and
+        the covers keyword through placeholders, so a project that sets them differently never reads the defaults."""
+        from dq_design import config as config_mod
+        cfg = config_mod.load_text(VARIANT_TOML, "variant")
+        defaults = {"docs folder": r"(?<![\w/])design/", "changes folder": r"(?<![\w/])design/changes",
+                    "bypass variable": r"DQ_DESIGN_ALLOW_APPROVED_EDIT", "manual folder": r"(?<![\w/])manual/",
+                    "covers keyword": r"<!--\s*covers:"}
+        mine = {"docs folder": "notes/", "changes folder": "notes/requests/", "bypass variable": "ACME_ALLOW_EDIT",
+                "manual folder": "guides/", "covers keyword": "applies-to:"}
+        seen = set()
+        for name, text in self.bundled_texts(cfg, self.ROOT).items():
+            for what, pattern in defaults.items():
+                for m in re.finditer(pattern, text):
+                    line = text[text.rfind("\n", 0, m.start()) + 1:text.find("\n", m.end())]
+                    # the one path that is not a setting: the example project of this repository
+                    self.assertIn("examples/minimal/", line, "%s: the default %s survives in: %s" % (name, what, line))
+                if mine[what] in text:
+                    seen.add(what)
+        self.assertEqual(seen, set(defaults), "the variant's own values never appear")
+
+    def test_tc_d79_the_renderer_is_strict(self):
+        from dq_design.skill import render as render_mod
+        values = {"setting.docs": "notes", "text.empty": "", "text.line": "one"}
+        render = lambda text, **more: render_mod.render(text, values, **more)
+        self.assertEqual(render("a `{{setting.docs}}/x`"), "a `notes/x`")
+        self.assertEqual(render("write {{{{ for it"), "write {{ for it")
+        for bad in ("{{setting.nope}}", "{{nokind.docs}}", "a stray {{ here", "{{docs}}", "{{text.line", "{{shared.Missing}}\n"):
+            with self.assertRaises(render_mod.RenderError, msg=bad):
+                render(bad)
+        # an empty value on a line of its own takes the line and one blank line after it; inline it leaves nothing
+        self.assertEqual(render("a\n\n{{text.empty}}\n\nb\n"), "a\n\nb\n")
+        self.assertEqual(render("a\n{{text.empty}}\n{{text.line}}\nb\n"), "a\none\nb\n")
+        self.assertEqual(render("x{{text.empty}}y"), "xy")
+        # a shared section is rendered in turn, and a condition keeps or drops the bullet under it
+        sections = {"One": "## One\n\nsee {{setting.docs}}\n"}
+        self.assertEqual(render("{{shared.One}}\n\nend\n", sections=sections), "## One\n\nsee notes\n\nend\n")
+        text = "{{if.flag}}\n- a\n  more\nafter\n"
+        self.assertEqual(render(text, conditions={"flag": True}), "- a\n  more\nafter\n")
+        self.assertEqual(render(text, conditions={"flag": False}), "after\n")
+        with self.assertRaises(render_mod.RenderError):
+            render(text)  # no such condition
+
+    def test_tc_d79_show_config_and_the_guide_read_the_same_lookup(self):
+        r = sh(self.ROOT, PY, "-m", "dq_design", "--show-config", "--root", self.ROOT, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("# {{setting.docs}}: design", r.stdout)
+        self.assertIn("# {{setting.bypass-env}}: DQ_DESIGN_ALLOW_APPROVED_EDIT", r.stdout)
+        guide = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--root", self.ROOT, env=PKG_ENV).stdout
+        self.assertIn("- **Design docs folder:** `design/` (README: `design/README.md`, changes: `design/changes/`", guide)
+
     def test_tc_d8_install_stub_writes_and_respects_force(self):
         tmp = tempfile.mkdtemp(prefix="dq-stub-")
         self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
@@ -5336,8 +5409,11 @@ class SkillTests(unittest.TestCase):
             self.assertNotIn(b"\r\n", bundled, "%s has CRLF line endings" % bundled_path)
             if os.path.exists(doc_path):
                 docs_mirrored.append(name)
+                # TC-D79: the manual page is the bundled reference with this repository's own settings filled in
+                rendered = skill_mod.render_reference(name, config.load(self.ROOT), self.ROOT)
                 with open(doc_path, "rb") as fh1:
-                    self.assertEqual(fh1.read(), bundled, "%s out of sync with docs/%s" % (bundled_path, name))
+                    self.assertEqual(fh1.read(), rendered.encode("utf-8"),
+                                     "docs/%s is not the rendering of %s" % (name, bundled_path))
         self.assertEqual(docs_mirrored, ["conventions.md", "model-files.md", "readme-format.md"])
         repo_stub = os.path.join(self.ROOT, "skills", "dq-design", "SKILL.md")
         pkg_stub = os.path.join(self.ROOT, "src", "dq_design", "skill", "SKILL.md")
@@ -5417,8 +5493,8 @@ class SkillTests(unittest.TestCase):
         bundled_path = os.path.join(self.ROOT, "src", "dq_design", "skill", "references", "migrate.md")
         self.assertTrue(os.path.isfile(bundled_path))
         self.assertFalse(os.path.exists(os.path.join(self.ROOT, "docs", "migrate.md")))
-        with open(bundled_path, encoding="utf-8") as fh:
-            migrate = fh.read()
+        from dq_design import skill as skill_mod
+        migrate = skill_mod.render_reference("migrate.md", config.load(self.ROOT), self.ROOT)  # TC-D79
 
         for arg in ("migrate.md", "migrate", "references/migrate.md"):
             r = sh(self.ROOT, PY, "-m", "dq_design", "skill", "--reference", arg, env=PKG_ENV)

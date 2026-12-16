@@ -333,15 +333,31 @@ def run_skill(args):
     if args.section and not args.reference:
         print("error: --section needs --reference NAME", file=sys.stderr)
         return 2
+    cfg = None
+    if not args.no_config and (args.config or os.path.exists(os.path.join(root, config.CONFIG_NAME))):
+        try:
+            cfg = config.load(root, args.config)
+        except config.ConfigError as e:
+            print("error: %s" % e, file=sys.stderr)
+            return 2
+    try:
+        return _serve_skill(args, cfg, root)
+    except skill.RenderError as e:  # TC-D79: a bundled text with a placeholder it cannot fill in
+        print("error: %s" % e, file=sys.stderr)
+        return 2
+
+
+def _serve_skill(args, cfg, root):
+    """The guide, the implement workflow or a reference, rendered with the settings of `cfg` (TC-D8, TC-D79)."""
     if args.references:
         for name in skill.list_references():  # TC-D74: each name, then its headings indented under it
             print(name)
             sys.stdout.write("".join("  " + line + "\n" for line in skill.format_headings(
-                skill.load_reference(name)).splitlines()))
+                skill.render_reference(name, cfg, root)).splitlines()))
         return 0
     if args.reference:
         try:
-            text = skill.load_reference(args.reference)
+            text = skill.render_reference(args.reference, cfg, root)
         except KeyError:
             print("error: unknown reference %r; available: %s"
                   % (args.reference, ", ".join(skill.list_references())), file=sys.stderr)
@@ -356,13 +372,6 @@ def run_skill(args):
             text = part
         sys.stdout.write(text)
         return 0
-    cfg = None
-    if not args.no_config and (args.config or os.path.exists(os.path.join(root, config.CONFIG_NAME))):
-        try:
-            cfg = config.load(root, args.config)
-        except config.ConfigError as e:
-            print("error: %s" % e, file=sys.stderr)
-            return 2
     if args.implement:
         _remember_implement_loaded(cfg, root, args.config, worktrees=args.worktrees)  # TC-D64 (6), TC-D69 (1)
         sys.stdout.write(skill.render_implement(cfg=cfg, root=root, worktrees=args.worktrees))  # TC-D36, TC-D39
@@ -966,6 +975,8 @@ def main(argv=None):
         # TC-D21: comments, so the output stays valid TOML.
         print("# agents installed: %s" % (", ".join(a.name for a in agents_mod.installed_agents()) or "none"))
         print("# calling agent: %s" % (agents_mod.calling_agent() or "none"))
+        for key, value in skill.render_mod.lookup(cfg, root).items():  # TC-D79: what the guides' placeholders read
+            print("# {{%s}}: %s" % (key, value))
         return 0
     if getattr(args, "name", None):
         cfg.data["project"]["name"] = args.name

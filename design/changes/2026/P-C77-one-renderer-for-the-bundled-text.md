@@ -1,10 +1,12 @@
 # P-C77 One renderer for the bundled text
 
-Summary: P-C77 Status: accepted Scope: TC Desc: The guides and references fill in the text that varies (settings, calling agent, hooks, shared sections) through one strict renderer, instead of four ways of filling in text.
+Summary: P-C77 Status: done Scope: TC Desc: The guides and references fill in the text that varies (settings, calling agent, hooks, shared sections) through one strict renderer, instead of four ways of filling in text.
 
 - *Created:* 2026-12-16
 - *Spawned:* `TC-D79`, `TC-I65`
-- *Outcome:*
+- *Outcome:* done on 2026-12-16: one strict `{{kind.key}}` renderer (`src/dq_design/skill/render.py`) fills in the
+  guide, the implement workflows, the stub and the references; the old markers are includes, conditionals and values of
+  it; the guide's settings block and `--show-config` read the same lookup (`TC-D79`, `TC-I65`).
 
 Raised by the user on 2026-12-16, while recording P-C76: the bundled Markdown is filled in by different mechanisms, and
 each new need adds another.

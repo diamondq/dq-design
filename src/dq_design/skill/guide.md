@@ -22,7 +22,7 @@ Load a bundled reference when its line applies, and not before:
 ## Rules that must never be broken
 
 - **IDs are permanent.** Every decision (`-D<n>`), question (`-Q<n>`), research topic (`-R<n>`), and implementation item (`-I<n>`) carries the prefix of its subsystem from `<docs>/README.md`. When adding a new subsystem to `<docs>/README.md`, name its prefix `<L><S>-` (its parent layer's single capital letter followed by one or two letters for the subsystem, e.g. `PX-` under `## P: Platform`; a mismatch is reported as `prefix-layer`). Give a new item the next number in its subsystem; never renumber, reuse, or delete one (retire it with a status). Every decision, question, and research topic starts with a status tag (`*(proposed)*`, `*(approved DATE)*`, `*(open)*`, `*(settled by XX-Dn)*`, ...).
-- **Only the user approves.** Write `*(approved YYYY-MM-DD)*` (today's date) only for a decision the user just made in this conversation; never promote a `*(proposed)*` decision on your own; never edit, delete, or reopen an approved decision (add a new decision that supersedes it; the one exception is the revision in `decisions.md`). `build --strict` reports approval-guard violations, and **an agent must never set the approval-guard bypass environment variable** (`[approval] bypass_env`, default `DQ_DESIGN_ALLOW_APPROVED_EDIT`).
+- **Only the user approves.** Write `*(approved YYYY-MM-DD)*` (today's date) only for a decision the user just made in this conversation; never promote a `*(proposed)*` decision on your own; never edit, delete, or reopen an approved decision (add a new decision that supersedes it; the one exception is the revision in `decisions.md`). `build --strict` reports approval-guard violations, and **an agent must never set the approval-guard bypass environment variable** (`[approval] bypass_env`, here `{{setting.bypass-env}}`).
 - **Put the open questions of `init` to the user, never answer them yourself.** A default is not an answer.
 
 ## Implementing the design
@@ -36,7 +36,7 @@ Load a bundled reference when its line applies, and not before:
    - What is next: `dq-design ready --next --ai`, or `dq-design ready --next --ai --target P-C19` for an assigned id
    - An overview, blocked or waiting items, or an open change to pick: `dq-design ready --ai`
    - `dq-design ready --help` lists the other views.
-5. **Write code, tests, and docs together.** Cite the decision ID in code comments and name tests after the decision (default: `<prefix>_d<n>_*`, optionally with `test_`). Update a referenced manual page's `<!-- covers: ... -->` comment if `[checks] manual` is on.
+5. **Write code, tests, and docs together.** Cite the decision ID in code comments and name tests after the decision (default: `<prefix>_d<n>_*`, optionally with `test_`). Update a referenced manual page's `<!-- {{setting.covers}}: ... -->` comment if `[checks] manual` is on.
 6. **Update status and unblock dependents in the same change.** When you finish an implementation item, settle a question, or record the user's approval of a decision:
    - Update the implementation item's `Summary`, `Evidence`, header `*Status:*`, and `Coverage` table.
    - Grep for every implementation item whose `Blocked By` names it, remove the entry, and change `blocked` to `todo` when `Blocked By` becomes empty.

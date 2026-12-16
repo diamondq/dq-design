@@ -13,6 +13,17 @@ covers what that release holds.
 
 ## Unreleased
 
+- **One strict renderer for the bundled text** (`P-C77`, `TC-D79`, `TC-I65`). The guide, the implement workflows,
+  the stub and the references are filled in by one renderer (`src/dq_design/skill/render.py`) with one placeholder
+  syntax, `{{kind.key}}`: `setting.<key>` for the project's settings (the docs folder, the README, the changes and
+  goals folders, the overview and baseline files, the approval bypass variable, the manual folder and its covers
+  keyword), `agent.<key>`, `text.<key>`, `shared.<heading>` and `if.<key>`, which replace the earlier markers. An
+  unknown placeholder, or a `{{` that starts none, is an error; `{{{{` writes a literal `{{`. The references no longer
+  say `design/`, `design/changes/`, `manual/`, `covers:` or the bypass variable's default name as plain text, so a
+  project with other settings reads its own; where they gave a default, they now say "here" and print the project's
+  value. `--show-config` ends with the placeholders it reads. The stubs name no folder. `docs/conventions.md`,
+  `docs/model-files.md` and `docs/readme-format.md` are the references rendered with this repository's settings. No
+  finding kind or subject changes.
 - **Another project's ids link through its checkout** (`P-C42`, `OV-D47`, `OV-I37`). In the HTML overview, the
   deferred pages and the HTML copies of the docs, a cited `<project>-<id>` of a project with a `[projects]` `path` is a
   link to the id's anchor in the HTML copy that project built itself, or, when it has none, to its Markdown file. An id

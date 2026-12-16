@@ -4,8 +4,8 @@ description: >-
   Work with a repository's dq-design tree: decisions, questions, research topics,
   implementation items, changes, status overviews, and consistency checks. Use when
   asked "what's next", "what to work on next", or about ready work, blocked items,
-  or project status; or when reading or editing design docs (`design/`,
-  `dq-design.toml`, `design.md`, `implementation.md`, `design/changes/`,
+  or project status; or when reading or editing design docs (the docs
+  folder, `dq-design.toml`, `design.md`, `implementation.md`, the changes folder,
   `STATUS.md`), recording a new change or decision, settling a question,
   implementing a tracked item, running `dq-design` checks, or migrating an existing
   repository to `dq-design`. Also use whenever a change, goal, decision, question,

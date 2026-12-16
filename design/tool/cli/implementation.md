@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-16)
+*Status:* done  (as of 2026-12-16)
 
 ## Seams
 
@@ -1007,7 +1007,7 @@ Summary: TC-I64 Status: done Blocked By: Desc: every place that names `ready --a
 
 ### TC-I65 One renderer for the bundled text
 
-Summary: TC-I65 Status: todo Blocked By: Desc: every bundled Markdown file is filled in by one strict `{{kind.key}}` renderer that reads settings through one lookup module, and the old markers move onto it.
+Summary: TC-I65 Status: done Blocked By: Desc: every bundled Markdown file is filled in by one strict `{{kind.key}}` renderer that reads settings through one lookup module, and the old markers move onto it.
 
 - *Covers:* `TC-D79`
 - *Deliverables:*
@@ -1022,6 +1022,7 @@ Summary: TC-I65 Status: todo Blocked By: Desc: every bundled Markdown file is fi
   - a test renders every bundled file, and a test renders them with the `build_variant` settings and fails if a default setting value survives in the text
   - the stubs stay neutral, the size snapshot is checked with `measure --compare`, `CHANGELOG.md` notes the change and unit tests pass
 - *Implementation Item Dependencies:* `TC-I61`
+- *Evidence:* `src/dq_design/skill/render.py` (`render`, `lookup`), `src/dq_design/skill/__init__.py` (`_values`, `render_implement`, `render_reference`, `render_guide`, `render_stub`, `format_project_settings`), `src/dq_design/cli.py` (`run_skill`, `--show-config`), the bundled guides, stub and references, `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d79_every_bundled_text_renders_with_nothing_left_over`, `test_tc_d79_no_default_setting_survives_in_a_project_with_other_settings`, `test_tc_d79_the_renderer_is_strict`, `test_tc_d79_show_config_and_the_guide_read_the_same_lookup`)
 
 ## Coverage
 

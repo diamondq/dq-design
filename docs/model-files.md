@@ -30,7 +30,7 @@ Three words are used throughout:
 | `STATUS.md`, `changes.md`, `goals.md`, `IMPLEMENTATION.md`, `MIGRATION.md`, `README.md` | `[layout] top_level_ignore` | nothing | optional |
 | the manual pages | `[manual] folder` | the `covers` block and the stub marker (a check, not the model) | optional |
 
-- "The docs folder" is `[project] docs`, `design/` by default. This repository's own `docs/` is its manual instead.
+- "The docs folder" is `[project] docs`, here `design/`. This repository's own `docs/` is its manual instead.
 - Every `*.md` under the docs folder is read for items, except the files in `top_level_ignore` (matched by name, and only
   directly in the docs folder), the README, and any file named like `implementation.md`, in any folder.
 - Items are attributed by their prefix, not by the folder they sit in: a decision written in `wasm.md` belongs to the

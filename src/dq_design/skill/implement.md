@@ -10,15 +10,14 @@ The user may be away during the run.
 
 - **Name the id** in every question to the user: the change, goal, item, decision or question it is about, or the
   target's when there is no narrower one.
-{{hooks-present}}
-{{if-no-hooks}}
+{{text.hooks}}
+{{if.no-hooks}}
 - **With no hook,** before you ask, start `dq-design notify "<summary>" --id <id> --delay 60 --key <key>` in the
   background, where `<key>` is one word such as the target id. As soon as the user answers, run
   `dq-design notify --cancel <key>` in the same project root. A permission prompt cannot be covered this way.
 - **When the run finishes or stops,** for example because a commit failed, send
   `dq-design notify "<summary>" --id <id>` at once, with hooks or without.
-- A summary is a few words on what is needed, never code or file contents. `notify` is safe to call when no URL is
-  configured. If it fails, carry on.
+- {{text.notify-failure}}
 - Only the parent notifies. A subagent sends nothing: it returns its question to you, and you ask the user.
 
 ## Recording what you work on
@@ -81,8 +80,8 @@ The subagent starts without this conversation, so its task has to say:
 - to return what it did, the test result (the command it ran and the outcome), any pending ids, and any changes it recorded, each with a one-line reason it
   is not part of the item.
 
-{{subagent-no-state}}
-{{subagent-state}}
+{{text.subagent-no-state}}
+{{text.subagent-state}}
 
 ## A gap in the design
 

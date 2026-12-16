@@ -9,14 +9,14 @@ The **target** is a change (such as `P-C28`), a goal (such as `P-G1`), one or se
 user names none, the items that are ready. Read the guide (`dq-design skill`) first: its rules on approval, design gaps
 and item status apply here too.
 
-{{shared: Reaching the user}}
+{{shared.Reaching the user}}
 
-{{shared: Recording what you work on}}
+{{shared.Recording what you work on}}
 
 In this run you set the goal and change keys in your own session. A child is a separate session and cannot see yours, so
 each child sets and deletes its own `implementing` (see "What to tell the child").
 
-{{shared: 1. Settle the design before any code}}
+{{shared.1. Settle the design before any code}}
 
 ## 2. Ask once about committing
 
@@ -65,7 +65,7 @@ are running finish, bring those back, start no new one, and put the pending ids 
 the stopped child, and keep its worktree. Once the user has answered, a new child in that same worktree records the
 answers, unblocks the item and finishes it.
 
-{{worktrees}}
+{{text.worktrees}}
 
 ## What to tell the child
 
@@ -87,16 +87,16 @@ The child starts without this conversation, so its task has to say:
 - to return its branch, its commits, what it did, the test results, any pending ids, and any changes it recorded, each
   with a one-line reason it is not part of the item.
 
-{{subagent-state}}
+{{text.subagent-state}}
 
-{{shared: A gap in the design}}
+{{shared.A gap in the design}}
 
 With worktrees the unfinished work is in the stopped child's worktree, not in your tree, and you stop only after the
 running children are brought back (section 3).
 
-{{shared: Part of the item, or not}}
+{{shared.Part of the item, or not}}
 
-{{shared: Research topics}}
+{{shared.Research topics}}
 
 ## 4. End of the run
 

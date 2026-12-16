@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18 -->
+<!-- {{setting.covers}}: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18 -->
 # The files the model is read from
 
 dq-design reads a tree of Markdown files into one in-memory model and checks that model. This page is the file-by-file
@@ -30,7 +30,7 @@ Three words are used throughout:
 | `STATUS.md`, `changes.md`, `goals.md`, `IMPLEMENTATION.md`, `MIGRATION.md`, `README.md` | `[layout] top_level_ignore` | nothing | optional |
 | the manual pages | `[manual] folder` | the `covers` block and the stub marker (a check, not the model) | optional |
 
-- "The docs folder" is `[project] docs`, `design/` by default. This repository's own `docs/` is its manual instead.
+- "The docs folder" is `[project] docs`, here `{{setting.docs}}/`. This repository's own `docs/` is its manual instead.
 - Every `*.md` under the docs folder is read for items, except the files in `top_level_ignore` (matched by name, and only
   directly in the docs folder), the README, and any file named like `implementation.md`, in any folder.
 - Items are attributed by their prefix, not by the folder they sit in: a decision written in `wasm.md` belongs to the
@@ -46,7 +46,7 @@ view:
   there are no subsystems at all.
 - `` | `PC-` | Control | `control/pc/` | `` adds a subsystem to the layer above it: the prefix must match
   `[ids] prefix` and start with that layer's letter (`prefix-layer`), and the folder is relative to the docs folder (a
-  leading `design/` is accepted, and the trailing slash is optional).
+  leading `{{setting.docs}}/` is accepted, and the trailing slash is optional).
 - The first ```` ```mermaid ```` block, if any, is the diagram: `subgraph`/`end`, `ID["label"]` boxes, and the dotted
   (`-.->`, `-. "reason" .->`) and two-way (`<-->`) edges.
 - An item whose prefix is in no row is a problem, and the item is not counted.
@@ -341,7 +341,7 @@ it has a tag, and the ids in the tag.
 A page under `[manual] folder` (`docs/` in this repository) is read by the manual checks, not by the model:
 
 - it is a `*.md` file, except `[manual] ignore_files` (`README.md`, `SUMMARY.md`);
-- it carries `<!-- covers: example-PC-I1, example-PC-I4 -->` somewhere outside Markdown code, conventionally on the first line. A page
+- it carries `<!-- {{setting.covers}}: example-PC-I1, example-PC-I4 -->` somewhere outside Markdown code, conventionally on the first line. A page
   without it is `manual-no-covers`; an id in it whose prefix is a subsystem of the project and that does not exist or is
   dropped is `manual-covers-unknown` (non-project prefixes are skipped); one that is not done is a `manual-early`
   warning; a `done` item whose page does not list it is `manual-covers-missing`.

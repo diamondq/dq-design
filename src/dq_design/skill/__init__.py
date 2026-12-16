@@ -17,6 +17,8 @@ import os
 import re
 
 from .. import agent_hooks, agents as agents_mod, config, package_version
+from . import render as render_mod
+from .render import RenderError  # noqa: F401  (the error of every render function here)
 
 # TC-D8, TC-D11: bundled reference docs served via `dq-design skill --reference <name>`.
 REFERENCES = ("conventions.md", "model-files.md", "readme-format.md", "migrate.md", "decisions.md", "init.md")
@@ -41,28 +43,24 @@ def _read_resource(*parts):
 
 
 def load_guide():
-    """Return the bundled compact AI workflow guide (TC-D8)."""
+    """Return the bundled compact AI workflow guide, as written (TC-D8)."""
     return _read_resource("guide.md")
 
 
-_NOTIFY_FAILURE_LINE = (
-    "- A summary is a few words on what is needed, never code or file contents. `notify` is safe to call when no URL is\n"
+def load_implement():
+    """Return the bundled workflow for implementing a change or a goal, as written (TC-D36, TC-D37, TC-D38)."""
+    return _read_resource("implement.md")
+
+
+_NOTIFY_FAILURE = (
+    "A summary is a few words on what is needed, never code or file contents. `notify` is safe to call when no URL is\n"
     "  configured. If it fails, carry on."
 )
-_ANTIGRAVITY_NOTIFY_FAILURE_LINE = (
-    "- A summary is a few words on what is needed, never code or file contents. `notify` is safe to call when no URL is\n"
+_ANTIGRAVITY_NOTIFY_FAILURE = (
+    "A summary is a few words on what is needed, never code or file contents. `notify` is safe to call when no URL is\n"
     "  configured. Under Antigravity, `dq-design notify` needs outbound network access; if the command sandbox blocks it,\n"
     "  retry outside the sandbox, and carry on only if the send still fails."
 )
-
-
-def load_implement(antigravity=False):
-    """Return the bundled workflow for implementing a change or a goal (TC-D36, TC-D37, TC-D38, TC-D61)."""
-    text = _read_resource("implement.md")
-    if antigravity:
-        # TC-D61: Antigravity's command sandbox blocks outbound network access, so note retrying outside the sandbox.
-        text = text.replace(_NOTIFY_FAILURE_LINE, _ANTIGRAVITY_NOTIFY_FAILURE_LINE, 1)
-    return text
 
 
 def under_orca(environ=None):
@@ -71,17 +69,18 @@ def under_orca(environ=None):
     return any(name.startswith("ORCA_") for name in env)
 
 
-def load_implement_worktrees(orca, antigravity=False):
-    """Return the worktree variant of the implement workflow (TC-D39, TC-D43, TC-D44, TC-D45, TC-D46, TC-D61).
+def _sections(text):
+    """The `## ` sections of a workflow, by heading: what `{{shared.<heading>}}` stands for (TC-D39)."""
+    return {m.group(1): m.group(0) for m in re.finditer(r"(?ms)^## ([^\n]+)\n.*?(?=^## |\Z)", text)}
 
-    The sections it shares with the plain run are taken from that run's text, so the two cannot drift apart; only how the
-    worktrees are made and the children run depends on `orca`.
-    """
-    shared = {m.group(1): m.group(0).rstrip("\n")
-              for m in re.finditer(r"(?ms)^## ([^\n]+)\n.*?(?=^## |\Z)", load_implement(antigravity=antigravity))}
-    text = re.sub(r"(?m)^\{\{shared: (.+)\}\}$", lambda m: shared[m.group(1)], _read_resource("implement-worktrees.md"))
-    how = _read_resource("worktrees-orca.md" if orca else "worktrees-git.md")
-    return text.replace("{{worktrees}}", how.rstrip("\n"))
+
+def _values(cfg, root, agent, **text):
+    """What the placeholders read: the settings of `cfg` (the defaults when there is none), the calling agent, and the
+    `text.<key>` values the caller gives (TC-D79)."""
+    values = render_mod.lookup(cfg if cfg is not None else config.default_config(), root)
+    values["agent.name"] = agent or ""
+    values.update(("text." + key, value) for key, value in text.items())
+    return values
 
 
 def load_stub():
@@ -165,17 +164,17 @@ def reference_section(text, prefix):
 
 def format_project_settings(cfg, root=None):
     """Format a concise Markdown block of the repository's effective dq-design settings (TC-D8)."""
-    project_name = cfg.name or (os.path.basename(os.path.abspath(root)) if root else "(default)")
+    s = render_mod.lookup(cfg, root)  # TC-D79: the lookup the placeholders use
     lines = [
         "## Effective project settings",
         "",
-        "- **Project:** `%s`" % project_name,
-        "- **Design docs folder:** `%s/` (README: `%s/%s`, changes: `%s/%s/`, overview: `%s`)"
-        % (cfg.docs, cfg.docs, cfg.readme, cfg.docs, cfg.changes_folder, cfg.markdown),
-        "- **Approval-guard bypass env var:** `%s` *(agents must never set this)*" % cfg.bypass_env,
+        "- **Project:** `%s`" % s["setting.project"],
+        "- **Design docs folder:** `%s/` (README: `%s/%s`, changes: `%s/`, overview: `%s`)"
+        % (s["setting.docs"], s["setting.docs"], s["setting.readme"], s["setting.changes"], s["setting.overview"]),
+        "- **Approval-guard bypass env var:** `%s` *(agents must never set this)*" % s["setting.bypass-env"],
     ]
     if cfg.enabled("manual"):
-        lines.append("- **Manual folder:** `%s/` (covers keyword: `%s`)" % (cfg.manual_folder, cfg.covers_keyword))
+        lines.append("- **Manual folder:** `%s/` (covers keyword: `%s`)" % (s["setting.manual"], s["setting.covers"]))
     else:
         lines.append("- **Manual checks:** disabled")
     # Highlight non-default ID rules if customised.
@@ -215,7 +214,6 @@ def _header(cfg, root):
     return parts
 
 
-_STATE_MARKER = "{{subagent-state}}\n\n"
 _SCOPE_SENTENCE = (
     "When you delegate work to a subagent, tell it to add `--scope <name>` (a short name, different for each subagent) "
     "to every `dq-design state` and `dq-design ready` call. Its sets then stay in its own layer and its gets still see "
@@ -226,11 +224,8 @@ _OPENCODE_SCOPE_SENTENCE = (
     "to every `dq-design state` and `dq-design ready` call, and to add `--parent-session <your OPENCODE_SESSION_ID>`. "
     "Its sets then stay in its own layer and its gets still see yours."
 )
-
-
-_NO_STATE_MARKER = "{{subagent-no-state}}\n"
 _NO_STATE_SENTENCE = (
-    "Tell it to set no `implementing` key itself: you set them before you hand it the item.\n"
+    "Tell it to set no `implementing` key itself: you set them before you hand it the item."
 )
 
 
@@ -250,44 +245,55 @@ def subagent_state_instruction(agent):
     return ""
 
 
-_HOOKS_PRESENT_MARKER = "{{hooks-present}}\n"
-# The marker line, then the bullet it stands before: its first line and the lines indented under it.
-_IF_NO_HOOKS_RE = re.compile(r"\{\{if-no-hooks\}\}\n(- .*\n(?:  .*\n)*)")
-
-
-def apply_hooks(text, agent, root):
-    """Say only what applies to the calling agent's notification hooks (TC-D70).
-
-    When the project has the agent's hooks, the marker becomes one line and the "With no hook" bullet goes. Otherwise the
-    marker goes and the bullet stays, for an agent whose hooks are missing and for one that has none."""
+def hooks_line(agent, root):
+    """The one line that says the calling agent's notification hooks are in the project, or "" when they are not
+    (TC-D70)."""
     if agent_hooks.present(agent, root):
-        line = ("- **Hooks.** %s's notification hooks are in this project: they do the delayed send, so start none "
-                "yourself.\n" % agent_hooks.NAMES[agent])
-        return _IF_NO_HOOKS_RE.sub("", text.replace(_HOOKS_PRESENT_MARKER, line))
-    return _IF_NO_HOOKS_RE.sub(r"\1", text.replace(_HOOKS_PRESENT_MARKER, ""))
+        return ("- **Hooks.** %s's notification hooks are in this project: they do the delayed send, so start none "
+                "yourself." % agent_hooks.NAMES[agent])
+    return ""
 
 
 def render_implement(cfg=None, root=None, worktrees=False, environ=None):
     """Render the implement workflow, or its worktree variant, under the same header as the guide (TC-D36, TC-D39, TC-D61,
-    TC-D66, TC-D70)."""
+    TC-D66, TC-D70, TC-D79).
+
+    The worktree variant takes the sections it shares with the plain run from that run's text, so the two cannot drift
+    apart; only how the worktrees are made and the children run depends on whether Orca is running (TC-D39)."""
     agent = agents_mod.calling_agent(environ)
-    antigravity = agent == "antigravity"
-    text = (load_implement_worktrees(under_orca(environ), antigravity=antigravity)
-            if worktrees else load_implement(antigravity=antigravity))
-    text = apply_hooks(text, agent, root)
-    sentence = subagent_state_instruction(agent)
-    text = text.replace(_NO_STATE_MARKER, subagent_no_state_instruction(agent))
-    text = text.replace(_STATE_MARKER, sentence + "\n\n" if sentence else "")
+    hooks = hooks_line(agent, root)
+    values = _values(
+        cfg, root, agent, hooks=hooks, **{
+            # TC-D61: Antigravity's command sandbox blocks outbound network access, so note retrying outside it.
+            "notify-failure": _ANTIGRAVITY_NOTIFY_FAILURE if agent == "antigravity" else _NOTIFY_FAILURE,
+            "subagent-state": subagent_state_instruction(agent),
+            "subagent-no-state": subagent_no_state_instruction(agent)})
+    raw = load_implement()
+    name = "implement.md"
+    if worktrees:
+        how = _read_resource("worktrees-orca.md" if under_orca(environ) else "worktrees-git.md")
+        values["text.worktrees"] = how.rstrip("\n")
+        raw, name = _read_resource("implement-worktrees.md"), "implement-worktrees.md"
+    text = render_mod.render(raw, values, _sections(load_implement()), {"no-hooks": not hooks}, name)
     return "\n\n".join(_header(cfg, root) + [text.rstrip("\n")]) + "\n"
+
+
+def render_reference(name, cfg=None, root=None):
+    """The text of one bundled reference document with its placeholders filled in from the settings (TC-D79); raises
+    KeyError for an unknown name."""
+    resolved = resolve_reference_name(name)
+    if resolved is None:
+        raise KeyError(name)
+    return render_mod.render(load_reference(resolved), _values(cfg, root, None), where=resolved)
 
 
 def render_guide(cfg=None, root=None, full=False):
     """Render the version-matched skill guide, optionally with project settings and all references (TC-D8, TC-D9)."""
     parts = _header(cfg, root)
-    parts.append(load_guide().rstrip("\n"))
+    parts.append(render_mod.render(load_guide(), _values(cfg, root, None), where="guide.md").rstrip("\n"))
     if full:
         for ref in REFERENCES:
-            parts.append("---\n\n<!-- reference: %s -->\n\n%s" % (ref, load_reference(ref).rstrip("\n")))
+            parts.append("---\n\n<!-- reference: %s -->\n\n%s" % (ref, render_reference(ref, cfg, root).rstrip("\n")))
     return "\n\n".join(parts) + "\n"
 
 
@@ -355,7 +361,9 @@ def render_stub(root=None, version=None):
         )
     else:
         cli_line = "Use `DQ_DESIGN` = `%s` for every command below." % cmd
-    return stamp_stub(load_stub().replace(DEFAULT_CLI_LINE, cli_line, 1), version=version)
+    # TC-D79: the stub is neutral, so it names no setting; it goes through the renderer for the strict check only.
+    stub = render_mod.render(load_stub(), _values(None, root, None), where="SKILL.md")
+    return stamp_stub(stub.replace(DEFAULT_CLI_LINE, cli_line, 1), version=version)
 
 
 def find_stale_stubs(root, expected_version=None):
