@@ -648,6 +648,11 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   the snapshot in its `Evidence`. (5) Real token counts are not used in the tests; they recalibrate the ratios once per
   release. (6) Bytes only: words appear in the report only. (7) `P-C73` and `P-C74` are related work: their items count
   toward the snapshot but are not absorbed.
+- **TC-D76** *(approved 2026-12-15)* `P-C75` leaves the layout of the design files and their grammar alone (`TC-R5`:
+  `show` recovers most of what the layout costs, and the rest is under 2 K tokens a session). A later change to a
+  finding kind, a subject or the grammar for the sake of size must state its cost to healthly and go in `CHANGELOG.md`
+  (`TR-D5`). The idea of moving done implementation items to a second file is looked at again once `show` exists and
+  the snapshot of `TC-D75` shows how much of a session the reads of `implementation.md` still are.
 
 ## Research
 

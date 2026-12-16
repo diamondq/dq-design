@@ -1048,3 +1048,4 @@ Summary: TC-I62 Status: blocked Blocked By: TC-I59 Desc: `skill --reference <nam
 | `TC-D73` | `TC-I61` | `tc_d73_*` |
 | `TC-D74` | `TC-I62` | `tc_d74_*` |
 | `TC-D75` | `TC-I59` | `tc_d75_*` |
+| `TC-D76` | none | no code: `P-C75` changes no layout or grammar |
