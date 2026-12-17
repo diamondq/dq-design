@@ -2168,7 +2168,7 @@ class Checks(unittest.TestCase):
         src = "\n".join(open(os.path.join(checks_dir, f), encoding="utf-8").read()
                         for f in sorted(os.listdir(checks_dir)) if f.endswith(".py"))
         emitted = set(re.findall(r'\(\(?"([a-z]+(?:-[a-z]+)+)"\s*,', src))
-        emitted -= {"newly-approved", "newly-revised", "newly-modified"}  # notices, not findings; their own tests cover them
+        emitted -= {"newly-approved", "newly-revised", "newly-modified", "workflow-pin-old"}  # notices, not findings; their own tests cover them
         tested = {k.split("#")[0] for k in CASES} | {"status-stale"}
         missing = sorted(emitted - tested - UNTESTED)
         self.assertEqual(missing, [], "checks/ reports these kinds and no case in CASES breaks the fixture for them")
@@ -2390,7 +2390,7 @@ class ConfigTests(unittest.TestCase):
                         for f in sorted(os.listdir(checks_dir)) if f.endswith(".py"))
         emitted = set(re.findall(r'\(\(?"([a-z]+(?:-[a-z]+)+)"\s*,', src)) | {"evidence-missing-path",
                                                                                 "deliverable-missing-path", "status-stale"}
-        emitted -= {"newly-approved", "newly-revised", "newly-modified"}  # notices, not findings
+        emitted -= {"newly-approved", "newly-revised", "newly-modified", "workflow-pin-old"}  # notices, not findings
         self.assertEqual(sorted(emitted - set(config.ALL_KINDS)), [], "kinds the code reports that the config does not know")
         tested = {k.split("#")[0] for k in CASES} | {"status-stale"}
         self.assertEqual(sorted(set(config.ALL_KINDS) - tested - UNTESTED), [], "kinds the config lists that no case breaks")
@@ -11046,6 +11046,83 @@ class WorkflowPinTests(unittest.TestCase):
                      "dq-design @ git+https://github.com/other/dq-design.git@v0.3.9",
                      "dq-design @ git+https://github.com/diamondq/dq-design.git@v0.3.9.dev1"):
             self.assertIsNone(workflow_pin.read_pin(text), text)
+
+
+class WorkflowPinNoticeTests(unittest.TestCase):
+    """CX-D32: a generated workflow whose pin is older than the installed tool is a notice."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="cx-d32-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    @classmethod
+    def copy(cls, files):
+        cls.n += 1
+        root = os.path.join(cls.tmp, "case%d" % cls.n, "repo")
+        shutil.copytree(os.path.join(cls.tmp, "base", "repo"), root)
+        for name, text in files.items():
+            write(os.path.join(root, ".github", "workflows", name), text)
+        return root
+
+    @staticmethod
+    def flow(version):
+        return "steps:\n  - run: pip install 'dq-design @ git+https://github.com/diamondq/dq-design.git@v%s'\n" % version
+
+    def installed(self):
+        from dq_design import package_version
+        version = package_version()
+        if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+            self.skipTest("the installed version %r is not a release" % version)
+        return version
+
+    def test_cx_d32_an_older_pin_prints_the_note_once_per_file_and_changes_nothing_else(self):
+        installed = self.installed()
+        clean = run(self.base, "--strict")
+        root = self.copy({"a.yml": self.flow("0.0.1"), "b.yaml": self.flow("0.0.2")})
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertEqual((rc, kinds, messages, problems), (clean[0], clean[1], clean[2], clean[3]), err)
+        self.assertEqual(err.count("notice[workflow-pin-old]"), 2, err)
+        self.assertIn(".github/workflows/a.yml pins dq-design 0.0.1, older than the installed %s" % installed, err)
+        self.assertIn(".github/workflows/b.yaml pins dq-design 0.0.2", err)
+        self.assertIn("init --ci github --force", err)
+
+    def test_cx_d32_an_equal_or_newer_pin_a_missing_pin_and_no_workflows_print_nothing(self):
+        installed = self.installed()
+        root = self.copy({"eq.yml": self.flow(installed), "new.yml": self.flow("999.0.0"),
+                          "none.yml": "steps:\n  - run: pip install dq-design\n",
+                          "other.txt": self.flow("0.0.1")})
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertEqual(rc, 0, err)
+        self.assertNotIn("workflow-pin-old", err)
+        rc, kinds, messages, problems, err = run(self.base, "--strict")
+        self.assertNotIn("workflow-pin-old", err)
+
+    def test_cx_d32_it_is_not_a_finding_and_the_baseline_does_not_hold_it(self):
+        self.installed()
+        root = self.copy({"a.yml": self.flow("0.0.1")})
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertEqual((rc, kinds), (0, set()), err)
+        rc, _, _, _, err = run(root, "--update-baseline")
+        self.assertEqual(rc, 0, err)
+        path = os.path.join(root, "design-baseline.txt")
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as fh:
+                self.assertNotIn("workflow-pin", fh.read())
+
+    def test_cx_d32_the_function_compares_numbers_not_text(self):
+        from dq_design.checks import cross
+        root = self.copy({"a.yml": self.flow("0.3.9")})
+        self.assertEqual(len(cross.workflow_pin_notices(root, "0.3.10")), 1)
+        self.assertEqual(cross.workflow_pin_notices(root, "0.3.9"), [])
+        self.assertEqual(cross.workflow_pin_notices(root, "0.3.8"), [])
+        self.assertEqual(cross.workflow_pin_notices(root, "dev"), [])
 
 
 class CiWorkflowTests(unittest.TestCase):

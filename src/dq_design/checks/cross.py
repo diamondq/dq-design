@@ -910,6 +910,37 @@ def normalise_status(text):
     return re.sub(r"\b\d+d\b", "d", text.replace("\r\n", "\n")).strip()
 
 
+def workflow_pin_notices(repo, installed=None):
+    """CX-D32: a notice for each generated workflow under .github/workflows/ whose pin (TR-D22) is older than the
+    installed tool. Never a finding: it is returned apart from the findings and is not baselined."""
+    from .. import package_version, workflow_pin
+    installed = package_version() if installed is None else installed
+    if not re.fullmatch(r"\d+\.\d+\.\d+", installed):
+        return []  # not a release: nothing to compare with
+
+    def key(version):
+        return tuple(int(n) for n in version.split("."))
+
+    notices = []
+    folder = os.path.join(repo, ".github", "workflows")
+    if not os.path.isdir(folder):
+        return notices
+    for name in sorted(os.listdir(folder)):
+        path = os.path.join(folder, name)
+        if not (name.endswith((".yml", ".yaml")) and os.path.isfile(path)):
+            continue
+        try:
+            with open(path, encoding="utf-8") as fh:
+                pin = workflow_pin.read_pin(fh.read())
+        except (OSError, UnicodeDecodeError):
+            continue
+        if pin is not None and key(pin) < key(installed):
+            notices.append(("workflow-pin-old", ".github/workflows/%s pins dq-design %s, older than the installed %s; "
+                            "run python -m dq_design init --ci github --force to regenerate it"
+                            % (name, pin, installed)))
+    return notices
+
+
 def status_stale(existing_path, fresh_text):
     """True when docs/STATUS.md differs from what the script would write now, apart from dates and ages."""
     if not os.path.exists(existing_path):

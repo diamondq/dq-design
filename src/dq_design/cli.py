@@ -1271,6 +1271,7 @@ def _run(args):
             guard, notices = approval.approval_guard(grammar, model["seen"], config_path=args.config)
     else:
         guard, notices = [], []
+    notices = notices + cross.workflow_pin_notices(grammar.repo)  # CX-D32: a notice, never a finding
     if os.environ.get(cfg.bypass_env) == "1":
         notices, guard = notices + guard, []
     findings += guard

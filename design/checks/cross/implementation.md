@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-16)
+*Status:* done  (as of 2026-12-17)
 
 ## Seams
 
@@ -440,7 +440,7 @@ Summary: CX-I25 Status: done Blocked By: Desc: `tag-malformed` and `item-line-ma
 
 ### CX-I26 Note a generated workflow whose pin is old
 
-Summary: CX-I26 Status: todo Blocked By: Desc: `check` prints `notice[workflow-pin-old]` for a workflow file under `.github/workflows/` whose `dq-design` pin is older than the installed tool, and never as a finding.
+Summary: CX-I26 Status: done Blocked By: Desc: `check` prints `notice[workflow-pin-old]` for a workflow file under `.github/workflows/` whose `dq-design` pin is older than the installed tool, and never as a finding.
 
 - *Covers:* `CX-D32`
 - *Deliverables:*
@@ -453,6 +453,11 @@ Summary: CX-I26 Status: todo Blocked By: Desc: `check` prints `notice[workflow-p
   - a `.yml` and a `.yaml` file are both read, and a file with no pin of `TR-D22` is not looked at
   - this repository checks clean and unit tests pass
 - *Implementation Item Dependencies:* `TR-I12`
+- *Evidence:* `src/dq_design/checks/cross.py` (`workflow_pin_notices`, which reads each `*.yml` and `*.yaml` under
+  `.github/workflows/` with `read_pin` of `src/dq_design/workflow_pin.py` and compares the numbers), `src/dq_design/cli.py`
+  (the notices of the run get it, so it prints as `notice[workflow-pin-old]` and is never a finding or in the baseline);
+  `tests/test_checks.py` (`WorkflowPinNoticeTests`: `test_cx_d32_*`) passes. No `config.py` change: notice kinds are not
+  listed there.
 
 ### CX-I27 The guard and the citation check read the new tag shapes
 
