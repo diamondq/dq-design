@@ -48,6 +48,8 @@ What a call can see (measured on this machine, 2026-12-15): each agent exports a
 - OpenCode: `OPENCODE_SESSION_ID` (a value such as `ses_...`).
 - Antigravity: `ANTIGRAVITY_CONVERSATION_ID`, plus `ANTIGRAVITY_ROOT_CONVERSATION_ID` (equal here) and `ANTIGRAVITY_TRAJECTORY_ID`. `ANTIGRAVITY_SOURCE_METADATA` also carries a step index and tool call id for each call.
 
+Across `/clear` (measured on this machine, 2026-12-16, by echoing the variable before and after a `/clear` in each agent): the session identifier changes in all three. In Antigravity all three variables (`ANTIGRAVITY_CONVERSATION_ID`, `ANTIGRAVITY_ROOT_CONVERSATION_ID` and `ANTIGRAVITY_TRAJECTORY_ID`) change. So state set before a `/clear` is not found after it (TC-D65 (4)). Only `/clear` was tried; `/compact` and resuming a session were not.
+
 Agents already have a detection table in `src/dq_design/agents.py` (marker variable per agent), so the session identifier, and an optional agent marker, could be more fields per agent.
 
 ## Questions to settle when accepted
