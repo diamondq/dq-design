@@ -133,6 +133,12 @@ def goal_summaries(model, grammar):
     return [_goal_summary(gid, state, grammar) for gid in state["goals"]]
 
 
+def run_analysis(model, grammar):
+    """The analysis `start-work` reads (TC-D97): the items, changes, goals, tags and goal links by id, with nothing taken
+    from git."""
+    return _analyze(model, grammar, include_git_age=False)
+
+
 def _resolve_blocker(ref, items, tags, changes, subs, grammar):
     """Resolve one Blocked By entry to its kind, live state, and whether it is finished (MI-D17)."""
     if ref in items:

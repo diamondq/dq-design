@@ -1431,7 +1431,7 @@ Summary: TC-I87 Status: done Blocked By: Desc: `init --ci github --from-source` 
 
 ### TC-I88 The start-work state machine, status lines and checks
 
-Summary: TC-I88 Status: todo Blocked By: Desc: `dq-design start-work [<id>]` records the run, does the start for each target type, continues a recorded run with the move-on checks, and prints the status line with the progress prefix.
+Summary: TC-I88 Status: done Blocked By: Desc: `dq-design start-work [<id>]` records the run, does the start for each target type, continues a recorded run with the move-on checks, and prints the status line with the progress prefix.
 
 - *Covers:* `TC-D97`
 - *Deliverables:*
@@ -1443,10 +1443,11 @@ Summary: TC-I88 Status: todo Blocked By: Desc: `dq-design start-work [<id>]` rec
   - a run can be started and continued with `start-work` alone, and a failed check stops it with a message
   - the tests and `build --strict` pass
 - *Implementation Item Dependencies:* `TC-I85`
+- *Evidence:* `src/dq_design/workrun.py` (the run: the `work-*` state keys, the start for a goal, change, item and research topic, the no-id continuation with its move-on checks, the progress count, the stale-run refusal; `task_lines` is the place `TC-I90` fills in), `src/dq_design/cli.py` (`run_start_work`, `--commit`, `--restart`, `_strict_build`), `src/dq_design/model/ready.py` (`run_analysis`); `tests/test_checks.py` (`StartWorkTests`, `test_tc_d97_*`).
 
 ### TC-I89 The end-work command
 
-Summary: TC-I89 Status: blocked Blocked By: TC-I88 Desc: `dq-design end-work` refuses while items remain, cleans up the state and claims, lists the commits and changes of the run and sends the finish notification, and `--abort` does it for a run that stopped early.
+Summary: TC-I89 Status: todo Blocked By: Desc: `dq-design end-work` refuses while items remain, cleans up the state and claims, lists the commits and changes of the run and sends the finish notification, and `--abort` does it for a run that stopped early.
 
 - *Covers:* `TC-D97`
 - *Deliverables:*
@@ -1460,7 +1461,7 @@ Summary: TC-I89 Status: blocked Blocked By: TC-I88 Desc: `dq-design end-work` re
 
 ### TC-I90 The subagent task text printed by start-work
 
-Summary: TC-I90 Status: blocked Blocked By: TC-I88 Desc: `start-work` prints the subagent task, built by the tool with its claim and state conditionals, and the task says only the parent runs `start-work` and `end-work`.
+Summary: TC-I90 Status: todo Blocked By: Desc: `start-work` prints the subagent task, built by the tool with its claim and state conditionals, and the task says only the parent runs `start-work` and `end-work`.
 
 - *Covers:* `TC-D97`
 - *Deliverables:*
@@ -1474,7 +1475,7 @@ Summary: TC-I90 Status: blocked Blocked By: TC-I88 Desc: `start-work` prints the
 
 ### TC-I91 The implement guides use start-work and end-work
 
-Summary: TC-I91 Status: blocked Blocked By: TC-I88, TC-I89, TC-I90 Desc: Both implement guides drop "Claiming what you work on" and "Recording what you work on" and say to run `start-work`, do what it prints and repeat, then `end-work`, and `CHANGELOG.md` has the entry of `P-C96`.
+Summary: TC-I91 Status: blocked Blocked By: TC-I89, TC-I90 Desc: Both implement guides drop "Claiming what you work on" and "Recording what you work on" and say to run `start-work`, do what it prints and repeat, then `end-work`, and `CHANGELOG.md` has the entry of `P-C96`.
 
 - *Covers:* `TC-D97`
 - *Deliverables:*

@@ -13,11 +13,13 @@
 # limitations under the License.
 """Build an overview page of the design: layers, subsystems and how far each has got.
 
-Command-line entry point for dq-design (build, check, baseline update, init, skill, ready, worktree-setup, notify, state, claim, release).
+Command-line entry point for dq-design (build, check, baseline update, init, skill, ready, worktree-setup, notify, state, claim, release, start-work).
 """
 import argparse
 import collections
+import contextlib
 import datetime
+import io
 import json
 import math
 import os
@@ -30,6 +32,7 @@ from . import agent_hooks
 from . import claims as claims_mod
 from . import state as state_mod
 from . import timing
+from . import workrun
 from . import measure as measure_mod
 from . import migrate_tags as migrate_tags_mod
 from . import notify as notify_mod
@@ -125,6 +128,8 @@ COMMANDS = {
     "claim": "take an unfinished implementation item, change, research topic or goal by pushing a git ref named after "
              "it; refused, with who and since when, when someone else holds it",
     "release": "give a claim back by deleting its ref; another holder's claim needs --force",
+    "start-work": "start an implement run for a goal, change, implementation item or research topic, or with no id "
+                  "check the item that returned and go on to the next",
 }
 
 # Which options each command takes (the options themselves are in add_option; ready options are in add_ready_options).
@@ -145,6 +150,7 @@ COMMAND_OPTIONS = {
     "migrate": ("root", "config"),
     "claim": ("root", "config"),
     "release": ("root", "config"),
+    "start-work": ("root", "config"),
 }
 
 TIMED_COMMANDS = (None, "ready", "build", "check")  # TC-D85 (1): the commands the timing report covers
@@ -558,6 +564,59 @@ def run_claim(args):
     return 0
 
 
+def _strict_build(root, config_path):
+    """Run `build --strict` in this process and return (exit code, what it printed), for the checks of `start-work`."""
+    argv = ["build", "--strict", "--root", root] + (["--config", config_path] if config_path else [])
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+        try:
+            code = main(argv)
+        except SystemExit as e:
+            code = e.code if isinstance(e.code, int) else 1
+    return code, out.getvalue()
+
+
+def run_start_work(args):
+    """`start-work [<id>]` (TC-D97): start an implement run, or with no id check what returned and go on.
+
+    Exit 0 with the status line and the next action, 1 when a check or a claim stops the run, and 2 on a wrong id, a
+    wrong command line, settings that cannot be read or no session."""
+    root = os.path.abspath(args.root if args.root else git.default_root())
+    try:
+        cfg = config.load(root, args.config)
+    except config.ConfigError as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 2
+    grammar = Grammar(cfg, root)
+    if not os.path.isfile(os.path.join(grammar.docs, cfg.readme)):
+        print("error: %s/%s does not exist" % (cfg.docs, cfg.readme), file=sys.stderr)
+        return 2
+    layers = state_mod.find_layers(grammar.docs)
+    if layers is None:
+        print("error: no session identifier found: start-work needs an agent session (Claude Code, OpenCode or "
+              "Antigravity) that sets one", file=sys.stderr)
+        return 2
+    if args.restart and not args.work_id:
+        print("error: --restart needs an id", file=sys.stderr)
+        return 2
+    run = workrun.Run(root, cfg, grammar, layers, lambda: build(grammar, git_age=False),
+                      lambda: _strict_build(root, args.config))
+    try:
+        if args.work_id:
+            lines = workrun.start(run, args.work_id, args.commit, args.restart)
+        else:
+            lines = workrun.resume(run, args.commit)
+    except workrun.WorkError as e:
+        print("error: %s" % e, file=sys.stderr)
+        return e.code
+    except OSError as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 1
+    for line in lines:
+        print(line)
+    return 0
+
+
 def _update_sizes(path, grammar, allow_new):
     """Rewrite the size snapshot from the fixture (TC-D75 (1), TC-D86 (2)); a size above the snapshot is written and
     printed as a warning, never refused, and --allow-new does nothing for the sizes. Returns an exit code, 0 when it is
@@ -894,6 +953,14 @@ def build_parser(claims=True):
         if command == "release":
             p.add_argument("--force", action="store_true",
                            help="release a claim that another holder took (also how a stale claim is reclaimed)")
+        if command == "start-work":
+            p.add_argument("work_id", nargs="?", metavar="ID",
+                           help="a goal, change, implementation item or research topic that is not finished; without "
+                                "it the recorded run goes on")
+            p.add_argument("--commit", choices=list(workrun.COMMIT_ANSWERS),
+                           help="the user's answer to whether to commit after each item, recorded for the run")
+            p.add_argument("--restart", action="store_true",
+                           help="with an id: clear the run that is recorded and start this one")
         if command == "notify":
             add_notify_options(p)
         if command == "state":
@@ -1119,6 +1186,8 @@ def _run(args):
         return run_migrate(args)
     if args.command in ("claim", "release"):
         return run_claim(args)
+    if args.command == "start-work":
+        return run_start_work(args)
     root =os.path.abspath(args.root if args.root else git.default_root())
     try:
         cfg = config.load(root, args.config)

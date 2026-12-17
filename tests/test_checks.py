@@ -11381,5 +11381,351 @@ class CiWorkflowTests(unittest.TestCase):
             self.assertIn(word, helped)
 
 
+def _run_item(number, title, status="todo", blocked=""):
+    return (
+        "### PX-I%d %s\n\nSummary: PX-I%d Status: %s Blocked By: %s Desc: The service %s.\n\n- *Covers:* `PX-D2`\n"
+        "- *Deliverables:*\n  - Code: `core/src/run%d.rs`\n  - Unit tests: `core/tests/px_i%d.rs` (`px_d2_*`)\n"
+        "  - Api: rustdoc.\n  - End-to-end: none, pure logic.\n  - Manual: none: internal\n- *Done when:*\n  - It works.\n"
+        "- *Implementation Item Dependencies:* `PX-I1`\n- *Evidence:*\n\n" % (
+            number, title, number, status, blocked, title.lower(), number, number))
+
+
+def _run_change(number, status, spawned, outcome="", desc=None):
+    return ("design/changes/2026/P-C%d-run-%d.md" % (number, number), None,
+            "# P-C%d Run change %d\n\nSummary: P-C%d Status: %s Scope: PX Desc: %s\n\n- *Created:* 2026-12-01\n"
+            "- *Spawned:* %s\n- *Outcome:* %s\n\n## Questions to settle when accepted\n\nNone.\n" % (
+                number, number, number, status, desc or "The service runs %d." % number, spawned, outcome))
+
+
+RUN_EDITS = [
+    (IMPL, "## Coverage\n", _run_item(3, "Pauses") + _run_item(4, "Resumes") + "## Coverage\n"),
+    (IMPL, "| `PX-D2` | `PX-I2` |", "| `PX-D2` | `PX-I2`, `PX-I3`, `PX-I4` |"),
+    (DES, "Port survey, asked for by P-C1.\n", "Port survey, asked for by P-C1.\n- **PX-R2** *(todo)* A second survey.\n"),
+    _run_change(4, "accepted", "`PX-I2`, `PX-I3`"),
+    _run_change(5, "accepted", "`PX-I4`"),
+    goal(1, "planned", "P-C4, P-C5"),
+    (".gitignore", None, "target/\n"),
+]
+
+
+class StartWorkTests(unittest.TestCase):
+    """TC-D97, TC-I88: `start-work` records the run, starts each kind of target and continues it with the move-on checks."""
+
+    NO_AGENT = StateCommandTests.NO_AGENT
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = os.path.realpath(tempfile.mkdtemp(prefix="dq_tc_d97_"))
+        cls.base = os.path.join(cls.tmp, "base")
+        build_base(cls.base)
+        apply(cls.base, RUN_EDITS)
+        cls.commit_all(cls.base, "run fixture")
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    @staticmethod
+    def commit_all(root, message="settle"):
+        r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", os.path.join(root, "..", "out.html"),
+               env=PKG_ENV)
+        assert r.returncode == 0, r.stderr
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", message)
+
+    def repo(self, extra=None):
+        type(self).n += 1
+        root = os.path.join(self.tmp, "case%d" % self.n)
+        shutil.copytree(self.base, root)
+        if extra:
+            apply(root, extra)
+            self.commit_all(root)
+        return root
+
+    def tool(self, root, *args, session="s1", **env):
+        e = dict(PKG_ENV, **self.NO_AGENT)
+        if session:
+            e.update({"CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": session})
+        e.update(env)
+        return sh(root, PY, "-m", "dq_design", *args, "--root", root, env=e)
+
+    def start(self, root, *args, **kw):
+        return self.tool(root, "start-work", *args, **kw)
+
+    @staticmethod
+    def claim_refs(root):
+        return sh(root, "git", "for-each-ref", "--format=%(refname)", "refs/dq-design/claims").stdout
+
+    def state(self, root, key, **kw):
+        r = self.tool(root, "state", key, **kw)
+        return r.stdout.strip() if r.returncode == 0 else None
+
+    def finish(self, root, number, commit=True):
+        """Mark PX-I<number> done, with the files its checks look for."""
+        ident = "PX-I%d" % number
+        path = os.path.join(root, *IMPL.split("/"))
+        with open(path, encoding="utf-8", newline="") as fh:
+            text = fh.read()
+        text = re.sub(r"Summary: %s Status: \w+ Blocked By: [^D]*Desc" % ident, "Summary: %s Status: done Blocked By: Desc" % ident, text)
+        head = text.index("### %s " % ident)
+        end = text.index("\n### ", head) if "\n### " in text[head:] else text.index("\n## Coverage", head)
+        code = re.search(r"- Code: `([^`]+)`", text[head:end]).group(1)
+        tests = "core/tests/px_i%d.rs" % number
+        block = text[head:end].replace("- *Evidence:*\n", "- *Evidence:* `%s`, `%s`\n" % (code, tests))
+        text = text[:head] + block + text[end:]
+        if "Status: todo" not in text:  # the last item done: the header of the file follows (header-status)
+            text = text.replace("*Status:* in progress  (as of 2026-12-01)", "*Status:* done")
+        write(path, text)
+        write(os.path.join(root, *code.split("/")), "// PX-D2\n")
+        write(os.path.join(root, *tests.split("/")), "// PX-D2\n#[test]\nfn px_d2_run() {}\n")
+        if commit:
+            self.commit_all(root, "finish %d" % number)
+
+    def test_tc_d97_a_change_start_records_the_run_prints_the_line_and_asks_about_committing(self):
+        root = self.repo()
+        r = self.start(root, "P-C4")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        lines = r.stdout.splitlines()
+        self.assertEqual(lines[0], "Implementing P-C4: The service runs 4.")
+        self.assertEqual(len(lines), 2, r.stdout)
+        self.assertIn("ask the user once whether to commit", lines[1])
+        self.assertIn("start-work --commit yes", lines[1])
+        head = sh(root, "git", "rev-parse", "HEAD").stdout.strip()
+        self.assertEqual(self.state(root, "work-target"), "P-C4")
+        self.assertEqual(self.state(root, "work-kind"), "change")
+        self.assertEqual(self.state(root, "work-commit"), "ask")
+        self.assertEqual(self.state(root, "work-head"), head)
+        self.assertEqual(json.loads(self.state(root, "work-status")), [])
+        self.assertEqual(self.state(root, "implementing-change"), "P-C4")
+        self.assertIsNone(self.state(root, "implementing"))  # nothing is handed off before the answer
+        self.assertIsNone(self.state(root, "work-item"))
+
+    def test_tc_d97_the_commit_answer_then_starts_the_first_item_with_the_progress_prefix(self):
+        root = self.repo()
+        self.start(root, "P-C4")
+        r = self.start(root, "--commit", "yes")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertRegex(r.stdout, r"^P-C4 stands at 0 of 2 items done\. Handing off PX-I[23] to a subagent: "
+                                   r"The service (stops|pauses)\.\n$")
+        item = re.search(r"PX-I[23]", r.stdout).group(0)
+        self.assertEqual(self.state(root, "work-commit"), "yes")
+        self.assertEqual(self.state(root, "work-item"), item)
+        self.assertEqual(self.state(root, "implementing"), item)
+        claimed = json.loads(self.state(root, "work-claimed"))
+        self.assertEqual(sorted(claimed), sorted(["P-C4", item]))
+        refs = self.claim_refs(root)
+        self.assertIn("/P-C4", refs)
+        self.assertIn("/" + item, refs)
+
+    def test_tc_d97_the_line_for_each_target_type(self):
+        for ident, expected in (
+            ("PX-I2", r"^P-C4 stands at 0 of 2 items done\. Handing off PX-I2 to a subagent: The service stops\.\n$"),
+            ("PX-R2", r"^Handing off PX-R2 to a subagent: .+\n$"),
+            ("P-C5", r"^Implementing P-C5: The service runs 5\.\nP-C5 stands at 0 of 1 items done\. Handing off PX-I4 "
+                     r"to a subagent: The service resumes\.\n$"),
+            ("P-G1", r"^Implementing goal P-G1: An outcome\.\nImplementing P-C[45]: The service runs [45]\.\n"
+                     r"P-C[45] stands at 0 of \d items done\. Handing off PX-I\d to a subagent: .+\n$"),
+        ):
+            with self.subTest(ident):
+                root = self.repo()
+                r = self.start(root, ident, "--commit", "no")
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertRegex(r.stdout, expected)
+        root = self.repo()
+        self.start(root, "P-G1", "--commit", "no")
+        self.assertEqual(self.state(root, "work-kind"), "goal")
+        self.assertEqual(self.state(root, "implementing-goal"), "P-G1")
+        self.assertRegex(self.state(root, "implementing-change"), r"^P-C[45]$")
+
+    def test_tc_d97_the_worktrees_guide_says_to_a_child(self):
+        root = self.repo()
+        self.tool(root, "state", "implement-worktrees", "loaded")
+        r = self.start(root, "PX-I2", "--commit", "no")
+        self.assertIn("Handing off PX-I2 to a child: The service stops.", r.stdout)
+
+    def test_tc_d97_what_waits_on_the_user_comes_before_the_question_about_committing(self):
+        root = self.repo()
+        r = self.start(root, "P-C1")  # its spawned decision PX-D3 is proposed
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("Implementing P-C1: The service can run without output.", r.stdout)
+        self.assertIn("PX-D3", r.stdout.splitlines()[-1])
+        self.assertIn("waits on the user to be approved", r.stdout)
+        self.assertNotIn("whether to commit", r.stdout)
+
+    def test_tc_d97_the_progress_count_goes_up_per_change_and_a_goal_moves_to_the_next_change(self):
+        root = self.repo()
+        self.start(root, "P-C4", "--commit", "yes")
+        item = self.state(root, "work-item")
+        other = "PX-I3" if item == "PX-I2" else "PX-I2"
+        self.finish(root, int(item[-1]))
+        r = self.start(root)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout, "P-C4 stands at 1 of 2 items done. Handing off %s to a subagent: The service %s.\n" % (
+            other, "stops" if other == "PX-I2" else "pauses"))
+        self.assertEqual(self.state(root, "work-item"), other)
+        self.assertNotIn("/" + item, self.claim_refs(root))  # released
+        self.finish(root, int(other[-1]))
+        r = self.start(root)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("every item of P-C4 is done", r.stdout)
+        self.assertIn("end-work", r.stdout)
+        self.assertIsNone(self.state(root, "work-item"))
+        self.assertIsNone(self.state(root, "implementing"))
+        # inside a goal: the closed change gives way to the next one, and the count is per change
+        root = self.repo()
+        r = self.start(root, "P-G1", "--commit", "yes")
+        seen = []
+        for _ in range(12):
+            current = self.state(root, "work-item")
+            if current is None:
+                break
+            seen.append(r.stdout)
+            self.finish(root, int(current[-1]))
+            r = self.start(root)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            closing = re.search(r"every item of (P-C\d) is done", r.stdout)
+            if closing:  # the parent closes the change with an Outcome, then goes on
+                path = "design/changes/2026/%s-run-%s.md" % (closing.group(1), closing.group(1)[-1])
+                apply(root, [(path, "Status: accepted", "Status: done"), (path, "- *Outcome:*", "- *Outcome:* Done.")])
+                self.commit_all(root, "close")
+                r = self.start(root)
+                self.assertEqual(r.returncode, 0, r.stderr)
+        text = "".join(seen)
+        self.assertIn("P-C4 stands at 0 of 2 items done.", text)
+        self.assertIn("P-C4 stands at 1 of 2 items done.", text)
+        self.assertIn("Implementing P-C5: The service runs 5.", text)
+        self.assertIn("P-C5 stands at 0 of 1 items done. Handing off PX-I4", text)
+        self.assertIn("nothing is left of goal P-G1", r.stdout)
+
+    def test_tc_d97_a_refused_move_on_exits_non_zero_and_names_why(self):
+        root = self.repo()
+        self.start(root, "PX-I2", "--commit", "no")
+        r = self.start(root)  # PX-I2 has not been done
+        self.assertEqual((r.returncode, r.stdout), (1, ""))
+        self.assertIn("PX-I2 is todo, not done", r.stderr)
+        self.assertEqual(self.state(root, "work-item"), "PX-I2")  # the run stays where it was
+        # a blocked item names what blocks it
+        root = self.repo()
+        self.start(root, "PX-I2", "--commit", "no")
+        path = os.path.join(root, *IMPL.split("/"))
+        text = open(path, encoding="utf-8", newline="").read()
+        write(path, text.replace("Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: blocked Blocked By: PX-Q2 Desc"))
+        r = self.start(root)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("PX-I2 is blocked (blocked by PX-Q2), not done", r.stderr)
+
+    def test_tc_d97_a_failed_build_stops_the_run(self):
+        root = self.repo()
+        self.start(root, "PX-I2", "--commit", "no")
+        self.finish(root, 2, commit=False)
+        apply(root, [(DES, BOTH, BOTH + " (see PX-D99).")])  # a reference to nothing: build --strict fails
+        r = self.start(root)
+        self.assertEqual((r.returncode, r.stdout), (1, ""))
+        self.assertIn("`build --strict` fails after PX-I2", r.stderr)
+        self.assertIn("PX-D99", r.stderr)
+        self.assertEqual(self.state(root, "work-item"), "PX-I2")
+
+    def test_tc_d97_an_uncommitted_change_stops_the_run_only_when_the_user_chose_to_commit(self):
+        root = self.repo()
+        write(os.path.join(root, "before.txt"), "there at the start\n")  # part of the starting git status
+        self.start(root, "PX-I2", "--commit", "yes")
+        self.finish(root, 2, commit=False)
+        r = self.start(root)
+        self.assertEqual((r.returncode, r.stdout), (1, ""))
+        self.assertIn("not committed", r.stderr)
+        self.assertIn("core/src/stop.rs", r.stderr)
+        self.assertNotIn("before.txt", r.stderr)
+        git(root, "add", "-A")
+        git(root, "reset", "-q", "before.txt")
+        git(root, "commit", "-q", "-m", "item")
+        r = self.start(root)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("nothing is left of PX-I2", r.stdout)
+        # the answer no: the same tree moves on
+        root = self.repo()
+        self.start(root, "PX-I2", "--commit", "no")
+        self.finish(root, 2, commit=False)
+        r = self.start(root)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_tc_d97_the_settled_design_is_committed_before_the_first_item_when_the_user_chose_to_commit(self):
+        root = self.repo()
+        self.start(root, "PX-I2", "--commit", "no")
+        root = self.repo()
+        self.start(root, "P-C4")
+        write(os.path.join(root, "settled.txt"), "the design settled with the user\n")
+        r = self.start(root, "--commit", "yes")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("commit the settled design now", r.stdout)
+        self.assertIn("settled.txt", r.stdout)
+        self.assertIsNone(self.state(root, "work-item"))
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "design")
+        r = self.start(root)
+        self.assertRegex(r.stdout, r"Handing off PX-I[23] to a subagent")
+
+    def test_tc_d97_a_recorded_run_refuses_a_second_start_and_restart_clears_it(self):
+        root = self.repo()
+        self.start(root, "PX-I2", "--commit", "no")
+        r = self.start(root, "P-C5")
+        self.assertEqual((r.returncode, r.stdout), (1, ""))
+        self.assertIn("a run for PX-I2 is already recorded", r.stderr)
+        self.assertIn("--restart", r.stderr)
+        self.assertEqual(self.state(root, "work-target"), "PX-I2")
+        r = self.start(root, "P-C5", "--restart", "--commit", "no")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.state(root, "work-target"), "P-C5")
+        self.assertEqual(self.state(root, "work-kind"), "change")
+        refs = self.claim_refs(root)
+        self.assertNotIn("/PX-I2", refs)  # the earlier run's claim is given up
+        self.assertIn("/PX-I4", refs)
+        r = self.start(root, "--restart")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("--restart needs an id", r.stderr)
+
+    def test_tc_d97_no_run_no_session_a_subagent_and_a_wrong_id_are_refused_with_exit_2(self):
+        root = self.repo()
+        r = self.start(root)
+        self.assertEqual((r.returncode, r.stdout), (2, ""))
+        self.assertIn("no run is recorded", r.stderr)
+        r = self.start(root, "P-C4", session=None)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("no session identifier", r.stderr)
+        r = self.start(root, "P-C4", DQ_DESIGN_SCOPE="sub")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("parent only", r.stderr)
+        for ident, word in (("PX-D2", "decision"), ("PX-I1", "finished"), ("PX-I99", "not defined"), ("nonsense", "not an id")):
+            r = self.start(root, ident)
+            self.assertEqual(r.returncode, 2, ident)
+            self.assertIn(word, r.stderr)
+        self.assertIsNone(self.state(root, "work-target"))  # nothing was recorded
+        self.assertEqual(self.start(root, "P-C4", "--commit", "maybe").returncode, 2)
+
+    def test_tc_d97_a_refused_claim_stops_the_start_and_records_nothing(self):
+        root = self.repo()
+        git(root, "config", "user.name", "Alice")
+        self.assertEqual(self.tool(root, "claim", "P-C4").returncode, 0)
+        git(root, "config", "user.name", "Bob")
+        r = self.start(root, "P-C4")
+        self.assertEqual((r.returncode, r.stdout), (1, ""))
+        self.assertIn("P-C4 is held by Alice", r.stderr)
+        self.assertIsNone(self.state(root, "work-target"))
+
+    def test_tc_d97_with_claims_switched_off_nothing_is_claimed(self):
+        root = self.repo([("dq-design.toml", None, "schema = 1\n\n[claims]\nenabled = false\n")])
+        r = self.start(root, "PX-I2", "--commit", "no")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.claim_refs(root).strip(), "")
+        self.assertIsNone(self.state(root, "work-claimed"))
+
+    def test_tc_d97_help_lists_the_command_and_its_options(self):
+        root = self.repo()
+        self.assertRegex(cli(root, "--help").stdout, r"\n\s+start-work\s+start an implement run")
+        helped = cli(root, "start-work", "--help").stdout
+        for word in ("--commit", "--restart", "ID"):
+            self.assertIn(word, helped)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
