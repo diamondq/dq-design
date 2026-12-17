@@ -281,6 +281,23 @@ def render(text, path, docs, back, def_re, item_head_re, defined=None, id_link_r
     return md.renderer.render(tokens, md.options, {})
 
 
+def prune_folder(folder, keep, copies_folder):
+    """OV-D52 (4): removes every file under `folder` that the run did not write, and the folders left empty. `keep` is the
+    paths the run wrote; everything under `copies_folder` was just brought up to date by `write_copies`. Returns the count."""
+    keep = {os.path.normcase(os.path.abspath(p)) for p in keep}
+    inside = os.path.normcase(os.path.abspath(copies_folder)) + os.sep
+    removed = 0
+    for dirpath, dirnames, filenames in os.walk(folder, topdown=False):
+        for name in filenames:
+            path = os.path.normcase(os.path.abspath(os.path.join(dirpath, name)))
+            if path not in keep and not path.startswith(inside):
+                os.remove(os.path.join(dirpath, name))
+                removed += 1
+        if os.path.abspath(dirpath) != os.path.abspath(folder) and not os.listdir(dirpath):
+            os.rmdir(dirpath)
+    return removed
+
+
 def stamp_base(docs, folder, def_re, item_head_re, id_link_re=None, change_id_re=None, foreign_re=None):
     """What every copy depends on besides its own source: this renderer (its code and markdown-it-py's version), the
     docs folder, where the copies live, and the id patterns."""

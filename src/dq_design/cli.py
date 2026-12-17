@@ -39,12 +39,14 @@ from .grammar import Grammar
 from .model import ready as ready_model
 from .model import show as show_model
 from .model.build import DEFERRED_PAGES, build
+from .output import copies
 from .output import html as html_out
 from .output import json as json_out
 from .output import markdown as md_out
 from .output import ready as ready_out
 
 DEFAULT = object()  # "the option was given without a path"
+SITE_INDEX = "index.html"  # OV-D52: the overview page of `build --site`; the deferred pages and the copies folder take its base
 
 # The README text of TC-D27. The same sentences are in examples/minimal and in readme-format.md (a test keeps them in step).
 README_INTRO = (
@@ -129,8 +131,8 @@ COMMANDS = {
 # TC-D59: top-level accepts shared options and all `ready` options, and omits `build`-only options.
 COMMAND_OPTIONS = {
     None: ("root", "config", "show-config", "stale-days"),
-    "build": ("root", "config", "name", "output", "markdown", "json", "strict", "verbose", "stale-days", "baseline", "target",
-              "claims"),
+    "build": ("root", "config", "name", "output", "site", "markdown", "json", "strict", "verbose", "stale-days", "baseline",
+              "target", "claims"),
     "check": ("root", "config", "name", "json", "strict", "stale-days", "baseline", "target", "claims"),
     "baseline": ("root", "config", "name", "stale-days", "baseline", "allow-new"),
     "skill": ("root", "config"),
@@ -746,6 +748,11 @@ def add_option(p, name, top, claims=True):
     elif name == "output":
         p.add_argument("-o", "--output", default=d(None), metavar="PATH",
                        help="the HTML page (default [output] html, target/design-overview.html)")
+    elif name == "site":  # OV-D52
+        p.add_argument("--site", metavar="DIR", default=d(None),
+                       help="write only the HTML pages, as one self-contained folder a static host serves (index.html, "
+                            "the deferred pages, the copies folder, .nojekyll); nothing outside DIR is written and "
+                            "any other file in DIR is removed")
     elif name == "markdown":
         p.add_argument("--markdown", nargs="?", const=DEFAULT, metavar="PATH", default=d(None),
                        help="deprecated, no longer needed: build always writes the Markdown (TC-D60); a PATH still "
@@ -1142,10 +1149,26 @@ def _run(args):
 
     writes = args.command == "build"  # `check` and `baseline update` leave the pages alone (TC-D2, TC-D60)
     output_path = getattr(args, "output", None)
+    given_output = output_path is not None
     if output_path is None:
         output_path = at(cfg.html)
     markdown_path = getattr(args, "markdown", None)
-    if writes:
+    site_dir = getattr(args, "site", None)
+    if site_dir:  # OV-D52: the pages of one folder, named from it and not from [output] html; nothing tracked is written
+        site_dir = os.path.abspath(site_dir)
+        if given_output:
+            print("error: --site names the pages itself; do not combine it with -o/--output", file=sys.stderr)
+            return 2
+        if markdown_path is not None:
+            print("error: --site writes no Markdown; do not combine it with --markdown", file=sys.stderr)
+            return 2
+        repo_abs = os.path.normcase(os.path.abspath(grammar.repo))
+        if os.path.normcase(site_dir) == repo_abs or repo_abs.startswith(os.path.normcase(site_dir) + os.sep):
+            print("error: --site would remove files of the repository; name a folder inside it or elsewhere",
+                  file=sys.stderr)
+            return 2
+        output_path = os.path.join(site_dir, SITE_INDEX)
+    if writes and not site_dir:
         if markdown_path is not None:  # TC-D60: --markdown is deprecated, build always writes the Markdown
             print("warning: --markdown is deprecated and no longer needed: build always writes the Markdown "
                   "(it will be removed in a later release)", file=sys.stderr)
@@ -1199,7 +1222,15 @@ def _run(args):
                     html_out.render_deferred(model, output_path, field, name, noun, grammar))
         with timing.span("html copies"):
             copied = html_out.write_copies(output_path, model["defined"], grammar, say=verbose)
-        if not verbose:
+        if site_dir:  # OV-D52 (1), (4)
+            put(os.path.join(site_dir, ".nojekyll"), "")
+            gone = copies.prune_folder(site_dir, set(said), html_out.copies_dir(output_path))
+            if gone and verbose:
+                print("removed %d other files from %s" % (gone, site_dir))
+        if site_dir and not verbose:
+            print("wrote %d files into %s (the HTML pages and .nojekyll); %d HTML copies written"
+                  % (len(said), site_dir, copied))
+        elif not verbose:
             print("wrote %d files (STATUS.md, the changes index, the HTML pages); %d HTML copies written"
                   % (len(said), copied))
     with timing.span("cross-file checks"):

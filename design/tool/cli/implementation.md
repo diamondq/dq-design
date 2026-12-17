@@ -1316,7 +1316,7 @@ Summary: TC-I80 Status: done Blocked By: Desc: `migrate tags --write` is run on 
 
 ### TC-I81 The init --ci github command
 
-Summary: TC-I81 Status: blocked Blocked By: OV-I42, TR-I12 Desc: `init --ci github [--public] [--force]` writes `.github/workflows/design-site.yml`, which checks and builds the site on every push and pull request, uploads it as an artifact, and with `--public` deploys it to GitHub Pages from the default branch.
+Summary: TC-I81 Status: blocked Blocked By: TR-I12 Desc: `init --ci github [--public] [--force]` writes `.github/workflows/design-site.yml`, which checks and builds the site on every push and pull request, uploads it as an artifact, and with `--public` deploys it to GitHub Pages from the default branch.
 
 - *Covers:* `TC-D92`
 - *Deliverables:*

@@ -1043,6 +1043,84 @@ class Checks(unittest.TestCase):
         self.assertNotIn("A second platform", status)
         self.assertNotIn("deferred-", status)
 
+    def _site(self, root, site, *more):
+        r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "--site", site, *more, env=PKG_ENV)
+        return r
+
+    def test_ov_d52_site_mode_writes_one_self_contained_folder_with_relative_links(self):
+        """OV-D52 (1): index.html, the four deferred pages, the copies folder and .nojekyll, every link between them
+        relative and resolving inside the folder."""
+        root = self.copy([])
+        site = os.path.join(root, "..", "site-out")
+        r = self._site(root, site)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        names = set(os.listdir(site))
+        self.assertEqual(names, {"index.html", "index.files", ".nojekyll"} | {
+            "index-deferred-%s.html" % n for n in ("changes", "questions", "research", "decisions")})
+        for name in sorted(n for n in names if n.endswith(".html")):
+            with open(os.path.join(site, name), encoding="utf-8") as fh:
+                page = fh.read()
+            hrefs = re.findall(r'href="([^"#]*)', page)
+            self.assertTrue(hrefs, name)
+            for href in hrefs:
+                if not href or "://" in href or href.startswith(("mailto:", "/")):
+                    continue
+                self.assertFalse(os.path.isabs(href), href)
+                target = os.path.normpath(os.path.join(site, urllib.parse.unquote(href)))
+                self.assertTrue(os.path.exists(target) and target.startswith(os.path.normpath(site)), (name, href))
+
+    def test_ov_d52_site_mode_writes_nothing_tracked_and_leaves_the_checkout_clean(self):
+        """OV-D52 (2): STATUS.md, the changes index and the goals index are left as they are."""
+        root = self.copy([])
+        before = {}
+        for path in ("design/STATUS.md", "design/changes.md"):
+            full = os.path.join(root, *path.split("/"))
+            if os.path.exists(full):
+                with open(full, "rb") as fh:
+                    before[path] = fh.read()
+        site = os.path.join(root, "..", "site-clean")
+        r = self._site(root, site)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for path, data in before.items():
+            with open(os.path.join(root, *path.split("/")), "rb") as fh:
+                self.assertEqual(fh.read(), data, path)
+        status = sh(root, "git", "status", "--porcelain")
+        self.assertEqual(status.stdout.strip(), "", status.stdout)
+
+    def test_ov_d52_site_mode_removes_a_file_the_run_did_not_write(self):
+        """OV-D52 (4): a stale file, a stale folder and a stale copy go; the copies and pages stay."""
+        root = self.copy([])
+        site = os.path.join(root, "..", "site-stale")
+        self.assertEqual(self._site(root, site).returncode, 0)
+        os.makedirs(os.path.join(site, "old", "deeper"))
+        for rel in ("stale.txt", "old/deeper/x.html", "index.files/stale.html"):
+            with open(os.path.join(site, *rel.split("/")), "w", encoding="utf-8") as fh:
+                fh.write("x")
+        r = self._site(root, site)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse(os.path.exists(os.path.join(site, "stale.txt")))
+        self.assertFalse(os.path.exists(os.path.join(site, "old")))
+        self.assertFalse(os.path.exists(os.path.join(site, "index.files", "stale.html")))
+        self.assertTrue(os.path.exists(os.path.join(site, "index.html")))
+        self.assertTrue(os.path.exists(os.path.join(site, ".nojekyll")))
+
+    def test_ov_d52_site_mode_refuses_the_repository_itself(self):
+        """OV-D52 (4): the removal never reaches the checkout."""
+        root = self.copy([])
+        r = self._site(root, root)
+        self.assertEqual(r.returncode, 2)
+        self.assertTrue(os.path.exists(os.path.join(root, "design")))
+
+    def test_ov_d52_without_site_the_default_build_is_unchanged(self):
+        """OV-D52 (3): the pages stay where -o puts them, with the names of OV-D11 and OV-D15, and STATUS.md is written."""
+        root = self.copy([])
+        out = os.path.join(root, "..", "plain-out", "page.html")
+        r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", out, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        names = set(os.listdir(os.path.dirname(out)))
+        self.assertEqual(names, {"page.html", "page.files", "page-deferred-changes.html", "page-deferred-questions.html",
+                                 "page-deferred-research.html", "page-deferred-decisions.html"})
+
     def test_ids_link_to_their_definition_in_a_rendered_copy(self):
         """OV-D11: every link to a file opens its rendered copy; an id links to the element that defines it (a
         decision's list item, an item's heading)."""

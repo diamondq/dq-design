@@ -677,7 +677,7 @@ Summary: OV-I41 Status: done Blocked By: Desc: The Questions group of the HTML, 
 
 ### OV-I42 Site mode: a self-contained folder of the pages
 
-Summary: OV-I42 Status: todo Blocked By: Desc: `build --site <dir>` writes `index.html`, the four deferred pages, the folder of HTML copies and `.nojekyll` into one folder with relative links, writes nothing outside it, and removes what the run did not write.
+Summary: OV-I42 Status: done Blocked By: Desc: `build --site <dir>` writes `index.html`, the four deferred pages, the folder of HTML copies and `.nojekyll` into one folder with relative links, writes nothing outside it, and removes what the run did not write.
 
 - *Covers:* `OV-D52`
 - *Deliverables:*
@@ -691,10 +691,11 @@ Summary: OV-I42 Status: todo Blocked By: Desc: `build --site <dir>` writes `inde
   - a file in `out` that the run did not write is removed
   - without `--site` the output is byte for byte what it was, and unit tests pass
 - *Implementation Item Dependencies:* none
+- *Evidence:* `src/dq_design/cli.py` (`--site`, `SITE_INDEX`; the pages are written under `<dir>/index.html` and the Markdown is not written), `src/dq_design/output/copies.py` (`prune_folder`); `html.py` needed no change, since its page names and copies folder already come from the output path; `tests/test_checks.py` (`test_ov_d52_*`) passes
 
 ### OV-I43 Site mode: plain-text project links and the shallow-clone refusal
 
-Summary: OV-I43 Status: blocked Blocked By: OV-I42 Desc: In site mode a cited id of another project is plain text, and `build --site` stops on a shallow clone while the git columns are on.
+Summary: OV-I43 Status: todo Blocked By: Desc: In site mode a cited id of another project is plain text, and `build --site` stops on a shallow clone while the git columns are on.
 
 - *Covers:* `OV-D53`, `OV-D54`
 - *Deliverables:*
