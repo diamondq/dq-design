@@ -1395,6 +1395,21 @@ Summary: TC-I85 Status: done Blocked By: Desc: Both implement guides tell the pa
 - *Implementation Item Dependencies:* none
 - *Evidence:* `src/dq_design/skill/implement.md` (step 3 gives every item to a subagent; "A change stays in the parent"; "Status lines") and `src/dq_design/skill/implement-worktrees.md` (step 3, the shared "A change stays in the parent", its own "Status lines" with `to a child`), `docs/conventions.md` and its reference copy, `CHANGELOG.md`, `design/token-baseline.json` (`measure --compare`: `skill --implement` 8939 to 9788, `--worktrees` 14336 to 15278, `conventions.md` 78340 to 78517; the guides grew by the new rules); `tests/test_checks.py` (`test_tc_d95_implement_guides_hand_every_item_over_and_print_status_lines`; `test_tc_d36_skill_implement_serves_the_workflow` updated).
 
+### TC-I86 This repository publishes its own design site
+
+Summary: TC-I86 Status: blocked Blocked By: TC-I81 Desc: `init --ci github` is run on this repository and its `.github/workflows/design-site.yml` is committed, so the design site of dq-design is built on every push and pull request.
+
+- *Covers:* `TC-D92`
+- *Deliverables:*
+  - Code: `.github/workflows/design-site.yml`, written by `init --ci github` from the source tree with `--public`, since this repository is public, so the workflow also deploys the site to GitHub Pages from the default branch
+  - Unit tests: none: the generator is tested by `TC-I81`
+  - Manual: none
+  - Docs: none: `TC-I82` writes the one `CHANGELOG.md` entry of `P-C88`
+- *Done when:*
+  - the file is generated, not hand-written, holds the Pages deployment job, and `check` prints no `workflow-pin-old` notice for it
+  - `build --strict` passes
+- *Implementation Item Dependencies:* `TC-I81`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1490,7 +1505,7 @@ Summary: TC-I85 Status: done Blocked By: Desc: Both implement guides tell the pa
 | `TC-D89` | `TC-I78`, `TC-I80` | `tc_d89_*` |
 | `TC-D90` | `TC-I79` | `tc_d90_*` |
 | `TC-D91` | `MI-I21`, `MI-I22`, `TC-I80` | `tc_d91_*` |
-| `TC-D92` | `TC-I81`, `TC-I82` | `tc_d92_*` |
+| `TC-D92` | `TC-I81`, `TC-I82`, `TC-I86` | `tc_d92_*` |
 | `TC-D93` | `TC-I83` | `tc_d93_*` |
 | `TC-D94` | `TC-I84` | `tc_d94_*` |
 | `TC-D95` | `TC-I85`, `OV-I44` | `tc_d95_*` |
