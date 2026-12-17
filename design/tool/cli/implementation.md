@@ -1333,7 +1333,7 @@ Summary: TC-I81 Status: done Blocked By: Desc: `init --ci github [--public] [--f
 
 ### TC-I82 Describe CI publishing and release it
 
-Summary: TC-I82 Status: todo Blocked By: Desc: A manual page gives the recipe for GitHub, GitLab Pages, Azure DevOps and Jenkins, the skill guide and `--help` name the new command and flag, and `CHANGELOG.md` has the one entry of `P-C88`.
+Summary: TC-I82 Status: done Blocked By: Desc: A manual page gives the recipe for GitHub, GitLab Pages, Azure DevOps and Jenkins, the skill guide and `--help` name the new command and flag, and `CHANGELOG.md` has the one entry of `P-C88`.
 
 - *Covers:* `TC-D92`
 - *Deliverables:*
@@ -1345,6 +1345,7 @@ Summary: TC-I82 Status: todo Blocked By: Desc: A manual page gives the recipe fo
   - the page, the guide and `--help` agree with the commands as built
   - `CHANGELOG.md` has the entry, and `build --strict` and the tests pass
 - *Implementation Item Dependencies:* `OV-I43`, `CX-I26`, `TC-I81`
+- *Evidence:* `docs/ci-publishing.md` (the covers comment, the site mode, `init --ci github`, `workflow-pin-old`, GitLab Pages, Azure DevOps, Jenkins), `src/dq_design/skill/guide.md` (one bullet naming `build --site`, `init --ci github` and the page), `CHANGELOG.md` (the `P-C88` entry), `design/token-baseline.json` (`skill` 9673 to 10041 bytes, +368, measured with `measure --compare`); `tests/test_checks.py` (`CiWorkflowTests`, `test_tc_d92_the_manual_page_exists_and_is_covered`, `test_tc_d92_the_guide_and_help_name_the_site_flag_and_the_ci_command`) passes
 
 ### TC-I83 The AI Guidance line skips an item held by someone else
 

@@ -11289,6 +11289,27 @@ class CiWorkflowTests(unittest.TestCase):
             self.assertEqual(r.returncode, 1)
             self.assertIn("needs --ci", r.stderr)
 
+    def test_tc_d92_the_manual_page_exists_and_is_covered(self):
+        root = os.path.dirname(HERE)
+        with open(os.path.join(root, "docs", "ci-publishing.md"), encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertTrue(text.startswith("<!-- covers: "))
+        for word in ("GitLab Pages", "Azure DevOps", "Jenkins", "public", "build --site", "init --ci github",
+                     "workflow-pin-old"):
+            self.assertIn(word, text)
+        r = cli(root, "check", "--root", root)
+        self.assertNotIn("ci-publishing", r.stdout + r.stderr)
+
+    def test_tc_d92_the_guide_and_help_name_the_site_flag_and_the_ci_command(self):
+        root = os.path.dirname(HERE)
+        guide = cli(root, "skill").stdout
+        for word in ("build --site", "init --ci github", "ci-publishing.md"):
+            self.assertIn(word, guide)
+        self.assertIn("--site", cli(root, "build", "--help").stdout)
+        helped = cli(root, "init", "--help").stdout
+        for word in ("--ci", "--public", "--force"):
+            self.assertIn(word, helped)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

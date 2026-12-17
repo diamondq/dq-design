@@ -13,6 +13,17 @@ covers what that release holds.
 
 ## Unreleased
 
+- **CI publishing** (`P-C88`, `TC-D92`, `OV-D52`, `CX-D32`, `TC-I82`). `build --site <dir>` writes the HTML pages as one
+  self-contained folder (`index.html`, the deferred pages, the copies folder, `.nojekyll`) with relative links, writes
+  nothing tracked, removes any other file in the folder, shows an id of another project as plain text, and refuses a
+  shallow clone while the age and heat columns are on. `init --ci github [--public] [--force]` writes
+  `.github/workflows/design-site.yml` (check, build the site, upload; with `--public` a Pages deployment from the default
+  branch), pinned to the tag of the running tool, and refuses an untagged tool and an existing file without `--force`.
+  `check` prints the notice kind `workflow-pin-old` for a generated workflow whose pin is older than the installed tool;
+  it is a notice, not a finding, so no finding kind or subject changed and no baseline changes. A new manual page,
+  `docs/ci-publishing.md`, gives the steps for GitLab Pages, Azure DevOps and Jenkins. The guide grows by one line
+  (`design/token-baseline.json`).
+
 - **The size check is manual** (`P-C95`, `TC-D86`, `TC-I75`). `baseline update` no longer refuses a size above
   `design/token-baseline.json`: it writes the new sizes and prints each growth as a `warning:` line on stderr, and
   `--allow-new` does nothing for the sizes (it still applies to the findings baseline). The finding-style message

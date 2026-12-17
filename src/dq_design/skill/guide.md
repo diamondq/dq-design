@@ -58,6 +58,7 @@ Run this from the repository root (it must be clean). It regenerates the overvie
 ```text
 dq-design build --strict
 ```
+- To publish the overview from CI: `dq-design build --site <dir>` writes the HTML as one folder a static host serves (it writes nothing else), and `dq-design init --ci github [--public] [--force]` writes the GitHub workflow that checks, builds and uploads it (`--public` also deploys to Pages). The manual page `ci-publishing.md` has GitLab, Azure DevOps and Jenkins.
 - Never pass `--allow-new` to `baseline update`: the baseline only shrinks. Fix new findings instead of baselining them.
 - When `build --strict` finishes with no new findings, its last line starts with `Next:` and says what comes next in the whole repository (implement an implementation item, or what the user must settle, answer or close). What you do with it depends on what the user asked:
   - **Implement a change or a goal:** run `dq-design skill --implement` and follow it.
