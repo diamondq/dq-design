@@ -218,6 +218,7 @@ def build(grammar, git_age=True):
             counts[s["prefix"]] = zero()
     seen_design, seen_impl = {}, {}
     waiting, files, deferred, blocked_tags = {}, {}, {}, {}
+    malformed = []  # the lines that break the grammar of an item, for the checks (CX-D30)
     blocked = []
     # Items live in design.md and in the subsystem's other files (process.md, wasm.md, ...), so read
     # every markdown file once and attribute each item by its prefix. implementation.md holds only
@@ -230,7 +231,7 @@ def build(grammar, git_age=True):
             classify_items(path, counts, seen_design, waiting, files,
                            history="/%s/" % grammar.cfg.history_dir in "/" + r,
                            grammar=grammar, tags=tags, warn=warn, deferred=deferred,
-                           blocked_tags=blocked_tags)
+                           blocked_tags=blocked_tags, malformed=malformed)
     for layer in layers:
         for s in layer["subsystems"]:
             folder = os.path.join(grammar.repo, s["folder"])
@@ -335,6 +336,7 @@ def build(grammar, git_age=True):
         "tags": tags,
         "impl_status": impl_status,
         "problems": problems,
+        "malformed": malformed,
         "changes": changes,
         "change_files": change_files_list,
         "goals": goals,

@@ -409,7 +409,7 @@ Summary: CX-I24 Status: done Blocked By: Desc: The approval guard no longer read
 
 ### CX-I25 Report a tag or a line that breaks the grammar
 
-Summary: CX-I25 Status: todo Blocked By: Desc: `tag-malformed` and `item-line-malformed` report an item whose tag breaks the grammar and a bullet that looks like an item and is not read as one, the research file checks read the `findings` clause, and a malformed line keeps its id known.
+Summary: CX-I25 Status: done Blocked By: Desc: `tag-malformed` and `item-line-malformed` report an item whose tag breaks the grammar and a bullet that looks like an item and is not read as one, the research file checks read the `findings` clause, and a malformed line keeps its id known.
 
 - *Covers:* `CX-D30`
 - *Deliverables:*
@@ -425,6 +425,14 @@ Summary: CX-I25 Status: todo Blocked By: Desc: `tag-malformed` and `item-line-ma
   - both kinds are in the configuration (`CX-D1`), are never guard kinds and can be put in `design-baseline.txt` and removed with `baseline update`
   - this repository checks clean, `ConfigTests` still checks its non-default fixture clean, and unit tests pass
 - *Implementation Item Dependencies:* `MI-I22`
+- *Evidence:* `src/dq_design/checks/cross.py` (the two kinds are reported from `model["malformed"]`; the `findings` path
+  checks skip a topic whose tag was not read), `src/dq_design/model/docs.py` (`classify_items` collects the malformed
+  lines and registers their ids, `CANONICAL_ID_RE`), `src/dq_design/model/build.py` (`malformed`),
+  `src/dq_design/config.py` (`OTHER_KINDS`), `src/dq_design/tag_grammar.py` (the shape reasons name `MI-D36`);
+  `tests/test_checks.py` (`CASES` `tag-malformed#...` and `item-line-malformed#...`, `QUIET`, `CxD30Tests`:
+  `test_cx_d30_*`) passes, and `build --strict` is clean on this repository. `settled-no-settler` and
+  `settled-wrong-kind` are kept as a defence that the grammar makes unreachable; `test_cx_d30_settled_no_settler_and_settled_wrong_kind_still_read_by`
+  runs them on a model whose tags are changed by hand.
 
 ### CX-I26 Note a generated workflow whose pin is old
 

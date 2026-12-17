@@ -289,6 +289,35 @@ CASES = {
     "cites-closed": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(dropped)*"), (DES, BOTH, "The service stops cleanly, see PX-Q2.")],
     "reading-list-unsupported": [(IMPL, "## Seams", READING_LIST)],
     "depends-on-items-renamed": [(IMPL, "- *Implementation Item Dependencies:* `PX-I1`", "- *Depends on items:* `PX-I1`")],
+    # CX-D30 (1): one case per fault of the tag (the probe of P-C86).
+    "tag-malformed": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(open)*")],
+    "tag-malformed#word of another kind": [(DES, "**PX-R1** *(done;", "**PX-R1** *(settled;")],
+    "tag-malformed#detail on a bare word": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(todo asap)*")],
+    "tag-malformed#glued word": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(todo-ish)*")],
+    "tag-malformed#missing clause": [(DES, "**PX-Q1** *(done; by PX-D2)*", "**PX-Q1** *(done)*")],
+    "tag-malformed#superseded no id": [D3_SUPERSEDED, (DES, "*(superseded; by PX-D1)*", "*(superseded)*")],
+    "tag-malformed#clause on the wrong word": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; by PX-D1)*")],
+    "tag-malformed#decision clause on a question": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(todo; settles PX-Q1)*")],
+    "tag-malformed#clause twice": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; see PX-D1; see PX-D2)*")],
+    "tag-malformed#id of the wrong kind": [D3_SUPERSEDED, (DES, "*(superseded; by PX-D1)*", "*(superseded; by PX-Q2)*")],
+    "tag-malformed#question for a decision": [(DES, "(done; by PX-D2)", "(done; by PX-D2, PX-Q2)")],
+    "tag-malformed#bad date": [(DES, "**PX-D1** *(approved)*", "**PX-D1** *(approved; revised 2026-13-45)*")],
+    "tag-malformed#range of numbers": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; settles P-C1 questions 1 to 3)*")],
+    "tag-malformed#date after approved": [(DES, "**PX-D1** *(approved)*", "**PX-D1** *(approved 2026-12-01)*")],
+    "tag-malformed#done research no path": [(DES, "*(done; findings research/PX-R1-ports.md)*", "*(done)*")],
+    "tag-malformed#old spelling settled by": [(DES, "(done; by PX-D2)", "(settled by PX-D2)")],
+    "tag-malformed#old spelling deferred until": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(deferred until PX-Q1)*")],
+    "tag-malformed#old clause until": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(deferred; until PX-Q1)*")],
+    "tag-malformed#second tag": [(DES, "**PX-Q2** *(todo)* Which", "**PX-Q2** *(todo)* *(dropped)* Which")],
+    "tag-malformed#second tag in parentheses": [(DES, "**PX-Q2** *(todo)* Which", "**PX-Q2** *(todo)* (dropped) Which")],
+    # CX-D30 (2): a bullet that looks like an item and is not read as one.
+    "item-line-malformed": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2**")],
+    "item-line-malformed#lower case": [(DES, "**PX-Q2** *(todo)*", "**px-q2** *(todo)*")],
+    "item-line-malformed#not bold": [(DES, "- **PX-Q2** *(todo)*", "- PX-Q2 *(todo)*")],
+    "item-line-malformed#star bullet": [(DES, "- **PX-Q2** *(todo)*", "* **PX-Q2** *(todo)*")],
+    "item-line-malformed#colon": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2:** *(todo)*")],
+    "item-line-malformed#two spaces": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2**  *(todo)*")],
+    "item-line-malformed#no text": [(DES, "*(todo)* Which port does it use?", "*(todo)*")],
     "settled-superseded": [D3_SUPERSEDED, (DES, "(done; by PX-D2)", "(done; by PX-D3)")],
     "settled-unapproved": [(DES, "(done; by PX-D2)", "(done; by PX-D3)")],
     "open-proposed-stale": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(todo; proposed by PX-D2)*")],
@@ -462,6 +491,12 @@ QUIET = {
     "a change imported from a tracker names it in Source": [
         ("design/changes/2026/jira/P-C4-quiet-mode.md", None,
          FIXTURE[C3].replace("P-C3", "P-C4").replace("- *Created:*", "- *Source:* jira:APP-1\n- *Created:*"))],
+    # CX-D30 (1), (6): a parenthesis later in the text is no second tag, and what the text says is not checked.
+    "a parenthesis later in the text is no second tag": [
+        (DES, "Which port does it use?", "Which port (the default) does it use? *(open)* is only text here.")],
+    "a bullet that cites an id in code or text is no item line": [
+        (DES, "- **PX-Q2** *(todo)* Which port does it use?\n",
+         "- **PX-Q2** *(todo)* Which port does it use?\n- `PX-D1` is cited here, and so is PX-D2.\n- See PX-Q1 for more.\n")],
     # Research files: only a done topic names one.
     "a research topic that is not done has no findings file": [
         (DES, "Port survey, asked for by P-C1.\n", "Port survey, asked for by P-C1.\n- **PX-R2** *(deferred)* Load survey.\n")],
@@ -486,7 +521,6 @@ QUIET = {
 # Mistakes that are "problems" of build_overview.py itself (not impl_checks kinds): a fragment of the message.
 PROBLEMS = {
     "is defined twice": [(DES, "- **PX-Q2** *(todo)*", "- **PX-D1** *(approved)* again\n- **PX-Q2** *(todo)*")],
-    "is not read as an item": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2**")],  # MI-D36: reported by CX-I25 as item-line-malformed
     "which does not exist": [(DES, "(done; by PX-D2)", "(done; by PX-D404)")],
     "says it settles PX-Q2": [(DES, "**PX-D1** *(approved)*", "**PX-D1** *(approved; settles PX-Q2)*")],
     "P-C1 is defined twice": [("design/changes/2025/P-C1-quiet-mode.md", None,
@@ -497,7 +531,8 @@ PROBLEMS = {
 # Kinds impl_checks.py can report that no case above breaks the fixture for. Keep this short: a new check brings a case.
 UNTESTED = {
     # The grammar of MI-D38 (1) takes only decision and research ids after `done; by` and requires the clause, so a tag
-    # that would trigger these two is `tag-malformed` and not read; CX-I25 reports it and decides what stays of them.
+    # that would trigger these two is `tag-malformed` (CX-D30 (4)) and not read; they keep their names as a defence, and
+    # `CxD30Tests` runs them on a model whose tags are changed by hand.
     "settled-wrong-kind", "settled-no-settler",
 }
 
@@ -4911,7 +4946,8 @@ class TagReadingTests(unittest.TestCase):
         m = self.model([(DES, "**PX-Q2** *(todo)*", "**PX-Q2** (todo)")])
         self.assertNotIn("PX-Q2", m["tags"])
         self.assertIn("PX-Q2", m["seen"])  # the id stays known, so a text that cites it is not dangling (CX-D30 (3))
-        self.assertTrue(any("PX-Q2" in p and "is not read as an item" in p for p in m["problems"]), m["problems"])
+        self.assertEqual([(x["ident"], x["rule"]) for x in m["malformed"]], [("PX-Q2", "item-line-malformed")])
+        self.assertEqual(m["problems"], [])  # the finding kinds of CX-D30 report it, not a model warning
         self.assertEqual(m["root"]["q_todo"], 0)
 
     def test_mi_d36_mi_d37_the_new_words_are_read_with_their_clauses(self):
@@ -4986,12 +5022,13 @@ class TagReadingTests(unittest.TestCase):
     def test_mi_d36_to_mi_d39_each_old_spelling_is_not_read_and_the_new_spelling_is_named(self):
         from dq_design.model.build import build
         m = build(Grammar(config.default_config(), self.old_tree()), git_age=False)
-        for ident, fragment in (("PX-Q1", "settled by"), ("PX-Q2", "not read as an item"), ("PX-Q3", "folded into"),
+        reasons = {x["ident"]: " ".join(x["reasons"]) for x in m["malformed"]}
+        for ident, fragment in (("PX-Q1", "settled by"), ("PX-Q2", "exactly one space"), ("PX-Q3", "folded into"),
                                 ("PX-Q4", "open proposed by"), ("PX-R1", "done: <path>"), ("PX-D2", "extends"),
                                 ("PX-D4", "superseded by")):
             self.assertNotIn(ident, m["tags"])
             self.assertIn(ident, m["seen"])  # the id stays known (CX-D30 (3))
-            self.assertTrue(any(ident in p and fragment in p for p in m["problems"]), (ident, m["problems"]))
+            self.assertIn(fragment, reasons[ident], (ident, reasons))
 
     def test_tc_d91_there_is_no_legacy_mode_left_in_the_grammar_module(self):
         from dq_design import tag_grammar
@@ -5015,6 +5052,157 @@ class TagReadingTests(unittest.TestCase):
         self.assertIn("== PX-Q1 (question, done; by PX-D2);", r.stdout)
         self.assertIn("== PX-D4 (decision, superseded; by PX-D1);", r.stdout)
         self.assertIn("== PX-D2 (decision, approved; modifies PX-D1, PX-D3; settles P-C1);", r.stdout)
+
+
+class CxD30Tests(unittest.TestCase):
+    """CX-I25: `tag-malformed` and `item-line-malformed`, the id of a malformed line, and the research file checks
+    reading `findings` (CX-D30). One case per fault of the probe of P-C86 is in CASES (`tag-malformed#...`)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-cxd30-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def case(self, edits):
+        type(self).n += 1
+        root = os.path.join(self.tmp, "case%d" % self.n, "repo")
+        shutil.copytree(os.path.join(self.tmp, "base"), os.path.dirname(root))
+        apply(root, edits)
+        return root
+
+    def model(self, edits=()):
+        from dq_design.model.build import build
+        return build(Grammar(config.default_config(), self.case(edits)), git_age=False)
+
+    def test_cx_d30_every_case_of_the_probe_reports_its_kind_and_only_it(self):
+        keys = [k for k in CASES if k.split("#")[0] in ("tag-malformed", "item-line-malformed")]
+        self.assertGreaterEqual(len(keys), 25)
+        for key in keys:
+            with self.subTest(case=key):
+                rc, kinds, messages, problems, err = run(self.case(CASES[key]))
+                own = [m for m in messages if m.split(":", 1)[0] == key.split("#")[0]]
+                self.assertEqual(len(own), 1, messages)
+                self.assertEqual(problems, [], "a malformed line is a finding, not a model warning")
+
+    def test_cx_d30_the_message_names_the_rule_the_line_and_the_fix(self):
+        rc, kinds, messages, problems, err = run(self.case(CASES["tag-malformed#old spelling deferred until"]))
+        msg = [m for m in messages if m.startswith("tag-malformed")][0]
+        self.assertIn("PX-Q2", msg)
+        self.assertIn("design/platform/example/design.md:", msg)  # the line
+        self.assertIn("MI-D37", msg)  # the rule
+        self.assertIn("blocked; by", msg)  # the fix
+        self.assertIn("deferred until PX-Q1", msg)  # the line as written
+        rc, kinds, messages, problems, err = run(self.case(CASES["tag-malformed#old clause until"]))
+        self.assertTrue(any("blocked; by" in m for m in messages if m.startswith("tag-malformed")), messages)
+        rc, kinds, messages, problems, err = run(self.case(CASES["tag-malformed#second tag"]))
+        self.assertTrue(any("second tag" in m for m in messages if m.startswith("tag-malformed")), messages)
+        rc, kinds, messages, problems, err = run(self.case(CASES["item-line-malformed#colon"]))
+        msg = [m for m in messages if m.startswith("item-line-malformed")][0]
+        self.assertIn("MI-D36", msg)
+        self.assertIn("no colon", msg)
+
+    def test_cx_d30_a_malformed_tag_keeps_its_id_and_is_not_counted(self):
+        m = self.model(CASES["tag-malformed"])
+        self.assertIn("PX-Q2", m["seen"])
+        self.assertNotIn("PX-Q2", m["tags"])
+        self.assertEqual(m["root"]["q_todo"], 0)
+        self.assertEqual([(x["ident"], x["rule"]) for x in m["malformed"]], [("PX-Q2", "tag-malformed")])
+        # a text that cites the id is not dangling
+        rc, kinds, messages, problems, err = run(self.case(CASES["tag-malformed"] + [(DES, "Port survey,", "Port survey (see PX-Q2),")]))
+        self.assertNotIn("dangling-ref", kinds)
+
+    def test_cx_d30_a_line_with_only_its_case_or_bolding_changed_keeps_its_id(self):
+        for key in ("item-line-malformed", "item-line-malformed#lower case", "item-line-malformed#not bold",
+                    "item-line-malformed#star bullet", "item-line-malformed#colon", "item-line-malformed#two spaces",
+                    "item-line-malformed#no text"):
+            with self.subTest(case=key):
+                m = self.model(CASES[key])
+                self.assertIn("PX-Q2", m["seen"])
+                self.assertNotIn("PX-Q2", m["tags"])
+                self.assertEqual([x["rule"] for x in m["malformed"]], ["item-line-malformed"])
+
+    def test_cx_d30_no_id_is_registered_when_none_can_be_read(self):
+        m = self.model([(DES, "**PX-Q2** *(todo)*", "**PX-Q02** *(todo)*")])
+        self.assertNotIn("PX-Q02", m["seen"])
+        self.assertNotIn("PX-Q2", m["seen"])
+        self.assertEqual([(x["ident"], x["rule"]) for x in m["malformed"]], [("PX-Q02", "item-line-malformed")])
+        m = self.model([(DES, "**PX-Q2** *(todo)*", "px-q02: *(todo)*")])
+        self.assertNotIn("PX-Q02", m["seen"])
+        self.assertEqual([x["rule"] for x in m["malformed"]], ["item-line-malformed"])
+
+    def test_cx_d30_a_bullet_of_an_unknown_prefix_or_outside_a_design_file_is_no_item_line(self):
+        m = self.model([(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(todo)* Which port does it use?\n- zz-q9 *(todo)* Another one?\n- ZZ-D1: x")])
+        self.assertEqual(m["malformed"], [])
+        m = self.model([("design/platform/example/process.md", None, "# Process\n\n- px-q9 *(todo)* Notes.\n* PX-D9: notes.\n")])
+        self.assertEqual(m["malformed"], [])
+        self.assertNotIn("PX-Q9", m["seen"])
+        m = self.model([("design/platform/example/process.md", None, "# Process\n\n- **PX-Q9** (todo) Notes.\n")])
+        self.assertEqual([(x["ident"], x["rule"]) for x in m["malformed"]], [("PX-Q9", "item-line-malformed")])
+        self.assertIn("PX-Q9", m["seen"])
+
+    def test_cx_d30_a_line_under_history_is_not_reported(self):
+        m = self.model([("design/history/old.md", None, "# Old\n\n- **PX-Q9** (todo) Notes.\n- px-q8 *(todo)* More.\n")])
+        self.assertEqual(m["malformed"], [])
+
+    def test_cx_d30_a_done_research_topic_with_no_findings_is_tag_malformed_and_the_file_checks_read_findings(self):
+        rc, kinds, messages, problems, err = run(self.case(CASES["tag-malformed#done research no path"]))
+        self.assertIn("tag-malformed", kinds)
+        self.assertNotIn("research-file-missing", kinds)  # the tag is not read, so no path is looked for
+        rc, kinds, messages, problems, err = run(self.case(CASES["research-file-missing"]))
+        self.assertIn("research-file-missing", kinds)
+        self.assertNotIn("tag-malformed", kinds)
+        rc, kinds, messages, problems, err = run(self.case(CASES["research-file-name"]))
+        self.assertIn("research-file-name", kinds)
+        m = self.model()
+        self.assertEqual(m["tags"]["PX-R1"]["findings"], "research/PX-R1-ports.md")
+
+    def test_cx_d30_a_question_done_with_no_by_is_tag_malformed(self):
+        rc, kinds, messages, problems, err = run(self.case(CASES["tag-malformed#missing clause"]))
+        self.assertIn("tag-malformed", kinds)
+        self.assertNotIn("settled-no-settler", kinds)
+
+    def test_cx_d30_the_two_kinds_are_configured_and_are_never_guard_kinds(self):
+        from dq_design.checks.approval import is_ephemeral
+        for kind in ("tag-malformed", "item-line-malformed"):
+            self.assertIn(kind, config.OTHER_KINDS)
+            self.assertIn(kind, config.ALL_KINDS)
+            self.assertFalse(is_ephemeral(kind, "PX-Q2 (x.md:1) message"))
+
+    def test_cx_d30_both_kinds_can_be_baselined_and_the_baseline_shrinks_when_they_are_fixed(self):
+        root = self.case(CASES["tag-malformed"] + [(DES, "**PX-R1** *(done;", "**PX-R1** (done;")])
+        rc, kinds, messages, problems, err = run(root)
+        self.assertEqual({"tag-malformed", "item-line-malformed"} <= set(kinds), True, messages)
+        self.assertEqual(run(root, "--strict")[0], 1)
+        self.assertEqual(run(root, "--update-baseline", "--allow-new")[0], 0)
+        path = os.path.join(root, "design", "design-baseline.txt")
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertRegex(text, r"(?m)^tag-malformed .*\bPX-Q2\b")
+        self.assertRegex(text, r"(?m)^item-line-malformed .*\bPX-R1\b")
+        rc, kinds, messages, problems, err = run(root, "--markdown", "--strict")  # the pages first: the counts changed
+        self.assertEqual(rc, 0, messages)
+        apply(root, [(DES, "**PX-Q2** *(open)*", "**PX-Q2** *(todo)*"), (DES, "**PX-R1** (done;", "**PX-R1** *(done;")])
+        self.assertEqual(run(root, "--update-baseline")[0], 0)  # no --allow-new: the baseline only shrinks
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertNotIn("malformed", text)
+
+    def test_cx_d30_settled_no_settler_and_settled_wrong_kind_still_read_by(self):
+        from dq_design.checks import cross
+        from dq_design.model.build import build
+        g = Grammar(config.default_config(), self.case(()))
+        m = build(g, git_age=False)
+        self.assertEqual([k for k, _ in cross.run(m, g) if k.startswith("settled")], [])
+        m["tags"]["PX-Q1"]["by"] = []
+        self.assertEqual([k for k, _ in cross.run(m, g) if k.startswith("settled")], ["settled-no-settler"])
+        m["tags"]["PX-Q1"]["by"] = ["PX-Q2"]
+        self.assertEqual([k for k, _ in cross.run(m, g) if k.startswith("settled")], ["settled-wrong-kind"])
 
 
 class BlockedTagTests(unittest.TestCase):
@@ -5083,7 +5271,8 @@ class BlockedTagTests(unittest.TestCase):
             (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(blocked by PX-I2)*")]))
         for ident in ("PX-D3", "PX-Q2"):
             self.assertNotIn(ident, m["tags"])
-            self.assertTrue(any(ident in p and "blocked; by" in p for p in m["problems"]), m["problems"])
+            self.assertTrue(any(x["ident"] == ident and x["rule"] == "tag-malformed" and "blocked; by" in " ".join(x["reasons"])
+                                for x in m["malformed"]), m["malformed"])  # reported by `tag-malformed` (CX-D30)
 
     def test_mi_d35_mi_d38_the_word_needs_its_clause_and_no_other_word_takes_it(self):
         m = self.model(self.case([
@@ -5091,7 +5280,7 @@ class BlockedTagTests(unittest.TestCase):
             (DES, "**PX-D2** *(approved)*", "**PX-D2** *(approved; by PX-I2)*")]))
         for ident in ("PX-D3", "PX-D2"):
             self.assertNotIn(ident, m["tags"])
-            self.assertTrue(any(ident in p and "not read as an item" in p for p in m["problems"]), m["problems"])
+            self.assertTrue(any(x["ident"] == ident and x["rule"] == "tag-malformed" for x in m["malformed"]), m["malformed"])
 
     def test_mi_d35_a_blocked_item_is_not_offered_as_a_decision_to_approve_a_question_to_answer_or_a_change_to_pick(self):
         root = self.case()

@@ -568,6 +568,16 @@ def run(model, grammar, config_path=None):
         for n in im["old_depends"]:  # the field was renamed (CX-D27, MI-D32); the tool never edits the file itself
             adv("depends-on-items-renamed", "%s:%d uses the field `Depends on items`, which was renamed `Implementation Item "
                 "Dependencies` and is no longer read: the AI should rename the field" % (subs[p]["impl"], n))
+    # ------------------------------------------------- lines that break the grammar of an item (CX-D30 (1), (2))
+    for mal in model.get("malformed", []):
+        shown = mal["line"] if len(mal["line"]) <= 80 else mal["line"][:77] + "..."
+        if mal["rule"] == "tag-malformed":
+            adv("tag-malformed", "%s (%s) has a tag that breaks the grammar, so the item is not counted: %s. The line: `%s`"
+                % (mal["ident"], mal["where"], "; ".join(mal["reasons"]), shown))
+        else:
+            adv("item-line-malformed", "%s (%s) looks like an item and is not read as one: %s. The line: `%s`"
+                % (mal["ident"], mal["where"], "; ".join(mal["reasons"]), shown))
+
     for q, t in tags.items():
         if t["word"] != "done" or grammar.mq not in q:  # a question `done` (MI-D37 (3)); a research topic has `findings`
             continue
@@ -637,9 +647,7 @@ def run(model, grammar, config_path=None):
         if t["word"] != "done" or grammar.mq in ident:  # a question `done` has `by`, not `findings`
             continue
         named = t["findings"]
-        if not named:
-            adv("research-file-missing", "%s (%s) is done but names no findings file; write its tag "
-                "'*(done; findings research/%s-<slug>.md)*' and put the findings there" % (ident, t["where"], ident))
+        if not named:  # the grammar requires `findings` after `done`: a line without it is `tag-malformed` (CX-D30 (4))
             continue
         folder = os.path.dirname(os.path.join(repo, t["where"].rsplit(":", 1)[0]))
         path = os.path.join(folder, named)

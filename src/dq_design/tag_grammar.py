@@ -151,18 +151,18 @@ def _shape_reasons(line):
     """Why a line that tries to be an item is not one: the shape of MI-D36 (1)."""
     reasons = []
     if not re.match(r"^[ ]*-[ ]", line):
-        reasons.append("the line must start with a dash and one space (`- **XX-Dn** *(tag)* text`)")
+        reasons.append("the line must start with a dash and one space (`- **XX-Dn** *(tag)* text`, MI-D36 (1))")
     body = re.sub(r"^[ ]*[-*+][ ]+", "", line)
     if not re.match(r"^\*\*[A-Z]{2,3}-[DQR][1-9]\d*\*\*", body):
-        reasons.append("the id must be in bold and in capitals, with no colon and no leading zero (`**XX-Dn**`)")
+        reasons.append("the id must be in bold and in capitals, with no colon and no leading zero (`**XX-Dn**`, MI-D36 (1))")
     after = re.sub(r"^(?:\*\*|__)?[A-Za-z]{2,3}-[DdQqRr]\d+(?:\*\*|__)?:?", "", body)
     if not re.match(r"^[ ]\*\(", after):
         reasons.append("the id must be followed by exactly one space and then the tag in italics inside parentheses "
-                       "(`*(status)*`)")
+                       "(`*(status)*`, MI-D36 (1))")
     elif re.match(r"^[ ]\*\([^)]*\)\*\s*$", after):
-        reasons.append("the line has no text after the tag")
+        reasons.append("the line has no text after the tag (MI-D36 (1))")
     elif not re.match(r"^[ ]\*\([^)]*\)\*[ ]\S", after):
-        reasons.append("the tag must be followed by exactly one space and a text that is not empty")
+        reasons.append("the tag must be followed by exactly one space and a text that is not empty (MI-D36 (1))")
     return reasons or ["the line does not have the shape `- **XX-Dn** *(status)* text` (MI-D36 (1))"]
 
 

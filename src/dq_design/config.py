@@ -169,6 +169,7 @@ OTHER_KINDS = [
     "dangling-ref", "cites-superseded", "cites-closed", "reading-list-unsupported", "depends-on-items-renamed",
     "modifies-mismatch", "builds-on-unknown", "builds-on-retired", "depends-wrong-kind",
     "settled-superseded", "settled-unapproved", "settled-wrong-kind", "settled-no-settler", "open-proposed-stale",
+    "tag-malformed", "item-line-malformed",  # CX-D30
     "done-open-question", "layer-direction", "local-config-tracked", "notify-url-committed", "project-id-misplaced",
 ]
 ALL_KINDS = sorted(set(OTHER_KINDS).union(*CHECK_GROUPS.values()))

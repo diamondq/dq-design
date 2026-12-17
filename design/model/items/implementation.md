@@ -382,10 +382,6 @@ Summary: MI-I21 Status: done Blocked By: Desc: The model reads the first line an
   `tests/test_checks.py` (`TagReadingTests`: `test_mi_d36_*` to `test_mi_d40_*` and `test_tc_d91_*`; the fixtures and
   the cases of the checks are in the new spelling, and `approved <date>` stays in the fixture because the guard tests of
   `CX-I24` start from an earlier release's tag) passes, and `build --strict` is clean on this repository.
-- *Known gaps:* the checks that need a tag the grammar now rejects (`settled-wrong-kind`, `settled-no-settler`, and the
-  `research-file-missing` case of a `done` topic with no path) are unreachable until `CX-I25` reports `tag-malformed`
-  and decides what stays of them; a `done` research topic with no `findings`, or a line out of shape, is a model warning
-  until then. [tracked: CX-I25]
 - *Implementation Item Dependencies:* `MC-I7`, `MI-I20`
 
 ### MI-I22 Stop reading the old spellings

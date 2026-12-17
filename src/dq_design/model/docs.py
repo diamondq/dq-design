@@ -28,6 +28,8 @@ EDGE_RE = re.compile(r'^\s*(\w+)\s+(-\.\s+"([^"]*)"\s+\.->|-\.->|<-->)\s+(\w+)\s
 
 # A nested list item, which ends the text of the bullet above it (OV-D17).
 LIST_ITEM_RE = re.compile(r"([-*+]|\d+[.)])\s")
+# CX-D30 (3): the id of a line that looks like an item, once its case is fixed; with a leading zero no id can be read.
+CANONICAL_ID_RE = re.compile(r"^([A-Z]{2,3})-[DQR][1-9]\d*$")
 # OV-D17: a sentence ends at . ? or ! (with any closing marks after it) followed by a space and a word that starts with
 # a capital, a backtick, a digit, * ( [ or a quote, or by the end of the text; never inside a code span, nor after one
 # of these abbreviations. With no end within FIRST_SENTENCE_MAX characters, the text is cut at a space, with an ellipsis.
@@ -143,23 +145,51 @@ def _clause_ids(grammar, detail):
     return list(OrderedDict.fromkeys(grammar.decision_id_re.findall(detail)))
 
 
-def classify_items(path, counts, seen, waiting, files, history, grammar, tags, warn, deferred=None, blocked_tags=None):
+def classify_items(path, counts, seen, waiting, files, history, grammar, tags, warn, deferred=None, blocked_tags=None,
+                   malformed=None):
     """Counts the items (decisions, questions, research) of one markdown file. `waiting[prefix]` collects
     {ident, path, line, field, text} of every item that waits on a person: an open question, a proposed
     decision, an undone research topic; `deferred[prefix]` the same, with `refs` (what reopens it), of every deferred
     one; `blocked_tags[prefix]` the same, with `blockers` (what it waits on, MI-D35), of every blocked one;
     `files[prefix]` the files that hold a subsystem's items.
     A file under history/ is a preserved, superseded document: its ids are registered, so that live
-    text can still cite them, but it is not counted and its items need no tag."""
+    text can still cite them, but it is not counted and its items need no tag.
+    `malformed` collects {rule, ident, where, reasons, line} of every line that breaks the grammar (CX-D30): the checks
+    report them as `tag-malformed` and `item-line-malformed`. A bullet that only looks like an item (lower case, not
+    bold, a `*` bullet, a colon) is looked for in a design file only, and only with a prefix of the README."""
     lines = read_text_lines(path)
+    is_design = os.path.basename(path) == grammar.cfg.design_file
     for lineno, line in enumerate(lines, 1):
         m = grammar.item_re.match(line)
-        if not m:
-            continue
-        prefix, kind, num, rest = m.group(1), m.group(2), m.group(3), m.group(4)
-        ident = "%s-%s%s" % (prefix, kind, num)
-        if ident in seen:
-            warn("%s is defined twice (%s and %s)" % (ident, seen[ident], grammar.rel(path)))
+        read = None
+        if m:
+            prefix, kind, num = m.group(1), m.group(2), m.group(3)
+            ident = "%s-%s%s" % (prefix, kind, num)
+            if ident in seen:
+                warn("%s is defined twice (%s and %s)" % (ident, seen[ident], grammar.rel(path)))
+                continue
+            if num.startswith("0"):  # no id can be read (MI-D36 (1)): reported, nothing registered
+                if malformed is not None and not history and prefix in counts:
+                    read = read_tag_line(line)
+                    malformed.append({"rule": "item-line-malformed", "ident": ident, "line": line.strip(),
+                                      "where": "%s:%d" % (grammar.rel(path), lineno),
+                                      "reasons": read.reasons if read else
+                                      ["the id has a leading zero (`**XX-Dn**`, no zero before the number)"]})
+                continue
+        else:
+            if not is_design or malformed is None or history or line.lstrip()[:1] not in ("-", "*", "+"):
+                continue
+            read = read_tag_line(line)
+            if not isinstance(read, tag_grammar.Malformed) or read.rule != "item-line-malformed" \
+                    or read.id.split("-")[0] not in counts:
+                continue
+            ident, prefix = read.id, read.id.split("-")[0]
+            # CX-D30 (3): the id is registered only when it can be read with its case or bolding changed.
+            if CANONICAL_ID_RE.match(ident) and ident not in seen:
+                seen[ident] = grammar.rel(path)
+                files.setdefault(prefix, set()).add(grammar.rel(path))
+            malformed.append({"rule": read.rule, "ident": ident, "where": "%s:%d" % (grammar.rel(path), lineno),
+                              "reasons": read.reasons, "line": line.strip()})
             continue
         seen[ident] = grammar.rel(path)
         if history:
@@ -171,10 +201,14 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
             continue
         read = read_tag_line(line)
         if not isinstance(read, tag_grammar.ItemTag):
-            # MI-D36: a line that breaks the grammar is not counted; its id stays registered (CX-D30 (3)). The
-            # finding kinds that report it are CX-I25's; until then the model warns, as it did for a missing tag.
-            why = "; ".join(read.reasons) if read else "the line does not have the shape of an item (MI-D36)"
-            warn("%s (%s:%d) is not read as an item: %s" % (ident, grammar.rel(path), lineno, why))
+            # MI-D36: a line that breaks the grammar is not counted; its id stays registered (CX-D30 (3)). The checks
+            # report it (`tag-malformed`, `item-line-malformed`, CX-D30 (1) and (2)).
+            if malformed is not None:
+                rule = read.rule if read else "item-line-malformed"
+                reasons = read.reasons if read else ["the line does not have the shape `- **XX-Dn** *(status)* text` "
+                                                     "(MI-D36 (1)); check the indent and the spaces"]
+                malformed.append({"rule": rule, "ident": ident, "where": "%s:%d" % (grammar.rel(path), lineno),
+                                  "reasons": reasons, "line": line.strip()})
             continue
         word = read.status if read.status in grammar.tags_map[kind] else None  # one of the words of this kind (TC-D81)
         if word is None:
