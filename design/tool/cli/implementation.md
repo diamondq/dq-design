@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress
+*Status:* done
 
 ## Seams
 
@@ -1477,7 +1477,7 @@ Summary: TC-I90 Status: done Blocked By: Desc: `start-work` prints the subagent 
 
 ### TC-I91 The implement guides use start-work and end-work
 
-Summary: TC-I91 Status: todo Blocked By: Desc: Both implement guides drop "Claiming what you work on" and "Recording what you work on" and say to run `start-work`, do what it prints and repeat, then `end-work`, and `CHANGELOG.md` has the entry of `P-C96`.
+Summary: TC-I91 Status: done Blocked By: Desc: Both implement guides drop "Claiming what you work on" and "Recording what you work on" and say to run `start-work`, do what it prints and repeat, then `end-work`, and `CHANGELOG.md` has the entry of `P-C96`.
 
 - *Covers:* `TC-D97`
 - *Deliverables:*
@@ -1488,6 +1488,7 @@ Summary: TC-I91 Status: todo Blocked By: Desc: Both implement guides drop "Claim
 - *Done when:*
   - both guides carry the same rules, and `CHANGELOG.md` has the entry, and `build --strict` and the tests pass
 - *Implementation Item Dependencies:* `TC-I88`, `TC-I89`, `TC-I90`
+- *Evidence:* `src/dq_design/skill/implement.md` (new "The run: start-work, do what it prints, repeat"; "Claiming what you work on", "Recording what you work on" and "What to tell the subagent" removed; the commit question, "Status lines" with the progress prefix, the gap and observation rules, "A change stays in the parent" kept), `src/dq_design/skill/implement-worktrees.md` (the same run section as shared text; "What to tell the child" removed; merge steps kept, one child at a time through `start-work`), `src/dq_design/skill/worktrees-git.md`, `src/dq_design/cli.py` (module docstring names `start-work` and `end-work`), `docs/conventions.md` and `src/dq_design/skill/references/conventions.md` (one sentence on the cycle), `CHANGELOG.md` (the entry of `P-C96`), `design/token-baseline.json` (`measure --compare`: `skill --implement` 9788 to 10079 bytes, `skill --implement --worktrees` 15278 to 15173); `tests/test_checks.py` (`SkillTests`, `test_tc_d97_both_guides_*`, `test_tc_d97_the_guides_*`; `test_tc_d36_*`, `test_tc_d39_*`, `test_tc_d51_*`, `test_tc_d66_*`, `test_tc_d67_*`, `test_tc_d68_*`, `test_tc_d69_*`, `test_tc_d84_*` and `test_tc_d94_*` updated for the removed text).
 
 ## Coverage
 

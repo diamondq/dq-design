@@ -6229,8 +6229,8 @@ class SkillTests(unittest.TestCase):
         self.assertNotIn("## Effective project settings", run("--implement", "--no-config"))
         flat = " ".join(text.split())
         for rule in (title, "before any code", "Ask the user once whether to commit after each item",
-                     "propose one commit message at the end", "ready --ai --target <id>", "Give it to a subagent",
-                     "never to commit or stage", "build --strict", "not a full code review",
+                     "propose one commit message at the end", "ready --ai --target <id>", "Give the task to a subagent",
+                     "build --strict", "not a full code review",
                      "If a commit fails", "only when you have no subagents",
                      "changes behaviour, an interface or a file format", "`Blocked By`",
                      "give it to a new subagent", "is part of the item", "returns the observation",
@@ -6277,8 +6277,7 @@ class SkillTests(unittest.TestCase):
         self.assertEqual(plain.returncode, 0, plain.stderr)
         for worktrees, text in ((False, plain.stdout), (True, self._worktree_run(False))):
             flat = " ".join(text.split())
-            for phrase in ("record no change and to return each observation instead", "any observations",
-                           "stops the run at once for the rest, as for a gap", "Only the user decides on a change",
+            for phrase in ("stops the run at once for the rest, as for a gap", "Only the user decides on a change",
                            "one line saying what was seen, where and during which item"):
                 self.assertIn(phrase, flat, (worktrees, phrase))
             for old in ("has recorded 3 changes", "is recorded as an `open` change", "any changes it recorded",
@@ -6313,6 +6312,48 @@ class SkillTests(unittest.TestCase):
         text = plain.stdout
         rule = text[text.index("## A change stays in the parent"):text.index("## Status lines")]
         self.assertIn(rule, self._worktree_run(False))
+
+    def test_tc_d97_both_guides_run_start_work_and_end_work_and_drop_the_hand_written_sections(self):
+        plain = self._skill_in(False, "--implement", "--root", self.ROOT)
+        self.assertEqual(plain.returncode, 0, plain.stderr)
+        run_heading = "## The run: start-work, do what it prints, repeat"
+        for worktrees, text in ((False, plain.stdout), (True, self._worktree_run(False))):
+            flat = " ".join(text.split())
+            for phrase in (run_heading, "`dq-design start-work <target id>`", "run `dq-design start-work` with no id",
+                           "run `dq-design end-work`", "`dq-design end-work --abort`", "`--restart`",
+                           "Only you** run `start-work` and `end-work`", "`dq-design state` and `dq-design notify` stay",
+                           "`dq-design claim <id>` and `dq-design release <id>` stay as the lower-level commands"):
+                self.assertIn(phrase, flat, (worktrees, phrase))
+            for gone in ("## Claiming what you work on", "## Recording what you work on", "## What to tell the subagent",
+                         "## What to tell the child", "Recording what you work on", "What to tell the"):
+                self.assertNotIn(gone, flat, (worktrees, gone))
+        # The run section is the same text in both guides.
+        text = plain.stdout
+        run = text[text.index(run_heading):text.index("## Reaching the user")]
+        self.assertIn(run, self._worktree_run(False))
+
+    def test_tc_d97_the_guides_say_the_tool_prints_the_status_lines_with_the_progress_prefix(self):
+        plain = self._skill_in(False, "--implement", "--root", self.ROOT)
+        self.assertEqual(plain.returncode, 0, plain.stderr)
+        for worktrees, text, who in ((False, plain.stdout, "a subagent"), (True, self._worktree_run(False), "a child")):
+            flat = " ".join(text.split())
+            self.assertIn("`start-work` prints each line; you print none of them yourself", flat, worktrees)
+            self.assertIn("`<change id> stands at <n> of <m> items done. Handing off <item id> to %s: <summary>`" % who,
+                          flat, worktrees)
+            self.assertIn("with `m` the items the change spawned and `n` those that are `done`, counted per change, "
+                          "also inside a goal", flat, worktrees)
+            self.assertIn("Give the task to %s" % who, flat, worktrees)
+            self.assertIn("`dq-design end-work`", flat, worktrees)
+
+    def test_tc_d97_the_guides_name_claim_and_release_only_when_claims_are_on(self):
+        from dq_design import skill
+        cfg_off = config.load_text(self.OFF_CLAIMS, "t")
+        for worktrees in (False, True):
+            text = skill.render_implement(cfg_off, worktrees=worktrees)
+            self.assertNotIn("claim", text.lower(), worktrees)
+            self.assertIn("`start-work`", text)
+
+    OFF_CLAIMS = "schema = 1\n[claims]\nenabled = false\n"
 
     def test_tc_d39_skill_implement_worktrees_serves_the_variant(self):
         for orca in (False, True):
@@ -6372,7 +6413,9 @@ class SkillTests(unittest.TestCase):
     def test_tc_d51_a_child_sets_up_its_worktree_first(self):
         for orca in (False, True):
             flat = " ".join(self._worktree_run(orca).split())
-            self.assertIn("to run `dq-design worktree-setup --child` in that worktree before anything else", flat, orca)
+            # The child's task is printed by `start-work` (TC-D97 (3)); its text is tested there.
+            self.assertIn("exactly as printed", flat, orca)
+            self.assertNotIn("What to tell the child", flat, orca)
 
     def test_tc_d58_worktree_run_suppresses_end_of_turn_hooks(self):
         non_orca = " ".join(self._worktree_run(False).split())
@@ -6439,7 +6482,7 @@ class SkillTests(unittest.TestCase):
     def test_tc_d44_each_child_commits_and_the_parent_merges(self):
         for orca in (False, True):
             flat = " ".join(self._worktree_run(orca).split())
-            for rule in ("commit the finished item on its own branch", "commit the settled design now",
+            for rule in ("commit the settled design now",
                          "git merge <branch>", "the children's commits, your merges and the commit messages"):
                 self.assertIn(rule, flat)
 
@@ -9222,10 +9265,7 @@ class StateCommandTests(unittest.TestCase):
                      ("ready", "--scope", "sub", "--json")):
             r = self.ready(*argv, session="rd-sid")
             self.assertEqual(r.returncode, 0, (argv, r.stderr))
-        text = " ".join(self.implement().split())
-        self.assertIn("to every `dq-design state` and `dq-design ready` call", text)
-        oc = " ".join(self.implement(session=None, OPENCODE="1", OPENCODE_SESSION_ID="O").split())
-        self.assertIn("to every `dq-design state` and `dq-design ready` call, and to add `--parent-session", oc)
+        # The `--scope` sentence is in the task `start-work` prints (TC-D97 (3)), not in the guide.
         # A subagent is a caller with a scope layer, or with more layers than the session's own.
         docs = os.path.join(self.root, "design")
         env = {"CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": "sub-sid"}
@@ -9334,55 +9374,47 @@ class StateCommandTests(unittest.TestCase):
 
     def test_tc_d67_implement_guide_runs_the_suite_once_per_item(self):
         plain = " ".join(self.implement().split())
-        for phrase in ("full test suite once, at the end of its work", "the command it ran and the outcome",
-                       "Do not rerun the test suite", "only when its report names no test result"):
+        # What the subagent is told (the suite once, the command and the outcome) is the task `start-work` prints.
+        for phrase in ("Do not rerun the test suite", "only when its report names no test result"):
             self.assertIn(phrase, plain)
         self.assertNotIn("Do not rerun the test suite", " ".join(self.implement("--worktrees").split()))
 
     def test_tc_d68_implement_guides_record_what_the_ai_works_on(self):
+        # TC-D97 (8): `start-work` sets the keys and prints the subagent's `implementing` sentences, so the guides carry
+        # neither "Recording what you work on" nor the sentences (the task text is tested with `start-work`).
         no_state = "Tell it to set no `implementing` key itself"
         ag = {"ANTIGRAVITY_AGENT": "1", "ANTIGRAVITY_CONVERSATION_ID": "A"}
         for extra in ((), ("--worktrees",)):
             plain = " ".join(self.implement(*extra).split())
-            for phrase in ("## Recording what you work on", "`dq-design state implementing-goal <id>`",
-                           "`dq-design state implementing-change <id>`", "`dq-design state implementing <id>`",
-                           "`dq-design state <key> --delete`", "stop and report it"):
-                self.assertIn(phrase, plain, extra)
+            self.assertNotIn("## Recording what you work on", plain, extra)
+            self.assertNotIn("`dq-design state implementing-goal <id>`", plain, extra)
+            self.assertIn("sets the `implementing` keys", plain, extra)
         worktrees = " ".join(self.implement("--worktrees").split())
-        self.assertIn("each child sets and deletes its own `implementing`", worktrees)
-        self.assertIn("`dq-design state implementing <item id>` before it starts the item", worktrees)
-        self.assertNotIn(no_state, worktrees)
-        claude = " ".join(self.implement().split())
-        oc = " ".join(self.implement(session=None, OPENCODE="1", OPENCODE_SESSION_ID="O").split())
-        self.assertIn(no_state, claude)
-        self.assertIn(no_state, oc)
-        for name, text in {"antigravity": self.implement(session=None, **ag),
+        self.assertIn("tells each child to set and delete its own `implementing`", worktrees)
+        for name, text in {"claude": self.implement(), "antigravity": self.implement(session=None, **ag),
+                           "opencode": self.implement(session=None, OPENCODE="1", OPENCODE_SESSION_ID="O"),
                            "unknown": self.implement(session=None, AI_AGENT="other"),
                            "none": self.implement(session=None)}.items():
             self.assertNotIn(no_state, text, name)
             self.assertNotIn("{{", text, name)
-        self.assertNotIn("{{", claude + oc + worktrees)
+        self.assertNotIn("{{", worktrees)
 
-    def test_tc_d66_implement_guide_names_the_subagent_instruction_for_the_calling_agent_only(self):
-        scope = "tell it to add `--scope <name>`"
+    def test_tc_d66_implement_guide_leaves_the_subagent_instruction_to_the_printed_task(self):
+        # TC-D97 (8): the `--scope` sentence moved from the guides into the task `start-work` prints (tested there, for
+        # each agent), so no guide names it any more, whatever the calling agent.
         ag = {"ANTIGRAVITY_AGENT": "1", "ANTIGRAVITY_CONVERSATION_ID": "A"}
         for extra in ((), ("--worktrees",)):
-            claude = " ".join(self.implement(*extra).split())
-            self.assertIn(scope, claude)
-            self.assertIn("its gets still see yours", claude)
-            self.assertNotIn("--parent-session", claude)
-            oc = " ".join(self.implement(*extra, session=None, OPENCODE="1", OPENCODE_SESSION_ID="O").split())
-            self.assertIn(scope, oc)
-            self.assertIn("`--parent-session <your OPENCODE_SESSION_ID>`", oc)
-            others = {"antigravity": self.implement(*extra, session=None, **ag),
-                      "unknown": self.implement(*extra, session=None, AI_AGENT="other"),
-                      "none": self.implement(*extra, session=None)}
-            for name, text in others.items():
+            texts = {"claude": self.implement(*extra),
+                     "opencode": self.implement(*extra, session=None, OPENCODE="1", OPENCODE_SESSION_ID="O"),
+                     "antigravity": self.implement(*extra, session=None, **ag),
+                     "unknown": self.implement(*extra, session=None, AI_AGENT="other"),
+                     "none": self.implement(*extra, session=None)}
+            for name, text in texts.items():
                 self.assertNotIn("--scope", text, name)
                 self.assertNotIn("--parent-session", text, name)
-            self.assertNotIn("DQ_DESIGN_SCOPE", claude + oc + "".join(others.values()))
-            self.assertEqual(len(others["unknown"]), len(others["none"]))
-            self.assertLess(len(others["none"]), len(claude))
+                self.assertNotIn("DQ_DESIGN_SCOPE", text, name)
+            self.assertEqual(len(texts["unknown"]), len(texts["none"]))
+            self.assertEqual(len(texts["claude"]), len(texts["none"]))
 
 
 class MeasureTests(unittest.TestCase):
@@ -10997,19 +11029,13 @@ class ClaimReadTests(ClaimFixture):
         trees = skill.render_implement(cfg_on, worktrees=True)
         for raw in (plain, trees):
             text = " ".join(raw.split())
-            self.assertIn("## Claiming what you work on", text)
+            # TC-D97 (8): `start-work` claims and releases; the guides keep the two commands as lower-level ones.
+            self.assertNotIn("## Claiming what you work on", text)
             self.assertIn("`dq-design claim <id>`", text)
             self.assertIn("`dq-design release <id>`", text)
-            self.assertIn("change, research topic or implementation item", text)
-            self.assertIn("a change before it is accepted, an item before it is marked `in progress`", text)
-            self.assertIn("take the next ready id", text)
-            self.assertLess(text.index("## Claiming what you work on"), text.index("## Reaching the user"))
-            self.assertLess(text.index("## Claiming what you work on"), text.index("1. Settle the design before any code"))
-        self.assertIn("You claim for a subagent", " ".join(plain.split()))
-        self.assertIn("once the item, research topic or change is marked `done`", " ".join(plain.split()))
+            self.assertIn("`start-work` claims what it starts", text)
+            self.assertIn("a refused claim (exit 1) means someone else holds the id", text)
         flat = " ".join(trees.split())
-        self.assertIn("You, the parent, claim for each child's id before you hand it out", flat)
-        self.assertIn("once you have merged that child's branch", flat)
         self.assertIn("claims and releases its own", flat)
         self.assertIn("dq-design claim <id>", skill.render_guide(cfg_on))
         # Switched off: no mention anywhere (a render of each text, with the settings of the project).

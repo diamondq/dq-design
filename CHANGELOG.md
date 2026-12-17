@@ -13,6 +13,21 @@ covers what that release holds.
 
 ## Unreleased
 
+- **start-work and end-work run the implement cycle** (`P-C96`, `TC-D97`, `TC-I88`, `TC-I89`, `TC-I90`, `TC-I91`).
+  `dq-design start-work <id>` records the run in `dq-design state` (the target, the answer about committing, the git
+  `HEAD` and `git status`), starts a goal, change, implementation item or research topic, claims what it starts, and
+  prints a status line and one next action: what waits on the user, the question about committing, or the subagent
+  task, built by the tool. With no id it continues the run: it checks that the returned item is `done`, that `build
+  --strict` passes and, when the user chose to commit, that nothing beyond the starting `git status` is uncommitted,
+  releases the item and prints the next one; a failed check exits non-zero. The hand-off line carries the progress
+  prefix `<change id> stands at <n> of <m> items done.`. `dq-design end-work [--abort]` refuses while items remain,
+  deletes the state keys, releases any claim still held, lists the commits and the changes recorded during the run and
+  sends the finish notification; `--commit yes|no` and `--restart` are options of `start-work`. `skill --implement` and
+  `skill --implement --worktrees` change: "Claiming what you work on", "Recording what you work on" and the hand-written
+  "What to tell the subagent" and "What to tell the child" are gone, and the steps are "run `start-work`, do what it
+  prints, repeat", then `end-work`; `claim`, `release`, `state` and `notify` stay as the lower-level commands. The
+  guides change (`design/token-baseline.json`). No finding kind or subject changed.
+
 - **The workflow can install the checkout** (`P-C97`, `TC-D96`, `TC-I87`). `init --ci github --from-source` writes the
   workflow with `pip install .` as the install step and no pin, so the run tests the tool of the commit it checks out;
   everything else in the file is as without it, with or without `--public`. It is for the `dq-design` repository itself:

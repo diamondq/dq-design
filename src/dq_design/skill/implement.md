@@ -4,18 +4,30 @@ Follow this when the user asks you to implement a change (such as `P-C28`) or a 
 goal is the **target**. You, the session the user talks to, are the **parent**. Read the guide (`dq-design skill`)
 first: its rules on approval, design gaps and item status apply here too.
 
+## The run: start-work, do what it prints, repeat
+
+`dq-design start-work` and `dq-design end-work` run the cycle, so you record nothing by hand.
+
+- **Start:** `dq-design start-work <target id>`. It records the run (the target, the answer about committing, and the git
+  `HEAD` and `git status` at the start), starts what the target is, sets the `implementing` keys the session shows, and
+  prints a status line and then one next action: what waits on the user, the question about committing, or the task for
+  the next item.
+- **Repeat:** do what it prints, then run `dq-design start-work` with no id. It continues the run: it checks that the
+  item that just returned is `done`, that `dq-design build --strict` passes and, when the user chose to commit, that
+  nothing beyond the starting `git status` is uncommitted, and then prints the next line. A check that fails prints why
+  and exits non-zero: stop, deal with it (a gap or an observation goes to the user, an unclean tree is committed), and run
+  it again.
+- **End:** when it says nothing is left, run `dq-design end-work`. It deletes what the run recorded and prints the
+  commits and the changes recorded during the run, and sends the finish notification. `dq-design end-work --abort` does
+  the same for a run that stops early.
+- **A run already recorded** in this session makes `start-work <id>` refuse and name it: `--restart` or `end-work --abort`
+  clears it.
+- **Only you** run `start-work` and `end-work`, never a subagent.
 {{if.claims}}
-## Claiming what you work on
-
-Two sessions, on one machine or on two, can take the same id. Claim each id before any work on it starts, and give it
-back when it is done.
-
-- **Claim first.** Run `dq-design claim <id>` for the change, research topic or implementation item you are starting on:
-  a change before it is accepted, an item before it is marked `in progress`. You claim for a subagent, which claims and
-  releases nothing itself.
-- **A claim that is refused** (exit 1) means someone else holds the id. Leave it, take the next ready id with
-  `dq-design ready --next --ai`, and tell the user when nothing else is ready.
-- **Release when done:** `dq-design release <id>` once the item, research topic or change is marked `done`.
+- **Claims.** `start-work` claims what it starts and `start-work` (no id) releases the item that returned, when claims are
+  on. `dq-design claim <id>` and `dq-design release <id>` stay as the lower-level commands, and a refused claim (exit 1)
+  means someone else holds the id.
+- **The lower-level commands** `dq-design state` and `dq-design notify` stay too, for what the run does not cover.
 
 ## Reaching the user
 
@@ -28,22 +40,11 @@ The user may be away during the run.
 - **With no hook,** before you ask, start `dq-design notify "<summary>" --id <id> --delay 60 --key <key>` in the
   background, where `<key>` is one word such as the target id. As soon as the user answers, run
   `dq-design notify --cancel <key>` in the same project root. A permission prompt cannot be covered this way.
-- **When the run finishes or stops,** for example because a commit failed, send
-  `dq-design notify "<summary>" --id <id>` at once, with hooks or without.
+- **When the run finishes or stops,** for example because a commit failed, send `dq-design notify "<summary>" --id <id>`
+  at once, with hooks or without. `end-work` sends the notification of a run that finishes, so this is for a run that
+  stops.
 - {{text.notify-failure}}
 - Only the parent notifies. A subagent sends nothing: it returns its question to you, and you ask the user.
-
-## Recording what you work on
-
-Record what you are working on with `dq-design state`, so the session shows it. If a `state` call fails, stop and report
-it.
-
-- **A goal:** `dq-design state implementing-goal <id>` as soon as you start working on it.
-- **A change:** `dq-design state implementing-change <id>` as soon as you start working on it, after the goal call when
-  the change is part of a goal. Each later change of a goal replaces the earlier value.
-- **Each implementation item:** `dq-design state implementing <id>` before you start its work. The value moves on to the
-  next item. A standalone item with no change or goal needs only this call.
-- **At the very end of the run,** delete each key you set: `dq-design state <key> --delete`.
 
 ## 1. Settle the design before any code
 
@@ -52,28 +53,31 @@ A goal or an item may also wait on questions and proposed decisions outside thos
 and record any implementation items still missing.
 
 `dq-design ready --ai --target <id>` shows what the target needs and what is waiting on the user. Write no code until
-nothing there waits on the user.
+nothing there waits on the user. `start-work` prints what waits on the user before anything else.
 
 ## 2. Ask once about committing
 
-Ask the user once whether to commit after each item. Say that the answer covers the whole run and the commit messages,
-which you write without asking again. If the user's prompt explicitly says to commit, that is a yes: do not ask.
+`start-work` prints this as the next action when nothing else waits on the user. Ask the user once whether to commit
+after each item. Say that the answer covers the whole run and the commit messages, which you write without asking again.
+If the user's prompt explicitly says to commit, that is a yes: do not ask. Give the
+answer with `dq-design start-work --commit yes` or `dq-design start-work --commit no` (a first call may carry it:
+`dq-design start-work <target id> --commit yes`).
 
-- **Yes:** commit the settled design now, before the first item.
+- **Yes:** commit the settled design now, before the first item (`start-work` lists what changed since the start).
 - **No:** carry on, stage each finished item, and propose one commit message at the end.
 
-Note what `git status` shows now, so that only the run's own changes are committed or staged.
+`start-work` recorded what `git status` showed at the start, so that only the run's own changes are committed or staged.
 
 ## 3. Implement, one item at a time
 
-Repeat until `dq-design ready --next --ai --target <id>` shows nothing left to implement, or the user must act:
+Repeat until `dq-design start-work` says nothing is left, or the user must act:
 
-1. **Take the next item** from that command, and record it (see "Recording what you work on").
-2. **Give it to a subagent**, every item, however many remain (see "What to tell the subagent"), after printing
-   `Handing off <item id> to a subagent: <summary>` (see "Status lines"). Wait for it to return.
-3. **Check:** run `dq-design build --strict` yourself and look over the changed files. This is not a full code review.
-   Do not rerun the test suite: trust the result the subagent reported. Run the suite yourself only when its report
-   names no test result.
+1. **Run `dq-design start-work`.** It prints the hand-off line (see "Status lines") and the task for the subagent.
+2. **Give the task to a subagent**, every item, however many remain, exactly as printed: it starts without this
+   conversation, and the tool builds the task so that it says what the subagent must do. Wait for it to return.
+3. **Check:** look over the changed files. This is not a full code review. `start-work` runs `dq-design build --strict`
+   for you. Do not rerun the test suite: trust the result the subagent reported. Run the suite yourself only when its
+   report names no test result.
 4. **Commit** the item, or stage it if the user said not to commit. If a commit fails, for example because the user is
    not there to give a signing passphrase, stop the run and leave the work staged.
 
@@ -87,31 +91,14 @@ may too), so a change with no items is done entirely by you.
 
 ## Status lines
 
-Print each as plain text, apart from `dq-design state`. The `<summary>` is the `Desc:` text of the `Summary:` line of
-the change or item, and its title when it has none.
+`start-work` prints each line; you print none of them yourself. The `<summary>` is the `Desc:` text of the `Summary:`
+line of the change or item, and its title when it has none.
 
 - Starting a change: `Implementing <change id>: <summary>`.
 - Starting a goal, first: `Implementing goal <goal id>: <summary>`, then the change line as each of its changes starts.
-- Each hand-off: `Handing off <item id> to a subagent: <summary>`.
-
-## What to tell the subagent
-
-The subagent starts without this conversation, so its task has to say:
-
-- the item id and the target id;
-- to read `dq-design skill` first and nothing else from the guide (never `skill --implement`, which is for the parent
-  alone), then implement the item with its code, tests, docs and status updates;
-- to run the project's full test suite once, at the end of its work, and `dq-design build --strict` before returning;
-{{if.claims}}
-- to claim and release nothing: you claimed the item before handing it over;
-- **never to commit or stage**;
-- the rules under "A gap in the design" and "Part of the item, or not", including to record no change and to return
-  each observation instead;
-- to return what it did, the test result (the command it ran and the outcome), any pending ids, and any observations,
-  each with a one-line reason it is not part of the item.
-
-{{text.subagent-no-state}}
-{{text.subagent-state}}
+- Each hand-off: `<change id> stands at <n> of <m> items done. Handing off <item id> to a subagent: <summary>`, with `m`
+  the items the change spawned and `n` those that are `done`, counted per change, also inside a goal. A change that
+  spawned no items has no prefix.
 
 ## A gap in the design
 
@@ -125,7 +112,8 @@ an open question (when it cannot), puts its id in the item's `Blocked By`, marks
 the pending ids.
 
 The parent then stops too and puts them to the user: the unfinished work is still in the tree and would get mixed into
-the next commit. Once they are answered, record the answers, unblock the item and give it to a new subagent to resume.
+the next commit. Once they are answered, record the answers, unblock the item and give it to a new subagent to resume
+(`dq-design start-work` prints its task again).
 
 ## Part of the item, or not
 
@@ -156,6 +144,5 @@ A subagent may do a research topic that the target needs. The parent then stops 
 - A change whose `Spawned:` work is all finished is marked `done`, with an `Outcome:`. Run `dq-design build --strict`,
   and commit or stage it like an item.
 - Only the user marks a goal `done`: ask.
-- List the commits and their messages, or propose the one commit message if the user said not to commit.
-- List the changes the user had recorded during the run.
-- Send the notification, as "Reaching the user" says.
+- Run `dq-design end-work`. It lists the commits since the start and the changes recorded during the run, and sends the
+  notification. List them for the user, or propose the one commit message if the user said not to commit.

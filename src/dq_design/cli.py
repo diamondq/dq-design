@@ -13,7 +13,8 @@
 # limitations under the License.
 """Build an overview page of the design: layers, subsystems and how far each has got.
 
-Command-line entry point for dq-design (build, check, baseline update, init, skill, ready, worktree-setup, notify, state, claim, release, start-work).
+Command-line entry point for dq-design (build, check, baseline update, init, skill, ready, worktree-setup, notify, state, claim, release, start-work,
+end-work).
 """
 import argparse
 import collections
