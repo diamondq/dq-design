@@ -1344,6 +1344,23 @@ Summary: TC-I82 Status: blocked Blocked By: OV-I43, CX-I26, TC-I81 Desc: A manua
   - `CHANGELOG.md` has the entry, and `build --strict` and the tests pass
 - *Implementation Item Dependencies:* `OV-I43`, `CX-I26`, `TC-I81`
 
+### TC-I83 The AI Guidance line skips an item held by someone else
+
+Summary: TC-I83 Status: todo Blocked By: Desc: `ready --ai` without `--next` never names an item held by someone else in its `Start <id>` line, and prints the skipped note as `--next` does.
+
+- *Covers:* `TC-D93`
+- *Deliverables:*
+  - Code: `src/dq_design/model/ready.py` and `src/dq_design/output/ready.py` (the guidance builds from the list without items held by someone else; the note is printed in the combined view)
+  - Unit tests: `tests/test_checks.py` (`tc_d93_*`)
+  - Manual: `docs/conventions.md` ("Claiming an item", if it says only `--next` skips; its `covers` comment also names `TC-I83`)
+  - Docs: `CHANGELOG.md` (the changed output of `ready`, `TR-D5`), `src/dq_design/skill/references/conventions.md` if it says only `--next` skips, `design/token-baseline.json` if a size changes
+- *Done when:*
+  - `ready --ai` names no item held by someone else in the `Start <id>` line and prints the "skipped, held by someone else" note, and an item held by the caller's own name is still named
+  - the listed items keep their `held by` marks
+  - with `--no-claims`, an unreachable remote or `[claims] enabled = false`, nothing is skipped and no note is printed
+  - `CHANGELOG.md` has the entry, and `build --strict` and the tests pass
+- *Implementation Item Dependencies:* `TC-I71`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1440,3 +1457,4 @@ Summary: TC-I82 Status: blocked Blocked By: OV-I43, CX-I26, TC-I81 Desc: A manua
 | `TC-D90` | `TC-I79` | `tc_d90_*` |
 | `TC-D91` | `MI-I21`, `MI-I22`, `TC-I80` | `tc_d91_*` |
 | `TC-D92` | `TC-I81`, `TC-I82` | `tc_d92_*` |
+| `TC-D93` | `TC-I83` | `tc_d93_*` |

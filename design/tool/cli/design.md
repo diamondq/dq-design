@@ -765,7 +765,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   that build the test-name rule from `[ids]` were reviewed and stand: only `[ids] prefix` still feeds the rule, and
   the decision letter in it is the fixed `D`. (7) Decisions and research that cite `MC-D3` or `MC-D4` for the roles
   keep their meaning: the roles are unchanged.
-- **TC-D84** *(approved; modifies TC-D59; settles P-C80 questions 1, 2, 3, 4, 5, 6, 7 and 8)* A claim made through a git ref
+- **TC-D84** *(approved; modifies TC-D59; settles P-C80 questions 1, 2, 3, 4, 5, 6, 7 and 8; modified by TC-D93)* A claim made through a git ref
   keeps two sessions, on one machine or on two, from taking the same item. (1) *Commands.* `claim <id>` and `release
   <id>` are commands of their own, added to the list of `TC-D59`. `claim` pushes the ref `refs/<namespace>/<id>`
   to the remote, where the namespace is a setting (4) that defaults to `dq-design/claims`. The ref points at a commit made with `git commit-tree` on the empty tree and with signing off, so the
@@ -926,6 +926,15 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   never deploys, since Pages serves one site per repository. (4) *Other engines.* A page of the manual in `docs/`
   gives the same steps for GitLab Pages (a `pages` job publishing `public/`), Azure DevOps and Jenkins; the tool
   generates nothing for them.
+- **TC-D93** *(approved; modifies TC-D84; settles P-C92)* The `AI Guidance` line of `ready --ai` skips an item held by
+  someone else, as `--next` does. Amends `TC-D84` (5), which made only `--next` skip held items. (1) *The line.* The
+  `Start <id>` line never names an item held by someone else, with or without `--next`; an item held by the caller's
+  own name is still named. (2) *The note.* The note "skipped, held by someone else: ..." that `--next` prints is printed
+  in the same way by `ready --ai` when it skipped an item for that reason. (3) *The lists.* The listed items keep their
+  `held by <who> since <date>` marks, and nothing is removed from a list. (4) *The rest of (5) stands.* `--no-claims`,
+  the stale and finished marks, the unreachable remote and `[claims] enabled = false` (10) are as `TC-D84` says; with
+  claims off or not read, nothing is skipped and no note is printed. (5) *Release.* `CHANGELOG.md` notes the changed
+  output of `ready` (`TR-D5`).
 
 ## Research
 

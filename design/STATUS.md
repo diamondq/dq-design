@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q done | Q todo | Q later | Q superseded | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | 2 | 81 | 1 | 3 | 19 | · | 3 | · | 76 | 53 | · | 248 | 6 | · | 15 | 194 | · | 5 | 4 | · | 96% |
+| **P: All of dq-design** |  | 4 | 3 | 81 | 1 | 3 | 19 | · | 3 | · | 76 | 53 | · | 249 | 6 | · | 15 | 194 | · | 6 | 4 | · | 95% |
 | &nbsp;&nbsp;Project-scoped |  | 1 | 1 | 29 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | 1 | · | 3 | · | · | 2 | · | 2 | · | 37 | 17 | · | 53 | · | · | 1 | 29 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | 1 | · | 2 | · | · | 2 | · | 2 | · | 37 | 17 | · | 41 | · | · | 1 | 22 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 9 | · | 2 | 2 | · | · | · | 4 | 11 | · | 46 | 3 | · | 5 | 40 | · | 2 | 1 | · | 93% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 9 | · | 2 | 2 | · | · | · | 4 | 11 | · | 46 | 3 | · | 5 | 40 | · | 2 | 1 | · | 93% |
-| **T: Tool** |  | 1 | 1 | 37 | · | 1 | 9 | · | · | · | 6 | · | · | 105 | 2 | · | 7 | 90 | · | 2 | 2 | · | 96% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 1 | 1 | 36 | · | 1 | 4 | · | · | · | 6 | · | · | 86 | 1 | · | 5 | 79 | · | 1 | 2 | · | 96% |
+| **T: Tool** |  | 1 | 2 | 37 | · | 1 | 9 | · | · | · | 6 | · | · | 106 | 2 | · | 7 | 90 | · | 3 | 2 | · | 95% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 1 | 2 | 36 | · | 1 | 4 | · | · | · | 6 | · | · | 87 | 1 | · | 5 | 79 | · | 2 | 2 | · | 95% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | 1 | · | · | 5 | · | · | · | · | · | · | 19 | 1 | · | 2 | 11 | · | 1 | · | · | 92% |
 
 ## Changes: open and accepted
@@ -31,6 +31,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C88 Publish the HTML pages from a CI run, as a static site or an artifact](changes/2026/P-C88-publish-the-html-pages-from-ci.md) | open | project | `OV-D52`, `OV-D53`, `OV-D54`, `TC-D92`, `TR-D22`, `CX-D32`, `OV-I42`, `OV-I43`, `TR-I12`, `TC-I81`, `TC-I82`, `CX-I26` | `build` writes the overview pages into `target/` for a person at a checkout, with a page named `design-overview.html`, links to other projects as `file:` links and rewrites of tracked files, so a CI run cannot publish them; add a site mode that writes a self-contained folder, and a generated GitHub workflow that uploads it as an artifact and, for a public repository, deploys it to GitHub Pages. |
 | [P-C90 A change written `Status: deferred until <ids>` is still read, though MI-D35 no longer accepts it](changes/2026/P-C90-a-change-with-deferred-until-is-still-read.md) | open | MI |  | `MI-D35` (2) says `deferred until` is no longer accepted for a decision, a question, a research topic or a change, and the tool reports it, but the report (`tag-malformed`, `CX-I25`) covers the first line of a decision, question and research topic only, so a change with `Status: deferred until &lt;ids&gt;` is read as before and nothing reports it. |
 | [P-C91 An implementer returns what it notices outside the item, and the parent asks the user before any change is recorded](changes/2026/P-C91-implementers-return-observations-and-the-parent-asks.md) | open | TC |  | In a `skill --implement` run the implementer records an `open` change itself for anything outside its item and carries on; make it return the observation instead, so the parent stops and discusses it with the user, who decides whether a change is recorded, and make that the default so the prompt need not say so. |
+| [P-C92 The `AI Guidance` line of `ready` skips an item held by someone else, as `--next` does](changes/2026/P-C92-ready-ai-guidance-skips-an-item-held-by-someone-else.md) | accepted | TC | 1 not-pending, `TC-I83` | `ready --ai` without `--next` can say `Start &lt;id&gt;` for an item that another holder has claimed, because `TC-D84` (5) makes only `--next` skip held items; the guidance line should skip them too. |
 
 ## Blocked items
 
@@ -175,7 +176,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 7 / 7 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 180 / 189 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 180 / 190 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -184,8 +185,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 96%"]
-    TC["Command line<br/>96%"]
+  subgraph T["Tool · 95%"]
+    TC["Command line<br/>95%"]
     TR["Packaging and release<br/>92%"]
   end
   subgraph O["Output · 93%"]
@@ -204,8 +205,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a9eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a8eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#aaeba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#a9eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#afeba2,stroke:#57606a,color:#1b1f24
   style O fill:#adeba2,stroke:#57606a,color:#1b1f24
   style OV fill:#adeba2,stroke:#57606a,color:#1b1f24
