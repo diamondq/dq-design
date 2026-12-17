@@ -440,6 +440,28 @@ def _rewrite_status(first, kind):
     return [first]
 
 
+def add_modified_by(line, ident):
+    """The line of an approved decision with `modified by <ident>` in its tag (TC-D89 (2)), or None when it cannot take
+    one (not a decision line, not approved: `modified by` follows `approved` only, MI-D38 (2)). A line that already
+    names `ident` in its `modified by` comes back unchanged; one that has a `modified by` gets the id at the end of
+    its list, else the clause is added at the end of the tag."""
+    m = _REWRITE_LINE.match(line)
+    if m is None or m.group("k") != "D":
+        return None
+    parts = m.group("inner").split("; ")
+    if parts[0] != "approved":
+        return None
+    for i, seg in enumerate(parts):
+        if seg.startswith("modified by "):
+            if ident in re.findall(DEC, seg):
+                return line
+            parts[i] = "%s, %s" % (seg, ident)
+            break
+    else:
+        parts.append("modified by " + ident)
+    return "%s *(%s)*%s" % (m.group("head"), "; ".join(parts), m.group("rest"))
+
+
 def rewrite_line(line):
     """Rewrite one item line to the new grammar, or None when it needs no mechanical change or is not an item line.
 

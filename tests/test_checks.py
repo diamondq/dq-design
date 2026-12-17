@@ -4994,6 +4994,181 @@ class TagReadingTests(unittest.TestCase):
         self.assertIn("== PX-D2 (decision, approved; modifies PX-D1, PX-D3; settles P-C1);", r.stdout)
 
 
+class MigrateTagsTests(unittest.TestCase):
+    """TC-I78: `dq-design migrate tags` rewrites the old tag spellings to the new grammar (TC-D89, MI-D42)."""
+
+    HIST = "design/platform/example/history/old.md"
+    OLD = [
+        (DES, "(done; by PX-D2)", "(settled by PX-D2)"),
+        (DES, "**PX-Q2** *(todo)* Which port does it use?\n",
+         "**PX-Q2***(open)* Which port does it use?\n- **PX-Q3** *(folded into PX-Q2)* Same port?\n"
+         "- **PX-Q4** *(open proposed by PX-D3)* Which flag?\n"),
+        (DES, "(done; findings research/PX-R1-ports.md)", "(done: research/PX-R1-ports.md)"),
+        (DES, "**PX-D2** *(approved 2026-12-01)*", "**PX-D2** *(approved 2026-12-01; extends PX-D1)*"),
+        (DES, "## Questions\n",
+         "- **PX-D4** *(superseded by PX-D1)* Old way to start.\n"
+         "- **PX-D5** *(deferred until PX-I2)* Later.\n"
+         "- **PX-D6** *(approved 2026-12-01; P-C66)* A bare change id.\n"
+         "- **PX-D8** *(approved)* Already new.\n\n"
+         "A line that is not an item, *(approved 2026-12-01)*.\n\n"
+         "```\n- **PX-D7** *(approved 2026-12-01)* In a code block.\n```\n\n## Questions\n"),
+        (C1, "(done; by PX-I2)", "(settled by PX-I2)"),
+        (KX_DES, "**KX-D1** *(approved 2026-12-01)*", "**KX-D1** *(approved 2026-12-01; settles P-C1 questions 1 to 3)*"),
+        (HIST, None, "- **PX-D9** *(approved 2026-11-01)* Old thing.\n- **PX-D10** An untagged old thing.\n"),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-migrate-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def case(self, edits=None, commit=True):
+        type(self).n += 1
+        root = os.path.join(self.tmp, "case%d" % self.n, "repo")
+        shutil.copytree(os.path.join(self.tmp, "base"), os.path.dirname(root))
+        apply(root, self.OLD if edits is None else edits)
+        if commit:
+            git(root, "add", "-A")
+            git(root, "commit", "-q", "--allow-empty", "-m", "old spellings")
+        return root
+
+    def migrate(self, root, *args):
+        return sh(root, PY, "-m", "dq_design", "migrate", "tags", "--root", root, *args, env=PKG_ENV)
+
+    def text(self, root, path):
+        with open(os.path.join(root, path), encoding="utf-8", newline="") as fh:
+            return fh.read()
+
+    def test_tc_d89_the_dry_run_prints_each_edit_as_a_diff_and_changes_nothing(self):
+        root = self.case()
+        r = self.migrate(root)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for old, new in (("-- **PX-Q1** *(settled by PX-D2)*", "+- **PX-Q1** *(done; by PX-D2)*"),
+                         ("-- **PX-D2** *(approved 2026-12-01; extends PX-D1)*", "+- **PX-D2** *(approved; modifies PX-D1)*"),
+                         ("-- **PX-D1** *(approved 2026-12-01)*", "+- **PX-D1** *(approved; modified by PX-D2)*"),
+                         ("-1. *(settled by PX-I2)*", "+1. *(done; by PX-I2)*")):
+            self.assertIn(old, r.stdout)
+            self.assertIn(new, r.stdout)
+        self.assertIn("--- a/" + DES, r.stdout)
+        self.assertIn("would rewrite", r.stdout)
+        self.assertEqual(sh(root, "git", "status", "--porcelain").stdout, "")
+
+    def test_tc_d89_write_makes_every_rewrite_of_the_decision(self):
+        root = self.case()
+        r = self.migrate(root, "--write")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("rewrote", r.stdout)
+        des = self.text(root, DES)
+        for line in ("- **PX-D1** *(approved; modified by PX-D2)* The service starts and says so.",
+                     "- **PX-D2** *(approved; modifies PX-D1)* The service stops cleanly.",
+                     "- **PX-D4** *(superseded; by PX-D1)* Old way to start.",
+                     "- **PX-Q1** *(done; by PX-D2)* How does the service stop?",
+                     "- **PX-Q2** *(todo)* Which port does it use?",
+                     "- **PX-Q3** *(superseded; by PX-Q2)* Same port?",
+                     "- **PX-Q4** *(todo; proposed by PX-D3)* Which flag?",
+                     "- **PX-R1** *(done; findings research/PX-R1-ports.md)* Port survey, asked for by P-C1."):
+            self.assertIn(line + "\n", des)
+        self.assertIn("1. *(done; by PX-I2)* How is the service stopped?", self.text(root, C1))
+        self.assertIn("**KX-D1** *(approved; settles P-C1 questions 1, 2 and 3)*", self.text(root, KX_DES))
+        self.assertIn("- **PX-D9** *(approved)* Old thing.\n", self.text(root, self.HIST))  # history/ is covered
+
+    def test_tc_d89_a_decision_that_extends_two_and_supersedes_one_becomes_modifies_and_supersedes(self):
+        root = self.case([(DES, "**PX-D2** *(approved 2026-12-01)*",
+                           "**PX-D2** *(approved 2026-12-01; extends PX-D1, which supersedes PX-D3)*")])
+        self.assertEqual(self.migrate(root, "--write").returncode, 0)
+        des = self.text(root, DES)
+        self.assertIn("**PX-D2** *(approved; modifies PX-D1; supersedes PX-D3)*", des)
+        self.assertIn("**PX-D1** *(approved; modified by PX-D2)*", des)
+
+    def test_tc_d89_an_existing_modified_by_gets_the_new_id_once(self):
+        root = self.case([(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(approved 2026-12-01; modified by PX-D3)*"),
+                          (DES, "**PX-D2** *(approved 2026-12-01)*", "**PX-D2** *(approved 2026-12-01; adds to PX-D1)*")])
+        self.assertEqual(self.migrate(root, "--write").returncode, 0)
+        self.assertIn("**PX-D1** *(approved; modified by PX-D3, PX-D2)*", self.text(root, DES))
+
+    def test_tc_d89_the_lines_it_cannot_rewrite_are_listed_and_left_alone(self):
+        root = self.case()
+        r = self.migrate(root, "--write")
+        left = r.stdout[r.stdout.index("cannot rewrite"):]
+        self.assertIn("%s:" % DES, left)
+        self.assertRegex(left, r"PX-D5: .*deferred until|PX-D5: .*blocked")
+        self.assertRegex(left, r"PX-D6: .*P-C66")
+        self.assertNotIn("PX-D7", left)  # in a code block
+        self.assertNotIn("PX-D8", left)  # already new
+        self.assertNotIn("PX-D10", left)  # an untagged item under history/
+        des = self.text(root, DES)
+        self.assertIn("- **PX-D5** *(deferred until PX-I2)* Later.\n", des)
+        self.assertIn("- **PX-D6** *(approved; P-C66)* A bare change id.\n", des)  # the date is dropped, the rest is a person's
+        self.assertIn("- **PX-D7** *(approved 2026-12-01)* In a code block.\n", des)
+        self.assertIn("A line that is not an item, *(approved 2026-12-01)*.\n", des)
+        self.assertIn("- **PX-D8** *(approved)* Already new.\n", des)
+
+    def test_tc_d89_a_modifies_of_a_decision_that_is_not_approved_is_listed(self):
+        root = self.case([(DES, "**PX-D2** *(approved 2026-12-01)*", "**PX-D2** *(approved 2026-12-01; extends PX-D3)*")])
+        r = self.migrate(root, "--write")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertRegex(r.stdout, r"PX-D2: it modifies PX-D3, which is not approved")
+        des = self.text(root, DES)
+        self.assertIn("**PX-D2** *(approved; modifies PX-D3)*", des)
+        self.assertIn("**PX-D3** *(proposed)*", des)
+
+    def test_tc_d89_a_second_run_finds_nothing_and_a_clean_tree_says_so(self):
+        root = self.case()
+        self.assertEqual(self.migrate(root, "--write").returncode, 0)
+        again = self.migrate(root)
+        self.assertEqual(again.returncode, 0, again.stderr)
+        self.assertTrue(again.stdout.startswith("nothing to migrate\n"), again.stdout)
+        self.assertNotIn("--- a/", again.stdout)
+        clean = self.case([(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(approved)*"),
+                           (DES, "**PX-D2** *(approved 2026-12-01)*", "**PX-D2** *(approved)*"),
+                           (KX_DES, "(approved 2026-12-01)", "(approved)"),
+                           ("design/platform/other/design.md", "(approved 2026-12-01)", "(approved)")])
+        r = self.migrate(clean, "--write")
+        self.assertEqual((r.returncode, r.stdout), (0, "nothing to migrate\n"), r.stderr)
+
+    def test_tc_d89_the_migrated_tree_checks_clean(self):
+        root = self.case(self.OLD[:4] + [(DES, "## Questions\n", "- **PX-D4** *(superseded by PX-D1)* Old way to start.\n\n## Questions\n"),
+                                         self.OLD[5]])
+        self.assertEqual(self.migrate(root, "--write").returncode, 0)
+        self.assertEqual(run(root, "--markdown")[0], 0)
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertEqual((rc, messages, problems), (0, [], []), err)
+
+    def test_tc_d89_write_refuses_uncommitted_changes_to_a_file_it_would_touch(self):
+        root = self.case()
+        before = self.text(root, DES)
+        apply(root, [(DES, "The service stops cleanly.", "The service stops cleanly and quickly.")])
+        edited = self.text(root, DES)
+        r = self.migrate(root, "--write")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("commit or stash", r.stderr)
+        self.assertIn(DES, r.stderr)
+        self.assertEqual(self.text(root, DES), edited)
+        self.assertNotEqual(before, edited)
+        self.assertEqual(self.migrate(root).returncode, 0)  # the dry run is never refused
+
+    def test_tc_d89_write_ignores_uncommitted_changes_to_files_it_would_not_touch(self):
+        root = self.case()
+        write(os.path.join(root, "notes.txt"), "scratch\n")
+        apply(root, [("design/README.md", "# Fixture docs", "# Fixture docs, edited")])
+        r = self.migrate(root, "--write")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("**PX-Q1** *(done; by PX-D2)*", self.text(root, DES))
+
+    def test_tc_d89_a_file_with_crlf_keeps_its_line_ends(self):
+        root = self.case([(DES, "x")])
+        self.assertEqual(self.migrate(root, "--write").returncode, 0)
+        raw = self.text(root, DES)
+        self.assertIn("**PX-D1** *(approved)* The service starts and says so.\r\n", raw)
+        self.assertNotIn("\n", raw.replace("\r\n", ""))
+
+
 class ChangeQuestionTests(unittest.TestCase):
     """MI-D19: the model reads a change's 'Questions to settle when accepted' section."""
 

@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-16)
+*Status:* in progress  (as of 2026-12-17)
 
 ## Seams
 
@@ -1255,7 +1255,7 @@ Summary: TC-I77 Status: done Blocked By: Desc: the review flag of `ready` ages t
 
 ### TC-I78 The migrate tags command
 
-Summary: TC-I78 Status: todo Blocked By: Desc: `dq-design migrate tags` rewrites a project's design files from the old tag spellings to the new grammar, as a dry run that prints diffs or with `--write`, idempotent, and lists every line it cannot rewrite.
+Summary: TC-I78 Status: done Blocked By: Desc: `dq-design migrate tags` rewrites a project's design files from the old tag spellings to the new grammar, as a dry run that prints diffs or with `--write`, idempotent, and lists every line it cannot rewrite.
 
 - *Covers:* `TC-D89`
 - *Deliverables:*
@@ -1269,10 +1269,13 @@ Summary: TC-I78 Status: todo Blocked By: Desc: `dq-design migrate tags` rewrites
   - a second run prints `nothing to migrate`, and `--write` refuses uncommitted changes to the files it would touch with a message that says to commit or stash them
   - the false-positive cases pass: a tag already in the new grammar, a tag-shaped text inside a code block, and a line that is not an item are not touched; unit tests pass
 - *Implementation Item Dependencies:* `MI-I20`
+- *Known gaps:*
+  - A decision that an old `extends` or `adds to` names and that is not approved cannot take `modified by` (`MI-D38` (2)), so the command writes the `modifies` and lists that decision for a person. [accepted: this repository has no such case, and `TC-D89` (2) says nothing for it]
+- *Evidence:* `src/dq_design/migrate_tags.py` (`plan`, `run`), `src/dq_design/tag_grammar.py` (`add_modified_by`), `src/dq_design/cli.py` (`run_migrate`, the `migrate` command), `tests/test_checks.py` (`MigrateTagsTests`: `test_tc_d89_the_dry_run_prints_each_edit_as_a_diff_and_changes_nothing`, `test_tc_d89_write_makes_every_rewrite_of_the_decision`, `test_tc_d89_the_lines_it_cannot_rewrite_are_listed_and_left_alone`, `test_tc_d89_a_second_run_finds_nothing_and_a_clean_tree_says_so`, `test_tc_d89_write_refuses_uncommitted_changes_to_a_file_it_would_touch` and others, 11 tests). A dry run on this repository rewrites 554 lines in 49 files and lists the one bare `; P-C66` (`OV-D43`).
 
 ### TC-I79 Describe the grammar and release it
 
-Summary: TC-I79 Status: blocked Blocked By: MI-I22, CX-I25, OV-I41, TC-I78 Desc: The manual, the guide and its references describe the closed grammar, the removed date and the migration, the one `CHANGELOG.md` entry of `P-C86` is written, and the size of the guide is measured.
+Summary: TC-I79 Status: blocked Blocked By: MI-I22, CX-I25, OV-I41 Desc: The manual, the guide and its references describe the closed grammar, the removed date and the migration, the one `CHANGELOG.md` entry of `P-C86` is written, and the size of the guide is measured.
 
 - *Covers:* `TC-D90`
 - *Deliverables:*
@@ -1289,7 +1292,7 @@ Summary: TC-I79 Status: blocked Blocked By: MI-I22, CX-I25, OV-I41, TC-I78 Desc:
 
 ### TC-I80 Migrate this repository's tags
 
-Summary: TC-I80 Status: blocked Blocked By: TC-I78 Desc: `migrate tags --write` is run on this repository's design files and the one bare `; P-C66` is edited by hand, as a change of its own that the user commits.
+Summary: TC-I80 Status: todo Blocked By: Desc: `migrate tags --write` is run on this repository's design files and the one bare `; P-C66` is edited by hand, as a change of its own that the user commits.
 
 - *Covers:* `TC-D89`, `TC-D91`
 - *Deliverables:*

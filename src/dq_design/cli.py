@@ -30,6 +30,7 @@ from . import agent_hooks
 from . import state as state_mod
 from . import timing
 from . import measure as measure_mod
+from . import migrate_tags as migrate_tags_mod
 from . import notify as notify_mod
 from . import worktree as worktree_mod
 from .checks import approval, baseline, cross
@@ -116,6 +117,8 @@ COMMANDS = {
     "state": "get, set or delete a small piece of state kept for this agent session",
     "measure": "print the size of what an AI agent reads from dq-design, and compare it with an earlier run",
     "show": "print the definition of one or more ids (and the decisions an item covers); read-only",
+    "migrate": "migrate tags: rewrite the design files from the old tag spellings to the new grammar (a dry run "
+               "that prints diffs; --write applies them)",
 }
 
 # Which options each command takes (the options themselves are in add_option; ready options are in add_ready_options).
@@ -132,6 +135,7 @@ COMMAND_OPTIONS = {
     "state": ("root", "config"),
     "measure": (),  # its own --root (TC-D75): the repository to measure, not the project the tool runs in
     "show": ("root", "config"),
+    "migrate": ("root", "config"),
 }
 
 TIMED_COMMANDS = (None, "ready", "build", "check")  # TC-D85 (1): the commands the timing report covers
@@ -495,6 +499,22 @@ def run_measure(args):
     return 0
 
 
+def run_migrate(args):
+    """`migrate tags` (TC-D89): print the edits as diffs, or apply them with --write. Exit 0, or 2 when --write is refused
+    or the project cannot be read."""
+    root = os.path.abspath(args.root if args.root else git.default_root())
+    try:
+        cfg = config.load(root, args.config)
+    except config.ConfigError as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 2
+    grammar = Grammar(cfg, root)
+    if not os.path.isfile(os.path.join(grammar.docs, cfg.readme)):
+        print("error: %s/%s does not exist" % (cfg.docs, cfg.readme), file=sys.stderr)
+        return 2
+    return migrate_tags_mod.run(grammar, args.write)
+
+
 def _update_sizes(path, grammar, allow_new):
     """Rewrite the size snapshot from the fixture (TC-D75 (1), (2)); like the findings baseline it only shrinks, so a
     size above the snapshot is refused without --allow-new. Returns an exit code, 0 when it is written."""
@@ -789,6 +809,11 @@ def build_parser():
                            help="the project root in the main checkout (default: from git's list of worktrees)")
             p.add_argument("--child", action="store_true",
                            help="mute end-of-turn agent hook notifications in this worktree for its lifetime")
+        if command == "migrate":
+            p.add_argument("what", choices=["tags"], help="tags: the tag grammar of MI-D36 to MI-D40 (TC-D89)")
+            p.add_argument("--write", action="store_true",
+                           help="apply the edits (refused over uncommitted changes to the files it would touch); "
+                                "without it nothing is changed and each edit is printed as a diff")
         if command == "notify":
             add_notify_options(p)
         if command == "state":
@@ -977,6 +1002,8 @@ def _run(args):
         return run_state(args)
     if args.command == "measure":
         return run_measure(args)
+    if args.command == "migrate":
+        return run_migrate(args)
     root =os.path.abspath(args.root if args.root else git.default_root())
     try:
         cfg = config.load(root, args.config)
