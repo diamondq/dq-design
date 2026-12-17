@@ -97,10 +97,10 @@ The child starts without this conversation, so its task has to say:
 {{if.claims}}
 - to claim and release nothing: you claimed its id before handing it over, and release it after the merge;
 - to **commit the finished item on its own branch**, and never to merge;
-- the rules under "A gap in the design" and "Part of the item, or not", including to look for an open change with the
-  same cause or symptom before recording one, and to add each change it records to the item's `Known gaps`;
+- the rules under "A gap in the design" and "Part of the item, or not", including to record no change and to return
+  each observation instead;
 - how to reach you with a question (see "Worktrees");
-- to return its branch, its commits, what it did, the test results, any pending ids, and any changes it recorded, each
+- to return its branch, its commits, what it did, the test results, any pending ids, and any observations, each
   with a one-line reason it is not part of the item.
 
 {{text.subagent-state}}
@@ -121,7 +121,7 @@ running children are brought back (section 3).
 - Only the user marks a goal `done`: ask.
 - List the branches merged, the commits and their messages, and the results of the tests and checks.
 - List the records you renumbered, with their old and new ids.
-- List the changes recorded during the run.
+- List the changes the user had recorded during the run.
 - Ask the user to review the merged result. **Remove no worktree or branch before the user says they are happy with
   it.**
 - Then clean up as "Worktrees" says, and confirm that no child, worktree or branch of the run is left.

@@ -90,10 +90,10 @@ The subagent starts without this conversation, so its task has to say:
 {{if.claims}}
 - to claim and release nothing: you claimed the item before handing it over;
 - **never to commit or stage**;
-- the rules under "A gap in the design" and "Part of the item, or not", including to look for an open change with the
-  same cause or symptom before recording one, and to add each change it records to the item's `Known gaps`;
-- to return what it did, the test result (the command it ran and the outcome), any pending ids, and any changes it recorded, each with a one-line reason it
-  is not part of the item.
+- the rules under "A gap in the design" and "Part of the item, or not", including to record no change and to return
+  each observation instead;
+- to return what it did, the test result (the command it ran and the outcome), any pending ids, and any observations,
+  each with a one-line reason it is not part of the item.
 
 {{text.subagent-no-state}}
 {{text.subagent-state}}
@@ -118,19 +118,19 @@ Anything needed for the item to do what its `Covers:` decisions say, including t
 item. Do it; do not record it for later.
 
 Anything else noticed that is outside the item and needs a decision or work of its own, such as a cleanup, an
-improvement or a bug in other code, is recorded as an `open` change: one file in `<docs>/<changes>/<year>/` saying what
-was seen, where, and during which item. Do not fix it; carry on. The file is committed with the item and is not added
-to the target's `Spawned:`. Record a change only for that, not for each flaky test, each cleanup or each place the same
-thing recurs.
+improvement or a bug in other code, is an observation. The implementer records no change for it and does not fix it: it
+carries on with its item and returns the observation. Return one only for that, not for each flaky test, each cleanup or
+each place the same thing recurs.
 
-- **Look first.** Before recording a change, search the open changes for one with the same cause or symptom, and add to
-  it instead of recording another.
-- **Track it with the item.** Add the change to the item's `Known gaps` as `[tracked: <change id>]`, so it shows with
-  the item and not only in the list at the end of the run.
-- **Say why.** For each change recorded, the implementer returns one line giving the reason it is not part of the item.
-  The parent checks these before committing, and moves any that are a gap or part of the item back into the item.
-- **Count them.** As soon as the run has recorded 3 changes, the parent tells the user, and does not wait for the end of
-  the run. Before a third change from one item is recorded, the parent asks the user.
+- **Return it with a reason.** For each observation the implementer returns one line saying what was seen, where and
+  during which item, and why it is not part of the item.
+- **The parent checks, then stops.** The parent moves any observation that is a gap or part of the item back into the
+  item, and stops the run at once for the rest, as for a gap. The unfinished work is still in the tree, so it makes no
+  commit until the user has answered.
+- **Only the user decides on a change.** The parent puts the observations to the user. For each one the user wants
+  kept, the parent searches the open changes for one with the same cause or symptom and adds to it, or else records an
+  `open` change in `<docs>/<changes>/<year>/` (not added to the target's `Spawned:`), and adds it to the item's `Known
+  gaps` as `[tracked: <change id>]`. Then the run resumes.
 
 ## Research topics
 
@@ -142,5 +142,5 @@ A subagent may do a research topic that the target needs. The parent then stops 
   and commit or stage it like an item.
 - Only the user marks a goal `done`: ask.
 - List the commits and their messages, or propose the one commit message if the user said not to commit.
-- List the changes recorded during the run.
+- List the changes the user had recorded during the run.
 - Send the notification, as "Reaching the user" says.

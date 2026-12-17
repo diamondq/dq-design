@@ -6001,8 +6001,8 @@ class SkillTests(unittest.TestCase):
                      "never to commit or stage", "build --strict", "not a full code review",
                      "If a commit fails", "only one item, or when you have no subagents",
                      "changes behaviour, an interface or a file format", "`Blocked By`",
-                     "give it to a new subagent", "is part of the item", "recorded as an `open` change",
-                     "is not added to the target's `Spawned:`", "research topic", "Only the user marks a goal `done`"):
+                     "give it to a new subagent", "is part of the item", "returns the observation",
+                     "research topic", "Only the user marks a goal `done`"):
             self.assertIn(rule, flat)
         # It is not a reference: neither the list nor --full has it.
         self.assertNotIn("implement", [ln for ln in run("--references").splitlines() if not ln.startswith(" ")])
@@ -6036,10 +6036,22 @@ class SkillTests(unittest.TestCase):
         self.assertEqual(plain.returncode, 0, plain.stderr)
         for worktrees, text in ((False, plain.stdout), (True, self._worktree_run(False))):
             flat = " ".join(text.split())
-            for phrase in ("it is a gap", "never a change", "search the open changes for one with the same cause",
-                           "`[tracked: <change id>]`", "one line giving the reason", "has recorded 3 changes",
-                           "look for an open change with the same cause or symptom"):
+            for phrase in ("it is a gap", "never a change", "searches the open changes for one with the same cause",
+                           "`[tracked: <change id>]`"):
                 self.assertIn(phrase, flat, (worktrees, phrase))
+
+    def test_tc_d94_implement_guides_return_observations_and_the_parent_asks(self):
+        plain = self._skill_in(False, "--implement", "--root", self.ROOT)
+        self.assertEqual(plain.returncode, 0, plain.stderr)
+        for worktrees, text in ((False, plain.stdout), (True, self._worktree_run(False))):
+            flat = " ".join(text.split())
+            for phrase in ("record no change and to return each observation instead", "any observations",
+                           "stops the run at once for the rest, as for a gap", "Only the user decides on a change",
+                           "one line saying what was seen, where and during which item"):
+                self.assertIn(phrase, flat, (worktrees, phrase))
+            for old in ("has recorded 3 changes", "is recorded as an `open` change", "any changes it recorded",
+                        "before recording one, and to add each change it records"):
+                self.assertNotIn(old, flat, (worktrees, old))
 
     def test_tc_d39_skill_implement_worktrees_serves_the_variant(self):
         for orca in (False, True):
@@ -6053,7 +6065,7 @@ class SkillTests(unittest.TestCase):
                          "If a commit", "Only the user marks a goal `done`", "Ask the user to review",
                          "Remove no worktree or branch before", "git branch -d <branch>",
                          "changes behaviour, an interface or a file format", "give it to a new subagent",
-                         "recorded as an `open` change", "is not added to the target's `Spawned:`", "research topic"):
+                         "returns the observation", "research topic"):
                 self.assertIn(step, flat, orca)
             # P-C44's rules win where the old skill differed (TC-D38), and the plain run's own steps are replaced.
             for old in ("`todo` implementation item", "## 3. Implement, one item at a time", "**never to commit"):

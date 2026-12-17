@@ -1,10 +1,11 @@
 # P-C91 An implementer returns what it notices outside the item, and the parent asks the user before any change is recorded
 
-Summary: P-C91 Status: accepted Scope: TC Desc: In a `skill --implement` run the implementer records an `open` change itself for anything outside its item and carries on; make it return the observation instead, so the parent stops and discusses it with the user, who decides whether a change is recorded, and make that the default so the prompt need not say so.
+Summary: P-C91 Status: done Scope: TC Desc: In a `skill --implement` run the implementer records an `open` change itself for anything outside its item and carries on; make it return the observation instead, so the parent stops and discusses it with the user, who decides whether a change is recorded, and make that the default so the prompt need not say so.
 
 - *Created:* 2026-12-17
 - *Spawned:* `TC-D94`, `TC-I84`
-- *Outcome:*
+- *Outcome:* Both implement guides now have the implementer return an observation with a one-line reason and record no
+  change; the parent stops the run at once and records a change only when the user says so (`TC-D94`, `TC-I84`).
 
 Seen after a run of `P-C86` ("using subagents, committing between implementation items; stop if something is raised;
 don't create new change items without discussing it with me first"). The subagents recorded changes themselves and

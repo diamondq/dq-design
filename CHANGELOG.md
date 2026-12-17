@@ -13,6 +13,12 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The implement guides return observations and the parent asks** (`P-C91`, `TC-D94`, `TC-I84`). The text of
+  `skill --implement` and `skill --implement --worktrees` changes: an implementer records no change for something it
+  notices outside its item, and returns it as an observation with a one-line reason; the parent stops the run at once, as
+  for a gap, and records a change only when the user says so. The rule of 3 changes is gone. No finding kind or subject
+  changed.
+
 - **`ready --ai` skips an item held by someone else** (`P-C92`, `TC-D93`, `TC-I83`). The output of `ready` changes: with
   the claims read, the `AI Guidance:` line of `ready --ai` (and the `ai` key of `ready --json --ai`) never names an item
   held by someone else, as `--next` already did, and `ready --ai` prints the note `skipped, held by someone else: ...`

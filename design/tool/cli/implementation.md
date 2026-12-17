@@ -1364,7 +1364,7 @@ Summary: TC-I83 Status: done Blocked By: Desc: `ready --ai` without `--next` nev
 
 ### TC-I84 The implement guides return observations and stop for the user
 
-Summary: TC-I84 Status: todo Blocked By: Desc: Both implement guides tell the implementer to return an outside-the-item observation with a reason and record no change, and the parent to stop at once and record a change only when the user says so.
+Summary: TC-I84 Status: done Blocked By: Desc: Both implement guides tell the implementer to return an outside-the-item observation with a reason and record no change, and the parent to stop at once and record a change only when the user says so.
 
 - *Covers:* `TC-D94`
 - *Deliverables:*
@@ -1376,6 +1376,7 @@ Summary: TC-I84 Status: todo Blocked By: Desc: Both implement guides tell the im
   - both guides carry the same rule, with no text that has the implementer record a change
   - `CHANGELOG.md` has the entry, and `build --strict` and the tests pass
 - *Implementation Item Dependencies:* none
+- *Evidence:* `src/dq_design/skill/implement.md` ("What to tell the subagent", "Part of the item, or not", "End of the run") and `src/dq_design/skill/implement-worktrees.md` (the child's task, "End of the run"; the shared section is the one in `implement.md`), `CHANGELOG.md`, `design/token-baseline.json` (`measure` run: the guide shrank); `tests/test_checks.py` (`test_tc_d94_implement_guides_return_observations_and_the_parent_asks`, and `test_tc_d63_implement_guides_say_how_to_record_changes`, `test_tc_d38_*`, `test_tc_d39_skill_implement_worktrees_serves_the_variant` updated).
 
 ## Coverage
 
