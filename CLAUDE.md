@@ -43,9 +43,10 @@ The source tree mirrors the four design layers (`TR-D17`):
 - `src/dq_design/config.py`: `dq-design.toml` (defaults, validation, `--show-config` dump). A new finding kind must be
   added to `config.py` (`OTHER_KINDS` or a `CHECK_GROUPS` entry); a test fails otherwise.
 - `src/dq_design/grammar.py`: `Grammar` built from a `Config` and repo root (compiled regexes, canonical status maps,
-  path helpers). Passed explicitly instead of mutating module-level globals. The checks work with the *default word of
-  each status role* ("approved", "superseded by", "in progress"): a project's own word is translated where it is read
-  (`tag_canon`, `item_canon`, `decision_canon`, `change_canon`), so never compare against a project's word inside a check.
+  path helpers). Passed explicitly instead of mutating module-level globals. The status words, the id letters and the
+  goal word are fixed constants in `config.py` (`TC-D81`): a project cannot rename them, a project file that sets one stops
+  the run, and the checks compare the words ("approved", "superseded by", "in progress") directly. Never add a setting
+  or a translation for one.
 - `src/dq_design/git.py`: small git helpers (`default_root`, `run_git`, `last_change`, `blame_times`).
 - `src/dq_design/model/`: parsing the docs tree (`docs.py`, `impl.py`) and assembling the in-memory model, rollups,
   blocker rankings and subsystem build order (`build.py`).

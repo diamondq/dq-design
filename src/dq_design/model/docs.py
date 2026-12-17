@@ -253,7 +253,7 @@ def change_files(grammar):
 
 def parse_change(path, grammar):
     """One change file: {id, title, file, line, n_summary, summary_first, summary_id, unreadable (Summary lines that do
-    not parse), status (the default word of its role, or None), detail (the tag text after the word), scope, desc,
+    not parse), status (the word of its role, or None), detail (the tag text after the word), scope, desc,
     created (the Created: text), source (the Source: text), rel (the path under the changes folder), spawned (ids),
     outcome, questions (see change_questions)}. The id is the one in the '# P-C12 Title' heading; None when there is no such heading."""
     lines = read_text_lines(path, errors="replace")
@@ -348,7 +348,7 @@ def _goal_refs(text, grammar):
 
 def parse_goal(path, grammar, lines=None):
     """One goal file (MI-D22), read from `path` unless its `lines` are given (a copy at git HEAD): {id, title, file, line, n_summary, summary_first, summary_id, unreadable (Summary lines
-    that do not parse), status (the default word of its role, or None), desc, created, needs (ids), excludes (ids),
+    that do not parse), status (the word of its role, or None), desc, created, needs (ids), excludes (ids),
     done_when, outcome}. The id is the one in the '# P-G1 Title' heading; None when there is no such heading."""
     if lines is None:
         lines = read_text_lines(path, errors="replace")

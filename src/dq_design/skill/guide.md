@@ -10,7 +10,7 @@ Start at `<docs>/README.md`, which names the layers and subsystems (each with it
 
 ## Item types
 
-Pick the type by what you have. Each starts in the status shown (the default words; `conventions.md` lists the others, and the checks reject a wrong one).
+Pick the type by what you have. Each starts in the status shown (the words are fixed; `conventions.md` lists the others of each kind, and the checks reject a wrong one).
 - **Decision** (`-D<n>`): something settled about behaviour. In `<docs>/<layer>/<subsystem>/design.md`. Starts `*(proposed)*`; only the user approves it.
 - **Question** (`-Q<n>`): a choice not yet made, with no answer you can recommend. In `design.md`. Starts `*(open)*`; a decision the user approves settles it.
 - **Research topic** (`-R<n>`): fact-finding, not a choice. In `design.md`, with the findings in `research/<id>-<slug>.md`. Starts `*(todo)*`.

@@ -29,7 +29,7 @@ FIELDS = [
     "d_approved", "d_proposed", "d_deferred", "d_superseded",
     "i_done", "i_active", "i_todo", "i_blocked", "i_dropped",
 ]
-# The counter of each change status (by the default word of its role).
+# The counter of each change status (by the fixed word of its role).
 CHANGE_FIELD = {config.CANON_WORD["change"][role]: field for role, field in config.COUNTERS["change"].items()}
 # The fields counted for the scope of a row, where it differs from the row's total (see own counts in build()).
 CHANGE_FIELDS = [f for f in FIELDS if f.startswith("c_")]
