@@ -6,13 +6,14 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (3)
+### open (4)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C90](changes/2026/P-C90-tighten-the-syntax-of-a-change-and-a-goal.md) | Tighten the syntax of the Summary line and the fields of a change and a goal | MI | 2026-12-17 |  |  |
 | [P-C93](changes/2026/P-C93-tighten-the-syntax-of-an-implementation-item.md) | Tighten the syntax of the Summary line and the fields of an implementation item | MI | 2026-12-17 |  |  |
+| [P-C96](changes/2026/P-C96-start-work-and-end-work-run-the-implement-cycle.md) | `dq-design start-work` and `end-work` run the implement cycle, and the status line shows how many items are done | TC | 2026-12-17 |  |  |
 
 ### accepted (1)
 
