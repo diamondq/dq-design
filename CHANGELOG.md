@@ -13,6 +13,15 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The implement run hands every item to a subagent** (`P-C94`, `TC-D95`, `TC-I85`, `OV-I44`). The text of
+  `skill --implement` and `skill --implement --worktrees` changes: the parent gives every implementation item to a
+  subagent (a child in the worktrees run), however many remain, and does the item itself only when it has no subagents;
+  a change, also inside a goal, stays in the parent; and the parent prints the status lines `Implementing <change id>:
+  <summary>`, `Implementing goal <goal id>: <summary>` and `Handing off <item id> to a subagent: <summary>` (`to a
+  child` with worktrees). The output of `ready --ai --target <id>` changes: it says `Start <id> in a subagent` whenever
+  at least one item of the target remains, not only for two or more. The guides grow (`design/token-baseline.json`).
+  No finding kind or subject changed.
+
 - **A blocked column in the overview** (`P-C83`, `OV-D49`, `OV-I39`). The HTML overview and `STATUS.md` gain a `blocked`
   column in the Changes, Questions, Research and Decisions groups (`c_blocked`, `q_blocked`, `r_blocked`, `d_blocked`;
   the JSON counts already carried them): an item tagged `blocked by` is counted there and not in the column it came

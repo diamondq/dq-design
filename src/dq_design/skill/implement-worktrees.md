@@ -52,10 +52,11 @@ the whole run: the children's commits, your merges and the commit messages, whic
    lists as ready at the start of the run.
 2. **Order them.** `dq-design ready --order` (and `--explain`) shows what depends on what. Items that do not depend on
    each other run in parallel, one child worktree each. An item that depends on another starts after that one is merged;
-   tell the user when items they wanted in parallel cannot be. If the user asked for one at a time, do that. A single
-   item gets its own child worktree too.
-3. **Give each item to a child** in a new worktree (see "Worktrees" and "What to tell the child"). Start together all
-   the items that can run now.
+   tell the user when items they wanted in parallel cannot be. If the user asked for one at a time, do that. Every
+   item gets its own child worktree, a single one too.
+3. **Give each item to a child** in a new worktree (see "Worktrees" and "What to tell the child"), after printing
+   `Handing off <item id> to a child: <summary>` for it (see "Status lines"). Start together all the items that can
+   run now. Where you cannot start a child, do the item yourself, with the same rules.
 4. **Wait** until every child of that batch has returned before merging any of them. If one failed, report it to the
    user instead of merging.
 5. **Merge** each finished branch into yours with `git merge <branch>`. Regenerate generated files that conflict
@@ -80,6 +81,17 @@ the stopped child, and keep its worktree. Once the user has answered, a new chil
 answers, unblocks the item and finishes it.
 
 {{text.worktrees}}
+
+{{shared.A change stays in the parent}}
+
+## Status lines
+
+Print each as plain text, apart from `dq-design state`. The `<summary>` is the `Desc:` text of the `Summary:` line of
+the change or item, and its title when it has none.
+
+- Starting a change: `Implementing <change id>: <summary>`.
+- Starting a goal, first: `Implementing goal <goal id>: <summary>`, then the change line as each of its changes starts.
+- Each hand-off: `Handing off <item id> to a child: <summary>`.
 
 ## What to tell the child
 

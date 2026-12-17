@@ -69,15 +69,30 @@ Note what `git status` shows now, so that only the run's own changes are committ
 Repeat until `dq-design ready --next --ai --target <id>` shows nothing left to implement, or the user must act:
 
 1. **Take the next item** from that command, and record it (see "Recording what you work on").
-2. **Give it to a subagent** (see "What to tell the subagent"), and wait for it to return.
+2. **Give it to a subagent**, every item, however many remain (see "What to tell the subagent"), after printing
+   `Handing off <item id> to a subagent: <summary>` (see "Status lines"). Wait for it to return.
 3. **Check:** run `dq-design build --strict` yourself and look over the changed files. This is not a full code review.
    Do not rerun the test suite: trust the result the subagent reported. Run the suite yourself only when its report
    names no test result.
 4. **Commit** the item, or stage it if the user said not to commit. If a commit fails, for example because the user is
    not there to give a signing passphrase, stop the run and leave the work staged.
 
-Do the item yourself, with the same rules, when the target needs only one item, or when you have no
-subagents.
+Do the item yourself, with the same rules, only when you have no subagents.
+
+## A change stays in the parent
+
+Do everything about a change yourself, also one inside a goal: accepting it, settling its questions and decisions,
+recording its items and closing it with an `Outcome:`. Only an implementation item goes to a subagent (a research topic
+may too), so a change with no items is done entirely by you.
+
+## Status lines
+
+Print each as plain text, apart from `dq-design state`. The `<summary>` is the `Desc:` text of the `Summary:` line of
+the change or item, and its title when it has none.
+
+- Starting a change: `Implementing <change id>: <summary>`.
+- Starting a goal, first: `Implementing goal <goal id>: <summary>`, then the change line as each of its changes starts.
+- Each hand-off: `Handing off <item id> to a subagent: <summary>`.
 
 ## What to tell the subagent
 

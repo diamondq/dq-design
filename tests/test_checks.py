@@ -6095,7 +6095,7 @@ class SkillTests(unittest.TestCase):
         for rule in (title, "before any code", "Ask the user once whether to commit after each item",
                      "propose one commit message at the end", "ready --ai --target <id>", "Give it to a subagent",
                      "never to commit or stage", "build --strict", "not a full code review",
-                     "If a commit fails", "only one item, or when you have no subagents",
+                     "If a commit fails", "only when you have no subagents",
                      "changes behaviour, an interface or a file format", "`Blocked By`",
                      "give it to a new subagent", "is part of the item", "returns the observation",
                      "research topic", "Only the user marks a goal `done`"):
@@ -6148,6 +6148,35 @@ class SkillTests(unittest.TestCase):
             for old in ("has recorded 3 changes", "is recorded as an `open` change", "any changes it recorded",
                         "before recording one, and to add each change it records"):
                 self.assertNotIn(old, flat, (worktrees, old))
+
+    def test_tc_d95_implement_guides_hand_every_item_over_and_print_status_lines(self):
+        plain = self._skill_in(False, "--implement", "--root", self.ROOT)
+        self.assertEqual(plain.returncode, 0, plain.stderr)
+        for worktrees, text, who in ((False, plain.stdout, "a subagent"), (True, self._worktree_run(False), "a child")):
+            flat = " ".join(text.split())
+            for phrase in ("Implementing <change id>: <summary>",
+                           "Implementing goal <goal id>: <summary>",
+                           "Handing off <item id> to %s: <summary>" % who,
+                           "`Desc:` text of the `Summary:` line", "and its title when it has none",
+                           "## A change stays in the parent", "Do everything about a change yourself",
+                           "closing it with an `Outcome:`", "done entirely by you"):
+                self.assertIn(phrase, flat, (worktrees, phrase))
+            self.assertIn("tem yourself, with the same rules", flat, worktrees)  # the no-subagents fallback
+            # The other mode's hand-off line is not in this one.
+            other = "a child" if not worktrees else "a subagent"
+            self.assertNotIn("Handing off <item id> to %s:" % other, flat, worktrees)
+            # No case where the parent does the item itself because the target needs only one.
+            for old in ("needs only one item", "A single item gets its own child worktree too"):
+                self.assertNotIn(old, flat, (worktrees, old))
+        self.assertIn("every item, however many remain", " ".join(plain.stdout.split()))
+        self.assertIn("Every item gets its own child worktree, a single one too",
+                      " ".join(self._worktree_run(False).split()))
+        self.assertIn("only when you have no subagents", " ".join(plain.stdout.split()))
+        self.assertIn("Where you cannot start a child", " ".join(self._worktree_run(False).split()))
+        # The change rule is the same text in both.
+        text = plain.stdout
+        rule = text[text.index("## A change stays in the parent"):text.index("## Status lines")]
+        self.assertIn(rule, self._worktree_run(False))
 
     def test_tc_d39_skill_implement_worktrees_serves_the_variant(self):
         for orca in (False, True):

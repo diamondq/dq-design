@@ -6,7 +6,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (4)
+### open (5)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -14,6 +14,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C88](changes/2026/P-C88-publish-the-html-pages-from-ci.md) | Publish the HTML pages from a CI run, as a static site or an artifact | project | 2026-12-17 |  | `OV-D52`, `OV-D53`, `OV-D54`, `TC-D92`, `TR-D22`, `CX-D32`, `OV-I42`, `OV-I43`, `TR-I12`, `TC-I81`, `TC-I82`, `CX-I26` |
 | [P-C90](changes/2026/P-C90-tighten-the-syntax-of-a-change-and-a-goal.md) | Tighten the syntax of the Summary line and the fields of a change and a goal | MI | 2026-12-17 |  |  |
 | [P-C93](changes/2026/P-C93-tighten-the-syntax-of-an-implementation-item.md) | Tighten the syntax of the Summary line and the fields of an implementation item | MI | 2026-12-17 |  |  |
+| [P-C95](changes/2026/P-C95-baseline-update-still-refuses-a-size-above-the-snapshot.md) | `baseline update` still refuses a size above the snapshot, though TC-D86 says it no longer does | TC | 2026-12-17 |  |  |
 
 ### accepted (2)
 

@@ -951,7 +951,8 @@ a stray `{{{{` is an error; `{{{{{{{{` writes a literal `{{{{`.
 
 `dq-design skill --implement` prints the run an AI agent follows to implement a change or a goal: it settles the design
 with you first, asks once about committing (not at all if your prompt already says to commit), and gives the items
-one at a time to a subagent.
+one at a time to a subagent (every item, however many remain; a change stays with the parent, which prints
+`Implementing <change id>: <summary>` and `Handing off <item id> to a subagent: <summary>` lines).
 `dq-design skill --implement --worktrees` prints the variant that implements each item in a child git worktree, in
 parallel where the items do not depend on each other. Ask your agent to implement with worktrees. It differs as follows.
 
