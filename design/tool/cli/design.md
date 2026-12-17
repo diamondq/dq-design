@@ -915,6 +915,17 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   as `tag-malformed` (`CX-D30`) and the module has no legacy mode. (4) *Never released.* The legacy mode is never in
   a release: `TC-D90` (5) already forbids a release between the item that makes the tool read the new grammar and the
   item of `P-C83` that reads `blocked`, and the mode is gone before that item.
+- **TC-D92** *(proposed)* CI publishing (`P-C88`). (1) *The flag.* `build --site <dir>` is the site mode of `OV-D52`.
+  (2) *The generator.* `init --ci github` writes `.github/workflows/design-site.yml` and is the only engine the tool
+  generates; it does not overwrite an existing file without `--force`. `--public` is the choice of the Pages
+  deployment and is recorded only by what the file contains (no setting in `dq-design.toml`). (3) *What the workflow
+  does.* On every push and pull request: check out with the full history (`fetch-depth: 0`), install the tool at the
+  pin of `TR-D22`, run `check --strict`, run `build --site`, and upload the folder as an artifact. A private
+  repository's workflow stops there. With `--public` it also has a job, on the default branch only, that deploys the
+  folder to GitHub Pages (`upload-pages-artifact` and `deploy-pages`, with the permissions they need). A pull request
+  never deploys, since Pages serves one site per repository. (4) *Other engines.* A page of the manual in `docs/`
+  gives the same steps for GitLab Pages (a `pages` job publishing `public/`), Azure DevOps and Jenkins; the tool
+  generates nothing for them.
 
 ## Research
 

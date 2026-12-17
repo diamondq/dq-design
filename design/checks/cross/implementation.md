@@ -422,6 +422,22 @@ Summary: CX-I25 Status: blocked Blocked By: MI-I22 Desc: `tag-malformed` and `it
   - this repository checks clean, `ConfigTests` still checks its non-default fixture clean, and unit tests pass
 - *Implementation Item Dependencies:* `MI-I22`
 
+### CX-I26 Note a generated workflow whose pin is old
+
+Summary: CX-I26 Status: blocked Blocked By: TR-I12 Desc: `check` prints `notice[workflow-pin-old]` for a workflow file under `.github/workflows/` whose `dq-design` pin is older than the installed tool, and never as a finding.
+
+- *Covers:* `CX-D32`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py` (or the module that prints the stale skill stub note), using the reader of `TR-I12`; `src/dq_design/config.py` if a notice kind is listed there
+  - Unit tests: `tests/test_checks.py` (`cx_d32_*`: an older pin prints the note with the file, both versions and the regenerate command; an equal or newer pin, a workflow with no pin and a repository with no workflows print nothing; `--strict` still passes; the baseline is not asked to hold it)
+  - Manual: none here: `TC-I82` writes the page
+  - Docs: none here: `TC-I82` writes the one `CHANGELOG.md` entry of `P-C88`
+- *Done when:*
+  - the note is printed once per stale file and the run's exit code and finding counts are unchanged
+  - a `.yml` and a `.yaml` file are both read, and a file with no pin of `TR-D22` is not looked at
+  - this repository checks clean and unit tests pass
+- *Implementation Item Dependencies:* `TR-I12`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -457,3 +473,4 @@ Summary: CX-I25 Status: blocked Blocked By: MI-I22 Desc: `tag-malformed` and `it
 | `CX-D29` | `CX-I23` | `cx_d29_*` |
 | `CX-D30` | `CX-I25` | `cx_d30_*` |
 | `CX-D31` | `CX-I24` | `cx_d31_*` |
+| `CX-D32` | `CX-I26` | `cx_d32_*` |

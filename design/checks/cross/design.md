@@ -219,6 +219,14 @@ what each one means are in `docs/conventions.md`.
   `HEAD` and does not read the date, and it is not made a finding, since a finding can be cleared only by the user and
   would only be baselined. (4) *Modified.* `CX-D3` loses "approved without a valid date", `CX-D24` its tag that keeps
   the approval date, and `CX-D26` its sentence that the approval date stays as at `HEAD`; the rest of each stands.
+- **CX-D32** *(proposed)* A generated workflow whose pin is older than the installed tool is reported (`P-C88`). (1)
+  *What is read.* Each `*.yml` and `*.yaml` under `.github/workflows/` is searched for the pin of `TR-D22`
+  (`dq-design.git@v<X.Y.Z>`); a file that has none is not a generated one and is not looked at. (2) *The note.* When
+  the pin is older than the installed tool, `check` prints `notice[workflow-pin-old]`, naming the file, the pin, the
+  installed version and the command that regenerates it (`init --ci github --force`), the way a stale skill stub is
+  reported. It is a notice and never a finding: it does not fail `--strict`, is not baselined, and so a project one
+  release behind is not stopped each day. (3) *Newer or equal.* A pin equal to the installed tool, or newer, prints
+  nothing; a project that pins an older tool in its workflow on purpose reads the note as information.
 
 ## Questions
 

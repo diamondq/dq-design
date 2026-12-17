@@ -1303,6 +1303,37 @@ Summary: TC-I80 Status: blocked Blocked By: MI-I21, TC-I78, CX-I24 Desc: `migrat
   - the user is shown the diff and commits it; the item is not marked `done` before that
 - *Implementation Item Dependencies:* `MI-I21`, `TC-I78`, `CX-I24`
 
+### TC-I81 The init --ci github command
+
+Summary: TC-I81 Status: blocked Blocked By: OV-I42, TR-I12 Desc: `init --ci github [--public] [--force]` writes `.github/workflows/design-site.yml`, which checks and builds the site on every push and pull request, uploads it as an artifact, and with `--public` deploys it to GitHub Pages from the default branch.
+
+- *Covers:* `TC-D92`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py` (the options of `init`), a module for the workflow text under `src/dq_design/`, using the pin of `TR-I12`
+  - Unit tests: `tests/test_checks.py` (`tc_d92_*`: the file is written with `fetch-depth: 0`, the pin, `check --strict`, `build --site` and the artifact upload; without `--public` it has no Pages job or permission; with it the deploy job runs on the default branch only; an existing file is kept without `--force`; an untagged tool is refused; the file parses as YAML)
+  - Manual: none here: `TC-I82` writes the page
+  - Docs: none here: `TC-I82` writes the one `CHANGELOG.md` entry of `P-C88`
+- *Done when:*
+  - the generated file is valid for GitHub Actions and holds the choices of `TC-D92` (3), with the public choice carried only by its content
+  - `init --ci github` over an existing file stops unless `--force` is given
+  - the command needs no setting in `dq-design.toml`, and unit tests pass
+- *Implementation Item Dependencies:* `OV-I42`, `TR-I12`
+
+### TC-I82 Describe CI publishing and release it
+
+Summary: TC-I82 Status: blocked Blocked By: OV-I43, CX-I26, TC-I81 Desc: A manual page gives the recipe for GitHub, GitLab Pages, Azure DevOps and Jenkins, the skill guide and `--help` name the new command and flag, and `CHANGELOG.md` has the one entry of `P-C88`.
+
+- *Covers:* `TC-D92`
+- *Deliverables:*
+  - Code: none: the text is the deliverable
+  - Unit tests: `tests/test_checks.py` (`tc_d92_*`: the manual page exists and is covered by the manual check, the guide and `--help` name `--site` and `init --ci`)
+  - Manual: `docs/ci-publishing.md`, a new page for CI publishing, with a `<!-- covers: ... -->` comment (`TC-D92`, `OV-D52`, `CX-D32`), and the steps for GitLab Pages (a `pages` job publishing `public/`), Azure DevOps and Jenkins
+  - Docs: `CHANGELOG.md` (one entry for the whole change, naming `build --site`, `init --ci github` and the notice kind `workflow-pin-old`, `TR-D5`), `src/dq_design/skill/` text if the guide lists commands, and the size of the guide measured with `measure --compare` (`TC-D75`)
+- *Done when:*
+  - the page, the guide and `--help` agree with the commands as built
+  - `CHANGELOG.md` has the entry, and `build --strict` and the tests pass
+- *Implementation Item Dependencies:* `OV-I43`, `CX-I26`, `TC-I81`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1398,3 +1429,4 @@ Summary: TC-I80 Status: blocked Blocked By: MI-I21, TC-I78, CX-I24 Desc: `migrat
 | `TC-D89` | `TC-I78`, `TC-I80` | `tc_d89_*` |
 | `TC-D90` | `TC-I79` | `tc_d90_*` |
 | `TC-D91` | `MI-I21`, `MI-I22`, `TC-I80` | `tc_d91_*` |
+| `TC-D92` | `TC-I81`, `TC-I82` | `tc_d92_*` |

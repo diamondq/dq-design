@@ -77,6 +77,12 @@ The package, its licence, its releases, its CI, and how projects (healthly first
   tracks (`git ls-files`), not every file under the repository folder. A git-ignored file such as the machine-local
   `dq-design.local.toml` (`MC-D8`) is outside the rule, so a local CRLF copy does not fail the test suite or print the
   file's contents (which may hold notification URLs) in the assertion diff.
+- **TR-D22** *(proposed)* The generated workflow of `TC-D92` installs the tool as the tagged git dependency of `TR-D4`
+  and `TR-D8`, `dq-design @ git+https://github.com/diamondq/dq-design.git@vX.Y.Z`, with `X.Y.Z` the version of the
+  tool that generated the file (`P-C88`). PyPI is not used: nothing is published there, and a daily release needs no
+  index step. When the tool runs from a build that is not a tagged release (a source tree with a version no tag
+  names, or a dirty `.dev` version), `init --ci` stops and says so, rather than write a pin that does not exist.
+  `CHANGELOG.md` names the new command (`TR-D5`).
 
 ## Questions
 

@@ -673,6 +673,39 @@ Summary: OV-I41 Status: blocked Blocked By: MC-I7 Desc: The Questions group of t
   - the detail rows and highlights of the overview treat `q_todo` as `q_open` was treated (`OV-D17`, `OV-D38`), and unit tests pass
 - *Implementation Item Dependencies:* `MC-I7`
 
+### OV-I42 Site mode: a self-contained folder of the pages
+
+Summary: OV-I42 Status: todo Blocked By: Desc: `build --site <dir>` writes `index.html`, the four deferred pages, the folder of HTML copies and `.nojekyll` into one folder with relative links, writes nothing outside it, and removes what the run did not write.
+
+- *Covers:* `OV-D52`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py` (the `--site` flag of `build`), `src/dq_design/output/html.py` (page names and the copies folder name from the target folder, not from `[output] html`), `src/dq_design/output/copies.py` (the stale-file removal in a folder that is not only copies)
+  - Unit tests: `tests/test_checks.py` (`ov_d52_*`: the layout, every link between the pages relative and resolving inside the folder, `.nojekyll` present, `STATUS.md`, the changes index and the goals index untouched and `git status` clean, a stale file removed, the default build unchanged)
+  - Manual: none here: `TC-I82` writes the page
+  - Docs: none here: `TC-I82` writes the one `CHANGELOG.md` entry of `P-C88`
+- *Done when:*
+  - `build --site out` leaves `out/index.html`, `out/design-overview-deferred-*.html` (the names of `OV-D15` under `index`'s base), the copies folder and `out/.nojekyll`, and the checks of `build` still run
+  - no file outside `out` is written, and a clean checkout is still clean after the run
+  - a file in `out` that the run did not write is removed
+  - without `--site` the output is byte for byte what it was, and unit tests pass
+- *Implementation Item Dependencies:* none
+
+### OV-I43 Site mode: plain-text project links and the shallow-clone refusal
+
+Summary: OV-I43 Status: blocked Blocked By: OV-I42 Desc: In site mode a cited id of another project is plain text, and `build --site` stops on a shallow clone while the git columns are on.
+
+- *Covers:* `OV-D53`, `OV-D54`
+- *Deliverables:*
+  - Code: `src/dq_design/output/foreign.py` and `src/dq_design/output/html.py` (no link in site mode), `src/dq_design/git.py` (a shallow-repository check), `src/dq_design/cli.py` (the refusal and its message)
+  - Unit tests: `tests/test_checks.py` (`ov_d53_*`: a cited foreign id is text in site mode and a link without it; `ov_d54_*`: a shallow clone stops with the message, a full clone, a shallow clone with `git_age` off and a run without `--site` do not)
+  - Manual: none here: `TC-I82` writes the page
+  - Docs: none here: `TC-I82` writes the one `CHANGELOG.md` entry of `P-C88`
+- *Done when:*
+  - no `file:` link is in any page of the site folder
+  - in a shallow clone with `git_age` on, `build --site` exits non-zero before writing, naming the full fetch and `[status] git_age = false`
+  - every other case is as it was, and unit tests pass
+- *Implementation Item Dependencies:* `OV-I42`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -724,3 +757,6 @@ Summary: OV-I41 Status: blocked Blocked By: MC-I7 Desc: The Questions group of t
 | `OV-D49` | `OV-I39` | `ov_d49_*` |
 | `OV-D50` | `OV-I40` | `ov_d50_*` |
 | `OV-D51` | `OV-I41` | `ov_d51_*` |
+| `OV-D52` | `OV-I42` | `ov_d52_*` |
+| `OV-D53` | `OV-I43` | `ov_d53_*` |
+| `OV-D54` | `OV-I43` | `ov_d54_*` |

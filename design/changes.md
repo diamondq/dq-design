@@ -6,11 +6,12 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (1)
+### open (2)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
+| [P-C88](changes/2026/P-C88-publish-the-html-pages-from-ci.md) | Publish the HTML pages from a CI run, as a static site or an artifact | project | 2026-12-17 |  | `OV-D52`, `OV-D53`, `OV-D54`, `TC-D92`, `TR-D22`, `CX-D32`, `OV-I42`, `OV-I43`, `TR-I12`, `TC-I81`, `TC-I82`, `CX-I26` |
 
 ### accepted (4)
 

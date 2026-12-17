@@ -2,7 +2,7 @@
 
 *Subsystem `TR` (packaging and release). Design: `design.md`. Implementation item IDs are `TR-I<n>`.*
 
-*Status:* done  (as of 2026-12-15)
+*Status:* in progress  (as of 2026-12-17)
 
 ## Seams
 
@@ -170,6 +170,22 @@ Summary: TR-I11 Status: done Blocked By: Desc: PackagingTests.test_every_text_fi
 - *Evidence:* `tests/test_checks.py` (`PackagingTests.test_every_text_file_has_lf_endings` reads `git ls-files`); checked by hand: a CRLF
   git-ignored local settings file passes, a CRLF tracked file fails; `check --strict` passes
 
+### TR-I12 The pin of a generated workflow
+
+Summary: TR-I12 Status: todo Blocked By: Desc: One function gives the pin line `dq-design @ git+https://github.com/diamondq/dq-design.git@vX.Y.Z` for the installed tool, or an error when the tool is not a tagged release, and reads the version back out of such a line.
+
+- *Covers:* `TR-D22`
+- *Deliverables:*
+  - Code: a small module under `src/dq_design/` (the pin line, the refusal and the reader of a pin, shared by `init --ci` and the check of `CX-D32`)
+  - Unit tests: `tests/test_checks.py` (`tr_d22_*`: a release version gives the line, a `.dev` or other non-release version is refused with a message, the reader returns the version of a line and nothing for text that has no pin)
+  - Manual: none here: `TC-I82` writes the page
+  - Docs: none here: `TC-I82` writes the one `CHANGELOG.md` entry of `P-C88`
+- *Done when:*
+  - the pin of `0.3.9` is `dq-design @ git+https://github.com/diamondq/dq-design.git@v0.3.9`
+  - a version that is not `X.Y.Z` is refused, naming the version and saying why
+  - the reader and the writer agree on every line the writer makes, and unit tests pass
+- *Implementation Item Dependencies:* none
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -193,3 +209,4 @@ Summary: TR-I11 Status: done Blocked By: Desc: PackagingTests.test_every_text_fi
 | `TR-D19` | `TR-I10` | none |
 | `TR-D20` | `TC-I42` | `tr_d20_*` |
 | `TR-D21` | `TR-I11` | `test_every_text_file_has_lf_endings` |
+| `TR-D22` | `TR-I12` | `tr_d22_*` |
