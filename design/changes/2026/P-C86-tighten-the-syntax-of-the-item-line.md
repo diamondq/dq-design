@@ -1,9 +1,15 @@
 # P-C86 Tighten the syntax of the first line of a decision, question and research topic
 
-Summary: P-C86 Status: accepted Scope: TC Desc: The first line of a decision, question or research topic is read by one loose pattern, so a malformed line is mostly accepted or silently skipped; make the tag a status word followed by closed `; ` clauses, give each word its own detail grammar, require the line's shape, and report a line that looks like an item but is not one.
+Summary: P-C86 Status: done Scope: TC Desc: The first line of a decision, question or research topic is read by one loose pattern, so a malformed line is mostly accepted or silently skipped; make the tag a status word followed by closed `; ` clauses, give each word its own detail grammar, require the line's shape, and report a line that looks like an item but is not one.
 
 - *Created:* 2026-12-16
-- *Spawned:* MI-D36, MI-D37, MI-D38, MI-D39, MI-D40, MC-D12, CX-D30, CX-D31, OV-D51, TC-D89, TC-D90, TC-D91, MC-I7, OV-I41, MI-I20, TC-I78, CX-I24, MI-I21, TC-I80, MI-I22, CX-I25, MI-I19, TC-I79
+- *Spawned:* MI-D36, MI-D37, MI-D38, MI-D39, MI-D40, MI-D41, MI-D42, MC-D12, CX-D30, CX-D31, OV-D51, TC-D89, TC-D90, TC-D91, MC-I7, OV-I41, MI-I20, TC-I78, CX-I24, MI-I21, TC-I80, MI-I22, CX-I25, MI-I19, TC-I79
+- *Outcome:* The tag is a status word with closed `; ` clauses, read by one grammar module (`MI-D36` to `MI-D42`); the
+  question words are renamed and `approved` carries no date (`MC-D12`, `MI-D39`, `CX-D31`); `tag-malformed` and
+  `item-line-malformed` report a line that breaks it (`CX-D30`); the Questions columns are done, todo, later, superseded
+  (`OV-D51`); `migrate tags` moves a project and this repository was migrated (`TC-D89`, `TC-D91`). Found on the way:
+  the guard and the citation check needed to read the new shapes (`P-C89`, done), and a change written `deferred
+  until` is still read (`P-C90`, open).
 
 Raised by the user on 2026-12-16, who asked whether the first line of a decision, question and research topic
 (`- **XX-Dn** *(tag)* text`) is enforced, and whether the content of the tag is. It is enforced in part. The probe below
