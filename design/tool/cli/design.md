@@ -952,7 +952,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `P-C86` using subagents, committing between items" is enough: nothing about stopping on an observation or asking
   before a change need be said. The rule for using subagents (`P-C69`, `TC-D69`, `OV-D45`) and the mode named in the
   prompt are unchanged. (6) *Release.* `CHANGELOG.md` has the one entry of `P-C91`.
-- **TC-D95** *(approved; modifies TC-D37 and OV-D45; settles P-C94)* The implement run hands every item to a subagent,
+- **TC-D95** *(approved; modifies TC-D37 and OV-D45; settles P-C94; modified by TC-D97)* The implement run hands every item to a subagent,
   prints two kinds of status line, and keeps a change in the parent. Amends `TC-D37` (3) and (6) and `OV-D45` (5); the
   rest of both stands. (1) *Every item.* The parent gives each implementation item to a subagent, however many items
   the target needs. Where the agent has no subagents, the parent does the item itself with the same rules (`TC-D37` (6)
@@ -983,6 +983,29 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   installs the checkout and that a project that is not the tool itself should not use it. (5) *This repository.* Its
   workflow is regenerated with `init --ci github --public --from-source --force`. (6) *Release.* `CHANGELOG.md` has the
   one entry of `P-C97`, and `docs/ci-publishing.md` describes the option.
+- **TC-D97** *(approved; modifies TC-D95; settles P-C96 questions 1 and 2)* `start-work` and `end-work` run the implement cycle (`P-C96`). Adds to
+  `TC-D95` (4) and (5); the rest of it stands. (1) *`start-work <id>`.* With the id of a goal, change, implementation
+  item or research topic, it records the run in `dq-design state` (the target, the answer about committing, the git
+  `HEAD` and the `git status` at the start), does the start for that type, claims what it starts when claims are on and
+  sets `state implementing`. It prints a status line and then one next action: what waits on the user, the question about
+  committing, or the subagent task for the first item. (2) *`start-work` with no id.* It continues the recorded run. It
+  checks that the item that just returned is `done`, that `build --strict` passes and, when the user chose to commit,
+  that nothing beyond the starting `git status` is uncommitted. It releases that item, finds the next item (or the next
+  change of a goal once the current change is closed with an `Outcome:`) and prints its line and task. A failed check
+  prints why and exits non-zero, as a refused `claim` does, so a blocked item, a returned observation or an unclean tree
+  stops the run. (3) *The task text.* The subagent task of "What to tell the subagent" is printed by `start-work`, built
+  by the tool, and says that only the parent runs `start-work` and `end-work`; a test checks it. (4) *The progress
+  prefix.* The hand-off line reads `<change id> stands at <n> of <m> items done. Handing off <item id> to a subagent:
+  <summary>` (`to a child` in the worktrees guide), with `m` the items the change spawned and `n` those that are `done`,
+  both counted by the tool and per change, also inside a goal; the goal line stays as `TC-D95` fixes it. (5)
+  *`end-work`.* It refuses while items remain, then deletes the state keys, releases any claim still held, lists the
+  commits since the starting `HEAD` and the changes recorded during the run, and sends the finish notification.
+  `end-work --abort` does the same for a run that stopped early. (6) *A stale run.* `start-work <id>` while another run
+  is recorded refuses and names it; `--restart` or `end-work --abort` clears it. (7) *Only the parent.* A change stays
+  in the parent (`TC-D95` (3)). (8) *The guides.* `implement.md` and `implement-worktrees.md` change together: "Claiming
+  what you work on" and "Recording what you work on" go, and the steps become "run `start-work`, do what it prints,
+  repeat". `claim`, `release`, `state` and `notify` stay as the lower-level commands. (9) *Release.* `CHANGELOG.md` has
+  the one entry of `P-C96`.
 
 ## Research
 

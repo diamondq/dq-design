@@ -1,9 +1,9 @@
 # P-C96 `dq-design start-work` and `end-work` run the implement cycle, and the status line shows how many items are done
 
-Summary: P-C96 Status: open Scope: TC Desc: The parent of an implement run issues five or more separate commands per item (`ready --next`, `claim`, `state`, a hand-written status line, a hand-written subagent task, then `release`), so its output drifts; add `dq-design start-work [<id>]`, which does the right start for a goal, change, item or research topic and, with no id, finishes the item that returned and starts the next, and `dq-design end-work`, which cleans up, and add the progress count to the hand-off line.
+Summary: P-C96 Status: accepted Scope: TC Desc: The parent of an implement run issues five or more separate commands per item (`ready --next`, `claim`, `state`, a hand-written status line, a hand-written subagent task, then `release`), so its output drifts; add `dq-design start-work [<id>]`, which does the right start for a goal, change, item or research topic and, with no id, finishes the item that returned and starts the next, and `dq-design end-work`, which cleans up, and add the progress count to the hand-off line.
 
 - *Created:* 2026-12-17
-- *Spawned:*
+- *Spawned:* TC-D97, TC-I88, TC-I89, TC-I90, TC-I91
 - *Outcome:*
 
 Raised by the user on 2026-12-17 while using the implement guide after `P-C94`. This change is the record only: no
@@ -45,10 +45,10 @@ to run, and the parent has to remember each step. At the end it deletes each sta
 
 ## Questions to settle when accepted
 
-1. Does the first version print the subagent task, or only the status line and claim and state, with the task following
-   in a later item? The proposal is to build the state machine, the lines, the checks and `end-work` first, and the task
+1. *(done; by TC-D97)* Does the first version print the subagent task, or only the status line and claim and state, with the task following
+   in a later item? Settled 2026-12-17: it prints the task in the first version (the proposal was a later item). The proposal is to build the state machine, the lines, the checks and `end-work` first, and the task
    text second, because the task has conditionals (claims, state) that need their own tests.
-2. Is the progress count per change, also inside a goal? The proposal is yes, per change, and the goal line stays as
+2. *(done; by TC-D97)* Is the progress count per change, also inside a goal? Settled 2026-12-17: per change. The proposal is yes, per change, and the goal line stays as
    `TC-D95` fixes it.
 
 ## Settled in discussion

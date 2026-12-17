@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done
+*Status:* in progress
 
 ## Seams
 
@@ -1429,6 +1429,63 @@ Summary: TC-I87 Status: done Blocked By: Desc: `init --ci github --from-source` 
 - *Implementation Item Dependencies:* `TC-I81`
 - *Evidence:* `src/dq_design/ci_workflow.py` (`render` and `write` take `from_source`: `pip install .`, the comment, the `pyproject.toml` check), `src/dq_design/cli.py` (`--from-source` of `init`, an error without `--ci`), `.github/workflows/design-site.yml` (regenerated with `init --ci github --public --from-source --force`: installs the checkout, holds the `deploy` job, `check` prints no `workflow-pin-old` notice), `docs/ci-publishing.md` ("The tool's own repository: `--from-source`"), `CHANGELOG.md` (the entry of `P-C97`); the guide text did not change, so no `measure` run; `tests/test_checks.py` (`test_tc_d96_*`).
 
+### TC-I88 The start-work state machine, status lines and checks
+
+Summary: TC-I88 Status: todo Blocked By: Desc: `dq-design start-work [<id>]` records the run, does the start for each target type, continues a recorded run with the move-on checks, and prints the status line with the progress prefix.
+
+- *Covers:* `TC-D97`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py` and a new module for the run (the state keys, the start for a goal, change, item and research topic, the no-id continuation with its checks, the stale-run refusal and `--restart`, the progress count)
+  - Unit tests: `tests/test_checks.py` (`tc_d97_*`: the state recorded, the line for each target type, the progress prefix per change and inside a goal, each failed move-on check exits non-zero, the stale-run refusal and `--restart`)
+  - Manual: none: no `docs/` page describes the implement commands (the guide text is the deliverable)
+  - Docs: none beyond `TC-I91`
+- *Done when:*
+  - a run can be started and continued with `start-work` alone, and a failed check stops it with a message
+  - the tests and `build --strict` pass
+- *Implementation Item Dependencies:* `TC-I85`
+
+### TC-I89 The end-work command
+
+Summary: TC-I89 Status: blocked Blocked By: TC-I88 Desc: `dq-design end-work` refuses while items remain, cleans up the state and claims, lists the commits and changes of the run and sends the finish notification, and `--abort` does it for a run that stopped early.
+
+- *Covers:* `TC-D97`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py` and the run module of `TC-I88`
+  - Unit tests: `tests/test_checks.py` (`tc_d97_*`: the refusal while items remain, the state keys deleted, a held claim released, the commits and changes listed, `--abort`)
+  - Manual: none: no `docs/` page describes the implement commands (the guide text is the deliverable)
+  - Docs: none beyond `TC-I91`
+- *Done when:*
+  - `end-work` and `end-work --abort` leave no state key and no claim of the run, and the tests and `build --strict` pass
+- *Implementation Item Dependencies:* `TC-I88`
+
+### TC-I90 The subagent task text printed by start-work
+
+Summary: TC-I90 Status: blocked Blocked By: TC-I88 Desc: `start-work` prints the subagent task, built by the tool with its claim and state conditionals, and the task says only the parent runs `start-work` and `end-work`.
+
+- *Covers:* `TC-D97`
+- *Deliverables:*
+  - Code: the run module of `TC-I88` (the task text from "What to tell the subagent", for both modes)
+  - Unit tests: `tests/test_checks.py` (`tc_d97_*`: the task text with and without claims and state, the sentence that only the parent runs `start-work` and `end-work`, the worktrees wording)
+  - Manual: none
+  - Docs: none beyond `TC-I91`
+- *Done when:*
+  - the printed task replaces the hand-written one, and the tests and `build --strict` pass
+- *Implementation Item Dependencies:* `TC-I88`
+
+### TC-I91 The implement guides use start-work and end-work
+
+Summary: TC-I91 Status: blocked Blocked By: TC-I88, TC-I89, TC-I90 Desc: Both implement guides drop "Claiming what you work on" and "Recording what you work on" and say to run `start-work`, do what it prints and repeat, then `end-work`, and `CHANGELOG.md` has the entry of `P-C96`.
+
+- *Covers:* `TC-D97`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md` and the shared text
+  - Unit tests: `tests/test_checks.py` (`tc_d97_*`: both guides name `start-work` and `end-work` and no longer carry the two removed sections; `tc_d95_*` updated for the progress prefix)
+  - Manual: none
+  - Docs: `CHANGELOG.md` (one entry for `P-C96`), and the size of the guide measured with `measure --compare` (`TC-D75`)
+- *Done when:*
+  - both guides carry the same rules, and `CHANGELOG.md` has the entry, and `build --strict` and the tests pass
+- *Implementation Item Dependencies:* `TC-I88`, `TC-I89`, `TC-I90`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1529,3 +1586,4 @@ Summary: TC-I87 Status: done Blocked By: Desc: `init --ci github --from-source` 
 | `TC-D94` | `TC-I84` | `tc_d94_*` |
 | `TC-D95` | `TC-I85`, `OV-I44` | `tc_d95_*` |
 | `TC-D96` | `TC-I87` | `tc_d96_*` |
+| `TC-D97` | `TC-I88`, `TC-I89`, `TC-I90`, `TC-I91` | `tc_d97_*` |
