@@ -1,0 +1,409 @@
+"""The grammar of the first line of a decision, a question and a research topic (MI-D36 to MI-D39, P-C86).
+
+    - **XX-Dn** *(<status>[; <clause>]*)* <text>
+
+This module is pure: it imports nothing of the model, so the migration (TC-D89), the checks (CX-D30) and the legacy mode
+(TC-D91) can all use it. It reads one line and returns one of
+
+- `None`: the line is not an item at all (so that CX-I25 can tell it from a line that tries to be one);
+- an `ItemTag`: the line is an item, with its status, its clauses and the ids they name;
+- a `Malformed`: the line is, or tries to be, an item and breaks the grammar; it carries every reason, each naming the
+  rule and the fix, and the id when one can be read (CX-D30 (3)).
+
+It does not know whether an id exists, or which prefixes the project has; the checks keep those (MI-D36 (4)).
+The words and the closed detail of each clause live here and in `config.py` (TAG_WORDS and the tables beside it), and
+nowhere else.
+
+The legacy mode (TC-D91) first rewrites an old tag to the new one, the rewrite that `dq-design migrate tags` makes
+(TC-D89 (2)), and then reads the result. With the mode off, an old spelling is rejected with the new spelling named.
+"""
+import re
+from dataclasses import dataclass, field
+
+from . import config
+
+ID = r"[A-Z]{2,3}-[DQRI]\d+"
+DEC = r"[A-Z]{2,3}-D\d+"
+QUE = r"[A-Z]{2,3}-Q\d+"
+RES = r"[A-Z]{2,3}-R\d+"
+ANY = r"(?:[A-Z]{2,3}-[DQRI]\d+|P-[CG]\d+)"
+DATE = r"\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])"
+SEP = r"(?:,[ ]|[ ]and[ ])"
+NUMBERS = rf"\d+(?:{SEP}\d+)*"  # MI-D41 (2): single numbers, no ranges
+
+
+def _list(one):
+    return rf"{one}(?:{SEP}{one})*"
+
+
+_KIND_NAME = {"D": "decision", "Q": "question", "R": "research"}
+_WORDS = sorted({w for words in config.TAG_WORDS.values() for w in words}, key=lambda w: (-len(w), w))
+
+# MI-D36 (4): the one pattern for the line. The `clauses` group is read, in full, by CLAUSE below.
+ITEM = re.compile(rf"""
+^(?P<indent>[ ]*)-[ ]\*\*(?P<id>(?P<prefix>[A-Z]{{2,3}})-(?P<kind>[DQR])(?P<num>[1-9]\d*))\*\*
+[ ]\*\(
+(?P<status>{"|".join(_WORDS)})
+(?P<clauses>(?:;[ ][^;)]+)*)
+\)\*
+[ ](?P<text>\S.*)$
+""", re.X)
+
+# What a line that shows the id and a tag looks like, whatever the tag holds: it tells a bad tag from a bad shape.
+_ENVELOPE = re.compile(r"^(?P<indent>[ ]*)-[ ]\*\*(?P<id>[A-Z]{2,3}-[DQR][1-9]\d*)\*\*[ ]\*\((?P<inner>[^)]*)\)\*(?P<rest>.*)$")
+# A line that tries to be an item: a bullet, the id in any case, bold or not, with or without a colon.
+_ALMOST = re.compile(r"^[ ]*[-*+][ ]+(?:\*\*|__)?(?P<id>[A-Za-z]{2,3}-[DdQqRr]\d+)(?:[ :*_]|$)")
+_SECOND_TAG = re.compile(r"^\s*\*?\(")
+
+# The closed detail of each clause (MI-D38). Each is matched in full against the text after the clause name and a space.
+_DETAIL = {
+    "by:done": (_list(rf"(?:{DEC}|{RES})"), "one or more decision or research topic ids, separated by `, ` or ` and `"),
+    "by:superseded:D": (DEC, "one decision id"),
+    "by:superseded:Q": (QUE, "one question id"),
+    "by:blocked": (_list(ANY), "one or more ids, separated by `, ` or ` and `"),
+    "proposed by": (_list(DEC), "one or more decision ids, separated by `, ` or ` and `"),
+    "findings": (r"research/[^\s;)/]+\.md", "a path of the form `research/<file>.md`"),
+    "settles": (rf"(?:{_list(QUE)}|P-C\d+(?:[ ]questions?[ ]{NUMBERS})?)",
+                "one or more question ids, `P-Cnn`, or `P-Cnn question[s] <numbers>` (`1, 4 and 7`, no ranges)"),
+    "modifies": (_list(DEC), "one or more decision ids, separated by `, ` or ` and `"),
+    "modified by": (_list(DEC), "one or more decision ids, separated by `, ` or ` and `"),
+    "supersedes": (DEC, "one decision id"),
+    "revised": (DATE, "a date `YYYY-MM-DD`"),
+    "see": (_list(ANY), "one or more ids, separated by `, ` or ` and `"),
+}
+_DETAIL = {k: (re.compile(p + r"\Z"), d) for k, (p, d) in _DETAIL.items()}
+
+# The clause words, longest first, so `modified by` is not read as `by`. Old words are named here only to be rejected.
+_CLAUSE_NAMES = ("modified by", "proposed by", "modifies", "supersedes", "settles", "findings", "revised", "see", "by")
+CLAUSE = re.compile(r"^(?P<name>%s)(?:[ ](?P<detail>.*))?$" % "|".join(_CLAUSE_NAMES))
+
+# The old spellings and what replaces them (TC-D89 (2)): shown in the reason of a rejected old tag.
+_OLD_CLAUSE = {
+    "extends": "modifies", "adds to": "modifies", "until": "blocked; by <ids>",
+}
+_OLD_STATUS = (
+    ("open proposed by", "question", "todo; proposed by <decision ids>"),
+    ("settled by", "question", "done; by <ids>"),
+    ("folded into", "question", "superseded; by <question id>"),
+    ("superseded by", None, "superseded; by <id>"),
+    ("deferred; until", None, "blocked; by <ids>"),
+    ("deferred until", None, "blocked; by <ids>"),
+    ("blocked by", None, "blocked; by <ids>"),
+    ("open", "question", "todo"),
+)
+
+
+@dataclass(frozen=True)
+class ItemTag:
+    """A well formed item line. `clauses` maps a clause name to its detail text; `ids` lists every id the clauses name."""
+    indent: str
+    id: str
+    prefix: str
+    kind: str  # the letter: D, Q or R
+    num: str
+    status: str
+    clauses: dict
+    ids: tuple
+    text: str
+
+    @property
+    def kind_name(self):
+        return _KIND_NAME[self.kind]
+
+
+@dataclass(frozen=True)
+class Malformed:
+    """A line that is, or tries to be, an item and breaks the grammar.
+
+    `rule` is `tag-malformed` (the shape is right, the tag is not: the id stays registered) or `item-line-malformed`
+    (the line is not read as an item). `id` is the id read from the line, upper-cased when only its case was wrong,
+    or None when no id can be read.
+    """
+    rule: str
+    id: str
+    reasons: list = field(default_factory=list)
+
+
+def read_item_line(line, legacy=False):
+    """Read one line. None when it is not an item at all, else an ItemTag or a Malformed. `legacy` is TC-D91."""
+    line = line.rstrip("\r\n")
+    if legacy:
+        rewritten = rewrite_line(line)
+        if rewritten is not None:
+            line = rewritten.line
+    m = ITEM.match(line)
+    if m is not None:
+        if _SECOND_TAG.match(m.group("text")):
+            return _malformed("tag-malformed", m.group("id"), [
+                "a second tag follows the tag: a `(` or a `*(` directly after the tag is read as one (MI-D36 (2)); "
+                "start the text with something else"])
+        return _check_tag(m)
+    e = _ENVELOPE.match(line)
+    if e is not None:
+        return _diagnose(e)
+    a = _ALMOST.match(line)
+    if a is not None:
+        return _malformed("item-line-malformed", a.group("id").upper(), _shape_reasons(line))
+    return None
+
+
+def _malformed(rule, ident, reasons):
+    return Malformed(rule=rule, id=ident, reasons=list(reasons))
+
+
+def _shape_reasons(line):
+    """Why a line that tries to be an item is not one: the shape of MI-D36 (1)."""
+    reasons = []
+    if not re.match(r"^[ ]*-[ ]", line):
+        reasons.append("the line must start with a dash and one space (`- **XX-Dn** *(tag)* text`)")
+    body = re.sub(r"^[ ]*[-*+][ ]+", "", line)
+    if not re.match(r"^\*\*[A-Z]{2,3}-[DQR][1-9]\d*\*\*", body):
+        reasons.append("the id must be in bold and in capitals, with no colon and no leading zero (`**XX-Dn**`)")
+    after = re.sub(r"^(?:\*\*|__)?[A-Za-z]{2,3}-[DdQqRr]\d+(?:\*\*|__)?:?", "", body)
+    if not re.match(r"^[ ]\*\(", after):
+        reasons.append("the id must be followed by exactly one space and then the tag in italics inside parentheses "
+                       "(`*(status)*`)")
+    elif re.match(r"^[ ]\*\([^)]*\)\*\s*$", after):
+        reasons.append("the line has no text after the tag")
+    elif not re.match(r"^[ ]\*\([^)]*\)\*[ ]\S", after):
+        reasons.append("the tag must be followed by exactly one space and a text that is not empty")
+    return reasons or ["the line does not have the shape `- **XX-Dn** *(status)* text` (MI-D36 (1))"]
+
+
+def _split_clauses(clauses):
+    return clauses.split("; ")[1:] if clauses else []
+
+
+def _check_tag(m):
+    """The kind-dependent rules of MI-D37 and MI-D38 for a line that matched ITEM."""
+    letter = m.group("kind")
+    kind = _KIND_NAME[letter]
+    status = m.group("status")
+    reasons = []
+    if status not in config.TAG_WORDS[kind]:
+        reasons.append("`%s` is not a status word of a %s; the words are %s (MI-D37)"
+                       % (status, kind, ", ".join("`%s`" % w for w in config.TAG_WORDS[kind])))
+    clauses = {}
+    ids = []
+    for seg in _split_clauses(m.group("clauses")):
+        cm = CLAUSE.match(seg)
+        if cm is None:
+            reasons.append(_unknown_clause(seg))
+            continue
+        name, detail = cm.group("name"), cm.group("detail")
+        if name in clauses:
+            reasons.append("the clause `%s` appears twice; give it once, with its ids in one list (MI-D38 (3))" % name)
+            continue
+        reasons.extend(_check_clause(kind, letter, status, name, detail, clauses, ids))
+    reasons.extend(_missing_clause(kind, status, clauses))
+    if reasons:
+        return _malformed("tag-malformed", m.group("id"), reasons)
+    return ItemTag(indent=m.group("indent"), id=m.group("id"), prefix=m.group("prefix"), kind=letter,
+                   num=m.group("num"), status=status, clauses=clauses, ids=tuple(ids), text=m.group("text"))
+
+
+def _unknown_clause(seg):
+    word = seg.split(" ")[0]
+    for old, new in _OLD_CLAUSE.items():
+        if seg == old or seg.startswith(old + " "):
+            return "`%s` is no longer a clause; write `%s` (MI-D38 (4))" % (old, new)
+    if re.match(r"^\d{4}-\d\d-\d\d", seg):
+        return "a date after a word is not allowed here (MI-D39); `approved` takes no date"
+    return "`%s` is not a clause; the clauses are %s (MI-D38)" % (
+        word, ", ".join("`%s`" % n for n in _CLAUSE_NAMES))
+
+
+def _check_clause(kind, letter, status, name, detail, clauses, ids):
+    reasons = []
+    own = config.TAG_ITEM_CLAUSES.get(name)
+    status_clause = _status_clause_ok(kind, status, name)
+    if own is not None and kind not in own:
+        reasons.append("the clause `%s` is for a decision only, not for a %s (MI-D38 (2))" % (name, kind))
+        return reasons
+    if own is None and not status_clause:
+        reasons.append("the clause `%s` does not follow `%s` on a %s (MI-D38 (1))" % (name, status, kind))
+        return reasons
+    if name in config.TAG_APPROVED_ONLY and status != "approved":
+        reasons.append("the clause `%s` follows `approved` only, not `%s` (MI-D38 (2))" % (name, status))
+        return reasons
+    if detail is None or detail == "":
+        reasons.append("the clause `%s` has no detail; write `%s <detail>` (MI-D38)" % (name, name))
+        return reasons
+    key = name
+    if name == "by":
+        key = "by:superseded:" + letter if status == "superseded" else "by:" + status
+    pattern, what = _DETAIL[key]
+    if not pattern.match(detail):
+        reasons.append("the detail of `%s` must be %s, not `%s` (MI-D38)" % (name, what, detail))
+        return reasons
+    clauses[name] = detail
+    ids.extend(re.findall(ID + r"|P-[CG]\d+", detail))
+    return reasons
+
+
+def _status_clause_ok(kind, status, name):
+    return (config.TAG_REQUIRED_CLAUSE.get((kind, status)) == name
+            or config.TAG_OPTIONAL_CLAUSE.get((kind, status)) == name)
+
+
+def _missing_clause(kind, status, clauses):
+    need = config.TAG_REQUIRED_CLAUSE.get((kind, status))
+    if need is not None and need not in clauses:
+        return ["`%s` on a %s needs the clause `%s <detail>`: write `*(%s; %s ...)*` (MI-D38 (1))"
+                % (status, kind, need, status, need)]
+    return []
+
+
+def _diagnose(e):
+    """A line with the shape of an item whose tag did not match ITEM: say why, naming the new spelling of an old one."""
+    inner = e.group("inner")
+    rest = e.group("rest")
+    kind = _KIND_NAME[e.group("id").split("-")[1][0]]
+    reasons = []
+    if re.fullmatch(r"(?:%s)(?:; [^;)]+)*" % "|".join(_WORDS), inner):
+        # the tag itself has the grammar: check it for its kind, then say what is wrong after it
+        checked = _check_tag(ITEM.match("%s- **%s** *(%s)* x" % (e.group("indent"), e.group("id"), inner)))
+        if isinstance(checked, Malformed):
+            reasons.extend(checked.reasons)
+        if _SECOND_TAG.match(rest):
+            reasons.append("a second tag follows the tag: a `(` or a `*(` after the tag is read as one (MI-D36 (2))")
+            return _malformed("tag-malformed", e.group("id"), reasons)
+        if rest.strip() == "":
+            reasons.append("the line has no text after the tag (MI-D36 (1))")
+        else:
+            reasons.append("the tag must be followed by exactly one space and a text that is not empty (MI-D36 (1))")
+        return _malformed("item-line-malformed", e.group("id"), reasons)
+    for old, only, new in _OLD_STATUS:
+        if inner == old or inner.startswith(old + " ") or inner.startswith(old + ";"):
+            if only is None or only == kind:
+                reasons.append("`%s` is an old spelling; write `%s` (MI-D37 (2))" % (old, new))
+                break
+    if not reasons and re.match(r"^approved \d", inner):
+        reasons.append("`approved` takes no date; write `approved` (MI-D39)")
+    if not reasons and re.match(r"^done: ", inner):
+        reasons.append("`done: <path>` is an old spelling; write `done; findings <path>` (MI-D38 (1))")
+    if not reasons:
+        word = re.match(r"^[^;\s)]*", inner).group(0) or inner
+        after = inner[len(word):]
+        if word not in _WORDS and not word.startswith(tuple(_WORDS)):
+            reasons.append("`%s` is not a status word; the words are %s (MI-D37)"
+                           % (word, ", ".join("`%s`" % w for w in _WORDS)))
+        elif word not in _WORDS:
+            reasons.append("a status word is a bare word, followed by `)` or `; `, so `%s` is not one (MI-D36 (3))" % word)
+        elif after and not after.startswith("; "):
+            reasons.append("a status word is a bare word, followed by `)` or `; `, not by `%s` (MI-D36 (3)); "
+                           "whatever it names is a clause" % after[:12])
+        else:
+            reasons.append("the clauses are separated by `; ` (a semicolon and one space) and hold no `;` or `)` "
+                           "inside a detail (MI-D36 (2))")
+    if not rest.startswith(" ") or rest.strip() == "" or rest.startswith("  "):
+        if _SECOND_TAG.match(rest):
+            reasons.append("a second tag follows the tag (MI-D36 (2))")
+        else:
+            reasons.extend(r for r in _shape_reasons(e.group(0)) if "text" in r)
+    return _malformed("tag-malformed", e.group("id"), reasons)
+
+
+# ---- The rewrite of an old tag to the new one (TC-D89 (2)), used by the migration and by the legacy mode (TC-D91). ----
+
+@dataclass(frozen=True)
+class Rewrite:
+    """The result of rewriting one line: the new line and the decisions that must gain `modified by <this id>`."""
+    line: str
+    modified_ids: tuple
+
+
+_REWRITE_LINE = re.compile(
+    r"^(?P<head>[ ]*-[ ]\*\*(?P<id>[A-Z]{2,3}-(?P<k>[DQR])\d+)\*\*)\s*\*\((?P<inner>[^)]*)\)\*(?P<rest>.*)$")
+_IDS_OLD = _list(DEC)
+
+
+def rewrite_tag(inner, kind):
+    """Rewrite the text between `*(` and `)*` of an old tag to the new one.
+
+    `kind` is `decision`, `question`, `research` or `change-question` (the numbered question of a change, MI-D40).
+    Returns (new text, decisions named by an `extends` or `adds to`), or None when nothing is mechanical to change.
+    """
+    parts = inner.split("; ")
+    out = []
+    modified = []
+    first = parts[0]
+    if kind in ("decision", "question"):
+        m = re.fullmatch(r"approved \d{4}-\d\d-\d\d", first)
+        if m and kind == "decision":
+            out.append("approved")
+        else:
+            out.extend(_rewrite_status(first, kind))
+    elif kind == "research":
+        m = re.fullmatch(r"done: (research/\S+)", first)
+        out.extend(["done", "findings " + m.group(1)] if m else [first])
+    elif kind == "change-question":
+        m = re.fullmatch(r"settled by (.+)", first)
+        out.extend(["done", "by " + m.group(1)] if m else [first])
+    for seg in parts[1:]:
+        m = re.fullmatch(r"(?:extends|adds to) (%s), which supersedes (%s)" % (_IDS_OLD, DEC), seg)
+        if m:
+            out.extend(["modifies " + m.group(1), "supersedes " + m.group(2)])
+            modified.extend(re.findall(DEC, m.group(1)))
+            continue
+        m = re.fullmatch(r"(?:extends|adds to) (%s)" % _IDS_OLD, seg)
+        if m:
+            out.append("modifies " + m.group(1))
+            modified.extend(re.findall(DEC, m.group(1)))
+            continue
+        m = re.fullmatch(r"settles (P-C\d+ questions?) (\d+(?:(?:, | and )\d+|(?: to \d+))*)", seg)
+        if m and " to " in m.group(2):
+            out.append("settles %s %s" % (m.group(1), _expand_numbers(m.group(2))))
+            continue
+        out.append(seg)
+    new = "; ".join(out)
+    if new == inner:
+        return None
+    return new, tuple(modified)
+
+
+def _expand_numbers(text):
+    """MI-D42: `1 to 4 and 7` becomes `1, 2, 3, 4 and 7` (the ranges of `settles` are gone, MI-D41 (2))."""
+    numbers = []
+    for part in re.split(r", | and ", text):
+        m = re.fullmatch(r"(\d+) to (\d+)", part)
+        numbers.extend(range(int(m.group(1)), int(m.group(2)) + 1) if m else [int(part)])
+    words = [str(n) for n in numbers]
+    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " and " + words[-1]
+
+
+def _rewrite_status(first, kind):
+    if kind == "decision":
+        m = re.fullmatch(r"superseded by (%s)" % _IDS_OLD, first)
+        return ["superseded", "by " + m.group(1)] if m else [first]
+    for pattern, words in (
+            (r"open proposed by (.+)", ("todo", "proposed by {}")),
+            (r"settled by (.+)", ("done", "by {}")),
+            (r"folded into (.+)", ("superseded", "by {}")),
+            (r"superseded by (.+)", ("superseded", "by {}"))):
+        m = re.fullmatch(pattern, first)
+        if m:
+            return [words[0], words[1].format(m.group(1))]
+    if first == "open":
+        return ["todo"]
+    return [first]
+
+
+def rewrite_line(line):
+    """Rewrite one item line to the new grammar, or None when it needs no mechanical change or is not an item line.
+
+    The spacing between the id and the tag becomes exactly one space; the tag goes through `rewrite_tag`.
+    """
+    m = _REWRITE_LINE.match(line)
+    if m is None:
+        return None
+    kind = _KIND_NAME[m.group("k")]
+    inner = m.group("inner")
+    new_inner, modified = inner, ()
+    r = rewrite_tag(inner, kind)
+    if r is not None:
+        new_inner, modified = r
+    new = "%s *(%s)*%s" % (m.group("head"), new_inner, m.group("rest"))
+    if new == line:
+        return None
+    return Rewrite(line=new, modified_ids=modified)

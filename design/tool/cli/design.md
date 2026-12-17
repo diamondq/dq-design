@@ -226,7 +226,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   platform refuses; the refusal is also simulated (`OSError` with Windows error 1314, `PermissionError`,
   `NotImplementedError`) so the pointer fallback is tested on every platform; a case holds a file that git checked out
   in place of a link. The suite is run on Windows and in WSL (`P-C35`).
-- **TC-D29** *(approved 2026-12-10; extends TC-D3; settles P-C34 questions 1 to 4 and 7; revised 2026-12-14)* `init --hooks` writes a plain
+- **TC-D29** *(approved 2026-12-10; extends TC-D3; settles P-C34 questions 1, 2, 3, 4 and 7; revised 2026-12-14)* `init --hooks` writes a plain
   git pre-commit hook. (1) The hook is opt-in: `init` without `--hooks` writes none. With it, `init` writes
   `.githooks/pre-commit` and never touches `.git/hooks` or `.pre-commit-config.yaml`; the framework route is not
   offered (`TR-D19`). (2) `init` never changes git configuration. It prints the command that enables the hook, `git
@@ -861,7 +861,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   longer the line after its `###` heading. The line number of the `Summary:` line comes from the implementation parser.
   The flag of an item whose Summary is edited is renewed by that edit. This changes the output of `ready` for items whose
   heading is followed by a blank line, and `CHANGELOG.md` notes it.
-- **TC-D89** *(approved 2026-12-17; settles P-C86 questions 1, 5 and 6; modified by TC-D91)* The migration to the new tag grammar is a command, for
+- **TC-D89** *(approved 2026-12-17; settles P-C86 questions 1, 5 and 6; modified by TC-D91, MI-D42)* The migration to the new tag grammar is a command, for
   every project that uses dq-design (`MI-D36` to `MI-D40`). (1) *The command.* `dq-design migrate tags` is a command of
   its own, since it writes design files, which `build` does not do beyond the generated pages. It is a dry run that
   prints each edit as a diff and changes nothing; `--write` applies them. It is idempotent (a second run finds nothing),

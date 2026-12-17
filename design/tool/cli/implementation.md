@@ -1255,7 +1255,7 @@ Summary: TC-I77 Status: done Blocked By: Desc: the review flag of `ready` ages t
 
 ### TC-I78 The migrate tags command
 
-Summary: TC-I78 Status: blocked Blocked By: MI-I20 Desc: `dq-design migrate tags` rewrites a project's design files from the old tag spellings to the new grammar, as a dry run that prints diffs or with `--write`, idempotent, and lists every line it cannot rewrite.
+Summary: TC-I78 Status: todo Blocked By: Desc: `dq-design migrate tags` rewrites a project's design files from the old tag spellings to the new grammar, as a dry run that prints diffs or with `--write`, idempotent, and lists every line it cannot rewrite.
 
 - *Covers:* `TC-D89`
 - *Deliverables:*

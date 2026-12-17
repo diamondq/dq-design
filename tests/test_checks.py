@@ -8909,5 +8909,228 @@ class GitCutTests(unittest.TestCase):
         self.assertEqual(flagged(), [])
 
 
+class TagGrammarTests(unittest.TestCase):
+    """MI-I20: the module that reads the first line of a decision, a question and a research topic (MI-D36 to MI-D42)."""
+
+    @staticmethod
+    def read(line, legacy=False):
+        from dq_design import tag_grammar
+        return tag_grammar.read_item_line(line, legacy=legacy)
+
+    def ok(self, line, **expect):
+        from dq_design import tag_grammar
+        r = self.read(line)
+        self.assertIsInstance(r, tag_grammar.ItemTag, getattr(r, "reasons", None))
+        for key, value in expect.items():
+            self.assertEqual(getattr(r, key), value)
+        return r
+
+    def bad(self, line, rule="tag-malformed", fragment=None, legacy=False):
+        from dq_design import tag_grammar
+        r = self.read(line, legacy=legacy)
+        self.assertIsInstance(r, tag_grammar.Malformed, "%r was read as %r" % (line, r))
+        self.assertEqual(r.rule, rule, r.reasons)
+        self.assertTrue(r.reasons)
+        if fragment:
+            self.assertIn(fragment, " ".join(r.reasons))
+        return r
+
+    def test_mi_d36_the_line_pattern_has_its_groups_and_reads_a_clean_line(self):
+        r = self.ok("  - **MI-D36** *(approved; modifies MI-D3)* The text (with parentheses) stays.")
+        self.assertEqual((r.indent, r.id, r.prefix, r.kind, r.num, r.status), ("  ", "MI-D36", "MI", "D", "36", "approved"))
+        self.assertEqual(r.clauses, {"modifies": "MI-D3"})
+        self.assertEqual(r.text, "The text (with parentheses) stays.")
+        self.assertEqual(r.ids, ("MI-D3",))
+        from dq_design import tag_grammar
+        self.assertEqual(set(tag_grammar.ITEM.groupindex), {"indent", "id", "prefix", "kind", "num", "status", "clauses", "text"})
+
+    def test_mi_d36_one_space_each_side_of_the_tag_and_a_text(self):
+        self.bad("- **XX-Q1***(todo)* text", "item-line-malformed")
+        self.bad("- **XX-Q1**  *(todo)* text", "item-line-malformed")
+        self.bad("- **XX-Q1** *(todo)*  text", "item-line-malformed")
+        self.bad("- **XX-D1** *(proposed)*", "item-line-malformed", "no text")
+        self.bad("- **XX-D1** *(proposed)* ", "item-line-malformed")
+
+    def test_mi_d36_a_second_tag_is_rejected_and_other_parentheses_are_text(self):
+        self.bad("- **XX-Q1** *(todo)* *(dropped)* text", fragment="second tag")
+        self.bad("- **XX-Q1** *(todo)*   (dropped) text", fragment="second tag")
+        self.bad("- **XX-Q1** *(todo)* (maybe) text", fragment="second tag")
+        self.ok("- **XX-Q1** *(todo)* Text (dropped) and *(todo)* here")
+
+    def test_mi_d36_a_status_word_is_bare(self):
+        self.bad("- **XX-Q1** *(todo-ish)* text", fragment="bare word")
+        self.bad("- **XX-Q1** *(open-ish)* text")
+        self.bad("- **XX-Q1** *(todo asap)* text", fragment="bare word")
+        self.bad("- **XX-D1** *(proposed maybe)* text", fragment="bare word")
+        self.bad("- **XX-Q1** *( todo )* text")
+        self.bad("- **XX-Q1** *(Todo)* text")
+
+    def test_mi_d36_a_line_that_is_not_an_item_returns_nothing_and_an_almost_item_is_told_apart(self):
+        self.assertIsNone(self.read("Some prose line"))
+        self.assertIsNone(self.read("- see XX-D1 for the rest"))
+        self.assertIsNone(self.read("- **XX-I1** *(todo)* an item of work"))
+        for line in ("- **xx-q1** *(todo)* text", "- XX-Q1 *(todo)* text", "* **XX-Q1** *(todo)* text",
+                     "- **XX-Q1:** *(todo)* text", "- **XX-Q1** text with no tag"):
+            r = self.bad(line, "item-line-malformed")
+            self.assertEqual(r.id, "XX-Q1")
+
+    def test_mi_d37_the_words_of_each_kind_and_no_other(self):
+        for word in ("proposed", "approved", "deferred"):
+            self.ok("- **XX-D1** *(%s)* text" % word, status=word)
+        self.ok("- **XX-D1** *(superseded; by XX-D2)* text")
+        self.ok("- **XX-D1** *(blocked; by XX-I2, XX-R3)* text")
+        for word in ("todo", "dropped", "deferred"):
+            self.ok("- **XX-Q1** *(%s)* text" % word, status=word)
+        self.ok("- **XX-Q1** *(done; by XX-D1)* text")
+        self.ok("- **XX-Q1** *(superseded; by XX-Q2)* text")
+        self.ok("- **XX-Q1** *(blocked; by XX-D2)* text")
+        self.ok("- **XX-R1** *(todo)* text")
+        self.ok("- **XX-R1** *(done; findings research/XX-R1-slug.md)* text")
+        self.ok("- **XX-R1** *(deferred)* text")
+        self.bad("- **XX-R1** *(proposed)* text", fragment="not a status word of a research")
+        self.bad("- **XX-D1** *(todo)* text", fragment="not a status word of a decision")
+        self.bad("- **XX-D1** *(dropped)* text")
+        self.bad("- **XX-Q1** *(approved)* text")
+        self.bad("- **XX-R1** *(dropped)* text")
+
+    def test_mi_d37_old_spellings_are_rejected_naming_the_new_one(self):
+        cases = [("- **XX-Q1** *(open)* t", "todo"), ("- **XX-Q1** *(open proposed by XX-D1)* t", "todo; proposed by"),
+                 ("- **XX-Q1** *(settled by XX-D1)* t", "done; by"), ("- **XX-Q1** *(folded into XX-Q2)* t", "superseded; by"),
+                 ("- **XX-D1** *(superseded by XX-D2)* t", "superseded; by"),
+                 ("- **XX-D1** *(deferred until XX-D2)* t", "blocked; by"), ("- **XX-D1** *(deferred; until XX-D2)* t", "blocked; by"),
+                 ("- **XX-D1** *(blocked by XX-D2)* t", "blocked; by"),
+                 ("- **XX-D1** *(approved 2026-12-01)* t", "approved"), ("- **XX-R1** *(done: research/XX-R1-a.md)* t", "findings")]
+        for line, fix in cases:
+            self.bad(line, fragment=fix)
+
+    def test_mi_d37_todo_and_done_carry_the_clause_of_their_kind(self):
+        self.bad("- **XX-Q1** *(done)* t", fragment="needs the clause `by")
+        self.bad("- **XX-R1** *(done)* t", fragment="needs the clause `findings")
+        self.bad("- **XX-Q1** *(done; findings research/XX-R1-a.md)* t")
+        self.bad("- **XX-R1** *(done; by XX-D1)* t")
+        self.bad("- **XX-D1** *(superseded)* t", fragment="needs the clause `by")
+        self.bad("- **XX-D1** *(blocked)* t", fragment="needs the clause `by")
+        self.ok("- **XX-Q1** *(todo; proposed by XX-D1 and XX-D2)* t")
+        self.bad("- **XX-R1** *(todo; proposed by XX-D1)* t")
+        self.bad("- **XX-Q1** *(dropped; by XX-D1)* t")
+
+    def test_mi_d37_approved_takes_no_date_and_the_clauses_that_follow_it_only(self):
+        self.ok("- **XX-D1** *(approved)* t")
+        self.bad("- **XX-D1** *(approved 2026-12-01; modifies XX-D2)* t", fragment="takes no date")
+        self.ok("- **XX-D1** *(approved; modified by XX-D2; revised 2026-12-14)* t")
+        self.bad("- **XX-D1** *(proposed; modified by XX-D2)* t", fragment="`approved` only")
+        self.bad("- **XX-D1** *(proposed; revised 2026-12-14)* t", fragment="`approved` only")
+
+    def test_mi_d38_clause_details_are_closed(self):
+        self.ok("- **XX-D1** *(proposed; settles XX-Q1)* t")
+        self.ok("- **XX-D1** *(approved; settles P-C86)* t")
+        self.ok("- **XX-D1** *(approved; settles P-C86 questions 1, 4 and 7)* t", clauses={"settles": "P-C86 questions 1, 4 and 7"})
+        self.ok("- **XX-D1** *(approved; supersedes XX-D2; see XX-Q1, P-C3)* t")
+        self.ok("- **XX-D1** *(approved; revised 2026-12-14)* t")
+        self.bad("- **XX-D1** *(approved; settles)* t", fragment="no detail")
+        self.bad("- **XX-D1** *(approved; settles XX-D2)* t")
+        self.bad("- **XX-D1** *(approved; modifies XX-Q2)* t")
+        self.bad("- **XX-D1** *(approved; supersedes XX-D2, XX-D3)* t")
+        self.bad("- **XX-D1** *(approved; revised 2026-13-45)* t")
+        self.bad("- **XX-D1** *(approved; revised soon)* t")
+        self.bad("- **XX-Q1** *(done; by XX-I1)* t")
+        self.bad("- **XX-R1** *(done; findings XX-R1-a.md)* t")
+        self.bad("- **XX-D1** *(approved; colour blue)* t", fragment="not a clause")
+        self.bad("- **XX-D1** *(approved; P-C66)* t", fragment="not a clause")
+        self.bad("- **XX-D1** *(approved;modifies XX-D2)* t")
+
+    def test_mi_d38_a_clause_on_the_wrong_word_or_kind_and_a_pair_of_one_kind(self):
+        self.bad("- **XX-Q1** *(todo; settles XX-Q2)* t", fragment="for a decision only")
+        self.bad("- **XX-R1** *(todo; modifies XX-D2)* t", fragment="for a decision only")
+        self.ok("- **XX-Q1** *(todo; see XX-D2)* t")
+        self.ok("- **XX-R1** *(todo; see XX-D2)* t")
+        self.bad("- **XX-D1** *(superseded; by XX-Q2)* t")
+        self.bad("- **XX-Q1** *(superseded; by XX-D2)* t")
+        self.bad("- **XX-D1** *(proposed; by XX-D2)* t", fragment="does not follow")
+
+    def test_mi_d38_each_clause_once_and_in_any_order(self):
+        self.bad("- **XX-D1** *(approved; modifies XX-D2; modifies XX-D3)* t", fragment="twice")
+        r = self.ok("- **XX-D1** *(approved; supersedes XX-D4; modifies XX-D2; settles XX-Q1)* t")
+        self.assertEqual(r.ids, ("XX-D4", "XX-D2", "XX-Q1"))
+        self.ok("- **XX-D1** *(approved; settles XX-Q1; modifies XX-D2 and XX-D3)* t")
+
+    def test_mi_d38_extends_and_adds_to_are_gone(self):
+        self.bad("- **XX-D1** *(approved; extends XX-D2)* t", fragment="`modifies`")
+        self.bad("- **XX-D1** *(approved; adds to XX-D2)* t", fragment="`modifies`")
+
+    def test_mi_d39_approved_has_no_date(self):
+        self.bad("- **XX-D1** *(approved 2026-12-17)* t", fragment="MI-D39")
+        self.ok("- **XX-D1** *(approved)* t", clauses={})
+
+    def test_mi_d41_settles_takes_question_ids_or_a_change_with_single_numbers(self):
+        self.ok("- **XX-D1** *(approved; settles XX-Q3, XX-Q4)* t")
+        self.ok("- **XX-D1** *(approved; settles XX-Q3 and XX-Q4)* t")
+        self.ok("- **XX-D1** *(approved; settles P-C34 questions 1, 2, 3, 4 and 7)* t")
+        self.ok("- **XX-D1** *(approved; settles P-C34 question 2)* t")
+        self.bad("- **XX-D1** *(approved; settles P-C34 questions 1 to 4 and 7)* t")
+        self.bad("- **XX-D1** *(approved; settles P-C34 questions 2 to 5)* t")
+        self.bad("- **XX-D1** *(approved; settles XX-Q1, P-C34)* t")
+
+    def test_mi_d37_the_legacy_mode_rewrites_an_old_tag_and_reads_the_result(self):
+        from dq_design import tag_grammar
+        cases = [
+            ("- **XX-D1** *(approved 2026-12-01; extends XX-D2, XX-D3; settles XX-Q1)* t",
+             "- **XX-D1** *(approved; modifies XX-D2, XX-D3; settles XX-Q1)* t"),
+            ("- **XX-D1** *(approved 2026-12-01; adds to XX-D2)* t", "- **XX-D1** *(approved; modifies XX-D2)* t"),
+            ("- **XX-D1** *(approved 2026-12-01; extends XX-D2, which supersedes XX-D3)* t",
+             "- **XX-D1** *(approved; modifies XX-D2; supersedes XX-D3)* t"),
+            ("- **XX-D1** *(superseded by XX-D2)* t", "- **XX-D1** *(superseded; by XX-D2)* t"),
+            ("- **XX-Q1***(open)* t", "- **XX-Q1** *(todo)* t"),
+            ("- **XX-Q1**   *(open proposed by XX-D1)* t", "- **XX-Q1** *(todo; proposed by XX-D1)* t"),
+            ("- **XX-Q1** *(settled by XX-D1, XX-D2)* t", "- **XX-Q1** *(done; by XX-D1, XX-D2)* t"),
+            ("- **XX-Q1** *(superseded by XX-Q2)* t", "- **XX-Q1** *(superseded; by XX-Q2)* t"),
+            ("- **XX-Q1** *(folded into XX-Q2)* t", "- **XX-Q1** *(superseded; by XX-Q2)* t"),
+            ("- **XX-R1** *(done: research/XX-R1-a.md)* t", "- **XX-R1** *(done; findings research/XX-R1-a.md)* t"),
+        ]
+        for old, new in cases:
+            self.assertEqual(tag_grammar.rewrite_line(old).line, new)
+            self.assertIsInstance(self.read(old, legacy=True), tag_grammar.ItemTag, old)
+            self.assertIsInstance(self.read(new, legacy=True), tag_grammar.ItemTag)
+            spacing = "***(" in old or "**   *(" in old  # the id and the tag are not one space apart: a bad shape
+            self.bad(old, "item-line-malformed" if spacing else "tag-malformed")  # mode off: the old spelling is rejected
+        self.assertIsNone(tag_grammar.rewrite_line("- **XX-D1** *(approved)* t"))
+        self.assertEqual(tag_grammar.rewrite_line(cases[0][0]).modified_ids, ("XX-D2", "XX-D3"))
+        self.assertEqual(tag_grammar.rewrite_line(cases[2][0]).modified_ids, ("XX-D2",))
+        # a line that is not mechanical stays rejected in the legacy mode, and its reason is kept
+        self.bad("- **XX-D1** *(approved 2026-12-01; P-C66)* t", fragment="not a clause", legacy=True)
+        self.bad("- **XX-D1** *(deferred until XX-D2)* t", fragment="blocked; by", legacy=True)
+        self.assertEqual(tag_grammar.rewrite_tag("settled by XX-D1", "change-question"), ("done; by XX-D1", ()))
+
+    def test_mi_d42_ranges_of_settles_are_expanded_by_the_rewrite(self):
+        from dq_design import tag_grammar
+        old = "- **XX-D1** *(approved 2026-12-01; settles P-C77 questions 1 to 5; modifies XX-D2)* t"
+        self.assertEqual(tag_grammar.rewrite_line(old).line,
+                         "- **XX-D1** *(approved; settles P-C77 questions 1, 2, 3, 4 and 5; modifies XX-D2)* t")
+        self.assertEqual(tag_grammar.rewrite_tag("approved; settles P-C34 questions 1 to 4 and 7", "decision"),
+                         ("approved; settles P-C34 questions 1, 2, 3, 4 and 7", ()))
+        self.assertEqual(tag_grammar.rewrite_tag("approved; settles P-C34 questions 2 to 3", "decision"),
+                         ("approved; settles P-C34 questions 2 and 3", ()))
+        self.assertIsNone(tag_grammar.rewrite_tag("approved; settles P-C34 questions 1, 4 and 7", "decision"))
+        self.assertIsInstance(self.read(old, legacy=True), tag_grammar.ItemTag)
+        self.bad(old)
+
+    def test_mi_d36_this_repositorys_own_item_lines_read_in_the_legacy_mode(self):
+        from dq_design import tag_grammar
+        root = os.path.dirname(HERE)
+        malformed = []
+        for dirpath, _, names in os.walk(os.path.join(root, "design")):
+            if os.sep + "changes" in dirpath:
+                continue
+            for name in names:
+                if name != "design.md":
+                    continue
+                with open(os.path.join(dirpath, name), encoding="utf-8") as f:
+                    for line in f:
+                        r = tag_grammar.read_item_line(line, legacy=True)
+                        if isinstance(r, tag_grammar.Malformed):
+                            malformed.append(r.id)
+        self.assertLessEqual(set(malformed), {"OV-D43"}, "only the bare change id of OV-D43 is edited by hand")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

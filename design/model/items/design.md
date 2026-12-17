@@ -260,7 +260,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   decision `approved` or `superseded`), the waiting queue of `MI-D18` lists `todo` questions with or without
   `proposed by`, and a superseded question pulls in the question that replaced it as a folded one did (`MI-D25`,
   `MI-D26`). The words stay fixed constants in `config.py` (`TC-D81`), with no setting and no translation.
-- **MI-D38** *(approved 2026-12-17; modifies MI-D14, MI-D20, MI-D31, MI-D35; settles P-C86 questions 2, 3 and 10)* Each word and
+- **MI-D38** *(approved 2026-12-17; modifies MI-D14, MI-D20, MI-D31, MI-D35; modified by MI-D41; settles P-C86 questions 2, 3 and 10)* Each word and
   each clause has its own closed detail, and the second pattern of `MI-D36` checks it. (1) *Clauses of a status
   word.* `by` after `done` on a question (` <ids>`: decisions or research topics), after `superseded` (one id of the
   item's own kind: a decision for a decision, a question for a question) and after `blocked` (` <ids>` of any kind);
@@ -298,6 +298,26 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   ` and `), and the tag is read in the status word's spelling, so one vocabulary holds in every file. The line shape of
   `MI-D36` does not apply to these lines: they are numbered list items, not bullets that define an id. The migration
   rewrites the tags (`TC-D89`).
+- **MI-D41** *(approved 2026-12-17; modifies MI-D38)* The detail of the clause `settles` takes the forms that the approved tags of
+  this repository already use, which `MI-D38` (2) does not list (found building `MI-I20`: `MI-D17` and `TC-D10` say
+  `settles MI-Q3, MI-Q4` and `settles TC-Q1, TC-Q2`, and `TC-D29` says `settles P-C34 questions 1 to 4 and 7`). (1)
+  *Question ids.* `settles` names one or more question ids, separated by `, ` or ` and `, like the other lists of
+  ids (`MI-D38` (1)). (2) *Numbers.* After `P-Cnn question[s]` the numbers are a list of single numbers, separated by
+  `, ` or ` and `: `1, 4 and 7` is well formed. There are no ranges: the `2 to 5` form of `MI-D38` (2) is removed, so
+  `1 to 4 and 7` is `tag-malformed` and is written `1, 2, 3, 4 and 7`. (3) *One of the two.* A `settles` names
+  question ids or a change (`P-Cnn`, with or without numbers), not both. (4) Nothing else of `MI-D38` changes: the
+  clause is for a decision only and appears once. (5) *This repository.* The tags of `MI-D17` and `TC-D10` already fit
+  (1) and need no edit. The tag of `TC-D29` is edited by hand to `settles P-C34 questions 1, 2, 3, 4 and 7`, a tag-only
+  edit of an approved decision that the user approves when committing it, like the three of `TC-D89` (7).
+- **MI-D42** *(approved 2026-12-17; modifies CX-D31, TC-D89)* It modifies `TC-D89` (2) and `CX-D31` (2). `MI-D41` (2) removes the ranges of `settles`, but 14 approved decisions of this repository
+  carry one (found finishing `MI-I20`: `TC-D31`, `TC-D32`, `TC-D33`, `TC-D50`, `TC-D77`, `TC-D78`, `TC-D79`, `TC-D80`,
+  `TC-D81`, `TC-D84`, `TC-D85`, `OV-D47`, `MI-D22` and `CX-D26`, such as `settles P-C77 questions 1 to 5`), and neither
+  the migration nor the legacy mode of `TC-D91` rewrites them, so a tree with those tags would not check clean. (1)
+  *The rewrite.* The migration of `TC-D89` (2) and the legacy mode (`TC-D91`) rewrite `<n> to <m>` inside the numbers
+  of a `settles` clause into the single numbers it stands for: `questions 1 to 5` becomes `questions 1, 2, 3, 4 and
+  5`, and `1 to 4 and 7` becomes `1, 2, 3, 4 and 7`. (2) *The guard.* The tag edits that `CX-D31` (2) accepts include
+  this one, with the text after the tag unchanged and no bypass variable. (3) *The one by hand.* `TC-D29` (edited by
+  hand under `MI-D41` (5)) is the same edit and stays as it is.
 
 ## Questions
 

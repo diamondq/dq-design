@@ -205,7 +205,7 @@ what each one means are in `docs/conventions.md`.
   says, the first-sentence cut at 300 characters (`OV-D17`) and the number of clauses. (7) It modifies `CX-D15` where
   a question of a change is tagged `*(done; by <id>)*` (`MI-D40`) and a `done` change allows a question that is `done`,
   and `CX-D29` (5) as above.
-- **CX-D31** *(approved 2026-12-17; modifies CX-D3, CX-D24, CX-D26; settles P-C86 question 4)* The approval guard no longer
+- **CX-D31** *(approved 2026-12-17; modifies CX-D3, CX-D24, CX-D26; modified by MI-D42; settles P-C86 question 4)* The approval guard no longer
   compares a date (`MI-D39`). (1) *Removed.* `approved-date-invalid` and `approved-undated-new` leave `config.py`. A
   tag that is `approved` followed by a date is `tag-malformed`. (2) *The tag edits the guard accepts.* An approved
   decision whose tag at `HEAD` has the form of an earlier release may be edited to the tag that the migration of

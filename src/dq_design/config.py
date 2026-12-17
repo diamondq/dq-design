@@ -101,6 +101,27 @@ STATUS_DEFAULTS = {
                "folded into": "folded"},
     "goal": {"planned": "planned", "active": "active", "done": "done", "dropped": "dropped"},
 }
+# MI-D37: the bare status words of the tag of a decision, a question and a research topic (the grammar of MI-D36), fixed
+# like the others (TC-D81). `todo` and `done` belong to a question and to a research topic; what each requires follows the kind.
+TAG_WORDS = {
+    "decision": ("proposed", "approved", "superseded", "deferred", "blocked"),
+    "question": ("todo", "done", "dropped", "superseded", "deferred", "blocked"),
+    "research": ("todo", "done", "deferred", "blocked"),
+}
+# MI-D38 (1): the clause a word requires of a kind, as (kind, word) -> clause name. A word not listed requires none.
+TAG_REQUIRED_CLAUSE = {
+    ("question", "done"): "by", ("research", "done"): "findings",
+    ("decision", "superseded"): "by", ("question", "superseded"): "by",
+    ("decision", "blocked"): "by", ("question", "blocked"): "by", ("research", "blocked"): "by",
+}
+# MI-D38 (1): the optional clause of a word (`proposed by` after `todo` on a question).
+TAG_OPTIONAL_CLAUSE = {("question", "todo"): "proposed by"}
+# MI-D38 (2): the clauses that describe the item, by the kinds that take them. `modified by` and `revised` follow `approved` only.
+TAG_ITEM_CLAUSES = {
+    "settles": ("decision",), "modifies": ("decision",), "modified by": ("decision",), "supersedes": ("decision",),
+    "revised": ("decision",), "see": ("decision", "question", "research"),
+}
+TAG_APPROVED_ONLY = ("modified by", "revised")
 # The counter each role adds to (see FIELDS in build_overview.py).
 COUNTERS = {
     "decision": {"proposed": "d_proposed", "approved": "d_approved", "deferred": "d_deferred",

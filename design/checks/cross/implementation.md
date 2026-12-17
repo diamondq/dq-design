@@ -388,7 +388,7 @@ Summary: CX-I23 Status: blocked Blocked By: MI-I19 Desc: The checks of `blocked 
 
 ### CX-I24 The approval guard without a date
 
-Summary: CX-I24 Status: blocked Blocked By: MI-I20 Desc: The approval guard no longer reads an approval date, accepts the tag edits that `migrate tags` writes from the tag at `HEAD` with no bypass variable, and the kinds `approved-date-invalid` and `approved-undated-new` are removed.
+Summary: CX-I24 Status: todo Blocked By: Desc: The approval guard no longer reads an approval date, accepts the tag edits that `migrate tags` writes from the tag at `HEAD` with no bypass variable, and the kinds `approved-date-invalid` and `approved-undated-new` are removed.
 
 - *Covers:* `CX-D31`
 - *Deliverables:*

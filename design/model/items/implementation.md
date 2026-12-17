@@ -325,9 +325,9 @@ Summary: MI-I19 Status: blocked Blocked By: MI-I22 Desc: A decision, question, r
 
 ### MI-I20 The tag grammar as a module
 
-Summary: MI-I20 Status: todo Blocked By: Desc: One pattern for the first line of a decision, question and research topic and a second for its clauses, with the status words of each kind and the closed detail of each clause, returning the parsed line or the reason it is rejected; not yet wired into the model.
+Summary: MI-I20 Status: done Blocked By: Desc: One pattern for the first line of a decision, question and research topic and a second for its clauses, with the status words of each kind and the closed detail of each clause, returning the parsed line or the reason it is rejected; not yet wired into the model.
 
-- *Covers:* `MI-D36`, `MI-D37`, `MI-D38`, `MI-D39`
+- *Covers:* `MI-D36`, `MI-D37`, `MI-D38`, `MI-D39`, `MI-D41`, `MI-D42`
 - *Deliverables:*
   - Code: `src/dq_design/tag_grammar.py` (a new module that imports nothing of the model, so the migration and the checks can use it; it holds the pure rewrite of one old tag to the new one, `TC-D89` (2), that `TC-I78`, `CX-I24` and the legacy mode use), `src/dq_design/config.py` (the words per kind, as constants)
   - Unit tests: `tests/test_checks.py` (`mi_d36_*`, `mi_d37_*`, `mi_d38_*`, `mi_d39_*`): one case per row of the probe in `P-C86` (id and tag not one space apart, a detail on a bare word, `open-ish`, a required clause missing, a clause on the wrong word or kind, anything after the old approval date, a second tag, no text, an almost-item line), and a clean case for each well formed form of each word
@@ -340,11 +340,14 @@ Summary: MI-I20 Status: todo Blocked By: Desc: One pattern for the first line of
   - the function returns the status, the clauses and the ids, or a list of reasons, and a line that is not an item at all returns nothing, so that `CX-I25` can tell the two apart
   - the module has the rewrite of an old tag to the new one for every case of `TC-D89` (2) that is mechanical, and a legacy mode (`TC-D91`) that applies the rewrite and then reads the result; with the mode off the old spellings are rejected as above
   - unit tests pass
+- *Evidence:* `src/dq_design/tag_grammar.py`, `src/dq_design/config.py` (`TAG_WORDS` and the tables beside it);
+  `tests/test_checks.py` (`TagGrammarTests`: `test_mi_d36_*` to `test_mi_d42_*`) passes. The module is not wired into the
+  model yet (`MI-I21`).
 - *Implementation Item Dependencies:* nothing
 
 ### MI-I21 Read the new grammar
 
-Summary: MI-I21 Status: blocked Blocked By: MC-I7, MI-I20 Desc: The model reads the first line and the tag with the grammar module in its legacy mode and every reader uses the new words, a change's question tags are read as `done; by`, and a tree with old tags still checks clean.
+Summary: MI-I21 Status: blocked Blocked By: MC-I7 Desc: The model reads the first line and the tag with the grammar module in its legacy mode and every reader uses the new words, a change's question tags are read as `done; by`, and a tree with old tags still checks clean.
 
 - *Covers:* `MI-D36`, `MI-D37`, `MI-D38`, `MI-D39`, `MI-D40`, `TC-D91`
 - *Deliverables:*
@@ -419,4 +422,6 @@ Summary: MI-I22 Status: blocked Blocked By: TC-I80 Desc: The legacy mode of the 
 | `MI-D37` | `MI-I19`, `MI-I20`, `MI-I21`, `MI-I22` | `mi_d37_*` |
 | `MI-D38` | `MI-I19`, `MI-I20`, `MI-I21`, `MI-I22` | `mi_d38_*` |
 | `MI-D39` | `MI-I20`, `MI-I21`, `MI-I22` | `mi_d39_*` |
+| `MI-D41` | `MI-I20` | `mi_d41_*` |
+| `MI-D42` | `MI-I20` | `mi_d42_*` |
 | `MI-D40` | `MI-I21` | `mi_d40_*` |
