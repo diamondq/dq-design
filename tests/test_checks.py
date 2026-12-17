@@ -750,6 +750,32 @@ class Checks(unittest.TestCase):
         self.assertIn("change open or accepted", page)
         self.assertNotIn("c z hl", page)
 
+    def test_ov_d48_the_spawned_column_counts_the_not_pending_and_lists_the_pending(self):
+        """OV-D48: in the table of open and accepted changes, the Spawned column reads `<n> not-pending` and then the
+        pending ids; with nothing not-pending it is the plain list, with nothing pending the count alone. The full
+        table of every change and the JSON still list every id."""
+        spawned = "- *Spawned:* `PX-D3`"
+        cases = [
+            ("`PX-D1`, `PX-D3`, `PX-Q1`, `PX-Q2`", "2 not-pending, `PX-D3`, `PX-Q2`", "2 not-pending, PX-D3, PX-Q2"),
+            ("`PX-D1`, `PX-Q1`", "2 not-pending", "2 not-pending"),
+            ("`PX-D3`, `PX-Q2`", "`PX-D3`, `PX-Q2`", "PX-D3, PX-Q2"),
+        ]
+        for line, md_cell, html_text in cases:
+            root = self.copy([(C1, spawned, "- *Spawned:* " + line)])
+            rc, _, _, _, err = run(root, "--markdown")
+            self.assertEqual(rc, 0, err)
+            with open(os.path.join(root, "design", "STATUS.md"), encoding="utf-8") as fh:
+                status = fh.read()
+            row = [r for r in status.splitlines() if r.startswith("| [P-C1 ")][0]
+            self.assertIn("| PX | %s |" % md_cell, row, row)
+            with open(os.path.join(root, "..", "out.html"), encoding="utf-8") as fh:
+                page = fh.read()
+            table = page.split("Changes: open and accepted</h2>")[1].split("</table>")[0]
+            cell = [r for r in table.split("</tr>") if "P-C1" in r][0]
+            self.assertIn(">%s</td>" % html_text, re.sub(r"</?(code|a)[^>]*>", "", cell), cell)
+            with open(os.path.join(root, "design", "changes.md"), encoding="utf-8") as fh:
+                self.assertNotIn("not-pending", fh.read())
+
     def test_ov_d35_ov_d36_detail_rows_render_inline_markdown_without_path_and_line(self):
         """OV-D35, OV-D36: an expandable detail row shows inline Markdown as formatting (not literal asterisks or backticks),
         keeps raw HTML as text, still links ids, and no longer shows the file path and line number."""

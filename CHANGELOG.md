@@ -13,6 +13,13 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The Spawned column counts what is not pending** (`P-C82`, `OV-D48`, `OV-I38`). In the table of open and accepted
+  changes, in the HTML overview and in `STATUS.md`, the Spawned cell now reads `<n> not-pending` followed by the
+  spawned ids that are still pending, for example `3 not-pending, TC-D85, TC-I73`. An id is not-pending when it is
+  finished in the sense of `ready` (an approved or superseded decision, a settled, folded or dropped question, a done
+  research topic, a done or dropped item, a done, rejected or folded change); everything else, deferred and
+  unresolved ids included, is listed. With nothing not-pending the cell is the plain list as before. The table of
+  every change in `changes.md` and the JSON still list every id. No finding kind or subject changes.
 - **The id letters, status words and goal word are no longer settings** (`P-C78`, `TC-D81`, `TC-I67`). Removed from
   `dq-design.toml`: the `[ids]` keys `decision`, `question`, `research`, `implementation`, `change` and `goal`, every
   `[status.<kind>]` table and `[goals] word`. The letters are D, Q, R, I, C and G, the words are the former defaults,

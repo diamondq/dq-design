@@ -19,6 +19,7 @@ import time
 
 from .. import config
 from ..model.build import LIVE_CHANGE, blocker_kind, percent
+from ..model.ready import spawned_cell
 from . import COLUMNS, has_own_changes, heat_mermaid
 
 # The order of the statuses in the change index: the order a change moves through them (OV-D24).
@@ -92,7 +93,7 @@ def render_markdown(model, out_path, grammar):
             o.append("| %s | %s | %s | %s | %s |" % (
                 md_link(c["file"], "%s %s" % (c["id"], c["title"]), out_dir, grammar.repo),
                 (c["status"] + " " + c["detail"]).strip(),
-                c["scope"], ", ".join("`%s`" % i for i in c["spawned"]),
+                c["scope"], spawned_cell(c["spawned"], model, grammar, lambda i: "`%s`" % i),
                 html.escape(c["desc"], quote=False).replace("|", "\\|")))
         o.append("")
     goals = model.get("goal_summaries") or []

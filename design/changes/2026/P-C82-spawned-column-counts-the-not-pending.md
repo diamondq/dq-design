@@ -1,10 +1,11 @@
 # P-C82 The overview's Spawned column counts what is not pending and lists only what is
 
-Summary: P-C82 Status: accepted Scope: OV Desc: in the overview's table of open and accepted changes, the Spawned column shows a "not-pending" count and then lists only the spawned ids that are still pending, instead of listing every spawned id.
+Summary: P-C82 Status: done Scope: OV Desc: in the overview's table of open and accepted changes, the Spawned column shows a "not-pending" count and then lists only the spawned ids that are still pending, instead of listing every spawned id.
 
 - *Created:* 2026-12-16
 - *Spawned:* `OV-D48`, `OV-I38`
-- *Outcome:*
+- *Outcome:* The Spawned column of the open and accepted changes shows `<n> not-pending` and the pending ids (`OV-D48`,
+  `OV-I38`).
 
 Raised by the user on 2026-12-16. The "Changes: open and accepted" table in the overview (`output/html.py`, and the
 matching table in `output/markdown.py`) shows every id in a change's `Spawned:` line. For a change with many spawned

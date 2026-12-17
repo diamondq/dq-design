@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-16)
+*Status:* done  (as of 2026-12-16)
 
 ## Seams
 
@@ -605,14 +605,14 @@ Summary: OV-I37 Status: done Blocked By: Desc: the HTML pages and the HTML copie
 
 ### OV-I38 The Spawned column counts the not-pending and lists the pending
 
-Summary: OV-I38 Status: todo Blocked By: Desc: the table of open and accepted changes shows `<n> not-pending` and then the pending spawned ids, in the HTML overview and in `STATUS.md`, from one shared helper built on `_is_id_finished`.
+Summary: OV-I38 Status: done Blocked By: Desc: the table of open and accepted changes shows `<n> not-pending` and then the pending spawned ids, in the HTML overview and in `STATUS.md`, from one shared helper built on `_is_id_finished`.
 
 - *Covers:* `OV-D48`
 - *Deliverables:*
   - Code: `src/dq_design/model/ready.py` (make `_is_id_finished` public, or move it where both renderers can import it, with the helper that splits a change's spawned ids), `src/dq_design/output/html.py`, `src/dq_design/output/markdown.py`
   - Unit tests: `tests/test_checks.py` (`ov_d48_*`)
   - Docs: `CHANGELOG.md`
-  - Manual: `docs/conventions.md`, if it describes the column
+  - Manual: none: `docs/` does not describe the column
 - *Done when:*
   - an open or accepted change with spawned ids shows `<n> not-pending, <pending ids>` in the HTML overview and in `STATUS.md`, with the ids in the order of the `Spawned:` line
   - nothing pending shows `<n> not-pending` alone, nothing not-pending shows the plain list, nothing spawned shows an empty cell
@@ -620,6 +620,7 @@ Summary: OV-I38 Status: todo Blocked By: Desc: the table of open and accepted ch
   - the second Spawned column of the Markdown table of every change and the JSON are unchanged
   - `CHANGELOG.md` notes the change and unit tests pass
 - *Implementation Item Dependencies:* `OV-I3`, `OV-I10`
+- *Evidence:* `src/dq_design/model/ready.py` (`split_spawned`, `spawned_cell`, built on `_is_id_finished`), `src/dq_design/output/html.py`, `src/dq_design/output/markdown.py` (the table of open and accepted changes); `CHANGELOG.md` has the entry under Unreleased; `tests/test_checks.py` (`test_ov_d48_the_spawned_column_counts_the_not_pending_and_lists_the_pending`) passes
 
 ## Coverage
 

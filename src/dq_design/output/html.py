@@ -21,6 +21,7 @@ import urllib.request
 from collections import OrderedDict
 
 from ..model.build import DEFERRED_PAGES, LIVE_CHANGE, blocker_kind, percent
+from ..model.ready import spawned_cell
 from . import COLUMNS, LABEL_MEANS, N_COLS, copies, days_ago, has_own_changes, heat_color, pct_text
 from .foreign import links as foreign_links
 
@@ -513,7 +514,7 @@ def render_html(model, out_path, stale_days, grammar):
                      '<td class="l">%s</td><td class="l">%s</td></tr>' % (
                          ids(c["id"]), link(c["file"], c["title"] or c["id"], files),
                          ids((c["status"] + " " + c["detail"]).strip()), html.escape(c["scope"]),
-                         ids(", ".join(c["spawned"])), ids(c["desc"])))
+                         ids(spawned_cell(c["spawned"], model, grammar)), ids(c["desc"])))
         h.append("</tbody></table>")
 
     goals = model.get("goal_summaries") or []

@@ -67,6 +67,22 @@ def _is_id_finished(ident, items, tags, changes, grammar):
     return False
 
 
+def split_spawned(spawned, model, grammar):
+    """(not-pending count, pending ids) of a change's spawned ids, in their order (OV-D48). An id is not-pending exactly
+    when `_is_id_finished` is true for it; an id that does not resolve is pending, so a typo stays visible."""
+    items = {ident: {"status": st} for ident, st in model["impl_status"].items()}
+    changes = {c["id"]: c for c in model["changes"]}
+    pending = [r for r in spawned if not _is_id_finished(r, items, model["tags"], changes, grammar)]
+    return len(spawned) - len(pending), pending
+
+
+def spawned_cell(spawned, model, grammar, fmt=str):
+    """The Spawned cell of the open and accepted changes (OV-D48): `<n> not-pending`, then the pending ids, each
+    through `fmt`. Nothing not-pending gives the plain list, nothing pending the count alone, nothing spawned nothing."""
+    done, pending = split_spawned(spawned, model, grammar)
+    return ", ".join((["%d not-pending" % done] if done else []) + [fmt(r) for r in pending])
+
+
 def is_member_finished(ident, state, grammar):
     """True when one member of a goal is finished (MI-D25); `state` holds items, tags, changes and goals by id."""
     if ident in state["goals"]:
