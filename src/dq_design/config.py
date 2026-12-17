@@ -155,7 +155,7 @@ CHECK_GROUPS = {
     "no_code_reason": ["coverage-none-reason"],
     "modifications": ["modification-untagged"],
     "changes": ["change-summary", "change-scope", "change-file-name", "change-created", "change-source",
-                "change-unfinished", "change-nothing-spawned", "change-outcome", "change-deferred-finished",
+                "change-unfinished", "change-nothing-spawned", "change-outcome",
                 "change-folded", "change-questions-missing", "change-question-untagged", "change-question-ref"],
     "research": ["research-file-missing", "research-file-name"],
     "goals": ["goal-summary", "goal-file-name", "goal-created", "goal-incomplete", "goal-cycle",
@@ -169,6 +169,7 @@ OTHER_KINDS = [
     "covers-unknown", "covers-superseded", "done-covers-proposed",
     "item-summary", "item-evidence", "evidence-missing-path", "deliverable-missing-path", "item-deviations",
     "depends-unknown", "depends-unfinished", "depends-cycle", "blocked-by-finished", "blocked-by-unknown",
+    "blocked-by-deferred", "blocked-by-cycle", "blocked-by-self",  # CX-D29
     "header-status",
     "dangling-ref", "cites-superseded", "cites-closed", "reading-list-unsupported", "depends-on-items-renamed",
     "modifies-mismatch", "builds-on-unknown", "builds-on-retired", "depends-wrong-kind",

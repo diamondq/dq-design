@@ -13,6 +13,14 @@ covers what that release holds.
 
 ## Unreleased
 
+- **Checks of the tag `blocked by`** (`P-C83`, `CX-D29`, `CX-I23`). Three finding kinds are added, always on:
+  `blocked-by-deferred` (a blocker that is `deferred`), `blocked-by-cycle` (a cycle of blockers across kinds, reported
+  once for the whole cycle, with the `Blocked By` and `Implementation Item Dependencies` edges of implementation items;
+  a cycle of dependencies alone stays `depends-cycle`) and `blocked-by-self` (an item that blocks itself).
+  `blocked-by-unknown` and `blocked-by-finished` now also report the ids of the tag `blocked; by` of a decision, a
+  question and a research topic and of `Status: blocked by` of a change, and a change counts as a known blocker of an
+  item. `change-deferred-finished` is retired: a baseline line with that kind is no longer produced.
+
 - **The implement guides return observations and the parent asks** (`P-C91`, `TC-D94`, `TC-I84`). The text of
   `skill --implement` and `skill --implement --worktrees` changes: an implementer records no change for something it
   notices outside its item, and returns it as an observation with a one-line reason; the parent stops the run at once, as

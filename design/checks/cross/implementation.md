@@ -371,7 +371,7 @@ Summary: CX-I22 Status: done Blocked By: Desc: Three new always-on kinds report 
 
 ### CX-I23 Check the blocked by tag
 
-Summary: CX-I23 Status: todo Blocked By: Desc: The checks of `blocked by` on a decision, question, research topic or change: unknown, finished and deferred blockers, a cycle across kinds, and an item that blocks itself.
+Summary: CX-I23 Status: done Blocked By: Desc: The checks of `blocked by` on a decision, question, research topic or change: unknown, finished and deferred blockers, a cycle across kinds, and an item that blocks itself.
 
 - *Covers:* `CX-D29`
 - *Deliverables:*
@@ -385,6 +385,10 @@ Summary: CX-I23 Status: todo Blocked By: Desc: The checks of `blocked by` on a d
   - the false-positive cases pass: an unfinished blocker and a chain that is not a cycle are no finding, and a `done` research topic is not compared with a blocker
   - `CHANGELOG.md` names the new kinds (`TR-D5`), and unit tests pass
 - *Implementation Item Dependencies:* `MI-I19`
+- *Evidence:* `src/dq_design/checks/cross.py` (`blocker_checks`, the cycle pass), `src/dq_design/config.py`
+  (`OTHER_KINDS`: `blocked-by-deferred`, `blocked-by-cycle`, `blocked-by-self`; `change-deferred-finished` removed),
+  `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d29_*`, the `blocked-by-*` entries of `CASES`
+  and `QUIET`) passes
 
 ### CX-I24 The approval guard without a date
 

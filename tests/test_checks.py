@@ -280,6 +280,21 @@ CASES = {
     "depends-cycle": [(IMPL, "- *Implementation Item Dependencies:* none", "- *Implementation Item Dependencies:* `PX-I2`")],
     "blocked-by-finished": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: blocked Blocked By: PX-I1 Desc")],
     "blocked-by-unknown": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: blocked Blocked By: PX-I66 Desc")],
+    # CX-D29: the tag `blocked; by` of a decision, a question, a research topic and a change.
+    "blocked-by-unknown#tag": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(blocked; by PX-I66)*")],
+    "blocked-by-unknown#change": [(C3, "Status: open", "Status: blocked by PX-D66")],
+    "blocked-by-finished#tag": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(blocked; by PX-I1)*")],
+    "blocked-by-finished#change": [(C3, "Status: open", "Status: blocked by PX-I1")],
+    "blocked-by-deferred": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred)*"),
+                            (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(blocked; by PX-D3)*")],
+    "blocked-by-deferred#item": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred)*"),
+                                 (IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: blocked Blocked By: PX-D3 Desc")],
+    "blocked-by-self": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(blocked; by PX-Q2)*")],
+    "blocked-by-self#item": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: blocked Blocked By: PX-I2 Desc")],
+    "blocked-by-cycle": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(blocked; by PX-Q2)*"),
+                         (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(blocked; by PX-D3)*")],
+    "blocked-by-cycle#item": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(blocked; by PX-I2)*"),
+                              (IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: blocked Blocked By: PX-D3 Desc")],
     "header-status": [(IMPL, "*Status:* in progress", "*Status:* done")],
     "gap-untracked": [gap("an unfinished stand-in")],
     "gap-target-unknown": [gap("an unfinished stand-in [tracked: PX-I44]")],
@@ -393,7 +408,6 @@ CASES = {
     "change-question-ref#done-question": [(C2, "None.", "1. *(done; by PX-Q2)* How does it start?")],
     "change-question-ref#open": [(C3, "None.", "1. *(done; by PX-D99)* Which one?")],
     "change-outcome": [(C2,"- *Outcome:* The service starts (`PX-I1`).", "- *Outcome:*")],
-    "change-deferred-finished": [(C3, "Status: open", "Status: deferred until PX-D1")],
     "change-folded": [(C3, "Status: open", "Status: folded into P-C3")],
     "change-folded#subsystem": [(C3, "Status: open", "Status: folded into PX-D1")],
     # Research findings files: named and headed after the topic, and present when the topic is done.
@@ -435,6 +449,12 @@ QUIET = {
         NO_CODE_ON, (IMPL, "| `PX-D2` | `PX-I2` |", "| `PX-D2` | `PX-I2` |")],
     "no-code reason: off by default, a bare 'none' passes": [
         (IMPL, "| `PX-D3` | none | no code: spelling, proposed |", "| `PX-D3` | none | spelling, proposed |")],
+    # CX-D29: false positives of the checks of `blocked by`.
+    "blocked-by: an unfinished blocker of a tag and a change is no finding": [
+        (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(blocked; by PX-I2)*"), (C3, "Status: open", "Status: blocked by PX-Q2")],
+    "blocked-by: a chain that is not a cycle is no finding": [
+        (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(blocked; by PX-Q2)*"),
+        (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(blocked; by PX-I2)*"), (C3, "Status: open", "Status: blocked by PX-D3")],
     # The path check: what is a file of the repository, and what is not.
     "paths: a bare name, a partial path, a brace set and a folder of the repo all exist": [
         (IMPL, EVIDENCE, "- *Evidence:* `start.rs`, `src/start.rs`, `tests/px_i1.rs`, `core/{src/start,tests/px_i1}.rs`, "
@@ -1342,6 +1362,33 @@ class Checks(unittest.TestCase):
         # Quiet: the unchanged fixture covers approved decisions only.
         quiet = run(self.copy(()))
         self.assertNotIn("done-covers-proposed", quiet[1])
+
+    def test_cx_d29_the_checks_of_blocked_by_name_the_holder_the_blocker_and_report_a_cycle_once(self):
+        runs = dict(self.case_runs())
+        for key, holder, blocker in (("blocked-by-unknown#tag", "PX-D3", "PX-I66"), ("blocked-by-unknown#change", "P-C3", "PX-D66"),
+                                     ("blocked-by-finished#tag", "PX-D3", "PX-I1"), ("blocked-by-finished#change", "P-C3", "PX-I1"),
+                                     ("blocked-by-deferred", "PX-Q2", "PX-D3"), ("blocked-by-deferred#item", "PX-I2", "PX-D3"),
+                                     ("blocked-by-self", "PX-Q2", "PX-Q2"), ("blocked-by-self#item", "PX-I2", "PX-I2")):
+            with self.subTest(case=key):
+                rc, kinds, messages, problems, err = runs[key]
+                own = [m for m in messages if m.startswith(key.split("#")[0] + ":")]
+                self.assertEqual(len(own), 1, messages)
+                self.assertIn(holder, own[0])
+                self.assertIn(blocker, own[0])
+        for key, cycle in (("blocked-by-cycle", {"PX-D3", "PX-Q2"}), ("blocked-by-cycle#item", {"PX-D3", "PX-I2"})):
+            with self.subTest(case=key):
+                own = [m for m in runs[key][2] if m.startswith("blocked-by-cycle:")]
+                self.assertEqual(len(own), 1, own)  # once for the whole cycle
+                self.assertTrue(all(i in own[0] for i in cycle), own)
+        self.assertNotIn("depends-cycle", runs["blocked-by-cycle#item"][1])
+        self.assertNotIn("change-deferred-finished", config.ALL_KINDS)
+        for kind in ("blocked-by-deferred", "blocked-by-cycle", "blocked-by-self"):
+            self.assertIn(kind, config.OTHER_KINDS)  # always on
+
+    def test_cx_d29_an_item_cycle_of_dependencies_alone_stays_depends_cycle(self):
+        rc, kinds, messages, problems, err = dict(self.case_runs())["depends-cycle"]
+        self.assertIn("depends-cycle", kinds)
+        self.assertNotIn("blocked-by-cycle", kinds, messages)
 
     def test_cx_d25_a_reading_list_heading_is_reported_and_says_to_delete_it(self):
         runs = dict(self.case_runs())

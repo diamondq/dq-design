@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -342,7 +342,7 @@ Summary: <id> Status: <status> Blocked By: <blocked_items> Desc: <description>
 
 An entry clears when an implementation item is `done`, a question or research topic is done, a decision is approved, or a bare
 subsystem gets the implementation item that provides what is needed (the entry is then replaced by that id). An entry that names an id
-that does not exist, or one already finished, is reported (`blocked-by-unknown`, `blocked-by-finished`). A wrong number
+that does not exist, or one already finished, is reported (`blocked-by-unknown`, `-finished`, `-deferred`, `-cycle`, `-self`; also for the tag `blocked; by`, `CX-D29`). A wrong number
 of Summary lines, one not directly under the heading, or one naming another id is `item-summary`. To find the work, use
 the read-only `dq-design ready` (see "Querying ready work" below).
 
@@ -462,8 +462,7 @@ something that is not finished), `change-nothing-spawned` (an `accepted` or `don
 status is not allowed: an `accepted` change allows a decision that is proposed or approved, an implementation item that is not dropped,
 or a question in any state; a `done` change allows an approved decision, a `done` implementation item or a `done` question; a
 superseded decision is always rejected, and a tag that is present is checked in every status),
-`change-outcome` (a `done` or `rejected` change with an empty `Outcome`), `change-deferred-finished` (deferred until
-something that is finished: decide it now), `change-folded` (folded into nothing, itself or something that is not a
+`change-outcome` (a `done` or `rejected` change with an empty `Outcome`), `change-folded` (folded into nothing, itself or something that is not a
 change). A change id that does not exist is a `dangling-ref` wherever it is cited, and a gap in the numbers an
 `id-gap`. A duplicate id or an unreadable Summary line is a problem.
 

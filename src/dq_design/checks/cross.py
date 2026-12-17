@@ -21,9 +21,10 @@ from collections import OrderedDict, defaultdict
 
 from .. import git, timing
 from ..grammar import TEST_LEAD
-from ..model.docs import FINISHED, LAYER_RE, change_files, goal_files, parse_decisions
+from ..model.docs import FINISHED, LAYER_RE, blockers as blocker_ids, change_files, goal_files, parse_decisions
 from ..config import CHANGES_INDEX, GOALS_INDEX
 from ..model.impl import item_fields, known_gaps, parse_impl, read_text_lines
+from ..model.ready import CHANGE_FINISHED, ITEM_FINISHED, _is_tag_finished
 from .goals import check_goals
 from .projects import Projects, check_lines
 from .source import (
@@ -296,8 +297,30 @@ def run(model, grammar, config_path=None):
     def finished(ident):
         return state(ident) in FINISHED or state(ident) in ("done", "dropped", "rejected")
 
+    def blocker_finished(b):
+        if b in items:
+            return items[b]["status"] in ITEM_FINISHED
+        if b in tags:
+            return _is_tag_finished(b, tags[b]["word"], grammar)
+        return changes[b]["status"] in CHANGE_FINISHED
+
+    def blocker_checks(ident, where, blocked_by):
+        """CX-D29 (1), (2), (4): the ids a `Blocked By` entry or a `blocked; by` tag names, for any kind of holder."""
+        for b in blocked_by:
+            if b in prefixes or grammar.foreign_refs(b):  # another project's id is reported as misplaced (MI-D20)
+                continue
+            if b == ident:
+                adv("blocked-by-self", "%s (%s) is blocked by itself" % (ident, where))
+            elif b not in items and b not in tags and b not in changes:
+                adv("blocked-by-unknown", "%s (%s) is blocked by %s, which does not exist" % (ident, where, b))
+            elif blocker_finished(b):
+                adv("blocked-by-finished", "%s (%s) is blocked by %s, which is already %s" % (ident, where, b, state(b)))
+            elif state(b) == "deferred":
+                adv("blocked-by-deferred", "%s (%s) is blocked by %s, which is deferred, so the wait never ends; "
+                    "drop the blocker or take %s up again" % (ident, where, b, b))
+
     # ------------------------------------------------------------------ changes
-    scopes = {"project"} | {l["letter"] for l in layers} | prefixes
+    scopes ={"project"} | {l["letter"] for l in layers} | prefixes
     for c in model.get("change_files", []):
         ident = c["id"] or "the change"
         where = "%s:%d" % (c["file"], c["line"])
@@ -328,10 +351,8 @@ def run(model, grammar, config_path=None):
         change_question_checks(ident, c, where, state, items, tags, grammar, adv)
         if c["status"] in ("done", "rejected") and not re.sub(r"[\s`.*_]", "", c["outcome"]):
             adv("change-outcome", "%s (%s) is %s with an empty Outcome line" % (ident, where, c["status"]))
-        if c["status"] == "deferred" and refs:
-            if all(state(r) is not None and finished(r) for r in refs):
-                adv("change-deferred-finished", "%s (%s) is deferred until %s, which is finished; decide it now"
-                    % (ident, where, ", ".join(refs)))
+        if c["status"] == "blocked by":  # CX-D29: the same checks as an item's Blocked By
+            blocker_checks(ident, where, blocker_ids(grammar, c["detail"]))
         if c["status"] == "folded into":
             into = grammar.change_re.findall(c["detail"])
             if len(into) != 1 or into[0] == c["id"] or len(refs) != 1:
@@ -424,13 +445,7 @@ def run(model, grammar, config_path=None):
                         if not path_exists(tok, exact, tails, roots):
                             adv(kind_, "%s (%s) is done but its %s names %s, which is not in the repository" % (
                                 it["id"], where, field.capitalize(), tok))
-            for b in it["blocked_by"]:
-                if b in prefixes or grammar.foreign_refs(b):  # another project's id is reported as misplaced (MI-D20)
-                    continue
-                if b not in items and b not in tags:
-                    adv("blocked-by-unknown", "%s (%s) is blocked by %s, which does not exist" % (it["id"], where, b))
-                elif state(b) in FINISHED or state(b) in ("done", "dropped"):
-                    adv("blocked-by-finished", "%s (%s) is blocked by %s, which is already %s" % (it["id"], where, b, state(b)))
+            blocker_checks(it["id"], where, it["blocked_by"])
             for d in it["depends"]:
                 if d not in items:
                     adv("depends-unknown", "%s (%s) depends on %s, which does not exist" % (it["id"], where, d))
@@ -484,6 +499,47 @@ def run(model, grammar, config_path=None):
     for n in items:
         if n not in color:
             visit(n, [n])
+
+    # CX-D29 (1), (2), (4): a decision, question or research topic tagged `blocked; by` is checked as an item is.
+    for ident, t in tags.items():
+        if t["word"] == "blocked":
+            blocker_checks(ident, t["where"], t["blocked_by"])
+
+    # CX-D29 (3): a cycle of blockers across kinds, with the edges of `Blocked By` and `Implementation Item
+    # Dependencies` of items, reported once for the whole cycle. A cycle of dependencies alone is `depends-cycle`.
+    block_edges, depend_edges = {}, {}
+    for it in items.values():
+        block_edges[it["id"]] = [b for b in it["blocked_by"] if b != it["id"]]
+        depend_edges[it["id"]] = [d for d in it["depends"] if d != it["id"]]
+    for ident, t in tags.items():
+        if t["word"] == "blocked":
+            block_edges[ident] = [b for b in t["blocked_by"] if b != ident]
+    for cid, c in changes.items():
+        if c["status"] == "blocked by":
+            block_edges[cid] = [b for b in blocker_ids(grammar, c["detail"]) if b != cid]
+    nodes = set(block_edges) | set(depend_edges)
+    bcolor, breported = {}, set()
+
+    def bvisit(n, stack):
+        bcolor[n] = 1
+        for d in block_edges.get(n, []) + depend_edges.get(n, []):
+            if d not in nodes:
+                continue
+            if bcolor.get(d) == 1:
+                cyc = stack[stack.index(d):] + [d]
+                key = frozenset(cyc)
+                only_depends = all(b in depend_edges.get(a, []) and b not in block_edges.get(a, [])
+                                   for a, b in zip(cyc, cyc[1:]))
+                if key not in breported and not only_depends:
+                    breported.add(key)
+                    adv("blocked-by-cycle", "blockers wait on each other in a circle: " + " -> ".join(cyc))
+            elif d not in bcolor:
+                bvisit(d, stack + [d])
+        bcolor[n] = 2
+
+    for n in sorted(nodes):
+        if n not in bcolor:
+            bvisit(n, [n])
 
     # ------------------------------------------------------------------ coverage
     covered_by = defaultdict(set)  # decision -> items whose Covers names it
