@@ -130,6 +130,8 @@ COMMANDS = {
     "release": "give a claim back by deleting its ref; another holder's claim needs --force",
     "start-work": "start an implement run for a goal, change, implementation item or research topic, or with no id "
                   "check the item that returned and go on to the next",
+    "end-work": "end the recorded implement run: refuse while items remain, delete the run's state, list its commits "
+                "and changes and send the finish notification (--abort: for a run that stopped early)",
 }
 
 # Which options each command takes (the options themselves are in add_option; ready options are in add_ready_options).
@@ -151,6 +153,7 @@ COMMAND_OPTIONS = {
     "claim": ("root", "config"),
     "release": ("root", "config"),
     "start-work": ("root", "config"),
+    "end-work": ("root", "config"),
 }
 
 TIMED_COMMANDS = (None, "ready", "build", "check")  # TC-D85 (1): the commands the timing report covers
@@ -617,6 +620,50 @@ def run_start_work(args):
     return 0
 
 
+def run_end_work(args):
+    """`end-work [--abort]` (TC-D97 (5)): end the recorded run, list its commits and changes and send the finish
+    notification.
+
+    Exit 0 when the run ended (a notification that could not be sent is a warning), 1 while items remain, and 2 on a wrong
+    command line, settings that cannot be read, no session or no run."""
+    root = os.path.abspath(args.root if args.root else git.default_root())
+    try:
+        cfg = config.load(root, args.config)
+    except config.ConfigError as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 2
+    grammar = Grammar(cfg, root)
+    if not os.path.isfile(os.path.join(grammar.docs, cfg.readme)):
+        print("error: %s/%s does not exist" % (cfg.docs, cfg.readme), file=sys.stderr)
+        return 2
+    layers = state_mod.find_layers(grammar.docs)
+    if layers is None:
+        print("error: no session identifier found: end-work needs an agent session (Claude Code, OpenCode or "
+              "Antigravity) that sets one", file=sys.stderr)
+        return 2
+    run = workrun.Run(root, cfg, grammar, layers, lambda: build(grammar, git_age=False),
+                      lambda: _strict_build(root, args.config))
+    try:
+        lines, message = workrun.end(run, args.abort)
+    except workrun.WorkError as e:
+        print("error: %s" % e, file=sys.stderr)
+        return e.code
+    except OSError as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 1
+    for line in lines:
+        print(line)
+    urls = cfg.notify_urls
+    if urls:
+        try:
+            problems = notify_mod.send(urls, cfg.name or os.path.basename(root) or root, message)
+        except (notify_mod.NotifyError, OSError) as e:
+            problems = [str(e)]
+        for line in problems:
+            print("warning: finish notification: %s" % line, file=sys.stderr)
+    return 0
+
+
 def _update_sizes(path, grammar, allow_new):
     """Rewrite the size snapshot from the fixture (TC-D75 (1), TC-D86 (2)); a size above the snapshot is written and
     printed as a warning, never refused, and --allow-new does nothing for the sizes. Returns an exit code, 0 when it is
@@ -961,6 +1008,9 @@ def build_parser(claims=True):
                            help="the user's answer to whether to commit after each item, recorded for the run")
             p.add_argument("--restart", action="store_true",
                            help="with an id: clear the run that is recorded and start this one")
+        if command == "end-work":
+            p.add_argument("--abort", action="store_true",
+                           help="end a run that stopped early: do not refuse while items remain")
         if command == "notify":
             add_notify_options(p)
         if command == "state":
@@ -1188,6 +1238,8 @@ def _run(args):
         return run_claim(args)
     if args.command == "start-work":
         return run_start_work(args)
+    if args.command == "end-work":
+        return run_end_work(args)
     root =os.path.abspath(args.root if args.root else git.default_root())
     try:
         cfg = config.load(root, args.config)

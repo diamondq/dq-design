@@ -11408,8 +11408,9 @@ RUN_EDITS = [
 ]
 
 
-class StartWorkTests(unittest.TestCase):
-    """TC-D97, TC-I88: `start-work` records the run, starts each kind of target and continues it with the move-on checks."""
+class RunCase(unittest.TestCase):
+    """The fixture and the helpers of the tests of `start-work` and `end-work` (TC-D97): a throwaway repository with
+    changes, items and a goal, and the tool run as an agent session."""
 
     NO_AGENT = StateCommandTests.NO_AGENT
 
@@ -11481,6 +11482,10 @@ class StartWorkTests(unittest.TestCase):
         write(os.path.join(root, *tests.split("/")), "// PX-D2\n#[test]\nfn px_d2_run() {}\n")
         if commit:
             self.commit_all(root, "finish %d" % number)
+
+
+class StartWorkTests(RunCase):
+    """TC-D97, TC-I88: `start-work` records the run, starts each kind of target and continues it with the move-on checks."""
 
     def test_tc_d97_a_change_start_records_the_run_prints_the_line_and_asks_about_committing(self):
         root = self.repo()
@@ -11725,6 +11730,155 @@ class StartWorkTests(unittest.TestCase):
         helped = cli(root, "start-work", "--help").stdout
         for word in ("--commit", "--restart", "ID"):
             self.assertIn(word, helped)
+
+
+class EndWorkTests(RunCase):
+    """TC-D97 (5), TC-I89: `end-work` and `end-work --abort` end the recorded run and leave no key and no claim."""
+
+    RUN_KEYS = ("work-target", "work-kind", "work-commit", "work-head", "work-status", "work-change", "work-item",
+                "work-claimed", "implementing-goal", "implementing-change", "implementing")
+
+    def end(self, root, *args, **kw):
+        return self.tool(root, "end-work", *args, **kw)
+
+    def assert_nothing_left(self, root):
+        for key in self.RUN_KEYS:
+            self.assertIsNone(self.state(root, key), key)
+        self.assertEqual(self.claim_refs(root).strip(), "")
+
+    def notify_env(self, root, module="fake"):
+        """The fake Apprise (or one that is missing) on the path, one URL in the local settings, and the log it writes."""
+        write(os.path.join(self.tmp, module, "apprise.py"),
+              FAKE_APPRISE if module == "fake" else "raise ImportError('no apprise here')\n")
+        if not os.path.exists(os.path.join(root, "dq-design.toml")):  # the local file is read next to a shared one
+            write(os.path.join(root, "dq-design.toml"), "schema = 1\n")
+        write(os.path.join(root, "dq-design.local.toml"), 'schema = 1\n[notify]\nurls = ["discord://123/s3cret"]\n')
+        log = os.path.join(root, "sent.jsonl")
+        return log, {"PYTHONPATH": os.path.join(self.tmp, module) + os.pathsep + SRC, "FAKE_APPRISE_LOG": log}
+
+    def test_tc_d97_end_work_refuses_while_items_remain_and_changes_nothing(self):
+        root = self.repo()
+        self.start(root, "PX-I2", "--commit", "no")
+        r = self.end(root)
+        self.assertEqual((r.returncode, r.stdout), (1, ""))
+        self.assertIn("PX-I2 still has 1 item(s) to do (PX-I2)", r.stderr)
+        self.assertIn("end-work --abort", r.stderr)
+        self.assertEqual(self.state(root, "work-target"), "PX-I2")
+        self.assertIn("/PX-I2", self.claim_refs(root))
+        for ident, expected in (("P-C4", ("PX-I2", "PX-I3")), ("P-G1", ("PX-I2", "PX-I3", "PX-I4"))):
+            root = self.repo()
+            self.start(root, ident, "--commit", "no")
+            r = self.end(root)
+            self.assertEqual(r.returncode, 1, ident)
+            for item in expected:
+                self.assertIn(item, r.stderr)
+            self.assertEqual(self.state(root, "work-target"), ident)
+
+    def test_tc_d97_end_work_deletes_every_key_releases_the_claims_and_lists_the_commits(self):
+        root = self.repo()
+        self.start(root, "PX-I2", "--commit", "no")
+        self.finish(root, 2)
+        r = self.end(root)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        lines = r.stdout.splitlines()
+        self.assertEqual(lines[0], "Finished the run for PX-I2.")
+        self.assertIn("Released: PX-I2.", lines)
+        self.assertIn("Commits since the start (1):", lines)
+        self.assertRegex(r.stdout, r"\n  [0-9a-f]+ finish 2\n")
+        self.assertIn("No changes recorded during the run.", lines)
+        self.assert_nothing_left(root)
+        self.assertEqual(self.start(root).returncode, 2)  # no run is recorded any more
+
+    def test_tc_d97_end_work_for_a_change_releases_the_item_and_the_change_it_still_holds(self):
+        root = self.repo()
+        self.start(root, "P-C4", "--commit", "yes")
+        for _ in range(2):
+            self.finish(root, int(self.state(root, "work-item")[-1]))
+            self.assertEqual(self.start(root).returncode, 0)
+        self.assertEqual(self.end(root).returncode, 0)
+        self.assert_nothing_left(root)
+
+    def test_tc_d97_end_work_lists_the_changes_recorded_during_the_run(self):
+        root = self.repo()
+        self.start(root, "PX-I2", "--commit", "no")
+        apply(root, [_run_change(6, "open", "", desc="A change found on the way.")])
+        self.commit_all(root, "record P-C6")
+        write(os.path.join(root, *_run_change(7, "open", "")[0].split("/")), _run_change(7, "open", "", desc="Not added yet.")[2])
+        self.finish(root, 2)
+        r = self.end(root)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("Changes recorded during the run (2):", r.stdout)
+        self.assertIn("  P-C6: A change found on the way.", r.stdout)
+        self.assertIn("  P-C7: Not added yet.", r.stdout)
+        self.assertIn("Commits since the start (2):", r.stdout)
+        self.assertNotIn("P-C4", r.stdout.split("Changes recorded")[1])  # a change that was there already is not new
+
+    def test_tc_d97_abort_ends_a_run_with_items_left_and_gives_everything_back(self):
+        for ident in ("PX-I2", "P-C4", "P-G1"):
+            with self.subTest(ident):
+                root = self.repo()
+                self.start(root, ident, "--commit", "yes")
+                self.assertNotEqual(self.claim_refs(root).strip(), "")
+                r = self.end(root, "--abort")
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertEqual(r.stdout.splitlines()[0], "Aborted the run for %s." % ident)
+                self.assertIn("Released: ", r.stdout)
+                self.assert_nothing_left(root)
+
+    def test_tc_d97_end_work_without_a_run_a_session_or_as_a_subagent_is_refused_with_exit_2(self):
+        root = self.repo()
+        r = self.end(root)
+        self.assertEqual((r.returncode, r.stdout), (2, ""))
+        self.assertIn("no run is recorded", r.stderr)
+        r = self.end(root, session=None)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("no session identifier", r.stderr)
+        self.start(root, "PX-I2", "--commit", "no")
+        r = self.end(root, "--abort", DQ_DESIGN_SCOPE="sub")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("parent only", r.stderr)
+        self.assertEqual(self.state(root, "work-target"), "PX-I2")  # the subagent changed nothing
+        self.assertIn("/PX-I2", self.claim_refs(root))
+
+    def test_tc_d97_end_work_sends_the_finish_notification_and_abort_says_so(self):
+        root = self.repo()
+        log, env = self.notify_env(root)
+        self.start(root, "PX-I2", "--commit", "no")
+        self.finish(root, 2)
+        r = self.end(root, **env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(log, encoding="utf-8") as fh:
+            sent = [json.loads(line) for line in fh]
+        self.assertEqual([m["body"] for m in sent], ["Finished PX-I2: 1 commit(s), 0 change(s) recorded"])
+        self.assertTrue(sent[0]["title"])
+        self.assertNotIn("s3cret", r.stdout + r.stderr)
+        self.start(root, "PX-I3", "--commit", "no")
+        self.assertEqual(self.end(root, "--abort", **env).returncode, 0)
+        with open(log, encoding="utf-8") as fh:
+            self.assertEqual(json.loads(fh.readlines()[-1])["body"], "Aborted PX-I3: 0 commit(s), 0 change(s) recorded")
+
+    def test_tc_d97_a_refused_end_work_sends_nothing_and_a_failed_send_does_not_undo_the_end(self):
+        root = self.repo()
+        log, env = self.notify_env(root)
+        self.start(root, "PX-I2", "--commit", "no")
+        self.assertEqual(self.end(root, **env).returncode, 1)
+        self.assertFalse(os.path.exists(log))
+        _, missing = self.notify_env(root, module="none")
+        r = self.end(root, "--abort", **missing)
+        self.assertEqual(r.returncode, 0)
+        self.assertIn("warning: finish notification", r.stderr)
+        self.assert_nothing_left(root)
+
+    def test_tc_d97_end_work_without_a_notify_url_sends_nothing_and_is_quiet_about_it(self):
+        root = self.repo()
+        self.start(root, "PX-I2", "--commit", "no")
+        r = self.end(root, "--abort")
+        self.assertEqual((r.returncode, r.stderr), (0, ""))
+
+    def test_tc_d97_help_lists_end_work_and_its_option(self):
+        root = self.repo()
+        self.assertRegex(cli(root, "--help").stdout, r"\n\s+end-work\s+end the recorded implement run")
+        self.assertIn("--abort", cli(root, "end-work", "--help").stdout)
 
 
 if __name__ == "__main__":

@@ -1447,7 +1447,7 @@ Summary: TC-I88 Status: done Blocked By: Desc: `dq-design start-work [<id>]` rec
 
 ### TC-I89 The end-work command
 
-Summary: TC-I89 Status: todo Blocked By: Desc: `dq-design end-work` refuses while items remain, cleans up the state and claims, lists the commits and changes of the run and sends the finish notification, and `--abort` does it for a run that stopped early.
+Summary: TC-I89 Status: done Blocked By: Desc: `dq-design end-work` refuses while items remain, cleans up the state and claims, lists the commits and changes of the run and sends the finish notification, and `--abort` does it for a run that stopped early.
 
 - *Covers:* `TC-D97`
 - *Deliverables:*
@@ -1458,6 +1458,7 @@ Summary: TC-I89 Status: todo Blocked By: Desc: `dq-design end-work` refuses whil
 - *Done when:*
   - `end-work` and `end-work --abort` leave no state key and no claim of the run, and the tests and `build --strict` pass
 - *Implementation Item Dependencies:* `TC-I88`
+- *Evidence:* `src/dq_design/workrun.py` (`end`, `remaining`, and the commits and changes listings; `Run.clear` deletes the keys and releases the claims), `src/dq_design/cli.py` (`run_end_work`, `--abort`, the finish notification through `notify.send`); `tests/test_checks.py` (`RunCase` and `EndWorkTests`, `test_tc_d97_*`).
 
 ### TC-I90 The subagent task text printed by start-work
 
@@ -1475,7 +1476,7 @@ Summary: TC-I90 Status: todo Blocked By: Desc: `start-work` prints the subagent 
 
 ### TC-I91 The implement guides use start-work and end-work
 
-Summary: TC-I91 Status: blocked Blocked By: TC-I89, TC-I90 Desc: Both implement guides drop "Claiming what you work on" and "Recording what you work on" and say to run `start-work`, do what it prints and repeat, then `end-work`, and `CHANGELOG.md` has the entry of `P-C96`.
+Summary: TC-I91 Status: blocked Blocked By: TC-I90 Desc: Both implement guides drop "Claiming what you work on" and "Recording what you work on" and say to run `start-work`, do what it prints and repeat, then `end-work`, and `CHANGELOG.md` has the entry of `P-C96`.
 
 - *Covers:* `TC-D97`
 - *Deliverables:*

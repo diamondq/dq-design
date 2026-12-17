@@ -24,14 +24,16 @@ The run is recorded in the calling session's state (`state.py`) under these keys
 - `work-claimed`: a JSON list of the ids this run claimed and has not released.
 - `implementing-goal`, `implementing-change` and `implementing`: what the guides record for the session to show.
 
-`end-work` (TC-I89) deletes these keys. A refused step raises `WorkError`; the command prints it after `error:` and
+`end-work` (TC-I89) releases what `work-claimed` lists and deletes these keys. A refused step raises `WorkError`; the command prints it after `error:` and
 exits with its code (1 for a stop of the run, 2 for a wrong command line or settings).
 """
 import json
+import re
 
 from . import claims as claims_mod
 from . import git
 from . import state as state_mod
+from .model import goals as goals_model
 from .model import ready as ready_model
 from .model import show as show_model
 
@@ -264,6 +266,89 @@ def _focus(run, st, change_id):
     run.put(CHANGE, change_id)
     run.put("implementing-change", change_id)
     return ["Implementing %s: %s" % (change_id, summary_of(st, change_id))]
+
+
+def remaining(run, st):
+    """The unfinished implementation items and research topics of the run's target (TC-D97 (5)): the target itself for an
+    item or a research topic, the items a change spawned, the items among what a goal needs (through its changes)."""
+    target, kind = run.get(TARGET), run.get(KIND)
+    if kind == "change":
+        ids = st["changes"].get(target, {}).get("spawned", [])
+    elif kind == "goal":
+        ids = list(goals_model.membership(target, st["links"])[0]) if target in st["goals"] else []
+        for cid in [i for i in ids if i in st["changes"]]:
+            ids += [i for i in st["changes"][cid]["spawned"] if i not in ids]
+    else:
+        ids = [target]
+    left = []
+    for ident in ids:
+        if ident in st["items"]:
+            unfinished = st["items"][ident]["status"] not in ready_model.ITEM_FINISHED
+        elif ident == target and kind == "research":
+            unfinished = not ready_model.is_member_finished(ident, st, run.grammar)
+        else:
+            unfinished = False
+        if unfinished and ident not in left:
+            left.append(ident)
+    return left
+
+
+def _commits_since(run):
+    head = run.get(HEAD)
+    span = ["%s..HEAD" % head] if head and head != "none" else ["HEAD"]
+    out = git.run_git(run.root, "log", "--format=%h %s", *span)
+    return [line.strip() for line in (out or "").splitlines() if line.strip()]
+
+
+def _changes_recorded(run, st):
+    """The ids of the change files that are new since the starting `HEAD` (committed, staged or not yet added), each with
+    its summary."""
+    folder = "%s/%s" % (run.cfg.docs.strip("/"), run.cfg.changes_folder.strip("/"))
+    head = run.get(HEAD)
+    names = []
+    if head and head != "none":
+        names += (git.run_git(run.root, "diff", "--name-only", "--diff-filter=A", head, "--", folder) or "").splitlines()
+    names += (git.run_git(run.root, "ls-files", "--others", "--exclude-standard", "--", folder) or "").splitlines()
+    found = []
+    for name in names:
+        m = re.match(r"([A-Za-z]+-C\d+)", name.replace("\\", "/").rsplit("/", 1)[-1])
+        if m and m.group(1) not in found:
+            found.append(m.group(1))
+    return ["%s: %s" % (i, summary_of(st, i)) if summary_of(st, i) else i for i in sorted(found, key=_number)]
+
+
+def _number(ident):
+    return int(re.search(r"(\d+)$", ident).group(1))
+
+
+def end(run, abort=False):
+    """`end-work [--abort]`: refuse while items remain (not with `--abort`), then list the commits and the changes of the
+    run, release the claims still held and delete the keys. Returns (lines to print, the notification text)."""
+    if state_mod.in_subagent(run.layers):
+        raise WorkError("end-work is run by the parent only, not by a subagent", 2)
+    target = run.get(TARGET)
+    if target is None:
+        raise WorkError("no run is recorded in this session; there is nothing to end", 2)
+    model = run.load_model()
+    st = ready_model.run_analysis(model, run.grammar)
+    if not abort:
+        left = remaining(run, st)
+        if left:
+            raise WorkError("%s still has %d item(s) to do (%s); finish them with `dq-design start-work`, or give the "
+                            "run up with `dq-design end-work --abort`" % (target, len(left), ", ".join(left)), 1)
+    commits, changes = _commits_since(run), _changes_recorded(run, st)
+    held = run.claimed()
+    run.clear()
+    word = "Aborted" if abort else "Finished"
+    lines = ["%s the run for %s." % (word, target)]
+    if held:
+        lines.append("Released: %s." % ", ".join(held))
+    lines.append("Commits since the start (%d):" % len(commits) if commits else "No commits since the start.")
+    lines += ["  " + c for c in commits]
+    lines.append("Changes recorded during the run (%d):" % len(changes) if changes else "No changes recorded during the run.")
+    lines += ["  " + c for c in changes]
+    message = "%s %s: %d commit(s), %d change(s) recorded" % (word, target, len(commits), len(changes))
+    return lines, message
 
 
 def _row(run, model):
