@@ -641,7 +641,7 @@ Summary: OV-I39 Status: blocked Blocked By: MI-I19 Desc: The counts, the HTML an
 
 ### OV-I40 Leave the git columns out when `git_age` is off
 
-Summary: OV-I40 Status: todo Blocked By: Desc: With `[status] git_age = false` no git call fills the "Last change" and "Oldest waiting" columns, and the HTML and the JSON leave them out.
+Summary: OV-I40 Status: done Blocked By: Desc: With `[status] git_age = false` no git call fills the "Last change" and "Oldest waiting" columns, and the HTML and the JSON leave them out.
 
 - *Covers:* `OV-D50`
 - *Deliverables:*
@@ -654,6 +654,7 @@ Summary: OV-I40 Status: todo Blocked By: Desc: With `[status] git_age = false` n
   - with the setting on, the output is unchanged
   - `CHANGELOG.md` notes the change and unit tests pass
 - *Implementation Item Dependencies:* `MC-I6`
+- *Evidence:* `src/dq_design/model/build.py` (`git_age`), `src/dq_design/output/html.py`, `src/dq_design/output/json.py` (`stale_json`); `tests/test_checks.py` (`test_ov_d50_*`) passes; the Markdown page shows no such columns; the `CHANGELOG.md` entry is written with the last item of `P-C84`
 
 ## Coverage
 

@@ -28,7 +28,9 @@ def iso(epoch):
     return None if epoch is None else time.strftime("%Y-%m-%d", time.localtime(epoch))
 
 
-def stale_json(stale):
+def stale_json(stale, git_age=True):
+    if not git_age:  # OV-D50: left out, not null
+        return {}
     oldest = stale["oldest"]
     return {"last_change": iso(stale["last"]),
             "oldest_waiting": None if oldest is None else
@@ -53,20 +55,21 @@ def render_json(model, checks=(), next_step=None):
         if "children" in n:
             d["children"] = [box(ch) for ch in n["children"]]
         return d
+    git_age = model.get("git_age", True)
     layers = []
     for layer in model["layers"]:
         subs = []
         for s in layer["subsystems"]:
             subs.append({"prefix": s["prefix"], "name": s["name"], "folder": s["folder"],
                          "design": s["design"], "implementation": s["impl"], "counts": counts_json(s["c"]),
-                         "blocked": s["blocked"], **stale_json(s["stale"])})
+                         "blocked": s["blocked"], **stale_json(s["stale"], git_age)})
         layers.append({"letter": layer["letter"], "name": layer["name"], "counts": counts_json(layer["total"]),
-                       "own_changes": own_json(layer["own"]), **stale_json(layer["stale"]), "subsystems": subs})
+                       "own_changes": own_json(layer["own"]), **stale_json(layer["stale"], git_age), "subsystems": subs})
     return json.dumps({
         "format": JSON_FORMAT,
         "generated": time.strftime("%Y-%m-%d"),
         "root": {"counts": counts_json(model["root"]), "own_changes": own_json(model["root_own"]),
-                 **stale_json(model["root_stale"])},
+                 **stale_json(model["root_stale"], git_age)},
         "layers": layers,
         "changes": [{"id": c["id"], "title": c["title"], "file": c["file"], "status": c["status"],
                      "detail": c["detail"], "scope": c["scope"], "spawned": c["spawned"], "description": c["desc"]}

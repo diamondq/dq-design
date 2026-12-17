@@ -2763,6 +2763,45 @@ class StatusConfigTests(unittest.TestCase):
         r = self.tool(self.copy("schema = 1\n[status]\ngit_age = false\n"), "--show-config")
         self.assertIn("[status]\ngit_age = false", r.stdout)
 
+    def build_outputs(self, shared):
+        """Run `build` on a copy with the settings and return the HTML text, the parsed JSON and the timing report."""
+        root = self.copy(shared)
+        out_json = os.path.join(root, "..", "o.json")
+        out_html = os.path.join(root, "target", "design-overview.html")
+        timing_json = os.path.join(root, "..", "t.json")
+        r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "--json", out_json,
+               env=dict(PKG_ENV, DQ_DESIGN_TIMINGS=timing_json))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        with open(out_html, encoding="utf-8") as fh:
+            page = fh.read()
+        with open(out_json, encoding="utf-8") as fh:
+            data = json.load(fh)
+        with open(timing_json, encoding="utf-8") as fh:
+            timings = json.load(fh)
+        return page, data, timings
+
+    def test_ov_d50_with_the_setting_off_the_columns_are_left_out_and_no_git_call_fills_them(self):
+        page, data, timings = self.build_outputs("schema = 1\n[status]\ngit_age = false\n")
+        self.assertNotIn("Last change", page)
+        self.assertNotIn("Oldest waiting", page)
+        self.assertNotIn("uncommitted", page)
+        self.assertNotIn('<td class="stale">', page)
+        for node in [data["root"]] + data["layers"] + [s for l in data["layers"] for s in l["subsystems"]]:
+            self.assertNotIn("last_change", node)
+            self.assertNotIn("oldest_waiting", node)
+        by = timings["git"]["by"]
+        self.assertEqual(by["blame_times"]["calls"], 0)
+        self.assertEqual(by["last_change"]["calls"], 0)
+
+    def test_ov_d50_with_the_setting_on_or_default_the_columns_and_git_calls_are_unchanged(self):
+        for shared in ("schema = 1\n", "schema = 1\n[status]\ngit_age = true\n"):
+            page, data, timings = self.build_outputs(shared)
+            self.assertIn("Last change", page)
+            self.assertIn("Oldest waiting", page)
+            self.assertIn("last_change", data["root"])
+            self.assertIn("oldest_waiting", data["layers"][0]["subsystems"][0])
+            self.assertGreater(timings["git"]["by"]["last_change"]["calls"], 0)
+
 
 class NotifyTests(unittest.TestCase):
     """TC-D52 (`notify`), TC-D53 (the delayed send and its cancel) and TR-D20 (Apprise is an optional extra)."""

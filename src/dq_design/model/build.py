@@ -221,11 +221,13 @@ def build(grammar):
             # person (by the commit that last touched the line that names it).
             own = sorted(files.get(s["prefix"], set()) | {p for p in (s["design"], s["impl"]) if p})
             s["files"] = own
-            s["stale"] = {"last": git.last_change(grammar.repo, own), "oldest": None}
+            # OV-D50: with [status] git_age = false no git call is made and the columns are left out.
+            git_age = grammar.cfg.status_git_age
+            s["stale"] = {"last": git.last_change(grammar.repo, own) if git_age else None, "oldest": None}
             dated = []
             s["waiting"] = waiting.get(s["prefix"], [])
             s["deferred"] = deferred.get(s["prefix"], [])
-            for w in s["waiting"]:
+            for w in s["waiting"] if git_age else ():
                 path, n = w["path"], w["line"]
                 if path not in blame:
                     blame[path] = git.blame_times(grammar.repo, path)
@@ -307,6 +309,7 @@ def build(grammar):
         "root": root,
         "root_own": root_own,
         "root_stale": root_stale,
+        "git_age": grammar.cfg.status_git_age,  # OV-D50
         "blocked": blocked,
         "blockers": blockers,
         "diagram": diagram,

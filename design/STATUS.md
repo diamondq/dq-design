@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 2 | 4 | 76 | 1 | 3 | 19 | · | 3 | 76 | 53 | · | 233 | · | · | 15 | 176 | · | 5 | 4 | · | 95% |
+| **P: All of dq-design** |  | 2 | 4 | 76 | 1 | 3 | 19 | · | 3 | 76 | 53 | · | 233 | · | · | 15 | 177 | · | 4 | 4 | · | 96% |
 | &nbsp;&nbsp;Project-scoped |  | · | 1 | 29 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 3 | · | · | 2 | · | 2 | 37 | 17 | · | 45 | · | · | 1 | 24 | · | 1 | · | · | 96% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 37 | 17 | · | 34 | · | · | 1 | 18 | · | 1 | · | · | 95% |
@@ -15,8 +15,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | 4 | · | · | 14 | 11 | · | 29 | · | · | · | 22 | · | · | 1 | · | 96% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 15 | 14 | · | 8 | · | · | 2 | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
-| **O: Output** |  | · | · | 9 | · | 2 | 2 | · | · | 4 | 11 | · | 45 | · | · | 5 | 38 | · | 1 | 1 | · | 95% |
-| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 9 | · | 2 | 2 | · | · | 4 | 11 | · | 45 | · | · | 5 | 38 | · | 1 | 1 | · | 95% |
+| **O: Output** |  | · | · | 9 | · | 2 | 2 | · | · | 4 | 11 | · | 45 | · | · | 5 | 39 | · | · | 1 | · | 98% |
+| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 9 | · | 2 | 2 | · | · | 4 | 11 | · | 45 | · | · | 5 | 39 | · | · | 1 | · | 98% |
 | **T: Tool** |  | 1 | 3 | 32 | · | 1 | 9 | · | · | 6 | · | · | 101 | · | · | 7 | 82 | · | 3 | 2 | · | 94% |
 | &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 1 | 3 | 31 | · | 1 | 4 | · | · | 6 | · | · | 82 | · | · | 5 | 71 | · | 3 | 2 | · | 93% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | 1 | · | · | 5 | · | · | · | · | · | 19 | · | · | 2 | 11 | · | · | · | · | 100% |
@@ -29,7 +29,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | accepted | project | 30 not-pending, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R46`, `MI-R48`, `MI-R49`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R25`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15` | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C80 Claim an item through a git ref, so two sessions on two machines do not take the same one](changes/2026/P-C80-claim-an-item-through-a-git-ref.md) | accepted | TC | 1 not-pending, `TC-I69`, `TC-I70`, `TC-I71` | an explicit `claim` command takes an item by pushing a ref named after it, the remote refuses a second claim, and `ready` reads the claims so it reports the item as held and `--next` skips it. |
 | [P-C83 A blocked status for decisions, questions and research topics](changes/2026/P-C83-blocked-status-for-decisions-questions-and-research.md) | accepted | TC | 3 not-pending, `MI-I19`, `CX-I23`, `OV-I39` | A proposed decision, an open question or a todo research topic can be tagged as blocked by other items of any kind, so `ready` stops offering it until its blockers are finished and offers the blocker instead. |
-| [P-C84 Cut the time spent in git blame and git log calls](changes/2026/P-C84-cut-the-git-blame-and-log-time.md) | accepted | TC | 4 not-pending, `TC-I76`, `OV-I40` | `ready`, `check` and `build` spend 54% to 91% of their time in git subprocess calls (`blame` per design file, `log` per file), so a cache, fewer calls or running them side by side would cut most of the run. |
+| [P-C84 Cut the time spent in git blame and git log calls](changes/2026/P-C84-cut-the-git-blame-and-log-time.md) | accepted | TC | 5 not-pending, `TC-I76` | `ready`, `check` and `build` spend 54% to 91% of their time in git subprocess calls (`blame` per design file, `log` per file), so a cache, fewer calls or running them side by side would cut most of the run. |
 | [P-C86 Tighten the syntax of the first line of a decision, question and research topic](changes/2026/P-C86-tighten-the-syntax-of-the-item-line.md) | open | TC |  | The first line of a decision, question or research topic is read by one loose pattern, so a malformed line is mostly accepted or silently skipped; make the tag a status word followed by closed `; ` clauses, give each word its own detail grammar, require the line's shape, and report a line that looks like an item but is not one. |
 
 ## Blocked items
@@ -149,7 +149,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | 1 | `MC` | nothing | 6 / 6 |
 | 2 | `MI` | `MC` | 18 / 19 |
 | 3 | `CR` | `MI` | 3 / 3 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 142 / 150 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 143 / 150 |
 | 5 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -162,8 +162,8 @@ flowchart TB
     TC["Command line<br/>93%"]
     TR["Packaging and release<br/>100%"]
   end
-  subgraph O["Output · 95%"]
-    OV["Overview<br/>95%"]
+  subgraph O["Output · 98%"]
+    OV["Overview<br/>98%"]
   end
   subgraph C["Checks · 97%"]
     CX["Cross-file checks<br/>96%"]
@@ -181,8 +181,8 @@ flowchart TB
   style T fill:#abeba2,stroke:#57606a,color:#1b1f24
   style TC fill:#aceba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style O fill:#aaeba2,stroke:#57606a,color:#1b1f24
-  style OV fill:#aaeba2,stroke:#57606a,color:#1b1f24
+  style O fill:#a6eba2,stroke:#57606a,color:#1b1f24
+  style OV fill:#a6eba2,stroke:#57606a,color:#1b1f24
   style C fill:#a7eba2,stroke:#57606a,color:#1b1f24
   style CX fill:#a9eba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24

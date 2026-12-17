@@ -131,16 +131,18 @@ def stale_cells(stale, stale_days):
     return last + oldest
 
 
-def row(cls, label_html, prefix_html, c, stale, stale_days, toggle=None, href=None, show_progress=True):
+def row(cls, label_html, prefix_html, c, stale, stale_days, toggle=None, href=None, show_progress=True,
+        git_age=True):
     out = ['<tr class="%s"><td class="name">%s</td><td>%s</td>' % (cls, label_html, prefix_html)]
     for _, fields in COLUMNS:
         for i, (f, _) in enumerate(fields):
             out.append(cell(f, c[f], i == 0, toggle, href))
     if show_progress:
         out.append(progress(c))
-        out.append(stale_cells(stale, stale_days))
+        if git_age:
+            out.append(stale_cells(stale, stale_days))
     else:
-        out.append('<td class="g z">&middot;</td><td class="z">&middot;</td><td class="z">&middot;</td>')
+        out.append('<td class="g z">&middot;</td>' + ('<td class="z">&middot;</td>' * 2 if git_age else ""))
     out.append("</tr>")
     return "".join(out)
 
@@ -407,10 +409,13 @@ def render_html(model, out_path, stale_days, grammar):
                     ids(c["id"]), link(c["file"], c["title"] or c["id"], files), ids(c["desc"])) for c in items]
         return details
 
+    git_age = model.get("git_age", True)  # OV-D50
+
     def emit_details(details, toggle):
         for f, lis in details.items():
             h.append('<tr class="detail" id="%s"><td colspan="%d"><input type="checkbox" class="tog" id="cb-%s" '
-                     'autocomplete="off" hidden><ul>%s</ul></td></tr>' % (toggle[f], N_COLS, toggle[f], "".join(lis)))
+                     'autocomplete="off" hidden><ul>%s</ul></td></tr>'
+                     % (toggle[f], N_COLS - (0 if git_age else 2), toggle[f], "".join(lis)))
 
     h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8>"
          "<title>%s design overview</title>" % html.escape(grammar.name),
@@ -427,8 +432,10 @@ def render_html(model, out_path, stale_days, grammar):
          '<table id="overview"><thead><tr><th class=name rowspan=2>Layer / subsystem</th><th rowspan=2>Prefix</th>']
     for n, (title, fields) in enumerate(COLUMNS, 1):
         h.append('<th class="grp g g%d" colspan="%d">%s</th>' % (n, len(fields), title))
-    h.append("<th class=g rowspan=2>Implemented</th><th rowspan=2>Last change</th>"
-             "<th rowspan=2>Oldest waiting</th></tr><tr>")
+    h.append("<th class=g rowspan=2>Implemented</th>")
+    if git_age:
+        h.append("<th rowspan=2>Last change</th><th rowspan=2>Oldest waiting</th>")
+    h.append("</tr><tr>")
     for title, fields in COLUMNS:
         for i, (f, label) in enumerate(fields):
             tip = "%s: %s" % (title, label) + (" (%s)" % LABEL_MEANS[label] if label in LABEL_MEANS else "")
@@ -440,23 +447,23 @@ def render_html(model, out_path, stale_days, grammar):
     # OV-D25: the top row carries the project prefix, like a layer row's letter.
     # OV-D27: rollup change totals link to changes.md.html; other deferred totals keep their deferred page.
     h.append(row("root", "%s: All of %s" % (html.escape(grammar.cfg.project_prefix), html.escape(grammar.name)), "",
-                 model["root"], model["root_stale"], stale_days, href={**pages, **change_hrefs}))
+                 model["root"], model["root_stale"], stale_days, href={**pages, **change_hrefs}, git_age=git_age))
     if has_own_changes(model["root_own"]):  # OV-D26, OV-D27: project-scoped changes get their own expandable sub-row.
         p_details = change_details([c for c in model["changes"] if c["scope"] == "project"])
         p_toggle = {f: "%s-project" % f for f in p_details}
         h.append(row("sub own", "Project-scoped", "", model["root_own"], None, stale_days,
-                     toggle=p_toggle or None, show_progress=False))
+                     toggle=p_toggle or None, show_progress=False, git_age=git_age))
         emit_details(p_details, p_toggle)
     for layer in layers:
         layer_href = {f: "%s#layer-%s" % (p, urllib.parse.quote(layer["letter"])) for f, p in pages.items()}
         layer_href.update(change_hrefs)
         h.append(row("layer", "%s: %s" % (layer["letter"], html.escape(layer["name"])), "",
-                     layer["total"], layer["stale"], stale_days, href=layer_href))
+                     layer["total"], layer["stale"], stale_days, href=layer_href, git_age=git_age))
         if has_own_changes(layer["own"]):  # OV-D26, OV-D27: layer-scoped changes get their own expandable sub-row.
             l_details = change_details(layer["changes"])
             l_toggle = {f: "%s-layer-%s" % (f, layer["letter"]) for f in l_details}
             h.append(row("sub own", "Layer-scoped", "", layer["own"], None, stale_days,
-                         toggle=l_toggle or None, show_progress=False))
+                         toggle=l_toggle or None, show_progress=False, git_age=git_age))
             emit_details(l_details, l_toggle)
         for s in layer["subsystems"]:
             name = link(s["design"], s["name"], files) if s["design"] else html.escape(s["name"])
@@ -486,7 +493,7 @@ def render_html(model, out_path, stale_days, grammar):
                     details[f] = lis
             toggle = {f: "%s-%s" % (f, s["prefix"]) for f in details}
             h.append(row(cls, name, "<code>%s-</code>" % s["prefix"], s["c"], s["stale"], stale_days,
-                         toggle or None))
+                         toggle or None, git_age=git_age))
             emit_details(details, toggle)
     h.append("</tbody></table>")
     h.append('<div class="leg">A change counts in its own row and rolls up into the layer and top rows above it; '
@@ -499,11 +506,14 @@ def render_html(model, out_path, stale_days, grammar):
              "the deferred items; its header, and its numbers in the top and layer rows, open a page that lists "
              "them. On a narrow window the column headers show their first letter; hover for the "
              "name. A subsystem with no "
-             "<code>implementation.md</code> shows no items rather than 0%%.<br>&ldquo;Last change&rdquo; is "
-             "the newest commit touching the subsystem's design.md or implementation.md. &ldquo;Oldest "
-             "waiting&rdquo; is the oldest open question, proposed decision or research todo, dated by the "
-             "commit that last changed the line that names it (so rewording a line restarts its clock). "
-             "Amber when older than %d days.</div>" % stale_days)
+             "<code>implementation.md</code> shows no items rather than 0%.")
+    if git_age:
+        h.append("<br>&ldquo;Last change&rdquo; is "
+                 "the newest commit touching the subsystem's design.md or implementation.md. &ldquo;Oldest "
+                 "waiting&rdquo; is the oldest open question, proposed decision or research todo, dated by the "
+                 "commit that last changed the line that names it (so rewording a line restarts its clock). "
+                 "Amber when older than %d days." % stale_days)
+    h.append("</div>")
 
     live = [c for c in model["changes"] if c["status"] in LIVE_CHANGE]
     h.append("<h2>Changes: open and accepted</h2>")
