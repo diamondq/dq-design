@@ -11512,7 +11512,7 @@ class StartWorkTests(RunCase):
         r = self.start(root, "--commit", "yes")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertRegex(r.stdout, r"^P-C4 stands at 0 of 2 items done\. Handing off PX-I[23] to a subagent: "
-                                   r"The service (stops|pauses)\.\n$")
+                                   r"The service (stops|pauses)\.\n")
         item = re.search(r"PX-I[23]", r.stdout).group(0)
         self.assertEqual(self.state(root, "work-commit"), "yes")
         self.assertEqual(self.state(root, "work-item"), item)
@@ -11525,12 +11525,12 @@ class StartWorkTests(RunCase):
 
     def test_tc_d97_the_line_for_each_target_type(self):
         for ident, expected in (
-            ("PX-I2", r"^P-C4 stands at 0 of 2 items done\. Handing off PX-I2 to a subagent: The service stops\.\n$"),
-            ("PX-R2", r"^Handing off PX-R2 to a subagent: .+\n$"),
+            ("PX-I2", r"^P-C4 stands at 0 of 2 items done\. Handing off PX-I2 to a subagent: The service stops\.\n"),
+            ("PX-R2", r"^Handing off PX-R2 to a subagent: .+\n"),
             ("P-C5", r"^Implementing P-C5: The service runs 5\.\nP-C5 stands at 0 of 1 items done\. Handing off PX-I4 "
-                     r"to a subagent: The service resumes\.\n$"),
+                     r"to a subagent: The service resumes\.\n"),
             ("P-G1", r"^Implementing goal P-G1: An outcome\.\nImplementing P-C[45]: The service runs [45]\.\n"
-                     r"P-C[45] stands at 0 of \d items done\. Handing off PX-I\d to a subagent: .+\n$"),
+                     r"P-C[45] stands at 0 of \d items done\. Handing off PX-I\d to a subagent: .+\n"),
         ):
             with self.subTest(ident):
                 root = self.repo()
@@ -11549,6 +11549,71 @@ class StartWorkTests(RunCase):
         r = self.start(root, "PX-I2", "--commit", "no")
         self.assertIn("Handing off PX-I2 to a child: The service stops.", r.stdout)
 
+    def task(self, root, *extra, **env):
+        r = self.start(root, "PX-I2", "--commit", "no", *extra, **env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout
+
+    def test_tc_d97_the_task_text_names_the_item_the_target_and_the_rules(self):
+        out = self.task(self.repo())
+        self.assertIn("Task for the subagent", out)
+        self.assertIn("You are implementing implementation item PX-I2, for the target PX-I2.", out)
+        out = self.start(self.repo(), "P-C4", "--commit", "no").stdout
+        self.assertIn("You are implementing implementation item PX-I", out)
+        self.assertIn(", for the target P-C4.", out)
+        self.assertIn("Read `dq-design skill` first and nothing else from the guide (never `dq-design skill --implement`", out)
+        self.assertIn("full test suite once, at the end of your work, and `dq-design build --strict`", out)
+        self.assertIn("Never commit or stage anything.", out)
+        self.assertIn("record one of a `*(proposed)*` decision", out)
+        self.assertIn("is an observation: record no change for it", out)
+        self.assertIn("Return what you did, the test result (the command you ran and the outcome)", out)
+        self.assertNotIn("worktree", out)
+
+    def test_tc_d97_the_task_says_only_the_parent_runs_start_work_and_end_work(self):
+        out = self.task(self.repo())
+        self.assertIn("Only the parent runs `dq-design start-work` and `dq-design end-work`. You must not run either.", out)
+        root = self.repo()
+        self.tool(root, "state", "implement-worktrees", "loaded")
+        self.assertIn("Only the parent runs `dq-design start-work` and `dq-design end-work`.", self.task(root))
+
+    def test_tc_d97_the_task_claim_line_follows_the_claims_setting(self):
+        self.assertIn("Claim and release nothing: the parent claimed PX-I2 before handing it over.", self.task(self.repo()))
+        off = self.repo([("dq-design.toml", None, "schema = 1\n[claims]\nenabled = false\n")])
+        out = self.task(off)
+        self.assertNotIn("Claim and release nothing", out)
+        self.assertIn("Never commit or stage anything.", out)
+
+    def test_tc_d97_the_task_state_line_follows_the_agent(self):
+        out = self.task(self.repo())  # the helper runs as Claude
+        self.assertIn("Add `--scope px-i2` to every `dq-design state` and `dq-design ready` call.", out)
+        self.assertIn("Set no `implementing` key yourself", out)
+        self.assertNotIn("parent-session", out)
+        out = self.task(self.repo(), session=None, OPENCODE="1", OPENCODE_SESSION_ID="o1")
+        self.assertIn("Add `--scope px-i2` to every `dq-design state` and `dq-design ready` call, and add `--parent-session", out)
+        out = self.task(self.repo(), session=None, ANTIGRAVITY_AGENT="1", ANTIGRAVITY_CONVERSATION_ID="a1")
+        self.assertIn("Task for the subagent", out)
+        self.assertNotIn("--scope", out)
+        self.assertNotIn("Set no `implementing` key", out)
+
+    def test_tc_d97_the_worktrees_task_is_worded_for_a_child(self):
+        root = self.repo()
+        self.tool(root, "state", "implement-worktrees", "loaded")
+        out = self.task(root)
+        self.assertIn("Task for the child", out)
+        self.assertIn("Work only in your own worktree, on your own branch.", out)
+        self.assertIn("`dq-design worktree-setup --child`", out)
+        self.assertIn("`dq-design state implementing PX-I2 --scope px-i2`", out)
+        self.assertIn("then mark the implementation item `in progress`", out)
+        self.assertIn("Commit the finished item on its own branch, and never merge.", out)
+        self.assertNotIn("Never commit or stage", out)
+        self.assertNotIn("Set no `implementing` key", out)
+        self.assertIn("your branch and its commits", out)
+        self.assertIn("and releases it after the merge", out)
+
+    def test_tc_d97_a_research_topic_task_says_research_topic(self):
+        out = self.start(self.repo(), "PX-R2", "--commit", "no").stdout
+        self.assertIn("You are implementing research topic PX-R2, for the target PX-R2.", out)
+
     def test_tc_d97_what_waits_on_the_user_comes_before_the_question_about_committing(self):
         root = self.repo()
         r = self.start(root, "P-C1")  # its spawned decision PX-D3 is proposed
@@ -11566,7 +11631,7 @@ class StartWorkTests(RunCase):
         self.finish(root, int(item[-1]))
         r = self.start(root)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(r.stdout, "P-C4 stands at 1 of 2 items done. Handing off %s to a subagent: The service %s.\n" % (
+        self.assertEqual(r.stdout.splitlines()[0], "P-C4 stands at 1 of 2 items done. Handing off %s to a subagent: The service %s." % (
             other, "stops" if other == "PX-I2" else "pauses"))
         self.assertEqual(self.state(root, "work-item"), other)
         self.assertNotIn("/" + item, self.claim_refs(root))  # released

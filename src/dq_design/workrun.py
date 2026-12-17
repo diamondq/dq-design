@@ -30,8 +30,10 @@ exits with its code (1 for a stop of the run, 2 for a wrong command line or sett
 import json
 import re
 
+from . import agents as agents_mod
 from . import claims as claims_mod
 from . import git
+from . import skill as skill_mod
 from . import state as state_mod
 from .model import goals as goals_model
 from .model import ready as ready_model
@@ -170,9 +172,75 @@ def hand_off_line(run, st, ident, fallback=""):
                                           summary_of(st, ident, fallback))
 
 
+def scope_name(ident):
+    """The `--scope` name of the subagent that gets `ident`: the id in lower case, so it differs for each subagent."""
+    return ident.lower()
+
+
 def task_lines(run, st, ident):
-    """The subagent's task, built by the tool (TC-D97 (3)): printed after the hand-off line. TC-I90 fills it in."""
-    return []
+    """The subagent's task, built by the tool (TC-D97 (3)): printed after the hand-off line. It is "What to tell the
+    subagent" of `implement.md` (the child's wording of `implement-worktrees.md` when that guide is loaded), with the
+    claim conditional (claims on or off) and the state conditional (the `--scope` sentence, for the agents that get it)."""
+    target = run.get(TARGET)
+    worktrees = run.worktrees()
+    claims = run.cfg.claims_enabled
+    agent = agents_mod.calling_agent()
+    scope = scope_name(ident)
+    noun = "implementation item" if ident in st["items"] else "research topic"
+    who = "child" if worktrees else "subagent"
+    out = ["Task for the %s (give it this text; it starts without this conversation):" % who,
+           "You are implementing %s %s, for the target %s." % (noun, ident, target),
+           "- Only the parent runs `dq-design start-work` and `dq-design end-work`. You must not run either."]
+    if worktrees:
+        out += ["- Work only in your own worktree, on your own branch.",
+                "- Run `dq-design worktree-setup --child` in that worktree before anything else: it copies the local "
+                "settings and the listed git-ignored files from the main checkout and mutes end-of-turn hook "
+                "notifications in that worktree.",
+                "- Run `dq-design state implementing %s%s` before you start, run `dq-design state implementing --delete%s` "
+                "before returning, and stop and report when a `state` call fails." % (
+                    ident, " --scope " + scope if agent in ("claude", "opencode") else "",
+                    " --scope " + scope if agent in ("claude", "opencode") else ""),
+                "- Read `dq-design skill` first and nothing else from the guide (never `dq-design skill --implement`, "
+                "which is for the parent alone), then mark the %s `in progress` and implement it with its code, tests, "
+                "docs and status updates." % noun]
+    else:
+        out += ["- Read `dq-design skill` first and nothing else from the guide (never `dq-design skill --implement`, "
+                "which is for the parent alone), then implement the %s with its code, tests, docs and status updates."
+                % noun]
+    out.append("- Run the project's full test suite once, at the end of your work, and `dq-design build --strict` "
+               "before returning.")
+    if claims:
+        out.append("- Claim and release nothing: the parent claimed %s before handing it over%s." % (
+            ident, " and releases it after the merge" if worktrees else ""))
+    if worktrees:
+        out.append("- Commit the finished item on its own branch, and never merge.")
+    else:
+        out.append("- Never commit or stage anything.")
+    out += ["- A gap is something the approved decisions do not settle that changes behaviour, an interface or a file "
+            "format (choices inside the code are your own; when in doubt it is a gap; a decision the item covers that "
+            "you cannot meet is a gap too). For a gap, record one of a `*(proposed)*` decision (when you can say what "
+            "the answer should be) or an open question (when you cannot) in `design.md`, put its id in the item's "
+            "`Blocked By`, mark the item `blocked`, stop, and return the pending ids.",
+            "- Anything needed for the item to do what its `Covers:` decisions say, including tests for its edge cases, "
+            "is part of the item: do it. Anything else you notice that is outside the item and needs a decision or "
+            "work of its own is an observation: record no change for it, do not fix it, carry on with the item and "
+            "return it with a one-line reason it is not part of the item (what was seen, where, and during which "
+            "item)."]
+    if worktrees:
+        out.append("- To ask the parent a question, %s." % (
+            "use `ORCA orchestration ask` and end your turn" if skill_mod.under_orca()
+            else "return the question instead of guessing"))
+    if agent in ("claude", "opencode"):
+        out.append("- Add `--scope %s` to every `dq-design state` and `dq-design ready` call%s. Its sets then stay in "
+                   "its own layer and its gets still see the parent's." % (
+                       scope, ", and add `--parent-session <the parent's OPENCODE_SESSION_ID>`" if agent == "opencode"
+                       else ""))
+        if not worktrees:
+            out.append("- Set no `implementing` key yourself: the parent set it before handing you the item.")
+    out.append("- Return what you did, the test result (the command you ran and the outcome), %sany pending ids, and any "
+               "observations, each with a one-line reason it is not part of the item." % (
+                   "your branch and its commits, " if worktrees else ""))
+    return out
 
 
 def start(run, ident, commit=None, restart=False):

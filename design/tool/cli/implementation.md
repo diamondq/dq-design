@@ -1462,7 +1462,7 @@ Summary: TC-I89 Status: done Blocked By: Desc: `dq-design end-work` refuses whil
 
 ### TC-I90 The subagent task text printed by start-work
 
-Summary: TC-I90 Status: todo Blocked By: Desc: `start-work` prints the subagent task, built by the tool with its claim and state conditionals, and the task says only the parent runs `start-work` and `end-work`.
+Summary: TC-I90 Status: done Blocked By: Desc: `start-work` prints the subagent task, built by the tool with its claim and state conditionals, and the task says only the parent runs `start-work` and `end-work`.
 
 - *Covers:* `TC-D97`
 - *Deliverables:*
@@ -1473,10 +1473,11 @@ Summary: TC-I90 Status: todo Blocked By: Desc: `start-work` prints the subagent 
 - *Done when:*
   - the printed task replaces the hand-written one, and the tests and `build --strict` pass
 - *Implementation Item Dependencies:* `TC-I88`
+- *Evidence:* `src/dq_design/workrun.py` (`task_lines` builds the task for both modes: the subagent or child wording from `implement-worktrees` state, the claim line only when claims are on, the `--scope <item id in lower case>` and no-`implementing` lines for the agents that get them, the sentence that only the parent runs `start-work` and `end-work`, the gap and observation rules and the return format; `scope_name`); `tests/test_checks.py` (`StartWorkTests`, `test_tc_d97_the_task_*` and `test_tc_d97_a_research_topic_task_*`; the hand-off-line tests no longer anchor at the end of the output). The hand-written "What to tell the subagent" and "What to tell the child" stay in the guides until `TC-I91`.
 
 ### TC-I91 The implement guides use start-work and end-work
 
-Summary: TC-I91 Status: blocked Blocked By: TC-I90 Desc: Both implement guides drop "Claiming what you work on" and "Recording what you work on" and say to run `start-work`, do what it prints and repeat, then `end-work`, and `CHANGELOG.md` has the entry of `P-C96`.
+Summary: TC-I91 Status: todo Blocked By: Desc: Both implement guides drop "Claiming what you work on" and "Recording what you work on" and say to run `start-work`, do what it prints and repeat, then `end-work`, and `CHANGELOG.md` has the entry of `P-C96`.
 
 - *Covers:* `TC-D97`
 - *Deliverables:*
