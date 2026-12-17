@@ -1,4 +1,4 @@
-<!-- covers: TC-I82, TC-I81, OV-I43, CX-I26 -->
+<!-- covers: TC-I82, TC-I81, TC-I87, OV-I43, CX-I26 -->
 # Publishing the design overview from CI
 
 The overview of a project (the HTML pages of `dq-design build`) can be built on every push by a CI job and published
@@ -49,6 +49,20 @@ That is the whole workflow of a private repository.
 pull request never deploys. The choice is recorded only by what the file contains. Turn Pages on in the repository
 settings with the source set to GitHub Actions. The pin is written only for a released tool: from a version that is not
 `X.Y.Z` the command refuses, because no tag exists to pin to.
+
+### The tool's own repository: `--from-source`
+
+```text
+dq-design init --ci github [--public] --from-source [--force]
+```
+
+changes one thing in the file: the install step is `pip install .`, run in the checkout, in place of the tagged git
+dependency (`TC-D96`). Everything else stays as above (the full history, `check --strict`, `build --site`, the artifact
+and, with `--public`, the Pages job), so each run tests the tool of the commit it checks out, for a push and for a pull
+request. The file holds no pin, so an untagged tool is not refused and `check` prints no `workflow-pin-old` notice for
+it. The command stops when the repository root has no `pyproject.toml`; it does not detect which project it runs on.
+Use it only in the `dq-design` repository itself, never in a project that merely uses the tool: that project would try
+to install itself. The comment at the top of the file says so.
 
 ### An old pin
 

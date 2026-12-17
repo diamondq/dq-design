@@ -44,7 +44,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install dq-design
-        run: pip install "{pin}"
+        run: {install}
       - name: Check the design
         run: dq-design check --strict
       - name: Build the site
@@ -77,18 +77,33 @@ _DEPLOY = """
 """
 
 
-def render(public=False, version=None):
-    """The text of the workflow; `public` adds the Pages deployment. PinError when the tool is not a tagged release."""
-    text = _HEAD.format(pin=workflow_pin.pin_line(version), site=SITE_FOLDER)
+INSTALL_PIN = 'pip install "{pin}"'
+INSTALL_SOURCE = "pip install ."
+_SOURCE_NOTE = """# This file installs the checkout itself (`--from-source`, TC-D96), so the run tests the tool of the commit it checks
+# out. It is for the dq-design repository only: a project that is not the tool itself should not use it.
+"""
+
+
+def render(public=False, version=None, from_source=False):
+    """The text of the workflow; `public` adds the Pages deployment, `from_source` installs the checkout with no pin
+    (TC-D96). PinError when the tool is not a tagged release and `from_source` is off."""
+    install = INSTALL_SOURCE if from_source else INSTALL_PIN.format(pin=workflow_pin.pin_line(version))
+    text = _HEAD.format(install=install, site=SITE_FOLDER)
+    if from_source:
+        first, rest = text.split("\n", 1)
+        head, rest = rest.split("name: design-site", 1)
+        text = first + "\n" + head + _SOURCE_NOTE + "name: design-site" + rest
     if public:
         text += _PAGES_UPLOAD.format(site=SITE_FOLDER) + _DEPLOY.format(condition=DEFAULT_BRANCH_ONLY)
     return text
 
 
-def write(root, public=False, force=False):
+def write(root, public=False, force=False, from_source=False):
     """Write the workflow under `root`; return (exit code, message). An existing file stays unless `force`."""
+    if from_source and not os.path.isfile(os.path.join(root, "pyproject.toml")):
+        return 1, "error: --from-source needs a pyproject.toml at the repository root (%s has none)" % root
     try:
-        text = render(public)
+        text = render(public, from_source=from_source)
     except workflow_pin.PinError as e:
         return 1, "error: %s" % e
     path = os.path.join(root, *WORKFLOW_PATH.split("/"))

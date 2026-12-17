@@ -11203,6 +11203,8 @@ class CiWorkflowTests(unittest.TestCase):
 
     def generate(self, *flags):
         root = self.fresh()
+        if "--from-source" in flags:
+            write(os.path.join(root, "pyproject.toml"), "[project]\nname = 'x'\n")
         r = cli(self.tmp, "init", "--ci", "github", "--root", root, *flags)
         self.assertEqual(r.returncode, 0, r.stderr)
         with open(os.path.join(root, ".github", "workflows", "design-site.yml"), encoding="utf-8", newline="") as fh:
@@ -11288,6 +11290,74 @@ class CiWorkflowTests(unittest.TestCase):
             r = cli(self.tmp, "init", "--yes", "--force-human", "--root", root, flag)
             self.assertEqual(r.returncode, 1)
             self.assertIn("needs --ci", r.stderr)
+
+    def test_tc_d96_from_source_changes_only_the_install_step_and_the_comment(self):
+        for public in ((), ("--public",)):
+            _, plain = self.generate(*public)
+            _, source = self.generate("--from-source", *public)
+            self.assertIn("      - name: Install dq-design\n        run: pip install .\n", source)
+            self.assertNotIn("git+https", source)
+            lines = [ln for ln in source.split("\n") if not ln.startswith("#")]
+            plain_lines = [ln for ln in plain.split("\n") if not ln.startswith("#")]
+            diff = [(a, b) for a, b in zip(plain_lines, lines) if a != b]
+            self.assertEqual(len(plain_lines), len(lines))
+            self.assertEqual(len(diff), 1, diff)
+            self.assertIn("pip install .", diff[0][1])
+            self.assertEqual(("actions/deploy-pages@" in source), bool(public))
+            self.assertIn("fetch-depth: 0", source)
+            self.assertIn("dq-design check --strict", source)
+            self.assertIn("dq-design build --site _site", source)
+
+    def test_tc_d96_the_file_says_it_installs_the_checkout_and_holds_no_pin(self):
+        from dq_design import workflow_pin
+        _, source = self.generate("--from-source")
+        self.assertTrue(source.startswith("# Written by"))
+        self.assertIn("installs the checkout", source)
+        self.assertIn("not the tool itself", source)
+        self.assertIsNone(workflow_pin.read_pin(source))
+        _, plain = self.generate()
+        self.assertNotIn("installs the checkout", plain)
+
+    def test_tc_d96_an_untagged_tool_writes_the_file_and_check_prints_no_note(self):
+        from dq_design import ci_workflow
+        from dq_design.checks import cross
+        root = self.fresh()
+        with mock.patch("dq_design.workflow_pin.package_version", return_value="0.3.10.dev1"):
+            write(os.path.join(root, "pyproject.toml"), "[project]\nname = 'x'\n")
+            code, message = ci_workflow.write(root, from_source=True)
+        self.assertEqual(code, 0, message)
+        self.assertTrue(os.path.exists(os.path.join(root, ".github", "workflows", "design-site.yml")))
+        self.assertEqual(cross.workflow_pin_notices(root, "99.0.0"), [])
+
+    def test_tc_d96_no_pyproject_is_refused_and_writes_nothing(self):
+        root = self.fresh()
+        r = cli(self.tmp, "init", "--ci", "github", "--from-source", "--root", root)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("pyproject.toml", r.stderr)
+        self.assertFalse(os.path.exists(os.path.join(root, ".github")))
+
+    def test_tc_d96_the_option_through_the_command_with_a_pyproject(self):
+        root = self.fresh()
+        write(os.path.join(root, "pyproject.toml"), "[project]\nname = 'x'\n")
+        r = cli(self.tmp, "init", "--ci", "github", "--from-source", "--root", root)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(os.path.join(root, ".github", "workflows", "design-site.yml"), encoding="utf-8") as fh:
+            self.assertIn("pip install .", fh.read())
+
+    def test_tc_d96_from_source_needs_ci(self):
+        root = self.fresh()
+        r = cli(self.tmp, "init", "--yes", "--force-human", "--root", root, "--from-source")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("--from-source needs --ci", r.stderr)
+
+    def test_tc_d96_the_manual_page_and_help_describe_the_option(self):
+        root = os.path.dirname(HERE)
+        with open(os.path.join(root, "docs", "ci-publishing.md"), encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertIn("--from-source", text)
+        self.assertIn("pip install .", text)
+        self.assertIn("TC-D96", text)
+        self.assertIn("--from-source", cli(root, "init", "--help").stdout)
 
     def test_tc_d92_the_manual_page_exists_and_is_covered(self):
         root = os.path.dirname(HERE)

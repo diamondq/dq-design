@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress
+*Status:* done
 
 ## Seams
 
@@ -1415,7 +1415,7 @@ Summary: TC-I86 Status: done Blocked By: Desc: `init --ci github` is run on this
 
 ### TC-I87 The init --ci github --from-source option
 
-Summary: TC-I87 Status: todo Blocked By:  Desc: `init --ci github --from-source` writes the workflow with `pip install .` as the install step and no pin, and this repository's workflow is regenerated with it.
+Summary: TC-I87 Status: done Blocked By: Desc: `init --ci github --from-source` writes the workflow with `pip install .` as the install step and no pin, and this repository's workflow is regenerated with it.
 
 - *Covers:* `TC-D96`
 - *Deliverables:*
@@ -1427,6 +1427,7 @@ Summary: TC-I87 Status: todo Blocked By:  Desc: `init --ci github --from-source`
   - the regenerated workflow installs the checkout, holds the Pages deployment job, and `check` prints no note for it
   - the tests and `build --strict` pass
 - *Implementation Item Dependencies:* `TC-I81`
+- *Evidence:* `src/dq_design/ci_workflow.py` (`render` and `write` take `from_source`: `pip install .`, the comment, the `pyproject.toml` check), `src/dq_design/cli.py` (`--from-source` of `init`, an error without `--ci`), `.github/workflows/design-site.yml` (regenerated with `init --ci github --public --from-source --force`: installs the checkout, holds the `deploy` job, `check` prints no `workflow-pin-old` notice), `docs/ci-publishing.md` ("The tool's own repository: `--from-source`"), `CHANGELOG.md` (the entry of `P-C97`); the guide text did not change, so no `measure` run; `tests/test_checks.py` (`test_tc_d96_*`).
 
 ## Coverage
 

@@ -1,10 +1,12 @@
 # P-C97 The generated CI workflow installs the last release, so it cannot test dq-design itself
 
-Summary: P-C97 Status: accepted Scope: TC Desc: the workflow of `TC-D92` installs the tagged release of `TR-D22`, so on this repository, which pushes unreleased work to `main` between releases, the CI run checks the new tree with the old tool and fails; add a `--from-source` option to `init --ci github` that installs the checkout.
+Summary: P-C97 Status: done Scope: TC Desc: the workflow of `TC-D92` installs the tagged release of `TR-D22`, so on this repository, which pushes unreleased work to `main` between releases, the CI run checks the new tree with the old tool and fails; add a `--from-source` option to `init --ci github` that installs the checkout.
 
 - *Created:* 2026-12-17
 - *Spawned:* TC-D96, TC-I87
-- *Outcome:*
+- *Outcome:* `init --ci github --from-source` writes the workflow with `pip install .` and no pin, so a push or a pull
+  request tests the tool of the commit it checks out; it stops when the root has no `pyproject.toml`; this repository's
+  workflow is regenerated with it; `docs/ci-publishing.md` and `CHANGELOG.md` describe it (`TC-D96`, `TC-I87`).
 
 Seen after `P-C88` was pushed: the run of `design-site` on `main` failed. The workflow generated on this repository
 pinned `v0.3.9`, the last release, which is 111 commits behind the tree it checks. That release still expects the older

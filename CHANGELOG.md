@@ -13,6 +13,13 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The workflow can install the checkout** (`P-C97`, `TC-D96`, `TC-I87`). `init --ci github --from-source` writes the
+  workflow with `pip install .` as the install step and no pin, so the run tests the tool of the commit it checks out;
+  everything else in the file is as without it, with or without `--public`. It is for the `dq-design` repository itself:
+  a comment in the file says so, and the command stops when the repository root has no `pyproject.toml`. The file holds
+  no pin, so an untagged tool is not refused and `check` prints no `workflow-pin-old` notice for it. The option without
+  `--ci` is an error. This repository's workflow is regenerated with it. No finding kind or subject changed.
+
 - **CI publishing** (`P-C88`, `TC-D92`, `OV-D52`, `CX-D32`, `TC-I82`). `build --site <dir>` writes the HTML pages as one
   self-contained folder (`index.html`, the deferred pages, the copies folder, `.nojekyll`) with relative links, writes
   nothing tracked, removes any other file in the folder, shows an id of another project as plain text, and refuses a

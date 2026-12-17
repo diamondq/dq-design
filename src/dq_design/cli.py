@@ -1017,6 +1017,9 @@ def add_init_options(p):
                    help="with --ci: the workflow also deploys the site to GitHub Pages from the default branch")
     p.add_argument("--force", action="store_true", default=argparse.SUPPRESS,
                    help="with --ci: overwrite an existing workflow file")
+    p.add_argument("--from-source", action="store_true", default=argparse.SUPPRESS,
+                   help="with --ci: install the checkout (pip install .) instead of a tagged git dependency; only for the "
+                        "dq-design repository itself (TC-D96)")
 
 
 def run_init(args):
@@ -1026,12 +1029,13 @@ def run_init(args):
     Exit 0 when the work is done, 1 on an error, 2 while questions remain."""
     root = os.path.abspath(args.root if args.root else os.getcwd())
     if getattr(args, "ci", None):  # TC-D92: a mode of its own, no questions and no project files
-        code, message = ci_workflow.write(root, public=getattr(args, "public", False), force=getattr(args, "force", False))
+        code, message = ci_workflow.write(root, public=getattr(args, "public", False), force=getattr(args, "force", False),
+                                          from_source=getattr(args, "from_source", False))
         print(message, file=sys.stderr if code else sys.stdout)
         return code
-    for flag in ("public", "force"):
+    for flag in ("public", "force", "from_source"):
         if getattr(args, flag, False):
-            print("error: --%s needs --ci" % flag, file=sys.stderr)
+            print("error: --%s needs --ci" % flag.replace("_", "-"), file=sys.stderr)
             return 1
     known = {}
     if os.path.exists(os.path.join(root, config.CONFIG_NAME)):
