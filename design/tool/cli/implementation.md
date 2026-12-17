@@ -1230,9 +1230,26 @@ Summary: TC-I76 Status: done Blocked By: Desc: the git calls run side by side, o
   - `CHANGELOG.md` notes the change and unit tests pass
 - *Implementation Item Dependencies:* `TC-I74`
 - *Known gaps:*
-  - The review flag of `ready` ages the line after an item's heading, which is a blank line in these docs, not the Summary line; `TC-I76` keeps that so the output does not change. [tracked: P-C87]
+  - The review flag of `ready` ages the line after an item's heading, which is a blank line in these docs, not the Summary line; `TC-I76` keeps that so the output does not change. [accepted: fixed by `TC-I77` under `P-C87`]
   - The steps of `TC-D87` were measured one after the other but are one change, not three commits: the implementer was told not to commit. [accepted: the measurements are below, the parent commits as it sees fit]
 - *Evidence:* `src/dq_design/git.py` (`parallel`, `last_changes`, `blame_lines`), `src/dq_design/model/build.py` (`_fill_stale`, `build(git_age=)`), `src/dq_design/model/ready.py` (`_analyze` blames only the Summary lines, one call per file, side by side; `query(git_age=)`), `src/dq_design/cli.py` (`check` builds with no ages unless `--json`, and asks again for the `Next:` line only when no item is ready to implement), `src/dq_design/checks/projects.py`, `tests/test_checks.py` (`GitCutTests`: `test_tc_d87_one_log_pass_names_the_same_commit_as_a_log_per_group`, `test_tc_d87_blame_lines_gives_the_times_blame_times_gives_for_those_lines`, `test_tc_d87_check_makes_no_blame_or_log_call_and_writes_the_same_output`, `test_tc_d87_check_json_still_writes_the_columns_and_asks_git_for_them` and others). `tools/perf.py compare` at 100, 1000 and 5000 items (seconds of `check`; git calls): baseline 0.55, 3.73, 10.13 (12, 76, 149); after step 1 (side by side) 0.43, 2.20, 6.95 (same calls); after step 2 (one `log` pass) 0.43, 2.05, 6.57 (11, 52, 102); after step 3 and `check` asking for no age 0.25, 0.58, 1.74 (6, 6, 6). The cache of step 4 is not needed: what is left of git is a few calls.
+
+### TC-I77 The review flag reads the Summary line
+
+Summary: TC-I77 Status: done Blocked By: Desc: the review flag of `ready` ages the `Summary:` line of an in-progress item, with the line number taken from the implementation parser, not the line after the heading.
+
+- *Covers:* `TC-D88`
+- *Deliverables:*
+  - Code: `src/dq_design/model/impl.py`, `src/dq_design/model/ready.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d88_*`: an item with a blank line under its heading is flagged by the age of its Summary line, and an edit of the Summary renews the flag)
+  - Docs: `CHANGELOG.md`
+  - Manual: none: `docs/` does not describe which line the flag reads
+- *Done when:*
+  - the flag reads the age of the `Summary:` line
+  - the flag still needs one blame of only that line per file
+  - `CHANGELOG.md` notes the change of output and unit tests pass
+- *Implementation Item Dependencies:* `TC-I76`
+- *Evidence:* `src/dq_design/model/impl.py` (`summary_line`), `src/dq_design/model/ready.py` (`_analyze` blames and reads that line), `tests/test_checks.py` (`test_tc_d88_the_review_flag_ages_the_summary_line_not_the_line_under_the_heading`; `test_tc_d87_the_review_flag_of_ready_is_the_same_when_one_line_is_blamed` now uses the Summary line)
 
 ## Coverage
 
@@ -1325,3 +1342,4 @@ Summary: TC-I76 Status: done Blocked By: Desc: the git calls run side by side, o
 | `TC-D85` | `TC-I72`, `TC-I73`, `TC-I74` | `tc_d85_*` |
 | `TC-D86` | `TC-I75` | `tc_d86_*` |
 | `TC-D87` | `TC-I76` | `tc_d87_*` |
+| `TC-D88` | `TC-I77` | `tc_d88_*` |

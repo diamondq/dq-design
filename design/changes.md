@@ -6,13 +6,12 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (3)
+### open (2)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C86](changes/2026/P-C86-tighten-the-syntax-of-the-item-line.md) | Tighten the syntax of the first line of a decision, question and research topic | TC | 2026-12-16 |  |  |
-| [P-C87](changes/2026/P-C87-the-review-flag-reads-the-line-after-the-heading.md) | The review flag of an in-progress item reads the line after the heading, not its Summary line | TC | 2026-12-17 |  |  |
 
 ### accepted (3)
 
@@ -28,7 +27,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (77)
+### done (78)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -109,6 +108,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C81](changes/2026/P-C81-track-performance-and-keep-baselines.md) | Track performance: a timing report, scaled fixtures and baselines to compare against | TC | 2026-12-16 |  | `TC-D85`, `TC-R6`, `TC-I72`, `TC-I73`, `TC-I74` |
 | [P-C82](changes/2026/P-C82-spawned-column-counts-the-not-pending.md) | The overview's Spawned column counts what is not pending and lists only what is | OV | 2026-12-16 |  | `OV-D48`, `OV-I38` |
 | [P-C84](changes/2026/P-C84-cut-the-git-blame-and-log-time.md) | Cut the time spent in git blame and git log calls | TC | 2026-12-16 |  | `TC-D87`, `MC-D11`, `OV-D50`, `TC-I76`, `MC-I6`, `OV-I40` |
+| [P-C87](changes/2026/P-C87-the-review-flag-reads-the-line-after-the-heading.md) | The review flag of an in-progress item reads the line after the heading, not its Summary line | TC | 2026-12-17 |  | `TC-D88`, `TC-I77` |
 
 ### rejected (3)
 

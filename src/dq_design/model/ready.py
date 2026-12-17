@@ -316,6 +316,7 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
             "where": "%s:%d" % (it["file"], it["line"]),
             "file": it["file"],
             "line": it["line"],
+            "summary_line": it.get("summary_line", it["line"]),
         }
 
     # Include `todo` research topics in ready work (MI-D17).
@@ -536,7 +537,7 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
         wanted = {}
         for rec in work.values():
             if rec["kind"] == "item" and rec["status"] == "in progress":
-                wanted.setdefault(rec["file"], set()).update((rec["line"], rec["line"] + 1))
+                wanted.setdefault(rec["file"], set()).add(rec["summary_line"])
         paths = sorted(wanted)
         got = git.parallel([(git.blame_lines, (grammar.repo, p, wanted[p])) for p in paths])
         blame_at = dict(zip(paths, got))
@@ -549,8 +550,8 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
             review_reasons.append("covers proposed decision %s" % ", ".join(proposed))
         if include_git_age and stale_days is not None and stale_days >= 0:
             times = blame_at[rec["file"]]
-            # The Summary line is directly under the heading: line number rec["line"] + 1, else the heading's own.
-            ts = times.get(rec["line"] + 1, times.get(rec["line"]))
+            # The age of the Summary line, where the status is written (TC-D88).
+            ts = times.get(rec["summary_line"])
             if ts is not None:
                 age_days = int((now - ts) // 86400)
                 if age_days >= stale_days:

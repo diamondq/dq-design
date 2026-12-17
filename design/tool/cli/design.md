@@ -856,6 +856,11 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   are not enough; it never writes into the repository (`TC-D2`). (5) `check` makes no git age call unless a check needs
   the result, whatever the setting of `MC-D11` is: the columns are written by `build`, and the review flag belongs to
   `ready`. The other commands keep the calls they have today.
+- **TC-D88** *(approved 2026-12-17; settles P-C87 question 1)* The review flag of `ready` ("unchanged in git for N days")
+  for an `in progress` item uses the age of the item's `Summary:` line, which is where the status is written, and no
+  longer the line after its `###` heading. The line number of the `Summary:` line comes from the implementation parser.
+  The flag of an item whose Summary is edited is renewed by that edit. This changes the output of `ready` for items whose
+  heading is followed by a blank line, and `CHANGELOG.md` notes it.
 
 ## Research
 

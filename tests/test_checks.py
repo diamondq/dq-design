@@ -8865,8 +8865,7 @@ class GitCutTests(unittest.TestCase):
         from dq_design.model import ready as ready_model
         from dq_design.model.build import build
         root = self.copy()
-        # The age is read from the line after the heading, as it was when the whole file was blamed (see the Known gaps).
-        apply(root, [(IMPL, "### PX-I2 Stop\n\nSummary: PX-I2 Status: todo", "### PX-I2 Stop\n \nSummary: PX-I2 Status: in progress")])
+        apply(root, [(IMPL, "### PX-I2 Stop\n\nSummary: PX-I2 Status: todo", "### PX-I2 Stop\n\nSummary: PX-I2 Status: in progress")])
         git(root, "add", "-A")
         old = int(time.time()) - 40 * 86400
         r = sh(root, "git", "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false",
@@ -8880,12 +8879,34 @@ class GitCutTests(unittest.TestCase):
         self.assertEqual(len(flagged), 1)
         self.assertIn("unchanged in git for 40 days", flagged[0]["reason"])
         self.assertEqual([x for x in without["sections"]["waiting"] if x["id"] == "PX-I2"], [])
-        # an item whose line is as recent as the commit is not flagged
-        apply(root, [(IMPL, "### PX-I2 Stop\n \n", "### PX-I2 Stop\n\n")])
+
+    def test_tc_d88_the_review_flag_ages_the_summary_line_not_the_line_under_the_heading(self):
+        from dq_design.model import ready as ready_model
+        from dq_design.model.build import build
+        root = self.copy()
+        apply(root, [(IMPL, "### PX-I2 Stop\n\nSummary: PX-I2 Status: todo", "### PX-I2 Stop\n\nSummary: PX-I2 Status: in progress")])
         git(root, "add", "-A")
-        git(root, "commit", "-q", "-m", "recent")
-        again = ready_model.query(model, grammar, mode="combined", stale_days=14)
-        self.assertEqual([x for x in again["sections"]["waiting"] if x["id"] == "PX-I2"], [])
+        old = int(time.time()) - 40 * 86400
+        r = sh(root, "git", "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false",
+               "commit", "-q", "-m", "old", env={"GIT_AUTHOR_DATE": "%d +0000" % old, "GIT_COMMITTER_DATE": "%d +0000" % old})
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+        def flagged():
+            grammar = Grammar(config.load(root), root)
+            result = ready_model.query(build(grammar), grammar, mode="combined", stale_days=14)
+            return [x for x in result["sections"]["waiting"] if x["id"] == "PX-I2"]
+
+        self.assertEqual(len(flagged()), 1)
+        # a recent edit of the blank line under the heading does not renew the flag
+        apply(root, [(IMPL, "### PX-I2 Stop\n\nSummary:", "### PX-I2 Stop\n \nSummary:")])
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "blank")
+        self.assertEqual(len(flagged()), 1)
+        # a recent edit of the Summary line does
+        apply(root, [(IMPL, "Summary: PX-I2 Status: in progress", "Summary: PX-I2 Status: in progress Desc: edited")])
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "summary")
+        self.assertEqual(flagged(), [])
 
 
 if __name__ == "__main__":

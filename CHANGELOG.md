@@ -13,6 +13,10 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The review flag of `ready` ages the Summary line** (`P-C87`, `TC-D88`, `TC-I77`). The "unchanged in git for N
+  days" flag of an `in progress` item now reads the age of its `Summary:` line, not the line after its `###` heading
+  (a blank line when the Summary is not directly under the heading), so an edit of the Summary renews the flag. Output
+  of `ready` changes for such items. No finding kind or subject changes.
 - **A timing report** (`P-C81`, `TC-D85`, `TC-I73`). New environment variable `DQ_DESIGN_TIMINGS` (`1` prints a report on
   stderr after `build`, `check` or `ready`; any other non-empty value is a file path that also receives it as JSON) and
   new settings `[perf] timings` (default `false`) and `[perf] json` (default empty, a path relative to the project

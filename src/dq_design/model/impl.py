@@ -174,6 +174,8 @@ def parse_impl(path, grammar):
         sums = [l for l in body if l.startswith("Summary:")]
         first = next((l for l in body if l.strip()), "")
         it["n_summary"], it["summary_first"] = len(sums), first.startswith("Summary:")
+        # File line of the first Summary line (TC-D88); the heading's own line when there is none.
+        it["summary_line"] = it["line"] + 1 + body.index(sums[0]) if sums else it["line"]
         m = grammar.summary_re.match(sums[0]) if sums else None
         it["status"] = m.group(3) if m else None
         it["blocked_by"] = [b.strip() for b in m.group(4).split(",") if b.strip()] if m else []

@@ -1,9 +1,10 @@
 # P-C87 The review flag of an in-progress item reads the line after the heading, not its Summary line
 
-Summary: P-C87 Status: open Scope: TC Desc: `ready` flags an in-progress item as "unchanged in git for N days" from the age of the line under its `###` heading, which is the blank line when the Summary is not directly under the heading (as in every file of this repository), so the flag follows the blank line and not the Summary or the item.
+Summary: P-C87 Status: done Scope: TC Desc: `ready` flags an in-progress item as "unchanged in git for N days" from the age of the line under its `###` heading, which is the blank line when the Summary is not directly under the heading (as in every file of this repository), so the flag follows the blank line and not the Summary or the item.
 
 - *Created:* 2026-12-17
-- *Spawned:*
+- *Spawned:* TC-D88, TC-I77
+- *Outcome:* Done 2026-12-17 under `TC-D88`. The review flag of `ready` ages the `Summary:` line of an in-progress item (`TC-I77`).
 
 Found while implementing `TC-I76` (`TC-D87`, `P-C84`). `_analyze` in `src/dq_design/model/ready.py` takes the age of an
 item from `times[rec["line"]]`, the blame of the line after the heading (the comment says the Summary line is "directly
@@ -17,5 +18,5 @@ so whether the output of `ready` changes.
 
 ## Questions to settle when accepted
 
-1. Which age does the flag use: the `Summary:` line of the item (needs its line number from `impl.py`), or the newest line
+1. *(settled by TC-D88)* Which age does the flag use: the `Summary:` line of the item (needs its line number from `impl.py`), or the newest line
    of the item's block? The proposal is the Summary line, since that is where the status is written.
