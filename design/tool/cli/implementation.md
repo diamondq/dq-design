@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-17)
+*Status:* in progress
 
 ## Seams
 
@@ -1413,6 +1413,21 @@ Summary: TC-I86 Status: done Blocked By: Desc: `init --ci github` is run on this
 - *Implementation Item Dependencies:* `TC-I81`
 - *Evidence:* `.github/workflows/design-site.yml` (written by `init --ci github --public` from the source tree, pinned at `v0.3.9`, with the `build` job and the `deploy` job for GitHub Pages on the default branch); `check` prints no `workflow-pin-old` notice for it; no unit tests (the generator is tested by `TC-I81`).
 
+### TC-I87 The init --ci github --from-source option
+
+Summary: TC-I87 Status: todo Blocked By:  Desc: `init --ci github --from-source` writes the workflow with `pip install .` as the install step and no pin, and this repository's workflow is regenerated with it.
+
+- *Covers:* `TC-D96`
+- *Deliverables:*
+  - Code: `src/dq_design/ci_workflow.py` (the install step and the comment of the file), `src/dq_design/cli.py` (the `--from-source` option of `init`, an error without `--ci`, the `pyproject.toml` check), and `.github/workflows/design-site.yml` regenerated with `init --ci github --public --from-source --force`
+  - Unit tests: `tests/test_checks.py` (`tc_d96_*`: the install step is `pip install .` and the rest of the file is as without the option, with and without `--public`; no pin in the file and no refusal from an untagged tool; `check` prints no `workflow-pin-old` notice for it; the refusal when there is no `pyproject.toml`; the option without `--ci` is an error)
+  - Manual: `docs/ci-publishing.md` (the option and when to use it)
+  - Docs: `CHANGELOG.md` (the one entry of `P-C97`), the size of the guide measured with `measure --compare` (`TC-D75`) if the guide text changes
+- *Done when:*
+  - the regenerated workflow installs the checkout, holds the Pages deployment job, and `check` prints no note for it
+  - the tests and `build --strict` pass
+- *Implementation Item Dependencies:* `TC-I81`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1512,3 +1527,4 @@ Summary: TC-I86 Status: done Blocked By: Desc: `init --ci github` is run on this
 | `TC-D93` | `TC-I83` | `tc_d93_*` |
 | `TC-D94` | `TC-I84` | `tc_d94_*` |
 | `TC-D95` | `TC-I85`, `OV-I44` | `tc_d95_*` |
+| `TC-D96` | `TC-I87` | `tc_d96_*` |

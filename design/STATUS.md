@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | 1 | 87 | 1 | 3 | · | 19 | · | 3 | · | · | 76 | 53 | · | · | 257 | · | · | 15 | · | 208 | · | · | · | · | 100% |
+| **P: All of dq-design** |  | 4 | 2 | 87 | 1 | 3 | · | 19 | · | 3 | · | · | 76 | 53 | · | · | 258 | · | · | 15 | · | 208 | · | 1 | · | · | 100% |
 | &nbsp;&nbsp;Project-scoped |  | · | 1 | 30 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | 2 | · | 3 | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 53 | · | · | 1 | · | 29 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | 2 | · | 2 | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 41 | · | · | 1 | · | 22 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 9 | · | 2 | · | 2 | · | · | · | · | 4 | 11 | · | · | 49 | · | · | 5 | · | 44 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 9 | · | 2 | · | 2 | · | · | · | · | 4 | 11 | · | · | 49 | · | · | 5 | · | 44 | · | · | · | · | 100% |
-| **T: Tool** |  | 1 | · | 42 | · | 1 | · | 9 | · | · | · | · | 6 | · | · | · | 110 | · | · | 7 | · | 98 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 1 | · | 41 | · | 1 | · | 4 | · | · | · | · | 6 | · | · | · | 90 | · | · | 5 | · | 86 | · | · | · | · | 100% |
+| **T: Tool** |  | 1 | 1 | 42 | · | 1 | · | 9 | · | · | · | · | 6 | · | · | · | 111 | · | · | 7 | · | 98 | · | 1 | · | · | 99% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 1 | 1 | 41 | · | 1 | · | 4 | · | · | · | · | 6 | · | · | · | 91 | · | · | 5 | · | 86 | · | 1 | · | · | 99% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | 1 | · | · | · | 5 | · | · | · | · | · | · | · | · | 20 | · | · | 2 | · | 12 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -30,6 +30,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C90 Tighten the syntax of the Summary line and the fields of a change and a goal](changes/2026/P-C90-tighten-the-syntax-of-a-change-and-a-goal.md) | open | MI |  | The Summary line and the fields of a change and a goal are read loosely, so a malformed one is mostly accepted or silently dropped, and a change written `deferred until` is still read; give both one grammar module in the manner of `P-C86`, with closed `; ` clauses, closed fields, and a finding for a line that looks like one but is not. |
 | [P-C93 Tighten the syntax of the Summary line and the fields of an implementation item](changes/2026/P-C93-tighten-the-syntax-of-an-implementation-item.md) | open | MI |  | The heading, the Summary line and the fields of an implementation item are read loosely, so a malformed one is partly accepted, partly dropped and partly misread as prose; give them one grammar module in the manner of `P-C86` and `P-C90`, with closed fields, ids-only lists and a finding for a line that looks like one but is not. |
 | [P-C96 `dq-design start-work` and `end-work` run the implement cycle, and the status line shows how many items are done](changes/2026/P-C96-start-work-and-end-work-run-the-implement-cycle.md) | open | TC |  | The parent of an implement run issues five or more separate commands per item (`ready --next`, `claim`, `state`, a hand-written status line, a hand-written subagent task, then `release`), so its output drifts; add `dq-design start-work [&lt;id&gt;]`, which does the right start for a goal, change, item or research topic and, with no id, finishes the item that returned and starts the next, and `dq-design end-work`, which cleans up, and add the progress count to the hand-off line. |
+| [P-C97 The generated CI workflow installs the last release, so it cannot test dq-design itself](changes/2026/P-C97-the-generated-workflow-cannot-test-dq-design-itself.md) | accepted | TC | 1 not-pending, `TC-I87` | the workflow of `TC-D92` installs the tagged release of `TR-D22`, so on this repository, which pushes unreleased work to `main` between releases, the CI run checks the new tree with the old tool and fails; add a `--from-source` option to `init --ci github` that installs the checkout. |
 
 ## Blocked items
 
@@ -121,7 +122,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 7 / 7 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 194 / 194 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 194 / 195 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -130,8 +131,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 100%"]
-    TC["Command line<br/>100%"]
+  subgraph T["Tool · 99%"]
+    TC["Command line<br/>99%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
@@ -150,8 +151,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#a4eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#a4eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24

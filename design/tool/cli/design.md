@@ -915,7 +915,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   as `tag-malformed` (`CX-D30`) and the module has no legacy mode. (4) *Never released.* The legacy mode is never in
   a release: `TC-D90` (5) already forbids a release between the item that makes the tool read the new grammar and the
   item of `P-C83` that reads `blocked`, and the mode is gone before that item.
-- **TC-D92** *(approved)* CI publishing (`P-C88`). (1) *The flag.* `build --site <dir>` is the site mode of `OV-D52`.
+- **TC-D92** *(approved; modified by TC-D96)* CI publishing (`P-C88`). (1) *The flag.* `build --site <dir>` is the site mode of `OV-D52`.
   (2) *The generator.* `init --ci github` writes `.github/workflows/design-site.yml` and is the only engine the tool
   generates; it does not overwrite an existing file without `--force`. `--public` is the choice of the Pages
   deployment and is recorded only by what the file contains (no setting in `dq-design.toml`). (3) *What the workflow
@@ -969,6 +969,20 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   or item, and its title when it has none. (5) *Both modes.* `implement.md` and `implement-worktrees.md` carry the same
   rules; in the worktrees guide the hand-off line reads `Handing off <item id> to a child: <summary>`. (6) *Release.*
   `CHANGELOG.md` has the one entry of `P-C94`.
+- **TC-D96** *(approved; modifies TC-D92 and TR-D22)* `init --ci github --from-source` writes a workflow that installs
+  the checkout, for a project that is the tool itself (`P-C97`). Adds to `TC-D92` (2) and (3) and `TR-D22`; the rest of
+  both stands. (1) *The option.* `--from-source` is an option of `init --ci github`, with or without `--public`. It
+  changes one thing in the file of `TC-D92` (3): the install step is `pip install .` run in the checkout, in place of
+  the tagged git dependency of `TR-D22`. The checkout step, the full history, `check --strict`, `build --site`, the
+  artifact and the Pages job stay as they are, so the run tests the tool of the commit it checks out, for a push and for
+  a pull request. (2) *No pin.* The file holds no pin, so `TR-D22`'s refusal of a tool that is not a tagged release does
+  not apply to it, and `CX-D32` finds nothing to read in it and prints no note. Without `--from-source` the file, the
+  pin and the refusal are as `TR-D22` says. (3) *The check.* `--from-source` stops with a message when the repository
+  root has no `pyproject.toml`, since `pip install .` could not work there; nothing else is checked, and the tool does
+  not detect which project it runs on. (4) *The file says so.* The comment at the top of a `--from-source` file says it
+  installs the checkout and that a project that is not the tool itself should not use it. (5) *This repository.* Its
+  workflow is regenerated with `init --ci github --public --from-source --force`. (6) *Release.* `CHANGELOG.md` has the
+  one entry of `P-C97`, and `docs/ci-publishing.md` describes the option.
 
 ## Research
 

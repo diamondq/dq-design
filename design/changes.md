@@ -15,11 +15,12 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C93](changes/2026/P-C93-tighten-the-syntax-of-an-implementation-item.md) | Tighten the syntax of the Summary line and the fields of an implementation item | MI | 2026-12-17 |  |  |
 | [P-C96](changes/2026/P-C96-start-work-and-end-work-run-the-implement-cycle.md) | `dq-design start-work` and `end-work` run the implement cycle, and the status line shows how many items are done | TC | 2026-12-17 |  |  |
 
-### accepted (1)
+### accepted (2)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  | `MI-R24`, `MI-R25`, `MI-R26`, `MI-R27`, `MI-R28`, `MI-R29`, `CX-R7`, `CX-R8`, `CS-R8`, `CS-R9`, `CS-R10`, `MI-R30`, `MI-R31`, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R43`, `MI-R44`, `MI-R45`, `MI-R46`, `MI-R47`, `MI-R48`, `MI-R49`, `MI-R50`, `MI-R51`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R9`, `CX-R10`, `CX-R11`, `CX-R12`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R23`, `CX-R24`, `CX-R25`, `CS-R11`, `CS-R12`, `CS-R13`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R22`, `CS-R23`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15` |
+| [P-C97](changes/2026/P-C97-the-generated-workflow-cannot-test-dq-design-itself.md) | The generated CI workflow installs the last release, so it cannot test dq-design itself | TC | 2026-12-17 |  | `TC-D96`, `TC-I87` |
 
 ### deferred (1)
 
