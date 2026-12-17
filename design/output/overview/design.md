@@ -317,6 +317,11 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   column of the Markdown table of every change (`changes.md`, `OV-D24`) lists every id; the JSON holds the full
   `spawned` list and no new field; an accepted change whose spawned ids are all not-pending is not highlighted
   (`ready` already says it can be closed).
+- **OV-D49** *(approved 2026-12-16; settles P-C83 question 2)* Adds to `OV-D14`: a decision, a question, a research
+  topic or a change tagged `blocked by` (`MI-D35`) gets its own column, so the amount of work that cannot start is visible, and is
+  not counted in the column it came from (`proposed`, `open`, `todo`; a change, `open`). The overview's counts, the HTML and Markdown
+  pages, the JSON and `--show-config` carry the counters `d_blocked`, `q_blocked`, `r_blocked` and `c_blocked`, and the detail row of
+  a blocked item names its blockers. The "Implemented" percentage counts implementation items only and is unchanged.
 
 ## Questions
 

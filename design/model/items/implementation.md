@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* done  (as of 2026-12-15)
+*Status:* in progress  (as of 2026-12-16)
 
 ## Seams
 
@@ -305,6 +305,23 @@ Summary: MI-I18 Status: done Blocked By: Desc: The parser reads `Builds On` ids 
 - *Evidence:* `src/dq_design/model/impl.py` (`builds_on`), `src/dq_design/model/goals.py`, `src/dq_design/skill/guide.md`,
   `docs/conventions.md`, `docs/model-files.md`; `tests/test_checks.py` (`test_mi_d34_*`) passes
 
+### MI-I19 Read the blocked by tag and make ready follow it
+
+Summary: MI-I19 Status: todo Blocked By: Desc: A decision, question, research topic or change tagged `*(blocked by ...)*` is parsed with its blockers, `deferred until` is refused for those kinds, and `ready`, `--blocked`, `--next`, `--order` and `show` follow the blockers.
+
+- *Covers:* `MI-D35`
+- *Deliverables:*
+  - Code: `src/dq_design/config.py` (status tables, the roles, the counters `d_blocked`, `q_blocked`, `r_blocked`, `c_blocked`), `src/dq_design/grammar.py`, `src/dq_design/model/docs.py`, `src/dq_design/model/ready.py`, `src/dq_design/cli.py` (`show`)
+  - Unit tests: `tests/test_checks.py` (`mi_d35_*`)
+  - Manual: `docs/conventions.md`, `docs/model-files.md`, `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/model-files.md`
+  - Docs: `CHANGELOG.md`
+- *Done when:*
+  - the tag `blocked by` is read for a decision, a question, a research topic and a change (`Status: blocked by ...`), with its ids of any kind, and is refused for the states `MI-D35` lists
+  - `deferred until` on those four kinds is reported with the message to write `blocked by`; a plain `deferred` is unchanged
+  - a blocked item is not under the proposed decisions to approve, the open questions to answer, the ready research or the open changes to pick; `--blocked` shows each blocker's kind and live state; `--next` and `--order` follow the blockers, so the first line of `--next` is the unblocked one; `show` prints `blocked by ...`
+  - the false-positive cases pass, and `ConfigTests` still checks its non-default fixture clean
+  - the status table, the "Querying ready work" section and the item types in the docs and the guide name the word, `CHANGELOG.md` names the tag word (`TR-D5`), and unit tests pass
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -342,3 +359,4 @@ Summary: MI-I18 Status: done Blocked By: Desc: The parser reads `Builds On` ids 
 | `MI-D32` | `MI-I16` | `mi_d32_*` |
 | `MI-D33` | `MI-I17` | `tests/test_checks.py` |
 | `MI-D34` | `MI-I18` | `mi_d34_*` |
+| `MI-D35` | `MI-I19` | `mi_d35_*` |

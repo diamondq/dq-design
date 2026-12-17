@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* done  (as of 2026-12-16)
+*Status:* in progress  (as of 2026-12-16)
 
 ## Seams
 
@@ -622,6 +622,23 @@ Summary: OV-I38 Status: done Blocked By: Desc: the table of open and accepted ch
 - *Implementation Item Dependencies:* `OV-I3`, `OV-I10`
 - *Evidence:* `src/dq_design/model/ready.py` (`split_spawned`, `spawned_cell`, built on `_is_id_finished`), `src/dq_design/output/html.py`, `src/dq_design/output/markdown.py` (the table of open and accepted changes); `CHANGELOG.md` has the entry under Unreleased; `tests/test_checks.py` (`test_ov_d48_the_spawned_column_counts_the_not_pending_and_lists_the_pending`) passes
 
+### OV-I39 A blocked column for decisions, questions, research topics and changes
+
+Summary: OV-I39 Status: blocked Blocked By: MI-I19 Desc: The counts, the HTML and Markdown pages, the JSON and `--show-config` carry `d_blocked`, `q_blocked`, `r_blocked` and `c_blocked`, and a blocked item's detail row names its blockers.
+
+- *Covers:* `OV-D49`
+- *Deliverables:*
+  - Code: `src/dq_design/output/html.py`, `src/dq_design/output/markdown.py`, `src/dq_design/output/json.py`, `src/dq_design/config.py`
+  - Unit tests: `tests/test_checks.py` (`ov_d49_*`)
+  - Manual: none: `docs/` does not describe the overview's columns
+  - Docs: `CHANGELOG.md`
+- *Done when:*
+  - each kind has a blocked column, and a blocked item is counted there and not in `proposed`, `open` or `todo`
+  - the detail row of a blocked item names its blockers; the JSON and `--show-config` carry the three counters
+  - the "Implemented" percentage is unchanged
+  - `CHANGELOG.md` notes the change and unit tests pass
+- *Implementation Item Dependencies:* `MI-I19`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -670,3 +687,4 @@ Summary: OV-I38 Status: done Blocked By: Desc: the table of open and accepted ch
 | `OV-D46` | `OV-I35`, `OV-I36` | `ov_d46_*` |
 | `OV-D47` | `OV-I37` | `ov_d47_*` |
 | `OV-D48` | `OV-I38` | `ov_d48_*` |
+| `OV-D49` | `OV-I39` | `ov_d49_*` |

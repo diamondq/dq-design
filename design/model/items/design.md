@@ -35,7 +35,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   `changes/` in the docs folder), because the numbering is project-wide; a `README.md` there is not a change. A file is
   shaped like an implementation item: a heading with the id, one Summary line with the scope, the fields `Spawned:` and
   `Outcome:`, then free text. One file each keeps a later tracker sync simple.
-- **MI-D9** *(approved 2026-12-06)* The statuses of a change are open, accepted, deferred (optionally deferred until an
+- **MI-D9** *(approved 2026-12-06; modified by MI-D35)* The statuses of a change are open, accepted, deferred (optionally deferred until an
   item), done, rejected and folded into another change.
 - **MI-D10** *(approved 2026-12-06)* The links between a change and what it led to live on the change (`Spawned:`), so
   no other kind of item needs a new field. A change file is a record: it may name an item that was superseded or closed
@@ -203,6 +203,26 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   an excluded id reached this way is left out silently. (3) An id of another project (`MI-D20`) may stand there: it
   is checked as `CX-D20` says and never blocks, so the rule that keeps it out of the other link fields does not
   apply. The field name is fixed, like the other field names (`MI-D5`).
+- **MI-D35** *(approved 2026-12-16; settles P-C83 question 1; modifies MI-D9)* A decision, a question, a research topic or a
+  change can wait on other items. (1) *The tag.* `*(blocked by XX-In, XX-Rn)*` replaces the first state of each kind: `proposed` for a
+  decision, `open` for a question or a change, `todo` for a research topic (a change is written `Status: blocked by
+  XX-In`). The ids are a comma-separated list, of any kind
+  (decision, question, research topic, implementation item, change). The status word `blocked by` is one more fixed word
+  in the tables of `config.py` (`TC-D81`), with no setting and no translation. A decision that is `approved`,
+  `deferred` or `superseded`, a question that is `settled`, `folded`, `dropped` or `open proposed by`, and a research
+  topic that is `done` or `deferred`, and a change that is `accepted`, `done`, `rejected`, `folded into` or `deferred`,
+  cannot be blocked. (2) *It replaces `deferred until`.* `blocked by` takes over
+  what `deferred until XX-Dn` did for a decision, a question, a research topic or a change, and `deferred until` is no
+  longer accepted for those four kinds: the tool reports it and says to write `blocked by`. A plain `*(deferred)*` stays valid
+  and keeps its meaning (chosen to leave alone, in the "later" column, outside the active counts). `MI-D9` is modified so that
+  a change's "deferred until an item" is now `blocked by`. (3) *Clearing.* A blocker is
+  finished by the test `ready` already uses (`_is_id_finished` in `model/ready.py`). When every blocker is finished,
+  whoever finished the last one changes the tag back to `proposed`, `open` or `todo` (a change: `open`), as for an implementation item's
+  `Blocked By`; until then the item is ready and the stale tag is reported (`CX-D29`). (4) *Ready.* A blocked decision is
+  not listed under the proposed decisions to approve, a blocked question not under the open questions to answer, a
+  blocked research topic is not ready, and a blocked change is not offered as an open change to pick. `--blocked` lists them with each blocker's kind and live state, `--next` and
+  `--order` follow the blockers, and `show` prints `blocked by ...` as it does for an implementation item. (5) *Role.*
+  The role is `blocked`; there is one counter per kind (`d_blocked`, `q_blocked`, `r_blocked`, `c_blocked`, `OV-D49`).
 
 
 ## Questions

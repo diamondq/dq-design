@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-15)
+*Status:* in progress  (as of 2026-12-16)
 
 ## Seams
 
@@ -369,6 +369,23 @@ Summary: CX-I22 Status: done Blocked By: Desc: Three new always-on kinds report 
   `src/dq_design/config.py` (`OTHER_KINDS`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py`
   (`test_cx_d28_*`) passes
 
+### CX-I23 Check the blocked by tag
+
+Summary: CX-I23 Status: blocked Blocked By: MI-I19 Desc: The checks of `blocked by` on a decision, question, research topic or change: unknown, finished and deferred blockers, a cycle across kinds, and an item that blocks itself.
+
+- *Covers:* `CX-D29`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py`, `src/dq_design/config.py` (`OTHER_KINDS` or `CHECK_GROUPS`)
+  - Unit tests: `tests/test_checks.py` (`cx_d29_*`)
+  - Manual: `docs/conventions.md`
+  - Docs: `CHANGELOG.md`
+- *Done when:*
+  - `blocked-by-unknown` and `blocked-by-finished` also report the tag's ids (`change-deferred-finished` is retired), and `blocked-by-deferred`, the cycle finding and the self-block finding are known to the configuration and always on
+  - a cycle is reported once for the whole cycle, with the edges of `Blocked By` and `Implementation Item Dependencies` of implementation items included
+  - the false-positive cases pass: an unfinished blocker and a chain that is not a cycle are no finding, and a `done` research topic is not compared with a blocker
+  - `CHANGELOG.md` names the new kinds (`TR-D5`), and unit tests pass
+- *Implementation Item Dependencies:* `MI-I19`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -401,3 +418,4 @@ Summary: CX-I22 Status: done Blocked By: Desc: Three new always-on kinds report 
 | `CX-D26` | `CX-I20` | `cx_d26_*` |
 | `CX-D27` | `CX-I21` | `cx_d27_*` |
 | `CX-D28` | `CX-I22` | `cx_d28_*` |
+| `CX-D29` | `CX-I23` | `cx_d29_*` |

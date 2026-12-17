@@ -172,6 +172,16 @@ what each one means are in `docs/conventions.md`.
   message says to move an id to `Builds On`. This replaces the silent drop that the field had; an empty field or `none`
   is no finding, and an id of another project is reported as `project-id-misplaced` already. The tool never edits the
   file. `CHANGELOG.md` names the three kinds as a breaking change for a project that has such ids (`TR-D5`).
+- **CX-D29** *(approved 2026-12-16; settles P-C83 questions 1 and 3)* Checks of the tag `blocked by` of a decision,
+  a question, a research topic or a change (`MI-D35`), new always-on kinds. (1) A blocker that does not exist, and a blocker that
+  is already finished, are reported as for an item's `Blocked By` entry (`blocked-by-unknown`, `blocked-by-finished`
+  already exist; the tag uses them). It replaces `change-deferred-finished`, which is retired. (2) `blocked-by-deferred` reports a blocker that is `deferred`, because waiting
+  for something chosen not to do now never ends, as `goal-needs-deferred` does for an active goal. (3) A cycle of
+  blockers is reported once for the whole cycle; it crosses kinds and includes the `Blocked By` and
+  `Implementation Item Dependencies` edges of implementation items. (4) An item that blocks itself is reported. (5) The
+  tag `deferred until` on a decision, a question, a research topic or a change is reported, with the message to write
+  `blocked by` (`MI-D35`). Not checked: a research topic marked `done` while a blocker is unfinished, because the tag
+  is replaced and nothing is left to compare. `CHANGELOG.md` names the change of the tag word (`TR-D5`).
 
 
 ## Questions
