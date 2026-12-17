@@ -6,12 +6,13 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (2)
+### open (3)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C83](changes/2026/P-C83-blocked-status-for-decisions-questions-and-research.md) | A blocked status for decisions, questions and research topics | TC | 2026-12-16 |  |  |
+| [P-C84](changes/2026/P-C84-cut-the-git-blame-and-log-time.md) | Cut the time spent in git blame and git log calls | TC | 2026-12-16 |  |  |
 
 ### accepted (3)
 

@@ -871,7 +871,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `P-C75`? For example an agent that must read a whole `design.md` to get the status of one decision, tags and summary
   lines that repeat what the `Summary:` already says, or a file split that would let `show` read less. For each idea:
   the tokens saved, and what it would change for healthly and for `TR-D5` (finding kinds, subjects and the baseline).
-- **TC-R6** *(todo)* Where does the time go today, for `P-C81`? Profile `ready`, `build` and `check` once with
+- **TC-R6** *(done: research/TC-R6-where-the-time-goes.md)* Where does the time go today, for `P-C81`? Profile `ready`, `build` and `check` once with
   `cProfile` on this repository and on a generated one of 1,000 items; how much two runs on one machine differ (so the
   tolerance of `TC-D85` rests on a measurement); whether the HTML copies dominate `build`, and whether "rewritten only
   when stale" (`OV-D12`) keeps a second run cheap at scale; and how much of the time is git subprocess calls.

@@ -1158,11 +1158,11 @@ Summary: TC-I72 Status: done Blocked By: Desc: `tools/perf.py generate` builds a
 
 ### TC-I73 The timing report
 
-Summary: TC-I73 Status: blocked Blocked By: TC-R6 Desc: `DQ_DESIGN_TIMINGS` and `[perf] timings` turn on a per-phase timing report with git call counts and item counts, and cost nothing when off.
+Summary: TC-I73 Status: todo Blocked By: Desc: `DQ_DESIGN_TIMINGS` and `[perf] timings` turn on a per-phase timing report with git call counts and item counts, and cost nothing when off.
 
 - *Covers:* `TC-D85`
 - *Deliverables:*
-  - Code: `src/dq_design/` (a small span recorder and the spans in the phases `TC-R6` shows matter), `src/dq_design/config.py` (the `[perf]` table), `src/dq_design/git.py` (count the calls)
+  - Code: `src/dq_design/` (a small span recorder and the spans `TC-R6` recommends: git calls as their own line split by `blame_times`, `last_change` and the rest, and nested inside the phases, not a sibling; parsing the docs; assembling the model and the `ready` analysis; each check group, the cross-file checks, the approval guard and the source scan; each renderer; and the HTML copies with the files rewritten against skipped; the counts also carry the number of design files), `src/dq_design/config.py` (the `[perf]` table), `src/dq_design/git.py` (count the calls)
   - Unit tests: `tests/test_checks.py` (`tc_d85_*`: the report appears on stderr with the switch on, in neither stdout nor the JSON of `ready`, `check` writes nothing, the environment variable wins over the setting, and with the switch off nothing is printed)
   - Docs: `CHANGELOG.md`, `--show-config`
   - Manual: `docs/conventions.md` ("Timing the tool", the setting and the variable; its `covers` comment also names `TC-I73`)
