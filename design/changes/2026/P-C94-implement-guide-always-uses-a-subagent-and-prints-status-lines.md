@@ -1,9 +1,12 @@
 # P-C94 The implement guide hands every item to a subagent, prints a status line at the start and at each hand-off, and keeps a change in the parent
 
-Summary: P-C94 Status: accepted Scope: TC Desc: The implement guide uses a subagent only when two or more items remain; use one for any item. The parent prints a status line when it starts a change and when it hands an item off, and a change inside a goal is done in the parent, with only its items handed to a subagent.
+Summary: P-C94 Status: done Scope: TC Desc: The implement guide uses a subagent only when two or more items remain; use one for any item. The parent prints a status line when it starts a change and when it hands an item off, and a change inside a goal is done in the parent, with only its items handed to a subagent.
 
 - *Created:* 2026-12-17
 - *Spawned:* `TC-D95`, `TC-I85`, `OV-I44`
+- *Outcome:* Both implement guides now hand every item to a subagent (a child in the worktrees guide), keep a change in
+  the parent and have the parent print the change, goal and hand-off status lines; `ready --ai` says `Start <id> in a
+  subagent` for any remaining item (`TC-D95`, `TC-I85`, `OV-I44`).
 
 Asked for by the user while using the guide. Four parts, all agreed in discussion before anything was written.
 
