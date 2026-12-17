@@ -22,8 +22,9 @@ from ..model.impl import read_text_lines
 # Deliberately narrow: common words such as "was" or "old" would excuse most stale citations.
 HISTORY_WORDS = re.compile(
     r"supersed|replac|formerly|previously|no longer|instead of|used to|renamed|obsolete|dropped|folded|history", re.I)
-# Sentence boundary inside one line: end punctuation or a semicolon followed by a space.
-SENTENCE_END = re.compile(r"(?<=[.;!?])\s+")
+# Sentence boundary inside one line: end punctuation or a semicolon followed by a space. A `by` clause of a tag
+# (`superseded; by XX-Dn`, MI-D38) stays with the word before it: its id is the replacement, not a citation.
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+|(?<=;)\s+(?!by\s)")
 
 
 def sentence_at(line, pos):

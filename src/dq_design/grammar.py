@@ -89,8 +89,10 @@ class Grammar:
             r"\b(?:%s(?:%s)-[%s%s%s%s]\d+|%s)(?![\w-])" % (nf, p, kd, kq, kr, ki, self.change_id_pat))
         # MI-D31: `modifies XX-Dn[, XX-Dm]` and `modified by XX-Dn[, XX-Dm]` in a decision's tag.
         dec = r"%s-%s\d+" % (p, kd)
-        self.modifies_re = re.compile(r"\bmodifies\s+(%s(?:\s*,\s*%s)*)" % (dec, dec))
-        self.modified_by_re = re.compile(r"\bmodified by\s+(%s(?:\s*,\s*%s)*)" % (dec, dec))
+        # MI-D38: the ids are separated by `, ` or ` and `; the comma form of earlier releases is read too.
+        sep = r"(?:\s*,\s*|\s+and\s+)"
+        self.modifies_re = re.compile(r"\bmodifies\s+(%s(?:%s%s)*)" % (dec, sep, dec))
+        self.modified_by_re = re.compile(r"\bmodified by\s+(%s(?:%s%s)*)" % (dec, sep, dec))
         self.decision_id_re = re.compile(dec)
 
         # Per kind letter: the counter of each status word and the words (TC-D81: fixed, so nothing is translated).

@@ -442,13 +442,31 @@ Summary: CX-I26 Status: blocked Blocked By: TR-I12 Desc: `check` prints `notice[
   - this repository checks clean and unit tests pass
 - *Implementation Item Dependencies:* `TR-I12`
 
+### CX-I27 The guard and the citation check read the new tag shapes
+
+Summary: CX-I27 Status: done Blocked By: Desc: The approval guard reads an `and` list of ids in `modifies` and `modified by`, and `cites-superseded` does not report the id of a `by` clause of a `superseded; by` tag.
+
+- *Covers:* `CX-D31`, `CX-D3`
+- *Deliverables:*
+  - Code: `src/dq_design/grammar.py` (`modifies_re`, `modified_by_re`), `src/dq_design/checks/source.py` (`SENTENCE_END`, used by `sentence_at`)
+  - Unit tests: `tests/test_checks.py` (`cx_d31_*`: an approved decision whose tag gains `modifies A and B` or `modified by A and B` is accepted with no bypass, and a list whose other side does not name it back is refused; `cx_d3_*`: the `by` id of a `superseded; by` tag is no citation, a real citation of a superseded decision is still reported)
+  - Manual: none: a bug fix of the checks, no change of what they promise
+  - Docs: none here: the `CHANGELOG.md` entry of `P-C86` covers it
+- *Done when:*
+  - the guard accepts the tag edit of `CX-D31` (2) when `modifies` or `modified by` lists ids with `, ` or ` and `
+  - `build --strict` reports no `cites-superseded` for the id after `superseded; by`, and still reports a genuine citation
+  - this repository checks clean and unit tests pass
+- *Evidence:* `src/dq_design/grammar.py`, `src/dq_design/checks/source.py`; `tests/test_checks.py`
+  (`test_cx_d31_the_guard_reads_an_and_list_of_ids_in_modifies_and_modified_by`,
+  `test_cx_d3_a_by_clause_of_a_superseded_tag_is_no_citation`) passes.
+
 ## Coverage
 
 | Decision | Item | Test names |
 |---|---|---|
 | `CX-D1` | `CX-I1` | `ConfigTests` |
 | `CX-D2` | `CX-I1` | `ConfigTests` |
-| `CX-D3` | `CX-I2` | `tests/test_checks.py` |
+| `CX-D3` | `CX-I2`, `CX-I27` | `tests/test_checks.py` |
 | `CX-D4` | `CX-I2` | `tests/test_checks.py` |
 | `CX-D5` | `CX-I3` | `tests/test_checks.py` |
 | `CX-D6` | `CX-I3` | `ConfigTests` |
@@ -476,5 +494,5 @@ Summary: CX-I26 Status: blocked Blocked By: TR-I12 Desc: `check` prints `notice[
 | `CX-D28` | `CX-I22` | `cx_d28_*` |
 | `CX-D29` | `CX-I23` | `cx_d29_*` |
 | `CX-D30` | `CX-I25` | `cx_d30_*` |
-| `CX-D31` | `CX-I24` | `cx_d31_*` |
+| `CX-D31` | `CX-I24`, `CX-I27` | `cx_d31_*` |
 | `CX-D32` | `CX-I26` | `cx_d32_*` |

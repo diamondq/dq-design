@@ -28,7 +28,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (78)
+### done (79)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -110,6 +110,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C82](changes/2026/P-C82-spawned-column-counts-the-not-pending.md) | The overview's Spawned column counts what is not pending and lists only what is | OV | 2026-12-16 |  | `OV-D48`, `OV-I38` |
 | [P-C84](changes/2026/P-C84-cut-the-git-blame-and-log-time.md) | Cut the time spent in git blame and git log calls | TC | 2026-12-16 |  | `TC-D87`, `MC-D11`, `OV-D50`, `TC-I76`, `MC-I6`, `OV-I40` |
 | [P-C87](changes/2026/P-C87-the-review-flag-reads-the-line-after-the-heading.md) | The review flag of an in-progress item reads the line after the heading, not its Summary line | TC | 2026-12-17 |  | `TC-D88`, `TC-I77` |
+| [P-C89](changes/2026/P-C89-guard-and-citation-check-miss-the-new-tag-shapes.md) | The approval guard and the citation check do not read the new tag shapes that the migration writes | TC | 2026-12-17 |  | `CX-I27` |
 
 ### rejected (3)
 

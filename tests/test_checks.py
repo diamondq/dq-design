@@ -1670,6 +1670,43 @@ class Checks(unittest.TestCase):
         self.assertIn("notice[newly-approved]: PX-D3", err)
         self.assertFalse({"approved-date-invalid", "approved-undated-new"} & set(config.ALL_KINDS), config.ALL_KINDS)
 
+    def test_cx_d31_the_guard_reads_an_and_list_of_ids_in_modifies_and_modified_by(self):
+        """P-C89 (1): MI-D38 separates the ids by `, ` or ` and `, and the guard reads both."""
+        d1, d2, d3 = "**PX-D1** *(approved 2026-12-01)*", "**PX-D2** *(approved 2026-12-01)*", "**PX-D3** *(proposed)*"
+        approved = (DES, d3, "**PX-D3** *(approved)*")
+        root = self.copy([approved, (DES, d1, "**PX-D1** *(approved)*"), (DES, d2, "**PX-D2** *(approved)*")])
+        git(root, "commit", "--allow-empty", "-am", "three approved decisions")
+        d1n = "**PX-D1** *(approved; modifies PX-D2 and PX-D3)*"
+        edits = [(DES, "**PX-D1** *(approved)*", d1n),
+                 (DES, "**PX-D2** *(approved)*", "**PX-D2** *(approved; modifies PX-D3; modified by PX-D1)*"),
+                 (DES, "**PX-D3** *(approved)*", "**PX-D3** *(approved; modified by PX-D1 and PX-D2)*")]
+        apply(root, edits)
+        _, kinds, messages, _, err = run(root)  # no bypass variable
+        self.assertNotIn("approved-text-changed", kinds, messages)
+        self.assertNotIn("modifies-mismatch", kinds, messages)
+        self.assertIn("notice[newly-modified]: PX-D3", err)
+        # An id of the list that the decision it names does not name back is still refused.
+        root = self.copy([approved, (DES, d1, "**PX-D1** *(approved)*"), (DES, d2, "**PX-D2** *(approved)*")])
+        git(root, "commit", "--allow-empty", "-am", "three approved decisions")
+        apply(root, [(DES, "**PX-D1** *(approved)*", d1n),
+                     (DES, "**PX-D3** *(approved)*", "**PX-D3** *(approved; modified by PX-D1 and PX-D2)*")])
+        _, kinds, messages, _, err = run(root)
+        self.assertIn("approved-text-changed", kinds, messages)
+
+    def test_cx_d3_a_by_clause_of_a_superseded_tag_is_no_citation(self):
+        """P-C89 (2): the id after `superseded; by` is the replacement, so it is not `cites-superseded`."""
+        chain = [(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(superseded; by PX-D2)*"),
+                 (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(superseded; by PX-D1)*")]
+        root = self.copy(chain)
+        with open(os.path.join(root, DES), encoding="utf-8") as f:
+            at = ["design.md:%d " % n for n, line in enumerate(f, 1) if "**PX-D3**" in line or "**PX-D1**" in line]
+        _, kinds, messages, _, err = run(root)
+        self.assertEqual([m for m in messages if m.startswith("cites-superseded") and any(a in m for a in at)], [])
+        # A real citation of a superseded decision is still reported.
+        apply(root, [(DES, "The service stops cleanly.", "The service stops cleanly, like PX-D3 says.")])
+        _, kinds, messages, _, err = run(root)
+        self.assertTrue([m for m in messages if m.startswith("cites-superseded") and "cites PX-D3" in m], messages)
+
     def test_cx_d14_manual_markers_in_code_fences_and_inline_spans_are_ignored(self):
         """CX-D14: covers blocks and stub markers inside fenced code blocks or inline code spans are ignored."""
         root = self.copy()
