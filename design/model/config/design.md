@@ -14,7 +14,7 @@ its docstring and in `dq-design --show-config`).
 - **MC-D2** *(approved 2026-12-06)* Every setting has a default, and with no file the tool runs on the defaults. The
   defaults are generic: none carries one project's policy (the approval bypass variable, folders exempt from the README
   tables, diagram aliases). A project that wants such a policy writes it in its file.
-- **MC-D3** *(approved 2026-12-06; modified by TC-D83)* A `[status.<kind>]` table maps each status word a project writes to a fixed role (a
+- **MC-D3** *(approved 2026-12-06; modified by TC-D83, MC-D12)* A `[status.<kind>]` table maps each status word a project writes to a fixed role (a
   question's roles are open, open-proposed, deferred, settled, folded, dropped; a role is not a counter). A table that is
   given replaces the default table of that kind. The words are translated where they are read; the checks and the
   messages use the default word of each role.
@@ -60,3 +60,14 @@ its docstring and in `dq-design --show-config`).
   with a waiting item) are not made, and the columns are left out of the HTML and the JSON (`OV-D50`). It covers only
   those columns: the review flag of `ready` ("unchanged in git for N days") is not switched by it. `--show-config`
   lists it; a value that is not a boolean stops the run (`MC-D1`).
+
+- **MC-D12** *(approved 2026-12-17; modifies MC-D3)* The roles and counters of the question words follow the words of `MI-D37`
+  (`P-C86`). (1) *Roles.* A question's roles are `todo`, `todo-proposed` (a `todo` with a `proposed by` clause),
+  `deferred`, `done`, `superseded` and `dropped`, and `blocked` once `MI-D35` is implemented; `folded` is gone, because
+  `folded into` is removed (`MI-D37`). The words of the table in `config.py` map to these roles; a role is still not a
+  counter. (2) *Counters.* `q_open` becomes `q_todo` and `q_settled` becomes `q_done`, the names a research topic, an
+  implementation item, a change and a goal already use for the same state; `dropped` counts in `q_done`, as it counted
+  in `q_settled`. A new counter `q_superseded` counts the question word `superseded`, where `folded` counted in
+  `q_settled`. `q_deferred` is unchanged. (3) *Everywhere a counter is read.* The overview, the JSON, `ready`, the
+  timing report and `--show-config` use the new names (`OV-D51`). This modifies `MC-D3`, which names the old roles; the
+  rest of it stands.

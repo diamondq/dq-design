@@ -13,7 +13,7 @@ what each one means are in `docs/conventions.md`.
   configuration does not know, so a new check cannot be added without a way to turn it off.
 - **CX-D2** *(approved 2026-12-06)* Groups of kinds are switched in `[checks]` (approval_guard, manual, source,
   known_gaps, layout, changes, no_code_reason), and single kinds with `disable_kinds`.
-- **CX-D3** *(approved 2026-12-06; modified by CX-D26)* The approval guard compares the approved decisions of the working tree with git
+- **CX-D3** *(approved 2026-12-06; modified by CX-D26, CX-D31)* The approval guard compares the approved decisions of the working tree with git
   `HEAD`: an approved decision may not be edited, removed, reopened, or approved without a valid date. The person who
   really means it commits with the environment variable named by `[approval] bypass_env` set to `1` (default
   `DQ_DESIGN_ALLOW_APPROVED_EDIT`); automation and agents never set it. A guard finding is never written to the baseline.
@@ -67,7 +67,7 @@ what each one means are in `docs/conventions.md`.
   project is skipped (matching `dangling-ref` and `CS-D1`), so another project's ids are not reported as
   `manual-covers-unknown` (`P-C11`).
 
-- **CX-D15** *(approved 2026-12-09)* Extends `CX-D5` and `MI-D19`, with new finding kinds in `[checks] changes` (each
+- **CX-D15** *(approved 2026-12-09; modified by CX-D30)* Extends `CX-D5` and `MI-D19`, with new finding kinds in `[checks] changes` (each
   with a `config.py` entry, a test and a `CHANGELOG.md` note, `CX-D1`, `TR-D5`): `change-nothing-spawned` also covers
   a `done` change; `change-questions-missing` reports a change with no `## Questions to settle when accepted` section;
   `change-question-untagged` reports an untagged question in an `accepted` or `done` change (`open`, `deferred` and
@@ -134,7 +134,7 @@ what each one means are in `docs/conventions.md`.
   the working tree and not yet `done` at git `HEAD`. So work written after a goal is closed cannot make it fail, and a
   clean checkout, CI included, reports neither for a committed `done` goal. It replaces the part of `CX-D22` that checks
   these on every run.
-- **CX-D24** *(approved 2026-12-13; extends CX-D3)* The approval guard accepts an edit of an approved decision's text,
+- **CX-D24** *(approved 2026-12-13; extends CX-D3; modified by CX-D31)* The approval guard accepts an edit of an approved decision's text,
   as a revision, only when at git `HEAD` the decision cited a decision that is now superseded, in a way
   `cites-superseded` reports (outside a sentence about replacement), and its tag keeps the approval date and gains a
   `revised <date>` that is not in the future. `build` and `check` print `notice[newly-revised]` for it. A second
@@ -146,7 +146,7 @@ what each one means are in `docs/conventions.md`.
   names are not moved. The tool never deletes it itself, so a project that consumes a release with this check cleans
   itself up on its first `build --strict`. The kind stays; it is not a transition aid to be dropped later. It replaces
   `reading-missing` in the list of checks that `CX-D19` (1) says skip a dropped item.
-- **CX-D26** *(approved 2026-12-15; settles P-C66 questions 1 to 3; modifies CX-D3)* The approval guard accepts a
+- **CX-D26** *(approved 2026-12-15; settles P-C66 questions 1 to 3; modifies CX-D3; modified by CX-D31)* The approval guard accepts a
   tag-only edit of an approved decision that adds `modifies` or `modified by` ids (`MI-D31`), only when, in the working
   tree, each id named is a decision that exists, is not dropped and names the edited one back (`modifies` and
   `modified by` pair up). The text and the approval date stay as at `HEAD`; `build` and `check` print
@@ -172,7 +172,7 @@ what each one means are in `docs/conventions.md`.
   message says to move an id to `Builds On`. This replaces the silent drop that the field had; an empty field or `none`
   is no finding, and an id of another project is reported as `project-id-misplaced` already. The tool never edits the
   file. `CHANGELOG.md` names the three kinds as a breaking change for a project that has such ids (`TR-D5`).
-- **CX-D29** *(approved 2026-12-16; settles P-C83 questions 1 and 3)* Checks of the tag `blocked by` of a decision,
+- **CX-D29** *(approved 2026-12-16; settles P-C83 questions 1 and 3; modified by CX-D30)* Checks of the tag `blocked by` of a decision,
   a question, a research topic or a change (`MI-D35`), new always-on kinds. (1) A blocker that does not exist, and a blocker that
   is already finished, are reported as for an item's `Blocked By` entry (`blocked-by-unknown`, `blocked-by-finished`
   already exist; the tag uses them). It replaces `change-deferred-finished`, which is retired. (2) `blocked-by-deferred` reports a blocker that is `deferred`, because waiting
@@ -182,7 +182,43 @@ what each one means are in `docs/conventions.md`.
   tag `deferred until` on a decision, a question, a research topic or a change is reported, with the message to write
   `blocked by` (`MI-D35`). Not checked: a research topic marked `done` while a blocker is unfinished, because the tag
   is replaced and nothing is left to compare. `CHANGELOG.md` names the change of the tag word (`TR-D5`).
-
+- **CX-D30** *(approved 2026-12-17; modifies CX-D15, CX-D29; settles P-C86 questions 7 and 8)* Two new finding kinds report a line
+  that the grammar of `MI-D36` to `MI-D38` does not accept, and the checks of the tag read its clauses. (1)
+  *`tag-malformed`* reports an item whose tag breaks the shape or the grammar of its word or clause: a word that is not
+  one of its kind's (`MI-D37`), a required clause that is missing, a clause after a word that does not take it or on a
+  kind that is not listed, a clause twice, an id of the wrong kind, a detail that is not its closed form (a date, a
+  list of numbers), a pair of a decision and a question in `superseded; by`, a second tag (a `(` or a `*(` directly
+  after the tag, after zero or more whitespace), and the old spellings. The message names the rule, the line and the fix (`CX-D9`); an old spelling names the new one, and
+  `deferred until` (also written `deferred; until`) says to write `blocked; by`, which replaces the separate report of
+  `CX-D29` (5). (2) *`item-line-malformed`* reports a bullet in a `design.md` that starts with an id of a known prefix
+  and a `D`, `Q` or `R` number, in any case, bold or not, with or without the colon, and is not read as an item.
+  (3) *The id is still known.* A malformed tag keeps the id registered, as a missing tag does today, so that text that
+  cites it is not dangling; the item is not counted. A line that `item-line-malformed` reports also registers its id
+  when the id is read with only its case or its bolding changed, and registers nothing when no id can be read. (4) *The
+  tag's other checks read the clauses.* `research-file-missing` and `research-file-name` read the path of `findings`;
+  `done` on a research topic with no `findings` is `tag-malformed`. A question `done` with no `by` is `tag-malformed`;
+  the kinds whose names start with `settled` (`settled-no-settler` and the others) keep their names, so that no
+  baseline changes, and read `by`. The checks of the ids a tag names (an unknown id, a `settles` that the question
+  does not name back, `modifies-mismatch`) are unchanged. (5) *In the ratchet.* Both kinds are ordinary kinds of
+  `OTHER_KINDS` or `CHECK_GROUPS` (`CX-D1`) and are never guard kinds, so a project that has such a line baselines it as
+  it does every other kind, and the migration (`TC-D89`) then shrinks the baseline. (6) *Not checked.* What the text
+  says, the first-sentence cut at 300 characters (`OV-D17`) and the number of clauses. (7) It modifies `CX-D15` where
+  a question of a change is tagged `*(done; by <id>)*` (`MI-D40`) and a `done` change allows a question that is `done`,
+  and `CX-D29` (5) as above.
+- **CX-D31** *(approved 2026-12-17; modifies CX-D3, CX-D24, CX-D26; settles P-C86 question 4)* The approval guard no longer
+  compares a date (`MI-D39`). (1) *Removed.* `approved-date-invalid` and `approved-undated-new` leave `config.py`. A
+  tag that is `approved` followed by a date is `tag-malformed`. (2) *The tag edits the guard accepts.* An approved
+  decision whose tag at `HEAD` has the form of an earlier release may be edited to the tag that the migration of
+  `TC-D89` writes from it, with no change to the text after the tag and no bypass variable: the date is dropped;
+  `extends` and `adds to` become `modifies`, with the `modified by` that `CX-D26` accepts on the decision it names;
+  `extends ID, which supersedes ID` becomes `modifies ID; supersedes ID`; and a bare change id (`; P-C66`) becomes
+  `settles P-C66`. The last two forms cover the three tags of this repository that the user approved the edit of on
+  2026-12-17 (`P-C86` question 1). Every other edit
+  of the tag stays `approved-text-changed`, and `notice[newly-modified]` is printed for a `modified by` as before.
+  (3) *Newly approved.* `notice[newly-approved]` stays a notice, as it is today beside the date checks: it compares with
+  `HEAD` and does not read the date, and it is not made a finding, since a finding can be cleared only by the user and
+  would only be baselined. (4) *Modified.* `CX-D3` loses "approved without a valid date", `CX-D24` its tag that keeps
+  the approval date, and `CX-D26` its sentence that the approval date stays as at `HEAD`; the rest of each stands.
 
 ## Questions
 

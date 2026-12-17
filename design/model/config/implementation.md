@@ -2,7 +2,7 @@
 
 *Subsystem `MC` (configuration). Design: `design.md`. Implementation item IDs are `MC-I<n>`.*
 
-*Status:* done  (as of 2026-12-17)
+*Status:* in progress  (as of 2026-12-17)
 
 ## Seams
 
@@ -105,6 +105,22 @@ Summary: MC-I6 Status: done Blocked By: Desc: `dq-design.toml` accepts `[status]
 - *Implementation Item Dependencies:* `MC-I1`
 - *Evidence:* `src/dq_design/config.py` (`DEFAULTS["status"]`, `status_git_age`), `docs/conventions.md`; `tests/test_checks.py` (`test_mc_d11_*`) passes
 
+### MC-I7 Rename the question roles and counters
+
+Summary: MC-I7 Status: todo Blocked By: Desc: The question counters are `q_todo`, `q_done`, `q_deferred` and the new `q_superseded`, and the roles follow, in `config.py` and everywhere a counter is read; the spelling of the tags is not changed yet.
+
+- *Covers:* `MC-D12`
+- *Deliverables:*
+  - Code: `src/dq_design/config.py` (`STATUS_DEFAULTS` roles, `COUNTERS`), `src/dq_design/model/build.py` (`FIELDS`), `src/dq_design/model/docs.py`, `src/dq_design/model/ready.py`, `src/dq_design/timing.py`, `src/dq_design/output/` (the field names only; the labels and the JSON `"format"` are `OV-I41`)
+  - Unit tests: `tests/test_checks.py` (`mc_d12_*`: the old words still read, `folded into` counts in `q_superseded`, `dropped` in `q_done`, a `todo-proposed` question in `q_todo`, `--show-config` lists the new names), and the tests that read `q_open` or `q_settled`
+  - Manual: none: `docs/` does not name the counters
+  - Docs: none here: `TC-I79` writes the one `CHANGELOG.md` entry of `P-C86`
+- *Done when:*
+  - the roles of a question are `todo`, `todo-proposed`, `deferred`, `done`, `superseded` and `dropped`, and the table of `config.py` maps the words that are read today to them (`folded into` to `superseded`)
+  - `q_open` and `q_settled` are renamed `q_todo` and `q_done` wherever they are read, `q_superseded` is new, and the numbers in the overview, `ready` and the timing report are the same as before for a tree with no folded question
+  - unit tests pass
+- *Implementation Item Dependencies:* `MC-I1`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -120,3 +136,4 @@ Summary: MC-I6 Status: done Blocked By: Desc: `dq-design.toml` accepts `[status]
 | `MC-D9` | `TC-I41` | `mc_d9_*` |
 | `MC-D10` | `MC-I4` | `mc_d10_*` |
 | `MC-D11` | `MC-I6` | `mc_d11_*` |
+| `MC-D12` | `MC-I7` | `mc_d12_*` |

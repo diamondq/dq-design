@@ -1251,6 +1251,58 @@ Summary: TC-I77 Status: done Blocked By: Desc: the review flag of `ready` ages t
 - *Implementation Item Dependencies:* `TC-I76`
 - *Evidence:* `src/dq_design/model/impl.py` (`summary_line`), `src/dq_design/model/ready.py` (`_analyze` blames and reads that line), `tests/test_checks.py` (`test_tc_d88_the_review_flag_ages_the_summary_line_not_the_line_under_the_heading`; `test_tc_d87_the_review_flag_of_ready_is_the_same_when_one_line_is_blamed` now uses the Summary line)
 
+### TC-I78 The migrate tags command
+
+Summary: TC-I78 Status: blocked Blocked By: MI-I20 Desc: `dq-design migrate tags` rewrites a project's design files from the old tag spellings to the new grammar, as a dry run that prints diffs or with `--write`, idempotent, and lists every line it cannot rewrite.
+
+- *Covers:* `TC-D89`
+- *Deliverables:*
+  - Code: `src/dq_design/migrate_tags.py` (the walk over the files, the diffs, `--write` and the list of lines left alone; the pure rewrite of one tag is in `src/dq_design/tag_grammar.py`, `MI-I20`), `src/dq_design/cli.py` (the `migrate` command and its `tags` subcommand, `--root`, `--write`)
+  - Unit tests: `tests/test_checks.py` (`tc_d89_*`: each rewrite of `TC-D89` (2) on a fixture tree, the dry run changes nothing, a second run finds nothing, `--write` over uncommitted changes to a file it would touch is refused, the lines it lists and leaves alone, `history/` and the change files are covered, `nothing to migrate` on a clean tree, a `modified by` added to the decision that `extends` names)
+  - Manual: none here: `TC-I79` writes the text
+  - Docs: none here: `TC-I79` writes the one `CHANGELOG.md` entry of `P-C86`
+- *Done when:*
+  - the edits of `TC-D89` (2) are made, each shown as a diff in the dry run, and `--write` applies them and prints a summary
+  - every other line the grammar rejects (`MI-I20`) is printed with its file, its line and a reason, and is not edited; a `deferred until` line is among them until `MI-I19`
+  - a second run prints `nothing to migrate`, and `--write` refuses uncommitted changes to the files it would touch with a message that says to commit or stash them
+  - the false-positive cases pass: a tag already in the new grammar, a tag-shaped text inside a code block, and a line that is not an item are not touched; unit tests pass
+- *Implementation Item Dependencies:* `MI-I20`
+
+### TC-I79 Describe the grammar and release it
+
+Summary: TC-I79 Status: blocked Blocked By: MI-I22, CX-I24, CX-I25, OV-I41, TC-I78 Desc: The manual, the guide and its references describe the closed grammar, the removed date and the migration, the one `CHANGELOG.md` entry of `P-C86` is written, and the size of the guide is measured.
+
+- *Covers:* `TC-D90`
+- *Deliverables:*
+  - Manual: `docs/conventions.md` (the status table, "What a tag's detail holds", "Approved decisions are guarded", the Questions columns), `docs/model-files.md`, `docs/readme-format.md` if it shows a tag, and the copies under `src/dq_design/skill/references/` (`conventions.md`, `model-files.md`, `migrate.md`, `decisions.md` for "Settling a question", `init.md` if it shows a tag)
+  - Code: `src/dq_design/skill/guide.md` (the item types and the rules that show a tag), `src/dq_design/skill/implement.md` and `implement-worktrees.md` where they show a tag, `src/dq_design/initq.py` and the `init` starter tree if they write a tag
+  - Unit tests: `tests/test_checks.py` (`tc_d90_*`: every tag the bundled text and the starter tree show is read by the grammar, and the guide is rendered with the `build_variant` settings)
+  - Docs: `CHANGELOG.md` (one entry for the whole change, naming the two new kinds, the two removed kinds, the renamed words, the Questions columns, the JSON `"format"` 2 and `migrate tags`, `TR-D5`)
+- *Done when:*
+  - the text names every word of each kind, every clause with its detail, the line shape, `approved` with no date and the way for a consumer (upgrade, `migrate tags`, read the diff, `--write`, `build --strict`, commit)
+  - "a question is done by a decision" replaces "settled by" where the guide and the conventions name the tag, and the item types of the guide say `*(todo)*` for a question
+  - the `measure --compare` result of the guide is looked at, and a growth that it flags is reported to the user (`TC-D86`)
+  - the checked-in tag examples in `docs/` and in the guide pass `build --strict`, and unit tests pass
+- *Implementation Item Dependencies:* `MI-I22`, `CX-I24`, `CX-I25`, `OV-I41`, `TC-I78`
+
+### TC-I80 Migrate this repository's tags
+
+Summary: TC-I80 Status: blocked Blocked By: MI-I21, TC-I78, CX-I24 Desc: `migrate tags --write` is run on this repository's design files and the one bare `; P-C66` is edited by hand, as a change of its own that the user commits.
+
+- *Covers:* `TC-D89`, `TC-D91`
+- *Deliverables:*
+  - Design files: every file under `design/` that holds a tag (the `design.md` files, `history/` and the change files), rewritten by `python -m dq_design migrate tags --write` run from the source tree, and the one bare `; P-C66` that the command lists edited by hand to `settles P-C66`
+  - Code: none: the tool is not changed here
+  - Unit tests: none: `TC-I78` and `CX-I24` test the command and the guard, and this item only runs them
+  - Manual: none
+  - Docs: none here: `TC-I79` writes the one `CHANGELOG.md` entry of `P-C86`
+- *Done when:*
+  - the working tree is clean before the command is run, a dry run was read, and `--write` was made with no change to the source or the tests in the same commit, so the diff is only the migration (`TC-D89` (1))
+  - `python -m dq_design build --strict` is clean with the legacy mode still on, and the tag-only edits of the approved decisions pass the approval guard with no bypass variable (`CX-I24`)
+  - a second run of the command prints `nothing to migrate`, and no old spelling is left (the listing of the command is empty)
+  - the user is shown the diff and commits it; the item is not marked `done` before that
+- *Implementation Item Dependencies:* `MI-I21`, `TC-I78`, `CX-I24`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1343,3 +1395,6 @@ Summary: TC-I77 Status: done Blocked By: Desc: the review flag of `ready` ages t
 | `TC-D86` | `TC-I75` | `tc_d86_*` |
 | `TC-D87` | `TC-I76` | `tc_d87_*` |
 | `TC-D88` | `TC-I77` | `tc_d88_*` |
+| `TC-D89` | `TC-I78`, `TC-I80` | `tc_d89_*` |
+| `TC-D90` | `TC-I79` | `tc_d90_*` |
+| `TC-D91` | `MI-I21`, `MI-I22`, `TC-I80` | `tc_d91_*` |

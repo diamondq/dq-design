@@ -656,6 +656,23 @@ Summary: OV-I40 Status: done Blocked By: Desc: With `[status] git_age = false` n
 - *Implementation Item Dependencies:* `MC-I6`
 - *Evidence:* `src/dq_design/model/build.py` (`git_age`), `src/dq_design/output/html.py`, `src/dq_design/output/json.py` (`stale_json`); `tests/test_checks.py` (`test_ov_d50_*`) passes; the Markdown page shows no such columns; the `CHANGELOG.md` entry is written with the last item of `P-C84`
 
+### OV-I41 The Questions columns: done, todo, later, superseded
+
+Summary: OV-I41 Status: blocked Blocked By: MC-I7 Desc: The Questions group of the HTML, the Markdown and the JSON has the columns done, todo, later and superseded, the JSON `"format"` is 2, and the waiting list of `ready` says "todo questions to answer".
+
+- *Covers:* `OV-D51`
+- *Deliverables:*
+  - Code: `src/dq_design/output/__init__.py` (`COLUMNS`), `src/dq_design/output/html.py`, `src/dq_design/output/markdown.py`, `src/dq_design/output/json.py`, `src/dq_design/model/ready.py` (the waiting-list text)
+  - Unit tests: `tests/test_checks.py` (`ov_d51_*`: the four columns in order with their labels in each rendering, the JSON keys and `"format": 2`, the waiting-list text, a superseded question counted in its own column)
+  - Manual: none: `docs/` does not describe the overview's columns
+  - Docs: none here: `TC-I79` writes the one `CHANGELOG.md` entry of `P-C86`, which names the format change
+- *Done when:*
+  - the Questions group is `done`, `todo`, `later`, `superseded` in the HTML (with the first-letter header of `OV-D7`), the Markdown and the JSON, with the keys `q_done`, `q_todo`, `q_deferred` and `q_superseded`
+  - the JSON starts with `"format": 2` and no key `q_open` or `q_settled` remains
+  - `ready` says "todo questions to answer" where it said "open questions to answer", with the same meaning and place
+  - the detail rows and highlights of the overview treat `q_todo` as `q_open` was treated (`OV-D17`, `OV-D38`), and unit tests pass
+- *Implementation Item Dependencies:* `MC-I7`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -706,3 +723,4 @@ Summary: OV-I40 Status: done Blocked By: Desc: With `[status] git_age = false` n
 | `OV-D48` | `OV-I38` | `ov_d48_*` |
 | `OV-D49` | `OV-I39` | `ov_d49_*` |
 | `OV-D50` | `OV-I40` | `ov_d50_*` |
+| `OV-D51` | `OV-I41` | `ov_d51_*` |

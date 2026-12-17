@@ -386,6 +386,42 @@ Summary: CX-I23 Status: blocked Blocked By: MI-I19 Desc: The checks of `blocked 
   - `CHANGELOG.md` names the new kinds (`TR-D5`), and unit tests pass
 - *Implementation Item Dependencies:* `MI-I19`
 
+### CX-I24 The approval guard without a date
+
+Summary: CX-I24 Status: blocked Blocked By: MI-I20 Desc: The approval guard no longer reads an approval date, accepts the tag edits that `migrate tags` writes from the tag at `HEAD` with no bypass variable, and the kinds `approved-date-invalid` and `approved-undated-new` are removed.
+
+- *Covers:* `CX-D31`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/approval.py`, `src/dq_design/config.py` (`CHECK_GROUPS`), `src/dq_design/model/docs.py` (the guard's tag read), the rewrite function of `src/dq_design/tag_grammar.py` (`MI-I20`)
+  - Unit tests: `tests/test_checks.py` (`cx_d31_*`: a dropped date, `extends` to `modifies` with `modified by`, `extends ID, which supersedes ID` to `modifies ID; supersedes ID`, a bare `; P-C66` to `settles P-C66`, each accepted with no bypass; a changed text, a changed word and any other tag edit still `approved-text-changed`; `newly-approved` still a notice; the two removed kinds unknown to the configuration)
+  - Manual: none here: `TC-I79` writes the "Approved decisions are guarded" text
+  - Docs: none here: `TC-I79` writes the one `CHANGELOG.md` entry of `P-C86`, which names the two removed kinds
+- *Done when:*
+  - the guard compares the tag at `HEAD` with the tag in the working tree after the rewrite of `TC-D89`, and accepts an approved decision whose tag is exactly that rewrite, with the text after the tag unchanged and the `modified by` pairs of `CX-D26`
+  - `approved-date-invalid` and `approved-undated-new` are gone from `config.py` and from the checks, and a tag `approved <date>` is not a guard finding
+  - `notice[newly-approved]` still compares with `HEAD` and does not read a date
+  - the false-positive cases pass (an approved decision with an unchanged tag, and a moved file), and unit tests pass
+- *Implementation Item Dependencies:* `MI-I20`
+
+### CX-I25 Report a tag or a line that breaks the grammar
+
+Summary: CX-I25 Status: blocked Blocked By: MI-I22 Desc: `tag-malformed` and `item-line-malformed` report an item whose tag breaks the grammar and a bullet that looks like an item and is not read as one, the research file checks read the `findings` clause, and a malformed line keeps its id known.
+
+- *Covers:* `CX-D30`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py`, `src/dq_design/model/docs.py` (the id of a malformed line is registered), `src/dq_design/config.py` (`OTHER_KINDS` or a `CHECK_GROUPS` entry for the two kinds)
+  - Unit tests: `tests/test_checks.py` (`cx_d30_*`: one case per row of the probe in `P-C86`, the id still registered for a malformed tag and for a line with only its case or bolding changed, no id registered when none can be read, the baseline accepts both kinds, the research file checks on `findings`)
+  - Manual: none here: `TC-I79` writes the text
+  - Docs: none here: `TC-I79` writes the one `CHANGELOG.md` entry of `P-C86`, which names the two kinds
+- *Done when:*
+  - `tag-malformed` is reported for each fault of `CX-D30` (1), including a second tag (`*(todo)* *(dropped)* text`; parentheses later in the text are no fault), with a message that names the rule, the line and the fix, and for `deferred until` that says to write `blocked; by`
+  - `item-line-malformed` is reported for a bullet in a `design.md` that starts with a known prefix and a `D`, `Q` or `R` number and is not read as an item (lower case, not bold, a `*` bullet, a colon)
+  - a malformed tag keeps its id registered and does not count the item; a line reported by `item-line-malformed` registers its id only when the id is read with its case or bolding changed
+  - `research-file-missing` and `research-file-name` read the path of `findings`, and `done` on a research topic with no `findings` is `tag-malformed`
+  - both kinds are in the configuration (`CX-D1`), are never guard kinds and can be put in `design-baseline.txt` and removed with `baseline update`
+  - this repository checks clean, `ConfigTests` still checks its non-default fixture clean, and unit tests pass
+- *Implementation Item Dependencies:* `MI-I22`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -419,3 +455,5 @@ Summary: CX-I23 Status: blocked Blocked By: MI-I19 Desc: The checks of `blocked 
 | `CX-D27` | `CX-I21` | `cx_d27_*` |
 | `CX-D28` | `CX-I22` | `cx_d28_*` |
 | `CX-D29` | `CX-I23` | `cx_d29_*` |
+| `CX-D30` | `CX-I25` | `cx_d30_*` |
+| `CX-D31` | `CX-I24` | `cx_d31_*` |

@@ -303,7 +303,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   opens the other project's Markdown file that defines the id. When the id is not found there, or the project has only
   a `url`, the text stays plain, as before. (4) *Unchanged.* The finding for an id that is missing or superseded in the
   checkout (`CX-D20`), and the settings of `MC-D7`.
-- **OV-D48** *(approved 2026-12-16; settles P-C82 questions 1 and 2)* Adds to `OV-D14`: in the table of open and accepted
+- **OV-D48** *(approved 2026-12-16; settles P-C82 questions 1 and 2; modified by OV-D51)* Adds to `OV-D14`: in the table of open and accepted
   changes, in the HTML page and in `STATUS.md`, the Spawned column counts what is not pending and lists only what is.
   (1) *Not-pending.* A spawned id is not-pending exactly when `_is_id_finished` (`model/ready.py`) is true for it: a
   decision that is approved or superseded; a question that is settled, folded or dropped; a research topic that is done;
@@ -317,7 +317,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   column of the Markdown table of every change (`changes.md`, `OV-D24`) lists every id; the JSON holds the full
   `spawned` list and no new field; an accepted change whose spawned ids are all not-pending is not highlighted
   (`ready` already says it can be closed).
-- **OV-D49** *(approved 2026-12-16; settles P-C83 question 2)* Adds to `OV-D14`: a decision, a question, a research
+- **OV-D49** *(approved 2026-12-16; settles P-C83 question 2; modified by OV-D51)* Adds to `OV-D14`: a decision, a question, a research
   topic or a change tagged `blocked by` (`MI-D35`) gets its own column, so the amount of work that cannot start is visible, and is
   not counted in the column it came from (`proposed`, `open`, `todo`; a change, `open`). The overview's counts, the HTML and Markdown
   pages, the JSON and `--show-config` carry the counters `d_blocked`, `q_blocked`, `r_blocked` and `c_blocked`, and the detail row of
@@ -326,6 +326,19 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   change" and "Oldest waiting" columns are left out: the HTML has no such columns (so no amber cell from `stale_days`),
   and the JSON has no `last_change` key and no oldest waiting item. They are not shown empty. With the default `true`
   nothing changes.
+- **OV-D51** *(approved 2026-12-17; modifies OV-D48, OV-D49; settles P-C86 question 9)* The Questions group of the overview follows
+  the question words of `MI-D37` and the counters of `MC-D12`. (1) *Columns.* The group has four columns, in order:
+  `done` (`q_done`), `todo` (`q_todo`), `later` (`q_deferred`) and `superseded` (`q_superseded`), in the HTML, the
+  Markdown and the JSON; it had `settled`, `open` and `later`. The labels are the user's choice of 2026-12-16: the
+  first letters `d`, `t`, `l` and `s` differ, as the narrow page of `OV-D7` needs, which `settled` and `superseded` would
+  not (both start with `s`). (2) *JSON.* The keys `q_open` and `q_settled` are renamed `q_todo` and `q_done`, and
+  `q_superseded` is added, so the `"format"` number of `OV-D2` becomes 2, and `CHANGELOG.md` says so (`TR-D5`). (3)
+  *Waiting list.* The list of `ready` that said "open questions to answer" keeps its meaning and its place and says
+  "todo questions to answer"; `ready` counts and the timing report use the new counter names. (4) *What stays.* The
+  finding kinds that start with `settled` keep their names (`CX-D30`), so no baseline changes, and the clause
+  `settles` of a decision keeps its name: a decision settles a question, which is then `done`. The guide and the
+  conventions say "a question is done by a decision" where they said "settled by". `OV-D48` says a question that is
+  done, superseded or dropped is not pending, and `OV-D49` counts a blocked question out of `todo`.
 
 ## Questions
 

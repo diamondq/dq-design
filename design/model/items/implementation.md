@@ -307,20 +307,75 @@ Summary: MI-I18 Status: done Blocked By: Desc: The parser reads `Builds On` ids 
 
 ### MI-I19 Read the blocked by tag and make ready follow it
 
-Summary: MI-I19 Status: todo Blocked By: Desc: A decision, question, research topic or change tagged `*(blocked by ...)*` is parsed with its blockers, `deferred until` is refused for those kinds, and `ready`, `--blocked`, `--next`, `--order` and `show` follow the blockers.
+Summary: MI-I19 Status: blocked Blocked By: MI-I22 Desc: A decision, question, research topic or change tagged `*(blocked; by ...)*` is parsed with its blockers, and `ready`, `--blocked`, `--next`, `--order` and `show` follow the blockers; `migrate tags` rewrites `deferred until` to it.
 
-- *Covers:* `MI-D35`
+- *Covers:* `MI-D35`, `MI-D37`, `MI-D38`
 - *Deliverables:*
-  - Code: `src/dq_design/config.py` (status tables, the roles, the counters `d_blocked`, `q_blocked`, `r_blocked`, `c_blocked`), `src/dq_design/grammar.py`, `src/dq_design/model/docs.py`, `src/dq_design/model/ready.py`, `src/dq_design/cli.py` (`show`)
+  - Code: `src/dq_design/config.py` (status tables, the roles, the counters `d_blocked`, `q_blocked`, `r_blocked`, `c_blocked`), `src/dq_design/grammar.py`, `src/dq_design/model/docs.py`, `src/dq_design/model/ready.py`, `src/dq_design/cli.py` (`show`), `src/dq_design/migrate_tags.py` (the `deferred until` rewrite)
   - Unit tests: `tests/test_checks.py` (`mi_d35_*`)
   - Manual: `docs/conventions.md`, `docs/model-files.md`, `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/model-files.md`
   - Docs: `CHANGELOG.md`
 - *Done when:*
-  - the tag `blocked by` is read for a decision, a question, a research topic and a change (`Status: blocked by ...`), with its ids of any kind, and is refused for the states `MI-D35` lists
-  - `deferred until` on those four kinds is reported with the message to write `blocked by`; a plain `deferred` is unchanged
+  - the tag `blocked; by` (the spelling of `MI-D37`, not `blocked by`) is read for a decision, a question and a research topic, with its ids of any kind, and a change's `Status: blocked by ...` is read as before; the word is refused for the states `MI-D35` lists
+  - the old spelling `deferred until` is reported by `tag-malformed` (`CX-I25`) with the message to write `blocked; by`, and `migrate tags` rewrites `deferred until <ids>` to `blocked; by <ids>` (`TC-D89`, until now such a line was listed and left alone); a plain `deferred` is unchanged
   - a blocked item is not under the proposed decisions to approve, the open questions to answer, the ready research or the open changes to pick; `--blocked` shows each blocker's kind and live state; `--next` and `--order` follow the blockers, so the first line of `--next` is the unblocked one; `show` prints `blocked by ...`
   - the false-positive cases pass, and `ConfigTests` still checks its non-default fixture clean
   - the status table, the "Querying ready work" section and the item types in the docs and the guide name the word, `CHANGELOG.md` names the tag word (`TR-D5`), and unit tests pass
+- *Implementation Item Dependencies:* `MI-I22`
+
+### MI-I20 The tag grammar as a module
+
+Summary: MI-I20 Status: todo Blocked By: Desc: One pattern for the first line of a decision, question and research topic and a second for its clauses, with the status words of each kind and the closed detail of each clause, returning the parsed line or the reason it is rejected; not yet wired into the model.
+
+- *Covers:* `MI-D36`, `MI-D37`, `MI-D38`, `MI-D39`
+- *Deliverables:*
+  - Code: `src/dq_design/tag_grammar.py` (a new module that imports nothing of the model, so the migration and the checks can use it; it holds the pure rewrite of one old tag to the new one, `TC-D89` (2), that `TC-I78`, `CX-I24` and the legacy mode use), `src/dq_design/config.py` (the words per kind, as constants)
+  - Unit tests: `tests/test_checks.py` (`mi_d36_*`, `mi_d37_*`, `mi_d38_*`, `mi_d39_*`): one case per row of the probe in `P-C86` (id and tag not one space apart, a detail on a bare word, `open-ish`, a required clause missing, a clause on the wrong word or kind, anything after the old approval date, a second tag, no text, an almost-item line), and a clean case for each well formed form of each word
+  - Manual: none here: `TC-I79` writes the text
+  - Docs: none here: `TC-I79` writes the one `CHANGELOG.md` entry of `P-C86`
+- *Done when:*
+  - the line pattern has the groups `indent`, `id`, `prefix`, `kind`, `num`, `status`, `clauses` and `text`, requires exactly one space on each side of the tag and a text that is not empty, takes a bare status word followed by `)` or `;`, and rejects a `(` or a `*(` that follows the tag after zero or more whitespace as a second tag (text that starts with anything else may hold parentheses)
+  - the clause pattern reads the clauses in full and checks each against its table: `by`, `proposed by`, `findings`, `settles` (the three forms, with `1, 4 and 7` and `2 to 5`), `modifies`, `modified by`, `supersedes`, `revised`, `see`, with the ids of the kind the table gives, each clause once and in any order
+  - the words of `MI-D37` are accepted for their kind and no other, `todo` and `done` carry the clause of their kind, `modified by` and `revised` follow `approved` only, `approved` takes no date, and `extends`, `adds to`, `folded`, `settled by`, `open`, `deferred until` and `deferred; until` are rejected with a reason that names the new spelling
+  - the function returns the status, the clauses and the ids, or a list of reasons, and a line that is not an item at all returns nothing, so that `CX-I25` can tell the two apart
+  - the module has the rewrite of an old tag to the new one for every case of `TC-D89` (2) that is mechanical, and a legacy mode (`TC-D91`) that applies the rewrite and then reads the result; with the mode off the old spellings are rejected as above
+  - unit tests pass
+- *Implementation Item Dependencies:* nothing
+
+### MI-I21 Read the new grammar
+
+Summary: MI-I21 Status: blocked Blocked By: MC-I7, MI-I20 Desc: The model reads the first line and the tag with the grammar module in its legacy mode and every reader uses the new words, a change's question tags are read as `done; by`, and a tree with old tags still checks clean.
+
+- *Covers:* `MI-D36`, `MI-D37`, `MI-D38`, `MI-D39`, `MI-D40`, `TC-D91`
+- *Deliverables:*
+  - Code: `src/dq_design/config.py` (`STATUS_DEFAULTS`: the words of `MI-D37`; the old words are only in the legacy rewrite of `MI-I20`), `src/dq_design/grammar.py`, `src/dq_design/model/docs.py` (the line, the tag, `QUESTION_TAG_RE`), `src/dq_design/model/ready.py`, `src/dq_design/model/goals.py`, `src/dq_design/model/build.py`, `src/dq_design/checks/cross.py`, `src/dq_design/checks/source.py`, `src/dq_design/cli.py` (`show`)
+  - Unit tests: `tests/test_checks.py` (`mi_d36_*` to `mi_d40_*` and `tc_d91_*`; every test and fixture that writes a tag moves to the new spelling: `build_base`, `build_variant`, the examples; a few cases keep an old spelling to show that the legacy mode reads it)
+  - Manual: none here: `TC-I79` writes the text
+  - Docs: none here: `TC-I79` writes the one `CHANGELOG.md` entry of `P-C86`
+- *Done when:*
+  - a line that is not in the shape of `MI-D36` is not read as an item, and a tag is read as `MI-D37` and `MI-D38` say, with the module of `MI-I20` in its legacy mode (`TC-D91`): a tag in the new grammar is read as it is, and a tag in an old spelling (`approved <date>`, `extends`, `adds to`, `settled by`, `open`, `folded into` and the others of `TC-D89` (2)) is rewritten and then read, so that this repository, with its old tags, checks clean
+  - the readers of the words (readiness, the waiting queue, goals, `show`, the checks of `Spawned:`, `settles`, `modifies` and `superseded`, the overview) use the new words, so that a question that is `superseded; by` another pulls in that question as `folded into` did
+  - the question tags of a change's `## Questions to settle when accepted` section are read as `*(done; by <ids>)*` (`MI-D40`)
+  - the word `blocked` is not read yet: `MI-I19` adds it
+  - `python -m dq_design build --strict` is clean on this repository, whose design files are not touched by this item
+  - the false-positive cases pass, `ConfigTests` still checks its non-default fixture clean, and the full test suite passes
+- *Implementation Item Dependencies:* `MC-I7`, `MI-I20`
+
+### MI-I22 Stop reading the old spellings
+
+Summary: MI-I22 Status: blocked Blocked By: TC-I80 Desc: The legacy mode of the grammar module is removed, so that an old spelling of a tag is rejected, and the model reads only the new grammar.
+
+- *Covers:* `MI-D36`, `MI-D37`, `MI-D38`, `MI-D39`, `TC-D91`
+- *Deliverables:*
+  - Code: `src/dq_design/tag_grammar.py` (the legacy mode goes; the rewrite stays for `migrate tags` and the guard), `src/dq_design/model/docs.py`, `src/dq_design/grammar.py`
+  - Unit tests: `tests/test_checks.py` (`mi_d36_*` to `mi_d39_*`: each old spelling of `TC-D89` (2) is no longer read as a tag, and the cases of `MI-I21` that kept an old spelling now expect the rejection)
+  - Manual: none here: `TC-I79` writes the text
+  - Docs: none here: `TC-I79` writes the one `CHANGELOG.md` entry of `P-C86`
+- *Done when:*
+  - an item with an old spelling is not read with its old meaning (`CX-I25` reports it), `approved <date>`, `extends`, `adds to` and the old words are no longer read, and no legacy mode is left in the code
+  - `python -m dq_design build --strict` is clean on this repository, migrated by `TC-I80`
+  - the full test suite passes
+- *Implementation Item Dependencies:* `MI-I21`, `TC-I80`
 
 ## Coverage
 
@@ -360,3 +415,8 @@ Summary: MI-I19 Status: todo Blocked By: Desc: A decision, question, research to
 | `MI-D33` | `MI-I17` | `tests/test_checks.py` |
 | `MI-D34` | `MI-I18` | `mi_d34_*` |
 | `MI-D35` | `MI-I19` | `mi_d35_*` |
+| `MI-D36` | `MI-I20`, `MI-I21`, `MI-I22` | `mi_d36_*` |
+| `MI-D37` | `MI-I19`, `MI-I20`, `MI-I21`, `MI-I22` | `mi_d37_*` |
+| `MI-D38` | `MI-I19`, `MI-I20`, `MI-I21`, `MI-I22` | `mi_d38_*` |
+| `MI-D39` | `MI-I20`, `MI-I21`, `MI-I22` | `mi_d39_*` |
+| `MI-D40` | `MI-I21` | `mi_d40_*` |

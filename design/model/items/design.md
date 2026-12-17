@@ -15,7 +15,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   item and change. A subsystem's item has the id `<prefix>-<letter><number>`; ids are numbered in order of creation and
   never renumbered or reused. A retired item gets a status, it is not deleted. A gap in the numbers is a finding and a
   duplicate id a problem.
-- **MI-D3** *(approved 2026-12-06)* Every decision, question and research topic carries exactly one status tag in
+- **MI-D3** *(approved 2026-12-06; modified by MI-D36, MI-D37)* Every decision, question and research topic carries exactly one status tag in
   italics directly after its id. The status words differ per kind, so a word is never ambiguous, and each word plays a
   fixed role that the checks understand (`MC-D3`).
 - **MI-D4** *(approved 2026-12-06)* An implementation item is a heading followed directly by exactly one single-line
@@ -52,7 +52,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   (`MI-R16-openspec.md`, never `R16-openspec.md`), so the file is still unambiguous when it is copied out of its folder.
   A file that holds many items is named by its subject. A research findings file takes this shape and lives in its
   subsystem's `research/` folder; the change files take it too once `P-C21` is implemented.
-- **MI-D14** *(approved 2026-12-07)* A research topic whose status is `done` names its findings file in its tag,
+- **MI-D14** *(approved 2026-12-07; modified by MI-D38)* A research topic whose status is `done` names its findings file in its tag,
   `*(done: research/<file>.md)*`, relative to the folder of the file that holds the topic; a topic that is not done
   names no file. The file must exist in that `research/` folder, its name must start with the topic's id and end in
   `.md`, and its first heading must name the same id (`MI-D13`). A `done` tag with no path, or a path that names no
@@ -77,7 +77,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   disagree: a tracker folder with no `Source: <tracker>:...`, a `Source:` naming a tracker with no such folder, a
   tracker that differs from the folder, or more folders than a year and a tracker). A file with no heading id is
   `change-summary` and gets none of these.
-- **MI-D17** *(approved 2026-12-08; settles MI-Q3, MI-Q4)* Readiness is computed from the live parsed model (`MI-D3`,
+- **MI-D17** *(approved 2026-12-08; settles MI-Q3, MI-Q4; modified by MI-D37)* Readiness is computed from the live parsed model (`MI-D3`,
   `MI-D4`, `MC-D3`), never stored as a status word. An implementation item is ready when its status is `todo` or
   `in progress` and every `Blocked By` entry is finished (an item `done` or `dropped`, a question `settled by`,
   `folded into` or `dropped`, a research topic `done`, or a decision `approved` or `superseded by`). An unknown id or
@@ -88,7 +88,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   into two stages using existing fields (`MI-D5`), in the query only (`CX-D11`): `ready to refine` (blockers clear, but
   design preconditions are unmet: no `Covers:` line or a covered decision still `*(proposed)*`) and `ready to start`
   (both blockers and design preconditions met; `--next` picks only from `ready to start`).
-- **MI-D18** *(approved 2026-12-08; modified by MI-D32)* Ready-work ordering, filtering, waiting queue, change progress and checkout context
+- **MI-D18** *(approved 2026-12-08; modified by MI-D32, MI-D37)* Ready-work ordering, filtering, waiting queue, change progress and checkout context
   are derived from the existing model with no new item fields (`MI-D5`):
   - **Dependency waves** from `Depends on items` (wave 0 is ready now, wave 1 becomes ready when wave 0 finishes, and so
     on), extending subsystem build order (`OV-D1`) to item level.
@@ -105,13 +105,13 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
     on sibling local worktrees without merging state (`MI-D1`), and `--since <ref|date>` reports readiness and status
     changes since that git ref or date.
 
-- **MI-D19** *(approved 2026-12-09)* Extends `MI-D15`: every change file has a `## Questions to settle when accepted`
+- **MI-D19** *(approved 2026-12-09; modified by MI-D40)* Extends `MI-D15`: every change file has a `## Questions to settle when accepted`
   section, whatever its status; a change with no questions says `None.` there. The questions are a plain numbered list,
   not separate `-Q` items, because a change can come from an outside source. A question may start with a
   `*(settled by <id>)*` tag (after the list number) naming one or several decisions, items or questions that answer it
   (`P-C29`).
 
-- **MI-D20** *(approved 2026-12-10; settles P-C14 questions 1 and 4; modified by MI-D32)* An id of another project is written
+- **MI-D20** *(approved 2026-12-10; settles P-C14 questions 1 and 4; modified by MI-D32, MI-D38)* An id of another project is written
   `<project>-<id>`, such as `healthly-PS-D21` or `healthly-PS-D27`: `<project>` is a name listed in `[projects]`
   (`MC-D7`) and the id keeps its own grammar (layer, subsystem, kind letter, number). (1) The form is read wherever ids
   are read: the design docs, the manual pages, source comments and test names. It is never counted, covered or
@@ -142,7 +142,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
 - **MI-D24** *(approved 2026-12-13; settles P-C40 question 7; extends MI-D18)* Active goals affect the order of
   `ready`: within a dependency wave, work needed by more active goals comes first and work no active goal needs comes
   last.
-- **MI-D25** *(approved 2026-12-13)* Details of goals that `MI-D21` to `MI-D24` leave open. (1) The line is
+- **MI-D25** *(approved 2026-12-13; modified by MI-D37)* Details of goals that `MI-D21` to `MI-D24` leave open. (1) The line is
   `Summary: P-G1 Status: <status> Desc: <outcome>`; `Needs:` and `Excludes:` are comma-separated ids, like
   `Spawned:`; the folder is a setting, `[goals] folder`, as `[changes] folder` is. (2) An id named or reached is
   itself a member. A settled question pulls in the decisions that settle it, a folded one the question it was folded
@@ -152,7 +152,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   (5) The goal findings are a `[checks] goals` group, on by default, an exception to `TR-D5` as `CX-D6` is: they can
   only fire on goal files, which no project has yet.
 
-- **MI-D26** *(approved 2026-12-13)* Cases found while building `MI-I11`. (1) A project whose change letter is already `G`
+- **MI-D26** *(approved 2026-12-13; modified by MI-D37)* Cases found while building `MI-I11`. (1) A project whose change letter is already `G`
   and that sets no goal letter gets `O` for goals, so it keeps working; setting both letters the same is an error.
   (2) A folded change pulls in the change it was folded into, as a folded question does (`MI-D25`). (3) A goal that
   another goal needs applies its own `Excludes:` to what it needs, along with the outer goal's. (4) An excluded id
@@ -173,7 +173,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   names in `Covers:`. A list of the decisions to read had to name every decision the items cover, so it only repeated
   the Coverage table. It replaces `Reading list` in the section names that `MI-D5` fixes. The ids a list named are not
   moved anywhere.
-- **MI-D31** *(approved 2026-12-15; settles P-C66 question 4)* A decision's status tag may carry `modifies XX-Dn`
+- **MI-D31** *(approved 2026-12-15; settles P-C66 question 4; modified by MI-D38)* A decision's status tag may carry `modifies XX-Dn`
   (`*(approved 2026-12-15; modifies MI-D5)*`), and a decision that another one modifies carries `modified by XX-Dn`
   (`*(approved 2026-12-06; modified by MI-D30)*`), each with several ids separated by commas. A decision that says in its
   text that it replaces, extends or changes part of an approved decision names that decision in `modifies`; the tag
@@ -203,7 +203,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   an excluded id reached this way is left out silently. (3) An id of another project (`MI-D20`) may stand there: it
   is checked as `CX-D20` says and never blocks, so the rule that keeps it out of the other link fields does not
   apply. The field name is fixed, like the other field names (`MI-D5`).
-- **MI-D35** *(approved 2026-12-16; settles P-C83 question 1; modifies MI-D9)* A decision, a question, a research topic or a
+- **MI-D35** *(approved 2026-12-16; settles P-C83 question 1; modifies MI-D9; modified by MI-D37, MI-D38)* A decision, a question, a research topic or a
   change can wait on other items. (1) *The tag.* `*(blocked by XX-In, XX-Rn)*` replaces the first state of each kind: `proposed` for a
   decision, `open` for a question or a change, `todo` for a research topic (a change is written `Status: blocked by
   XX-In`). The ids are a comma-separated list, of any kind
@@ -224,6 +224,80 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   `--order` follow the blockers, and `show` prints `blocked by ...` as it does for an implementation item. (5) *Role.*
   The role is `blocked`; there is one counter per kind (`d_blocked`, `q_blocked`, `r_blocked`, `c_blocked`, `OV-D49`).
 
+- **MI-D36** *(approved 2026-12-17; modifies MI-D3)* The first line of a decision, a question and a research topic has one shape,
+  and a line that breaks it is reported and not skipped (`P-C86`). (1) *The shape.* `- **<id>** *(<tag>)* <text>`: a
+  dash and one space, the id in bold, exactly one space, the tag in italics inside parentheses, exactly one space, and a
+  text that is not empty. The id is a prefix of two or three capitals, a hyphen, the kind letter `D`, `Q` or `R` and a
+  number with no leading zero. A line that breaks the shape is not read as an item, and `CX-D30` reports it. (2) *The
+  tag.* `*(<status>[; <clause>]*)*`: exactly one status word, which comes first, then zero or more clauses, each
+  separated from what comes before by `; ` (a semicolon and one space). Nothing else stands between the parentheses.
+  Nothing tag-like follows the tag either: if a `(` or a `*(` comes directly after the tag, with no whitespace or any
+  amount of it, the line is rejected as a second tag (`*(todo)* *(dropped)* text`). Once the text starts with anything
+  else, the rest of the line is only text, parentheses included. (3) *A status word is bare.* It is followed by `)` or `;`, never by a
+  space or a hyphen, so `open-ish` and the old `settled by XX-Dn` are not words of the tag. Whatever a word must name
+  is a clause (`MI-D38`). (4) *One pattern.* The line is read by one pattern whose named groups are `indent`, `id`,
+  `prefix`, `kind`, `num`, `status`, `clauses` and `text`, and the `clauses` group is matched in full by a second
+  pattern for the clauses (`MI-D38`). The status words (`MI-D37`) and the clause words are the only places the grammar
+  lives. The pattern does not know the kind of the word, which clause may follow which word, or whether an id exists;
+  the checks keep those (`CX-D30`). (5) The tag stays directly after the id and every word stays fixed (`MI-D3`,
+  `TC-D81`); what changes is that a word may belong to two kinds (`MI-D37`).
+- **MI-D37** *(approved 2026-12-17; modifies MI-D3, MI-D17, MI-D18, MI-D25, MI-D26, MI-D35)* The status words of the tag are
+  these, and each is a bare word (`MI-D36`). (1) *Decision:* `proposed`, `approved`, `superseded`, `deferred`,
+  `blocked`. *Question:* `todo`, `done`, `dropped`, `superseded`, `deferred`, `blocked`. *Research topic:* `todo`,
+  `done`, `deferred`, `blocked`. A decision keeps `proposed`, not `todo`: it says the decision is written and waits for
+  the user to approve it. (2) *Spelling.* On a question `open` becomes `todo`, `settled by` becomes `done`,
+  `open proposed by` becomes `todo` with the clause `proposed by`, and `superseded by` becomes `superseded`; on a
+  decision `superseded by` becomes `superseded`. `folded into` on a question is removed: it is the same relation as
+  `superseded` on a decision (the item is replaced by another of its own kind and stays so that older text resolves),
+  so a replaced question is `superseded; by <question id>`. `deferred until` is removed with its clause, since
+  `MI-D35` (2) no longer accepts it on these kinds: `deferred` is bare on every kind, and a wait on an item is
+  `blocked; by <ids>`. The word `blocked` of `MI-D35` joins the table, with the clause `by` required (`MI-D38`) and
+  written `*(blocked; by XX-In, XX-Rn)*`. (3) *Two kinds share a word.* `todo` and `done` are words of a question and of
+  a research topic; what each requires follows the kind (`MI-D38`). A word is unambiguous once the kind of the item is
+  known, which `MI-D3` already relied on. (4) *A pair of the same kind.* A decision is `superseded; by` a decision and
+  a question `superseded; by` a question; a mixed pair is `tag-malformed` (`CX-D30`). (5) *What the words mean is
+  unchanged.* Finished is as `MI-D17` says with the new spellings (a question `done`, `superseded` or `dropped`; a
+  decision `approved` or `superseded`), the waiting queue of `MI-D18` lists `todo` questions with or without
+  `proposed by`, and a superseded question pulls in the question that replaced it as a folded one did (`MI-D25`,
+  `MI-D26`). The words stay fixed constants in `config.py` (`TC-D81`), with no setting and no translation.
+- **MI-D38** *(approved 2026-12-17; modifies MI-D14, MI-D20, MI-D31, MI-D35; settles P-C86 questions 2, 3 and 10)* Each word and
+  each clause has its own closed detail, and the second pattern of `MI-D36` checks it. (1) *Clauses of a status
+  word.* `by` after `done` on a question (` <ids>`: decisions or research topics), after `superseded` (one id of the
+  item's own kind: a decision for a decision, a question for a question) and after `blocked` (` <ids>` of any kind);
+  `proposed by` after `todo` on a question, optional (` <decision ids>`); `findings` after `done` on a research topic
+  (` research/<file>.md`, the path that `done: research/<file>.md` held). A word that requires a clause carries
+  exactly one of it, and no other word takes it (`*(done; by XX-Dn)*` on a question, `*(done; findings
+  research/XX-Rn-slug.md)*` on a research topic). A word without its required clause, or a clause after another word,
+  is `tag-malformed`. The path of `findings` is resolved and its file checked as the path after `done:` was
+  (`MI-D14`). The name `findings` is the user's choice. `<ids>` is one or more ids separated by `, ` or ` and `. (2)
+  *Clauses that describe the item.* These do not depend on the status word (`*(proposed; settles XX-Qn)*` and
+  `*(approved; settles XX-Qn)*` are both well formed), but on the kind of the item: `settles` (decision only: `
+  <question id>`, ` P-Cnn`, or ` P-Cnn question[s] <numbers>` where numbers are `1, 4 and 7` or `2 to 5`),
+  `modifies` (decision only, ` <decision ids>`), `modified by` (decision only, after `approved` only, ` <decision
+  ids>`), `supersedes` (decision only, ` <decision id>`), `revised` (decision only, after `approved` only, `
+  YYYY-MM-DD`) and `see` (decision, question and research topic, ` <ids>` of any kind). A question and a research topic
+  take no clause that describes the item except `see`. A clause on a kind that is not listed is `tag-malformed`. (3)
+  *Once, in any order.* A clause appears at most once in a tag, with several ids in one clause, and the clauses may
+  stand in any order. (4) *`extends` and `adds to` are `modifies`.* No check reads `extends` or `adds to`, and the guide
+  already says that `modifies` covers a decision that replaces, extends or amends part of an approved one
+  (`MI-D31`); a relation that changes nothing in the older decision is `see`. The two clauses are removed. The
+  migration (`TC-D89`) turns every one into `modifies`, with no downgrade to `see`, and so gives each older decision a
+  `modified by`. (5) *Ids of the right kind.* The ids a clause names must be of the kind its table gives; whether the
+  id exists is checked as today (`CX-D30`). It modifies `MI-D14` where the findings path moves from the status word to
+  the `findings` clause, `MI-D20` where the tag that may not hold another project's id is `done; by`, and `MI-D31`
+  where its words `modifies` and `modified by` are clauses of this grammar. `MI-D35`'s `blocked by` is spelled
+  `blocked; by`.
+- **MI-D39** *(approved 2026-12-17)* `approved` carries no date. Nothing but the approval guard read it, git holds the date and
+  the author of the commit that approved, and an agent that writes "today" cannot be checked. The tag is `*(approved)*`
+  or `*(approved; <clauses>)*` (`MI-D36`). `revised <date>` stays dated, since the date of a revision is the only
+  record of it in the file (`MI-D38`). The checks that read the date and the guard that accepts its removal are
+  `CX-D31`.
+- **MI-D40** *(approved 2026-12-17; modifies MI-D19)* A numbered question of a change's `## Questions to settle when accepted`
+  section that has been answered starts with `*(done; by <id>)*` after the list number, where `MI-D19` had
+  `*(settled by <id>)*`. The ids are as `MI-D19` allows (decisions, items or questions, several separated by `, ` or
+  ` and `), and the tag is read in the status word's spelling, so one vocabulary holds in every file. The line shape of
+  `MI-D36` does not apply to these lines: they are numbered list items, not bullets that define an id. The migration
+  rewrites the tags (`TC-D89`).
 
 ## Questions
 

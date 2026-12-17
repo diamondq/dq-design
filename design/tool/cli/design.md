@@ -706,7 +706,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   them with the `build_variant` settings and fails if a default setting value survives in the text. The checked-in
   stubs stay neutral and point at `dq-design skill`. The id letters, status words and goal word are not placeholders
   (`P-C78`). The size snapshot (`TC-D75`) is checked with `measure --compare`.
-- **TC-D80** *(approved 2026-12-16; settles P-C76 questions 1 to 4; modified by TC-D83)* The guide defines the item types. (1) *Where.*
+- **TC-D80** *(approved 2026-12-16; settles P-C76 questions 1 to 4; modified by TC-D83, TC-D90)* The guide defines the item types. (1) *Where.*
   `src/dq_design/skill/guide.md` carries an "Item types" list of about 20 lines, one line per type (decision, question,
   research topic, implementation item, change, goal), not `SKILL.md`, which stays a neutral discovery stub. The list
   replaces the repeated id letters in the "IDs are permanent" rule. (2) *Content of a line.* What the type is, where it
@@ -861,6 +861,60 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   longer the line after its `###` heading. The line number of the `Summary:` line comes from the implementation parser.
   The flag of an item whose Summary is edited is renewed by that edit. This changes the output of `ready` for items whose
   heading is followed by a blank line, and `CHANGELOG.md` notes it.
+- **TC-D89** *(approved 2026-12-17; settles P-C86 questions 1, 5 and 6; modified by TC-D91)* The migration to the new tag grammar is a command, for
+  every project that uses dq-design (`MI-D36` to `MI-D40`). (1) *The command.* `dq-design migrate tags` is a command of
+  its own, since it writes design files, which `build` does not do beyond the generated pages. It is a dry run that
+  prints each edit as a diff and changes nothing; `--write` applies them. It is idempotent (a second run finds nothing),
+  refuses to `--write` over uncommitted changes to the files it would touch, so that the diff of the migration commit is
+  the migration, and needs no bypass variable (`CX-D31`). It prints `nothing to migrate` for a project that is already
+  clean. (2) *The edits it makes, all mechanical.* `approved <date>` becomes `approved`; the id and the tag are
+  separated by exactly one space (`**XX-Qn***(todo)*` becomes `**XX-Qn** *(todo)*`); `extends <ids>` and `adds to <ids>`
+  become `modifies <ids>`, and each named decision gains `modified by <this id>` in its tag, a tag-only edit of an
+  approved decision that `MI-D31` allows (the two tags must agree), and none is downgraded to `see`;
+  `extends <ids>, which supersedes <id>` becomes `modifies <ids>; supersedes <id>`; `done: research/<file>.md` becomes
+  `done; findings research/<file>.md`; on a question `open` becomes `todo`, `open proposed by <ids>` becomes
+  `todo; proposed by <ids>`, `settled by <ids>` becomes `done; by <ids>`, `superseded by <ids>` becomes
+  `superseded; by <ids>` (on a decision too) and `folded into <id>` becomes `superseded; by <id>`; and the
+  `*(settled by <ids>)*` tag of a change's numbered question becomes `*(done; by <ids>)*` (`MI-D40`). (3) *What it
+  lists and leaves alone.* Every other line the grammar rejects is printed with its file, its line and a reason, and
+  left for a person to fix or to baseline: a bare change id such as `; P-C66`, a detail on a word that takes none, a
+  missing id, a lower-case or non-bold id. The bare `; P-C66` of this repository is edited by hand to `settles P-C66`,
+  which `CX-D31` accepts. (4) *Where it reads.* Every file the tool registers, the files under `history/` too, and the
+  change files. (5) *The dates are not kept.* The approval dates are in git, and the migration commit needs no second
+  copy. (6) *The way for a consumer.* Upgrade, run `dq-design migrate tags`, read the diff, run it with `--write`, run
+  `build --strict`, and commit. The migration reference of the skill (`migrate.md`) and the release notes say so. (7)
+  *This repository.* It is migrated with the command, in the item that makes the tool read the new grammar, and the
+  user approves the tag-only edits of the approved decisions when committing them. About 230 `approved` tags lose their
+  date, and the three whose tag does not fit the grammar are edited as `CX-D31` says.
+- **TC-D90** *(approved 2026-12-17; modifies TC-D80)* The text and the release of `P-C86`. (1) *Text.*
+  The status table and the "What a tag's detail holds" section of `model-files.md`, `conventions.md` (`docs/` and the
+  copies under `src/dq_design/skill/references/`) and the guide say what is closed: the words of each kind, the
+  clauses, the line shape and the removal of the date. `migrate.md` carries the way for a consumer (`TC-D89`). The
+  item types of the guide say `*(todo)*` for a question, where `TC-D80` has `*(open)*`; "a question is done by a
+  decision" replaces "settled by" where the guide and the conventions name the tag. The size of the guide is measured
+  with `measure --compare` (`TC-D75`). (2) *Tests.* One case per row of the probe in `P-C86`, a clean case for each
+  well formed form, and the non-default fixture of `ConfigTests` still checks clean. (3) *One entry in `CHANGELOG.md`*
+  (`TR-D5`) for the whole change, naming the new kinds `tag-malformed` and `item-line-malformed`, the removed kinds
+  `approved-date-invalid` and `approved-undated-new`, the renamed words, the Questions columns, the JSON `"format"` 2 and
+  the command `migrate tags`. (4) *The ratchet.* A project that has such a line gets a finding on its next release;
+  both kinds go to its baseline, which only shrinks, so a consumer that has not migrated is not stopped
+  (`CX-D30`). `healthly` is checked when it bumps its pin (`TR-D5`). (5) *Order of release.* The word `blocked` of
+  `P-C83` is written in the new spelling, `blocked; by`, and is read by the items of `P-C83` that wait for this
+  grammar; the rewrite of `deferred until <ids>` to `blocked; by <ids>` is added to `migrate tags` there too, and until
+  then the command lists such a line as one it leaves alone. So no release is cut between the item that makes the tool
+  read the new grammar and the item of `P-C83` that reads `blocked`. `TC-D80`'s starting status for a question is
+  modified as (1) says.
+- **TC-D91** *(approved 2026-12-17; modifies TC-D89)* The tool keeps checking its own tree while `P-C86` is implemented, so every
+  commit passes `build --strict`. (1) *A legacy mode.* The grammar module (`MI-D36`) reads the old spellings as well as
+  the new ones for a while: with the mode on, it rewrites an old tag to the new one (the rewrite that `migrate tags`
+  makes, `TC-D89` (2)) and then reads that, so every reader of the model sees only the new words. A tree with old
+  tags checks clean in this mode. (2) *This repository is migrated in a step of its own.* With the readers on the new
+  words, `migrate tags --write` is run on this repository and its result committed alone, so the migration commit is
+  only the migration (`TC-D89` (1)); `TC-D89` (7) said the migration was made in the item that makes the tool read the
+  new grammar, and this decision puts it in a separate item. (3) *Then the mode goes.* The old spellings are rejected
+  as `tag-malformed` (`CX-D30`) and the module has no legacy mode. (4) *Never released.* The legacy mode is never in
+  a release: `TC-D90` (5) already forbids a release between the item that makes the tool read the new grammar and the
+  item of `P-C83` that reads `blocked`, and the mode is gone before that item.
 
 ## Research
 
