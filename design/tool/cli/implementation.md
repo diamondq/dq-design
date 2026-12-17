@@ -1083,17 +1083,19 @@ Summary: TC-I68 Status: done Blocked By: Desc: `show` prints the decisions a dec
 
 ### TC-I69 Check how git treats a claim ref
 
-Summary: TC-I69 Status: todo Blocked By: Desc: three facts `TC-D84` rests on are checked on a bare repository and on the project's remote, and the answers are written down.
+Summary: TC-I69 Status: todo Blocked By: Desc: three facts `TC-D84` rests on are checked in unit tests on a throwaway bare repository, once by hand on the project's remote, and the answers are written down.
 
 - *Covers:* `TC-D84`
 - *Deliverables:*
-  - Unit tests: `tests/test_checks.py` (`tc_d84_*`: a second unrelated commit pushed to an existing claim ref on a bare repository is refused, a push that names the commit it saw replaces it, and `git commit-tree` with signing off makes the commit with no prompt)
-  - Docs: the findings go in the evidence of this item, and in `TC-D84` if any of them is false
+  - Unit tests: `tests/test_checks.py` (`tc_d84_*`: a second unrelated commit pushed to an existing claim ref on a bare repository is refused, a push that names the commit it saw replaces it, and `git commit-tree` with signing off makes the commit with no prompt). The tests use only a bare repository in a temporary folder as the remote and never push to this project's remote, so they leave no ref or commit in the project's git
+  - Docs: the findings go in the evidence of this item, and in `TC-D84` if any of them is false. The check on the project's remote is one probe run by hand, not a test: it uses a throwaway namespace (`refs/dq-design/claims-probe/<random>`, never a real item id), deletes its refs straight after, and its result is written in the evidence
   - Manual: none: it records facts for `TC-I70` and changes no behaviour
 - *Done when:*
-  - the push of a second unrelated commit to an existing `refs/dq-design/claims/<id>` is refused without force, and a renewal with `--force-with-lease` replaces it, on a bare repository and on the remote this project uses
+  - the push of a second unrelated commit to an existing `refs/dq-design/claims/<id>` is refused without force, and a renewal with `--force-with-lease` replaces it, in the unit tests on a bare repository
+  - the same two pushes were tried once by hand on the remote this project uses, with a throwaway probe namespace, the probe refs are deleted, and `git ls-remote` on that remote lists none of them
   - `git commit-tree` makes the claim commit with `commit.gpgsign` set and asks for no passphrase
-  - the time `git ls-remote` takes on the remote is noted, and a short timeout is chosen for `ready`
+  - the time `git ls-remote` takes on the remote is noted during the probe, and a short timeout is chosen for `ready`
+  - no test pushes to this project's remote: the `tc_d84_*` tests refuse to run a push whose remote is outside the temporary folder
   - a fact that turns out false is put to the user as a change to `TC-D84`, not worked around
 - *Implementation Item Dependencies:* nothing
 
@@ -1104,7 +1106,7 @@ Summary: TC-I70 Status: blocked Blocked By: TC-I69 Desc: `claim <id>` and `relea
 - *Covers:* `TC-D84`
 - *Deliverables:*
   - Code: `src/dq_design/cli.py` (the two commands), `src/dq_design/git.py` (the push, the delete, `ls-remote` and the claim commit), `src/dq_design/config.py` (`[claims] enabled`, `remote`, `namespace` and `stale_days`, validated, `--show-config`)
-  - Unit tests: `tests/test_checks.py` (`tc_d84_*`, on a bare repository)
+  - Unit tests: `tests/test_checks.py` (`tc_d84_*`, on a bare repository in a temporary folder; a test helper refuses `claim` and `release` when the remote is outside that folder, so no test can push to this project's remote)
   - Docs: `CHANGELOG.md`, the help texts
   - Manual: `docs/conventions.md` ("Claiming an item"; its `covers` comment names `TC-I70`)
 - *Done when:*
