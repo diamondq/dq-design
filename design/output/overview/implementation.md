@@ -624,7 +624,7 @@ Summary: OV-I38 Status: done Blocked By: Desc: the table of open and accepted ch
 
 ### OV-I39 A blocked column for decisions, questions, research topics and changes
 
-Summary: OV-I39 Status: todo Blocked By: Desc: The counts, the HTML and Markdown pages, the JSON and `--show-config` carry `d_blocked`, `q_blocked`, `r_blocked` and `c_blocked`, and a blocked item's detail row names its blockers.
+Summary: OV-I39 Status: done Blocked By: Desc: The counts, the HTML and Markdown pages, the JSON and `--show-config` carry `d_blocked`, `q_blocked`, `r_blocked` and `c_blocked`, and a blocked item's detail row names its blockers.
 
 - *Covers:* `OV-D49`
 - *Deliverables:*
@@ -638,6 +638,7 @@ Summary: OV-I39 Status: todo Blocked By: Desc: The counts, the HTML and Markdown
   - the "Implemented" percentage is unchanged
   - `CHANGELOG.md` notes the change and unit tests pass
 - *Implementation Item Dependencies:* `MI-I19`
+- *Evidence:* `src/dq_design/output/__init__.py` (`COLUMNS`: a blocked column in the Changes, Questions, Research and Decisions groups), `src/dq_design/output/html.py` (`CHANGE_STATUS_FIELD`, the detail rows of `c_blocked`, `q_blocked`, `d_blocked`, `r_blocked` that name the blockers), `src/dq_design/output/markdown.py` (the blocked items list); the counters were already in `src/dq_design/config.py` (`COUNTERS`, so `--show-config`) and `src/dq_design/output/json.py` (the counts of every row), by `MI-I19`; `CHANGELOG.md` has the entry under Unreleased; `tests/test_checks.py` (`test_ov_d49_each_group_has_a_blocked_column_in_the_pages_and_the_counters_in_the_json`, `test_ov_d49_the_detail_row_of_a_blocked_item_names_its_blockers`) pass
 
 ### OV-I40 Leave the git columns out when `git_age` is off
 

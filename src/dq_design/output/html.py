@@ -22,6 +22,7 @@ from collections import OrderedDict
 
 from .. import timing
 from ..model.build import DEFERRED_PAGES, LIVE_CHANGE, blocker_kind, percent
+from ..model.docs import blockers
 from ..model.ready import spawned_cell
 from . import COLUMNS, LABEL_MEANS, N_COLS, copies, days_ago, has_own_changes, heat_color, pct_text
 from .foreign import links as foreign_links
@@ -79,7 +80,7 @@ table.rank td.l,table.rank th.l{text-align:left;white-space:normal}
 
 # The five Changes columns and the canonical change status each counts (OV-D27).
 CHANGE_STATUS_FIELD = [("c_open", "open"), ("c_accepted", "accepted"), ("c_done", "done"),
-                       ("c_deferred", "deferred"), ("c_rejected", "rejected")]
+                       ("c_deferred", "deferred"), ("c_rejected", "rejected"), ("c_blocked", "blocked by")]
 
 # A deferred page reloads itself every 15 seconds by a script, so a viewer that runs no scripts leaves it alone (OV-D19).
 RELOAD_JS = "<script>setTimeout(function(){location.reload();},15000);</script>"
@@ -404,6 +405,11 @@ def render_html(model, out_path, stale_days, grammar):
                     '<a class="pg" href="%s#%s" target="_blank" rel="noopener">%s</a>' % (
                         html.escape(pages[f]), urllib.parse.quote(c["id"]), html.escape(c["id"])),
                     deferred_body(f, c, files, ids), c["refs"], model, ids) for c in items]
+            elif f == "c_blocked":  # OV-D49: the detail row names the blockers
+                details[f] = ['<li><code>%s</code> %s waits on %s &mdash; %s</li>' % (
+                    ids(c["id"]), link(c["file"], c["title"] or c["id"], files),
+                    ", ".join("<b>%s</b>" % ids(blocker_label(r)) for r in blockers(grammar, c["detail"])),
+                    ids(c["desc"])) for c in items]
             else:
                 details[f] = ['<li><code>%s</code> %s &mdash; %s</li>' % (
                     ids(c["id"]), link(c["file"], c["title"] or c["id"], files), ids(c["desc"])) for c in items]
@@ -477,6 +483,12 @@ def render_html(model, out_path, stale_days, grammar):
                         ids(b["id"]), ", ".join("<b>%s</b>" % ids(blocker_label(r))
                                                 for r in b["blocked_by"]), ids(b["desc"]))
                     for b in s["blocked"]]
+            for f in ("q_blocked", "d_blocked", "r_blocked"):  # OV-D49: a blocked item names its blockers
+                lis = ['<li><code>%s</code> waits on %s &mdash; %s</li>' % (
+                    ids(w["ident"]), ", ".join("<b>%s</b>" % ids(blocker_label(r)) for r in w["blockers"]),
+                    ids(w["text"])) for w in s["blocked_tags"] if w["field"] == f]
+                if lis:
+                    details[f] = lis
             for f in ("q_todo", "d_proposed", "r_todo"):  # OV-D36: the id links to the definition; no path and line
                 lis = ['<li><code>%s</code> %s</li>' % (ids(w["ident"]), ids(w["text"]))
                     for w in s["waiting"] if w["field"] == f]
@@ -501,7 +513,9 @@ def render_html(model, out_path, stale_days, grammar):
              "clickable: local rows expand an inline list, and rollup totals open the changes index. "
              "Yellow cell = work waiting on a person (change open or accepted, research todo, question open, "
              "decision proposed; only shown when above zero). Red = blocked implementation item. Click any of "
-             "these numbers to list the items (for a blocked one, what it waits on). &middot; = zero. &ldquo;Implemented&rdquo; is done / "
+             "these numbers to list the items (for a blocked one, what it waits on). A blocked change, question, "
+             "research topic or decision (tagged <code>blocked by</code>) is counted in its group's blocked column "
+             "and not in the column it came from. &middot; = zero. &ldquo;Implemented&rdquo; is done / "
              "(done + active + todo + blocked), cancelled (dropped) items excluded. &ldquo;later&rdquo; counts "
              "the deferred items; its header, and its numbers in the top and layer rows, open a page that lists "
              "them. On a narrow window the column headers show their first letter; hover for the "

@@ -22,11 +22,12 @@ from ..model.docs import NODE_RE, SUB_RE
 # that letter (with the label and its status word as a tooltip).
 COLUMNS = [
     ("Changes", [("c_open", "open"), ("c_accepted", "accepted"), ("c_done", "done"), ("c_deferred", "later"),
-                 ("c_rejected", "rejected")]),
-    ("Questions", [("q_done", "done"), ("q_todo", "todo"), ("q_deferred", "later"), ("q_superseded", "superseded")]),
-    ("Research", [("r_done", "done"), ("r_todo", "todo"), ("r_deferred", "later")]),
+                 ("c_rejected", "rejected"), ("c_blocked", "blocked")]),  # OV-D49: a blocked column in each group
+    ("Questions", [("q_done", "done"), ("q_todo", "todo"), ("q_deferred", "later"), ("q_superseded", "superseded"),
+                   ("q_blocked", "blocked")]),
+    ("Research", [("r_done", "done"), ("r_todo", "todo"), ("r_deferred", "later"), ("r_blocked", "blocked")]),
     ("Decisions", [("d_approved", "approved"), ("d_proposed", "proposed"), ("d_deferred", "later"),
-                   ("d_superseded", "superseded")]),
+                   ("d_superseded", "superseded"), ("d_blocked", "blocked")]),
     ("Implementation", [("i_done", "done"), ("i_active", "active"), ("i_todo", "todo"),
                         ("i_blocked", "blocked"), ("i_dropped", "cancelled")]),
 ]

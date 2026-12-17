@@ -13,6 +13,12 @@ covers what that release holds.
 
 ## Unreleased
 
+- **A blocked column in the overview** (`P-C83`, `OV-D49`, `OV-I39`). The HTML overview and `STATUS.md` gain a `blocked`
+  column in the Changes, Questions, Research and Decisions groups (`c_blocked`, `q_blocked`, `r_blocked`, `d_blocked`;
+  the JSON counts already carried them): an item tagged `blocked by` is counted there and not in the column it came
+  from. The detail row of a blocked item, in the HTML and in the blocked list of `STATUS.md`, names its blockers. The
+  "Implemented" percentage is unchanged. No finding kind or subject changed.
+
 - **Checks of the tag `blocked by`** (`P-C83`, `CX-D29`, `CX-I23`). Three finding kinds are added, always on:
   `blocked-by-deferred` (a blocker that is `deferred`), `blocked-by-cycle` (a cycle of blockers across kinds, reported
   once for the whole cycle, with the `Blocked By` and `Implementation Item Dependencies` edges of implementation items;

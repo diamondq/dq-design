@@ -5342,6 +5342,55 @@ class BlockedTagTests(unittest.TestCase):
         self.assertEqual((c["d_blocked"], c["q_blocked"], c["r_blocked"], c["c_blocked"]), (1, 1, 1, 1))
         self.assertEqual((c["d_proposed"], c["q_todo"], c["r_todo"], c["c_open"]), (0, 0, 0, 0))  # none of the four is counted in the column it came from
 
+    def test_ov_d49_each_group_has_a_blocked_column_in_the_pages_and_the_counters_in_the_json(self):
+        """OV-D49: a blocked item is counted in the blocked column of its group, not in proposed, todo or open, and
+        the "Implemented" percentage is unchanged; the JSON carries the four counters."""
+        from dq_design.output.json import render_json
+        root = self.case()
+        before = self.model(self.case([]))  # the same fixture, with no item blocked
+        rc, _, _, _, err = run(root, "--markdown")
+        self.assertEqual(rc, 0, err)
+        with open(os.path.join(root, "design", "STATUS.md"), encoding="utf-8") as fh:
+            status = fh.read()
+        with open(os.path.join(root, "..", "out.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        for letter in "CQRD":
+            self.assertIn("%s blocked" % letter, status)
+        for title in ("Changes", "Questions", "Research", "Decisions"):
+            self.assertIn('title="%s: blocked' % title, page)
+        c = self.model(root)["root"]
+        self.assertEqual((c["d_blocked"], c["q_blocked"], c["r_blocked"], c["c_blocked"]), (1, 1, 1, 1))
+        self.assertEqual(c["d_proposed"], before["root"]["d_proposed"] - 1)  # moved out of its column, not added
+        self.assertEqual(c["q_todo"], before["root"]["q_todo"] - 1)
+        self.assertEqual(c["c_open"], before["root"]["c_open"] - 1)
+        for f in ("i_done", "i_active", "i_todo", "i_blocked"):
+            self.assertEqual(c[f], before["root"][f])  # "Implemented" counts implementation items only
+        data = json.loads(render_json(self.model(root)))
+        for f in ("d_blocked", "q_blocked", "r_blocked", "c_blocked"):
+            self.assertEqual(data["root"]["counts"][f], 1)
+        self.assertEqual(data["root"]["counts"]["implemented_pct"],
+                         json.loads(render_json(before))["root"]["counts"]["implemented_pct"])
+
+    def test_ov_d49_the_detail_row_of_a_blocked_item_names_its_blockers(self):
+        """OV-D49: the HTML detail row and the Markdown list of a blocked decision, question, research topic or change
+        name what it waits on."""
+        root = self.case()
+        rc, _, _, _, err = run(root, "--markdown")
+        self.assertEqual(rc, 0, err)
+        with open(os.path.join(root, "design", "STATUS.md"), encoding="utf-8") as fh:
+            status = fh.read()
+        with open(os.path.join(root, "..", "out.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        for f in ("d_blocked", "q_blocked", "r_blocked"):
+            self.assertIn('<tr class="detail" id="%s-PX">' % f, page)
+        self.assertIn('<tr class="detail" id="c_blocked-layer-P">', page)  # the change is scoped to the layer
+        self.assertRegex(page, r">PX-D3</a></code> waits on <b><a [^>]*>PX-I2</a>")
+        self.assertRegex(page, r">PX-Q2</a></code> waits on <b><a [^>]*>PX-D3</a>[^<]*</b>, <b><a [^>]*>PX-I2</a>")
+        self.assertRegex(page, r">P-C3</a></code> .* waits on <b><a [^>]*>PX-I2</a>")
+        self.assertRegex(status, r"- `PX-D3` waits on `PX-I2`")
+        self.assertRegex(status, r"- `PX-Q2` waits on `PX-D3` \([^)]*\), `PX-I2`")
+        self.assertRegex(status, r"- `PX-R2` waits on `PX-Q2` \([^)]*\), `PX-I2`")
+
     def test_mi_d35_the_old_spellings_are_not_read_and_the_new_one_is_named(self):
         m = self.model(self.case([
             (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred until PX-I2)*"),

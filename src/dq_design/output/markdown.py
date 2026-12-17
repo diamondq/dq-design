@@ -19,6 +19,7 @@ import time
 
 from .. import config
 from ..model.build import LIVE_CHANGE, blocker_kind, percent
+from ..model.docs import blockers
 from ..model.ready import spawned_cell
 from . import COLUMNS, has_own_changes, heat_mermaid
 
@@ -117,17 +118,25 @@ def render_markdown(model, out_path, grammar):
             o.append("")
     o += ["## Blocked items", ""]
     any_blocked = False
+
+    def waits(refs):
+        return ", ".join("`%s` (%s)" % (r, blocker_kind(r, prefixes, model["tags"], model["impl_status"])) for r in refs)
     for layer in layers:
         for s in layer["subsystems"]:
-            if not s["blocked"]:
+            tagged = s.get("blocked_tags", [])  # OV-D49: a blocked decision, question or research topic names its blockers
+            changes = [c for c in model["changes"] if c["scope"] == s["prefix"] and c["status"] == "blocked by"]
+            n = len(s["blocked"]) + len(tagged) + len(changes)
+            if not n:
                 continue
             any_blocked = True
-            o += ["<details><summary>%s (<code>%s-</code>): %d blocked</summary>" % (
-                s["name"], s["prefix"], len(s["blocked"])), ""]
+            o += ["<details><summary>%s (<code>%s-</code>): %d blocked</summary>" % (s["name"], s["prefix"], n), ""]
             for b in s["blocked"]:
-                o.append("- `%s` waits on %s: %s" % (b["id"], ", ".join(
-                    "`%s` (%s)" % (r, blocker_kind(r, prefixes, model["tags"], model["impl_status"]))
-                    for r in b["blocked_by"]), b["desc"]))
+                o.append("- `%s` waits on %s: %s" % (b["id"], waits(b["blocked_by"]), b["desc"]))
+            for w in tagged:
+                o.append("- `%s` waits on %s: %s" % (w["ident"], waits(w["blockers"]), html.escape(w["text"], quote=False)))
+            for c in changes:
+                o.append("- `%s` waits on %s: %s" % (c["id"], waits(blockers(grammar, c["detail"])),
+                                                     html.escape(c["desc"], quote=False)))
             o += ["", "</details>", ""]
     if not any_blocked:
         o += ["Nothing is blocked.", ""]
