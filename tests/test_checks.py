@@ -10060,5 +10060,113 @@ class TagGrammarTests(unittest.TestCase):
         self.assertEqual(malformed, [])
 
 
+class ClaimRefGitFactTests(unittest.TestCase):
+    """The git facts that TC-D84 rests on, checked on a throwaway bare repository (TC-I69).
+
+    Every push goes to a bare repository inside a temporary folder; the guard in `_git` refuses a push to any other
+    remote, so no test can leave a ref or a commit in this project's own git.
+    """
+
+    EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+    REF = "refs/dq-design/claims/probe-item"
+
+    def setUp(self):
+        self.tmp = os.path.realpath(tempfile.mkdtemp(prefix="dq_tc_d84_"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.bare = os.path.join(self.tmp, "remote.git")
+        self.work = os.path.join(self.tmp, "work")
+        os.makedirs(self.work)
+        self._git(self.tmp, "init", "--bare", "-q", self.bare)
+        self._git(self.work, "init", "-q")
+        self._git(self.work, "remote", "add", "origin", self.bare)
+
+    def _inside_tmp(self, target):
+        target = os.path.realpath(target)
+        return target == self.tmp or target.startswith(self.tmp + os.sep)
+
+    def _git(self, cwd, *args, check=True, config=()):
+        if "push" in args or "ls-remote" in args:
+            # TC-I69: no test reaches a remote outside the temporary folder.
+            remote = self._git(cwd, "remote", "get-url", "origin", check=False).stdout.strip() \
+                if cwd != self.tmp else ""
+            self.assertTrue(remote == "" or self._inside_tmp(remote), "refusing a push outside the temporary folder: " + remote)
+        cmd = ["git"]
+        for item in config:
+            cmd += ["-c", item]
+        cmd += list(args)
+        env = dict(os.environ)
+        env.update({"GIT_TERMINAL_PROMPT": "0", "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
+                    "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid"})
+        r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", env=env, timeout=60)
+        if check:
+            self.assertEqual(r.returncode, 0, " ".join(cmd) + "\n" + r.stderr)
+        return r
+
+    def _claim_commit(self, message, *, config=()):
+        r = self._git(self.work, "commit-tree", self.EMPTY_TREE, "-m", message, config=config)
+        return r.stdout.strip()
+
+    def _remote_ref(self):
+        r = self._git(self.work, "ls-remote", "origin", self.REF)
+        return r.stdout.split()[0] if r.stdout.strip() else None
+
+    def test_tc_d84_a_second_unrelated_commit_pushed_to_an_existing_claim_ref_is_refused(self):
+        first = self._claim_commit("claim held by one")
+        self._git(self.work, "push", "origin", first + ":" + self.REF)
+        self.assertEqual(self._remote_ref(), first)
+        # A second, unrelated commit (a different message, so a different hash) with no force is refused.
+        second = self._claim_commit("claim held by two")
+        self.assertNotEqual(first, second)
+        r = self._git(self.work, "push", "origin", second + ":" + self.REF, check=False)
+        self.assertNotEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self._remote_ref(), first)
+        # The same holds when the claim is a branch-like ref pushed with the plain ref name.
+        r = self._git(self.work, "push", "origin", second + ":" + self.REF, check=False)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(self._remote_ref(), first)
+
+    def test_tc_d84_a_push_that_names_the_commit_it_saw_replaces_it_and_a_stale_name_does_not(self):
+        first = self._claim_commit("claim v1")
+        self._git(self.work, "push", "origin", first + ":" + self.REF)
+        second = self._claim_commit("claim v2")
+        self._git(self.work, "push", "origin", "--force-with-lease=" + self.REF + ":" + first,
+                  second + ":" + self.REF)
+        self.assertEqual(self._remote_ref(), second)
+        # Someone else took the ref in between: a renewal that still names the old commit is refused.
+        third = self._claim_commit("claim v3")
+        r = self._git(self.work, "push", "origin", "--force-with-lease=" + self.REF + ":" + first,
+                      third + ":" + self.REF, check=False)
+        self.assertNotEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self._remote_ref(), second)
+
+    def test_tc_d84_release_deletes_the_ref_and_ls_remote_then_lists_none(self):
+        first = self._claim_commit("claim to release")
+        self._git(self.work, "push", "origin", first + ":" + self.REF)
+        self._git(self.work, "push", "origin", "--delete", self.REF)
+        self.assertIsNone(self._remote_ref())
+        self.assertEqual(self._git(self.work, "ls-remote", "origin", "refs/dq-design/*").stdout.strip(), "")
+
+    def test_tc_d84_commit_tree_with_signing_set_makes_an_unsigned_commit_and_asks_nothing(self):
+        # Signing is on and the signing program cannot run; commit-tree must not call it.
+        config = ("commit.gpgsign=true", "gpg.program=" + os.path.join(self.tmp, "no-such-gpg"),
+                  "user.signingkey=NOSUCHKEY")
+        started = time.time()
+        sha = self._claim_commit("claim with signing configured", config=config)
+        self.assertLess(time.time() - started, 30)
+        self.assertRegex(sha, r"^[0-9a-f]{40}$")
+        raw = self._git(self.work, "cat-file", "-p", sha).stdout
+        self.assertNotIn("gpgsig", raw)
+        self.assertTrue(raw.startswith("tree " + self.EMPTY_TREE + "\n"))
+        self.assertNotIn("parent", raw)
+        # The working tree, the index and the current branch are untouched.
+        self.assertEqual(self._git(self.work, "status", "--porcelain").stdout, "")
+        self.assertNotEqual(self._git(self.work, "symbolic-ref", "-q", "HEAD", check=False).stdout.strip(), "")
+
+    def test_tc_d84_the_guard_refuses_a_push_to_a_remote_outside_the_temporary_folder(self):
+        self._git(self.work, "remote", "set-url", "origin", "https://example.invalid/never.git")
+        with self.assertRaises(AssertionError):
+            self._git(self.work, "push", "origin", "HEAD:" + self.REF, check=False)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

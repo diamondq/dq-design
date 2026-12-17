@@ -1083,7 +1083,7 @@ Summary: TC-I68 Status: done Blocked By: Desc: `show` prints the decisions a dec
 
 ### TC-I69 Check how git treats a claim ref
 
-Summary: TC-I69 Status: todo Blocked By: Desc: three facts `TC-D84` rests on are checked in unit tests on a throwaway bare repository, once by hand on the project's remote, and the answers are written down.
+Summary: TC-I69 Status: done Blocked By: Desc: three facts `TC-D84` rests on are checked in unit tests on a throwaway bare repository, once by hand on the project's remote, and the answers are written down.
 
 - *Covers:* `TC-D84`
 - *Deliverables:*
@@ -1098,10 +1098,10 @@ Summary: TC-I69 Status: todo Blocked By: Desc: three facts `TC-D84` rests on are
   - no test pushes to this project's remote: the `tc_d84_*` tests refuse to run a push whose remote is outside the temporary folder
   - a fact that turns out false is put to the user as a change to `TC-D84`, not worked around
 - *Implementation Item Dependencies:* nothing
-
+- *Evidence:* `tests/test_checks.py` (`ClaimRefGitFactTests`: `test_tc_d84_a_second_unrelated_commit_pushed_to_an_existing_claim_ref_is_refused`, `test_tc_d84_a_push_that_names_the_commit_it_saw_replaces_it_and_a_stale_name_does_not`, `test_tc_d84_release_deletes_the_ref_and_ls_remote_then_lists_none`, `test_tc_d84_commit_tree_with_signing_set_makes_an_unsigned_commit_and_asks_nothing`, `test_tc_d84_the_guard_refuses_a_push_to_a_remote_outside_the_temporary_folder`; the helper `_git` refuses a push or `ls-remote` whose remote is outside the temporary folder). Findings, all true, so `TC-D84` needs no change: (1) a second unrelated commit pushed to an existing claim ref without force is rejected as non-fast-forward, on the bare repository and on the project's remote; (2) `--force-with-lease=<ref>:<seen commit> <new>:<ref>` replaces it, and the same push naming a commit that is no longer the ref's value is refused; `push --delete` removes the ref; (3) `git commit-tree` does not sign, even with `commit.gpgsign=true` (here with a signing program that cannot run, and in the probe with the user's real signing set), so it asks for no passphrase and the commit has no `gpgsig` header. Probe by hand on `origin` (github.com, over https) on 2026-12-17, in the throwaway namespace refs/dq-design/claims-probe/cd85ce19a3ec (random, no item id): the first push created the ref (1.9 s), the second unrelated commit was rejected (non-fast-forward, 1.0 s), the renewal with `--force-with-lease` replaced it (2.0 s), the delete took 1.7 s, and `git ls-remote origin "refs/dq-design/*"` then listed nothing; no local ref was made. `git ls-remote origin "refs/dq-design/claims/*"` took 0.46 to 0.57 s (three runs, 0.5 s on average). Timeout chosen for `ready`'s claim read: 5 seconds (about ten times the measured cost; pushes took about 2 s).
 ### TC-I70 The claim and release commands
 
-Summary: TC-I70 Status: blocked Blocked By: TC-I69 Desc: `claim <id>` and `release <id>` take and give back an item through a git ref, with the `[claims]` settings.
+Summary: TC-I70 Status: todo Blocked By: Desc: `claim <id>` and `release <id>` take and give back an item through a git ref, with the `[claims]` settings.
 
 - *Covers:* `TC-D84`
 - *Deliverables:*
