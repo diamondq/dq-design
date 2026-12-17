@@ -21,7 +21,7 @@ from collections import OrderedDict, deque
 from .. import git, timing
 from ..grammar import Grammar
 from .build import build, percent
-from .docs import FINISHED
+from .docs import FINISHED, blockers as blocker_ids
 from .goals import GOAL_FINISHED, Links, membership
 from .impl import parse_impl
 
@@ -193,6 +193,31 @@ def _resolve_blocker(ref, items, tags, changes, subs, grammar):
     }
 
 
+def _blocked_record(ident, kind, layer, subsystem, title, where, file, line, resolved, active):
+    """A decision, question, research topic or change tagged `blocked` (MI-D35), as a record of the blocked work."""
+    return {
+        "id": ident,
+        "kind": kind,
+        "layer": layer,
+        "subsystem": subsystem,
+        "status": "blocked",
+        "stage": "blocked",
+        "ready": False,
+        "title": title,
+        "desc": title,
+        "blockers": active,
+        "stale_blockers": [r for r in resolved if r["finished"]],
+        "all_blockers": resolved,
+        "refine_reasons": [],
+        "depends": [],
+        "covers": [],
+        "covers_raw": None,
+        "where": where,
+        "file": file,
+        "line": line,
+    }
+
+
 def _refine_reasons(it, tags):
     """Design preconditions for ready-to-start vs ready-to-refine (MI-D17, CX-D11)."""
     reasons = []
@@ -319,10 +344,44 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
             "summary_line": it.get("summary_line", it["line"]),
         }
 
+    # MI-D35: a decision, a question, a research topic or a change tagged `blocked` waits on its blockers, of any kind.
+    # With a blocker still open it is blocked work; with every blocker finished the tag is stale (CX-D29) and the item
+    # is what it was before: waiting for approval or an answer, ready research, or an open change.
+    again = {"d_blocked": "d_proposed", "q_blocked": "q_todo", "r_blocked": "r_todo"}
+    revived = {}  # subsystem prefix -> entries of `waiting`, as classify_items makes them
+    scope_of = {}
+    still_blocked = set()  # blocked changes with a blocker that is not finished
+    for layer in layers:
+        for s in layer["subsystems"]:
+            for b in s.get("blocked_tags", []):
+                resolved = [_resolve_blocker(r, items, tags, changes, subs, grammar) for r in b["blockers"]]
+                active = [r for r in resolved if not r["finished"]]
+                if not active:
+                    revived.setdefault(s["prefix"], []).append(dict(b, field=again[b["field"]]))
+                    continue
+                work[b["ident"]] = _blocked_record(
+                    b["ident"], _tag_kind(b["ident"], grammar), layer["letter"], s["prefix"], b["text"],
+                    "%s:%d" % (b["path"], b["line"]), b["path"], b["line"], resolved, active)
+    layer_letters = {l["letter"] for l in layers}
+    for cid, c in changes.items():
+        scope = c["scope"]
+        c_layer = scope if scope in layer_letters else sub_layer.get(scope)
+        c_sub = scope if scope in subs else None
+        scope_of[cid] = (c_layer, c_sub)
+        if c["status"] != "blocked by":
+            continue
+        resolved = [_resolve_blocker(r, items, tags, changes, subs, grammar) for r in blocker_ids(grammar, c["detail"])]
+        active = [r for r in resolved if not r["finished"]]
+        if active:
+            still_blocked.add(cid)
+            work[cid] = _blocked_record(cid, "change", c_layer, c_sub, c["title"] or c["desc"],
+                                        "%s:%d" % (c["file"], c["line"]), c["file"], c["line"], resolved, active)
+            work[cid]["scope"] = scope
+
     # Include `todo` research topics in ready work (MI-D17).
     for layer in layers:
         for s in layer["subsystems"]:
-            for w in s.get("waiting", []):
+            for w in s.get("waiting", []) + revived.get(s["prefix"], []):
                 if w["field"] != "r_todo":
                     continue
                 ident = w["ident"]
@@ -462,7 +521,7 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
     waiting = []
     for layer in layers:
         for s in layer["subsystems"]:
-            for w in s.get("waiting", []):
+            for w in s.get("waiting", []) + revived.get(s["prefix"], []):
                 if w["field"] == "d_proposed":
                     waiting.append({
                         "id": w["ident"],
@@ -580,9 +639,9 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
     open_changes = []
     for cid, c in changes.items():
         scope = c["scope"]
-        c_layer = scope if scope in {l["letter"] for l in layers} else sub_layer.get(scope)
-        c_sub = scope if scope in subs else None
-        if c["status"] == "open":
+        c_layer, c_sub = scope_of[cid]
+        # A change blocked by finished work is open again, and its stale tag is reported (MI-D35 (3)).
+        if c["status"] == "open" or (c["status"] == "blocked by" and cid not in still_blocked):
             open_changes.append({
                 "id": cid,
                 "kind": "change",

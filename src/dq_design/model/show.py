@@ -18,7 +18,7 @@ import os
 import re
 
 from ..tag_grammar import ItemTag
-from .docs import clause_text, first_sentence, read_tag_line
+from .docs import blockers, clause_text, first_sentence, read_tag_line
 from .impl import parse_impl, read_text_lines
 
 KIND_RE = re.compile(r"-([A-Z])\d+$")
@@ -69,7 +69,8 @@ def _design_record(ident, model, grammar):
     else:
         read = read_tag_line(lines[i])  # a file under history/ is registered, not counted
         status = (read.status + clause_text(read)).strip() if isinstance(read, ItemTag) else None
-    return _record(ident, grammar.kind_name[letter], status, rel, i + 1, block, history=history)
+    return _record(ident, grammar.kind_name[letter], status, rel, i + 1, block, history=history,
+                   blocked_by=t["blocked_by"] if t else ())  # MI-D35
 
 
 def _impl_record(ident, model, grammar):
@@ -95,7 +96,8 @@ def _whole_file_record(ident, kind, rec, grammar):
     detail = (rec.get("detail") or "").strip()
     if status and detail:
         status = "%s %s" % (status, detail)
-    return _record(ident, kind, status, rec["file"], rec["line"], lines[rec["line"] - 1:])
+    waits = blockers(grammar, detail) if kind == "change" and rec["status"] == "blocked by" else ()  # MI-D35
+    return _record(ident, kind, status, rec["file"], rec["line"], lines[rec["line"] - 1:], blocked_by=waits)
 
 
 def locate(ident, model, grammar):

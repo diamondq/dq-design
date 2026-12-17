@@ -102,6 +102,10 @@ def plan(grammar):
             if fence:
                 continue
             if in_changes:
+                summary = tag_grammar.rewrite_change_summary(line)
+                if summary is not None:
+                    lines[i] = summary  # MI-D35 (2): `Status: deferred until <ids>` is `Status: blocked by <ids>`
+                    continue
                 if docs.QUESTIONS_HEAD_RE.match(line):
                     in_questions = True
                 elif line.startswith("## "):

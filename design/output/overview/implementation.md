@@ -624,7 +624,7 @@ Summary: OV-I38 Status: done Blocked By: Desc: the table of open and accepted ch
 
 ### OV-I39 A blocked column for decisions, questions, research topics and changes
 
-Summary: OV-I39 Status: blocked Blocked By: MI-I19 Desc: The counts, the HTML and Markdown pages, the JSON and `--show-config` carry `d_blocked`, `q_blocked`, `r_blocked` and `c_blocked`, and a blocked item's detail row names its blockers.
+Summary: OV-I39 Status: todo Blocked By: Desc: The counts, the HTML and Markdown pages, the JSON and `--show-config` carry `d_blocked`, `q_blocked`, `r_blocked` and `c_blocked`, and a blocked item's detail row names its blockers.
 
 - *Covers:* `OV-D49`
 - *Deliverables:*

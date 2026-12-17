@@ -24,10 +24,10 @@ from .impl import classify_impl, parse_impl
 
 # The counters of one subsystem (and so of a layer and of the root, by addition).
 FIELDS = [
-    "c_open", "c_accepted", "c_done", "c_deferred", "c_rejected", "c_folded",
-    "r_done", "r_todo", "r_deferred",
-    "q_done", "q_todo", "q_deferred", "q_superseded",
-    "d_approved", "d_proposed", "d_deferred", "d_superseded",
+    "c_open", "c_accepted", "c_done", "c_deferred", "c_rejected", "c_folded", "c_blocked",
+    "r_done", "r_todo", "r_deferred", "r_blocked",
+    "q_done", "q_todo", "q_deferred", "q_superseded", "q_blocked",
+    "d_approved", "d_proposed", "d_deferred", "d_superseded", "d_blocked",
     "i_done", "i_active", "i_todo", "i_blocked", "i_dropped",
 ]
 # The counter of each change status (by the fixed word of its role).
@@ -217,7 +217,7 @@ def build(grammar, git_age=True):
         for s in layer["subsystems"]:
             counts[s["prefix"]] = zero()
     seen_design, seen_impl = {}, {}
-    waiting, files, deferred = {}, {}, {}
+    waiting, files, deferred, blocked_tags = {}, {}, {}, {}
     blocked = []
     # Items live in design.md and in the subsystem's other files (process.md, wasm.md, ...), so read
     # every markdown file once and attribute each item by its prefix. implementation.md holds only
@@ -229,7 +229,8 @@ def build(grammar, git_age=True):
         with timing.span("parse docs"):
             classify_items(path, counts, seen_design, waiting, files,
                            history="/%s/" % grammar.cfg.history_dir in "/" + r,
-                           grammar=grammar, tags=tags, warn=warn, deferred=deferred)
+                           grammar=grammar, tags=tags, warn=warn, deferred=deferred,
+                           blocked_tags=blocked_tags)
     for layer in layers:
         for s in layer["subsystems"]:
             folder = os.path.join(grammar.repo, s["folder"])
@@ -249,6 +250,7 @@ def build(grammar, git_age=True):
             s["stale"] = {"last": None, "oldest": None}
             s["waiting"] = waiting.get(s["prefix"], [])
             s["deferred"] = deferred.get(s["prefix"], [])
+            s["blocked_tags"] = blocked_tags.get(s["prefix"], [])
     if git_age:
         _fill_stale(grammar, layers)
     check_references(set(seen_design), tags, warn)

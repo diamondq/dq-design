@@ -371,7 +371,7 @@ Summary: CX-I22 Status: done Blocked By: Desc: Three new always-on kinds report 
 
 ### CX-I23 Check the blocked by tag
 
-Summary: CX-I23 Status: blocked Blocked By: MI-I19 Desc: The checks of `blocked by` on a decision, question, research topic or change: unknown, finished and deferred blockers, a cycle across kinds, and an item that blocks itself.
+Summary: CX-I23 Status: todo Blocked By: Desc: The checks of `blocked by` on a decision, question, research topic or change: unknown, finished and deferred blockers, a cycle across kinds, and an item that blocks itself.
 
 - *Covers:* `CX-D29`
 - *Deliverables:*

@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-17)
+*Status:* done  (as of 2026-12-17)
 
 ## Seams
 
@@ -307,7 +307,7 @@ Summary: MI-I18 Status: done Blocked By: Desc: The parser reads `Builds On` ids 
 
 ### MI-I19 Read the blocked by tag and make ready follow it
 
-Summary: MI-I19 Status: todo Blocked By: Desc: A decision, question, research topic or change tagged `*(blocked; by ...)*` is parsed with its blockers, and `ready`, `--blocked`, `--next`, `--order` and `show` follow the blockers; `migrate tags` rewrites `deferred until` to it.
+Summary: MI-I19 Status: done Blocked By: Desc: A decision, question, research topic or change tagged `*(blocked; by ...)*` is parsed with its blockers, and `ready`, `--blocked`, `--next`, `--order` and `show` follow the blockers; `migrate tags` rewrites `deferred until` to it.
 
 - *Covers:* `MI-D35`, `MI-D37`, `MI-D38`
 - *Deliverables:*
@@ -321,6 +321,18 @@ Summary: MI-I19 Status: todo Blocked By: Desc: A decision, question, research to
   - a blocked item is not under the proposed decisions to approve, the open questions to answer, the ready research or the open changes to pick; `--blocked` shows each blocker's kind and live state; `--next` and `--order` follow the blockers, so the first line of `--next` is the unblocked one; `show` prints `blocked by ...`
   - the false-positive cases pass, and `ConfigTests` still checks its non-default fixture clean
   - the status table, the "Querying ready work" section and the item types in the docs and the guide name the word, `CHANGELOG.md` names the tag word (`TR-D5`), and unit tests pass
+- *Evidence:* `src/dq_design/config.py` (`STATUS_DEFAULTS`, `COUNTERS`: the word `blocked`, and a change's `blocked by`, with
+  `d_blocked`, `q_blocked`, `r_blocked`, `c_blocked`), `src/dq_design/model/docs.py` (`classify_items`, `blockers`),
+  `src/dq_design/model/build.py` (`FIELDS`, `blocked_tags`), `src/dq_design/model/ready.py` (`_blocked_record`, the blocked
+  records of `_analyze`, stale tags revived as the state they replace), `src/dq_design/model/show.py`,
+  `src/dq_design/tag_grammar.py` (`rewrite_tag`, `rewrite_change_summary`), `src/dq_design/migrate_tags.py`,
+  `docs/conventions.md`, `docs/model-files.md`, `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/conventions.md`,
+  `src/dq_design/skill/references/model-files.md`, `CHANGELOG.md`; `tests/test_checks.py` (`BlockedTagTests`: `test_mi_d35_*`)
+  passes.
+- *Known gaps:* the overview's blocked column and the detail row that names the blockers are `OV-I39`'s; the check that
+  reports a stale, unknown or cyclic `blocked; by` tag (`CX-D29`) is `CX-I23`'s; `Status: deferred until <ids>` of a change is
+  still read as before, and `migrate tags` rewrites it, because `CX-I25` reports the tag of a decision, question and research
+  topic only. [tracked: P-C90]
 - *Implementation Item Dependencies:* `MI-I22`
 
 ### MI-I20 The tag grammar as a module

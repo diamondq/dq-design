@@ -92,15 +92,16 @@ GOAL_WORD = "goal"  # what output calls a goal (TC-D81)
 # The status words of each kind and the role each plays (TC-D81: fixed, not settings). The checks compare the words.
 STATUS_DEFAULTS = {
     # MI-D37: the words of the tag. The old spellings (`settled by`, `open`, `folded into`, ...) are not read (TC-D91 (3)).
-    # `blocked` is not read yet (MI-I19).
-    "decision": {"proposed": "proposed", "approved": "approved", "deferred": "deferred", "superseded": "superseded"},
+    # MI-D35: `blocked` is one more word of a decision, a question and a research topic, and a change's is `blocked by`.
+    "decision": {"proposed": "proposed", "approved": "approved", "deferred": "deferred", "superseded": "superseded",
+                 "blocked": "blocked"},
     "question": {"todo": "todo", "deferred": "deferred", "done": "done", "superseded": "superseded",
-                 "dropped": "dropped"},
-    "research": {"todo": "todo", "deferred": "deferred", "done": "done"},
+                 "dropped": "dropped", "blocked": "blocked"},
+    "research": {"todo": "todo", "deferred": "deferred", "done": "done", "blocked": "blocked"},
     "implementation": {"todo": "todo", "blocked": "blocked", "in progress": "active", "done": "done",
                        "dropped": "dropped"},
     "change": {"open": "open", "accepted": "accepted", "deferred": "deferred", "done": "done", "rejected": "rejected",
-               "folded into": "folded"},
+               "folded into": "folded", "blocked by": "blocked"},
     "goal": {"planned": "planned", "active": "active", "done": "done", "dropped": "dropped"},
 }
 # MI-D37: the bare status words of the tag of a decision, a question and a research topic (the grammar of MI-D36), fixed
@@ -127,14 +128,14 @@ TAG_APPROVED_ONLY = ("modified by", "revised")
 # The counter each role adds to (see FIELDS in build_overview.py).
 COUNTERS = {
     "decision": {"proposed": "d_proposed", "approved": "d_approved", "deferred": "d_deferred",
-                 "superseded": "d_superseded"},
+                 "superseded": "d_superseded", "blocked": "d_blocked"},
     "question": {"todo": "q_todo", "deferred": "q_deferred", "done": "q_done",
-                 "superseded": "q_superseded", "dropped": "q_done"},  # MC-D12
-    "research": {"todo": "r_todo", "deferred": "r_deferred", "done": "r_done"},
+                 "superseded": "q_superseded", "dropped": "q_done", "blocked": "q_blocked"},  # MC-D12
+    "research": {"todo": "r_todo", "deferred": "r_deferred", "done": "r_done", "blocked": "r_blocked"},
     "implementation": {"todo": "i_todo", "blocked": "i_blocked", "active": "i_active", "done": "i_done",
                        "dropped": "i_dropped"},
     "change": {"open": "c_open", "accepted": "c_accepted", "deferred": "c_deferred", "done": "c_done",
-               "rejected": "c_rejected", "folded": "c_folded"},
+               "rejected": "c_rejected", "folded": "c_folded", "blocked": "c_blocked"},
     "goal": {"planned": "g_planned", "active": "g_active", "done": "g_done", "dropped": "g_dropped"},
 }
 CANON_WORD = {k: {role: word for word, role in table.items()} for k, table in STATUS_DEFAULTS.items()}

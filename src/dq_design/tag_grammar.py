@@ -324,6 +324,19 @@ def rewrite_tag(inner, kind):
     out = []
     modified = []
     first = parts[0]
+    if kind in ("decision", "question", "research"):
+        # MI-D35 (2): `deferred until <ids>` (or `deferred; until <ids>`) is `blocked; by <ids>`; a plain `deferred` stays.
+        m = re.fullmatch(r"deferred until (%s)" % _list(ANY), first)
+        if m:
+            parts = ["blocked", "by " + m.group(1)] + parts[1:]
+            first = "blocked"
+        elif first == "deferred":
+            for i, seg in enumerate(parts[1:], 1):
+                m = re.fullmatch(r"until (%s)" % _list(ANY), seg)
+                if m:
+                    parts = ["blocked", "by " + m.group(1)] + parts[1:i] + parts[i + 1:]
+                    first = "blocked"
+                    break
     if kind in ("decision", "question"):
         m = re.fullmatch(r"approved \d{4}-\d\d-\d\d", first)
         if m and kind == "decision":
@@ -356,6 +369,19 @@ def rewrite_tag(inner, kind):
     if new == inner:
         return None
     return new, tuple(modified)
+
+
+_CHANGE_DEFERRED = re.compile(
+    r"^(?P<lead>Summary:\s+\S+\s+Status:\s+)deferred until\s+(?P<ids>.*?)(?P<tail>\s+Scope:.*)$")
+
+
+def rewrite_change_summary(line):
+    """The Summary line of a change with `Status: deferred until <ids>` as `Status: blocked by <ids>` (MI-D35 (2)), or
+    None when the line is not one or the ids are not a list the grammar reads (a person fixes those)."""
+    m = _CHANGE_DEFERRED.match(line)
+    if m is None or re.fullmatch(_list(ANY), m.group("ids")) is None:
+        return None
+    return "%sblocked by %s%s" % (m.group("lead"), m.group("ids"), m.group("tail"))
 
 
 def guard_rewrite(inner):

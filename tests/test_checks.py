@@ -4855,15 +4855,15 @@ class QuestionRoleTests(unittest.TestCase):
     def test_mc_d12_mi_d37_the_words_of_a_question_are_the_roles_and_the_old_words_are_not_in_the_table(self):
         self.assertEqual(config.STATUS_DEFAULTS["question"],
                          {"todo": "todo", "deferred": "deferred", "done": "done", "superseded": "superseded",
-                          "dropped": "dropped"})
+                          "dropped": "dropped", "blocked": "blocked"})
         self.assertEqual(config.STATUS_DEFAULTS["decision"],
                          {"proposed": "proposed", "approved": "approved", "deferred": "deferred",
-                          "superseded": "superseded"})
+                          "superseded": "superseded", "blocked": "blocked"})
 
     def test_mc_d12_the_counters_are_q_todo_q_done_q_deferred_and_q_superseded(self):
         self.assertEqual(config.COUNTERS["question"],
                          {"todo": "q_todo", "deferred": "q_deferred", "done": "q_done",
-                          "superseded": "q_superseded", "dropped": "q_done"})
+                          "superseded": "q_superseded", "dropped": "q_done", "blocked": "q_blocked"})
 
     def test_mc_d12_a_superseded_question_counts_in_q_superseded_and_a_dropped_one_in_q_done(self):
         root = os.path.join(self.tmp, "case", "repo")
@@ -5017,8 +5017,178 @@ class TagReadingTests(unittest.TestCase):
         self.assertIn("== PX-D2 (decision, approved; modifies PX-D1, PX-D3; settles P-C1);", r.stdout)
 
 
+class BlockedTagTests(unittest.TestCase):
+    """MI-I19: the tag `blocked; by <ids>` of a decision, a question and a research topic, and `Status: blocked by <ids>`
+    of a change (MI-D35, MI-D37, MI-D38), and what `ready` and `show` do with it."""
+
+    BLOCK = [
+        (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(blocked; by PX-I2)*"),
+        (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(blocked; by PX-D3, PX-I2)*"),
+        (DES, "## Research\n", "## Research\n\n- **PX-R2** *(blocked; by PX-Q2 and PX-I2)* A survey of flags.\n"),
+        (C3, "Status: open", "Status: blocked by PX-I2"),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-blocked-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def case(self, edits=None):
+        type(self).n += 1
+        root = os.path.join(self.tmp, "case%d" % self.n, "repo")
+        shutil.copytree(os.path.join(self.tmp, "base"), os.path.dirname(root))
+        apply(root, self.BLOCK if edits is None else edits)
+        return root
+
+    def model(self, root):
+        from dq_design.model.build import build
+        return build(Grammar(config.default_config(), root), git_age=False)
+
+    def ready(self, root, *args):
+        r = sh(root, PY, "-m", "dq_design", "ready", "--root", root, *args, "--json", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    def ids(self, data):
+        return [it["id"] for it in data["items"]]
+
+    def test_mi_d35_mi_d37_the_status_words_roles_and_counters_of_blocked(self):
+        for kind, counter in (("decision", "d_blocked"), ("question", "q_blocked"), ("research", "r_blocked")):
+            self.assertEqual(config.STATUS_DEFAULTS[kind]["blocked"], "blocked")
+            self.assertEqual(config.COUNTERS[kind]["blocked"], counter)
+        self.assertEqual(config.STATUS_DEFAULTS["change"]["blocked by"], "blocked")
+        self.assertEqual(config.COUNTERS["change"]["blocked"], "c_blocked")
+
+    def test_mi_d35_the_tag_is_read_with_its_blockers_of_any_kind_and_counted_apart(self):
+        m = self.model(self.case())
+        self.assertEqual(m["problems"], [])
+        tags = m["tags"]
+        self.assertEqual([tags[i]["word"] for i in ("PX-D3", "PX-Q2", "PX-R2")], ["blocked"] * 3)
+        self.assertEqual(tags["PX-D3"]["blocked_by"], ["PX-I2"])
+        self.assertEqual(tags["PX-Q2"]["blocked_by"], ["PX-D3", "PX-I2"])
+        self.assertEqual(tags["PX-R2"]["blocked_by"], ["PX-Q2", "PX-I2"])
+        c = m["root"]
+        self.assertEqual((c["d_blocked"], c["q_blocked"], c["r_blocked"], c["c_blocked"]), (1, 1, 1, 1))
+        self.assertEqual((c["d_proposed"], c["q_todo"], c["r_todo"], c["c_open"]), (0, 0, 0, 0))  # none of the four is counted in the column it came from
+
+    def test_mi_d35_the_old_spellings_are_not_read_and_the_new_one_is_named(self):
+        m = self.model(self.case([
+            (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred until PX-I2)*"),
+            (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(blocked by PX-I2)*")]))
+        for ident in ("PX-D3", "PX-Q2"):
+            self.assertNotIn(ident, m["tags"])
+            self.assertTrue(any(ident in p and "blocked; by" in p for p in m["problems"]), m["problems"])
+
+    def test_mi_d35_mi_d38_the_word_needs_its_clause_and_no_other_word_takes_it(self):
+        m = self.model(self.case([
+            (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(blocked)*"),
+            (DES, "**PX-D2** *(approved)*", "**PX-D2** *(approved; by PX-I2)*")]))
+        for ident in ("PX-D3", "PX-D2"):
+            self.assertNotIn(ident, m["tags"])
+            self.assertTrue(any(ident in p and "not read as an item" in p for p in m["problems"]), m["problems"])
+
+    def test_mi_d35_a_blocked_item_is_not_offered_as_a_decision_to_approve_a_question_to_answer_or_a_change_to_pick(self):
+        root = self.case()
+        waiting = self.ids(self.ready(root, "--waiting"))
+        self.assertNotIn("PX-D3", waiting)
+        self.assertNotIn("PX-Q2", waiting)
+        self.assertNotIn("PX-R2", self.ids(self.ready(root, "--ready")))
+        combined = self.ready(root)
+        self.assertNotIn("P-C3", [c["id"] for c in combined["sections"]["open_changes"]])
+
+    def test_mi_d35_blocked_lists_each_blocker_with_its_kind_and_live_state(self):
+        root = self.case()
+        blocked = {it["id"]: it for it in self.ready(root, "--blocked")["items"]}
+        self.assertEqual({"PX-D3", "PX-Q2", "PX-R2", "P-C3"} - set(blocked), set())
+        self.assertEqual([(b["id"], b["kind"], b["state"]) for b in blocked["PX-D3"]["blockers"]],
+                         [("PX-I2", "item", "todo")])
+        self.assertEqual([(b["id"], b["kind"], b["state"]) for b in blocked["PX-Q2"]["blockers"]],
+                         [("PX-D3", "decision", "blocked"), ("PX-I2", "item", "todo")])
+        self.assertEqual(blocked["PX-D3"]["kind"], "decision")
+        self.assertEqual(blocked["P-C3"]["kind"], "change")
+        self.assertIn("PX-I2 [item: todo]", blocked["PX-D3"]["reason"])
+
+    def test_mi_d35_next_and_order_follow_the_blockers(self):
+        root = self.case()
+        nxt = self.ready(root, "--next")
+        self.assertEqual(self.ids(nxt), ["PX-I2"])  # the unblocked one, not the item that waits on it
+        order = self.ids(self.ready(root, "--order"))
+        self.assertLess(order.index("PX-I2"), order.index("PX-D3"))
+        self.assertLess(order.index("PX-D3"), order.index("PX-Q2"))
+        self.assertLess(order.index("PX-Q2"), order.index("PX-R2"))
+
+    def test_mi_d35_a_blocker_that_is_finished_makes_the_item_what_it_was(self):
+        root = self.case([
+            (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(blocked; by PX-I2)*"),
+            (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(blocked; by PX-I1)*"),
+            (DES, "## Research\n", "## Research\n\n- **PX-R2** *(blocked; by PX-I1 and PX-I2)* A survey of flags.\n"
+                                   "- **PX-R3** *(blocked; by PX-I1)* Another survey.\n"),
+            (C3, "Status: open", "Status: blocked by PX-I1"),
+            (IMPL, "Summary: PX-I2 Status: todo", "Summary: PX-I2 Status: done")])  # PX-I1 is done in the fixture
+        waiting = {it["id"]: it for it in self.ready(root, "--waiting")["items"]}
+        self.assertEqual((waiting["PX-D3"]["action"], waiting["PX-Q2"]["action"]), ("approve", "answer"))
+        ready = self.ids(self.ready(root, "--ready"))
+        self.assertIn("PX-R2", ready)
+        self.assertIn("PX-R3", ready)
+        self.assertIn("P-C3", [c["id"] for c in self.ready(root)["sections"]["open_changes"]])
+        self.assertEqual(self.ids(self.ready(root, "--blocked")), [])
+
+    def test_mi_d35_show_prints_blocked_by(self):
+        root = self.case()
+        r = sh(root, PY, "-m", "dq_design", "show", "--root", root, "--no-follow", "PX-D3", "P-C3", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("== PX-D3 (decision, blocked; by PX-I2); blocked by PX-I2;", r.stdout)
+        self.assertIn("blocked by PX-I2;", r.stdout.split("P-C3 (change")[1].splitlines()[0])
+
+    def test_mi_d35_a_plain_deferred_is_unchanged_and_waits_on_nothing(self):
+        root = self.case([(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred; see PX-I2)*")])
+        m = self.model(root)
+        self.assertEqual((m["tags"]["PX-D3"]["word"], m["root"]["d_deferred"], m["root"]["d_blocked"]), ("deferred", 1, 0))
+        self.assertNotIn("PX-D3", self.ids(self.ready(root, "--waiting")))
+
+    def test_mi_d35_the_grammar_module_rewrites_deferred_until_and_leaves_a_plain_deferred(self):
+        from dq_design import tag_grammar
+        self.assertEqual(tag_grammar.rewrite_tag("deferred until PX-I2", "decision"), ("blocked; by PX-I2", ()))
+        self.assertEqual(tag_grammar.rewrite_tag("deferred until PX-I2, PX-Q1", "question"), ("blocked; by PX-I2, PX-Q1", ()))
+        self.assertEqual(tag_grammar.rewrite_tag("deferred until PX-I2 and PX-R1", "research"),
+                         ("blocked; by PX-I2 and PX-R1", ()))
+        self.assertEqual(tag_grammar.rewrite_tag("deferred; until PX-I2; see PX-D1", "decision"),
+                         ("blocked; by PX-I2; see PX-D1", ()))
+        self.assertIsNone(tag_grammar.rewrite_tag("deferred", "decision"))
+        self.assertIsNone(tag_grammar.rewrite_tag("deferred until the winter", "decision"))
+        self.assertEqual(tag_grammar.rewrite_change_summary(
+            "Summary: P-C3 Status: deferred until PX-Q2 Scope: P Desc: x"), "Summary: P-C3 Status: blocked by PX-Q2 Scope: P Desc: x")
+        self.assertIsNone(tag_grammar.rewrite_change_summary("Summary: P-C3 Status: deferred Scope: P Desc: x"))
+
+    def test_mi_d35_migrate_tags_rewrites_deferred_until_for_each_kind_and_a_change(self):
+        root = self.case([
+            (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred until PX-I2)*"),
+            (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(deferred until PX-D3 and PX-I2)*"),
+            (DES, "## Research\n", "## Research\n\n- **PX-R2** *(deferred until PX-Q2)* A survey.\n- **PX-R3** *(deferred)* Later.\n"),
+            (C3, "Status: open", "Status: deferred until PX-Q2")])
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "old spellings")
+        r = sh(root, PY, "-m", "dq_design", "migrate", "tags", "--root", root, "--write", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(os.path.join(root, DES), encoding="utf-8") as fh:
+            des = fh.read()
+        self.assertIn("**PX-D3** *(blocked; by PX-I2)*", des)
+        self.assertIn("**PX-Q2** *(blocked; by PX-D3 and PX-I2)*", des)
+        self.assertIn("**PX-R2** *(blocked; by PX-Q2)*", des)
+        self.assertIn("**PX-R3** *(deferred)* Later.", des)  # a plain deferred is unchanged
+        with open(os.path.join(root, C3), encoding="utf-8") as fh:
+            self.assertIn("Status: blocked by PX-Q2", fh.read())
+        self.assertNotIn("deferred until", r.stdout.split("cannot rewrite")[-1] if "cannot rewrite" in r.stdout else "")
+
+
 class MigrateTagsTests(unittest.TestCase):
-    """TC-I78: `dq-design migrate tags` rewrites the old tag spellings to the new grammar (TC-D89, MI-D42)."""
+    """TC-I78:`dq-design migrate tags` rewrites the old tag spellings to the new grammar (TC-D89, MI-D42)."""
 
     HIST = "design/platform/example/history/old.md"
     # The fixture is written in the new grammar; these give its approved decisions the date of an earlier release.
@@ -5127,13 +5297,13 @@ class MigrateTagsTests(unittest.TestCase):
         r = self.migrate(root, "--write")
         left = r.stdout[r.stdout.index("cannot rewrite"):]
         self.assertIn("%s:" % DES, left)
-        self.assertRegex(left, r"PX-D5: .*deferred until|PX-D5: .*blocked")
+        self.assertNotIn("PX-D5", left)  # `deferred until` is rewritten to `blocked; by` (MI-D35 (2))
         self.assertRegex(left, r"PX-D6: .*P-C66")
         self.assertNotIn("PX-D7", left)  # in a code block
         self.assertNotIn("PX-D8", left)  # already new
         self.assertNotIn("PX-D10", left)  # an untagged item under history/
         des = self.text(root, DES)
-        self.assertIn("- **PX-D5** *(deferred until PX-I2)* Later.\n", des)
+        self.assertIn("- **PX-D5** *(blocked; by PX-I2)* Later.\n", des)
         self.assertIn("- **PX-D6** *(approved; P-C66)* A bare change id.\n", des)  # the date is dropped, the rest is a person's
         self.assertIn("- **PX-D7** *(approved 2026-12-01)* In a code block.\n", des)
         self.assertIn("A line that is not an item, *(approved 2026-12-01)*.\n", des)

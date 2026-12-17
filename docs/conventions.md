@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -103,14 +103,16 @@ per kind, so "settled" is only ever said of a question. Defaults:
 |---|---|---|
 | decision | `*(proposed)*` | written but not approved |
 | | `*(approved 2026-12-03)*` | approved on that date |
-| | `*(deferred)*`, `*(deferred until XX-Rn)*` | chosen not to do now; the second names what reopens it |
+| | `*(deferred)*` | chosen not to do now |
+| | `*(blocked; by XX-In, XX-Rn)*` | waits on the ids it names, of any kind; it replaces `proposed` until they are finished |
 | | `*(superseded by XX-Dn)*` | replaced; kept so older text still resolves |
 | question | `*(open)*` | nobody has answered it |
 | | `*(open proposed by XX-Dn)*` | the proposed decision would answer it |
-| | `*(deferred)*`, `*(deferred until XX-Rn)*` | as for a decision |
+| | `*(deferred)*` | as for a decision |
+| | `*(blocked; by XX-In, XX-Rn)*` | as for a decision; it replaces `open` (`todo`) |
 | | `*(settled by XX-Dn, XX-Dn)*` | answered; `XX-Dn to XX-Dm` names a run |
 | | `*(folded into XX-Qn)*`, `*(dropped)*` | merged into another question, or no longer asked |
-| research | `*(todo)*`, `*(deferred)*`, `*(deferred until XX-Dn)*` | not done; not now; not until |
+| research | `*(todo)*`, `*(deferred)*`, `*(blocked; by XX-In, XX-Dn)*` | not done; not now; not until the ids it names are finished |
 | | `*(done: research/<id>-<slug>.md)*` | finished; the findings are in that file |
 
 A research topic that is `done` names its findings file after the word: `*(done: research/example-PC-R1-ports.md)*`. The path is
@@ -123,8 +125,9 @@ topic that is not `done` needs no findings file.
 
 More follows inside the tag after a `;`: `*(approved 2026-12-03; settles example-PC-Q10)*`. A decision that settles a question
 says `settles XX-Qn` and the question names it in `settled by`; the two must agree (`settled-*` findings). A question that
-is only partly answered stays `settled by` and ends with `Still open: ...` in its text. A deferred item that names what it
-waits on is a problem once that thing is finished ("decide it now").
+is only partly answered stays `settled by` and ends with `Still open: ...` in its text. A decision, question or research topic that waits on other items is `blocked; by XX-In, XX-Rn` (the ids are of any kind,
+separated by `, ` or ` and `; `deferred until` is no longer accepted and is reported with this spelling). When every blocker
+is finished the tag is stale: whoever finished the last one changes it back to `proposed`, `todo` or `open` (a change).
 
 A decision that changes part of an approved decision, without superseding it, says so in its tag with
 `modifies XX-Dn` (`*(approved 2026-12-15; modifies example-PC-D5)*`), and the approved decision it changes carries
@@ -295,8 +298,12 @@ one line per item:
   covering a `*(proposed)*` decision) and `ready to start` (design preconditions met). Unknown ids and bare subsystem
   prefixes in `Blocked By` fail closed (blocking); already-finished entries do not block readiness and are reported as
   stale.
+- **Blocked decisions, questions, research topics and changes**: one tagged `blocked; by <ids>` (a change `Status: blocked by <ids>`,
+  `MI-D35`) is not listed as a proposed decision to approve, an open question to answer, ready research or an open change to pick.
+  `--blocked` lists it with each blocker's kind and live state, `--next` and `--order` follow its blockers, and `show` prints
+  `blocked by ...`. Once every blocker is finished it is listed again as what it was.
 - **Modes and guidance**: `--ready` (ready items only), `--blocked` (complement with per-blocker kind and live state),
-  `--waiting` (proposed decisions to approve, open questions to answer, deferred items whose target finished, stale or
+  `--waiting` (proposed decisions to approve, open questions to answer, stale or
   proposed-covering `in progress` items to review, and `accepted` changes whose `Spawned:` work is all finished without
   an `Outcome:` to close), `--next` (one item: the first of waiting, in progress, ready to start, ready to refine, open change, blocked), `--order` (dependency waves from
   `Implementation Item Dependencies`), `--tracks` (by subsystem), `--ai` (compact text: one `AI Guidance:` line, then a flat `- ` list
@@ -361,7 +368,8 @@ Free text: the request, its background, the discussion.
 |---|---|
 | `open` | raised; nobody has looked at it |
 | `accepted` | taken on; design work is spawned and named in `Spawned` |
-| `deferred`, `deferred until XX-Qn` | not now; the second names what reopens it |
+| `deferred` | not now |
+| `blocked by XX-In, XX-Qn` | waits on the ids it names, of any kind; `deferred until` is the old spelling |
 | `done` | everything it spawned is finished; `Outcome` says what was done |
 | `rejected` | not done; `Outcome` says why |
 | `folded into P-Cn` | a duplicate of another change |

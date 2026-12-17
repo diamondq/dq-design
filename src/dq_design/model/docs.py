@@ -40,6 +40,7 @@ FIRST_SENTENCE_MAX = 300
 # `superseded`, an item or research topic `done`; and `folded into`, which only a change still has.
 FINISHED = {"done", "dropped", "approved", "superseded", "folded into"}
 DEFERRED_FIELDS = {"c_deferred", "q_deferred", "r_deferred", "d_deferred"}
+BLOCKED_FIELDS = {"q_blocked", "r_blocked", "d_blocked"}  # MI-D35: `c_blocked` is a change's, kept in parse_change
 
 
 def parse_readme(grammar):
@@ -142,11 +143,12 @@ def _clause_ids(grammar, detail):
     return list(OrderedDict.fromkeys(grammar.decision_id_re.findall(detail)))
 
 
-def classify_items(path, counts, seen, waiting, files, history, grammar, tags, warn, deferred=None):
+def classify_items(path, counts, seen, waiting, files, history, grammar, tags, warn, deferred=None, blocked_tags=None):
     """Counts the items (decisions, questions, research) of one markdown file. `waiting[prefix]` collects
     {ident, path, line, field, text} of every item that waits on a person: an open question, a proposed
     decision, an undone research topic; `deferred[prefix]` the same, with `refs` (what reopens it), of every deferred
-    one; `files[prefix]` the files that hold a subsystem's items.
+    one; `blocked_tags[prefix]` the same, with `blockers` (what it waits on, MI-D35), of every blocked one;
+    `files[prefix]` the files that hold a subsystem's items.
     A file under history/ is a preserved, superseded document: its ids are registered, so that live
     text can still cite them, but it is not counted and its items need no tag."""
     lines = read_text_lines(path)
@@ -185,7 +187,9 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
         detail = clause_text(read)
         tags[ident] = {"word": word, "detail": detail, "refs": grammar.expand_refs(detail),
                        "where": "%s:%d" % (grammar.rel(path), lineno),
-                       "by": grammar.expand(read.clauses.get("by", "")),
+                       "by": [] if word == "blocked" else grammar.expand(read.clauses.get("by", "")),
+                       # MI-D35: what a `blocked; by` tag waits on, of any kind (a change too).
+                       "blocked_by": blockers(grammar, read.clauses.get("by", "")) if word == "blocked" else [],
                        "proposed_by": grammar.expand(read.clauses.get("proposed by", "")),
                        "findings": read.clauses.get("findings", ""),
                        "settles": [i for i in grammar.id_any.findall(read.clauses.get("settles", "")) if grammar.mq in i],
@@ -195,11 +199,22 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
             waiting.setdefault(prefix, []).append(
                 {"ident": ident, "path": grammar.rel(path), "line": lineno, "field": field,
                  "text": first_sentence(item_text(read.text, line, lines, lineno))})
+        elif field in BLOCKED_FIELDS and blocked_tags is not None:
+            blocked_tags.setdefault(prefix, []).append(
+                {"ident": ident, "path": grammar.rel(path), "line": lineno, "field": field,
+                 "text": first_sentence(item_text(read.text, line, lines, lineno)),
+                 "blockers": tags[ident]["blocked_by"]})
         elif field in DEFERRED_FIELDS and deferred is not None:
             deferred.setdefault(prefix, []).append(
                 {"ident": ident, "path": grammar.rel(path), "line": lineno, "field": field,
                  "text": first_sentence(item_text(read.text, line, lines, lineno)),
-                 "refs": tags[ident]["refs"]})
+                 "refs": []})  # a `deferred` tag waits on nothing (MI-D37 (2)); a wait is `blocked; by` (MI-D35)
+
+
+def blockers(grammar, text):
+    """The ids a blocker list names, of any kind (an item, a decision, a question, a research topic, a change), in order
+    and without repeats (MI-D35 (1))."""
+    return list(OrderedDict.fromkeys(grammar.expand(text) + grammar.change_re.findall(text)))
 
 
 def read_tag_line(line):

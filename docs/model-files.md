@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18, TC-I67 -->
+<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18, TC-I67, MI-I19 -->
 # The files the model is read from
 
 dq-design reads a tree of Markdown files into one in-memory model and checks that model. This page is the file-by-file
@@ -86,16 +86,19 @@ registered (so text that cites it is not dangling), but the item is not counted 
 |---|---|---|---|
 | decision | `*(proposed)*` | written, not approved | proposed |
 | | `*(approved 2026-12-03)*` | approved on that date | approved |
-| | `*(deferred)*`, `*(deferred until XX-Rn)*` | not now; the second names what reopens it | deferred |
+| | `*(deferred)*` | not now | deferred |
+| | `*(blocked; by XX-In, XX-Rn)*` | waits on the ids it names, of any kind (`MI-D35`) | blocked |
 | | `*(superseded by XX-Dn)*` | replaced; kept so older text still resolves | superseded |
 | question | `*(open)*` | nobody has answered it | open |
 | | `*(open proposed by XX-Dn)*` | the proposed decision would answer it | open |
-| | `*(deferred)*`, `*(deferred until XX-Rn)*` | as for a decision | deferred |
+| | `*(deferred)*` | as for a decision | deferred |
+| | `*(blocked; by XX-In, XX-Rn)*` | as for a decision | blocked |
 | | `*(settled by XX-Dn)*`, `*(settled by XX-Dn, XX-Rn)*`, `*(settled by example-XX-D1 to example-XX-D9)*` | answered | settled |
 | | `*(folded into XX-Qn)*` | merged into another question | settled |
 | | `*(dropped)*` | no longer asked | settled |
 | research | `*(todo)*` | not done | todo |
-| | `*(deferred)*`, `*(deferred until XX-Dn)*` | not now; not until | deferred |
+| | `*(deferred)*` | not now | deferred |
+| | `*(blocked; by XX-In, XX-Dn)*` | not until the ids it names are finished | blocked |
 | | `*(done: research/example-PC-R1-ports.md)*` | finished; the findings are in that file | done |
 
 The words are fixed and no setting changes them (`TC-D81`).
@@ -107,7 +110,8 @@ range such as `example-XX-D1 to example-XX-D9` is allowed) and must exist. What 
 
 - `; settles example-PC-Q10` on a decision, normally after the word: the question must name the decision in its own tag
   (`settled-*`, `open-proposed-stale`). `settles` anywhere on the item's first line is read the same way.
-- `until XX-Rn` on a deferred item: once every id it names is finished, the item is reported ("decide it now").
+- `blocked; by XX-In, XX-Rn` (the clause `by` of the word `blocked`): the ids it waits on, of any kind. `ready` follows them; once
+  every one is finished the tag is stale and the item is ready again. `deferred until` is the old spelling and is reported.
 - A date after `approved`, `YYYY-MM-DD`, not in the future. A decision that newly becomes approved with no date is
   `approved-undated-new`; a date that is not one, or is in the future, is `approved-date-invalid`.
 - The path after `done` on research (`done: research/<file>.md`) is resolved from the folder of the file that holds the
@@ -330,7 +334,8 @@ it has a tag, and the ids in the tag.
 |---|---|---|
 | `open` | raised; nobody has looked at it | nothing |
 | `accepted` | taken on | at least one id in `Spawned` |
-| `deferred`, `deferred until XX-Qn` | not now | the named id must not be finished |
+| `deferred` | not now | nothing |
+| `blocked by XX-In, XX-Qn` | waits on the ids it names, of any kind (`MI-D35`) | each id must exist; once all are finished, change it back to `open` |
 | `done` | everything it spawned is finished | every spawned id finished, and an `Outcome` |
 | `rejected` | not done | an `Outcome` |
 | `folded into P-Cn` | a duplicate | exactly one other change |
