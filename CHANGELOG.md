@@ -13,16 +13,28 @@ covers what that release holds.
 
 ## Unreleased
 
-- **Claim an item through a git ref** (`P-C80`, `TC-D84`, `TC-I69`, `TC-I70`). New commands `dq-design claim <id>` and
+- **Claim an item through a git ref** (`P-C80`, `TC-D84`, `TC-I69`, `TC-I70`, `TC-I71`). New commands `dq-design claim <id>` and
   `dq-design release <id> [--force]` (the command list of `TC-D59` gains them): `claim` pushes `refs/<namespace>/<id>`
   to the remote with a parentless commit on the empty tree (no signing, no email address, the working tree, the index
   and the branch untouched), a second holder is refused with who and since when (exit 1), the same holder claiming
   again renews it, and `release` deletes the ref (another holder's needs `--force`). A repository with no remote keeps
   the claim as a local ref. New table `[claims]` in `dq-design.toml`: `enabled` (default `true`; `false` makes both
   commands print one line and exit 2), `remote` (default `origin`), `namespace` (default `dq-design/claims`) and
-  `stale_days` (default 2), validated and listed by `--show-config`. No finding kind or subject changes so far; the
-  output of `ready` and the finding kinds `claim-stale` and `claim-finished` follow in `TC-I71`, and its entry belongs
-  here when it is done.
+  `stale_days` (default 2), validated and listed by `--show-config`. New output of `ready`: it reads the claims with
+  one `git ls-remote` (a 5 second limit; with no remote, the local refs) and marks an item held by someone else
+  `held by <name> (<worktree>) since <date>` (`, stale` after `stale_days`) in the text, and with a `claim` key on the
+  item in `--json`; `--next` skips such an item but not one the caller holds; a claim on a finished item, and what
+  `--next` skipped, are noted below the list (`claims` in `--json`, only when there is something to note); a remote that
+  cannot be read is said once (`claims were not checked`) and `ready` works as before; `--no-claims` turns the read
+  off, and `show` reads no claims. Two new finding kinds, reported only by `check --claims` and `build --claims` (without
+  the option `check` and `build` make no network call): `claim-stale` and `claim-finished`, with the id of the claim as
+  the subject. The `implement` and `implement --worktrees` guides gain a step that claims the id being started on and
+  releases it when it is done (in a worktree run the parent claims for each child and releases after the merge), and
+  the guide and the manual say so. `[claims] enabled = false` leaves all of this out: no claim call, note or JSON key in
+  `ready`, `check` and `build`, `check --claims` prints one line and exits 2, `--no-claims` does nothing, and the guides,
+  the references (the manual section "Claiming an item") and the help (the `claim` and `release` commands and the claim
+  options) say nothing about claiming. A bundled text can now put `{{if.<key>}}` before a heading to drop the whole
+  section, and before an indented bullet.
 - **A closed grammar for the tag of an item** (`P-C86`, `MI-D36` to `MI-D42`, `MC-D12`, `CX-D30`, `CX-D31`, `OV-D51`,
   `TC-D89` to `TC-D91`, `TC-I79`). This is a breaking change for a project that has tags in the older spellings. The
   first line of a decision, a question and a research topic is `- **XX-Dn** *(word; clause; ...)* text`, read by one

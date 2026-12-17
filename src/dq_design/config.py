@@ -174,6 +174,7 @@ OTHER_KINDS = [
     "modifies-mismatch", "builds-on-unknown", "builds-on-retired", "depends-wrong-kind",
     "settled-superseded", "settled-unapproved", "settled-wrong-kind", "settled-no-settler", "open-proposed-stale",
     "tag-malformed", "item-line-malformed",  # CX-D30
+    "claim-stale", "claim-finished",  # TC-D84 (6): reported only by `check --claims` and `build --claims`
     "done-open-question", "layer-direction", "local-config-tracked", "notify-url-committed", "project-id-misplaced",
 ]
 ALL_KINDS = sorted(set(OTHER_KINDS).union(*CHECK_GROUPS.values()))

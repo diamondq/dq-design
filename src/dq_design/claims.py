@@ -163,14 +163,90 @@ def check_id(model, grammar, ident):
     if rec["kind"] not in KINDS:
         raise ClaimError("%s is a %s; only an implementation item, a change, a research topic or a goal can be claimed"
                          % (ident, rec["kind"]), 2)
-    status = rec["status"] or ""
-    word = status.split(";")[0].strip()
+    word = finished_word(rec)
+    if word:
+        raise ClaimError("%s is finished (%s), so it is not claimed" % (ident, word), 2)
+
+
+def finished_word(rec):
+    """The status word of a claimable record that is finished, or None when it is not (TC-D84 (1), (5))."""
+    word = (rec["status"] or "").split(";")[0].strip()
     if rec["kind"] == "research item":
         finished = word == "done"
     else:
-        finished = any(word == w or word.startswith(w + " ") for w in FINISHED[rec["kind"]])
-    if finished:
-        raise ClaimError("%s is finished (%s), so it is not claimed" % (ident, word), 2)
+        finished = any(word == w or word.startswith(w + " ") for w in FINISHED.get(rec["kind"], ()))
+    return word if finished else None
+
+
+class View:
+    """What a read of the claims says, for `ready` and `check --claims` (TC-D84 (5), (6)): the claims by id, the holder
+    that is asking, and the claims on finished items. `error` is the reason the claims could not be read, and then
+    there are none."""
+
+    def __init__(self, by_id, me, stale_days, finished=(), error=None):
+        self.by_id, self.me, self.stale_days, self.finished, self.error = by_id, me, stale_days, list(finished), error
+
+    def is_mine(self, claim):
+        return (claim.holder, claim.worktree) == self.me
+
+    def is_stale(self, claim, now=None):
+        return claim.age_days(now) > self.stale_days
+
+    def describe(self, claim):
+        """The claim as it is shown on an item in the text and in `--json`."""
+        return {"holder": claim.holder, "worktree": claim.worktree, "since": claim.date, "mine": self.is_mine(claim),
+                "stale": self.is_stale(claim)}
+
+    def held_by_other(self, ident):
+        claim = self.by_id.get(ident)
+        return claim is not None and not self.is_mine(claim)
+
+    def summary(self, skipped=()):
+        """The `claims` key of a `ready` result: the reason the read failed, or the claims on finished items and, for
+        `--next`, the ids it skipped. None when there is nothing of that to say (the claims on items show on the items)."""
+        if self.error:
+            return {"checked": False, "reason": self.error}
+        out = {"checked": True}
+        if self.finished:
+            out["finished"] = [dict(self.describe(c), id=c.id) for c in self.finished]
+        if skipped:
+            out["skipped"] = list(skipped)
+        return out if len(out) > 1 else None
+
+
+def findings(view):
+    """The findings of `check --claims` and `build --claims` (TC-D84 (6)): `claim-finished` for a claim on an item that is
+    finished, `claim-stale` for any other claim older than `stale_days`."""
+    out = []
+    done = {c.id for c in view.finished}
+    def release(claim):
+        return "`dq-design release %s%s`" % (claim.id, "" if view.is_mine(claim) else " --force")
+    for claim in view.finished:
+        out.append(("claim-finished", "%s is finished but is still claimed by %s since %s; %s gives it up"
+                    % (claim.id, claim.who, claim.date, release(claim))))
+    for ident in sorted(view.by_id):
+        claim = view.by_id[ident]
+        if ident not in done and view.is_stale(claim):
+            out.append(("claim-stale", "the claim on %s by %s since %s is older than %d days; ask the holder, then %s"
+                        % (ident, claim.who, claim.date, view.stale_days, release(claim))))
+    return out
+
+
+def read_view(root, cfg, model, grammar, timeout=git.CLAIM_READ_TIMEOUT):
+    """Read every claim once and say what each one means for this model. Never raises: a remote that cannot be read gives
+    a view with an `error` (TC-D84 (5): `ready` works as before and says so once)."""
+    from .model import show as show_model
+    me = holder(root)
+    try:
+        by_id = read_all(root, cfg, timeout)
+    except ClaimError as e:
+        return View({}, me, cfg.claims_stale_days, error=str(e))
+    finished = []
+    for ident in sorted(by_id):
+        rec = show_model.locate(ident, model, grammar)
+        if rec is not None and rec["kind"] in KINDS and finished_word(rec):
+            finished.append(by_id[ident])
+    return View(by_id, me, cfg.claims_stale_days, finished)
 
 
 def claim(root, cfg, ident):

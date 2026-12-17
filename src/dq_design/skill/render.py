@@ -20,7 +20,9 @@ A placeholder is `{{kind.key}}`:
 - `text.<key>`: a value the caller gives (a sentence that depends on the agent, the hooks line, the worktree rules). On a
   line of its own, an empty value takes the line away, and the blank line after it.
 - `shared.<heading>`: on a line of its own, the section of the implement workflow with that heading, rendered in turn.
-- `if.<key>`: on a line of its own, keeps the bullet under it when the condition holds and drops the bullet otherwise.
+- `if.<key>`: on a line of its own, keeps what is under it when the condition holds and drops it otherwise. What is under
+  it is the bullet, or, when the next line is a heading, the whole section of that heading (up to the next heading of the
+  same or a higher level).
 
 `{{{{` writes a literal `{{`. An unknown placeholder, or a `{{` that starts none, is an error (`RenderError`), so the
 text of a bundled file never reaches the user with a marker left in it.
@@ -37,8 +39,39 @@ class RenderError(Exception):
 
 
 _TOKEN = re.compile(r"\{\{\{\{|\{\{(\w[\w-]*)\.([^{}\n]+?)\}\}|\{\{")
-# The bullet that `{{if.<key>}}` governs: its first line and the lines indented under it.
-_BULLET = re.compile(r"- .*\n(?:  .*\n)*")
+# The bullet that `{{if.<key>}}` governs: its first line (which may be indented) and the lines indented further under it.
+_BULLET = re.compile(r"( *)- .*\n(?:\1  .*\n)*")
+
+
+_HEADING = re.compile(r"(#{1,6})[ \t]+\S")
+_FENCE = re.compile(r" {0,3}(`{3,}|~{3,})")
+
+
+def _section_end(text, pos):
+    """Where the section that starts with the heading at `pos` ends: at the next heading of the same or a higher level
+    (a `#` line inside a fenced code block is code), at a `{{shared.<heading>}}` line (the next section of the guide), or
+    at the end of the text. None when `pos` is no heading."""
+    first = _HEADING.match(text, pos)
+    if first is None:
+        return None
+    level, fence, at = len(first.group(1)), None, text.find("\n", pos) + 1
+    if at == 0:
+        return len(text)
+    while at < len(text):
+        stop = text.find("\n", at)
+        stop = len(text) if stop == -1 else stop + 1
+        row = text[at:stop]
+        m = _FENCE.match(row)
+        if m and fence is None:
+            fence = m.group(1)[0]
+        elif m and m.group(1)[0] == fence:
+            fence = None
+        elif fence is None:
+            h = _HEADING.match(row)
+            if (h and len(h.group(1)) <= level) or row.startswith("{{shared."):
+                return at
+        at = stop
+    return len(text)
 
 
 def lookup(cfg, root=None):
@@ -84,13 +117,16 @@ def render(text, values, sections=None, conditions=None, where="text", depth=0):
             if key not in conditions or not alone:
                 raise RenderError("%s:%d: unknown or misplaced placeholder {{%s.%s}}" % (where, line, kind, key))
             pos += 1  # the marker's own line
-            bullet = _BULLET.match(text, pos)
-            if bullet is None:
-                raise RenderError("%s:%d: {{if.%s}} has no bullet under it" % (where, line, key))
+            end = _section_end(text, pos)  # a heading under the marker: the section, up to the next heading of its level
+            if end is None:
+                bullet = _BULLET.match(text, pos)
+                if bullet is None:
+                    raise RenderError("%s:%d: {{if.%s}} has no bullet or heading under it" % (where, line, key))
+                end = bullet.end()
             if conditions[key]:
-                scan = pos  # keep the bullet, which is read on from here
+                scan = pos  # keep what it governs, which is read on from here
             else:
-                pos = scan = bullet.end()
+                pos = scan = end
             continue
         if kind == "shared":
             if key not in sections or not alone:

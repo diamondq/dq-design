@@ -9,6 +9,20 @@ The **target** is a change (such as `P-C28`), a goal (such as `P-G1`), one or se
 user names none, the items that are ready. Read the guide (`dq-design skill`) first: its rules on approval, design gaps
 and item status apply here too.
 
+{{if.claims}}
+## Claiming what you work on
+
+Two sessions, on one machine or on two, can take the same id. Claim each id before any work on it starts, and give it
+back when it is done.
+
+- **Claim first.** Run `dq-design claim <id>` for the change, research topic or implementation item being started on: a
+  change before it is accepted, an item before it is marked `in progress`. You, the parent, claim for each child's id
+  before you hand it out; a child you do not start (one the user starts by hand) claims and releases its own.
+- **A claim that is refused** (exit 1) means someone else holds the id. Leave it, take the next ready id with
+  `dq-design ready --next --ai`, and tell the user when nothing else is ready.
+- **Release after the merge.** Run `dq-design release <id>` for each child's id once you have merged that child's
+  branch, never before, so a claim is not given up while the work is still outside your branch.
+
 {{shared.Reaching the user}}
 
 {{shared.Recording what you work on}}
@@ -80,6 +94,8 @@ The child starts without this conversation, so its task has to say:
 - to read `dq-design skill` first, then mark the item `in progress` and implement it with its code, tests, docs and
   status updates;
 - to run the project's tests and `dq-design build --strict` before returning;
+{{if.claims}}
+- to claim and release nothing: you claimed its id before handing it over, and release it after the merge;
 - to **commit the finished item on its own branch**, and never to merge;
 - the rules under "A gap in the design" and "Part of the item, or not", including to look for an open change with the
   same cause or symptom before recording one, and to add each change it records to the item's `Known gaps`;

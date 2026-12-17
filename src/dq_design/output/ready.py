@@ -75,9 +75,10 @@ def _format_open_change(rec, ai=False):
 
     In the flat `--ai` list (OV-D44) there is no heading, so the tag names the bucket and the scope follows the title."""
     scope = rec.get("scope") or "project"
+    held = _claim_text(rec)
     if ai:
-        return "%s  [open change]  %s  (%s)" % (rec["id"], rec["title"], scope)
-    return "%s  [%s]  %s" % (rec["id"], scope, rec["title"])
+        return "%s  [open change]  %s  (%s)" % (rec["id"], rec["title"], "%s; %s" % (scope, held) if held else scope)
+    return "%s  [%s]  %s%s" % (rec["id"], scope, rec["title"], "  (%s)" % held if held else "")
 
 
 _WAITING_ACTIONS = (
@@ -364,6 +365,30 @@ def _next(state, ident, text):
 _WAVE_REASON = re.compile(r"^wave \d+(?:, |$)")
 
 
+def _claim_text(rec):
+    """`held by <who> since <date>` for an item someone else holds, `claimed by you ...` for a stale claim of the caller's
+    own, and "" for an unclaimed item or the caller's own fresh claim (TC-D84 (5))."""
+    c = rec.get("claim")
+    if not c or (c["mine"] and not c["stale"]):
+        return ""
+    who = "claimed by you" if c["mine"] else "held by %s (%s)" % (c["holder"], c["worktree"])
+    return "%s since %s%s" % (who, c["since"], ", stale" if c["stale"] else "")
+
+
+def claim_lines(result):
+    """The notes after the items: the claims were not read, claims on finished items, and what `--next` skipped."""
+    c = result.get("claims")
+    if not c:
+        return []
+    if not c["checked"]:
+        return ["note: claims were not checked (%s)" % c["reason"]]
+    lines = ["note: %s is finished but still claimed by %s (%s) since %s; `dq-design release %s` gives it up"
+             % (f["id"], f["holder"], f["worktree"], f["since"], f["id"]) for f in c.get("finished", [])]
+    if c.get("skipped"):
+        lines.append("note: skipped, held by someone else: %s" % ", ".join(c["skipped"]))
+    return lines
+
+
 def _format_one_line(rec, ai=False):
     """One item line; with `ai` (compact `--ai` text, OV-D44) the wave is left out and a waiting item says so."""
     badge = rec.get("action") if rec.get("stage") == "waiting" else (rec.get("stage") or rec.get("status") or "")
@@ -376,6 +401,7 @@ def _format_one_line(rec, ai=False):
     if rec.get("other_worktrees"):
         branches = ", ".join(w["branch"] for w in rec["other_worktrees"])
         extra.append("in progress in worktree: %s" % branches)
+    extra.append(_claim_text(rec))
     tail = "; ".join([p for p in [reason] + extra if p])
     if tail:
         return "%s  [%s]  %s  (%s)" % (rec["id"], badge, rec["title"], tail)
@@ -415,6 +441,10 @@ def _format_explain(rec):
     if rec.get("other_worktrees"):
         wt_s = ", ".join("%s (%s)" % (w["branch"], w["worktree"]) for w in rec["other_worktrees"])
         lines.append("  other_worktrees: %s" % wt_s)
+    if rec.get("claim"):
+        c = rec["claim"]
+        lines.append("  claim: %s (%s) since %s%s" % (c["holder"], c["worktree"], c["since"],
+                                                    ", stale" if c["stale"] else ""))
     return "\n".join(lines)
 
 
@@ -483,6 +513,8 @@ def _serialize_item(rec):
         out["refine_reasons"] = rec["refine_reasons"]
     if rec.get("other_worktrees"):
         out["other_worktrees"] = rec["other_worktrees"]
+    if rec.get("claim"):
+        out["claim"] = rec["claim"]  # TC-D84 (5): an added key, present only when the item is claimed
     return out
 
 
@@ -526,6 +558,8 @@ def render_json(result, ai=False, version=None):
         payload["worktrees"] = result["worktrees"]
     if "since" in result:
         payload["since"] = result["since"]
+    if "claims" in result:
+        payload["claims"] = result["claims"]  # TC-D84 (5): present only when the claims are read
     return json.dumps(payload, indent=2) + "\n"
 
 
@@ -665,4 +699,5 @@ def render_text(result, explain=False, ai=False, version=None, all_items=False, 
         lines.extend(_subsystem_state_lines(result["subsystem_state"], budgeted=not all_items and result.get("limit") is None))
     if "since" in result:
         lines.extend(_since_lines(result["since"]))
+    lines.extend(claim_lines(result))
     return "\n".join(lines) + "\n"

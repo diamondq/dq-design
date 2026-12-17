@@ -535,6 +535,9 @@ UNTESTED = {
     # that would trigger these two is `tag-malformed` (CX-D30 (4)) and not read; they keep their names as a defence, and
     # `CxD30Tests` runs them on a model whose tags are changed by hand.
     "settled-wrong-kind", "settled-no-settler",
+    # TC-D84 (6): only `check --claims` and `build --claims` report these, from the claims on a remote; `ClaimReadTests`
+    # makes them on a bare repository in a temporary folder.
+    "claim-stale", "claim-finished",
 }
 
 
@@ -10169,11 +10172,12 @@ class ClaimRefGitFactTests(unittest.TestCase):
             self._git(self.work, "push", "origin", "HEAD:" + self.REF, check=False)
 
 
-class ClaimCommandTests(unittest.TestCase):
-    """TC-D84, TC-I70: `claim` and `release`, on bare repositories in a temporary folder.
+class ClaimFixture(unittest.TestCase):
+    """The fixture of the claim tests (TC-D84): worktrees of the fixture repository that share a bare repository in a
+    temporary folder. It has no tests of its own.
 
-    `tool` refuses to run `claim` or `release` in a repository whose remote is outside the temporary folder, so no test
-    can push to this project's remote."""
+    `tool` refuses to run a command in a repository whose remote is outside the temporary folder, so no test can reach
+    this project's remote."""
 
     @classmethod
     def setUpClass(cls):
@@ -10224,6 +10228,10 @@ class ClaimCommandTests(unittest.TestCase):
         r = sh(self.tmp, "git", "-C", bare or self.bare, "for-each-ref", "--format=%(objectname)",
                "refs/%s/%s" % (namespace, ident))
         return r.stdout.strip() or None
+
+
+class ClaimCommandTests(ClaimFixture):
+    """TC-D84, TC-I70: `claim` and `release`, on bare repositories in a temporary folder."""
 
     def test_tc_d84_claim_takes_the_ref_and_a_second_holder_is_refused_with_who_and_since_when(self):
         alice, bob = self.worktree("Alice", "alice-tree"), self.worktree("Bob", "bob-tree")
@@ -10393,6 +10401,327 @@ class ClaimCommandTests(unittest.TestCase):
         alice = self.worktree("Alice", "alice-tree", bare="https://example.invalid/never.git")
         with self.assertRaises(AssertionError):
             self.tool(alice, "claim", "PX-I2")
+
+
+class ClaimReadTests(ClaimFixture):
+    """TC-D84, TC-I71: `ready` and `check --claims` read the claims; the switch turns every trace of them off."""
+
+    OFF = "schema = 1\n[claims]\nenabled = false\n"
+    OLD = {"GIT_COMMITTER_DATE": "2020-01-01T12:00:00", "GIT_AUTHOR_DATE": "2020-01-01T12:00:00"}
+
+    def pair(self, **kw):
+        return self.worktree("Alice", "alice-tree", **kw), self.worktree("Bob", "bob-tree", **kw)
+
+    def claim(self, root, ident, env=None):
+        remote = sh(root, "git", "remote", "get-url", "origin").stdout.strip()
+        self.assertTrue(os.path.realpath(remote).startswith(self.tmp + os.sep), remote)
+        r = sh(root, PY, "-m", "dq_design", "claim", ident, "--root", root, env=dict(PKG_ENV, **(env or {})))
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def push_claim(self, root, ident, who="Alice", worktree="alice-tree"):
+        """A claim on any id, made below `claim` (which refuses a finished item)."""
+        from dq_design import claims as claims_mod, git as git_mod
+        sha, err = git_mod.make_claim_commit(root, who, claims_mod.message(ident, who, worktree))
+        self.assertIsNone(err)
+        self.assertIsNone(git_mod.push_ref(root, "origin", sha, "refs/dq-design/claims/" + ident))
+
+    def main(self, root, *args, forbid_reads=False):
+        """The command line run in this process: (exit code, stdout, stderr). With `forbid_reads` a read of the claims
+        fails the test."""
+        import contextlib
+        import io
+        from dq_design import claims as claims_mod, cli
+        out, err = io.StringIO(), io.StringIO()
+        reads = mock.patch.object(claims_mod, "read_all", side_effect=AssertionError("the claims were read")) \
+            if forbid_reads else contextlib.nullcontext()
+        with reads, contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                rc = cli.main(list(args) + ["--root", root])
+            except SystemExit as e:
+                rc = e.code
+        return rc, out.getvalue(), err.getvalue()
+
+    def ready_json(self, root, *args):
+        r = self.tool(root, "ready", "--json", *args)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    def test_tc_d84_ready_marks_an_item_held_by_someone_else_in_text_and_json(self):
+        alice, bob = self.pair()
+        self.claim(alice, "PX-I2")
+        today = datetime.date.today().isoformat()
+        r = self.tool(bob, "ready")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("PX-I2  [ready to start]  Stop  (wave 0, unblocks 0; held by Alice (alice-tree) since %s)" % today,
+                      r.stdout)
+        item = self.ready_json(bob)["sections"]["ready"][0]
+        self.assertEqual(item["claim"], {"holder": "Alice", "worktree": "alice-tree", "since": today, "mine": False,
+                                         "stale": False})
+        self.assertNotIn("claims", self.ready_json(bob))  # nothing to note: the claim shows on the item
+        # The holder's own claim is in the JSON, and not marked in the text.
+        self.assertTrue(self.ready_json(alice)["sections"]["ready"][0]["claim"]["mine"])
+        self.assertNotIn("held by", self.tool(alice, "ready").stdout)
+        # A claim marks the open change too.
+        self.claim(alice, "P-C3")
+        self.assertIn("P-C3  [P]  A second platform  (held by Alice (alice-tree) since %s)" % today,
+                      self.tool(bob, "ready").stdout)
+        self.assertIn("P-C3  [open change]  A second platform  (P; held by Alice (alice-tree) since %s)" % today,
+                      self.tool(bob, "ready", "--ai").stdout)
+
+    def test_tc_d84_next_skips_an_item_held_by_someone_else_but_not_one_held_by_the_same_holder(self):
+        alice, bob = self.pair()
+        self.claim(alice, "PX-I2")
+        r = self.tool(bob, "ready", "--next", "--kind", "item", "--ai")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("- PX-I2", r.stdout)
+        self.assertNotIn("Start PX-I2", r.stdout)
+        self.assertIn("note: skipped, held by someone else: PX-I2", r.stdout)
+        self.assertEqual(self.ready_json(bob, "--next", "--kind", "item")["items"], [])
+        self.assertEqual(self.ready_json(bob, "--next", "--kind", "item")["claims"]["skipped"], ["PX-I2"])
+        r = self.tool(alice, "ready", "--next", "--kind", "item", "--ai")
+        self.assertIn("Start PX-I2", r.stdout)
+        self.assertNotIn("skipped", r.stdout)
+        # Another holder is not held out by a claim that is released.
+        self.assertEqual(self.tool(alice, "release", "PX-I2").returncode, 0)
+        self.assertIn("Start PX-I2", self.tool(bob, "ready", "--next", "--kind", "item", "--ai").stdout)
+
+    def test_tc_d84_the_claim_of_a_research_topic_is_marked_held_in_ready(self):
+        alice, bob = self.pair()
+        edit = [(DES, "**PX-R1** *(done; findings research/PX-R1-ports.md)*", "**PX-R1** *(todo)*")]
+        apply(alice, edit)
+        apply(bob, edit)
+        self.claim(alice, "PX-R1")
+        items = {i["id"]: i for i in self.ready_json(bob)["items"]}
+        self.assertEqual(items["PX-R1"]["claim"]["holder"], "Alice")
+        self.assertIn("PX-R1  [ready to start]", self.tool(bob, "ready").stdout)
+        self.assertIn("held by Alice (alice-tree)", [ln for ln in self.tool(bob, "ready").stdout.splitlines()
+                                                     if ln.strip().startswith("PX-R1")][0])
+
+    def test_tc_d84_a_claim_older_than_stale_days_is_marked_stale(self):
+        alice, bob = self.pair()
+        self.claim(alice, "PX-I2", env=self.OLD)
+        r = self.tool(bob, "ready")
+        self.assertIn("held by Alice (alice-tree) since 2020-01-01, stale)", r.stdout)
+        self.assertTrue(self.ready_json(bob)["sections"]["ready"][0]["claim"]["stale"])
+        self.assertIn("claimed by you since 2020-01-01, stale)", self.tool(alice, "ready").stdout)
+        # A claim younger than the setting is not.
+        fresh = self.worktree("Bob", "carol-tree", shared="schema = 1\n[claims]\nstale_days = 100000\n")
+        self.assertNotIn("stale", self.tool(fresh, "ready").stdout)
+
+    def test_tc_d84_a_claim_on_a_finished_item_is_noted_and_stays_held(self):
+        alice, bob = self.pair()
+        self.push_claim(alice, "PX-I1")
+        r = self.tool(bob, "ready")
+        self.assertEqual(r.stdout.count("PX-I1"), 2, r.stdout)  # the note names it and the command that gives it up
+        self.assertIn("note: PX-I1 is finished but still claimed by Alice (alice-tree) since", r.stdout)
+        self.assertIn("`dq-design release PX-I1` gives it up", r.stdout)
+        self.assertEqual(self.ready_json(bob)["claims"]["finished"][0]["id"], "PX-I1")
+        self.assertIsNotNone(self.remote_ref("PX-I1"))  # nothing releases it
+
+    def test_tc_d84_an_unreachable_remote_is_said_once_and_ready_works_as_before(self):
+        alice, _ = self.pair()
+        sh(alice, "git", "remote", "set-url", "origin", os.path.join(self.tmp, "missing.git"))
+        r = self.tool(alice, "ready")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.count("claims were not checked"), 1, r.stdout)
+        self.assertIn("PX-I2  [ready to start]  Stop", r.stdout)
+        self.assertNotIn("claims", r.stderr)
+        data = self.ready_json(alice)
+        self.assertFalse(data["claims"]["checked"])
+        self.assertIn("cannot read the claims", data["claims"]["reason"])
+        # For ids and fields stdout holds only the values, and the note goes to stderr.
+        r = self.tool(alice, "ready", "--ids")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("PX-I2", r.stdout)
+        self.assertNotIn("claims", r.stdout)
+        self.assertEqual(r.stderr.count("claims were not checked"), 1)
+        # A repository that has remotes but not the configured one is the same.
+        other = self.worktree("Bob", "dave-tree", shared='schema = 1\n[claims]\nremote = "upstream"\n')
+        r = self.tool(other, "ready")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.count("claims were not checked"), 1)
+
+    def test_tc_d84_no_claims_turns_the_read_off_and_show_reads_none(self):
+        alice, bob = self.pair()
+        self.claim(alice, "PX-I2")
+        rc, out, err = self.main(bob, "ready", "--no-claims", forbid_reads=True)
+        self.assertEqual(rc, 0, err)
+        self.assertNotIn("held by", out)
+        self.assertNotIn("claim", out.lower())
+        rc, out, err = self.main(bob, "ready", "--no-claims", "--json", forbid_reads=True)
+        self.assertEqual(rc, 0, err)
+        self.assertNotIn("claim", out)
+        rc, out, err = self.main(bob, "--no-claims", "--next", "--kind", "item", "--ai", forbid_reads=True)
+        self.assertIn("Start PX-I2", out)  # the top-level form too; nothing is skipped
+        rc, out, err = self.main(bob, "show", "PX-I2", forbid_reads=True)
+        self.assertEqual(rc, 0, err)
+        self.assertNotIn("claim", out.lower())
+
+    def test_tc_d84_check_and_build_make_no_network_call_without_claims(self):
+        alice, _ = self.pair()
+        for command in ("build", "check"):  # build first: the generated pages of the fixture are stale
+            rc, out, err = self.main(alice, command, "--strict", forbid_reads=True)
+            self.assertEqual(rc, 0, err)
+            self.assertNotIn("claim", (out + err).lower(), command)
+        # The remote does not exist, so a network call would show; there is none without --claims.
+        sh(alice, "git", "remote", "set-url", "origin", os.path.join(self.tmp, "missing.git"))
+        r = self.tool(alice, "check", "--strict")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("claims", r.stdout + r.stderr)
+
+    def test_tc_d84_check_claims_reports_stale_and_finished_claims(self):
+        alice, bob = self.pair()
+        self.claim(alice, "PX-I2", env=self.OLD)
+        self.push_claim(alice, "PX-I1")
+        for command in ("check", "build"):
+            r = self.tool(bob, command, "--claims", "--strict")
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("check[claim-stale]: the claim on PX-I2 by Alice (alice-tree) since 2020-01-01", r.stderr)
+            self.assertIn("check[claim-finished]: PX-I1 is finished but is still claimed by Alice (alice-tree)", r.stderr)
+            self.assertEqual(r.stderr.count("check[claim-"), 2, r.stderr)
+        # The holder's own claims name `release` without --force; another holder's name it.
+        self.assertIn("`dq-design release PX-I2`", self.tool(alice, "check", "--claims").stderr)
+        self.assertIn("`dq-design release PX-I2 --force`", self.tool(bob, "check", "--claims").stderr)
+        # Neither command writes a claim, and a fresh claim is no finding.
+        self.assertEqual(self.tool(bob, "release", "PX-I2", "--force").returncode, 0)
+        self.assertEqual(self.tool(bob, "release", "PX-I1", "--force").returncode, 0)
+        r = self.tool(bob, "check", "--claims", "--strict")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        # An unreachable remote is said once, and is no finding.
+        sh(bob, "git", "remote", "set-url", "origin", os.path.join(self.tmp, "missing.git"))
+        r = self.tool(bob, "check", "--claims", "--strict")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stderr.count("claims were not checked"), 1)
+
+    def test_tc_d84_with_claims_switched_off_ready_check_and_build_say_nothing_and_read_nothing(self):
+        alice, _ = self.pair(shared=self.OFF)
+        for args in (("ready",), ("ready", "--ai"), ("ready", "--json"), ("ready", "--next", "--ai"), ("ready", "--explain"),
+                     ("ready", "--no-claims"), ("build", "--strict"), ("check", "--strict"), ("show", "PX-I2")):
+            rc, out, err = self.main(alice, *args, forbid_reads=True)
+            self.assertEqual(rc, 0, "%s: %s" % (args, err))
+            self.assertNotIn("claim", (out + err).lower(), args)
+        # `--claims` and the commands say one line and exit 2.
+        for args in (("check", "--claims"), ("build", "--claims"), ("claim", "PX-I2"), ("release", "PX-I2")):
+            rc, out, err = self.main(alice, *args, forbid_reads=True)
+            self.assertEqual((rc, out), (2, "claims are switched off in dq-design.toml ([claims] enabled = false)\n"), args)
+            self.assertEqual(err, "", args)
+
+    def test_tc_d84_with_claims_switched_off_the_help_names_no_claim_command_or_option(self):
+        from dq_design import cli
+        shown = []
+
+        def helps(claims):
+            ap = cli.build_parser(claims=claims)
+            texts = {"top": ap.format_help()}
+            for name, sub in ap._subparsers._group_actions[0].choices.items():
+                texts[name] = sub.format_help()
+            return texts
+        on, off = helps(True), helps(False)
+        for name in ("claim", "release", "check", "build", "ready"):
+            self.assertIn("claim", on[name].lower(), name)
+        self.assertIn("--claims", on["check"])
+        self.assertIn("--claims", on["build"])
+        self.assertIn("--no-claims", on["ready"])
+        for name, text in off.items():
+            if name in ("claim", "release"):
+                self.assertIn("switched off", text, name)
+                continue
+            shown.append(name)
+            self.assertNotIn("claim", text.lower(), name)
+            self.assertNotIn("release", text.lower(), name)
+        self.assertIn("top", shown)
+        # `--no-claims` and `--claims` are still accepted.
+        ap = cli.build_parser(claims=False)
+        self.assertTrue(ap.parse_args(["ready", "--no-claims"]).no_claims)
+        self.assertTrue(ap.parse_args(["check", "--claims"]).claims)
+        # And it is the project's setting that decides, through the command line.
+        alice, _ = self.pair(shared=self.OFF)
+        r = self.tool(alice, "--help")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("claim", r.stdout.lower())
+        self.assertNotIn("release", r.stdout.lower())
+        self.assertIn("claim", self.tool(self.worktree("Bob", "erin-tree"), "--help").stdout)
+
+    def test_tc_d84_the_guides_say_to_claim_and_release_and_leave_it_out_when_switched_off(self):
+        from dq_design import skill
+        cfg_on = config.load_text("schema = 1\n", "t")
+        cfg_off = config.load_text(self.OFF, "t")
+        plain = skill.render_implement(cfg_on, worktrees=False)
+        trees = skill.render_implement(cfg_on, worktrees=True)
+        for raw in (plain, trees):
+            text = " ".join(raw.split())
+            self.assertIn("## Claiming what you work on", text)
+            self.assertIn("`dq-design claim <id>`", text)
+            self.assertIn("`dq-design release <id>`", text)
+            self.assertIn("change, research topic or implementation item", text)
+            self.assertIn("a change before it is accepted, an item before it is marked `in progress`", text)
+            self.assertIn("take the next ready id", text)
+            self.assertLess(text.index("## Claiming what you work on"), text.index("## Reaching the user"))
+            self.assertLess(text.index("## Claiming what you work on"), text.index("1. Settle the design before any code"))
+        self.assertIn("You claim for a subagent", " ".join(plain.split()))
+        self.assertIn("once the item, research topic or change is marked `done`", " ".join(plain.split()))
+        flat = " ".join(trees.split())
+        self.assertIn("You, the parent, claim for each child's id before you hand it out", flat)
+        self.assertIn("once you have merged that child's branch", flat)
+        self.assertIn("claims and releases its own", flat)
+        self.assertIn("dq-design claim <id>", skill.render_guide(cfg_on))
+        # Switched off: no mention anywhere (a render of each text, with the settings of the project).
+        texts = {"guide": skill.render_guide(cfg_off), "full": skill.render_guide(cfg_off, full=True),
+                 "implement": skill.render_implement(cfg_off, worktrees=False),
+                 "worktrees": skill.render_implement(cfg_off, worktrees=True),
+                 "stub": skill.render_stub(None)}
+        for ref in skill.list_references():
+            texts[ref] = skill.render_reference(ref, cfg_off)
+        for name, text in texts.items():
+            self.assertNotIn("claim", text.lower(), name)
+        self.assertNotIn("dq-design release", texts["full"])
+        # The stub says nothing about claims whatever the settings (TC-D84 (9)).
+        self.assertNotIn("claim", skill.render_stub(None).lower())
+        # With claims on, the section of the manual is there.
+        self.assertIn("### Claiming an item", skill.render_reference("conventions.md", cfg_on))
+
+    def test_tc_d84_the_rendered_manual_page_leaves_out_the_claiming_section_when_switched_off(self):
+        from dq_design import skill
+        off = skill.render_reference("conventions.md", config.load_text(self.OFF, "t"))
+        on = skill.render_reference("conventions.md", config.load_text("schema = 1\n", "t"))
+        self.assertNotIn("Claiming an item", off)
+        self.assertIn("### Leaving the git age out of the overview", off)
+        self.assertIn("### Leaving the git age out of the overview", on)
+        self.assertIn("claim-stale", on)
+        self.assertEqual(off.count("\n\n\n"), 0)
+
+
+class RenderIfSectionTests(unittest.TestCase):
+    """TC-D84 (10): `{{if.<key>}}` before a heading governs the whole section (TC-D79)."""
+
+    TEXT = ("intro\n\n{{if.x}}\n## Mine\n\nbody\n\n```\n## not a heading\n```\n\n### Sub\n\nsub\n\n## Next\n\nrest\n")
+
+    def render(self, value, text=None):
+        from dq_design.skill import render as render_mod
+        return render_mod.render(text or self.TEXT, {}, conditions={"x": value})
+
+    def test_tc_d84_the_section_is_kept_when_the_condition_holds(self):
+        self.assertEqual(self.render(True), self.TEXT.replace("{{if.x}}\n", ""))
+
+    def test_tc_d84_the_section_goes_with_its_subsections_up_to_the_next_heading_of_its_level(self):
+        self.assertEqual(self.render(False), "intro\n\n## Next\n\nrest\n")
+
+    def test_tc_d84_a_section_ends_at_a_shared_placeholder_or_the_end_of_the_text(self):
+        text = "a\n\n{{if.x}}\n## Mine\n\nbody\n\n{{shared.Other}}\n\nz\n"
+        from dq_design.skill import render as render_mod
+        out = render_mod.render(text, {}, sections={"Other": "other\n"}, conditions={"x": False})
+        self.assertEqual(out, "a\n\nother\n\nz\n")
+        self.assertEqual(self.render(False, "a\n\n{{if.x}}\n## Mine\n\nbody\n"), "a\n\n")
+
+    def test_tc_d84_a_marker_with_neither_a_bullet_nor_a_heading_is_an_error(self):
+        from dq_design.skill import render as render_mod
+        with self.assertRaises(render_mod.RenderError):
+            self.render(True, "{{if.x}}\nplain text\n")
+
+    def test_tc_d84_an_indented_bullet_is_governed_with_its_continuation_lines(self):
+        text = "1. item\n   - one\n{{if.x}}\n   - two\n     more\n   - three\n"
+        self.assertEqual(self.render(False, text), "1. item\n   - one\n   - three\n")
+        self.assertEqual(self.render(True, text), "1. item\n   - one\n   - two\n     more\n   - three\n")
 
 
 if __name__ == "__main__":

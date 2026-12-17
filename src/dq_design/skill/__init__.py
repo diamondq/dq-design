@@ -83,6 +83,12 @@ def _values(cfg, root, agent, **text):
     return values
 
 
+def _conditions(cfg, **more):
+    """What the `{{if.<key>}}` markers read: `claims` is whether the project has claims switched on (TC-D84 (10); the
+    defaults when there is no settings file), and `more` the conditions the caller adds."""
+    return dict({"claims": cfg is None or cfg.claims_enabled}, **more)
+
+
 def load_stub():
     """Return the bundled discovery SKILL.md stub (TC-D8)."""
     return _read_resource("SKILL.md")
@@ -266,7 +272,7 @@ def render_implement(cfg=None, root=None, worktrees=False, environ=None):
         how = _read_resource("worktrees-orca.md" if under_orca(environ) else "worktrees-git.md")
         values["text.worktrees"] = how.rstrip("\n")
         raw, name = _read_resource("implement-worktrees.md"), "implement-worktrees.md"
-    text = render_mod.render(raw, values, _sections(load_implement()), {"no-hooks": not hooks}, name)
+    text = render_mod.render(raw, values, _sections(load_implement()), _conditions(cfg, **{"no-hooks": not hooks}), name)
     return "\n\n".join(_header(cfg, root) + [text.rstrip("\n")]) + "\n"
 
 
@@ -276,13 +282,14 @@ def render_reference(name, cfg=None, root=None):
     resolved = resolve_reference_name(name)
     if resolved is None:
         raise KeyError(name)
-    return render_mod.render(load_reference(resolved), _values(cfg, root, None), where=resolved)
+    return render_mod.render(load_reference(resolved), _values(cfg, root, None), conditions=_conditions(cfg), where=resolved)
 
 
 def render_guide(cfg=None, root=None, full=False):
     """Render the version-matched skill guide, optionally with project settings and all references (TC-D8, TC-D9)."""
     parts = _header(cfg, root)
-    parts.append(render_mod.render(load_guide(), _values(cfg, root, None), where="guide.md").rstrip("\n"))
+    parts.append(render_mod.render(load_guide(), _values(cfg, root, None), conditions=_conditions(cfg),
+                                   where="guide.md").rstrip("\n"))
     if full:
         for ref in REFERENCES:
             parts.append("---\n\n<!-- reference: %s -->\n\n%s" % (ref, render_reference(ref, cfg, root).rstrip("\n")))

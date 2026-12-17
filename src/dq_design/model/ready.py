@@ -987,11 +987,13 @@ def query(
     stale_days=14,
     now=None,
     git_age=True,
+    claims=None,
 ):
     """Run a read-only ready-work query over `model` (MI-D17, MI-D18).
 
     `mode` is one of: 'combined', 'ready', 'blocked', 'waiting', 'order', 'tracks', 'next'. With `git_age` false the
     review flag of an in-progress item that is old in git is left out, and no `git blame` is asked for (TC-D87 (5)).
+    `claims` is a `claims.View` (TC-D84 (5)), or None when the claims are not read: the result then has no claim key.
     """
     with timing.span("ready analysis"):
         state = _analyze(model, grammar, stale_days=stale_days, now=now, include_git_age=git_age)
@@ -1017,6 +1019,20 @@ def query(
     f_blocked = [r for r in state["blocked"] if _matches_filters(r, **f_kw)]
     f_waiting = [r for r in state["waiting"] if _matches_filters(r, **f_kw)]
     f_open_changes = [r for r in state["open_changes"] if _matches_filters(r, **f_kw)]
+
+    skipped = []
+    if claims is not None and not claims.error:
+        # TC-D84 (5): an item that is claimed shows who holds it, and `--next` skips one held by someone else.
+        for rec in state["ready"] + state["blocked"] + state["waiting"] + state["open_changes"]:
+            claim = claims.by_id.get(rec["id"])
+            if claim is not None:
+                rec["claim"] = claims.describe(claim)
+        if mode == "next":
+            def free(rs):
+                skipped.extend(r["id"] for r in rs if claims.held_by_other(r["id"]))
+                return [r for r in rs if not claims.held_by_other(r["id"])]
+            f_ready, f_blocked, f_waiting, f_open_changes = (
+                free(f_ready), free(f_blocked), free(f_waiting), free(f_open_changes))
 
     waves = None
     tracks = None
@@ -1118,6 +1134,8 @@ def query(
         result["waves"] = waves
     if tracks is not None:
         result["tracks"] = tracks
+    if claims is not None and claims.summary(skipped):
+        result["claims"] = claims.summary(skipped)
     if wt_info is not None:
         result["worktrees"] = wt_info
     if since_info is not None:

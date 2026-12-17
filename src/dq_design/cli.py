@@ -129,8 +129,9 @@ COMMANDS = {
 # TC-D59: top-level accepts shared options and all `ready` options, and omits `build`-only options.
 COMMAND_OPTIONS = {
     None: ("root", "config", "show-config", "stale-days"),
-    "build": ("root", "config", "name", "output", "markdown", "json", "strict", "verbose", "stale-days", "baseline", "target"),
-    "check": ("root", "config", "name", "json", "strict", "stale-days", "baseline", "target"),
+    "build": ("root", "config", "name", "output", "markdown", "json", "strict", "verbose", "stale-days", "baseline", "target",
+              "claims"),
+    "check": ("root", "config", "name", "json", "strict", "stale-days", "baseline", "target", "claims"),
     "baseline": ("root", "config", "name", "stale-days", "baseline", "allow-new"),
     "skill": ("root", "config"),
     "ready": ("root", "config", "stale-days"),
@@ -533,7 +534,7 @@ def run_claim(args):
         print("error: %s" % e, file=sys.stderr)
         return 2
     if not cfg.claims_enabled:
-        print("claims are switched off in %s ([claims] enabled = false)" % config.CONFIG_NAME)
+        print(CLAIMS_OFF_LINE)
         return 2
     ident = args.claim_id
     try:
@@ -661,6 +662,9 @@ def run_ready(args, model, grammar):
         return 2
     mode = modes[0] if modes else "combined"
     as_json = args.ready_json
+    view = None
+    if grammar.cfg.claims_enabled and not args.no_claims:  # TC-D84 (5): one read, unless --no-claims; none when switched off
+        view = claims_mod.read_view(grammar.repo, grammar.cfg, model, grammar)
     fmt_count = sum(bool(x) for x in (as_json, args.ids, args.field))
     if fmt_count > 1:
         print("error: choose at most one of --json, --ids, --field", file=sys.stderr)
@@ -679,14 +683,16 @@ def run_ready(args, model, grammar):
             worktrees=args.worktrees,
             since=args.since,
             stale_days=args.stale_days,
+            claims=view,
         )
         with timing.span("render ready"):
             if as_json:
                 sys.stdout.write(ready_out.render_json(result, ai=args.ai))
-            elif args.ids:
-                sys.stdout.write(ready_out.render_ids(result))
-            elif args.field:
-                sys.stdout.write(ready_out.render_field(result, args.field))
+            elif args.ids or args.field:
+                # stdout holds only the ids or the values; the note that the claims were not read goes to stderr
+                for line in ready_out.claim_lines(result)[:1] if view is not None and view.error else ():
+                    print(line, file=sys.stderr)
+                sys.stdout.write(ready_out.render_ids(result) if args.ids else ready_out.render_field(result, args.field))
             else:
                 sys.stdout.write(ready_out.render_text(
                     result, explain=args.explain, ai=args.ai, all_items=args.all_items,
@@ -720,9 +726,10 @@ def seconds(text):
     return value
 
 
-def add_option(p, name, top):
+def add_option(p, name, top, claims=True):
     """One option of the command line. For options also on the top-level parser, a command's own parser defaults to
-    SUPPRESS so it does not overwrite what was given before the command (`--root X check`)."""
+    SUPPRESS so it does not overwrite what was given before the command (`--root X check`). With `claims` false (the
+    project switched them off, TC-D84 (10)) the help does not describe the claim options."""
     shared = name in COMMAND_OPTIONS[None] or name == "target"
 
     def d(value):
@@ -769,10 +776,16 @@ def add_option(p, name, top):
         p.add_argument("--target", metavar="ID", default=d(None),
                        help="limit only the final `Next:` line to a change, implementation item, decision or question and what it "
                             "depends on; the checks, the findings and the exit status still cover everything")
+    elif name == "claims":  # TC-D84 (6): the only way `check` and `build` touch the network
+        p.add_argument("--claims", action="store_true", default=False,
+                       help=("also read the claims from the remote and report the stale ones (claim-stale) and the ones "
+                             "on finished items (claim-finished); without it no network call is made")
+                       if claims else argparse.SUPPRESS)
 
 
-def add_ready_options(p, top):
-    """Read-only ready-work query modes, filters, AI guidance and output formats (TC-D10, TC-D16, TC-D59)."""
+def add_ready_options(p, top, claims=True):
+    """Read-only ready-work query modes, filters, AI guidance and output formats (TC-D10, TC-D16, TC-D59). With `claims`
+    false the help does not describe `--no-claims`, which is still accepted and does nothing (TC-D84 (10))."""
     def d(value):
         return value if top else argparse.SUPPRESS
     p.add_argument("--ready", action="store_true", dest="ready_only", default=d(False),
@@ -819,27 +832,44 @@ def add_ready_options(p, top):
                    help="a subagent's layer of the session's state, as for `state` (tells --ai the caller is a subagent)")
     p.add_argument("--parent-session", metavar="ID", default=d(None),
                    help="OpenCode subagent: the parent's session id, as for `state`")
+    p.add_argument("--no-claims", action="store_true", default=d(False),
+                   help=("do not read the claims from the remote (no network call, nothing marked as held)")
+                   if claims else argparse.SUPPRESS)  # TC-D84 (5)
 
 
-def build_parser():
+CLAIMS_OFF_LINE = "claims are switched off in %s ([claims] enabled = false)" % config.CONFIG_NAME  # TC-D84 (10)
+CLAIM_COMMANDS = ("claim", "release")  # TC-D84 (1): left out of the command list when claims are switched off
+
+
+def build_parser(claims=True):
+    """The command line. With `claims` false (`[claims] enabled = false`, TC-D84 (10)) the help names no claim command and
+    describes no claim option; the commands and options are still accepted, and say that claims are switched off."""
+    description = __doc__.split("\n")[0]
+    if not claims:
+        description = description.replace(", claim, release", "")
     ap = argparse.ArgumentParser(
         prog="dq-design",
         usage="%(prog)s [shared options] <command> [options]",  # TC-D62
-        description=__doc__.split("\n")[0],
+        description=description,
         epilog="Without a command, `ready` runs (read-only). Run `%(prog)s <command> --help` for a command's options.")
     ap.add_argument("-V", "--version", action="version", version="dq-design %s" % package_version())  # TC-D9
     for name in COMMAND_OPTIONS[None]:
-        add_option(ap, name, True)
-    add_ready_options(ap, True)  # TC-D59: default command is `ready`
+        add_option(ap, name, True, claims)
+    add_ready_options(ap, True, claims)  # TC-D59: default command is `ready`
     # TC-D62: still accepted before the command, but the top-level help shows only the shared options.
     for action in ap._actions:
         if action.dest not in TOP_LEVEL_HELP_DESTS and action.option_strings:
             action.help = argparse.SUPPRESS
-    sub = ap.add_subparsers(dest="command", metavar="{%s}" % ",".join(COMMANDS))
+    listed = [c for c in COMMANDS if claims or c not in CLAIM_COMMANDS]
+    sub = ap.add_subparsers(dest="command", metavar="{%s}" % ",".join(listed))
     for command, text in COMMANDS.items():
-        p = sub.add_parser(command, help=text, description=text)
+        if command in CLAIM_COMMANDS and not claims:
+            # Not in the list (an argparse choice with no `help` is not listed), and no text about claiming.
+            p = sub.add_parser(command, description="switched off in %s" % config.CONFIG_NAME)
+        else:
+            p = sub.add_parser(command, help=text, description=text)
         for name in COMMAND_OPTIONS.get(command, ("root",) if command == "init" else ("root", "name")):
-            add_option(p, name, False)
+            add_option(p, name, False, claims)
         if command == "baseline":
             p.add_argument("action", choices=["update"], help="update: rewrite the baseline file")
         if command == "init":
@@ -854,7 +884,7 @@ def build_parser():
             p.add_argument("--write", action="store_true",
                            help="apply the edits (refused over uncommitted changes to the files it would touch); "
                                 "without it nothing is changed and each edit is printed as a diff")
-        if command in ("claim", "release"):
+        if command in CLAIM_COMMANDS:
             p.add_argument("claim_id", metavar="ID", help="the id: an implementation item, a change, a research topic "
                            "or a goal" + (" that is not finished" if command == "claim" else ""))
         if command == "release":
@@ -890,7 +920,7 @@ def build_parser():
                            help="for install-stub: overwrite existing SKILL.md files")
             add_tool_flags(p)
         if command == "ready":
-            add_ready_options(p, False)
+            add_ready_options(p, False, claims)
         if command == "show":
             p.add_argument("show_ids", nargs="+", metavar="ID", help="the ids to print (decision, question, research topic, "
                            "implementation item, change or goal)")
@@ -1019,12 +1049,26 @@ def _prune_state(args):
         pass
 
 
+def _claims_on(argv):
+    """`[claims] enabled` of the project that the command line names, for the help texts only (TC-D84 (10)); true when the
+    project or its settings cannot be read, so that the help is never worse than before."""
+    pre = argparse.ArgumentParser(add_help=False)
+    pre.add_argument("--root")
+    pre.add_argument("--config")
+    known = pre.parse_known_args(argv)[0]
+    try:
+        root = os.path.abspath(known.root if known.root else git.default_root())
+        return config.load(root, known.config).claims_enabled
+    except (Exception, SystemExit):  # noqa: BLE001 - the help must still print outside a project (default_root exits)
+        return True
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else list(argv)
     if argv[:1] == [agent_hooks.COMMAND]:  # internal, for the hooks `init` writes: not in --help, never fails (TC-D54)
         return agent_hooks.main(argv[1:])
     _use_utf8_output()
-    ap = build_parser()
+    ap = build_parser(claims=_claims_on(argv) if {"-h", "--help"} & set(argv) else True)
     args = ap.parse_args(argv)
     if args.command in TIMED_COMMANDS and not getattr(args, "show_config", False):
         timing.enable_from_env()  # TC-D85 (1): read at the start, so that every git call is counted
@@ -1066,6 +1110,9 @@ def _run(args):
         for key, value in skill.render_mod.lookup(cfg, root).items():  # TC-D79: what the guides' placeholders read
             print("# {{%s}}: %s" % (key, value))
         return 0
+    if getattr(args, "claims", False) and not cfg.claims_enabled:  # TC-D84 (10)
+        print(CLAIMS_OFF_LINE)
+        return 2
     if args.command in TIMED_COMMANDS:
         timing.enable_from_config(cfg, root)  # TC-D85 (1): [perf] timings, unless the variable already started it
     if getattr(args, "name", None):
@@ -1160,6 +1207,11 @@ def _run(args):
                   % (len(said), copied))
     with timing.span("cross-file checks"):
         findings = cross.run(model, grammar, config_path=args.config)
+    if getattr(args, "claims", False):  # TC-D84 (6): the only network read of `check` and `build`; nothing is written
+        view = claims_mod.read_view(grammar.repo, cfg, model, grammar)
+        if view.error:
+            print("note: claims were not checked (%s)" % view.error, file=sys.stderr)
+        findings += claims_mod.findings(view)
     written = markdown_path and os.path.abspath(markdown_path) == os.path.abspath(status_path)
     with timing.span("render markdown"):  # to compare with the files on disk
         if not written and cross.status_stale(status_path, md_out.render_markdown(model, status_path, grammar)):
