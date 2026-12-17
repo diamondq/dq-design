@@ -307,7 +307,7 @@ def approval_guard(grammar, seen, config_path=None):
                 blob = git.run_git(repo, "show", "HEAD:" + old_p)
                 if blob is not None:
                     head.update(parse_decisions(blob.replace("\r\n", "\n").split("\n"), head_g))
-    superseded = {ident for ident, (_, d) in now_all.items() if d["word"] == "superseded by"}
+    superseded = {ident for ident, (_, d) in now_all.items() if d["word"] == "superseded"}
     for ident, h in sorted(head.items()):
         if h["word"] != "approved":
             continue

@@ -79,11 +79,11 @@ def question_ref_problem(ref, status, state, items, tags, grammar):
             return "is dropped"
         return "is %s, not done" % word if done and word != "done" else None
     if grammar.md in ref:
-        if word == "superseded by":
+        if word == "superseded":
             return "is superseded"
         return "is %s, not approved" % word if done and word != "approved" else None
     if grammar.mq in ref:
-        return "is %s, not settled" % word if done and word != "settled by" else None
+        return "is %s, not settled" % word if done and word != "done" else None
     return "is not a decision, item or question"
 
 
@@ -97,7 +97,7 @@ def change_question_checks(ident, c, where, state, items, tags, grammar, adv):
         at = "%s:%d" % (c["file"], c["line"] + q["line"])
         if not q["tagged"]:
             if c["status"] in ("accepted", "done"):
-                adv("change-question-untagged", "%s (%s): question %d is a %s change's and has no *(settled by ...)* tag"
+                adv("change-question-untagged", "%s (%s): question %d is a %s change's and has no *(done; by ...)* tag"
                     % (ident, at, q["n"], c["status"]))
             continue
         for ref in q["settled"]:
@@ -402,7 +402,7 @@ def run(model, grammar, config_path=None):
                         adv("gap-target-unknown", "%s (%s): the gap is tracked by %s, which does not exist" % (it["id"], where, t))
                 known = [t for t in targets if t in items or t in tags or t in changes]
                 if known and all(
-                        state(t) in ("done", "dropped", "rejected", "settled by", "folded into", "superseded by")
+                        state(t) in ("done", "dropped", "rejected", "folded into", "superseded")
                         for t in known):
                     adv("gap-target-finished", "%s (%s): every target of this gap (%s) is already finished; close the gap or "
                         "track what is left: %s" % (it["id"], where, ", ".join(known), head))
@@ -459,7 +459,7 @@ def run(model, grammar, config_path=None):
                 else:
                     adv("builds-on-unknown", "%s (%s) builds on %s, which does not exist" % (it["id"], where, b))
                     continue
-                if word in ("dropped", "superseded by", "rejected"):
+                if word in ("dropped", "superseded", "rejected"):
                     adv("builds-on-retired", "%s (%s) builds on %s, which is %s; review whether the item still rests on it"
                         % (it["id"], where, b, word))
 
@@ -497,14 +497,14 @@ def run(model, grammar, config_path=None):
                     it["id"], where, d, "is only in history/" if d in seen else "does not exist"))
                 continue
             word = tags[d]["word"]
-            if word == "superseded by":
+            if word == "superseded":
                 adv("covers-superseded", "%s (%s) covers %s, which is superseded" % (it["id"], where, d))
             if word == "proposed" and it["status"] == "done":
                 adv("done-covers-proposed", "%s (%s) is done but covers %s, which is still proposed" % (it["id"], where, d))
             covered_by[d].add(it["id"])
             if it["status"] == "done":
                 for q in decision_text_ids(d, tags, grammar):
-                    if q in tags and tags[q]["word"] in ("open", "open proposed by"):
+                    if q in tags and tags[q]["word"] == "todo":
                         adv("done-open-question", "%s (%s) is done but %s depends on %s, which is still open"
                             % (it["id"], where, d, q))
     with timing.span("source scan"):
@@ -569,37 +569,35 @@ def run(model, grammar, config_path=None):
             adv("depends-on-items-renamed", "%s:%d uses the field `Depends on items`, which was renamed `Implementation Item "
                 "Dependencies` and is no longer read: the AI should rename the field" % (subs[p]["impl"], n))
     for q, t in tags.items():
-        if t["word"] != "settled by":
+        if t["word"] != "done" or grammar.mq not in q:  # a question `done` (MI-D37 (3)); a research topic has `findings`
             continue
         # A question is settled by a decision or a research topic, never by another question or an item. The
-        # parsed refs hold no item ids, so the ids are read again from the tag itself.
-        wpath, wline = t["where"].rsplit(":", 1)
-        tag_text = re.match(r"^.*?\*\(settled by([^)]*)\)\*", read_text_lines(os.path.join(repo, wpath), errors="replace")[int(wline) - 1])
-        named = grammar.expand(tag_text.group(1)) if tag_text else list(t["refs"])
+        # parsed refs hold no item ids, so the ids come from the `by` clause itself.
+        named = t["by"]
         if not named:
             adv("settled-no-settler", "%s (%s) is settled by nothing; name the decision that settles it" % (q, t["where"]))
         for d in named:
             if grammar.mq in d or grammar.mi in d:
                 adv("settled-wrong-kind", "%s (%s) is settled by %s, which is not a decision or research topic" % (q, t["where"], d))
-        for d in t["refs"]:
-            if d in tags and tags[d]["word"] == "superseded by":
+        for d in t["by"]:
+            if d in tags and tags[d]["word"] == "superseded":
                 adv("settled-superseded", "%s (%s) is settled by %s, which is superseded; point it at the replacement" % (q, t["where"], d))
             elif d in tags and tags[d]["word"] == "proposed":
                 adv("settled-unapproved", "%s (%s) is settled by %s, which is still proposed" % (q, t["where"], d))
 
     for q, t in tags.items():
-        if t["word"] != "open proposed by":
+        if t["word"] != "todo" or grammar.mq not in q or "; proposed by" not in t["detail"]:
             continue
-        if not t["refs"]:
+        if not t["proposed_by"]:
             adv("open-proposed-stale", "%s (%s) is open proposed by nothing; name the proposed decision" % (q, t["where"]))
-        for d in t["refs"]:
+        for d in t["proposed_by"]:
             if d in tags and tags[d]["word"] != "proposed":
                 adv("open-proposed-stale", "%s (%s) is open proposed by %s, which is %s; it should be %s" % (
                     q, t["where"], d, tags[d]["word"],
                     "settled by it" if tags[d]["word"] == "approved" else "open or pointed at a live decision"))
 
     # ------------------------------------------------- modifies and modified by (MI-D31, CX-D26)
-    # The two tags must agree. A superseded decision's tag is replaced by `superseded by`, so a pair whose other side
+    # The two tags must agree. A superseded decision's tag is replaced by `superseded; by`, so a pair whose other side
     # is superseded loses nothing; citing a modified decision is no finding.
     for ident, t in tags.items():
         for field, back, phrase in (("modifies", "modified_by", "modifies"), ("modified_by", "modifies", "modified by")):
@@ -608,7 +606,7 @@ def run(model, grammar, config_path=None):
                 if tt is None:
                     if target not in seen:
                         adv("modifies-mismatch", "%s (%s) says %s %s, which does not exist" % (ident, t["where"], phrase, target))
-                elif tt["word"] != "superseded by" and ident not in tt[back]:
+                elif tt["word"] != "superseded" and ident not in tt[back]:
                     adv("modifies-mismatch", "%s (%s) says %s %s, but %s does not say %s %s in its tag" % (
                         ident, t["where"], phrase, target, target, "modified by" if field == "modifies" else "modifies", ident))
     for path in sorted(glob.glob(os.path.join(docs, "**", "*.md"), recursive=True)):
@@ -617,7 +615,7 @@ def run(model, grammar, config_path=None):
             continue
         for ident, d in parse_decisions(read_text_lines(path, errors="replace"), grammar).items():
             t = tags.get(ident)
-            if t is None or t["word"] == "superseded by":
+            if t is None or t["word"] == "superseded":
                 continue
             text = d["detail"] + " " + d["text"]
             named = set()
@@ -632,22 +630,22 @@ def run(model, grammar, config_path=None):
                         "once both are written)" % (ident, t["where"], base, base, ident, ident, base))
 
     # ------------------------------------------------- research findings files (MI-D13, MI-D14)
-    # A done research topic names its findings file after the word of its tag ("done: research/<file>.md"). The path is
-    # relative to the folder of the file that holds the topic; the file must exist in its research/ folder and be named
-    # and headed after the id.
+    # A done research topic names its findings file in the `findings` clause of its tag ("done; findings research/<file>.md",
+    # MI-D38). The path is relative to the folder of the file that holds the topic; the file must exist in its research/
+    # folder and be named and headed after the id.
     for ident, t in tags.items():
-        if t["word"] != "done":
+        if t["word"] != "done" or grammar.mq in ident:  # a question `done` has `by`, not `findings`
             continue
-        named = t["detail"].strip().split(";")[0].strip().lstrip(":").strip()
+        named = t["findings"]
         if not named:
             adv("research-file-missing", "%s (%s) is done but names no findings file; write its tag "
-                "'*(done: research/%s-<slug>.md)*' and put the findings there" % (ident, t["where"], ident))
+                "'*(done; findings research/%s-<slug>.md)*' and put the findings there" % (ident, t["where"], ident))
             continue
         folder = os.path.dirname(os.path.join(repo, t["where"].rsplit(":", 1)[0]))
         path = os.path.join(folder, named)
         shown = grammar.rel(path)
         if not os.path.isfile(path):
-            adv("research-file-missing", "%s (%s) names %s, which does not exist; check the done: path (a renamed "
+            adv("research-file-missing", "%s (%s) names %s, which does not exist; check the findings path (a renamed "
                 "findings file is research/%s-<slug>.md), or create the file" % (ident, t["where"], shown, ident))
             continue
         base = os.path.basename(path)
@@ -657,7 +655,7 @@ def run(model, grammar, config_path=None):
         if os.path.dirname(os.path.normpath(named)) != "research" or not (
                 base.startswith(ident + "-") and base.endswith(".md")):
             adv("research-file-name", "%s (%s) is done but %s is not a research/<id>-<slug>.md file; git mv %s %s "
-                "and update the tag to '*(done: research/%s)*'"
+                "and update the tag to '*(done; findings research/%s)*'"
                 % (ident, t["where"], shown, shown, target, wanted))
         head = next((ln for ln in read_text_lines(path, errors="replace") if ln.startswith("# ")), "")
         m = re.match(r"^#\s+(%s)\b" % grammar.id_any.pattern, head)
@@ -690,10 +688,10 @@ def run(model, grammar, config_path=None):
                     if (ident, grammar.rel(path)) not in nonexistent_seen:
                         nonexistent_seen.add((ident, grammar.rel(path)))
                         adv("dangling-ref", "%s names %s, which does not exist" % (where, ident))
-                elif ident in tags and tags[ident]["word"] in ("superseded by", "folded into", "dropped"):
+                elif ident in tags and tags[ident]["word"] in ("superseded", "dropped"):
                     if in_change or HISTORY_WORDS.search(sentence_at(line, m.start())):
                         continue
-                    if tags[ident]["word"] == "superseded by":
+                    if tags[ident]["word"] == "superseded":
                         adv("cites-superseded", "%s cites %s, which is superseded" % (where, ident))
                     else:
                         adv("cites-closed", "%s cites %s, which is %s; cite what replaced it" % (
@@ -781,7 +779,7 @@ def run(model, grammar, config_path=None):
     if grammar.foreign_re:
         field_re = re.compile(r"^\s*-\s+\*(Covers|Implementation Item Dependencies|Spawned):\*(.*)$")
         blocked_re = re.compile(r"^Summary:.*?Blocked By:(.*?)(?:Desc:|$)")
-        settled_re = re.compile(r"\*\(settled by([^)]*)\)\*")
+        settled_re = re.compile(r"\*\((?:done; by|settled by)([^)]*)\)\*")  # settled by: the old spelling (TC-D91)
         paths = [p for s in subs.values() for p in (s["design"], s["impl"]) if p]
         paths += [c["file"] for c in model.get("change_files", [])]
         goal_field_re = re.compile(r"^\s*-\s+\*(Needs|Excludes):\*(.*)$")
@@ -801,7 +799,7 @@ def run(model, grammar, config_path=None):
                     if mb:
                         spans = [("Blocked By", mb.group(1))]
                 spans = [x if isinstance(x, tuple) else (field, x) for x in spans]
-                spans += [("a settled-by tag", t.group(1)) for t in settled_re.finditer(line)]
+                spans += [("a done; by tag", t.group(1)) for t in settled_re.finditer(line)]
                 for name, text in spans:
                     for project, ident in grammar.foreign_refs(text):
                         adv("project-id-misplaced", "%s:%d: %s-%s is an id of the project %s, but %s holds ids of this "

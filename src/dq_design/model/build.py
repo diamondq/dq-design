@@ -14,11 +14,12 @@
 """Assembling the in-memory design model: counters, rollups, blocker ranking and subsystem build order."""
 import glob
 import os
+import re
 import sys
 from collections import OrderedDict
 
 from .. import config, git, timing
-from .docs import check_references, classify_items, parse_changes, parse_diagram, parse_goals, parse_readme
+from .docs import check_references, classify_items, complete_legacy_pairs, parse_changes, parse_diagram, parse_goals, parse_readme
 from .impl import classify_impl, parse_impl
 
 # The counters of one subsystem (and so of a layer and of the root, by addition).
@@ -85,8 +86,9 @@ def blocker_kind(ident, prefixes, tags, impl_status):
     """What a name in a Blocked By list is: a question, a decision, a research topic, an item or a subsystem."""
     t = tags.get(ident)
     if t:
-        return {"open": "open question", "open proposed by": "open question", "proposed": "proposed decision",
-                "todo": "research todo"}.get(t["word"], "already " + t["word"])
+        if t["word"] == "todo":  # a question and a research topic share the word (MI-D37 (3)); the kind is in the id
+            return "open question" if re.search(r"-Q\d+$", ident) else "research todo"
+        return {"proposed": "proposed decision"}.get(t["word"], "already " + t["word"])
     if ident in impl_status:
         return "item (%s)" % impl_status[ident]
     if ident in prefixes:
@@ -249,6 +251,7 @@ def build(grammar, git_age=True):
             s["deferred"] = deferred.get(s["prefix"], [])
     if git_age:
         _fill_stale(grammar, layers)
+    complete_legacy_pairs(tags)
     check_references(set(seen_design), tags, warn)
     # Changes are counted at their scope: the project (the root row), a layer or a subsystem. A row's total holds its
     # own changes and those of the rows under it; `own` holds only its own.

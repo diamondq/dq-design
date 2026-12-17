@@ -1289,7 +1289,7 @@ Summary: TC-I79 Status: blocked Blocked By: MI-I22, CX-I25, OV-I41, TC-I78 Desc:
 
 ### TC-I80 Migrate this repository's tags
 
-Summary: TC-I80 Status: blocked Blocked By: MI-I21, TC-I78 Desc: `migrate tags --write` is run on this repository's design files and the one bare `; P-C66` is edited by hand, as a change of its own that the user commits.
+Summary: TC-I80 Status: blocked Blocked By: TC-I78 Desc: `migrate tags --write` is run on this repository's design files and the one bare `; P-C66` is edited by hand, as a change of its own that the user commits.
 
 - *Covers:* `TC-D89`, `TC-D91`
 - *Deliverables:*

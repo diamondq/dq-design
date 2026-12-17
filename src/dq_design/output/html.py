@@ -159,10 +159,10 @@ def deferred_path(out_path, name):
 
 
 def ref_status(ref, model):
-    """What a deferred item waits on is now: 'open', 'settled by XX-Dn', 'done', ... (OV-D15)."""
+    """What a deferred item waits on is now: 'todo', 'done; by XX-Dn', 'done', ... (OV-D15)."""
     t = model["tags"].get(ref)
     if t:
-        return (t["word"] + " " + ", ".join(t["refs"])).strip()
+        return (t["word"] + t["detail"]).strip()
     if ref in model["impl_status"]:
         return model["impl_status"][ref]
     c = next((c for c in model["changes"] if c["id"] == ref), None)

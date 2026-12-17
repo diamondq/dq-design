@@ -22,6 +22,10 @@ from dataclasses import dataclass, field
 
 from . import config
 
+# TC-D91: the model reads with the legacy mode on while this repository still has old tags. The item that migrates this
+# repository and the one after it remove the mode, and with it this constant (an old spelling is then `tag-malformed`).
+LEGACY_MODE = True
+
 ID = r"[A-Z]{2,3}-[DQRI]\d+"
 DEC = r"[A-Z]{2,3}-D\d+"
 QUE = r"[A-Z]{2,3}-Q\d+"
@@ -126,11 +130,43 @@ class Malformed:
 
 def read_item_line(line, legacy=False):
     """Read one line. None when it is not an item at all, else an ItemTag or a Malformed. `legacy` is TC-D91."""
+    return read_legacy(line, legacy)[0]
+
+
+def read_legacy(line, legacy=True, bare_change=False):
+    """`read_item_line` that also says which decisions an old `extends` or `adds to` named: (the result, those ids).
+
+    With `legacy` on, an old tag is rewritten first (TC-D91 (1)). With `bare_change` on as well, a bare change id
+    (`; P-C66`) is read as `settles P-C66`, the edit that `CX-D31` (2) accepts, since the migration only lists it
+    (TC-D89 (3)); the model asks for it so that a tree that still has one checks clean. The ids returned are the
+    decisions that gain `modified by <this id>` in the migration; the model adds the back reference itself while the
+    mode is on, so that the two tags agree (CX-D26).
+    """
     line = line.rstrip("\r\n")
+    modified = ()
     if legacy:
         rewritten = rewrite_line(line)
         if rewritten is not None:
             line = rewritten.line
+            modified = rewritten.modified_ids
+        if bare_change:
+            line = _bare_change_ids(line)
+    return _read(line), modified
+
+
+def _bare_change_ids(line):
+    """A bare `P-Cnn` clause of a decision's tag becomes `settles P-Cnn` (legacy mode only, see `read_legacy`)."""
+    m = _REWRITE_LINE.match(line)
+    if m is None or m.group("k") != "D":
+        return line
+    parts = m.group("inner").split("; ")
+    fixed = parts[:1] + ["settles " + p if re.fullmatch(r"P-C\d+", p) else p for p in parts[1:]]
+    if fixed == parts:
+        return line
+    return "%s *(%s)*%s" % (m.group("head"), "; ".join(fixed), m.group("rest"))
+
+
+def _read(line):
     m = ITEM.match(line)
     if m is not None:
         if _SECOND_TAG.match(m.group("text")):

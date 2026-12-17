@@ -90,7 +90,7 @@ def check_source(src, grammar, prefixes, items, seen, tags):
                 reported.add(("unknown", ident, path))
                 out.append(("source-unknown-ref", "%s:%d names %s, which %s" % (
                     path, n, ident, "is only in history/" if ident in seen else "does not exist")))
-        elif m.group(2) == grammar.kd and ident in tags and tags[ident]["word"] == "superseded by" \
+        elif m.group(2) == grammar.kd and ident in tags and tags[ident]["word"] == "superseded" \
                 and not HISTORY_WORDS.search(sentence_at(line, pos)) and ("sup", ident, path) not in reported:
             reported.add(("sup", ident, path))
             out.append(("source-superseded-ref", "%s:%d cites %s, which is superseded" % (path, n, ident)))
@@ -101,7 +101,7 @@ def check_source(src, grammar, prefixes, items, seen, tags):
             continue
         if ident not in seen:
             out.append(("source-unknown-ref", "%s:%d: the function %s names %s, which does not exist" % (path, n, name, ident)))
-        elif ident in tags and tags[ident]["word"] == "superseded by":
+        elif ident in tags and tags[ident]["word"] == "superseded":
             out.append(("source-superseded-ref", "%s:%d: the function %s names %s, which is superseded" % (path, n, name, ident)))
         if rust and not is_test:
             out.append(("test-not-a-test", "%s:%d: %s is named after %s but has no test attribute, so it counts for nothing"

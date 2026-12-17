@@ -104,12 +104,12 @@ FIXTURE = {
 
 ## Questions
 
-- **PX-Q1** *(settled by PX-D2)* How does the service stop?
-- **PX-Q2** *(open)* Which port does it use?
+- **PX-Q1** *(done; by PX-D2)* How does the service stop?
+- **PX-Q2** *(todo)* Which port does it use?
 
 ## Research
 
-- **PX-R1** *(done: research/PX-R1-ports.md)* Port survey, asked for by P-C1.
+- **PX-R1** *(done; findings research/PX-R1-ports.md)* Port survey, asked for by P-C1.
 """,
     "design/platform/example/research/PX-R1-ports.md": "# PX-R1 Port survey\n",
     # Changes: one accepted for a subsystem, one done for the whole project, one open for a layer.
@@ -125,7 +125,7 @@ Someone asked for a quiet flag.
 
 ## Questions to settle when accepted
 
-1. *(settled by PX-I2)* How is the service stopped?
+1. *(done; by PX-I2)* How is the service stopped?
 """,
     C2: """# P-C2 A service that starts
 
@@ -209,7 +209,7 @@ Summary: PX-I2 Status: todo Blocked By: Desc: The service stops.
     "manual/start.md": "<!-- covers: PX-I1 -->\n# Start\n",
 }
 
-D3_SUPERSEDED = (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(superseded by PX-D1)*")
+D3_SUPERSEDED = (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(superseded; by PX-D1)*")
 
 
 def gap(text):
@@ -233,7 +233,7 @@ def goal(number, status, needs, excludes="", done_when="It works.", created="202
     return ("design/goals/%s" % (name or "%s-goal.md" % ident), None, "\n".join(lines))
 
 
-DEFERRED_Q = (DES, "**PX-Q2** *(open)*", "**PX-Q2** *(deferred)*")
+DEFERRED_Q = (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(deferred)*")
 
 # kinds -> edits that must make them appear. An edit is (path, old, new); old must occur exactly once. ("CRLF") rewrites
 # the file with CRLF line endings; old None creates the file.
@@ -286,14 +286,12 @@ CASES = {
     "gap-target-self": [gap("an unfinished stand-in [tracked: PX-I2]")],
     "dangling-ref": [(DES, BOTH, BOTH + " (see PX-D99).")],
     "cites-superseded": [D3_SUPERSEDED, (DES, BOTH, "The service stops cleanly, like PX-D3 says.")],
-    "cites-closed": [(DES, "**PX-Q2** *(open)*", "**PX-Q2** *(dropped)*"), (DES, BOTH, "The service stops cleanly, see PX-Q2.")],
+    "cites-closed": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(dropped)*"), (DES, BOTH, "The service stops cleanly, see PX-Q2.")],
     "reading-list-unsupported": [(IMPL, "## Seams", READING_LIST)],
     "depends-on-items-renamed": [(IMPL, "- *Implementation Item Dependencies:* `PX-I1`", "- *Depends on items:* `PX-I1`")],
-    "settled-superseded": [D3_SUPERSEDED, (DES, "(settled by PX-D2)", "(settled by PX-D3)")],
-    "settled-unapproved": [(DES, "(settled by PX-D2)", "(settled by PX-D3)")],
-    "settled-wrong-kind": [(DES, "(settled by PX-D2)", "(settled by PX-Q2)")],
-    "settled-no-settler": [(DES, "(settled by PX-D2)", "(settled by)")],
-    "open-proposed-stale": [(DES, "**PX-Q2** *(open)*", "**PX-Q2** *(open proposed by PX-D2)*")],
+    "settled-superseded": [D3_SUPERSEDED, (DES, "(done; by PX-D2)", "(done; by PX-D3)")],
+    "settled-unapproved": [(DES, "(done; by PX-D2)", "(done; by PX-D3)")],
+    "open-proposed-stale": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(todo; proposed by PX-D2)*")],
     "manual-no-covers": [("manual/start.md", "<!-- covers: PX-I1 -->\n", "")],
     "manual-covers-missing": [("manual/start.md", "covers: PX-I1", "covers: PX-I2")],
     "manual-early": [("manual/start.md", "covers: PX-I1", "covers: PX-I1, PX-I2")],
@@ -356,27 +354,24 @@ CASES = {
     "change-nothing-spawned#done": [(C2, "- *Spawned:* `PX-D1`, `PX-I1`", "- *Spawned:*")],
     # The questions of a change (CX-D15).
     "change-questions-missing": [(C3, "\n## Questions to settle when accepted\n\nNone.\n", "")],
-    "change-question-untagged": [(C1, "1. *(settled by PX-I2)* How", "1. How")],
+    "change-question-untagged": [(C1, "1. *(done; by PX-I2)* How", "1. How")],
     "change-question-untagged#done": [(C2, "None.", "1. How does it start?")],
-    "change-question-ref": [(C1, "settled by PX-I2", "settled by PX-D99")],
-    "change-question-ref#superseded": [D3_SUPERSEDED, (C1, "settled by PX-I2", "settled by PX-D3")],
-    "change-question-ref#done-proposed": [(C2, "None.", "1. *(settled by PX-D3)* How does it start?")],
-    "change-question-ref#done-item": [(C2, "None.", "1. *(settled by PX-I2)* How does it start?")],
-    "change-question-ref#done-question": [(C2, "None.", "1. *(settled by PX-Q2)* How does it start?")],
-    "change-question-ref#open": [(C3, "None.", "1. *(settled by PX-D99)* Which one?")],
+    "change-question-ref": [(C1, "done; by PX-I2", "done; by PX-D99")],
+    "change-question-ref#superseded": [D3_SUPERSEDED, (C1, "done; by PX-I2", "done; by PX-D3")],
+    "change-question-ref#done-proposed": [(C2, "None.", "1. *(done; by PX-D3)* How does it start?")],
+    "change-question-ref#done-item": [(C2, "None.", "1. *(done; by PX-I2)* How does it start?")],
+    "change-question-ref#done-question": [(C2, "None.", "1. *(done; by PX-Q2)* How does it start?")],
+    "change-question-ref#open": [(C3, "None.", "1. *(done; by PX-D99)* Which one?")],
     "change-outcome": [(C2,"- *Outcome:* The service starts (`PX-I1`).", "- *Outcome:*")],
     "change-deferred-finished": [(C3, "Status: open", "Status: deferred until PX-D1")],
     "change-folded": [(C3, "Status: open", "Status: folded into P-C3")],
     "change-folded#subsystem": [(C3, "Status: open", "Status: folded into PX-D1")],
     # Research findings files: named and headed after the topic, and present when the topic is done.
-    "research-file-missing": [(DES, "*(done: research/PX-R1-ports.md)*", "*(done: research/PX-R1-nope.md)*")],
-    "research-file-missing#none": [(DES, "*(done: research/PX-R1-ports.md)*", "*(done)*")],
+    "research-file-missing": [(DES, "*(done; findings research/PX-R1-ports.md)*", "*(done; findings research/PX-R1-nope.md)*")],
     "research-file-name": [("design/platform/example/research/other.md", None, "# PX-R1 Port survey\n"),
-                           (DES, "*(done: research/PX-R1-ports.md)*", "*(done: research/other.md)*")],
+                           (DES, "*(done; findings research/PX-R1-ports.md)*", "*(done; findings research/other.md)*")],
     "research-file-name#heading": [("design/platform/example/research/PX-R1-other.md", None, "# Not the id\n"),
-                                   (DES, "*(done: research/PX-R1-ports.md)*", "*(done: research/PX-R1-other.md)*")],
-    "research-file-name#folder": [("design/platform/example/findings/PX-R1-ports.md", None, "# PX-R1 Port survey\n"),
-                                  (DES, "*(done: research/PX-R1-ports.md)*", "*(done: findings/PX-R1-ports.md)*")],
+                                   (DES, "*(done; findings research/PX-R1-ports.md)*", "*(done; findings research/PX-R1-other.md)*")],
     "dangling-ref#change": [(DES, BOTH, BOTH + " (see P-C9).")],
     "id-gap#change": [("design/changes/2026/P-C5-a-second-platform.md", None, FIXTURE[C3].replace("P-C3", "P-C5"))],
     # Goals (CX-D22).
@@ -455,13 +450,13 @@ QUIET = {
     "a done change whose decision was superseded is finished": [
         D3_SUPERSEDED, (IMPL, "| `PX-D3` | none | no code: spelling, proposed |\n", ""),
         (C1, "Status: accepted", "Status: done"), (C1, "- *Outcome:*\n", "- *Outcome:* Replaced by `PX-D1`.\n"),
-        (C1, "settled by PX-I2", "settled by PX-I1")],
+        (C1, "done; by PX-I2", "done; by PX-I1")],
     "an open change may leave a question untagged": [(C3, "None.", "1. Which one?")],
     "an accepted change may name an item or a question in any state": [
-        (C1, "1. *(settled by PX-I2)* How is the service stopped?",
-         "1. *(settled by PX-I1)* How is it started?\n2. *(settled by PX-Q2, PX-D3)* Which port?")],
+        (C1, "1. *(done; by PX-I2)* How is the service stopped?",
+         "1. *(done; by PX-I1)* How is it started?\n2. *(done; by PX-Q2, PX-D3)* Which port?")],
     "a done change may name an approved decision, a done item and a settled question": [
-        (C2, "None.", "1. *(settled by `PX-D1`)* A?\n2. *(settled by PX-I1)* B?\n3. *(settled by PX-Q1)* C?")],
+        (C2, "None.", "1. *(done; by `PX-D1`)* A?\n2. *(done; by PX-I1)* B?\n3. *(done; by PX-Q1)* C?")],
     "a done change with no questions says None": [(C2, "None.", "None.")],
     "a README in the changes folder is not a change": [("design/changes/README.md", None, "# Changes\n\nSee P-C1.\n")],
     "a change imported from a tracker names it in Source": [
@@ -469,12 +464,11 @@ QUIET = {
          FIXTURE[C3].replace("P-C3", "P-C4").replace("- *Created:*", "- *Source:* jira:APP-1\n- *Created:*"))],
     # Research files: only a done topic names one.
     "a research topic that is not done has no findings file": [
-        (DES, "- **PX-R1** *(done: research/PX-R1-ports.md)*",
-         "- **PX-R1** *(done: research/PX-R1-ports.md)*\n- **PX-R2** *(deferred)* Load survey.")],
+        (DES, "Port survey, asked for by P-C1.\n", "Port survey, asked for by P-C1.\n- **PX-R2** *(deferred)* Load survey.\n")],
     "a research heading may say more after the id": [
         ("design/platform/example/research/PX-R1-ports.md", "# PX-R1", "# PX-R1 Port survey, revised")],
-    "a done research tag may add a note after the path": [
-        (DES, "*(done: research/PX-R1-ports.md)*", "*(done: research/PX-R1-ports.md; checked 2026-12-01)*")],
+    "a done research tag may carry a see clause after the path": [
+        (DES, "*(done; findings research/PX-R1-ports.md)*", "*(done; findings research/PX-R1-ports.md; see PX-D1)*")],
     "a three-letter subsystem prefix starting with its layer letter": [
         ("design/README.md", "| `PY-` | Other | `platform/other/` |",
          "| `PY-` | Other | `platform/other/` |\n| `PEX-` | Extra | `platform/extra/` |"),
@@ -491,17 +485,21 @@ QUIET = {
 
 # Mistakes that are "problems" of build_overview.py itself (not impl_checks kinds): a fragment of the message.
 PROBLEMS = {
-    "is defined twice": [(DES, "- **PX-Q2** *(open)*", "- **PX-D1** *(approved)* again\n- **PX-Q2** *(open)*")],
-    "has no status tag": [(DES, "**PX-Q2** *(open)*", "**PX-Q2**")],
-    "which does not exist": [(DES, "(settled by PX-D2)", "(settled by PX-D404)")],
-    "says it settles PX-Q2": [(DES, BOTH, "The service stops cleanly and settles PX-Q2.")],
+    "is defined twice": [(DES, "- **PX-Q2** *(todo)*", "- **PX-D1** *(approved)* again\n- **PX-Q2** *(todo)*")],
+    "is not read as an item": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2**")],  # MI-D36: reported by CX-I25 as item-line-malformed
+    "which does not exist": [(DES, "(done; by PX-D2)", "(done; by PX-D404)")],
+    "says it settles PX-Q2": [(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(approved 2026-12-01; settles PX-Q2)*")],
     "P-C1 is defined twice": [("design/changes/2025/P-C1-quiet-mode.md", None,
                                FIXTURE[C1].replace("2026-12-01", "2025-12-01"))],
     "unreadable Summary line": [(C3, "Status: open", "Status: pondering")],
 }
 
 # Kinds impl_checks.py can report that no case above breaks the fixture for. Keep this short: a new check brings a case.
-UNTESTED = set()
+UNTESTED = {
+    # The grammar of MI-D38 (1) takes only decision and research ids after `done; by` and requires the clause, so a tag
+    # that would trigger these two is `tag-malformed` and not read; CX-I25 reports it and decides what stays of them.
+    "settled-wrong-kind", "settled-no-settler",
+}
 
 
 def write(path, text):
@@ -889,10 +887,10 @@ class Checks(unittest.TestCase):
         """OV-D17: a waiting or deferred item wrapped over several lines shows its whole first sentence, in STATUS.md,
         the overview's lists and the deferred pages; a nested list item is not part of it."""
         root = self.copy([
-            (DES, "- **PX-Q2** *(open)* Which port does it use?\n",
-             "- **PX-Q2** *(open)* Which port does it use, the one in the\n  config or a fixed one? It matters for tests.\n"
+            (DES, "- **PX-Q2** *(todo)* Which port does it use?\n",
+             "- **PX-Q2** *(todo)* Which port does it use, the one in the\n  config or a fixed one? It matters for tests.\n"
              "- **PX-Q3** *(deferred)* Which log\n  format? Later.\n"
-             "- **PX-Q4** *(open)* Which user runs it\n  - a nested point. More.\n"),
+             "- **PX-Q4** *(todo)* Which user runs it\n  - a nested point. More.\n"),
         ])
         rc, _, _, _, err = run(root, "--markdown")
         self.assertEqual(rc, 0, err)
@@ -917,7 +915,7 @@ class Checks(unittest.TestCase):
         root = self.copy([
             (C3, "Status: open", "Status: deferred until PX-Q2"),  # scoped to the layer P
             (DES, "Which port does it use?\n", "Which port does it use?\n"
-                                               "- **PX-Q3** *(deferred until PX-Q2)* Which log format?\n"),
+                                               "- **PX-Q3** *(deferred)* Which log format?\n"),
             (DES, "asked for by P-C1.\n", "asked for by P-C1.\n- **PX-R2** *(deferred)* Load survey.\n"),
             (KX_DES, "A kind exists.\n", "A kind exists.\n- **KX-D2** *(deferred)* A second kind.\n"),
         ])
@@ -933,10 +931,10 @@ class Checks(unittest.TestCase):
         self.assertIn('<h2 id="layer-P">', changes)
         self.assertIn('<li id="P-C3">', changes)
         self.assertNotIn('id="project"', changes)  # no deferred change is scoped to the project
-        self.assertRegex(changes, r'until</span> <a [^>]*>PX-Q2</a> <span class="mute">\(open\)</span>')
+        self.assertRegex(changes, r'until</span> <a [^>]*>PX-Q2</a> <span class="mute">\(todo\)</span>')
         self.assertIn('<h3 id="sub-PX">', questions)
         self.assertIn('<li id="PX-Q3">', questions)
-        self.assertIn("until</span>", questions)
+        self.assertNotIn("until</span>", questions)  # a `deferred` tag has no `until` (MI-D37 (2))
         self.assertIn('<li id="PX-R2">', research)
         self.assertIn('<h2 id="layer-K">', decisions)
         self.assertIn('<li id="KX-D2">', decisions)
@@ -1145,8 +1143,8 @@ class Checks(unittest.TestCase):
         text = (
             "# Example\n\n"
             "- **PX-D1** *(approved 2026-12-01)* Settles PX-Q1, built by `PX-I1`, asked in P-C1; not PX-D99.\n"
-            "- **PX-Q1** *(settled by PX-D1)* Also see `PX-R1` and `see PX-D1, PX-I1`.\n"
-            "- **PX-R1** *(done: research/PX-R1-ports.md)* The findings path opens its copy.\n\n"
+            "- **PX-Q1** *(done; by PX-D1)* Also see `PX-R1` and `see PX-D1, PX-I1`.\n"
+            "- **PX-R1** *(done; findings research/PX-R1-ports.md)* The findings path opens its copy.\n\n"
             "A path naming no docs file research/PX-R1-nope.md stays text.\n\n"
             "Existing link [PX-D1](../other/design.md) stays one link.\n\n"
             "```\nPX-D1 and P-C1 in a fence\n```\n\n"
@@ -1445,7 +1443,7 @@ class Checks(unittest.TestCase):
         # Mentions PX-D1 only in sentences about replacement, one of them across the lines of the bullet.
         history = old + " It replaced PX-D1."
         supersede = (DES, "**PX-D1** *(approved 2026-12-01)* The service starts and says so.",
-                     "**PX-D1** *(superseded by PX-D4)* The service starts and says so.\n"
+                     "**PX-D1** *(superseded; by PX-D4)* The service starts and says so.\n"
                      "- **PX-D4** *(approved 2026-12-02)* The service starts quietly.")
         revised = "- **PX-D2** *(approved 2026-12-01; revised %s)* The service stops cleanly. It undoes what PX-D4 " \
                   "does (which supersedes PX-D1)."
@@ -1776,7 +1774,7 @@ class Checks(unittest.TestCase):
     def test_cx_d15_change_question_checks_follow_the_status_and_the_switch(self):
         """CX-D15: the question checks fire per status, and `[checks] changes = false` turns them off."""
         broken = [(C3, "\n## Questions to settle when accepted\n\nNone.\n", ""),
-                  (C1, "settled by PX-I2", "settled by PX-D99"),
+                  (C1, "done; by PX-I2", "done; by PX-D99"),
                   (C2, "- *Spawned:* `PX-D1`, `PX-I1`", "- *Spawned:*"),
                   (C2, "None.", "1. How does it start?")]
         root = self.copy(broken)
@@ -1786,8 +1784,8 @@ class Checks(unittest.TestCase):
                      "change-question-untagged"):
             self.assertIn(kind, kinds)
         # An open change needs no tag, an accepted one allows a proposed decision, a done one does not.
-        root = self.copy([(C3, "None.", "1. Which one?"), (C1, "settled by PX-I2", "settled by PX-D3"),
-                          (C2, "None.", "1. *(settled by PX-D3)* How does it start?")])
+        root = self.copy([(C3, "None.", "1. Which one?"), (C1, "done; by PX-I2", "done; by PX-D3"),
+                          (C2, "None.", "1. *(done; by PX-D3)* How does it start?")])
         rc, kinds, messages, problems, err = run(root, "--strict")
         self.assertEqual([k for k in kinds if k.startswith("change-question")], ["change-question-ref"], messages)
         self.assertTrue(any("PX-D3" in m and "not approved" in m for m in messages), messages)
@@ -2170,7 +2168,7 @@ class ConfigTests(unittest.TestCase):
         emitted -= {"newly-approved", "newly-revised", "newly-modified"}  # notices, not findings
         self.assertEqual(sorted(emitted - set(config.ALL_KINDS)), [], "kinds the code reports that the config does not know")
         tested = {k.split("#")[0] for k in CASES} | {"status-stale"}
-        self.assertEqual(sorted(set(config.ALL_KINDS) - tested), [], "kinds the config lists that no case breaks")
+        self.assertEqual(sorted(set(config.ALL_KINDS) - tested - UNTESTED), [], "kinds the config lists that no case breaks")
 
     def test_the_settings_of_a_different_project_check_clean_and_count_the_same(self):
         rc, data, err = run_json(self.variant, "--strict")
@@ -2457,7 +2455,7 @@ class ProjectsConfigTests(unittest.TestCase):
                      (IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc",
                       "Summary: PX-I2 Status: blocked Blocked By: acme-PX-I66 Desc"),
                      (C1, "- *Spawned:* `PX-D3`", "- *Spawned:* `PX-D3`, `acme-PX-D9`"),
-                     (DES, "(settled by PX-D2)", "(settled by acme-PX-D2)")]:
+                     (DES, "(done; by PX-D2)", "(done; by acme-PX-D2)")]:
             rc, kinds, messages, _, err = run(self.copy([self.HEALTHLY, edit]))
             self.assertIn("project-id-misplaced", kinds, "%s: %s" % (edit[2], messages))
             self.assertTrue(any("acme-" in m for m in messages if m.startswith("project-id-misplaced")), messages)
@@ -2486,7 +2484,7 @@ class ProjectsConfigTests(unittest.TestCase):
         self.assertEqual(len(unresolved), 1, messages)
         self.assertIn("other-PX-D77 does not exist in the checkout of other", unresolved[0])
         gone = ("other/" + DES, "- **PX-D1** *(approved 2026-12-01)* The service starts and says so.",
-                "- **PX-D1** *(superseded by PX-D2)* The service starts and says so.")
+                "- **PX-D1** *(superseded; by PX-D2)* The service starts and says so.")
         rc, kinds, messages, _, err = run(self.copy(OTHER_PROJECT + [gone] + cite("other-PX-D1")))
         self.assertTrue(any("other-PX-D1 is superseded in the checkout of other" in m for m in messages), messages)
 
@@ -4819,28 +4817,181 @@ class QuestionRoleTests(unittest.TestCase):
     def tearDownClass(cls):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
-    def test_mc_d12_the_words_that_are_read_today_map_to_the_new_roles(self):
+    def test_mc_d12_mi_d37_the_words_of_a_question_are_the_roles_and_the_old_words_are_not_in_the_table(self):
         self.assertEqual(config.STATUS_DEFAULTS["question"],
-                         {"open": "todo", "open proposed by": "todo-proposed", "deferred": "deferred",
-                          "settled by": "done", "folded into": "superseded", "dropped": "dropped"})
+                         {"todo": "todo", "deferred": "deferred", "done": "done", "superseded": "superseded",
+                          "dropped": "dropped"})
+        self.assertEqual(config.STATUS_DEFAULTS["decision"],
+                         {"proposed": "proposed", "approved": "approved", "deferred": "deferred",
+                          "superseded": "superseded"})
 
     def test_mc_d12_the_counters_are_q_todo_q_done_q_deferred_and_q_superseded(self):
         self.assertEqual(config.COUNTERS["question"],
-                         {"todo": "q_todo", "todo-proposed": "q_todo", "deferred": "q_deferred", "done": "q_done",
+                         {"todo": "q_todo", "deferred": "q_deferred", "done": "q_done",
                           "superseded": "q_superseded", "dropped": "q_done"})
 
-    def test_mc_d12_a_folded_question_counts_in_q_superseded_and_a_dropped_one_in_q_done(self):
+    def test_mc_d12_a_superseded_question_counts_in_q_superseded_and_a_dropped_one_in_q_done(self):
         root = os.path.join(self.tmp, "case", "repo")
         shutil.copytree(os.path.join(self.tmp, "base"), os.path.dirname(root))
-        apply(root, [(DES, "- **PX-Q2** *(open)* Which port does it use?\n",
-                      "- **PX-Q2** *(open)* Which port does it use?\n- **PX-Q5** *(folded into PX-Q2)* Same port?\n"
-                      "- **PX-Q6** *(dropped)* Which color?\n- **PX-Q7** *(open proposed by PX-D3)* Which flag?\n")])
+        apply(root, [(DES, "- **PX-Q2** *(todo)* Which port does it use?\n",
+                      "- **PX-Q2** *(todo)* Which port does it use?\n- **PX-Q5** *(superseded; by PX-Q2)* Same port?\n"
+                      "- **PX-Q6** *(dropped)* Which color?\n- **PX-Q7** *(todo; proposed by PX-D3)* Which flag?\n")])
         code, data, err = run_json(root)
         self.assertIsNotNone(data, err)
         counts = data["root"]["counts"]
         self.assertEqual((counts["q_done"], counts["q_todo"], counts["q_superseded"], counts["q_deferred"]), (2, 2, 1, 0))
         self.assertNotIn("q_open", counts)
         self.assertNotIn("q_settled", counts)
+
+
+class TagReadingTests(unittest.TestCase):
+    """MI-I21: the model reads the first line and the tag of an item with the grammar module, in its legacy mode
+    (MI-D36 to MI-D40, TC-D91)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-tagread-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def case(self, edits):
+        """A copy of the fixture with `edits` applied: its root."""
+        type(self).n += 1
+        root = os.path.join(self.tmp, "case%d" % self.n, "repo")
+        shutil.copytree(os.path.join(self.tmp, "base"), os.path.dirname(root))
+        apply(root, edits)
+        return root
+
+    def model(self, edits=()):
+        from dq_design.model.build import build
+        root = self.case(edits)
+        return build(Grammar(config.default_config(), root), git_age=False)
+
+    def test_mi_d36_a_line_that_is_not_in_the_shape_is_not_read_as_an_item_and_keeps_its_id(self):
+        m = self.model([(DES, "**PX-Q2** *(todo)*", "**PX-Q2** (todo)")])
+        self.assertNotIn("PX-Q2", m["tags"])
+        self.assertIn("PX-Q2", m["seen"])  # the id stays known, so a text that cites it is not dangling (CX-D30 (3))
+        self.assertTrue(any("PX-Q2" in p and "is not read as an item" in p for p in m["problems"]), m["problems"])
+        self.assertEqual(m["root"]["q_todo"], 0)
+
+    def test_mi_d36_mi_d37_the_new_words_are_read_with_their_clauses(self):
+        m = self.model([(DES, "- **PX-Q2** *(todo)* Which port does it use?\n",
+                         "- **PX-Q2** *(todo)* Which port does it use?\n- **PX-Q5** *(superseded; by PX-Q2)* Same port?\n"
+                         "- **PX-Q6** *(dropped)* Which color?\n- **PX-Q7** *(todo; proposed by PX-D3)* Which flag?\n")])
+        self.assertEqual(m["problems"], [])
+        tags = m["tags"]
+        self.assertEqual([tags[i]["word"] for i in ("PX-Q1", "PX-Q2", "PX-Q5", "PX-Q6", "PX-Q7")],
+                         ["done", "todo", "superseded", "dropped", "todo"])
+        self.assertEqual(tags["PX-Q1"]["by"], ["PX-D2"])
+        self.assertEqual(tags["PX-Q5"]["by"], ["PX-Q2"])
+        self.assertEqual(tags["PX-Q7"]["proposed_by"], ["PX-D3"])
+        self.assertEqual(tags["PX-R1"]["findings"], "research/PX-R1-ports.md")
+        c = m["root"]
+        self.assertEqual((c["q_done"], c["q_todo"], c["q_superseded"]), (2, 2, 1))
+
+    def test_mi_d37_a_superseded_question_pulls_in_the_question_that_replaced_it(self):
+        from dq_design.model.goals import Links, membership
+        m = self.model([(DES, "- **PX-Q2** *(todo)* Which port does it use?\n",
+                         "- **PX-Q2** *(todo)* Which port does it use?\n- **PX-Q5** *(superseded; by PX-Q2)* Same port?\n")])
+        g = Grammar(config.default_config(), self.base)
+        goals = {"P-G1": {"needs": ["PX-Q5"], "excludes": [], "status": "planned"}}
+        members = membership("P-G1", Links({}, m["tags"], {}, goals, g))[0]
+        self.assertEqual(list(members), ["PX-Q5", "PX-Q2"])
+        goals = {"P-G1": {"needs": ["PX-Q1"], "excludes": [], "status": "planned"}}
+        self.assertEqual(list(membership("P-G1", Links({}, m["tags"], {}, goals, g))[0]), ["PX-Q1", "PX-D2"])
+
+    def test_mi_d38_the_clauses_of_a_decision_are_read_in_any_order_with_lists_of_ids(self):
+        m = self.model([(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; settles PX-Q2; modifies PX-D1 and PX-D2)*")])
+        t = m["tags"]["PX-D3"]
+        self.assertEqual((t["word"], t["settles"], t["modifies"]), ("proposed", ["PX-Q2"], ["PX-D1", "PX-D2"]))
+        self.assertEqual(t["detail"], "; settles PX-Q2; modifies PX-D1 and PX-D2")
+        self.assertTrue(any("PX-D3" in p and "PX-Q2" in p and "todo" in p for p in m["problems"]), m["problems"])  # not named back
+
+    def test_mi_d39_approved_is_read_with_a_date_and_without_one(self):
+        undated = self.model([(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(approved)*")])
+        dated = self.model()
+        for m in (undated, dated):
+            self.assertEqual((m["tags"]["PX-D1"]["word"], m["root"]["d_approved"]), ("approved", 4))
+        self.assertEqual(undated["tags"]["PX-D1"]["detail"], dated["tags"]["PX-D1"]["detail"])  # the date is not a clause
+
+    def test_mi_d40_the_question_tags_of_a_change_are_read_as_done_by(self):
+        from dq_design.model.docs import change_questions
+        body = ["## Questions to settle when accepted", "", "1. *(done; by `CX-D1`, `CX-I2`)* A?", "2. B?",
+                "3. *(done; by P-C4)* C?"]
+        qs = change_questions(body, Grammar(config.default_config(), self.base))
+        self.assertEqual([(q["n"], q["tagged"], q["settled"]) for q in qs],
+                         [(1, True, ["CX-D1", "CX-I2"]), (2, False, []), (3, True, ["P-C4"])])
+
+    def test_tc_d91_the_legacy_mode_reads_the_old_tag_of_a_change_question_and_without_it_does_not(self):
+        from unittest import mock
+        from dq_design import tag_grammar
+        from dq_design.model.docs import change_questions
+        body = ["## Questions to settle when accepted", "", "1. *(settled by `CX-D1`)* A?"]
+        g = Grammar(config.default_config(), self.base)
+        self.assertEqual(change_questions(body, g)[0]["settled"], ["CX-D1"])
+        with mock.patch.object(tag_grammar, "LEGACY_MODE", False):
+            self.assertFalse(change_questions(body, g)[0]["tagged"])
+
+    def old_tree(self):
+        """The fixture written in the spellings of an earlier release, committed, so that HEAD holds them too."""
+        root = self.case([
+            (DES, "(done; by PX-D2)", "(settled by PX-D2)"),
+            (DES, "**PX-Q2** *(todo)* Which port does it use?\n",
+             "**PX-Q2***(open)* Which port does it use?\n- **PX-Q3** *(folded into PX-Q2)* Same port?\n"
+             "- **PX-Q4** *(open proposed by PX-D3)* Which flag?\n"),
+            (DES, "(done; findings research/PX-R1-ports.md)", "(done: research/PX-R1-ports.md)"),
+            (DES, "**PX-D2** *(approved 2026-12-01)*", "**PX-D2** *(approved 2026-12-01; extends PX-D1, PX-D3; P-C1)*"),
+            (DES, "## Questions\n", "- **PX-D4** *(superseded by PX-D1)* Old way to start.\n\n## Questions\n"),
+            (C1, "(done; by PX-I2)", "(settled by PX-I2)")])
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "old spellings")
+        return root
+
+    def test_tc_d91_a_tree_with_old_tags_checks_clean_and_reads_the_new_words(self):
+        root = self.old_tree()
+        self.assertEqual(run(root, "--markdown")[0], 0)
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertEqual((rc, messages, problems), (0, [], []), err)
+
+    def test_tc_d91_the_model_of_an_old_tree_has_only_the_new_words_and_the_modified_by_back_reference(self):
+        from dq_design.model.build import build
+        m = build(Grammar(config.default_config(), self.old_tree()), git_age=False)
+        words = {i: t["word"] for i, t in m["tags"].items() if i.startswith("PX-") and i != "PX-D1"}
+        self.assertEqual(words, {"PX-D2": "approved", "PX-D3": "proposed", "PX-D4": "superseded", "PX-Q1": "done", "PX-Q2": "todo",
+                                 "PX-Q3": "superseded", "PX-Q4": "todo", "PX-R1": "done"})
+        self.assertEqual(m["tags"]["PX-Q4"]["proposed_by"], ["PX-D3"])
+        self.assertEqual(m["tags"]["PX-R1"]["findings"], "research/PX-R1-ports.md")
+        self.assertEqual(m["tags"]["PX-D2"]["modifies"], ["PX-D1", "PX-D3"])
+        self.assertEqual(m["tags"]["PX-D1"]["modified_by"], ["PX-D2"])  # what the migration writes, added in memory
+        self.assertEqual(m["tags"]["PX-D2"]["detail"], "; modifies PX-D1, PX-D3; settles P-C1")
+
+    def test_tc_d91_with_the_mode_off_an_old_tag_is_not_read(self):
+        from unittest import mock
+        from dq_design import tag_grammar
+        with mock.patch.object(tag_grammar, "LEGACY_MODE", False):
+            m = self.model([(DES, "(done; by PX-D2)", "(settled by PX-D2)")])
+        self.assertNotIn("PX-Q1", m["tags"])
+        self.assertTrue(any("PX-Q1" in p and "settled by" in p for p in m["problems"]), m["problems"])
+
+    def test_mi_d37_a_question_waiting_on_a_proposed_decision_says_so_in_the_waiting_queue(self):
+        root = self.case([(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(todo; proposed by PX-D3)*")])
+        r = sh(root, PY, "-m", "dq_design", "ready", "--root", root, "--waiting", "--json", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        q = {it["id"]: it for it in json.loads(r.stdout)["items"]}["PX-Q2"]
+        self.assertEqual((q["status"], q["action"], q["reason"]), ("todo", "answer", "open question proposed by PX-D3"))
+
+    def test_mi_d37_show_prints_the_status_in_the_new_words(self):
+        root = self.old_tree()
+        r = sh(root, PY, "-m", "dq_design", "show", "--root", root, "--no-follow", "PX-Q1", "PX-D4", "PX-D2", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("== PX-Q1 (question, done; by PX-D2);", r.stdout)
+        self.assertIn("== PX-D4 (decision, superseded; by PX-D1);", r.stdout)
+        self.assertIn("== PX-D2 (decision, approved; modifies PX-D1, PX-D3; settles P-C1);", r.stdout)
 
 
 class ChangeQuestionTests(unittest.TestCase):
@@ -4864,9 +5015,9 @@ class ChangeQuestionTests(unittest.TestCase):
 
     def test_mi_d19_numbered_questions_tags_wrapping_and_section_end(self):
         qs = self.parse("## Questions to settle when accepted\n\n"
-                        "1. *(settled by `CX-D1`, `CX-I2`)* Which\n   wrapped question?\n"
+                        "1. *(done; by `CX-D1`, `CX-I2`)* Which\n   wrapped question?\n"
                         "2. Untagged question?\n"
-                        "3. *(settled by P-C4)* Another change?\n\n"
+                        "3. *(done; by P-C4)* Another change?\n\n"
                         "## Later\n\n4. Not a question of the section.\n")["questions"]
         self.assertEqual([(q["n"], q["tagged"], q["settled"]) for q in qs],
                          [(1, True, ["CX-D1", "CX-I2"]), (2, False, []), (3, True, ["P-C4"])])
@@ -6169,12 +6320,12 @@ class ReadyQueryTests(unittest.TestCase):
             "",
             "- **PA-D1** *(approved 2026-12-01)* Approved decision one.",
             "- **PA-D2** *(proposed)* Proposed decision two.",
-            "- **PA-D3** *(deferred until PA-Q2)* Deferred decision waiting on settled question.",
+            "- **PA-D3** *(deferred)* Deferred decision.",
             "",
             "## Questions",
             "",
-            "- **PA-Q1** *(open)* Open question one?",
-            "- **PA-Q2** *(settled by PA-D1)* Settled question two.",
+            "- **PA-Q1** *(todo)* Open question one?",
+            "- **PA-Q2** *(done; by PA-D1)* Settled question two.",
             "",
             "## Research",
             "",
@@ -6360,7 +6511,7 @@ class ReadyQueryTests(unittest.TestCase):
         self.assertEqual(b_by_id["PA-I6"]["blockers"][0]["kind"], "unknown")
         self.assertEqual(b_by_id["PA-I7"]["blockers"][0]["kind"], "subsystem")
         self.assertEqual(b_by_id["PB-I2"]["blockers"][0]["kind"], "question")
-        self.assertEqual(b_by_id["PB-I2"]["blockers"][0]["state"], "open")
+        self.assertEqual(b_by_id["PB-I2"]["blockers"][0]["state"], "todo")
 
         # --next returns the one item of the first non-empty row (OV-D46): a waiting decision comes first.
         rn = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--next", "--json", env=PKG_ENV)
@@ -6501,7 +6652,7 @@ class ReadyQueryTests(unittest.TestCase):
         # A superseded decision passes on how it was reached.
         apply(repo, [
             ("design/platform/beta/design.md", "- **PB-D1** *(approved 2026-12-01)* Beta decision.",
-             "- **PB-D1** *(superseded by PB-D2)* Beta decision.\n- **PB-D2** *(approved 2026-12-01)* New one."),
+             "- **PB-D1** *(superseded; by PB-D2)* Beta decision.\n- **PB-D2** *(approved 2026-12-01)* New one."),
             ("design/platform/beta/implementation.md", "### PB-I1 Wave 1 item",
              "### PB-I3 New work\n\nSummary: PB-I3 Status: todo Blocked By: Desc: x.\n\n- *Covers:* `PB-D2`\n\n"
              "### PB-I1 Wave 1 item"),
@@ -6667,13 +6818,13 @@ class ReadyQueryTests(unittest.TestCase):
         self.assertEqual(cdata["target"]["next_ready"], "PA-I2")
         self.assertEqual([it["id"] for it in cdata["items"]], ["PA-I2"])
 
-        # Waiting queue: approve (PA-D2), answer (PA-Q1), decide (PA-D3), review (PA-I8), close (P-C2).
+        # Waiting queue: approve (PA-D2), answer (PA-Q1), review (PA-I8), close (P-C2).
         rw = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, "--waiting", "--json", env=PKG_ENV)
         self.assertEqual(rw.returncode, 0, rw.stderr)
         w_by_id = {it["id"]: it for it in json.loads(rw.stdout)["items"]}
         self.assertEqual(w_by_id["PA-D2"]["action"], "approve")
         self.assertEqual(w_by_id["PA-Q1"]["action"], "answer")
-        self.assertEqual(w_by_id["PA-D3"]["action"], "decide")
+        self.assertNotIn("PA-D3", w_by_id)  # a `deferred` tag names nothing to wait on (MI-D37 (2)); `blocked; by` is MI-I19's
         self.assertEqual(w_by_id["PA-I8"]["action"], "review")
         self.assertEqual(w_by_id["P-C2"]["action"], "close")
 
@@ -7105,8 +7256,8 @@ class ReadyQueryTests(unittest.TestCase):
         self.assertIn("Ready (6):", txt)  # under the budget of 10: no cap
         self.assertIn("Blocked (3 of 5):", txt)
         self.assertIn("... 2 more (dq-design ready --blocked)", txt)
-        self.assertRegex(txt, r"Waiting on a person \(3 of 5: [^)]*(approve|answer)[^)]*\):")
-        self.assertIn("... 2 more (dq-design ready --waiting)", txt)
+        self.assertRegex(txt, r"Waiting on a person \(3 of 4:[^)]*(approve|answer)[^)]*\):")
+        self.assertIn("... 1 more (dq-design ready --waiting)", txt)
 
         # Single-section modes stay unbounded.
         self.assertEqual(len(ready_cmd("--blocked", "--ids").stdout.splitlines()), 5)
@@ -8458,12 +8609,12 @@ class ShowTests(unittest.TestCase):
             "# Alpha", "", "## Decisions", "",
             "- **PA-D1** *(approved 2026-12-01; modified by PA-D4)* First decision, which goes on",
             "  over a second line.",
-            "- **PA-D2** *(superseded by PA-D3)* Old decision, which goes on",
+            "- **PA-D2** *(superseded; by PA-D3)* Old decision, which goes on",
             "  over a second line.",
             "- **PA-D3** *(approved 2026-12-02; supersedes PA-D2)* Replacement decision.",
             "- **PA-D4** *(approved 2026-12-03; modifies PA-D1)* Change to the first one.",
-            "- **PA-D5** *(superseded by PA-D6)* Loop one.",
-            "- **PA-D6** *(superseded by PA-D5)* Loop two.",
+            "- **PA-D5** *(superseded; by PA-D6)* Loop one.",
+            "- **PA-D6** *(superseded; by PA-D5)* Loop two.",
             "- **PA-D7** *(approved 2026-12-04; modifies PA-D8)* Top of a chain, written as a change.",
             "- **PA-D8** *(approved 2026-12-04; modifies PA-D10; modified by PA-D7)* Middle of the chain.",
             "- **PA-D10** *(approved 2026-12-04; modified by PA-D8)* End of the chain.",
@@ -8472,7 +8623,7 @@ class ShowTests(unittest.TestCase):
             "- **PA-D13** *(approved 2026-12-04; modifies PA-D12; modified by PA-D12)* Cycle two.",
             "",
             "## Questions", "",
-            "- **PA-Q1** *(open)* Open question one?", "",
+            "- **PA-Q1** *(todo)* Open question one?", "",
             "A paragraph that ends the question.", ""]))
         write(os.path.join(cls.root, "design", "history", "old.md"), "- **PA-D9** *(approved 2026-01-01)* Old text.\n")
         write(os.path.join(cls.root, "design", "platform", "alpha", "implementation.md"), "\n".join([
@@ -8510,7 +8661,7 @@ class ShowTests(unittest.TestCase):
         r = self.show("PA-D3", "--no-follow")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(r.stdout.splitlines()[0],
-                         "== PA-D3 (decision, approved 2026-12-02; supersedes PA-D2); design/platform/alpha/design.md:9-9 ==")
+                         "== PA-D3 (decision, approved; supersedes PA-D2); design/platform/alpha/design.md:9-9 ==")
         self.assertIn("Replacement decision.", r.stdout)
         self.assertNotIn("PA-D4", r.stdout.split("\n", 1)[1])
 
@@ -8589,7 +8740,7 @@ class ShowTests(unittest.TestCase):
 
     def test_tc_d77_a_retired_id_prints_with_its_status_and_follows_its_successor(self):
         r = self.show("PA-D2")
-        self.assertIn("== PA-D2 (decision, superseded by PA-D3);", r.stdout)
+        self.assertIn("== PA-D2 (decision, superseded; by PA-D3);", r.stdout)
         self.assertEqual(self.heads(r), ["PA-D2", "PA-D3"])
 
     def test_tc_d82_a_decision_prints_the_decisions_it_modifies_after_it_to_the_end_of_the_chain(self):

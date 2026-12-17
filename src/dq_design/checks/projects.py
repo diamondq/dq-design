@@ -57,7 +57,7 @@ class Projects:
             return None
         if ident not in model["defined"]:
             return "does not exist in the checkout of %s" % project
-        if model["tags"].get(ident, {}).get("word") == "superseded by":
+        if model["tags"].get(ident, {}).get("word") == "superseded":
             return "is superseded in the checkout of %s" % project
         return None
 

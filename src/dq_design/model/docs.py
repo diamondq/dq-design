@@ -17,6 +17,7 @@ import os
 import re
 from collections import OrderedDict
 
+from .. import tag_grammar
 from .impl import item_fields, read_text_lines
 
 LAYER_RE = re.compile(r"^##\s+([A-Z]):\s+(.*?)\s*$")
@@ -35,7 +36,9 @@ SENTENCE_STARTS = re.compile(r"[A-Z0-9`*(\[\"'‘“]")
 ABBREVIATIONS = ("e.g", "i.e", "cf", "vs", "etc")
 FIRST_SENTENCE_MAX = 300
 
-FINISHED = {"done", "settled by", "folded into", "dropped", "approved", "superseded by"}
+# The words of a finished id (MI-D37): a question `done`, `dropped` or `superseded`, a decision `approved` or
+# `superseded`, an item or research topic `done`; and `folded into`, which only a change still has.
+FINISHED = {"done", "dropped", "approved", "superseded", "folded into"}
 DEFERRED_FIELDS = {"c_deferred", "q_deferred", "r_deferred", "d_deferred"}
 
 
@@ -134,12 +137,9 @@ def first_sentence(text):
     return text[:cut if cut > 0 else FIRST_SENTENCE_MAX].rstrip() + "…"
 
 
-def _tag_ids(regex, grammar, detail):
-    """The decision ids that a `modifies` or `modified by` list in a tag names (MI-D31); the status word is not touched."""
-    out = []
-    for m in regex.finditer(detail):
-        out.extend(grammar.decision_id_re.findall(m.group(1)))
-    return list(OrderedDict.fromkeys(out))
+def _clause_ids(grammar, detail):
+    """The decision ids that the detail of a `modifies` or `modified by` clause names (MI-D31, MI-D38)."""
+    return list(OrderedDict.fromkeys(grammar.decision_id_re.findall(detail)))
 
 
 def classify_items(path, counts, seen, waiting, files, history, grammar, tags, warn, deferred=None):
@@ -167,44 +167,68 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
         if c is None:
             warn("%s in %s: prefix %s- is in no README table" % (ident, grammar.rel(path), prefix))
             continue
-        tag = grammar.tag_re.match(rest)
-        if not tag:
-            warn("%s (%s:%d) has no status tag; it must start with one of %s"
-                 % (ident, grammar.rel(path), lineno, ", ".join("*(%s)*" % w for w in grammar.status_words[kind])))
+        read, modified = read_tag_line(line)
+        if not isinstance(read, tag_grammar.ItemTag):
+            # MI-D36: a line that breaks the grammar is not counted; its id stays registered (CX-D30 (3)). The
+            # finding kinds that report it are CX-I25's; until then the model warns, as it did for a missing tag.
+            why = "; ".join(read.reasons) if read else "the line does not have the shape of an item (MI-D36)"
+            warn("%s (%s:%d) is not read as an item: %s" % (ident, grammar.rel(path), lineno, why))
             continue
-        written, detail = tag.group(1), tag.group(2)
-        word = written if written in grammar.tags_map[kind] else None  # one of the words of this kind (TC-D81)
+        word = read.status if read.status in grammar.tags_map[kind] else None  # one of the words of this kind (TC-D81)
         if word is None:
             warn("%s (%s:%d) is a %s but has the tag *(%s)*, which is not one of %s"
-                 % (ident, grammar.rel(path), lineno, grammar.kind_name[kind], written,
+                 % (ident, grammar.rel(path), lineno, grammar.kind_name[kind], read.status,
                     ", ".join(grammar.status_words[kind])))
             continue
         field = grammar.tags_map[kind][word]
         c[field] += 1
+        detail = clause_text(read)
         tags[ident] = {"word": word, "detail": detail, "refs": grammar.expand_refs(detail),
                        "where": "%s:%d" % (grammar.rel(path), lineno),
-                       "settles": grammar.settles_re.findall(rest),
-                       "modifies": _tag_ids(grammar.modifies_re, grammar, detail),
-                       "modified_by": _tag_ids(grammar.modified_by_re, grammar, detail)}
+                       "by": grammar.expand(read.clauses.get("by", "")),
+                       "proposed_by": grammar.expand(read.clauses.get("proposed by", "")),
+                       "findings": read.clauses.get("findings", ""),
+                       "settles": [i for i in grammar.id_any.findall(read.clauses.get("settles", "")) if grammar.mq in i],
+                       "modifies": _clause_ids(grammar, read.clauses.get("modifies", "")),
+                       "modified_by": _clause_ids(grammar, read.clauses.get("modified by", "")),
+                       "legacy_modifies": list(modified)}
         if field in ("d_proposed", "q_todo", "r_todo"):
             waiting.setdefault(prefix, []).append(
                 {"ident": ident, "path": grammar.rel(path), "line": lineno, "field": field,
-                 "text": first_sentence(item_text(rest[tag.end():], line, lines, lineno))})
+                 "text": first_sentence(item_text(read.text, line, lines, lineno))})
         elif field in DEFERRED_FIELDS and deferred is not None:
             deferred.setdefault(prefix, []).append(
                 {"ident": ident, "path": grammar.rel(path), "line": lineno, "field": field,
-                 "text": first_sentence(item_text(rest[tag.end():], line, lines, lineno)),
+                 "text": first_sentence(item_text(read.text, line, lines, lineno)),
                  "refs": tags[ident]["refs"]})
 
 
-def check_references(all_ids, tags, warn):
-    """Every id a tag names must exist, and a decision that settles a question must be named by it.
-    A deferred item (decision, question or research) may name what it waits on (`until XX-Rn`); if it does, that must not be finished yet."""
+def read_tag_line(line):
+    """The grammar module's reading of one item line (MI-D36), with its legacy mode while it is on (TC-D91):
+    (an ItemTag, a Malformed or None, the decisions an old `extends` or `adds to` named)."""
+    return tag_grammar.read_legacy(line, tag_grammar.LEGACY_MODE, bare_change=True)
+
+
+def clause_text(read):
+    """The tag of an ItemTag after its status word, as written: `; by XX-Dn; modifies XX-Dm`, or empty."""
+    return "".join("; %s %s" % (name, detail) for name, detail in read.clauses.items())
+
+
+def complete_legacy_pairs(tags):
+    """While the legacy mode is on, a decision that an old `extends` or `adds to` named has no `modified by` yet; the
+    migration writes it (TC-D89 (2)). The model adds it here, so that the two tags agree and nothing reports a
+    mismatch that the migration is about to remove (CX-D26)."""
     for ident, t in tags.items():
-        if t["word"] == "deferred":
-            if t["refs"] and all(r in tags and tags[r]["word"] in FINISHED for r in t["refs"]):
-                warn("%s (%s) is deferred until %s, which is finished; decide it now"
-                     % (ident, t["where"], ", ".join(t["refs"])))
+        for base in t.pop("legacy_modifies", ()):
+            b = tags.get(base)
+            if b is not None and ident not in b["modified_by"]:
+                b["modified_by"].append(ident)
+
+
+def check_references(all_ids, tags, warn):
+    """Every id a tag names must exist, and a decision that settles a question must be named by it (`done; by` or, for
+    a question that is only proposed, `todo; proposed by`)."""
+    for ident, t in tags.items():
         for ref in t["refs"]:
             if ref not in all_ids:
                 warn("%s (%s) names %s, which does not exist" % (ident, t["where"], ref))
@@ -212,9 +236,9 @@ def check_references(all_ids, tags, warn):
             qt = tags.get(q)
             if qt is None:
                 warn("%s (%s) says it settles %s, which does not exist" % (ident, t["where"], q))
-            elif qt["word"] not in ("settled by", "open proposed by") or ident not in qt["refs"]:
+            elif qt["word"] not in ("done", "todo") or ident not in qt["by"] + qt["proposed_by"]:
                 warn("%s (%s) says it settles %s, but %s is tagged *(%s%s)*; name %s in its tag"
-                     % (ident, t["where"], q, q, qt["word"], " " + ", ".join(qt["refs"]) if qt["refs"] else "", ident))
+                     % (ident, t["where"], q, q, qt["word"], qt["detail"], ident))
 
 
 def parse_decisions(lines, grammar):
@@ -291,7 +315,10 @@ def parse_change(path, grammar):
 
 QUESTIONS_HEAD_RE = re.compile(r"^##\s+Questions to settle when accepted\s*$", re.IGNORECASE)
 QUESTION_RE = re.compile(r"^\s{0,3}(\d+)[.)]\s+(.*)$")
-QUESTION_TAG_RE = re.compile(r"^\*\(settled by ([^)]*)\)\*\s*")
+# MI-D40: the tag of an answered question of a change is `*(done; by <ids>)*`; the old `*(settled by <ids>)*` is read
+# too while the legacy mode of the grammar module is on (TC-D91).
+QUESTION_TAG_RE = re.compile(r"^\*\(done; by ([^)]*)\)\*\s*")
+LEGACY_QUESTION_TAG_RE = re.compile(r"^\*\(settled by ([^)]*)\)\*\s*")
 
 
 def change_questions(body, grammar):
@@ -321,7 +348,7 @@ def change_questions(body, grammar):
     out = []
     for q in questions:
         text = " ".join(q.pop("parts")).strip()
-        t = QUESTION_TAG_RE.match(text)
+        t = QUESTION_TAG_RE.match(text) or (LEGACY_QUESTION_TAG_RE.match(text) if tag_grammar.LEGACY_MODE else None)
         ids = []
         if t:
             ids = list(OrderedDict.fromkeys(grammar.expand(t.group(1)) + grammar.change_re.findall(t.group(1))))

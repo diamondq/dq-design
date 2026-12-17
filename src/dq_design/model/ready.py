@@ -27,8 +27,8 @@ from .impl import parse_impl
 
 ITEM_FINISHED = {"done", "dropped"}
 CHANGE_FINISHED = {"done", "rejected", "folded into"}
-QUESTION_FINISHED = {"settled by", "folded into", "dropped"}
-DECISION_FINISHED = {"approved", "superseded by"}
+QUESTION_FINISHED = {"done", "superseded", "dropped"}  # MI-D37 (5)
+DECISION_FINISHED = {"approved", "superseded"}
 RESEARCH_FINISHED = {"done"}
 
 
@@ -104,7 +104,7 @@ def _goal_summary(gid, state, grammar):
     tags = state["tags"]
     holding = sorted(
         r for r in members
-        if r in tags and tags[r]["word"] in ("open", "open proposed by", "proposed")
+        if r in tags and tags[r]["word"] in ("todo", "proposed")
         and (grammar.mq in r or tags[r]["word"] == "proposed" and grammar.md in r)
     )
     return OrderedDict([
@@ -484,9 +484,9 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
                     })
                 elif w["field"] == "q_todo":
                     t = tags.get(w["ident"], {})
-                    st = t.get("word", "open")
-                    detail = t.get("detail", "").strip()
-                    reason = "open question" if not detail else "%s %s" % (st, detail)
+                    st = t.get("word", "todo")
+                    proposed_by = t.get("proposed_by", [])
+                    reason = "open question" if not proposed_by else "open question proposed by %s" % ", ".join(proposed_by)
                     waiting.append({
                         "id": w["ident"],
                         "kind": "question",

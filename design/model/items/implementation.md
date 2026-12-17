@@ -347,7 +347,7 @@ Summary: MI-I20 Status: done Blocked By: Desc: One pattern for the first line of
 
 ### MI-I21 Read the new grammar
 
-Summary: MI-I21 Status: todo Blocked By: Desc: The model reads the first line and the tag with the grammar module in its legacy mode and every reader uses the new words, a change's question tags are read as `done; by`, and a tree with old tags still checks clean.
+Summary: MI-I21 Status: done Blocked By: Desc: The model reads the first line and the tag with the grammar module in its legacy mode and every reader uses the new words, a change's question tags are read as `done; by`, and a tree with old tags still checks clean.
 
 - *Covers:* `MI-D36`, `MI-D37`, `MI-D38`, `MI-D39`, `MI-D40`, `TC-D91`
 - *Deliverables:*
@@ -362,6 +362,18 @@ Summary: MI-I21 Status: todo Blocked By: Desc: The model reads the first line an
   - the word `blocked` is not read yet: `MI-I19` adds it
   - `python -m dq_design build --strict` is clean on this repository, whose design files are not touched by this item
   - the false-positive cases pass, `ConfigTests` still checks its non-default fixture clean, and the full test suite passes
+- *Evidence:* `src/dq_design/config.py` (`STATUS_DEFAULTS`), `src/dq_design/grammar.py`, `src/dq_design/tag_grammar.py`
+  (`LEGACY_MODE`, `read_legacy`), `src/dq_design/model/docs.py` (`classify_items`, `read_tag_line`, `complete_legacy_pairs`,
+  `QUESTION_TAG_RE`), `src/dq_design/model/build.py`, `src/dq_design/model/ready.py`, `src/dq_design/model/goals.py`,
+  `src/dq_design/model/show.py`, `src/dq_design/checks/cross.py`, `src/dq_design/checks/source.py`,
+  `src/dq_design/checks/projects.py`, `src/dq_design/checks/approval.py`, `src/dq_design/output/html.py`;
+  `tests/test_checks.py` (`TagReadingTests`: `test_mi_d36_*` to `test_mi_d40_*` and `test_tc_d91_*`; the fixtures and
+  the cases of the checks are in the new spelling, and `approved <date>` stays in the fixture because the guard tests of
+  `CX-I24` start from an earlier release's tag) passes, and `build --strict` is clean on this repository.
+- *Known gaps:* the checks that need a tag the grammar now rejects (`settled-wrong-kind`, `settled-no-settler`, and the
+  `research-file-missing` case of a `done` topic with no path) are unreachable until `CX-I25` reports `tag-malformed`
+  and decides what stays of them; a `done` research topic with no `findings`, or a line out of shape, is a model warning
+  until then. [tracked: CX-I25]
 - *Implementation Item Dependencies:* `MC-I7`, `MI-I20`
 
 ### MI-I22 Stop reading the old spellings

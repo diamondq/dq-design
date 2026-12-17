@@ -72,8 +72,6 @@ class Grammar:
             r"^Summary:\s+(%s)-%s(\d+)\s+Status:\s+(%s)\s+" % (p, ki, config.alt(cfg.status_words("implementation"))) +
             r"Blocked By:\s*(.*?)\s*Desc:\s*(.*)$"
         )
-        self.tag_re = re.compile(r"^\*\((%s)\b([^)]*)\)\*" % config.alt(
-            w for k in ("decision", "question", "research") for w in cfg.status_words(k)))
         self.id_any = re.compile(r"%s%s-[%s%s%s]\d+" % (nf, p, kd, kq, kr))
         self.copy_def_re = re.compile(r"^\*\*(%s)\*\*" % self.id_any.pattern)
         self.copy_item_head_re = re.compile(r"^((?:%s)-%s\d+)\b" % (p, ki))
@@ -89,7 +87,6 @@ class Grammar:
         # by a hyphen and a word is only the prefix of a longer hyphenated name, so it stays text.
         self.id_link_re = re.compile(
             r"\b(?:%s(?:%s)-[%s%s%s%s]\d+|%s)(?![\w-])" % (nf, p, kd, kq, kr, ki, self.change_id_pat))
-        self.settles_re = re.compile(r"\bsettles (%s-%s\d+)" % (p, kq))
         # MI-D31: `modifies XX-Dn[, XX-Dm]` and `modified by XX-Dn[, XX-Dm]` in a decision's tag.
         dec = r"%s-%s\d+" % (p, kd)
         self.modifies_re = re.compile(r"\bmodifies\s+(%s(?:\s*,\s*%s)*)" % (dec, dec))

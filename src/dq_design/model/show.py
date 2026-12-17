@@ -17,7 +17,8 @@ change a decision)."""
 import os
 import re
 
-from .docs import first_sentence
+from ..tag_grammar import ItemTag
+from .docs import clause_text, first_sentence, read_tag_line
 from .impl import parse_impl, read_text_lines
 
 KIND_RE = re.compile(r"-([A-Z])\d+$")
@@ -61,14 +62,13 @@ def _design_record(ident, model, grammar):
     else:
         return None
     block = lines[i:_bullet_end(lines, i, grammar)]
-    rest = m.group(4)
     t = model["tags"].get(ident)
     history = t is None
     if t:
         status = (t["word"] + t["detail"]).strip()
     else:
-        tag = grammar.tag_re.match(rest)
-        status = (tag.group(1) + tag.group(2)).strip() if tag else None
+        read = read_tag_line(lines[i])[0]  # a file under history/ is registered, not counted
+        status = (read.status + clause_text(read)).strip() if isinstance(read, ItemTag) else None
     return _record(ident, grammar.kind_name[letter], status, rel, i + 1, block, history=history)
 
 
@@ -124,8 +124,8 @@ def _successors(rec, model):
     if not t:
         return []
     out = []
-    if t["word"] == "superseded by":
-        out += [(r, "supersedes %s" % rec["id"]) for r in t["refs"]]
+    if t["word"] == "superseded":
+        out += [(r, "supersedes %s" % rec["id"]) for r in t["by"]]
     out += [(r, "modifies %s" % rec["id"]) for r in t["modified_by"]]
     # TC-D82 (1), (2): and back to the decisions it modifies, whose unchanged parts it depends on.
     out += [(r, "modified by %s" % rec["id"]) for r in t["modifies"]]
@@ -148,7 +148,7 @@ def show(idents, model, grammar, follow=True):
                 missing.append(ident)
             return
         rec["why"] = why
-        if why and rec["kind"] == "decision" and rec["status"] and rec["status"].startswith("superseded by"):
+        if why and rec["kind"] == "decision" and rec["status"] and rec["status"].startswith("superseded"):
             rec["lines"] = rec["lines"][:1]
             rec["end_line"] = rec["line"]
         out.append(rec)

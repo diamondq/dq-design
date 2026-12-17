@@ -91,10 +91,12 @@ GOAL_WORD = "goal"  # what output calls a goal (TC-D81)
 
 # The status words of each kind and the role each plays (TC-D81: fixed, not settings). The checks compare the words.
 STATUS_DEFAULTS = {
-    "decision": {"proposed": "proposed", "approved": "approved", "deferred": "deferred", "superseded by": "superseded"},
-    # MC-D12: the roles of a question follow the words of MI-D37; the words still read are those of today (`folded into` is superseded).
-    "question": {"open": "todo", "open proposed by": "todo-proposed", "deferred": "deferred", "settled by": "done",
-                 "folded into": "superseded", "dropped": "dropped"},
+    # MI-D37: the words of the tag. The old spellings (`settled by`, `open`, `folded into`, ...) are read only by the
+    # legacy rewrite of the grammar module (MI-I20, TC-D91), which turns them into these before anything else reads them.
+    # `blocked` is not read yet (MI-I19).
+    "decision": {"proposed": "proposed", "approved": "approved", "deferred": "deferred", "superseded": "superseded"},
+    "question": {"todo": "todo", "deferred": "deferred", "done": "done", "superseded": "superseded",
+                 "dropped": "dropped"},
     "research": {"todo": "todo", "deferred": "deferred", "done": "done"},
     "implementation": {"todo": "todo", "blocked": "blocked", "in progress": "active", "done": "done",
                        "dropped": "dropped"},
@@ -127,7 +129,7 @@ TAG_APPROVED_ONLY = ("modified by", "revised")
 COUNTERS = {
     "decision": {"proposed": "d_proposed", "approved": "d_approved", "deferred": "d_deferred",
                  "superseded": "d_superseded"},
-    "question": {"todo": "q_todo", "todo-proposed": "q_todo", "deferred": "q_deferred", "done": "q_done",
+    "question": {"todo": "q_todo", "deferred": "q_deferred", "done": "q_done",
                  "superseded": "q_superseded", "dropped": "q_done"},  # MC-D12
     "research": {"todo": "r_todo", "deferred": "r_deferred", "done": "r_done"},
     "implementation": {"todo": "i_todo", "blocked": "i_blocked", "active": "i_active", "done": "i_done",
