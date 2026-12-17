@@ -1,10 +1,10 @@
 # P-C81 Track performance: a timing report, scaled fixtures and baselines to compare against
 
-Summary: P-C81 Status: accepted Scope: TC Desc: a way to see where `ready`, `build` and `check` spend their time, a generator for repositories of known size, and a committed baseline that a manual, periodic comparison reads for hotspots.
+Summary: P-C81 Status: done Scope: TC Desc: a way to see where `ready`, `build` and `check` spend their time, a generator for repositories of known size, and a committed baseline that a manual, periodic comparison reads for hotspots.
 
 - *Created:* 2026-12-16
 - *Spawned:* `TC-D85`, `TC-R6`, `TC-I72`, `TC-I73`, `TC-I74`
-- *Outcome:*
+- *Outcome:* Done 2026-12-16 under `TC-D85`. `tools/perf.py generate` builds a repository of a stated size (`TC-I72`). `DQ_DESIGN_TIMINGS` and `[perf] timings` print a per-phase timing report on stderr, with git call counts and the counts of the run (`TC-I73`). `tools/perf.py baseline` and `compare` write and read `design/perf-baseline.json`, and `RELEASE-INSTRUCTIONS.md` runs the comparison, which is not a gate (`TC-I74`). `TC-R6` found that git `blame` and `log` calls are 79 to 91% of a run at 1,000 items and that run-to-run noise is under 2%, so the thresholds of `TC-D85` stand. Cutting the git time is left to `P-C84`.
 
 Raised by the user on 2026-12-16. As the number of items grows (changes, decisions, questions, research topics,
 implementation items), the commands that read the whole tree (`ready`, `build`, `check`) get slower. Nothing measures
