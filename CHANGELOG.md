@@ -13,6 +13,13 @@ covers what that release holds.
 
 ## Unreleased
 
+- **A timing report** (`P-C81`, `TC-D85`, `TC-I73`). New environment variable `DQ_DESIGN_TIMINGS` (`1` prints a report on
+  stderr after `build`, `check` or `ready`; any other non-empty value is a file path that also receives it as JSON) and
+  new settings `[perf] timings` (default `false`) and `[perf] json` (default empty, a path relative to the project
+  root); the variable wins, and `--show-config` lists the table. The report has the time of each phase, the number
+  and time of the git calls (split into `blame_times`, `last_change` and the rest) and the counts of the run. With the
+  switch off nothing is recorded, printed or written. stdout, the JSON of `ready` and the command line do not
+  change, and `check` still writes nothing. No finding kind or subject changes.
 - **The Spawned column counts what is not pending** (`P-C82`, `OV-D48`, `OV-I38`). In the table of open and accepted
   changes, in the HTML overview and in `STATUS.md`, the Spawned cell now reads `<n> not-pending` followed by the
   spawned ids that are still pending, for example `3 not-pending, TC-D85, TC-I73`. An id is not-pending when it is

@@ -17,7 +17,7 @@ import os
 import sys
 from collections import OrderedDict
 
-from .. import config, git
+from .. import config, git, timing
 from .docs import check_references, classify_items, parse_changes, parse_diagram, parse_goals, parse_readme
 from .impl import classify_impl, parse_impl
 
@@ -184,7 +184,8 @@ def build(grammar):
         problems.append(msg)
         print("warning: " + msg, file=sys.stderr)
 
-    layers = parse_readme(grammar)
+    with timing.span("parse docs"):  # TC-D85 (2): the readme, the design files, the implementation files, the rest
+        layers = parse_readme(grammar)
     counts = {}
     for layer in layers:
         for s in layer["subsystems"]:
@@ -199,9 +200,10 @@ def build(grammar):
         r = os.path.relpath(path, grammar.docs).replace("\\", "/")
         if r in grammar.top_level or os.path.basename(path) == grammar.cfg.implementation_file:
             continue
-        classify_items(path, counts, seen_design, waiting, files,
-                       history="/%s/" % grammar.cfg.history_dir in "/" + r,
-                       grammar=grammar, tags=tags, warn=warn, deferred=deferred)
+        with timing.span("parse docs"):
+            classify_items(path, counts, seen_design, waiting, files,
+                           history="/%s/" % grammar.cfg.history_dir in "/" + r,
+                           grammar=grammar, tags=tags, warn=warn, deferred=deferred)
     blame = {}
     for layer in layers:
         for s in layer["subsystems"]:
@@ -213,7 +215,8 @@ def build(grammar):
             if not s["design"]:
                 warn("%s: no %s in %s" % (s["prefix"], grammar.cfg.design_file, s["folder"]))
             if s["impl"]:
-                classify_impl(impl, counts, seen_impl, blocked, grammar, impl_status, warn)
+                with timing.span("parse docs"):
+                    classify_impl(impl, counts, seen_impl, blocked, grammar, impl_status, warn)
             # The stale signal: when the subsystem last changed, and the oldest thing waiting on a
             # person (by the commit that last touched the line that names it).
             own = sorted(files.get(s["prefix"], set()) | {p for p in (s["design"], s["impl"]) if p})
@@ -233,7 +236,8 @@ def build(grammar):
     check_references(set(seen_design), tags, warn)
     # Changes are counted at their scope: the project (the root row), a layer or a subsystem. A row's total holds its
     # own changes and those of the rows under it; `own` holds only its own.
-    changes = parse_changes(grammar)
+    with timing.span("parse docs"):
+        changes = parse_changes(grammar)
     root_own = zero()
     layer_own = {l["letter"]: zero() for l in layers}
     seen_change = {}
@@ -270,7 +274,8 @@ def build(grammar):
                 if s["stale"]["oldest"] and (t["oldest"] is None or s["stale"]["oldest"] < t["oldest"]):
                     t["oldest"] = s["stale"]["oldest"]
         add(root, layer["total"])
-    diagram = parse_diagram(grammar)
+    with timing.span("parse docs"):
+        diagram = parse_diagram(grammar)
     layer_totals = {l["letter"]: l["total"] for l in layers}
     for g in diagram["groups"]:
         attach_counts(g, layer_totals, counts)
@@ -283,7 +288,8 @@ def build(grammar):
         for s in layer["subsystems"]:
             s["changes"] = [c for c in changes if c["scope"] == s["prefix"]]
     goals, seen_goal = [], {}  # MI-D22
-    goal_files_list = parse_goals(grammar)
+    with timing.span("parse docs"):
+        goal_files_list = parse_goals(grammar)
     for g in goal_files_list:
         for line in g["unreadable"]:
             warn("%s: unreadable Summary line: %s" % (g["file"], line[:80]))

@@ -6,14 +6,13 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (4)
+### open (3)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C83](changes/2026/P-C83-blocked-status-for-decisions-questions-and-research.md) | A blocked status for decisions, questions and research topics | TC | 2026-12-16 |  |  |
 | [P-C84](changes/2026/P-C84-cut-the-git-blame-and-log-time.md) | Cut the time spent in git blame and git log calls | TC | 2026-12-16 |  |  |
-| [P-C85](changes/2026/P-C85-the-guide-grew-past-the-token-baseline.md) | The guide grew 15 bytes past the token baseline | TC | 2026-12-16 |  |  |
 
 ### accepted (3)
 
@@ -109,9 +108,10 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C79](changes/2026/P-C79-show-follows-modifies.md) | Show follows a decision to what it modifies | TC | 2026-12-16 |  | `TC-D82`, `TC-I68` |
 | [P-C82](changes/2026/P-C82-spawned-column-counts-the-not-pending.md) | The overview's Spawned column counts what is not pending and lists only what is | OV | 2026-12-16 |  | `OV-D48`, `OV-I38` |
 
-### rejected (2)
+### rejected (3)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C7](changes/2026/P-C7-open-changes-in-oldest-waiting.md) | Open changes in "Oldest waiting" | OV | 2026-12-06 |  |  |
 | [P-C8](changes/2026/P-C8-changes-in-the-heat-map.md) | Changes in the heat map | OV | 2026-12-06 |  |  |
+| [P-C85](changes/2026/P-C85-the-guide-grew-past-the-token-baseline.md) | Two outputs are above the token baseline | TC | 2026-12-16 |  |  |

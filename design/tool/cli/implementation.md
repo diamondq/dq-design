@@ -1158,7 +1158,7 @@ Summary: TC-I72 Status: done Blocked By: Desc: `tools/perf.py generate` builds a
 
 ### TC-I73 The timing report
 
-Summary: TC-I73 Status: todo Blocked By: Desc: `DQ_DESIGN_TIMINGS` and `[perf] timings` turn on a per-phase timing report with git call counts and item counts, and cost nothing when off.
+Summary: TC-I73 Status: done Blocked By: Desc: `DQ_DESIGN_TIMINGS` and `[perf] timings` turn on a per-phase timing report with git call counts and item counts, and cost nothing when off.
 
 - *Covers:* `TC-D85`
 - *Deliverables:*
@@ -1171,10 +1171,13 @@ Summary: TC-I73 Status: todo Blocked By: Desc: `DQ_DESIGN_TIMINGS` and `[perf] t
   - with the switch off, a run is not measurably slower and prints and writes nothing extra
   - `measure` was run and unit tests pass
 - *Implementation Item Dependencies:* nothing
+- *Known gaps:*
+  - The cross-file checks are one phase with `goal checks`, `source scan`, `manual checks` and `source checks` inside it; the other check groups run interleaved inside `cross.run` and are not timed one by one. [accepted: a span for each would mean splitting a function of 600 lines, and `TC-R6` found the cross-file checks as a whole to be the unit worth reading]
+- *Evidence:* `src/dq_design/timing.py` (the recorder, the report and the JSON), `src/dq_design/git.py` (`_run` counts and times each subprocess call), `src/dq_design/config.py` (the `[perf]` table, `perf_timings`, `perf_json`), `src/dq_design/cli.py` (`TIMED_COMMANDS`, the spans around the model, the renderers, the cross-file checks and the approval guard, the report in `main`), `src/dq_design/model/build.py`, `src/dq_design/model/ready.py`, `src/dq_design/checks/cross.py`, `src/dq_design/output/html.py`, `docs/conventions.md` ("Timing the tool"), `tests/test_checks.py` (`TimingTests`: `test_tc_d85_the_report_is_on_stderr_with_the_switch_on_and_stdout_is_unchanged`, `test_tc_d85_with_the_switch_off_nothing_is_printed_or_written`, `test_tc_d85_check_writes_nothing_to_the_repository_with_the_switch_on`, `test_tc_d85_a_path_in_the_variable_also_receives_the_report_as_json`, `test_tc_d85_a_build_counts_the_html_copies_written_and_skipped`, `test_tc_d85_the_setting_turns_the_report_on_and_the_variable_wins`, `test_tc_d85_the_setting_is_validated_and_shown_by_show_config`). `measure --compare` was run: only `skill --reference conventions.md` changed, by +2076 bytes (the new manual section), and the +15 bytes of `skill` are older (`P-C85`).
 
 ### TC-I74 The baseline, the compare script and the release step
 
-Summary: TC-I74 Status: blocked Blocked By: TC-I73 Desc: `tools/perf.py baseline` and `compare` write and read `design/perf-baseline.json`, and the release instructions run the comparison.
+Summary: TC-I74 Status: todo Blocked By: Desc: `tools/perf.py baseline` and `compare` write and read `design/perf-baseline.json`, and the release instructions run the comparison.
 
 - *Covers:* `TC-D85`
 - *Deliverables:*

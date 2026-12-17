@@ -17,6 +17,9 @@ import os
 import subprocess
 import sys
 import tarfile
+import time
+
+from . import timing
 
 
 def _isolated_env():
@@ -35,6 +38,17 @@ def _decode_err(raw):
     return raw.strip()
 
 
+def _run(cmd, **kwargs):
+    """`subprocess.run`, counted and timed when the timing report is on (TC-D85 (2)); one `is None` test when it is off."""
+    if not timing.active():
+        return subprocess.run(cmd, **kwargs)
+    start = time.perf_counter()
+    try:
+        return subprocess.run(cmd, **kwargs)
+    finally:
+        timing.git_call(cmd[1:], time.perf_counter() - start)
+
+
 def _run_git_raw(cmd, text=True):
     """Runs a read-only git command; on non-zero exit, retries isolated from global/system git config (TC-D14).
 
@@ -45,7 +59,7 @@ def _run_git_raw(cmd, text=True):
         kwargs["encoding"] = "utf-8"
         kwargs["errors"] = "replace"
     try:
-        r = subprocess.run(cmd, **kwargs)
+        r = _run(cmd, **kwargs)
     except OSError as e:
         return None, str(e)
     if r.returncode == 0:
@@ -53,7 +67,7 @@ def _run_git_raw(cmd, text=True):
     first_err = _decode_err(r.stderr)
     retry_cmd = [cmd[0], "-c", "safe.directory=*"] + list(cmd[1:])
     try:
-        r2 = subprocess.run(retry_cmd, env=_isolated_env(), **kwargs)
+        r2 = _run(retry_cmd, env=_isolated_env(), **kwargs)
     except OSError as e:
         return None, str(e)
     if r2.returncode == 0:

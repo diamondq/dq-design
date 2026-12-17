@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | 3 | 75 | 1 | 2 | 19 | · | 3 | 76 | 53 | · | 226 | · | · | 15 | 174 | · | 2 | 2 | · | 98% |
+| **P: All of dq-design** |  | 3 | 3 | 75 | 1 | 3 | 19 | · | 3 | 76 | 53 | · | 227 | · | · | 15 | 174 | · | 3 | 2 | · | 97% |
 | &nbsp;&nbsp;Project-scoped |  | · | 1 | 29 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 3 | · | · | 2 | · | 2 | 37 | 17 | · | 43 | · | · | 1 | 23 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 37 | 17 | · | 33 | · | · | 1 | 18 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 9 | · | 2 | 2 | · | · | 4 | 11 | · | 43 | · | · | 5 | 38 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 9 | · | 2 | 2 | · | · | 4 | 11 | · | 43 | · | · | 5 | 38 | · | · | · | · | 100% |
-| **T: Tool** |  | 3 | 2 | 31 | · | · | 9 | · | · | 6 | · | · | 99 | · | · | 7 | 81 | · | 2 | 2 | · | 95% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 3 | 2 | 30 | · | · | 4 | · | · | 6 | · | · | 80 | · | · | 5 | 70 | · | 2 | 2 | · | 95% |
+| **T: Tool** |  | 2 | 2 | 31 | · | 1 | 9 | · | · | 6 | · | · | 100 | · | · | 7 | 81 | · | 3 | 2 | · | 94% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 2 | 2 | 30 | · | 1 | 4 | · | · | 6 | · | · | 81 | · | · | 5 | 70 | · | 3 | 2 | · | 93% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | 1 | · | · | 5 | · | · | · | · | · | 19 | · | · | 2 | 11 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -31,7 +31,6 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C81 Track performance: a timing report, scaled fixtures and baselines to compare against](changes/2026/P-C81-track-performance-and-keep-baselines.md) | accepted | TC | 4 not-pending, `TC-I74` | a way to see where `ready`, `build` and `check` spend their time, a generator for repositories of known size, and a committed baseline that a manual, periodic comparison reads for hotspots. |
 | [P-C83 A blocked status for decisions, questions and research topics](changes/2026/P-C83-blocked-status-for-decisions-questions-and-research.md) | open | TC |  | A proposed decision, an open question or a todo research topic can be tagged as blocked by other items of any kind, so `ready` stops offering it until its blockers are finished and offers the blocker instead. |
 | [P-C84 Cut the time spent in git blame and git log calls](changes/2026/P-C84-cut-the-git-blame-and-log-time.md) | open | TC |  | `ready`, `check` and `build` spend 54% to 91% of their time in git subprocess calls (`blame` per design file, `log` per file), so a cache, fewer calls or running them side by side would cut most of the run. |
-| [P-C85 The guide grew 15 bytes past the token baseline](changes/2026/P-C85-the-guide-grew-past-the-token-baseline.md) | open | TC |  | `dq-design skill` on the measure fixture is 8499 bytes and `design/token-baseline.json` holds 8484, so `MeasureTests::test_tc_d75_the_snapshot_holds_the_size_of_each_output_on_the_fixture` fails on `main` until the growth is accepted or cut. |
 
 ## Blocked items
 
@@ -137,7 +136,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | 1 | `MC` | nothing | 5 / 5 |
 | 2 | `MI` | `MC` | 18 / 18 |
 | 3 | `CR` | `MI` | 3 / 3 |
-| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 141 / 145 |
+| 4 | `CX` + `OV` + `TC` + `TR` | `CR`, `MC`, `MI` | 141 / 146 |
 | 5 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -146,8 +145,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 95%"]
-    TC["Command line<br/>95%"]
+  subgraph T["Tool · 94%"]
+    TC["Command line<br/>93%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
@@ -166,8 +165,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a9eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#aaeba2,stroke:#57606a,color:#1b1f24
+  style T fill:#abeba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#aceba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24

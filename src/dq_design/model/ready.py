@@ -18,7 +18,7 @@ import tempfile
 import time
 from collections import OrderedDict, deque
 
-from .. import git
+from .. import git, timing
 from ..grammar import Grammar
 from .build import build, percent
 from .docs import FINISHED
@@ -929,7 +929,8 @@ def query(
 
     `mode` is one of: 'combined', 'ready', 'blocked', 'waiting', 'order', 'tracks', 'next'.
     """
-    state = _analyze(model, grammar, stale_days=stale_days, now=now)
+    with timing.span("ready analysis"):
+        state = _analyze(model, grammar, stale_days=stale_days, now=now)
 
     scope_ids, target_info = (None, None)
     if target:

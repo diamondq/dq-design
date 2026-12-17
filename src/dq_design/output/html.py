@@ -20,6 +20,7 @@ import urllib.parse
 import urllib.request
 from collections import OrderedDict
 
+from .. import timing
 from ..model.build import DEFERRED_PAGES, LIVE_CHANGE, blocker_kind, percent
 from ..model.ready import spawned_cell
 from . import COLUMNS, LABEL_MEANS, N_COLS, copies, days_ago, has_own_changes, heat_color, pct_text
@@ -268,6 +269,8 @@ def write_copies(out_path, defined, grammar, say=True):
         grammar.repo, grammar.cfg.docs, folder,
         grammar.copy_def_re, grammar.copy_item_head_re,
         defined, grammar.id_link_re, grammar.change_id_re, grammar.foreign_re, foreign_links(grammar))
+    timing.count("html copies written", written)  # TC-D85 (2): a cold run and a warm run show apart
+    timing.count("html copies skipped", kept)
     if say:
         print("copies in %s: %d written, %d unchanged, %d removed" % (folder, written, kept, removed))
     return written

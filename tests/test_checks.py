@@ -2097,7 +2097,7 @@ class ConfigTests(unittest.TestCase):
         r = sh(self.variant, PY, "-m", "dq_design", "--root", self.variant, "--show-config", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         shown, written = tomllib.loads(r.stdout), tomllib.loads(VARIANT_TOML)
-        for table in ("checks", "source", "evidence", "worktree", "notify"):  # the file does not set these
+        for table in ("checks", "source", "evidence", "worktree", "notify", "perf"):  # the file does not set these
             self.assertEqual(shown.pop(table), config.default_config().data[table])
         self.assertEqual(shown.pop("goals"), config.default_config().data["goals"])  # the file does not set them either
         self.assertEqual(shown, written)
@@ -8329,6 +8329,171 @@ class ShowTests(unittest.TestCase):
         before = sh(self.root, "git", "status", "--porcelain").stdout
         self.show("PA-I1", "PA-D1", "P-C1")
         self.assertEqual(sh(self.root, "git", "status", "--porcelain").stdout, before)
+
+
+class TimingTests(unittest.TestCase):
+    """TC-D85 (1), (2), TC-I73: the timing report of `build`, `check` and `ready`: off by default, on by the variable
+    `DQ_DESIGN_TIMINGS` or `[perf] timings`, on stderr, with the git calls counted."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-timing-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    @classmethod
+    def copy(cls, settings=None):
+        cls.n += 1
+        top = os.path.join(cls.tmp, "case%d" % cls.n)
+        shutil.copytree(os.path.join(cls.tmp, "base"), top)
+        root = os.path.join(top, "repo")
+        if settings is not None:
+            write(os.path.join(root, "dq-design.toml"), "schema = 1\n\n" + settings)
+        return root
+
+    def tool(self, root, *args, timings=""):
+        return sh(root, PY, "-m", "dq_design", *args, "--root", root, env=dict(PKG_ENV, DQ_DESIGN_TIMINGS=timings))
+
+    def read_json(self, path):
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+
+    def test_tc_d85_the_report_is_on_stderr_with_the_switch_on_and_stdout_is_unchanged(self):
+        root = self.copy()
+        off = self.tool(root, "ready", "--json")
+        on = self.tool(root, "ready", "--json", timings="1")
+        self.assertEqual((off.returncode, on.returncode), (0, 0), on.stderr)
+        self.assertEqual(on.stdout, off.stdout)
+        json.loads(on.stdout)  # still the JSON of ready alone
+        self.assertIn("dq-design timings: ready", on.stderr)
+        for phase in ("model", "parse docs", "ready analysis", "render ready", "all git calls", "blame_times",
+                      "last_change", "counts:"):
+            self.assertIn(phase, on.stderr)
+        self.assertNotIn("timings", on.stdout)
+
+    def test_tc_d85_with_the_switch_off_nothing_is_printed_or_written(self):
+        root = self.copy()
+        for command in ("check", "build", "ready"):
+            r = self.tool(root, command)
+            self.assertNotIn("timings", r.stdout + r.stderr, command)
+        self.assertEqual([n for n in os.listdir(root) if "timing" in n.lower()], [])
+
+    def test_tc_d85_check_writes_nothing_to_the_repository_with_the_switch_on(self):
+        root = self.copy()
+        before = sh(root, "git", "status", "--porcelain", "--ignored").stdout
+
+        def tree():
+            return sorted((os.path.join(d, n), os.path.getmtime(os.path.join(d, n)))
+                          for d, _, names in os.walk(root) if ".git" not in d.split(os.sep) for n in names)
+        files = tree()
+        r = self.tool(root, "check", timings="1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("dq-design timings: check", r.stderr)
+        self.assertEqual(sh(root, "git", "status", "--porcelain", "--ignored").stdout, before)
+        self.assertEqual(tree(), files)
+
+    def test_tc_d85_a_path_in_the_variable_also_receives_the_report_as_json(self):
+        root = self.copy()
+        out = os.path.join(self.tmp, "report-%d.json" % self.n)
+        r = self.tool(root, "check", timings=out)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("dq-design timings: check", r.stderr)
+        data = self.read_json(out)
+        self.assertEqual(data["command"], "check")
+        paths = [tuple(p["path"]) for p in data["phases"]]
+        for path in (("model",), ("model", "parse docs"), ("cross-file checks",), ("cross-file checks", "source scan"),
+                     ("approval guard",)):
+            self.assertIn(path, paths)
+        git_info = data["git"]
+        self.assertGreater(git_info["calls"], 0)
+        self.assertEqual(sorted(git_info["by"]), ["blame_times", "last_change", "other"])
+        self.assertEqual(sum(v["calls"] for v in git_info["by"].values()), git_info["calls"])
+        self.assertGreater(git_info["by"]["last_change"]["calls"], 0)
+        self.assertGreater(git_info["by"]["other"]["calls"], 0)
+        for key in ("decisions", "questions", "research topics", "changes", "implementation items", "design files",
+                    "files", "bytes"):
+            self.assertIn(key, data["counts"])
+        self.assertGreater(data["counts"]["decisions"], 0)
+        self.assertGreater(data["counts"]["design files"], 0)
+        self.assertGreater(data["total_seconds"], 0)
+
+    def test_tc_d85_a_build_counts_the_html_copies_written_and_skipped(self):
+        root = self.copy()
+        out = os.path.join(self.tmp, "build-%d.json" % self.n)
+        self.tool(root, "build", timings=out)
+        cold = self.read_json(out)["counts"]
+        self.tool(root, "build", timings=out)
+        data = self.read_json(out)
+        warm = data["counts"]
+        self.assertEqual(cold["html copies skipped"], 0)
+        self.assertGreater(cold["html copies written"], 0)
+        self.assertEqual(warm["html copies written"], 0)
+        self.assertEqual(warm["html copies skipped"], cold["html copies written"])
+        paths = [tuple(p["path"]) for p in data["phases"]]
+        for path in (("render markdown",), ("render html",), ("html copies",)):
+            self.assertIn(path, paths)
+
+    def test_tc_d85_the_setting_turns_the_report_on_and_the_variable_wins(self):
+        root = self.copy('[perf]\ntimings = true\njson = "target/timings.json"\n')
+        mine = os.path.join(root, "target", "timings.json")
+        r = self.tool(root, "check")
+        self.assertIn("dq-design timings: check", r.stderr)
+        self.assertTrue(os.path.isfile(mine))
+        os.remove(mine)
+        r = self.tool(root, "check", timings="1")  # `1` prints, and the path of the setting is not used
+        self.assertIn("dq-design timings: check", r.stderr)
+        self.assertFalse(os.path.exists(mine))
+        other = os.path.join(self.tmp, "wins-%d.json" % self.n)  # a path in the variable replaces it
+        self.tool(root, "check", timings=other)
+        self.assertTrue(os.path.isfile(other))
+        self.assertFalse(os.path.exists(mine))
+
+    def test_tc_d85_the_setting_off_prints_nothing_even_with_a_path(self):
+        root = self.copy('[perf]\njson = "target/timings.json"\n')
+        r = self.tool(root, "check")
+        self.assertNotIn("timings", r.stderr + r.stdout)
+        self.assertFalse(os.path.exists(os.path.join(root, "target", "timings.json")))
+
+    def test_tc_d85_the_setting_is_validated_and_shown_by_show_config(self):
+        shown = self.tool(self.copy(), "--show-config").stdout
+        self.assertIn('[perf]\ntimings = false\njson = ""', shown)
+        for bad, word in (('[perf]\ntimings = "yes"\n', "true or false"), ('[perf]\njson = 3\n', "a string"),
+                          ('[perf]\njson = "/abs/t.json"\n', "relative"), ('[perf]\nother = 1\n', "unknown key")):
+            r = self.tool(self.copy(bad), "check")
+            self.assertEqual(r.returncode, 2, bad)
+            self.assertIn(word, r.stderr, bad)
+
+    def test_tc_d85_only_build_check_and_ready_report(self):
+        root = self.copy()
+        for args in (("show", "KX-D1"), ("--show-config",)):
+            r = self.tool(root, *args, timings="1")
+            self.assertNotIn("dq-design timings", r.stderr, args)
+
+    def test_tc_d85_the_recorder_does_nothing_with_the_switch_off(self):
+        from dq_design import timing
+        self.assertFalse(timing.active())
+        self.assertIs(timing.span("a"), timing.span("b"))  # one shared object that does nothing
+        with timing.span("a"):
+            timing.count("x")
+            timing.git_call(["-C", "r", "blame"], 1.0)
+        self.assertFalse(timing.active())
+
+    def test_tc_d85_git_calls_are_split_by_what_asked_for_them(self):
+        from dq_design import timing
+        timing.enable(False)
+        try:
+            timing.git_call(["-C", "r", "blame", "--", "f"], 0.5)
+            timing.git_call(["-c", "safe.directory=*", "-C", "r", "log", "-1"], 0.25)
+            timing.git_call(["-C", "r", "ls-files"], 0.125)
+            timing.git_call(["rev-parse", "--show-toplevel"], 0.125)
+            self.assertEqual(timing._rec.git, {"blame_times": [1, 0.5], "last_change": [1, 0.25], "other": [2, 0.25]})
+        finally:
+            timing._rec = None
 
 
 if __name__ == "__main__":

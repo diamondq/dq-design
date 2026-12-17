@@ -1,4 +1,4 @@
-<!-- {{setting.covers}}: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67 -->
+<!-- {{setting.covers}}: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -610,6 +610,35 @@ files an agent opens are not counted.
 - `dq-design skill --reference <name> --section <heading>` prints one section of a reference (`TC-D74`): the
   heading is a case-insensitive prefix, and the section holds its subsections. A prefix that matches none or several
   prints the headings and exits 2; `--references` lists them for each file.
+
+### Timing the tool
+
+`build`, `check` and `ready` can print where their time goes (`TC-D85`, `TC-I73`). It is off by default, and with it off
+nothing is recorded, printed or written. There is no command-line option. Turn it on with either:
+
+- the environment variable `DQ_DESIGN_TIMINGS`: `1` prints the report, and any other non-empty value is a file path that
+  also receives the report as JSON (relative to the current directory);
+- the settings `[perf] timings = true` and, optionally, `[perf] json = "target/timings.json"` (a path relative to the
+  project root; default empty, and it is used only when `timings` is true).
+
+The variable wins over the settings: when it is set, `[perf]` is not read at all. Other commands (`show`, `skill`, ...)
+print no report.
+
+The report goes to stderr at the end of the run, so stdout and the JSON of `ready` do not change, and `check` still
+writes nothing to the repository (a JSON path you name is the one file written). It lists:
+
+- the phases, each with its seconds, its share of the run and how many times it ran: `model` (and the `parse docs`
+  inside it), `ready analysis`, `cross-file checks` (with `goal checks`, `source scan`, `manual checks` and
+  `source checks` inside it), `approval guard`, each renderer (`render markdown`, `render html`, `render json`,
+  `render ready`) and `html copies`. A phase includes what runs inside it, git calls too, and `(outside the phases)` is
+  the rest;
+- the git subprocess calls on a line of their own, with their count and seconds, split into `blame_times`,
+  `last_change` and `other`. They are inside the phases, not a row that adds up with them;
+- the counts of the run: decisions, questions, research topics, changes, implementation items, design files (the files
+  that define an item), files and bytes (every Markdown file under the docs folder), and, for `build`, the HTML copies
+  written and skipped, so that a cold run and a warm one show apart.
+
+The JSON has the same numbers (`format`, `command`, `python`, `platform`, `total_seconds`, `phases`, `git`, `counts`).
 
 ### Other projects and the local settings file
 

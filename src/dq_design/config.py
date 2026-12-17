@@ -55,6 +55,10 @@ being settings (TC-D81), so a file that sets one is an unknown key.
                paths or glob patterns relative to the project root, with / as the separator; empty by default, MC-D9)
   [notify]     urls (the Apprise URLs that notifications go to, each as <scheme>://..., MC-D10; they hold tokens, so
                they belong in dq-design.local.toml: --show-config masks them, and one in dq-design.toml is a finding)
+  [perf]       timings (true prints a timing report of build, check and ready on stderr; default false), json (a path,
+               relative to the project root, that also receives the report as JSON; default empty). The environment
+               variable DQ_DESIGN_TIMINGS wins: 1 prints the report, any other non-empty value is a file path that
+               also receives it as JSON (TC-D85)
   [projects.N] other projects whose ids this one may cite as N-<id> (MC-D7): N is a lower-case name; path (the folder of a
                local checkout, relative to the project root or absolute) and url, both optional strings
   [checks]     approval_guard, manual, source, known_gaps, layout, changes, goals, research, readme, projects (each a group of finding kinds, on
@@ -176,6 +180,8 @@ DEFAULTS = {
     "worktree": {"copy": []},
     # The Apprise URLs that notifications go to (MC-D10).
     "notify": {"urls": []},
+    # The timing report of build, check and ready (TC-D85): off by default; DQ_DESIGN_TIMINGS wins over these.
+    "perf": {"timings": False, "json": ""},
     # Other projects whose ids may be cited as <name>-<id> (MC-D7): name -> {"path": ..., "url": ...}, both optional.
     "projects": {},
     "source": {"roots": ["core", "tools"], "skip_dirs": ["target", "node_modules", ".git"],
@@ -313,6 +319,8 @@ def _validate(data):
         raise ConfigError("[projects.%s] is this project itself; list only other projects" % own)
     for e in data["worktree"]["copy"]:
         _rel_path("[worktree] copy entry", e)
+    if data["perf"]["json"]:
+        _rel_path("[perf] json", data["perf"]["json"])
     for d in data["checks"]["unknown_prefix_skip"]:
         _rel_path("[checks] unknown_prefix_skip entry", d)
     for k in data["checks"]["disable_kinds"]:
@@ -426,6 +434,9 @@ class Config:
     worktree_copy = property(lambda self: list(self.data["worktree"]["copy"]))
     # [notify]
     notify_urls = property(lambda self: list(self.data["notify"]["urls"]))
+    # [perf]
+    perf_timings = property(lambda self: self.data["perf"]["timings"])
+    perf_json = property(lambda self: self.data["perf"]["json"])
     # [init]
     init_answers = property(lambda self: dict(self.data["init"]))
     # [source]

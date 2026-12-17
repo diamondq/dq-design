@@ -19,7 +19,7 @@ import re
 import unicodedata
 from collections import OrderedDict, defaultdict
 
-from .. import git
+from .. import git, timing
 from ..grammar import TEST_LEAD
 from ..model.docs import FINISHED, LAYER_RE, change_files, goal_files, parse_decisions
 from ..config import CHANGES_INDEX, GOALS_INDEX
@@ -338,7 +338,8 @@ def run(model, grammar, config_path=None):
                 adv("change-folded", "%s (%s) is folded into %s; name one other change" % (
                     ident, where, c["detail"] or "nothing"))
 
-    check_goals(model, grammar, items, tags, changes, adv, config_path)  # CX-D22
+    with timing.span("goal checks"):
+        check_goals(model, grammar, items, tags, changes, adv, config_path)  # CX-D22
 
     # ------------------------------------------------------------------ items
     tails = exact = roots = None
@@ -506,7 +507,8 @@ def run(model, grammar, config_path=None):
                     if q in tags and tags[q]["word"] in ("open", "open proposed by"):
                         adv("done-open-question", "%s (%s) is done but %s depends on %s, which is still open"
                             % (it["id"], where, d, q))
-    src = scan_source(grammar)
+    with timing.span("source scan"):
+        src = scan_source(grammar)
     names = src["tests"]
     lead = "" if cfg.test_name else TEST_LEAD  # under the default rule, `pc_d5_*` also finds test_pc_d5_... (CS-D8)
     for p, im in impls.items():
@@ -705,8 +707,10 @@ def run(model, grammar, config_path=None):
                     nonexistent_seen.add((m.group(0), grammar.rel(path)))
                     adv("dangling-ref", "%s:%d names %s, which does not exist" % (grammar.rel(path), n, m.group(0)))
 
-    out.extend(manual_checks(items, grammar, prefixes))
-    out.extend(check_source(src, grammar, prefixes, items, seen, tags))
+    with timing.span("manual checks"):
+        out.extend(manual_checks(items, grammar, prefixes))
+    with timing.span("source checks"):
+        out.extend(check_source(src, grammar, prefixes, items, seen, tags))
 
     # A design that depends on a higher layer needs a dotted or two-way edge in the README diagram.
     diagram = model.get("diagram")

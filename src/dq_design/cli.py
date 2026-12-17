@@ -28,6 +28,7 @@ from collections import OrderedDict
 from . import agents as agents_mod, config, git, hooks as hooks_mod, initq, instructions, package_version, skill
 from . import agent_hooks
 from . import state as state_mod
+from . import timing
 from . import measure as measure_mod
 from . import notify as notify_mod
 from . import worktree as worktree_mod
@@ -132,6 +133,8 @@ COMMAND_OPTIONS = {
     "measure": (),  # its own --root (TC-D75): the repository to measure, not the project the tool runs in
     "show": ("root", "config"),
 }
+
+TIMED_COMMANDS = (None, "ready", "build", "check")  # TC-D85 (1): the commands the timing report covers
 
 STATE_KEY = re.compile(r"[a-z0-9._-]+")  # TC-D64 (4)
 
@@ -617,16 +620,17 @@ def run_ready(args, model, grammar):
             since=args.since,
             stale_days=args.stale_days,
         )
-        if as_json:
-            sys.stdout.write(ready_out.render_json(result, ai=args.ai))
-        elif args.ids:
-            sys.stdout.write(ready_out.render_ids(result))
-        elif args.field:
-            sys.stdout.write(ready_out.render_field(result, args.field))
-        else:
-            sys.stdout.write(ready_out.render_text(
-                result, explain=args.explain, ai=args.ai, all_items=args.all_items,
-                ai_context=_ai_context(args, grammar) if args.ai else None))
+        with timing.span("render ready"):
+            if as_json:
+                sys.stdout.write(ready_out.render_json(result, ai=args.ai))
+            elif args.ids:
+                sys.stdout.write(ready_out.render_ids(result))
+            elif args.field:
+                sys.stdout.write(ready_out.render_field(result, args.field))
+            else:
+                sys.stdout.write(ready_out.render_text(
+                    result, explain=args.explain, ai=args.ai, all_items=args.all_items,
+                    ai_context=_ai_context(args, grammar) if args.ai else None))
     except ready_model.QueryError as e:
         print("error: %s" % e, file=sys.stderr)
         return 2
@@ -951,6 +955,15 @@ def main(argv=None):
     _use_utf8_output()
     ap = build_parser()
     args = ap.parse_args(argv)
+    if args.command in TIMED_COMMANDS and not getattr(args, "show_config", False):
+        timing.enable_from_env()  # TC-D85 (1): read at the start, so that every git call is counted
+    try:
+        return _run(args)
+    finally:
+        timing.finish(args.command or "ready")  # prints on stderr and writes the JSON; does nothing with the switch off
+
+
+def _run(args):
     _prune_state(args)
     if args.command == "init":
         return run_init(args)
@@ -978,6 +991,8 @@ def main(argv=None):
         for key, value in skill.render_mod.lookup(cfg, root).items():  # TC-D79: what the guides' placeholders read
             print("# {{%s}}: %s" % (key, value))
         return 0
+    if args.command in TIMED_COMMANDS:
+        timing.enable_from_config(cfg, root)  # TC-D85 (1): [perf] timings, unless the variable already started it
     if getattr(args, "name", None):
         cfg.data["project"]["name"] = args.name
     if args.stale_days is None:
@@ -995,7 +1010,9 @@ def main(argv=None):
     _warn_stale_stubs(root)
     if args.command != "baseline":  # TC-D42 (1): `build`, `check` and `ready`
         _warn_leftover_skills(root)
-    model = build(grammar)
+    with timing.span("model"):
+        model = build(grammar)
+    timing.record_model(model, grammar)
     if args.command in (None, "ready"):  # TC-D59: omitting the subcommand defaults to `ready` (read-only)
         return run_ready(args, model, grammar)
     if args.command == "show":  # TC-D77: read-only
@@ -1047,31 +1064,37 @@ def main(argv=None):
             write(path, text, say=verbose)
             said.append(path)
         if markdown_path:
-            put(markdown_path, md_out.render_markdown(model, markdown_path, grammar))
-            put(index_path, md_out.render_changes_index(model, index_path, grammar))
-            if goals_index:
-                put(goals_path, md_out.render_goals_index(model, goals_path, grammar))
-        put(output_path, html_out.render_html(model, output_path, args.stale_days, grammar))
-        for field, name, noun in DEFERRED_PAGES:  # OV-D15
-            put(html_out.deferred_path(output_path, name),
-                html_out.render_deferred(model, output_path, field, name, noun, grammar))
-        copied = html_out.write_copies(output_path, model["defined"], grammar, say=verbose)
+            with timing.span("render markdown"):
+                put(markdown_path, md_out.render_markdown(model, markdown_path, grammar))
+                put(index_path, md_out.render_changes_index(model, index_path, grammar))
+                if goals_index:
+                    put(goals_path, md_out.render_goals_index(model, goals_path, grammar))
+        with timing.span("render html"):
+            put(output_path, html_out.render_html(model, output_path, args.stale_days, grammar))
+            for field, name, noun in DEFERRED_PAGES:  # OV-D15
+                put(html_out.deferred_path(output_path, name),
+                    html_out.render_deferred(model, output_path, field, name, noun, grammar))
+        with timing.span("html copies"):
+            copied = html_out.write_copies(output_path, model["defined"], grammar, say=verbose)
         if not verbose:
             print("wrote %d files (STATUS.md, the changes index, the HTML pages); %d HTML copies written"
                   % (len(said), copied))
-    findings = cross.run(model, grammar, config_path=args.config)
+    with timing.span("cross-file checks"):
+        findings = cross.run(model, grammar, config_path=args.config)
     written = markdown_path and os.path.abspath(markdown_path) == os.path.abspath(status_path)
-    if not written and cross.status_stale(status_path, md_out.render_markdown(model, status_path, grammar)):
-        findings.append(("status-stale", "%s is out of date; run python -m dq_design build" % cfg.markdown))
-    if not markdown_path and cross.index_stale(index_path, md_out.render_changes_index(model, index_path, grammar)):
-        findings.append(("changes-stale", "%s is out of date; run python -m dq_design build" % index_rel))
-    if not markdown_path and goals_index and cross.index_stale(
-            goals_path, md_out.render_goals_index(model, goals_path, grammar)):
-        findings.append(("goals-stale", "%s is out of date; run python -m dq_design build" % goals_rel))
+    with timing.span("render markdown"):  # to compare with the files on disk
+        if not written and cross.status_stale(status_path, md_out.render_markdown(model, status_path, grammar)):
+            findings.append(("status-stale", "%s is out of date; run python -m dq_design build" % cfg.markdown))
+        if not markdown_path and cross.index_stale(index_path, md_out.render_changes_index(model, index_path, grammar)):
+            findings.append(("changes-stale", "%s is out of date; run python -m dq_design build" % index_rel))
+        if not markdown_path and goals_index and cross.index_stale(
+                goals_path, md_out.render_goals_index(model, goals_path, grammar)):
+            findings.append(("goals-stale", "%s is out of date; run python -m dq_design build" % goals_rel))
     # The approved decisions against HEAD. [approval] bypass_env set to 1 (by the person who commits, never an agent)
     # turns these findings into notices.
     if cfg.enabled("approval_guard"):
-        guard, notices = approval.approval_guard(grammar, model["seen"], config_path=args.config)
+        with timing.span("approval guard"):
+            guard, notices = approval.approval_guard(grammar, model["seen"], config_path=args.config)
     else:
         guard, notices = [], []
     if os.environ.get(cfg.bypass_env) == "1":
@@ -1130,7 +1153,8 @@ def main(argv=None):
         result = scoped or ready_model.query(model, grammar, mode="combined", stale_days=args.stale_days)
         step = ready_out.next_step(result, target=target)
     if json_path:
-        write(json_path, json_out.render_json(model, findings, next_step=step))
+        with timing.span("render json"):
+            write(json_path, json_out.render_json(model, findings, next_step=step))
     print("%d problems; findings: %d new, %d known (in %s), %d fixed; %d notices"
           % (len(model["problems"]), len(new), len(known), grammar.rel(baseline_path), len(fixed), len(notices)))
     if args.command in ("check", "build"):
