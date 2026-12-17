@@ -353,7 +353,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   stub only say when to run that command. It replaces the guide's rule for implementing a change, including the
   instruction `TC-D23` added there; the rule for implementing everything that is ready, which has no change or goal as
   its target, stays. `dq-design-orca` does not change.
-- **TC-D37** *(approved; settles P-C44 questions 2 and 3; modified by TC-D38, TC-D39, TC-D47, TC-D56, TC-D67, TC-D68)* The run that `TC-D36` serves. The parent is the
+- **TC-D37** *(approved; settles P-C44 questions 2 and 3; modified by TC-D38, TC-D39, TC-D47, TC-D56, TC-D67, TC-D68, TC-D95)* The run that `TC-D36` serves. The parent is the
   session the user talks to, and it is given a change or a goal as the target.
   (1) Before any code, the parent settles everything the target needs with the user: it accepts the open changes, puts
   their open questions to the user, gets the decisions approved and records the implementation items.
@@ -952,6 +952,23 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `P-C86` using subagents, committing between items" is enough: nothing about stopping on an observation or asking
   before a change need be said. The rule for using subagents (`P-C69`, `TC-D69`, `OV-D45`) and the mode named in the
   prompt are unchanged. (6) *Release.* `CHANGELOG.md` has the one entry of `P-C91`.
+- **TC-D95** *(approved; modifies TC-D37 and OV-D45; settles P-C94)* The implement run hands every item to a subagent,
+  prints two kinds of status line, and keeps a change in the parent. Amends `TC-D37` (3) and (6) and `OV-D45` (5); the
+  rest of both stands. (1) *Every item.* The parent gives each implementation item to a subagent, however many items
+  the target needs. Where the agent has no subagents, the parent does the item itself with the same rules (`TC-D37` (6)
+  without its one-item case). (2) *The nudge.* `ready --ai --target <id>` says `Start <id> in a subagent` when at least
+  one item of the target remains, counted as `OV-D45` (5) counts (ready to start, ready to refine, in progress and
+  blocked, not the waiting ones and not the open changes); conditions (1) to (4) and (6) of `OV-D45` stand. (3) *A
+  change stays in the parent.* The parent does everything about a change itself, including one inside a goal:
+  accepting it, settling its questions and decisions, recording its items and closing it with an `Outcome:`. Only an
+  implementation item goes to a subagent (a subagent may still do a research topic, `TC-D38` (4)), so a change with no
+  items is done entirely in the parent. (4) *The status lines.* The parent prints each as plain text, apart from
+  `dq-design state`. When it starts a change: `Implementing <change id>: <summary>`; for a goal, first
+  `Implementing goal <goal id>: <summary>`, then the change line as each of its changes starts. At each hand-off:
+  `Handing off <item id> to a subagent: <summary>`. The summary is the `Desc:` text of the `Summary:` line of the change
+  or item, and its title when it has none. (5) *Both modes.* `implement.md` and `implement-worktrees.md` carry the same
+  rules; in the worktrees guide the hand-off line reads `Handing off <item id> to a child: <summary>`. (6) *Release.*
+  `CHANGELOG.md` has the one entry of `P-C94`.
 
 ## Research
 

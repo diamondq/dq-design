@@ -260,7 +260,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
     and the `... N more (<command>)` line of `OV-D32` stay, as `- ... N more (<command>)`.
   - **No wave.** The ready item's reason loses `wave <n>` (`OV-D29`); `unblocks <n>` and the rest stay.
   - **The target line** drops `, next: <id>` (the instruction names it): `target P-C66 (accepted): 3/6 done`.
-- **OV-D45** *(approved; settles P-C69; modifies OV-D44)* Refines instruction (4) of `OV-D44` in the text of
+- **OV-D45** *(approved; settles P-C69; modifies OV-D44; modified by TC-D95)* Refines instruction (4) of `OV-D44` in the text of
   `ready --ai`: it reads `Start <id> in a subagent` when all of these hold, and `Start <id>` otherwise. (1) The calling
   session's state (`TC-D64`, `TC-D66`) has `implement=loaded` and has no `implement-worktrees=loaded` (`TC-D69`): the
   plain implement guide is the one in use. (2) The caller is not in a subagent (`TC-D69` (3)). (3) The state has

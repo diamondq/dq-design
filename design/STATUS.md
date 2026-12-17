@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | 1 | 84 | 1 | 3 | · | 19 | · | 3 | · | · | 76 | 53 | · | · | 250 | 6 | · | 15 | · | 198 | · | 3 | 4 | · | 97% |
+| **P: All of dq-design** |  | 4 | 2 | 84 | 1 | 3 | · | 19 | · | 3 | · | · | 76 | 53 | · | · | 251 | 6 | · | 15 | · | 198 | · | 5 | 4 | · | 96% |
 | &nbsp;&nbsp;Project-scoped |  | 1 | 1 | 29 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | 2 | · | 3 | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 53 | · | · | 1 | · | 29 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | 2 | · | 2 | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 41 | · | · | 1 | · | 22 | · | · | · | · | 100% |
@@ -15,10 +15,10 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 31 | 1 | · | · | · | 26 | · | · | 1 | · | 96% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | · | 2 | · | · | · | · | 15 | 14 | · | · | 8 | · | · | 2 | · | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
-| **O: Output** |  | · | · | 9 | · | 2 | · | 2 | · | · | · | · | 4 | 11 | · | · | 46 | 3 | · | 5 | · | 41 | · | 1 | 1 | · | 95% |
-| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 9 | · | 2 | · | 2 | · | · | · | · | 4 | 11 | · | · | 46 | 3 | · | 5 | · | 41 | · | 1 | 1 | · | 95% |
-| **T: Tool** |  | · | · | 40 | · | 1 | · | 9 | · | · | · | · | 6 | · | · | · | 107 | 2 | · | 7 | · | 92 | · | 2 | 2 | · | 96% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 39 | · | 1 | · | 4 | · | · | · | · | 6 | · | · | · | 88 | 1 | · | 5 | · | 81 | · | 1 | 2 | · | 96% |
+| **O: Output** |  | · | · | 9 | · | 2 | · | 2 | · | · | · | · | 4 | 11 | · | · | 46 | 3 | · | 5 | · | 41 | · | 2 | 1 | · | 93% |
+| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 9 | · | 2 | · | 2 | · | · | · | · | 4 | 11 | · | · | 46 | 3 | · | 5 | · | 41 | · | 2 | 1 | · | 93% |
+| **T: Tool** |  | · | 1 | 40 | · | 1 | · | 9 | · | · | · | · | 6 | · | · | · | 108 | 2 | · | 7 | · | 92 | · | 3 | 2 | · | 95% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | 1 | 39 | · | 1 | · | 4 | · | · | · | · | 6 | · | · | · | 89 | 1 | · | 5 | · | 81 | · | 2 | 2 | · | 95% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | 1 | · | · | · | 5 | · | · | · | · | · | · | · | · | 19 | 1 | · | 2 | · | 11 | · | 1 | · | · | 92% |
 
 ## Changes: open and accepted
@@ -30,6 +30,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C88 Publish the HTML pages from a CI run, as a static site or an artifact](changes/2026/P-C88-publish-the-html-pages-from-ci.md) | open | project | `OV-D52`, `OV-D53`, `OV-D54`, `TC-D92`, `TR-D22`, `CX-D32`, `OV-I42`, `OV-I43`, `TR-I12`, `TC-I81`, `TC-I82`, `CX-I26` | `build` writes the overview pages into `target/` for a person at a checkout, with a page named `design-overview.html`, links to other projects as `file:` links and rewrites of tracked files, so a CI run cannot publish them; add a site mode that writes a self-contained folder, and a generated GitHub workflow that uploads it as an artifact and, for a public repository, deploys it to GitHub Pages. |
 | [P-C90 Tighten the syntax of the Summary line and the fields of a change and a goal](changes/2026/P-C90-tighten-the-syntax-of-a-change-and-a-goal.md) | open | MI |  | The Summary line and the fields of a change and a goal are read loosely, so a malformed one is mostly accepted or silently dropped, and a change written `deferred until` is still read; give both one grammar module in the manner of `P-C86`, with closed `; ` clauses, closed fields, and a finding for a line that looks like one but is not. |
 | [P-C93 Tighten the syntax of the Summary line and the fields of an implementation item](changes/2026/P-C93-tighten-the-syntax-of-an-implementation-item.md) | open | MI |  | The heading, the Summary line and the fields of an implementation item are read loosely, so a malformed one is partly accepted, partly dropped and partly misread as prose; give them one grammar module in the manner of `P-C86` and `P-C90`, with closed fields, ids-only lists and a finding for a line that looks like one but is not. |
+| [P-C94 The implement guide hands every item to a subagent, prints a status line at the start and at each hand-off, and keeps a change in the parent](changes/2026/P-C94-implement-guide-always-uses-a-subagent-and-prints-status-lines.md) | accepted | TC | 1 not-pending, `TC-I85`, `OV-I44` | The implement guide uses a subagent only when two or more items remain; use one for any item. The parent prints a status line when it starts a change and when it hands an item off, and a change inside a goal is done in the parent, with only its items handed to a subagent. |
 
 ## Blocked items
 
@@ -174,7 +175,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 7 / 7 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 184 / 191 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 184 / 193 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -183,12 +184,12 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 96%"]
-    TC["Command line<br/>96%"]
+  subgraph T["Tool · 95%"]
+    TC["Command line<br/>95%"]
     TR["Packaging and release<br/>92%"]
   end
-  subgraph O["Output · 95%"]
-    OV["Overview<br/>95%"]
+  subgraph O["Output · 93%"]
+    OV["Overview<br/>93%"]
   end
   subgraph C["Checks · 97%"]
     CX["Cross-file checks<br/>96%"]
@@ -203,11 +204,11 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a9eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a8eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#aaeba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#a9eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#afeba2,stroke:#57606a,color:#1b1f24
-  style O fill:#a9eba2,stroke:#57606a,color:#1b1f24
-  style OV fill:#a9eba2,stroke:#57606a,color:#1b1f24
+  style O fill:#aceba2,stroke:#57606a,color:#1b1f24
+  style OV fill:#aceba2,stroke:#57606a,color:#1b1f24
   style C fill:#a6eba2,stroke:#57606a,color:#1b1f24
   style CX fill:#a8eba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24

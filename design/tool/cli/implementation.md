@@ -1378,6 +1378,21 @@ Summary: TC-I84 Status: done Blocked By: Desc: Both implement guides tell the im
 - *Implementation Item Dependencies:* none
 - *Evidence:* `src/dq_design/skill/implement.md` ("What to tell the subagent", "Part of the item, or not", "End of the run") and `src/dq_design/skill/implement-worktrees.md` (the child's task, "End of the run"; the shared section is the one in `implement.md`), `CHANGELOG.md`, `design/token-baseline.json` (`measure` run: the guide shrank); `tests/test_checks.py` (`test_tc_d94_implement_guides_return_observations_and_the_parent_asks`, and `test_tc_d63_implement_guides_say_how_to_record_changes`, `test_tc_d38_*`, `test_tc_d39_skill_implement_worktrees_serves_the_variant` updated).
 
+### TC-I85 The implement guides hand every item to a subagent and print status lines
+
+Summary: TC-I85 Status: todo Blocked By: Desc: Both implement guides tell the parent to give every item to a subagent, to print the change line and the hand-off line, and to do every part of a change itself.
+
+- *Covers:* `TC-D95`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md` and the shared text they use (step 3 without the one-item case, a new rule that a change stays in the parent, the two status lines with their fixed formats)
+  - Unit tests: `tests/test_checks.py` (`tc_d95_*`: both guides give every item to a subagent or child, say the fallback for an agent with no subagents, give the three line formats, and no longer say to do the item yourself when the target needs only one)
+  - Manual: none: no `docs/` page describes the implement workflow (the guide text is the deliverable)
+  - Docs: `CHANGELOG.md` (one entry for `P-C94`), and the size of the guide measured with `measure --compare` (`TC-D75`, `design/token-baseline.json`)
+- *Done when:*
+  - both guides carry the same rules, with the formats of `TC-D95` (4) and (5)
+  - `CHANGELOG.md` has the entry, and `build --strict` and the tests pass
+- *Implementation Item Dependencies:* none
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1476,3 +1491,4 @@ Summary: TC-I84 Status: done Blocked By: Desc: Both implement guides tell the im
 | `TC-D92` | `TC-I81`, `TC-I82` | `tc_d92_*` |
 | `TC-D93` | `TC-I83` | `tc_d93_*` |
 | `TC-D94` | `TC-I84` | `tc_d94_*` |
+| `TC-D95` | `TC-I85`, `OV-I44` | `tc_d95_*` |
