@@ -440,7 +440,7 @@ Summary: CX-I25 Status: done Blocked By: Desc: `tag-malformed` and `item-line-ma
 
 ### CX-I26 Note a generated workflow whose pin is old
 
-Summary: CX-I26 Status: blocked Blocked By: TR-I12 Desc: `check` prints `notice[workflow-pin-old]` for a workflow file under `.github/workflows/` whose `dq-design` pin is older than the installed tool, and never as a finding.
+Summary: CX-I26 Status: todo Blocked By: Desc: `check` prints `notice[workflow-pin-old]` for a workflow file under `.github/workflows/` whose `dq-design` pin is older than the installed tool, and never as a finding.
 
 - *Covers:* `CX-D32`
 - *Deliverables:*

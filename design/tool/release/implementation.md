@@ -2,7 +2,7 @@
 
 *Subsystem `TR` (packaging and release). Design: `design.md`. Implementation item IDs are `TR-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-17)
+*Status:* done  (as of 2026-12-17)
 
 ## Seams
 
@@ -172,7 +172,7 @@ Summary: TR-I11 Status: done Blocked By: Desc: PackagingTests.test_every_text_fi
 
 ### TR-I12 The pin of a generated workflow
 
-Summary: TR-I12 Status: todo Blocked By: Desc: One function gives the pin line `dq-design @ git+https://github.com/diamondq/dq-design.git@vX.Y.Z` for the installed tool, or an error when the tool is not a tagged release, and reads the version back out of such a line.
+Summary: TR-I12 Status: done Blocked By: Desc: One function gives the pin line `dq-design @ git+https://github.com/diamondq/dq-design.git@vX.Y.Z` for the installed tool, or an error when the tool is not a tagged release, and reads the version back out of such a line.
 
 - *Covers:* `TR-D22`
 - *Deliverables:*
@@ -185,6 +185,8 @@ Summary: TR-I12 Status: todo Blocked By: Desc: One function gives the pin line `
   - a version that is not `X.Y.Z` is refused, naming the version and saying why
   - the reader and the writer agree on every line the writer makes, and unit tests pass
 - *Implementation Item Dependencies:* none
+- *Evidence:* `src/dq_design/workflow_pin.py` (`pin_line`, `PinError`, `read_pin`); `tests/test_checks.py`
+  (`WorkflowPinTests`, `test_tr_d22_*`) passes
 
 ## Coverage
 

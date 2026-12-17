@@ -11013,5 +11013,40 @@ class RenderIfSectionTests(unittest.TestCase):
         self.assertEqual(self.render(True, text), "1. item\n   - one\n   - two\n     more\n   - three\n")
 
 
+class WorkflowPinTests(unittest.TestCase):
+    def test_tr_d22_a_release_version_gives_the_pin_line(self):
+        from dq_design import workflow_pin
+        self.assertEqual(workflow_pin.pin_line("0.3.9"),
+                         "dq-design @ git+https://github.com/diamondq/dq-design.git@v0.3.9")
+
+    def test_tr_d22_a_version_that_is_not_a_release_is_refused_with_a_message(self):
+        from dq_design import workflow_pin
+        for version in ("0.3.10.dev1", "0.3.9+dirty", "dev", "1.2", "v1.2.3", "1.2.3rc1", ""):
+            with self.assertRaises(workflow_pin.PinError, msg=version) as caught:
+                workflow_pin.pin_line(version)
+            self.assertIn(repr(version), str(caught.exception))
+            self.assertIn("not a tagged release", str(caught.exception))
+
+    def test_tr_d22_the_default_is_the_installed_version(self):
+        from dq_design import package_version, workflow_pin
+        with mock.patch("dq_design.workflow_pin.package_version", return_value="2.0.1"):
+            self.assertTrue(workflow_pin.pin_line().endswith("@v2.0.1"))
+        self.assertIsInstance(package_version(), str)
+
+    def test_tr_d22_the_reader_returns_the_version_of_every_line_the_writer_makes(self):
+        from dq_design import workflow_pin
+        for version in ("0.3.9", "10.20.30", "0.0.0"):
+            line = workflow_pin.pin_line(version)
+            self.assertEqual(workflow_pin.read_pin(line), version)
+            self.assertEqual(workflow_pin.read_pin("      - run: pip install '%s'\n" % line), version)
+
+    def test_tr_d22_the_reader_returns_nothing_for_text_without_a_pin(self):
+        from dq_design import workflow_pin
+        for text in ("", "pip install dq-design", "dq-design @ git+https://github.com/diamondq/dq-design.git@main",
+                     "dq-design @ git+https://github.com/other/dq-design.git@v0.3.9",
+                     "dq-design @ git+https://github.com/diamondq/dq-design.git@v0.3.9.dev1"):
+            self.assertIsNone(workflow_pin.read_pin(text), text)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
