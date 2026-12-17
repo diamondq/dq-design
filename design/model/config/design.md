@@ -53,3 +53,10 @@ its docstring and in `dq-design --show-config`).
   one developer, and whoever's URLs are configured is the developer notified; there is no registration step. The URLs
   hold tokens: `--show-config` masks each as `<scheme>://****`, and a URL in the committed `dq-design.toml` is a
   finding of the new kind `notify-url-committed`.
+
+- **MC-D11** *(approved 2026-12-16; settles P-C84 questions 2 and 3)* A `[status]` table has one key, `git_age`, a
+  boolean that is `true` by default (`MC-D2`). With `true` the overview shows the "Last change" and "Oldest waiting"
+  columns, as it does today. With `false` the git calls that fill them (`git log` per subsystem and `git blame` per file
+  with a waiting item) are not made, and the columns are left out of the HTML and the JSON (`OV-D50`). It covers only
+  those columns: the review flag of `ready` ("unchanged in git for N days") is not switched by it. `--show-config`
+  lists it; a value that is not a boolean stops the run (`MC-D1`).

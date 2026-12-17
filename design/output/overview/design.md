@@ -322,6 +322,10 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   not counted in the column it came from (`proposed`, `open`, `todo`; a change, `open`). The overview's counts, the HTML and Markdown
   pages, the JSON and `--show-config` carry the counters `d_blocked`, `q_blocked`, `r_blocked` and `c_blocked`, and the detail row of
   a blocked item names its blockers. The "Implemented" percentage counts implementation items only and is unchanged.
+- **OV-D50** *(approved 2026-12-16; settles P-C84 question 3)* With `[status] git_age = false` (`MC-D11`), the "Last
+  change" and "Oldest waiting" columns are left out: the HTML has no such columns (so no amber cell from `stale_days`),
+  and the JSON has no `last_change` key and no oldest waiting item. They are not shown empty. With the default `true`
+  nothing changes.
 
 ## Questions
 

@@ -848,6 +848,14 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   that causes it and is recorded in that change's `Evidence`. (4) Parts (2) and (4) of `TC-D75` are replaced by this
   decision; the rest of `TC-D75` stands. (5) `docs/conventions.md` and the bundled `conventions.md` reference say so,
   and `CHANGELOG.md` notes it.
+- **TC-D87** *(approved 2026-12-16; settles P-C84 questions 1 and 4)* The time that `build`, `check` and `ready` spend in
+  `git blame` and `git log` is cut in this order, each step measured against `design/perf-baseline.json` (`TC-D85`)
+  before the next is taken. (1) The git calls run side by side (they are independent and read-only), with no change of
+  output. (2) One `git log --name-only` pass replaces the `git log` per subsystem. (3) `git blame -L` reads only the
+  lines that are used. (4) A cache keyed by the commit of `HEAD` and the file comes last, and only if the first three
+  are not enough; it never writes into the repository (`TC-D2`). (5) `check` makes no git age call unless a check needs
+  the result, whatever the setting of `MC-D11` is: the columns are written by `build`, and the review flag belongs to
+  `ready`. The other commands keep the calls they have today.
 
 ## Research
 

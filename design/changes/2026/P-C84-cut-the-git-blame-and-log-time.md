@@ -1,9 +1,9 @@
 # P-C84 Cut the time spent in git blame and git log calls
 
-Summary: P-C84 Status: open Scope: TC Desc: `ready`, `check` and `build` spend 54% to 91% of their time in git subprocess calls (`blame` per design file, `log` per file), so a cache, fewer calls or running them side by side would cut most of the run.
+Summary: P-C84 Status: accepted Scope: TC Desc: `ready`, `check` and `build` spend 54% to 91% of their time in git subprocess calls (`blame` per design file, `log` per file), so a cache, fewer calls or running them side by side would cut most of the run.
 
 - *Created:* 2026-12-16
-- *Spawned:*
+- *Spawned:* TC-D87, MC-D11, OV-D50, TC-I76, MC-I6, OV-I40
 - *Outcome:*
 
 Found by `TC-R6` (research/TC-R6-where-the-time-goes.md), for `P-C81`. On a generated repository of 1,000 items the
@@ -43,7 +43,7 @@ and its `--show-config` entry, and it needs a decision, because it changes what 
 
 ## Questions to settle when accepted
 
-1. Which of the ideas is taken first (side by side, fewer calls, a cache, or skipping the blame), once the baseline of `P-C81` exists to read the gain from? The working recommendation is side by side first (no change of output), then one `git log --name-only` pass instead of one `log` per subsystem, then `blame -L` for only the lines that are read, and a cache last.
-2. What is the setting called, and does it also switch off the review flag of `ready` (use 2), or only the two columns (use 1)? Use 2 is a different output, so a separate setting may be cleaner.
-3. With the setting off, are the columns left out of the HTML and JSON, or shown empty? Leaving them out changes the shape of the JSON for a reader that expects the keys.
-4. Does the setting default to on for every command, or can `check` skip the git calls even when it is on, since `check` writes no columns?
+1. *(settled by TC-D87)* Which of the ideas is taken first (side by side, fewer calls, a cache, or skipping the blame), once the baseline of `P-C81` exists to read the gain from? The working recommendation is side by side first (no change of output), then one `git log --name-only` pass instead of one `log` per subsystem, then `blame -L` for only the lines that are read, and a cache last.
+2. *(settled by MC-D11)* What is the setting called, and does it also switch off the review flag of `ready` (use 2), or only the two columns (use 1)? Use 2 is a different output, so a separate setting may be cleaner.
+3. *(settled by OV-D50)* With the setting off, are the columns left out of the HTML and JSON, or shown empty? Leaving them out changes the shape of the JSON for a reader that expects the keys.
+4. *(settled by TC-D87)* Does the setting default to on for every command, or can `check` skip the git calls even when it is on, since `check` writes no columns?

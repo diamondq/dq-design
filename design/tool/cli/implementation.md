@@ -1213,6 +1213,23 @@ Summary: TC-I75 Status: todo Blocked By: Desc: the snapshot test runs only with 
   - unit tests pass
 - *Implementation Item Dependencies:* nothing
 
+### TC-I76 Cut the git time of build, check and ready
+
+Summary: TC-I76 Status: todo Blocked By: Desc: the git calls run side by side, one `git log --name-only` pass replaces the `log` per subsystem, `blame -L` reads only the used lines, and `check` makes no git age call it does not need.
+
+- *Covers:* `TC-D87`
+- *Deliverables:*
+  - Code: `src/dq_design/git.py`, `src/dq_design/model/build.py`, `src/dq_design/model/ready.py`, `src/dq_design/checks/`
+  - Unit tests: `tests/test_checks.py` (`tc_d87_*`: the output is the same as before for each step; `check` makes no `blame` or `log` call)
+  - Docs: `CHANGELOG.md`
+  - Manual: none: `docs/` does not describe how the git data is read
+- *Done when:*
+  - each of steps (1) to (3) of `TC-D87` is done in its own commit, with `tools/perf.py compare` read before and after, and the cache of step (4) is recorded as not needed or is built
+  - `check` makes no git age call unless a check needs the result
+  - the output of `build`, `check` and `ready` is unchanged
+  - `CHANGELOG.md` notes the change and unit tests pass
+- *Implementation Item Dependencies:* `TC-I74`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1303,3 +1320,4 @@ Summary: TC-I75 Status: todo Blocked By: Desc: the snapshot test runs only with 
 | `TC-D84` | `TC-I69`, `TC-I70`, `TC-I71` | `tc_d84_*` |
 | `TC-D85` | `TC-I72`, `TC-I73`, `TC-I74` | `tc_d85_*` |
 | `TC-D86` | `TC-I75` | `tc_d86_*` |
+| `TC-D87` | `TC-I76` | `tc_d87_*` |
