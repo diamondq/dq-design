@@ -710,7 +710,7 @@ Summary: OV-I43 Status: blocked Blocked By: OV-I42 Desc: In site mode a cited id
 
 ### OV-I44 The subagent nudge fires for any remaining item
 
-Summary: OV-I44 Status: todo Blocked By: Desc: `ready --ai --target <id>` says `Start <id> in a subagent` when one or more items of the target remain, not only two or more.
+Summary: OV-I44 Status: done Blocked By: Desc: `ready --ai --target <id>` says `Start <id> in a subagent` when one or more items of the target remain, not only two or more.
 
 - *Covers:* `TC-D95`
 - *Deliverables:*
@@ -723,6 +723,7 @@ Summary: OV-I44 Status: todo Blocked By: Desc: `ready --ai --target <id>` says `
   - every other condition of `OV-D45` is as it was, and `conventions.md` agrees
   - `build --strict` and the tests pass
 - *Implementation Item Dependencies:* none
+- *Evidence:* `src/dq_design/output/ready.py` (`_wants_subagent`: at least one ready or blocked item), `src/dq_design/skill/references/conventions.md` (the `ready --ai` paragraph of the implement state); `tests/test_checks.py` (`test_tc_d95_the_nudge_fires_for_one_remaining_item_and_not_for_none`, and the one-item case of `test_ov_d45_start_says_in_a_subagent_only_when_all_six_conditions_hold`) passes
 
 ## Coverage
 

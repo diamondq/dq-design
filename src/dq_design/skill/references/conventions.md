@@ -926,7 +926,7 @@ for one agent session (`TC-D64`, `TC-D65`, `TC-D66`).
   output for Antigravity, an unknown agent and a caller that is not an agent does not.
 - `ready --ai` reads that state. While the plain guide is in use (`implement=loaded`, no `implement-worktrees`), the
   caller is not a subagent (Claude Code or OpenCode) and `implementing-change` or `implementing-goal` names the
-  `--target` being queried, with two or more of its items ready or blocked, the instruction is `Start <id> in a
+  `--target` being queried, with at least one of its items ready, in progress or blocked, the instruction is `Start <id> in a
   subagent`. Without a session or readable state it is `Start <id>`.
 
 ## The installed skill

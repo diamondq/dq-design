@@ -9094,11 +9094,11 @@ class StateCommandTests(unittest.TestCase):
             "subagent": text(result(), dict(ctx, subagent=True)),
             "nothing implementing": text(result(), dict(ctx, implementing=[])),
             "another target": text(result("P-C1"), ctx),
-            "a single item": text(result(blocked=0), ctx),
             "antigravity": text(result(), dict(ctx, agent="antigravity")),
             "unknown agent": text(result(), dict(ctx, agent=None)),
         }.items():
             self.assertEqual(got, "Start PA-I2", name)
+        self.assertEqual(text(result(blocked=0), ctx), "Start PA-I2 in a subagent")  # one item suffices (TC-D95 (2))
         no_target = result()
         del no_target["target"]
         self.assertEqual(text(no_target, ctx), "Start PA-I2")
@@ -9107,6 +9107,28 @@ class StateCommandTests(unittest.TestCase):
         waiting = result()
         waiting["counts"]["waiting"] = 1
         self.assertTrue(text(waiting, ctx).startswith("Ask the user to"))
+
+    def test_tc_d95_the_nudge_fires_for_one_remaining_item_and_not_for_none(self):
+        from dq_design.output import ready as ready_out
+
+        def result(ready, blocked):
+            return {"mode": "combined", "target": {"id": "P-C9", "nothing_left": not (ready or blocked)},
+                    "counts": {"ready": ready, "ready_to_start": ready, "ready_to_refine": 0, "in_progress": 0,
+                               "blocked": blocked, "waiting": 0, "open_changes": 0},
+                    "sections": {"ready": [{"id": "PA-I2", "stage": "ready to start"}], "blocked": [],
+                                 "waiting": [], "open_changes": []}}
+
+        ctx = {"agent": "claude", "implement": True, "worktrees": False, "subagent": False, "implementing": ["P-C9"]}
+        self.assertEqual(ready_out.build_ai_instruction(result(1, 0), ctx), "Start PA-I2 in a subagent")
+        self.assertTrue(ready_out._wants_subagent(result(0, 1), ctx))  # one blocked item is enough (TC-D95 (2))
+        self.assertTrue(ready_out._wants_subagent(result(1, 0), ctx))
+        self.assertFalse(ready_out._wants_subagent(result(0, 0), ctx))  # none remaining
+        # The other conditions of OV-D45 still switch it off with one item left.
+        self.assertEqual(ready_out.build_ai_instruction(result(1, 0), dict(ctx, subagent=True)), "Start PA-I2")
+        for name, other in {"worktrees": dict(ctx, worktrees=True), "antigravity": dict(ctx, agent="antigravity"),
+                            "another target": dict(ctx, implementing=["P-C1"]),
+                            "not implementing": dict(ctx, implement=False)}.items():
+            self.assertFalse(ready_out._wants_subagent(result(1, 0), other), name)
 
     def test_ov_d45_the_nudge_reads_the_session_state_and_never_fails_ready(self):
         sid = {"session": "nudge-sid"}

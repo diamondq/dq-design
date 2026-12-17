@@ -224,7 +224,7 @@ def _all_records(result):
 
 def _wants_subagent(result, context):
     """True when `Start <id>` should say `in a subagent` (OV-D45): the plain implement guide is in use, the caller is
-    not a subagent, and two or more items of the target being implemented remain."""
+    not a subagent, and at least one item of the target being implemented remains (TC-D95 (2) amends OV-D45 (5))."""
     if not context or context.get("agent") not in ("claude", "opencode"):
         return False
     if not context.get("implement") or context.get("worktrees") or context.get("subagent"):
@@ -233,7 +233,7 @@ def _wants_subagent(result, context):
     if not target or target.get("id") not in (context.get("implementing") or ()):
         return False
     counts = result["counts"]
-    return counts.get("ready", 0) + counts.get("blocked", 0) >= 2
+    return counts.get("ready", 0) + counts.get("blocked", 0) >= 1
 
 
 def _next_instruction(result, context):
