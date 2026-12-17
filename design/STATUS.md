@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 3 | 2 | 86 | 1 | 3 | · | 19 | · | 3 | · | · | 76 | 53 | · | · | 257 | · | · | 15 | · | 203 | · | 3 | 2 | · | 98% |
+| **P: All of dq-design** |  | 3 | 2 | 86 | 1 | 3 | · | 19 | · | 3 | · | · | 76 | 53 | · | · | 257 | · | · | 15 | · | 204 | · | 3 | 1 | · | 98% |
 | &nbsp;&nbsp;Project-scoped |  | · | 2 | 29 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | 2 | · | 3 | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 53 | · | · | 1 | · | 29 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | 2 | · | 2 | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 41 | · | · | 1 | · | 22 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 9 | · | 2 | · | 2 | · | · | · | · | 4 | 11 | · | · | 49 | · | · | 5 | · | 43 | · | 1 | · | · | 98% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 9 | · | 2 | · | 2 | · | · | · | · | 4 | 11 | · | · | 49 | · | · | 5 | · | 43 | · | 1 | · | · | 98% |
-| **T: Tool** |  | · | · | 42 | · | 1 | · | 9 | · | · | · | · | 6 | · | · | · | 110 | · | · | 7 | · | 95 | · | 1 | 2 | · | 97% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 41 | · | 1 | · | 4 | · | · | · | · | 6 | · | · | · | 90 | · | · | 5 | · | 83 | · | 1 | 2 | · | 97% |
+| **T: Tool** |  | · | · | 42 | · | 1 | · | 9 | · | · | · | · | 6 | · | · | · | 110 | · | · | 7 | · | 96 | · | 1 | 1 | · | 98% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 41 | · | 1 | · | 4 | · | · | · | · | 6 | · | · | · | 90 | · | · | 5 | · | 84 | · | 1 | 1 | · | 98% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | 1 | · | · | · | 5 | · | · | · | · | · | · | · | · | 20 | · | · | 2 | · | 12 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -27,16 +27,15 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 |---|---|---|---|---|
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | accepted | project | 30 not-pending, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R46`, `MI-R48`, `MI-R49`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R25`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15` | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
-| [P-C88 Publish the HTML pages from a CI run, as a static site or an artifact](changes/2026/P-C88-publish-the-html-pages-from-ci.md) | accepted | project | 8 not-pending, `OV-I43`, `TC-I81`, `TC-I82`, `CX-I26`, `TC-I86` | `build` writes the overview pages into `target/` for a person at a checkout, with a page named `design-overview.html`, links to other projects as `file:` links and rewrites of tracked files, so a CI run cannot publish them; add a site mode that writes a self-contained folder, and a generated GitHub workflow that uploads it as an artifact and, for a public repository, deploys it to GitHub Pages. |
+| [P-C88 Publish the HTML pages from a CI run, as a static site or an artifact](changes/2026/P-C88-publish-the-html-pages-from-ci.md) | accepted | project | 9 not-pending, `OV-I43`, `TC-I82`, `CX-I26`, `TC-I86` | `build` writes the overview pages into `target/` for a person at a checkout, with a page named `design-overview.html`, links to other projects as `file:` links and rewrites of tracked files, so a CI run cannot publish them; add a site mode that writes a self-contained folder, and a generated GitHub workflow that uploads it as an artifact and, for a public repository, deploys it to GitHub Pages. |
 | [P-C90 Tighten the syntax of the Summary line and the fields of a change and a goal](changes/2026/P-C90-tighten-the-syntax-of-a-change-and-a-goal.md) | open | MI |  | The Summary line and the fields of a change and a goal are read loosely, so a malformed one is mostly accepted or silently dropped, and a change written `deferred until` is still read; give both one grammar module in the manner of `P-C86`, with closed `; ` clauses, closed fields, and a finding for a line that looks like one but is not. |
 | [P-C93 Tighten the syntax of the Summary line and the fields of an implementation item](changes/2026/P-C93-tighten-the-syntax-of-an-implementation-item.md) | open | MI |  | The heading, the Summary line and the fields of an implementation item are read loosely, so a malformed one is partly accepted, partly dropped and partly misread as prose; give them one grammar module in the manner of `P-C86` and `P-C90`, with closed fields, ids-only lists and a finding for a line that looks like one but is not. |
 
 ## Blocked items
 
-<details><summary>Command line (<code>TC-</code>): 2 blocked</summary>
+<details><summary>Command line (<code>TC-</code>): 1 blocked</summary>
 
-- `TC-I82` waits on `OV-I43` (item (todo)), `CX-I26` (item (todo)), `TC-I81` (item (todo)): A manual page gives the recipe for GitHub, GitLab Pages, Azure DevOps and Jenkins, the skill guide and `--help` name the new command and flag, and `CHANGELOG.md` has the one entry of `P-C88`.
-- `TC-I86` waits on `TC-I81` (item (todo)): `init --ci github` is run on this repository and its `.github/workflows/design-site.yml` is committed, so the design site of dq-design is built on every push and pull request.
+- `TC-I82` waits on `OV-I43` (item (todo)), `CX-I26` (item (todo)): A manual page gives the recipe for GitHub, GitLab Pages, Azure DevOps and Jenkins, the skill guide and `--help` name the new command and flag, and `CHANGELOG.md` has the one entry of `P-C88`.
 
 </details>
 
@@ -123,7 +122,6 @@ Nothing blocked waits on a person.
 
 | Blocker | Kind | Blocks | Items | Defined at |
 |---|---|---:|---|---|
-| `TC-I81` | item (todo) | 2 | `TC-I82`, `TC-I86` |  |
 | `CX-I26` | item (todo) | 1 | `TC-I82` |  |
 | `OV-I43` | item (todo) | 1 | `TC-I82` |  |
 
@@ -134,7 +132,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 7 / 7 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 189 / 194 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 190 / 194 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -143,8 +141,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 97%"]
-    TC["Command line<br/>97%"]
+  subgraph T["Tool · 98%"]
+    TC["Command line<br/>98%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 98%"]
@@ -163,8 +161,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a7eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a8eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#a5eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#a6eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a6eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a6eba2,stroke:#57606a,color:#1b1f24

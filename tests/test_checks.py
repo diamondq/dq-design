@@ -11048,5 +11048,112 @@ class WorkflowPinTests(unittest.TestCase):
             self.assertIsNone(workflow_pin.read_pin(text), text)
 
 
+class CiWorkflowTests(unittest.TestCase):
+    """`init --ci github` (TC-D92)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp()
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, onerror=lambda f, p, e: (os.chmod(p, 0o700), f(p)))
+
+    def fresh(self):
+        type(self).n += 1
+        root = os.path.join(self.tmp, "case%d" % self.n)
+        os.makedirs(root)
+        return root
+
+    def generate(self, *flags):
+        root = self.fresh()
+        r = cli(self.tmp, "init", "--ci", "github", "--root", root, *flags)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(os.path.join(root, ".github", "workflows", "design-site.yml"), encoding="utf-8", newline="") as fh:
+            return root, fh.read()
+
+    def test_tc_d92_the_file_holds_the_steps_of_the_decision(self):
+        from dq_design import package_version, workflow_pin
+        _, text = self.generate()
+        self.assertNotIn("\r", text)
+        self.assertIn("fetch-depth: 0", text)
+        self.assertIn(workflow_pin.pin_line(package_version()), text)
+        self.assertEqual(workflow_pin.read_pin(text), package_version())
+        self.assertIn("dq-design check --strict", text)
+        self.assertIn("dq-design build --site _site", text)
+        self.assertIn("actions/upload-artifact@", text)
+        self.assertIn("pull_request:", text)
+        self.assertLess(text.index("check --strict"), text.index("build --site"))
+
+    def test_tc_d92_without_public_there_is_no_pages_job_or_permission(self):
+        _, text = self.generate()
+        for word in ("pages", "deploy", "id-token", "github-pages"):
+            self.assertNotIn(word, text)
+
+    def test_tc_d92_public_adds_a_deploy_job_on_the_default_branch_only(self):
+        _, text = self.generate("--public")
+        self.assertIn("actions/upload-pages-artifact@", text)
+        self.assertIn("actions/deploy-pages@", text)
+        self.assertIn("pages: write", text)
+        self.assertIn("id-token: write", text)
+        self.assertIn("needs: build", text)
+        self.assertIn("github.event.repository.default_branch", text)
+        self.assertIn("github.event_name == 'push'", text)
+        self.assertNotIn("pull_request' &&", text)
+
+    def test_tc_d92_the_file_parses_as_yaml(self):
+        try:
+            import yaml
+        except ImportError:
+            self.skipTest("PyYAML is not installed")
+        for flags in ((), ("--public",)):
+            _, text = self.generate(*flags)
+            doc = yaml.safe_load(text)
+            self.assertEqual(doc["name"], "design-site")
+            self.assertIn("build", doc["jobs"])
+            self.assertEqual("deploy" in doc["jobs"], bool(flags))
+            if flags:
+                self.assertEqual(doc["jobs"]["deploy"]["permissions"], {"pages": "write", "id-token": "write"})
+                self.assertEqual(doc["jobs"]["deploy"]["needs"], "build")
+
+    def test_tc_d92_an_existing_file_is_kept_without_force(self):
+        root, text = self.generate()
+        path = os.path.join(root, ".github", "workflows", "design-site.yml")
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("mine\n")
+        r = cli(self.tmp, "init", "--ci", "github", "--root", root, "--public")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("--force", r.stderr)
+        with open(path, encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), "mine\n")
+        r = cli(self.tmp, "init", "--ci", "github", "--root", root, "--force")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(path, encoding="utf-8", newline="") as fh:
+            self.assertEqual(fh.read(), text)
+
+    def test_tc_d92_an_untagged_tool_is_refused_and_writes_nothing(self):
+        from dq_design import ci_workflow
+        root = self.fresh()
+        with mock.patch("dq_design.workflow_pin.package_version", return_value="0.3.10.dev1"):
+            code, message = ci_workflow.write(root)
+        self.assertEqual(code, 1)
+        self.assertIn("not a tagged release", message)
+        self.assertFalse(os.path.exists(os.path.join(root, ".github")))
+
+    def test_tc_d92_the_command_writes_only_the_workflow_and_needs_no_setting(self):
+        root, _ = self.generate("--public")
+        found = [os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/")
+                 for d, _, files in os.walk(root) for f in files]
+        self.assertEqual(found, [".github/workflows/design-site.yml"])
+
+    def test_tc_d92_public_and_force_need_ci(self):
+        root = self.fresh()
+        for flag in ("--public", "--force"):
+            r = cli(self.tmp, "init", "--yes", "--force-human", "--root", root, flag)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("needs --ci", r.stderr)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

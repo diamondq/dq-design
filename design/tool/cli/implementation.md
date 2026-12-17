@@ -1316,7 +1316,7 @@ Summary: TC-I80 Status: done Blocked By: Desc: `migrate tags --write` is run on 
 
 ### TC-I81 The init --ci github command
 
-Summary: TC-I81 Status: todo Blocked By: Desc: `init --ci github [--public] [--force]` writes `.github/workflows/design-site.yml`, which checks and builds the site on every push and pull request, uploads it as an artifact, and with `--public` deploys it to GitHub Pages from the default branch.
+Summary: TC-I81 Status: done Blocked By: Desc: `init --ci github [--public] [--force]` writes `.github/workflows/design-site.yml`, which checks and builds the site on every push and pull request, uploads it as an artifact, and with `--public` deploys it to GitHub Pages from the default branch.
 
 - *Covers:* `TC-D92`
 - *Deliverables:*
@@ -1329,10 +1329,11 @@ Summary: TC-I81 Status: todo Blocked By: Desc: `init --ci github [--public] [--f
   - `init --ci github` over an existing file stops unless `--force` is given
   - the command needs no setting in `dq-design.toml`, and unit tests pass
 - *Implementation Item Dependencies:* `OV-I42`, `TR-I12`
+- *Evidence:* `src/dq_design/ci_workflow.py` (`render`, `write`; the pin comes from `workflow_pin.pin_line`), `src/dq_design/cli.py` (`--ci`, `--public` and `--force` of `init`, handled at the start of `run_init` before any question; `--public` and `--force` without `--ci` are an error); `tests/test_checks.py` (`CiWorkflowTests`, `test_tc_d92_*`) passes
 
 ### TC-I82 Describe CI publishing and release it
 
-Summary: TC-I82 Status: blocked Blocked By: OV-I43, CX-I26, TC-I81 Desc: A manual page gives the recipe for GitHub, GitLab Pages, Azure DevOps and Jenkins, the skill guide and `--help` name the new command and flag, and `CHANGELOG.md` has the one entry of `P-C88`.
+Summary: TC-I82 Status: blocked Blocked By: OV-I43, CX-I26 Desc: A manual page gives the recipe for GitHub, GitLab Pages, Azure DevOps and Jenkins, the skill guide and `--help` name the new command and flag, and `CHANGELOG.md` has the one entry of `P-C88`.
 
 - *Covers:* `TC-D92`
 - *Deliverables:*
@@ -1397,7 +1398,7 @@ Summary: TC-I85 Status: done Blocked By: Desc: Both implement guides tell the pa
 
 ### TC-I86 This repository publishes its own design site
 
-Summary: TC-I86 Status: blocked Blocked By: TC-I81 Desc: `init --ci github` is run on this repository and its `.github/workflows/design-site.yml` is committed, so the design site of dq-design is built on every push and pull request.
+Summary: TC-I86 Status: todo Blocked By: Desc: `init --ci github` is run on this repository and its `.github/workflows/design-site.yml` is committed, so the design site of dq-design is built on every push and pull request.
 
 - *Covers:* `TC-D92`
 - *Deliverables:*

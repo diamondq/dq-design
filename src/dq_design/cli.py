@@ -25,7 +25,7 @@ import re
 import sys
 from collections import OrderedDict
 
-from . import agents as agents_mod, config, git, hooks as hooks_mod, initq, instructions, package_version, skill
+from . import agents as agents_mod, ci_workflow, config, git, hooks as hooks_mod, initq, instructions, package_version, skill
 from . import agent_hooks
 from . import claims as claims_mod
 from . import state as state_mod
@@ -1010,6 +1010,13 @@ def add_init_options(p):
                         "it a caller that is not an agent gets the full command to run instead")
     p.add_argument("--json", action="store_true", dest="init_json", default=argparse.SUPPRESS,
                    help="print the open questions as JSON instead of text")
+    p.add_argument("--ci", choices=ci_workflow.ENGINES, default=argparse.SUPPRESS,
+                   help="instead of the project, write the CI workflow that checks the design and builds the site "
+                        "(%s) and nothing else (TC-D92)" % ci_workflow.WORKFLOW_PATH)
+    p.add_argument("--public", action="store_true", default=argparse.SUPPRESS,
+                   help="with --ci: the workflow also deploys the site to GitHub Pages from the default branch")
+    p.add_argument("--force", action="store_true", default=argparse.SUPPRESS,
+                   help="with --ci: overwrite an existing workflow file")
 
 
 def run_init(args):
@@ -1018,6 +1025,14 @@ def run_init(args):
     A project that already has a dq-design.toml supplies the answers it holds; the command line overrides them.
     Exit 0 when the work is done, 1 on an error, 2 while questions remain."""
     root = os.path.abspath(args.root if args.root else os.getcwd())
+    if getattr(args, "ci", None):  # TC-D92: a mode of its own, no questions and no project files
+        code, message = ci_workflow.write(root, public=getattr(args, "public", False), force=getattr(args, "force", False))
+        print(message, file=sys.stderr if code else sys.stdout)
+        return code
+    for flag in ("public", "force"):
+        if getattr(args, flag, False):
+            print("error: --%s needs --ci" % flag, file=sys.stderr)
+            return 1
     known = {}
     if os.path.exists(os.path.join(root, config.CONFIG_NAME)):
         try:
