@@ -1,0 +1,48 @@
+# Written by `dq-design init --ci github`: checks the design on every push and pull request, builds the site and
+# uploads it as an artifact.
+name: design-site
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dq-design
+        run: pip install "dq-design @ git+https://github.com/diamondq/dq-design.git@v0.3.9"
+      - name: Check the design
+        run: dq-design check --strict
+      - name: Build the site
+        run: dq-design build --site _site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: design-site
+          path: _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-17)
+*Status:* done  (as of 2026-12-17)
 
 ## Seams
 
@@ -1399,7 +1399,7 @@ Summary: TC-I85 Status: done Blocked By: Desc: Both implement guides tell the pa
 
 ### TC-I86 This repository publishes its own design site
 
-Summary: TC-I86 Status: todo Blocked By: Desc: `init --ci github` is run on this repository and its `.github/workflows/design-site.yml` is committed, so the design site of dq-design is built on every push and pull request.
+Summary: TC-I86 Status: done Blocked By: Desc: `init --ci github` is run on this repository and its `.github/workflows/design-site.yml` is committed, so the design site of dq-design is built on every push and pull request.
 
 - *Covers:* `TC-D92`
 - *Deliverables:*
@@ -1411,6 +1411,7 @@ Summary: TC-I86 Status: todo Blocked By: Desc: `init --ci github` is run on this
   - the file is generated, not hand-written, holds the Pages deployment job, and `check` prints no `workflow-pin-old` notice for it
   - `build --strict` passes
 - *Implementation Item Dependencies:* `TC-I81`
+- *Evidence:* `.github/workflows/design-site.yml` (written by `init --ci github --public` from the source tree, pinned at `v0.3.9`, with the `build` job and the `deploy` job for GitHub Pages on the default branch); `check` prints no `workflow-pin-old` notice for it; no unit tests (the generator is tested by `TC-I81`).
 
 ## Coverage
 
