@@ -988,8 +988,12 @@ def query(
     now=None,
     git_age=True,
     claims=None,
+    ai=False,
 ):
     """Run a read-only ready-work query over `model` (MI-D17, MI-D18).
+
+    `ai` is true for `--ai`: with claims read, the result then also holds the `guidance` counts and lists without the items
+    held by someone else, and names what was skipped (TC-D93).
 
     `mode` is one of: 'combined', 'ready', 'blocked', 'waiting', 'order', 'tracks', 'next'. With `git_age` false the
     review flag of an in-progress item that is old in git is left out, and no `git blame` is asked for (TC-D87 (5)).
@@ -1134,6 +1138,32 @@ def query(
         result["waves"] = waves
     if tracks is not None:
         result["tracks"] = tracks
+    if ai and mode != "next" and claims is not None and not claims.error:
+        # TC-D93: the `AI Guidance` line never names an item held by someone else. The lists keep every item and its
+        # `held by` mark; the guidance is built from these free lists and counts, and the note names what it skipped.
+        lists = OrderedDict([("ready", f_ready), ("blocked", f_blocked), ("waiting", f_waiting),
+                             ("open_changes", f_open_changes)])
+        free_lists = OrderedDict(
+            (k, [r for r in rs if not claims.held_by_other(r["id"])]) for k, rs in lists.items())
+        skipped = [r["id"] for rs in lists.values() for r in rs if claims.held_by_other(r["id"])]
+        if skipped:
+            free_ready = free_lists["ready"]
+            guided = dict(
+                counts,
+                ready=len(free_ready),
+                ready_to_start=sum(1 for r in free_ready if r["stage"] == "ready to start"),
+                ready_to_refine=sum(1 for r in free_ready if r["stage"] == "ready to refine"),
+                in_progress=sum(1 for r in free_ready if r["stage"] == "in progress"),
+                blocked=len(free_lists["blocked"]),
+                waiting=len(free_lists["waiting"]),
+                waiting_by_action=_action_counts(free_lists["waiting"]),
+                open_changes=len(free_lists["open_changes"]),
+            )
+            result["guidance"] = {
+                "counts": guided,
+                "sections": free_lists,
+                "items": [r for r in selected if not claims.held_by_other(r["id"])],
+            }
     if claims is not None and claims.summary(skipped):
         result["claims"] = claims.summary(skipped)
     if wt_info is not None:

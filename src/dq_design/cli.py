@@ -684,6 +684,7 @@ def run_ready(args, model, grammar):
             since=args.since,
             stale_days=args.stale_days,
             claims=view,
+            ai=args.ai,
         )
         with timing.span("render ready"):
             if as_json:

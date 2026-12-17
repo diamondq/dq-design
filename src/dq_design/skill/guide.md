@@ -46,7 +46,7 @@ Load a bundled reference when its line applies, and not before:
    - An overview, blocked or waiting items, or an open change to pick: `dq-design ready --ai`
    - `dq-design ready --help` lists the other views.
 {{if.claims}}
-   - An item marked `held by <who> since <date>` is claimed by someone else, and `--next` skips it. Claim what you start on (a change, a research topic or an implementation item) with `dq-design claim <id>` and give it back with `dq-design release <id>` when it is done; a refused claim means someone holds it, so take the next ready id (`dq-design skill --reference conventions.md --section "Claiming an item"`).
+   - An item marked `held by <who> since <date>` is claimed by someone else, and `--next` and `--ai` skip it. Claim what you start on (a change, a research topic or an implementation item) with `dq-design claim <id>` and `dq-design release <id>` when it is done; a refused claim means someone holds it, so take the next ready id (`dq-design skill --reference conventions.md --section "Claiming an item"`).
 5. **Write code, tests, and docs together.** Cite the decision ID in code comments and name tests after the decision (default: `<prefix>_d<n>_*`, optionally with `test_`). Update a referenced manual page's `<!-- {{setting.covers}}: ... -->` comment if `[checks] manual` is on.
 6. **Update status and unblock dependents in the same change.** When you finish an implementation item, settle a question, or record the user's approval of a decision:
    - Update the implementation item's `Summary`, `Evidence`, header `*Status:*`, and `Coverage` table.

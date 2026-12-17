@@ -13,6 +13,13 @@ covers what that release holds.
 
 ## Unreleased
 
+- **`ready --ai` skips an item held by someone else** (`P-C92`, `TC-D93`, `TC-I83`). The output of `ready` changes: with
+  the claims read, the `AI Guidance:` line of `ready --ai` (and the `ai` key of `ready --json --ai`) never names an item
+  held by someone else, as `--next` already did, and `ready --ai` prints the note `skipped, held by someone else: ...`
+  (`claims.skipped` in `--json`). The lists keep every item and its `held by` mark. An item the caller holds is still
+  named, and nothing is skipped without `--ai`, with `--no-claims`, when the remote cannot be read or with
+  `[claims] enabled = false`. No finding kind or subject changed.
+
 - **Claim an item through a git ref** (`P-C80`, `TC-D84`, `TC-I69`, `TC-I70`, `TC-I71`). New commands `dq-design claim <id>` and
   `dq-design release <id> [--force]` (the command list of `TC-D59` gains them): `claim` pushes `refs/<namespace>/<id>`
   to the remote with a parentless commit on the empty tree (no signing, no email address, the working tree, the index

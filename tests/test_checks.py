@@ -10485,6 +10485,46 @@ class ClaimReadTests(ClaimFixture):
         self.assertEqual(self.tool(alice, "release", "PX-I2").returncode, 0)
         self.assertIn("Start PX-I2", self.tool(bob, "ready", "--next", "--kind", "item", "--ai").stdout)
 
+    def test_tc_d93_the_ai_guidance_line_skips_an_item_held_by_someone_else_and_the_lists_keep_it(self):
+        alice, bob = self.pair()
+        self.claim(alice, "PX-I2")
+        today = datetime.date.today().isoformat()
+        r = self.tool(bob, "ready", "--kind", "item", "--ai")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        guidance = [ln for ln in r.stdout.splitlines() if ln.startswith("AI Guidance:")][0]
+        self.assertNotIn("PX-I2", guidance)
+        self.assertIn("note: skipped, held by someone else: PX-I2", r.stdout)
+        # The list keeps the item and its mark.
+        self.assertIn("PX-I2  [ready to start]  Stop  (unblocks 0; held by Alice (alice-tree) since %s)" % today,
+                      r.stdout)
+        data = json.loads(self.tool(bob, "ready", "--kind", "item", "--json", "--ai").stdout)
+        self.assertNotIn("PX-I2", json.dumps(data["ai"]))
+        self.assertEqual(data["claims"]["skipped"], ["PX-I2"])
+        self.assertEqual([i["id"] for i in data["sections"]["ready"]], [i["id"] for i in self.ready_json(bob)["sections"]["ready"]])
+        # The other views of `--ai` do the same.
+        r = self.tool(bob, "ready", "--ready", "--kind", "item", "--ai")
+        self.assertNotIn("Start PX-I2", r.stdout)
+        self.assertIn("note: skipped, held by someone else: PX-I2", r.stdout)
+        # The holder is still sent to the item, and the note is not printed.
+        r = self.tool(alice, "ready", "--kind", "item", "--ai")
+        self.assertIn("Start PX-I2", r.stdout)
+        self.assertNotIn("skipped", r.stdout)
+
+    def test_tc_d93_nothing_is_skipped_without_ai_or_without_the_claims(self):
+        alice, bob = self.pair()
+        self.claim(alice, "PX-I2")
+        self.assertNotIn("skipped", self.tool(bob, "ready").stdout)
+        self.assertNotIn("guidance", self.ready_json(bob))
+        r = self.tool(bob, "ready", "--kind", "item", "--ai", "--no-claims")
+        self.assertIn("Start PX-I2", r.stdout)
+        self.assertNotIn("skipped", r.stdout)
+        self.assertNotIn("held by", r.stdout)
+        # Released, the item is named again.
+        self.assertEqual(self.tool(alice, "release", "PX-I2").returncode, 0)
+        r = self.tool(bob, "ready", "--kind", "item", "--ai")
+        self.assertIn("Start PX-I2", r.stdout)
+        self.assertNotIn("skipped", r.stdout)
+
     def test_tc_d84_the_claim_of_a_research_topic_is_marked_held_in_ready(self):
         alice, bob = self.pair()
         edit = [(DES, "**PX-R1** *(done; findings research/PX-R1-ports.md)*", "**PX-R1** *(todo)*")]

@@ -1346,7 +1346,7 @@ Summary: TC-I82 Status: blocked Blocked By: OV-I43, CX-I26, TC-I81 Desc: A manua
 
 ### TC-I83 The AI Guidance line skips an item held by someone else
 
-Summary: TC-I83 Status: todo Blocked By: Desc: `ready --ai` without `--next` never names an item held by someone else in its `Start <id>` line, and prints the skipped note as `--next` does.
+Summary: TC-I83 Status: done Blocked By: Desc: `ready --ai` without `--next` never names an item held by someone else in its `Start <id>` line, and prints the skipped note as `--next` does.
 
 - *Covers:* `TC-D93`
 - *Deliverables:*
@@ -1360,6 +1360,7 @@ Summary: TC-I83 Status: todo Blocked By: Desc: `ready --ai` without `--next` nev
   - with `--no-claims`, an unreachable remote or `[claims] enabled = false`, nothing is skipped and no note is printed
   - `CHANGELOG.md` has the entry, and `build --strict` and the tests pass
 - *Implementation Item Dependencies:* `TC-I71`
+- *Evidence:* `src/dq_design/model/ready.py` (`query(ai=...)`: with the claims read, the `guidance` counts and lists without the items held by someone else, and the skipped ids for the note), `src/dq_design/output/ready.py` (`_guided`, used by `build_ai_guidance` and `build_ai_instruction`), `src/dq_design/cli.py` (passes `ai`), `docs/conventions.md` and `src/dq_design/skill/references/conventions.md` ("Claiming an item"), `src/dq_design/skill/guide.md`, `CHANGELOG.md`, `design/token-baseline.json` (`measure` run: the guide and `conventions.md` grew); `tests/test_checks.py` (`ClaimReadTests`: `test_tc_d93_the_ai_guidance_line_skips_an_item_held_by_someone_else_and_the_lists_keep_it`, `test_tc_d93_nothing_is_skipped_without_ai_or_without_the_claims`).
 
 ## Coverage
 

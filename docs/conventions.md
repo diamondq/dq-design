@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -716,7 +716,7 @@ The JSON has the same numbers (`format`, `command`, `python`, `platform`, `total
 
 ### Claiming an item
 
-Two sessions, on one machine or on two, can take the same item. `dq-design claim <id>` keeps them apart through a git
+Two sessions can take the same item. `dq-design claim <id>` keeps them apart through a git
 ref (`TC-D84`, `P-C80`): it pushes `refs/<namespace>/<id>` to the remote, and git refuses a second claim of the same id.
 It makes the claim with `git commit-tree` on the empty tree with signing off, so the working tree, the index and the
 current branch are untouched and no passphrase is asked for. The claim commit names its holder: the git user name and
@@ -729,7 +729,7 @@ the folder name of the worktree, never an email address.
   commit it saw (`--force-with-lease`), so a claim someone took in between is never overwritten, and the date starts
   again.
 - `dq-design release <id>` deletes the ref. It refuses a claim held by someone else unless `--force`, which is also how
-  a stale claim is reclaimed. Nothing releases a claim by itself; a release of an id nobody holds says so and exits 0.
+  a stale claim is reclaimed. Nothing releases a claim by itself; releasing an id nobody holds exits 0.
 - With no remote at all, the claim is a local ref in the same namespace, which the worktrees of the repository share.
   A repository that has remotes but not the one named by `remote` stops with exit 2.
 - The `implement` guides tell the agent to claim the change, research topic or implementation item it starts on (a change
@@ -739,9 +739,9 @@ the folder name of the worktree, never an email address.
 
 `ready` reads the claims with one `git ls-remote` (a 5 second limit) and writes nothing. An item held by someone else
 is marked `held by <name> (<worktree>) since <date>` in the text, and has a `claim` key in `--json` (`holder`,
-`worktree`, `since`, `mine`, `stale`); `--next` skips it, but not an item held by the same holder. A claim older than
+`worktree`, `since`, `mine`, `stale`); `--next` and the `AI Guidance` line of `--ai` skip it, but not an item held by the same holder. A claim older than
 `stale_days` is marked `stale`. A claim on an item that is finished is noted below the list (it stays held until
-`release`), and so is what `--next` skipped; `--json` has them in a `claims` key, which is there only when there is
+`release`), and so is what was skipped; `--json` has them in a `claims` key, which is there only when there is
 something to note. When the remote cannot be read, `ready` works as before and says once that the claims were not
 checked (`claims` then holds `checked: false` and the reason). `--no-claims` turns the read off. `show` reads no claims.
 

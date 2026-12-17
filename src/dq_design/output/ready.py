@@ -96,8 +96,21 @@ def _waiting_breakdown(counts):
     return ", ".join("%d %s" % (by_action[a], a) for a, _ in _WAITING_ACTIONS if by_action.get(a))
 
 
+def _guided(result):
+    """The result as the guidance reads it: without the items held by someone else (TC-D93), the lists and counts the
+    query made for it. A result with no such items is returned as it is."""
+    g = result.get("guidance")
+    if not g:
+        return result
+    out = dict(result, counts=g["counts"], items=g["items"])
+    if "sections" in result:
+        out["sections"] = g["sections"]
+    return out
+
+
 def build_ai_guidance(result):
     """Build structured AI guidance/summary for `ready --ai` (OV-D30, OV-D31)."""
+    result = _guided(result)
     counts = result["counts"]
     ready_n = counts.get("ready", 0)
     start_n = counts.get("ready_to_start", 0)
@@ -249,6 +262,7 @@ def build_ai_instruction(result, context=None):
     """The one instruction of the `AI Guidance:` line in `ready --ai` text, naming at most one id (OV-D44).
 
     `context` is what the calling session's state says (OV-D45), or None."""
+    result = _guided(result)
     if result["mode"] == "next":
         line = _next_instruction(result, context)
         if line:
