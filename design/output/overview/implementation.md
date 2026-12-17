@@ -641,7 +641,7 @@ Summary: OV-I39 Status: blocked Blocked By: MI-I19 Desc: The counts, the HTML an
 
 ### OV-I40 Leave the git columns out when `git_age` is off
 
-Summary: OV-I40 Status: blocked Blocked By: MC-I6 Desc: With `[status] git_age = false` no git call fills the "Last change" and "Oldest waiting" columns, and the HTML and the JSON leave them out.
+Summary: OV-I40 Status: todo Blocked By: Desc: With `[status] git_age = false` no git call fills the "Last change" and "Oldest waiting" columns, and the HTML and the JSON leave them out.
 
 - *Covers:* `OV-D50`
 - *Deliverables:*

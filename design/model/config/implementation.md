@@ -2,7 +2,7 @@
 
 *Subsystem `MC` (configuration). Design: `design.md`. Implementation item IDs are `MC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-16)
+*Status:* done  (as of 2026-12-17)
 
 ## Seams
 
@@ -90,19 +90,20 @@ Summary: MC-I5 Status: done Blocked By: Desc: A value of dq-design.local.toml th
 
 ### MC-I6 The `[status] git_age` setting
 
-Summary: MC-I6 Status: todo Blocked By: Desc: `dq-design.toml` accepts `[status] git_age` (boolean, default `true`), validates it and lists it in `--show-config`.
+Summary: MC-I6 Status: done Blocked By: Desc: `dq-design.toml` accepts `[status] git_age` (boolean, default `true`), validates it and lists it in `--show-config`.
 
 - *Covers:* `MC-D11`
 - *Deliverables:*
   - Code: `src/dq_design/config.py`
   - Unit tests: `tests/test_checks.py` (`mc_d11_*`: the default is `true`, a non-boolean stops the run, `--show-config` lists it)
   - Manual: `docs/conventions.md`
-  - Docs: `CHANGELOG.md`
+  - Docs: none here: the one `CHANGELOG.md` entry for `P-C84` is written with its last item, `OV-I40`
 - *Done when:*
   - the default is `true` and a value that is not a boolean stops the run with exit 2
   - `--show-config` lists the key; `docs/conventions.md` (and its copy under `src/dq_design/skill/references/`) describe it
-  - `CHANGELOG.md` notes the change and unit tests pass
+  - unit tests pass
 - *Implementation Item Dependencies:* `MC-I1`
+- *Evidence:* `src/dq_design/config.py` (`DEFAULTS["status"]`, `status_git_age`), `docs/conventions.md`; `tests/test_checks.py` (`test_mc_d11_*`) passes
 
 ## Coverage
 

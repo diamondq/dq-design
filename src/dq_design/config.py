@@ -59,6 +59,9 @@ being settings (TC-D81), so a file that sets one is an unknown key.
                relative to the project root, that also receives the report as JSON; default empty). The environment
                variable DQ_DESIGN_TIMINGS wins: 1 prints the report, any other non-empty value is a file path that
                also receives it as JSON (TC-D85)
+  [status]     git_age (true, the default, shows the "Last change" and "Oldest waiting" columns of the overview; false
+               leaves them out and makes none of the git log and blame calls that fill them; the review flag of `ready`
+               is not switched by it, MC-D11)
   [projects.N] other projects whose ids this one may cite as N-<id> (MC-D7): N is a lower-case name; path (the folder of a
                local checkout, relative to the project root or absolute) and url, both optional strings
   [checks]     approval_guard, manual, source, known_gaps, layout, changes, goals, research, readme, projects (each a group of finding kinds, on
@@ -182,6 +185,9 @@ DEFAULTS = {
     "notify": {"urls": []},
     # The timing report of build, check and ready (TC-D85): off by default; DQ_DESIGN_TIMINGS wins over these.
     "perf": {"timings": False, "json": ""},
+    # MC-D11: false leaves the "Last change" and "Oldest waiting" columns out of the overview, and with them the git
+    # log and blame calls that fill them.
+    "status": {"git_age": True},
     # Other projects whose ids may be cited as <name>-<id> (MC-D7): name -> {"path": ..., "url": ...}, both optional.
     "projects": {},
     "source": {"roots": ["core", "tools"], "skip_dirs": ["target", "node_modules", ".git"],
@@ -437,6 +443,8 @@ class Config:
     # [perf]
     perf_timings = property(lambda self: self.data["perf"]["timings"])
     perf_json = property(lambda self: self.data["perf"]["json"])
+    # [status]
+    status_git_age = property(lambda self: self.data["status"]["git_age"])
     # [init]
     init_answers = property(lambda self: dict(self.data["init"]))
     # [source]

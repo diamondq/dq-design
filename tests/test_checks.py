@@ -2015,7 +2015,7 @@ CONFIG_ERRORS = [
     ("schema = 1\n[source]\ntest_name = '[a-z'\n", "[source] test_name is not a valid regex"),
     ("schema = 1\n[source]\ntest_name = '^px_d(?P<number>[0-9]+)'\n", "needs the named groups"),
     ("schema = 1\n[source]\npython_tests = []\n", "python_tests needs at least one glob pattern"),
-    ("schema = 1\n[status.decision]\nproposed = 'maybe'\n", "unknown table [status]"),
+    ("schema = 1\n[status.decision]\nproposed = 'maybe'\n", "unknown key decision in [status]"),
     ("schema = 1\n[checks]\ndisable_kinds = ['made-up']\n", "not a finding kind"),
     ("schema = 1\n[source]\nlanguages = ['cobol']\n", "the adapters are"),
     ("schema = 1\n[source]\nroots = ['/abs']\n", "relative to the project root"),
@@ -2090,14 +2090,14 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(shown["ids"], {"prefix": "[A-Z]{2,3}", "project_prefix": "P"})
         self.assertEqual(shown["changes"], {"folder": "changes"})
         self.assertEqual(shown["goals"], {"folder": "goals"})
-        self.assertNotIn("status", shown)
+        self.assertEqual(shown["status"], {"git_age": True})  # MC-D11: the only key of [status]
         self.assertTrue(shown["checks"]["changes"])
 
     def test_a_config_round_trips_through_show_config(self):
         r = sh(self.variant, PY, "-m", "dq_design", "--root", self.variant, "--show-config", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         shown, written = tomllib.loads(r.stdout), tomllib.loads(VARIANT_TOML)
-        for table in ("checks", "source", "evidence", "worktree", "notify", "perf"):  # the file does not set these
+        for table in ("checks", "source", "evidence", "worktree", "notify", "perf", "status"):  # the file does not set these
             self.assertEqual(shown.pop(table), config.default_config().data[table])
         self.assertEqual(shown.pop("goals"), config.default_config().data["goals"])  # the file does not set them either
         self.assertEqual(shown, written)
@@ -2715,6 +2715,53 @@ class Apprise:
             raise RuntimeError("cannot reach " + self.url)
         return "refused" not in self.url
 '''
+
+
+class StatusConfigTests(unittest.TestCase):
+    """MC-D11, MC-I6: the `[status] git_age` setting (default true, boolean, listed by --show-config)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-status-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def copy(self, shared):
+        type(self).n += 1
+        top = os.path.join(self.tmp, "case%d" % self.n)
+        shutil.copytree(os.path.join(self.tmp, "base"), top)
+        root = os.path.join(top, "repo")
+        write(os.path.join(root, "dq-design.toml"), shared)
+        return root
+
+    def tool(self, root, *args):
+        return sh(root, PY, "-m", "dq_design", "--root", root, *args, env=PKG_ENV)
+
+    def test_mc_d11_the_default_is_true(self):
+        self.assertIs(config.default_config().status_git_age, True)
+        self.assertIs(config.load_text("schema = 1\n[status]\n", "t").status_git_age, True)
+
+    def test_mc_d11_the_key_can_be_set_to_false(self):
+        self.assertIs(config.load_text("schema = 1\n[status]\ngit_age = false\n", "t").status_git_age, False)
+
+    def test_mc_d11_a_value_that_is_not_a_boolean_stops_the_run(self):
+        for body, word in (('git_age = "no"', "true or false"), ("git_age = 0", "true or false"),
+                           ("age = true", "unknown key")):
+            r = self.tool(self.copy("schema = 1\n[status]\n%s\n" % body), "check")
+            self.assertEqual(r.returncode, 2, body)
+            self.assertIn(word, r.stderr, body)
+
+    def test_mc_d11_show_config_lists_the_key(self):
+        r = self.tool(self.copy("schema = 1\n"), "--show-config")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("[status]\ngit_age = true", r.stdout)
+        r = self.tool(self.copy("schema = 1\n[status]\ngit_age = false\n"), "--show-config")
+        self.assertIn("[status]\ngit_age = false", r.stdout)
 
 
 class NotifyTests(unittest.TestCase):
@@ -6243,7 +6290,7 @@ class ReadyQueryTests(unittest.TestCase):
 
     def test_tc_d81_a_project_file_that_sets_a_status_table_or_an_id_letter_stops_the_run(self):
         _, repo = self._make_repo("dq-tc-d81-")
-        for text, key in (('[status.decision]\nproposed = "draft"\n', "unknown table [status]"),
+        for text, key in (('[status.decision]\nproposed = "draft"\n', "unknown key decision in [status]"),
                           ('[ids]\ndecision = "A"\n', "unknown key decision in [ids]")):
             write(os.path.join(repo, "dq-design.toml"), "schema = 1\n" + text)
             r = sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, env=PKG_ENV)
