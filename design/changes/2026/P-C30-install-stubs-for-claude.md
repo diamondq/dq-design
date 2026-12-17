@@ -22,9 +22,9 @@ Raised by the user on 2026-12-09. Claude Code reads project skills from `.claude
 
 ## Questions to settle when accepted
 
-1. *(settled by TC-D20)* Should `install-stub` write to both folders by default, or only the ones that already exist, or only when asked (for example a `--claude` flag)? (Proposed directions 4 to 6 above partly answer this: detection by default, flags to force.)
-2. *(settled by TC-D20)* How should the tool detect each of Claude Code, Antigravity and OpenCode (an executable on `PATH`, a per-user config folder such as `~/.claude`, or either)? What should `install-stub` do when none of them is detected and no flag is given (install nothing and say so, or fall back to `.agents/skills/`)?
-3. *(settled by TC-D20)* If both `--claude` and `--agents` are given, does it install into both? Does a flag skip the detection for its own folder only?
-4. *(settled by TC-D20)* Should `init` also install into `.claude/skills/`?
-5. *(settled by TC-D20)* Does this extend `TC-D8` and `TC-D12` with a new decision, or does it need a decision of its own?
-6. *(settled by TC-D20)* Should a test keep the repository's `.claude/skills/` copy in sync with the bundled stub, as `TC-D12` does for `.agents/skills/` and `skills/`?
+1. *(done; by TC-D20)* Should `install-stub` write to both folders by default, or only the ones that already exist, or only when asked (for example a `--claude` flag)? (Proposed directions 4 to 6 above partly answer this: detection by default, flags to force.)
+2. *(done; by TC-D20)* How should the tool detect each of Claude Code, Antigravity and OpenCode (an executable on `PATH`, a per-user config folder such as `~/.claude`, or either)? What should `install-stub` do when none of them is detected and no flag is given (install nothing and say so, or fall back to `.agents/skills/`)?
+3. *(done; by TC-D20)* If both `--claude` and `--agents` are given, does it install into both? Does a flag skip the detection for its own folder only?
+4. *(done; by TC-D20)* Should `init` also install into `.claude/skills/`?
+5. *(done; by TC-D20)* Does this extend `TC-D8` and `TC-D12` with a new decision, or does it need a decision of its own?
+6. *(done; by TC-D20)* Should a test keep the repository's `.claude/skills/` copy in sync with the bundled stub, as `TC-D12` does for `.agents/skills/` and `skills/`?

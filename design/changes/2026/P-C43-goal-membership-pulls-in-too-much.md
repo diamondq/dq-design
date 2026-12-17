@@ -52,11 +52,11 @@ question, still pulls in items written later.
 
 ## Questions to settle when accepted
 
-1. *(settled by MI-D28)* When does a decision pull in the items that cover it? Proposed: only when it is reached from
+1. *(done; by MI-D28)* When does a decision pull in the items that cover it? Proposed: only when it is reached from
    something other than an item's `Covers:` or `Blocked By`.
-2. *(settled by CX-D23)* What holds a `done` goal still? The choices are to record its members when it is marked `done`,
+2. *(done; by CX-D23)* What holds a `done` goal still? The choices are to record its members when it is marked `done`,
    to stop checking `done` goals for unfinished work, or to leave work created after the goal was closed out of it.
-3. *(settled by MI-D29)* When a goal needs a goal that is already `done`, what does the outer goal pull in?
-4. *(settled by OV-D42)* What does the goals index show as the count of a `done` goal?
-5. *(settled by CX-D23)* Does the finding for an excluded hard dependency follow the same rule as unfinished work for a
+3. *(done; by MI-D29)* When a goal needs a goal that is already `done`, what does the outer goal pull in?
+4. *(done; by OV-D42)* What does the goals index show as the count of a `done` goal?
+5. *(done; by CX-D23)* Does the finding for an excluded hard dependency follow the same rule as unfinished work for a
    `done` goal?

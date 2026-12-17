@@ -43,7 +43,7 @@ and its `--show-config` entry, and it needs a decision, because it changes what 
 
 ## Questions to settle when accepted
 
-1. *(settled by TC-D87)* Which of the ideas is taken first (side by side, fewer calls, a cache, or skipping the blame), once the baseline of `P-C81` exists to read the gain from? The working recommendation is side by side first (no change of output), then one `git log --name-only` pass instead of one `log` per subsystem, then `blame -L` for only the lines that are read, and a cache last.
-2. *(settled by MC-D11)* What is the setting called, and does it also switch off the review flag of `ready` (use 2), or only the two columns (use 1)? Use 2 is a different output, so a separate setting may be cleaner.
-3. *(settled by OV-D50)* With the setting off, are the columns left out of the HTML and JSON, or shown empty? Leaving them out changes the shape of the JSON for a reader that expects the keys.
-4. *(settled by TC-D87)* Does the setting default to on for every command, or can `check` skip the git calls even when it is on, since `check` writes no columns?
+1. *(done; by TC-D87)* Which of the ideas is taken first (side by side, fewer calls, a cache, or skipping the blame), once the baseline of `P-C81` exists to read the gain from? The working recommendation is side by side first (no change of output), then one `git log --name-only` pass instead of one `log` per subsystem, then `blame -L` for only the lines that are read, and a cache last.
+2. *(done; by MC-D11)* What is the setting called, and does it also switch off the review flag of `ready` (use 2), or only the two columns (use 1)? Use 2 is a different output, so a separate setting may be cleaner.
+3. *(done; by OV-D50)* With the setting off, are the columns left out of the HTML and JSON, or shown empty? Leaving them out changes the shape of the JSON for a reader that expects the keys.
+4. *(done; by TC-D87)* Does the setting default to on for every command, or can `check` skip the git calls even when it is on, since `check` writes no columns?

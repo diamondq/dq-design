@@ -29,11 +29,11 @@ and held by the token baseline (`TC-D75`).
 
 ## Questions to settle when accepted
 
-1. *(settled by TC-D80)* Is the list of item types in the guide (about 20 lines) worth its tokens, or should it be
+1. *(done; by TC-D80)* Is the list of item types in the guide (about 20 lines) worth its tokens, or should it be
    shorter, or in `SKILL.md` instead?
-2. *(settled by TC-D80)* Do the lines show the starting status and who may move it on, as proposed, or all statuses, or
+2. *(done; by TC-D80)* Do the lines show the starting status and who may move it on, as proposed, or all statuses, or
    none?
-3. *(settled by TC-D80)* How does a research topic differ from a question in one clause (proposed: fact-finding, not a
+3. *(done; by TC-D80)* How does a research topic differ from a question in one clause (proposed: fact-finding, not a
    choice)?
-4. *(settled by TC-D80)* Do the guide's other copies (`.agents/skills/`, `.claude/skills/`, `skills/dq-design/`) come
+4. *(done; by TC-D80)* Do the guide's other copies (`.agents/skills/`, `.claude/skills/`, `skills/dq-design/`) come
    from `guide.md` and the stub by a command, or are they edited by hand?

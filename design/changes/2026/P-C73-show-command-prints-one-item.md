@@ -32,12 +32,12 @@ What to change, as proposed (the answers below are the user's to give):
 
 ## Questions to settle when accepted
 
-1. *(settled by TC-D77)* Is the command a new subcommand `show`, or a mode of `ready` (for example `ready --target <id> --body`)? A separate
+1. *(done; by TC-D77)* Is the command a new subcommand `show`, or a mode of `ready` (for example `ready --target <id> --body`)? A separate
    subcommand reads better, but `ready` is the default command and already has the filters.
-2. *(settled by TC-D77)* Does `show` follow references, for example `--with-cited` to print the decisions an implementation item covers, or
+2. *(done; by TC-D77)* Does `show` follow references, for example `--with-cited` to print the decisions an implementation item covers, or
    does the agent list those ids itself?
-3. *(settled by TC-D77)* For an implementation item, does the output include its `Summary:` line, `Covers:`, `Evidence` and `Coverage` rows,
+3. *(done; by TC-D77)* For an implementation item, does the output include its `Summary:` line, `Covers:`, `Evidence` and `Coverage` rows,
    or only the prose? The agent that implements the item needs all of them.
-4. *(settled by TC-D77)* Should the `ready --ai` output end with a hint such as `read it with: dq-design show <id>`, so the agent learns the
+4. *(done; by TC-D77)* Should the `ready --ai` output end with a hint such as `read it with: dq-design show <id>`, so the agent learns the
    command from the output it already reads?
-5. *(settled by TC-D77)* What does `show` print for an id that does not exist, is retired, or lives only under the history folder?
+5. *(done; by TC-D77)* What does `show` print for an id that does not exist, is retired, or lives only under the history folder?

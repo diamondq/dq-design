@@ -12,7 +12,7 @@ Raised by the user on 2026-12-09. The skills, the README and the stale-finding m
 
 ## Questions to settle when accepted
 
-1. *(settled by TC-D60)* Does `build` print the `Next:` line? (Answered: yes, as `check` does.)
-2. *(settled by TC-D60)* How is `--markdown` retired? (Answered: still accepted, does nothing, prints a one-line deprecation notice on stderr, removed in a later release.)
-3. *(settled by TC-D60)* Is there a way to turn the Markdown off? (Answered: no, the aim is to simplify.)
-4. *(settled by TC-D60)* Does `check` change? (Answered: no, it stays read-only and still reports stale Markdown.)
+1. *(done; by TC-D60)* Does `build` print the `Next:` line? (Answered: yes, as `check` does.)
+2. *(done; by TC-D60)* How is `--markdown` retired? (Answered: still accepted, does nothing, prints a one-line deprecation notice on stderr, removed in a later release.)
+3. *(done; by TC-D60)* Is there a way to turn the Markdown off? (Answered: no, the aim is to simplify.)
+4. *(done; by TC-D60)* Does `check` change? (Answered: no, it stays read-only and still reports stale Markdown.)

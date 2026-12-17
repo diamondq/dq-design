@@ -20,11 +20,11 @@ point somewhere else from a worktree.
 
 ## Questions to settle when accepted
 
-1. *(settled by TC-D50)* Is it an option of `init` or a command of its own? `init` is a loop of questions that writes only when an AI agent
+1. *(done; by TC-D50)* Is it an option of `init` or a command of its own? `init` is a loop of questions that writes only when an AI agent
    runs it (`TC-D31`, `TC-D32`). Proposed: a command of its own.
-2. *(settled by TC-D50)* Must the main root be given? Proposed: it is optional, and git's list of worktrees supplies it.
-3. *(settled by TC-D50)* Is `dq-design.local.toml` copied without being listed? Proposed: yes.
-4. *(settled by TC-D50)* What happens to a file that already exists in the worktree? Proposed: it is kept, and the command says so.
-5. *(settled by MC-D9)* May an entry be a folder or a pattern, and what happens when it matches nothing? Proposed: files and patterns inside
+2. *(done; by TC-D50)* Must the main root be given? Proposed: it is optional, and git's list of worktrees supplies it.
+3. *(done; by TC-D50)* Is `dq-design.local.toml` copied without being listed? Proposed: yes.
+4. *(done; by TC-D50)* What happens to a file that already exists in the worktree? Proposed: it is kept, and the command says so.
+5. *(done; by MC-D9)* May an entry be a folder or a pattern, and what happens when it matches nothing? Proposed: files and patterns inside
    the repository; an entry that matches nothing is reported and does not fail the command.
-6. *(settled by TC-D50)* What happens to a relative `[projects]` `path` in the copied local file?
+6. *(done; by TC-D50)* What happens to a relative `[projects]` `path` in the copied local file?

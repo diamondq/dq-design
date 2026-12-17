@@ -18,13 +18,13 @@ kind letter, number), and `<project>-P-C3` for a change. The points to decide wh
 
 ## Questions to settle when accepted
 
-1. *(settled by MC-D7)* Is the project name any lower-case word, or must it be listed in the settings (a `[projects]` table naming each
+1. *(done; by MC-D7)* Is the project name any lower-case word, or must it be listed in the settings (a `[projects]` table naming each
    project, perhaps with a path to a local checkout or a URL for links in the overview)?
-2. *(settled by CX-D20)* Is a listed project with a local checkout checked (the cited id exists and is not superseded there), and what
+2. *(done; by CX-D20)* Is a listed project with a local checkout checked (the cited id exists and is not superseded there), and what
    happens when the checkout is missing (no finding, or a notice)?
-3. *(settled by CX-D20)* Once the explicit form exists, does a bare id with an unknown prefix become a finding? It would be a new kind and
+3. *(done; by CX-D20)* Once the explicit form exists, does a bare id with an unknown prefix become a finding? It would be a new kind and
    need a switch (`TR-D5`).
-4. *(settled by MI-D20)* How does it fit the source scan (comments and test names in code) and the `Spawned:` and `Blocked By` fields (can
+4. *(done; by MI-D20)* How does it fit the source scan (comments and test names in code) and the `Spawned:` and `Blocked By` fields (can
    an item wait on another project's question?)?
 
 Answered 2026-12-10: (1) the name must be listed in a `[projects]` table with `path` and `url`; (2) a listed project with

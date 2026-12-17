@@ -7,73 +7,73 @@ The package, its licence, its releases, its CI, and how projects (healthly first
 
 ## Decisions
 
-- **TR-D1** *(superseded by TR-D13)* Standard library only; the package has no runtime dependency. Test helpers
+- **TR-D1** *(superseded; by TR-D13)* Standard library only; the package has no runtime dependency. Test helpers
   (pytest, pytest-xdist) are an optional extra.
-- **TR-D2** *(approved 2026-12-06; settles TR-Q1)* Python 3.11 is the floor (`requires-python >= 3.11` in `pyproject.toml`), because it has
+- **TR-D2** *(approved; settles TR-Q1)* Python 3.11 is the floor (`requires-python >= 3.11` in `pyproject.toml`), because it has
   `tomllib`. Supporting an older Python would make `tomli` a second dependency, or move the configuration to JSON.
-- **TR-D3** *(approved 2026-12-06)* Apache License 2.0, owner DiamondQ Consulting Inc. (abbreviated dq); every source
+- **TR-D3** *(approved)* Apache License 2.0, owner DiamondQ Consulting Inc. (abbreviated dq); every source
   file carries the Apache header.
-- **TR-D4** *(approved 2026-12-06; settles TR-Q2)* Releases are distributed as tagged git dependencies
+- **TR-D4** *(approved; settles TR-Q2)* Releases are distributed as tagged git dependencies
   (`dq-design @ git+https://github.com/diamondq/dq-design.git@vX.Y.Z`); a package index (PyPI) only if someone outside
   asks.
-- **TR-D5** *(approved 2026-12-06)* Semantic versions. A new check is a minor version, and its `CHANGELOG.md` entry
+- **TR-D5** *(approved)* Semantic versions. A new check is a minor version, and its `CHANGELOG.md` entry
   says when it is on by default. Every release lists in `CHANGELOG.md` each finding kind that was added, removed or renamed and each message whose subjects
   changed, since those change what a project's baseline holds.
-- **TR-D6** *(approved 2026-12-06)* CI runs the tests on Linux and Windows with Python 3.11 and 3.13. There is no CI
+- **TR-D6** *(approved)* CI runs the tests on Linux and Windows with Python 3.11 and 3.13. There is no CI
   job against a pinned healthly: dq-design has no requirement against healthly, and healthly checks a new release
   itself when it bumps its pin.
-- **TR-D7** *(superseded by TR-D19)* Support the pre-commit framework as the way projects run the check. `.pre-commit-hooks.yaml`
+- **TR-D7** *(superseded; by TR-D19)* Support the pre-commit framework as the way projects run the check. `.pre-commit-hooks.yaml`
   stays in the repository, untested. healthly keeps its own git hook and editable install, which the framework would
   not use. If taken up: first give `check` the baseline-growth notice that healthly's hook prints, then try it with
   `pre-commit try-repo` on a throwaway healthly branch.
-- **TR-D8** *(approved 2026-12-06)* healthly takes a release by a pinned requirement (`docs/requirements.txt` there,
+- **TR-D8** *(approved)* healthly takes a release by a pinned requirement (`docs/requirements.txt` there,
   installed with `python -m pip install -r docs/requirements.txt`); a zipapp was considered and rejected. Development
   against healthly uses an editable install, and healthly is pinned to a tag only at checkpoints.
-- **TR-D9** *(approved 2026-12-06)* LF line endings in every text file (`.gitattributes`).
-- **TR-D10** *(approved 2026-12-06)* The extraction from healthly changed no behaviour, and the generalisation changed
+- **TR-D9** *(approved)* LF line endings in every text file (`.gitattributes`).
+- **TR-D10** *(approved)* The extraction from healthly changed no behaviour, and the generalisation changed
   behaviour one step at a time, each step checked by a golden run: the old and new tool on the same healthly commit (and
   on a deliberately broken copy), outputs compared after normalising dates. The snapshot tools stay outside any
   repository (`C:\DQGitHub\dq-design-work`) because they are tied to healthly.
-- **TR-D11** *(approved 2026-12-06)* The history of the three original files stays in healthly (healthly commit
+- **TR-D11** *(approved)* The history of the three original files stays in healthly (healthly commit
   `cb3601e18cc3cf6964fc87afe71034f74b8b4d5e`); it is not carried into this repository.
-- **TR-D12** *(approved 2026-12-06)* dq-design tracks its own design with itself, in `design/`, run from the source
+- **TR-D12** *(approved)* dq-design tracks its own design with itself, in `design/`, run from the source
   tree (`python -m dq_design check --strict`), not from a release, so the docs and the code move together. The user
   documentation in `docs/` is the manual the manual checks read.
-- **TR-D13** *(approved 2026-12-06)* Replaces `TR-D1`. The package has one runtime dependency, `markdown-it-py`
+- **TR-D13** *(approved)* Replaces `TR-D1`. The package has one runtime dependency, `markdown-it-py`
   (`>=3,<5` in `pyproject.toml`), which renders the HTML copies of the docs (`OV-D11`); a project that pins dq-design
   gets it from pip with the pin. Everything else stays standard library, and another dependency needs a decision. Test
   helpers (pytest, pytest-xdist) are an optional extra. It was chosen over Python-Markdown, mistune and cmarkgfm by
   rendering the 145 docs files of healthly and dq-design with each: it was the only one to render the lists nested by two
   spaces, every table and `<placeholder>` text correctly with no extra code, at about 4 ms a file. cmarkgfm was about 15
   times faster but is compiled code and drops or hides the placeholders.
-- **TR-D14** *(approved 2026-12-06; settles TR-Q3)* No `NOTICE` file. The Apache header in each source file (`TR-D3`)
+- **TR-D14** *(approved; settles TR-Q3)* No `NOTICE` file. The Apache header in each source file (`TR-D3`)
   and `LICENSE` carry the attribution. The runtime dependencies (`TR-D13`: markdown-it-py and the mdurl it pulls in)
   are MIT, ship no `NOTICE`, and are installed by pip from their own wheels with their own licence files rather than
   copied into this repository, so they need no entry. Revisit if third-party code is ever vendored into the repository
   or bundled into a single distributed file.
-- **TR-D15** *(approved 2026-12-06; settles TR-Q4)* Licensing the files extracted from healthly as Apache 2.0 (`TR-D3`)
+- **TR-D15** *(approved; settles TR-Q4)* Licensing the files extracted from healthly as Apache 2.0 (`TR-D3`)
   conflicts with nothing: healthly is itself under the Apache License 2.0 and has no `NOTICE` file to carry over.
-- **TR-D16** *(approved 2026-12-06; settles TR-Q5)* The golden-run tools of `TR-D10` (`C:\DQGitHub\dq-design-work`:
+- **TR-D16** *(approved; settles TR-Q5)* The golden-run tools of `TR-D10` (`C:\DQGitHub\dq-design-work`:
   snapshot.py, compare.py, make_broken.py, the broken copy of healthly and the snapshots) are deleted now that Phase B
   is over, and the golden run is no longer a step of a change. A change that should not alter healthly's output relies
   on the tests, and healthly checks each release itself when it bumps its pin (`TR-D6`). The results of the Phase A and
   Phase B runs stay recorded in `design/history/TODO.md`.
-- **TR-D17** *(approved 2026-12-07)* Source tree layout: `src/dq_design/` is split into modules and subpackages matching
+- **TR-D17** *(approved)* Source tree layout: `src/dq_design/` is split into modules and subpackages matching
   the four design layers—`config.py`, `grammar.py`, `git.py`, `cli.py`, `model/` (`docs.py`, `impl.py`, `build.py`),
   `checks/` (`cross.py`, `source.py`, `approval.py`, `baseline.py`), `output/` (`html.py`, `markdown.py`, `json.py`,
   `copies.py`), and `languages/`. Compiled regexes and status lookup tables live in a `Grammar` object built from
   `Config` rather than module-level mutable globals, and `pyproject.toml` points `dq-design` at `dq_design.cli:main`.
-- **TR-D18** *(approved 2026-12-07)* Refines the version rule of `TR-D5` while the package is `0.x`: `0.x` is the major
+- **TR-D18** *(approved)* Refines the version rule of `TR-D5` while the package is `0.x`: `0.x` is the major
   number and `0.x.y` is the minor number, so a new check increments the third number (`0.3.0` → `0.3.1`), and `1.0.0`
   begins ordinary semantic versioning.
-- **TR-D19** *(approved 2026-12-10; supersedes TR-D7)* The pre-commit framework is not supported for now. The
+- **TR-D19** *(approved; supersedes TR-D7)* The pre-commit framework is not supported for now. The
   hook definition `.pre-commit-hooks.yaml` is removed from the repository, with the README line that points to it and
   the test that reads it. Projects run the check from a plain git hook that `init --hooks` writes (`TC-D29`). The
   framework route can come back with a new decision, tried first with `pre-commit try-repo`, if it is ever wanted.
-- **TR-D20** *(approved 2026-12-13)* Extends `TR-D13` (`P-C51`): Apprise is an optional extra, `dq-design[notify]`,
+- **TR-D20** *(approved)* Extends `TR-D13` (`P-C51`): Apprise is an optional extra, `dq-design[notify]`,
   imported only by `notify`. It was about 26 MB installed with its dependencies (Apprise 2.4.0, on Windows), so it is
   not a runtime dependency.
-- **TR-D21** *(approved 2026-12-15)* Refines `TR-D9` (`P-C60`): the test of the LF rule checks only the files git
+- **TR-D21** *(approved)* Refines `TR-D9` (`P-C60`): the test of the LF rule checks only the files git
   tracks (`git ls-files`), not every file under the repository folder. A git-ignored file such as the machine-local
   `dq-design.local.toml` (`MC-D8`) is outside the rule, so a local CRLF copy does not fail the test suite or print the
   file's contents (which may hold notification URLs) in the assertion diff.
@@ -86,8 +86,8 @@ The package, its licence, its releases, its CI, and how projects (healthly first
 
 ## Questions
 
-- **TR-Q1** *(settled by TR-D2)* Is Python 3.11 the right floor, or must an older Python be supported?
-- **TR-Q2** *(settled by TR-D4)* Tagged git dependency, or an internal or public package index?
-- **TR-Q3** *(settled by TR-D14)* A `NOTICE` file: wanted? It is not required by the licence.
-- **TR-Q4** *(settled by TR-D15)* Does healthly's own licence (if any) conflict with relicensing the extracted files as Apache 2.0?
-- **TR-Q5** *(settled by TR-D16)* Phase B is over: drop the snapshot tools in `C:\DQGitHub\dq-design-work` now?
+- **TR-Q1** *(done; by TR-D2)* Is Python 3.11 the right floor, or must an older Python be supported?
+- **TR-Q2** *(done; by TR-D4)* Tagged git dependency, or an internal or public package index?
+- **TR-Q3** *(done; by TR-D14)* A `NOTICE` file: wanted? It is not required by the licence.
+- **TR-Q4** *(done; by TR-D15)* Does healthly's own licence (if any) conflict with relicensing the extracted files as Apache 2.0?
+- **TR-Q5** *(done; by TR-D16)* Phase B is over: drop the snapshot tools in `C:\DQGitHub\dq-design-work` now?

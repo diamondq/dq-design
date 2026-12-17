@@ -21,8 +21,8 @@ Raised by the user on 2026-12-09 after looking at the expandable sections in `de
 
 ## Questions to settle when accepted
 
-1. *(settled by `OV-D35`)* Render full inline Markdown, or strip the markers to plain text?
-2. *(settled by `OV-D35`)* Should the same treatment apply to every place `ids_html()` is used (summary cells, tooltips), or only the detail rows?
-3. *(settled by `OV-I25`)* A change to the HTML output goes in `CHANGELOG.md` (`TR-D5`) when it is done.
+1. *(done; by `OV-D35`)* Render full inline Markdown, or strip the markers to plain text?
+2. *(done; by `OV-D35`)* Should the same treatment apply to every place `ids_html()` is used (summary cells, tooltips), or only the detail rows?
+3. *(done; by `OV-I25`)* A change to the HTML output goes in `CHANGELOG.md` (`TR-D5`) when it is done.
 
 The path and line number (problem 1) is `OV-D36`.

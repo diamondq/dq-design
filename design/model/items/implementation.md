@@ -378,7 +378,7 @@ Summary: MI-I21 Status: done Blocked By: Desc: The model reads the first line an
 
 ### MI-I22 Stop reading the old spellings
 
-Summary: MI-I22 Status: blocked Blocked By: TC-I80 Desc: The legacy mode of the grammar module is removed, so that an old spelling of a tag is rejected, and the model reads only the new grammar.
+Summary: MI-I22 Status: todo Blocked By: Desc: The legacy mode of the grammar module is removed, so that an old spelling of a tag is rejected, and the model reads only the new grammar.
 
 - *Covers:* `MI-D36`, `MI-D37`, `MI-D38`, `MI-D39`, `TC-D91`
 - *Deliverables:*

@@ -72,14 +72,14 @@ round: `Builds On` still blocks nothing.
 
 ## Questions to settle when accepted
 
-1. *(settled by MI-D35)* Is `deferred until XX-Dn` kept as it is, beside `blocked by`, or does `blocked by` replace it for decisions,
+1. *(done; by MI-D35)* Is `deferred until XX-Dn` kept as it is, beside `blocked by`, or does `blocked by` replace it for decisions,
    questions and research topics? The proposal keeps both: a deferred item was chosen to be left alone (the "later" page,
    outside the active counts), a blocked item is wanted and waits on something. Replacing it would give one word for both
    and move every deferred item with a target into the active counts.
-2. *(settled by OV-D49)* Does a blocked decision, question or research topic get its own column in the overview's heat map and counts, as the
+2. *(done; by OV-D49)* Does a blocked decision, question or research topic get its own column in the overview's heat map and counts, as the
    implementation items have `blocked`, or is it counted in the column it came from (`proposed`, `open`, `todo`) and
    marked in the detail row? The proposal gives each kind a "blocked" column, so a count of work that cannot start is
    visible, and it makes the "Implemented" percentage unaffected (it counts implementation items only).
-3. *(settled by CX-D29)* Is a blocker that is a `deferred` item treated as unfinished, so the blocked item waits for it, or reported as a
+3. *(done; by CX-D29)* Is a blocker that is a `deferred` item treated as unfinished, so the blocked item waits for it, or reported as a
    finding (`blocked-by-deferred`), since waiting for something chosen not to do now never ends? The proposal reports it,
    as `goal-needs-deferred` does for an active goal.

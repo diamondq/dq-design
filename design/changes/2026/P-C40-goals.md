@@ -27,16 +27,16 @@ The questions were answered by the user on 2026-12-13; the decisions named in `S
 
 ## Questions to settle when accepted
 
-1. *(settled by MI-D23)* Does a goal name only its end points, with the rest computed from `Blocked By`,
+1. *(done; by MI-D23)* Does a goal name only its end points, with the rest computed from `Blocked By`,
    `Depends on items` and `Covers:`?
-2. *(settled by MI-D22)* Is a goal one file each in a flat `goals/` folder, and what fields does it have?
-3. *(settled by MI-D22)* Are the statuses `planned`, `active`, `done` and `dropped`, and is a deferred state needed
+2. *(done; by MI-D22)* Is a goal one file each in a flat `goals/` folder, and what fields does it have?
+3. *(done; by MI-D22)* Are the statuses `planned`, `active`, `done` and `dropped`, and is a deferred state needed
    as well?
-4. *(settled by MI-D22)* Does a person mark a goal `done`, even when nothing is left to finish?
-5. *(settled by MI-D22)* May a goal need another goal, as a second version builds on the first?
-6. *(settled by MI-D21)* Are the kind's word and its letter `G` settings, as they are for a change?
-7. *(settled by MI-D24)* How does a goal affect the order of `ready`: a filter only, or also a higher rank for work
+4. *(done; by MI-D22)* Does a person mark a goal `done`, even when nothing is left to finish?
+5. *(done; by MI-D22)* May a goal need another goal, as a second version builds on the first?
+6. *(done; by MI-D21)* Are the kind's word and its letter `G` settings, as they are for a change?
+7. *(done; by MI-D24)* How does a goal affect the order of `ready`: a filter only, or also a higher rank for work
    shared by active goals?
-8. *(settled by MI-D23)* Can a goal say what is deliberately outside it, or is showing why something was pulled in
+8. *(done; by MI-D23)* Can a goal say what is deliberately outside it, or is showing why something was pulled in
    enough?
-9. *(settled by CX-D22, OV-D39)* Which queries, overview pages and checks are in the first version?
+9. *(done; by CX-D22, OV-D39)* Which queries, overview pages and checks are in the first version?

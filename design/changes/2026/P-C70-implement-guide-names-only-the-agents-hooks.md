@@ -40,9 +40,9 @@ What this needs:
 
 ## Questions to settle when accepted
 
-1. *(settled by TC-D70)* **Hooks present: drop the "With no hook" bullet?** Yes (`TC-D70` (1)), the user answered on
+1. *(done; by TC-D70)* **Hooks present: drop the "With no hook" bullet?** Yes (`TC-D70` (1)), the user answered on
    2026-12-15.
-2. *(settled by TC-D70)* **What counts as "the hooks are there" for Claude Code?** Any event naming the launcher
+2. *(done; by TC-D70)* **What counts as "the hooks are there" for Claude Code?** Any event naming the launcher
    (`TC-D70` (3)), as the user agreed on 2026-12-15.
-3. *(settled by TC-D70)* **Is the launcher copy needed too?** Yes, also required (`TC-D70` (3)), as the user agreed on
+3. *(done; by TC-D70)* **Is the launcher copy needed too?** Yes, also required (`TC-D70` (3)), as the user agreed on
    2026-12-15.

@@ -34,7 +34,7 @@ disagree. A change to the overview's output goes in `CHANGELOG.md` (`TR-D5`). Th
 
 ## Questions to settle when accepted
 
-1. *(settled by OV-D48)* Does the JSON gain the count and the pending list as extra fields beside `spawned`, or stay as
+1. *(done; by OV-D48)* Does the JSON gain the count and the pending list as extra fields beside `spawned`, or stay as
    it is? (Answered 2026-12-16: stays as it is.)
-2. *(settled by OV-D48)* Is an accepted change whose spawned ids are all not-pending highlighted in the table, since it
+2. *(done; by OV-D48)* Is an accepted change whose spawned ids are all not-pending highlighted in the table, since it
    is ready to be closed? (Answered 2026-12-16: no highlight.)

@@ -29,11 +29,11 @@ What to change, as proposed (the answers below are the user's to give):
 
 ## Questions to settle when accepted
 
-1. *(settled by TC-D78)* When nothing is ready, should `ready --next --ai` also list the open changes or the waiting items it tells the agent
+1. *(done; by TC-D78)* When nothing is ready, should `ready --next --ai` also list the open changes or the waiting items it tells the agent
    to present, so one call is enough? Or does the agent run `ready --ai` after that guidance line?
-2. *(settled by TC-D78)* Does the stub that is installed in a project's `.claude/` and `.agents/` need a new `dq-design-stub-version` so that
+2. *(done; by TC-D78)* Does the stub that is installed in a project's `.claude/` and `.agents/` need a new `dq-design-stub-version` so that
    projects refresh it, or does the stub only point to the guide?
-3. *(settled by TC-D78)* Should a session that runs `ready --next --ai` while an item is already in progress in a sibling worktree
+3. *(done; by TC-D78)* Should a session that runs `ready --next --ai` while an item is already in progress in a sibling worktree
    (`--worktrees`) get the next item that is free, or the one that is in progress?
-4. *(settled by TC-D78)* Do the approved decisions that name `ready --ai` (`design/tool/cli/design.md`, `design/output/overview/design.md`)
+4. *(done; by TC-D78)* Do the approved decisions that name `ready --ai` (`design/tool/cli/design.md`, `design/output/overview/design.md`)
    stay as they are, since they describe the command, or does one of them need a new decision that modifies it?

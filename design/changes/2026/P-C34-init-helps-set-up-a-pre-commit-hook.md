@@ -21,10 +21,10 @@ Two routes are possible and are not exclusive: a plain git hook that `init` writ
 
 ## Questions to settle when accepted
 
-1. *(settled by `TC-D29`)* Which route does `init` set up: a plain git hook template, a `.pre-commit-config.yaml` entry, or both (and which is the default)?
-2. *(settled by `TC-D29`)* Is the hook opt-in (`init --hooks`) or written by default? Does `init` ever change `core.hooksPath` itself, or only print the `git config` command?
-3. *(settled by `TC-D29`)* How does `init` treat an existing hook or `.pre-commit-config.yaml`: keep it as it does other files, or add to it?
-4. *(settled by `TC-D29`)* Does the hook run `check --strict` (read-only, `TC-D2`) or `build --strict` (also rewrites the overview pages)?
-5. *(settled by `CR-D5`)* Where does the baseline-growth notice live: a new `check` feature that compares the baseline with git `HEAD` (as the approval guard does), or only in the generated hook script?
-6. *(settled by `TR-D19`)* Does `TR-D7` stay deferred for the framework route until it has been tried with `pre-commit try-repo` on a throwaway healthly branch, or is that trial part of this change?
-7. *(settled by `TC-D29`)* Which files make the hook run (the docs folder, the baseline, `dq-design.toml`), and does it read them from the project's settings instead of hard-coding `design/`?
+1. *(done; by `TC-D29`)* Which route does `init` set up: a plain git hook template, a `.pre-commit-config.yaml` entry, or both (and which is the default)?
+2. *(done; by `TC-D29`)* Is the hook opt-in (`init --hooks`) or written by default? Does `init` ever change `core.hooksPath` itself, or only print the `git config` command?
+3. *(done; by `TC-D29`)* How does `init` treat an existing hook or `.pre-commit-config.yaml`: keep it as it does other files, or add to it?
+4. *(done; by `TC-D29`)* Does the hook run `check --strict` (read-only, `TC-D2`) or `build --strict` (also rewrites the overview pages)?
+5. *(done; by `CR-D5`)* Where does the baseline-growth notice live: a new `check` feature that compares the baseline with git `HEAD` (as the approval guard does), or only in the generated hook script?
+6. *(done; by `TR-D19`)* Does `TR-D7` stay deferred for the framework route until it has been tried with `pre-commit try-repo` on a throwaway healthly branch, or is that trial part of this change?
+7. *(done; by `TC-D29`)* Which files make the hook run (the docs folder, the baseline, `dq-design.toml`), and does it read them from the project's settings instead of hard-coding `design/`?

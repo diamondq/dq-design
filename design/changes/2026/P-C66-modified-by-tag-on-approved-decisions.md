@@ -39,15 +39,15 @@ tried on this repository. The guide's wording then does the rest.
 
 ## Questions to settle when accepted
 
-1. *(settled by CX-D26)* Should the heuristic check exist at all, which phrases does it read, and is the finding on by
+1. *(done; by CX-D26)* Should the heuristic check exist at all, which phrases does it read, and is the finding on by
    default? It would report, among others, `CX-D24`, `MI-D27`, `MI-D28` and `MI-D29`, which say "extends" or "replaces
    part of" in free text today. (Answered 2026-12-15: yes, off by default.)
-2. *(settled by CX-D26)* How are those existing decisions brought in line: by adding `modifies` to their approved tags
+2. *(done; by CX-D26)* How are those existing decisions brought in line: by adding `modifies` to their approved tags
    (a second tag-only edit the guard would have to allow), or by leaving them as they are and exempting a decision
    approved before this release? (Answered 2026-12-15: neither. The tool does not retrofit; when the heuristic is on, it
    reports them with an instruction that the AI should fix them.)
-3. *(settled by CX-D26)* May `modified by` be added to an approved decision only when the decision that names it exists,
+3. *(done; by CX-D26)* May `modified by` be added to an approved decision only when the decision that names it exists,
    is approved and says `modifies` back, in the same working tree, or may it also be added by hand with nothing behind
    it (and be reported)? (Answered 2026-12-15: it needs backing.)
-4. *(settled by MI-D31)* Are `modifies` and `modified by` fixed words, like `revised` and `settles`, or does a project
+4. *(done; by MI-D31)* Are `modifies` and `modified by` fixed words, like `revised` and `settles`, or does a project
    map its own words? (Answered 2026-12-15: fixed words.)

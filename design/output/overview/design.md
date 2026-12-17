@@ -8,31 +8,31 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
 
 ## Decisions
 
-- **OV-D1** *(approved 2026-12-06)* One model, three renderings: an HTML page, a Markdown file (`STATUS.md` in the docs
+- **OV-D1** *(approved)* One model, three renderings: an HTML page, a Markdown file (`STATUS.md` in the docs
   folder, generated and never edited by hand; a stale one is a finding) and JSON.
-- **OV-D2** *(approved 2026-12-06)* The JSON starts with `"format": 1`. A removed or renamed key, or a changed meaning,
+- **OV-D2** *(approved)* The JSON starts with `"format": 1`. A removed or renamed key, or a changed meaning,
   raises the number; an added key does not.
-- **OV-D3** *(approved 2026-12-06)* The project name in the titles and the root row is `--name`, else `[project] name`,
+- **OV-D3** *(approved)* The project name in the titles and the root row is `--name`, else `[project] name`,
   else the name of the root folder.
-- **OV-D4** *(approved 2026-12-06)* The super columns are, in order, Changes, Questions, Research, Decisions,
+- **OV-D4** *(approved)* The super columns are, in order, Changes, Questions, Research, Decisions,
   Implementations. Changes has at least the columns open, accepted, done, deferred and rejected; folded changes are
   counted without a column of their own.
-- **OV-D5** *(superseded by OV-D26)* Change counts roll up like every other column: a row counts the changes of its
+- **OV-D5** *(superseded; by OV-D26)* Change counts roll up like every other column: a row counts the changes of its
   scope and of every row under it, and a layer row and the top row show `total (own)`, own being the changes scoped to
   that row itself.
-- **OV-D6** *(superseded by OV-D14)* The open, accepted and deferred changes are listed below the table.
-- **OV-D7** *(approved 2026-12-06)* The HTML page uses the full window width. When the table is still wider than the
+- **OV-D6** *(superseded; by OV-D14)* The open, accepted and deferred changes are listed below the table.
+- **OV-D7** *(approved)* The HTML page uses the full window width. When the table is still wider than the
   window, the column headers shrink to their first letter with the name as a tooltip; for that, two column labels
   are "later" (deferred) and "cancelled" (dropped). The status words and JSON keys are unchanged.
-- **OV-D8** *(approved 2026-12-06)* In the HTML page, every link that leads to another file (a subsystem's design
+- **OV-D8** *(approved)* In the HTML page, every link that leads to another file (a subsystem's design
   file, its implementation file, a change file) opens in a new tab (`target="_blank" rel="noopener"`), so the overview
   is never navigated away from. Links within the page (the toggles that show a cell's items) are unchanged.
-- **OV-D9** *(superseded by OV-D10)* In the HTML page, every id of a decision, question, research topic, implementation
+- **OV-D9** *(superseded; by OV-D10)* In the HTML page, every id of a decision, question, research topic, implementation
   item or change that the docs define is a link to where it is defined, wherever it appears (lists, tables and the
   text of descriptions), opening in a new tab (`OV-D8`). The link scrolls to the definition with a text fragment
   (`#:~:text=`, with `-` written `%2D`): `**XX-Dn**` for a decision, question or research topic, `Summary: XX-In`
   for an item, which only the definition contains; a change links to its file. An id that nothing defines stays text.
-- **OV-D10** *(superseded by OV-D11)* Replaces `OV-D9`, whose text fragments Chromium browsers ignore in plain-text
+- **OV-D10** *(superseded; by OV-D11)* Replaces `OV-D9`, whose text fragments Chromium browsers ignore in plain-text
   files. With the HTML page, `build` writes an HTML copy of every docs file the page links to, in a folder next to the
   page named after it (`design-overview.files/`, the file's path inside it with `.html` added; the folder is rewritten
   on each build). A copy is the file's text unchanged in a `<pre>`, with an anchor named after each id on the line
@@ -40,7 +40,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   the page to a file opens its copy, in a new tab (`OV-D8`). Every id of a decision, question, research topic,
   implementation item or change that the docs define is such a link wherever it appears (lists, tables, the text of
   descriptions), to `#<id>` in the copy (a change to its copy). An id that nothing defines stays text.
-- **OV-D11** *(approved 2026-12-06)* Replaces `OV-D10`: the copies are rendered, not plain text. With the HTML page,
+- **OV-D11** *(approved)* Replaces `OV-D10`: the copies are rendered, not plain text. With the HTML page,
   `build` writes an HTML rendering of every Markdown file of the docs folder, made with markdown-it-py (`TR-D13`;
   CommonMark with tables, raw HTML shown as text), into a folder next to the page named after it
   (`design-overview.files/`, each file at its path in the repository with `.html` added). The anchor of an id is on the
@@ -50,17 +50,17 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   page to a file opens its copy, in a new tab (`OV-D8`), and every id of a decision, question, research topic,
   implementation item or change that the docs define is such a link wherever it appears (lists, tables, the text of
   descriptions), to `#<id>` in the copy (a change to its copy). An id that nothing defines stays text.
-- **OV-D12** *(approved 2026-12-06)* A copy is rewritten only when it is stale: its first line holds a stamp made from its source
+- **OV-D12** *(approved)* A copy is rewritten only when it is stale: its first line holds a stamp made from its source
   file and the renderer (the code of `copies.py`, markdown-it-py's version, the docs folder, the copies folder and the
   id patterns), and a build leaves a copy whose stamp still matches alone. A copy whose source is gone is removed. The
   renderer's own code is in the stamp, not only dq-design's version, so an editable install also refreshes its copies.
-- **OV-D13** *(approved 2026-12-06)* The HTML page's blocker rankings ("Decide next" and "Other things implementation
+- **OV-D13** *(approved)* The HTML page's blocker rankings ("Decide next" and "Other things implementation
   items wait on") have no "Defined at" column: a blocker the docs define already links to its definition (`OV-D11`).
   `STATUS.md`, whose ids are not links, keeps the column, and the JSON keeps `where`.
-- **OV-D14** *(approved 2026-12-06)* Replaces `OV-D6`: the open and accepted changes are listed below the table, in the
+- **OV-D14** *(approved)* Replaces `OV-D6`: the open and accepted changes are listed below the table, in the
   HTML page and in `STATUS.md`; the deferred ones are not (`OV-D15`). `STATUS.md` lists no deferred item anywhere, and
   its "later" counts are plain numbers. The JSON still lists every change.
-- **OV-D15** *(approved 2026-12-06)* With the HTML page, `build` writes one page per kind that can be deferred
+- **OV-D15** *(approved)* With the HTML page, `build` writes one page per kind that can be deferred
   (changes, questions, research, decisions), next to the page and named after it
   (`design-overview-deferred-changes.html`, `-questions`, `-research`, `-decisions`), each listing that kind's deferred
   items grouped by layer, then subsystem; the changes page starts with a "Project" section for the changes scoped to
@@ -70,11 +70,11 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   column header to its page; a "later" count of the top row to the start of the page, of a layer row to that layer's
   section (`#layer-<letter>`); in a subsystem row the count opens a list of the items, like the other counts that do,
   each entry linking to its place on the page.
-- **OV-D16** *(superseded by OV-D19)* The HTML page refreshes itself every 15 seconds; a detail row that a count opened
+- **OV-D16** *(superseded; by OV-D19)* The HTML page refreshes itself every 15 seconds; a detail row that a count opened
   stays open across the refreshes. The page keeps the ids of its open detail rows in the tab's `sessionStorage`, under
   a key made from the page's path, writes them on every toggle and reopens them when it loads. A new tab starts with
   every row closed, and an id the rebuilt page no longer has is ignored.
-- **OV-D17** *(approved 2026-12-06)* An open question, proposed decision, research todo or deferred item is shown by
+- **OV-D17** *(approved)* An open question, proposed decision, research todo or deferred item is shown by
   the first sentence of its text, in `STATUS.md`, the HTML page's lists and the deferred pages (`OV-D15`). Its text is
   the rest of its bullet after the status tag, joined by single spaces with the lines that continue the bullet (indented
   deeper than its `-`, up to a blank line, a less indented line or a nested list item). The first sentence ends at the
@@ -82,10 +82,10 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   by a space and a word starting with a capital letter, a digit, a backtick, `*`, `(`, `[` or a quote; never inside a
   code span, nor a `.` after `e.g`, `i.e`, `cf`, `vs` or `etc`. With no such end within 300 characters, the text is
   cut at the last space before them, with an ellipsis (`…`). The JSON carries no item text and is unchanged.
-- **OV-D18** *(approved 2026-12-06)* `STATUS.md` holds nothing taken from git: its table has no "Last
+- **OV-D18** *(approved)* `STATUS.md` holds nothing taken from git: its table has no "Last
   change" or "Oldest waiting" column, so a `STATUS.md` generated before a commit is still current after it. The HTML
   page and the JSON keep both.
-- **OV-D19** *(approved 2026-12-06)* Replaces `OV-D16`, whose page went blank in a viewer that runs no scripts
+- **OV-D19** *(approved)* Replaces `OV-D16`, whose page went blank in a viewer that runs no scripts
   (`P-C17`). A count that lists its items is a `<label>` for a hidden checkbox in its detail row, and CSS alone shows
   the row while the box is checked (`:has()`), so a row opens and closes without a script and nothing can navigate
   away from the page. The HTML page and the deferred pages (`OV-D15`) refresh every 15 seconds by a script, not a
@@ -93,26 +93,26 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   the ids of the open detail rows in the tab's `sessionStorage`, under a key made from the page's path, writes them
   on every toggle and before each refresh, and reopens them when the page loads. A new tab starts with every row
   closed, and an id the rebuilt page no longer has is ignored.
-- **OV-D20** *(approved 2026-12-06)* Adds to `OV-D7`: when the page runs no scripts (`@media (scripting: none)`) and the
+- **OV-D20** *(approved)* Adds to `OV-D7`: when the page runs no scripts (`@media (scripting: none)`) and the
   window is at most 1000 pixels wide, the column headers show their first letter. Where the script runs, it still
   decides by the table's real width.
-- **OV-D21** *(approved 2026-12-06)* The deferred pages stay separate pages (`OV-D15`), but a viewer that runs no
+- **OV-D21** *(approved)* The deferred pages stay separate pages (`OV-D15`), but a viewer that runs no
   scripts usually shows one file alone and cannot open them. So when the page runs no scripts
   (`@media (scripting: none)`), every link of the overview to a deferred page (a "later" header, a "later" count of the
   top row or a layer row, an entry of a subsystem's list) shows as plain text and cannot be clicked. CSS cannot tell
   which app shows the page, so a browser with scripts turned off is treated the same way.
-- **OV-D22** *(approved 2026-12-07)* Adds to `OV-D11` and `OV-D12`: in a rendered HTML copy of a Markdown file of the
+- **OV-D22** *(approved)* Adds to `OV-D11` and `OV-D12`: in a rendered HTML copy of a Markdown file of the
   docs folder, every id of a decision, question, research topic, implementation item or change that the docs define is
   converted into a link to its definition (`#<id>` in that id's copy, or the change's copy, like on the overview page)
   wherever it appears in prose and inline code, except on its own definition, inside an existing link, or in a code
   block. An id that nothing defines stays text. The copy's staleness stamp (`OV-D12`) includes the defined-id targets
   so adding, moving or removing a definition refreshes the copies that need it.
-- **OV-D23** *(approved 2026-12-07)* Adds to `OV-D11` and `OV-D22`: in a rendered copy, a relative path of a Markdown
+- **OV-D23** *(approved)* Adds to `OV-D11` and `OV-D22`: in a rendered copy, a relative path of a Markdown
   file that exists in the docs folder, written in prose or inline code, is a link to that file's copy, just like an
   explicit link (`research/MI-R1-beads.md` opens `research/MI-R1-beads.md.html`). The path stays text when it names no
   file of the docs folder, and a code block is untouched. An id that is only part of a longer file name is not an id
   link.
-- **OV-D24** *(approved 2026-12-07; adds to MI-D12)* `build --markdown` also writes a changes index at
+- **OV-D24** *(approved; modifies MI-D12; modified by TC-D60)* `build --markdown` also writes a changes index at
   `<docs>/changes.md`, next to `STATUS.md`, from the same model and never edited by hand. It is one page, with no pages
   of its own and no pagination: the changes are grouped by year (newest first, an undated change last) and, in each
   year, by status, and each row links the id to its file and gives the title, scope, created date, source and spawned
@@ -121,17 +121,17 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   folder that are not read as design docs (`MI-D12`), and an index that is missing or out of date is `changes-stale`,
   compared the way `status-stale` is, apart from its generation line: the `Created:` dates it shows are content, so a
   changed one is stale too.
-- **OV-D25** *(approved 2026-12-08)* Adds to `OV-D3`: the top (root) row in both the HTML overview and `STATUS.md`
+- **OV-D25** *(approved)* Adds to `OV-D3`: the top (root) row in both the HTML overview and `STATUS.md`
   prefixes its label with the configured project prefix (`[ids] project_prefix`, default `P`), formatted as
   `<project_prefix>: All of <name>` (e.g. `P: All of dq-design`), matching the `<letter>: <name>` format of layer rows.
-- **OV-D26** *(approved 2026-12-08)* Replaces `OV-D5`: change counts roll up like every other column, with rollup rows
+- **OV-D26** *(approved)* Replaces `OV-D5`: change counts roll up like every other column, with rollup rows
   (the top row and layer rows) showing only totals rather than `total (own)`. Whenever the project or a layer has
   changes scoped directly to itself, an indented sub-row appears immediately beneath that rollup row showing only those
   local change counts (with empty cells for questions, research, decisions, implementation and progress), matching the
   structure of subsystem rows. In the HTML overview, count cells on rollup rows (project and layer totals) are
   left-aligned (out-dented) while count cells on all local rows (subsystems and direct project-/layer-scoped sub-rows)
   remain centered. The JSON still carries each row's `own` counts.
-- **OV-D27** *(approved 2026-12-08)* Adds to `OV-D8`, `OV-D11`, `OV-D15`, `OV-D19`, `OV-D21` and `OV-D24`: in the HTML
+- **OV-D27** *(approved)* Adds to `OV-D8`, `OV-D11`, `OV-D15`, `OV-D19`, `OV-D21` and `OV-D24`: in the HTML
   overview, every non-zero cell in the Changes columns is interactive. On every local row (subsystems and the direct
   project-/layer-scoped sub-rows of `OV-D26`), every non-zero change count (`open`, `accepted`, `done`, `later`,
   `rejected`) opens an expandable inline detail list of those changes (using the CSS-only checkbox toggle of `OV-D19`;
@@ -139,11 +139,11 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   rows (the top row and layer rows), every non-zero change total (including `later`) links to the rendered HTML copy of
   `changes.md` (`changes.md.html` in the copies folder, opening in a new tab per `OV-D8`). The `later` column header
   still links to `design-overview-deferred-changes.html` (`OV-D15`, `OV-D21`).
-- **OV-D28** *(approved 2026-12-08)* Refines `OV-D26`: in the HTML overview, non-zero count cells on rollup rows
+- **OV-D28** *(approved)* Refines `OV-D26`: in the HTML overview, non-zero count cells on rollup rows
   (project and layer) stay centered with a slight leftward offset (`text-indent: -1.2rem`) rather than flush left, while
   zero dots (`·`) remain centered; the yellow waiting-on-a-person highlight applies only to local rows (`tr.sub`), not
   rollup rows.
-- **OV-D29** *(approved 2026-12-08; settles OV-Q1; modified by OV-D44, OV-D46)* Output formats for the ready-work query (`P-C19`):
+- **OV-D29** *(approved; settles OV-Q1; modified by OV-D44, OV-D46)* Output formats for the ready-work query (`P-C19`):
   - Default human output starts with a versioned count header (`dq-design <version> · ready: <n> — <SS> <k>, ...`,
     matching `TC-D9`), followed by one line per item with id, status/stage, title and short reason (wave and unblock
     count for ready items; blocking entries with kind and live state for blocked items; needed action for waiting items).
@@ -154,7 +154,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   - `--json` emits a dedicated query JSON object starting with `"format": 1` and `"version": "<version>"` (leaving
     `build --json`'s `OV-D2` contract untouched), carrying counts, checkout context and structured item records (`id`,
     `kind`, `status`, `stage`, `title`, `reason`, `blockers`, `wave`, `score`, `unblocks`, `where`).
-- **OV-D30** *(approved 2026-12-08; settles OV-Q2; modified by OV-D44)* Extends `OV-D29`:
+- **OV-D30** *(approved; settles OV-Q2; modified by OV-D44)* Extends `OV-D29`:
   - **Combined default view:** when `ready` is called with no mode flag (`TC-D16`), render a single combined overview
     covering ready items, blocked items, waiting items, and `open` changes (one line per change: id, scope, title) with
     a versioned summary header showing counts across all four buckets so one command answers "what's next?" even when
@@ -165,7 +165,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
     `--json`, attach that guidance under the top-level key `"ai"` with shape
     `{"state": "<short-state>", "summary": "<1-2 sentence explanation>", "next_steps": ["<action>", ...]}` (keeping
     `"format": 1` per `OV-D2`). (`P-C25`)
-- **OV-D31** *(approved 2026-12-08; modified by OV-D44)* Refines `OV-D30`'s `--ai` guidance (`build_ai_guidance()`):
+- **OV-D31** *(approved; modified by OV-D44)* Refines `OV-D30`'s `--ai` guidance (`build_ai_guidance()`):
   - Never suggest running `dq-design ready --next` when the top `ready to start` item is already named in the guidance
     (or when the ready list is already present in the output), so the guidance does not invite an unnecessary second
     query.
@@ -175,7 +175,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   - Phrase `next_steps` as direct, unambiguous instructions to answer the user from the current output (naming the top
     ready or in-progress item and any pending user actions), reserving follow-up commands (`--explain`, `--blocked`,
     `--waiting`, `--target`) for when the user asks to drill into a specific item or bucket.
-- **OV-D32** *(approved 2026-12-08; modified by OV-D44)* Bounds the combined `ready` text output so it fits an agent's tool-output budget
+- **OV-D32** *(approved; modified by OV-D44)* Bounds the combined `ready` text output so it fits an agent's tool-output budget
   (`P-C27`). Extends `OV-D30`:
   - **Scope:** the cap applies to every combined `ready` text render (no mode flag, with or without `--ai`), not only
     `--ai`. Explicit single-section modes (`--ready`, `--blocked`, `--waiting`, `--next`, `--order`, `--tracks`,
@@ -186,18 +186,18 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   - **Overflow indicators:** a capped section header shows both counts (`Ready (10 of 61):`) and is followed by a
     `... N more (dq-design ready --<section>)` line naming the command that lists the rest. The `Waiting` section also
     carries the non-zero breakdown by action (for example `51 approve, 66 answer`), sharing the breakdown of `OV-D31`.
-- **OV-D33** *(approved 2026-12-08)* Unbounded and explicit-limit combined output (`P-C27`). Extends `OV-D32`:
+- **OV-D33** *(approved)* Unbounded and explicit-limit combined output (`P-C27`). Extends `OV-D32`:
   - `--all` is the single documented way to render every item of every section in combined mode (`--limit 0` is not
     accepted as an alias).
   - An explicit `--limit <n>` in combined mode overrides the section budgets of `OV-D32` with a uniform cap of `n` per
     section, and the same `N of M` and `... N more` indicators apply.
   - `--all` combined with `--limit` is a usage error.
-- **OV-D34** *(approved 2026-12-08)* JSON for bounded combined output (`P-C27`). Extends `OV-D29` and `OV-D32`:
+- **OV-D34** *(approved)* JSON for bounded combined output (`P-C27`). Extends `OV-D29` and `OV-D32`:
   - `ready --json` is not capped by default: machine consumers get the full item lists, as before.
   - Each section object carries `total`, `shown` and `truncated`, so a consumer can tell capped from full output; they
     are `total == shown` and `false` unless `--limit` was passed.
   - With an explicit `--limit <n>`, the section lists are sliced to `n` and `truncated` is set where items were omitted.
-- **OV-D35** *(approved 2026-12-09)* Inline Markdown in the HTML overview (`P-C28`). Extends `OV-D11`: every text the
+- **OV-D35** *(approved)* Inline Markdown in the HTML overview (`P-C28`). Extends `OV-D11`: every text the
   HTML page takes from the docs (the detail rows, the blocker and change tables, the deferred pages) is rendered as
   inline Markdown, not as plain escaped text, so emphasis (`*x*`, `**x**`) and code spans show as formatting and not as
   literal markers:
@@ -205,40 +205,40 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   - A Markdown link keeps only its text, because a relative link in a doc does not work from the overview page.
   - Every defined id in the text, and inside a code span, is still a link to its definition (`OV-D8`, `OV-D11`).
   - An id nothing defines stays text.
-- **OV-D36** *(approved 2026-12-09)* Refines `OV-D27` and `OV-D13`: a detail row of an open question, a proposed
+- **OV-D36** *(approved)* Refines `OV-D27` and `OV-D13`: a detail row of an open question, a proposed
   decision or a research topic that is still to do shows the item's id (a link to its definition, `OV-D11`) and its
   text, and no longer the path and line number of the file that holds it. The link says where the item is, so the path
   and line only used width, as the "Defined at" column of `OV-D13` did.
-- **OV-D37** *(approved 2026-12-10; settles P-C35 question 6; modified by OV-D44)* Extends `OV-D30` and `TC-D25`: the AI no longer reads
+- **OV-D37** *(approved; settles P-C35 question 6; modified by OV-D44)* Extends `OV-D30` and `TC-D25`: the AI no longer reads
   `STATUS.md`, so `ready` gets a compact state per subsystem so that nothing is lost (`P-C35`). (1) The combined `ready`
   view and `ready --ai` list, for each subsystem that has work not yet done, its prefix, the percent of its items that
   are done and the number of open items, questions and proposed decisions, in the bounded budget of `OV-D32`.
   (2) `ready --json` carries the same figures under a new key, without removing or renaming one (`OV-D2`, `OV-D29`).
   (3) The figures come from the same model as the rollups of `STATUS.md`, so the two agree.
-- **OV-D38** *(approved 2026-12-10)* Extends `OV-D28` and `OV-D27`: in the HTML overview, a non-zero count in the
+- **OV-D38** *(approved)* Extends `OV-D28` and `OV-D27`: in the HTML overview, a non-zero count in the
   `accepted` column of Changes gets the same light yellow warning background as a non-zero `open` count, because an
   accepted change is still work in progress that waits on someone to finish it. As for `open`, the highlight applies
   only to local rows (`tr.sub`), not rollup rows (`OV-D28`), and a zero cell is never highlighted. The legend of the
   overview names the accepted change among the yellow cells.
-- **OV-D39** *(approved 2026-12-13; settles P-C40 question 9)* The first version of goals (`MI-D21`) shows: each
+- **OV-D39** *(approved; settles P-C40 question 9)* The first version of goals (`MI-D21`) shows: each
   goal's progress (done out of total) and its next ready item, with `ready --target <goal id>`; for each goal, the
   open questions and proposed decisions holding it up, and the goals with nothing left to finish; a goals section in
   `STATUS.md` and the HTML overview, and a goals index like `changes.md`. Showing the chain that pulled an id into a
   goal as a query of its own, and listing the open work no active goal needs, are left for later.
-- **OV-D40** *(approved 2026-12-13; settles P-C41 questions 1, 3 and 4)* Adds to `OV-D11`, `OV-D22` and `OV-D23`: when
+- **OV-D40** *(approved; settles P-C41 questions 1, 3 and 4)* Adds to `OV-D11`, `OV-D22` and `OV-D23`: when
   the repository root holds a `CHANGELOG.md`, `build` renders it with the copies of the docs, as `CHANGELOG.md.html` in
   the copies folder. Only that file counts; there is no setting for another name or place. It is a copy like any other:
   every defined id in it links to its definition (`OV-D22`), it is rewritten only when stale (`OV-D12`) and removed when
   the file is gone. A link or path in a design doc that names it opens the copy, as between docs (`OV-D11`, `OV-D23`).
   A project without the file is unaffected.
-- **OV-D41** *(approved 2026-12-13; settles P-C41 question 2)* When the copy of `OV-D40` exists, the HTML overview has
+- **OV-D41** *(approved; settles P-C41 question 2)* When the copy of `OV-D40` exists, the HTML overview has
   a "Changelog" link to it at the top of the page, under the title, opening in a new tab (`OV-D8`). Without a
   `CHANGELOG.md` there is no link. The deferred pages (`OV-D15`) and `STATUS.md` do not link to it.
-- **OV-D42** *(approved 2026-12-13; settles P-C43 question 4)* The goals index (`OV-D39`) shows no done/total count
+- **OV-D42** *(approved; settles P-C43 question 4)* The goals index (`OV-D39`) shows no done/total count
   for a `done` goal: the cell is empty, so work written since it was closed never reads as unfinished work of it.
-- **OV-D43** *(approved 2026-12-15; P-C66)* The copies of the docs in the HTML overview (`OV-D11`) show a
+- **OV-D43** *(approved; settles P-C66)* The copies of the docs in the HTML overview (`OV-D11`) show a
   decision's `modifies` and `modified by` ids (`MI-D31`) as links to the decisions named, beside the decision.
-- **OV-D44** *(approved 2026-12-15; settles P-C67; modifies OV-D29, OV-D30, OV-D31, OV-D32, OV-D37; modified by OV-D45, TC-D78, OV-D46)* The text output
+- **OV-D44** *(approved; settles P-C67; modifies OV-D29, OV-D30, OV-D31, OV-D32, OV-D37; modified by OV-D45, TC-D78, OV-D46)* The text output
   of `ready --ai` is compact, because an AI reads it after every item and each extra line costs tokens. The text
   output without `--ai` and `ready --ai --json` (the `"ai"` key of `OV-D30`) are unchanged. In `--ai` text:
   - **One instruction.** The `AI guidance [state]: ...` line and the `next:` lines are replaced by one line,
@@ -260,7 +260,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
     and the `... N more (<command>)` line of `OV-D32` stay, as `- ... N more (<command>)`.
   - **No wave.** The ready item's reason loses `wave <n>` (`OV-D29`); `unblocks <n>` and the rest stay.
   - **The target line** drops `, next: <id>` (the instruction names it): `target P-C66 (accepted): 3/6 done`.
-- **OV-D45** *(approved 2026-12-15; settles P-C69; modifies OV-D44)* Refines instruction (4) of `OV-D44` in the text of
+- **OV-D45** *(approved; settles P-C69; modifies OV-D44)* Refines instruction (4) of `OV-D44` in the text of
   `ready --ai`: it reads `Start <id> in a subagent` when all of these hold, and `Start <id>` otherwise. (1) The calling
   session's state (`TC-D64`, `TC-D66`) has `implement=loaded` and has no `implement-worktrees=loaded` (`TC-D69`): the
   plain implement guide is the one in use. (2) The caller is not in a subagent (`TC-D69` (3)). (3) The state has
@@ -270,7 +270,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   Claude Code or OpenCode, the two that get the `--scope` sentence (`TC-D66` (3)). When the state cannot be read there is
   no nudge and `ready` does not fail. The other instructions of `OV-D44`, `ready` without `--ai`, and `ready --ai
   --json` are unchanged.
-- **OV-D46** *(approved 2026-12-16; modifies OV-D29, OV-D44, TC-D78)* The `AI Guidance:` line of `ready --ai` and `ready --next`
+- **OV-D46** *(approved; modifies OV-D29, OV-D44, TC-D78)* The `AI Guidance:` line of `ready --ai` and `ready --next`
   follow one priority over the types of work, and `--next` always returns the one item of the first row that has
   anything in scope. (1) *The rows.* The first row with something in scope decides; the rows are, in order:
   (1) *waiting on a person* (a proposed decision to approve, an open question to answer, a deferred decision to decide,
@@ -292,7 +292,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   --target` scopes it (`TC-D10`); an open change is in scope only when the target is that change or a goal that holds it.
   (5) *Unchanged.* The `Next:` line of `check` (`TC-D22`), the order of the list under the line in the full view
   (`OV-D44`), `ready --json` without `--next`, the `ai` key of `OV-D30`, and the options and exit codes of `ready`.
-- **OV-D47** *(approved 2026-12-16; settles P-C42 questions 1 to 3; modifies MC-D8)* A cited `<project>-<id>` (`MI-D20`)
+- **OV-D47** *(approved; settles P-C42 questions 1, 2 and 3; modifies MC-D8)* A cited `<project>-<id>` (`MI-D20`)
   of a project that has a `path` in `[projects]` (`MC-D7`) is a link to the id's definition in that checkout. (1) *Which
   files.* Only the HTML pages, which `build` writes under `target/` and which are not committed, may hold such a link,
   so they may hold a link made from a `[projects]` `path`. This narrows (7) of `MC-D8`: `STATUS.md`, the changes and
@@ -303,7 +303,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   opens the other project's Markdown file that defines the id. When the id is not found there, or the project has only
   a `url`, the text stays plain, as before. (4) *Unchanged.* The finding for an id that is missing or superseded in the
   checkout (`CX-D20`), and the settings of `MC-D7`.
-- **OV-D48** *(approved 2026-12-16; settles P-C82 questions 1 and 2; modified by OV-D51)* Adds to `OV-D14`: in the table of open and accepted
+- **OV-D48** *(approved; settles P-C82 questions 1 and 2; modified by OV-D51)* Adds to `OV-D14`: in the table of open and accepted
   changes, in the HTML page and in `STATUS.md`, the Spawned column counts what is not pending and lists only what is.
   (1) *Not-pending.* A spawned id is not-pending exactly when `_is_id_finished` (`model/ready.py`) is true for it: a
   decision that is approved or superseded; a question that is settled, folded or dropped; a research topic that is done;
@@ -317,16 +317,16 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   column of the Markdown table of every change (`changes.md`, `OV-D24`) lists every id; the JSON holds the full
   `spawned` list and no new field; an accepted change whose spawned ids are all not-pending is not highlighted
   (`ready` already says it can be closed).
-- **OV-D49** *(approved 2026-12-16; settles P-C83 question 2; modified by OV-D51)* Adds to `OV-D14`: a decision, a question, a research
+- **OV-D49** *(approved; settles P-C83 question 2; modified by OV-D51)* Adds to `OV-D14`: a decision, a question, a research
   topic or a change tagged `blocked by` (`MI-D35`) gets its own column, so the amount of work that cannot start is visible, and is
   not counted in the column it came from (`proposed`, `open`, `todo`; a change, `open`). The overview's counts, the HTML and Markdown
   pages, the JSON and `--show-config` carry the counters `d_blocked`, `q_blocked`, `r_blocked` and `c_blocked`, and the detail row of
   a blocked item names its blockers. The "Implemented" percentage counts implementation items only and is unchanged.
-- **OV-D50** *(approved 2026-12-16; settles P-C84 question 3)* With `[status] git_age = false` (`MC-D11`), the "Last
+- **OV-D50** *(approved; settles P-C84 question 3)* With `[status] git_age = false` (`MC-D11`), the "Last
   change" and "Oldest waiting" columns are left out: the HTML has no such columns (so no amber cell from `stale_days`),
   and the JSON has no `last_change` key and no oldest waiting item. They are not shown empty. With the default `true`
   nothing changes.
-- **OV-D51** *(approved 2026-12-17; modifies OV-D48, OV-D49; settles P-C86 question 9)* The Questions group of the overview follows
+- **OV-D51** *(approved; modifies OV-D48, OV-D49; settles P-C86 question 9)* The Questions group of the overview follows
   the question words of `MI-D37` and the counters of `MC-D12`. (1) *Columns.* The group has four columns, in order:
   `done` (`q_done`), `todo` (`q_todo`), `later` (`q_deferred`) and `superseded` (`q_superseded`), in the HTML, the
   Markdown and the JSON; it had `settled`, `open` and `later`. The labels are the user's choice of 2026-12-16: the
@@ -360,25 +360,25 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
 
 ## Questions
 
-- **OV-Q1** *(settled by OV-D29)* Does `ready --json` reuse the overview's `OV-D2` key set or define its own
+- **OV-Q1** *(done; by OV-D29)* Does `ready --json` reuse the overview's `OV-D2` key set or define its own
   query JSON shape? `OV-D29` proposes a dedicated query JSON shape starting with `"format": 1` and `"version"` so
   `reason`, `stage`, `wave` and `score` are carried cleanly without altering `build --json`'s contract (`P-C19`).
-- **OV-Q2** *(settled by OV-D30)* What exact top-level key name and structure should `ready --ai --json` use for the AI
+- **OV-Q2** *(done; by OV-D30)* What exact top-level key name and structure should `ready --ai --json` use for the AI
   guidance/summary (for example, `"ai": {"state": ..., "summary": ..., "next_steps": [...]}` vs `"guidance": {...}`)?
   (`P-C25`)
 
 ## Research
 
-- **OV-R1** *(done: research/OV-R1-log4brains.md)* Log4brains publishes Markdown decision records as a searchable static site
+- **OV-R1** *(done; findings research/OV-R1-log4brains.md)* Log4brains publishes Markdown decision records as a searchable static site
   with a timeline. Find out what dq-design could learn from it: a `new` command that allocates the id and tag word, a
   `rejected` decision word kept as a record, and search that works without scripts.
-- **OV-R2** *(done: research/OV-R2-adrscope.md)* adrscope is a Rust CLI that validates structured MADR records and renders a
+- **OV-R2** *(done; findings research/OV-R2-adrscope.md)* adrscope is a Rust CLI that validates structured MADR records and renders a
   self-contained HTML viewer with faceted filters and a relationship graph. Find out what dq-design could learn from it:
   the single-file viewer, a filter panel, and a graph of the links the design already parses.
-- **OV-R3** *(done: research/OV-R3-adr-viewer.md)* adr-viewer is a Python CLI that renders a directory of Markdown ADRs into
+- **OV-R3** *(done; findings research/OV-R3-adr-viewer.md)* adr-viewer is a Python CLI that renders a directory of Markdown ADRs into
   one HTML page with statuses and relationship links. Find out what dq-design could learn from it: an `amended by`
   relation, a decision-log page, and status roles drawn in the rendered copies.
-- **OV-R4** *(done: research/OV-R4-adr-tool.md)* adr-tool (npm, dormant) writes MADR decision files and appends each to a
+- **OV-R4** *(done; findings research/OV-R4-adr-tool.md)* adr-tool (npm, dormant) writes MADR decision files and appends each to a
   README index. Find out what dq-design could learn from it: a generated block inside a hand-kept README, creating a
   record and its index line in one step, and a `next-id` query.
 - **OV-R5** *(todo)* LinearB is a commercial engineering intelligence tool (about $29 to $59 per contributor a month)

@@ -7,21 +7,21 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
 
 ## Decisions
 
-- **TC-D1** *(superseded by TC-D59)* The commands are `build`, `check`, `baseline update` and `init`. No command means
+- **TC-D1** *(superseded; by TC-D59)* The commands are `build`, `check`, `baseline update` and `init`. No command means
   `build`, and every option of earlier releases keeps working (`--strict`, `--stale-days`, `--baseline`, `-o`,
   `--markdown`, `--json`).
-- **TC-D2** *(approved 2026-12-06)* `check` writes nothing: no page, no Markdown.
-- **TC-D3** *(approved 2026-12-06)* `init` writes a starter `dq-design.toml` and a one-subsystem docs tree, and never
+- **TC-D2** *(approved)* `check` writes nothing: no page, no Markdown.
+- **TC-D3** *(approved; modified by TC-D29, TC-D32)* `init` writes a starter `dq-design.toml` and a one-subsystem docs tree, and never
   overwrites a file.
-- **TC-D4** *(approved 2026-12-06)* `--root` defaults to the git top level of the current directory; nothing is derived
+- **TC-D4** *(approved)* `--root` defaults to the git top level of the current directory; nothing is derived
   from where the package is installed.
-- **TC-D5** *(approved 2026-12-06)* Exit 0 when clean, 1 when `--strict` meets a finding the baseline does not allow, 2
+- **TC-D5** *(approved)* Exit 0 when clean, 1 when `--strict` meets a finding the baseline does not allow, 2
   for an unusable configuration, docs tree or baseline.
-- **TC-D6** *(approved 2026-12-06)* The package runs as `python -m dq_design` and as the console script `dq-design`.
+- **TC-D6** *(approved)* The package runs as `python -m dq_design` and as the console script `dq-design`.
   Messages and generated files name `python -m dq_design`, never the old `docs/build-overview.py`.
-- **TC-D7** *(approved 2026-12-06)* The starter tree that `init` writes also holds one example change, `P-C1` in the
+- **TC-D7** *(approved; modified by TC-D33)* The starter tree that `init` writes also holds one example change, `P-C1` in the
   changes folder, scoped to the project and `open`, so that it can be edited or deleted without a finding.
-- **TC-D8** *(approved 2026-12-08; modified by TC-D83)* Add a `skill` command (`dq-design skill` / `python -m dq_design skill`) that serves a
+- **TC-D8** *(approved; modified by TC-D83, TC-D36, TC-D49)* Add a `skill` command (`dq-design skill` / `python -m dq_design skill`) that serves a
   version-matched AI usage skill directly from the installed package using the discovery-stub pattern. The package
   bundles a compact workflow guide (extracted from the generic design-workflow rules in `CLAUDE.md`) and the reference
   docs (`docs/conventions.md`, `docs/model-files.md`, `docs/readme-format.md`) as package data read via
@@ -33,18 +33,18 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   small, stable discovery `SKILL.md` stub (trigger frontmatter, CLI resolution, and the `dq-design skill` command) into
   a target skills directory without overwriting an existing file unless `--force` is given; this repository keeps the
   same stub at a standard path and trims its own `CLAUDE.md` to repository-specific contributor guidance.
-- **TC-D9** *(approved 2026-12-08)* Surface the installed `dq-design` version on the CLI so a shadowed global install is
+- **TC-D9** *(approved)* Surface the installed `dq-design` version on the CLI so a shadowed global install is
   immediately obvious: `-V` / `--version` prints `dq-design <version>` and exits `0`; `--show-config` begins with a
   `# dq-design <version>` TOML comment header; and `skill` always starts with a version header
   (`**dq-design version:** \`<version>\``) whether or not a `dq-design.toml` is loaded. The version comes from
   `importlib.metadata` (falling back to `dev` when package metadata is unavailable).
-- **TC-D10** *(approved 2026-12-08; settles TC-Q1, TC-Q2; revised 2026-12-14)* Extends `TC-D59` (which supersedes `TC-D1`): add a read-only `ready` command (`dq-design ready` /
+- **TC-D10** *(approved; settles TC-Q1, TC-Q2; revised 2026-12-14)* Extends `TC-D59` (which supersedes `TC-D1`): add a read-only `ready` command (`dq-design ready` /
   `python -m dq_design ready`) that writes nothing (`TC-D2`), takes `--root` for the repository root (`TC-D4`), includes
   the installed `dq-design` version in its output (`TC-D9`), and supports view modes (`--blocked`, `--waiting`,
   `--next`, `--order`, `--tracks`, `--explain`, `--worktrees`, `--since <ref|date>`), filters (`--layer`,
   `--subsystem`, `--kind`, `--status`, `--target <id>` for subtree/change scoping so it does not collide with
   `--root`), and output options (`--ids`, `--json`, `--field <name>`, `--limit <n>`).
-- **TC-D11** *(approved 2026-12-08)* Extends `TC-D8`: bundle a version-matched migration guide as `migrate.md` under
+- **TC-D11** *(approved)* Extends `TC-D8`: bundle a version-matched migration guide as `migrate.md` under
   `dq-design skill --reference migrate.md`, single-sourced at `src/dq_design/skill/references/migrate.md` (not
   duplicated into `docs/`; the reference-sync test only compares references that have a `docs/` manual counterpart)
   and included in `skill --references` and `skill --full`. The guide documents an end-to-end workflow for adopting
@@ -60,32 +60,32 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   Windows CRLF in archived files, and expected `notice[newly-approved]` on historical approval dates). Update
   `src/dq_design/skill/guide.md` and the discovery stub (`src/dq_design/skill/SKILL.md`, `skills/dq-design/SKILL.md`)
   to advertise `migrate.md` and trigger on migration/adoption requests.
-- **TC-D12** *(superseded by TC-D40)* Extends `TC-D8`: bundle additional companion skills (starting with `dq-design-orca`, the Orca
+- **TC-D12** *(superseded; by TC-D40)* Extends `TC-D8`: bundle additional companion skills (starting with `dq-design-orca`, the Orca
   worktree orchestration workflow for implementing `dq-design` changes and ready items) as package data under
   `src/dq_design/skill/` (keeping repo copies under `skills/<name>/SKILL.md` and `.agents/skills/<name>/SKILL.md` in
   sync via tests), and extend `dq-design skill install-stub` so installing into a skills directory automatically
   installs all bundled skill stubs (without overwriting existing files unless `--force` is given).
-- **TC-D13** *(approved 2026-12-08; revised 2026-12-13)* Extends `TC-D8`, `TC-D9`, `TC-D40` (which supersedes `TC-D12`): stamp
+- **TC-D13** *(approved; revised 2026-12-13; modified by TC-D42)* Extends `TC-D8`, `TC-D9`, `TC-D40` (which supersedes `TC-D12`): stamp
   every bundled skill stub with a version marker so installed stubs can be checked for staleness. When
   `dq-design` runs against a repository, if any bundled skill stub is installed in the repository's skill directories
   (such as `.agents/skills/`, `.claude/skills/`, or `skills/`) and its version marker is missing or out of date
   relative to the running `dq-design` package, emit a message advising the user to refresh it with
   `dq-design skill install-stub --force` (naming the out-of-date stub path).
-- **TC-D14** *(approved 2026-12-08; settles TC-Q3)* Extends `TC-D4`: isolate `dq-design`'s read-only git calls
+- **TC-D14** *(approved; settles TC-Q3)* Extends `TC-D4`: isolate `dq-design`'s read-only git calls
   (`git.run_git`, `git.default_root`, `git.extract_tree`) from unreadable global and system git configuration only as a
   retry fallback when a normal git call exits non-zero (retrying with `GIT_CONFIG_GLOBAL=os.devnull`,
   `GIT_CONFIG_NOSYSTEM=1`, and `-c safe.directory=<repo>` or `*` as needed) and capture git `stderr` on failure instead
   of swallowing it. When `git.default_root()` fails, include git's `stderr` in the error message so environment or
   config failures are distinguishable from running outside a git repository (`P-C26`).
-- **TC-D15** *(approved 2026-12-08; settles TC-Q4)* Extends `TC-D4` and `TC-D14`: when `git rev-parse --show-toplevel`
+- **TC-D15** *(approved; settles TC-Q4)* Extends `TC-D4` and `TC-D14`: when `git rev-parse --show-toplevel`
   fails, resolve the default `--root` by walking up from the current working directory looking for `dq-design.toml`
   before failing and asking for `--root`, so commands work even when `git` is unavailable or blocked in a sandbox. Use
   the same fallback resolution in `skill` when `--root` is omitted (`P-C25`).
-- **TC-D16** *(approved 2026-12-08)* Extends `TC-D10`: add `--ready` (show only ready items, the previous default) and
+- **TC-D16** *(approved)* Extends `TC-D10`: add `--ready` (show only ready items, the previous default) and
   `--ai` (include an AI guidance header and next-step summary in text output, or attach structured guidance in `--json`
   per `OV-D30`) to `dq-design ready`. Calling `dq-design ready` with no mode flag (`--ready`, `--blocked`, `--waiting`,
   `--next`, `--order`, `--tracks`) selects the combined default view (`OV-D30`, `P-C25`).
-- **TC-D17** *(approved 2026-12-08; modified by TC-D78)* Extends `TC-D8`: compact the `dq-design` discovery `SKILL.md` stub for fast,
+- **TC-D17** *(approved; modified by TC-D78, TC-D41)* Extends `TC-D8`: compact the `dq-design` discovery `SKILL.md` stub for fast,
   low-token read-only queries: (1) add "what's next" trigger phrases (e.g., "what's next", "what to work on next",
   "ready work") to the frontmatter `description`; (2) replace the multi-step "Resolve the CLI for this repository"
   section with a static `DQ_DESIGN` command definition injected by `dq-design skill install-stub` (detecting whether the
@@ -93,7 +93,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   brief "Quick read-only queries" section pointing directly to `ready --ai`, reserving `dq-design skill` for editing
   design docs or loading conventions (`P-C25`).
 
-- **TC-D18** *(approved 2026-12-09)* Extends `TC-D8` and `TC-D17`: the discovery stub's `description` triggers on any
+- **TC-D18** *(approved)* Extends `TC-D8` and `TC-D17`: the discovery stub's `description` triggers on any
   mention of a change, decision, question, research or implementation id (such as `P-C28` or `OV-D27`) and on a request
   to implement, accept or work on one, and its body says to run `DQ_DESIGN skill` and read all of it first. The skill
   guide gains a "Taking on a change" section: accept the change, put every open question to the user and wait (never
@@ -101,13 +101,13 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   change `done` last. This repository's installed stubs are regenerated with `skill install-stub --force`
   (`P-C29`).
 
-- **TC-D19** *(approved 2026-12-09)* Extends `TC-D5`: all text the tool and its tests read or write is UTF-8,
+- **TC-D19** *(approved)* Extends `TC-D5`: all text the tool and its tests read or write is UTF-8,
   whatever the platform's default code page. The tool opens every text file with `encoding="utf-8"` (and
   `newline="\n"` when writing), and `main()` reconfigures `sys.stdout` and `sys.stderr` to UTF-8, so output piped or
   redirected on Windows is UTF-8 and not the console code page. The tests decode the tool's output as UTF-8 and do not
   set `PYTHONIOENCODING` to make that work (`P-C31`).
 
-- **TC-D20** *(approved 2026-12-09; revised 2026-12-13)* Extends `TC-D8` and `TC-D40` (which supersedes `TC-D12`): `skill install-stub` and `init` install the bundled
+- **TC-D20** *(approved; revised 2026-12-13)* Extends `TC-D8` and `TC-D40` (which supersedes `TC-D12`): `skill install-stub` and `init` install the bundled
   stubs into the skills folder of each agent tool that is installed, and add `--claude` and `--agents` flags to force
   one. (1) `.claude/skills/` is installed when Claude Code is detected, and `.agents/skills/` when Antigravity or
   OpenCode is detected. (2) A tool is detected when its command (`claude`, `antigravity`, `opencode`) is on `PATH` or
@@ -118,7 +118,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `--force` (`TC-D8`), the version marker is stamped, `DQ_DESIGN` is injected, and `--target` still names any
   other folder. (6) `TC-D13` already checks `.claude/skills/`. A test keeps this repository's `.claude/skills/` copy in
   sync with the bundled stub, as the superseded `TC-D12` did for `.agents/skills/` and `skills/` (`P-C30`).
-- **TC-D21** *(approved 2026-12-09)* Extends `TC-D20`: one table of AI agents in a new module `src/dq_design/agents.py` serves both
+- **TC-D21** *(approved; modified by TC-D28, TC-D31, TC-D61, TC-D63, TC-D65)* Extends `TC-D20`: one table of AI agents in a new module `src/dq_design/agents.py` serves both
   the agents installed on the computer and the agent that is calling the tool. (1) Each agent is a record with its name,
   its command, its per-user folder, its own environment variable and its skills folder. The first release holds Claude
   Code (`claude`, `~/.claude`, `CLAUDECODE=1`), OpenCode (`opencode`, `OPENCODE=1`), Antigravity (`agy` and
@@ -130,7 +130,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   is not an agent. (4) The code reads the variables it needs and never prints or logs the environment. (5) `skill
   install-stub` and `init` use this table instead of their own, which also finds Antigravity as `agy` and adds Pi.
   (6) `--show-config` prints the agents found installed and the detected caller; no other output changes (`P-C32`).
-- **TC-D22** *(approved 2026-12-09)* Extends `TC-D10`: a `check` run that ends with no new findings prints one more line on stdout,
+- **TC-D22** *(approved; modified by TC-D60)* Extends `TC-D10`: a `check` run that ends with no new findings prints one more line on stdout,
   after the existing output and without removing any of it, that says what to do next. (1) The line is printed on every
   such run, whoever calls it, and also when known findings are held in the baseline; it is not printed when the run has
   new findings or problems. (2) It starts with `Next:` and follows the first state that applies, from the same ranking
@@ -140,7 +140,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   with what blocks them. (3) When the run also writes JSON (`--json`), the document gets a top-level `next` key with the
   state, the id and the same sentence, as `ready --json --ai` has its `ai` key (`TC-D10`). (4) The line is the output of
   the `ready` query run in process on the model already built, so a clean `check` does not build twice (`P-C32`).
-- **TC-D23** *(approved 2026-12-09)* Extends `TC-D22`: `check` (and the default command) takes `--target <id>`, which limits only
+- **TC-D23** *(approved)* Extends `TC-D22`: `check` (and the default command) takes `--target <id>`, which limits only
   the `Next:` line. (1) The id is a change, item, decision or question, scoped as `ready --target` scopes it
   (`TC-D10`): a change covers what it spawned and what those depend on. An unknown id is an error and exits 2, as it
   does for `ready`. (2) Nothing else changes: the checks, the findings, the baseline, the summary line and the exit
@@ -151,7 +151,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   <id>.`). The line is still printed only when the run has no new findings (`TC-D22`), and the JSON `next` key follows
   the target. (4) The skill guide tells an AI that is implementing a change to run `check --strict --target <change id>`
   after each item and follow its `Next:` line, in place of running `ready --target <change id>` (`TC-D22`).
-- **TC-D24** *(superseded by TC-D60)* `build --strict` is the one command that refreshes
+- **TC-D24** *(superseded; by TC-D60)* `build --strict` is the one command that refreshes
   and verifies. (1) `build` (and the default command) always writes `STATUS.md` and the changes index, as well as the
   HTML and the JSON; it no longer needs `--markdown`, and there is no way to turn the Markdown off. (2) `--markdown` is
   still accepted, by `build` and the default command, and does nothing except print one line on stderr that it is
@@ -161,7 +161,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   does (`TC-D22`, `TC-D23`). (4) `check` is unchanged and writes nothing (`TC-D2`); it is the command for a pre-commit
   hook or CI. (5) The stale-finding messages, the skill guide, the companion skills, the README and the manuals name
   `build --strict`, and `check --strict` only as the read-only variant (`P-C33`).
-- **TC-D25** *(approved 2026-12-10; modified by TC-D78)* Extends `TC-D8`: the skill guide (`src/dq_design/skill/guide.md`) and the bundled
+- **TC-D25** *(approved; modified by TC-D78, TC-D35, TC-D47)* Extends `TC-D8`: the skill guide (`src/dq_design/skill/guide.md`) and the bundled
   references cover what a project would otherwise restate in its own CLAUDE.md (`P-C35`). (1) The guide says in one
   sentence what `<docs>/README.md` is for: it names the layers and subsystems (each with its id prefix and folder) that
   the overview, the id prefixes and the checks are built on, and `readme-format.md` has the grammar. (2) The guide no
@@ -181,7 +181,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   decision stands behind it. `conventions.md` and `migrate.md` are cleared of the small-gap wording if they repeat it.
   (7) *Item 4* (find work) keeps `dq-design ready --ai` and `dq-design ready --ai --target <id>`, drops the other
   flags and the `grep` fallback, and adds one line that `ready --help` lists the rest.
-- **TC-D26** *(superseded by TC-D27)* Extends `TC-D7` and `TC-D25`: `init` explains the
+- **TC-D26** *(superseded; by TC-D27)* Extends `TC-D7` and `TC-D25`: `init` explains the
   README and offers a CLAUDE.md snippet. (1) `INIT_README` gets text near the top that says what the file is for (it
   names the layers and subsystems the tool is built on), that the first layer is the lowest, that a prefix is the layer
   letter plus one or two letters, and where the grammar is (`dq-design skill --reference readme-format.md`); and under
@@ -191,7 +191,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   that points to the `dq-design` skill and says where the project's own design facts go: when there is no CLAUDE.md it
   creates one; when there is one without the section it appends the section under a marker line; it never changes
   existing text and never writes the section twice. The snippet names no project-specific rule (`P-C35`).
-- **TC-D27** *(approved 2026-12-10; settles P-C35 questions 2 and 3)* Replaces `TC-D26`: `init` explains the README and
+- **TC-D27** *(approved; settles P-C35 questions 2 and 3; modified by TC-D28)* Replaces `TC-D26`: `init` explains the README and
   sets up the agent instruction files. (1) `INIT_README` gets text near the top that says what the file is for (it
   names the layers and subsystems the tool is built on), that the first layer is the lowest, that a prefix is the layer
   letter plus one or two letters, and where the grammar is (`dq-design skill --reference readme-format.md`); and under
@@ -200,7 +200,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   README and in `readme-format.md`, and a test keeps the three in step. (3) `init` writes a short section that points
   to the `dq-design` skill and says where the project's own design facts go, into the project's agent instruction
   files as `TC-D28` says; the section names no project-specific rule (`P-C35`).
-- **TC-D28** *(approved 2026-12-10; extends TC-D21 and TC-D27)* The agent instruction files of a project are one real
+- **TC-D28** *(approved; modifies TC-D21 and TC-D27; modified by TC-D33)* The agent instruction files of a project are one real
   file and links to it, so the section of `TC-D27` is written once. (1) *The files.* `AGENTS.md` (read by OpenCode, Pi
   and others), `CLAUDE.md` (Claude Code) and `GEMINI.md` (Gemini CLI and Antigravity). The agent table of `TC-D21`
   gets an `instructions` field with each agent's file, and a Gemini CLI entry (command `gemini`, no per-agent variable,
@@ -226,7 +226,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   platform refuses; the refusal is also simulated (`OSError` with Windows error 1314, `PermissionError`,
   `NotImplementedError`) so the pointer fallback is tested on every platform; a case holds a file that git checked out
   in place of a link. The suite is run on Windows and in WSL (`P-C35`).
-- **TC-D29** *(approved 2026-12-10; extends TC-D3; settles P-C34 questions 1, 2, 3, 4 and 7; revised 2026-12-14)* `init --hooks` writes a plain
+- **TC-D29** *(approved; modifies TC-D3; settles P-C34 questions 1, 2, 3, 4 and 7; revised 2026-12-14; modified by TC-D32, TC-D55)* `init --hooks` writes a plain
   git pre-commit hook. (1) The hook is opt-in: `init` without `--hooks` writes none. With it, `init` writes
   `.githooks/pre-commit` and never touches `.git/hooks` or `.pre-commit-config.yaml`; the framework route is not
   offered (`TR-D19`). (2) `init` never changes git configuration. It prints the command that enables the hook, `git
@@ -243,7 +243,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   line saying the hook was written or kept. (8) Tests cover the written script for default and non-default settings,
   a kept existing file, no `--hooks` writing nothing, and running the script in a throwaway git repository (a clean
   tree passes, a new finding blocks, an unrelated commit skips the check); they run `sh` where it is available.
-- **TC-D30** *(superseded by TC-D32)* `init` is a loop of
+- **TC-D30** *(superseded; by TC-D32)* `init` is a loop of
   questions that ends in the work. (1) *One question list.* The questions are one table in code, each with an id, its
   default, what the answer affects, the option that carries the answer, and the earlier answer it depends on, if any.
   The prompt text, `init --help` and the skill guide are built from or checked against that table, and a test keeps
@@ -262,7 +262,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   override `TC-D31`. (6) *When the project exists.* In a repository that already has a `dq-design.toml`, `init` asks
   nothing and fills in what is missing, as `TC-D3` does today. (7) *Repeating.* The last call with the same answers
   changes nothing (`TC-D2`, `TC-D3`); it never overwrites a file.
-- **TC-D31** *(approved 2026-12-10; extends TC-D21 and TC-D32; settles P-C36 questions 2 to 4)* `init` writes only
+- **TC-D31** *(approved; modifies TC-D21 and TC-D32; settles P-C36 questions 2, 3 and 4; modified by TC-D32)* `init` writes only
   when an AI agent runs it. (1) *The test* is the calling-agent detection of `TC-D21`. It cannot tell a command the
   model chose to run from one the user typed inside the agent (`TC-R1`), which is acceptable: both are inside an
   agent. (2) *Not an agent.* The loop of `TC-D32` still runs to the end, asking every question and ending with all
@@ -277,7 +277,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `--yes --force-human`, and `CHANGELOG.md` says so (`TR-D5`). (6) *Testing.* The detection is a function the tests
   replace; tests cover each turn of the loop, the dependent question, a wrong value asked again, the exit codes, the
   non-agent dry run and its printed command, `--yes`, `--force-human`, and a repeat run changing nothing.
-- **TC-D32** *(approved 2026-12-10; extends TC-D3, TC-D29 and TC-D31; settles P-C38 questions 1 to 8)* Replaces `TC-D30`:
+- **TC-D32** *(approved; modifies TC-D3, TC-D29 and TC-D31; settles P-C38 questions 1, 2, 3, 4, 5, 6, 7 and 8; modified by TC-D31, TC-D33, TC-D55)* Replaces `TC-D30`:
   `init` is a loop of questions that ends in the work, and a project that has been initialised supplies the
   answers it already has. (1) *One question list.* The questions are one table in code, each with an id, its default,
   what the answer affects, the option that carries the answer, and the earlier answer it depends on, if any. The prompt
@@ -314,7 +314,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   repeated run changes nothing (`TC-D2`, `TC-D3`) and never overwrites a file. (12) *Departure from the superseded `TC-D30`.* It
   asked nothing in a repository that already had a `dq-design.toml` and took every default; that rule (its (6)) is
   gone, and the rest of the superseded `TC-D30` is restated here.
-- **TC-D33** *(approved 2026-12-10; extends TC-D7, TC-D28 and TC-D32; settles P-C37 questions 1 to 5)* `init` writes a
+- **TC-D33** *(approved; modifies TC-D7, TC-D28 and TC-D32; settles P-C37 questions 1, 2, 3, 4 and 5; modified by TC-D34)* `init` writes a
   starter file, or a section of an instruction file, only when the project does not already have what it shows.
   (1) *The example change* is written only when the project has no change. A change is any `*.md` file under the
   changes folder, in any year folder. (2) *The example design layer* (the starter layer and subsystem row in the
@@ -336,24 +336,24 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   only a README row, one with only an `implementation.md`, one with none of them, a hand-written `CLAUDE.md` that names
   the skill, and a second run changing nothing.
 
-- **TC-D34** *(approved 2026-12-10; extends TC-D33; settles P-C14 question 1)* `init` adds `dq-design.local.toml`
+- **TC-D34** *(approved; modifies TC-D33; settles P-C14 question 1)* `init` adds `dq-design.local.toml`
   (`MC-D8`) to the project's `.gitignore` when `init` writes, creating the file if there is none, appending one line
   and changing no other line. Like `TC-D33` it is judged on every run: nothing is written when git already ignores that
   file name (`git check-ignore`).
 
-- **TC-D35** *(approved 2026-12-13; extends TC-D25)* A gap in the design found while implementing is recorded once, as
+- **TC-D35** *(approved; modifies TC-D25; modified by TC-D38)* A gap in the design found while implementing is recorded once, as
   a proposed decision or as an open question, never both. A `*(proposed)*` decision is for when the implementer can say
   what the answer should be; the proposal is the request for approval, so no question asks for it. An open question is
   for when the implementer cannot recommend an answer (it needs facts or a preference only the user has). Its id goes in
   the item's `Blocked By` and the item stops, as in `TC-D25` (6). The guide, `conventions.md` and the Orca companion
   skill say so. No check reports a redundant pair: it cannot tell one from a question that existed before its proposal.
-- **TC-D36** *(approved 2026-12-13; extends TC-D8; settles P-C44 questions 1, 4 and 5)* The workflow for implementing a
+- **TC-D36** *(approved; modifies TC-D8; settles P-C44 questions 1, 4 and 5; modified by TC-D39)* The workflow for implementing a
   change or a goal is part of the `dq-design` skill, not a companion skill. Its text is package data, served by
   `dq-design skill --implement`; it is not a reference, and `skill --full` does not print it. The guide and the discovery
   stub only say when to run that command. It replaces the guide's rule for implementing a change, including the
   instruction `TC-D23` added there; the rule for implementing everything that is ready, which has no change or goal as
   its target, stays. `dq-design-orca` does not change.
-- **TC-D37** *(approved 2026-12-13; settles P-C44 questions 2 and 3)* The run that `TC-D36` serves. The parent is the
+- **TC-D37** *(approved; settles P-C44 questions 2 and 3; modified by TC-D38, TC-D39, TC-D47, TC-D56, TC-D67, TC-D68)* The run that `TC-D36` serves. The parent is the
   session the user talks to, and it is given a change or a goal as the target.
   (1) Before any code, the parent settles everything the target needs with the user: it accepts the open changes, puts
   their open questions to the user, gets the decisions approved and records the implementation items.
@@ -369,7 +369,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   the parent asks.
   (6) When the target needs only one item, and where the agent has no subagents, the same steps run in the current
   session.
-- **TC-D38** *(approved 2026-12-13; extends TC-D35 and TC-D37)* What an implementer in a `TC-D37` run does with what it
+- **TC-D38** *(approved; modifies TC-D35 and TC-D37)* What an implementer in a `TC-D37` run does with what it
   finds. (1) A gap is something the approved decisions do not settle that changes behaviour, an interface or a file
   format; choices inside the code are the implementer's own. For a gap it records what `TC-D35` says, stops and returns
   the pending ids. The parent stops too and puts them to the user, because the unfinished work is still in the tree; once
@@ -379,7 +379,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   saying what was seen, where and during which item, and carries on without fixing it. The file is committed with the
   item, it is not added to the target's `Spawned:`, and the parent lists these changes at the end. (4) A subagent may do
   a research topic the target needs; the parent then stops for the user to act on the result.
-- **TC-D39** *(approved 2026-12-13; extends TC-D36 and TC-D37)* `dq-design skill --implement --worktrees` serves the
+- **TC-D39** *(approved; modifies TC-D36 and TC-D37; modified by TC-D41, TC-D48, TC-D51, TC-D61, TC-D63)* `dq-design skill --implement --worktrees` serves the
   variant of the implement run that uses git worktrees. Settling the design, asking about commits, handling gaps and
   ending the run are as in `TC-D37` and `TC-D38`, and those rules win where the `dq-design-orca` skill differed. The
   variant replaces only how an item is given out and brought back: a child worktree for it, in parallel where the items
@@ -387,46 +387,46 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   which waits for the user's review. Orca is a detail of how this is done, not the variant itself: the served text has
   the Orca instructions when the `ORCA_*` environment variables are present and not otherwise. It replaces the last
   sentence of `TC-D36`.
-- **TC-D40** *(approved 2026-12-13; settles P-C45 question 2)* The `dq-design-orca` companion skill is removed, and with
+- **TC-D40** *(approved; settles P-C45 question 2; modified by TC-D42)* The `dq-design-orca` companion skill is removed, and with
   it the code that bundles, installs and syncs companion skills. `dq-design` is the only skill the tool installs.
   It replaces `TC-D12`.
-- **TC-D41** *(approved 2026-12-13; extends TC-D17 and TC-D39; settles P-C45 question 3)* The `dq-design` stub,
+- **TC-D41** *(approved; modifies TC-D17 and TC-D39; settles P-C45 question 3)* The `dq-design` stub,
   its description included, always says to run `skill --implement --worktrees` for implementing with worktrees. It is
   the same wherever it is installed: `install-stub` does not look for Orca, which is decided when the text is served
   (`TC-D39`).
-- **TC-D42** *(approved 2026-12-13; extends TC-D13 and TC-D40; settles P-C45 question 1)* A leftover `dq-design-orca`
+- **TC-D42** *(approved; modifies TC-D13 and TC-D40; settles P-C45 question 1)* A leftover `dq-design-orca`
   skill is reported, and the tool deletes nothing. (1) One line on stderr on every `build`, `check`, `ready` and `skill`
   run, for each copy in the repository's `.agents/skills/`, `.claude/skills/` or `skills/` that carries the dq-design
   version marker. It is not a finding, does not change the exit status and stops once the folder is deleted. The user's
   home folder is not looked at. (2) When an AI agent is the caller (`TC-D21`), the report also tells it to delete the
   folder after asking the user and getting approval, with or without `--ai`. `skill install-stub` does not give this
   instruction.
-- **TC-D43** *(approved 2026-12-13)* Extends `TC-D39`: the worktree variant also takes implementation items as its target, one or
+- **TC-D43** *(approved)* Extends `TC-D39`: the worktree variant also takes implementation items as its target, one or
   several, or the ready items when none are named, as `dq-design-orca` does. `TC-D37` gives a run only a change or a
   goal, so without this, removing the skill would lose that use.
-- **TC-D44** *(approved 2026-12-13)* Extends `TC-D39`: how the commit question of `TC-D37` (2) applies with worktrees. A child always
+- **TC-D44** *(approved)* Extends `TC-D39`: how the commit question of `TC-D37` (2) applies with worktrees. A child always
   commits on its own branch, which is how its work is brought back. The user's answer governs the parent's branch: with
   permission the parent merges and commits; without it, it brings each branch in with `git merge --squash`, leaves the
   work staged and proposes one commit message at the end.
-- **TC-D45** *(approved 2026-12-13)* Extends `TC-D39`: without Orca, the parent makes each child worktree with `git worktree add` and gives it to a subagent that works in that folder. An agent without subagents does the items in the worktrees itself, one at a time.
-- **TC-D46** *(approved 2026-12-13)* Extends `TC-D44`: a worktree run needs the user's permission to commit. Without it
+- **TC-D45** *(approved)* Extends `TC-D39`: without Orca, the parent makes each child worktree with `git worktree add` and gives it to a subagent that works in that folder. An agent without subagents does the items in the worktrees itself, one at a time.
+- **TC-D46** *(approved)* Extends `TC-D44`: a worktree run needs the user's permission to commit. Without it
   the run does not start, and nothing is brought back with `git merge --squash`: git refuses a second one over staged work
   that touches the same file, and a new child worktree does not see work that is not committed. It replaces what `TC-D44`
   says about a run without permission.
-- **TC-D47** *(approved 2026-12-13; extends TC-D25 and TC-D37)* The commit question of `TC-D25` (5), and its approval of
+- **TC-D47** *(approved; modifies TC-D25 and TC-D37)* The commit question of `TC-D25` (5), and its approval of
   the message, apply when a change is accepted without being implemented. In a run of `TC-D37`, the one question of
   `TC-D37` (2) takes their place and covers the messages. A prompt that explicitly says to commit answers that question,
   and nothing is asked.
-- **TC-D48** *(approved 2026-12-13; extends TC-D39)* In a worktree run, two children can give a new record the same
+- **TC-D48** *(approved; modifies TC-D39)* In a worktree run, two children can give a new record the same
   number. The parent does not ask the user: the record already on its branch keeps its id, and the one from the branch
   being merged gets the next free number, with every reference that branch added. The parent lists the old and new ids
   at the end of the run. An id that was on the parent's branch before the run never changes.
-- **TC-D49** *(approved 2026-12-13; extends TC-D8; see CX-D24)* The skill guide tells the AI, when a decision is
+- **TC-D49** *(approved; modifies TC-D8; see CX-D24)* The skill guide tells the AI, when a decision is
   superseded, to review every decision that cites it and to search for decisions that depend on it without citing it.
   A decision whose own rule would change is superseded, and its citers are reviewed the same way. A revision (`CX-D24`)
   needs the user's approval, cites the new decision and says which one that supersedes.
 
-- **TC-D50** *(approved 2026-12-13; settles P-C52 questions 1 to 6)* `dq-design worktree-setup`, a command of its
+- **TC-D50** *(approved; settles P-C52 questions 1, 2, 3, 4, 5 and 6; modified by TC-D58)* `dq-design worktree-setup`, a command of its
   own and not part of `init`, is run in a new git worktree and copies into it, from the main checkout,
   `dq-design.local.toml` (whether or not it is listed) and the files that `[worktree] copy` (`MC-D9`) names. (1) The
   main checkout is taken from git's list of worktrees; giving it on the command line is optional and overrides that.
@@ -434,37 +434,37 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   are copied: a match that git does not ignore is skipped, and the command says so. (4) An entry that matches
   nothing is reported and does not fail the command. (5) The local file is copied as it is. When a relative
   `[projects]` `path` in it leads to a folder from the main checkout but not from the worktree, the command warns.
-- **TC-D51** *(approved 2026-12-13; extends TC-D39; see TC-D50)* The worktree variant of the implement workflow
+- **TC-D51** *(approved; modifies TC-D39; see TC-D50; modified by TC-D58)* The worktree variant of the implement workflow
   tells each child to run `dq-design worktree-setup` in its worktree before anything else.
-- **TC-D52** *(approved 2026-12-13; extends TC-D59, which supersedes TC-D1; see TR-D20 and MC-D10; revised 2026-12-14)* `dq-design notify "summary" [--id ID]` sends a
+- **TC-D52** *(approved; modifies TC-D59; supersedes TC-D1; see TR-D20 and MC-D10; revised 2026-12-14; modified by TC-D53)* `dq-design notify "summary" [--id ID]` sends a
   message to every configured URL. The title is the project name and the body is `ID: summary`, or the summary alone
   when no id is given. A message goes through a third-party service, so it carries the project name, any id and a short
   summary of what is needed, never code or file contents. With no URLs configured the command says so and exits 0, so a
   workflow can always call it. With URLs configured but Apprise not installed, or a send that fails, it reports an
   error, and the agent carries on.
-- **TC-D53** *(approved 2026-12-13; extends TC-D52)* `notify "summary" --delay SECONDS --key KEY` sends after that time,
+- **TC-D53** *(approved; modifies TC-D52; modified by TC-D54, TC-D58)* `notify "summary" --delay SECONDS --key KEY` sends after that time,
   unless `notify --cancel KEY` comes first.
-- **TC-D54** *(approved 2026-12-13; extends TC-D53; see TC-R2)* Hooks of Claude Code, OpenCode and Antigravity start and
+- **TC-D54** *(approved; modifies TC-D53; see TC-R2; modified by TC-D55, TC-D56, TC-D57, TC-D58)* Hooks of Claude Code, OpenCode and Antigravity start and
   cancel the delayed send: for a question, a permission prompt and the end of a turn, so that the user is notified
   after 60 seconds without an answer, and an answer or a new prompt cancels it. Where the agent has already waited 60
   seconds when the hook runs (Claude Code's end of turn) the message is sent at once. Antigravity has no event for a
   permission prompt, so it is not covered. A hook's message names the id found in the question's text, when there is
   one, and a fixed summary of what is needed; the agent records no current item for a hook to read. A hook does nothing
   when no URL is configured or dq-design is not installed, and never changes what the agent is permitted to do.
-- **TC-D55** *(approved 2026-12-13; extends TC-D29, TC-D32 and TC-D54)* `init` installs the hooks, as it does the pre-commit
+- **TC-D55** *(approved; modifies TC-D29, TC-D32 and TC-D54)* `init` installs the hooks, as it does the pre-commit
   hook: a new question, answered with `--agent-hooks` or `--no-agent-hooks`, so a project already set up is asked it
   on its next `init`. Yes writes committed project files for the agents named in `--install-for`. What a file already
   holds is kept. There is no other command that installs them.
-- **TC-D56** *(approved 2026-12-13; extends TC-D37 and TC-D54; modified by TC-D70)* The implement workflow has every question to the user name
+- **TC-D56** *(approved; modifies TC-D37 and TC-D54; modified by TC-D70, TC-D58, TC-D61)* The implement workflow has every question to the user name
   its id. An agent with no hook starts the delayed send (60 seconds) itself before it asks, and cancels it on the
   answer. A notification is also sent, with no delay, when an implement run finishes or stops, for example when a
   commit fails because the user is not there to give a passphrase.
-- **TC-D57** *(approved 2026-12-13; extends TC-D54; see TC-R2)* Claude Code raises no event when a permission prompt is refused or a
+- **TC-D57** *(approved; modifies TC-D54; see TC-R2)* Claude Code raises no event when a permission prompt is refused or a
   question dismissed, and none for an approval until the tool ends. So its delayed send for a question or a permission
   prompt is sent only if the `permission_prompt` notification, raised about six seconds into a prompt that is still
   open, has come since; an answer within those seconds sends nothing. A later answer that raises no event can still
   send one message, which is accepted.
-- **TC-D58** *(approved 2026-12-14; extends TC-D50, TC-D51, TC-D53, TC-D54 and TC-D56)* End-of-turn hook notifications
+- **TC-D58** *(approved; modifies TC-D50, TC-D51, TC-D53, TC-D54 and TC-D56)* End-of-turn hook notifications
   can be suppressed when an agent waits for other agents instead of the user, with no change to the committed hook files
   (`TC-D55`).
   (1) `dq-design notify --skip-end` suppresses the next end-of-turn hook notification for the project root and clears
@@ -478,14 +478,14 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   (4) The worktree implement workflow tells each child to run `dq-design worktree-setup --child` instead of
   `dq-design worktree-setup`, and under Orca tells the parent to run `dq-design notify --skip-end` before ending its turn
   to wait for children.
-- **TC-D59** *(approved 2026-12-14; supersedes TC-D1; settles P-C58 questions 1 and 2; modified by TC-D84)* The commands are `build`,
+- **TC-D59** *(approved; supersedes TC-D1; settles P-C58 questions 1 and 2; modified by TC-D84, TC-D52, TC-D60, TC-D62, TC-D64, TC-D77)* The commands are `build`,
   `check`, `baseline update`, `init`, `skill`, `ready`, `worktree-setup` and `notify`. Omitting the subcommand defaults
   to `ready` (read-only) rather than `build`. The top-level parser accepts the shared options (`-V`/`--version`,
   `--root`, `--config`, `--show-config`, `--stale-days`) and every `ready` option (including `--ready` and boolean
   `--json`), and removes the `build`-only top-level options (`--strict`, `-o`/`--output`, `--markdown`, `--baseline`,
   `--update-baseline`, `--allow-new`, `--name`). Callers that build, check or update the baseline name `build`, `check`
   or `baseline update` explicitly.
-- **TC-D60** *(approved 2026-12-14; supersedes TC-D24; adds to TC-D59, OV-D24 and TC-D22)* `build --strict` is the one
+- **TC-D60** *(approved; supersedes TC-D24; modifies TC-D59, OV-D24 and TC-D22)* `build --strict` is the one
   command that refreshes and verifies. (1) `build` always writes `STATUS.md` and the changes index, as well as the HTML
   and the JSON; it no longer needs `--markdown`, and there is no way to turn the Markdown off. (2) `--markdown` is still
   accepted by `build`, and does nothing except print one line on stderr that it is deprecated and no longer needed; it
@@ -494,7 +494,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   key when the run is clean, and takes `--target <id>`, exactly as `check` does (`TC-D22`, `TC-D23`). (4) `check` is
   unchanged and writes nothing (`TC-D2`); it is the command for a pre-commit hook or CI. (5) The stale-finding messages,
   the skill guide, the README and the manuals name `build --strict`, and `check --strict` only as the read-only variant.
-- **TC-D61** *(approved 2026-12-14; extends TC-D21, TC-D39 and TC-D56; settles P-C59)* When `dq-design skill --implement`
+- **TC-D61** *(approved; modifies TC-D21, TC-D39 and TC-D56; settles P-C59)* When `dq-design skill --implement`
   (with or without `--worktrees`) detects that the Antigravity agent is calling (`calling_agent(environ) == "antigravity"`,
   via `ANTIGRAVITY_AGENT`), the rendered `## Reaching the user` section notes that `dq-design notify` requires outbound
   network access and should be retried outside the command sandbox if blocked, carrying on only if the send still fails:
@@ -502,14 +502,14 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   configured. Under Antigravity, `dq-design notify` needs outbound network access; if the command sandbox blocks it,
   retry outside the sandbox, and carry on only if the send still fails." For all other callers, the existing wording is
   unchanged.
-- **TC-D62** *(approved 2026-12-15; extends TC-D59; settles P-C61)* The help puts the command first. (1) The usage line
+- **TC-D62** *(approved; modifies TC-D59; settles P-C61)* The help puts the command first. (1) The usage line
   is `dq-design [shared options] <command> [options]`, and the top-level help lists the commands with one line each and
   says that `ready` runs when no command is given. (2) The top-level help shows only the shared options `-h`, `-V`,
   `--root`, `--config` and `--show-config`. (3) The `ready` options and `--stale-days` are still accepted before the
   command, exactly as `TC-D59` says, so scripts, hooks and the skill stubs keep working, but they are hidden from the
   top-level help. (4) `--stale-days` and the `ready` options are shown in the help of the commands that take them
   (`ready`, `build`, `check`, `baseline`).
-- **TC-D63** *(approved 2026-12-15; extends TC-D21 and TC-D39; settles P-C63)* The implement guide (`skill --implement`
+- **TC-D63** *(approved; modifies TC-D21 and TC-D39; settles P-C63)* The implement guide (`skill --implement`
   and `--implement --worktrees`) steers an implementer away from deferring work to changes. (1) A doubt whether
   something is a gap or an observation is treated as a gap. (2) A decision the item `Covers:` that the implementer
   cannot meet is a gap, or part of the item, and never a change. (3) Before recording a change, the implementer looks
@@ -522,7 +522,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   guide text, not a setting), and asks before a third change from one item is recorded. (8) The `Known gaps` check
   accepts a change id as a `[tracked:]` target, and counts a change as finished when it is `done`, `rejected` or
   `folded into`.
-- **TC-D64** *(approved 2026-12-15; extends TC-D59, which supersedes TC-D1; see TC-D21; settles P-C62; modified by TC-D69)* The `state`
+- **TC-D64** *(approved; modifies TC-D59; supersedes TC-D1; see TC-D21; settles P-C62; modified by TC-D69, TC-D66, TC-D68)* The `state`
   command remembers small pieces of state for one agent session: `dq-design state <key> [<value>] [--delete]
   [--scope <name>] [--parent-session <id>]`. (1) With a value it sets the key, prints nothing and exits 0. (2) Without a
   value it gets the key: it prints the value and exits 0, or prints nothing and exits 1 when the key is missing or
@@ -532,7 +532,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   2, and never falls back to the working directory. (6) `dq-design skill --implement` (with or without `--worktrees`)
   sets `implement=loaded` in the calling session; nothing reads it yet. (7) `state` is a command of its own and is listed
   in the help like the others (`TC-D62`).
-- **TC-D65** *(approved 2026-12-15; extends TC-D21; settles P-C62)* Where state lives and who owns it. (1) The session
+- **TC-D65** *(approved; modifies TC-D21; settles P-C62; modified by TC-D66)* Where state lives and who owns it. (1) The session
   identifier is one more field of each agent in the table of `TC-D21`: `CLAUDE_CODE_SESSION_ID` for Claude Code,
   `OPENCODE_SESSION_ID` for OpenCode and `ANTIGRAVITY_CONVERSATION_ID` for Antigravity (measured in P-C62); an agent
   without the field has no session, and a new agent is added when its variable has been measured. (2) State is stored in
@@ -542,7 +542,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   Every `dq-design` call, not only `state`, first removes the state files last written more than 7 days ago (the number
   is in the code, not a setting), and a failure to remove one never fails the call. (4) A new session id (a `/clear` in
   Claude Code, for example) starts with no state.
-- **TC-D66** *(approved 2026-12-15; extends TC-D64 and TC-D65; settles P-C62; modified by TC-D69)* A subagent has its own layer of state on
+- **TC-D66** *(approved; modifies TC-D64 and TC-D65; settles P-C62; modified by TC-D69, TC-D68)* A subagent has its own layer of state on
   top of its parent's. (1) A call reads layers from the innermost out: the first layer that has the key decides, and a
   tombstone (a deleted key) ends the search with the key missing. A set writes only the innermost layer. A delete
   writes a tombstone in the innermost layer, so the parent's value does not show through again for that subagent, and
@@ -561,13 +561,13 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   OPENCODE_SESSION_ID>`"; Antigravity, an unknown agent and a caller that is not an agent: nothing. The guide does not
   mention `DQ_DESIGN_SCOPE`. A subagent that does not follow the instruction writes into its parent's layer; that
   limit is accepted.
-- **TC-D67** *(approved 2026-12-15; extends TC-D37; settles P-C64)* In `skill --implement` (not the worktree variant, whose
+- **TC-D67** *(approved; modifies TC-D37; settles P-C64)* In `skill --implement` (not the worktree variant, whose
   parent runs the tests on the merged tree), the test suite runs once per item. (1) The subagent runs the full test
   suite once, at the end of its work, and reports the command and its outcome. (2) The parent does not rerun the suite:
   it trusts the reported result and runs only `dq-design build --strict`. (3) When the subagent's report names no test
   result, the parent runs the suite itself. This replaces the rerun of the checks that `TC-D37` (4) describes, for the
   suite only.
-- **TC-D68** *(approved 2026-12-15; extends TC-D37, TC-D64 and TC-D66; settles P-C68)* The implement guide has the AI
+- **TC-D68** *(approved; modifies TC-D37, TC-D64 and TC-D66; settles P-C68)* The implement guide has the AI
   record what it is working on with `dq-design state`. (1) Both guides (`skill --implement`, with or without
   `--worktrees`) carry one shared section, "Recording what you work on": on a goal, `state implementing-goal <id>` as
   soon as work starts; on a change, `state implementing-change <id>` as soon as work starts, after the goal call when the
@@ -581,7 +581,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   children are separate sessions that cannot see the parent's state: the parent sets the goal and change keys in its own
   session, and each child sets `implementing <item id>` in its own session before it starts and deletes it before it
   returns. The `--scope` sentence of `TC-D66` (3) is not changed there.
-- **TC-D69** *(approved 2026-12-15; settles P-C69; modifies TC-D64, TC-D66)* `ready` can tell a subagent from its parent,
+- **TC-D69** *(approved; settles P-C69; modifies TC-D64, TC-D66)* `ready` can tell a subagent from its parent,
   and the session records which implement guide it loaded, so that `ready --ai` can nudge (`OV-D45`). (1) `skill
   --implement --worktrees` sets `implement-worktrees=loaded` in the calling session next to `implement=loaded`, and a
   plain `skill --implement` deletes `implement-worktrees` from it; a failure to write or delete never fails the guide
@@ -592,7 +592,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   caller with no session identifier has no state: `ready` reads nothing and never fails over state, and every other
   output of `ready` is unchanged by it. (5) The sentence of `TC-D66` (3) now says "to every `dq-design state` and
   `dq-design ready` call", in both guides.
-- **TC-D70** *(approved 2026-12-15; settles P-C70; modifies TC-D56)* The implement guide (both variants, in the shared
+- **TC-D70** *(approved; settles P-C70; modifies TC-D56)* The implement guide (both variants, in the shared
   section "Reaching the user") says only what applies to the calling agent's notification hooks, and the tool checks the
   project for them. (1) When the caller is Claude Code, OpenCode or Antigravity and its hooks are present in the project,
   the guide has one short line saying the hooks do the delayed send and the agent starts none itself, and has no "With no
@@ -605,7 +605,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   be read or parsed means not present. (4) The test is one function in `agent_hooks.py`, built from the same checks that
   `init` uses to decide it has nothing to add, so the two cannot disagree. The bullet for when the run finishes or stops,
   and the Antigravity sandbox note on the notify line, are unchanged.
-- **TC-D71** *(approved 2026-12-15)* The rule for what a command prints or the guide says, for `P-C75`. (1) A command's default
+- **TC-D71** *(approved)* The rule for what a command prints or the guide says, for `P-C75`. (1) A command's default
   output is the minimum an AI agent needs to act, and more comes with a flag (`--verbose`, `--json`, a section name).
   (2) A default output is cut when the cut saves more than about 500 bytes on a typical run, even if an agent then
   needs a second call for the rest: a second call costs 130 to 250 tokens, about 500 bytes (`TC-R3`). A smaller
@@ -613,12 +613,12 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   be cut whatever its size. (4) The rule is about the output an agent reads; a person's view (`STATUS.md`, the HTML
   pages, `--help`) is not cut for it. (5) The measure is bytes, converted to tokens with the ratio of each kind of
   output (`TC-D75`).
-- **TC-D72** *(approved 2026-12-15)* `build` prints what it wrote as one line, for `P-C75` (`TC-R4` cut 1). Instead of one line
+- **TC-D72** *(approved)* `build` prints what it wrote as one line, for `P-C75` (`TC-R4` cut 1). Instead of one line
   per file with an absolute path (7 `wrote ...` lines and 1 `copies in ...` line, about 580 bytes, on every run) it
   prints `wrote N files (STATUS.md, the changes index, the HTML pages)` and the count of HTML copies written, and with
   `--verbose` it prints the list as it did. A line that carries a result is unchanged: the problem count, the
   findings line, the notices and `Next:`. Warnings and errors name their file as before.
-- **TC-D73** *(approved 2026-12-15)* The guide has a core and references, for `P-C75` (`TC-R4` cuts 2 and 3; answer to question 4
+- **TC-D73** *(approved)* The guide has a core and references, for `P-C75` (`TC-R4` cuts 2 and 3; answer to question 4
   of `P-C75`). (1) `dq-design skill` prints a core: the starting point, what to run, and the rules that must never be
   broken ("IDs are permanent", "Only the user approves" with the bypass rule, and "put the open questions of `init` to
   the user, never answer them"). (2) The detail moves to `--reference` files: the `init` options and settings to
@@ -633,12 +633,12 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   would be a third text to keep in step with the core and `conventions.md`. The waste is the parent's `skill
   --implement` (8.6 KB), which half of the subagents loaded. "What to tell the subagent" tells a subagent to read
   `dq-design skill` and nothing else from the guide.
-- **TC-D74** *(approved 2026-12-15)* A section of a reference can be loaded alone, for `P-C75` (`TC-R4` cut 5). `dq-design skill
+- **TC-D74** *(approved)* A section of a reference can be loaded alone, for `P-C75` (`TC-R4` cut 5). `dq-design skill
   --reference <name> --section <heading>` prints the section whose heading matches (a case-insensitive prefix, with its
   subsections) and nothing else; a heading that matches nothing or more than one prints the list of headings and exits
   2. `--references` lists the headings of each file. Without `--section` a reference is printed whole, as now. The
   option is additive: nothing that works today changes (`TC-D8`).
-- **TC-D75** *(approved 2026-12-15; modified by TC-D86)* A snapshot of output sizes holds each cut, for `P-C75`. (1) `design/token-baseline.json`
+- **TC-D75** *(approved; modified by TC-D86)* A snapshot of output sizes holds each cut, for `P-C75`. (1) `design/token-baseline.json`
   holds the size in bytes of each measured output (a clean `build --strict`, `skill`, `skill --implement`, `ready --ai`,
   `ready --next --ai` and the like) on the test fixture, not on this repository or healthly, so that a changed number
   means a changed tool and not a changed tree. (2) A test regenerates the numbers and fails when one is above the
@@ -652,12 +652,12 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   the snapshot in its `Evidence`. (5) Real token counts are not used in the tests; they recalibrate the ratios once per
   release. (6) Bytes only: words appear in the report only. (7) `P-C73` and `P-C74` are related work: their items count
   toward the snapshot but are not absorbed.
-- **TC-D76** *(approved 2026-12-15)* `P-C75` leaves the layout of the design files and their grammar alone (`TC-R5`:
+- **TC-D76** *(approved)* `P-C75` leaves the layout of the design files and their grammar alone (`TC-R5`:
   `show` recovers most of what the layout costs, and the rest is under 2 K tokens a session). A later change to a
   finding kind, a subject or the grammar for the sake of size must state its cost to healthly and go in `CHANGELOG.md`
   (`TR-D5`). The idea of moving done implementation items to a second file is looked at again once `show` exists and
   the snapshot of `TC-D75` shows how much of a session the reads of `implementation.md` still are.
-- **TC-D77** *(approved 2026-12-16; extends TC-D59; settles P-C73 questions 1 to 5; modified by TC-D82)* `dq-design show <id>...` prints the
+- **TC-D77** *(approved; modifies TC-D59; settles P-C73 questions 1, 2, 3, 4 and 5; modified by TC-D82)* `dq-design show <id>...` prints the
   definition of each id, so an agent no longer finds an id with grep and reads it with a guessed sed range. (1) It is a
   subcommand of its own, read-only, and writes nothing. (2) Each id prints from its heading or tagged line to the start
   of the next sibling, under a short header with its kind, status, blockers, and file and line. Several ids go in one
@@ -675,7 +675,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   not exist prints an error naming it and the exit code is 1, and the other ids still print. A retired id (dropped or
   superseded) prints with its status in the header, a superseded one following its successor as in (3). An id found
   only under the history folder prints headed `history, not counted`.
-- **TC-D78** *(approved 2026-12-16; modifies TC-D17, TC-D25, OV-D44; settles P-C74 questions 1 to 4; modified by OV-D46)* An agent that asks what is
+- **TC-D78** *(approved; modifies TC-D17, TC-D25, OV-D44; settles P-C74 questions 1, 2, 3 and 4; modified by OV-D46)* An agent that asks what is
   next runs `dq-design ready --next --ai` (one item), not `ready --ai` (every ready, blocked and waiting item and open
   change). (1) *Wording.* Every place that names `ready --ai` as the way to find work names `ready --next --ai` instead:
   the stub quick-read section (`TC-D17` (3)), the guide and its item 4 (`TC-D25` (2) and (7)), the implement guides, the
@@ -693,7 +693,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   sibling worktree are not its concern. (5) *Decisions.* `TC-D10`, `TC-D16` and `OV-D44` still describe the command and
   stay as they are, except that `TC-D17` (3), `TC-D25` (2) and (7) and `OV-D44` (the output of `--next --ai`) are
   modified by this decision.
-- **TC-D79** *(approved 2026-12-16; settles P-C77 questions 1 to 5; modified by TC-D83)* One strict renderer fills in all the bundled
+- **TC-D79** *(approved; settles P-C77 questions 1, 2, 3, 4 and 5; modified by TC-D83)* One strict renderer fills in all the bundled
   Markdown. (1) *Syntax.* A placeholder is `{{kind.key}}` (for example `{{setting.docs}}`, `{{agent.name}}`), standard
   library only (`TR-D13`; no template engine). (2) *Scope.* It renders every bundled text: the guide, the implement
   guides, the stub and the references. The references name the docs folder and the changes folder through placeholders;
@@ -706,7 +706,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   them with the `build_variant` settings and fails if a default setting value survives in the text. The checked-in
   stubs stay neutral and point at `dq-design skill`. The id letters, status words and goal word are not placeholders
   (`P-C78`). The size snapshot (`TC-D75`) is checked with `measure --compare`.
-- **TC-D80** *(approved 2026-12-16; settles P-C76 questions 1 to 4; modified by TC-D83, TC-D90)* The guide defines the item types. (1) *Where.*
+- **TC-D80** *(approved; settles P-C76 questions 1, 2, 3 and 4; modified by TC-D83, TC-D90)* The guide defines the item types. (1) *Where.*
   `src/dq_design/skill/guide.md` carries an "Item types" list of about 20 lines, one line per type (decision, question,
   research topic, implementation item, change, goal), not `SKILL.md`, which stays a neutral discovery stub. The list
   replaces the repeated id letters in the "IDs are permanent" rule. (2) *Content of a line.* What the type is, where it
@@ -720,7 +720,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   stubs of `SKILL.md`, installed by `skill install-stub` and unaffected by this change. The definitions are taken from
   `conventions.md` and `decisions.md` so they do not drift, and the size added is held by the token baseline (`TC-D75`)
   and checked with `measure --compare`.
-- **TC-D81** *(approved 2026-12-16; settles P-C78 questions 1 to 4)* The id letters, the status words and the goal word
+- **TC-D81** *(approved; settles P-C78 questions 1, 2, 3 and 4)* The id letters, the status words and the goal word
   stop being settings. (1) *Removed.* The `[ids]` kind letters (`decision`, `question`, `research`, `implementation`,
   `change`, `goal`), every `[status.<kind>]` table and `[goals] word`. The letters are D, Q, R, I, C and G, the words
   are the default table of each kind, and the goal word is "goal". `[ids] prefix` and `project_prefix` stay, since they
@@ -738,7 +738,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   reports no non-default status words); `TC-D79` and `TC-D80` are modified where they call the words configurable; and
   the decisions of `design/checks/source/design.md` that build the test-name rule from `[ids]` are reviewed for the
   removed keys.
-- **TC-D82** *(approved 2026-12-16; modifies TC-D77)* `show` also follows a decision back to the decisions it
+- **TC-D82** *(approved; modifies TC-D77)* `show` also follows a decision back to the decisions it
   `modifies`, since a decision written as a change to older ones cannot be read without the parts of those that still
   stand. (1) A decision with `modifies` ids in its tag also prints each of those decisions, in full, after it, headed
   `modified by <id>`, naming the decision just printed (the same style as `covered by` and `supersedes`). (2) A record that is followed to is followed on in the same way, in
@@ -752,7 +752,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   ("Reading one id (`show`)") say it, `CHANGELOG.md` notes the output change (`TR-D5`), and `measure` is run to see what
   the longer output does to the "implement one item" scenario of `P-C75`. (7) This decision answers `P-C79` and
   modifies `TC-D77`, which carries `modified by TC-D82` in its tag.
-- **TC-D83** *(approved 2026-12-16; modifies MC-D3, MC-D4, MI-D6, MI-D21, TC-D8, TC-D79, TC-D80)* The
+- **TC-D83** *(approved; modifies MC-D3, MC-D4, MI-D6, MI-D21, TC-D8, TC-D79, TC-D80)* The
   edits to approved decisions that `TC-D81` (6) calls for. (1) `MC-D3` (a `[status.<kind>]` table maps words to roles)
   and `MC-D4` (the kind is called `implementation` in the settings) are modified, not superseded as `TC-D81` (6) said,
   by the user's choice of 2026-12-16: the table and the setting go, the status words and the kind names are fixed
@@ -765,7 +765,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   that build the test-name rule from `[ids]` were reviewed and stand: only `[ids] prefix` still feeds the rule, and
   the decision letter in it is the fixed `D`. (7) Decisions and research that cite `MC-D3` or `MC-D4` for the roles
   keep their meaning: the roles are unchanged.
-- **TC-D84** *(approved 2026-12-16; modifies TC-D59; settles P-C80 questions 1 to 8)* A claim made through a git ref
+- **TC-D84** *(approved; modifies TC-D59; settles P-C80 questions 1, 2, 3, 4, 5, 6, 7 and 8)* A claim made through a git ref
   keeps two sessions, on one machine or on two, from taking the same item. (1) *Commands.* `claim <id>` and `release
   <id>` are commands of their own, added to the list of `TC-D59`. `claim` pushes the ref `refs/<namespace>/<id>`
   to the remote, where the namespace is a setting (4) that defaults to `dq-design/claims`. The ref points at a commit made with `git commit-tree` on the empty tree and with signing off, so the
@@ -811,7 +811,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   one line saying that claims are switched off in `dq-design.toml`, and exit 2, and `check --claims` does the same;
   `--no-claims` is accepted and does nothing. The other `[claims]` keys are still validated, so a typo shows, and are
   unused. The `claim-stale` and `claim-finished` kinds are never produced.
-- **TC-D85** *(approved 2026-12-16; settles P-C81 questions 1 to 5)* Performance is tracked by a timing report in the
+- **TC-D85** *(approved; settles P-C81 questions 1, 2, 3, 4 and 5)* Performance is tracked by a timing report in the
   tool, repositories of known size, and a committed baseline that is compared by hand from time to time. Nothing about
   it is a gate. (1) *The report.* A switch turns on a timing report for `build`, `check` and `ready`; there is no
   command-line option for it, so the command surface (`TC-D59`) is unchanged. The switch is the environment variable
@@ -836,7 +836,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   calls is compared exactly. Absolute times are shown and never flagged. The two thresholds are constants at the top of
   the script. (6) `CHANGELOG.md` notes the setting and the environment variable (`TR-D5`); the generator, the
   baseline and the compare script are not part of a release.
-- **TC-D86** *(approved 2026-12-16; modifies TC-D75)* The size check of `TC-D75` becomes a manual operation: a growth
+- **TC-D86** *(approved; modifies TC-D75)* The size check of `TC-D75` becomes a manual operation: a growth
   of an output no longer stops a run of the tests. (1) The test that compares the fixture's sizes with
   `design/token-baseline.json` runs only when the environment variable `DQ_DESIGN_TOKEN_CHECK` is set to `1`; without
   it the test is skipped, with a message naming the variable. It still fails when a size is above or below the
@@ -848,7 +848,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   that causes it and is recorded in that change's `Evidence`. (4) Parts (2) and (4) of `TC-D75` are replaced by this
   decision; the rest of `TC-D75` stands. (5) `docs/conventions.md` and the bundled `conventions.md` reference say so,
   and `CHANGELOG.md` notes it.
-- **TC-D87** *(approved 2026-12-16; settles P-C84 questions 1 and 4)* The time that `build`, `check` and `ready` spend in
+- **TC-D87** *(approved; settles P-C84 questions 1 and 4)* The time that `build`, `check` and `ready` spend in
   `git blame` and `git log` is cut in this order, each step measured against `design/perf-baseline.json` (`TC-D85`)
   before the next is taken. (1) The git calls run side by side (they are independent and read-only), with no change of
   output. (2) One `git log --name-only` pass replaces the `git log` per subsystem. (3) `git blame -L` reads only the
@@ -856,12 +856,12 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   are not enough; it never writes into the repository (`TC-D2`). (5) `check` makes no git age call unless a check needs
   the result, whatever the setting of `MC-D11` is: the columns are written by `build`, and the review flag belongs to
   `ready`. The other commands keep the calls they have today.
-- **TC-D88** *(approved 2026-12-17; settles P-C87 question 1)* The review flag of `ready` ("unchanged in git for N days")
+- **TC-D88** *(approved; settles P-C87 question 1)* The review flag of `ready` ("unchanged in git for N days")
   for an `in progress` item uses the age of the item's `Summary:` line, which is where the status is written, and no
   longer the line after its `###` heading. The line number of the `Summary:` line comes from the implementation parser.
   The flag of an item whose Summary is edited is renewed by that edit. This changes the output of `ready` for items whose
   heading is followed by a blank line, and `CHANGELOG.md` notes it.
-- **TC-D89** *(approved 2026-12-17; settles P-C86 questions 1, 5 and 6; modified by TC-D91, MI-D42)* The migration to the new tag grammar is a command, for
+- **TC-D89** *(approved; settles P-C86 questions 1, 5 and 6; modified by TC-D91, MI-D42)* The migration to the new tag grammar is a command, for
   every project that uses dq-design (`MI-D36` to `MI-D40`). (1) *The command.* `dq-design migrate tags` is a command of
   its own, since it writes design files, which `build` does not do beyond the generated pages. It is a dry run that
   prints each edit as a diff and changes nothing; `--write` applies them. It is idempotent (a second run finds nothing),
@@ -886,7 +886,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   *This repository.* It is migrated with the command, in the item that makes the tool read the new grammar, and the
   user approves the tag-only edits of the approved decisions when committing them. About 230 `approved` tags lose their
   date, and the three whose tag does not fit the grammar are edited as `CX-D31` says.
-- **TC-D90** *(approved 2026-12-17; modifies TC-D80)* The text and the release of `P-C86`. (1) *Text.*
+- **TC-D90** *(approved; modifies TC-D80)* The text and the release of `P-C86`. (1) *Text.*
   The status table and the "What a tag's detail holds" section of `model-files.md`, `conventions.md` (`docs/` and the
   copies under `src/dq_design/skill/references/`) and the guide say what is closed: the words of each kind, the
   clauses, the line shape and the removal of the date. `migrate.md` carries the way for a consumer (`TC-D89`). The
@@ -904,7 +904,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   then the command lists such a line as one it leaves alone. So no release is cut between the item that makes the tool
   read the new grammar and the item of `P-C83` that reads `blocked`. `TC-D80`'s starting status for a question is
   modified as (1) says.
-- **TC-D91** *(approved 2026-12-17; modifies TC-D89)* The tool keeps checking its own tree while `P-C86` is implemented, so every
+- **TC-D91** *(approved; modifies TC-D89)* The tool keeps checking its own tree while `P-C86` is implemented, so every
   commit passes `build --strict`. (1) *A legacy mode.* The grammar module (`MI-D36`) reads the old spellings as well as
   the new ones for a while: with the mode on, it rewrites an old tag to the new one (the rewrite that `migrate tags`
   makes, `TC-D89` (2)) and then reads that, so every reader of the model sees only the new words. A tree with old
@@ -929,16 +929,16 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
 
 ## Research
 
-- **TC-R1** *(done: research/TC-R1-agent-detection-signals.md)* Which environment variables and process facts tell a
+- **TC-R1** *(done; findings research/TC-R1-agent-detection-signals.md)* Which environment variables and process facts tell a
   process that Claude Code, OpenCode, Pi or Antigravity started it, and which command and folder show that each is
   installed? Observed on Windows with a probe script on 2026-12-09, for `P-C32`.
-- **TC-R2** *(done: research/TC-R2-agent-waiting-hooks.md)* How do the hooks or plugins of Claude Code, Antigravity and OpenCode let a command run when the
+- **TC-R2** *(done; findings research/TC-R2-agent-waiting-hooks.md)* How do the hooks or plugins of Claude Code, Antigravity and OpenCode let a command run when the
   agent is waiting for the user, for `P-C51`? For each: which events cover a question, the end of a turn and a
   permission prompt; how long the agent has waited when the event fires, and whether that can be set to 60 seconds;
   whether an answer cancels or prevents it; what the command is told, and how it can learn the id of the item of
   interest; whether subagents and worktrees trigger it; and where the hook is configured, so that `init` could install
   it.
-- **TC-R3** *(done: research/TC-R3-agent-token-use.md)* Where do an AI agent's tokens go when it works with a dq-design tree, for `P-C75`? For each typical
+- **TC-R3** *(done; findings research/TC-R3-agent-token-use.md)* Where do an AI agent's tokens go when it works with a dq-design tree, for `P-C75`? For each typical
   session (what is next, implement one item, settle a question, run the checks and fix findings, record a new change):
   which things the agent reads in order (the skill and guide text, the output of `ready`, `show`, `build` and `check`,
   the overview files, the design and implementation files it opens), how large each is, and how much of it the agent
@@ -951,31 +951,31 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   token counter and report whether the bytes-to-tokens ratio is stable enough for the proxy; (5) estimate by hand, on a
   sample, how much of each output the agent used, and say that this is an estimate. Leave the baseline, the findings
   file and the script, so that a later change can be compared against the baseline.
-- **TC-R4** *(done: research/TC-R4-guide-and-output-waste.md)* Which parts of the guide text and the command output waste tokens, and which cuts save the most for
+- **TC-R4** *(done; findings research/TC-R4-guide-and-output-waste.md)* Which parts of the guide text and the command output waste tokens, and which cuts save the most for
   the least risk, for `P-C75`? Candidates to test: text repeated between the guide, the stub, the skills and the
   instruction section; full listings where one item or a change since the last run would do; accepted findings that the
   baseline already covers, printed again; headers, tables and long ids that carry little; and detail in the guide that
   could move to on-demand `--reference` files. For each: the tokens saved per session, what an agent would lose, and
   whether it is reversible.
-- **TC-R5** *(done: research/TC-R5-design-file-layout.md)* Does the layout or grammar of the design files cost tokens that no output change can recover, for
+- **TC-R5** *(done; findings research/TC-R5-design-file-layout.md)* Does the layout or grammar of the design files cost tokens that no output change can recover, for
   `P-C75`? For example an agent that must read a whole `design.md` to get the status of one decision, tags and summary
   lines that repeat what the `Summary:` already says, or a file split that would let `show` read less. For each idea:
   the tokens saved, and what it would change for healthly and for `TR-D5` (finding kinds, subjects and the baseline).
-- **TC-R6** *(done: research/TC-R6-where-the-time-goes.md)* Where does the time go today, for `P-C81`? Profile `ready`, `build` and `check` once with
+- **TC-R6** *(done; findings research/TC-R6-where-the-time-goes.md)* Where does the time go today, for `P-C81`? Profile `ready`, `build` and `check` once with
   `cProfile` on this repository and on a generated one of 1,000 items; how much two runs on one machine differ (so the
   tolerance of `TC-D85` rests on a measurement); whether the HTML copies dominate `build`, and whether "rewritten only
   when stale" (`OV-D12`) keeps a second run cheap at scale; and how much of the time is git subprocess calls.
 
 ## Questions
 
-- **TC-Q1** *(settled by TC-D10)* Should the query be one command (`ready` with `--blocked` and `--waiting`) or
+- **TC-Q1** *(done; by TC-D10)* Should the query be one command (`ready` with `--blocked` and `--waiting`) or
   three separate commands (`ready`, `blocked`, `waiting`)? `TC-D10` proposes one `ready` command with mode flags to
   keep the top-level command list small (`TC-D59`, which supersedes `TC-D1`, `P-C19`).
-- **TC-Q2** *(settled by TC-D10)* What should the subtree/change-scoping flag be named, given that `--root` is
+- **TC-Q2** *(done; by TC-D10)* What should the subtree/change-scoping flag be named, given that `--root` is
   already the repository root (`TC-D4`)? `TC-D10` proposes `--target <id>` (alternatives: `--for <id>`, `--under <id>`,
   `--subtree <id>`).
-- **TC-Q3** *(settled by TC-D14)* Should `GIT_CONFIG_GLOBAL=os.devnull` and `GIT_CONFIG_NOSYSTEM=1` (with `-c safe.directory=...`)
+- **TC-Q3** *(done; by TC-D14)* Should `GIT_CONFIG_GLOBAL=os.devnull` and `GIT_CONFIG_NOSYSTEM=1` (with `-c safe.directory=...`)
   be applied unconditionally to `dq-design`'s read-only git calls, or only as a fallback when a normal `git` call exits
   non-zero? (`P-C26`).
-- **TC-Q4** *(settled by TC-D15)* Should `dq-design.toml` walk-up happen *after* `git rev-parse` fails, or *before* invoking `git` at
+- **TC-Q4** *(done; by TC-D15)* Should `dq-design.toml` walk-up happen *after* `git rev-parse` fails, or *before* invoking `git` at
   all (which also saves spawning a `git` subprocess for read-only queries)? (`P-C25`)

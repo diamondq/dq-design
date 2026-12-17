@@ -45,13 +45,13 @@ The token baseline (`TC-D75`) is checked with `measure --compare`.
 
 ## Questions to settle when accepted
 
-1. *(settled by TC-D79)* Which placeholder syntax: `{{kind.key}}` as above, or another form that is easy to tell from
+1. *(done; by TC-D79)* Which placeholder syntax: `{{kind.key}}` as above, or another form that is easy to tell from
    the Markdown around it and from the existing markers?
-2. *(settled by TC-D79)* Does the renderer apply to the references (`conventions.md`, `model-files.md`, ...), or only
+2. *(done; by TC-D79)* Does the renderer apply to the references (`conventions.md`, `model-files.md`, ...), or only
    to the guide, the implement workflows and the stub? The references mention the docs folder and the changes folder in
    many places, and an example id (the made-up `example-PC-D5`) must stay as written.
-3. *(settled by TC-D79)* Where does the lookup of settings live: in `grammar.py` beside `Grammar`, or a module of its
+3. *(done; by TC-D79)* Where does the lookup of settings live: in `grammar.py` beside `Grammar`, or a module of its
    own?
-4. *(settled by TC-D79)* Are the existing markers moved in this change, or left until a later one?
-5. *(settled by TC-D79)* Is the strict leftover-`{{` check too strict for text that shows the marker syntax itself (a
+4. *(done; by TC-D79)* Are the existing markers moved in this change, or left until a later one?
+5. *(done; by TC-D79)* Is the strict leftover-`{{` check too strict for text that shows the marker syntax itself (a
    reference on how the renderer works)? If so, how is such text written?

@@ -16,11 +16,11 @@ The questions were answered by the user on 2026-12-13; the decisions named in `S
 
 ## Questions to settle when accepted
 
-1. *(settled by OV-D40)* Which file counts: only `CHANGELOG.md` at the repository root, or a setting that names the file
+1. *(done; by OV-D40)* Which file counts: only `CHANGELOG.md` at the repository root, or a setting that names the file
    (for a project that keeps it elsewhere or calls it something else)?
-2. *(settled by OV-D41)* Where does the overview page link to it: a line at the top under the title, or at the foot of
+2. *(done; by OV-D41)* Where does the overview page link to it: a line at the top under the title, or at the foot of
    the page?
-3. *(settled by OV-D40)* Are the ids in the changelog linked to their definitions, as in the copies of the docs
+3. *(done; by OV-D40)* Are the ids in the changelog linked to their definitions, as in the copies of the docs
    (`OV-D22`)?
-4. *(settled by OV-D40)* Does a link to `CHANGELOG.md` from a design doc open the copy instead of the original file, as
+4. *(done; by OV-D40)* Does a link to `CHANGELOG.md` from a design doc open the copy instead of the original file, as
    links between docs do (`OV-D11`)?

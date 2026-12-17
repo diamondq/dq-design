@@ -53,13 +53,13 @@ Things to verify before any of it is decided (a research topic is the way to do 
 
 ## Questions to settle when accepted
 
-1. *(settled by TC-D85)* Is the switch an environment variable, a setting in `dq-design.toml`, or both? (The user leans away from
+1. *(done; by TC-D85)* Is the switch an environment variable, a setting in `dq-design.toml`, or both? (The user leans away from
    a `--timings` option on each command.) (Answered 2026-12-16: both, the variable `DQ_DESIGN_TIMINGS` and `[perf] timings`, the variable winning.)
-2. *(settled by TC-D85)* Which sizes does the generator build, and does it also reproduce a realistic mix of statuses and
+2. *(done; by TC-D85)* Which sizes does the generator build, and does it also reproduce a realistic mix of statuses and
    cross-references, or only a count of items? (Answered 2026-12-16: 100, 1,000 and 5,000 items, with a realistic mix.)
-3. *(settled by TC-D85)* Does the timing hook live in the package, or does the compare script wrap the commands from outside and
+3. *(done; by TC-D85)* Does the timing hook live in the package, or does the compare script wrap the commands from outside and
    only time whole commands and the git calls it can count? (Answered 2026-12-16: in the package, off by default.)
-4. *(settled by TC-D85)* Where does the baseline live (`design/perf-baseline.json` beside `token-baseline.json`, or under
+4. *(done; by TC-D85)* Where does the baseline live (`design/perf-baseline.json` beside `token-baseline.json`, or under
    `tools/`), and is it refreshed by a command or by hand at each release? (Answered 2026-12-16: `design/perf-baseline.json`, rewritten by `tools/perf.py baseline`.)
-5. *(settled by TC-D85)* What tolerance flags a phase, and is it a share of the total, an absolute growth, or a growth between the
+5. *(done; by TC-D85)* What tolerance flags a phase, and is it a share of the total, an absolute growth, or a growth between the
    generated sizes? (Answered 2026-12-16: share and growth, with the thresholds as constants in the script.)

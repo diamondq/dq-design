@@ -20,8 +20,8 @@ narrows that rule.
 
 ## Questions to settle when accepted
 
-1. *(settled by OV-D47)* Which generated files may hold a link into a checkout, given `MC-D8` (7)? The HTML pages are
+1. *(done; by OV-D47)* Which generated files may hold a link into a checkout, given `MC-D8` (7)? The HTML pages are
    built under `target/`, while `STATUS.md` and the indexes are committed.
-2. *(settled by OV-D47)* What does the link open: the other project's Markdown file, a copy of that file rendered into
+2. *(done; by OV-D47)* What does the link open: the other project's Markdown file, a copy of that file rendered into
    this project's copies folder (which can carry an anchor on the id), or the copy the other project has built itself?
-3. *(settled by OV-D47)* Where are cited ids linked: the overview and deferred pages, the copies of the docs, or both?
+3. *(done; by OV-D47)* Where are cited ids linked: the overview and deferred pages, the copies of the docs, or both?

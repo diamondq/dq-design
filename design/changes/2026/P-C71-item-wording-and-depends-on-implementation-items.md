@@ -50,7 +50,7 @@ kind of item without covering it. That is `P-C72`.
 
 ## Questions to settle when accepted
 
-1. *(settled by MI-D32)* What is the new name of the field? (Answered 2026-12-15: `Implementation Item Dependencies`.)
-2. *(settled by MI-D32)* Should the field also accept the other ids that `Blocked By` accepts? (Answered 2026-12-15: no,
+1. *(done; by MI-D32)* What is the new name of the field? (Answered 2026-12-15: `Implementation Item Dependencies`.)
+2. *(done; by MI-D32)* Should the field also accept the other ids that `Blocked By` accepts? (Answered 2026-12-15: no,
    it is renamed to say implementation items only; the other kinds get a field of their own, `P-C72`.)
-3. *(settled by MI-D33)* Does `Spawned:` keep its name? (Answered 2026-12-15: yes.)
+3. *(done; by MI-D33)* Does `Spawned:` keep its name? (Answered 2026-12-15: yes.)

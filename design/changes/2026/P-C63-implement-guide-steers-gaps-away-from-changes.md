@@ -39,8 +39,8 @@ What to change in the wording (the guide, and `implement-worktrees.md` where it 
 
 ## Questions to settle when accepted
 
-1. *(settled by TC-D63)* How many changes in one run, or from one item, is "a few": a fixed number in the guide, or a project setting?
-2. *(settled by TC-D63)* Should the guide say what the implementer returns for a change it recorded (a one-line reason it is not part of the item), so
+1. *(done; by TC-D63)* How many changes in one run, or from one item, is "a few": a fixed number in the guide, or a project setting?
+2. *(done; by TC-D63)* Should the guide say what the implementer returns for a change it recorded (a one-line reason it is not part of the item), so
    that the parent can check it before the commit?
-3. *(settled by TC-D63)* Does a change recorded during an item belong in the item's own record (for example its `Known gaps`), so that it shows with
+3. *(done; by TC-D63)* Does a change recorded during an item belong in the item's own record (for example its `Known gaps`), so that it shows with
    the item and not only in the list at the end of the run?

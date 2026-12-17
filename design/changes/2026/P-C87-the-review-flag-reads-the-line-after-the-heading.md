@@ -18,5 +18,5 @@ so whether the output of `ready` changes.
 
 ## Questions to settle when accepted
 
-1. *(settled by TC-D88)* Which age does the flag use: the `Summary:` line of the item (needs its line number from `impl.py`), or the newest line
+1. *(done; by TC-D88)* Which age does the flag use: the `Summary:` line of the item (needs its line number from `impl.py`), or the newest line
    of the item's block? The proposal is the Summary line, since that is where the status is written.

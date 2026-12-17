@@ -8,29 +8,29 @@ its docstring and in `dq-design --show-config`).
 
 ## Decisions
 
-- **MC-D1** *(approved 2026-12-06)* A project's settings are one file, `dq-design.toml`, looked up in the project root
+- **MC-D1** *(approved)* A project's settings are one file, `dq-design.toml`, looked up in the project root
   only (or named by `--config`). It starts with `schema = 1`. An unknown table or key, a value of the wrong type or an
   invalid value stops the run with exit 2; nothing is silently ignored.
-- **MC-D2** *(approved 2026-12-06)* Every setting has a default, and with no file the tool runs on the defaults. The
+- **MC-D2** *(approved)* Every setting has a default, and with no file the tool runs on the defaults. The
   defaults are generic: none carries one project's policy (the approval bypass variable, folders exempt from the README
   tables, diagram aliases). A project that wants such a policy writes it in its file.
-- **MC-D3** *(approved 2026-12-06; modified by TC-D83, MC-D12)* A `[status.<kind>]` table maps each status word a project writes to a fixed role (a
+- **MC-D3** *(approved; modified by TC-D83, MC-D12)* A `[status.<kind>]` table maps each status word a project writes to a fixed role (a
   question's roles are open, open-proposed, deferred, settled, folded, dropped; a role is not a counter). A table that is
   given replaces the default table of that kind. The words are translated where they are read; the checks and the
   messages use the default word of each role.
-- **MC-D4** *(approved 2026-12-06; modified by TC-D83)* The kind of an implementation item is called `implementation` in the settings;
+- **MC-D4** *(approved; modified by TC-D83)* The kind of an implementation item is called `implementation` in the settings;
   "item" is the general word for every kind.
-- **MC-D5** *(approved 2026-12-06)* A project has one docs folder and one README in it.
-- **MC-D6** *(approved 2026-12-06)* A command-line option wins over the same setting in the file.
+- **MC-D5** *(approved)* A project has one docs folder and one README in it.
+- **MC-D6** *(approved)* A command-line option wins over the same setting in the file.
 
-- **MC-D7** *(approved 2026-12-10; settles P-C14 question 1)* Another project's items are cited only by the name of a
+- **MC-D7** *(approved; settles P-C14 question 1)* Another project's items are cited only by the name of a
   project listed in a `[projects.<name>]` table of the settings (`P-C14`). The name is lower case: letters and digits,
   starting with a letter, so it cannot be mistaken for part of an id. The table has two keys, both optional: `path`,
   the folder of a local checkout of that project (relative to the project root, or absolute), and `url`, its web
   address. The project itself may not be listed. A bad name or a value that is not a string stops the run with exit 2
   (`MC-D1`). A listed name with neither key only makes the form `<project>-<id>` known (`MI-D20`).
 
-- **MC-D8** *(approved 2026-12-10; settles P-C14 question 1; modified by OV-D47)* A second file, `dq-design.local.toml`, holds the settings
+- **MC-D8** *(approved; settles P-C14 question 1; modified by OV-D47)* A second file, `dq-design.local.toml`, holds the settings
   that belong to one machine, such as the `path` of a `[projects]` entry, so they need not be committed.
   (1) It is looked up next to `dq-design.toml` (or next to the file `--config` names), and it is optional: a missing
   file is no error and no finding. (2) It is merged over `dq-design.toml` before validation: tables are merged key by
@@ -44,24 +44,24 @@ its docstring and in `dq-design --show-config`).
   the HTML copies, the JSON) never holds a value that came from the local file, nor a `[projects]` `path`, so it is
   the same on every machine. (8) A command-line option still wins (`MC-D6`).
 
-- **MC-D9** *(approved 2026-12-13; settles P-C52 question 5)* A `[worktree]` table lists, in `copy`, the
+- **MC-D9** *(approved; settles P-C52 question 5)* A `[worktree]` table lists, in `copy`, the
   git-ignored files that a new worktree needs (`P-C52`). An entry is the path of a file or a glob pattern, relative
   to the project root and inside the repository. The list is empty by default (`MC-D2`).
 
-- **MC-D10** *(approved 2026-12-13)* A `[notify]` table lists, in `urls`, the Apprise URLs that `notify` sends to (`P-C51`,
+- **MC-D10** *(approved)* A `[notify]` table lists, in `urls`, the Apprise URLs that `notify` sends to (`P-C51`,
   `TC-D52`). The list is empty by default. It usually sits in `dq-design.local.toml` (`MC-D8`), since it belongs to
   one developer, and whoever's URLs are configured is the developer notified; there is no registration step. The URLs
   hold tokens: `--show-config` masks each as `<scheme>://****`, and a URL in the committed `dq-design.toml` is a
   finding of the new kind `notify-url-committed`.
 
-- **MC-D11** *(approved 2026-12-16; settles P-C84 questions 2 and 3)* A `[status]` table has one key, `git_age`, a
+- **MC-D11** *(approved; settles P-C84 questions 2 and 3)* A `[status]` table has one key, `git_age`, a
   boolean that is `true` by default (`MC-D2`). With `true` the overview shows the "Last change" and "Oldest waiting"
   columns, as it does today. With `false` the git calls that fill them (`git log` per subsystem and `git blame` per file
   with a waiting item) are not made, and the columns are left out of the HTML and the JSON (`OV-D50`). It covers only
   those columns: the review flag of `ready` ("unchanged in git for N days") is not switched by it. `--show-config`
   lists it; a value that is not a boolean stops the run (`MC-D1`).
 
-- **MC-D12** *(approved 2026-12-17; modifies MC-D3)* The roles and counters of the question words follow the words of `MI-D37`
+- **MC-D12** *(approved; modifies MC-D3)* The roles and counters of the question words follow the words of `MI-D37`
   (`P-C86`). (1) *Roles.* A question's roles are `todo`, `todo-proposed` (a `todo` with a `proposed by` clause),
   `deferred`, `done`, `superseded` and `dropped`, and `blocked` once `MI-D35` is implemented; `folded` is gone, because
   `folded into` is removed (`MI-D37`). The words of the table in `config.py` map to these roles; a role is still not a

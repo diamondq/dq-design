@@ -23,7 +23,7 @@ Not known yet: nobody has read the checker code for this, so the current behavio
 
 ## Questions to settle when accepted
 
-1. *(settled by CX-D19)* Is the current `coverage-mismatch` behaviour for a dropped item deliberate? If it is, what is it for? (Answered 2026-12-10: no, an oversight; the code only considers dropped items elsewhere, and the cross-subsystem rule is the deliberate part.)
-2. *(settled by CX-D19)* Does a decision covered only by a dropped item become uncovered, and which finding reports it? (Answered 2026-12-10: yes, reported by the existing `coverage-none-reason` unless the row says `none` with `no code: <reason>`; no new kind.)
-3. *(settled by CX-D19)* May an item cover a decision of another subsystem, and does the Coverage table of the decision's subsystem or of the item's subsystem list it? (Answered 2026-12-10: allowed and said so in the conventions; the decision's subsystem lists it or not as it chooses.)
-4. *(settled by CX-D19)* How do the checks on `Depends on items`, `Blocked By`, test names and deliverables treat a dropped item, and which of them need to change? (Answered 2026-12-10: none of those change, as they already treat a dropped item as finished; every check on `Covers:` skips a dropped item.)
+1. *(done; by CX-D19)* Is the current `coverage-mismatch` behaviour for a dropped item deliberate? If it is, what is it for? (Answered 2026-12-10: no, an oversight; the code only considers dropped items elsewhere, and the cross-subsystem rule is the deliberate part.)
+2. *(done; by CX-D19)* Does a decision covered only by a dropped item become uncovered, and which finding reports it? (Answered 2026-12-10: yes, reported by the existing `coverage-none-reason` unless the row says `none` with `no code: <reason>`; no new kind.)
+3. *(done; by CX-D19)* May an item cover a decision of another subsystem, and does the Coverage table of the decision's subsystem or of the item's subsystem list it? (Answered 2026-12-10: allowed and said so in the conventions; the decision's subsystem lists it or not as it chooses.)
+4. *(done; by CX-D19)* How do the checks on `Depends on items`, `Blocked By`, test names and deliverables treat a dropped item, and which of them need to change? (Answered 2026-12-10: none of those change, as they already treat a dropped item as finished; every check on `Covers:` skips a dropped item.)

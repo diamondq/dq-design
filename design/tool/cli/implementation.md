@@ -1292,7 +1292,7 @@ Summary: TC-I79 Status: blocked Blocked By: MI-I22, CX-I25, OV-I41 Desc: The man
 
 ### TC-I80 Migrate this repository's tags
 
-Summary: TC-I80 Status: todo Blocked By: Desc: `migrate tags --write` is run on this repository's design files and the one bare `; P-C66` is edited by hand, as a change of its own that the user commits.
+Summary: TC-I80 Status: done Blocked By: Desc: `migrate tags --write` is run on this repository's design files and the one bare `; P-C66` is edited by hand, as a change of its own that the user commits.
 
 - *Covers:* `TC-D89`, `TC-D91`
 - *Deliverables:*
@@ -1307,6 +1307,7 @@ Summary: TC-I80 Status: todo Blocked By: Desc: `migrate tags --write` is run on 
   - a second run of the command prints `nothing to migrate`, and no old spelling is left (the listing of the command is empty)
   - the user is shown the diff and commits it; the item is not marked `done` before that
 - *Implementation Item Dependencies:* `MI-I21`, `TC-I78`, `CX-I24`
+- *Evidence:* `python -m dq_design migrate tags` (dry run) on a clean tree listed 554 lines in 49 files and the one bare `; P-C66` (`OV-D43`); `migrate tags --write` rewrote 554 lines in 49 files; `OV-D43` in `design/output/overview/design.md` was then edited by hand to `*(approved; settles P-C66)*`; a second `migrate tags` prints `nothing to migrate`. `build --strict` first reported 11 `approved-text-changed` (the guard read only comma lists in `modifies`) and 1 `cites-superseded` (the `; by` of `superseded; by`); `P-C89` fixed both in a commit of its own, the migration was then applied again on top of it, and `build --strict` is clean (0 problems, notices only for the tag-only edits of approved decisions, no bypass variable). No source or test file changed in the migration.
 
 ### TC-I81 The init --ci github command
 

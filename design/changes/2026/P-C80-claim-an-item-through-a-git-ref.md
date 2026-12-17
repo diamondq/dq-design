@@ -65,20 +65,20 @@ Things to verify before any of it is decided (a research topic is the way to do 
 
 ## Questions to settle when accepted
 
-1. *(settled by TC-D84)* Which ids may be claimed: implementation items only, or also changes and goals (an agent
+1. *(done; by TC-D84)* Which ids may be claimed: implementation items only, or also changes and goals (an agent
    takes a whole change)? (Answered 2026-12-16: implementation items, changes, research topics and goals; the `implement` guides tell an agent to claim the change, research topic or implementation item it starts on.)
-2. *(settled by TC-D84)* Where do the commands read the remote from: always `origin`, a `--remote` option, or a
+2. *(done; by TC-D84)* Where do the commands read the remote from: always `origin`, a `--remote` option, or a
    `dq-design.toml` setting? (Answered 2026-12-16: a setting, `[claims] remote`, default `origin`. The user added that
    the ref namespace is a setting too, `[claims] namespace`, default `dq-design/claims`.)
-3. *(settled by TC-D84)* Does `ready` read the claims by default whenever a remote exists, or only with an option such
+3. *(done; by TC-D84)* Does `ready` read the claims by default whenever a remote exists, or only with an option such
    as `--claims`? (Answered 2026-12-16: by default, with a short timeout, and `--no-claims` turns it off.)
-4. *(settled by TC-D84)* How old is stale, and is it a fixed number of days or a setting? (Answered 2026-12-16: a
+4. *(done; by TC-D84)* How old is stale, and is it a fixed number of days or a setting? (Answered 2026-12-16: a
    setting, `[claims] stale_days`, default 2; a holder who claims again renews the claim and so restarts the age. The
    same holder is the same git user name and worktree folder.)
-5. *(settled by TC-D84)* Which findings, and where? (Answered 2026-12-16: in `ready` as notes, and in `check` and
+5. *(done; by TC-D84)* Which findings, and where? (Answered 2026-12-16: in `ready` as notes, and in `check` and
    `build` only with `--claims`, as `claim-stale` and `claim-finished`; without the option they make no network call.)
-6. *(settled by TC-D84)* With no remote at all, is the claim a local ref in the same namespace, or unavailable?
+6. *(done; by TC-D84)* With no remote at all, is the claim a local ref in the same namespace, or unavailable?
    (Answered 2026-12-16: a local ref in the same namespace, shared by the worktrees.)
-7. *(settled by TC-D84)* Does `show <id>` say who holds the item, or only `ready`? (Answered 2026-12-16: only `ready`.)
-8. *(settled by TC-D84)* Is the claim released only by a person or an agent running `release`, or also by the tool when
+7. *(done; by TC-D84)* Does `show <id>` say who holds the item, or only `ready`? (Answered 2026-12-16: only `ready`.)
+8. *(done; by TC-D84)* Is the claim released only by a person or an agent running `release`, or also by the tool when
    it sees the item `done`? (Answered 2026-12-16: only `release`; `ready` notes a claim on a finished item.)

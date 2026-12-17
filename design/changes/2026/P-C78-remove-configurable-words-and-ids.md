@@ -40,12 +40,12 @@ variable, the calling agent, hooks).
 
 ## Questions to settle when accepted
 
-1. *(settled by TC-D81)* Which of the `[ids]` keys stay? The subsystem `prefix` pattern and `project_prefix` shape the ids a project writes
+1. *(done; by TC-D81)* Which of the `[ids]` keys stay? The subsystem `prefix` pattern and `project_prefix` shape the ids a project writes
    (and `project_prefix` keeps change ids apart from subsystem prefixes), so the proposal keeps them. Is that right, or
    does the whole `[ids]` table go?
-2. *(settled by TC-D81)* The status words become fixed, but the roles behind them stay in `config.py` as constants. Is it enough that they are
+2. *(done; by TC-D81)* The status words become fixed, but the roles behind them stay in `config.py` as constants. Is it enough that they are
    constants, or should the tables stay as a documented list in one place?
-3. *(settled by TC-D81)* Which approved decisions does this supersede or modify, and is the list in the proposal complete? An audit of the
+3. *(done; by TC-D81)* Which approved decisions does this supersede or modify, and is the list in the proposal complete? An audit of the
    design tree (`dq-design show` on each cited id) settles it before the decisions are written.
-4. *(settled by TC-D81)* Does the removal land in one release, or in two steps (first the settings and translation, then the clean-up of the
+4. *(done; by TC-D81)* Does the removal land in one release, or in two steps (first the settings and translation, then the clean-up of the
    texts)?

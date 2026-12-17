@@ -27,11 +27,11 @@ What to change, as proposed (the answers below are the user's to give):
 
 ## Questions to settle when accepted
 
-1. *(settled by MI-D34)* Is `Builds On` the final name? (The user chose it on 2026-12-15 over `Related Items`, which says nothing about what the
+1. *(done; by MI-D34)* Is `Builds On` the final name? (The user chose it on 2026-12-15 over `Related Items`, which says nothing about what the
    tool does with it.)
-2. *(settled by MI-D34, CX-D28)* Do its ids pull into a goal (`MI-D23`), and does a dropped or superseded id in it give a finding?
-3. *(settled by CX-D28)* Should an id of the wrong kind in `Implementation Item Dependencies`, or a word that is no id, be reported with a
+2. *(done; by MI-D34, CX-D28)* Do its ids pull into a goal (`MI-D23`), and does a dropped or superseded id in it give a finding?
+3. *(done; by CX-D28)* Should an id of the wrong kind in `Implementation Item Dependencies`, or a word that is no id, be reported with a
    message that points to `Builds On`, instead of being dropped without a message as `docs/model-files.md` says today? A
    silent drop is what let the original misreading go unnoticed.
-4. *(settled by MI-D34)* May an id that names another project's item (`MI-D20`) stand in `Builds On`? It cannot be tracked, so it would never
+4. *(done; by MI-D34)* May an id that names another project's item (`MI-D20`) stand in `Builds On`? It cannot be tracked, so it would never
    block, which suits this field, but the cross-project form is not allowed in the other link fields.

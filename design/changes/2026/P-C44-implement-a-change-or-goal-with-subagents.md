@@ -76,11 +76,11 @@ The skill is also installed for other agent tools. Where there are no subagents,
 
 ## Questions to settle when accepted
 
-1. *(settled by TC-D36)* What is the parameter? Proposed: `dq-design skill --implement`.
-2. *(settled by TC-D37)* Does the one "commit after each item" answer also cover the commit messages? Proposed: yes, and
+1. *(done; by TC-D36)* What is the parameter? Proposed: `dq-design skill --implement`.
+2. *(done; by TC-D37)* Does the one "commit after each item" answer also cover the commit messages? Proposed: yes, and
    the parent writes them without asking again.
-3. *(settled by TC-D37)* What happens when the user says not to commit? Proposed: the run goes on, staging each finished
+3. *(done; by TC-D37)* What happens when the user says not to commit? Proposed: the run goes on, staging each finished
    item, and proposes a commit message at the end.
-4. *(settled by TC-D36)* Does the served workflow replace the guide's "Implement a change" rule? Proposed: yes, the
+4. *(done; by TC-D36)* Does the served workflow replace the guide's "Implement a change" rule? Proposed: yes, the
    guide keeps one sentence pointing to it.
-5. *(settled by TC-D36)* Does `dq-design-orca` change? Proposed: no, it stays the way to run items in Orca worktrees.
+5. *(done; by TC-D36)* Does `dq-design-orca` change? Proposed: no, it stays the way to run items in Orca worktrees.

@@ -48,10 +48,10 @@ and `skill`, with or without `--ai`, but not on `skill install-stub`, which does
 
 ## Questions to settle when accepted
 
-1. *(settled by TC-D42)* When is a leftover `dq-design-orca` reported? Proposed: as an out-of-date stub is now (`TC-D13`): one line on stderr
+1. *(done; by TC-D42)* When is a leftover `dq-design-orca` reported? Proposed: as an out-of-date stub is now (`TC-D13`): one line on stderr
    on every `build`, `check`, `ready` and `skill` run, for each copy in the repository's `.agents/skills/`,
    `.claude/skills/` or `skills/` that carries the dq-design version marker. It is not a finding and does not change the
    exit status, and it stops once the folder is deleted. Copies in the user's home folder are not looked for.
-2. *(settled by TC-D40)* Do the companion-skill mechanics stay in the code for a later companion skill? Proposed: no, remove them.
-3. *(settled by TC-D41)* Does the installed stub differ under Orca? No: it always mentions worktrees, and Orca is decided when
+2. *(done; by TC-D40)* Do the companion-skill mechanics stay in the code for a later companion skill? Proposed: no, remove them.
+3. *(done; by TC-D41)* Does the installed stub differ under Orca? No: it always mentions worktrees, and Orca is decided when
    the text is served.
