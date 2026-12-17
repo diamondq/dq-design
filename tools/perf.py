@@ -22,18 +22,42 @@ block and depend on each other, changes that spawn items and decisions, and sour
 same seed gives the same files. The repository passes `dq-design build --strict` with no problems.
 
 The items are decisions, questions, research topics, changes and implementation items together: the number stated is
-their total. The sizes the baseline uses are 100, 1000 and 5000 (the `baseline` and `compare` subcommands come with
-TC-I74).
+their total. The sizes the baseline uses are 100, 1000 and 5000.
+
+    python tools/perf.py baseline
+    python tools/perf.py compare
+
+`baseline` generates a repository of each size, runs `dq-design check` on it three times with the timing report on
+(`DQ_DESIGN_TIMINGS`, TC-I73), takes the median of each number, and writes `design/perf-baseline.json` (TC-D85 (4)).
+`compare` makes the same measurement and prints each hotspot against that file (TC-D85 (5)): a phase whose share of the
+total rose by more than SHARE_POINTS points, a phase whose time grew between two sizes by more than GROWTH_EXTRA more
+than the item count did, and a changed number of git calls. Absolute times are shown and never flagged. `compare` exits
+0 whatever it finds. The generator, the baseline and the compare script are not part of a release.
 """
 import argparse
+import json
 import os
+import platform
 import random
+import shutil
+import stat
+import statistics
 import subprocess
 import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(os.path.dirname(HERE), "src")
+BASELINE_FILE = os.path.join(os.path.dirname(HERE), "design", "perf-baseline.json")
+
+# The thresholds of `compare` (TC-D85 (5), justified by TC-R6: the noise is under 5% of a total).
+SHARE_POINTS = 10  # a phase is flagged when its share of the total rose by more than this many points
+GROWTH_EXTRA = 0.25  # ... or when its time grew by more than this fraction more than the item count did between sizes
+MIN_SECONDS = 0.02  # a phase below this at the smaller size is too small to measure a growth from (noise floor)
+SIZES = (100, 1000, 5000)
+RUNS = 3  # `compare` and `baseline` take the median of this many runs of each size
+BASELINE_FORMAT = 1
+COMMAND = "check"
 
 # The share of the items that each kind makes up; the implementation items take what is left.
 SHARE_DECISIONS = 0.40
@@ -386,9 +410,161 @@ def generate(out, items, seed, build=True):
     return out
 
 
+def _force_remove(func, path, _exc):
+    os.chmod(path, stat.S_IWRITE)  # git object files are read-only on Windows
+    func(path)
+
+
+def _median_report(reports):
+    """One report from several runs of the same repository: the median of each number."""
+    med = statistics.median
+    keys = []
+    for rep in reports:
+        for p in rep["phases"]:
+            key = " > ".join(p["path"])
+            if key not in keys:
+                keys.append(key)
+    phases = {}
+    for key in keys:
+        found = [p for rep in reports for p in rep["phases"] if " > ".join(p["path"]) == key]
+        phases[key] = {"share": round(med(p["share"] for p in found), 4),
+                       "seconds": round(med(p["seconds"] for p in found), 4)}
+    git = {"calls": int(med(r["git"]["calls"] for r in reports)),
+           "seconds": round(med(r["git"]["seconds"] for r in reports), 4),
+           "share": round(med(r["git"]["share"] for r in reports), 4)}
+    return {"counts": reports[0]["counts"], "total_seconds": round(med(r["total_seconds"] for r in reports), 4),
+            "git": git, "phases": phases}
+
+
+def measure_size(items, seed=1, runs=RUNS, log=None):
+    """Generates a repository of `items` items and runs `check` on it `runs` times with the timing report on; returns
+    the median of the runs as the baseline holds it for one size."""
+    tmp = tempfile.mkdtemp(prefix="dq-perf-run-%d-" % items)
+    try:
+        repo = os.path.join(tmp, "repo")
+        generate(repo, items, seed)
+        reports = []
+        for n in range(runs):
+            out = os.path.join(tmp, "timings-%d.json" % n)
+            env = dict(os.environ, PYTHONPATH=SRC, DQ_DESIGN_TIMINGS=out)
+            r = subprocess.run([sys.executable, "-m", "dq_design", COMMAND, "--root", repo], capture_output=True,
+                               text=True, encoding="utf-8", env=env)
+            if not os.path.isfile(out):
+                raise RuntimeError("no timing report for %d items: %s%s" % (items, r.stdout, r.stderr))
+            with open(out, encoding="utf-8") as fh:
+                reports.append(json.load(fh))
+            if log:
+                log("  %d items, run %d of %d: %.2f s" % (items, n + 1, runs, reports[-1]["total_seconds"]))
+        return _median_report(reports)
+    finally:
+        shutil.rmtree(tmp, onerror=_force_remove)
+
+
+def measure(sizes=SIZES, seed=1, runs=RUNS, log=None):
+    """The whole measurement: {"format", "command", "seed", "runs", "machine", "sizes": {items: one size}}."""
+    result = {"format": BASELINE_FORMAT, "command": COMMAND, "seed": seed, "runs": runs,
+              "machine": {"platform": platform.platform(), "processor": platform.processor(),
+                          "python": platform.python_version()},
+              "sizes": {}}
+    for items in sizes:
+        result["sizes"][str(items)] = measure_size(items, seed, runs, log)
+    return result
+
+
+def _item_count(size, label):
+    """The number of items a size holds: the sum of its counts, else the size's own label."""
+    counts = size.get("counts") or {}
+    total = sum(counts.get(k, 0) for k in ("decisions", "questions", "research topics", "changes",
+                                           "implementation items"))
+    return total or int(label)
+
+
+def hotspots(baseline, current):
+    """The flagged findings of `current` against `baseline` as a list of (kind, text) with the kinds `share`, `growth`,
+    `git` and `note`. Absolute times are never compared (TC-D85 (5))."""
+    found = []
+    for label, base in baseline["sizes"].items():
+        now = current["sizes"].get(label)
+        if now is None:
+            found.append(("note", "%s items: not measured now, so not compared" % label))
+            continue
+        if base["git"]["calls"] != now["git"]["calls"]:
+            found.append(("git", "%s items: git calls changed from %d to %d (compared exactly)"
+                          % (label, base["git"]["calls"], now["git"]["calls"])))
+        shares = [("git calls", base["git"]["share"], now["git"]["share"])]
+        for key, phase in now["phases"].items():
+            if key in base["phases"]:
+                shares.append((key, base["phases"][key]["share"], phase["share"]))
+        for key, before, after in shares:
+            if (after - before) * 100 > SHARE_POINTS:
+                found.append(("share", "%s items: %s share rose from %.1f%% to %.1f%% (+%.1f points, limit %d)"
+                              % (label, key, 100 * before, 100 * after, 100 * (after - before), SHARE_POINTS)))
+    labels = sorted(current["sizes"], key=int)
+    for small, large in zip(labels, labels[1:]):
+        a, b = current["sizes"][small], current["sizes"][large]
+        factor = _item_count(b, large) / _item_count(a, small)
+        series = [("git calls", a["git"]["seconds"], b["git"]["seconds"])]
+        for key, phase in a["phases"].items():
+            if key in b["phases"]:
+                series.append((key, phase["seconds"], b["phases"][key]["seconds"]))
+        for key, before, after in series:
+            if before < MIN_SECONDS:
+                continue
+            if after / before > factor * (1 + GROWTH_EXTRA):
+                found.append(("growth", "%s to %s items: %s time grew x%.1f while the items grew x%.1f (limit x%.1f)"
+                              % (small, large, key, after / before, factor, factor * (1 + GROWTH_EXTRA))))
+    return found
+
+
+def render_compare(baseline, current):
+    """The text `compare` prints: the hotspots, then the absolute times for information."""
+    lines = []
+    base_machine, now_machine = baseline.get("machine", {}), current.get("machine", {})
+    if base_machine.get("python") != now_machine.get("python") or base_machine.get("platform") != now_machine.get(
+            "platform"):
+        lines.append("note: the baseline was made on %s, Python %s; this run is on %s, Python %s (times are not "
+                     "comparable)" % (base_machine.get("platform"), base_machine.get("python"),
+                                      now_machine.get("platform"), now_machine.get("python")))
+    for label, base in baseline["sizes"].items():
+        now = current["sizes"].get(label)
+        if now and base.get("counts") != now.get("counts"):
+            lines.append("note: %s items: the counts differ from the baseline (the generator changed?): %s now, %s "
+                         "then" % (label, now.get("counts"), base.get("counts")))
+    found = hotspots(baseline, current)
+    if found:
+        lines.append("hotspots:")
+        lines += ["  [%s] %s" % kind_text for kind_text in found]
+    else:
+        lines.append("no hotspots against the baseline")
+    lines.append("absolute times (shown, never flagged), seconds:")
+    lines.append("  %-12s %12s %12s %10s %10s" % ("items", "baseline", "now", "git calls", "was"))
+    for label, base in baseline["sizes"].items():
+        now = current["sizes"].get(label)
+        if now:
+            lines.append("  %-12s %12.2f %12.2f %10d %10d" % (label, base["total_seconds"], now["total_seconds"],
+                                                              now["git"]["calls"], base["git"]["calls"]))
+    return "\n".join(lines) + "\n"
+
+
+def _sizes_arg(text):
+    return tuple(int(x) for x in text.split(",") if x.strip())
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="perf.py", description="Performance tracking for dq-design (TC-D85).")
     sub = parser.add_subparsers(dest="command", required=True)
+    for name, text in (("baseline", "measure the sizes and rewrite design/perf-baseline.json"),
+                       ("compare", "measure the sizes and print the hotspots against design/perf-baseline.json "
+                                   "(always exits 0)")):
+        p = sub.add_parser(name, help=text, description=text + ". Each size is generated, then `check` runs on it %d "
+                                                                "times and the median counts." % RUNS)
+        p.add_argument("--sizes", type=_sizes_arg, default=SIZES, help="comma-separated item counts (default 100,1000,5000)")
+        p.add_argument("--runs", type=int, default=RUNS, help="runs of each size (default %d)" % RUNS)
+        p.add_argument("--seed", type=int, default=1, help="seed of the generated repositories (default 1)")
+        p.add_argument("--file", default=BASELINE_FILE, help="the baseline file (default design/perf-baseline.json)")
+        if name == "compare":
+            p.add_argument("--current", help="a measurement file (as `baseline` writes) to compare, instead of "
+                                             "measuring")
     gen = sub.add_parser("generate", help="build a throwaway git repository of a stated number of design items",
                          description="Builds a git repository of ITEMS design items (decisions, questions, research "
                                      "topics, changes and implementation items together) with a realistic mix. "
@@ -397,6 +573,28 @@ def main(argv=None):
     gen.add_argument("--seed", type=int, default=1, help="seed of the random mix (default 1)")
     gen.add_argument("--out", help="a new or empty folder (default: a new temporary folder)")
     args = parser.parse_args(argv)
+    log = lambda text: print(text, file=sys.stderr, flush=True)
+    if args.command == "baseline":
+        result = measure(args.sizes, args.seed, args.runs, log)
+        os.makedirs(os.path.dirname(os.path.abspath(args.file)), exist_ok=True)
+        with open(args.file, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(json.dumps(result, indent=2) + "\n")
+        print("wrote %s" % args.file)
+        return 0
+    if args.command == "compare":
+        try:
+            with open(args.file, encoding="utf-8") as fh:
+                baseline = json.load(fh)
+            if args.current:
+                with open(args.current, encoding="utf-8") as fh:
+                    current = json.load(fh)
+            else:
+                current = measure(tuple(int(k) for k in baseline["sizes"]) if args.sizes == SIZES else args.sizes,
+                                  args.seed, args.runs, log)
+            print(render_compare(baseline, current), end="")
+        except (OSError, ValueError, KeyError, RuntimeError) as exc:  # it never fails a release: say it and exit 0
+            print("perf compare could not run: %s" % exc)
+        return 0
     if args.command == "generate":
         out = args.out or tempfile.mkdtemp(prefix="dq-perf-%d-" % args.items)
         try:

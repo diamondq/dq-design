@@ -1177,7 +1177,7 @@ Summary: TC-I73 Status: done Blocked By: Desc: `DQ_DESIGN_TIMINGS` and `[perf] t
 
 ### TC-I74 The baseline, the compare script and the release step
 
-Summary: TC-I74 Status: todo Blocked By: Desc: `tools/perf.py baseline` and `compare` write and read `design/perf-baseline.json`, and the release instructions run the comparison.
+Summary: TC-I74 Status: done Blocked By: Desc: `tools/perf.py baseline` and `compare` write and read `design/perf-baseline.json`, and the release instructions run the comparison.
 
 - *Covers:* `TC-D85`
 - *Deliverables:*
@@ -1191,6 +1191,10 @@ Summary: TC-I74 Status: todo Blocked By: Desc: `tools/perf.py baseline` and `com
   - `RELEASE-INSTRUCTIONS.md` has the step, and a first baseline is committed
   - unit tests pass
 - *Implementation Item Dependencies:* `TC-I72`, `TC-I73`
+- *Known gaps:*
+  - The baseline times `check` only, not `ready` or `build`; `TC-D85` (4) does not say which command. [accepted: `check` is the read-only command that runs every phase the other two share, and `TC-R6` measured it at all three sizes]
+  - `compare` skips the growth test for a phase under 0.02 s at the smaller size (`MIN_SECONDS`), a noise floor `TC-D85` (5) does not mention. [accepted: a millisecond phase grows by any factor between runs, so the test would flag noise]
+- *Evidence:* `tools/perf.py` (`baseline`, `compare`, `measure`, `hotspots`, `render_compare`; the constants `SHARE_POINTS`, `GROWTH_EXTRA`, `MIN_SECONDS` at the top), `design/perf-baseline.json`, `RELEASE-INSTRUCTIONS.md` (step 1.4), `CLAUDE.md` (Commands), `tests/test_checks.py` (`PerfCompareTests`: `test_tc_d85_a_share_that_rose_more_than_ten_points_is_flagged`, `test_tc_d85_a_time_that_grew_more_than_a_quarter_faster_than_the_items_is_flagged`, `test_tc_d85_a_changed_git_call_count_is_flagged_exactly`, `test_tc_d85_absolute_times_are_shown_and_never_flagged`, `test_tc_d85_compare_exits_0_with_hotspots_and_with_none`, `test_tc_d85_baseline_and_compare_run_on_a_small_generated_size` and others).
 
 ### TC-I75 The size check is manual
 

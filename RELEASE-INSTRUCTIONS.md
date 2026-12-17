@@ -21,6 +21,14 @@ dq_design`), not an installed release.
 3. Run the checks and the tests. Both must pass before going on:
    - `PYTHONPATH=src python -m dq_design check --strict` (0 problems)
    - `.venv\Scripts\python -m pytest -n auto -q` (about 30 seconds; wrap in a time limit)
+4. Look for performance hotspots (`TC-D85`): run `.venv\Scripts\python tools/perf.py compare` (it generates
+   repositories of 100, 1000 and 5000 items and runs `check` three times on each, so it takes a few minutes; run it in
+   the background). It prints the phases whose share of the time rose by more than 10 points since
+   `design/perf-baseline.json`, the phases that grew more than 25% faster than the item count, and any change in the
+   number of git calls; absolute times are shown and never flagged, and the command always exits 0. It is not a gate:
+   tell the user what it flagged and carry on. Do not run `tools/perf.py baseline` as part of a release; the user
+   decides when the baseline is rewritten (after a change that moved the numbers on purpose). The script and the
+   baseline are not part of the release.
 
 ## 2. Bump the version everywhere
 

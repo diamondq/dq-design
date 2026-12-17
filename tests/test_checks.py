@@ -4474,6 +4474,138 @@ class PerfGeneratorTests(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
 
 
+class PerfCompareTests(unittest.TestCase):
+    """TC-D85, TC-I74: `tools/perf.py compare` flags the hotspots from small synthetic measurements and exits 0."""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        cls.script = os.path.join(os.path.dirname(HERE), "tools", "perf.py")
+        spec = importlib.util.spec_from_file_location("dq_perf_compare", cls.script)
+        cls.perf = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.perf)
+        cls.tmp = tempfile.mkdtemp(prefix="dq-perf-cmp-")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    @staticmethod
+    def size(items, parse, cross, git_seconds, git_calls, total=None):
+        """One measured size: two phases with their seconds, the shares worked out against the total."""
+        total = total or (parse + cross)
+        return {"counts": {"decisions": items}, "total_seconds": total,
+                "git": {"calls": git_calls, "seconds": git_seconds, "share": git_seconds / total},
+                "phases": {"parse docs": {"seconds": parse, "share": parse / total},
+                           "cross checks": {"seconds": cross, "share": cross / total}}}
+
+    def doc(self, **sizes):
+        return {"format": 1, "command": "check", "seed": 1, "runs": 3,
+                "machine": {"platform": "test", "processor": "", "python": "3.11.0"},
+                "sizes": {str(k): v for k, v in sizes.items()}}
+
+    def base(self):
+        return self.doc(**{"100": self.size(100, 1.0, 1.0, 1.0, 12), "1000": self.size(1000, 10.0, 10.0, 10.0, 76)})
+
+    def kinds(self, current):
+        return [k for k, _ in self.perf.hotspots(self.base(), current)]
+
+    def test_tc_d85_an_unchanged_measurement_has_no_hotspots(self):
+        self.assertEqual(self.perf.hotspots(self.base(), self.base()), [])
+        self.assertIn("no hotspots", self.perf.render_compare(self.base(), self.base()))
+
+    def test_tc_d85_a_share_that_rose_more_than_ten_points_is_flagged(self):
+        now = self.doc(**{"100": self.size(100, 1.0, 1.0, 1.0, 12), "1000": self.size(1000, 10.0, 10.0, 10.0, 76)})
+        now["sizes"]["100"]["phases"]["cross checks"]["share"] = 0.5 + 0.11
+        found = self.perf.hotspots(self.base(), now)
+        self.assertEqual([k for k, _ in found], ["share"])
+        self.assertIn("100 items: cross checks share rose from 50.0% to 61.0%", found[0][1])
+        now["sizes"]["100"]["phases"]["cross checks"]["share"] = 0.5 + 0.09  # under the limit
+        self.assertEqual(self.perf.hotspots(self.base(), now), [])
+
+    def test_tc_d85_a_time_that_grew_more_than_a_quarter_faster_than_the_items_is_flagged(self):
+        # 100 -> 1000 items is x10: parse docs x12 is within 25% more (x12.5), x13 is not
+        fine = self.doc(**{"100": self.size(100, 1.0, 1.0, 1.0, 12), "1000": self.size(1000, 12.0, 10.0, 10.0, 76)})
+        self.assertEqual([k for k, _ in self.perf.hotspots(self.base(), fine) if k == "growth"], [])
+        bad = self.doc(**{"100": self.size(100, 1.0, 1.0, 1.0, 12), "1000": self.size(1000, 13.0, 10.0, 10.0, 76)})
+        found = [t for k, t in self.perf.hotspots(self.base(), bad) if k == "growth"]
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("parse docs time grew x13.0 while the items grew x10.0", found[0])
+
+    def test_tc_d85_a_phase_too_small_to_measure_is_not_flagged_for_growth(self):
+        tiny = self.doc(**{"100": self.size(100, 0.001, 1.0, 1.0, 12), "1000": self.size(1000, 0.5, 10.0, 10.0, 76)})
+        self.assertEqual([t for k, t in self.perf.hotspots(tiny, tiny) if k == "growth"], [])
+
+    def test_tc_d85_a_changed_git_call_count_is_flagged_exactly(self):
+        now = self.base()
+        now["sizes"]["1000"]["git"]["calls"] = 77
+        found = self.perf.hotspots(self.base(), now)
+        self.assertEqual([k for k, _ in found], ["git"])
+        self.assertIn("1000 items: git calls changed from 76 to 77", found[0][1])
+
+    def test_tc_d85_absolute_times_are_shown_and_never_flagged(self):
+        # every time is ten times slower, the shares, the git calls and the growth are the same
+        slow = self.doc(**{"100": self.size(100, 10.0, 10.0, 10.0, 12), "1000": self.size(1000, 100.0, 100.0, 100.0, 76)})
+        self.assertEqual(self.perf.hotspots(self.base(), slow), [])
+        text = self.perf.render_compare(self.base(), slow)
+        self.assertIn("never flagged", text)
+        self.assertRegex(text, r"1000\s+20\.00\s+200\.00")
+
+    def run_compare(self, current, name):
+        base_file = os.path.join(self.tmp, name + "-base.json")
+        now_file = os.path.join(self.tmp, name + "-now.json")
+        for path, data in ((base_file, self.base()), (now_file, current)):
+            with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                json.dump(data, fh)
+        return sh(self.tmp, PY, self.script, "compare", "--file", base_file, "--current", now_file, env=PKG_ENV)
+
+    def test_tc_d85_compare_exits_0_with_hotspots_and_with_none(self):
+        bad = self.base()
+        bad["sizes"]["1000"]["git"]["calls"] = 99
+        bad["sizes"]["100"]["phases"]["parse docs"]["share"] = 0.9
+        r = self.run_compare(bad, "bad")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("hotspots:", r.stdout)
+        self.assertIn("[git]", r.stdout)
+        self.assertIn("[share]", r.stdout)
+        r = self.run_compare(self.base(), "same")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("no hotspots", r.stdout)
+
+    def test_tc_d85_compare_exits_0_when_the_baseline_cannot_be_read(self):
+        r = sh(self.tmp, PY, self.script, "compare", "--file", os.path.join(self.tmp, "missing.json"), env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("could not run", r.stdout)
+
+    def test_tc_d85_the_median_of_the_runs_is_taken_for_each_number(self):
+        def rep(total, parse, calls):
+            return {"counts": {"decisions": 5}, "total_seconds": total,
+                    "git": {"calls": calls, "seconds": total / 2, "share": 0.5},
+                    "phases": [{"path": ["parse docs"], "seconds": parse, "share": parse / total, "calls": 1}]}
+        got = self.perf._median_report([rep(10.0, 4.0, 12), rep(30.0, 6.0, 12), rep(20.0, 5.0, 13)])
+        self.assertEqual(got["total_seconds"], 20.0)
+        self.assertEqual(got["git"]["calls"], 12)
+        self.assertEqual(got["phases"]["parse docs"]["seconds"], 5.0)
+
+    def test_tc_d85_baseline_and_compare_run_on_a_small_generated_size(self):
+        base_file = os.path.join(self.tmp, "real.json")
+        r = sh(self.tmp, PY, self.script, "baseline", "--sizes", "30", "--runs", "1", "--file", base_file, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        with open(base_file, encoding="utf-8") as fh:
+            data = json.load(fh)
+        size = data["sizes"]["30"]
+        self.assertEqual(data["command"], "check")
+        self.assertTrue(data["machine"]["python"] and data["machine"]["platform"])
+        self.assertGreater(size["git"]["calls"], 0)
+        self.assertGreater(size["total_seconds"], 0)
+        self.assertEqual(sum(size["counts"][k] for k in ("decisions", "questions", "research topics", "changes",
+                                                         "implementation items")), 30)
+        self.assertTrue(size["phases"])
+        r = sh(self.tmp, PY, self.script, "compare", "--sizes", "30", "--runs", "1", "--file", base_file, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("absolute times", r.stdout)
+
+
 def first_paths(root):
     """The files of a generated repository (not .git or the generated HTML), as sorted relative paths."""
     found = []

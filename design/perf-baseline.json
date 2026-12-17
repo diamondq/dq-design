@@ -1,0 +1,193 @@
+{
+  "format": 1,
+  "command": "check",
+  "seed": 1,
+  "runs": 3,
+  "machine": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+    "python": "3.14.11"
+  },
+  "sizes": {
+    "100": {
+      "counts": {
+        "decisions": 40,
+        "questions": 8,
+        "research topics": 4,
+        "changes": 10,
+        "implementation items": 38,
+        "design files": 14,
+        "files": 21,
+        "bytes": 35528
+      },
+      "total_seconds": 0.5458,
+      "git": {
+        "calls": 12,
+        "seconds": 0.4897,
+        "share": 0.9004
+      },
+      "phases": {
+        "model": {
+          "share": 0.3041,
+          "seconds": 0.1626
+        },
+        "model > parse docs": {
+          "share": 0.0113,
+          "seconds": 0.0062
+        },
+        "cross-file checks": {
+          "share": 0.1739,
+          "seconds": 0.0951
+        },
+        "cross-file checks > goal checks": {
+          "share": 0.0003,
+          "seconds": 0.0002
+        },
+        "cross-file checks > source scan": {
+          "share": 0.0002,
+          "seconds": 0.0001
+        },
+        "cross-file checks > manual checks": {
+          "share": 0.0001,
+          "seconds": 0.0001
+        },
+        "cross-file checks > source checks": {
+          "share": 0.0,
+          "seconds": 0.0
+        },
+        "render markdown": {
+          "share": 0.0027,
+          "seconds": 0.0015
+        },
+        "approval guard": {
+          "share": 0.1982,
+          "seconds": 0.1088
+        },
+        "ready analysis": {
+          "share": 0.2495,
+          "seconds": 0.1354
+        }
+      }
+    },
+    "1000": {
+      "counts": {
+        "decisions": 400,
+        "questions": 80,
+        "research topics": 40,
+        "changes": 100,
+        "implementation items": 380,
+        "design files": 150,
+        "files": 174,
+        "bytes": 332828
+      },
+      "total_seconds": 3.7282,
+      "git": {
+        "calls": 76,
+        "seconds": 3.3454,
+        "share": 0.8973
+      },
+      "phases": {
+        "model": {
+          "share": 0.5159,
+          "seconds": 1.9308
+        },
+        "model > parse docs": {
+          "share": 0.0135,
+          "seconds": 0.0503
+        },
+        "cross-file checks": {
+          "share": 0.0785,
+          "seconds": 0.2928
+        },
+        "cross-file checks > goal checks": {
+          "share": 0.0001,
+          "seconds": 0.0002
+        },
+        "cross-file checks > source scan": {
+          "share": 0.0,
+          "seconds": 0.0001
+        },
+        "cross-file checks > manual checks": {
+          "share": 0.0001,
+          "seconds": 0.0002
+        },
+        "cross-file checks > source checks": {
+          "share": 0.0,
+          "seconds": 0.0
+        },
+        "render markdown": {
+          "share": 0.0019,
+          "seconds": 0.0072
+        },
+        "approval guard": {
+          "share": 0.0384,
+          "seconds": 0.143
+        },
+        "ready analysis": {
+          "share": 0.3504,
+          "seconds": 1.3023
+        }
+      }
+    },
+    "5000": {
+      "counts": {
+        "decisions": 2000,
+        "questions": 400,
+        "research topics": 200,
+        "changes": 500,
+        "implementation items": 1900,
+        "design files": 596,
+        "files": 714,
+        "bytes": 1583060
+      },
+      "total_seconds": 10.1319,
+      "git": {
+        "calls": 149,
+        "seconds": 8.5335,
+        "share": 0.8424
+      },
+      "phases": {
+        "model": {
+          "share": 0.4116,
+          "seconds": 4.1707
+        },
+        "model > parse docs": {
+          "share": 0.0223,
+          "seconds": 0.2268
+        },
+        "cross-file checks": {
+          "share": 0.099,
+          "seconds": 1.0115
+        },
+        "cross-file checks > goal checks": {
+          "share": 0.0001,
+          "seconds": 0.0008
+        },
+        "cross-file checks > source scan": {
+          "share": 0.0,
+          "seconds": 0.0001
+        },
+        "cross-file checks > manual checks": {
+          "share": 0.0001,
+          "seconds": 0.0008
+        },
+        "cross-file checks > source checks": {
+          "share": 0.0,
+          "seconds": 0.0
+        },
+        "render markdown": {
+          "share": 0.0065,
+          "seconds": 0.0664
+        },
+        "approval guard": {
+          "share": 0.022,
+          "seconds": 0.2236
+        },
+        "ready analysis": {
+          "share": 0.4527,
+          "seconds": 4.5891
+        }
+      }
+    }
+  }
+}

@@ -31,6 +31,10 @@ pytest-xdist, for running the tests in parallel; the package itself needs only `
 - Tests without pytest (about 10 minutes, 395 tests on 2026-12-16, so run it in the background; the Python used needs `markdown-it-py`):
   `python -m unittest discover -s tests -v`
 - One test: `python -m unittest discover -s tests -v -k <test_name>` (or `.venv\Scripts\python -m pytest -k <test_name>`)
+- Performance (`TC-D85`, not a gate, not part of a release): `.venv\Scripts\python tools/perf.py compare` prints the
+  hotspots against `design/perf-baseline.json` (a few minutes; run it in the background); `... perf.py baseline`
+  rewrites the baseline; `... perf.py generate --items N --out <new folder>` builds a repository of N items.
+  `DQ_DESIGN_TIMINGS=1` prints a timing report for `build`, `check` and `ready`.
 - Run the tool: `python -m dq_design build --root <repo> --strict` (`--root` defaults to the git top level of the
   current directory; omitting the subcommand runs `ready`). The tests run the package from `src/` via `PYTHONPATH`,
   whatever is installed.
