@@ -318,6 +318,37 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   5`, and `1 to 4 and 7` becomes `1, 2, 3, 4 and 7`. (2) *The guard.* The tag edits that `CX-D31` (2) accepts include
   this one, with the text after the tag unchanged and no bypass variable. (3) *The one by hand.* `TC-D29` (edited by
   hand under `MI-D41` (5)) is the same edit and stays as it is.
+- **MI-D43** *(approved)* The Summary line, the fields and the heading of a change and a goal are closed, as the first
+  line of a decision, question and research topic is (`MI-D36`, `MI-D38`), and one pure grammar module reads them (it
+  imports nothing of the model, so `migrate tags` and the checks can use it). It returns the line read, a malformed
+  line with every reason (each naming the rule and the fix), or nothing. (1) *The line.* A change is `Summary: <id>
+  Status: <word>[; <clause>]* Scope: <scope> Desc: <text>` and a goal is `Summary: <id> Status: <word> Desc: <text>`:
+  one space between the parts, in this order only, a non-empty `Desc:`, a scope of `project`, a layer letter or a
+  subsystem prefix and never empty, and a status word followed by `;` or the next part, never by `-` or by a space and
+  text. (2) *The words of a change* are `open`, `accepted`, `deferred`, `done`, `rejected`, `blocked` and `superseded`.
+  `blocked` needs the clause `by <ids>` (ids of any kind), `superseded` needs `by <change id>` (exactly one change), and
+  no other word takes a clause (`deferred` is bare). `Status: deferred until <ids>`, `Status: blocked by <ids>` (no
+  `;`) and `Status: folded into <id>` are old spellings and are rejected with the new one named. A goal's words are
+  `planned`, `active`, `done` and `dropped`, bare, and a goal is never `blocked` (its `Needs:` says what it waits on).
+  (3) *The fields.* A field line is `- *Name:* text`, with one space after the colon, once per file. The names of a
+  change are `Created`, `Source`, `Spawned` and `Outcome`; the names of a goal are `Created`, `Needs`, `Excludes`, `Done
+  when` and `Outcome`. A bullet that looks like a field and does not match, a name outside the list, and a name written
+  twice are findings. `Spawned`, `Needs` and `Excludes` hold ids only, plain or in backticks, separated by `, ` or ` and
+  `, or are empty; a range or prose is a finding, and the reading of ids out of prose goes. `Created` is a date. `Source`
+  is `<tracker>:<key>` or `none`, and may also be absent. `Desc`, `Done when`, `Outcome` and the body are free. (4)
+  *Outcome.* It is required on a `done`, `rejected` or `superseded` change and on a `done` or `dropped` goal, and a
+  `planned` or `active` file may leave it empty. (5) *The heading* is `# <id> <title>`, one space each side of the id and
+  a non-empty title. (6) *A line that tries to be a Summary line.* A line that starts `Summary:` anywhere in the file
+  and is not read, a heading not directly followed by one, and a Summary line in another case are reported instead of
+  the file being called unreadable. (7) *The migration.* `migrate tags` rewrites `Status: deferred until <ids>` and
+  `Status: blocked by <ids>` to `Status: blocked; by <ids>`, `Status: folded into <id>` to `Status: superseded; by
+  <id>`, and the spacing to one space, and lists every other rejected line with file, line and reason for a person. It
+  is a dry run unless `--write` is given, is idempotent, and refuses to write over uncommitted changes to the files it
+  would touch. (8) *Not in this decision.* The text of `Desc:`, `Done when`, `Outcome` and the body, and the checks of
+  the file name, the year folder, the source folder and what `Spawned` and `Outcome` must hold. (9) *To follow.* The
+  finding kinds `change-malformed` and `goal-malformed` (in the ratchet; `change-deferred-finished` and `change-folded`
+  go in favour of the `superseded` rules) are a decision of `CX-`, and the `superseded` column of the overview, as for
+  questions, is one of `OV-`; both are written once this decision is approved.
 
 ## Questions
 

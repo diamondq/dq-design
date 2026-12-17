@@ -227,6 +227,23 @@ what each one means are in `docs/conventions.md`.
   reported. It is a notice and never a finding: it does not fail `--strict`, is not baselined, and so a project one
   release behind is not stopped each day. (3) *Newer or equal.* A pin equal to the installed tool, or newer, prints
   nothing; a project that pins an older tool in its workflow on purpose reads the note as information.
+- **CX-D33** *(approved)* Two new finding kinds report a Summary line, a field or a heading of a change or a goal
+  that the grammar of `MI-D43` does not accept (`P-C90`). (1) *`change-malformed`* reports a change whose Summary
+  line, field or heading breaks `MI-D43`: a status word that is not one of its words, a clause that the word does
+  not take or lacks, an empty `Scope:` or `Desc:`, spacing other than one space, an old spelling (`deferred until`,
+  `blocked by` with no `;`, `folded into`), a field outside the closed names, a field twice, a bullet that looks like
+  a field and is not, prose or a range in `Spawned`, a heading with no title, a line that starts `Summary:` and is
+  not read, and a `done`, `rejected` or `superseded` change with no `Outcome`. (2) *`goal-malformed`* is the same for
+  a goal (its names and words, and `Needs` and `Excludes` in place of `Spawned`). (3) *The message* names the rule,
+  the line and the fix (`CX-D9`), and an old spelling names the new one. (4) *The ratchet.* Both are in the findings
+  ratchet and in `config.py`, so a project that has such a file baselines them and is not stopped before it
+  migrates. (5) *What goes.* `change-deferred-finished` goes, since nothing can be written `deferred until` any
+  more, and `change-folded` goes in favour of the `superseded` rules: a change superseded by nothing, by itself, or
+  by something that is not a change is `change-malformed`. `change-outcome` is subsumed by (1) for the words it
+  covered and keeps its name for them. (6) *A file that is not read* keeps its id registered, as a malformed tag does
+  (`CX-D30` (3)). (7) *The readers* (`ready`, `show`, `build`, `claims`) read `blocked; by <ids>` and `superseded; by
+  <id>`.
+
 
 ## Questions
 

@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* done  (as of 2026-12-17)
+*Status:* in progress
 
 ## Seams
 
@@ -407,6 +407,22 @@ Summary: MI-I22 Status: done Blocked By: Desc: The legacy mode of the grammar mo
   the fixtures are in the new spelling, and `MigrateTagsTests` and the guard test of `CX-D31` date them again, since they
   start from an earlier release's tags) passes, and `build --strict` is clean on this repository.
 - *Implementation Item Dependencies:* `MI-I21`, `TC-I80`
+### MI-I23 The grammar module for a change and a goal
+
+Summary: MI-I23 Status: todo Blocked By: Desc: One pure module reads the Summary line, the fields and the heading of a change and a goal, and the model reads only it.
+
+- *Covers:* `MI-D43`
+- *Deliverables:*
+  - Code: `src/dq_design/change_grammar.py` (imports nothing of the model), `src/dq_design/grammar.py`, `src/dq_design/model/docs.py`, `src/dq_design/model/impl.py` (`item_fields`), `ready.py`, `show.py`, `build.py`, `claims.py`
+  - Unit tests: `tests/test_checks.py` (`mi_d43_*`: one case per row of the probe of `P-C90`, and the clean cases; `ConfigTests` still checks clean)
+  - Manual: none here: `TC-I92` writes the text
+  - Docs: none here: `TC-I92` writes the one `CHANGELOG.md` entry of `P-C90`
+- *Done when:*
+  - a malformed line is returned with every reason, and a clean file reads as before
+  - `Status: blocked; by <ids>` and `Status: superseded; by <id>` are read, and the old spellings are not
+  - this repository checks clean and unit tests pass
+- *Implementation Item Dependencies:* none
+
 
 ## Coverage
 
@@ -453,3 +469,4 @@ Summary: MI-I22 Status: done Blocked By: Desc: The legacy mode of the grammar mo
 | `MI-D41` | `MI-I20` | `mi_d41_*` |
 | `MI-D42` | `MI-I20` | `mi_d42_*` |
 | `MI-D40` | `MI-I21` | `mi_d40_*` |
+| `MI-D43` | `MI-I23`, `TC-I92` | `mi_d43_*` |

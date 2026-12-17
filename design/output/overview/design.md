@@ -357,6 +357,12 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   --site` stops with a message that names the fix (a full fetch, `fetch-depth: 0` on GitHub) and the setting that turns
   the columns off (`OV-D50`); it does not print ages computed from a truncated history. With `git_age` off, or a full
   clone, nothing changes.
+- **OV-D55** *(approved)* The Changes group of the overview counts `superseded` where it counted
+  `folded into` (`P-C90`). The column is called `superseded`, as for questions (`OV-D51` (1)); the first letters of
+  the columns of the group must still differ for the narrow page of `OV-D7`, which is checked when the item is
+  built. The JSON key follows the counter, which is a change of the `"format"` number of `OV-D2` if a key is
+  renamed, and `CHANGELOG.md` says so (`TR-D5`). A blocked change is counted as before.
+
 
 ## Questions
 

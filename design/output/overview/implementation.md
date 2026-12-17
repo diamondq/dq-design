@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* done  (as of 2026-12-17)
+*Status:* in progress
 
 ## Seams
 
@@ -726,6 +726,21 @@ Summary: OV-I44 Status: done Blocked By: Desc: `ready --ai --target <id>` says `
   - `build --strict` and the tests pass
 - *Implementation Item Dependencies:* none
 - *Evidence:* `src/dq_design/output/ready.py` (`_wants_subagent`: at least one ready or blocked item), `src/dq_design/skill/references/conventions.md` (the `ready --ai` paragraph of the implement state); `tests/test_checks.py` (`test_tc_d95_the_nudge_fires_for_one_remaining_item_and_not_for_none`, and the one-item case of `test_ov_d45_start_says_in_a_subagent_only_when_all_six_conditions_hold`) passes
+### OV-I45 The Changes group counts superseded
+
+Summary: OV-I45 Status: blocked Blocked By: MI-I23 Desc: The Changes group counts `superseded` in the HTML, the Markdown and the JSON where it counted `folded into`.
+
+- *Covers:* `OV-D55`
+- *Deliverables:*
+  - Code: `src/dq_design/output/html.py`, `markdown.py`, `json.py`, `src/dq_design/model/build.py`
+  - Unit tests: `tests/test_checks.py` (`ov_d55_*`)
+  - Manual: none here: `TC-I92` writes the text
+  - Docs: none here: `TC-I92` writes the one `CHANGELOG.md` entry of `P-C90`
+- *Done when:*
+  - the column reads `superseded` in the three outputs
+  - this repository builds clean and unit tests pass
+- *Implementation Item Dependencies:* `MI-I23`
+
 
 ## Coverage
 
@@ -781,3 +796,4 @@ Summary: OV-I44 Status: done Blocked By: Desc: `ready --ai --target <id>` says `
 | `OV-D52` | `OV-I42` | `ov_d52_*` |
 | `OV-D53` | `OV-I43` | `ov_d53_*` |
 | `OV-D54` | `OV-I43` | `ov_d54_*` |
+| `OV-D55` | `OV-I45` | `ov_d55_*` |

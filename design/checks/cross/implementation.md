@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-17)
+*Status:* in progress
 
 ## Seams
 
@@ -476,6 +476,21 @@ Summary: CX-I27 Status: done Blocked By: Desc: The approval guard reads an `and`
 - *Evidence:* `src/dq_design/grammar.py`, `src/dq_design/checks/source.py`; `tests/test_checks.py`
   (`test_cx_d31_the_guard_reads_an_and_list_of_ids_in_modifies_and_modified_by`,
   `test_cx_d3_a_by_clause_of_a_superseded_tag_is_no_citation`) passes.
+### CX-I28 Report a change or a goal that breaks the grammar
+
+Summary: CX-I28 Status: blocked Blocked By: MI-I23 Desc: `check` reports `change-malformed` and `goal-malformed`, and the kinds that they replace are gone.
+
+- *Covers:* `CX-D33`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py`, `src/dq_design/config.py` (`OTHER_KINDS` or a `CHECK_GROUPS` entry)
+  - Unit tests: `tests/test_checks.py` (`cx_d33_*`: each finding, the false-positive cases, and the removal of `change-deferred-finished` and `change-folded`)
+  - Manual: none here: `TC-I92` writes the text
+  - Docs: none here: `TC-I92` writes the one `CHANGELOG.md` entry of `P-C90`
+- *Done when:*
+  - each rule of `CX-D33` (1) and (2) has a test, and the two kinds are in the ratchet
+  - this repository checks clean and unit tests pass
+- *Implementation Item Dependencies:* `MI-I23`
+
 
 ## Coverage
 
@@ -513,3 +528,4 @@ Summary: CX-I27 Status: done Blocked By: Desc: The approval guard reads an `and`
 | `CX-D30` | `CX-I25` | `cx_d30_*` |
 | `CX-D31` | `CX-I24`, `CX-I27` | `cx_d31_*` |
 | `CX-D32` | `CX-I26` | `cx_d32_*` |
+| `CX-D33` | `CX-I28` | `cx_d33_*` |

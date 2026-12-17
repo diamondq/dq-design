@@ -1,9 +1,9 @@
 # P-C90 Tighten the syntax of the Summary line and the fields of a change and a goal
 
-Summary: P-C90 Status: open Scope: MI Desc: The Summary line and the fields of a change and a goal are read loosely, so a malformed one is mostly accepted or silently dropped, and a change written `deferred until` is still read; give both one grammar module in the manner of `P-C86`, with closed `; ` clauses, closed fields, and a finding for a line that looks like one but is not.
+Summary: P-C90 Status: accepted Scope: MI Desc: The Summary line and the fields of a change and a goal are read loosely, so a malformed one is mostly accepted or silently dropped, and a change written `deferred until` is still read; give both one grammar module in the manner of `P-C86`, with closed `; ` clauses, closed fields, and a finding for a line that looks like one but is not.
 
 - *Created:* 2026-12-17
-- *Spawned:*
+- *Spawned:* MI-D43, CX-D33, OV-D55, MI-I23, CX-I28, OV-I45, TC-I92
 - *Outcome:*
 
 This change began as the report that a change written `Status: deferred until <ids>` is still read, though `MI-D35` (2) no
@@ -120,11 +120,11 @@ which `MI-D40` already closed.
 
 ## Questions to settle when accepted
 
-1. May a goal be `blocked; by`? I recommend no: a goal's `Needs:` already says what it waits on, and a blocked goal would
+1. *(done; by MI-D43)* May a goal be `blocked; by`? I recommend no: a goal's `Needs:` already says what it waits on, and a blocked goal would
    be a second way to say it.
-2. Should `Outcome:` be required on a `done`, `rejected`, `dropped` or `superseded` file and absent otherwise? `change-outcome`
+2. *(done; by MI-D43)* Should `Outcome:` be required on a `done`, `rejected`, `dropped` or `superseded` file and absent otherwise? `change-outcome`
    asks for it on `done` and `rejected` changes today, and nothing asks for it on a goal. I recommend requiring it on a
    finished goal as well (`done`, `dropped`) and leaving a planned or active one free to have it empty.
-3. Is `Source: none` kept, or is the field absent on a local change? Both are read today; I recommend keeping both.
-4. What does the overview call the column of `superseded` changes, now that `folded into` goes (the Changes columns come
+3. *(done; by MI-D43)* Is `Source: none` kept, or is the field absent on a local change? Both are read today; I recommend keeping both.
+4. *(done; by MI-D43)* What does the overview call the column of `superseded` changes, now that `folded into` goes (the Changes columns come
    first and are wide)? I recommend `superseded`, as for questions.
