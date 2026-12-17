@@ -679,6 +679,32 @@ class Checks(unittest.TestCase):
         self.assertNotIn("build-overview.py", page)
         self.assertRegex(page, r"by <code>dq-design[^<]*</code> on ")
 
+    def test_ov_d51_the_questions_group_has_the_columns_done_todo_later_superseded(self):
+        """OV-D51: the Questions group is done, todo, later, superseded in the HTML and the Markdown, and a superseded
+        question counts in its own column."""
+        root = self.copy([(DES, "- **PX-Q2** *(todo)* Which port does it use?\n",
+                           "- **PX-Q2** *(todo)* Which port does it use?\n- **PX-Q5** *(superseded; by PX-Q2)* Same port?\n")])
+        rc, _, _, _, err = run(root, "--markdown")
+        self.assertEqual(rc, 0, err)
+        with open(os.path.join(root, "design", "STATUS.md"), encoding="utf-8") as fh:
+            status = fh.read()
+        with open(os.path.join(root, "..", "out.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        self.assertIn("Q done | Q todo | Q later | Q superseded", status)
+        self.assertNotIn("Q settled", status)
+        self.assertNotIn("Q open", status)
+        for label in ("done", "todo", "later", "superseded"):
+            self.assertIn('title="Questions: %s' % label, page)
+        self.assertNotIn('title="Questions: settled', page)
+        self.assertNotIn('title="Questions: open', page)
+        self.assertLess(page.index('title="Questions: done'), page.index('title="Questions: todo'))
+        self.assertLess(page.index('title="Questions: later'), page.index('title="Questions: superseded'))
+        self.assertIn('<tr class="detail" id="q_todo-PX">', page)  # OV-D17, OV-D38: the todo detail row is unchanged
+
+    def test_ov_d51_the_waiting_list_of_ready_says_todo_questions_to_answer(self):
+        from dq_design.output import ready as ready_out
+        self.assertEqual(ready_out._WAITING_ACTIONS[1], ("answer", "answer todo questions"))
+
     def test_ov_d25_root_row_has_project_prefix(self):
         """OV-D25: the top row carries [ids] project_prefix in both HTML and STATUS.md, matching layer rows."""
         with open(os.path.join(self.base, "design", "STATUS.md"), encoding="utf-8") as fh:
@@ -4224,7 +4250,7 @@ class CommandTests(unittest.TestCase):
         self.assertIn("check[coverage-missing]", r.stderr)
         with open(out, encoding="utf-8") as fh:
             data = json.load(fh)
-        self.assertEqual(data["format"], 1)
+        self.assertEqual(data["format"], 2)  # OV-D51
         self.assertEqual([c["kind"] for c in data["checks"]], ["coverage-missing"])
         self.assertEqual(cli(root, "check", "--root", root, "--strict").returncode, 1)
 
@@ -4857,7 +4883,7 @@ class ExampleTests(unittest.TestCase):
                env=PKG_ENV)
         with open(out, encoding="utf-8") as fh:
             data = json.load(fh)
-        self.assertEqual(data["format"], 1)
+        self.assertEqual(data["format"], 2)  # OV-D51
         self.assertEqual(list(data)[0], "format")  # a reader finds the version first
         self.assertEqual([l["letter"] for l in data["layers"]], ["K", "P"])
         self.assertEqual([b["id"] for b in data["diagram"]["boxes"]], ["P", "K"])
@@ -5041,7 +5067,7 @@ class TagReadingTests(unittest.TestCase):
         r = sh(root, PY, "-m", "dq_design", "ready", "--root", root, "--waiting", "--json", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         q = {it["id"]: it for it in json.loads(r.stdout)["items"]}["PX-Q2"]
-        self.assertEqual((q["status"], q["action"], q["reason"]), ("todo", "answer", "open question proposed by PX-D3"))
+        self.assertEqual((q["status"], q["action"], q["reason"]), ("todo", "answer", "todo question proposed by PX-D3"))
 
     def test_mi_d37_show_prints_the_status_in_the_new_words(self):
         root = self.case([
@@ -7559,7 +7585,7 @@ class ReadyQueryTests(unittest.TestCase):
         # Waiting on a person comes first, even with ready work, and names no id.
         got = text(result({"waiting": 2, "waiting_by_action": {"approve": 1, "answer": 1}, "ready_to_start": 1,
                            "open_changes": 1}, [start]))
-        self.assertEqual(got, "Ask the user to approve proposed decisions, answer open questions")
+        self.assertEqual(got, "Ask the user to approve proposed decisions, answer todo questions")
         # Then in progress, ready to start, ready to refine, and only then open changes (OV-D46 (1)).
         self.assertEqual(text(result({"open_changes": 1, "ready_to_start": 1}, [start])), "Start PA-I2")
         self.assertEqual(text(result({"in_progress": 1, "ready_to_start": 1}, [start, prog])), "Finish PA-I1")

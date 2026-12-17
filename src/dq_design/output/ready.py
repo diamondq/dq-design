@@ -82,7 +82,7 @@ def _format_open_change(rec, ai=False):
 
 _WAITING_ACTIONS = (
     ("approve", "approve proposed decisions"),
-    ("answer", "answer open questions"),
+    ("answer", "answer todo questions"),
     ("decide", "decide deferred items"),
     ("review", "review in-progress items"),
     ("close", "close finished changes"),
@@ -167,7 +167,7 @@ def build_ai_guidance(result):
             phrases = ["close finished changes and goals" if p == "close finished changes" else p for p in phrases]
         next_steps.append("Ask the user to %s." % (
             ", ".join(phrases) if phrases
-            else "approve proposed decisions, answer open questions, or close finished changes"))
+            else "approve proposed decisions, answer todo questions, or close finished changes"))
     elif open_c_n > 0:
         state = "open-changes"
         summary = (
@@ -265,7 +265,7 @@ def build_ai_instruction(result, context=None):
             phrases = ["close finished changes and goals" if p == "close finished changes" else p for p in phrases]
         return "Ask the user to %s" % (
             ", ".join(phrases) if phrases
-            else "approve proposed decisions, answer open questions, or close finished changes")
+            else "approve proposed decisions, answer todo questions, or close finished changes")
     ident = first_id("in progress")
     if counts.get("in_progress", 0) > 0 or ident:
         return "Finish %s" % ident if ident else "Finish the in-progress item"
@@ -558,7 +558,7 @@ def _subsystem_state_lines(rows, budgeted):
     lines = ["", head]
     for r in shown:
         pct = "no items" if r["percent_done"] is None else "%d%% done" % r["percent_done"]
-        lines.append("  %s-  %s, %d open items, %d open questions, %d proposed decisions" % (
+        lines.append("  %s-  %s, %d open items, %d todo questions, %d proposed decisions" % (
             r["subsystem"], pct, r["open_items"], r["open_questions"], r["proposed_decisions"]))
     if len(shown) < len(rows):
         lines.append("  ... %d more (dq-design ready --all)" % (len(rows) - len(shown)))

@@ -545,7 +545,7 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
                     t = tags.get(w["ident"], {})
                     st = t.get("word", "todo")
                     proposed_by = t.get("proposed_by", [])
-                    reason = "open question" if not proposed_by else "open question proposed by %s" % ", ".join(proposed_by)
+                    reason = "todo question" if not proposed_by else "todo question proposed by %s" % ", ".join(proposed_by)
                     waiting.append({
                         "id": w["ident"],
                         "kind": "question",

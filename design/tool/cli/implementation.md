@@ -1275,7 +1275,7 @@ Summary: TC-I78 Status: done Blocked By: Desc: `dq-design migrate tags` rewrites
 
 ### TC-I79 Describe the grammar and release it
 
-Summary: TC-I79 Status: blocked Blocked By: OV-I41 Desc: The manual, the guide and its references describe the closed grammar, the removed date and the migration, the one `CHANGELOG.md` entry of `P-C86` is written, and the size of the guide is measured.
+Summary: TC-I79 Status: todo Blocked By: Desc: The manual, the guide and its references describe the closed grammar, the removed date and the migration, the one `CHANGELOG.md` entry of `P-C86` is written, and the size of the guide is measured.
 
 - *Covers:* `TC-D90`
 - *Deliverables:*
