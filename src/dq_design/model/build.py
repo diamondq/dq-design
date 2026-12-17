@@ -19,7 +19,7 @@ import sys
 from collections import OrderedDict
 
 from .. import config, git, timing
-from .docs import check_references, classify_items, complete_legacy_pairs, parse_changes, parse_diagram, parse_goals, parse_readme
+from .docs import check_references, classify_items,parse_changes, parse_diagram, parse_goals, parse_readme
 from .impl import classify_impl, parse_impl
 
 # The counters of one subsystem (and so of a layer and of the root, by addition).
@@ -251,7 +251,6 @@ def build(grammar, git_age=True):
             s["deferred"] = deferred.get(s["prefix"], [])
     if git_age:
         _fill_stale(grammar, layers)
-    complete_legacy_pairs(tags)
     check_references(set(seen_design), tags, warn)
     # Changes are counted at their scope: the project (the root row), a layer or a subsystem. A row's total holds its
     # own changes and those of the rows under it; `own` holds only its own.

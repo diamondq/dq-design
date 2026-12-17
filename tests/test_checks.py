@@ -80,7 +80,7 @@ FIXTURE = {
 
 ## Decisions
 
-- **KX-D1** *(approved 2026-12-01)* A kind exists.
+- **KX-D1** *(approved)* A kind exists.
 """,
     "design/platform/other/design.md": """# Other
 
@@ -89,7 +89,7 @@ FIXTURE = {
 
 ## Decisions
 
-- **PY-D1** *(approved 2026-12-01)* Another thing exists.
+- **PY-D1** *(approved)* Another thing exists.
 """,
     DES: """# Example
 
@@ -98,8 +98,8 @@ FIXTURE = {
 
 ## Decisions
 
-- **PX-D1** *(approved 2026-12-01)* The service starts and says so.
-- **PX-D2** *(approved 2026-12-01)* The service stops cleanly.
+- **PX-D1** *(approved)* The service starts and says so.
+- **PX-D2** *(approved)* The service stops cleanly.
 - **PX-D3** *(proposed)* A flag is spelled `--quiet`.
 
 ## Questions
@@ -332,8 +332,8 @@ CASES = {
     "test-not-a-test": [("core/tests/px_i1.rs", "#[test]", "fn px_d1_helper() {}\n\n#[test]")],
     "test-ignored": [("core/tests/px_i1.rs", "#[test]", "#[test]\n#[ignore]\nfn px_d1_ign() {}\n\n#[test]")],
     "approved-text-changed": [(DES, "The service starts and says so.", "The service starts and maybe says so.")],
-    "approved-removed": [(DES, "- **PX-D2** *(approved 2026-12-01)* The service stops cleanly.\n", "")],
-    "approved-reopened": [(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(proposed)*")],
+    "approved-removed": [(DES, "- **PX-D2** *(approved)* The service stops cleanly.\n", "")],
+    "approved-reopened": [(DES, "**PX-D1** *(approved)*", "**PX-D1** *(proposed)*")],
     "approval-git-error": [(".git/HEAD", None, "0000000000000000000000000000000000000000\n")],
     "change-summary": [(C1, "Summary: P-C1 Status", "Summary: P-C2 Status")],
     "change-summary#twice": [(C1, "- *Outcome:*", "Summary: P-C1 Status: open Scope: PX Desc: Again.\n- *Outcome:*")],
@@ -488,7 +488,7 @@ PROBLEMS = {
     "is defined twice": [(DES, "- **PX-Q2** *(todo)*", "- **PX-D1** *(approved)* again\n- **PX-Q2** *(todo)*")],
     "is not read as an item": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2**")],  # MI-D36: reported by CX-I25 as item-line-malformed
     "which does not exist": [(DES, "(done; by PX-D2)", "(done; by PX-D404)")],
-    "says it settles PX-Q2": [(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(approved 2026-12-01; settles PX-Q2)*")],
+    "says it settles PX-Q2": [(DES, "**PX-D1** *(approved)*", "**PX-D1** *(approved; settles PX-Q2)*")],
     "P-C1 is defined twice": [("design/changes/2025/P-C1-quiet-mode.md", None,
                                FIXTURE[C1].replace("2026-12-01", "2025-12-01"))],
     "unreadable Summary line": [(C3, "Status: open", "Status: pondering")],
@@ -987,7 +987,7 @@ class Checks(unittest.TestCase):
         from dq_design.grammar import default_grammar
         from dq_design.output import copies
         g = default_grammar()
-        text = ("# A file\n\n## Decisions\n\n- **PX-D1** *(approved 2026-12-01)* Use `<id>` and <n> here.\n"
+        text = ("# A file\n\n## Decisions\n\n- **PX-D1** *(approved)* Use `<id>` and <n> here.\n"
                 "  - nested\n\n### PX-I2 An item\n\nSummary: PX-I2 Status: todo Blocked By: Desc: x\n\n"
                 "| a | b |\n|---|---|\n| 1 | 2 |\n\n"
                 "[other](../other/design.md#decisions), [conv](../../../docs/conventions.md), [web](https://x.y/)\n")
@@ -1142,7 +1142,7 @@ class Checks(unittest.TestCase):
         }
         text = (
             "# Example\n\n"
-            "- **PX-D1** *(approved 2026-12-01)* Settles PX-Q1, built by `PX-I1`, asked in P-C1; not PX-D99.\n"
+            "- **PX-D1** *(approved)* Settles PX-Q1, built by `PX-I1`, asked in P-C1; not PX-D99.\n"
             "- **PX-Q1** *(done; by PX-D1)* Also see `PX-R1` and `see PX-D1, PX-I1`.\n"
             "- **PX-R1** *(done; findings research/PX-R1-ports.md)* The findings path opens its copy.\n\n"
             "A path naming no docs file research/PX-R1-nope.md stays text.\n\n"
@@ -1231,15 +1231,15 @@ class Checks(unittest.TestCase):
 
     def test_ov_d43_modifies_and_modified_by_ids_are_links_in_the_copy(self):
         root = self.copy([
-            (DES, "- **PX-D1** *(approved 2026-12-01)*", "- **PX-D1** *(approved 2026-12-01; modified by PX-D2, PX-D3)*"),
-            (DES, "- **PX-D2** *(approved 2026-12-01)*", "- **PX-D2** *(approved 2026-12-01; modifies PX-D1)*")])
+            (DES, "- **PX-D1** *(approved)*", "- **PX-D1** *(approved; modified by PX-D2, PX-D3)*"),
+            (DES, "- **PX-D2** *(approved)*", "- **PX-D2** *(approved; modifies PX-D1)*")])
         page = os.path.join(root, "..", "mods.html")
         r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", page, env=PKG_ENV)
         with open(os.path.join(root, "..", "mods.files", *DES.split("/")) + ".html", encoding="utf-8") as fh:
             copy = fh.read()
-        self.assertIn('<em>(approved 2026-12-01; modified by <a href="#PX-D2">PX-D2</a>, <a href="#PX-D3">PX-D3</a>)</em>',
+        self.assertIn('<em>(approved; modified by <a href="#PX-D2">PX-D2</a>, <a href="#PX-D3">PX-D3</a>)</em>',
                       copy, r.stdout + r.stderr)
-        self.assertIn('<em>(approved 2026-12-01; modifies <a href="#PX-D1">PX-D1</a>)</em>', copy)
+        self.assertIn('<em>(approved; modifies <a href="#PX-D1">PX-D1</a>)</em>', copy)
         # A decision without the tags is rendered as before.
         self.assertIn("<strong>PX-D3</strong> <em>(proposed)</em>", copy)
 
@@ -1356,8 +1356,8 @@ class Checks(unittest.TestCase):
         from dq_design.model import build as build_model
 
         root = self.copy([
-            (DES, "- **PX-D1** *(approved 2026-12-01)*", "- **PX-D1** *(approved 2026-12-01; modified by PX-D2, PX-D3)*"),
-            (DES, "- **PX-D2** *(approved 2026-12-01)*", "- **PX-D2** *(approved 2026-12-01; modifies PX-D1)*")])
+            (DES, "- **PX-D1** *(approved)*", "- **PX-D1** *(approved; modified by PX-D2, PX-D3)*"),
+            (DES, "- **PX-D2** *(approved)*", "- **PX-D2** *(approved; modifies PX-D1)*")])
         model = build_model.build(Grammar(config.load(root, None), root))
         d1, d2, d3 = (model["tags"]["PX-D%d" % n] for n in (1, 2, 3))
         self.assertEqual((d1["word"], d1["modified_by"], d1["modifies"]), ("approved", ["PX-D2", "PX-D3"], []))
@@ -1428,7 +1428,7 @@ class Checks(unittest.TestCase):
                 self.assertEqual((rc, messages, problems), (0, [], []), err)
 
     def test_newly_approved_is_a_notice_and_the_override_makes_findings_notices(self):
-        root = self.copy([(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(approved 2026-12-02)*")])
+        root = self.copy([(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(approved)*")])
         rc, kinds, _, _, err = run(root, "--strict")
         self.assertIn("notice[newly-approved]", err)
         root = self.copy(CASES["approved-text-changed"])
@@ -1438,14 +1438,14 @@ class Checks(unittest.TestCase):
         self.assertIn("notice[approved-text-changed]", err)
 
     def test_cx_d24_an_approved_decision_citing_a_superseded_one_may_be_revised(self):
-        old = "- **PX-D2** *(approved 2026-12-01)* The service stops cleanly."
+        old = "- **PX-D2** *(approved)* The service stops cleanly."
         cites = old + " It undoes what PX-D1 does."
         # Mentions PX-D1 only in sentences about replacement, one of them across the lines of the bullet.
         history = old + " It replaced PX-D1."
-        supersede = (DES, "**PX-D1** *(approved 2026-12-01)* The service starts and says so.",
+        supersede = (DES, "**PX-D1** *(approved)* The service starts and says so.",
                      "**PX-D1** *(superseded; by PX-D4)* The service starts and says so.\n"
-                     "- **PX-D4** *(approved 2026-12-02)* The service starts quietly.")
-        revised = "- **PX-D2** *(approved 2026-12-01; revised %s)* The service stops cleanly. It undoes what PX-D4 " \
+                     "- **PX-D4** *(approved)* The service starts quietly.")
+        revised = "- **PX-D2** *(approved; revised %s)* The service stops cleanly. It undoes what PX-D4 " \
                   "does (which supersedes PX-D1)."
 
         def guard(at_head, *edits):
@@ -1457,7 +1457,7 @@ class Checks(unittest.TestCase):
 
         refused, noticed, err = guard(cites, revised % "2026-12-02")
         self.assertEqual((refused, noticed), (False, True), err)
-        second = cites.replace("approved 2026-12-01", "approved 2026-12-01; revised 2026-12-02")
+        second = cites.replace("approved", "approved; revised 2026-12-02")
         refused, noticed, err = guard(second, revised % "2026-12-02; revised 2026-12-02")
         self.assertEqual((refused, noticed), (False, True), err)
 
@@ -1466,7 +1466,6 @@ class Checks(unittest.TestCase):
                 ("no revised date", cites, unchanged_tag),
                 ("a date in the future", cites, revised % "2999-01-01"),
                 ("not a date", cites, revised % "2026-13-45"),
-                ("the approval date changed", cites, (revised % "2026-12-02").replace("2026-12-01", "2026-11-01")),
                 ("no new revised date", second, revised % "2026-12-02"),
                 ("cites nothing superseded", old, revised % "2026-12-02"),
                 ("only mentions it as replaced", history, revised % "2026-12-02")):
@@ -1474,19 +1473,19 @@ class Checks(unittest.TestCase):
             self.assertEqual((refused, noticed), (True, False), "%s\n%s" % (why, err))
 
     def test_cx_d26_a_backed_tag_only_edit_adding_modifies_is_a_notice_and_other_edits_are_refused(self):
-        d1, d2 = "**PX-D1** *(approved 2026-12-01)*", "**PX-D2** *(approved 2026-12-01)*"
-        base = "- **PX-D1** *(approved 2026-12-01)* The service starts and says so."
+        d1, d2 = "**PX-D1** *(approved)*", "**PX-D2** *(approved)*"
+        base = "- **PX-D1** *(approved)* The service starts and says so."
 
         def guard(*edits):
             root = self.copy()
-            apply(root, [(DES, "- **PX-D3** *(proposed)*", "- **PX-D3** *(approved 2026-12-01)*")])
+            apply(root, [(DES, "- **PX-D3** *(proposed)*", "- **PX-D3** *(approved)*")])
             git(root, "commit", "--allow-empty", "-am", "D3 as approved")
             apply(root, edits)
             _, kinds, messages, _, err = run(root)
             return kinds, messages, err
 
-        both = [(DES, d1, "**PX-D1** *(approved 2026-12-01; modified by PX-D2)*"),
-                (DES, d2, "**PX-D2** *(approved 2026-12-01; modifies PX-D1)*")]
+        both = [(DES, d1, "**PX-D1** *(approved; modified by PX-D2)*"),
+                (DES, d2, "**PX-D2** *(approved; modifies PX-D1)*")]
         kinds, messages, err = guard(*both)
         self.assertNotIn("approved-text-changed", kinds, messages)
         self.assertNotIn("modifies-mismatch", kinds, messages)
@@ -1497,15 +1496,13 @@ class Checks(unittest.TestCase):
         self.assertIn("approved-text-changed", kinds, messages)
         self.assertIn("modifies-mismatch", kinds, messages)
         self.assertNotIn("newly-modified", err)
-        # A target that does not exist, a proposed target, a changed text and a changed approval date are refused.
-        kinds, messages, err = guard((DES, d1, "**PX-D1** *(approved 2026-12-01; modified by PX-D77)*"))
+        # A target that does not exist, a proposed target and a changed text are refused.
+        kinds, messages, err = guard((DES, d1, "**PX-D1** *(approved; modified by PX-D77)*"))
         self.assertIn("approved-text-changed", kinds, messages)
-        kinds, messages, err = guard((DES, "- **PX-D3** *(approved 2026-12-01)*", "- **PX-D3** *(proposed; modifies PX-D1)*"),
-                                     (DES, d1, "**PX-D1** *(approved 2026-12-01; modified by PX-D3)*"))
+        kinds, messages, err = guard((DES, "- **PX-D3** *(approved)*", "- **PX-D3** *(proposed; modifies PX-D1)*"),
+                                     (DES, d1, "**PX-D1** *(approved; modified by PX-D3)*"))
         self.assertIn("approved-text-changed", kinds, messages)
         kinds, messages, err = guard(both[0], both[1], (DES, "The service starts and says so.", "The service starts."))
-        self.assertIn("approved-text-changed", kinds, messages)
-        kinds, messages, err = guard(both[0], (DES, d2, "**PX-D2** *(approved 2026-11-01; modifies PX-D1)*"))
         self.assertIn("approved-text-changed", kinds, messages)
         # Citing a modified decision is no finding, and a superseded base needs no tag on its other side.
         kinds, messages, err = guard(*both, (DES, "The service stops cleanly.", "The service stops cleanly (see PX-D1)."))
@@ -1532,7 +1529,7 @@ class Checks(unittest.TestCase):
         pre-existing approvals) and still catches edits, reopenings, and removals."""
         root = self.copy()
         # Commit the fixture under docs/ with an undated pre-existing approval (reproducing P-C16).
-        apply(root, [(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(approved)*")])
+        apply(root, [(DES, "**PX-D1** *(approved)*", "**PX-D1** *(approved)*")])
         git(root, "mv", "design", "docs")
         write(os.path.join(root, "dq-design.toml"), 'schema = 1\n\n[project]\ndocs = "docs"\n')
         self.assertEqual(run(root, "--markdown")[0], 0)
@@ -1555,14 +1552,14 @@ class Checks(unittest.TestCase):
 
         # Reopening an approved decision in the moved folder still triggers approved-reopened.
         apply(root, [(DES, "The service starts silently.", "The service starts and says so."),
-                     (DES, "**PX-D2** *(approved 2026-12-01)*", "**PX-D2** *(proposed)*")])
+                     (DES, "**PX-D2** *(approved)*", "**PX-D2** *(proposed)*")])
         rc, kinds, _, _, err = run(root, "--strict")
         self.assertEqual(rc, 1, err)
         self.assertIn("approved-reopened", kinds)
 
         # Removing an approved decision during the move still triggers approved-removed.
-        apply(root, [(DES, "**PX-D2** *(proposed)*", "**PX-D2** *(approved 2026-12-01)*"),
-                     (DES, "- **PX-D2** *(approved 2026-12-01)* The service stops cleanly.\n", "")])
+        apply(root, [(DES, "**PX-D2** *(proposed)*", "**PX-D2** *(approved)*"),
+                     (DES, "- **PX-D2** *(approved)* The service stops cleanly.\n", "")])
         rc, kinds, _, _, err = run(root, "--strict")
         self.assertEqual(rc, 1, err)
         self.assertIn("approved-removed", kinds)
@@ -1572,9 +1569,9 @@ class Checks(unittest.TestCase):
         for staged in (True, False):
             with self.subTest(staged=staged):
                 root = self.copy()
-                apply(root, [(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(approved)*")])
+                apply(root, [(DES, "**PX-D1** *(approved)*", "**PX-D1** *(approved)*")])
                 git(root, "add", "-A")
-                git(root, "commit", "-m", "undated approval")
+                git(root, "commit", "--allow-empty", "-m", "undated approval")
                 moved = "design/platform/example/moved.md"
                 if staged:
                     git(root, "mv", DES, moved)
@@ -1590,7 +1587,7 @@ class Checks(unittest.TestCase):
     def test_cx_d12_git_mv_from_outside_docs_without_head_config(self):
         """CX-D12: git diff -M follows a git mv from outside [project] docs when HEAD had no dq-design.toml."""
         root = self.copy()
-        apply(root, [(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(approved)*")])
+        apply(root, [(DES, "**PX-D1** *(approved)*", "**PX-D1** *(approved)*")])
         git(root, "mv", "design", "docs")
         git(root, "add", "-A")
         git(root, "commit", "-m", "pre-0.3.0 docs tree with no config")
@@ -1622,10 +1619,11 @@ class Checks(unittest.TestCase):
 
     def test_cx_d31_the_migrations_tag_edits_are_accepted_and_other_tag_edits_are_refused(self):
         d1, d2, d3 = "**PX-D1** *(approved 2026-12-01)*", "**PX-D2** *(approved 2026-12-01)*", "**PX-D3** *(proposed)*"
+        dated = [(DES, "**PX-D1** *(approved)*", d1), (DES, "**PX-D2** *(approved)*", d2)]  # as an earlier release wrote them
 
         def guard(at_head, *edits):
             """Commit the decisions as `at_head` says, apply `edits`, and return the kinds and the stderr."""
-            root = self.copy(at_head)
+            root = self.copy(dated + at_head)
             git(root, "commit", "--allow-empty", "-am", "tags at HEAD")
             apply(root, edits)
             _, kinds, messages, _, err = run(root)  # no bypass variable
@@ -1666,13 +1664,13 @@ class Checks(unittest.TestCase):
                                      (DES, "The service starts and says so.", "The service starts."))
         self.assertIn("approved-text-changed", kinds, messages)
         # An approved tag that carries a date is no guard finding, and the two kinds are gone.
-        kinds, messages, err = guard([], (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(approved 2999-01-01)*"))
+        kinds, messages, err = guard([], (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(approved)*"))
         self.assertIn("notice[newly-approved]: PX-D3", err)
         self.assertFalse({"approved-date-invalid", "approved-undated-new"} & set(config.ALL_KINDS), config.ALL_KINDS)
 
     def test_cx_d31_the_guard_reads_an_and_list_of_ids_in_modifies_and_modified_by(self):
         """P-C89 (1): MI-D38 separates the ids by `, ` or ` and `, and the guard reads both."""
-        d1, d2, d3 = "**PX-D1** *(approved 2026-12-01)*", "**PX-D2** *(approved 2026-12-01)*", "**PX-D3** *(proposed)*"
+        d1, d2, d3 = "**PX-D1** *(approved)*", "**PX-D2** *(approved)*", "**PX-D3** *(proposed)*"
         approved = (DES, d3, "**PX-D3** *(approved)*")
         root = self.copy([approved, (DES, d1, "**PX-D1** *(approved)*"), (DES, d2, "**PX-D2** *(approved)*")])
         git(root, "commit", "--allow-empty", "-am", "three approved decisions")
@@ -1695,7 +1693,7 @@ class Checks(unittest.TestCase):
 
     def test_cx_d3_a_by_clause_of_a_superseded_tag_is_no_citation(self):
         """P-C89 (2): the id after `superseded; by` is the replacement, so it is not `cites-superseded`."""
-        chain = [(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(superseded; by PX-D2)*"),
+        chain = [(DES, "**PX-D1** *(approved)*", "**PX-D1** *(superseded; by PX-D2)*"),
                  (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(superseded; by PX-D1)*")]
         root = self.copy(chain)
         with open(os.path.join(root, DES), encoding="utf-8") as f:
@@ -2520,7 +2518,7 @@ class ProjectsConfigTests(unittest.TestCase):
         unresolved = [m for m in messages if m.startswith("project-id-unresolved")]
         self.assertEqual(len(unresolved), 1, messages)
         self.assertIn("other-PX-D77 does not exist in the checkout of other", unresolved[0])
-        gone = ("other/" + DES, "- **PX-D1** *(approved 2026-12-01)* The service starts and says so.",
+        gone = ("other/" + DES, "- **PX-D1** *(approved)* The service starts and says so.",
                 "- **PX-D1** *(superseded; by PX-D2)* The service starts and says so.")
         rc, kinds, messages, _, err = run(self.copy(OTHER_PROJECT + [gone] + cite("other-PX-D1")))
         self.assertTrue(any("other-PX-D1 is superseded in the checkout of other" in m for m in messages), messages)
@@ -4608,8 +4606,8 @@ class PerfGeneratorTests(unittest.TestCase):
 
     def test_tc_d85_the_mix_has_every_status_and_the_references_between_items(self):
         text = "\n".join(self.perf.build_files(1000, 1).values())
-        for tag in ("*(approved", "*(proposed)*", "*(superseded by", "*(open)*", "*(settled by", "*(deferred)*",
-                    "*(dropped)*", "*(done: research/", "*(todo)*"):
+        for tag in ("*(approved)*", "*(proposed)*", "*(superseded; by", "*(todo)*", "*(done; by", "*(deferred)*",
+                    "*(dropped)*", "*(done; findings research/", "*(todo)*"):
             self.assertIn(tag, text, tag)
         for status in ("todo", "blocked", "in progress", "done", "dropped"):
             self.assertRegex(text, r"Summary: [A-Z]+-I\d+ Status: %s Blocked By:" % status)
@@ -4882,8 +4880,8 @@ class QuestionRoleTests(unittest.TestCase):
 
 
 class TagReadingTests(unittest.TestCase):
-    """MI-I21: the model reads the first line and the tag of an item with the grammar module, in its legacy mode
-    (MI-D36 to MI-D40, TC-D91)."""
+    """MI-I21: the model reads the first line and the tag of an item with the grammar module, (MI-D36 to MI-D40); an old spelling is
+    not read (TC-D91 (3))."""
 
     @classmethod
     def setUpClass(cls):
@@ -4950,7 +4948,7 @@ class TagReadingTests(unittest.TestCase):
         self.assertTrue(any("PX-D3" in p and "PX-Q2" in p and "todo" in p for p in m["problems"]), m["problems"])  # not named back
 
     def test_mi_d39_approved_is_read_with_a_date_and_without_one(self):
-        undated = self.model([(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(approved)*")])
+        undated = self.model([(DES, "**PX-D1** *(approved)*", "**PX-D1** *(approved)*")])
         dated = self.model()
         for m in (undated, dated):
             self.assertEqual((m["tags"]["PX-D1"]["word"], m["root"]["d_approved"]), ("approved", 4))
@@ -4964,15 +4962,11 @@ class TagReadingTests(unittest.TestCase):
         self.assertEqual([(q["n"], q["tagged"], q["settled"]) for q in qs],
                          [(1, True, ["CX-D1", "CX-I2"]), (2, False, []), (3, True, ["P-C4"])])
 
-    def test_tc_d91_the_legacy_mode_reads_the_old_tag_of_a_change_question_and_without_it_does_not(self):
-        from unittest import mock
-        from dq_design import tag_grammar
+    def test_tc_d91_the_old_tag_of_a_change_question_is_not_read(self):
         from dq_design.model.docs import change_questions
         body = ["## Questions to settle when accepted", "", "1. *(settled by `CX-D1`)* A?"]
         g = Grammar(config.default_config(), self.base)
-        self.assertEqual(change_questions(body, g)[0]["settled"], ["CX-D1"])
-        with mock.patch.object(tag_grammar, "LEGACY_MODE", False):
-            self.assertFalse(change_questions(body, g)[0]["tagged"])
+        self.assertFalse(change_questions(body, g)[0]["tagged"])
 
     def old_tree(self):
         """The fixture written in the spellings of an earlier release, committed, so that HEAD holds them too."""
@@ -4982,38 +4976,28 @@ class TagReadingTests(unittest.TestCase):
              "**PX-Q2***(open)* Which port does it use?\n- **PX-Q3** *(folded into PX-Q2)* Same port?\n"
              "- **PX-Q4** *(open proposed by PX-D3)* Which flag?\n"),
             (DES, "(done; findings research/PX-R1-ports.md)", "(done: research/PX-R1-ports.md)"),
-            (DES, "**PX-D2** *(approved 2026-12-01)*", "**PX-D2** *(approved 2026-12-01; extends PX-D1, PX-D3; P-C1)*"),
+            (DES, "**PX-D2** *(approved)*", "**PX-D2** *(approved; extends PX-D1, PX-D3; P-C1)*"),
             (DES, "## Questions\n", "- **PX-D4** *(superseded by PX-D1)* Old way to start.\n\n## Questions\n"),
             (C1, "(done; by PX-I2)", "(settled by PX-I2)")])
         git(root, "add", "-A")
         git(root, "commit", "-q", "-m", "old spellings")
         return root
 
-    def test_tc_d91_a_tree_with_old_tags_checks_clean_and_reads_the_new_words(self):
-        root = self.old_tree()
-        self.assertEqual(run(root, "--markdown")[0], 0)
-        rc, kinds, messages, problems, err = run(root, "--strict")
-        self.assertEqual((rc, messages, problems), (0, [], []), err)
-
-    def test_tc_d91_the_model_of_an_old_tree_has_only_the_new_words_and_the_modified_by_back_reference(self):
+    def test_mi_d36_to_mi_d39_each_old_spelling_is_not_read_and_the_new_spelling_is_named(self):
         from dq_design.model.build import build
         m = build(Grammar(config.default_config(), self.old_tree()), git_age=False)
-        words = {i: t["word"] for i, t in m["tags"].items() if i.startswith("PX-") and i != "PX-D1"}
-        self.assertEqual(words, {"PX-D2": "approved", "PX-D3": "proposed", "PX-D4": "superseded", "PX-Q1": "done", "PX-Q2": "todo",
-                                 "PX-Q3": "superseded", "PX-Q4": "todo", "PX-R1": "done"})
-        self.assertEqual(m["tags"]["PX-Q4"]["proposed_by"], ["PX-D3"])
-        self.assertEqual(m["tags"]["PX-R1"]["findings"], "research/PX-R1-ports.md")
-        self.assertEqual(m["tags"]["PX-D2"]["modifies"], ["PX-D1", "PX-D3"])
-        self.assertEqual(m["tags"]["PX-D1"]["modified_by"], ["PX-D2"])  # what the migration writes, added in memory
-        self.assertEqual(m["tags"]["PX-D2"]["detail"], "; modifies PX-D1, PX-D3; settles P-C1")
+        for ident, fragment in (("PX-Q1", "settled by"), ("PX-Q2", "not read as an item"), ("PX-Q3", "folded into"),
+                                ("PX-Q4", "open proposed by"), ("PX-R1", "done: <path>"), ("PX-D2", "extends"),
+                                ("PX-D4", "superseded by")):
+            self.assertNotIn(ident, m["tags"])
+            self.assertIn(ident, m["seen"])  # the id stays known (CX-D30 (3))
+            self.assertTrue(any(ident in p and fragment in p for p in m["problems"]), (ident, m["problems"]))
 
-    def test_tc_d91_with_the_mode_off_an_old_tag_is_not_read(self):
-        from unittest import mock
+    def test_tc_d91_there_is_no_legacy_mode_left_in_the_grammar_module(self):
         from dq_design import tag_grammar
-        with mock.patch.object(tag_grammar, "LEGACY_MODE", False):
-            m = self.model([(DES, "(done; by PX-D2)", "(settled by PX-D2)")])
-        self.assertNotIn("PX-Q1", m["tags"])
-        self.assertTrue(any("PX-Q1" in p and "settled by" in p for p in m["problems"]), m["problems"])
+        self.assertFalse(hasattr(tag_grammar, "LEGACY_MODE"))
+        self.assertFalse(hasattr(tag_grammar, "read_legacy"))
+        self.assertTrue(callable(tag_grammar.rewrite_line) and callable(tag_grammar.guard_rewrite))
 
     def test_mi_d37_a_question_waiting_on_a_proposed_decision_says_so_in_the_waiting_queue(self):
         root = self.case([(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(todo; proposed by PX-D3)*")])
@@ -5023,7 +5007,9 @@ class TagReadingTests(unittest.TestCase):
         self.assertEqual((q["status"], q["action"], q["reason"]), ("todo", "answer", "open question proposed by PX-D3"))
 
     def test_mi_d37_show_prints_the_status_in_the_new_words(self):
-        root = self.old_tree()
+        root = self.case([
+            (DES, "## Questions\n", "- **PX-D4** *(superseded; by PX-D1)* Old way to start.\n\n## Questions\n"),
+            (DES, "**PX-D2** *(approved)*", "**PX-D2** *(approved; modifies PX-D1, PX-D3; settles P-C1)*")])
         r = sh(root, PY, "-m", "dq_design", "show", "--root", root, "--no-follow", "PX-Q1", "PX-D4", "PX-D2", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("== PX-Q1 (question, done; by PX-D2);", r.stdout)
@@ -5035,6 +5021,13 @@ class MigrateTagsTests(unittest.TestCase):
     """TC-I78: `dq-design migrate tags` rewrites the old tag spellings to the new grammar (TC-D89, MI-D42)."""
 
     HIST = "design/platform/example/history/old.md"
+    # The fixture is written in the new grammar; these give its approved decisions the date of an earlier release.
+    DATED = [
+        (DES, "**PX-D1** *(approved)*", "**PX-D1** *(approved 2026-12-01)*"),
+        (DES, "**PX-D2** *(approved)*", "**PX-D2** *(approved 2026-12-01)*"),
+        (KX_DES, "**KX-D1** *(approved)*", "**KX-D1** *(approved 2026-12-01)*"),
+        ("design/platform/other/design.md", "(approved)", "(approved 2026-12-01)"),
+    ]
     OLD = [
         (DES, "(done; by PX-D2)", "(settled by PX-D2)"),
         (DES, "**PX-Q2** *(todo)* Which port does it use?\n",
@@ -5069,7 +5062,7 @@ class MigrateTagsTests(unittest.TestCase):
         type(self).n += 1
         root = os.path.join(self.tmp, "case%d" % self.n, "repo")
         shutil.copytree(os.path.join(self.tmp, "base"), os.path.dirname(root))
-        apply(root, self.OLD if edits is None else edits)
+        apply(root, self.DATED + (self.OLD if edits is None else edits))
         if commit:
             git(root, "add", "-A")
             git(root, "commit", "-q", "--allow-empty", "-m", "old spellings")
@@ -6530,7 +6523,7 @@ class ReadyQueryTests(unittest.TestCase):
             "",
             "## Decisions",
             "",
-            "- **PA-D1** *(approved 2026-12-01)* Approved decision one.",
+            "- **PA-D1** *(approved)* Approved decision one.",
             "- **PA-D2** *(proposed)* Proposed decision two.",
             "- **PA-D3** *(deferred)* Deferred decision.",
             "",
@@ -6620,7 +6613,7 @@ class ReadyQueryTests(unittest.TestCase):
             "",
             "## Decisions",
             "",
-            "- **PB-D1** *(approved 2026-12-01)* Beta decision.",
+            "- **PB-D1** *(approved)* Beta decision.",
             "",
         ]))
         write(os.path.join(repo, "design", "platform", "beta", "implementation.md"), "\n".join([
@@ -6652,7 +6645,7 @@ class ReadyQueryTests(unittest.TestCase):
             "",
             "## Decisions",
             "",
-            "- **SC-D1** *(approved 2026-12-01)* Core decision.",
+            "- **SC-D1** *(approved)* Core decision.",
             "",
         ]))
         write(os.path.join(repo, "design", "service", "core", "implementation.md"), "\n".join([
@@ -6863,8 +6856,8 @@ class ReadyQueryTests(unittest.TestCase):
         self.assertNotIn("PA-I2", members("`PA-I5`"))
         # A superseded decision passes on how it was reached.
         apply(repo, [
-            ("design/platform/beta/design.md", "- **PB-D1** *(approved 2026-12-01)* Beta decision.",
-             "- **PB-D1** *(superseded; by PB-D2)* Beta decision.\n- **PB-D2** *(approved 2026-12-01)* New one."),
+            ("design/platform/beta/design.md", "- **PB-D1** *(approved)* Beta decision.",
+             "- **PB-D1** *(superseded; by PB-D2)* Beta decision.\n- **PB-D2** *(approved)* New one."),
             ("design/platform/beta/implementation.md", "### PB-I1 Wave 1 item",
              "### PB-I3 New work\n\nSummary: PB-I3 Status: todo Blocked By: Desc: x.\n\n- *Covers:* `PB-D2`\n\n"
              "### PB-I1 Wave 1 item"),
@@ -8819,25 +8812,25 @@ class ShowTests(unittest.TestCase):
             "| `PA-` | Alpha | `platform/alpha/` |", ""]))
         write(os.path.join(cls.root, "design", "platform", "alpha", "design.md"), "\n".join([
             "# Alpha", "", "## Decisions", "",
-            "- **PA-D1** *(approved 2026-12-01; modified by PA-D4)* First decision, which goes on",
+            "- **PA-D1** *(approved; modified by PA-D4)* First decision, which goes on",
             "  over a second line.",
             "- **PA-D2** *(superseded; by PA-D3)* Old decision, which goes on",
             "  over a second line.",
-            "- **PA-D3** *(approved 2026-12-02; supersedes PA-D2)* Replacement decision.",
-            "- **PA-D4** *(approved 2026-12-03; modifies PA-D1)* Change to the first one.",
+            "- **PA-D3** *(approved; supersedes PA-D2)* Replacement decision.",
+            "- **PA-D4** *(approved; modifies PA-D1)* Change to the first one.",
             "- **PA-D5** *(superseded; by PA-D6)* Loop one.",
             "- **PA-D6** *(superseded; by PA-D5)* Loop two.",
-            "- **PA-D7** *(approved 2026-12-04; modifies PA-D8)* Top of a chain, written as a change.",
-            "- **PA-D8** *(approved 2026-12-04; modifies PA-D10; modified by PA-D7)* Middle of the chain.",
-            "- **PA-D10** *(approved 2026-12-04; modified by PA-D8)* End of the chain.",
-            "- **PA-D11** *(approved 2026-12-04)* Only cites PA-D1 in its text.",
-            "- **PA-D12** *(approved 2026-12-04; modifies PA-D13; modified by PA-D13)* Cycle one.",
-            "- **PA-D13** *(approved 2026-12-04; modifies PA-D12; modified by PA-D12)* Cycle two.",
+            "- **PA-D7** *(approved; modifies PA-D8)* Top of a chain, written as a change.",
+            "- **PA-D8** *(approved; modifies PA-D10; modified by PA-D7)* Middle of the chain.",
+            "- **PA-D10** *(approved; modified by PA-D8)* End of the chain.",
+            "- **PA-D11** *(approved)* Only cites PA-D1 in its text.",
+            "- **PA-D12** *(approved; modifies PA-D13; modified by PA-D13)* Cycle one.",
+            "- **PA-D13** *(approved; modifies PA-D12; modified by PA-D12)* Cycle two.",
             "",
             "## Questions", "",
             "- **PA-Q1** *(todo)* Open question one?", "",
             "A paragraph that ends the question.", ""]))
-        write(os.path.join(cls.root, "design", "history", "old.md"), "- **PA-D9** *(approved 2026-01-01)* Old text.\n")
+        write(os.path.join(cls.root, "design", "history", "old.md"), "- **PA-D9** *(approved)* Old text.\n")
         write(os.path.join(cls.root, "design", "platform", "alpha", "implementation.md"), "\n".join([
             "# Alpha: implementation", "", "*Status:* in progress", "", "## Items", "",
             "### PA-I1 First item", "",
@@ -9359,9 +9352,9 @@ class TagGrammarTests(unittest.TestCase):
     """MI-I20: the module that reads the first line of a decision, a question and a research topic (MI-D36 to MI-D42)."""
 
     @staticmethod
-    def read(line, legacy=False):
+    def read(line):
         from dq_design import tag_grammar
-        return tag_grammar.read_item_line(line, legacy=legacy)
+        return tag_grammar.read_item_line(line)
 
     def ok(self, line, **expect):
         from dq_design import tag_grammar
@@ -9371,9 +9364,9 @@ class TagGrammarTests(unittest.TestCase):
             self.assertEqual(getattr(r, key), value)
         return r
 
-    def bad(self, line, rule="tag-malformed", fragment=None, legacy=False):
+    def bad(self, line, rule="tag-malformed", fragment=None):
         from dq_design import tag_grammar
-        r = self.read(line, legacy=legacy)
+        r = self.read(line)
         self.assertIsInstance(r, tag_grammar.Malformed, "%r was read as %r" % (line, r))
         self.assertEqual(r.rule, rule, r.reasons)
         self.assertTrue(r.reasons)
@@ -9517,7 +9510,7 @@ class TagGrammarTests(unittest.TestCase):
         self.bad("- **XX-D1** *(approved; settles P-C34 questions 2 to 5)* t")
         self.bad("- **XX-D1** *(approved; settles XX-Q1, P-C34)* t")
 
-    def test_mi_d37_the_legacy_mode_rewrites_an_old_tag_and_reads_the_result(self):
+    def test_mi_d37_an_old_tag_is_rejected_and_the_rewrite_makes_the_new_one(self):
         from dq_design import tag_grammar
         cases = [
             ("- **XX-D1** *(approved 2026-12-01; extends XX-D2, XX-D3; settles XX-Q1)* t",
@@ -9535,16 +9528,18 @@ class TagGrammarTests(unittest.TestCase):
         ]
         for old, new in cases:
             self.assertEqual(tag_grammar.rewrite_line(old).line, new)
-            self.assertIsInstance(self.read(old, legacy=True), tag_grammar.ItemTag, old)
-            self.assertIsInstance(self.read(new, legacy=True), tag_grammar.ItemTag)
+            self.assertIsInstance(self.read(new), tag_grammar.ItemTag, new)
             spacing = "***(" in old or "**   *(" in old  # the id and the tag are not one space apart: a bad shape
-            self.bad(old, "item-line-malformed" if spacing else "tag-malformed")  # mode off: the old spelling is rejected
+            self.bad(old, "item-line-malformed" if spacing else "tag-malformed")  # the old spelling is rejected
         self.assertIsNone(tag_grammar.rewrite_line("- **XX-D1** *(approved)* t"))
         self.assertEqual(tag_grammar.rewrite_line(cases[0][0]).modified_ids, ("XX-D2", "XX-D3"))
         self.assertEqual(tag_grammar.rewrite_line(cases[2][0]).modified_ids, ("XX-D2",))
-        # a line that is not mechanical stays rejected in the legacy mode, and its reason is kept
-        self.bad("- **XX-D1** *(approved 2026-12-01; P-C66)* t", fragment="not a clause", legacy=True)
-        self.bad("- **XX-D1** *(deferred until XX-D2)* t", fragment="blocked; by", legacy=True)
+        # a line that is not mechanical is rejected too, and its reason is kept
+        self.bad("- **XX-D1** *(approved 2026-12-01; P-C66)* t", fragment="takes no date")
+        self.bad("- **XX-D1** *(deferred until XX-D2)* t", fragment="blocked; by")
+        self.bad("- **XX-D1** *(approved; extends XX-D2)* t", fragment="modifies")
+        self.bad("- **XX-D1** *(approved; adds to XX-D2)* t", fragment="modifies")
+        self.bad("- **XX-D1** *(approved 2026-12-01)* t", fragment="takes no date")
         self.assertEqual(tag_grammar.rewrite_tag("settled by XX-D1", "change-question"), ("done; by XX-D1", ()))
 
     def test_mi_d42_ranges_of_settles_are_expanded_by_the_rewrite(self):
@@ -9557,10 +9552,9 @@ class TagGrammarTests(unittest.TestCase):
         self.assertEqual(tag_grammar.rewrite_tag("approved; settles P-C34 questions 2 to 3", "decision"),
                          ("approved; settles P-C34 questions 2 and 3", ()))
         self.assertIsNone(tag_grammar.rewrite_tag("approved; settles P-C34 questions 1, 4 and 7", "decision"))
-        self.assertIsInstance(self.read(old, legacy=True), tag_grammar.ItemTag)
         self.bad(old)
 
-    def test_mi_d36_this_repositorys_own_item_lines_read_in_the_legacy_mode(self):
+    def test_mi_d36_this_repositorys_own_item_lines_read_as_the_new_grammar(self):
         from dq_design import tag_grammar
         root = os.path.dirname(HERE)
         malformed = []
@@ -9572,10 +9566,10 @@ class TagGrammarTests(unittest.TestCase):
                     continue
                 with open(os.path.join(dirpath, name), encoding="utf-8") as f:
                     for line in f:
-                        r = tag_grammar.read_item_line(line, legacy=True)
+                        r = tag_grammar.read_item_line(line)
                         if isinstance(r, tag_grammar.Malformed):
                             malformed.append(r.id)
-        self.assertLessEqual(set(malformed), {"OV-D43"}, "only the bare change id of OV-D43 is edited by hand")
+        self.assertEqual(malformed, [])
 
 
 if __name__ == "__main__":

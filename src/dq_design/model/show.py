@@ -67,7 +67,7 @@ def _design_record(ident, model, grammar):
     if t:
         status = (t["word"] + t["detail"]).strip()
     else:
-        read = read_tag_line(lines[i])[0]  # a file under history/ is registered, not counted
+        read = read_tag_line(lines[i])  # a file under history/ is registered, not counted
         status = (read.status + clause_text(read)).strip() if isinstance(read, ItemTag) else None
     return _record(ident, grammar.kind_name[letter], status, rel, i + 1, block, history=history)
 

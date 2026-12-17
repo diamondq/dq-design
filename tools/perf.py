@@ -203,11 +203,11 @@ def _design_text(sub, rng_unused=None):
     for n, dec in enumerate(sub.decisions):
         ident = sub.did(n + 1)
         if dec["status"] == "approved":
-            tag = "*(approved %s)*" % _date(n + sub.number)
+            tag = "*(approved)*"
         elif dec["status"] == "proposed":
             tag = "*(proposed)*"
         else:
-            tag = "*(superseded by %s)*" % sub.did(dec["by"] + 1)
+            tag = "*(superseded; by %s)*" % sub.did(dec["by"] + 1)
         cite = ""
         if dec["cites"]:
             cite = " It follows %s." % ", ".join(sub.did(c + 1) for c in dec["cites"])
@@ -215,15 +215,15 @@ def _design_text(sub, rng_unused=None):
     out += ["", "## Questions", ""]
     for n, que in enumerate(sub.questions):
         if que["status"] == "settled":
-            tag = "*(settled by %s)*" % sub.did(que["by"] + 1)
+            tag = "*(done; by %s)*" % sub.did(que["by"] + 1)
         else:
-            tag = "*(%s)*" % que["status"]
+            tag = "*(%s)*" % ("todo" if que["status"] == "open" else que["status"])
         out.append("- **%s-Q%d** %s How does it %s?" % (sub.prefix, n + 1, tag, que["text"]))
     out += ["", "## Research", ""]
     for n, res in enumerate(sub.research):
         ident = "%s-R%d" % (sub.prefix, n + 1)
         if res["status"] == "done":
-            tag = "*(done: research/%s-topic.md)*" % ident
+            tag = "*(done; findings research/%s-topic.md)*" % ident
         else:
             tag = "*(%s)*" % res["status"]
         out.append("- **%s** %s Survey of %s." % (ident, tag, res["text"]))

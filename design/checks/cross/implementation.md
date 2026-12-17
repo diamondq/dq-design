@@ -409,7 +409,7 @@ Summary: CX-I24 Status: done Blocked By: Desc: The approval guard no longer read
 
 ### CX-I25 Report a tag or a line that breaks the grammar
 
-Summary: CX-I25 Status: blocked Blocked By: MI-I22 Desc: `tag-malformed` and `item-line-malformed` report an item whose tag breaks the grammar and a bullet that looks like an item and is not read as one, the research file checks read the `findings` clause, and a malformed line keeps its id known.
+Summary: CX-I25 Status: todo Blocked By: Desc: `tag-malformed` and `item-line-malformed` report an item whose tag breaks the grammar and a bullet that looks like an item and is not read as one, the research file checks read the `findings` clause, and a malformed line keeps its id known.
 
 - *Covers:* `CX-D30`
 - *Deliverables:*

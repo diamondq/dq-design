@@ -91,8 +91,7 @@ GOAL_WORD = "goal"  # what output calls a goal (TC-D81)
 
 # The status words of each kind and the role each plays (TC-D81: fixed, not settings). The checks compare the words.
 STATUS_DEFAULTS = {
-    # MI-D37: the words of the tag. The old spellings (`settled by`, `open`, `folded into`, ...) are read only by the
-    # legacy rewrite of the grammar module (MI-I20, TC-D91), which turns them into these before anything else reads them.
+    # MI-D37: the words of the tag. The old spellings (`settled by`, `open`, `folded into`, ...) are not read (TC-D91 (3)).
     # `blocked` is not read yet (MI-I19).
     "decision": {"proposed": "proposed", "approved": "approved", "deferred": "deferred", "superseded": "superseded"},
     "question": {"todo": "todo", "deferred": "deferred", "done": "done", "superseded": "superseded",

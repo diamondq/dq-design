@@ -167,7 +167,7 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
         if c is None:
             warn("%s in %s: prefix %s- is in no README table" % (ident, grammar.rel(path), prefix))
             continue
-        read, modified = read_tag_line(line)
+        read = read_tag_line(line)
         if not isinstance(read, tag_grammar.ItemTag):
             # MI-D36: a line that breaks the grammar is not counted; its id stays registered (CX-D30 (3)). The
             # finding kinds that report it are CX-I25's; until then the model warns, as it did for a missing tag.
@@ -190,8 +190,7 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
                        "findings": read.clauses.get("findings", ""),
                        "settles": [i for i in grammar.id_any.findall(read.clauses.get("settles", "")) if grammar.mq in i],
                        "modifies": _clause_ids(grammar, read.clauses.get("modifies", "")),
-                       "modified_by": _clause_ids(grammar, read.clauses.get("modified by", "")),
-                       "legacy_modifies": list(modified)}
+                       "modified_by": _clause_ids(grammar, read.clauses.get("modified by", ""))}
         if field in ("d_proposed", "q_todo", "r_todo"):
             waiting.setdefault(prefix, []).append(
                 {"ident": ident, "path": grammar.rel(path), "line": lineno, "field": field,
@@ -204,25 +203,13 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
 
 
 def read_tag_line(line):
-    """The grammar module's reading of one item line (MI-D36), with its legacy mode while it is on (TC-D91):
-    (an ItemTag, a Malformed or None, the decisions an old `extends` or `adds to` named)."""
-    return tag_grammar.read_legacy(line, tag_grammar.LEGACY_MODE, bare_change=True)
+    """The grammar module's reading of one item line (MI-D36): an ItemTag, a Malformed or None."""
+    return tag_grammar.read_item_line(line)
 
 
 def clause_text(read):
     """The tag of an ItemTag after its status word, as written: `; by XX-Dn; modifies XX-Dm`, or empty."""
     return "".join("; %s %s" % (name, detail) for name, detail in read.clauses.items())
-
-
-def complete_legacy_pairs(tags):
-    """While the legacy mode is on, a decision that an old `extends` or `adds to` named has no `modified by` yet; the
-    migration writes it (TC-D89 (2)). The model adds it here, so that the two tags agree and nothing reports a
-    mismatch that the migration is about to remove (CX-D26)."""
-    for ident, t in tags.items():
-        for base in t.pop("legacy_modifies", ()):
-            b = tags.get(base)
-            if b is not None and ident not in b["modified_by"]:
-                b["modified_by"].append(ident)
 
 
 def check_references(all_ids, tags, warn):
@@ -315,10 +302,9 @@ def parse_change(path, grammar):
 
 QUESTIONS_HEAD_RE = re.compile(r"^##\s+Questions to settle when accepted\s*$", re.IGNORECASE)
 QUESTION_RE = re.compile(r"^\s{0,3}(\d+)[.)]\s+(.*)$")
-# MI-D40: the tag of an answered question of a change is `*(done; by <ids>)*`; the old `*(settled by <ids>)*` is read
-# too while the legacy mode of the grammar module is on (TC-D91).
+# MI-D40: the tag of an answered question of a change is `*(done; by <ids>)*`; the old `*(settled by <ids>)*` is no
+# longer read (TC-D91 (3)).
 QUESTION_TAG_RE = re.compile(r"^\*\(done; by ([^)]*)\)\*\s*")
-LEGACY_QUESTION_TAG_RE = re.compile(r"^\*\(settled by ([^)]*)\)\*\s*")
 
 
 def change_questions(body, grammar):
@@ -348,7 +334,7 @@ def change_questions(body, grammar):
     out = []
     for q in questions:
         text = " ".join(q.pop("parts")).strip()
-        t = QUESTION_TAG_RE.match(text) or (LEGACY_QUESTION_TAG_RE.match(text) if tag_grammar.LEGACY_MODE else None)
+        t = QUESTION_TAG_RE.match(text)
         ids = []
         if t:
             ids = list(OrderedDict.fromkeys(grammar.expand(t.group(1)) + grammar.change_re.findall(t.group(1))))

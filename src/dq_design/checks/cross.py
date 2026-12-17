@@ -779,7 +779,7 @@ def run(model, grammar, config_path=None):
     if grammar.foreign_re:
         field_re = re.compile(r"^\s*-\s+\*(Covers|Implementation Item Dependencies|Spawned):\*(.*)$")
         blocked_re = re.compile(r"^Summary:.*?Blocked By:(.*?)(?:Desc:|$)")
-        settled_re = re.compile(r"\*\((?:done; by|settled by)([^)]*)\)\*")  # settled by: the old spelling (TC-D91)
+        settled_re = re.compile(r"\*\(done; by([^)]*)\)\*")
         paths = [p for s in subs.values() for p in (s["design"], s["impl"]) if p]
         paths += [c["file"] for c in model.get("change_files", [])]
         goal_field_re = re.compile(r"^\s*-\s+\*(Needs|Excludes):\*(.*)$")

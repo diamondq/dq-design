@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-16)
+*Status:* in progress  (as of 2026-12-17)
 
 ## Seams
 
@@ -307,7 +307,7 @@ Summary: MI-I18 Status: done Blocked By: Desc: The parser reads `Builds On` ids 
 
 ### MI-I19 Read the blocked by tag and make ready follow it
 
-Summary: MI-I19 Status: blocked Blocked By: MI-I22 Desc: A decision, question, research topic or change tagged `*(blocked; by ...)*` is parsed with its blockers, and `ready`, `--blocked`, `--next`, `--order` and `show` follow the blockers; `migrate tags` rewrites `deferred until` to it.
+Summary: MI-I19 Status: todo Blocked By: Desc: A decision, question, research topic or change tagged `*(blocked; by ...)*` is parsed with its blockers, and `ready`, `--blocked`, `--next`, `--order` and `show` follow the blockers; `migrate tags` rewrites `deferred until` to it.
 
 - *Covers:* `MI-D35`, `MI-D37`, `MI-D38`
 - *Deliverables:*
@@ -378,7 +378,7 @@ Summary: MI-I21 Status: done Blocked By: Desc: The model reads the first line an
 
 ### MI-I22 Stop reading the old spellings
 
-Summary: MI-I22 Status: todo Blocked By: Desc: The legacy mode of the grammar module is removed, so that an old spelling of a tag is rejected, and the model reads only the new grammar.
+Summary: MI-I22 Status: done Blocked By: Desc: The legacy mode of the grammar module is removed, so that an old spelling of a tag is rejected, and the model reads only the new grammar.
 
 - *Covers:* `MI-D36`, `MI-D37`, `MI-D38`, `MI-D39`, `TC-D91`
 - *Deliverables:*
@@ -390,6 +390,16 @@ Summary: MI-I22 Status: todo Blocked By: Desc: The legacy mode of the grammar mo
   - an item with an old spelling is not read with its old meaning (`CX-I25` reports it), `approved <date>`, `extends`, `adds to` and the old words are no longer read, and no legacy mode is left in the code
   - `python -m dq_design build --strict` is clean on this repository, migrated by `TC-I80`
   - the full test suite passes
+- *Evidence:* `src/dq_design/tag_grammar.py` (`read_item_line` reads the new grammar only; `LEGACY_MODE`, `read_legacy`
+  and the bare-change reading are gone, and `rewrite_line`, `rewrite_tag` and `guard_rewrite` stay for `migrate tags` and
+  the approval guard), `src/dq_design/model/docs.py` (`read_tag_line`, `QUESTION_TAG_RE`; `complete_legacy_pairs` is
+  gone), `src/dq_design/model/build.py`, `src/dq_design/model/show.py`, `src/dq_design/migrate_tags.py`,
+  `src/dq_design/checks/cross.py` (the `settled by` spelling is no longer read), `src/dq_design/config.py`,
+  `src/dq_design/cli.py` (the `init` text), `src/dq_design/measure.py`, `tools/perf.py`, `examples/minimal`;
+  `tests/test_checks.py` (`TagReadingTests.test_mi_d36_to_mi_d39_each_old_spelling_is_not_read_and_the_new_spelling_is_named`,
+  `test_tc_d91_there_is_no_legacy_mode_left_in_the_grammar_module`, `TagGrammarTests.test_mi_d37_an_old_tag_is_rejected_and_the_rewrite_makes_the_new_one`;
+  the fixtures are in the new spelling, and `MigrateTagsTests` and the guard test of `CX-D31` date them again, since they
+  start from an earlier release's tags) passes, and `build --strict` is clean on this repository.
 - *Implementation Item Dependencies:* `MI-I21`, `TC-I80`
 
 ## Coverage

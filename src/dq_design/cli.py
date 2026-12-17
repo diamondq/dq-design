@@ -79,11 +79,11 @@ INIT_DESIGN = """# {sub_name}
 
 ## Decisions
 
-- **{prefix}-D1** *(proposed)* Replace this with a decision of your own. A decision is approved by writing the date: `*(approved 2026-01-31)*`.
+- **{prefix}-D1** *(proposed)* Replace this with a decision of your own. A decision is approved by the person who owns the design, who changes its tag to `*(approved)*`.
 
 ## Questions
 
-- **{prefix}-Q1** *(open)* Replace this with something you have not settled yet.
+- **{prefix}-Q1** *(todo)* Replace this with something you have not settled yet.
 """
 INIT_CHANGE = """# {id} Example change
 

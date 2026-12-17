@@ -200,12 +200,12 @@ FIXTURE_FILES = {
 
 ## Decisions
 
-- **%P-D1** *(approved 2026-12-01)* The example service starts and says so.
+- **%P-D1** *(approved)* The example service starts and says so.
 - **%P-D2** *(proposed)* The example service stops cleanly.
 
 ## Questions
 
-- **%P-Q1** *(open)* Which port does the example service use?
+- **%P-Q1** *(todo)* Which port does the example service use?
 """,
     "design/example/implementation.md": """# Example: implementation
 

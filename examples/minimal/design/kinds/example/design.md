@@ -5,4 +5,4 @@
 
 ## Decisions
 
-- **KX-D1** *(approved 2026-12-01)* A kind exists.
+- **KX-D1** *(approved)* A kind exists.

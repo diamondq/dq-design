@@ -123,7 +123,7 @@ def plan(grammar):
                     pending.append((base, head.group("id"), rel, i + 1))
             if head.group("kind") == "D":
                 heads[head.group("id")] = (rel, i)
-            read = tag_grammar.read_item_line(line, legacy=False)
+            read = tag_grammar.read_item_line(line)
             if isinstance(read, tag_grammar.Malformed):
                 if history and read.rule != "tag-malformed":
                     continue  # TC-D89 (4): a preserved item may have no tag at all
