@@ -1333,7 +1333,7 @@ Summary: TC-I81 Status: done Blocked By: Desc: `init --ci github [--public] [--f
 
 ### TC-I82 Describe CI publishing and release it
 
-Summary: TC-I82 Status: blocked Blocked By: OV-I43 Desc: A manual page gives the recipe for GitHub, GitLab Pages, Azure DevOps and Jenkins, the skill guide and `--help` name the new command and flag, and `CHANGELOG.md` has the one entry of `P-C88`.
+Summary: TC-I82 Status: todo Blocked By: Desc: A manual page gives the recipe for GitHub, GitLab Pages, Azure DevOps and Jenkins, the skill guide and `--help` name the new command and flag, and `CHANGELOG.md` has the one entry of `P-C88`.
 
 - *Covers:* `TC-D92`
 - *Deliverables:*

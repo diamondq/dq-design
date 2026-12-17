@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-16)
+*Status:* done  (as of 2026-12-17)
 
 ## Seams
 
@@ -695,7 +695,7 @@ Summary: OV-I42 Status: done Blocked By: Desc: `build --site <dir>` writes `inde
 
 ### OV-I43 Site mode: plain-text project links and the shallow-clone refusal
 
-Summary: OV-I43 Status: todo Blocked By: Desc: In site mode a cited id of another project is plain text, and `build --site` stops on a shallow clone while the git columns are on.
+Summary: OV-I43 Status: done Blocked By: Desc: In site mode a cited id of another project is plain text, and `build --site` stops on a shallow clone while the git columns are on.
 
 - *Covers:* `OV-D53`, `OV-D54`
 - *Deliverables:*
@@ -708,6 +708,7 @@ Summary: OV-I43 Status: todo Blocked By: Desc: In site mode a cited id of anothe
   - in a shallow clone with `git_age` on, `build --site` exits non-zero before writing, naming the full fetch and `[status] git_age = false`
   - every other case is as it was, and unit tests pass
 - *Implementation Item Dependencies:* `OV-I42`
+- *Evidence:* `src/dq_design/output/foreign.py` (`links` returns None when `grammar.site_mode` is set, so `html.py` and `copies.py` write the cited id as text), `src/dq_design/git.py` (`is_shallow`), `src/dq_design/cli.py` (`--site` sets `site_mode` and refuses a shallow clone while `[status] git_age` is on); `tests/test_checks.py` (`test_ov_d53_*`, `test_ov_d54_*`) passes
 
 ### OV-I44 The subagent nudge fires for any remaining item
 

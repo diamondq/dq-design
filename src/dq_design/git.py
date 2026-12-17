@@ -108,6 +108,13 @@ def run_git_result(repo, *args):
     return _run_git_raw(["git", "-C", repo] + list(args))
 
 
+def is_shallow(repo):
+    """True when `repo` is a shallow clone (`git rev-parse --is-shallow-repository`, OV-D54); False when it is not or
+    git cannot say."""
+    out = run_git(repo, "rev-parse", "--is-shallow-repository")
+    return out is not None and out.strip() == "true"
+
+
 def run_git(repo, *args):
     """Runs git in `repo`; returns stdout, or None when git is missing or fails (TC-D14)."""
     out, _ = run_git_result(repo, *args)

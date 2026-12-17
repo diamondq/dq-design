@@ -1182,6 +1182,12 @@ def _run(args):
             print("error: --site would remove files of the repository; name a folder inside it or elsewhere",
                   file=sys.stderr)
             return 2
+        if writes and cfg.status_git_age and git.is_shallow(grammar.repo):  # OV-D54: no ages from a truncated history
+            print("error: --site would write the age and heat columns from a shallow clone, whose history is cut off; "
+                  "fetch the full history first (`git fetch --unshallow`; `fetch-depth: 0` on GitHub Actions), or "
+                  "turn the columns off with `[status] git_age = false` (OV-D50)", file=sys.stderr)
+            return 2
+        grammar.site_mode = True  # OV-D53: a cited id of another project is plain text, not a link into a checkout
         output_path = os.path.join(site_dir, SITE_INDEX)
     if writes and not site_dir:
         if markdown_path is not None:  # TC-D60: --markdown is deprecated, build always writes the Markdown

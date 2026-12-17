@@ -50,7 +50,7 @@ class ForeignLinks:
 
 def links(grammar):
     """The `ForeignLinks` of a run, or None when the project lists no other project; made once per grammar."""
-    if not grammar.foreign_re:
+    if not grammar.foreign_re or getattr(grammar, "site_mode", False):  # OV-D53: a checkout path is no site link
         return None
     if getattr(grammar, "foreign_links", None) is None:
         grammar.foreign_links = ForeignLinks(grammar)

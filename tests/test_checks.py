@@ -1290,6 +1290,64 @@ class Checks(unittest.TestCase):
         built = pathlib.Path(os.path.join(other_root, "target", "design-overview.files", *DES.split("/")) + ".html").as_uri()
         self.assertIn('<a href="%s#PX-D1">other-PX-D1</a>' % built, build())  # the stamp noticed the new copy
 
+    def test_ov_d53_a_cited_foreign_id_is_text_in_site_mode_and_a_link_without_it(self):
+        """OV-D53: with --site the id of another project is plain text and no page of the folder holds a file: link;
+        without --site it links as OV-D47 says."""
+        cite = (DES, BOTH, BOTH + " (see other-PX-D1 and `other-P-C1`).")
+        root = self.copy(OTHER_PROJECT + [cite])
+        site = os.path.join(root, "..", "site-foreign")
+        r = self._site(root, site)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        seen = 0
+        for dirpath, _dirs, names in os.walk(site):
+            for name in names:
+                if name.endswith(".html"):
+                    with open(os.path.join(dirpath, name), encoding="utf-8") as fh:
+                        page = fh.read()
+                    self.assertNotIn("file:", page, name)
+                    seen += page.count("other-PX-D1")
+        self.assertTrue(seen)
+        page = os.path.join(root, "..", "plain-foreign.html")
+        r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", page, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        copy = os.path.join(root, "..", "plain-foreign.files", *DES.split("/")) + ".html"
+        with open(copy, encoding="utf-8") as fh:
+            self.assertIn('">other-PX-D1</a>', fh.read())
+
+    def _shallow(self, name="shallow-clone"):
+        root = self.copy([])
+        clone = os.path.join(root, "..", name)
+        r = sh(root, "git", "clone", "-q", "--depth", "1", pathlib.Path(root).resolve().as_uri(), clone)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return clone
+
+    def test_ov_d54_a_shallow_clone_stops_site_mode_before_writing(self):
+        """OV-D54: git_age on and a shallow clone: exit non-zero, the message names the full fetch and the setting."""
+        clone = self._shallow()
+        site = os.path.join(clone, "..", "site-shallow")
+        r = self._site(clone, site)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("fetch", r.stderr)
+        self.assertIn("git_age = false", r.stderr)
+        self.assertFalse(os.path.exists(site))
+
+    def test_ov_d54_a_full_clone_a_shallow_clone_without_ages_and_a_plain_build_are_unchanged(self):
+        """OV-D54: only the shallow clone with git_age on is refused."""
+        root = self.copy([])
+        full = os.path.join(root, "..", "site-full")
+        self.assertEqual(self._site(root, full).returncode, 0)
+        clone = self._shallow()
+        with open(os.path.join(clone, "dq-design.toml"), "a", encoding="utf-8", newline="\n") as fh:
+            fh.write("schema = 1\n[status]\ngit_age = false\n")
+        off = os.path.join(clone, "..", "site-off")
+        r = self._site(clone, off)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(os.path.exists(os.path.join(off, "index.html")))
+        clone2 = self._shallow("shallow-clone-2")
+        plain = os.path.join(clone2, "..", "plain-shallow.html")
+        r = sh(clone2, PY, "-m", "dq_design", "build", "--root", clone2, "-o", plain, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
     def test_copy_links_defined_ids(self):
         """OV-D22: rendered copies turn defined ids in prose and inline code into relative links to their definitions,
         skip own definitions, existing links and code blocks, and refresh copies when a referenced definition changes."""
