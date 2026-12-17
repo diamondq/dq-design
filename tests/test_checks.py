@@ -336,8 +336,6 @@ CASES = {
     "approved-text-changed": [(DES, "The service starts and says so.", "The service starts and maybe says so.")],
     "approved-removed": [(DES, "- **PX-D2** *(approved 2026-12-01)* The service stops cleanly.\n", "")],
     "approved-reopened": [(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(proposed)*")],
-    "approved-undated-new": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(approved)*")],
-    "approved-date-invalid": [(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(approved 2999-01-01)*")],
     "approval-git-error": [(".git/HEAD", None, "0000000000000000000000000000000000000000\n")],
     "change-summary": [(C1, "Summary: P-C1 Status", "Summary: P-C2 Status")],
     "change-summary#twice": [(C1, "- *Outcome:*", "Summary: P-C1 Status: open Scope: PX Desc: Again.\n- *Outcome:*")],
@@ -1435,7 +1433,6 @@ class Checks(unittest.TestCase):
         root = self.copy([(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(approved 2026-12-02)*")])
         rc, kinds, _, _, err = run(root, "--strict")
         self.assertIn("notice[newly-approved]", err)
-        self.assertNotIn("approved-undated-new", kinds)
         root = self.copy(CASES["approved-text-changed"])
         self.assertEqual(run(root, "--strict")[0], 1)
         rc, kinds, _, _, err = run(root, "--strict", env={"DQ_DESIGN_ALLOW_APPROVED_EDIT": "1"})
@@ -1586,7 +1583,6 @@ class Checks(unittest.TestCase):
                 else:
                     os.rename(os.path.join(root, DES), os.path.join(root, moved))
                 rc, kinds, _, _, err = run(root, "--strict")
-                self.assertNotIn("approved-undated-new", kinds, err)
                 self.assertNotIn("approved-removed", kinds, err)
                 self.assertNotIn("notice[newly-approved]", err)
                 apply(root, [(moved, "The service starts and says so.", "The service starts quietly.")])
@@ -1623,8 +1619,58 @@ class Checks(unittest.TestCase):
         live = "design/platform/example/revived.md"
         git(root, "mv", hist, live)
         rc, kinds, _, _, err = run(root, "--strict")
-        self.assertEqual(rc, 1, err)
-        self.assertIn("approved-undated-new", kinds)
+        self.assertIn("notice[newly-approved]: PX-D9", err)
+        self.assertNotIn("approved-removed", kinds, err)
+
+    def test_cx_d31_the_migrations_tag_edits_are_accepted_and_other_tag_edits_are_refused(self):
+        d1, d2, d3 = "**PX-D1** *(approved 2026-12-01)*", "**PX-D2** *(approved 2026-12-01)*", "**PX-D3** *(proposed)*"
+
+        def guard(at_head, *edits):
+            """Commit the decisions as `at_head` says, apply `edits`, and return the kinds and the stderr."""
+            root = self.copy(at_head)
+            git(root, "commit", "--allow-empty", "-am", "tags at HEAD")
+            apply(root, edits)
+            _, kinds, messages, _, err = run(root)  # no bypass variable
+            return kinds, messages, err
+
+        # The date is dropped.
+        kinds, messages, err = guard([], (DES, d1, "**PX-D1** *(approved)*"))
+        self.assertNotIn("approved-text-changed", kinds, messages)
+        # `extends` becomes `modifies`, with the `modified by` on the decision it names.
+        head = [(DES, d2, "**PX-D2** *(approved 2026-12-01; extends PX-D1)*")]
+        both = [(DES, "**PX-D2** *(approved 2026-12-01; extends PX-D1)*", "**PX-D2** *(approved; modifies PX-D1)*"),
+                (DES, d1, "**PX-D1** *(approved; modified by PX-D2)*")]
+        kinds, messages, err = guard(head, *both)
+        self.assertNotIn("approved-text-changed", kinds, messages)
+        self.assertIn("notice[newly-modified]: PX-D2", err)
+        # ... and only when the decision it names says so too.
+        kinds, messages, err = guard(head, both[0])
+        self.assertIn("approved-text-changed", kinds, messages)
+        # `extends ID, which supersedes ID` becomes `modifies ID; supersedes ID`.
+        sup = [(DES, d2, "**PX-D2** *(approved 2026-12-01; extends PX-D1, which supersedes PX-D3)*")]
+        kinds, messages, err = guard(sup, (DES, "*(approved 2026-12-01; extends PX-D1, which supersedes PX-D3)*",
+                                           "*(approved; modifies PX-D1; supersedes PX-D3)*"), both[1])
+        self.assertNotIn("approved-text-changed", kinds, messages)
+        # A bare change id becomes `settles <id>`.
+        bare = [(DES, d2, "**PX-D2** *(approved 2026-12-01; P-C1)*")]
+        kinds, messages, err = guard(bare, (DES, "*(approved 2026-12-01; P-C1)*", "*(approved; settles P-C1)*"))
+        self.assertNotIn("approved-text-changed", kinds, messages)
+        # Any other edit of the tag is refused: another id, another word, a changed date, a dropped clause, a changed text.
+        kinds, messages, err = guard(bare, (DES, "*(approved 2026-12-01; P-C1)*", "*(approved; settles P-C2)*"))
+        self.assertIn("approved-text-changed", kinds, messages)
+        kinds, messages, err = guard([], (DES, d1, "**PX-D1** *(approved 2026-11-01)*"))
+        self.assertIn("approved-text-changed", kinds, messages)
+        kinds, messages, err = guard(bare, (DES, "*(approved 2026-12-01; P-C1)*", "*(approved)*"))
+        self.assertIn("approved-text-changed", kinds, messages)
+        kinds, messages, err = guard([], (DES, d1, "**PX-D1** *(approved; settles P-C1)*"))
+        self.assertIn("approved-text-changed", kinds, messages)
+        kinds, messages, err = guard([], (DES, d1, "**PX-D1** *(approved)*"),
+                                     (DES, "The service starts and says so.", "The service starts."))
+        self.assertIn("approved-text-changed", kinds, messages)
+        # An approved tag that carries a date is no guard finding, and the two kinds are gone.
+        kinds, messages, err = guard([], (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(approved 2999-01-01)*"))
+        self.assertIn("notice[newly-approved]: PX-D3", err)
+        self.assertFalse({"approved-date-invalid", "approved-undated-new"} & set(config.ALL_KINDS), config.ALL_KINDS)
 
     def test_cx_d14_manual_markers_in_code_fences_and_inline_spans_are_ignored(self):
         """CX-D14: covers blocks and stub markers inside fenced code blocks or inline code spans are ignored."""

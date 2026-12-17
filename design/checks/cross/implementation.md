@@ -388,7 +388,7 @@ Summary: CX-I23 Status: blocked Blocked By: MI-I19 Desc: The checks of `blocked 
 
 ### CX-I24 The approval guard without a date
 
-Summary: CX-I24 Status: todo Blocked By: Desc: The approval guard no longer reads an approval date, accepts the tag edits that `migrate tags` writes from the tag at `HEAD` with no bypass variable, and the kinds `approved-date-invalid` and `approved-undated-new` are removed.
+Summary: CX-I24 Status: done Blocked By: Desc: The approval guard no longer reads an approval date, accepts the tag edits that `migrate tags` writes from the tag at `HEAD` with no bypass variable, and the kinds `approved-date-invalid` and `approved-undated-new` are removed.
 
 - *Covers:* `CX-D31`
 - *Deliverables:*
@@ -402,6 +402,10 @@ Summary: CX-I24 Status: todo Blocked By: Desc: The approval guard no longer read
   - `notice[newly-approved]` still compares with `HEAD` and does not read a date
   - the false-positive cases pass (an approved decision with an unchanged tag, and a moved file), and unit tests pass
 - *Implementation Item Dependencies:* `MI-I20`
+- *Evidence:* `src/dq_design/checks/approval.py` (`_tag_edit_ok`, `_is_revision`, the notice `newly-approved`),
+  `src/dq_design/tag_grammar.py` (`guard_rewrite`), `src/dq_design/config.py` (`CHECK_GROUPS`); `tests/test_checks.py`
+  (`test_cx_d31_*`, `test_cx_d24_*`, `test_cx_d26_*`, `test_cx_d12_*`) passes. `model/docs.py` needed no change:
+  `parse_decisions` already returns the word and the detail of the tag.
 
 ### CX-I25 Report a tag or a line that breaks the grammar
 

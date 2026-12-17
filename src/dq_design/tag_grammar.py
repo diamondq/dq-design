@@ -362,6 +362,21 @@ def rewrite_tag(inner, kind):
     return new, tuple(modified)
 
 
+def guard_rewrite(inner):
+    """The tag the approval guard accepts in place of the tag `inner` of an approved decision at HEAD (CX-D31 (2), MI-D42).
+
+    It is the rewrite of `migrate tags` (the date dropped, `extends` and `adds to` as `modifies`, `which supersedes` as
+    `; supersedes`, the ranges of `settles` expanded) and, for the guard only, a bare change id (`; P-C66`) as
+    `settles P-C66`, which the migration lists and leaves for a person (TC-D89 (3)). Returns `inner` unchanged when
+    there is nothing to rewrite.
+    """
+    parts = inner.split("; ")
+    bare = parts[:1] + ["settles " + p if re.fullmatch(r"P-C\d+", p) else p for p in parts[1:]]
+    pre = "; ".join(bare)
+    r = rewrite_tag(pre, "decision")
+    return r[0] if r else pre
+
+
 def _expand_numbers(text):
     """MI-D42: `1 to 4 and 7` becomes `1, 2, 3, 4 and 7` (the ranges of `settles` are gone, MI-D41 (2))."""
     numbers = []

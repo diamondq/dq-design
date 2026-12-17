@@ -17,7 +17,7 @@ import glob
 import os
 import re
 
-from .. import config, git
+from .. import config, git, tag_grammar
 from ..grammar import Grammar
 from ..model.docs import parse_decisions
 from ..model.impl import read_text_lines
@@ -31,8 +31,6 @@ EPHEMERAL = {
     "approved-text-changed",
     "approved-removed",
     "approved-reopened",
-    "approved-date-invalid",
-    "approved-undated-new",
     "approval-git-error",
     "goal-done-unfinished",  # reported only for a goal not yet done at HEAD (CX-D23)
 }
@@ -47,8 +45,8 @@ def is_ephemeral(kind, msg):
     return kind in EPHEMERAL or isinstance(msg, HeadDependent)
 
 
-DATE_RE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")
 REVISED_RE = re.compile(r"\brevised (\d{4}-\d{2}-\d{2})\b")
+REVISED_CLAUSE_RE = re.compile(r";\s*revised \d{4}-\d{2}-\d{2}")
 
 
 def _cites_a_superseded(ident, lines, superseded, grammar):
@@ -62,9 +60,36 @@ def _cites_a_superseded(ident, lines, superseded, grammar):
     return False
 
 
-def _is_revision(ident, h, n, superseded, grammar, today):
+def _tag_inner(d):
+    """The text between `*(` and `)*` of the tag of a decision as `parse_decisions` read it."""
+    return (d["word"] + d["detail"]).strip()
+
+
+def _without_modifications(inner):
+    """The clauses of a tag other than `modifies` and `modified by`."""
+    return [s for s in inner.split("; ") if not s.startswith(("modifies ", "modified by "))]
+
+
+def _tag_edit_ok(h, n, head_g, grammar):
+    """True when the tag of `n` is the tag of `h` (at HEAD) or the tag `tag_grammar.guard_rewrite` makes of it, with
+    `modifies` and `modified by` ids added and none dropped (CX-D31 (2), CX-D26). Any other edit is not."""
+    old, new = _tag_inner(h), _tag_inner(n)
+    if old == new:
+        return True
+    have = _mod_ids(new, grammar)
+    for base in (old, tag_grammar.guard_rewrite(old)):
+        if _without_modifications(base) != _without_modifications(new):
+            continue
+        want = _mod_ids(base, head_g)
+        if all(i in have[w] for w in want for i in want[w]):
+            return True
+    return False
+
+
+def _is_revision(ident, h, n, superseded, head_g, grammar, today):
     """True when the edit of an approved decision from `h` (at HEAD) to `n` is a revision (CX-D24): at HEAD it cited a
-    superseded decision, and its tag keeps the approval date and gains a `revised <date>` up to today."""
+    superseded decision, and its tag is otherwise as at HEAD (or as the migration rewrites it) and gains a
+    `revised <date>` up to today."""
     before, after = REVISED_RE.findall(h["detail"]), REVISED_RE.findall(n["detail"])
     added = after[len(before):]
     if not added or after[:len(before)] != before:
@@ -75,10 +100,10 @@ def _is_revision(ident, h, n, superseded, grammar, today):
                 return False
         except ValueError:
             return False
-    approved = [DATE_RE.search(REVISED_RE.sub("", d["detail"])) for d in (h, n)]
-    if [m and m.group(1) for m in approved][0] != [m and m.group(1) for m in approved][1]:
+    bare = [dict(d, detail=REVISED_CLAUSE_RE.sub("", d["detail"])) for d in (h, n)]
+    if not _tag_edit_ok(bare[0], bare[1], head_g, grammar):
         return False
-    return _cites_a_superseded(ident, h["lines"], superseded, grammar)
+    return _cites_a_superseded(ident, h["lines"], superseded, head_g)
 
 
 def _mod_ids(detail, g):
@@ -95,12 +120,9 @@ def _added_modifications(h, n, head_g, grammar):
     return [(w, i) for w in ("modifies", "modified by") for i in dict.fromkeys(after[w]) if i not in before[w]]
 
 
-def _unbacked_modification(ident, h, n, added, now_all, grammar):
-    """Why the tag-only edit from `h` to `n` is not allowed, or '' when it is (CX-D26): the approval date stays, and each
-    id added names an existing approved decision that names `ident` back."""
-    dates = [DATE_RE.search(d["detail"]) for d in (h, n)]
-    if [m and m.group(1) for m in dates][0] != [m and m.group(1) for m in dates][1]:
-        return "the approval date changed"
+def _unbacked_modification(ident, added, now_all, grammar):
+    """Why the tag-only edit that adds `added` is not allowed, or '' when it is (CX-D26): each id added names an
+    existing approved decision that names `ident` back."""
     for word, other in added:
         entry = now_all.get(other)
         if entry is None:
@@ -213,10 +235,10 @@ def approval_guard(grammar, seen, config_path=None):
     """The approved decisions against HEAD. Returns (findings, notices), both lists of (kind, message).
     Findings: approved-text-changed (the text of an approved decision was edited: add a decision that supersedes it, or
     set the [approval] bypass_env variable to 1 when you mean to edit it), approved-removed, approved-reopened (approved
-    back to proposed or untagged), approved-undated-new (a decision became approved with no date), approved-date-invalid
-    (not a date, or in the future). Notices: newly-approved (proposed or new, now approved with a date), so that the
-    person who commits sees every approval the change makes, and newly-revised (the text of an approved decision that
-    cited a superseded one was edited and its tag gained 'revised <date>', CX-D24). Compares moved/renamed files against their HEAD copies
+    back to proposed or untagged); the tag of an approved decision may change only as `migrate tags` rewrites it, or
+    by adding modifies / modified by (CX-D31). No date is read. Notices: newly-approved (proposed or new, now
+    approved), so that the person who commits sees every approval the change makes, and newly-revised (the text of an
+    approved decision that cited a superseded one was edited and its tag gained 'revised <date>', CX-D24). Compares moved/renamed files against their HEAD copies
     (CX-D12), including when [project] docs moves in the same commit."""
     findings, notices = [], []
     today = datetime.date.today()
@@ -233,15 +255,6 @@ def approval_guard(grammar, seen, config_path=None):
             continue
         for ident, d in parse_decisions(read_text_lines(path, errors="replace"), grammar).items():
             now_all[ident] = (grammar.rel(path), d)
-            if d["word"] == "approved" and d["detail"].strip().strip(";").strip():
-                m = DATE_RE.search(d["detail"])
-                try:
-                    ok = m and datetime.date.fromisoformat(m.group(1)) <= today
-                except ValueError:
-                    ok = False
-                if not ok:
-                    findings.append(("approved-date-invalid", "%s (%s) is approved with %s, which is not a date up to today"
-                                     % (ident, now_all[ident][0], d["detail"].strip() or "no date")))
     # The changed files, against HEAD (CX-D12).
     head_g = _head_grammar(grammar, config_path)
     head, now = {}, {}
@@ -306,7 +319,7 @@ def approval_guard(grammar, seen, config_path=None):
             findings.append(("approved-reopened", "%s was approved and is now %s" % (ident, n["word"] or "untagged")))
         elif n["word"] == "approved" and n["text"] != h["text"]:
             where = now_all.get(ident, ("",))[0]
-            if _is_revision(ident, h, n, superseded, head_g, today):
+            if _is_revision(ident, h, n, superseded, head_g, grammar, today):
                 notices.append(("newly-revised", "%s (%s) is approved and was revised %s; check the diff" % (
                     ident, where, REVISED_RE.findall(n["detail"])[-1])))
             else:
@@ -314,12 +327,18 @@ def approval_guard(grammar, seen, config_path=None):
                                  "decision changes only by a new decision that supersedes it, or, when it cites a "
                                  "superseded one, by a revision that adds 'revised <date>' to its tag" % (ident, where)))
         elif n["word"] == "approved":
-            # CX-D26: a tag-only edit that adds `modifies` or `modified by` ids, backed by the decisions it names.
+            # CX-D31 (2): a tag-only edit is the tag at HEAD, or the migration's rewrite of it, with `modifies` or
+            # `modified by` ids that the decisions they name back (CX-D26). Any other edit of the tag is refused.
+            where = now_all.get(ident, ("",))[0]
+            if not _tag_edit_ok(h, n, head_g, grammar):
+                findings.append(("approved-text-changed", "%s is approved and its tag was edited (%s) from *(%s)* to *(%s)*; "
+                                 "an approved decision's tag changes only as `dq-design migrate tags` writes it, or "
+                                 "by adding modifies or modified by" % (ident, where, _tag_inner(h), _tag_inner(n))))
+                continue
             added = _added_modifications(h, n, head_g, grammar)
             if not added:
                 continue
-            where = now_all.get(ident, ("",))[0]
-            bad = _unbacked_modification(ident, h, n, added, now_all, grammar)
+            bad = _unbacked_modification(ident, added, now_all, grammar)
             if bad:
                 findings.append(("approved-text-changed", "%s is approved and its tag was edited (%s) to add %s, which is "
                                  "not allowed: %s" % (ident, where, ", ".join("%s %s" % a for a in added), bad)))
@@ -330,12 +349,7 @@ def approval_guard(grammar, seen, config_path=None):
         h = head.get(ident)
         if n["word"] != "approved" or (h and h["word"] == "approved"):
             continue
-        date = DATE_RE.search(n["detail"])
         where = now_all.get(ident, ("?",))[0]
-        if not date:
-            findings.append(("approved-undated-new", "%s (%s) became approved with no date; the person who approves it "
-                             "writes *(approved YYYY-MM-DD)*" % (ident, where)))
-        else:
-            notices.append(("newly-approved", "%s (%s) is now approved %s (was %s)" % (
-                ident, where, date.group(1), h["word"] if h else "not in HEAD")))
+        notices.append(("newly-approved", "%s (%s) is now approved (was %s)" % (
+            ident, where, h["word"] if h else "not in HEAD")))
     return findings, notices

@@ -1272,7 +1272,7 @@ Summary: TC-I78 Status: todo Blocked By: Desc: `dq-design migrate tags` rewrites
 
 ### TC-I79 Describe the grammar and release it
 
-Summary: TC-I79 Status: blocked Blocked By: MI-I22, CX-I24, CX-I25, OV-I41, TC-I78 Desc: The manual, the guide and its references describe the closed grammar, the removed date and the migration, the one `CHANGELOG.md` entry of `P-C86` is written, and the size of the guide is measured.
+Summary: TC-I79 Status: blocked Blocked By: MI-I22, CX-I25, OV-I41, TC-I78 Desc: The manual, the guide and its references describe the closed grammar, the removed date and the migration, the one `CHANGELOG.md` entry of `P-C86` is written, and the size of the guide is measured.
 
 - *Covers:* `TC-D90`
 - *Deliverables:*
@@ -1289,7 +1289,7 @@ Summary: TC-I79 Status: blocked Blocked By: MI-I22, CX-I24, CX-I25, OV-I41, TC-I
 
 ### TC-I80 Migrate this repository's tags
 
-Summary: TC-I80 Status: blocked Blocked By: MI-I21, TC-I78, CX-I24 Desc: `migrate tags --write` is run on this repository's design files and the one bare `; P-C66` is edited by hand, as a change of its own that the user commits.
+Summary: TC-I80 Status: blocked Blocked By: MI-I21, TC-I78 Desc: `migrate tags --write` is run on this repository's design files and the one bare `; P-C66` is edited by hand, as a change of its own that the user commits.
 
 - *Covers:* `TC-D89`, `TC-D91`
 - *Deliverables:*

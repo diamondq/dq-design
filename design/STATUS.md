@@ -6,13 +6,13 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | Q settled | Q open | Q later | R done | R todo | R later | D approved | D proposed | D later | D superseded | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 2 | 4 | 78 | 1 | 3 | 19 | · | 3 | 76 | 53 | · | 248 | 6 | · | 15 | 181 | · | 8 | 13 | · | 90% |
+| **P: All of dq-design** |  | 2 | 4 | 78 | 1 | 3 | 19 | · | 3 | 76 | 53 | · | 248 | 6 | · | 15 | 182 | · | 7 | 13 | · | 90% |
 | &nbsp;&nbsp;Project-scoped |  | 1 | 1 | 29 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 3 | · | · | 2 | · | 2 | 37 | 17 | · | 53 | · | · | 1 | 26 | · | 1 | 2 | · | 90% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 2 | · | · | 2 | · | 2 | 37 | 17 | · | 41 | · | · | 1 | 19 | · | 1 | 2 | · | 86% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | 12 | · | · | · | 7 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 3 | · | · | 6 | · | 1 | 29 | 25 | · | 44 | 1 | · | 2 | 32 | · | 1 | 3 | · | 89% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | 4 | · | · | 14 | 11 | · | 31 | 1 | · | · | 22 | · | 1 | 3 | · | 85% |
+| **C: Checks** |  | 1 | · | 3 | · | · | 6 | · | 1 | 29 | 25 | · | 44 | 1 | · | 2 | 33 | · | · | 3 | · | 92% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | 4 | · | · | 14 | 11 | · | 31 | 1 | · | · | 23 | · | · | 3 | · | 88% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | 2 | · | · | 15 | 14 | · | 8 | · | · | 2 | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | 1 | · | · | · | 5 | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 9 | · | 2 | 2 | · | · | 4 | 11 | · | 46 | 3 | · | 5 | 39 | · | 2 | 2 | · | 91% |
@@ -29,7 +29,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | accepted | project | 30 not-pending, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R46`, `MI-R48`, `MI-R49`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R25`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15` | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C80 Claim an item through a git ref, so two sessions on two machines do not take the same one](changes/2026/P-C80-claim-an-item-through-a-git-ref.md) | accepted | TC | 1 not-pending, `TC-I69`, `TC-I70`, `TC-I71` | an explicit `claim` command takes an item by pushing a ref named after it, the remote refuses a second claim, and `ready` reads the claims so it reports the item as held and `--next` skips it. |
 | [P-C83 A blocked status for decisions, questions and research topics](changes/2026/P-C83-blocked-status-for-decisions-questions-and-research.md) | accepted | TC | 3 not-pending, `MI-I19`, `CX-I23`, `OV-I39` | A proposed decision, an open question or a todo research topic can be tagged as blocked by other items of any kind, so `ready` stops offering it until its blockers are finished and offers the blocker instead. |
-| [P-C86 Tighten the syntax of the first line of a decision, question and research topic](changes/2026/P-C86-tighten-the-syntax-of-the-item-line.md) | accepted | TC | 14 not-pending, `OV-I41`, `TC-I78`, `CX-I24`, `MI-I21`, `TC-I80`, `MI-I22`, `CX-I25`, `MI-I19`, `TC-I79` | The first line of a decision, question or research topic is read by one loose pattern, so a malformed line is mostly accepted or silently skipped; make the tag a status word followed by closed `; ` clauses, give each word its own detail grammar, require the line's shape, and report a line that looks like an item but is not one. |
+| [P-C86 Tighten the syntax of the first line of a decision, question and research topic](changes/2026/P-C86-tighten-the-syntax-of-the-item-line.md) | accepted | TC | 15 not-pending, `OV-I41`, `TC-I78`, `MI-I21`, `TC-I80`, `MI-I22`, `CX-I25`, `MI-I19`, `TC-I79` | The first line of a decision, question or research topic is read by one loose pattern, so a malformed line is mostly accepted or silently skipped; make the tag a status word followed by closed `; ` clauses, give each word its own detail grammar, require the line's shape, and report a line that looks like an item but is not one. |
 | [P-C88 Publish the HTML pages from a CI run, as a static site or an artifact](changes/2026/P-C88-publish-the-html-pages-from-ci.md) | open | project | `OV-D52`, `OV-D53`, `OV-D54`, `TC-D92`, `TR-D22`, `CX-D32`, `OV-I42`, `OV-I43`, `TR-I12`, `TC-I81`, `TC-I82`, `CX-I26` | `build` writes the overview pages into `target/` for a person at a checkout, with a page named `design-overview.html`, links to other projects as `file:` links and rewrites of tracked files, so a CI run cannot publish them; add a site mode that writes a self-contained folder, and a generated GitHub workflow that uploads it as an artifact and, for a public repository, deploys it to GitHub Pages. |
 
 ## Blocked items
@@ -60,8 +60,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 - `TC-I70` waits on `TC-I69` (item (todo)): `claim <id>` and `release <id>` take and give back an item through a git ref, with the `[claims]` settings.
 - `TC-I71` waits on `TC-I70` (item (blocked)): `ready` marks held items and `--next` skips them, `check --claims` reports stale and finished claims, and the guides say to claim and release.
-- `TC-I79` waits on `MI-I22` (item (blocked)), `CX-I24` (item (todo)), `CX-I25` (item (blocked)), `OV-I41` (item (todo)), `TC-I78` (item (todo)): The manual, the guide and its references describe the closed grammar, the removed date and the migration, the one `CHANGELOG.md` entry of `P-C86` is written, and the size of the guide is measured.
-- `TC-I80` waits on `MI-I21` (item (todo)), `TC-I78` (item (todo)), `CX-I24` (item (todo)): `migrate tags --write` is run on this repository's design files and the one bare `; P-C66` is edited by hand, as a change of its own that the user commits.
+- `TC-I79` waits on `MI-I22` (item (blocked)), `CX-I25` (item (blocked)), `OV-I41` (item (todo)), `TC-I78` (item (todo)): The manual, the guide and its references describe the closed grammar, the removed date and the migration, the one `CHANGELOG.md` entry of `P-C86` is written, and the size of the guide is measured.
+- `TC-I80` waits on `MI-I21` (item (todo)), `TC-I78` (item (todo)): `migrate tags --write` is run on this repository's design files and the one bare `; P-C66` is edited by hand, as a change of its own that the user commits.
 - `TC-I81` waits on `OV-I42` (item (todo)), `TR-I12` (item (todo)): `init --ci github [--public] [--force]` writes `.github/workflows/design-site.yml`, which checks and builds the site on every push and pull request, uploads it as an artifact, and with `--public` deploys it to GitHub Pages from the default branch.
 - `TC-I82` waits on `OV-I43` (item (blocked)), `CX-I26` (item (blocked)), `TC-I81` (item (blocked)): A manual page gives the recipe for GitHub, GitLab Pages, Azure DevOps and Jenkins, the skill guide and `--help` name the new command and flag, and `CHANGELOG.md` has the one entry of `P-C88`.
 
@@ -177,7 +177,6 @@ Nothing blocked waits on a person.
 | Blocker | Kind | Blocks | Items | Defined at |
 |---|---|---:|---|---|
 | `MI-I22` | item (blocked) | 3 | `MI-I19`, `CX-I25`, `TC-I79` |  |
-| `CX-I24` | item (todo) | 2 | `TC-I79`, `TC-I80` |  |
 | `MI-I19` | item (blocked) | 2 | `CX-I23`, `OV-I39` |  |
 | `OV-I42` | item (todo) | 2 | `OV-I43`, `TC-I81` |  |
 | `TC-I78` | item (todo) | 2 | `TC-I79`, `TC-I80` |  |
@@ -199,7 +198,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 7 / 7 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 167 / 188 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 168 / 188 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -215,8 +214,8 @@ flowchart TB
   subgraph O["Output · 91%"]
     OV["Overview<br/>91%"]
   end
-  subgraph C["Checks · 89%"]
-    CX["Cross-file checks<br/>85%"]
+  subgraph C["Checks · 92%"]
+    CX["Cross-file checks<br/>88%"]
     CS["Source traceability<br/>100%"]
     CR["Ratchet<br/>100%"]
   end
@@ -233,8 +232,8 @@ flowchart TB
   style TR fill:#afeba2,stroke:#57606a,color:#1b1f24
   style O fill:#b0eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#b0eba2,stroke:#57606a,color:#1b1f24
-  style C fill:#b3eba2,stroke:#57606a,color:#1b1f24
-  style CX fill:#b9eba2,stroke:#57606a,color:#1b1f24
+  style C fill:#afeba2,stroke:#57606a,color:#1b1f24
+  style CX fill:#b3eba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style M fill:#b2eba2,stroke:#57606a,color:#1b1f24
