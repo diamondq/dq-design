@@ -1141,7 +1141,7 @@ Summary: TC-I71 Status: blocked Blocked By: TC-I70 Desc: `ready` marks held item
 
 ### TC-I72 The fixture generator
 
-Summary: TC-I72 Status: todo Blocked By: Desc: `tools/perf.py generate` builds a throwaway git repository of a stated number of items with a realistic mix, the same every time for one seed.
+Summary: TC-I72 Status: done Blocked By: Desc: `tools/perf.py generate` builds a throwaway git repository of a stated number of items with a realistic mix, the same every time for one seed.
 
 - *Covers:* `TC-D85`
 - *Deliverables:*
@@ -1154,6 +1154,7 @@ Summary: TC-I72 Status: todo Blocked By: Desc: `tools/perf.py generate` builds a
   - `build --strict` on the generated repository reports no problems
   - the same seed gives the same repository, and unit tests pass
 - *Implementation Item Dependencies:* nothing
+- *Evidence:* `tools/perf.py` (`generate`: `build_files` makes the files from the seed, `generate` writes, commits and builds them), `tests/test_checks.py` (`PerfGeneratorTests`: `test_tc_d85_a_small_generated_repository_builds_strict_with_no_problems`, `test_tc_d85_other_seeds_and_sizes_also_check_clean`, `test_tc_d85_the_repository_has_the_stated_number_of_items`, `test_tc_d85_the_mix_has_every_status_and_the_references_between_items`, `test_tc_d85_one_seed_gives_the_same_files_and_another_gives_different_ones`, `test_tc_d85_the_command_line_builds_into_a_given_folder_and_refuses_a_used_one`). Run by hand at 100, 1000 and 5000 items: `build --strict` reports 0 problems and 0 findings, and generating takes about 2, 5 and 15 seconds.
 
 ### TC-I73 The timing report
 
@@ -1173,7 +1174,7 @@ Summary: TC-I73 Status: blocked Blocked By: TC-R6 Desc: `DQ_DESIGN_TIMINGS` and 
 
 ### TC-I74 The baseline, the compare script and the release step
 
-Summary: TC-I74 Status: blocked Blocked By: TC-I72, TC-I73 Desc: `tools/perf.py baseline` and `compare` write and read `design/perf-baseline.json`, and the release instructions run the comparison.
+Summary: TC-I74 Status: blocked Blocked By: TC-I73 Desc: `tools/perf.py baseline` and `compare` write and read `design/perf-baseline.json`, and the release instructions run the comparison.
 
 - *Covers:* `TC-D85`
 - *Deliverables:*

@@ -4400,6 +4400,90 @@ class PackagingTests(unittest.TestCase):
                     self.assertNotIn(b"\r\n", fh.read(), path)
 
 
+class PerfGeneratorTests(unittest.TestCase):
+    """TC-D85, TC-I72: `tools/perf.py generate` builds a repository that checks clean, the same for one seed."""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("dq_perf", os.path.join(os.path.dirname(HERE), "tools", "perf.py"))
+        cls.perf = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.perf)
+        cls.tmp = tempfile.mkdtemp(prefix="dq-perf-test-")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def make(self, name, items, seed):
+        out = os.path.join(self.tmp, name)
+        self.perf.generate(out, items, seed)
+        return out
+
+    def test_tc_d85_a_small_generated_repository_builds_strict_with_no_problems(self):
+        root = self.make("strict", 100, 1)
+        r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "--strict", "-o", os.path.join(self.tmp, "s.html"),
+               env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("0 problems; findings: 0 new", r.stdout)
+
+    def test_tc_d85_other_seeds_and_sizes_also_check_clean(self):
+        for items, seed in ((20, 5), (250, 2)):
+            root = self.make("clean-%d-%d" % (items, seed), items, seed)
+            rc, kinds, messages, problems, err = run(root, "--strict")
+            self.assertEqual((rc, messages, problems), (0, [], []), err)
+
+    def test_tc_d85_the_repository_has_the_stated_number_of_items(self):
+        files = self.perf.build_files(250, 4)
+        text = "\n".join(files.values())
+        headings = re.findall(r"^- \*\*[A-Z]+-[DQR]\d+\*\*|^### [A-Z]+-I\d+|^Summary: P-C\d+ ", text, re.M)
+        self.assertEqual(len(headings), 250)
+
+    def test_tc_d85_the_mix_has_every_status_and_the_references_between_items(self):
+        text = "\n".join(self.perf.build_files(1000, 1).values())
+        for tag in ("*(approved", "*(proposed)*", "*(superseded by", "*(open)*", "*(settled by", "*(deferred)*",
+                    "*(dropped)*", "*(done: research/", "*(todo)*"):
+            self.assertIn(tag, text, tag)
+        for status in ("todo", "blocked", "in progress", "done", "dropped"):
+            self.assertRegex(text, r"Summary: [A-Z]+-I\d+ Status: %s Blocked By:" % status)
+        for status in ("open", "accepted", "done", "rejected"):
+            self.assertRegex(text, r"Summary: P-C\d+ Status: %s Scope:" % status)
+        self.assertRegex(text, r"It follows [A-Z]+-D\d+")  # decisions cite each other
+        self.assertRegex(text, r"Status: blocked Blocked By: [A-Z]+-[IQ]\d+")  # items block each other
+        self.assertRegex(text, r"\*Spawned:\* `[A-Z]+-[DI]\d+`")  # changes spawn items and decisions
+        self.assertRegex(text, r"(?m)^// [A-Z]+-D\d+")  # source and test files cite ids
+
+    def test_tc_d85_one_seed_gives_the_same_files_and_another_gives_different_ones(self):
+        first = self.perf.build_files(100, 7)
+        self.assertEqual(first, self.perf.build_files(100, 7))
+        self.assertNotEqual(first, self.perf.build_files(100, 8))
+        a, b = self.make("same-a/repo", 60, 3), self.make("same-b/repo", 60, 3)  # the folder name is the project name
+        for path in first_paths(a):
+            with open(os.path.join(a, path), "rb") as fa, open(os.path.join(b, path), "rb") as fb:
+                self.assertEqual(fa.read(), fb.read(), path)
+        self.assertEqual(first_paths(a), first_paths(b))
+
+    def test_tc_d85_the_command_line_builds_into_a_given_folder_and_refuses_a_used_one(self):
+        out = os.path.join(self.tmp, "cli")
+        r = sh(self.tmp, PY, os.path.join(os.path.dirname(HERE), "tools", "perf.py"), "generate", "--items", "30",
+               "--seed", "2", "--out", out, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(os.path.isfile(os.path.join(out, "design", "README.md")))
+        r = sh(self.tmp, PY, os.path.join(os.path.dirname(HERE), "tools", "perf.py"), "generate", "--items", "30",
+               "--out", out, env=PKG_ENV)
+        self.assertNotEqual(r.returncode, 0)
+
+
+def first_paths(root):
+    """The files of a generated repository (not .git or the generated HTML), as sorted relative paths."""
+    found = []
+    for folder, dirs, names in os.walk(root):
+        dirs[:] = [d for d in dirs if d != ".git"]
+        for name in names:
+            found.append(os.path.relpath(os.path.join(folder, name), root))
+    return sorted(p for p in found if not p.endswith(".html"))
+
+
 class OverviewTests(unittest.TestCase):
     def test_the_column_labels_of_a_group_start_with_different_letters(self):
         # A narrow page shows only the first letter of each column header.
