@@ -16,6 +16,34 @@ one call, keep the result keyed by the commit of `HEAD` and the file (a cache th
 repository, `TC-D2`), or skip the `blame` for a command that does not show the age of a line. Record the baseline of
 `P-C81` first, so the gain can be read from it.
 
+## Where the git data is used
+
+Read from the source on 2026-12-16 (not yet measured per command). There are two uses, and only the first drives the
+columns of the status overview:
+
+1. **The "Last change" and "Oldest waiting" columns** (`model/build.py`). `git.last_change` (one `git log -1` per
+   subsystem, `build.py:221`) fills `stale["last"]`, the "Last change" column. `git.blame_times` (one `git blame` per file
+   that holds a waiting item, `build.py:228`) fills `stale["oldest"]`, the "Oldest waiting" column. Both are rolled up
+   to the layer and project rows, and shown by `output/html.py` (`stale_cells`, amber past `stale_days`) and
+   `output/json.py` (`last_change` and the oldest waiting item). Whether `output/markdown.py` shows them is not checked.
+2. **The review flag of `ready`** (`model/ready.py:541-555`). `git.blame_times` is called again, per file, to flag an
+   `in progress` item as "unchanged in git for N days". This feeds the waiting list of `ready`, not the columns. It runs
+   only when `include_git_age` is true, which is the default of `query()`; the other callers (`ready.py:132`, and the
+   `--since` comparison at `ready.py:795`) pass false and make no git call.
+
+So the saving from skipping the blame depends on the command: `build` writes the columns and needs both calls, `ready`
+needs only the second use and only for `in progress` items, and whether `check` needs either is still to be checked.
+
+## A setting to turn the columns off
+
+Requested by the user on 2026-12-16: a flag in `dq-design.toml` that enables the "Last change" and "Oldest waiting"
+columns, on by default. With it off, the git calls of use 1 are not made and the two columns are not shown (in the HTML
+and the JSON). The setting is a project setting in `dq-design.toml`, so it is added to `config.py` with its validation
+and its `--show-config` entry, and it needs a decision, because it changes what the output shows.
+
 ## Questions to settle when accepted
 
-1. Which of the ideas is taken first (side by side, fewer calls, a cache, or skipping the blame), once the baseline of `P-C81` exists to read the gain from?
+1. Which of the ideas is taken first (side by side, fewer calls, a cache, or skipping the blame), once the baseline of `P-C81` exists to read the gain from? The working recommendation is side by side first (no change of output), then one `git log --name-only` pass instead of one `log` per subsystem, then `blame -L` for only the lines that are read, and a cache last.
+2. What is the setting called, and does it also switch off the review flag of `ready` (use 2), or only the two columns (use 1)? Use 2 is a different output, so a separate setting may be cleaner.
+3. With the setting off, are the columns left out of the HTML and JSON, or shown empty? Leaving them out changes the shape of the JSON for a reader that expects the keys.
+4. Does the setting default to on for every command, or can `check` skip the git calls even when it is on, since `check` writes no columns?
