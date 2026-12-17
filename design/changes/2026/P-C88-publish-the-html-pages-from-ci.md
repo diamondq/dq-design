@@ -1,10 +1,14 @@
 # P-C88 Publish the HTML pages from a CI run, as a static site or an artifact
 
-Summary: P-C88 Status: accepted Scope: project Desc: `build` writes the overview pages into `target/` for a person at a checkout, with a page named `design-overview.html`, links to other projects as `file:` links and rewrites of tracked files, so a CI run cannot publish them; add a site mode that writes a self-contained folder, and a generated GitHub workflow that uploads it as an artifact and, for a public repository, deploys it to GitHub Pages.
+Summary: P-C88 Status: done Scope: project Desc: `build` writes the overview pages into `target/` for a person at a checkout, with a page named `design-overview.html`, links to other projects as `file:` links and rewrites of tracked files, so a CI run cannot publish them; add a site mode that writes a self-contained folder, and a generated GitHub workflow that uploads it as an artifact and, for a public repository, deploys it to GitHub Pages.
 
 - *Created:* 2026-12-17
 - *Spawned:* OV-D52, OV-D53, OV-D54, TC-D92, TR-D22, CX-D32, OV-I42, OV-I43, TR-I12, TC-I81, TC-I82, CX-I26, TC-I86
-- *Outcome:*
+- *Outcome:* `build --site <dir>` writes the pages as a self-contained folder with relative links, writes nothing
+  tracked, shows other projects' ids as plain text and refuses a shallow clone when the age columns are on;
+  `init --ci github [--public] [--force]` generates the workflow pinned to the tagged release; `check` prints
+  `notice[workflow-pin-old]` for an old pin; `docs/ci-publishing.md` and `CHANGELOG.md` describe it, and this
+  repository publishes its own site (`OV-D52`, `OV-D53`, `OV-D54`, `TC-D92`, `TR-D22`, `CX-D32`).
 
 The request: a CI run generates the whole set of HTML pages (the overview, the four deferred pages and the copies of
 the docs) so they can be used as an artifact, and on GitHub they are viewable as a site (GitHub Pages). The change is
