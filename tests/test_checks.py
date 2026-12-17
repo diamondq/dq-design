@@ -785,7 +785,7 @@ class Checks(unittest.TestCase):
         self.assertEqual(rc, 0, err)
         with open(os.path.join(root, "..", "out.html"), encoding="utf-8") as fh:
             page = fh.read()
-        row = page.split('<tr class="detail" id="q_open-PX">')[1].split("</tr>")[0]
+        row = page.split('<tr class="detail" id="q_todo-PX">')[1].split("</tr>")[0]
         self.assertIn("Which <em>port</em> does it use, <strong>really</strong>", row)
         self.assertIn("<code><a href=", row)  # an id in a code span still links
         self.assertIn("&lt;b&gt;x&lt;/b&gt;", row)
@@ -4760,6 +4760,43 @@ class ExampleTests(unittest.TestCase):
         self.assertEqual(data["layers"][1]["own_changes"]["c_done"], 0)
 
 
+class QuestionRoleTests(unittest.TestCase):
+    """MC-D12, MC-I7: the roles and counters of the question words."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-qroles-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def test_mc_d12_the_words_that_are_read_today_map_to_the_new_roles(self):
+        self.assertEqual(config.STATUS_DEFAULTS["question"],
+                         {"open": "todo", "open proposed by": "todo-proposed", "deferred": "deferred",
+                          "settled by": "done", "folded into": "superseded", "dropped": "dropped"})
+
+    def test_mc_d12_the_counters_are_q_todo_q_done_q_deferred_and_q_superseded(self):
+        self.assertEqual(config.COUNTERS["question"],
+                         {"todo": "q_todo", "todo-proposed": "q_todo", "deferred": "q_deferred", "done": "q_done",
+                          "superseded": "q_superseded", "dropped": "q_done"})
+
+    def test_mc_d12_a_folded_question_counts_in_q_superseded_and_a_dropped_one_in_q_done(self):
+        root = os.path.join(self.tmp, "case", "repo")
+        shutil.copytree(os.path.join(self.tmp, "base"), os.path.dirname(root))
+        apply(root, [(DES, "- **PX-Q2** *(open)* Which port does it use?\n",
+                      "- **PX-Q2** *(open)* Which port does it use?\n- **PX-Q5** *(folded into PX-Q2)* Same port?\n"
+                      "- **PX-Q6** *(dropped)* Which color?\n- **PX-Q7** *(open proposed by PX-D3)* Which flag?\n")])
+        code, data, err = run_json(root)
+        self.assertIsNotNone(data, err)
+        counts = data["root"]["counts"]
+        self.assertEqual((counts["q_done"], counts["q_todo"], counts["q_superseded"], counts["q_deferred"]), (2, 2, 1, 0))
+        self.assertNotIn("q_open", counts)
+        self.assertNotIn("q_settled", counts)
+
+
 class ChangeQuestionTests(unittest.TestCase):
     """MI-D19: the model reads a change's 'Questions to settle when accepted' section."""
 
@@ -6989,7 +7026,7 @@ class ReadyQueryTests(unittest.TestCase):
         for row in rows:
             c = by_prefix[row["subsystem"]]
             self.assertEqual(row["open_items"], c["i_active"] + c["i_todo"] + c["i_blocked"])
-            self.assertEqual(row["open_questions"], c["q_open"])
+            self.assertEqual(row["open_questions"], c["q_todo"])
             self.assertEqual(row["proposed_decisions"], c["d_proposed"])
             self.assertEqual(row["percent_done"], round(build_model.percent(c)))
             self.assertGreater(row["open_items"] + row["open_questions"] + row["proposed_decisions"], 0)

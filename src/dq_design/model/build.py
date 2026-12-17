@@ -25,7 +25,7 @@ from .impl import classify_impl, parse_impl
 FIELDS = [
     "c_open", "c_accepted", "c_done", "c_deferred", "c_rejected", "c_folded",
     "r_done", "r_todo", "r_deferred",
-    "q_settled", "q_open", "q_deferred",
+    "q_done", "q_todo", "q_deferred", "q_superseded",
     "d_approved", "d_proposed", "d_deferred", "d_superseded",
     "i_done", "i_active", "i_todo", "i_blocked", "i_dropped",
 ]

@@ -658,7 +658,7 @@ Summary: OV-I40 Status: done Blocked By: Desc: With `[status] git_age = false` n
 
 ### OV-I41 The Questions columns: done, todo, later, superseded
 
-Summary: OV-I41 Status: blocked Blocked By: MC-I7 Desc: The Questions group of the HTML, the Markdown and the JSON has the columns done, todo, later and superseded, the JSON `"format"` is 2, and the waiting list of `ready` says "todo questions to answer".
+Summary: OV-I41 Status: todo Blocked By: Desc: The Questions group of the HTML, the Markdown and the JSON has the columns done, todo, later and superseded, the JSON `"format"` is 2, and the waiting list of `ready` says "todo questions to answer".
 
 - *Covers:* `OV-D51`
 - *Deliverables:*

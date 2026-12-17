@@ -92,8 +92,9 @@ GOAL_WORD = "goal"  # what output calls a goal (TC-D81)
 # The status words of each kind and the role each plays (TC-D81: fixed, not settings). The checks compare the words.
 STATUS_DEFAULTS = {
     "decision": {"proposed": "proposed", "approved": "approved", "deferred": "deferred", "superseded by": "superseded"},
-    "question": {"open": "open", "open proposed by": "open-proposed", "deferred": "deferred", "settled by": "settled",
-                 "folded into": "folded", "dropped": "dropped"},
+    # MC-D12: the roles of a question follow the words of MI-D37; the words still read are those of today (`folded into` is superseded).
+    "question": {"open": "todo", "open proposed by": "todo-proposed", "deferred": "deferred", "settled by": "done",
+                 "folded into": "superseded", "dropped": "dropped"},
     "research": {"todo": "todo", "deferred": "deferred", "done": "done"},
     "implementation": {"todo": "todo", "blocked": "blocked", "in progress": "active", "done": "done",
                        "dropped": "dropped"},
@@ -126,8 +127,8 @@ TAG_APPROVED_ONLY = ("modified by", "revised")
 COUNTERS = {
     "decision": {"proposed": "d_proposed", "approved": "d_approved", "deferred": "d_deferred",
                  "superseded": "d_superseded"},
-    "question": {"open": "q_open", "open-proposed": "q_open", "deferred": "q_deferred", "settled": "q_settled",
-                 "folded": "q_settled", "dropped": "q_settled"},
+    "question": {"todo": "q_todo", "todo-proposed": "q_todo", "deferred": "q_deferred", "done": "q_done",
+                 "superseded": "q_superseded", "dropped": "q_done"},  # MC-D12
     "research": {"todo": "r_todo", "deferred": "r_deferred", "done": "r_done"},
     "implementation": {"todo": "i_todo", "blocked": "i_blocked", "active": "i_active", "done": "i_done",
                        "dropped": "i_dropped"},

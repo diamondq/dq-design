@@ -186,7 +186,7 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
                        "settles": grammar.settles_re.findall(rest),
                        "modifies": _tag_ids(grammar.modifies_re, grammar, detail),
                        "modified_by": _tag_ids(grammar.modified_by_re, grammar, detail)}
-        if field in ("d_proposed", "q_open", "r_todo"):
+        if field in ("d_proposed", "q_todo", "r_todo"):
             waiting.setdefault(prefix, []).append(
                 {"ident": ident, "path": grammar.rel(path), "line": lineno, "field": field,
                  "text": first_sentence(item_text(rest[tag.end():], line, lines, lineno))})

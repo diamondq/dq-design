@@ -133,7 +133,7 @@ def render_markdown(model, out_path, grammar):
         o += ["Nothing is blocked.", ""]
     o += ["## Waiting on a person", ""]
     any_waiting = False
-    for kind, field in (("Open questions", "q_open"), ("Proposed decisions", "d_proposed"),
+    for kind, field in (("Open questions", "q_todo"), ("Proposed decisions", "d_proposed"),
                         ("Research todo", "r_todo")):
         for layer in layers:
             for s in layer["subsystems"]:

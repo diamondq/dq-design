@@ -143,7 +143,7 @@ def record_model(model, grammar):
         return
     root = model["root"]
     count("decisions", sum(root[k] for k in ("d_approved", "d_proposed", "d_deferred", "d_superseded")))
-    count("questions", sum(root[k] for k in ("q_settled", "q_open", "q_deferred")))
+    count("questions", sum(root[k] for k in ("q_done", "q_todo", "q_deferred", "q_superseded")))
     count("research topics", sum(root[k] for k in ("r_done", "r_todo", "r_deferred")))
     count("changes", len(model["changes"]))
     count("implementation items", sum(root[k] for k in ("i_done", "i_active", "i_todo", "i_blocked", "i_dropped")))

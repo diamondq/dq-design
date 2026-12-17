@@ -482,7 +482,7 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
                         "unblocks": [],
                         "where": "%s:%d" % (w["path"], w["line"]),
                     })
-                elif w["field"] == "q_open":
+                elif w["field"] == "q_todo":
                     t = tags.get(w["ident"], {})
                     st = t.get("word", "open")
                     detail = t.get("detail", "").strip()
@@ -888,7 +888,7 @@ def _subsystem_state(model, layer=None, subsystem=None):
                 continue
             c = s["c"]
             open_items = sum(c[f] for f in ("i_active", "i_todo", "i_blocked"))
-            if not (open_items or c["q_open"] or c["d_proposed"]):
+            if not (open_items or c["q_todo"] or c["d_proposed"]):
                 continue
             pct = percent(c)
             rows.append(OrderedDict([
@@ -896,7 +896,7 @@ def _subsystem_state(model, layer=None, subsystem=None):
                 ("layer", lay["letter"]),
                 ("percent_done", None if pct is None else round(pct)),
                 ("open_items", open_items),
-                ("open_questions", c["q_open"]),
+                ("open_questions", c["q_todo"]),
                 ("proposed_decisions", c["d_proposed"]),
             ]))
     return rows

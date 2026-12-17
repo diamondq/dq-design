@@ -347,7 +347,7 @@ Summary: MI-I20 Status: done Blocked By: Desc: One pattern for the first line of
 
 ### MI-I21 Read the new grammar
 
-Summary: MI-I21 Status: blocked Blocked By: MC-I7 Desc: The model reads the first line and the tag with the grammar module in its legacy mode and every reader uses the new words, a change's question tags are read as `done; by`, and a tree with old tags still checks clean.
+Summary: MI-I21 Status: todo Blocked By: Desc: The model reads the first line and the tag with the grammar module in its legacy mode and every reader uses the new words, a change's question tags are read as `done; by`, and a tree with old tags still checks clean.
 
 - *Covers:* `MI-D36`, `MI-D37`, `MI-D38`, `MI-D39`, `MI-D40`, `TC-D91`
 - *Deliverables:*

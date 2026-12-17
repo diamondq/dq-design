@@ -28,7 +28,7 @@ from .foreign import links as foreign_links
 
 # Which fields get a colour when non-zero (a zero cell is never highlighted). The three that wait on
 # a person get a light yellow background; a blocked implementation item gets red text.
-ATTENTION = {"c_open": "hl", "c_accepted": "hl", "q_open": "hl", "d_proposed": "hl", "r_todo": "hl", "i_blocked": "bad"}
+ATTENTION = {"c_open": "hl", "c_accepted": "hl", "q_todo": "hl", "d_proposed": "hl", "r_todo": "hl", "i_blocked": "bad"}
 
 CSS = """
 body{font:14px/1.45 system-ui,sans-serif;margin:1.5rem 0;padding:0 1rem;color:#1b1f24}
@@ -477,7 +477,7 @@ def render_html(model, out_path, stale_days, grammar):
                         ids(b["id"]), ", ".join("<b>%s</b>" % ids(blocker_label(r))
                                                 for r in b["blocked_by"]), ids(b["desc"]))
                     for b in s["blocked"]]
-            for f in ("q_open", "d_proposed", "r_todo"):  # OV-D36: the id links to the definition; no path and line
+            for f in ("q_todo", "d_proposed", "r_todo"):  # OV-D36: the id links to the definition; no path and line
                 lis = ['<li><code>%s</code> %s</li>' % (ids(w["ident"]), ids(w["text"]))
                     for w in s["waiting"] if w["field"] == f]
                 if lis:

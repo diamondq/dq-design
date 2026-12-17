@@ -23,7 +23,7 @@ from ..model.docs import NODE_RE, SUB_RE
 COLUMNS = [
     ("Changes", [("c_open", "open"), ("c_accepted", "accepted"), ("c_done", "done"), ("c_deferred", "later"),
                  ("c_rejected", "rejected")]),
-    ("Questions", [("q_settled", "settled"), ("q_open", "open"), ("q_deferred", "later")]),
+    ("Questions", [("q_done", "settled"), ("q_todo", "open"), ("q_deferred", "later")]),
     ("Research", [("r_done", "done"), ("r_todo", "todo"), ("r_deferred", "later")]),
     ("Decisions", [("d_approved", "approved"), ("d_proposed", "proposed"), ("d_deferred", "later"),
                    ("d_superseded", "superseded")]),
