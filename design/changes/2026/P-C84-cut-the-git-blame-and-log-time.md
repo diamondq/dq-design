@@ -1,10 +1,10 @@
 # P-C84 Cut the time spent in git blame and git log calls
 
-Summary: P-C84 Status: accepted Scope: TC Desc: `ready`, `check` and `build` spend 54% to 91% of their time in git subprocess calls (`blame` per design file, `log` per file), so a cache, fewer calls or running them side by side would cut most of the run.
+Summary: P-C84 Status: done Scope: TC Desc: `ready`, `check` and `build` spend 54% to 91% of their time in git subprocess calls (`blame` per design file, `log` per file), so a cache, fewer calls or running them side by side would cut most of the run.
 
 - *Created:* 2026-12-16
 - *Spawned:* TC-D87, MC-D11, OV-D50, TC-I76, MC-I6, OV-I40
-- *Outcome:*
+- *Outcome:* Done 2026-12-17 under `TC-D87`, `MC-D11` and `OV-D50`. A `[status] git_age` setting (`MC-I6`) leaves the "Last change" and "Oldest waiting" columns and JSON keys out when false (`OV-I40`). The git calls run side by side, one `log` pass replaces the `log` per subsystem, `blame` reads only the used lines, and `check` makes no age call it does not need (`TC-I76`): `check` on 5,000 items went from 10.1 s to 1.7 s and from 149 git calls to 6.
 
 Found by `TC-R6` (research/TC-R6-where-the-time-goes.md), for `P-C81`. On a generated repository of 1,000 items the
 tool makes 76 git calls and spends 3.5 s of a 4.3 s `check` in them (45 `blame` at 54 ms each, 25 `log` at 35 ms
