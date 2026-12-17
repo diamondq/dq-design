@@ -915,7 +915,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   as `tag-malformed` (`CX-D30`) and the module has no legacy mode. (4) *Never released.* The legacy mode is never in
   a release: `TC-D90` (5) already forbids a release between the item that makes the tool read the new grammar and the
   item of `P-C83` that reads `blocked`, and the mode is gone before that item.
-- **TC-D92** *(proposed)* CI publishing (`P-C88`). (1) *The flag.* `build --site <dir>` is the site mode of `OV-D52`.
+- **TC-D92** *(approved)* CI publishing (`P-C88`). (1) *The flag.* `build --site <dir>` is the site mode of `OV-D52`.
   (2) *The generator.* `init --ci github` writes `.github/workflows/design-site.yml` and is the only engine the tool
   generates; it does not overwrite an existing file without `--force`. `--public` is the choice of the Pages
   deployment and is recorded only by what the file contains (no setting in `dq-design.toml`). (3) *What the workflow

@@ -339,7 +339,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   `settles` of a decision keeps its name: a decision settles a question, which is then `done`. The guide and the
   conventions say "a question is done by a decision" where they said "settled by". `OV-D48` says a question that is
   done, superseded or dropped is not pending, and `OV-D49` counts a blocked question out of `todo`.
-- **OV-D52** *(proposed)* Site mode (`P-C88`). `build --site <dir>` writes the pages as one self-contained folder that
+- **OV-D52** *(approved)* Site mode (`P-C88`). `build --site <dir>` writes the pages as one self-contained folder that
   any static host serves. (1) *Layout.* The overview is `<dir>/index.html`; the four deferred pages and the folder of
   the HTML copies of the docs (`OV-D11`) sit beside it, and every link between them is relative, so the folder works
   from any path and from a `file:` open. `<dir>/.nojekyll` is written, which GitHub Pages needs and nothing else
@@ -349,10 +349,10 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   unchanged.* Without `--site` the pages stay at `[output] html` with the names of `OV-D11` and `OV-D15`. (4) *Stale
   folder.* A file in `<dir>` that the run did not write is removed, as the copies are (`OV-D12`), so a renamed doc
   leaves no page behind.
-- **OV-D53** *(proposed)* In site mode a cited id of another project (`OV-D47`) is plain text, with no link. The links
+- **OV-D53** *(approved)* In site mode a cited id of another project (`OV-D47`) is plain text, with no link. The links
   of `OV-D47` hold a path of the local checkout, which does not exist on a published site, and a base URL per project
   is not added until it is wanted (`P-C88`). Without `--site` the links are as they are.
-- **OV-D54** *(proposed)* Site mode refuses to build the age and heat columns from a shallow clone (`P-C88`). When
+- **OV-D54** *(approved)* Site mode refuses to build the age and heat columns from a shallow clone (`P-C88`). When
   `[status] git_age` is on (`MC-D11`) and the repository is shallow (`git rev-parse --is-shallow-repository`), `build
   --site` stops with a message that names the fix (a full fetch, `fetch-depth: 0` on GitHub) and the setting that turns
   the columns off (`OV-D50`); it does not print ages computed from a truncated history. With `git_age` off, or a full

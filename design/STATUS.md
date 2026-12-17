@@ -6,20 +6,20 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 3 | 2 | 86 | 1 | 3 | · | 19 | · | 3 | · | · | 76 | 53 | · | · | 251 | 6 | · | 15 | · | 201 | · | 2 | 5 | · | 97% |
+| **P: All of dq-design** |  | 3 | 2 | 86 | 1 | 3 | · | 19 | · | 3 | · | · | 76 | 53 | · | · | 257 | · | · | 15 | · | 201 | · | 2 | 5 | · | 97% |
 | &nbsp;&nbsp;Project-scoped |  | · | 2 | 29 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | 2 | · | 3 | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 53 | · | · | 1 | · | 29 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | 2 | · | 2 | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 41 | · | · | 1 | · | 22 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | · | · | · | · | 12 | · | · | · | · | 7 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 3 | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 44 | 1 | · | 2 | · | 36 | · | · | 1 | · | 97% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 31 | 1 | · | · | · | 26 | · | · | 1 | · | 96% |
+| **C: Checks** |  | 1 | · | 3 | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 45 | · | · | 2 | · | 36 | · | · | 1 | · | 97% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 32 | · | · | · | · | 26 | · | · | 1 | · | 96% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | · | 2 | · | · | · | · | 15 | 14 | · | · | 8 | · | · | 2 | · | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
-| **O: Output** |  | · | · | 9 | · | 2 | · | 2 | · | · | · | · | 4 | 11 | · | · | 46 | 3 | · | 5 | · | 42 | · | 1 | 1 | · | 95% |
-| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 9 | · | 2 | · | 2 | · | · | · | · | 4 | 11 | · | · | 46 | 3 | · | 5 | · | 42 | · | 1 | 1 | · | 95% |
-| **T: Tool** |  | · | · | 42 | · | 1 | · | 9 | · | · | · | · | 6 | · | · | · | 108 | 2 | · | 7 | · | 94 | · | 1 | 3 | · | 96% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 41 | · | 1 | · | 4 | · | · | · | · | 6 | · | · | · | 89 | 1 | · | 5 | · | 83 | · | · | 3 | · | 97% |
-| &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | 1 | · | · | · | 5 | · | · | · | · | · | · | · | · | 19 | 1 | · | 2 | · | 11 | · | 1 | · | · | 92% |
+| **O: Output** |  | · | · | 9 | · | 2 | · | 2 | · | · | · | · | 4 | 11 | · | · | 49 | · | · | 5 | · | 42 | · | 1 | 1 | · | 95% |
+| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 9 | · | 2 | · | 2 | · | · | · | · | 4 | 11 | · | · | 49 | · | · | 5 | · | 42 | · | 1 | 1 | · | 95% |
+| **T: Tool** |  | · | · | 42 | · | 1 | · | 9 | · | · | · | · | 6 | · | · | · | 110 | · | · | 7 | · | 94 | · | 1 | 3 | · | 96% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 41 | · | 1 | · | 4 | · | · | · | · | 6 | · | · | · | 90 | · | · | 5 | · | 83 | · | · | 3 | · | 97% |
+| &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | 1 | · | · | · | 5 | · | · | · | · | · | · | · | · | 20 | · | · | 2 | · | 11 | · | 1 | · | · | 92% |
 
 ## Changes: open and accepted
 
@@ -27,7 +27,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 |---|---|---|---|---|
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | accepted | project | 30 not-pending, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R46`, `MI-R48`, `MI-R49`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R25`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15` | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
-| [P-C88 Publish the HTML pages from a CI run, as a static site or an artifact](changes/2026/P-C88-publish-the-html-pages-from-ci.md) | accepted | project | `OV-D52`, `OV-D53`, `OV-D54`, `TC-D92`, `TR-D22`, `CX-D32`, `OV-I42`, `OV-I43`, `TR-I12`, `TC-I81`, `TC-I82`, `CX-I26`, `TC-I86` | `build` writes the overview pages into `target/` for a person at a checkout, with a page named `design-overview.html`, links to other projects as `file:` links and rewrites of tracked files, so a CI run cannot publish them; add a site mode that writes a self-contained folder, and a generated GitHub workflow that uploads it as an artifact and, for a public repository, deploys it to GitHub Pages. |
+| [P-C88 Publish the HTML pages from a CI run, as a static site or an artifact](changes/2026/P-C88-publish-the-html-pages-from-ci.md) | accepted | project | 6 not-pending, `OV-I42`, `OV-I43`, `TR-I12`, `TC-I81`, `TC-I82`, `CX-I26`, `TC-I86` | `build` writes the overview pages into `target/` for a person at a checkout, with a page named `design-overview.html`, links to other projects as `file:` links and rewrites of tracked files, so a CI run cannot publish them; add a site mode that writes a self-contained folder, and a generated GitHub workflow that uploads it as an artifact and, for a public repository, deploys it to GitHub Pages. |
 | [P-C90 Tighten the syntax of the Summary line and the fields of a change and a goal](changes/2026/P-C90-tighten-the-syntax-of-a-change-and-a-goal.md) | open | MI |  | The Summary line and the fields of a change and a goal are read loosely, so a malformed one is mostly accepted or silently dropped, and a change written `deferred until` is still read; give both one grammar module in the manner of `P-C86`, with closed `; ` clauses, closed fields, and a finding for a line that looks like one but is not. |
 | [P-C93 Tighten the syntax of the Summary line and the fields of an implementation item](changes/2026/P-C93-tighten-the-syntax-of-an-implementation-item.md) | open | MI |  | The heading, the Summary line and the fields of an implementation item are read loosely, so a malformed one is partly accepted, partly dropped and partly misread as prose; give them one grammar module in the manner of `P-C86` and `P-C90`, with closed fields, ids-only lists and a finding for a line that looks like one but is not. |
 
@@ -54,32 +54,6 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 </details>
 
 ## Waiting on a person
-
-<details><summary>Proposed decisions: Cross-file checks (<code>CX-</code>): 1</summary>
-
-- `CX-D32` (`design/checks/cross/design.md:222`) A generated workflow whose pin is older than the installed tool is reported (`P-C88`).
-
-</details>
-
-<details><summary>Proposed decisions: Overview (<code>OV-</code>): 3</summary>
-
-- `OV-D52` (`design/output/overview/design.md:342`) Site mode (`P-C88`).
-- `OV-D53` (`design/output/overview/design.md:352`) In site mode a cited id of another project (`OV-D47`) is plain text, with no link.
-- `OV-D54` (`design/output/overview/design.md:355`) Site mode refuses to build the age and heat columns from a shallow clone (`P-C88`).
-
-</details>
-
-<details><summary>Proposed decisions: Command line (<code>TC-</code>): 1</summary>
-
-- `TC-D92` (`design/tool/cli/design.md:918`) CI publishing (`P-C88`).
-
-</details>
-
-<details><summary>Proposed decisions: Packaging and release (<code>TR-</code>): 1</summary>
-
-- `TR-D22` (`design/tool/release/design.md:80`) The generated workflow of `TC-D92` installs the tool as the tagged git dependency of `TR-D4` and `TR-D8`, `dq-design @ git+https://github.com/diamondq/dq-design.git@vX.Y.Z`, with `X.Y.Z` the version of the tool that generated the file (`P-C88`).
-
-</details>
 
 <details><summary>Research todo: Items and ids (<code>MI-</code>): 17</summary>
 
