@@ -638,7 +638,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   subsections) and nothing else; a heading that matches nothing or more than one prints the list of headings and exits
   2. `--references` lists the headings of each file. Without `--section` a reference is printed whole, as now. The
   option is additive: nothing that works today changes (`TC-D8`).
-- **TC-D75** *(approved 2026-12-15)* A snapshot of output sizes holds each cut, for `P-C75`. (1) `design/token-baseline.json`
+- **TC-D75** *(approved 2026-12-15; modified by TC-D86)* A snapshot of output sizes holds each cut, for `P-C75`. (1) `design/token-baseline.json`
   holds the size in bytes of each measured output (a clean `build --strict`, `skill`, `skill --implement`, `ready --ai`,
   `ready --next --ai` and the like) on the test fixture, not on this repository or healthly, so that a changed number
   means a changed tool and not a changed tree. (2) A test regenerates the numbers and fails when one is above the
@@ -836,6 +836,18 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   calls is compared exactly. Absolute times are shown and never flagged. The two thresholds are constants at the top of
   the script. (6) `CHANGELOG.md` notes the setting and the environment variable (`TR-D5`); the generator, the
   baseline and the compare script are not part of a release.
+- **TC-D86** *(approved 2026-12-16; modifies TC-D75)* The size check of `TC-D75` becomes a manual operation: a growth
+  of an output no longer stops a run of the tests. (1) The test that compares the fixture's sizes with
+  `design/token-baseline.json` runs only when the environment variable `DQ_DESIGN_TOKEN_CHECK` is set to `1`; without
+  it the test is skipped, with a message naming the variable. It still fails when a size is above or below the
+  snapshot by more than the tolerance, so a person or a CI job that wants the check turns it on. (2) `baseline update`
+  no longer refuses a size above the snapshot: it writes the new sizes and prints each growth as a warning, and
+  `--allow-new` is accepted and does nothing for the sizes (it still applies to the findings baseline). The
+  `check[size-grew]` refusal goes. (3) `measure` and `measure --compare` are unchanged and are how the sizes are
+  checked by hand; the snapshot is advice, not a ratchet, so the growth of an output is a choice made in the change
+  that causes it and is recorded in that change's `Evidence`. (4) Parts (2) and (4) of `TC-D75` are replaced by this
+  decision; the rest of `TC-D75` stands. (5) `docs/conventions.md` and the bundled `conventions.md` reference say so,
+  and `CHANGELOG.md` notes it.
 
 ## Research
 

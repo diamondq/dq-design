@@ -1189,6 +1189,23 @@ Summary: TC-I74 Status: blocked Blocked By: TC-I73 Desc: `tools/perf.py baseline
   - unit tests pass
 - *Implementation Item Dependencies:* `TC-I72`, `TC-I73`
 
+### TC-I75 The size check is manual
+
+Summary: TC-I75 Status: todo Blocked By: Desc: the snapshot test runs only with `DQ_DESIGN_TOKEN_CHECK=1`, and `baseline update` warns about a growth instead of refusing it.
+
+- *Covers:* `TC-D86`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py` and `src/dq_design/measure.py` (`baseline update` warns, no `size-grew` refusal)
+  - Unit tests: `tests/test_checks.py` (`tc_d86_*`: the snapshot test is skipped without the variable; `baseline update` writes a size above the snapshot, warns, and exits 0 without `--allow-new`; the existing `tc_d75_*` tests that expect the refusal change to match)
+  - Docs: `docs/conventions.md` ("token-baseline.json" paragraph), `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - without `DQ_DESIGN_TOKEN_CHECK` the full test run passes with the snapshot out of date, and with it set the test fails on a difference
+  - `baseline update` rewrites the snapshot to the current sizes and warns of each growth
+  - `baseline update` was run once so the snapshot matches the current sizes, and the open change about the sizes above the snapshot is closed
+  - unit tests pass
+- *Implementation Item Dependencies:* nothing
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1278,3 +1295,4 @@ Summary: TC-I74 Status: blocked Blocked By: TC-I73 Desc: `tools/perf.py baseline
 | `TC-D83` | none | no code: the edits to approved decisions that TC-D81 calls for |
 | `TC-D84` | `TC-I69`, `TC-I70`, `TC-I71` | `tc_d84_*` |
 | `TC-D85` | `TC-I72`, `TC-I73`, `TC-I74` | `tc_d85_*` |
+| `TC-D86` | `TC-I75` | `tc_d86_*` |
