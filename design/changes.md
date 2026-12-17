@@ -15,12 +15,11 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C90](changes/2026/P-C90-tighten-the-syntax-of-a-change-and-a-goal.md) | Tighten the syntax of the Summary line and the fields of a change and a goal | MI | 2026-12-17 |  |  |
 | [P-C93](changes/2026/P-C93-tighten-the-syntax-of-an-implementation-item.md) | Tighten the syntax of the Summary line and the fields of an implementation item | MI | 2026-12-17 |  |  |
 
-### accepted (2)
+### accepted (1)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  | `MI-R24`, `MI-R25`, `MI-R26`, `MI-R27`, `MI-R28`, `MI-R29`, `CX-R7`, `CX-R8`, `CS-R8`, `CS-R9`, `CS-R10`, `MI-R30`, `MI-R31`, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R43`, `MI-R44`, `MI-R45`, `MI-R46`, `MI-R47`, `MI-R48`, `MI-R49`, `MI-R50`, `MI-R51`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R9`, `CX-R10`, `CX-R11`, `CX-R12`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R23`, `CX-R24`, `CX-R25`, `CS-R11`, `CS-R12`, `CS-R13`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R22`, `CS-R23`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15` |
-| [P-C83](changes/2026/P-C83-blocked-status-for-decisions-questions-and-research.md) | A blocked status for decisions, questions and research topics | TC | 2026-12-16 |  | `MI-D35`, `CX-D29`, `OV-D49`, `MI-I19`, `CX-I23`, `OV-I39` |
 
 ### deferred (1)
 
@@ -28,7 +27,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (83)
+### done (84)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -109,6 +108,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C80](changes/2026/P-C80-claim-an-item-through-a-git-ref.md) | Claim an item through a git ref, so two sessions on two machines do not take the same one | TC | 2026-12-16 |  | `TC-D84`, `TC-I69`, `TC-I70`, `TC-I71` |
 | [P-C81](changes/2026/P-C81-track-performance-and-keep-baselines.md) | Track performance: a timing report, scaled fixtures and baselines to compare against | TC | 2026-12-16 |  | `TC-D85`, `TC-R6`, `TC-I72`, `TC-I73`, `TC-I74` |
 | [P-C82](changes/2026/P-C82-spawned-column-counts-the-not-pending.md) | The overview's Spawned column counts what is not pending and lists only what is | OV | 2026-12-16 |  | `OV-D48`, `OV-I38` |
+| [P-C83](changes/2026/P-C83-blocked-status-for-decisions-questions-and-research.md) | A blocked status for decisions, questions and research topics | TC | 2026-12-16 |  | `MI-D35`, `CX-D29`, `OV-D49`, `MI-I19`, `CX-I23`, `OV-I39` |
 | [P-C84](changes/2026/P-C84-cut-the-git-blame-and-log-time.md) | Cut the time spent in git blame and git log calls | TC | 2026-12-16 |  | `TC-D87`, `MC-D11`, `OV-D50`, `TC-I76`, `MC-I6`, `OV-I40` |
 | [P-C86](changes/2026/P-C86-tighten-the-syntax-of-the-item-line.md) | Tighten the syntax of the first line of a decision, question and research topic | TC | 2026-12-16 |  | `MI-D36`, `MI-D37`, `MI-D38`, `MI-D39`, `MI-D40`, `MI-D41`, `MI-D42`, `MC-D12`, `CX-D30`, `CX-D31`, `OV-D51`, `TC-D89`, `TC-D90`, `TC-D91`, `MC-I7`, `OV-I41`, `MI-I20`, `TC-I78`, `CX-I24`, `MI-I21`, `TC-I80`, `MI-I22`, `CX-I25`, `MI-I19`, `TC-I79` |
 | [P-C87](changes/2026/P-C87-the-review-flag-reads-the-line-after-the-heading.md) | The review flag of an in-progress item reads the line after the heading, not its Summary line | TC | 2026-12-17 |  | `TC-D88`, `TC-I77` |

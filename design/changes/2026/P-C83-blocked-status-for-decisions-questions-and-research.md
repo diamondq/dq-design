@@ -1,9 +1,10 @@
 # P-C83 A blocked status for decisions, questions and research topics
 
-Summary: P-C83 Status: accepted Scope: TC Desc: A proposed decision, an open question or a todo research topic can be tagged as blocked by other items of any kind, so `ready` stops offering it until its blockers are finished and offers the blocker instead.
+Summary: P-C83 Status: done Scope: TC Desc: A proposed decision, an open question or a todo research topic can be tagged as blocked by other items of any kind, so `ready` stops offering it until its blockers are finished and offers the blocker instead.
 
 - *Created:* 2026-12-16
 - *Spawned:* MI-D35, CX-D29, OV-D49, MI-I19, CX-I23, OV-I39
+- *Outcome:* Done 2026-12-17 under `MI-D35`, `CX-D29` and `OV-D49`. A decision, question, research topic or change can be tagged `blocked by` other items of any kind, and `ready` follows the blockers (`MI-I19`). `blocked-by-unknown`, `blocked-by-finished`, `blocked-by-deferred`, `blocked-by-cycle` and `blocked-by-self` check the tag, and `change-deferred-finished` is retired (`CX-I23`). The overview pages carry a blocked column per kind and name each blocked item's blockers (`OV-I39`).
 
 Raised by the user on 2026-12-16, after an AI implementing `P-C81` followed `ready` to the research topic `TC-R6` and found
 it could not be done: `TC-R6` profiles the tool "on a generated one of 1,000 items", and the generator is the
