@@ -676,10 +676,12 @@ files an agent opens are not counted.
 - `--json` prints the sizes as the snapshot's JSON. `--compare [BEFORE]` prints before, after and the saving per
   output and scenario; BEFORE is a file from `measure --json`, by default `<docs>/token-baseline.json` (the fixture's
   sizes, so not the default for `--root`).
-- `<docs>/token-baseline.json` is the snapshot, in bytes. A test fails when a size is above it or below it by more
-  than 8 bytes, with a message to run `baseline update`, which rewrites it when the file exists. It only shrinks: a
-  size above it is refused (`check[size-grew]`) without `--allow-new`, which an implementer never passes. A change
-  that cuts size cites the snapshot difference in its `Evidence`.
+- `<docs>/token-baseline.json` is the snapshot, in bytes, and is advice, not a ratchet (`TC-D86`). A test fails when a
+  size is above it or below it by more than 8 bytes, with a message to run `baseline update`, but it runs only when the
+  environment variable `DQ_DESIGN_TOKEN_CHECK` is set to `1` (otherwise it is skipped). `baseline update` rewrites the
+  snapshot when the file exists; it writes a size above the snapshot too and prints each growth as a warning, and
+  `--allow-new` does nothing for the sizes. A change that cuts or grows size cites the snapshot difference in its
+  `Evidence`.
 - `dq-design skill --reference <name> --section <heading>` prints one section of a reference (`TC-D74`): the
   heading is a case-insensitive prefix, and the section holds its subsections. A prefix that matches none or several
   prints the headings and exits 2; `--references` lists them for each file.

@@ -9283,6 +9283,9 @@ class MeasureTests(unittest.TestCase):
 
     def test_tc_d75_the_snapshot_holds_the_size_of_each_output_on_the_fixture(self):
         # Fails above the snapshot (a growth) and below it (a cut not recorded): run `baseline update`.
+        # TC-D86: manual, runs only with DQ_DESIGN_TOKEN_CHECK=1.
+        if os.environ.get("DQ_DESIGN_TOKEN_CHECK") != "1":
+            self.skipTest("the size snapshot check is manual: set DQ_DESIGN_TOKEN_CHECK=1 to run it (TC-D86)")
         held = self.measure.read_snapshot(self.SNAPSHOT)
         diff = self.measure.differences(held, self.sizes)
         self.assertEqual(diff, [], "the sizes of the outputs differ from design/token-baseline.json; a cut or a growth "
@@ -9321,20 +9324,29 @@ class MeasureTests(unittest.TestCase):
         with open(os.path.join(root, "design", "token-baseline.json"), encoding="utf-8") as fh:
             self.assertEqual(fh.read(), self.measure.render_snapshot(self.sizes))
 
-    def test_tc_d75_baseline_update_refuses_to_raise_a_size_without_allow_new(self):
+    def test_tc_d86_baseline_update_writes_a_size_above_the_snapshot_and_warns(self):
         smaller = dict(self.sizes, skill=self.sizes["skill"] - 400)
         root = self.project_with_snapshot(smaller)
         path = os.path.join(root, "design", "token-baseline.json")
         r = sh(root, PY, "-m", "dq_design", "baseline", "update", "--root", root, env=PKG_ENV)
-        self.assertEqual(r.returncode, 1)
-        self.assertIn("check[size-grew]: skill is", r.stderr)
-        self.assertIn("--allow-new", r.stderr)
-        with open(path, encoding="utf-8") as fh:
-            self.assertEqual(fh.read(), self.measure.render_snapshot(smaller))
-        r = sh(root, PY, "-m", "dq_design", "baseline", "update", "--allow-new", "--root", root, env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("warning: skill grew to", r.stderr)
+        self.assertNotIn("size-grew", r.stderr)
         with open(path, encoding="utf-8") as fh:
             self.assertEqual(fh.read(), self.measure.render_snapshot(self.sizes))
+        # --allow-new is accepted and changes nothing for the sizes
+        root = self.project_with_snapshot(smaller)
+        r = sh(root, PY, "-m", "dq_design", "baseline", "update", "--allow-new", "--root", root, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("warning: skill grew to", r.stderr)
+
+    def test_tc_d86_the_snapshot_test_is_skipped_without_the_variable(self):
+        from unittest import mock
+        with mock.patch.dict(os.environ):
+            os.environ.pop("DQ_DESIGN_TOKEN_CHECK", None)
+            with self.assertRaises(unittest.SkipTest) as cm:
+                type(self).test_tc_d75_the_snapshot_holds_the_size_of_each_output_on_the_fixture(self)
+        self.assertIn("DQ_DESIGN_TOKEN_CHECK", str(cm.exception))
 
     def test_tc_d75_baseline_update_without_a_snapshot_writes_none(self):
         root = os.path.join(self.tmp, "plain", "repo")

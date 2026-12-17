@@ -557,21 +557,17 @@ def run_claim(args):
 
 
 def _update_sizes(path, grammar, allow_new):
-    """Rewrite the size snapshot from the fixture (TC-D75 (1), (2)); like the findings baseline it only shrinks, so a
-    size above the snapshot is refused without --allow-new. Returns an exit code, 0 when it is written."""
+    """Rewrite the size snapshot from the fixture (TC-D75 (1), TC-D86 (2)); a size above the snapshot is written and
+    printed as a warning, never refused, and --allow-new does nothing for the sizes. Returns an exit code, 0 when it is
+    written."""
     try:
         old = measure_mod.read_snapshot(path)
         new = measure_mod.collect()
     except (ValueError, OSError, RuntimeError) as e:
         print("error: %s" % e, file=sys.stderr)
         return 1
-    grown = measure_mod.growth(old, new)
-    if grown and not allow_new:
-        for name in grown:
-            print("check[size-grew]: %s is %d bytes, the snapshot has %d" % (name, new[name], old[name]), file=sys.stderr)
-        print("refusing to raise %d size(s) in %s; cut them, or pass --allow-new" % (len(grown), grammar.rel(path)),
-              file=sys.stderr)
-        return 1
+    for name in measure_mod.growth(old, new):
+        print("warning: %s grew to %d bytes, the snapshot had %d" % (name, new[name], old[name]), file=sys.stderr)
     measure_mod.write_snapshot(path, new)
     print("sizes: %d outputs in %s (%d bytes in all, was %d)" % (len(new), grammar.rel(path), sum(new.values()),
                                                              sum(old.values())))

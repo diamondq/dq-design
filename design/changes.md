@@ -6,7 +6,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (5)
+### open (4)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -14,7 +14,6 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C88](changes/2026/P-C88-publish-the-html-pages-from-ci.md) | Publish the HTML pages from a CI run, as a static site or an artifact | project | 2026-12-17 |  | `OV-D52`, `OV-D53`, `OV-D54`, `TC-D92`, `TR-D22`, `CX-D32`, `OV-I42`, `OV-I43`, `TR-I12`, `TC-I81`, `TC-I82`, `CX-I26` |
 | [P-C90](changes/2026/P-C90-tighten-the-syntax-of-a-change-and-a-goal.md) | Tighten the syntax of the Summary line and the fields of a change and a goal | MI | 2026-12-17 |  |  |
 | [P-C93](changes/2026/P-C93-tighten-the-syntax-of-an-implementation-item.md) | Tighten the syntax of the Summary line and the fields of an implementation item | MI | 2026-12-17 |  |  |
-| [P-C95](changes/2026/P-C95-baseline-update-still-refuses-a-size-above-the-snapshot.md) | `baseline update` still refuses a size above the snapshot, though TC-D86 says it no longer does | TC | 2026-12-17 |  |  |
 
 ### accepted (1)
 
@@ -28,7 +27,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (85)
+### done (86)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -117,6 +116,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C91](changes/2026/P-C91-implementers-return-observations-and-the-parent-asks.md) | An implementer returns what it notices outside the item, and the parent asks the user before any change is recorded | TC | 2026-12-17 |  | `TC-D94`, `TC-I84` |
 | [P-C92](changes/2026/P-C92-ready-ai-guidance-skips-an-item-held-by-someone-else.md) | The `AI Guidance` line of `ready` skips an item held by someone else, as `--next` does | TC | 2026-12-17 |  | `TC-D93`, `TC-I83` |
 | [P-C94](changes/2026/P-C94-implement-guide-always-uses-a-subagent-and-prints-status-lines.md) | The implement guide hands every item to a subagent, prints a status line at the start and at each hand-off, and keeps a change in the parent | TC | 2026-12-17 |  | `TC-D95`, `TC-I85`, `OV-I44` |
+| [P-C95](changes/2026/P-C95-baseline-update-still-refuses-a-size-above-the-snapshot.md) | `baseline update` still refuses a size above the snapshot, though TC-D86 says it no longer does | TC | 2026-12-17 |  | `TC-I75` |
 
 ### rejected (3)
 

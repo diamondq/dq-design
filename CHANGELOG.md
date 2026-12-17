@@ -13,6 +13,12 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The size check is manual** (`P-C95`, `TC-D86`, `TC-I75`). `baseline update` no longer refuses a size above
+  `design/token-baseline.json`: it writes the new sizes and prints each growth as a `warning:` line on stderr, and
+  `--allow-new` does nothing for the sizes (it still applies to the findings baseline). The finding-style message
+  `check[size-grew]` is removed. The test that compares the fixture's sizes with the snapshot runs only when
+  `DQ_DESIGN_TOKEN_CHECK=1`. The conventions reference says so. No finding kind or subject changed.
+
 - **The implement run hands every item to a subagent** (`P-C94`, `TC-D95`, `TC-I85`, `OV-I44`). The text of
   `skill --implement` and `skill --implement --worktrees` changes: the parent gives every implementation item to a
   subagent (a child in the worktrees run), however many remain, and does the item itself only when it has no subagents;

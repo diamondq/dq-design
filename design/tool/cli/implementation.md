@@ -1203,7 +1203,7 @@ Summary: TC-I74 Status: done Blocked By: Desc: `tools/perf.py baseline` and `com
 
 ### TC-I75 The size check is manual
 
-Summary: TC-I75 Status: todo Blocked By: Desc: the snapshot test runs only with `DQ_DESIGN_TOKEN_CHECK=1`, and `baseline update` warns about a growth instead of refusing it.
+Summary: TC-I75 Status: done Blocked By: Desc: the snapshot test runs only with `DQ_DESIGN_TOKEN_CHECK=1`, and `baseline update` warns about a growth instead of refusing it.
 
 - *Covers:* `TC-D86`
 - *Deliverables:*
@@ -1217,6 +1217,7 @@ Summary: TC-I75 Status: todo Blocked By: Desc: the snapshot test runs only with 
   - `baseline update` was run once so the snapshot matches the current sizes, and the open change about the sizes above the snapshot is closed
   - unit tests pass
 - *Implementation Item Dependencies:* nothing
+- *Evidence:* `src/dq_design/cli.py` (`_update_sizes` writes the sizes and prints `warning: <name> grew to N bytes, the snapshot had M` for each growth; no `check[size-grew]`; `--allow-new` unused for sizes); `tests/test_checks.py` (`MeasureTests`: `test_tc_d75_the_snapshot_holds_the_size_of_each_output_on_the_fixture` skips unless `DQ_DESIGN_TOKEN_CHECK=1`; `test_tc_d86_baseline_update_writes_a_size_above_the_snapshot_and_warns`, `test_tc_d86_the_snapshot_test_is_skipped_without_the_variable`; the refusal test replaced); `docs/conventions.md` and `src/dq_design/skill/references/conventions.md` ("token-baseline.json" paragraph), `CHANGELOG.md`; `design/token-baseline.json` (`measure --compare` then `baseline update` without `--allow-new`: `skill --reference conventions.md` 78517 to 78705, +188 bytes, from the reworded paragraph; all other outputs unchanged).
 
 ### TC-I76 Cut the git time of build, check and ready
 
@@ -1392,8 +1393,6 @@ Summary: TC-I85 Status: done Blocked By: Desc: Both implement guides tell the pa
   - both guides carry the same rules, with the formats of `TC-D95` (4) and (5)
   - `CHANGELOG.md` has the entry, and `build --strict` and the tests pass
 - *Implementation Item Dependencies:* none
-- *Known gaps:*
-  - `dq-design baseline update` refused to raise the three guide sizes, against `TC-D86` (2), so the numbers in `design/token-baseline.json` were edited by hand. [tracked: P-C95]
 - *Evidence:* `src/dq_design/skill/implement.md` (step 3 gives every item to a subagent; "A change stays in the parent"; "Status lines") and `src/dq_design/skill/implement-worktrees.md` (step 3, the shared "A change stays in the parent", its own "Status lines" with `to a child`), `docs/conventions.md` and its reference copy, `CHANGELOG.md`, `design/token-baseline.json` (`measure --compare`: `skill --implement` 8939 to 9788, `--worktrees` 14336 to 15278, `conventions.md` 78340 to 78517; the guides grew by the new rules); `tests/test_checks.py` (`test_tc_d95_implement_guides_hand_every_item_over_and_print_status_lines`; `test_tc_d36_skill_implement_serves_the_workflow` updated).
 
 ## Coverage

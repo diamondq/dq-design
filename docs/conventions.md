@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -676,10 +676,12 @@ files an agent opens are not counted.
 - `--json` prints the sizes as the snapshot's JSON. `--compare [BEFORE]` prints before, after and the saving per
   output and scenario; BEFORE is a file from `measure --json`, by default `<docs>/token-baseline.json` (the fixture's
   sizes, so not the default for `--root`).
-- `<docs>/token-baseline.json` is the snapshot, in bytes. A test fails when a size is above it or below it by more
-  than 8 bytes, with a message to run `baseline update`, which rewrites it when the file exists. It only shrinks: a
-  size above it is refused (`check[size-grew]`) without `--allow-new`, which an implementer never passes. A change
-  that cuts size cites the snapshot difference in its `Evidence`.
+- `<docs>/token-baseline.json` is the snapshot, in bytes, and is advice, not a ratchet (`TC-D86`). A test fails when a
+  size is above it or below it by more than 8 bytes, with a message to run `baseline update`, but it runs only when the
+  environment variable `DQ_DESIGN_TOKEN_CHECK` is set to `1` (otherwise it is skipped). `baseline update` rewrites the
+  snapshot when the file exists; it writes a size above the snapshot too and prints each growth as a warning, and
+  `--allow-new` does nothing for the sizes. A change that cuts or grows size cites the snapshot difference in its
+  `Evidence`.
 - `dq-design skill --reference <name> --section <heading>` prints one section of a reference (`TC-D74`): the
   heading is a case-insensitive prefix, and the section holds its subsections. A prefix that matches none or several
   prints the headings and exits 2; `--references` lists them for each file.

@@ -1,9 +1,12 @@
 # P-C95 `baseline update` still refuses a size above the snapshot, though TC-D86 says it no longer does
 
-Summary: P-C95 Status: open Scope: TC Desc: `TC-D86` (2) says `baseline update` writes a larger size and prints a warning, but `_update_sizes` in `cli.py` still refuses with `check[size-grew]` unless `--allow-new` is passed, and `references/conventions.md` still describes the refusal.
+Summary: P-C95 Status: done Scope: TC Desc: `TC-D86` (2) says `baseline update` writes a larger size and prints a warning, but `_update_sizes` in `cli.py` still refuses with `check[size-grew]` unless `--allow-new` is passed, and `references/conventions.md` still describes the refusal.
 
 - *Created:* 2026-12-17
-- *Spawned:*
+- *Spawned:* `TC-I75`
+- *Outcome:* `baseline update` now writes a size above the snapshot and prints a warning for each growth instead of
+  refusing with `check[size-grew]`; the snapshot test runs only with `DQ_DESIGN_TOKEN_CHECK=1`; both `conventions.md`
+  copies, the tests and `CHANGELOG.md` say so (`TC-D86`, `TC-I75`).
 
 Seen by the implementer of `TC-I85` during the run of `P-C94`: after the two implement guides grew, `dq-design baseline
 update` refused to raise the three sizes in `design/token-baseline.json` and asked for `--allow-new`, which an
@@ -22,5 +25,5 @@ So the code and one reference still follow `TC-D75`, and `TC-D86` has not been f
 
 ## Questions to settle when accepted
 
-1. *(todo)* Is the code brought in line with `TC-D86` (the proposal: yes, the decision is approved), or does the user
+1. *(done; by TC-I75)* Is the code brought in line with `TC-D86` (the proposal: yes, the decision is approved), or does the user
    want `TC-D86` changed? If the code is fixed, `conventions.md` and any test that asserts the refusal change with it.
