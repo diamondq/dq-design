@@ -218,11 +218,11 @@ no consumer has a `blocked by` tag to migrate. `P-C83`'s implementation items wr
 
 ## Questions to settle when accepted
 
-1. The three approved decisions whose tag does not fit the grammar (two with `extends ID, which supersedes ID`, one with a
-   bare `; P-C66`): does the user approve a tag-only edit of each (to `modifies ID; supersedes ID` and `settles P-C66`), as
-   for `modified by`, or does the project keep them in the baseline? The proposal is the edit, so the grammar has no
-   exemption. The migration command makes the two `which supersedes` edits itself and lists the bare `; P-C66` for a
-   person, since whether it means `settles` is a judgement.
+1. *(settled by the user on 2026-12-17)* The three approved decisions whose tag does not fit the grammar (two with
+   `extends ID, which supersedes ID`, one with a bare `; P-C66`) get a tag-only edit each (to `modifies ID; supersedes ID`
+   and `settles P-C66`), as for `modified by`, so the grammar has no exemption. The migration command makes the two
+   `which supersedes` edits itself and lists the bare `; P-C66` for a person, since whether it means `settles` is a
+   judgement.
 2. *(settled by the user on 2026-12-16)* `done` is a plain word with no detail; its file moves to a `findings` clause. The
    name `findings` is mine, because the file holds the findings of the topic; the user may pick another.
 3. *(settled by the user on 2026-12-16)* Which kinds may carry which clause? A question and a research topic take no
@@ -230,19 +230,17 @@ no consumer has a `blocked by` tag to migrate. `P-C83`'s implementation items wr
    `revised` are allowed only after `approved`, as in the table. The clauses of a status word (`by`, `until`,
    `proposed by`, `findings`) are named by the user (2026-12-16), each belongs to the one or two words of its table.
    `folded` is merged into `superseded` (2026-12-16), which shows as a column of the Questions group.
-4. With no date, a newly approved decision is still only a notice (`newly-approved`), as it is today beside the date
-   checks. Should it be a finding that stays until the user's commit, or is the notice enough? The proposal keeps the
-   notice: a finding cannot be fixed by anyone but the user and would only be baselined.
-5. What is the migration command called: `dq-design migrate tags` (the proposal), or a flag of an existing command such
-   as `build --migrate`? The proposal is a command of its own, because it writes design files, which `build` does not do
-   beyond the generated pages.
-6. Are the approval dates kept anywhere once they are dropped? The proposal is no: they are in git, and the migration
-   commit does not need a second copy. If the user wants one, the command could write them to a file under `history/`.
-7. Are the two finding kinds in the ratchet as well as in `check`? The proposal is yes, both, so a project baselines them
-   as it does every other kind.
-8. Does a line that fails `item-line-malformed` still register its id (so citations of it are not dangling), when the id
-   can be read? The proposal says yes for a line whose id is read with only its case or its bolding changed, and no if no
-   id can be read.
+4. *(settled by the user on 2026-12-17)* With no date, a newly approved decision is still only a notice
+   (`newly-approved`), as it is today beside the date checks. It does not become a finding: a finding cannot be fixed by
+   anyone but the user and would only be baselined.
+5. *(settled by the user on 2026-12-17)* The migration command is `dq-design migrate tags`, a command of its own, because
+   it writes design files, which `build` does not do beyond the generated pages.
+6. *(settled by the user on 2026-12-17)* The approval dates are not kept anywhere once they are dropped: they are in git,
+   and the migration commit does not need a second copy.
+7. *(settled by the user on 2026-12-17)* The two finding kinds are in the ratchet as well as in `check`, so a project
+   baselines them as it does every other kind.
+8. *(settled by the user on 2026-12-17)* A line that fails `item-line-malformed` still registers its id (so citations of
+   it are not dangling) when the id is read with only its case or its bolding changed, and not if no id can be read.
 9. *(settled by the user on 2026-12-16)* The label of the new Questions column is `superseded`, and `settled` is
    renamed `done` in this change, so that the first letters of the group's columns differ. The finding kinds that start
    with `settled` (`settled-no-settler` and the others) keep their names, so that no baseline changes.
