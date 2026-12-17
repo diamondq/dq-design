@@ -8631,7 +8631,8 @@ class TimingTests(unittest.TestCase):
         self.assertGreater(git_info["calls"], 0)
         self.assertEqual(sorted(git_info["by"]), ["blame_times", "last_change", "other"])
         self.assertEqual(sum(v["calls"] for v in git_info["by"].values()), git_info["calls"])
-        self.assertGreater(git_info["by"]["last_change"]["calls"], 0)
+        self.assertEqual(git_info["by"]["last_change"]["calls"], 0)  # TC-D87 (5): `check` asks for no age
+        self.assertEqual(git_info["by"]["blame_times"]["calls"], 0)
         self.assertGreater(git_info["by"]["other"]["calls"], 0)
         for key in ("decisions", "questions", "research topics", "changes", "implementation items", "design files",
                     "files", "bytes"):
@@ -8712,6 +8713,179 @@ class TimingTests(unittest.TestCase):
             self.assertEqual(timing._rec.git, {"blame_times": [1, 0.5], "last_change": [1, 0.25], "other": [2, 0.25]})
         finally:
             timing._rec = None
+
+
+class GitCutTests(unittest.TestCase):
+    """TC-D87, TC-I76: the git time of `build`, `check` and `ready` is cut with the same output as before: the calls run
+    side by side, one `git log --name-only` pass replaces the `log` per subsystem, `blame -L` reads only the used lines,
+    and `check` asks git for no age that no result needs."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-gitcut-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def copy(self):
+        type(self).n += 1
+        top = os.path.join(self.tmp, "case%d" % self.n)
+        shutil.copytree(os.path.join(self.tmp, "base"), top)
+        return os.path.join(top, "repo")
+
+    def commit(self, root, name, text, when):
+        write(os.path.join(root, name), text)
+        git(root, "add", "-A")
+        env = {"GIT_AUTHOR_DATE": "%d +0000" % when, "GIT_COMMITTER_DATE": "%d +0000" % when}
+        r = sh(root, "git", "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false",
+               "commit", "-q", "-m", name, env=env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def tool(self, root, *args, timings=""):
+        return sh(root, PY, "-m", "dq_design", *args, "--root", root, env=dict(PKG_ENV, DQ_DESIGN_TIMINGS=timings))
+
+    def test_tc_d87_one_log_pass_names_the_same_commit_as_a_log_per_group(self):
+        from dq_design import git as git_mod
+        root = self.copy()
+        self.commit(root, "a/one.md", "1\n", 1_700_000_100)
+        self.commit(root, "a/two words.md", "2\n", 1_700_000_200)
+        self.commit(root, "b/été.md", "3\n", 1_700_000_300)
+        self.commit(root, "a/one.md", "1b\n", 1_700_000_400)
+        groups = [["a/one.md"], ["a/two words.md"], ["b/été.md"], ["a/one.md", "b/été.md"],
+                  ["a/none.md"], [], ["a/two words.md", "a/one.md"]]
+        self.assertEqual(git_mod.last_changes(root, groups), [git_mod.last_change(root, g) for g in groups])
+        self.assertEqual(git_mod.last_changes(root, groups)[0:3], [1_700_000_400, 1_700_000_200, 1_700_000_300])
+
+    def test_tc_d87_a_path_that_git_would_quote_and_a_failed_pass_use_the_log_per_group(self):
+        from dq_design import git as git_mod
+        root = self.copy()
+        self.commit(root, "a/it's.md", "1\n", 1_700_000_100)
+        groups = [["a/it's.md"], ["a/other.md"]]
+        self.assertEqual(git_mod.last_changes(root, groups), [git_mod.last_change(root, g) for g in groups])
+        notrepo = os.path.join(self.tmp, "notrepo")
+        os.makedirs(notrepo, exist_ok=True)
+        self.assertEqual(git_mod.last_changes(notrepo, [["a/one.md"]]), [None])
+
+    def test_tc_d87_blame_lines_gives_the_times_blame_times_gives_for_those_lines(self):
+        from dq_design import git as git_mod
+        root = self.copy()
+        self.commit(root, "f.md", "".join("line %d\n" % i for i in range(1, 9)), 1_700_000_100)
+        self.commit(root, "f.md", "".join("line %d\n" % i if i not in (3, 4, 7) else "new %d\n" % i
+                                          for i in range(1, 9)), 1_700_000_200)
+        self.commit(root, "g.md", "one\ntwo", 1_700_000_300)  # no newline at the end
+        full = git_mod.blame_times(root, "f.md")
+        self.assertEqual(len(full), 8)
+        got = git_mod.blame_lines(root, "f.md", {1, 3, 4, 5, 7, 8, 99, 0})
+        self.assertEqual(got, {n: full[n - 1] for n in (1, 3, 4, 5, 7, 8)})
+        self.assertEqual({got[3], got[4], got[7]}, {1_700_000_200})
+        self.assertEqual(git_mod.blame_lines(root, "g.md", {2}), {2: 1_700_000_300})
+        self.assertEqual(git_mod.blame_lines(root, "g.md", {3}), {})
+        self.assertEqual(git_mod.blame_lines(root, "missing.md", {1}), {})
+        self.assertEqual(git_mod.blame_lines(root, "f.md", set()), {})
+
+    def test_tc_d87_blame_lines_skips_the_commits_of_the_ignore_file(self):
+        from dq_design import git as git_mod
+        root = self.copy()
+        self.commit(root, "f.md", "a\nb\n", 1_700_000_100)
+        self.commit(root, "f.md", "a\nB\n", 1_700_000_200)
+        bulk = sh(root, "git", "rev-parse", "HEAD").stdout.strip()
+        write(os.path.join(root, ".git-blame-ignore-revs"), bulk + "\n")
+        self.assertEqual(git_mod.blame_lines(root, "f.md", {2}), {2: git_mod.blame_times(root, "f.md")[1]})
+        self.assertEqual(git_mod.blame_lines(root, "f.md", {2}), {2: 1_700_000_100})
+
+    def test_tc_d87_parallel_gives_the_results_in_the_order_of_the_calls(self):
+        from dq_design import git as git_mod
+        calls = [(lambda n: n * 2, (n,)) for n in range(20)]
+        self.assertEqual(git_mod.parallel(calls), [n * 2 for n in range(20)])
+        self.assertEqual(git_mod.parallel([]), [])
+        self.assertEqual(git_mod.parallel(calls[:1]), [0])
+
+    def test_tc_d87_the_ages_of_the_model_are_the_ones_of_a_blame_and_a_log_per_file(self):
+        from dq_design import git as git_mod
+        from dq_design.model.build import build
+        root = self.copy()
+        grammar = Grammar(config.load(root), root)
+        model = build(grammar)
+        seen = 0
+        for layer in model["layers"]:
+            for s in layer["subsystems"]:
+                self.assertEqual(s["stale"]["last"], git_mod.last_change(root, s["files"]), s["prefix"])
+                dated = []
+                for w in s["waiting"]:
+                    times = git_mod.blame_times(root, w["path"])
+                    if w["line"] <= len(times):
+                        dated.append((times[w["line"] - 1], w["ident"]))
+                self.assertEqual(s["stale"]["oldest"], min(dated) if dated else None, s["prefix"])
+                seen += len(s["waiting"])
+        self.assertGreater(seen, 0)  # the fixture has something waiting on a person
+        self.assertIsNotNone(model["root_stale"]["last"])
+        self.assertIsNone(build(grammar, git_age=False)["root_stale"]["last"])
+
+    def test_tc_d87_check_makes_no_blame_or_log_call_and_writes_the_same_output(self):
+        root = self.copy()
+        report = os.path.join(self.tmp, "report-%d.json" % self.n)
+        r = self.tool(root, "check", timings=report)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(report, encoding="utf-8") as fh:
+            by = json.load(fh)["git"]["by"]
+        self.assertEqual((by["blame_times"]["calls"], by["last_change"]["calls"]), (0, 0))
+        self.assertEqual(sh(root, "git", "status", "--porcelain").stdout, "")
+        # the same stdout as `build`, whose Next: line asks the same question with the ages
+        b = self.tool(self.copy(), "build")
+        self.assertEqual(r.stdout.splitlines()[-2:], b.stdout.splitlines()[-2:])
+
+    def test_tc_d87_check_json_still_writes_the_columns_and_asks_git_for_them(self):
+        root = self.copy()
+        out = os.path.join(self.tmp, "check-%d.json" % self.n)
+        report = os.path.join(self.tmp, "report-%d.json" % self.n)
+        r = sh(root, PY, "-m", "dq_design", "check", "--root", root, "--json", out,
+               env=dict(PKG_ENV, DQ_DESIGN_TIMINGS=report))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(out, encoding="utf-8") as fh:
+            data = json.load(fh)
+        self.assertIn("last_change", data["root"])
+        with open(report, encoding="utf-8") as fh:
+            self.assertGreater(json.load(fh)["git"]["by"]["last_change"]["calls"], 0)
+
+    def test_tc_d87_build_and_ready_keep_their_git_calls_but_far_fewer_of_them(self):
+        root = self.copy()
+        report = os.path.join(self.tmp, "report-%d.json" % self.n)
+        self.assertEqual(self.tool(root, "build", timings=report).returncode, 0)
+        with open(report, encoding="utf-8") as fh:
+            by = json.load(fh)["git"]["by"]
+        self.assertEqual(by["last_change"]["calls"], 1)  # one pass for every subsystem
+        self.assertGreater(by["blame_times"]["calls"], 0)
+        self.assertEqual(self.tool(root, "ready", timings=report).returncode, 0)
+
+    def test_tc_d87_the_review_flag_of_ready_is_the_same_when_one_line_is_blamed(self):
+        from dq_design.model import ready as ready_model
+        from dq_design.model.build import build
+        root = self.copy()
+        # The age is read from the line after the heading, as it was when the whole file was blamed (see the Known gaps).
+        apply(root, [(IMPL, "### PX-I2 Stop\n\nSummary: PX-I2 Status: todo", "### PX-I2 Stop\n \nSummary: PX-I2 Status: in progress")])
+        git(root, "add", "-A")
+        old = int(time.time()) - 40 * 86400
+        r = sh(root, "git", "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false",
+               "commit", "-q", "-m", "old", env={"GIT_AUTHOR_DATE": "%d +0000" % old, "GIT_COMMITTER_DATE": "%d +0000" % old})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        grammar = Grammar(config.load(root), root)
+        model = build(grammar)
+        with_age = ready_model.query(model, grammar, mode="combined", stale_days=14)
+        without = ready_model.query(model, grammar, mode="combined", stale_days=14, git_age=False)
+        flagged = [x for x in with_age["sections"]["waiting"] if x["id"] == "PX-I2"]
+        self.assertEqual(len(flagged), 1)
+        self.assertIn("unchanged in git for 40 days", flagged[0]["reason"])
+        self.assertEqual([x for x in without["sections"]["waiting"] if x["id"] == "PX-I2"], [])
+        # an item whose line is as recent as the commit is not flagged
+        apply(root, [(IMPL, "### PX-I2 Stop\n \n", "### PX-I2 Stop\n\n")])
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "recent")
+        again = ready_model.query(model, grammar, mode="combined", stale_days=14)
+        self.assertEqual([x for x in again["sections"]["waiting"] if x["id"] == "PX-I2"], [])
 
 
 if __name__ == "__main__":

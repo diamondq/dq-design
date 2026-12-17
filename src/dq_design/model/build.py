@@ -174,8 +174,32 @@ def build_order(layers, grammar):
     return out
 
 
-def build(grammar):
-    """Reads the design tree described by `grammar` and returns the complete in-memory model."""
+def _fill_stale(grammar, layers):
+    """The stale signal of each subsystem: when it last changed, and the oldest thing waiting on a person (by the
+    commit that last touched the line that names it). The git calls are independent and read-only, so they run side
+    by side (TC-D87 (1))."""
+    subs = [s for layer in layers for s in layer["subsystems"]]
+    wanted = {}  # TC-D87 (3): only the lines that name a waiting item are blamed
+    for s in subs:
+        for w in s["waiting"]:
+            wanted.setdefault(w["path"], set()).add(w["line"])
+    paths = sorted(wanted)
+    calls = [(git.last_changes, (grammar.repo, [s["files"] for s in subs]))]  # TC-D87 (2): one pass for all
+    calls += [(git.blame_lines, (grammar.repo, p, wanted[p])) for p in paths]
+    results = git.parallel(calls)
+    blame = dict(zip(paths, results[1:]))
+    for s, last in zip(subs, results[0]):
+        s["stale"]["last"] = last
+        dated = [(blame[w["path"]][w["line"]], w["ident"]) for w in s["waiting"] if w["line"] in blame[w["path"]]]
+        if dated:
+            s["stale"]["oldest"] = min(dated)
+
+
+def build(grammar, git_age=True):
+    """Reads the design tree described by `grammar` and returns the complete in-memory model.
+
+    With `git_age` false the model has no git ages, as with `[status] git_age = false` (OV-D50, TC-D87 (5))."""
+    git_age = git_age and grammar.cfg.status_git_age  # OV-D50: with the setting off no git call is made
     problems = []
     tags = {}         # item id -> its parsed status tag, for the reference checks
     impl_status = {}  # implementation item id -> its status
@@ -204,7 +228,6 @@ def build(grammar):
             classify_items(path, counts, seen_design, waiting, files,
                            history="/%s/" % grammar.cfg.history_dir in "/" + r,
                            grammar=grammar, tags=tags, warn=warn, deferred=deferred)
-    blame = {}
     for layer in layers:
         for s in layer["subsystems"]:
             folder = os.path.join(grammar.repo, s["folder"])
@@ -221,20 +244,11 @@ def build(grammar):
             # person (by the commit that last touched the line that names it).
             own = sorted(files.get(s["prefix"], set()) | {p for p in (s["design"], s["impl"]) if p})
             s["files"] = own
-            # OV-D50: with [status] git_age = false no git call is made and the columns are left out.
-            git_age = grammar.cfg.status_git_age
-            s["stale"] = {"last": git.last_change(grammar.repo, own) if git_age else None, "oldest": None}
-            dated = []
+            s["stale"] = {"last": None, "oldest": None}
             s["waiting"] = waiting.get(s["prefix"], [])
             s["deferred"] = deferred.get(s["prefix"], [])
-            for w in s["waiting"] if git_age else ():
-                path, n = w["path"], w["line"]
-                if path not in blame:
-                    blame[path] = git.blame_times(grammar.repo, path)
-                if n <= len(blame[path]):
-                    dated.append((blame[path][n - 1], w["ident"]))
-            if dated:
-                s["stale"]["oldest"] = min(dated)
+    if git_age:
+        _fill_stale(grammar, layers)
     check_references(set(seen_design), tags, warn)
     # Changes are counted at their scope: the project (the root row), a layer or a subsystem. A row's total holds its
     # own changes and those of the rows under it; `own` holds only its own.
@@ -309,7 +323,7 @@ def build(grammar):
         "root": root,
         "root_own": root_own,
         "root_stale": root_stale,
-        "git_age": grammar.cfg.status_git_age,  # OV-D50
+        "git_age": git_age,  # OV-D50
         "blocked": blocked,
         "blockers": blockers,
         "diagram": diagram,

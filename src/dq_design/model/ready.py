@@ -459,7 +459,6 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
 
     # Waiting-on-a-person queue (MI-D18).
     waiting = []
-    blame_cache = {}
     for layer in layers:
         for s in layer["subsystems"]:
             for w in s.get("waiting", []):
@@ -530,7 +529,17 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
                         "where": "%s:%d" % (d["path"], d["line"]),
                     })
 
-    # `in progress` items covering a proposed decision or unchanged in git for N days (MI-D18).
+    # `in progress` items covering a proposed decision or unchanged in git for N days (MI-D18). Only the line of the
+    # Summary of each item is blamed, one call per file, side by side (TC-D87 (1), (3)).
+    blame_at = {}
+    if include_git_age and stale_days is not None and stale_days >= 0:
+        wanted = {}
+        for rec in work.values():
+            if rec["kind"] == "item" and rec["status"] == "in progress":
+                wanted.setdefault(rec["file"], set()).update((rec["line"], rec["line"] + 1))
+        paths = sorted(wanted)
+        got = git.parallel([(git.blame_lines, (grammar.repo, p, wanted[p])) for p in paths])
+        blame_at = dict(zip(paths, got))
     for ident, rec in work.items():
         if rec["kind"] != "item" or rec["status"] != "in progress":
             continue
@@ -539,16 +548,9 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
         if proposed:
             review_reasons.append("covers proposed decision %s" % ", ".join(proposed))
         if include_git_age and stale_days is not None and stale_days >= 0:
-            fpath = rec["file"]
-            if fpath not in blame_cache:
-                blame_cache[fpath] = git.blame_times(grammar.repo, fpath)
-            times = blame_cache[fpath]
-            line_idx = rec["line"]  # Summary line is directly under heading (1-based line + 1 -> 0-based line)
-            ts = None
-            if 0 <= line_idx < len(times):
-                ts = times[line_idx]
-            elif 0 <= rec["line"] - 1 < len(times):
-                ts = times[rec["line"] - 1]
+            times = blame_at[rec["file"]]
+            # The Summary line is directly under the heading: line number rec["line"] + 1, else the heading's own.
+            ts = times.get(rec["line"] + 1, times.get(rec["line"]))
             if ts is not None:
                 age_days = int((now - ts) // 86400)
                 if age_days >= stale_days:
@@ -924,13 +926,15 @@ def query(
     since=None,
     stale_days=14,
     now=None,
+    git_age=True,
 ):
     """Run a read-only ready-work query over `model` (MI-D17, MI-D18).
 
-    `mode` is one of: 'combined', 'ready', 'blocked', 'waiting', 'order', 'tracks', 'next'.
+    `mode` is one of: 'combined', 'ready', 'blocked', 'waiting', 'order', 'tracks', 'next'. With `git_age` false the
+    review flag of an in-progress item that is old in git is left out, and no `git blame` is asked for (TC-D87 (5)).
     """
     with timing.span("ready analysis"):
-        state = _analyze(model, grammar, stale_days=stale_days, now=now)
+        state = _analyze(model, grammar, stale_days=stale_days, now=now, include_git_age=git_age)
 
     scope_ids, target_info = (None, None)
     if target:

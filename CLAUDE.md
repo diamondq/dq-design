@@ -51,7 +51,8 @@ The source tree mirrors the four design layers (`TR-D17`):
   goal word are fixed constants in `config.py` (`TC-D81`): a project cannot rename them, a project file that sets one stops
   the run, and the checks compare the words ("approved", "superseded by", "in progress") directly. Never add a setting
   or a translation for one.
-- `src/dq_design/git.py`: small git helpers (`default_root`, `run_git`, `last_change`, `blame_times`).
+- `src/dq_design/git.py`: small git helpers (`default_root`, `run_git`, `last_change`, `last_changes` (one `log` pass), `blame_times`, `blame_lines` (`-L`),
+  `parallel`).
 - `src/dq_design/model/`: parsing the docs tree (`docs.py`, `impl.py`) and assembling the in-memory model, rollups,
   blocker rankings and subsystem build order (`build.py`).
 - `src/dq_design/checks/`: cross-file checks (`cross.py`), source traceability, manual checks and evidence path checks

@@ -6,12 +6,13 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (2)
+### open (3)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C86](changes/2026/P-C86-tighten-the-syntax-of-the-item-line.md) | Tighten the syntax of the first line of a decision, question and research topic | TC | 2026-12-16 |  |  |
+| [P-C87](changes/2026/P-C87-the-review-flag-reads-the-line-after-the-heading.md) | The review flag of an in-progress item reads the line after the heading, not its Summary line | TC | 2026-12-17 |  |  |
 
 ### accepted (4)
 

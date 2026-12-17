@@ -44,7 +44,7 @@ class Projects:
             if not os.path.isfile(os.path.join(other.docs, other.cfg.readme)):
                 return None
             with contextlib.redirect_stderr(io.StringIO()):  # its own warnings are not ours to print
-                self.models[project] = build(other)
+                self.models[project] = build(other, git_age=False)  # only its ids are read (TC-D87 (5))
             self.grammars[project] = other
         except Exception:  # a checkout that this version cannot read is not checked
             self.models[project] = None

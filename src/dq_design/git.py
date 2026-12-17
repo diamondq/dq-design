@@ -12,8 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 """Small git helpers used by the CLI, model staleness and checks."""
+import concurrent.futures
 import io
 import os
+import posixpath
+import re
 import subprocess
 import sys
 import tarfile
@@ -111,19 +114,108 @@ def run_git(repo, *args):
     return out
 
 
+def parallel(calls, workers=8):
+    """Runs independent read-only git calls side by side (TC-D87 (1)). `calls` is a list of (function, args); the
+    results come back in the same order as the calls."""
+    if len(calls) < 2:
+        return [fn(*args) for fn, args in calls]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(workers, len(calls))) as pool:
+        futures = [pool.submit(fn, *args) for fn, args in calls]
+        return [f.result() for f in futures]
+
+
 def last_change(repo, paths):
     """Epoch seconds of the newest commit touching any of the paths, or None."""
     out = run_git(repo, "log", "-1", "--format=%ct", "--", *paths)
     return int(out.strip()) if out and out.strip() else None
 
 
-def blame_times(repo, path):
-    """The author time of the commit that last changed each line of a file (index 0 = line 1)."""
+def _plain(path):
+    """True for a path that `git log --name-only` prints as it is (no quoting of a quote, a backslash or a control)."""
+    return all(c.isprintable() and c not in '"\\' for c in path)
+
+
+def last_changes(repo, groups):
+    """`last_change` for each group of paths, from one `git log --name-only` pass instead of one `git log` per group
+    (TC-D87 (2)). The first commit of the pass that touches a path of the group is the one `git log -1` names; merges are
+    read with `-c`, so a merge that differs from every parent counts, as it does for `log -1`. A group that is empty or
+    has a path that git would quote, and every group when the pass fails, is asked with `last_change`."""
+    result = [None] * len(groups)
+    owners = {}  # path -> the indexes of the groups that hold it
+    asked = []
+    for i, paths in enumerate(groups):
+        if paths and all(_plain(p) for p in paths):
+            for p in paths:
+                owners.setdefault(p, []).append(i)
+        else:
+            asked.append(i)
+    out = None
+    if owners:
+        dirs = {posixpath.dirname(p) or "." for p in owners}
+        dirs = sorted(d for d in dirs if d == "." or not any(o != d and (o == "." or d.startswith(o + "/")) for o in dirs))
+        out = run_git(repo, "-c", "core.quotepath=false", "log", "-c", "--relative", "--name-only", "--format=%x01%ct",
+                      "--", *dirs)
+        if out is None:
+            asked = list(range(len(groups)))
+    if out is not None:
+        stamp = None
+        for line in out.split("\n"):
+            line = line.rstrip("\r")
+            if line.startswith("\x01"):
+                stamp = int(line[1:])
+            elif line and stamp is not None:
+                for i in owners.get(line, ()):
+                    if result[i] is None:
+                        result[i] = stamp
+    for i in asked:
+        result[i] = last_change(repo, groups[i])
+    return result
+
+
+def blame_lines(repo, path, lines):
+    """The author time of the commit that last changed each of the given lines of a file, as {line: time} with the first
+    line numbered 1 (TC-D87 (3)). Only those lines are blamed (`git blame -L`); a line past the end of the file is left
+    out, and a failed `blame` gives {}. The commits of `.git-blame-ignore-revs` are skipped, as in `blame_times`."""
+    try:
+        with open(os.path.join(repo, *path.split("/")), "rb") as fh:
+            data = fh.read()
+    except OSError:
+        return {}
+    total = data.count(b"\n") + (1 if data and not data.endswith(b"\n") else 0)
+    wanted = sorted({n for n in lines if 1 <= n <= total})
+    if not wanted:
+        return {}
+    ranges, start = [], wanted[0]
+    for prev, n in zip(wanted, wanted[1:] + [None]):
+        if n != prev + 1:
+            ranges += ["-L", "%d,%d" % (start, prev)]
+            start = n
+    out = run_git(repo, "blame", "--line-porcelain", *_ignore_revs(repo), *ranges, "--", path)
+    if out is None:
+        return {}
+    times, line = {}, None
+    for text in out.split("\n"):
+        m = _BLAME_HEADER.match(text)
+        if m:
+            line = int(m.group(1))
+        elif line is not None and text.startswith("author-time "):
+            times[line] = int(text.split()[1])
+    return times
+
+
+_BLAME_HEADER = re.compile(r"^[0-9a-f]{40} \d+ (\d+)")
+
+
+def _ignore_revs(repo):
     # Commits listed in .git-blame-ignore-revs (a bulk rewrite of the status tags, for example) are
     # skipped, so that they do not restart the age of every line they touched.
     ignore = os.path.join(repo, ".git-blame-ignore-revs")
-    extra = ["--ignore-revs-file", ignore] if os.path.exists(ignore) else []
-    out = run_git(repo, "blame", "--line-porcelain", *extra, "--", path)
+    return ["--ignore-revs-file", ignore] if os.path.exists(ignore) else []
+
+
+def blame_times(repo, path):
+    """The author time of the commit that last changed each line of a file (index 0 = line 1)."""
+    out = run_git(repo, "blame", "--line-porcelain", *_ignore_revs(repo), "--", path)
     if out is None:
         return []
     return [int(line.split()[1]) for line in out.split("\n") if line.startswith("author-time ")]

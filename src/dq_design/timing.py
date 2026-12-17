@@ -23,6 +23,7 @@ printed or written. There is no dependency beyond the standard library (TR-D13).
 import json
 import os
 import sys
+import threading
 import time
 
 ENV = "DQ_DESIGN_TIMINGS"
@@ -30,6 +31,7 @@ FORMAT = 1  # the version of the JSON the report writes
 GIT_KINDS = ("blame_times", "last_change", "other")  # git calls are split by what asked for them (TC-R6)
 _GIT_KIND_OF = {"blame": "blame_times", "log": "last_change"}  # the git subcommands of those two functions
 
+_git_lock = threading.Lock()
 _rec = None  # the active Recorder; None when the switch is off
 
 
@@ -108,8 +110,9 @@ def git_call(args, seconds):
     while words[:1] in (["-C"], ["-c"]):  # `-C <repo>`, and `-c safe.directory=*` on the retry of git.py
         words = words[2:]
     entry = rec.git[_GIT_KIND_OF.get(words[0] if words else "", "other")]
-    entry[0] += 1
-    entry[1] += seconds
+    with _git_lock:  # the git calls run side by side (TC-D87 (1))
+        entry[0] += 1
+        entry[1] += seconds
 
 
 def enable(show=True, json_path=None):

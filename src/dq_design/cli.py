@@ -1010,8 +1010,11 @@ def _run(args):
     _warn_stale_stubs(root)
     if args.command != "baseline":  # TC-D42 (1): `build`, `check` and `ready`
         _warn_leftover_skills(root)
+    # TC-D87 (5): `check` asks git for no age unless a result needs it: the columns are written by `build` and the review
+    # flag belongs to `ready`; `check --json` writes the columns, and the Next: line asks again where a flag could change it.
+    ages = args.command != "check" or bool(getattr(args, "json", None))
     with timing.span("model"):
-        model = build(grammar)
+        model = build(grammar, git_age=ages)
     timing.record_model(model, grammar)
     if args.command in (None, "ready"):  # TC-D59: omitting the subcommand defaults to `ready` (read-only)
         return run_ready(args, model, grammar)
@@ -1044,7 +1047,8 @@ def _run(args):
     scoped = None
     if target:
         try:
-            scoped = ready_model.query(model, grammar, mode="combined", target=target, stale_days=args.stale_days)
+            scoped = ready_model.query(model, grammar, mode="combined", target=target, stale_days=args.stale_days,
+                                       git_age=ages)
         except ready_model.QueryError as e:
             print("error: %s" % e, file=sys.stderr)
             return 2
@@ -1150,8 +1154,14 @@ def _run(args):
     clean = not (model["problems"] or new or fixed)
     step = None
     if clean and args.command in ("check", "build"):
-        result = scoped or ready_model.query(model, grammar, mode="combined", stale_days=args.stale_days)
+        result = scoped or ready_model.query(model, grammar, mode="combined", stale_days=args.stale_days,
+                                             git_age=ages)
         step = ready_out.next_step(result, target=target)
+        if not ages and step["state"] != "implement":
+            # Only a review flag of an old in-progress item can change the step, and only when nothing is ready to
+            # implement, so the ages are read now (TC-D87 (5)).
+            result = ready_model.query(model, grammar, mode="combined", target=target, stale_days=args.stale_days)
+            step = ready_out.next_step(result, target=target)
     if json_path:
         with timing.span("render json"):
             write(json_path, json_out.render_json(model, findings, next_step=step))

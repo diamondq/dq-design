@@ -99,6 +99,15 @@ covers what that release holds.
   from the guide, since the parent's `skill --implement` was the largest text a subagent loaded; a separate, shorter
   text for subagents (`TC-R4` cut 4) was measured and dropped (`TC-D73` item 5). No other finding kind or subject
   changes.
+- **Less git time in `build`, `check` and `ready`** (`P-C84`, `MC-D11`, `OV-D50`, `TC-D87`, `MC-I6`, `OV-I40`, `TC-I76`).
+  New setting `[status] git_age` (default `true`, a boolean, listed by `--show-config`): with `false` the overview asks
+  git for no age, and the "Last change" and "Oldest waiting" columns of the HTML and `STATUS.md`, and the `last_change` and
+  `oldest_waiting` keys of the JSON, are left out (not written as null). The git calls of `build` and `ready` now run side
+  by side, one `git log --name-only` pass replaces the `git log` per subsystem, and `git blame -L` reads only the lines
+  that are used. `check` asks git for no age unless a result needs it: `check --json` (which writes the columns) and a
+  `Next:` line that a review flag could change still do. On a generated repository of 5,000 items `check` took 9.8 s
+  before and 1.7 s after, with 6 git calls instead of 149. The output of `build`, `check` and `ready` does not change
+  when the setting is on, and no finding kind or subject changes.
 
 ## 0.3.9 (2026-12-15)
 

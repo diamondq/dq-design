@@ -1215,7 +1215,7 @@ Summary: TC-I75 Status: todo Blocked By: Desc: the snapshot test runs only with 
 
 ### TC-I76 Cut the git time of build, check and ready
 
-Summary: TC-I76 Status: todo Blocked By: Desc: the git calls run side by side, one `git log --name-only` pass replaces the `log` per subsystem, `blame -L` reads only the used lines, and `check` makes no git age call it does not need.
+Summary: TC-I76 Status: done Blocked By: Desc: the git calls run side by side, one `git log --name-only` pass replaces the `log` per subsystem, `blame -L` reads only the used lines, and `check` makes no git age call it does not need.
 
 - *Covers:* `TC-D87`
 - *Deliverables:*
@@ -1229,6 +1229,10 @@ Summary: TC-I76 Status: todo Blocked By: Desc: the git calls run side by side, o
   - the output of `build`, `check` and `ready` is unchanged
   - `CHANGELOG.md` notes the change and unit tests pass
 - *Implementation Item Dependencies:* `TC-I74`
+- *Known gaps:*
+  - The review flag of `ready` ages the line after an item's heading, which is a blank line in these docs, not the Summary line; `TC-I76` keeps that so the output does not change. [tracked: P-C87]
+  - The steps of `TC-D87` were measured one after the other but are one change, not three commits: the implementer was told not to commit. [accepted: the measurements are below, the parent commits as it sees fit]
+- *Evidence:* `src/dq_design/git.py` (`parallel`, `last_changes`, `blame_lines`), `src/dq_design/model/build.py` (`_fill_stale`, `build(git_age=)`), `src/dq_design/model/ready.py` (`_analyze` blames only the Summary lines, one call per file, side by side; `query(git_age=)`), `src/dq_design/cli.py` (`check` builds with no ages unless `--json`, and asks again for the `Next:` line only when no item is ready to implement), `src/dq_design/checks/projects.py`, `tests/test_checks.py` (`GitCutTests`: `test_tc_d87_one_log_pass_names_the_same_commit_as_a_log_per_group`, `test_tc_d87_blame_lines_gives_the_times_blame_times_gives_for_those_lines`, `test_tc_d87_check_makes_no_blame_or_log_call_and_writes_the_same_output`, `test_tc_d87_check_json_still_writes_the_columns_and_asks_git_for_them` and others). `tools/perf.py compare` at 100, 1000 and 5000 items (seconds of `check`; git calls): baseline 0.55, 3.73, 10.13 (12, 76, 149); after step 1 (side by side) 0.43, 2.20, 6.95 (same calls); after step 2 (one `log` pass) 0.43, 2.05, 6.57 (11, 52, 102); after step 3 and `check` asking for no age 0.25, 0.58, 1.74 (6, 6, 6). The cache of step 4 is not needed: what is left of git is a few calls.
 
 ## Coverage
 
