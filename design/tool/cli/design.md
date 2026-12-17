@@ -369,7 +369,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   the parent asks.
   (6) When the target needs only one item, and where the agent has no subagents, the same steps run in the current
   session.
-- **TC-D38** *(approved; modifies TC-D35 and TC-D37)* What an implementer in a `TC-D37` run does with what it
+- **TC-D38** *(approved; modifies TC-D35 and TC-D37; modified by TC-D94)* What an implementer in a `TC-D37` run does with what it
   finds. (1) A gap is something the approved decisions do not settle that changes behaviour, an interface or a file
   format; choices inside the code are the implementer's own. For a gap it records what `TC-D35` says, stops and returns
   the pending ids. The parent stops too and puts them to the user, because the unfinished work is still in the tree; once
@@ -509,7 +509,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   command, exactly as `TC-D59` says, so scripts, hooks and the skill stubs keep working, but they are hidden from the
   top-level help. (4) `--stale-days` and the `ready` options are shown in the help of the commands that take them
   (`ready`, `build`, `check`, `baseline`).
-- **TC-D63** *(approved; modifies TC-D21 and TC-D39; settles P-C63)* The implement guide (`skill --implement`
+- **TC-D63** *(approved; modifies TC-D21 and TC-D39; settles P-C63; modified by TC-D94)* The implement guide (`skill --implement`
   and `--implement --worktrees`) steers an implementer away from deferring work to changes. (1) A doubt whether
   something is a gap or an observation is treated as a gap. (2) A decision the item `Covers:` that the implementer
   cannot meet is a gap, or part of the item, and never a change. (3) Before recording a change, the implementer looks
@@ -935,6 +935,23 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   the stale and finished marks, the unreachable remote and `[claims] enabled = false` (10) are as `TC-D84` says; with
   claims off or not read, nothing is skipped and no note is printed. (5) *Release.* `CHANGELOG.md` notes the changed
   output of `ready` (`TR-D5`).
+- **TC-D94** *(approved; modifies TC-D38 and TC-D63; settles P-C91)* An implementer returns what it notices outside its
+  item, and the parent asks the user before any change is recorded. Replaces `TC-D38` (3) and `TC-D63` (3) to (7); the
+  rest of both stands. (1) *The observation.* Something noticed that is outside the item and needs a decision or work of
+  its own (a cleanup, an improvement, a bug in other code) is not recorded by the implementer: it carries on with its
+  item, does not fix it, and returns a one-line observation saying what was seen, where and during which item, with the
+  reason it is not part of the item. A doubt whether it is a gap or an observation is still treated as a gap
+  (`TC-D63` (1)), and `TC-D38` (1), (2) and (4) and `TC-D63` (2) stand. (2) *The stop.* The parent checks each reason,
+  moves back into the item anything that is a gap or part of the item, and stops the run at once, as for a gap, to
+  discuss the rest with the user. The unfinished work stays in the tree, so no commit is made until the user has
+  answered. (3) *The change.* Only the user decides whether a change is recorded; the parent then records it as an `open`
+  change, looking first for an open one with the same cause or symptom, and the item's `Known gaps` names it as
+  `[tracked: <change id>]`. The parent lists the changes recorded at the end of the run. (4) *Both modes.* `implement.md`
+  and `implement-worktrees.md` carry the same rule (the shared text "Part of the item, or not"), and the task given to a
+  subagent or child says to return observations and record nothing. (5) *The prompt.* A short prompt such as "implement
+  `P-C86` using subagents, committing between items" is enough: nothing about stopping on an observation or asking
+  before a change need be said. The rule for using subagents (`P-C69`, `TC-D69`, `OV-D45`) and the mode named in the
+  prompt are unchanged. (6) *Release.* `CHANGELOG.md` has the one entry of `P-C91`.
 
 ## Research
 

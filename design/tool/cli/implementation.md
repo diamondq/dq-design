@@ -1362,6 +1362,21 @@ Summary: TC-I83 Status: done Blocked By: Desc: `ready --ai` without `--next` nev
 - *Implementation Item Dependencies:* `TC-I71`
 - *Evidence:* `src/dq_design/model/ready.py` (`query(ai=...)`: with the claims read, the `guidance` counts and lists without the items held by someone else, and the skipped ids for the note), `src/dq_design/output/ready.py` (`_guided`, used by `build_ai_guidance` and `build_ai_instruction`), `src/dq_design/cli.py` (passes `ai`), `docs/conventions.md` and `src/dq_design/skill/references/conventions.md` ("Claiming an item"), `src/dq_design/skill/guide.md`, `CHANGELOG.md`, `design/token-baseline.json` (`measure` run: the guide and `conventions.md` grew); `tests/test_checks.py` (`ClaimReadTests`: `test_tc_d93_the_ai_guidance_line_skips_an_item_held_by_someone_else_and_the_lists_keep_it`, `test_tc_d93_nothing_is_skipped_without_ai_or_without_the_claims`).
 
+### TC-I84 The implement guides return observations and stop for the user
+
+Summary: TC-I84 Status: todo Blocked By: Desc: Both implement guides tell the implementer to return an outside-the-item observation with a reason and record no change, and the parent to stop at once and record a change only when the user says so.
+
+- *Covers:* `TC-D94`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md` and the shared text they use ("Part of the item, or not"; the task text for a subagent or child; the end-of-run list)
+  - Unit tests: `tests/test_checks.py` (`tc_d94_*`: both guides tell the implementer to record no change and return the observation, tell the parent to stop and ask, and no longer say to record an `open` change or to count to 3)
+  - Manual: none: no `docs/` page describes the implement workflow (the guide text is the deliverable)
+  - Docs: `CHANGELOG.md` (one entry for `P-C91`), and the size of the guide measured with `measure --compare` (`TC-D75`, `design/token-baseline.json`)
+- *Done when:*
+  - both guides carry the same rule, with no text that has the implementer record a change
+  - `CHANGELOG.md` has the entry, and `build --strict` and the tests pass
+- *Implementation Item Dependencies:* none
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1459,3 +1474,4 @@ Summary: TC-I83 Status: done Blocked By: Desc: `ready --ai` without `--next` nev
 | `TC-D91` | `MI-I21`, `MI-I22`, `TC-I80` | `tc_d91_*` |
 | `TC-D92` | `TC-I81`, `TC-I82` | `tc_d92_*` |
 | `TC-D93` | `TC-I83` | `tc_d93_*` |
+| `TC-D94` | `TC-I84` | `tc_d94_*` |

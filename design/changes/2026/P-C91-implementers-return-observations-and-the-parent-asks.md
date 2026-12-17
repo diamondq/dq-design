@@ -1,9 +1,9 @@
 # P-C91 An implementer returns what it notices outside the item, and the parent asks the user before any change is recorded
 
-Summary: P-C91 Status: open Scope: TC Desc: In a `skill --implement` run the implementer records an `open` change itself for anything outside its item and carries on; make it return the observation instead, so the parent stops and discusses it with the user, who decides whether a change is recorded, and make that the default so the prompt need not say so.
+Summary: P-C91 Status: accepted Scope: TC Desc: In a `skill --implement` run the implementer records an `open` change itself for anything outside its item and carries on; make it return the observation instead, so the parent stops and discusses it with the user, who decides whether a change is recorded, and make that the default so the prompt need not say so.
 
 - *Created:* 2026-12-17
-- *Spawned:*
+- *Spawned:* `TC-D94`, `TC-I84`
 - *Outcome:*
 
 Seen after a run of `P-C86` ("using subagents, committing between implementation items; stop if something is raised;
@@ -25,7 +25,7 @@ says `Start <id> in a subagent`; the guide says to do a single item yourself). T
 
 ## Questions to settle when accepted
 
-1. *(open)* When does the parent bring an observation to the user? The user chose to stop the run at once, as for a gap.
-2. *(open)* Is the rule for subagents ("two or more items remain") left as `P-C69` has it, with the mode (subagents or
+1. *(done; by TC-D94)* When does the parent bring an observation to the user? The user chose to stop the run at once, as for a gap.
+2. *(done; by TC-D94)* Is the rule for subagents ("two or more items remain") left as `P-C69` has it, with the mode (subagents or
    worktrees) still named in the prompt? Proposed: yes, nothing changes.
-3. *(open)* Do `implement.md` and `implement-worktrees.md` change together? The user said yes.
+3. *(done; by TC-I84)* Do `implement.md` and `implement-worktrees.md` change together? The user said yes.
