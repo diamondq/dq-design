@@ -1,10 +1,10 @@
 # P-C96 `dq-design start-work` and `end-work` run the implement cycle, and the status line shows how many items are done
 
-Summary: P-C96 Status: accepted Scope: TC Desc: The parent of an implement run issues five or more separate commands per item (`ready --next`, `claim`, `state`, a hand-written status line, a hand-written subagent task, then `release`), so its output drifts; add `dq-design start-work [<id>]`, which does the right start for a goal, change, item or research topic and, with no id, finishes the item that returned and starts the next, and `dq-design end-work`, which cleans up, and add the progress count to the hand-off line.
+Summary: P-C96 Status: done Scope: TC Desc: The parent of an implement run issues five or more separate commands per item (`ready --next`, `claim`, `state`, a hand-written status line, a hand-written subagent task, then `release`), so its output drifts; add `dq-design start-work [<id>]`, which does the right start for a goal, change, item or research topic and, with no id, finishes the item that returned and starts the next, and `dq-design end-work`, which cleans up, and add the progress count to the hand-off line.
 
 - *Created:* 2026-12-17
 - *Spawned:* TC-D97, TC-I88, TC-I89, TC-I90, TC-I91
-- *Outcome:*
+- *Outcome:* Done 2026-12-17. `TC-D97` was approved, and `start-work [<id>]` (with `--commit` and `--restart`), `end-work` (with `--abort`), the printed subagent task and the progress prefix were implemented as `TC-I88` to `TC-I90`. `TC-I91` replaced the claiming, recording and task sections of both implement guides with "run `start-work`, do what it prints, repeat", and `CHANGELOG.md` has the entry.
 
 Raised by the user on 2026-12-17 while using the implement guide after `P-C94`. This change is the record only: no
 decision is written and nothing is implemented. It was agreed in discussion before anything was written.
