@@ -1,4 +1,4 @@
-<!-- {{setting.covers}}: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79 -->
+<!-- {{setting.covers}}: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -713,6 +713,39 @@ writes nothing to the repository (a JSON path you name is the one file written).
   written and skipped, so that a cold run and a warm one show apart.
 
 The JSON has the same numbers (`format`, `command`, `python`, `platform`, `total_seconds`, `phases`, `git`, `counts`).
+
+### Claiming an item
+
+Two sessions, on one machine or on two, can take the same item. `dq-design claim <id>` keeps them apart through a git
+ref (`TC-D84`, `P-C80`): it pushes `refs/<namespace>/<id>` to the remote, and git refuses a second claim of the same id.
+It makes the claim with `git commit-tree` on the empty tree with signing off, so the working tree, the index and the
+current branch are untouched and no passphrase is asked for. The claim commit names its holder: the git user name and
+the folder name of the worktree, never an email address.
+
+- An implementation item, a change, a research topic or a goal that is not finished may be claimed; anything else, an
+  unknown id or a finished one, stops with exit 2.
+- A claim that someone else holds is refused with `<id> is held by <name> (<worktree>) since <date>`, exit 1. The same
+  holder (the same user name and worktree folder) claiming again renews it: the ref is replaced by a push that names the
+  commit it saw (`--force-with-lease`), so a claim someone took in between is never overwritten, and the date starts
+  again.
+- `dq-design release <id>` deletes the ref. It refuses a claim held by someone else unless `--force`, which is also how
+  a stale claim is reclaimed. Nothing releases a claim by itself; a release of an id nobody holds says so and exits 0.
+- With no remote at all, the claim is a local ref in the same namespace, which the worktrees of the repository share.
+  A repository that has remotes but not the one named by `remote` stops with exit 2.
+
+```toml
+[claims]
+enabled = true
+remote = "origin"
+namespace = "team/claims"  # the default is "dq-design" and "claims", joined by a slash
+stale_days = 2
+```
+
+`enabled` (default `true`) switches the feature off when `false`: `claim` and `release` print one line saying claims are
+switched off in `dq-design.toml` and exit 2. `remote` is the git remote the claims go to. `namespace` is the part of the
+ref name between `refs/` and the id; it must make a valid ref name and may not start with `heads/` or `tags/`, which
+would turn a claim into a branch or a tag (exit 2). `stale_days` is the age at which a claim is stale. The keys are
+checked even when claims are off, and `--show-config` lists them.
 
 ### Leaving the git age out of the overview
 

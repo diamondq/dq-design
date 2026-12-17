@@ -55,6 +55,10 @@ being settings (TC-D81), so a file that sets one is an unknown key.
                paths or glob patterns relative to the project root, with / as the separator; empty by default, MC-D9)
   [notify]     urls (the Apprise URLs that notifications go to, each as <scheme>://..., MC-D10; they hold tokens, so
                they belong in dq-design.local.toml: --show-config masks them, and one in dq-design.toml is a finding)
+  [claims]     enabled (true, the default; false switches the whole claim feature and every text about it off), remote
+               (the git remote the claims are pushed to, default origin), namespace (the part of the claim ref
+               refs/<namespace>/<id> between refs/ and the id, default dq-design/claims; it must make a valid ref name and
+               may not start with heads/ or tags/), stale_days (the age at which a claim is stale, default 2; TC-D84)
   [perf]       timings (true prints a timing report of build, check and ready on stderr; default false), json (a path,
                relative to the project root, that also receives the report as JSON; default empty). The environment
                variable DQ_DESIGN_TIMINGS wins: 1 prints the report, any other non-empty value is a file path that
@@ -207,6 +211,10 @@ DEFAULTS = {
     "worktree": {"copy": []},
     # The Apprise URLs that notifications go to (MC-D10).
     "notify": {"urls": []},
+    # TC-D84 (4), (10): claiming an item through a git ref. `enabled` switches the whole feature; `remote` is the remote the
+    # claims are pushed to; `namespace` is the part of the ref name between refs/ and the id; `stale_days` is the age at
+    # which a claim is reported stale.
+    "claims": {"enabled": True, "remote": "origin", "namespace": "dq-design/claims", "stale_days": 2},
     # The timing report of build, check and ready (TC-D85): off by default; DQ_DESIGN_TIMINGS wins over these.
     "perf": {"timings": False, "json": ""},
     # MC-D11: false leaves the "Last change" and "Oldest waiting" columns out of the overview, and with them the git
@@ -266,6 +274,30 @@ def _rel_path(where, value):
         raise ConfigError("%s must use / as the separator: %r" % (where, value))
     if ".." in value.split("/"):
         raise ConfigError("%s must stay inside the project root: %r" % (where, value))
+
+
+def valid_ref_name(name):
+    """True when `name` is a valid git ref name (the rules of `git check-ref-format`, without the one-level option)."""
+    if not name or name.startswith("/") or name.endswith("/") or name.endswith(".") or name == "@":
+        return False
+    if ".." in name or "@{" in name or "//" in name or re.search(r"[\x00-\x20\x7f~^:?*\[\\]", name):
+        return False
+    return all(part and not part.startswith(".") and not part.endswith(".lock") for part in name.split("/"))
+
+
+def _validate_claims(claims):
+    """TC-D84 (4): the `[claims]` keys are checked even when claims are switched off, so a typo shows."""
+    ns = claims["namespace"]
+    if not valid_ref_name("refs/%s/x" % ns) or ns != ns.strip():
+        raise ConfigError("[claims] namespace must make a valid git ref name (refs/<namespace>/<id>), not %r" % ns)
+    if ns.split("/")[0] in ("heads", "tags"):
+        raise ConfigError("[claims] namespace must not start with heads/ or tags/ (a claim would become a branch or a tag), "
+                          "not %r" % ns)
+    remote = claims["remote"]
+    if not remote or re.search(r"\s", remote) or remote.startswith("-"):
+        raise ConfigError("[claims] remote must be the name of a git remote, not %r" % remote)
+    if claims["stale_days"] < 1:
+        raise ConfigError("[claims] stale_days must be at least 1")
 
 
 def _validate(data):
@@ -351,6 +383,7 @@ def _validate(data):
         _rel_path("[worktree] copy entry", e)
     if data["perf"]["json"]:
         _rel_path("[perf] json", data["perf"]["json"])
+    _validate_claims(data["claims"])
     for d in data["checks"]["unknown_prefix_skip"]:
         _rel_path("[checks] unknown_prefix_skip entry", d)
     for k in data["checks"]["disable_kinds"]:
@@ -464,6 +497,11 @@ class Config:
     worktree_copy = property(lambda self: list(self.data["worktree"]["copy"]))
     # [notify]
     notify_urls = property(lambda self: list(self.data["notify"]["urls"]))
+    # [claims]
+    claims_enabled = property(lambda self: self.data["claims"]["enabled"])
+    claims_remote = property(lambda self: self.data["claims"]["remote"])
+    claims_namespace = property(lambda self: self.data["claims"]["namespace"])
+    claims_stale_days = property(lambda self: self.data["claims"]["stale_days"])
     # [perf]
     perf_timings = property(lambda self: self.data["perf"]["timings"])
     perf_json = property(lambda self: self.data["perf"]["json"])

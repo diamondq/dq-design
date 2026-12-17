@@ -275,6 +275,143 @@ def resolve_since(repo, spec):
     return None
 
 
+CLAIM_EMAIL = "claims@dq-design.invalid"  # TC-D84 (1): the only address a claim commit holds; never the user's own
+CLAIM_PUSH_TIMEOUT = 30  # seconds for a push or a delete (about 2 s on GitHub, TC-I69)
+CLAIM_READ_TIMEOUT = 5  # seconds for an ls-remote (about 0.5 s on GitHub, TC-I69)
+
+
+def _claim_git(repo, args, timeout, env=None, stdin=None):
+    """One git call of the claim commands: (returncode, stdout, stderr), returncode None on a timeout or when git is
+    missing. Never prompts for a password (`GIT_TERMINAL_PROMPT=0`), so that a call that needs one fails at once."""
+    full = os.environ.copy()
+    full["GIT_TERMINAL_PROMPT"] = "0"
+    full.update(env or {})
+    try:
+        r = _run(["git", "-C", repo] + list(args), capture_output=True, text=True, encoding="utf-8", errors="replace",
+                 timeout=timeout, env=full, input=stdin)
+    except subprocess.TimeoutExpired:
+        return None, "", "timed out after %d seconds" % timeout
+    except OSError as e:
+        return None, "", str(e)
+    return r.returncode, r.stdout, r.stderr.strip()
+
+
+def user_name(repo):
+    """The git user name of the repository (never the email address), or None when none is set (TC-D84 (1))."""
+    out = run_git(repo, "config", "user.name")
+    return " ".join(out.split()) if out and out.strip() else None
+
+
+def toplevel(repo):
+    """The git top level folder of `repo`, or None outside a repository."""
+    out = run_git(repo, "rev-parse", "--show-toplevel")
+    return os.path.normpath(out.strip()) if out and out.strip() else None
+
+
+def remote_names(repo):
+    """The names of the remotes of the repository."""
+    out = run_git(repo, "remote")
+    return out.split() if out else []
+
+
+def make_claim_commit(repo, holder, message):
+    """The hash of a new commit on the empty tree with no parent, made with `git commit-tree` and signing off, so the
+    working tree, the index and the current branch are untouched and no passphrase is asked for (TC-D84 (1)). Author and
+    committer are the holder's name and `CLAIM_EMAIL`. Returns (sha, error)."""
+    rc, tree, err = _claim_git(repo, ["hash-object", "-t", "tree", "--stdin"], CLAIM_PUSH_TIMEOUT, stdin="")
+    if rc != 0:
+        return None, err or "git hash-object failed"
+    env = {"GIT_AUTHOR_NAME": holder, "GIT_COMMITTER_NAME": holder, "GIT_AUTHOR_EMAIL": CLAIM_EMAIL,
+           "GIT_COMMITTER_EMAIL": CLAIM_EMAIL}
+    rc, out, err = _claim_git(repo, ["-c", "commit.gpgsign=false", "commit-tree", tree.strip(), "-m", message],
+                              CLAIM_PUSH_TIMEOUT, env=env)
+    if rc != 0 or not out.strip():
+        return None, err or "git commit-tree failed"
+    return out.strip(), None
+
+
+def read_commit(repo, sha):
+    """(message, committer epoch seconds) of a commit that is in the repository, or None."""
+    rc, out, _ = _claim_git(repo, ["cat-file", "commit", sha], CLAIM_PUSH_TIMEOUT)
+    if rc != 0:
+        return None
+    head, _, message = out.partition("\n\n")
+    when = None
+    for line in head.split("\n"):
+        if line.startswith("committer "):
+            parts = line.rsplit(" ", 2)
+            if len(parts) == 3 and parts[1].isdigit():
+                when = int(parts[1])
+    return message, when
+
+
+def ls_remote(repo, remote, pattern, timeout=CLAIM_READ_TIMEOUT):
+    """({ref: sha} of the refs of the remote that match the pattern, error). The error is None on success."""
+    rc, out, err = _claim_git(repo, ["ls-remote", remote, pattern], timeout)
+    if rc != 0:
+        return {}, err or "git ls-remote failed"
+    refs = {}
+    for line in out.splitlines():
+        sha, _, ref = line.partition("\t")
+        if sha and ref:
+            refs[ref.strip()] = sha.strip()
+    return refs, None
+
+
+def fetch_commits(repo, remote, refs, timeout=CLAIM_PUSH_TIMEOUT):
+    """Bring the commits that `refs` of the remote point to into the repository, without making a ref, FETCH_HEAD or any
+    change to the working tree. Returns the error, or None."""
+    rc, _, err = _claim_git(repo, ["fetch", "--quiet", "--no-write-fetch-head", remote] + list(refs), timeout)
+    return None if rc == 0 else (err or "git fetch failed")
+
+
+def has_object(repo, sha):
+    rc, _, _ = _claim_git(repo, ["cat-file", "-e", sha + "^{commit}"], CLAIM_PUSH_TIMEOUT)
+    return rc == 0
+
+
+def push_ref(repo, remote, sha, ref, expect=None):
+    """Push `sha` to `ref` of the remote, without force (TC-D84 (2)); with `expect` (the commit that was seen), replace
+    that value only, `--force-with-lease`. Returns the error, or None when the push was accepted."""
+    args = ["push", "--quiet"]
+    if expect is not None:
+        args.append("--force-with-lease=%s:%s" % (ref, expect))
+    rc, _, err = _claim_git(repo, args + [remote, "%s:%s" % (sha, ref)], CLAIM_PUSH_TIMEOUT)
+    return None if rc == 0 else (err or "git push failed")
+
+
+def delete_remote_ref(repo, remote, ref, expect=None):
+    """Delete `ref` of the remote; with `expect`, only while it still holds that commit. Returns the error, or None."""
+    args = ["push", "--quiet"]
+    if expect is not None:
+        args.append("--force-with-lease=%s:%s" % (ref, expect))
+    rc, _, err = _claim_git(repo, args + ["--delete", remote, ref], CLAIM_PUSH_TIMEOUT)
+    return None if rc == 0 else (err or "git push --delete failed")
+
+
+def local_refs(repo, prefix):
+    """{ref: sha} of the local refs under `prefix` (a claim kept in the repository itself)."""
+    rc, out, _ = _claim_git(repo, ["for-each-ref", "--format=%(objectname) %(refname)", prefix], CLAIM_PUSH_TIMEOUT)
+    refs = {}
+    for line in (out or "").splitlines():
+        sha, _, ref = line.partition(" ")
+        if sha and ref:
+            refs[ref] = sha
+    return refs
+
+
+def update_local_ref(repo, ref, sha, old):
+    """Set a local ref to `sha` only while it holds `old` ('' for: it does not exist yet). Returns the error or None."""
+    rc, _, err = _claim_git(repo, ["update-ref", ref, sha, old], CLAIM_PUSH_TIMEOUT)
+    return None if rc == 0 else (err or "git update-ref failed")
+
+
+def delete_local_ref(repo, ref, old):
+    """Delete a local ref only while it holds `old`. Returns the error or None."""
+    rc, _, err = _claim_git(repo, ["update-ref", "-d", ref, old], CLAIM_PUSH_TIMEOUT)
+    return None if rc == 0 else (err or "git update-ref -d failed")
+
+
 def extract_tree(repo, commit, rel_paths, dest_dir):
     """Extracts `rel_paths` from `commit` into `dest_dir` without touching the working tree (MI-D18, TC-D2, TC-D14)."""
     out, _ = _run_git_raw(["git", "-C", repo, "archive", "--format=tar", commit, "--"] + list(rel_paths), text=False)

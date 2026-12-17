@@ -13,7 +13,7 @@
 # limitations under the License.
 """Build an overview page of the design: layers, subsystems and how far each has got.
 
-Command-line entry point for dq-design (build, check, baseline update, init, skill, ready, worktree-setup, notify, state).
+Command-line entry point for dq-design (build, check, baseline update, init, skill, ready, worktree-setup, notify, state, claim, release).
 """
 import argparse
 import collections
@@ -27,6 +27,7 @@ from collections import OrderedDict
 
 from . import agents as agents_mod, config, git, hooks as hooks_mod, initq, instructions, package_version, skill
 from . import agent_hooks
+from . import claims as claims_mod
 from . import state as state_mod
 from . import timing
 from . import measure as measure_mod
@@ -119,6 +120,9 @@ COMMANDS = {
     "show": "print the definition of one or more ids (and the decisions an item covers); read-only",
     "migrate": "migrate tags: rewrite the design files from the old tag spellings to the new grammar (a dry run "
                "that prints diffs; --write applies them)",
+    "claim": "take an unfinished implementation item, change, research topic or goal by pushing a git ref named after "
+             "it; refused, with who and since when, when someone else holds it",
+    "release": "give a claim back by deleting its ref; another holder's claim needs --force",
 }
 
 # Which options each command takes (the options themselves are in add_option; ready options are in add_ready_options).
@@ -136,6 +140,8 @@ COMMAND_OPTIONS = {
     "measure": (),  # its own --root (TC-D75): the repository to measure, not the project the tool runs in
     "show": ("root", "config"),
     "migrate": ("root", "config"),
+    "claim": ("root", "config"),
+    "release": ("root", "config"),
 }
 
 TIMED_COMMANDS = (None, "ready", "build", "check")  # TC-D85 (1): the commands the timing report covers
@@ -515,6 +521,40 @@ def run_migrate(args):
     return migrate_tags_mod.run(grammar, args.write)
 
 
+def run_claim(args):
+    """`claim <id>` and `release <id>` (TC-D84): take an item through a git ref, or give it back.
+
+    Exit 0 when it was done, 1 when someone else holds the item or the remote did not take the push, 2 on a wrong id or
+    settings, and 2 with one line when `[claims] enabled` is false (TC-D84 (10))."""
+    root = os.path.abspath(args.root if args.root else git.default_root())
+    try:
+        cfg = config.load(root, args.config)
+    except config.ConfigError as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 2
+    if not cfg.claims_enabled:
+        print("claims are switched off in %s ([claims] enabled = false)" % config.CONFIG_NAME)
+        return 2
+    ident = args.claim_id
+    try:
+        if args.command == "claim":
+            grammar = Grammar(cfg, root)
+            if not os.path.isfile(os.path.join(grammar.docs, cfg.readme)):
+                print("error: %s/%s does not exist" % (cfg.docs, cfg.readme), file=sys.stderr)
+                return 2
+            claims_mod.check_id(build(grammar, git_age=False), grammar, ident)
+            line = claims_mod.claim(root, cfg, ident)
+        else:
+            if not claims_mod.ID.fullmatch(ident):
+                raise claims_mod.ClaimError("%r is not an id" % ident, 2)
+            line = claims_mod.release(root, cfg, ident, force=args.force)
+    except claims_mod.ClaimError as e:
+        print("error: %s" % e, file=sys.stderr)
+        return e.code
+    print(line)
+    return 0
+
+
 def _update_sizes(path, grammar, allow_new):
     """Rewrite the size snapshot from the fixture (TC-D75 (1), (2)); like the findings baseline it only shrinks, so a
     size above the snapshot is refused without --allow-new. Returns an exit code, 0 when it is written."""
@@ -814,6 +854,12 @@ def build_parser():
             p.add_argument("--write", action="store_true",
                            help="apply the edits (refused over uncommitted changes to the files it would touch); "
                                 "without it nothing is changed and each edit is printed as a diff")
+        if command in ("claim", "release"):
+            p.add_argument("claim_id", metavar="ID", help="the id: an implementation item, a change, a research topic "
+                           "or a goal" + (" that is not finished" if command == "claim" else ""))
+        if command == "release":
+            p.add_argument("--force", action="store_true",
+                           help="release a claim that another holder took (also how a stale claim is reclaimed)")
         if command == "notify":
             add_notify_options(p)
         if command == "state":
@@ -1004,6 +1050,8 @@ def _run(args):
         return run_measure(args)
     if args.command == "migrate":
         return run_migrate(args)
+    if args.command in ("claim", "release"):
+        return run_claim(args)
     root =os.path.abspath(args.root if args.root else git.default_root())
     try:
         cfg = config.load(root, args.config)

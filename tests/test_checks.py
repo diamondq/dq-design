@@ -37,6 +37,7 @@ import time
 import tomllib
 import unittest
 import urllib.parse
+from unittest import mock
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -2237,7 +2238,7 @@ class ConfigTests(unittest.TestCase):
         r = sh(self.variant, PY, "-m", "dq_design", "--root", self.variant, "--show-config", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         shown, written = tomllib.loads(r.stdout), tomllib.loads(VARIANT_TOML)
-        for table in ("checks", "source", "evidence", "worktree", "notify", "perf", "status"):  # the file does not set these
+        for table in ("checks", "source", "evidence", "worktree", "notify", "claims", "perf", "status"):  # the file does not set these
             self.assertEqual(shown.pop(table), config.default_config().data[table])
         self.assertEqual(shown.pop("goals"), config.default_config().data["goals"])  # the file does not set them either
         self.assertEqual(shown, written)
@@ -10166,6 +10167,232 @@ class ClaimRefGitFactTests(unittest.TestCase):
         self._git(self.work, "remote", "set-url", "origin", "https://example.invalid/never.git")
         with self.assertRaises(AssertionError):
             self._git(self.work, "push", "origin", "HEAD:" + self.REF, check=False)
+
+
+class ClaimCommandTests(unittest.TestCase):
+    """TC-D84, TC-I70: `claim` and `release`, on bare repositories in a temporary folder.
+
+    `tool` refuses to run `claim` or `release` in a repository whose remote is outside the temporary folder, so no test
+    can push to this project's remote."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = os.path.realpath(tempfile.mkdtemp(prefix="dq_tc_d84_cmd_"))
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def setUp(self):
+        self.bare = self.new_bare()
+
+    def new_bare(self):
+        type(self).n += 1
+        bare = os.path.join(self.tmp, "remote%d.git" % self.n)
+        sh(self.tmp, "git", "init", "--bare", "-q", bare)
+        return bare
+
+    def worktree(self, user, folder, bare="", shared=None):
+        """A copy of the fixture repository named `folder`, with git user `user`, whose remote origin is `bare`
+        (the repository's own bare one by default; None for no remote)."""
+        type(self).n += 1
+        top = os.path.join(self.tmp, "case%d" % self.n)
+        shutil.copytree(os.path.join(self.tmp, "base"), top)
+        root = os.path.join(top, "repo")
+        if folder != "repo":
+            os.rename(root, os.path.join(top, folder))
+            root = os.path.join(top, folder)
+        if shared is not None:
+            write(os.path.join(root, "dq-design.toml"), shared)
+        git(root, "config", "user.name", user)
+        git(root, "config", "user.email", "%s@secret.example" % user.lower())
+        if bare is not None:
+            git(root, "remote", "add", "origin", bare or self.bare)
+        return root
+
+    def tool(self, root, *args):
+        remotes = sh(root, "git", "remote", "get-url", "origin")
+        if remotes.returncode == 0:  # TC-I70: no test reaches a remote outside the temporary folder
+            target = os.path.realpath(remotes.stdout.strip())
+            self.assertTrue(target.startswith(self.tmp + os.sep), "refusing a remote outside the temporary folder: " + target)
+        return sh(root, PY, "-m", "dq_design", *args, "--root", root, env=PKG_ENV)
+
+    def remote_ref(self, ident, namespace="dq-design/claims", bare=None):
+        r = sh(self.tmp, "git", "-C", bare or self.bare, "for-each-ref", "--format=%(objectname)",
+               "refs/%s/%s" % (namespace, ident))
+        return r.stdout.strip() or None
+
+    def test_tc_d84_claim_takes_the_ref_and_a_second_holder_is_refused_with_who_and_since_when(self):
+        alice, bob = self.worktree("Alice", "alice-tree"), self.worktree("Bob", "bob-tree")
+        r = self.tool(alice, "claim", "PX-I2")
+        self.assertEqual((r.returncode, r.stdout), (0, "claimed PX-I2 as Alice (alice-tree)\n"), r.stderr)
+        first = self.remote_ref("PX-I2")
+        self.assertIsNotNone(first)
+        r = self.tool(bob, "claim", "PX-I2")
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("PX-I2 is held by Alice (alice-tree) since %s" % datetime.date.today().isoformat(), r.stderr)
+        self.assertEqual(self.remote_ref("PX-I2"), first)
+
+    def test_tc_d84_the_same_holder_claiming_again_renews_it(self):
+        alice = self.worktree("Alice", "alice-tree")
+        self.assertEqual(self.tool(alice, "claim", "P-C1").returncode, 0)
+        r = self.tool(alice, "claim", "P-C1")
+        self.assertEqual((r.returncode, r.stdout), (0, "renewed the claim on P-C1 for Alice (alice-tree)\n"), r.stderr)
+        self.assertIsNotNone(self.remote_ref("P-C1"))
+        # The same user in another worktree folder is another holder.
+        other = self.worktree("Alice", "second-tree")
+        r = self.tool(other, "claim", "P-C1")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("held by Alice (alice-tree)", r.stderr)
+
+    def test_tc_d84_a_claim_taken_in_between_is_not_overwritten_by_a_renewal(self):
+        from dq_design import claims as claims_mod
+        alice, bob = self.worktree("Alice", "alice-tree"), self.worktree("Bob", "bob-tree")
+        self.assertEqual(self.tool(alice, "claim", "PX-I2").returncode, 0)
+        stale = claims_mod.read(alice, config.load(alice), "PX-I2", "origin")
+        self.assertEqual(self.tool(bob, "release", "PX-I2", "--force").returncode, 0)
+        self.assertEqual(self.tool(bob, "claim", "PX-I2").returncode, 0)
+        bobs = self.remote_ref("PX-I2")
+        self.assertNotEqual(bobs, stale.sha)
+        real = claims_mod.read
+        calls = []
+
+        def reads(root, cfg, ident, remote, *rest):
+            calls.append(ident)
+            return stale if len(calls) == 1 else real(root, cfg, ident, remote, *rest)  # Alice's view is out of date once
+        with mock.patch.object(claims_mod, "read", reads):
+            with self.assertRaises(claims_mod.ClaimError) as held:
+                claims_mod.claim(alice, config.load(alice), "PX-I2")
+        self.assertIn("held by Bob (bob-tree)", str(held.exception))
+        self.assertEqual(self.remote_ref("PX-I2"), bobs)
+
+    def test_tc_d84_release_deletes_the_ref_and_refuses_another_holders_unless_forced(self):
+        alice, bob = self.worktree("Alice", "alice-tree"), self.worktree("Bob", "bob-tree")
+        self.assertEqual(self.tool(alice, "claim", "PX-I2").returncode, 0)
+        r = self.tool(bob, "release", "PX-I2")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("held by Alice (alice-tree)", r.stderr)
+        self.assertIsNotNone(self.remote_ref("PX-I2"))
+        r = self.tool(alice, "release", "PX-I2")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("released PX-I2", r.stdout)
+        self.assertIsNone(self.remote_ref("PX-I2"))
+        self.assertEqual(self.tool(alice, "release", "PX-I2").returncode, 0)  # nothing held: said, not an error
+        self.assertEqual(self.tool(alice, "claim", "PX-I2").returncode, 0)
+        r = self.tool(bob, "release", "PX-I2", "--force")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIsNone(self.remote_ref("PX-I2"))
+
+    def test_tc_d84_no_email_address_is_in_a_claim(self):
+        alice = self.worktree("Alice", "alice-tree")
+        self.assertEqual(self.tool(alice, "claim", "PX-I2").returncode, 0)
+        sha = self.remote_ref("PX-I2")
+        raw = sh(self.tmp, "git", "-C", self.bare, "cat-file", "-p", sha).stdout
+        self.assertNotIn("@secret.example", raw)
+        self.assertNotIn("alice@", raw)
+        self.assertIn("holder: Alice", raw)
+        self.assertIn("worktree: alice-tree", raw)
+        self.assertNotIn("parent", raw)
+        self.assertNotIn("gpgsig", raw)
+
+    def test_tc_d84_the_working_tree_the_index_and_the_branch_are_untouched(self):
+        alice = self.worktree("Alice", "alice-tree")
+        write(os.path.join(alice, "scratch.txt"), "x\n")
+        git(alice, "add", "scratch.txt")
+        before = [sh(alice, "git", *a).stdout for a in (("status", "--porcelain"), ("rev-parse", "HEAD"),
+                                                        ("symbolic-ref", "HEAD"), ("ls-files", "-s"))]
+        self.assertEqual(self.tool(alice, "claim", "PX-I2").returncode, 0)
+        self.assertEqual(self.tool(alice, "release", "PX-I2").returncode, 0)
+        after = [sh(alice, "git", *a).stdout for a in (("status", "--porcelain"), ("rev-parse", "HEAD"),
+                                                       ("symbolic-ref", "HEAD"), ("ls-files", "-s"))]
+        self.assertEqual(before, after)
+
+    def test_tc_d84_an_item_a_change_a_research_topic_and_a_goal_that_are_not_finished_can_be_claimed(self):
+        alice = self.worktree("Alice", "alice-tree")
+        apply(alice, [(DES, "**PX-R1** *(done; findings research/PX-R1-ports.md)*", "**PX-R1** *(todo)*"),
+                      goal(1, "planned", "`PX-I2`")])
+        for ident in ("PX-I2", "P-C1", "P-C3", "PX-R1", "P-G1"):
+            r = self.tool(alice, "claim", ident)
+            self.assertEqual(r.returncode, 0, "%s: %s" % (ident, r.stderr))
+            self.assertIsNotNone(self.remote_ref(ident), ident)
+
+    def test_tc_d84_a_finished_item_or_something_that_is_not_claimable_is_refused_with_exit_2(self):
+        alice = self.worktree("Alice", "alice-tree")
+        apply(alice, [goal(1, "done", "`PX-I2`")])
+        for ident, word in (("PX-I1", "finished"), ("P-C2", "finished"), ("PX-R1", "finished"), ("P-G1", "finished"),
+                            ("PX-D1", "decision"), ("PX-Q1", "question"), ("PX-I99", "not defined"), ("nonsense", "not an id")):
+            r = self.tool(alice, "claim", ident)
+            self.assertEqual(r.returncode, 2, "%s: %s" % (ident, r.stdout))
+            self.assertIn(word, r.stderr, ident)
+        self.assertEqual(sh(self.tmp, "git", "-C", self.bare, "for-each-ref").stdout, "")
+
+    def test_tc_d84_with_claims_switched_off_both_commands_say_so_and_exit_2(self):
+        alice = self.worktree("Alice", "alice-tree", shared="schema = 1\n[claims]\nenabled = false\n")
+        for command in ("claim", "release"):
+            r = self.tool(alice, command, "PX-I2")
+            self.assertEqual(r.returncode, 2, r.stderr)
+            self.assertEqual(r.stdout, "claims are switched off in dq-design.toml ([claims] enabled = false)\n")
+            self.assertEqual(r.stderr, "")
+        self.assertEqual(sh(self.tmp, "git", "-C", self.bare, "for-each-ref").stdout, "")
+
+    def test_tc_d84_the_namespace_names_the_ref_and_a_bad_one_stops_the_run_with_exit_2(self):
+        alice = self.worktree("Alice", "alice-tree", shared='schema = 1\n[claims]\nnamespace = "team/work"\n')
+        self.assertEqual(self.tool(alice, "claim", "PX-I2").returncode, 0)
+        self.assertIsNotNone(self.remote_ref("PX-I2", namespace="team/work"))
+        self.assertIsNone(self.remote_ref("PX-I2"))
+        for ns in ("heads/x", "tags/x", "heads", "a b", "a..b", "/x", "x/", "", "a//b", "x.lock", "a:b", "a~1"):
+            bad = self.worktree("Alice", "bad-tree", shared='schema = 1\n[claims]\nnamespace = "%s"\n' % ns)
+            r = self.tool(bad, "claim", "PX-I2")
+            self.assertEqual(r.returncode, 2, "%r: %s" % (ns, r.stdout))
+            self.assertIn("[claims] namespace", r.stderr, ns)
+
+    def test_tc_d84_with_no_remote_the_claim_is_a_local_ref_that_the_worktrees_share(self):
+        alice = self.worktree("Alice", "alice-tree", bare=None)
+        r = self.tool(alice, "claim", "PX-I2")
+        self.assertEqual((r.returncode, r.stdout), (0, "claimed PX-I2 as Alice (alice-tree)\n"), r.stderr)
+        self.assertIn("refs/dq-design/claims/PX-I2", sh(alice, "git", "for-each-ref").stdout)
+        linked = os.path.join(os.path.dirname(alice), "linked-tree")
+        git(alice, "worktree", "add", "-q", "--detach", linked)
+        r = self.tool(linked, "claim", "PX-I2")
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("held by Alice (alice-tree)", r.stderr)
+        r = self.tool(alice, "claim", "PX-I2")
+        self.assertIn("renewed", r.stdout)
+        self.assertEqual(self.tool(linked, "release", "PX-I2").returncode, 1)
+        self.assertEqual(self.tool(alice, "release", "PX-I2").returncode, 0)
+        self.assertEqual(sh(alice, "git", "for-each-ref", "refs/dq-design").stdout, "")
+
+    def test_tc_d84_a_remote_that_is_not_the_configured_one_stops_the_run_with_exit_2(self):
+        alice = self.worktree("Alice", "alice-tree", shared='schema = 1\n[claims]\nremote = "upstream"\n')
+        r = self.tool(alice, "claim", "PX-I2")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("[claims] remote", r.stderr)
+
+    def test_tc_d84_the_claims_settings_default_and_are_validated(self):
+        cfg = config.default_config()
+        self.assertEqual((cfg.claims_enabled, cfg.claims_remote, cfg.claims_namespace, cfg.claims_stale_days),
+                         (True, "origin", "dq-design/claims", 2))
+        for body, word in (('enabled = "no"', "true or false"), ("stale_days = 0", "stale_days must be at least 1"),
+                           ('stale_days = "2"', "an integer"), ('remote = ""', "[claims] remote"),
+                           ('remote = "a b"', "[claims] remote"), ("lease = 1", "unknown key lease in [claims]"),
+                           ('namespace = "heads/x"', "heads/ or tags/")):
+            with self.assertRaises(config.ConfigError, msg=body) as e:
+                config.load_text("schema = 1\n[claims]\n%s\n" % body, "t")
+            self.assertIn(word, str(e.exception), body)
+        # The other keys are still validated when claims are off, so a typo shows.
+        with self.assertRaises(config.ConfigError):
+            config.load_text("schema = 1\n[claims]\nenabled = false\nnamespace = \"tags/x\"\n", "t")
+        shown = tomllib.loads(config.dump(config.load_text('schema = 1\n[claims]\nstale_days = 5\n', "t")))
+        self.assertEqual(shown["claims"], {"enabled": True, "remote": "origin", "namespace": "dq-design/claims",
+                                           "stale_days": 5})
+
+    def test_tc_d84_the_helper_refuses_a_remote_outside_the_temporary_folder(self):
+        alice = self.worktree("Alice", "alice-tree", bare="https://example.invalid/never.git")
+        with self.assertRaises(AssertionError):
+            self.tool(alice, "claim", "PX-I2")
 
 
 if __name__ == "__main__":
