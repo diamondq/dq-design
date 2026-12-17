@@ -10,9 +10,9 @@ Start at `<docs>/README.md`, which names the layers and subsystems (each with it
 
 ## Item types
 
-Pick the type by what you have. Each starts in the status shown (the words are fixed; `conventions.md` lists the others of each kind, and the checks reject a wrong one).
+Pick the type by what you have. Each starts in the status shown (the words are fixed; `conventions.md` lists the others of each kind, and the checks reject a wrong one). The first line of a decision, question or research topic is exactly `- **XX-Dn** *(word; clause)* text`: one word, then clauses after `; ` (`done; by XX-Dn`, `blocked; by XX-In`), and nothing else in the tag. A line that breaks it is `tag-malformed` or `item-line-malformed`.
 - **Decision** (`-D<n>`): something settled about behaviour. In `<docs>/<layer>/<subsystem>/design.md`. Starts `*(proposed)*`; only the user approves it.
-- **Question** (`-Q<n>`): a choice not yet made, with no answer you can recommend. In `design.md`. Starts `*(open)*`; a decision the user approves settles it.
+- **Question** (`-Q<n>`): a choice not yet made, with no answer you can recommend. In `design.md`. Starts `*(todo)*`; a question is done by a decision the user approves (`*(done; by XX-Dn)*`).
 - **Research topic** (`-R<n>`): fact-finding, not a choice. In `design.md`, with the findings in `research/<id>-<slug>.md`. Starts `*(todo)*`.
 - **Implementation item** (`-I<n>`): a unit of work, a `###` heading in `<docs>/<layer>/<subsystem>/implementation.md`. Starts `todo`.
 - **Change** (`P-C12`): an idea or request recorded for later or still to be worked out, one file in `<docs>/<changes>/<year>/<id>-<slug>.md` (indexed by the generated `<docs>/changes.md`). Starts `open`; it is accepted when the user asks you to take it on.
@@ -26,12 +26,12 @@ Load a bundled reference when its line applies, and not before:
 - For the full contract (status tags, `implementation.md`, changes, manual pages, code traceability, baseline ratchet), load `dq-design skill --reference conventions.md` (`--section <heading>` for one part).
 - For the file-by-file parser reference (required vs. expected vs. optional fields), load `dq-design skill --reference model-files.md`.
 - For layer headings, subsystem tables and Mermaid diagram grammar, load `dq-design skill --reference readme-format.md`.
-- To adopt `dq-design` in an existing repository (the end-to-end workflow and conversion gotchas), load `dq-design skill --reference migrate.md`.
+- To adopt `dq-design` in an existing repository (the end-to-end workflow and conversion gotchas), or to move a project whose tags are in an older spelling (`dq-design migrate tags`), load `dq-design skill --reference migrate.md`.
 
 ## Rules that must never be broken
 
-- **IDs are permanent.** Every decision, question, research topic and implementation item (see "Item types") carries the prefix of its subsystem from `<docs>/README.md`. When adding a new subsystem to `<docs>/README.md`, name its prefix `<L><S>-` (its parent layer's single capital letter followed by one or two letters for the subsystem, e.g. `PX-` under `## P: Platform`; a mismatch is reported as `prefix-layer`). Give a new item the next number in its subsystem; never renumber, reuse, or delete one (retire it with a status). Every decision, question, and research topic starts with a status tag (`*(proposed)*`, `*(approved DATE)*`, `*(open)*`, `*(settled by XX-Dn)*`, ...).
-- **Only the user approves.** Write `*(approved YYYY-MM-DD)*` (today's date) only for a decision the user just made in this conversation; never promote a `*(proposed)*` decision on your own; never edit, delete, or reopen an approved decision (add a new decision that supersedes it; the one exception is the revision in `decisions.md`). `build --strict` reports approval-guard violations, and **an agent must never set the approval-guard bypass environment variable** (`[approval] bypass_env`, here `{{setting.bypass-env}}`).
+- **IDs are permanent.** Every decision, question, research topic and implementation item (see "Item types") carries the prefix of its subsystem from `<docs>/README.md`. When adding a new subsystem to `<docs>/README.md`, name its prefix `<L><S>-` (its parent layer's single capital letter followed by one or two letters for the subsystem, e.g. `PX-` under `## P: Platform`; a mismatch is reported as `prefix-layer`). Give a new item the next number in its subsystem; never renumber, reuse, or delete one (retire it with a status). Every decision, question, and research topic starts with a status tag (`*(proposed)*`, `*(approved)*`, `*(todo)*`, `*(done; by XX-Dn)*`, ...).
+- **Only the user approves.** Write `*(approved)*` (it has no date; git holds it) only for a decision the user just made in this conversation; never promote a `*(proposed)*` decision on your own; never edit, delete, or reopen an approved decision (add a new decision that supersedes it; the one exception is the revision in `decisions.md`). `build --strict` reports approval-guard violations, and **an agent must never set the approval-guard bypass environment variable** (`[approval] bypass_env`, here `{{setting.bypass-env}}`).
 - **Put the open questions of `init` to the user, never answer them yourself.** A default is not an answer.
 
 ## Implementing the design

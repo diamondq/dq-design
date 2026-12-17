@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -54,12 +54,12 @@ a mismatch is `prefix-layer`). There are four kinds:
 Ids are stable: numbered in order of creation, never renumbered, never reused. A retired item gets a status (superseded,
 dropped), it is not deleted. A gap in the numbers is reported (`id-gap`), a duplicate id is a problem.
 
-Decisions, questions and research topics are bullets starting with the id in bold, then the status tag, then the text:
+Decisions, questions and research topics are bullets starting with the id in bold, then the status tag, then the text (the exact shape is under "Status tags"):
 
 ```
-- **example-PC-D5** *(approved 2026-12-03)* The service refuses to start twice.
-- **example-PC-Q2** *(open)* Which port does it use?
-- **example-PC-R1** *(done: research/example-PC-R1-ports.md)* Port survey.
+- **example-PC-D5** *(approved)* The service refuses to start twice.
+- **example-PC-Q2** *(todo)* Which port does it use?
+- **example-PC-R1** *(done; findings research/example-PC-R1-ports.md)* Port survey.
 ```
 
 Implementation items are `### example-PC-I1 Title` headings (see below).
@@ -73,7 +73,7 @@ project is listed in `[projects]` (see "Other projects and the local settings fi
 The tool reads the form in the design docs, the manual pages, source comments and test names, and it is never counted,
 covered or looked up in this project's tree, even when its prefix is also a subsystem here. It may not stand where an
 id of this project must: `Spawned:`, `Blocked By`, `Covers:`, `Implementation Item Dependencies`, a goal's `Needs:` and
-`Excludes:`, and a `settled by` tag (a finding of
+`Excludes:`, and a `done; by` tag (a finding of
 the kind `project-id-misplaced`), because the tool cannot know when another project's item is finished.
 
 In the HTML pages, a cited `<project>-<id>` of a project with a `path` links to its definition in that checkout: the
@@ -96,47 +96,107 @@ default:
 
 ## Status tags
 
-Every decision, question and research topic has exactly one tag, in italics, directly after its id. The words are fixed
-per kind, so "settled" is only ever said of a question. Defaults:
+Every decision, question and research topic has exactly one tag, in italics, directly after its id, and its first line
+has one shape (`MI-D36`):
+
+```text
+- **XX-Dn** *(word; clause; clause)* The text.
+```
+
+- A dash and one space, the id in bold, exactly one space, the tag, exactly one space and a text that is not empty. The
+  id is a prefix of two or three capitals, a hyphen, `D`, `Q` or `R` and a number with no leading zero.
+- The tag holds exactly one status word, which comes first, then zero or more clauses, each after `; ` (a semicolon and
+  one space). Nothing else stands between the parentheses, and a clause holds no `;` or `)`.
+- A word is bare: it is followed by `)` or `; `, never by a space and more words, so `open` and `settled by XX-Dn` are
+  not words. What a word must name is a clause.
+- Nothing tag-like follows the tag: a `(` or a `*(` directly after it, with or without spaces, is a second tag and is
+  rejected. Once the text starts with anything else, the rest of the line is only text.
+- A line that breaks this is reported, never skipped. `tag-malformed` is an item whose id and tag are there but whose
+  tag breaks its grammar (the id stays registered, so text that cites it is not dangling, but the item is not counted).
+  `item-line-malformed` is a bullet that starts with an id of a known prefix and a `D`, `Q` or `R` number (in any case,
+  bold or not) and is not read as an item. The message names the rule and the fix. Both kinds go to the baseline as any
+  finding does.
+
+The words are fixed per kind and no setting changes them (`TC-D81`). A word may belong to two kinds: `todo` and `done`
+to a question and a research topic, `deferred` and `blocked` to all three, `superseded` to a decision and a question.
 
 | Kind | Tag | Meaning |
 |---|---|---|
 | decision | `*(proposed)*` | written but not approved |
-| | `*(approved 2026-12-03)*` | approved on that date |
+| | `*(approved)*` | approved; it has no date, git holds who approved it and when |
 | | `*(deferred)*` | chosen not to do now |
 | | `*(blocked; by XX-In, XX-Rn)*` | waits on the ids it names, of any kind; it replaces `proposed` until they are finished |
-| | `*(superseded by XX-Dn)*` | replaced; kept so older text still resolves |
-| question | `*(open)*` | nobody has answered it |
-| | `*(open proposed by XX-Dn)*` | the proposed decision would answer it |
+| | `*(superseded; by XX-Dn)*` | replaced; kept so older text still resolves |
+| question | `*(todo)*` | nobody has answered it |
+| | `*(todo; proposed by XX-Dn)*` | the proposed decision would answer it |
 | | `*(deferred)*` | as for a decision |
-| | `*(blocked; by XX-In, XX-Rn)*` | as for a decision; it replaces `open` (`todo`) |
-| | `*(settled by XX-Dn, XX-Dn)*` | answered; `XX-Dn to XX-Dm` names a run |
-| | `*(folded into XX-Qn)*`, `*(dropped)*` | merged into another question, or no longer asked |
+| | `*(blocked; by XX-In, XX-Rn)*` | as for a decision; it replaces `todo` |
+| | `*(done; by XX-Dn, XX-Rn)*` | answered by the decisions or research topics it names |
+| | `*(superseded; by XX-Qn)*` | replaced by another question; kept so older text still resolves |
+| | `*(dropped)*` | no longer asked |
 | research | `*(todo)*`, `*(deferred)*`, `*(blocked; by XX-In, XX-Dn)*` | not done; not now; not until the ids it names are finished |
-| | `*(done: research/<id>-<slug>.md)*` | finished; the findings are in that file |
+| | `*(done; findings research/<id>-<slug>.md)*` | finished; the findings are in that file |
 
-A research topic that is `done` names its findings file after the word: `*(done: research/example-PC-R1-ports.md)*`. The path is
+Each clause has its own closed detail (`MI-D38`, `MI-D41`). Ids in a list are separated by `, ` or ` and `.
+
+| Clause | Where | Detail |
+|---|---|---|
+| `by` | after `done` on a question, required | one or more decision or research topic ids |
+| | after `superseded`, required | one id of the item's own kind: a decision for a decision, a question for a question |
+| | after `blocked`, required | one or more ids of any kind |
+| `proposed by` | after `todo` on a question, optional | one or more decision ids |
+| `findings` | after `done` on a research topic, required | `research/<file>.md` |
+| `settles` | a decision, after any word | question ids, `P-C12`, or `P-C12 questions 1, 4 and 7` (single numbers, no ranges) |
+| `modifies` | a decision, after any word | one or more decision ids |
+| `modified by` | a decision, after `approved` only | one or more decision ids |
+| `supersedes` | a decision, after any word | one decision id |
+| `revised` | a decision, after `approved` only | a date `YYYY-MM-DD`; the only date a tag holds |
+| `see` | any item, after any word | one or more ids |
+
+A word that needs a clause carries exactly one of it, and no other word takes it. A clause appears once in a tag, with
+its ids in one list, and the clauses may stand in any order. A clause on a kind that does not list it, a clause after a
+word that does not take it, an id of the wrong kind, a detail that is not its form, a pair of a decision and a question
+in `superseded; by`, and a clause twice are `tag-malformed`.
+
+A research topic that is `done` names its findings file in the clause `findings`: `*(done; findings research/example-PC-R1-ports.md)*`. The path is
 relative to the folder of the file that holds the topic and stays in that subsystem's `research/` folder, and the file's
 first heading names the same id (`# example-PC-R1 Port survey`). A file that holds exactly one item is named `<id>-<slug>.md`,
 with the full id and a lowercase ASCII slug fixed when the file is created; a file that holds many items is named by its
 subject. The tool checks that the named file exists (`research-file-missing`) and that it is a `research/<id>-<slug>.md`
 file whose heading names the id (`research-file-name`); both are in the `[checks] research` group, on by default. A
-topic that is not `done` needs no findings file.
+topic that is not `done` needs no findings file, and a `done` one with no `findings` is `tag-malformed`.
 
-More follows inside the tag after a `;`: `*(approved 2026-12-03; settles example-PC-Q10)*`. A decision that settles a question
-says `settles XX-Qn` and the question names it in `settled by`; the two must agree (`settled-*` findings). A question that
-is only partly answered stays `settled by` and ends with `Still open: ...` in its text. A decision, question or research topic that waits on other items is `blocked; by XX-In, XX-Rn` (the ids are of any kind,
-separated by `, ` or ` and `; `deferred until` is no longer accepted and is reported with this spelling). When every blocker
-is finished the tag is stale: whoever finished the last one changes it back to `proposed`, `todo` or `open` (a change).
+A question is done by a decision: the decision says `settles XX-Qn` and the question names it in `done; by`; the two
+must agree (the `settled-*` findings, which keep their names). A question that is only partly answered stays `done; by`
+and ends with `Still open: ...` in its text. A decision, question or research topic that waits on other items is
+`blocked; by XX-In, XX-Rn` (the ids are of any kind, separated by `, ` or ` and `; `deferred until` is no longer
+accepted and is reported with this spelling). When every blocker is finished the tag is stale: whoever finished the last
+one changes it back to `proposed`, `todo` or `open` (a change).
 
 A decision that changes part of an approved decision, without superseding it, says so in its tag with
-`modifies XX-Dn` (`*(approved 2026-12-15; modifies example-PC-D5)*`), and the approved decision it changes carries
-`modified by XX-Dn` (`*(approved 2026-12-06; modified by example-PC-D30)*`); several ids are separated by commas. Use
-the tags when a new decision replaces, extends or amends part of an approved one, and not only a sentence in its text.
-The tags leave the status word alone: the decision stays `approved`, and its role in Coverage, rollups and the ready
-query is as before (`MI-D31`). The words are fixed and not configurable.
+`modifies XX-Dn` (`*(approved; modifies example-PC-D5)*`), and the approved decision it changes carries
+`modified by XX-Dn` (`*(approved; modified by example-PC-D30)*`); several ids are separated by `, ` or ` and `. Use
+the tags when a new decision replaces, extends or amends part of an approved one, and not only a sentence in its text;
+`extends` and `adds to` are not clauses, they are written `modifies`. The tags leave the status word alone: the decision
+stays `approved`, and its role in Coverage, rollups and the ready query is as before (`MI-D31`).
 
 The words and the id letters are the same in every project; no setting changes them (`TC-D81`).
+
+### Moving a project to this grammar
+
+`approved` has no date any more (`MI-D39`), and the spellings of earlier releases are no longer read. Each is reported as
+`tag-malformed`, with the new spelling in the message: `approved <date>` (now `approved`), a question's `open` (`todo`),
+`open proposed by <ids>` (`todo; proposed by <ids>`), `settled by <ids>` (`done; by <ids>`), `folded into <id>` and
+`superseded by <id>` (`superseded; by <id>`), `done: <path>` (`done; findings <path>`), `extends` and `adds to`
+(`modifies`), `deferred until <ids>` (`blocked; by <ids>`), a range in `settles` such as `1 to 4` (`1, 2, 3, 4`), and an id
+and its tag with no single space between them. The numbered question of a change reads `*(done; by <id>)*` where it read
+`*(settled by <id>)*` (`MI-D40`). The finding kinds `approved-date-invalid` and `approved-undated-new` are gone.
+
+To bring a project over (`TC-D89`): upgrade the tool, run `dq-design migrate tags` (a dry run that prints each edit as a
+diff and changes nothing, or `nothing to migrate`), read the diff, run `dq-design migrate tags --write` (refused over
+uncommitted changes to the files it would touch, so that the commit holds the migration alone), run
+`dq-design build --strict`, and commit. A line it cannot rewrite is printed with its file, line and reason and left for a
+person to fix, or to baseline, since the baseline only shrinks. The approval dates are not kept: git holds them.
 
 ### Approved decisions are guarded
 
@@ -147,16 +207,17 @@ An approved decision does not change in place. The approval guard compares the w
 | `approved-text-changed` | the text of an approved decision was edited |
 | `approved-removed` | an approved decision is gone |
 | `approved-reopened` | an approved decision went back to proposed or untagged |
-| `approved-undated-new` | a decision became approved with no date |
-| `approved-date-invalid` | an approval date is not a date, or is in the future |
 | `approval-git-error` | `.git` is present, but `git` failed when checking against `HEAD` (includes git's `stderr`) |
 
-To change an approved decision, add a decision that supersedes it. Two edits are allowed. One adds `modifies` or `modified by` ids to the tag (`CX-D26`): the text and the approval date stay, and each id named is an approved decision that names this one back; that is a `notice[newly-modified]`, and `modifies-mismatch` reports a pair that does not agree. `[checks] modifications` (off by default) adds `modification-untagged`, for a decision worded as changing part of an approved one with no `modifies`. The other is a revision
+To change an approved decision, add a decision that supersedes it. Three edits are allowed. One adds `modifies` or `modified by` ids to the tag (`CX-D26`): the text stays, and each id named is an approved decision that names this one back; that is a `notice[newly-modified]`, and `modifies-mismatch` reports a pair that does not agree. `[checks] modifications` (off by default) adds `modification-untagged`, for a decision worded as changing part of an approved one with no `modifies`. The other is a revision
 (`CX-D24`): a decision that at `HEAD` cited a superseded decision, outside a sentence about replacement (as
-`cites-superseded` reports it), may change its text when its tag keeps the approval date and gains
+`cites-superseded` reports it), may change its text when its tag gains
 `; revised YYYY-MM-DD`, not in the future. That is a `notice[newly-revised]`. The user approves a revision; it
 cites the new decision and says which one that supersedes. A decision whose own rule changes is superseded
-instead. A decision that newly becomes approved with a date is
+instead. The third is the move to the closed grammar (`CX-D31`): the tag of an earlier release rewritten to the tag that
+`dq-design migrate tags` writes from it, with the text after the tag unchanged and no bypass variable (the date dropped,
+`extends` or `adds to` turned into `modifies` with the `modified by` on the decision it names, a bare `; P-C66` turned
+into `settles P-C66`); any other edit of a tag is `approved-text-changed`. A decision that newly becomes approved is
 a `notice[newly-approved]`, so whoever commits sees every approval. Moved and renamed design files — including moving
 the whole `[project] docs` folder in the same commit — are compared against their `HEAD` copies by decision id, so a
 move alone makes no findings or `newly-approved` notices while edits, reopenings, and removals during the move are still
@@ -279,7 +340,7 @@ Summary: <id> Status: <status> Blocked By: <blocked_items> Desc: <description>
 | `done` | empty; code, tests and docs exist (see Evidence) |
 | `dropped` | empty; the reason goes in Evidence |
 
-An entry clears when an implementation item is `done`, a question or research topic is settled or done, a decision is approved, or a bare
+An entry clears when an implementation item is `done`, a question or research topic is done, a decision is approved, or a bare
 subsystem gets the implementation item that provides what is needed (the entry is then replaced by that id). An entry that names an id
 that does not exist, or one already finished, is reported (`blocked-by-unknown`, `blocked-by-finished`). A wrong number
 of Summary lines, one not directly under the heading, or one naming another id is `item-summary`. To find the work, use
@@ -299,11 +360,11 @@ one line per item:
   prefixes in `Blocked By` fail closed (blocking); already-finished entries do not block readiness and are reported as
   stale.
 - **Blocked decisions, questions, research topics and changes**: one tagged `blocked; by <ids>` (a change `Status: blocked by <ids>`,
-  `MI-D35`) is not listed as a proposed decision to approve, an open question to answer, ready research or an open change to pick.
+  `MI-D35`) is not listed as a proposed decision to approve, a todo question to answer, ready research or an open change to pick.
   `--blocked` lists it with each blocker's kind and live state, `--next` and `--order` follow its blockers, and `show` prints
   `blocked by ...`. Once every blocker is finished it is listed again as what it was.
 - **Modes and guidance**: `--ready` (ready items only), `--blocked` (complement with per-blocker kind and live state),
-  `--waiting` (proposed decisions to approve, open questions to answer, stale or
+  `--waiting` (proposed decisions to approve, todo questions to answer, stale or
   proposed-covering `in progress` items to review, and `accepted` changes whose `Spawned:` work is all finished without
   an `Outcome:` to close), `--next` (one item: the first of waiting, in progress, ready to start, ready to refine, open change, blocked), `--order` (dependency waves from
   `Implementation Item Dependencies`), `--tracks` (by subsystem), `--ai` (compact text: one `AI Guidance:` line, then a flat `- ` list
@@ -386,8 +447,8 @@ Free text: the request, its background, the discussion.
 - **Questions to settle when accepted**: every change has a `## Questions to settle when accepted` section, whatever
   its status; a change with no questions says `None.` there. The questions are a plain numbered list, not separate `-Q`
   items, because a change can come from an outside source. A question may start, after its number, with a
-  `*(settled by <id>)*` tag naming one or several decisions, implementation items or questions that answer it (the ids may be in
-  backticks), as in `1. *(settled by example-PC-D9)* Which formats?`.
+  `*(done; by <id>)*` tag naming one or several decisions, implementation items or questions that answer it (the ids may be in
+  backticks), as in `1. *(done; by example-PC-D9)* Which formats?`.
 
 Findings (the group `[checks] changes`, on by default): `change-summary` (no heading, not one Summary line, not directly
 under the heading, or naming another id), `change-scope` (the scope is not the project, a layer or a subsystem),
@@ -396,10 +457,10 @@ slug), `change-created` (no `Created:` date, one that is not a date, or a year f
 names), `change-source` (`Source:` and the source folder disagree), `change-unfinished` (a `done` change spawned
 something that is not finished), `change-nothing-spawned` (an `accepted` or `done` change names nothing in
 `Spawned`), `change-questions-missing` (no `## Questions to settle when accepted` section, in any status),
-`change-question-untagged` (an `accepted` or `done` change has a question with no `*(settled by ...)*` tag; `open`,
+`change-question-untagged` (an `accepted` or `done` change has a question with no `*(done; by ...)*` tag; `open`,
 `deferred` and `rejected` changes need none), `change-question-ref` (a tag names an id that does not exist or whose
 status is not allowed: an `accepted` change allows a decision that is proposed or approved, an implementation item that is not dropped,
-or a question in any state; a `done` change allows an approved decision, a `done` implementation item or a settled question; a
+or a question in any state; a `done` change allows an approved decision, a `done` implementation item or a `done` question; a
 superseded decision is always rejected, and a tag that is present is checked in every status),
 `change-outcome` (a `done` or `rejected` change with an empty `Outcome`), `change-deferred-finished` (deferred until
 something that is finished: decide it now), `change-folded` (folded into nothing, itself or something that is not a
@@ -422,6 +483,11 @@ open and accepted changes are listed below the table. The deferred changes,
 questions, research topics and decisions each have an HTML page of their own next to the overview
 (`design-overview-deferred-changes.html`, `-questions`, `-research`, `-decisions`), grouped by layer and subsystem;
 the "later" column headers (and the non-change rollup "later" counts) link to them. `STATUS.md` does not list deferred items.
+
+The Questions group has four columns, in this order: `done`, `todo`, `later` and `superseded` (`OV-D51`), in the HTML,
+the Markdown and the JSON (`q_done`, `q_todo`, `q_deferred`, `q_superseded`). A `dropped` question counts in `done`, and a
+`blocked` one is counted out of `todo`. The keys `q_open` and `q_settled` of the JSON were renamed, so its `"format"`
+number is 2.
 
 The overview links to HTML copies of the Markdown files of the docs folder, which `build` writes next to the page. A
 `CHANGELOG.md` at the repository root gets a copy too (only that name and place count): its ids link to their
@@ -457,8 +523,8 @@ What a goal needs, starting from `Needs:`:
   `Builds On` ids as links that are not hard (`MI-D34`);
 - a decision pulls in the items that cover it when `Needs:`, or a change or question named there, leads to it, and
   not when it is reached from an item's `Covers:` or `Blocked By`; a superseded one pulls in its successor;
-- a question pulls in what answers it (the decisions of `settled by` or `open proposed by`, or the question it was
-  folded into), never what it blocks; a research topic pulls in nothing;
+- a question pulls in what answers it (the decisions of `done; by` or `todo; proposed by`, or the question that
+  replaced it with `superseded; by`), never what it blocks; a research topic pulls in nothing;
 - a change pulls in what it spawned (a folded one, the change it was folded into);
 - a goal pulls in what it needs, with its own exclusions; a `done` one is a single finished member and is not
   followed.
@@ -470,7 +536,7 @@ decision). An excluded id that something needed depends on stays in the goal.
 `ready --target P-G1` limits the list to the goal and shows its progress (finished members out of all) and next
 item. In `ready`, work needed by more active goals comes first within a dependency wave.
 
-`ready` also lists every planned and active goal with its progress, its next ready item and the open questions and
+`ready` also lists every planned and active goal with its progress, its next ready item and the todo questions and
 proposed decisions holding it up, and puts a goal with nothing left under what waits on a person (`close`).
 `STATUS.md` and the HTML overview have a section of the planned and active goals, and `build` writes
 `<docs>/goals.md`, the index of every goal by status, never edited by hand; an out-of-date one is `goals-stale`.
@@ -539,10 +605,10 @@ The group is `[checks] source`.
 ## Cross-references
 
 - `dangling-ref`: text names an id that does not exist.
-- `cites-superseded`, `cites-closed`: text cites a superseded decision, or a dropped or folded question, outside a
+- `cites-superseded`, `cites-closed`: text cites a superseded decision, or a dropped or superseded question, outside a
   sentence about replacement (words like "supersedes", "replaced", "formerly").
 - `settled-superseded`, `settled-unapproved`, `settled-wrong-kind`, `settled-no-settler`, `open-proposed-stale`: a
-  question's `settled by` / `open proposed by` does not name a live decision of the right status.
+  question's `done; by` / `todo; proposed by` does not name a live decision of the right status. The kinds keep their names: a decision settles a question, which is then `done`.
 - `layer-direction`: a design that depends on a subsystem in a later layer needs an edge in the README diagram
   (`readme-format.md`).
 - `prefix-layer`: a subsystem prefix in the README does not start with its parent layer's letter.

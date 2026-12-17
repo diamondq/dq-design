@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18, TC-I67, MI-I19 -->
+<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18, TC-I67, MI-I19, TC-I79 -->
 # The files the model is read from
 
 dq-design reads a tree of Markdown files into one in-memory model and checks that model. This page is the file-by-file
@@ -78,45 +78,59 @@ A decision, question or research topic is a bullet:
 ### The status tag
 
 Every decision, question and research topic has exactly one tag, on the item's first line, directly after the id: `*(`
-a word `)*`. The word must be one of the words below for that kind; everything up to
-the first `)` is the tag's detail. A missing tag, or a word that belongs to another kind, is a problem: the id stays
-registered (so text that cites it is not dangling), but the item is not counted and has no status.
+a status word, zero or more clauses, `)*`. The line is read by one pattern (`MI-D36`): a dash and one space, the id in
+bold, exactly one space, the tag, exactly one space and a text that is not empty. The id has a prefix of two or three
+capitals, the letter and a number with no leading zero. Inside the parentheses stand one status word, which comes first
+and is bare (followed by `)` or `; `), then any clauses, each after `; `. Nothing tag-like may follow the tag: a `(` or a
+`*(` directly after it, with or without spaces, is a second tag. The word must be one of the words below for that kind.
+
+A line that breaks this is not skipped. An item whose id and tag are there but whose tag breaks its grammar (a word of
+another kind, an old spelling, a missing or misplaced clause, a detail that is not its form) is `tag-malformed`: the id
+stays registered (so text that cites it is not dangling), but the item is not counted and has no status. A bullet that
+starts with an id of a known prefix and a `D`, `Q` or `R` number (in any case, bold or not) and is not read as an item
+is `item-line-malformed`.
 
 | Kind | Tag | Means | Counted as |
 |---|---|---|---|
 | decision | `*(proposed)*` | written, not approved | proposed |
-| | `*(approved 2026-12-03)*` | approved on that date | approved |
+| | `*(approved)*` | approved; no date, git holds it | approved |
 | | `*(deferred)*` | not now | deferred |
 | | `*(blocked; by XX-In, XX-Rn)*` | waits on the ids it names, of any kind (`MI-D35`) | blocked |
-| | `*(superseded by XX-Dn)*` | replaced; kept so older text still resolves | superseded |
-| question | `*(open)*` | nobody has answered it | open |
-| | `*(open proposed by XX-Dn)*` | the proposed decision would answer it | open |
+| | `*(superseded; by XX-Dn)*` | replaced; kept so older text still resolves | superseded |
+| question | `*(todo)*` | nobody has answered it | todo |
+| | `*(todo; proposed by XX-Dn)*` | the proposed decision would answer it | todo |
 | | `*(deferred)*` | as for a decision | deferred |
 | | `*(blocked; by XX-In, XX-Rn)*` | as for a decision | blocked |
-| | `*(settled by XX-Dn)*`, `*(settled by XX-Dn, XX-Rn)*`, `*(settled by example-XX-D1 to example-XX-D9)*` | answered | settled |
-| | `*(folded into XX-Qn)*` | merged into another question | settled |
-| | `*(dropped)*` | no longer asked | settled |
+| | `*(done; by XX-Dn)*`, `*(done; by XX-Dn, XX-Rn)*`, `*(done; by example-XX-D1 and example-XX-D2)*` | answered | done |
+| | `*(superseded; by XX-Qn)*` | replaced by another question | superseded |
+| | `*(dropped)*` | no longer asked | done |
 | research | `*(todo)*` | not done | todo |
 | | `*(deferred)*` | not now | deferred |
 | | `*(blocked; by XX-In, XX-Dn)*` | not until the ids it names are finished | blocked |
-| | `*(done: research/example-PC-R1-ports.md)*` | finished; the findings are in that file | done |
+| | `*(done; findings research/example-PC-R1-ports.md)*` | finished; the findings are in that file | done |
 
-The words are fixed and no setting changes them (`TC-D81`).
+The words are fixed and no setting changes them (`TC-D81`). `todo`, `done`, `deferred` and `blocked` belong to more than
+one kind, and what a word requires follows the kind of the item.
 
 ### What a tag's detail holds
 
-The detail is free text up to the first `)` (so a `)` inside it ends the tag). Every id it names is expanded (a decision
-range such as `example-XX-D1 to example-XX-D9` is allowed) and must exist. What else the checks read from it:
+Each clause has its own closed detail, matched in full (`MI-D38`, `MI-D41`); the clauses may stand in any order and each
+appears once, with its ids in one list separated by `, ` or ` and `. Every id it names must exist, and be of the kind the
+clause gives. What the checks read from them:
 
-- `; settles example-PC-Q10` on a decision, normally after the word: the question must name the decision in its own tag
-  (`settled-*`, `open-proposed-stale`). `settles` anywhere on the item's first line is read the same way.
-- `blocked; by XX-In, XX-Rn` (the clause `by` of the word `blocked`): the ids it waits on, of any kind. `ready` follows them; once
-  every one is finished the tag is stale and the item is ready again. `deferred until` is the old spelling and is reported.
-- A date after `approved`, `YYYY-MM-DD`, not in the future. A decision that newly becomes approved with no date is
-  `approved-undated-new`; a date that is not one, or is in the future, is `approved-date-invalid`.
-- The path after `done` on research (`done: research/<file>.md`) is resolved from the folder of the file that holds the
-  item; the file must exist in that `research/` folder and be named and headed after the id (`research-file-missing`,
-  `research-file-name`). A topic that is not `done` needs no path.
+- `by` after `done` on a question (required): decisions or research topics. After `superseded` (required): one id of the
+  item's own kind, a decision for a decision and a question for a question. After `blocked` (required): ids of any kind;
+  `ready` follows them, and once every one is finished the tag is stale and the item is ready again. `deferred until` is an
+  old spelling and is reported.
+- `proposed by` after `todo` on a question (optional): decision ids.
+- `findings` after `done` on a research topic (required): `research/<file>.md`, resolved from the folder of the file
+  that holds the item; the file must exist in that `research/` folder and be named and headed after the id
+  (`research-file-missing`, `research-file-name`). A topic that is not `done` needs no path.
+- `settles` on a decision: question ids, `P-C12`, or `P-C12 questions 1, 4 and 7` (single numbers, no ranges). The question
+  must name the decision in its own `done; by` or `todo; proposed by` (`settled-*`, `open-proposed-stale`).
+- `modifies`, `supersedes` (decisions) and `modified by`, `revised YYYY-MM-DD` (decisions, after `approved` only): decision
+  ids and the one date a tag holds. `approved` itself has no date; a date after it is `tag-malformed`.
+- `see`: ids of any kind, on any item.
 
 ### The text of an item
 
@@ -321,8 +335,8 @@ wrap onto following lines), not separate `-Q` items, because a change can come f
 cannot be required to exist as items. A question may start, right after its number, with a tag:
 
 ```
-1. *(settled by `example-PC-D9`)* Which formats does it read?
-2. *(settled by `example-PC-D9`, `example-PC-I4`)* Where does it write?
+1. *(done; by `example-PC-D9`)* Which formats does it read?
+2. *(done; by `example-PC-D9`, `example-PC-I4`)* Where does it write?
 ```
 
 The tag names one or several ids (any kind, in backticks or not). The model reads each question's number, text, whether

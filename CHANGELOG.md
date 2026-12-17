@@ -13,6 +13,28 @@ covers what that release holds.
 
 ## Unreleased
 
+- **A closed grammar for the tag of an item** (`P-C86`, `MI-D36` to `MI-D42`, `MC-D12`, `CX-D30`, `CX-D31`, `OV-D51`,
+  `TC-D89` to `TC-D91`, `TC-I79`). This is a breaking change for a project that has tags in the older spellings. The
+  first line of a decision, a question and a research topic is `- **XX-Dn** *(word; clause; ...)* text`, read by one
+  pattern; the words of each kind are closed and each clause has its own detail. Two new finding kinds, always on:
+  `tag-malformed` (the id and tag are there but the tag breaks its grammar: a wrong word, a missing or misplaced clause,
+  a clause twice, an id of the wrong kind, a second tag, an old spelling) and `item-line-malformed` (a bullet that
+  starts with an id of a known prefix and a `D`, `Q` or `R` number and is not read as an item, which was skipped
+  silently before). Two kinds are removed: `approved-date-invalid` and `approved-undated-new`, since `approved` has no
+  date any more (git holds it); a date after `approved` is `tag-malformed`, and the approval guard accepts the edit that
+  drops it. Renamed words: a question's `open` is `todo`, `open proposed by` is `todo; proposed by`, `settled by` is
+  `done; by`, `folded into` and `superseded by` are `superseded; by` (a decision and a question), `done: <path>` is
+  `done; findings <path>`, `extends` and `adds to` are `modifies`, and `deferred until` is `blocked; by` (reported as
+  `tag-malformed`); `settles` takes no range (`1 to 4` is `1, 2, 3, 4`), and the numbered question of a change is
+  tagged `*(done; by <id>)*`. The finding kinds that start with `settled` keep their names, so no baseline changes for
+  them. The Questions group of the overview has the columns `done`, `todo`, `later` and `superseded` (it had `settled`,
+  `open` and `later`), and in the JSON of `build` the keys `q_open` and `q_settled` are renamed `q_todo` and `q_done`,
+  `q_superseded` is added and `"format"` is 2; `ready` says "todo questions to answer". New command
+  `dq-design migrate tags` (a dry run that prints each edit as a diff; `--write` applies it): upgrade, run it, read
+  the diff, run it with `--write`, run `build --strict` and commit; what it cannot rewrite is listed with its file, line and reason. A project
+  that has not migrated gets `tag-malformed` or `item-line-malformed` findings on its next release (`TR-D5`); the
+  baseline only shrinks, so migrate. `healthly` is checked when it bumps its pin. `skill`, the references and `docs/`
+  describe the grammar and the way for a consumer.
 - **The review flag of `ready` ages the Summary line** (`P-C87`, `TC-D88`, `TC-I77`). The "unchanged in git for N
   days" flag of an `in progress` item now reads the age of its `Summary:` line, not the line after its `###` heading
   (a blank line when the Summary is not directly under the heading), so an edit of the Summary renews the flag. Output

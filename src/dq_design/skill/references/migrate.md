@@ -30,8 +30,8 @@ Apply these mappings once the taxonomy is approved:
 
 - **Vision, principles, and non-goals** -> foundation subsystem decisions (e.g. `FV-D*`) and open questions (`FV-Q*`). Non-code subsystems work cleanly **without** an `implementation.md` — do not invent dummy item files for them.
 - **Efforts and `PLAN.md` files** -> change files (`{{setting.changes}}/<year>/<P>-C<n>-<slug>.md`), with concrete work items split into the owning subsystem's `implementation.md` and listed in the change's `Spawned:` line.
-- **Spikes, findings, and surveys** -> subsystem research files at `<subsystem>/research/<L><S>-R<n>-<slug>.md` with a `# <id> <Title>` first heading, linked from `design.md` via `*(done: research/<id>-<slug>.md)*`.
-- **Superseded decisions** -> keep in `design.md` tagged `*(superseded by XX-Dn)*` rather than dropping them, so historical references continue to resolve.
+- **Spikes, findings, and surveys** -> subsystem research files at `<subsystem>/research/<L><S>-R<n>-<slug>.md` with a `# <id> <Title>` first heading, linked from `design.md` via `*(done; findings research/<id>-<slug>.md)*`.
+- **Superseded decisions** -> keep in `design.md` tagged `*(superseded; by XX-Dn)*` rather than dropping them, so historical references continue to resolve.
 - **Crosswalk** -> write `{{setting.docs}}/MIGRATION.md` (already in `[layout] top_level_ignore` by default) mapping old doc paths and ADR/plan IDs to the new `dq-design` IDs.
 - **Archived originals** -> move legacy docs into `{{setting.docs}}/history/` (or `<subsystem>/history/`) and normalise them to LF so `git` preserves rename history and old docs stay out of active counts and checks.
 
@@ -65,7 +65,21 @@ Tailor `dq-design.toml` to the repository instead of leaving defaults that do no
 
 - **`<L><S>-` prefix convention (`prefix-layer`):** Every subsystem prefix must begin with its parent layer's single capital letter (`## F: Foundation` -> `FV-`, not `VS-`). Mismatches fail `build --strict` with `prefix-layer`.
 - **`Implementation Item Dependencies` forces `Blocked By` (`depends-unfinished`):** When converting flat Markdown checklists into `implementation.md`, any item whose `Implementation Item Dependencies:` names an unfinished item must be `Status: blocked` with that dependency in `Blocked By:`, never `Status: todo`.
-- **Bidirectional `settled by` / `settles`:** Every question tagged `*(settled by XX-Dn)*` requires a matching `; settles YY-Qn` in `XX-Dn`'s status tag, and every `settles` requires the matching `settled by` on the question.
+- **Bidirectional `done; by` / `settles`:** Every question tagged `*(done; by XX-Dn)*` requires a matching `; settles YY-Qn` in `XX-Dn`'s tag, and every `settles` requires the matching `done; by` on the question.
 - **`done` changes (`change-unfinished`):** A completed effort (`Status: done`) can only list finished IDs in `Spawned:`. Open follow-up questions discovered during that effort belong in a new change or stand alone.
 - **Windows CRLF in archived files:** Legacy docs on Windows often have CRLF line endings. Normalise files moved into `{{setting.docs}}/history/` to LF and add `.gitattributes` (`{{setting.docs}}/**/*.md text eol=lf`) during migration.
-- **Historical approval dates (`notice[newly-approved]`):** Migrated decisions should keep their original dates (`*(approved YYYY-MM-DD)*`). On the initial migration commit, the approval guard emits `notice[newly-approved]` for each migrated approval; these notices are expected and do not fail `build --strict`.
+- **Approvals (`notice[newly-approved]`):** `*(approved)*` has no date, so a migrated decision carries none; git holds when it was approved. On the initial migration commit, the approval guard emits `notice[newly-approved]` for each migrated approval; these notices are expected and do not fail `build --strict`.
+- **The tag grammar is closed.** A tag is one status word, then clauses after `; ` (`*(approved; settles XX-Qn)*`, `*(done; by XX-Dn)*`, `*(blocked; by XX-In)*`), and the line is `- **XX-Dn** *(tag)* text`. Write it this way from the start; `conventions.md` ("Status tags") has the words and clauses of each kind. A line that breaks it is `tag-malformed` or `item-line-malformed`.
+
+## A project with tags of an earlier release
+
+A project that already uses `dq-design` and has the older spellings (`approved 2026-12-03`, `open`, `settled by`, `folded into`, `superseded by`, `done: <path>`, `extends`, `adds to`, `deferred until`) moves to the closed grammar with one command:
+
+1. Upgrade `dq-design`.
+2. Run `dq-design migrate tags`. It is a dry run: it prints each edit as a diff and changes nothing, or prints `nothing to migrate`.
+3. Read the diff. The approval dates are dropped (git has them), `extends` and `adds to` become `modifies` and the decisions they name gain `modified by`, and the numbered questions of a change read `*(done; by <id>)*`.
+4. Run `dq-design migrate tags --write`. It refuses to write over uncommitted changes to the files it would touch, so that the commit holds the migration alone.
+5. Run `dq-design build --strict`.
+6. Commit.
+
+A line the command cannot rewrite (a bare change id in a tag, a detail on a word that takes none, a missing id, a lower-case or non-bold id) is printed with its file, line and reason and left for a person to fix. Until it is fixed it is a `tag-malformed` or `item-line-malformed` finding, which the baseline may hold (it only shrinks).

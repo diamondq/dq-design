@@ -1275,7 +1275,7 @@ Summary: TC-I78 Status: done Blocked By: Desc: `dq-design migrate tags` rewrites
 
 ### TC-I79 Describe the grammar and release it
 
-Summary: TC-I79 Status: todo Blocked By: Desc: The manual, the guide and its references describe the closed grammar, the removed date and the migration, the one `CHANGELOG.md` entry of `P-C86` is written, and the size of the guide is measured.
+Summary: TC-I79 Status: done Blocked By: Desc: The manual, the guide and its references describe the closed grammar, the removed date and the migration, the one `CHANGELOG.md` entry of `P-C86` is written, and the size of the guide is measured.
 
 - *Covers:* `TC-D90`
 - *Deliverables:*
@@ -1289,6 +1289,7 @@ Summary: TC-I79 Status: todo Blocked By: Desc: The manual, the guide and its ref
   - the `measure --compare` result of the guide is looked at, and a growth that it flags is reported to the user (`TC-D86`)
   - the checked-in tag examples in `docs/` and in the guide pass `build --strict`, and unit tests pass
 - *Implementation Item Dependencies:* `MI-I22`, `CX-I24`, `CX-I25`, `OV-I41`, `TC-I78`
+- *Evidence:* `docs/conventions.md` and `docs/model-files.md` with their copies `src/dq_design/skill/references/conventions.md` and `model-files.md` ("Status tags", "What a tag's detail holds", "Approved decisions are guarded", "Moving a project to this grammar", the Questions columns), `src/dq_design/skill/references/migrate.md` ("A project with tags of an earlier release") and `decisions.md`, `src/dq_design/skill/guide.md`, `CHANGELOG.md` (the one entry of `P-C86`), `design/token-baseline.json` (sizes updated by hand), `tests/test_checks.py` (`SkillTests`: `test_tc_d90_every_tag_the_bundled_text_shows_is_read_by_the_grammar`, `test_tc_d90_the_old_spellings_the_text_names_are_rejected`, `test_tc_d90_the_text_names_the_grammar_and_the_way_for_a_consumer`, the last rendering the guide and references with the `build_variant` settings). `implement.md`, `implement-worktrees.md`, `init.md`, `readme-format.md`, `initq.py` and the `init` starter tree show no old tag. `measure --compare` shows the core guide up 393 bytes (8,874 to 9,267), `conventions.md` up 5,349, `migrate.md` up 1,595 and `model-files.md` up 1,269.
 
 ### TC-I80 Migrate this repository's tags
 

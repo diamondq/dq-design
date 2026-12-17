@@ -5926,7 +5926,7 @@ class SkillTests(unittest.TestCase):
     TC_D73_FACTS = {
         "decisions.md": ("`modifies XX-Dn`", "`modified by", "settles XX-Qn", "`; revised YYYY-MM-DD`", "`cites-superseded`",
                          "`## Questions to settle when accepted`", "Spawned", "Outcome", "Created", "Scope",
-                         "`accepted`", "`open`", "`done`", "`*(settled by"),
+                         "`accepted`", "`open`", "`done`", "`*(done; by"),
         "init.md": ("`--yes`", "`--json`", "`--force-human`", "`[init]`", "`dq-design.local.toml`", "exits 2",
                     "`--agent-hooks`", "`--hooks`", ".githooks/pre-commit", "git config core.hooksPath .githooks",
                     "60 seconds", "`.gitignore`"),
@@ -6262,6 +6262,107 @@ class SkillTests(unittest.TestCase):
         for name in skill_mod.list_references():
             texts[name] = skill_mod.render_reference(name, cfg, root)
         return texts
+
+    TAG_RE = re.compile(r"\*\(([^)\n]*)\)\*")
+
+    @staticmethod
+    def _concrete_tag(tag):
+        """A tag as the text shows it, with its placeholders replaced by ids and values the grammar reads."""
+        tag = tag.replace("example-", "")
+        tag = re.sub(r"XX-([DQRI])[nm]\b", lambda m: "PC-%s1" % m.group(1), tag)
+        tag = re.sub(r"<id>-<slug>", "PC-R1-ports", tag)
+        tag = re.sub(r"<file>", "ports", tag)
+        tag = re.sub(r"<(?:decision )?ids?>", "PC-D1", tag)
+        return tag.replace("P-Cnn", "P-C12").replace("YYYY-MM-DD", "2026-12-03")
+
+    def _item_tags(self, text):
+        """The tags of the text that are an item's: not the numbered question of a change, and not one that names
+        an id in backticks (a change's question may name an implementation item, which an item's tag may not)."""
+        out = []
+        for ln in text.splitlines():
+            if re.match(r"\s*\d+\.\s", ln) or "`" in ln.replace("`*(", "").replace(")*`", ""):
+                continue
+            out.extend(self.TAG_RE.findall(ln))
+        return out
+
+    def _item_tags_with_ticks(self, text):
+        """The tags shown in code spans (`*(done; by XX-Dn)*`), whole in one span."""
+        return re.findall(r"`\*\(([^)\n`]*)\)\*`", text)
+
+    def _read_as_item(self, tag):
+        from dq_design import tag_grammar
+        tag = self._concrete_tag(tag)
+        return [k for k in "DQR" if isinstance(tag_grammar.read_item_line("- **PC-%s1** *(%s)* text" % (k, tag)),
+                                                 tag_grammar.ItemTag)]
+
+    def test_tc_d90_every_tag_the_bundled_text_shows_is_read_by_the_grammar(self):
+        """TC-D90 (2): the guide, the references, the manual and the starter tree show only tags the grammar reads."""
+        from dq_design import cli, config as config_mod, measure
+        texts = dict(self.bundled_texts(None, self.ROOT))
+        for name in ("conventions.md", "model-files.md", "readme-format.md"):
+            with open(os.path.join(self.ROOT, "docs", name), encoding="utf-8") as fh:
+                texts["docs/" + name] = fh.read()
+        texts["init design"] = cli.INIT_DESIGN.format(sub_name="Sub", prefix="PC")
+        texts["measure fixture"] = "\n".join(measure.FIXTURE_FILES.values()).replace("%P", "PC")
+        seen = 0
+        for name, text in texts.items():
+            tags = [t for t in self._item_tags_with_ticks(text) if not re.match(r"done; by .*(?:XX-In|PC-I)", t)]
+            tags += self._item_tags(text)
+            for tag in tags:
+                if re.match(r"(?:open|settled by|folded into|done:)", tag) or re.match(r"approved \d", tag):
+                    continue  # the old spellings, named so that a project can find them (see the rejection test)
+                if tag.startswith("word;") or "..." in tag:
+                    continue  # the shape of the line, with its parts named, not a tag
+                seen += 1
+                self.assertTrue(self._read_as_item(tag), "%s shows a tag the grammar does not read: *(%s)*" % (name, tag))
+        self.assertGreater(seen, 60)
+
+    def test_tc_d90_the_old_spellings_the_text_names_are_rejected(self):
+        from dq_design import tag_grammar
+        old = ["open", "open proposed by PC-D1", "settled by PC-D1", "folded into PC-Q2", "superseded by PC-D2",
+               "approved 2026-12-03", "done: research/PC-R1-ports.md", "deferred until PC-I1", "approved; extends PC-D1"]
+        for tag in old:
+            kind = "Q" if tag.split(" ")[0] in ("open", "settled", "folded") else "D"
+            if tag.startswith("done:"):
+                kind = "R"
+            got = tag_grammar.read_item_line("- **PC-%s1** *(%s)* text" % (kind, tag))
+            self.assertIsInstance(got, tag_grammar.Malformed, tag)
+            self.assertEqual(got.rule, "tag-malformed", tag)
+
+    def test_tc_d90_the_text_names_the_grammar_and_the_way_for_a_consumer(self):
+        """TC-D90 (1): the words, the clauses, the line shape, `approved` without a date and the migration."""
+        from dq_design import config as config_mod
+        for cfg in (None, config_mod.default_config(), config_mod.load_text(VARIANT_TOML, "variant")):
+            texts = self.bundled_texts(cfg, self.ROOT)
+            conv = texts["conventions.md"]
+            for word in sorted({w for words in config_mod.TAG_WORDS.values() for w in words}):
+                self.assertIn("*(%s" % word, conv, word)
+            for clause in ("by", "proposed by", "findings", "settles", "modifies", "modified by", "supersedes",
+                           "revised", "see"):
+                self.assertRegex(conv, r"\| `%s` \|" % clause)
+            for text in ("- **XX-Dn** *(word; clause; clause)* The text.", "tag-malformed", "item-line-malformed",
+                         "`approved` has no date", "`dq-design migrate tags`", "`dq-design migrate tags --write`",
+                         "`dq-design build --strict`", "`\"format\"`"):
+                self.assertIn(text, conv, text)
+            self.assertIn("A question is done by a decision", conv)
+            self.assertNotIn("| `approved-undated-new`", conv)
+            self.assertNotIn("| `approved-date-invalid`", conv)
+            self.assertIn("`approved-date-invalid` and `approved-undated-new` are gone", conv)
+            migrate = texts["migrate.md"]
+            for step in ("Upgrade", "dq-design migrate tags`", "Read the diff", "--write", "dq-design build --strict", "Commit"):
+                self.assertIn(step, migrate, step)
+            guide = texts["guide"]
+            self.assertIn("`*(todo)*`; a question is done by a decision", guide)
+            self.assertIn("`*(approved)*`", guide)
+            self.assertNotIn("*(open)*", guide)
+            self.assertNotIn("settled by", guide)
+            self.assertNotIn("approved DATE", guide)
+            self.assertIn("`done; by XX-Dn`", guide)
+            self.assertIn("migrate tags", guide)
+            self.assertIn("*(done; by XX-Dn)*", texts["decisions.md"])
+            for name in ("implement", "worktrees", "worktrees-orca", "decisions.md", "init.md", "readme-format.md"):
+                for old in ("*(open)*", "*(settled by", "*(approved 2"):
+                    self.assertNotIn(old, texts[name], name)
 
     def test_tc_d79_every_bundled_text_renders_with_nothing_left_over(self):
         from dq_design import config as config_mod
@@ -7695,8 +7796,10 @@ class ReadyQueryTests(unittest.TestCase):
         self.assertIn("design.md", section)
         self.assertIn("implementation.md", section)
         self.assertIn("-<slug>.md", section)
-        for start in ("`*(proposed)*`", "`*(open)*`", "`*(todo)*`", "`todo`", "`open`", "`planned`"):
+        for start in ("`*(proposed)*`", "`*(todo)*`", "`todo`", "`open`", "`planned`"):
             self.assertIn(start, section)
+        self.assertNotIn("`*(open)*`", section)  # TC-D90: a question starts `*(todo)*`
+        self.assertIn("Starts `*(todo)*`; a question is done by a decision", section)
         self.assertIn("only the user approves it", section)
         self.assertIn("only the user marks it `done`", section)
         # The id letters are said once, in the list, not again in the rule.

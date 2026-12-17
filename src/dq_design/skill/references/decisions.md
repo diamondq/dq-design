@@ -12,19 +12,19 @@ When you supersede a decision, review every decision that cites it, and search f
 
 ## Modifying part of a decision
 
-When a new decision changes part of an approved one (it replaces, extends or amends part of it, and the rest of the old one stands), put `modifies XX-Dn` in the new decision's tag (`*(approved YYYY-MM-DD; modifies XX-Dn)*`), not only a sentence in its text. The approved decision then gains `modified by <new id>` in its tag, a tag-only edit, which the user approves (`*(approved YYYY-MM-DD; modified by XX-Dm)*`). Both decisions stay `approved`; several ids are separated by commas.
+When a new decision changes part of an approved one (it replaces, extends or amends part of it, and the rest of the old one stands), put `modifies XX-Dn` in the new decision's tag (`*(approved; modifies XX-Dn)*`), not only a sentence in its text; `extends` and `adds to` are not clauses. The approved decision then gains `modified by <new id>` in its tag, a tag-only edit, which the user approves (`*(approved; modified by XX-Dm)*`). Both decisions stay `approved`; several ids are separated by `, ` or ` and `.
 
 ## Settling a question
 
-When the user settles a question, add a decision to the owning subsystem's `design.md` tagged `*(approved YYYY-MM-DD; settles XX-Qn)*`, and change the question's tag to `*(settled by XX-Dn)*`.
+When the user settles a question, add a decision to the owning subsystem's `design.md` tagged `*(approved; settles XX-Qn)*` (`approved` has no date: git holds it), and change the question's tag to `*(done; by XX-Dn)*`. A question is done by a decision.
 
 ## Taking on a change
 
 When the user asks you to implement, accept or work on a change (such as `P-C28`), follow these steps in order:
 
 1. **Accept the change.** Set its status to `accepted`.
-2. **Put every open question to the user, and wait.** Ask each one in the change's `## Questions to settle when accepted` section. Never answer one yourself and never start coding before the user has answered. Tag each answered question `*(settled by <id>)*` with the decision, implementation item or question that settles it.
+2. **Put every open question to the user, and wait.** Ask each one in the change's `## Questions to settle when accepted` section. Never answer one yourself and never start coding before the user has answered. Tag each answered question `*(done; by <id>)*` with the decision, implementation item or question that settles it.
 3. **Record the decisions and items.** Write each decision the user made (the user approves it; see "Only the user approves" in the guide) and each implementation item, and list them all in `Spawned:` (`build --strict` reports an `accepted` or `done` change that names nothing there).
 4. **Ask whether to commit the acceptance** (the change set to `accepted`, the answered questions, the recorded decisions and implementation items), only when the change is accepted without being implemented. If the user's prompt explicitly says to commit, commit without asking. Otherwise commit only when the user answers yes. The commit message is the user's to approve. When the change is also to be implemented, skip this step: the workflow of step 5 has its own question about committing.
 5. **Implement** the implementation items: run `dq-design skill --implement` and follow it.
-6. **Mark the change `done` last,** once everything in `Spawned:` is finished, with an `Outcome:`. A `done` change's question tags must name an approved decision, a `done` item or a settled question.
+6. **Mark the change `done` last,** once everything in `Spawned:` is finished, with an `Outcome:`. A `done` change's question tags must name an approved decision, a `done` item or a `done` question.
