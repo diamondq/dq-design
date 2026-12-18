@@ -11,7 +11,7 @@ completed, naming the change. A new standalone decision that belongs to no chang
 entry may refer to the implementation items for details. If a release goes out before a change is completed, its entry
 covers what that release holds.
 
-## Unreleased
+## 0.3.10 (2026-12-17)
 
 - **The heading, the Summary line and the fields of an implementation item are closed** (`P-C93`, `MI-D44`, `CX-D34`,
   `MI-I24`, `MI-I25`). One grammar module reads them: one space between the parts, the words `todo`, `blocked`,
