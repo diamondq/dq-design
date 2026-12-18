@@ -1016,7 +1016,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   tells a subagent to add `--scope` to its `state` and `ready` calls (`TC-D66` (3), `TC-D68`, the subagent task of
   `TC-D97` (3)) is not changed: it is still the right advice, and a subagent that adds the option to another command
   is no longer refused. (5) *Release.* `CHANGELOG.md` has the one entry of `P-C98`.
-- **TC-D99** *(approved; modifies TC-D97; settles P-C99 questions 1, 2 and 3)* `start-work` tells the agent to report
+- **TC-D99** *(approved; modifies TC-D97; settles P-C99 questions 1, 2 and 3; modified by TC-D100)* `start-work` tells the agent to report
   its status lines to the user (`P-C99`). Adds to `TC-D97` (1) and `TC-D95` (4); the rest of both stands. (1) *Why.* The
   user sees the agent's reply and not tool output, so a status line that only `start-work` prints never reaches them.
   (2) *The note.* `start-work` prints one more line right after the status lines that start its output (`Implementing
@@ -1026,6 +1026,24 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   says. (4) *`end-work`.* It prints no status line and gets no note. (5) *The guides.* "Status lines" in
   `implement.md` and `implement-worktrees.md` says that the agent repeats the lines in its reply, in place of "you print
   none of them yourself". (6) *Release.* `CHANGELOG.md` has the one entry of `P-C99`.
+- **TC-D100** *(approved; modifies TC-D99)* `start-work` reports its status as one fenced block, with the instruction
+  first (`P-C100`). Replaces (2) and (3) of `TC-D99` and adds to (5); the rest of it stands. (1) *Why.* The note of
+  `TC-D99`, placed after the status lines and before a long subagent task, was not followed: the agent paraphrased the
+  line and did so after another tool call. (2) *The order.* When the output starts with at least one status line,
+  `start-work` prints first one instruction line asking the agent to report the block below to the user exactly, as its
+  next message text and before any tool call; then the block; then the rest of the output (the next action and the
+  subagent task), unchanged in content, introduced by a line saying that it is for the subagent and is not repeated to
+  the user. (3) *The block.* One fenced block, three backticks and the info string `text`, holding three lines: the
+  change line (`<change id> stands at <n> of <m> items done.`), the hand-off line (`Handing off <item id> to a
+  subagent:`) and the summary line, which is the item's summary alone, without a leading space. The summary is printed
+  even when the item has no `Desc`, as it is today. Every backtick is removed from the summary before it is printed, and
+  no other character is changed, so the summary cannot close the fence. The `Implementing <change id>: <summary>` line
+  that starts a change's run stays outside the block. (4) *When.* Only when the output starts with at least one status
+  line; with a question or a next action alone, neither the instruction nor the block is printed. `end-work` is
+  unchanged. (5) *The text.* The wording of the instruction and of the line after the block is the tool's, as `TC-D99`
+  (2) left it; the order, the fence and the three lines are fixed here. (6) *The guides.* "Status lines" in
+  `implement.md` and `implement-worktrees.md` says that the agent reports the block exactly, as the next message text
+  and before any tool call. (7) *Release.* `CHANGELOG.md` has the one entry of `P-C100`.
 
 ## Research
 

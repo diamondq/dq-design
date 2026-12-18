@@ -1551,6 +1551,21 @@ Summary: TC-I95 Status: done Blocked By: Desc: `start-work` prints a note after 
 - *Implementation Item Dependencies:* `TC-I91`
 - *Evidence:* `src/dq_design/workrun.py` (`REPORT_NOTE`, `is_status_line`, `with_report_note`), `src/dq_design/cli.py` (`run_start_work` prints through it), `src/dq_design/skill/implement.md` and `implement-worktrees.md` ("Status lines"), `CHANGELOG.md` (the entry of `P-C99`), `design/token-baseline.json` (`measure --compare`: the "implement one item" scenario 21227 to 21329 bytes); `tests/test_checks.py` (`test_tc_d99_*`; `test_tc_d97_a_change_start_*` and `test_tc_d97_the_guides_*` updated for the note).
 
+### TC-I96 start-work prints its status as one fenced block, with the instruction first
+
+Summary: TC-I96 Status: done Blocked By: Desc: `start-work` prints the instruction to report first, then the status as three lines (the change line, the hand-off line, the item's summary) in one fenced `text` block with the backticks of the summary removed, then the rest of its output, and the guides, `CHANGELOG.md` and the tests follow.
+
+- *Covers:* `TC-D100`
+- *Deliverables:*
+  - Code: `src/dq_design/workrun.py` (`with_report_note` and `REPORT_NOTE` become one function that builds the instruction and the fenced block from the leading status lines: the instruction line, then a line of three backticks and `text`, the change line, the hand-off line, the summary line, a line of three backticks, then a line saying that what follows is for the subagent and is not repeated to the user; every backtick is removed from the summary and nothing else is), `src/dq_design/cli.py` (`run_start_work` prints through it). The change line is `<change id> stands at <n> of <m> items done.`, the hand-off line is `Handing off <item id> to a subagent:`, and the summary line is the item's summary alone, with no leading space; when the item has no `Desc`, check what the summary line holds today and print that. When the output has no status line, nothing of this is printed. `end-work` is unchanged. The `Implementing <change id>: <summary>` line that starts a change's run stays as it is, outside the block.
+  - Unit tests: `tests/test_checks.py` (`tc_d99_*`: the instruction comes first and the block holds exactly three lines; a summary with backticks prints without them and with its other characters unchanged; the fence closes once; no block and no instruction without a status line; the text after the block still holds the subagent task; `end-work` prints neither; the existing change-start and guide tests updated for the new shape)
+  - Manual: none
+  - Docs: `src/dq_design/skill/implement.md` and `implement-worktrees.md` ("Status lines": the block is reported exactly, as the next message text and before any tool call), `CHANGELOG.md` (one entry for `P-C100`), and the size of the guide measured with `measure --compare` (`TC-D75`)
+- *Done when:*
+  - `start-work` prints the instruction, the fenced three-line block and then the rest, the guides and the entry say so, the tests cover the block, the backtick removal and the absence of both, and `build --strict` and the tests pass
+- *Implementation Item Dependencies:* `TC-I95`
+- *Evidence:* `src/dq_design/workrun.py` (`report_block`, `REPORT_INSTRUCTION`, `FOR_SUBAGENT`), `src/dq_design/cli.py` (`run_start_work` prints through it), `src/dq_design/skill/implement.md` and `implement-worktrees.md` ("Status lines"), `CHANGELOG.md` (the entry of `P-C100`), `design/token-baseline.json` (`measure --compare`: the "implement one item" scenario 21481 to 21635 bytes); `tests/test_checks.py` (`test_tc_d99_*`, `test_tc_d97_*` updated for the block).
+
 
 ## Coverage
 
@@ -1655,3 +1670,4 @@ Summary: TC-I95 Status: done Blocked By: Desc: `start-work` prints a note after 
 | `TC-D97` | `TC-I88`, `TC-I89`, `TC-I90`, `TC-I91` | `tc_d97_*` |
 | `TC-D98` | `TC-I93`, `TC-I94` | `tc_d98_*` |
 | `TC-D99` | `TC-I95` | `tc_d99_*` |
+| `TC-D100` | `TC-I96` | `tc_d99_*` |

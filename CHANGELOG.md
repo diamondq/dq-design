@@ -13,6 +13,14 @@ covers what that release holds.
 
 ## Unreleased
 
+- **start-work reports its status as one fenced block** (`P-C100`, `TC-D100`, `TC-I96`). The note of `P-C99` was
+  not followed. `dq-design start-work` now prints an instruction first (report the block below exactly, as the next
+  message text and before any tool call), then one fenced `text` block of three lines (`<change id> stands at <n> of <m>
+  items done.`, `Handing off <item id> to a subagent:` and the item's summary, with its backticks removed), then a line
+  saying the rest is for the subagent, then the rest unchanged. The `Implementing ...` lines stay as they were, before
+  the instruction. When there is no hand-off line, nothing of this is printed; `end-work` is unchanged. "Status lines" in
+  the two implement guides says so. No finding kind or subject changed.
+
 - **Every subcommand accepts --scope and --parent-session** (`P-C98`, `TC-D98`, `TC-I93`, `TC-I94`). A subagent that adds
   the two options to a command other than `state` or `ready` is no longer refused by the parser. Each subcommand takes
   them after its name; only `state`, and `ready` for `--ai`, read them, and every other command ignores them (no warning,

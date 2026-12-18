@@ -6484,8 +6484,10 @@ class SkillTests(unittest.TestCase):
         self.assertEqual(plain.returncode, 0, plain.stderr)
         for worktrees, text, who in ((False, plain.stdout, "a subagent"), (True, self._worktree_run(False), "a child")):
             flat = " ".join(text.split())
-            self.assertIn("`start-work` prints each line and a note after them", flat, worktrees)
-            self.assertIn("repeat the status lines in your reply, word for word", flat, worktrees)
+            self.assertIn("`start-work` prints an instruction, then the status as one fenced `text` block of three lines",
+                          flat, worktrees)
+            self.assertIn("report the block exactly, as the text of your next message and before any tool call", flat,
+                          worktrees)
             self.assertIn("`<change id> stands at <n> of <m> items done. Handing off <item id> to %s: <summary>`" % who,
                           flat, worktrees)
             self.assertIn("with `m` the items the change spawned and `n` those that are `done`, counted per change, "
@@ -11701,11 +11703,10 @@ class StartWorkTests(RunCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         lines = r.stdout.splitlines()
         self.assertEqual(lines[0], "Implementing P-C4: The service runs 4.")
-        self.assertEqual(len(lines), 3, r.stdout)
-        self.assertIn("Report the status line(s) above to the user", lines[1])
-        self.assertTrue(lines[2].startswith("Next action:"), r.stdout)
-        self.assertIn("ask the user once whether to commit", lines[2])
-        self.assertIn("start-work --commit yes", lines[2])
+        self.assertEqual(len(lines), 2, r.stdout)  # no hand-off line yet: no instruction and no block (TC-D100 (4))
+        self.assertTrue(lines[1].startswith("Next action:"), r.stdout)
+        self.assertIn("ask the user once whether to commit", lines[1])
+        self.assertIn("start-work --commit yes", lines[1])
         head =sh(root, "git", "rev-parse", "HEAD").stdout.strip()
         self.assertEqual(self.state(root, "work-target"), "P-C4")
         self.assertEqual(self.state(root, "work-kind"), "change")
@@ -11716,34 +11717,47 @@ class StartWorkTests(RunCase):
         self.assertIsNone(self.state(root, "implementing"))  # nothing is handed off before the answer
         self.assertIsNone(self.state(root, "work-item"))
 
-    def test_tc_d99_the_note_follows_the_leading_status_lines_and_only_them(self):
+    def test_tc_d99_the_block_is_built_from_the_leading_status_lines_only(self):
         from dq_design import workrun
-        note = workrun.REPORT_NOTE
-        self.assertIn("Report the status line(s) above to the user", note)
         goal, change = "Implementing goal P-G1: An outcome.", "Implementing P-C4: The service runs 4."
-        hand = "P-C4 stands at 0 of 2 items done. Handing off PX-I2 to a subagent: The service stops."
-        self.assertEqual(workrun.with_report_note([change, "Next action: x"]), [change, note, "Next action: x"])
-        self.assertEqual(workrun.with_report_note([goal, change, hand, "task"]), [goal, change, hand, note, "task"])
-        self.assertEqual(workrun.with_report_note(["Next action: x", change]), ["Next action: x", change])
-        self.assertEqual(workrun.with_report_note([]), [])
+        hand = "P-C4 stands at 0 of 2 items done. Handing off PX-I2 to a subagent: The `service` stops."
+        out = workrun.report_block([goal, change, hand, "task"])
+        self.assertEqual(out, [goal, change, workrun.REPORT_INSTRUCTION, "```text", "P-C4 stands at 0 of 2 items done.",
+                               "Handing off PX-I2 to a subagent:", "The service stops.", "```", workrun.FOR_SUBAGENT,
+                               "task"])
+        self.assertEqual(out.count("```"), 1)
+        self.assertEqual(workrun.report_block([change, "Next action: x"]), [change, "Next action: x"])
+        self.assertEqual(workrun.report_block(["Next action: x", hand]), ["Next action: x", hand])
+        self.assertEqual(workrun.report_block([]), [])
+        self.assertEqual(workrun.report_block(["Handing off PX-R2 to a subagent: A `b`.", "t"])[2:5],
+                         ["Handing off PX-R2 to a subagent:", "A b.", "```"])
 
-    def test_tc_d99_the_hand_off_line_is_followed_by_the_note_and_then_the_task(self):
+    def test_tc_d99_the_hand_off_is_one_fenced_block_after_the_instruction_and_before_the_task(self):
         root = self.repo()
         self.start(root, "P-C4")
         r = self.start(root, "--commit", "yes")
         self.assertEqual(r.returncode, 0, r.stderr)
         lines = r.stdout.splitlines()
-        self.assertIn("Handing off", lines[0])
-        self.assertIn("Report the status line(s) above to the user", lines[1])
-        self.assertEqual(sum("Report the status line(s)" in line for line in lines), 1, r.stdout)
+        self.assertIn("before any tool call", lines[0])
+        self.assertEqual(lines[1], "```text")
+        self.assertRegex(lines[2], r"^P-C4 stands at 0 of 2 items done\.$")
+        self.assertRegex(lines[3], r"^Handing off PX-I[23] to a subagent:$")
+        self.assertRegex(lines[4], r"^The service (stops|pauses)\.$")
+        self.assertEqual(lines[5], "```")
+        self.assertIn("for the subagent", lines[6])
+        self.assertEqual(sum(line.startswith("```") for line in lines), 2, r.stdout)
+        self.assertIn("Task for the subagent", r.stdout)
+        end = self.tool(root, "end-work", "--abort")
+        self.assertNotIn("```", end.stdout)
+        self.assertNotIn("before any tool call", end.stdout)
 
     def test_tc_d97_the_commit_answer_then_starts_the_first_item_with_the_progress_prefix(self):
         root = self.repo()
         self.start(root, "P-C4")
         r = self.start(root, "--commit", "yes")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertRegex(r.stdout, r"^P-C4 stands at 0 of 2 items done\. Handing off PX-I[23] to a subagent: "
-                                   r"The service (stops|pauses)\.\n")
+        self.assertRegex(r.stdout, r"```text\nP-C4 stands at 0 of 2 items done\.\nHanding off PX-I[23] to a subagent:\n"
+                                   r"The service (stops|pauses)\.\n```\n")
         item = re.search(r"PX-I[23]", r.stdout).group(0)
         self.assertEqual(self.state(root, "work-commit"), "yes")
         self.assertEqual(self.state(root, "work-item"), item)
@@ -11756,12 +11770,12 @@ class StartWorkTests(RunCase):
 
     def test_tc_d97_the_line_for_each_target_type(self):
         for ident, expected in (
-            ("PX-I2", r"^P-C4 stands at 0 of 2 items done\. Handing off PX-I2 to a subagent: The service stops\.\n"),
-            ("PX-R2", r"^Handing off PX-R2 to a subagent: .+\n"),
-            ("P-C5", r"^Implementing P-C5: The service runs 5\.\nP-C5 stands at 0 of 1 items done\. Handing off PX-I4 "
-                     r"to a subagent: The service resumes\.\n"),
-            ("P-G1", r"^Implementing goal P-G1: An outcome\.\nImplementing P-C[45]: The service runs [45]\.\n"
-                     r"P-C[45] stands at 0 of \d items done\. Handing off PX-I\d to a subagent: .+\n"),
+            ("PX-I2", r"```text\nP-C4 stands at 0 of 2 items done\.\nHanding off PX-I2 to a subagent:\nThe service stops\.\n```\n"),
+            ("PX-R2", r"```text\nHanding off PX-R2 to a subagent:\n.+\n```\n"),
+            ("P-C5", r"^Implementing P-C5: The service runs 5\.\n.*\n```text\nP-C5 stands at 0 of 1 items done\.\n"
+                     r"Handing off PX-I4 to a subagent:\nThe service resumes\.\n```\n"),
+            ("P-G1", r"^Implementing goal P-G1: An outcome\.\nImplementing P-C[45]: The service runs [45]\.\n.*\n```text\n"
+                     r"P-C[45] stands at 0 of \d items done\.\nHanding off PX-I\d to a subagent:\n.+\n```\n"),
         ):
             with self.subTest(ident):
                 root = self.repo()
@@ -11778,7 +11792,7 @@ class StartWorkTests(RunCase):
         root = self.repo()
         self.tool(root, "state", "implement-worktrees", "loaded")
         r = self.start(root, "PX-I2", "--commit", "no")
-        self.assertIn("Handing off PX-I2 to a child: The service stops.", r.stdout)
+        self.assertIn("Handing off PX-I2 to a child:\nThe service stops.\n```", r.stdout)
 
     def task(self, root, *extra, **env):
         r = self.start(root, "PX-I2", "--commit", "no", *extra, **env)
@@ -11862,8 +11876,9 @@ class StartWorkTests(RunCase):
         self.finish(root, int(item[-1]))
         r = self.start(root)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(r.stdout.splitlines()[0], "P-C4 stands at 1 of 2 items done. Handing off %s to a subagent: The service %s." % (
-            other, "stops" if other == "PX-I2" else "pauses"))
+        self.assertEqual(r.stdout.splitlines()[1:5], ["```text", "P-C4 stands at 1 of 2 items done.",
+                                                      "Handing off %s to a subagent:" % other,
+                                                      "The service %s." % ("stops" if other == "PX-I2" else "pauses")])
         self.assertEqual(self.state(root, "work-item"), other)
         self.assertNotIn("/" + item, self.claim_refs(root))  # released
         self.finish(root, int(other[-1]))
@@ -11896,7 +11911,7 @@ class StartWorkTests(RunCase):
         self.assertIn("P-C4 stands at 0 of 2 items done.", text)
         self.assertIn("P-C4 stands at 1 of 2 items done.", text)
         self.assertIn("Implementing P-C5: The service runs 5.", text)
-        self.assertIn("P-C5 stands at 0 of 1 items done. Handing off PX-I4", text)
+        self.assertIn("P-C5 stands at 0 of 1 items done.\nHanding off PX-I4", text)
         self.assertIn("nothing is left of goal P-G1", r.stdout)
 
     def test_tc_d97_a_refused_move_on_exits_non_zero_and_names_why(self):

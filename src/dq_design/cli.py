@@ -616,7 +616,7 @@ def run_start_work(args):
     except OSError as e:
         print("error: %s" % e, file=sys.stderr)
         return 1
-    for line in workrun.with_report_note(lines):
+    for line in workrun.report_block(lines):
         print(line)
     return 0
 

@@ -172,22 +172,32 @@ def hand_off_line(run, st, ident, fallback=""):
                                           summary_of(st, ident, fallback))
 
 
-REPORT_NOTE = ("Report the status line(s) above to the user in your reply, word for word: the user does not see tool "
-               "output.")
-
-
 def is_status_line(line):
     """True for a status line of TC-D95 (4): `Implementing ...` or the hand-off line (with its progress prefix)."""
     return line.startswith("Implementing ") or line.startswith("Handing off ") or " Handing off " in line
 
 
-def with_report_note(lines):
-    """Put `REPORT_NOTE` after the status lines that start `lines`, when there are any. The user sees the agent's reply and
-    not the tool output, so the agent has to say the status line itself."""
+HAND_OFF = re.compile(r"(?:(?P<change>\S+ stands at \d+ of \d+ items done\.) )?(?P<hand>Handing off \S+ to an? \w+:) ?"
+                      r"(?P<summary>.*)", re.DOTALL)
+REPORT_INSTRUCTION = ("Report the block below to the user exactly as it is, as the text of your next message and before "
+                      "any tool call: the user does not see tool output.")
+FOR_SUBAGENT = "The rest of this output is for the subagent. Do not repeat it to the user."
+
+
+def report_block(lines):
+    """`lines` for printing (TC-D100): the leading `Implementing` lines as they are, then, when a hand-off line follows,
+    the instruction to report, the fenced `text` block of the change line, the hand-off line and the summary (every
+    backtick removed from the summary), and a line saying that the rest is for the subagent. The user sees the agent's
+    reply and not the tool output, so the agent has to say the block itself. Output with no status line is unchanged."""
     count = 0
     while count < len(lines) and is_status_line(lines[count]):
         count += 1
-    return lines if count == 0 else lines[:count] + [REPORT_NOTE] + lines[count:]
+    found = HAND_OFF.fullmatch(lines[count - 1]) if count else None
+    if found is None:
+        return lines
+    block = [found.group("change"), found.group("hand"), found.group("summary").replace("`", "")]
+    return (lines[:count - 1] + [REPORT_INSTRUCTION, "```text"] + [b for b in block if b is not None] +
+            ["```", FOR_SUBAGENT] + lines[count:])
 
 
 def scope_name(ident):
