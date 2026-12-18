@@ -50,6 +50,13 @@ from dq_design.grammar import Grammar  # noqa: E402
 PY = sys.executable
 # The package under test is run from this checkout, whatever is installed.
 PKG_ENV = {"PYTHONPATH": SRC}
+# The agent session that runs the tests must not leak into them: a subprocess that inherited its session id would write
+# its `state` (for example `implement-worktrees`, set by `skill --implement --worktrees --root <this repo>`) into the
+# session's own file in this repository's `design/state/`, and the run in progress would change flow. A test that needs
+# a session sets the variables itself.
+for _name in ("CLAUDE_CODE_SESSION_ID", "OPENCODE_SESSION_ID", "ANTIGRAVITY_CONVERSATION_ID",
+              "ANTIGRAVITY_ROOT_CONVERSATION_ID", "DQ_DESIGN_SCOPE"):
+    os.environ.pop(_name, None)
 
 DES = "design/platform/example/design.md"
 IMPL = "design/platform/example/implementation.md"
