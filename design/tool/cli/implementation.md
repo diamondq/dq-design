@@ -1505,6 +1505,34 @@ Summary: TC-I92 Status: blocked Blocked By: MI-I23 Desc: `migrate tags` rewrites
   - this repository checks clean and unit tests pass
 - *Implementation Item Dependencies:* `MI-I23`
 
+### TC-I93 Every subcommand accepts --scope and --parent-session
+
+Summary: TC-I93 Status: todo Blocked By: Desc: Each subcommand adds `--scope NAME` and `--parent-session ID` to its own options, `state` and `ready` read them as before, and the others ignore them silently and hide them from `--help`.
+
+- *Covers:* `TC-D98`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py` (one helper that adds the two options to a subcommand, used by every subcommand; `state` and `ready` keep their own meaning and help text, the rest pass `argparse.SUPPRESS`)
+  - Unit tests: `tests/test_checks.py` (`tc_d98_*`: every subcommand of the parser accepts both options and exits as it does without them; `show`'s output and exit code are unchanged with `--scope x`; `state` and `ready --ai` still use the layer; the help of a command that ignores them does not list them)
+  - Manual: none
+  - Docs: none beyond `TC-I94`
+- *Done when:*
+  - `dq-design show <id> --scope x` prints what `dq-design show <id>` prints, for every subcommand the same holds, and the tests and `build --strict` pass
+- *Implementation Item Dependencies:* none
+
+### TC-I94 The text of the --scope change
+
+Summary: TC-I94 Status: blocked Blocked By: TC-I93 Desc: `references/conventions.md` says that every subcommand accepts the two options and only `state` and `ready` read them, and `CHANGELOG.md` has the entry of `P-C98`.
+
+- *Covers:* `TC-D98`
+- *Deliverables:*
+  - Code: none
+  - Unit tests: none beyond `TC-I93`
+  - Manual: none
+  - Docs: `src/dq_design/skill/references/conventions.md` (the `state` section, about line 909 and 922) and its `docs/` copy if one exists, `CHANGELOG.md` (one entry for `P-C98`), and the size of the guide measured with `measure --compare` (`TC-D75`) if the guide text changes
+- *Done when:*
+  - the text and the entry are written, and `build --strict` and the tests pass
+- *Implementation Item Dependencies:* `TC-I93`
+
 
 ## Coverage
 
@@ -1607,3 +1635,4 @@ Summary: TC-I92 Status: blocked Blocked By: MI-I23 Desc: `migrate tags` rewrites
 | `TC-D95` | `TC-I85`, `OV-I44` | `tc_d95_*` |
 | `TC-D96` | `TC-I87` | `tc_d96_*` |
 | `TC-D97` | `TC-I88`, `TC-I89`, `TC-I90`, `TC-I91` | `tc_d97_*` |
+| `TC-D98` | `TC-I93`, `TC-I94` | `tc_d98_*` |

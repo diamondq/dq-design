@@ -542,7 +542,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   Every `dq-design` call, not only `state`, first removes the state files last written more than 7 days ago (the number
   is in the code, not a setting), and a failure to remove one never fails the call. (4) A new session id (a `/clear` in
   Claude Code, for example) starts with no state.
-- **TC-D66** *(approved; modifies TC-D64 and TC-D65; settles P-C62; modified by TC-D69, TC-D68)* A subagent has its own layer of state on
+- **TC-D66** *(approved; modifies TC-D64 and TC-D65; settles P-C62; modified by TC-D69, TC-D68, TC-D98)* A subagent has its own layer of state on
   top of its parent's. (1) A call reads layers from the innermost out: the first layer that has the key decides, and a
   tombstone (a deleted key) ends the search with the key missing. A set writes only the innermost layer. A delete
   writes a tombstone in the innermost layer, so the parent's value does not show through again for that subagent, and
@@ -1006,6 +1006,16 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   what you work on" and "Recording what you work on" go, and the steps become "run `start-work`, do what it prints,
   repeat". `claim`, `release`, `state` and `notify` stay as the lower-level commands. (9) *Release.* `CHANGELOG.md` has
   the one entry of `P-C96`.
+- **TC-D98** *(approved; modifies TC-D66; settles P-C98 questions 1, 2 and 3)* Every subcommand accepts `--scope` and
+  `--parent-session` (`P-C98`). Adds to `TC-D66` (2) and (3); the rest of it stands. (1) *Where.* Each subcommand adds
+  `--scope NAME` and `--parent-session ID` to its own options, written after the command as `state` and `ready` have
+  them; they are not shared options before the command. (2) *Who reads them.* Only the commands that use state read
+  them: `state`, and `ready` for `--ai` (`TC-D69`). Every other subcommand accepts them and ignores them: no warning, no
+  effect on its output or its exit code. (3) *The help.* A command that ignores them hides them from its `--help`
+  (they are suppressed), so the help does not suggest they do something there. (4) *The guides.* The sentence that
+  tells a subagent to add `--scope` to its `state` and `ready` calls (`TC-D66` (3), `TC-D68`, the subagent task of
+  `TC-D97` (3)) is not changed: it is still the right advice, and a subagent that adds the option to another command
+  is no longer refused. (5) *Release.* `CHANGELOG.md` has the one entry of `P-C98`.
 
 ## Research
 
