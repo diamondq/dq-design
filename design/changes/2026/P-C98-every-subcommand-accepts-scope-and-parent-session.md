@@ -1,9 +1,10 @@
 # P-C98 Every subcommand accepts `--scope` and `--parent-session`, so a subagent cannot waste a turn on one that does not
 
-Summary: P-C98 Status: accepted Scope: TC Desc: Only `state` and `ready` take `--scope` and `--parent-session` (`TC-D66`), but the start-work subagent task says "add `--scope <name>` to every `dq-design state` and `dq-design ready` call" and a subagent read that as covering `show` too and got `unrecognized arguments: --scope mi-i23`; make the two options accepted by every subcommand, ignored where there is no state to read.
+Summary: P-C98 Status: done Scope: TC Desc: Only `state` and `ready` take `--scope` and `--parent-session` (`TC-D66`), but the start-work subagent task says "add `--scope <name>` to every `dq-design state` and `dq-design ready` call" and a subagent read that as covering `show` too and got `unrecognized arguments: --scope mi-i23`; make the two options accepted by every subcommand, ignored where there is no state to read.
 
 - *Created:* 2026-12-17
 - *Spawned:* TC-D98, TC-I93, TC-I94
+- *Outcome:* Done on 2026-12-17 through TC-D98 and the items TC-I93 and TC-I94. Every subcommand accepts `--scope` and `--parent-session`; only `state` and `ready` read them, and the others ignore them silently and hide them from `--help`.
 
 Seen while watching the subagent of an implement run for `MI-I23` under `TC-D97`. The task text built by
 `src/dq_design/workrun.py` (about line 234) says: "Add `--scope mi-i23` to every `dq-design state` and `dq-design

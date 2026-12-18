@@ -13,6 +13,12 @@ covers what that release holds.
 
 ## Unreleased
 
+- **Every subcommand accepts --scope and --parent-session** (`P-C98`, `TC-D98`, `TC-I93`, `TC-I94`). A subagent that adds
+  the two options to a command other than `state` or `ready` is no longer refused by the parser. Each subcommand takes
+  them after its name; only `state`, and `ready` for `--ai`, read them, and every other command ignores them (no warning,
+  no change to its output or exit code) and hides them from its `--help`. The sentence telling a subagent to add `--scope`
+  to its `state` and `ready` calls is unchanged. `references/conventions.md` says so. No finding kind or subject changed.
+
 - **The Summary line, the fields and the heading of a change and a goal are closed** (`P-C90`, `MI-D43`, `CX-D33`,
   `OV-D55`, `MI-I23`, `CX-I28`, `OV-I45`, `TC-I92`). One grammar module reads them: one space between the parts, the
   change words `open`, `accepted`, `deferred`, `done`, `rejected`, `blocked` (`; by <ids>`) and `superseded` (`; by

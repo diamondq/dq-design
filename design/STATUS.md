@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 2 | 2 | 91 | 1 | 3 | · | · | 19 | · | 3 | · | · | 76 | 53 | · | · | 264 | · | · | 15 | · | 219 | · | 1 | · | · | 100% |
+| **P: All of dq-design** |  | 3 | 1 | 92 | 1 | 3 | · | · | 19 | · | 3 | · | · | 76 | 53 | · | · | 264 | · | · | 15 | · | 220 | · | · | · | · | 100% |
 | &nbsp;&nbsp;Project-scoped |  | · | 1 | 30 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | 1 | · | 4 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 54 | · | · | 1 | · | 30 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | 1 | · | 3 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 42 | · | · | 1 | · | 23 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 9 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 50 | · | · | 5 | · | 45 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 9 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 50 | · | · | 5 | · | 45 | · | · | · | · | 100% |
-| **T: Tool** |  | · | 1 | 45 | · | 1 | · | · | 9 | · | · | · | · | 6 | · | · | · | 114 | · | · | 7 | · | 106 | · | 1 | · | · | 99% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | 1 | 44 | · | 1 | · | · | 4 | · | · | · | · | 6 | · | · | · | 94 | · | · | 5 | · | 94 | · | 1 | · | · | 99% |
+| **T: Tool** |  | 1 | · | 46 | · | 1 | · | · | 9 | · | · | · | · | 6 | · | · | · | 114 | · | · | 7 | · | 107 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 1 | · | 45 | · | 1 | · | · | 4 | · | · | · | · | 6 | · | · | · | 94 | · | · | 5 | · | 95 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | 1 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 20 | · | · | 2 | · | 12 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -26,9 +26,9 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | Change | Status | Scope | Spawned | Description |
 |---|---|---|---|---|
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
+| [P-C100 `start-work` prints its status as one fenced block, with the instruction to report it first](changes/2026/P-C100-start-work-reports-its-status-as-one-fenced-block.md) | open | TC |  | The note that `P-C99` added sits between the status line and the subagent brief and was ignored in use, so `start-work` prints the instruction first, then the status as three lines (the change, the hand-off, its summary) in one fenced `text` block, then the rest. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | accepted | project | 30 not-pending, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R46`, `MI-R48`, `MI-R49`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R25`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15` | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C93 Tighten the syntax of the Summary line and the fields of an implementation item](changes/2026/P-C93-tighten-the-syntax-of-an-implementation-item.md) | open | MI |  | The heading, the Summary line and the fields of an implementation item are read loosely, so a malformed one is partly accepted, partly dropped and partly misread as prose; give them one grammar module in the manner of `P-C86` and `P-C90`, with closed fields, ids-only lists and a finding for a line that looks like one but is not. |
-| [P-C98 Every subcommand accepts `--scope` and `--parent-session`, so a subagent cannot waste a turn on one that does not](changes/2026/P-C98-every-subcommand-accepts-scope-and-parent-session.md) | accepted | TC | 2 not-pending, `TC-I94` | Only `state` and `ready` take `--scope` and `--parent-session` (`TC-D66`), but the start-work subagent task says "add `--scope &lt;name&gt;` to every `dq-design state` and `dq-design ready` call" and a subagent read that as covering `show` too and got `unrecognized arguments: --scope mi-i23`; make the two options accepted by every subcommand, ignored where there is no state to read. |
 
 ## Blocked items
 
@@ -120,7 +120,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 7 / 7 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 205 / 206 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 206 / 206 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -129,8 +129,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 99%"]
-    TC["Command line<br/>99%"]
+  subgraph T["Tool · 100%"]
+    TC["Command line<br/>100%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
@@ -149,8 +149,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a4eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a4eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24

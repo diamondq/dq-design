@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress
+*Status:* done
 
 ## Seams
 
@@ -1523,7 +1523,7 @@ Summary: TC-I93 Status: done Blocked By: Desc: Each subcommand adds `--scope NAM
 
 ### TC-I94 The text of the --scope change
 
-Summary: TC-I94 Status: todo Blocked By: Desc: `references/conventions.md` says that every subcommand accepts the two options and only `state` and `ready` read them, and `CHANGELOG.md` has the entry of `P-C98`.
+Summary: TC-I94 Status: done Blocked By: Desc: `references/conventions.md` says that every subcommand accepts the two options and only `state` and `ready` read them, and `CHANGELOG.md` has the entry of `P-C98`.
 
 - *Covers:* `TC-D98`
 - *Deliverables:*
@@ -1534,6 +1534,7 @@ Summary: TC-I94 Status: todo Blocked By: Desc: `references/conventions.md` says 
 - *Done when:*
   - the text and the entry are written, and `build --strict` and the tests pass
 - *Implementation Item Dependencies:* `TC-I93`
+- *Evidence:* `src/dq_design/skill/references/conventions.md` and `docs/conventions.md` (the `state` section says every other subcommand accepts the two options and ignores them), `CHANGELOG.md` (the entry of `P-C98`), `design/token-baseline.json` (`measure --compare`: `skill --reference conventions.md` 78999 to 81087 bytes).
 
 ### TC-I95 start-work tells the agent to report the status lines
 
