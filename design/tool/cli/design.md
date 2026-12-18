@@ -983,7 +983,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   installs the checkout and that a project that is not the tool itself should not use it. (5) *This repository.* Its
   workflow is regenerated with `init --ci github --public --from-source --force`. (6) *Release.* `CHANGELOG.md` has the
   one entry of `P-C97`, and `docs/ci-publishing.md` describes the option.
-- **TC-D97** *(approved; modifies TC-D95; settles P-C96 questions 1 and 2)* `start-work` and `end-work` run the implement cycle (`P-C96`). Adds to
+- **TC-D97** *(approved; modifies TC-D95; settles P-C96 questions 1 and 2; modified by TC-D99)* `start-work` and `end-work` run the implement cycle (`P-C96`). Adds to
   `TC-D95` (4) and (5); the rest of it stands. (1) *`start-work <id>`.* With the id of a goal, change, implementation
   item or research topic, it records the run in `dq-design state` (the target, the answer about committing, the git
   `HEAD` and the `git status` at the start), does the start for that type, claims what it starts when claims are on and
@@ -1016,6 +1016,16 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   tells a subagent to add `--scope` to its `state` and `ready` calls (`TC-D66` (3), `TC-D68`, the subagent task of
   `TC-D97` (3)) is not changed: it is still the right advice, and a subagent that adds the option to another command
   is no longer refused. (5) *Release.* `CHANGELOG.md` has the one entry of `P-C98`.
+- **TC-D99** *(approved; modifies TC-D97; settles P-C99 questions 1, 2 and 3)* `start-work` tells the agent to report
+  its status lines to the user (`P-C99`). Adds to `TC-D97` (1) and `TC-D95` (4); the rest of both stands. (1) *Why.* The
+  user sees the agent's reply and not tool output, so a status line that only `start-work` prints never reaches them.
+  (2) *The note.* `start-work` prints one more line right after the status lines that start its output (`Implementing
+  ...` and the hand-off line), asking the agent to repeat them to the user in its reply, word for word. Its text is the
+  tool's, not fixed here. (3) *When.* Only when the output starts with at least one status line; a run that starts with
+  a question or a next action alone has no note. The status lines and the next action are otherwise as `TC-D97` (1)
+  says. (4) *`end-work`.* It prints no status line and gets no note. (5) *The guides.* "Status lines" in
+  `implement.md` and `implement-worktrees.md` says that the agent repeats the lines in its reply, in place of "you print
+  none of them yourself". (6) *Release.* `CHANGELOG.md` has the one entry of `P-C99`.
 
 ## Research
 

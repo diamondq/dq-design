@@ -27,7 +27,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (89)
+### done (90)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -120,6 +120,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C95](changes/2026/P-C95-baseline-update-still-refuses-a-size-above-the-snapshot.md) | `baseline update` still refuses a size above the snapshot, though TC-D86 says it no longer does | TC | 2026-12-17 |  | `TC-I75` |
 | [P-C96](changes/2026/P-C96-start-work-and-end-work-run-the-implement-cycle.md) | `dq-design start-work` and `end-work` run the implement cycle, and the status line shows how many items are done | TC | 2026-12-17 |  | `TC-D97`, `TC-I88`, `TC-I89`, `TC-I90`, `TC-I91` |
 | [P-C97](changes/2026/P-C97-the-generated-workflow-cannot-test-dq-design-itself.md) | The generated CI workflow installs the last release, so it cannot test dq-design itself | TC | 2026-12-17 |  | `TC-D96`, `TC-I87` |
+| [P-C99](changes/2026/P-C99-start-work-tells-the-agent-to-report-the-status-lines.md) | `start-work` prints the status lines but the user never sees them, so it must tell the agent to report them | TC | 2026-12-17 |  | `TC-D99`, `TC-I95` |
 
 ### rejected (3)
 

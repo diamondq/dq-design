@@ -13,6 +13,13 @@ covers what that release holds.
 
 ## Unreleased
 
+- **start-work tells the agent to report the status lines** (`P-C99`, `TC-D99`, `TC-I95`). The user sees the agent's
+  reply and not tool output, so the status lines of `start-work` never reached them. `dq-design start-work` now prints
+  one more line right after the status lines that start its output (`Implementing ...` and the hand-off line), asking
+  the agent to repeat them to the user in its reply, word for word; it prints none when the output has no status line,
+  and `end-work` is unchanged. "Status lines" in `skill --implement` and `skill --implement --worktrees` says the same.
+  No finding kind or subject changed.
+
 - **start-work and end-work run the implement cycle** (`P-C96`, `TC-D97`, `TC-I88`, `TC-I89`, `TC-I90`, `TC-I91`).
   `dq-design start-work <id>` records the run in `dq-design state` (the target, the answer about committing, the git
   `HEAD` and `git status`), starts a goal, change, implementation item or research topic, claims what it starts, and

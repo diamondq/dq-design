@@ -1533,6 +1533,21 @@ Summary: TC-I94 Status: blocked Blocked By: TC-I93 Desc: `references/conventions
   - the text and the entry are written, and `build --strict` and the tests pass
 - *Implementation Item Dependencies:* `TC-I93`
 
+### TC-I95 start-work tells the agent to report the status lines
+
+Summary: TC-I95 Status: done Blocked By: Desc: `start-work` prints a note after the status lines that start its output, asking the agent to repeat them to the user, the two implement guides say so, and `CHANGELOG.md` has the entry of `P-C99`.
+
+- *Covers:* `TC-D99`
+- *Deliverables:*
+  - Code: `src/dq_design/workrun.py` (`with_report_note`), `src/dq_design/cli.py` (done in `5f4c1e7`; waits for `TC-D99` to be approved)
+  - Unit tests: `tests/test_checks.py` (`tc_d99_*`: the note follows the leading status lines and is absent when there is none; the existing change-start and guide tests were updated in `94fb3cb`)
+  - Manual: none
+  - Docs: `src/dq_design/skill/implement.md` and `implement-worktrees.md` ("Status lines", done in `5f4c1e7`), `CHANGELOG.md` (one entry for `P-C99`), and the size of the guide measured with `measure --compare` (`TC-D75`)
+- *Done when:*
+  - the note, the guides and the entry are in, a test covers the note and its absence, and `build --strict` and the tests pass
+- *Implementation Item Dependencies:* `TC-I91`
+- *Evidence:* `src/dq_design/workrun.py` (`REPORT_NOTE`, `is_status_line`, `with_report_note`), `src/dq_design/cli.py` (`run_start_work` prints through it), `src/dq_design/skill/implement.md` and `implement-worktrees.md` ("Status lines"), `CHANGELOG.md` (the entry of `P-C99`), `design/token-baseline.json` (`measure --compare`: the "implement one item" scenario 21227 to 21329 bytes); `tests/test_checks.py` (`test_tc_d99_*`; `test_tc_d97_a_change_start_*` and `test_tc_d97_the_guides_*` updated for the note).
+
 
 ## Coverage
 
@@ -1636,3 +1651,4 @@ Summary: TC-I94 Status: blocked Blocked By: TC-I93 Desc: `references/conventions
 | `TC-D96` | `TC-I87` | `tc_d96_*` |
 | `TC-D97` | `TC-I88`, `TC-I89`, `TC-I90`, `TC-I91` | `tc_d97_*` |
 | `TC-D98` | `TC-I93`, `TC-I94` | `tc_d98_*` |
+| `TC-D99` | `TC-I95` | `tc_d99_*` |

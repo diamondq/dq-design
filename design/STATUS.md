@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 2 | 3 | 89 | 1 | 3 | · | 19 | · | 3 | · | · | 76 | 53 | · | · | 263 | · | · | 15 | · | 214 | · | 4 | 1 | · | 98% |
+| **P: All of dq-design** |  | 2 | 3 | 90 | 1 | 3 | · | 19 | · | 3 | · | · | 76 | 53 | · | · | 264 | · | · | 15 | · | 215 | · | 4 | 1 | · | 98% |
 | &nbsp;&nbsp;Project-scoped |  | · | 1 | 30 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | 1 | 1 | 3 | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 54 | · | · | 1 | · | 30 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | 1 | 1 | 2 | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 42 | · | · | 1 | · | 23 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 9 | · | 2 | · | 2 | · | · | · | · | 4 | 11 | · | · | 50 | · | · | 5 | · | 44 | · | 1 | · | · | 98% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 9 | · | 2 | · | 2 | · | · | · | · | 4 | 11 | · | · | 50 | · | · | 5 | · | 44 | · | 1 | · | · | 98% |
-| **T: Tool** |  | · | 1 | 44 | · | 1 | · | 9 | · | · | · | · | 6 | · | · | · | 113 | · | · | 7 | · | 103 | · | 2 | 1 | · | 97% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | 1 | 43 | · | 1 | · | 4 | · | · | · | · | 6 | · | · | · | 93 | · | · | 5 | · | 91 | · | 2 | 1 | · | 97% |
+| **T: Tool** |  | · | 1 | 45 | · | 1 | · | 9 | · | · | · | · | 6 | · | · | · | 114 | · | · | 7 | · | 104 | · | 2 | 1 | · | 97% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | 1 | 44 | · | 1 | · | 4 | · | · | · | · | 6 | · | · | · | 94 | · | · | 5 | · | 92 | · | 2 | 1 | · | 97% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | 1 | · | · | · | 5 | · | · | · | · | · | · | · | · | 20 | · | · | 2 | · | 12 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -131,7 +131,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 7 / 7 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 200 / 205 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 201 / 206 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem

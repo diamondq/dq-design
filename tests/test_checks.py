@@ -11534,6 +11534,27 @@ class StartWorkTests(RunCase):
         self.assertIsNone(self.state(root, "implementing"))  # nothing is handed off before the answer
         self.assertIsNone(self.state(root, "work-item"))
 
+    def test_tc_d99_the_note_follows_the_leading_status_lines_and_only_them(self):
+        from dq_design import workrun
+        note = workrun.REPORT_NOTE
+        self.assertIn("Report the status line(s) above to the user", note)
+        goal, change = "Implementing goal P-G1: An outcome.", "Implementing P-C4: The service runs 4."
+        hand = "P-C4 stands at 0 of 2 items done. Handing off PX-I2 to a subagent: The service stops."
+        self.assertEqual(workrun.with_report_note([change, "Next action: x"]), [change, note, "Next action: x"])
+        self.assertEqual(workrun.with_report_note([goal, change, hand, "task"]), [goal, change, hand, note, "task"])
+        self.assertEqual(workrun.with_report_note(["Next action: x", change]), ["Next action: x", change])
+        self.assertEqual(workrun.with_report_note([]), [])
+
+    def test_tc_d99_the_hand_off_line_is_followed_by_the_note_and_then_the_task(self):
+        root = self.repo()
+        self.start(root, "P-C4")
+        r = self.start(root, "--commit", "yes")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        lines = r.stdout.splitlines()
+        self.assertIn("Handing off", lines[0])
+        self.assertIn("Report the status line(s) above to the user", lines[1])
+        self.assertEqual(sum("Report the status line(s)" in line for line in lines), 1, r.stdout)
+
     def test_tc_d97_the_commit_answer_then_starts_the_first_item_with_the_progress_prefix(self):
         root = self.repo()
         self.start(root, "P-C4")
