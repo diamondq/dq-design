@@ -263,8 +263,7 @@ def build(grammar, git_age=True):
     layer_own = {l["letter"]: zero() for l in layers}
     seen_change = {}
     for c in changes:
-        for line in c["unreadable"]:
-            warn("%s: unreadable Summary line: %s" % (c["file"], line[:80]))
+        # An unreadable Summary line is `change-malformed` (CX-D33), a finding the baseline may hold, not a problem here.
         if c["id"] is None:
             continue
         if c["id"] in seen_change:
@@ -312,9 +311,7 @@ def build(grammar, git_age=True):
     with timing.span("parse docs"):
         goal_files_list = parse_goals(grammar)
     for g in goal_files_list:
-        for line in g["unreadable"]:
-            warn("%s: unreadable Summary line: %s" % (g["file"], line[:80]))
-        if g["id"] is None:
+        if g["id"] is None:  # an unreadable Summary line is `goal-malformed` (CX-D33)
             continue
         if g["id"] in seen_goal:
             warn("%s is defined twice (%s and %s)" % (g["id"], seen_goal[g["id"]], g["file"]))

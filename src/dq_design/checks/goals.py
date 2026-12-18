@@ -40,6 +40,22 @@ def _is_date(text):
     return True
 
 
+def malformed_checks(kind, rec, adv, skip=()):
+    """CX-D33 (1), (2), (3): `change-malformed` or `goal-malformed`, one finding per line of a change or goal file that
+    breaks the grammar of MI-D43. Each message names the rule, the line and the fix (the reasons of the grammar module do).
+    `skip` holds the rule prefixes another finding kind already reports (the heading not directly followed by the Summary
+    line is `change-summary` and `goal-summary`)."""
+    for p in rec["problems"]:
+        reasons = [r for r in p["reasons"] if not r.startswith(tuple(skip))]
+        if reasons:
+            adv("%s-malformed" % kind, "%s (%s:%d) breaks the %s grammar: %s" % (
+                p["id"] or rec["id"] or rec["file"], rec["file"], p["line"] or rec["line"], kind, "; ".join(reasons)))
+
+
+# MI-D43 (6): the heading that is not directly followed by the Summary line is the `*-summary` finding's.
+SUMMARY_FIRST = "MI-D43 (6): the heading is not directly followed"
+
+
 def _format_checks(model, grammar, adv):
     """Every goal file on its own: heading, Summary line, name, folder and Created date (MI-D22, MI-D25)."""
     cfg, word = grammar.cfg, grammar.cfg.goal_word
@@ -49,6 +65,7 @@ def _format_checks(model, grammar, adv):
             adv("goal-file-name", "%s is in a folder under the %s folder, which is flat, so it is not read; git mv it "
                 "to %s/%s" % (grammar.rel(path), word, grammar.rel(folder), os.path.basename(path)))
     for g in model.get("goal_files", []):
+        malformed_checks("goal", g, adv, (SUMMARY_FIRST,))  # CX-D33 (2)
         if g["id"] is None:
             adv("goal-summary", "%s has no '# %s-%s<n> Title' heading" % (g["file"], cfg.project_prefix,
                                                                           cfg.letter("goal")))

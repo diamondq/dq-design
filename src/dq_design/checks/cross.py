@@ -25,7 +25,7 @@ from ..model.docs import FINISHED, LAYER_RE, blockers as blocker_ids, change_fil
 from ..config import CHANGES_INDEX, GOALS_INDEX
 from ..model.impl import item_fields, known_gaps, parse_impl, read_text_lines
 from ..model.ready import CHANGE_FINISHED, ITEM_FINISHED, _is_tag_finished
-from .goals import check_goals
+from .goals import SUMMARY_FIRST, check_goals, malformed_checks
 from .projects import Projects, check_lines
 from .source import (
     HISTORY_WORDS,
@@ -324,6 +324,9 @@ def run(model, grammar, config_path=None):
     for c in model.get("change_files", []):
         ident = c["id"] or "the change"
         where = "%s:%d" % (c["file"], c["line"])
+        # CX-D33 (1): `change-outcome` keeps the missing Outcome of a done or rejected change (rule 4 of MI-D43).
+        skip = (SUMMARY_FIRST,) + (("MI-D43 (4)",) if c["status"] in ("done", "rejected") else ())
+        malformed_checks("change", c, adv, skip)
         if c["id"] is None:
             adv("change-summary", "%s has no '# %s-%s<n> Title' heading" % (c["file"], cfg.project_prefix,
                                                                              cfg.letter("change")))
@@ -340,7 +343,6 @@ def run(model, grammar, config_path=None):
             adv("change-scope", "%s (%s) has the scope %r; it must be 'project', a layer letter or a subsystem prefix"
                 % (ident, where, c["scope"]))
         change_layout(ident, c, grammar, adv)
-        refs = list(OrderedDict.fromkeys(grammar.expand(c["detail"]) + grammar.change_re.findall(c["detail"])))
         known = [r for r in c["spawned"] if state(r) is not None]
         if c["status"] == "done":
             for r in known:
@@ -353,11 +355,14 @@ def run(model, grammar, config_path=None):
             adv("change-outcome", "%s (%s) is %s with an empty Outcome line" % (ident, where, c["status"]))
         if c["status"] == "blocked":  # CX-D29: the same checks as an item's Blocked By
             blocker_checks(ident, where, blocker_ids(grammar, c["detail"]))
-        if c["status"] == "superseded":
-            into = grammar.change_re.findall(c["detail"])
-            if len(into) != 1 or into[0] == c["id"] or len(refs) != 1:
-                adv("change-folded", "%s (%s) is superseded by %s; name one other change" % (
-                    ident, where, c["detail"] or "nothing"))
+        if c["status"] == "superseded":  # CX-D33 (5): by nothing, by itself or by what is not a change
+            for into in c["by"]:
+                if into == c["id"]:
+                    adv("change-malformed", "%s (%s) is superseded by itself; write `Status: superseded; by <other change "
+                        "id>`" % (ident, where))
+                elif into not in changes:
+                    adv("change-malformed", "%s (%s) is superseded by %s, which is not a change; write `Status: "
+                        "superseded; by <other change id>`" % (ident, where, into))
 
     with timing.span("goal checks"):
         check_goals(model, grammar, items, tags, changes, adv, config_path)  # CX-D22

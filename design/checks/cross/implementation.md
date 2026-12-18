@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress
+*Status:* done  (as of 2026-12-17)
 
 ## Seams
 
@@ -478,7 +478,7 @@ Summary: CX-I27 Status: done Blocked By: Desc: The approval guard reads an `and`
   `test_cx_d3_a_by_clause_of_a_superseded_tag_is_no_citation`) passes.
 ### CX-I28 Report a change or a goal that breaks the grammar
 
-Summary: CX-I28 Status: todo Blocked By: Desc: `check` reports `change-malformed` and `goal-malformed`, and the kinds that they replace are gone.
+Summary: CX-I28 Status: done Blocked By: Desc: `check` reports `change-malformed` and `goal-malformed`, and the kinds that they replace are gone.
 
 - *Covers:* `CX-D33`
 - *Deliverables:*
@@ -489,6 +489,11 @@ Summary: CX-I28 Status: todo Blocked By: Desc: `check` reports `change-malformed
 - *Done when:*
   - each rule of `CX-D33` (1) and (2) has a test, and the two kinds are in the ratchet
   - this repository checks clean and unit tests pass
+- *Evidence:* `src/dq_design/checks/goals.py` (`malformed_checks`, `SUMMARY_FIRST`), `src/dq_design/checks/cross.py` (the
+  change loop reports `change-malformed`, the `superseded` rule replaces `change-folded`), `src/dq_design/config.py`
+  (`change-malformed` in the `changes` group, `goal-malformed` in the `goals` group), `src/dq_design/model/build.py` (an
+  unreadable Summary line of a change or a goal is no longer a problem that stops `--strict` and cannot be baselined);
+  `tests/test_checks.py` (`test_cx_d33_*`, and the `change-malformed*` and `goal-malformed*` cases) passes.
 - *Implementation Item Dependencies:* `MI-I23`
 
 

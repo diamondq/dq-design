@@ -105,17 +105,20 @@ def _rule(n, text):
 
 def _ids(text, project):
     """(the ids of a list written as `a, b and c`, plain or in backticks; whether the whole text is such a list)."""
-    one = re.compile(r"^`?(%s)`?$" % (_ANY % re.escape(project)))
+    own = _ANY % re.escape(project)
+    # An id of another project (`<project>-<id>`) is an id: the list is well formed, the id is not returned, and the check of
+    # MI-D27 (`project-id-misplaced`) reports it.
+    one = re.compile(r"^`?((?:[a-z][a-z0-9_.-]*?-)?%s)`?$" % own)
     text = text.strip()
     if not text:
         return (), True
     out, ok = [], True
     for part in re.split(_SEP, text):
         m = one.match(part)
-        if m:
-            out.append(m.group(1))
-        else:
+        if m is None:
             ok = False
+        elif re.fullmatch(own, m.group(1)):
+            out.append(m.group(1))
     return tuple(out), ok
 
 

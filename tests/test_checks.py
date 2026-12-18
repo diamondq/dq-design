@@ -237,7 +237,7 @@ def goal(number, status, needs, excludes="", done_when="It works.", created="202
     ident = "P-G%d" % number
     lines = ["# %s Goal" % ident, "", "Summary: %s Status: %s Desc: An outcome." % (ident, status), "",
              "- *Created:* %s" % created, "- *Needs:* %s" % needs, "- *Excludes:* %s" % excludes,
-             "- *Done when:* %s" % done_when, "- *Outcome:*", ""]
+             "- *Done when:* %s" % done_when, "- *Outcome:*" + (" It was met." if status in ("done", "dropped") else ""), ""]
     return ("design/goals/%s" % (name or "%s-goal.md" % ident), None, "\n".join(lines))
 
 
@@ -415,7 +415,24 @@ CASES = {
     "change-question-ref#done-question": [(C2, "None.", "1. *(done; by PX-Q2)* How does it start?")],
     "change-question-ref#open": [(C3, "None.", "1. *(done; by PX-D99)* Which one?")],
     "change-outcome": [(C2,"- *Outcome:* The service starts (`PX-I1`).", "- *Outcome:*")],
-    "change-folded": [(C3, "Status: open", "Status: superseded; by P-C3")],
+    # CX-D33: a change or a goal that breaks the grammar of MI-D43, and a superseded change that names no other change.
+    "change-malformed": [(C3, "Status: open", "Status: superseded; by P-C3")],
+    "change-malformed#old": [(C3, "Status: open", "Status: deferred until PX-I2")],
+    "change-malformed#by nothing": [(C3, "Status: open", "Status: superseded; by P-C99"), (C3, "- *Outcome:*", "- *Outcome:* Gone.")],
+    "change-malformed#by a decision": [(C3, "Status: open", "Status: superseded; by PX-D1")],
+    "change-malformed#spacing": [(C3, "Status: open Scope", "Status:  open Scope")],
+    "change-malformed#field": [(C3, "- *Outcome:*", "- *Outcome:*\n- *Mood:* fine")],
+    "change-malformed#twice": [(C3, "- *Outcome:*", "- *Created:* 2026-12-02\n- *Outcome:*")],
+    "change-malformed#spawned": [(C3, "- *Spawned:*", "- *Spawned:* PX-I1 to PX-I2")],
+    "change-malformed#looks like a field": [(C3, "- *Outcome:*", "- *Outcome*: nothing yet")],
+    "change-malformed#heading": [(C3, "# P-C3 A second platform", "# P-C3")],
+    "change-malformed#summary": [(C3, "Summary: P-C3", "summary: P-C3")],
+    "change-malformed#superseded outcome": [(C1, "Status: accepted", "Status: superseded; by P-C3")],
+    "goal-malformed": [goal(1, "planned", "`PX-I2`"), ("design/goals/P-G1-goal.md", "Status: planned", "Status: wip")],
+    "goal-malformed#blocked": [goal(1, "planned", "`PX-I2`"), ("design/goals/P-G1-goal.md", "Status: planned", "Status: blocked; by P-C3")],
+    "goal-malformed#field": [goal(1, "planned", "`PX-I2`"), ("design/goals/P-G1-goal.md", "- *Needs:*", "- *Spawned:* P-C3\n- *Needs:*")],
+    "goal-malformed#outcome": [goal(1, "dropped", "`PX-I2`"), ("design/goals/P-G1-goal.md", "- *Outcome:* It was met.", "- *Outcome:*")],
+    "goal-malformed#spacing": [goal(1, "planned", "`PX-I2`"), ("design/goals/P-G1-goal.md", "Status: planned Desc", "Status: planned  Desc")],
     # Research findings files: named and headed after the topic, and present when the topic is done.
     "research-file-missing": [(DES, "*(done; findings research/PX-R1-ports.md)*", "*(done; findings research/PX-R1-nope.md)*")],
     "research-file-name": [("design/platform/example/research/other.md", None, "# PX-R1 Port survey\n"),
@@ -499,7 +516,8 @@ QUIET = {
     "an example goal id outside a goal file is not resolved": [
         ("manual/start.md", "# Start", "# Start\nA goal is written P-G7.")],
     # Changes.
-    "a change folded into another change": [(C3, "Status: open", "Status: superseded; by P-C1")],
+    "a change folded into another change": [(C3, "Status: open", "Status: superseded; by P-C1"),
+                                            (C3, "- *Outcome:*", "- *Outcome:* Folded into P-C1.")],
     "a change deferred until an open question": [(C3, "Status: open", "Status: deferred")],
     "a rejected change with an outcome": [(C1, "Status: accepted", "Status: rejected"),
                                          (C1, "- *Outcome:*\n", "- *Outcome:* Nobody needs it.\n")],
@@ -552,7 +570,6 @@ PROBLEMS = {
     "says it settles PX-Q2": [(DES, "**PX-D1** *(approved)*", "**PX-D1** *(approved; settles PX-Q2)*")],
     "P-C1 is defined twice": [("design/changes/2025/P-C1-quiet-mode.md", None,
                                FIXTURE[C1].replace("2026-12-01", "2025-12-01"))],
-    "unreadable Summary line": [(C3, "Status: open", "Status: pondering")],
 }
 
 # Kinds impl_checks.py can report that no case above breaks the fixture for. Keep this short: a new check brings a case.
@@ -1523,9 +1540,68 @@ class Checks(unittest.TestCase):
                 self.assertEqual(len(own), 1, own)  # once for the whole cycle
                 self.assertTrue(all(i in own[0] for i in cycle), own)
         self.assertNotIn("depends-cycle", runs["blocked-by-cycle#item"][1])
-        self.assertNotIn("change-deferred-finished", config.ALL_KINDS)
+        self.assertNotIn("change-deferred-finished", config.ALL_KINDS)  # CX-D33 (5)
+        self.assertNotIn("change-folded", config.ALL_KINDS)
         for kind in ("blocked-by-deferred", "blocked-by-cycle", "blocked-by-self"):
             self.assertIn(kind, config.OTHER_KINDS)  # always on
+
+    def test_cx_d33_each_malformed_change_and_goal_is_one_finding_that_names_the_rule_and_the_fix(self):
+        runs = dict(self.case_runs())
+        expected = {
+            "change-malformed": "superseded by itself",
+            "change-malformed#old": "blocked; by <ids>",
+            "change-malformed#by nothing": "not a change",
+            "change-malformed#by a decision": "exactly one change id",
+            "change-malformed#spacing": "one space",
+            "change-malformed#field": "not a field of a change",
+            "change-malformed#twice": "written twice",
+            "change-malformed#spawned": "holds ids only",
+            "change-malformed#looks like a field": "looks like a field",
+            "change-malformed#heading": "no title",
+            "change-malformed#summary": "write `Summary:`",
+            "change-malformed#superseded outcome": "needs an `Outcome`",
+            "goal-malformed": "not a status word",
+            "goal-malformed#blocked": "never `blocked`",
+            "goal-malformed#field": "not a field of a goal",
+            "goal-malformed#outcome": "needs an `Outcome`",
+            "goal-malformed#spacing": "one space",
+        }
+        for key, fragment in expected.items():
+            with self.subTest(case=key):
+                kind = key.split("#")[0]
+                own = [m for m in runs[key][2] if m.startswith(kind + ":")]
+                self.assertTrue(any(fragment in m for m in own), runs[key][2])  # a case may break more than one rule
+                self.assertIn(kind, runs[key][1])
+        # A message names the line.
+        self.assertRegex([m for m in runs["change-malformed#field"][2] if m.startswith("change-malformed")][0], r"\.md:\d+")
+
+    def test_cx_d33_a_missing_outcome_of_a_done_change_stays_change_outcome_and_is_not_also_malformed(self):
+        kinds = dict(self.case_runs())["change-outcome"][1]
+        self.assertIn("change-outcome", kinds)
+        self.assertNotIn("change-malformed", kinds)
+        # The heading that is not followed by the Summary line stays `change-summary`.
+        self.assertNotIn("change-malformed", dict(self.case_runs())["change-summary"][1])
+        self.assertNotIn("goal-malformed", dict(self.case_runs())["goal-summary#other"][1])
+
+    def test_cx_d33_the_kinds_are_in_the_ratchet_and_the_old_kinds_are_gone(self):
+        for kind in ("change-malformed", "goal-malformed"):
+            self.assertIn(kind, config.ALL_KINDS)
+        self.assertNotIn("change-folded", config.ALL_KINDS)
+        self.assertNotIn("change-deferred-finished", config.ALL_KINDS)
+        root = self.copy(CASES["change-malformed#old"])
+        self.assertEqual(run(root, "--update-baseline", "--allow-new")[0], 0)
+        with open(os.path.join(root, "design", "design-baseline.txt"), encoding="utf-8") as fh:
+            self.assertIn("change-malformed", fh.read())
+        sh(root, PY, "-m", "dq_design", "build", "--root", root, env=PKG_ENV)  # refresh STATUS.md and the changes index
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertEqual(rc, 0, (messages, err))  # known to the baseline, so it does not stop the run
+
+    def test_cx_d33_a_change_superseded_by_another_change_and_a_clean_goal_are_not_reported(self):
+        root = self.copy([(C1, "Status: accepted", "Status: superseded; by P-C3"), (C1, "- *Outcome:*", "- *Outcome:* Folded."),
+                          goal(1, "planned", "`PX-I2`")])
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertNotIn("change-malformed", kinds, messages)
+        self.assertNotIn("goal-malformed", kinds, messages)
 
     def test_cx_d29_an_item_cycle_of_dependencies_alone_stays_depends_cycle(self):
         rc, kinds, messages, problems, err = dict(self.case_runs())["depends-cycle"]
