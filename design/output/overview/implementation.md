@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* in progress
+*Status:* done
 
 ## Seams
 
@@ -728,7 +728,7 @@ Summary: OV-I44 Status: done Blocked By: Desc: `ready --ai --target <id>` says `
 - *Evidence:* `src/dq_design/output/ready.py` (`_wants_subagent`: at least one ready or blocked item), `src/dq_design/skill/references/conventions.md` (the `ready --ai` paragraph of the implement state); `tests/test_checks.py` (`test_tc_d95_the_nudge_fires_for_one_remaining_item_and_not_for_none`, and the one-item case of `test_ov_d45_start_says_in_a_subagent_only_when_all_six_conditions_hold`) passes
 ### OV-I45 The Changes group counts superseded
 
-Summary: OV-I45 Status: todo Blocked By: Desc: The Changes group counts `superseded` in the HTML, the Markdown and the JSON where it counted `folded into`.
+Summary: OV-I45 Status: done Blocked By: Desc: The Changes group counts `superseded` in the HTML, the Markdown and the JSON where it counted `folded into`.
 
 - *Covers:* `OV-D55`
 - *Deliverables:*
@@ -740,6 +740,7 @@ Summary: OV-I45 Status: todo Blocked By: Desc: The Changes group counts `superse
   - the column reads `superseded` in the three outputs
   - this repository builds clean and unit tests pass
 - *Implementation Item Dependencies:* `MI-I23`
+- *Evidence:* `src/dq_design/config.py` (`COUNTERS`: a superseded change counts in `c_superseded`), `src/dq_design/model/build.py` (`FIELDS`), `src/dq_design/output/__init__.py` (the `superseded` column of the Changes group, which `html.py` and `markdown.py` read; `html.py` `CHANGE_STATUS_FIELD` gives it a detail row), `src/dq_design/output/json.py` (`JSON_FORMAT` 3, as `c_folded` was renamed); `tests/test_checks.py` (`test_ov_d55_*`) passes
 
 
 ## Coverage

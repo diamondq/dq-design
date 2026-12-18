@@ -748,6 +748,31 @@ class Checks(unittest.TestCase):
         self.assertLess(page.index('title="Questions: later'), page.index('title="Questions: superseded'))
         self.assertIn('<tr class="detail" id="q_todo-PX">', page)  # OV-D17, OV-D38: the todo detail row is unchanged
 
+    def test_ov_d55_the_changes_group_counts_superseded_in_the_html_markdown_and_json(self):
+        """OV-D55: a superseded change counts in a `superseded` column of the Changes group in the three outputs, the
+        first letters of the group's columns differ, and the JSON key is c_superseded (format 3)."""
+        from dq_design import output
+        root = self.copy([(C3, "Status: open", "Status: superseded; by P-C1"),
+                          (C3, "- *Outcome:*", "- *Outcome:* Folded into P-C1.")])
+        out_json = os.path.join(root, "..", "out.json")
+        r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", os.path.join(root, "..", "out.html"),
+               "--json", out_json, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(os.path.join(root, "design", "STATUS.md"), encoding="utf-8") as fh:
+            status = fh.read()
+        with open(os.path.join(root, "..", "out.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        with open(out_json, encoding="utf-8") as fh:
+            data = json.load(fh)
+        self.assertIn("C superseded", status)
+        self.assertIn('title="Changes: superseded', page)
+        self.assertIn('<tr class="detail" id="c_superseded-', page)
+        self.assertEqual(data["format"], 3)
+        self.assertEqual(data["root"]["counts"]["c_superseded"], 1)
+        self.assertNotIn("c_folded", data["root"]["counts"])
+        labels = [label for _, label in output.COLUMNS[0][1]]
+        self.assertEqual(len({label[0] for label in labels}), len(labels))  # OV-D7: the narrow page shows one letter
+
     def test_ov_d51_the_waiting_list_of_ready_says_todo_questions_to_answer(self):
         from dq_design.output import ready as ready_out
         self.assertEqual(ready_out._WAITING_ACTIONS[1], ("answer", "answer todo questions"))
@@ -4519,7 +4544,7 @@ class CommandTests(unittest.TestCase):
         self.assertIn("check[coverage-missing]", r.stderr)
         with open(out, encoding="utf-8") as fh:
             data = json.load(fh)
-        self.assertEqual(data["format"], 2)  # OV-D51
+        self.assertEqual(data["format"], 3)  # OV-D51, OV-D55
         self.assertEqual([c["kind"] for c in data["checks"]], ["coverage-missing"])
         self.assertEqual(cli(root, "check", "--root", root, "--strict").returncode, 1)
 
@@ -5152,7 +5177,7 @@ class ExampleTests(unittest.TestCase):
                env=PKG_ENV)
         with open(out, encoding="utf-8") as fh:
             data = json.load(fh)
-        self.assertEqual(data["format"], 2)  # OV-D51
+        self.assertEqual(data["format"], 3)  # OV-D51, OV-D55
         self.assertEqual(list(data)[0], "format")  # a reader finds the version first
         self.assertEqual([l["letter"] for l in data["layers"]], ["K", "P"])
         self.assertEqual([b["id"] for b in data["diagram"]["boxes"]], ["P", "K"])

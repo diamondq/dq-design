@@ -139,7 +139,7 @@ COUNTERS = {
     "implementation": {"todo": "i_todo", "blocked": "i_blocked", "active": "i_active", "done": "i_done",
                        "dropped": "i_dropped"},
     "change": {"open": "c_open", "accepted": "c_accepted", "deferred": "c_deferred", "done": "c_done",
-               "rejected": "c_rejected", "superseded": "c_folded", "blocked": "c_blocked"},  # c_folded: OV-I45 renames it
+               "rejected": "c_rejected", "superseded": "c_superseded", "blocked": "c_blocked"},  # OV-D55
     "goal": {"planned": "g_planned", "active": "g_active", "done": "g_done", "dropped": "g_dropped"},
 }
 CANON_WORD = {k: {role: word for word, role in table.items()} for k, table in STATUS_DEFAULTS.items()}

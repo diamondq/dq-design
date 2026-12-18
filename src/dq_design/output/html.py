@@ -80,7 +80,8 @@ table.rank td.l,table.rank th.l{text-align:left;white-space:normal}
 
 # The five Changes columns and the canonical change status each counts (OV-D27).
 CHANGE_STATUS_FIELD = [("c_open", "open"), ("c_accepted", "accepted"), ("c_done", "done"),
-                       ("c_deferred", "deferred"), ("c_rejected", "rejected"), ("c_blocked", "blocked")]
+                       ("c_deferred", "deferred"), ("c_rejected", "rejected"), ("c_superseded", "superseded"),
+                       ("c_blocked", "blocked")]  # OV-D55
 
 # A deferred page reloads itself every 15 seconds by a script, so a viewer that runs no scripts leaves it alone (OV-D19).
 RELOAD_JS = "<script>setTimeout(function(){location.reload();},15000);</script>"

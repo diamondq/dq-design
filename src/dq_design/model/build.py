@@ -24,7 +24,7 @@ from .impl import classify_impl, parse_impl
 
 # The counters of one subsystem (and so of a layer and of the root, by addition).
 FIELDS = [
-    "c_open", "c_accepted", "c_done", "c_deferred", "c_rejected", "c_folded", "c_blocked",
+    "c_open", "c_accepted", "c_done", "c_deferred", "c_rejected", "c_superseded", "c_blocked",
     "r_done", "r_todo", "r_deferred", "r_blocked",
     "q_done", "q_todo", "q_deferred", "q_superseded", "q_blocked",
     "d_approved", "d_proposed", "d_deferred", "d_superseded", "d_blocked",
