@@ -6,11 +6,14 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (1)
+### open (4)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
+| [P-C101](changes/2026/P-C101-an-item-with-an-unreadable-summary-line-is-read-as-ready.md) | An implementation item with an unreadable Summary line is read by `ready` as a ready `todo` | MI | 2026-12-17 |  |  |
+| [P-C102](changes/2026/P-C102-the-stale-blocker-path-for-implementation-items-is-dead.md) | The stale-blocker path for implementation items in `ready` can no longer be reached | MI | 2026-12-17 |  |  |
+| [P-C103](changes/2026/P-C103-covers-none-is-accepted-by-ready-and-rejected-by-the-grammar.md) | `ready` still accepts `Covers: none`, which the grammar of an implementation item now rejects | MI | 2026-12-17 |  |  |
 
 ### accepted (1)
 
