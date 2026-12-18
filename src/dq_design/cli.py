@@ -952,6 +952,16 @@ CLAIMS_OFF_LINE = "claims are switched off in %s ([claims] enabled = false)" % c
 CLAIM_COMMANDS = ("claim", "release")  # TC-D84 (1): left out of the command list when claims are switched off
 
 
+SCOPE_COMMANDS = ("state", "ready")  # TC-D98 (2): the commands that read --scope and --parent-session
+
+
+def add_ignored_scope_options(p):
+    """TC-D98: a command that does not use state still accepts --scope and --parent-session, ignores them (no warning,
+    no effect on output or exit code) and hides them from its help."""
+    p.add_argument("--scope", metavar="NAME", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--parent-session", metavar="ID", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+
 def build_parser(claims=True):
     """The command line. With `claims` false (`[claims] enabled = false`, TC-D84 (10)) the help names no claim command and
     describes no claim option; the commands and options are still accepted, and say that claims are switched off."""
@@ -981,6 +991,8 @@ def build_parser(claims=True):
             p = sub.add_parser(command, help=text, description=text)
         for name in COMMAND_OPTIONS.get(command, ("root",) if command == "init" else ("root", "name")):
             add_option(p, name, False, claims)
+        if command not in SCOPE_COMMANDS:
+            add_ignored_scope_options(p)
         if command == "baseline":
             p.add_argument("action", choices=["update"], help="update: rewrite the baseline file")
         if command == "init":

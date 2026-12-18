@@ -1508,7 +1508,7 @@ Summary: TC-I92 Status: done Blocked By: Desc: `migrate tags` rewrites the old s
 
 ### TC-I93 Every subcommand accepts --scope and --parent-session
 
-Summary: TC-I93 Status: todo Blocked By: Desc: Each subcommand adds `--scope NAME` and `--parent-session ID` to its own options, `state` and `ready` read them as before, and the others ignore them silently and hide them from `--help`.
+Summary: TC-I93 Status: done Blocked By: Desc: Each subcommand adds `--scope NAME` and `--parent-session ID` to its own options, `state` and `ready` read them as before, and the others ignore them silently and hide them from `--help`.
 
 - *Covers:* `TC-D98`
 - *Deliverables:*
@@ -1519,10 +1519,11 @@ Summary: TC-I93 Status: todo Blocked By: Desc: Each subcommand adds `--scope NAM
 - *Done when:*
   - `dq-design show <id> --scope x` prints what `dq-design show <id>` prints, for every subcommand the same holds, and the tests and `build --strict` pass
 - *Implementation Item Dependencies:* none
+- *Evidence:* `src/dq_design/cli.py` (`add_ignored_scope_options` adds both options with `argparse.SUPPRESS` help and default to every subcommand except `SCOPE_COMMANDS` = `state`, `ready`, which keep their own); `tests/test_checks.py` (`StateCommandTests`, `test_tc_d98_*`).
 
 ### TC-I94 The text of the --scope change
 
-Summary: TC-I94 Status: blocked Blocked By: TC-I93 Desc: `references/conventions.md` says that every subcommand accepts the two options and only `state` and `ready` read them, and `CHANGELOG.md` has the entry of `P-C98`.
+Summary: TC-I94 Status: todo Blocked By: Desc: `references/conventions.md` says that every subcommand accepts the two options and only `state` and `ready` read them, and `CHANGELOG.md` has the entry of `P-C98`.
 
 - *Covers:* `TC-D98`
 - *Deliverables:*

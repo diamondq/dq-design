@@ -9365,6 +9365,40 @@ class StateCommandTests(unittest.TestCase):
         self.assertRegex(top, r"\n\s+state\s+get, set or delete")
         self.assertIn("--scope", cli(self.root, "state", "--help").stdout)
 
+    def test_tc_d98_every_subcommand_accepts_scope_and_parent_session_and_hides_them_unless_it_reads_them(self):
+        from dq_design import cli as cli_mod
+        for command in cli_mod.COMMANDS:
+            plain = self.ready(command, "--help")
+            both = self.ready(command, "--scope", "x", "--parent-session", "p", "--help")
+            self.assertEqual((both.returncode, both.stdout), (plain.returncode, plain.stdout), command)
+            self.assertEqual(both.returncode, 0, command)
+            if command in cli_mod.SCOPE_COMMANDS:
+                self.assertIn("--scope", plain.stdout, command)
+                self.assertIn("--parent-session", plain.stdout, command)
+            else:
+                self.assertNotIn("--scope", plain.stdout, command)
+                self.assertNotIn("--parent-session", plain.stdout, command)
+
+    def test_tc_d98_a_command_that_ignores_the_options_gives_the_same_output_and_exit_code(self):
+        for argv in (("show", "PX-D1"), ("show", "NOPE-D1"), ("check",), ("migrate", "tags")):
+            plain = self.ready(*argv)
+            scoped = self.ready(*argv, "--scope", "x", "--parent-session", "p")
+            self.assertEqual((scoped.returncode, scoped.stdout, scoped.stderr),
+                             (plain.returncode, plain.stdout, plain.stderr), argv)
+
+    def test_tc_d98_state_and_ready_still_use_the_layer(self):
+        self.state("lay98", "parent", session="s98")
+        self.assertEqual(self.state("lay98", "--scope", "sub", session="s98").stdout, "parent\n")
+        self.state("lay98", "child", "--scope", "sub", session="s98")
+        self.assertEqual(self.state("lay98", session="s98").stdout, "parent\n")
+        from dq_design import cli as cli_mod
+        ap = cli_mod.build_parser()
+        for argv in (["ready", "--ai", "--scope", "sub", "--parent-session", "p"],
+                     ["--ai", "--scope", "sub", "--parent-session", "p"]):
+            args = ap.parse_args(argv)
+            self.assertEqual((args.scope, args.parent_session), ("sub", "p"), argv)
+        self.assertEqual(self.ready("ready", "--ai", "--scope", "sub", session="s98").returncode, 0)
+
     def test_tc_d66_scope_gives_a_subagent_its_own_layer_in_claude_code(self):
         self.state("lay", "parent", session="lay-sid")
         self.assertEqual(self.state("lay", "--scope", "sub", session="lay-sid").stdout, "parent\n")
