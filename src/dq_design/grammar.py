@@ -79,10 +79,6 @@ class Grammar:
         self.change_id_re = re.compile(self.change_id_pat)
         self.goal_id_pat = r"%s%s-%s\d+" % (nf, re.escape(cfg.project_prefix), cfg.letter("goal"))  # MI-D21
         self.goal_re = re.compile(r"\b%s\b" % self.goal_id_pat)
-        self.goal_head_re = re.compile(r"^#\s+(%s)\b\s*(.*)$" % self.goal_id_pat)
-        self.goal_summary_re = re.compile(
-            r"^Summary:\s+(%s)\s+Status:\s+(%s)\s+Desc:\s*(.*)$"  # MI-D25
-            % (self.goal_id_pat, config.alt(cfg.status_words("goal"))))
         # OV-D22: an id is a link, but not the id at the start of a file name (<id>-<slug>.md). An id followed
         # by a hyphen and a word is only the prefix of a longer hyphenated name, so it stays text.
         self.id_link_re = re.compile(
@@ -121,10 +117,7 @@ class Grammar:
         self.prefix_re = re.compile(r"\b%s\b" % p)
 
         self.change_re = re.compile(r"\b%s\b" % self.change_id_pat)
-        self.change_head_re = re.compile(r"^#\s+(%s)\b\s*(.*)$" % self.change_id_pat)
-        self.change_summary_re = re.compile(
-            r"^Summary:\s+(%s)\s+Status:\s+(%s)\b(.*?)\s+Scope:\s*(\S*)\s+Desc:\s*(.*)$"
-            % (self.change_id_pat, config.alt(cfg.status_words("change"))))
+        # The Summary line, the fields and the heading of a change and a goal are read by change_grammar (MI-D43).
 
         self.source_ext = tuple(cfg.evidence_ext)
         ignored = "".join("|(^|/)%s/" % re.escape(d) for d in cfg.evidence_ignore_dirs)

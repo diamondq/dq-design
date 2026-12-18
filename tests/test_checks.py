@@ -282,9 +282,9 @@ CASES = {
     "blocked-by-unknown": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: blocked Blocked By: PX-I66 Desc")],
     # CX-D29: the tag `blocked; by` of a decision, a question, a research topic and a change.
     "blocked-by-unknown#tag": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(blocked; by PX-I66)*")],
-    "blocked-by-unknown#change": [(C3, "Status: open", "Status: blocked by PX-D66")],
+    "blocked-by-unknown#change": [(C3, "Status: open", "Status: blocked; by PX-D66")],
     "blocked-by-finished#tag": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(blocked; by PX-I1)*")],
-    "blocked-by-finished#change": [(C3, "Status: open", "Status: blocked by PX-I1")],
+    "blocked-by-finished#change": [(C3, "Status: open", "Status: blocked; by PX-I1")],
     "blocked-by-deferred": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred)*"),
                             (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(blocked; by PX-D3)*")],
     "blocked-by-deferred#item": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred)*"),
@@ -408,8 +408,7 @@ CASES = {
     "change-question-ref#done-question": [(C2, "None.", "1. *(done; by PX-Q2)* How does it start?")],
     "change-question-ref#open": [(C3, "None.", "1. *(done; by PX-D99)* Which one?")],
     "change-outcome": [(C2,"- *Outcome:* The service starts (`PX-I1`).", "- *Outcome:*")],
-    "change-folded": [(C3, "Status: open", "Status: folded into P-C3")],
-    "change-folded#subsystem": [(C3, "Status: open", "Status: folded into PX-D1")],
+    "change-folded": [(C3, "Status: open", "Status: superseded; by P-C3")],
     # Research findings files: named and headed after the topic, and present when the topic is done.
     "research-file-missing": [(DES, "*(done; findings research/PX-R1-ports.md)*", "*(done; findings research/PX-R1-nope.md)*")],
     "research-file-name": [("design/platform/example/research/other.md", None, "# PX-R1 Port survey\n"),
@@ -451,10 +450,10 @@ QUIET = {
         (IMPL, "| `PX-D3` | none | no code: spelling, proposed |", "| `PX-D3` | none | spelling, proposed |")],
     # CX-D29: false positives of the checks of `blocked by`.
     "blocked-by: an unfinished blocker of a tag and a change is no finding": [
-        (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(blocked; by PX-I2)*"), (C3, "Status: open", "Status: blocked by PX-Q2")],
+        (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(blocked; by PX-I2)*"), (C3, "Status: open", "Status: blocked; by PX-Q2")],
     "blocked-by: a chain that is not a cycle is no finding": [
         (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(blocked; by PX-Q2)*"),
-        (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(blocked; by PX-I2)*"), (C3, "Status: open", "Status: blocked by PX-D3")],
+        (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(blocked; by PX-I2)*"), (C3, "Status: open", "Status: blocked; by PX-D3")],
     # The path check: what is a file of the repository, and what is not.
     "paths: a bare name, a partial path, a brace set and a folder of the repo all exist": [
         (IMPL, EVIDENCE, "- *Evidence:* `start.rs`, `src/start.rs`, `tests/px_i1.rs`, `core/{src/start,tests/px_i1}.rs`, "
@@ -493,8 +492,8 @@ QUIET = {
     "an example goal id outside a goal file is not resolved": [
         ("manual/start.md", "# Start", "# Start\nA goal is written P-G7.")],
     # Changes.
-    "a change folded into another change": [(C3, "Status: open", "Status: folded into P-C1")],
-    "a change deferred until an open question": [(C3, "Status: open", "Status: deferred until PX-Q2")],
+    "a change folded into another change": [(C3, "Status: open", "Status: superseded; by P-C1")],
+    "a change deferred until an open question": [(C3, "Status: open", "Status: deferred")],
     "a rejected change with an outcome": [(C1, "Status: accepted", "Status: rejected"),
                                          (C1, "- *Outcome:*\n", "- *Outcome:* Nobody needs it.\n")],
     "a done change whose decision was superseded is finished": [
@@ -803,7 +802,7 @@ class Checks(unittest.TestCase):
         # Rejected and deferred change columns on a subsystem row also expand inline, and rollup 'later' links to
         # changes.md.html while the 'later' header still links to *-deferred-changes.html.
         root = self.copy([
-            (C3, "Status: open", "Status: deferred until PX-Q2"),
+            (C3, "Status: open", "Status: deferred"),
             (C1, "Status: accepted", "Status: rejected"),
             (C1, "- *Outcome:*\n", "- *Outcome:* not needed\n"),
         ])
@@ -998,7 +997,7 @@ class Checks(unittest.TestCase):
         """OV-D14, OV-D15: each kind's deferred items are on a page of their own, grouped by layer and subsystem, and
         the overview links to them; neither the Changes list nor STATUS.md lists a deferred change."""
         root = self.copy([
-            (C3, "Status: open", "Status: deferred until PX-Q2"),  # scoped to the layer P
+            (C3, "Status: open", "Status: deferred"),  # scoped to the layer P
             (DES, "Which port does it use?\n", "Which port does it use?\n"
                                                "- **PX-Q3** *(deferred)* Which log format?\n"),
             (DES, "asked for by P-C1.\n", "asked for by P-C1.\n- **PX-R2** *(deferred)* Load survey.\n"),
@@ -1016,7 +1015,7 @@ class Checks(unittest.TestCase):
         self.assertIn('<h2 id="layer-P">', changes)
         self.assertIn('<li id="P-C3">', changes)
         self.assertNotIn('id="project"', changes)  # no deferred change is scoped to the project
-        self.assertRegex(changes, r'until</span> <a [^>]*>PX-Q2</a> <span class="mute">\(todo\)</span>')
+        self.assertNotIn("until</span>", changes)  # a `deferred` change is bare, with no `until` (MI-D43 (2))
         self.assertIn('<h3 id="sub-PX">', questions)
         self.assertIn('<li id="PX-Q3">', questions)
         self.assertNotIn("until</span>", questions)  # a `deferred` tag has no `until` (MI-D37 (2))
@@ -5426,7 +5425,7 @@ class BlockedTagTests(unittest.TestCase):
         (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(blocked; by PX-I2)*"),
         (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(blocked; by PX-D3, PX-I2)*"),
         (DES, "## Research\n", "## Research\n\n- **PX-R2** *(blocked; by PX-Q2 and PX-I2)* A survey of flags.\n"),
-        (C3, "Status: open", "Status: blocked by PX-I2"),
+        (C3, "Status: open", "Status: blocked; by PX-I2"),
     ]
 
     @classmethod
@@ -5463,7 +5462,7 @@ class BlockedTagTests(unittest.TestCase):
         for kind, counter in (("decision", "d_blocked"), ("question", "q_blocked"), ("research", "r_blocked")):
             self.assertEqual(config.STATUS_DEFAULTS[kind]["blocked"], "blocked")
             self.assertEqual(config.COUNTERS[kind]["blocked"], counter)
-        self.assertEqual(config.STATUS_DEFAULTS["change"]["blocked by"], "blocked")
+        self.assertEqual(config.STATUS_DEFAULTS["change"]["blocked"], "blocked")
         self.assertEqual(config.COUNTERS["change"]["blocked"], "c_blocked")
 
     def test_mi_d35_the_tag_is_read_with_its_blockers_of_any_kind_and_counted_apart(self):
@@ -5580,7 +5579,7 @@ class BlockedTagTests(unittest.TestCase):
             (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(blocked; by PX-I1)*"),
             (DES, "## Research\n", "## Research\n\n- **PX-R2** *(blocked; by PX-I1 and PX-I2)* A survey of flags.\n"
                                    "- **PX-R3** *(blocked; by PX-I1)* Another survey.\n"),
-            (C3, "Status: open", "Status: blocked by PX-I1"),
+            (C3, "Status: open", "Status: blocked; by PX-I1"),
             (IMPL, "Summary: PX-I2 Status: todo", "Summary: PX-I2 Status: done")])  # PX-I1 is done in the fixture
         waiting = {it["id"]: it for it in self.ready(root, "--waiting")["items"]}
         self.assertEqual((waiting["PX-D3"]["action"], waiting["PX-Q2"]["action"]), ("approve", "answer"))
@@ -6337,7 +6336,8 @@ class SkillTests(unittest.TestCase):
         self.assertEqual(plain.returncode, 0, plain.stderr)
         for worktrees, text, who in ((False, plain.stdout, "a subagent"), (True, self._worktree_run(False), "a child")):
             flat = " ".join(text.split())
-            self.assertIn("`start-work` prints each line; you print none of them yourself", flat, worktrees)
+            self.assertIn("`start-work` prints each line and a note after them", flat, worktrees)
+            self.assertIn("repeat the status lines in your reply, word for word", flat, worktrees)
             self.assertIn("`<change id> stands at <n> of <m> items done. Handing off <item id> to %s: <summary>`" % who,
                           flat, worktrees)
             self.assertIn("with `m` the items the change spawned and `n` those that are `done`, counted per change, "
@@ -7787,7 +7787,7 @@ class ReadyQueryTests(unittest.TestCase):
 
         # A folded change pulls in what the change it was folded into spawned.
         write(os.path.join(repo, "design", "changes", "2026", "P-C3-folded.md"),
-              "# P-C3 Folded\n\nSummary: P-C3 Status: folded into P-C1 Scope: project Desc: x.\n")
+              "# P-C3 Folded\n\nSummary: P-C3 Status: superseded; by P-C1 Scope: project Desc: x.\n")
         self._goal(repo, 1, "active", "`P-C3`")
         self.assertIn("SC-I1", scope(1))
         # A goal another goal needs applies its own exclusions, and they do not reach the outer goal's own needs.
@@ -11519,10 +11519,12 @@ class StartWorkTests(RunCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         lines = r.stdout.splitlines()
         self.assertEqual(lines[0], "Implementing P-C4: The service runs 4.")
-        self.assertEqual(len(lines), 2, r.stdout)
-        self.assertIn("ask the user once whether to commit", lines[1])
-        self.assertIn("start-work --commit yes", lines[1])
-        head = sh(root, "git", "rev-parse", "HEAD").stdout.strip()
+        self.assertEqual(len(lines), 3, r.stdout)
+        self.assertIn("Report the status line(s) above to the user", lines[1])
+        self.assertTrue(lines[2].startswith("Next action:"), r.stdout)
+        self.assertIn("ask the user once whether to commit", lines[2])
+        self.assertIn("start-work --commit yes", lines[2])
+        head =sh(root, "git", "rev-parse", "HEAD").stdout.strip()
         self.assertEqual(self.state(root, "work-target"), "P-C4")
         self.assertEqual(self.state(root, "work-kind"), "change")
         self.assertEqual(self.state(root, "work-commit"), "ask")
@@ -11970,6 +11972,226 @@ class EndWorkTests(RunCase):
         root = self.repo()
         self.assertRegex(cli(root, "--help").stdout, r"\n\s+end-work\s+end the recorded implement run")
         self.assertIn("--abort", cli(root, "end-work", "--help").stdout)
+
+
+class ChangeGrammarTests(unittest.TestCase):
+    """MI-D43, MI-I23: the grammar module of the Summary line, the fields and the heading of a change and a goal. One
+    case per row of the probe of P-C90, and the clean cases."""
+
+    CHANGE = "Summary: P-C5 Status: %s Scope: project Desc: Something."
+
+    def line(self, status, kind="change"):
+        from dq_design import change_grammar as cg
+        return cg.read_summary(kind, "Summary: P-%s5 Status: %s %sDesc: Something." % (
+            "C" if kind == "change" else "G", status, "Scope: project " if kind == "change" else ""))
+
+    def bad(self, line, kind="change", *fragments):
+        from dq_design import change_grammar as cg
+        got = cg.read_summary(kind, line)
+        self.assertIsInstance(got, cg.Malformed, line)
+        text = " ".join(got.reasons)
+        for f in fragments:
+            self.assertIn(f, text, line)
+        return got
+
+    def test_mi_d43_the_clean_lines_are_read(self):
+        from dq_design import change_grammar as cg
+        for word in ("open", "accepted", "deferred", "done", "rejected"):
+            self.assertEqual(self.line(word).status, word)
+        got = self.line("blocked; by PX-I1, PX-Q2 and P-C3")
+        self.assertEqual((got.status, got.by), ("blocked", ("PX-I1", "PX-Q2", "P-C3")))
+        got = self.line("superseded; by P-C12")
+        self.assertEqual((got.status, got.by, got.scope), ("superseded", ("P-C12",), "project"))
+        for word in ("planned", "active", "done", "dropped"):
+            self.assertEqual(self.line(word, "goal").status, word)
+        self.assertEqual(cg.read_summary("change", "Summary: P-C5 Status: open Scope: PX Desc: d").scope, "PX")
+        self.assertEqual(cg.read_summary("change", "Summary: P-C5 Status: open Scope: K Desc: d").scope, "K")
+        self.assertIsNone(cg.read_summary("change", "Some other line"))
+
+    def test_mi_d43_text_after_the_status_word_is_malformed(self):
+        for status in ("open whatever junk", "open-ish", "accepted by bob"):
+            self.bad(self.CHANGE % status, "change", "followed by")
+
+    def test_mi_d43_the_old_spellings_are_rejected_and_the_new_one_is_named(self):
+        self.bad(self.CHANGE % "deferred until P-C3", "change", "blocked; by <ids>")
+        self.bad(self.CHANGE % "deferred; until P-C3", "change", "takes no clause")
+        self.bad(self.CHANGE % "blocked by PX-I1", "change", "blocked; by <ids>")
+        self.bad(self.CHANGE % "folded into P-C3", "change", "superseded; by <id>")
+        self.bad(self.CHANGE % "blocked by", "change", "blocked; by <ids>")
+        self.bad(self.CHANGE % "folded into", "change", "superseded; by <id>")
+
+    def test_mi_d43_a_clause_that_is_missing_or_not_taken_is_malformed(self):
+        self.bad(self.CHANGE % "blocked", "change", "needs exactly the clause")
+        self.bad(self.CHANGE % "blocked; by nothing", "change", "one or more ids")
+        self.bad(self.CHANGE % "superseded", "change", "needs exactly the clause")
+        self.bad(self.CHANGE % "superseded; by P-C1, P-C2", "change", "exactly one change id")
+        self.bad(self.CHANGE % "superseded; by PX-D1", "change", "exactly one change id")
+        self.bad(self.CHANGE % "open; by P-C1", "change", "takes no clause")
+        self.bad(self.CHANGE % "blocked; by PX-I1;  by PX-I2", "change", "one space")
+
+    def test_mi_d43_an_empty_scope_or_desc_and_wrong_spacing_are_malformed(self):
+        self.bad("Summary: P-C5 Status: open Scope: Desc: d", "change", "scope")
+        self.bad("Summary: P-C5 Status: open Scope: project Desc:", "change", "`Desc:` is empty")
+        self.bad("Summary: P-C5 Status: open Scope: nowhere Desc: d", "change", "scope")
+        self.bad("Summary: P-C5  Status: open Scope: project Desc: d", "change", "one space")
+        self.bad("Summary: P-C5 Status: open Scope: project  Desc: d", "change", "one space")
+        self.bad("Summary: P-G5 Status: planned Desc:", "goal", "`Desc:` is empty")
+        self.bad("Summary: P-G5 Status: planned  Desc: d", "goal", "one space")
+
+    def test_mi_d43_another_order_a_wrong_case_and_a_wrong_word_are_malformed(self):
+        self.bad("Summary: P-C5 Scope: project Status: open Desc: d", "change", "another order")
+        self.bad("Summary: P-C5 Status: Open Scope: project Desc: d", "change", "lower case")
+        self.bad("Summary: P-C5 Status: wip Scope: project Desc: d", "change", "not a status word")
+        self.bad("summary: P-C5 Status: open Scope: project Desc: d", "change", "Summary:")
+        self.bad("Summary: P-G5 Status: blocked; by P-C1 Desc: d", "goal", "never `blocked`")
+        self.bad("Summary: P-G5 Status: planned; by P-C1 Desc: d", "goal", "takes no clause")
+        self.bad("Summary: P-C5 Status: planned Scope: project Desc: d", "change", "not a status word")
+        self.bad("Summary: P-G5 Status: open Desc: d", "goal", "not a status word")
+        got = self.bad("Summary: P-C5 Status: wip Scope: project Desc: d", "change")
+        self.assertEqual(got.id, "P-C5")
+
+    def test_mi_d43_every_reason_is_returned_together(self):
+        got = self.bad("Summary: P-C5 Status: open-ish Scope: Desc:", "change")
+        self.assertGreaterEqual(len(got.reasons), 3)
+        self.assertTrue(all(r.startswith("MI-D43 (") for r in got.reasons))
+
+    def test_mi_d43_the_heading_is_one_space_each_side_and_has_a_title(self):
+        from dq_design import change_grammar as cg
+        self.assertEqual(cg.read_heading("change", "# P-C5 A title"), cg.Heading("P-C5", "A title"))
+        for line, fragment in (("# P-C5", "no title"), ("# P-C5   ", "no title"), ("#  P-C5 T", "one space"),
+                               ("# P-C5  T", "one space"), ("#P-C5 T", "one space")):
+            got = cg.read_heading("change", line)
+            self.assertIsInstance(got, cg.Malformed, line)
+            self.assertEqual(got.id, "P-C5")
+            self.assertIn(fragment, got.reasons[0])
+        self.assertIsNone(cg.read_heading("change", "## P-C5 T"))
+        self.assertIsNone(cg.read_heading("change", "# Not an id"))
+
+    def fields(self, kind, *lines):
+        from dq_design import change_grammar as cg
+        return cg.read_fields(kind, list(lines))
+
+    def test_mi_d43_the_fields_are_closed_by_name_and_once(self):
+        fields, problems = self.fields("change", "- *Created:* 2026-12-17", "- *Source:* none",
+                                       "- *Spawned:* MI-D43, `CX-D33` and P-C1", "- *Outcome:*")
+        self.assertEqual(problems, [])
+        self.assertEqual(fields["Spawned"].ids, ("MI-D43", "CX-D33", "P-C1"))
+        self.assertEqual(fields["Outcome"].text, "")
+        _, problems = self.fields("change", "- *Created:* 2026-12-17", "- *Created:* 2026-12-18")
+        self.assertIn("written twice", problems[0].reasons[0])
+        _, problems = self.fields("change", "- *Needs:* P-C1")  # a goal's name in a change
+        self.assertIn("not a field of a change", problems[0].reasons[0])
+        _, problems = self.fields("goal", "- *Spawned:* P-C1")
+        self.assertIn("not a field of a goal", problems[0].reasons[0])
+        _, problems = self.fields("change", "- *created:* 2026-12-17")
+        self.assertIn("write `Created`", problems[0].reasons[0])
+
+    def test_mi_d43_a_bullet_that_looks_like_a_field_and_is_not_one_is_found(self):
+        for line in ("- *Created*: 2026-12-17", "* *Spawned:* MI-D43", "- *Created:*2026-12-17",
+                     "- *Created:*  2026-12-17", "- _Outcome:_ x"):
+            fields, problems = self.fields("change", line)
+            self.assertEqual(len(problems), 1, line)
+            self.assertEqual(dict(fields), {}, line)
+        # Emphasis in prose and a bold lead-in are not fields.
+        _, problems = self.fields("change", "- *emphasised* text", "- **Note:** text", "- plain")
+        self.assertEqual(problems, [])
+        # Nothing after the first `## ` heading or inside a fence is a field.
+        _, problems = self.fields("change", "## Body", "- *Created*: x")
+        self.assertEqual(problems, [])
+        _, problems = self.fields("change", "```", "- *Created*: x", "```")
+        self.assertEqual(problems, [])
+
+    def test_mi_d43_the_ids_fields_hold_ids_only(self):
+        for kind, name in (("change", "Spawned"), ("goal", "Needs"), ("goal", "Excludes")):
+            for text in ("MI-I1 to MI-I5", "the parser", "MI-D43; CX-D33", "MI-D43 (and more)", "MI-D43,CX-D33"):
+                _, problems = self.fields(kind, "- *%s:* %s" % (name, text))
+                self.assertEqual(len(problems), 1, text)
+                self.assertIn("ids only", problems[0].reasons[0])
+            fields, problems = self.fields(kind, "- *%s:*" % name)
+            self.assertEqual((problems, fields[name].ids), ([], ()))
+        fields, _ = self.fields("goal", "- *Needs:* `MI-I1`, `P-G2` and P-C3")
+        self.assertEqual(fields["Needs"].ids, ("MI-I1", "P-G2", "P-C3"))
+
+    def test_mi_d43_created_and_source_have_a_form_and_the_free_fields_stay_free(self):
+        for line in ("- *Created:* 17 Dec", "- *Created:* 2026-13-01", "- *Created:*", "- *Source:* github", "- *Source:*"):
+            _, problems = self.fields("change", line)
+            self.assertEqual(len(problems), 1, line)
+        _, problems = self.fields("change", "- *Source:* github:dq/dq-design#12")
+        self.assertEqual(problems, [])
+        fields, problems = self.fields("goal", "- *Done when:* 1. a (3a) b; prose, with any text",
+                                       "  continued here", "- *Outcome:* free text")
+        self.assertEqual(problems, [])
+        self.assertIn("continued here", fields["Done when"].text)
+
+    def test_mi_d43_outcome_is_required_on_a_finished_file_only(self):
+        from dq_design import change_grammar as cg
+
+        def read(kind, status, outcome):
+            letter = "C" if kind == "change" else "G"
+            scope = "Scope: project " if kind == "change" else ""
+            text = ["# P-%s5 T" % letter, "", "Summary: P-%s5 Status: %s %sDesc: d" % (letter, status, scope), "",
+                    "- *Created:* 2026-12-17", "- *Outcome:*%s" % outcome]
+            return cg.read_file(kind, text).problems
+        for status in ("done", "rejected", "superseded; by P-C1"):
+            self.assertEqual(len(read("change", status, "")), 1, status)
+            self.assertEqual(read("change", status, " Done."), [], status)
+        for status in ("open", "accepted", "deferred", "blocked; by PX-I1"):
+            self.assertEqual(read("change", status, ""), [], status)
+        for status in ("done", "dropped"):
+            self.assertEqual(len(read("goal", status, "")), 1, status)
+            self.assertEqual(read("goal", status, " Done."), [], status)
+        for status in ("planned", "active"):
+            self.assertEqual(read("goal", status, ""), [], status)
+
+    def test_mi_d43_a_file_is_read_whole_and_a_summary_line_that_is_not_read_is_reported(self):
+        from dq_design import change_grammar as cg
+        ok = ["# P-C5 Title", "", "Summary: P-C5 Status: open Scope: project Desc: d", "",
+              "- *Created:* 2026-12-17", "- *Spawned:*", "- *Outcome:*", "", "Body."]
+        got = cg.read_file("change", ok)
+        self.assertEqual((got.id, got.title, got.problems, got.summary_first), ("P-C5", "Title", [], True))
+        self.assertEqual(got.summary.status, "open")
+        late = ["# P-C5 Title", "", "Prose first.", "Summary: P-C5 Status: open Scope: project Desc: d"]
+        got = cg.read_file("change", late)
+        self.assertFalse(got.summary_first)
+        self.assertIn("directly followed", got.problems[0].reasons[0])
+        stray = ok + ["Summary: P-C5 Status: whatever Scope: project Desc: d"]
+        got = cg.read_file("change", stray)
+        self.assertEqual([p.line for p in got.problems], [10])
+        self.assertEqual(got.summary.status, "open")  # the first line read stands
+        got = cg.read_file("change", ["# P-C5", "Summary: P-C5 Status: open Scope: project Desc: d"])
+        self.assertEqual(got.id, "P-C5")  # a heading with no title still registers its id
+        self.assertEqual(len(got.problems), 1)
+        self.assertIsNone(cg.read_file("change", ["no heading"]).id)
+
+    def test_mi_d43_the_model_reads_a_change_and_a_goal_through_the_module(self):
+        from dq_design import config as cfg_mod
+        from dq_design.model.docs import parse_change, parse_goal
+        tmp = tempfile.mkdtemp(prefix="dq-cg-")
+        try:
+            os.makedirs(os.path.join(tmp, "design", "changes", "2026"))
+            os.makedirs(os.path.join(tmp, "design", "goals"))
+            grammar = Grammar(cfg_mod.default_config(), tmp)
+            c = os.path.join(tmp, "design", "changes", "2026", "P-C5-x.md")
+            with open(c, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write("# P-C5 Title\n\nSummary: P-C5 Status: blocked; by PX-I1 and PX-Q2 Scope: PX Desc: d\n\n"
+                         "- *Created:* 2026-12-17\n- *Spawned:* MI-D43, CX-D33\n- *Outcome:*\n")
+            got = parse_change(c, grammar)
+            self.assertEqual((got["status"], got["by"], got["detail"], got["scope"], got["spawned"], got["problems"]),
+                             ("blocked", ["PX-I1", "PX-Q2"], "PX-I1, PX-Q2", "PX", ["MI-D43", "CX-D33"], []))
+            g = os.path.join(tmp, "design", "goals", "P-G1-x.md")
+            with open(g, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write("# P-G1 Title\n\nSummary: P-G1 Status: active Desc: d\n\n- *Created:* 2026-12-17\n"
+                         "- *Needs:* `PX-I1`, P-G2\n- *Excludes:* PX-I2\n- *Done when:* all of it\n")
+            got = parse_goal(g, grammar)
+            self.assertEqual((got["status"], got["needs"], got["excludes"], got["done_when"], got["problems"]),
+                             ("active", ["PX-I1", "P-G2"], ["PX-I2"], "all of it", []))
+            with open(c, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write("# P-C5 Title\n\nSummary: P-C5 Status: deferred until PX-Q2 Scope: PX Desc: d\n")
+            got = parse_change(c, grammar)
+            self.assertEqual((got["id"], got["status"], len(got["unreadable"]), len(got["problems"])),
+                             ("P-C5", None, 1, 1))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":

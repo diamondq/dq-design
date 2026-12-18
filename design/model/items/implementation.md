@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* in progress
+*Status:* done  (as of 2026-12-17)
 
 ## Seams
 
@@ -409,7 +409,7 @@ Summary: MI-I22 Status: done Blocked By: Desc: The legacy mode of the grammar mo
 - *Implementation Item Dependencies:* `MI-I21`, `TC-I80`
 ### MI-I23 The grammar module for a change and a goal
 
-Summary: MI-I23 Status: todo Blocked By: Desc: One pure module reads the Summary line, the fields and the heading of a change and a goal, and the model reads only it.
+Summary: MI-I23 Status: done Blocked By: Desc: One pure module reads the Summary line, the fields and the heading of a change and a goal, and the model reads only it.
 
 - *Covers:* `MI-D43`
 - *Deliverables:*
@@ -421,6 +421,15 @@ Summary: MI-I23 Status: todo Blocked By: Desc: One pure module reads the Summary
   - a malformed line is returned with every reason, and a clean file reads as before
   - `Status: blocked; by <ids>` and `Status: superseded; by <id>` are read, and the old spellings are not
   - this repository checks clean and unit tests pass
+- *Evidence:* `src/dq_design/change_grammar.py` (`read_summary`, `read_heading`, `read_fields`, `read_file`: a pure
+  module that returns the line read, a `Malformed` with every reason, or nothing), `src/dq_design/model/docs.py`
+  (`parse_change` and `parse_goal` read through it and carry `problems`), `src/dq_design/grammar.py` (the Summary and
+  heading patterns of a change and a goal are gone), `src/dq_design/config.py` (a change's words are `blocked` and
+  `superseded`), `src/dq_design/model/ready.py`, `src/dq_design/model/show.py`, `src/dq_design/model/goals.py`,
+  `src/dq_design/claims.py`, `src/dq_design/checks/cross.py`, `src/dq_design/output/html.py`,
+  `src/dq_design/output/markdown.py` (the readers use the new words); `tests/test_checks.py`
+  (`ChangeGrammarTests.test_mi_d43_*`, and the fixtures of changes in the new spelling) passes, and `build --strict` is
+  clean on this repository and on healthly's changes.
 - *Implementation Item Dependencies:* none
 
 

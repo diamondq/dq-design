@@ -478,7 +478,7 @@ Summary: CX-I27 Status: done Blocked By: Desc: The approval guard reads an `and`
   `test_cx_d3_a_by_clause_of_a_superseded_tag_is_no_citation`) passes.
 ### CX-I28 Report a change or a goal that breaks the grammar
 
-Summary: CX-I28 Status: blocked Blocked By: MI-I23 Desc: `check` reports `change-malformed` and `goal-malformed`, and the kinds that they replace are gone.
+Summary: CX-I28 Status: todo Blocked By: Desc: `check` reports `change-malformed` and `goal-malformed`, and the kinds that they replace are gone.
 
 - *Covers:* `CX-D33`
 - *Deliverables:*

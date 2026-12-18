@@ -351,12 +351,12 @@ def run(model, grammar, config_path=None):
         change_question_checks(ident, c, where, state, items, tags, grammar, adv)
         if c["status"] in ("done", "rejected") and not re.sub(r"[\s`.*_]", "", c["outcome"]):
             adv("change-outcome", "%s (%s) is %s with an empty Outcome line" % (ident, where, c["status"]))
-        if c["status"] == "blocked by":  # CX-D29: the same checks as an item's Blocked By
+        if c["status"] == "blocked":  # CX-D29: the same checks as an item's Blocked By
             blocker_checks(ident, where, blocker_ids(grammar, c["detail"]))
-        if c["status"] == "folded into":
+        if c["status"] == "superseded":
             into = grammar.change_re.findall(c["detail"])
             if len(into) != 1 or into[0] == c["id"] or len(refs) != 1:
-                adv("change-folded", "%s (%s) is folded into %s; name one other change" % (
+                adv("change-folded", "%s (%s) is superseded by %s; name one other change" % (
                     ident, where, c["detail"] or "nothing"))
 
     with timing.span("goal checks"):
@@ -423,7 +423,7 @@ def run(model, grammar, config_path=None):
                         adv("gap-target-unknown", "%s (%s): the gap is tracked by %s, which does not exist" % (it["id"], where, t))
                 known = [t for t in targets if t in items or t in tags or t in changes]
                 if known and all(
-                        state(t) in ("done", "dropped", "rejected", "folded into", "superseded")
+                        state(t) in ("done", "dropped", "rejected", "superseded")
                         for t in known):
                     adv("gap-target-finished", "%s (%s): every target of this gap (%s) is already finished; close the gap or "
                         "track what is left: %s" % (it["id"], where, ", ".join(known), head))
@@ -515,7 +515,7 @@ def run(model, grammar, config_path=None):
         if t["word"] == "blocked":
             block_edges[ident] = [b for b in t["blocked_by"] if b != ident]
     for cid, c in changes.items():
-        if c["status"] == "blocked by":
+        if c["status"] == "blocked":
             block_edges[cid] = [b for b in blocker_ids(grammar, c["detail"]) if b != cid]
     nodes = set(block_edges) | set(depend_edges)
     bcolor, breported = {}, set()

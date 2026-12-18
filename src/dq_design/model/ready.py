@@ -26,7 +26,7 @@ from .goals import GOAL_FINISHED, Links, membership
 from .impl import parse_impl
 
 ITEM_FINISHED = {"done", "dropped"}
-CHANGE_FINISHED = {"done", "rejected", "folded into"}
+CHANGE_FINISHED = {"done", "rejected", "superseded"}
 QUESTION_FINISHED = {"done", "superseded", "dropped"}  # MI-D37 (5)
 DECISION_FINISHED = {"approved", "superseded"}
 RESEARCH_FINISHED = {"done"}
@@ -374,7 +374,7 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
         c_layer = scope if scope in layer_letters else sub_layer.get(scope)
         c_sub = scope if scope in subs else None
         scope_of[cid] = (c_layer, c_sub)
-        if c["status"] != "blocked by":
+        if c["status"] != "blocked":
             continue
         resolved = [_resolve_blocker(r, items, tags, changes, subs, grammar) for r in blocker_ids(grammar, c["detail"])]
         active = [r for r in resolved if not r["finished"]]
@@ -647,7 +647,7 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
         scope = c["scope"]
         c_layer, c_sub = scope_of[cid]
         # A change blocked by finished work is open again, and its stale tag is reported (MI-D35 (3)).
-        if c["status"] == "open" or (c["status"] == "blocked by" and cid not in still_blocked):
+        if c["status"] == "open" or (c["status"] == "blocked" and cid not in still_blocked):
             open_changes.append({
                 "id": cid,
                 "kind": "change",

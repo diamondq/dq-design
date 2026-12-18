@@ -96,7 +96,7 @@ GOAL_WORD = "goal"  # what output calls a goal (TC-D81)
 # The status words of each kind and the role each plays (TC-D81: fixed, not settings). The checks compare the words.
 STATUS_DEFAULTS = {
     # MI-D37: the words of the tag. The old spellings (`settled by`, `open`, `folded into`, ...) are not read (TC-D91 (3)).
-    # MI-D35: `blocked` is one more word of a decision, a question and a research topic, and a change's is `blocked by`.
+    # MI-D35: `blocked` is a word of every kind but an implementation item and a goal; a change is `blocked; by` too (MI-D43).
     "decision": {"proposed": "proposed", "approved": "approved", "deferred": "deferred", "superseded": "superseded",
                  "blocked": "blocked"},
     "question": {"todo": "todo", "deferred": "deferred", "done": "done", "superseded": "superseded",
@@ -105,7 +105,7 @@ STATUS_DEFAULTS = {
     "implementation": {"todo": "todo", "blocked": "blocked", "in progress": "active", "done": "done",
                        "dropped": "dropped"},
     "change": {"open": "open", "accepted": "accepted", "deferred": "deferred", "done": "done", "rejected": "rejected",
-               "folded into": "folded", "blocked by": "blocked"},
+               "superseded": "superseded", "blocked": "blocked"},
     "goal": {"planned": "planned", "active": "active", "done": "done", "dropped": "dropped"},
 }
 # MI-D37: the bare status words of the tag of a decision, a question and a research topic (the grammar of MI-D36), fixed
@@ -139,7 +139,7 @@ COUNTERS = {
     "implementation": {"todo": "i_todo", "blocked": "i_blocked", "active": "i_active", "done": "i_done",
                        "dropped": "i_dropped"},
     "change": {"open": "c_open", "accepted": "c_accepted", "deferred": "c_deferred", "done": "c_done",
-               "rejected": "c_rejected", "folded": "c_folded", "blocked": "c_blocked"},
+               "rejected": "c_rejected", "superseded": "c_folded", "blocked": "c_blocked"},  # c_folded: OV-I45 renames it
     "goal": {"planned": "g_planned", "active": "g_active", "done": "g_done", "dropped": "g_dropped"},
 }
 CANON_WORD = {k: {role: word for word, role in table.items()} for k, table in STATUS_DEFAULTS.items()}

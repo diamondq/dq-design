@@ -17,8 +17,8 @@ import os
 import re
 from collections import OrderedDict
 
-from .. import tag_grammar
-from .impl import item_fields, read_text_lines
+from .. import change_grammar, tag_grammar
+from .impl import read_text_lines
 
 LAYER_RE = re.compile(r"^##\s+([A-Z]):\s+(.*?)\s*$")
 # The mermaid layer diagram in the README of the docs folder.
@@ -39,8 +39,8 @@ ABBREVIATIONS = ("e.g", "i.e", "cf", "vs", "etc")
 FIRST_SENTENCE_MAX = 300
 
 # The words of a finished id (MI-D37): a question `done`, `dropped` or `superseded`, a decision `approved` or
-# `superseded`, an item or research topic `done`; and `folded into`, which only a change still has.
-FINISHED = {"done", "dropped", "approved", "superseded", "folded into"}
+# `superseded`, an item or research topic `done`; (a change is `done`, `rejected` or `superseded`).
+FINISHED = {"done", "dropped", "approved", "superseded"}
 DEFERRED_FIELDS = {"c_deferred", "q_deferred", "r_deferred", "d_deferred"}
 BLOCKED_FIELDS = {"q_blocked", "r_blocked", "d_blocked"}  # MI-D35: `c_blocked` is a change's, kept in parse_change
 
@@ -311,40 +311,38 @@ def change_files(grammar):
                   if os.path.basename(p).lower() != "readme.md")
 
 
+def _read(kind, lines, grammar):
+    """A change or goal file read by the grammar module (MI-D43): the record of the fields every kind shares."""
+    cf = change_grammar.read_file(kind, lines, grammar.cfg.project_prefix)
+    s = cf.summary
+    out = {"id": cf.id, "title": cf.title, "line": cf.heading_line or 1,
+           "n_summary": len(cf.summaries), "summary_first": cf.summary_first,
+           "summary_id": s.id if s else None, "status": s.status if s else None, "desc": s.desc if s else "",
+           "unreadable": [lines[n - 1] for n, x in cf.summaries if isinstance(x, change_grammar.Malformed)],
+           "problems": [{"line": p.line, "id": p.id, "reasons": list(p.reasons)} for p in cf.problems]}
+    f = cf.fields
+    out["created"] = f["Created"].text if "Created" in f else ""
+    out["outcome"] = f["Outcome"].text if "Outcome" in f else ""
+    return cf, out
+
+
 def parse_change(path, grammar):
-    """One change file: {id, title, file, line, n_summary, summary_first, summary_id, unreadable (Summary lines that do
-    not parse), status (the word of its role, or None), detail (the tag text after the word), scope, desc,
-    created (the Created: text), source (the Source: text), rel (the path under the changes folder), spawned (ids),
-    outcome, questions (see change_questions)}. The id is the one in the '# P-C12 Title' heading; None when there is no such heading."""
+    """One change file (MI-D43): {id, title, file, line, n_summary, summary_first, summary_id, unreadable (Summary lines
+    that do not parse), problems (every way the file breaks the grammar: {line, id, reasons}), status (the word, or
+    None), detail (the ids of its `by` clause, as text), by (those ids), scope, desc, created (the Created: text),
+    source (the Source: text), rel (the path under the changes folder), spawned (ids), outcome, questions (see
+    change_questions)}. The id is the one in the '# P-C12 Title' heading; None when there is no such heading."""
     lines = read_text_lines(path, errors="replace")
-    out = {"id": None, "title": "", "file": grammar.rel(path), "line": 1,
-           "n_summary": 0, "summary_first": False, "summary_id": None, "unreadable": [], "status": None,
-           "detail": "", "scope": "", "desc": "", "created": "", "source": "",
-           "rel": os.path.relpath(path, changes_folder(grammar)).replace("\\", "/"),
-           "spawned": [], "outcome": ""}
-    start = 0
-    for n, line in enumerate(lines, 1):
-        h = grammar.change_head_re.match(line)
-        if h:
-            out["id"], out["title"], out["line"], start = h.group(1), h.group(2).strip(), n, n
-            break
-    body = lines[start:]
-    sums = [l for l in body if l.startswith("Summary:")]
-    first = next((l for l in body if l.strip()), "")
-    out["n_summary"], out["summary_first"] = len(sums), first.startswith("Summary:")
-    for s in sums:
-        m = grammar.change_summary_re.match(s)
-        if not m:
-            out["unreadable"].append(s)
-        elif out["summary_id"] is None:
-            out["summary_id"], out["status"] = m.group(1), m.group(2)
-            out["detail"], out["scope"], out["desc"] = m.group(3).strip(), m.group(4), m.group(5).strip()
-    f = item_fields(body)
-    out["created"] = f.get("created", "").strip()
-    out["source"] = f.get("source", "").strip()
-    spawned = f.get("spawned", "")
-    out["spawned"] = list(OrderedDict.fromkeys(grammar.expand(spawned) + grammar.change_re.findall(spawned)))
-    out["outcome"] = f.get("outcome", "").strip()
+    cf, out = _read("change", lines, grammar)
+    out["file"] = grammar.rel(path)
+    out["rel"] = os.path.relpath(path, changes_folder(grammar)).replace("\\", "/")
+    s, f = cf.summary, cf.fields
+    out["by"] = list(s.by) if s else []
+    out["detail"] = ", ".join(out["by"])
+    out["scope"] = s.scope if s else ""
+    out["source"] = f["Source"].text if "Source" in f else ""
+    out["spawned"] = list(f["Spawned"].ids) if "Spawned" in f else []
+    body = lines[cf.heading_line:] if cf.heading_line else lines
     out["questions"] = change_questions(body, grammar)
     return out
 
@@ -402,42 +400,19 @@ def goal_files(grammar):
     return sorted(p for p in glob.glob(os.path.join(folder, "*.md")) if os.path.basename(p).lower() != "readme.md")
 
 
-def _goal_refs(text, grammar):
-    """The ids a `Needs:` or `Excludes:` field names, of every kind, goals included."""
-    return list(OrderedDict.fromkeys(
-        grammar.expand(text) + grammar.change_re.findall(text) + grammar.goal_re.findall(text)))
-
-
 def parse_goal(path, grammar, lines=None):
-    """One goal file (MI-D22), read from `path` unless its `lines` are given (a copy at git HEAD): {id, title, file, line, n_summary, summary_first, summary_id, unreadable (Summary lines
-    that do not parse), status (the word of its role, or None), desc, created, needs (ids), excludes (ids),
-    done_when, outcome}. The id is the one in the '# P-G1 Title' heading; None when there is no such heading."""
+    """One goal file (MI-D22, MI-D43), read from `path` unless its `lines` are given (a copy at git HEAD): {id, title,
+    file, line, n_summary, summary_first, summary_id, unreadable (Summary lines that do not parse), problems, status
+    (the word, or None), desc, created, needs (ids), excludes (ids), done_when, outcome}. The id is the one in the
+    '# P-G1 Title' heading; None when there is no such heading."""
     if lines is None:
         lines = read_text_lines(path, errors="replace")
-    out = {"id": None, "title": "", "file": grammar.rel(path), "line": 1, "n_summary": 0, "summary_first": False,
-           "summary_id": None, "unreadable": [], "status": None, "desc": ""}
-    start = 0
-    for n, line in enumerate(lines, 1):
-        h = grammar.goal_head_re.match(line)
-        if h:
-            out["id"], out["title"], out["line"], start = h.group(1), h.group(2).strip(), n, n
-            break
-    body = lines[start:]
-    sums = [l for l in body if l.startswith("Summary:")]
-    first = next((l for l in body if l.strip()), "")
-    out["n_summary"], out["summary_first"] = len(sums), first.startswith("Summary:")
-    for s in sums:
-        m = grammar.goal_summary_re.match(s)
-        if not m:
-            out["unreadable"].append(s)
-        elif out["summary_id"] is None:
-            out["summary_id"], out["status"], out["desc"] = m.group(1), m.group(2), m.group(3).strip()
-    f = item_fields(body)
-    out["created"] = f.get("created", "").strip()
-    out["needs"] = _goal_refs(f.get("needs", ""), grammar)
-    out["excludes"] = _goal_refs(f.get("excludes", ""), grammar)
-    out["done_when"] = f.get("done when", "").strip()
-    out["outcome"] = f.get("outcome", "").strip()
+    cf, out = _read("goal", lines, grammar)
+    out["file"] = grammar.rel(path)
+    f = cf.fields
+    out["needs"] = list(f["Needs"].ids) if "Needs" in f else []
+    out["excludes"] = list(f["Excludes"].ids) if "Excludes" in f else []
+    out["done_when"] = f["Done when"].text if "Done when" in f else ""
     return out
 
 

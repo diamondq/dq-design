@@ -95,8 +95,8 @@ def _whole_file_record(ident, kind, rec, grammar):
     status = rec["status"]
     detail = (rec.get("detail") or "").strip()
     if status and detail:
-        status = "%s %s" % (status, detail)
-    waits = blockers(grammar, detail) if kind == "change" and rec["status"] == "blocked by" else ()  # MI-D35
+        status = "%s; by %s" % (status, detail)  # MI-D43: `blocked; by <ids>`, `superseded; by <id>`
+    waits = blockers(grammar, detail) if kind == "change" and rec["status"] == "blocked" else ()  # MI-D35
     return _record(ident, kind, status, rec["file"], rec["line"], lines[rec["line"] - 1:], blocked_by=waits)
 
 

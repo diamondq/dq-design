@@ -124,7 +124,7 @@ def render_markdown(model, out_path, grammar):
     for layer in layers:
         for s in layer["subsystems"]:
             tagged = s.get("blocked_tags", [])  # OV-D49: a blocked decision, question or research topic names its blockers
-            changes = [c for c in model["changes"] if c["scope"] == s["prefix"] and c["status"] == "blocked by"]
+            changes = [c for c in model["changes"] if c["scope"] == s["prefix"] and c["status"] == "blocked"]
             n = len(s["blocked"]) + len(tagged) + len(changes)
             if not n:
                 continue

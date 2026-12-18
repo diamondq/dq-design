@@ -68,7 +68,7 @@ class Links:
             return out
         if ident in self.changes:
             c = self.changes[ident]
-            if c["status"] == "folded into":
+            if c["status"] == "superseded":
                 return [(r, True, excludes, whole) for r in self.grammar.change_re.findall(c["detail"])]
             return [(r, False, excludes, whole) for r in c["spawned"]]
         if ident in self.goals:

@@ -28,7 +28,7 @@ from . import git
 
 ID = re.compile(r"[A-Za-z][A-Za-z0-9]*-[A-Za-z][0-9]+")  # an id that is safe as the last part of a ref name
 KINDS = ("item", "change", "research item", "goal")  # TC-D84 (1): what may be claimed
-FINISHED = {"item": ("done", "dropped"), "change": ("done", "rejected", "folded into"), "goal": ("done", "dropped")}
+FINISHED = {"item": ("done", "dropped"), "change": ("done", "rejected", "superseded"), "goal": ("done", "dropped")}
 HEADER = "dq-design claim"
 
 
