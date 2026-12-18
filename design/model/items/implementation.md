@@ -329,8 +329,6 @@ Summary: MI-I19 Status: done Blocked By: Desc: A decision, question, research to
   `docs/conventions.md`, `docs/model-files.md`, `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/conventions.md`,
   `src/dq_design/skill/references/model-files.md`, `CHANGELOG.md`; `tests/test_checks.py` (`BlockedTagTests`: `test_mi_d35_*`)
   passes.
-- *Known gaps:* `Status: deferred until <ids>` of a change is still read as before, and `migrate tags` rewrites it, because
-  `CX-I25` reports the tag of a decision, question and research topic only. [tracked: P-C90]
 - *Implementation Item Dependencies:* `MI-I22`
 
 ### MI-I20 The tag grammar as a module

@@ -13,12 +13,11 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C93](changes/2026/P-C93-tighten-the-syntax-of-an-implementation-item.md) | Tighten the syntax of the Summary line and the fields of an implementation item | MI | 2026-12-17 |  |  |
 
-### accepted (3)
+### accepted (2)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  | `MI-R24`, `MI-R25`, `MI-R26`, `MI-R27`, `MI-R28`, `MI-R29`, `CX-R7`, `CX-R8`, `CS-R8`, `CS-R9`, `CS-R10`, `MI-R30`, `MI-R31`, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R43`, `MI-R44`, `MI-R45`, `MI-R46`, `MI-R47`, `MI-R48`, `MI-R49`, `MI-R50`, `MI-R51`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R9`, `CX-R10`, `CX-R11`, `CX-R12`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R23`, `CX-R24`, `CX-R25`, `CS-R11`, `CS-R12`, `CS-R13`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R22`, `CS-R23`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15` |
-| [P-C90](changes/2026/P-C90-tighten-the-syntax-of-a-change-and-a-goal.md) | Tighten the syntax of the Summary line and the fields of a change and a goal | MI | 2026-12-17 |  | `MI-D43`, `CX-D33`, `OV-D55`, `MI-I23`, `CX-I28`, `OV-I45`, `TC-I92` |
 | [P-C98](changes/2026/P-C98-every-subcommand-accepts-scope-and-parent-session.md) | Every subcommand accepts `--scope` and `--parent-session`, so a subagent cannot waste a turn on one that does not | TC | 2026-12-17 |  | `TC-D98`, `TC-I93`, `TC-I94` |
 
 ### deferred (1)
@@ -27,7 +26,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (90)
+### done (91)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -114,6 +113,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C87](changes/2026/P-C87-the-review-flag-reads-the-line-after-the-heading.md) | The review flag of an in-progress item reads the line after the heading, not its Summary line | TC | 2026-12-17 |  | `TC-D88`, `TC-I77` |
 | [P-C88](changes/2026/P-C88-publish-the-html-pages-from-ci.md) | Publish the HTML pages from a CI run, as a static site or an artifact | project | 2026-12-17 |  | `OV-D52`, `OV-D53`, `OV-D54`, `TC-D92`, `TR-D22`, `CX-D32`, `OV-I42`, `OV-I43`, `TR-I12`, `TC-I81`, `TC-I82`, `CX-I26`, `TC-I86` |
 | [P-C89](changes/2026/P-C89-guard-and-citation-check-miss-the-new-tag-shapes.md) | The approval guard and the citation check do not read the new tag shapes that the migration writes | TC | 2026-12-17 |  | `CX-I27` |
+| [P-C90](changes/2026/P-C90-tighten-the-syntax-of-a-change-and-a-goal.md) | Tighten the syntax of the Summary line and the fields of a change and a goal | MI | 2026-12-17 |  | `MI-D43`, `CX-D33`, `OV-D55`, `MI-I23`, `CX-I28`, `OV-I45`, `TC-I92` |
 | [P-C91](changes/2026/P-C91-implementers-return-observations-and-the-parent-asks.md) | An implementer returns what it notices outside the item, and the parent asks the user before any change is recorded | TC | 2026-12-17 |  | `TC-D94`, `TC-I84` |
 | [P-C92](changes/2026/P-C92-ready-ai-guidance-skips-an-item-held-by-someone-else.md) | The `AI Guidance` line of `ready` skips an item held by someone else, as `--next` does | TC | 2026-12-17 |  | `TC-D93`, `TC-I83` |
 | [P-C94](changes/2026/P-C94-implement-guide-always-uses-a-subagent-and-prints-status-lines.md) | The implement guide hands every item to a subagent, prints a status line at the start and at each hand-off, and keeps a change in the parent | TC | 2026-12-17 |  | `TC-D95`, `TC-I85`, `OV-I44` |

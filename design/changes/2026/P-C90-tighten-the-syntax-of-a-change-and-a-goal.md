@@ -1,10 +1,15 @@
 # P-C90 Tighten the syntax of the Summary line and the fields of a change and a goal
 
-Summary: P-C90 Status: accepted Scope: MI Desc: The Summary line and the fields of a change and a goal are read loosely, so a malformed one is mostly accepted or silently dropped, and a change written `deferred until` is still read; give both one grammar module in the manner of `P-C86`, with closed `; ` clauses, closed fields, and a finding for a line that looks like one but is not.
+Summary: P-C90 Status: done Scope: MI Desc: The Summary line and the fields of a change and a goal are read loosely, so a malformed one is mostly accepted or silently dropped, and a change written `deferred until` is still read; give both one grammar module in the manner of `P-C86`, with closed `; ` clauses, closed fields, and a finding for a line that looks like one but is not.
 
 - *Created:* 2026-12-17
 - *Spawned:* MI-D43, CX-D33, OV-D55, MI-I23, CX-I28, OV-I45, TC-I92
-- *Outcome:*
+- *Outcome:* Done on 2026-12-17 through MI-D43, CX-D33 and OV-D55 and the items MI-I23, CX-I28, OV-I45 and TC-I92. One
+  pure module, `change_grammar.py`, reads the Summary line, the fields and the heading of a change and a goal, and the
+  model reads only it. `check` reports `change-malformed` and `goal-malformed` (both in the ratchet) in place of
+  `change-folded` and `change-deferred-finished`. The Changes group counts `superseded` (JSON `c_folded` became
+  `c_superseded`, format 3). `migrate tags` rewrites `deferred until`, `blocked by` and `folded into` and lists the other
+  rejected lines. The manual, the guide and `CHANGELOG.md` say what is closed.
 
 This change began as the report that a change written `Status: deferred until <ids>` is still read, though `MI-D35` (2) no
 longer accepts it. The user then widened it (2026-12-17) to the general tightening that `P-C86` did for the first line of
