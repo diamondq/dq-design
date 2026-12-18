@@ -172,6 +172,24 @@ def hand_off_line(run, st, ident, fallback=""):
                                           summary_of(st, ident, fallback))
 
 
+REPORT_NOTE = ("Report the status line(s) above to the user in your reply, word for word: the user does not see tool "
+               "output.")
+
+
+def is_status_line(line):
+    """True for a status line of TC-D95 (4): `Implementing ...` or the hand-off line (with its progress prefix)."""
+    return line.startswith("Implementing ") or line.startswith("Handing off ") or " Handing off " in line
+
+
+def with_report_note(lines):
+    """Put `REPORT_NOTE` after the status lines that start `lines`, when there are any. The user sees the agent's reply and
+    not the tool output, so the agent has to say the status line itself."""
+    count = 0
+    while count < len(lines) and is_status_line(lines[count]):
+        count += 1
+    return lines if count == 0 else lines[:count] + [REPORT_NOTE] + lines[count:]
+
+
 def scope_name(ident):
     """The `--scope` name of the subagent that gets `ident`: the id in lower case, so it differs for each subagent."""
     return ident.lower()

@@ -91,7 +91,8 @@ may too), so a change with no items is done entirely by you.
 
 ## Status lines
 
-`start-work` prints each line; you print none of them yourself. The `<summary>` is the `Desc:` text of the `Summary:`
+`start-work` prints each line and a note after them. Tool output is not shown to the user, so repeat the status lines
+in your reply, word for word, as the note says. The `<summary>` is the `Desc:` text of the `Summary:`
 line of the change or item, and its title when it has none.
 
 - Starting a change: `Implementing <change id>: <summary>`.
