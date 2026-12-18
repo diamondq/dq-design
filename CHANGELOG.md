@@ -13,6 +13,21 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The Summary line, the fields and the heading of a change and a goal are closed** (`P-C90`, `MI-D43`, `CX-D33`,
+  `OV-D55`, `MI-I23`, `CX-I28`, `OV-I45`, `TC-I92`). One grammar module reads them: one space between the parts, the
+  change words `open`, `accepted`, `deferred`, `done`, `rejected`, `blocked` (`; by <ids>`) and `superseded` (`; by
+  <change id>`), the goal words `planned`, `active`, `done` and `dropped`, closed field names, ids only in `Spawned`,
+  `Needs` and `Excludes`, and `Outcome` required on a finished file. **Finding kinds added:** `change-malformed` and
+  `goal-malformed` (one finding per line, with every reason; in the ratchet). **Removed:** `change-folded` (and the
+  earlier `change-deferred-finished`); a baseline line with either kind is no longer produced. `change-summary` and
+  `goal-summary` keep their meaning for a missing or misplaced heading or Summary line. **Spellings now rejected:** a
+  change written `Status: deferred until <ids>`, `Status: blocked by <ids>` (no `;`) or `Status: folded into <id>`; they
+  are `Status: blocked; by <ids>` and `Status: superseded; by <id>`, and `dq-design migrate tags` rewrites them (and the
+  spacing of the Summary line of a change and a goal), lists every other rejected line with file, line and reason, is a dry
+  run unless `--write` is given, is idempotent and refuses over uncommitted changes. **JSON:** the key `c_folded` became
+  `c_superseded` and `"format"` is now 3. The overview counts a `superseded` change in its own column (HTML, Markdown
+  and JSON).
+
 - **start-work tells the agent to report the status lines** (`P-C99`, `TC-D99`, `TC-I95`). The user sees the agent's
   reply and not tool output, so the status lines of `start-work` never reached them. `dq-design start-work` now prints
   one more line right after the status lines that start its output (`Implementing ...` and the hand-off line), asking

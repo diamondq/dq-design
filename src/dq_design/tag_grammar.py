@@ -371,17 +371,39 @@ def rewrite_tag(inner, kind):
     return new, tuple(modified)
 
 
-_CHANGE_DEFERRED = re.compile(
-    r"^(?P<lead>Summary:\s+\S+\s+Status:\s+)deferred until\s+(?P<ids>.*?)(?P<tail>\s+Scope:.*)$")
+_SUMMARY_LOOSE = {
+    "change": re.compile(r"^Summary:\s*(?P<id>\S+)\s+Status:\s*(?P<status>.*?)\s+Scope:\s*(?P<scope>\S+)\s+Desc:\s*(?P<desc>\S.*?)\s*$"),
+    "goal": re.compile(r"^Summary:\s*(?P<id>\S+)\s+Status:\s*(?P<status>.*?)\s+Desc:\s*(?P<desc>\S.*?)\s*$"),
+}
+_STATUS_OLD = (
+    (re.compile(r"^(?:deferred until|blocked by)\s+(?P<ids>.+)$"), "blocked; by %s", _list(ANY)),
+    (re.compile(r"^folded into\s+(?P<ids>.+)$"), "superseded; by %s", r"P-C\d+"),
+)
 
 
-def rewrite_change_summary(line):
-    """The Summary line of a change with `Status: deferred until <ids>` as `Status: blocked by <ids>` (MI-D35 (2)), or
-    None when the line is not one or the ids are not a list the grammar reads (a person fixes those)."""
-    m = _CHANGE_DEFERRED.match(line)
-    if m is None or re.fullmatch(_list(ANY), m.group("ids")) is None:
+def rewrite_change_summary(line, kind="change"):
+    """The Summary line of a change (or goal) in the spelling of MI-D43 (7): `Status: deferred until <ids>` and
+    `Status: blocked by <ids>` as `Status: blocked; by <ids>`, `Status: folded into <id>` as `Status: superseded; by
+    <id>` (a change only), and one space between the parts. None when the line is not one, the ids are not a list the
+    grammar reads, or nothing changes (a person fixes what is left)."""
+    m = _SUMMARY_LOOSE[kind].match(line.rstrip())
+    if m is None:
         return None
-    return "%sblocked by %s%s" % (m.group("lead"), m.group("ids"), m.group("tail"))
+    status = "; ".join(p.strip() for p in m.group("status").split(";"))
+    if kind == "change":
+        for pat, new, ids in _STATUS_OLD:
+            old = pat.match(status)
+            if old:
+                if re.fullmatch(ids, old.group("ids")) is None:
+                    return None
+                status = new % old.group("ids")
+                break
+    parts = ["Summary: %s" % m.group("id"), "Status: %s" % status]
+    if kind == "change":
+        parts.append("Scope: %s" % m.group("scope"))
+    parts.append("Desc: %s" % m.group("desc"))
+    out = " ".join(parts)
+    return None if out == line else out
 
 
 def guard_rewrite(inner):

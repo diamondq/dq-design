@@ -23,7 +23,7 @@ import os
 import re
 import sys
 
-from . import git, tag_grammar
+from . import change_grammar, git, tag_grammar
 from .model import docs
 
 _ITEM_HEAD = re.compile(r"^[ ]*-[ ]\*\*(?P<id>[A-Z]{2,3}-(?P<kind>[DQR])\d+)\*\*")
@@ -76,6 +76,8 @@ def plan(grammar):
     """Read every file and work out the edits (TC-D89 (2)) and the lines left alone (TC-D89 (3)). Writes nothing."""
     result = Plan()
     changes = docs.changes_folder(grammar)
+    goals = os.path.join(grammar.docs, *grammar.cfg.goals_folder.split("/"))
+    grammar_files = []  # (rel, "change" or "goal") of the files MI-D43 reads
     state = {}  # rel -> [path, old text, lines, ends, no_final_newline]
     heads = {}  # decision id -> (rel, index of its line)
     pending = []  # (base id, id that names it, rel, line number of the one that names it)
@@ -91,6 +93,9 @@ def plan(grammar):
         no_final = bool(text) and not text.endswith("\n")
         history = "/%s/" % grammar.cfg.history_dir in "/" + os.path.relpath(path, grammar.docs).replace("\\", "/")
         in_changes = os.path.normcase(path).startswith(os.path.normcase(changes) + os.sep)
+        in_goals = os.path.normcase(path).startswith(os.path.normcase(goals) + os.sep)
+        if (in_changes or in_goals) and os.path.basename(path).lower() != "readme.md":
+            grammar_files.append((rel, "change" if in_changes else "goal"))
         state[rel] = [path, text, lines, ends, no_final]
         fence = None
         in_questions = False
@@ -101,10 +106,15 @@ def plan(grammar):
                 continue
             if fence:
                 continue
+            if in_goals:
+                summary = tag_grammar.rewrite_change_summary(line, "goal")
+                if summary is not None:
+                    lines[i] = summary  # MI-D43 (7): one space between the parts
+                continue
             if in_changes:
                 summary = tag_grammar.rewrite_change_summary(line)
                 if summary is not None:
-                    lines[i] = summary  # MI-D35 (2): `Status: deferred until <ids>` is `Status: blocked by <ids>`
+                    lines[i] = summary  # MI-D43 (7): the old spellings of the status and one space between the parts
                     continue
                 if docs.QUESTIONS_HEAD_RE.match(line):
                     in_questions = True
@@ -146,6 +156,9 @@ def plan(grammar):
                                 "(MI-D38 (2))" % (base, by)))
             continue
         state[brel][2][bi] = new
+    for rel, kind in grammar_files:  # MI-D43 (7): every other rejected line is listed for a person
+        for p in change_grammar.read_file(kind, state[rel][2], grammar.cfg.project_prefix).problems:
+            result.left.append((rel, p.line, p.id, "; ".join(p.reasons)))
     for rel, (path, text, lines, ends, no_final) in state.items():
         new_text = _join(lines, ends, no_final)
         if new_text != text:

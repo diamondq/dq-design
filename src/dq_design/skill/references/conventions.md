@@ -198,6 +198,12 @@ uncommitted changes to the files it would touch, so that the commit holds the mi
 `dq-design build --strict`, and commit. A line it cannot rewrite is printed with its file, line and reason and left for a
 person to fix, or to baseline, since the baseline only shrinks. The approval dates are not kept: git holds them.
 
+The same command moves a change and a goal to the closed grammar (`MI-D43`, `TC-I92`): `Status: deferred until <ids>` and
+`Status: blocked by <ids>` become `Status: blocked; by <ids>`, `Status: folded into <id>` becomes `Status: superseded;
+by <id>` (a change only), and the parts of the Summary line get one space between them. Every other line of a change or a
+goal that breaks the grammar (the Summary line, a field, the heading, a missing `Outcome`) is listed with its file, line
+and reason, and left for a person. It is a dry run unless `--write` is given, and it is idempotent.
+
 ### Approved decisions are guarded
 
 An approved decision does not change in place. The approval guard compares the working tree with git `HEAD` and reports:
@@ -430,10 +436,10 @@ Free text: the request, its background, the discussion.
 | `open` | raised; nobody has looked at it |
 | `accepted` | taken on; design work is spawned and named in `Spawned` |
 | `deferred` | not now |
-| `blocked by XX-In, XX-Qn` | waits on the ids it names, of any kind; `deferred until` is the old spelling |
+| `blocked; by XX-In, XX-Qn` | waits on the ids it names, of any kind; `deferred until` and `blocked by` (no `;`) are old spellings and are rejected |
 | `done` | everything it spawned is finished; `Outcome` says what was done |
 | `rejected` | not done; `Outcome` says why |
-| `folded into P-Cn` | a duplicate of another change |
+| `superseded; by P-Cn` | replaced by exactly one other change (a duplicate); `Outcome` says why; `folded into` is the old spelling and is rejected |
 
 - **Created**: `YYYY-MM-DD`, the day the change was raised or imported. It is on every change: a local idea has a date
   too, and it decides the year folder. The two must agree (`change-created`).
@@ -462,9 +468,17 @@ something that is not finished), `change-nothing-spawned` (an `accepted` or `don
 status is not allowed: an `accepted` change allows a decision that is proposed or approved, an implementation item that is not dropped,
 or a question in any state; a `done` change allows an approved decision, a `done` implementation item or a `done` question; a
 superseded decision is always rejected, and a tag that is present is checked in every status),
-`change-outcome` (a `done` or `rejected` change with an empty `Outcome`), `change-folded` (folded into nothing, itself or something that is not a
-change). A change id that does not exist is a `dangling-ref` wherever it is cited, and a gap in the numbers an
-`id-gap`. A duplicate id or an unreadable Summary line is a problem.
+`change-outcome` (a `done`, `rejected` or `superseded` change with an empty `Outcome`), `change-malformed` (the Summary
+line, a field or the heading breaks the closed grammar, with every reason; it replaces `change-folded`). A change id that
+does not exist is a `dangling-ref` wherever it is cited, and a gap in the numbers an `id-gap`. A duplicate id is a
+problem.
+
+The Summary line, the fields and the heading of a change are closed, as the first line of a decision is (`MI-D43`): one
+space between the parts, in the order `Summary: <id> Status: <word>[; <clause>]* Scope: <scope> Desc: <text>`; the words
+`open`, `accepted`, `deferred`, `done`, `rejected`, `blocked` (needs `; by <ids>`) and `superseded` (needs `; by <change
+id>`), no other word taking a clause; the fields `Created`, `Source`, `Spawned` and `Outcome`, each `- *Name:* text`
+once; `Spawned` holding ids only (no range, no prose). `Outcome` is required on a `done`, `rejected` or `superseded`
+change. A line that starts `Summary:` and is not read is reported, not the whole file called unreadable.
 
 `build` also writes `<docs>/changes.md`, the index of every change grouped by year and then status, each id
 linking to its file. It is generated like `STATUS.md` and never edited by hand; one that is missing or out of date is
@@ -524,7 +538,7 @@ What a goal needs, starting from `Needs:`:
   not when it is reached from an item's `Covers:` or `Blocked By`; a superseded one pulls in its successor;
 - a question pulls in what answers it (the decisions of `done; by` or `todo; proposed by`, or the question that
   replaced it with `superseded; by`), never what it blocks; a research topic pulls in nothing;
-- a change pulls in what it spawned (a folded one, the change it was folded into);
+- a change pulls in what it spawned (a superseded one, the change that superseded it);
 - a goal pulls in what it needs, with its own exclusions; a `done` one is a single finished member and is not
   followed.
 
@@ -548,6 +562,10 @@ Findings (the group `[checks] goals`, on by default):
   that names another goal;
 - `goal-file-name`: a file that is not `<id>-<slug>.md`, or one in a folder under the goals folder, which is not read;
 - `goal-created`: no `Created:` date as `YYYY-MM-DD`;
+- `goal-malformed`: the Summary line, a field or the heading of a goal breaks the closed grammar (`MI-D43`): the words
+  are `planned`, `active`, `done` and `dropped`, bare (a goal is never `blocked`; its `Needs:` says what it waits on),
+  the fields are `Created`, `Needs`, `Excludes`, `Done when` and `Outcome`, and `Outcome` is required on a `done` or
+  `dropped` goal;
 - `goal-incomplete`: an active goal whose `Needs:` names nothing, or with no `Done when:`;
 - `goal-cycle`: goals that need each other in a circle;
 - `goal-excluded-needed`: an excluded id that something needed depends on, in a goal that is planned, active or newly
@@ -750,7 +768,7 @@ checked (`claims` then holds `checked: false` and the reason). `--no-claims` tur
 `check` and `build` make no network call. With `--claims` they read the claims and report two findings:
 
 - `claim-stale`: a claim older than `stale_days` on an item that is not finished.
-- `claim-finished`: a claim on an item that is finished (`done`, `dropped`, `rejected` or `folded into`).
+- `claim-finished`: a claim on an item that is finished (`done`, `dropped`, `rejected` or `superseded`).
 
 ```toml
 [claims]

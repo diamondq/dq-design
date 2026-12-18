@@ -5721,7 +5721,7 @@ class BlockedTagTests(unittest.TestCase):
         self.assertIsNone(tag_grammar.rewrite_tag("deferred", "decision"))
         self.assertIsNone(tag_grammar.rewrite_tag("deferred until the winter", "decision"))
         self.assertEqual(tag_grammar.rewrite_change_summary(
-            "Summary: P-C3 Status: deferred until PX-Q2 Scope: P Desc: x"), "Summary: P-C3 Status: blocked by PX-Q2 Scope: P Desc: x")
+            "Summary: P-C3 Status: deferred until PX-Q2 Scope: P Desc: x"), "Summary: P-C3 Status: blocked; by PX-Q2 Scope: P Desc: x")
         self.assertIsNone(tag_grammar.rewrite_change_summary("Summary: P-C3 Status: deferred Scope: P Desc: x"))
 
     def test_mi_d35_migrate_tags_rewrites_deferred_until_for_each_kind_and_a_change(self):
@@ -5741,7 +5741,7 @@ class BlockedTagTests(unittest.TestCase):
         self.assertIn("**PX-R2** *(blocked; by PX-Q2)*", des)
         self.assertIn("**PX-R3** *(deferred)* Later.", des)  # a plain deferred is unchanged
         with open(os.path.join(root, C3), encoding="utf-8") as fh:
-            self.assertIn("Status: blocked by PX-Q2", fh.read())
+            self.assertIn("Status: blocked; by PX-Q2", fh.read())
         self.assertNotIn("deferred until", r.stdout.split("cannot rewrite")[-1] if "cannot rewrite" in r.stdout else "")
 
 
@@ -5918,6 +5918,46 @@ class MigrateTagsTests(unittest.TestCase):
         r = self.migrate(root, "--write")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("**PX-Q1** *(done; by PX-D2)*", self.text(root, DES))
+
+    def test_mi_d43_the_old_spellings_of_a_change_are_rewritten_and_the_spacing_is_one_space(self):
+        root = self.case([
+            (C1, "Status: accepted Scope: PX", "Status: blocked by PX-I2, PX-Q1 Scope: PX"),
+            (C2, "Status: done Scope: project", "Status: folded into P-C1  Scope: project"),
+            (C3, "Status: open Scope: P", "Status:  deferred until PX-Q2 Scope:   P")])
+        r = self.migrate(root)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("+Summary: P-C1 Status: blocked; by PX-I2, PX-Q1 Scope: PX Desc:", r.stdout)
+        self.assertEqual(self.text(root, C1).count("blocked by"), 1)  # a dry run changes nothing
+        self.assertEqual(self.migrate(root, "--write").returncode, 0)
+        self.assertIn("Summary: P-C1 Status: blocked; by PX-I2, PX-Q1 Scope: PX Desc:", self.text(root, C1))
+        self.assertIn("Summary: P-C2 Status: superseded; by P-C1 Scope: project Desc:", self.text(root, C2))
+        self.assertIn("Summary: P-C3 Status: blocked; by PX-Q2 Scope: P Desc:", self.text(root, C3))
+
+    def test_mi_d43_a_goal_gets_one_space_and_a_line_it_cannot_rewrite_is_listed(self):
+        root = self.case([goal(1, "planned", "`PX-I2`"),
+                          ("design/goals/P-G1-goal.md", "Status: planned Desc", "Status: planned   Desc"),
+                          (C3, "Status: open Scope: P", "Status: open - later Scope: P"),
+                          (C1, "- *Created:* 2026-12-01", "- *Created:* yesterday")])
+        r = self.migrate(root, "--write")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("Summary: P-G1 Status: planned Desc: An outcome.\n", self.text(root, "design/goals/P-G1-goal.md"))
+        left = r.stdout[r.stdout.index("cannot rewrite"):]
+        self.assertRegex(left, r"%s:\d+: P-C3: .*MI-D43 \(1\)" % re.escape(C3))
+        self.assertRegex(left, r"%s:\d+: -: .*MI-D43 \(3\).*Created" % re.escape(C1))
+        self.assertIn("Status: open - later", self.text(root, C3))  # left for a person
+
+    def test_mi_d43_the_migration_of_a_change_is_idempotent_and_refuses_over_uncommitted_changes(self):
+        root = self.case([(C3, "Status: open Scope: P", "Status: deferred until PX-Q2 Scope: P")])
+        apply(root, [(C3, "A second platform", "A second platform, edited")])
+        r = self.migrate(root, "--write")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn(C3, r.stderr)
+        self.assertEqual(self.migrate(root).returncode, 0)  # the dry run is never refused
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "edited")
+        self.assertEqual(self.migrate(root, "--write").returncode, 0)
+        again = self.migrate(root)
+        self.assertTrue(again.stdout.startswith("nothing to migrate\n"), again.stdout)
 
     def test_tc_d89_a_file_with_crlf_keeps_its_line_ends(self):
         root = self.case([(DES, "x")])

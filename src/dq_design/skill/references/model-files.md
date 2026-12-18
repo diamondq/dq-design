@@ -313,7 +313,10 @@ Free text: the request, its background, the discussion.
 
 - The Summary line names the heading's id, the status is one of the change statuses, the scope is
   `project`, a layer letter or a subsystem prefix (`change-scope`), and `Desc:` is a one-sentence outcome.
-- An unreadable Summary line is a problem.
+- The line is closed (`MI-D43`): one space between the parts, in this order only, and a status word followed by `;` or
+  the next part. A Summary line that is not read is reported as `change-malformed` with every reason, each naming the
+  rule and the fix, and so is a field outside the closed names, a field written twice, a bullet that looks like a
+  field and is not one, and a heading without one space each side of the id and a title.
 
 ### The fields
 
@@ -349,10 +352,10 @@ it has a tag, and the ids in the tag.
 | `open` | raised; nobody has looked at it | nothing |
 | `accepted` | taken on | at least one id in `Spawned` |
 | `deferred` | not now | nothing |
-| `blocked by XX-In, XX-Qn` | waits on the ids it names, of any kind (`MI-D35`) | each id must exist; once all are finished, change it back to `open` |
+| `blocked; by XX-In, XX-Qn` | waits on the ids it names, of any kind (`MI-D35`); `deferred until` and `blocked by` are rejected | each id must exist; once all are finished, change it back to `open` |
 | `done` | everything it spawned is finished | every spawned id finished, and an `Outcome` |
 | `rejected` | not done | an `Outcome` |
-| `folded into P-Cn` | a duplicate | exactly one other change |
+| `superseded; by P-Cn` | replaced by another change (`folded into` is rejected) | exactly one other change, and an `Outcome` |
 
 ## Manual pages
 

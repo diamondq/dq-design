@@ -1491,7 +1491,7 @@ Summary: TC-I91 Status: done Blocked By: Desc: Both implement guides drop "Claim
 - *Evidence:* `src/dq_design/skill/implement.md` (new "The run: start-work, do what it prints, repeat"; "Claiming what you work on", "Recording what you work on" and "What to tell the subagent" removed; the commit question, "Status lines" with the progress prefix, the gap and observation rules, "A change stays in the parent" kept), `src/dq_design/skill/implement-worktrees.md` (the same run section as shared text; "What to tell the child" removed; merge steps kept, one child at a time through `start-work`), `src/dq_design/skill/worktrees-git.md`, `src/dq_design/cli.py` (module docstring names `start-work` and `end-work`), `docs/conventions.md` and `src/dq_design/skill/references/conventions.md` (one sentence on the cycle), `CHANGELOG.md` (the entry of `P-C96`), `design/token-baseline.json` (`measure --compare`: `skill --implement` 9788 to 10079 bytes, `skill --implement --worktrees` 15278 to 15173); `tests/test_checks.py` (`SkillTests`, `test_tc_d97_both_guides_*`, `test_tc_d97_the_guides_*`; `test_tc_d36_*`, `test_tc_d39_*`, `test_tc_d51_*`, `test_tc_d66_*`, `test_tc_d67_*`, `test_tc_d68_*`, `test_tc_d69_*`, `test_tc_d84_*` and `test_tc_d94_*` updated for the removed text).
 ### TC-I92 Migrate a change and a goal, and write the text
 
-Summary: TC-I92 Status: todo Blocked By: Desc: `migrate tags` rewrites the old spellings of a change and lists the other rejected lines, and the guide, the references and `CHANGELOG.md` say what is closed.
+Summary: TC-I92 Status: done Blocked By: Desc: `migrate tags` rewrites the old spellings of a change and lists the other rejected lines, and the guide, the references and `CHANGELOG.md` say what is closed.
 
 - *Covers:* `MI-D43`
 - *Deliverables:*
@@ -1504,6 +1504,7 @@ Summary: TC-I92 Status: todo Blocked By: Desc: `migrate tags` rewrites the old s
   - the text says what is closed and the entry is written
   - this repository checks clean and unit tests pass
 - *Implementation Item Dependencies:* `MI-I23`
+- *Evidence:* `src/dq_design/migrate_tags.py` (change and goal files are walked; the Summary lines go through `tag_grammar.rewrite_change_summary`, then every problem `change_grammar.read_file` still finds is listed), `src/dq_design/tag_grammar.py` (`rewrite_change_summary` writes `blocked; by` and `superseded; by`, one space, for a change and a goal), `src/dq_design/cli.py` (unchanged), `docs/conventions.md`, `docs/model-files.md`, their bundled copies and `src/dq_design/skill/guide.md`, `CHANGELOG.md` (the entry of `P-C90`); `tests/test_checks.py` (`test_mi_d43_the_old_spellings_of_a_change_*`, `test_mi_d43_a_goal_gets_one_space_*`, `test_mi_d43_the_migration_of_a_change_is_idempotent_*`, `test_mi_d35_*` updated).
 
 ### TC-I93 Every subcommand accepts --scope and --parent-session
 

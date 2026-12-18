@@ -18,7 +18,7 @@ Pick the type by what you have. Each starts in the status shown (the words are f
 - **Change** (`P-C12`): an idea or request recorded for later or still to be worked out, one file in `<docs>/<changes>/<year>/<id>-<slug>.md` (indexed by the generated `<docs>/changes.md`). Starts `open`; it is accepted when the user asks you to take it on.
 - **Goal** (`P-G1`): an outcome to finish, which names only its end points. One file in `<docs>/<goals>/<id>-<slug>.md`. Starts `planned`; only the user marks it `done`.
 
-A decision, question or research topic that waits on other items (of any kind) takes the word `blocked` in place of its first state: `*(blocked; by XX-In, XX-Rn)*`; a change is `Status: blocked by XX-In`. `ready` follows the blockers. When the last one is finished, change the tag back to `proposed` (a decision), `todo` (a question or research topic) or `open` (a change).
+A decision, question or research topic that waits on other items (of any kind) takes the word `blocked` in place of its first state: `*(blocked; by XX-In, XX-Rn)*`; a change is `Status: blocked; by XX-In` (its Summary line, fields and heading are closed too; `folded into` is `superseded; by P-Cn`, and `dq-design migrate tags` rewrites the old spellings). `ready` follows the blockers. When the last one is finished, change the tag back to `proposed` (a decision), `todo` (a question or research topic) or `open` (a change).
 
 Load a bundled reference when its line applies, and not before:
 - Before superseding or modifying a decision, settling a question, recording a change or taking one on, load `dq-design skill --reference decisions.md`.
