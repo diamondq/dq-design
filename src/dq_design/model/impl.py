@@ -15,7 +15,8 @@
 import re
 from collections import OrderedDict
 
-FIELD_RE = re.compile(r"^- \*([A-Za-z ]+):\*\s*(.*)$")
+from .. import item_grammar
+
 GAP_TRACK_RE = re.compile(r"\[(tracked|accepted):\s*([^\]]*)\]", re.I)
 
 STATUS_FIELD = {
@@ -60,19 +61,11 @@ def header_field(lines, label):
     return None
 
 
-def item_fields(body):
-    """The '- *Name:* text' bullets of an item (name lower-cased), continuation lines joined."""
-    f, cur = OrderedDict(), None
-    for line in body:
-        m = FIELD_RE.match(line)
-        if m:
-            cur = m.group(1).lower()
-            f[cur] = (f[cur] + " " if cur in f else "") + m.group(2)
-        elif cur and line.strip():
-            f[cur] += " " + line.strip()
-        else:
-            cur = None
-    return f
+def item_fields(body, prefix="[A-Z]{2,3}", project="P"):
+    """The '- *Name:* text' bullets of an item (name lower-cased), continuation lines joined; the grammar module reads
+    them (MI-D44 (3)), and what it rejects is reported by the checks, not read here."""
+    fields, _ = item_grammar.read_fields(body, prefix, project)
+    return OrderedDict((name.lower(), f.text) for name, f in fields.items())
 
 
 def known_gaps(body):
@@ -103,34 +96,28 @@ def known_gaps(body):
 
 
 def classify_impl(path, counts, seen, blocked, grammar, impl_status, warn):
-    """Counts the Summary lines of one implementation.md; every blocked one is appended to `blocked`."""
-    for line in read_text_lines(path):
-        if not line.startswith("Summary:"):
+    """Counts the Summary line of each item of one implementation.md; every blocked one is appended to `blocked`. A Summary
+    line the grammar does not read (MI-D44) leaves its item uncounted; `item-malformed` reports it (CX-D34)."""
+    read = item_grammar.read_file(read_text_lines(path), grammar.cfg.prefix, grammar.cfg.project_prefix)
+    for it in read.items:
+        s = it.summary
+        if s is None:
             continue
-        m = grammar.summary_re.match(line)
-        if not m:
-            warn("%s: unreadable Summary line: %s" % (grammar.rel(path), line[:80]))
-            continue
-        ident = "%s-%s%s" % (m.group(1), grammar.ki, m.group(2))
+        ident = s.id
+        prefix = ident.rsplit("-", 1)[0]
         if ident in seen:
             warn("%s is defined twice (%s and %s)" % (ident, seen[ident], grammar.rel(path)))
             continue
         seen[ident] = grammar.rel(path)
-        c = counts.get(m.group(1))
+        c = counts.get(prefix)
         if c is None:
-            warn("%s in %s: prefix %s- is in no README table" % (ident, grammar.rel(path), m.group(1)))
+            warn("%s in %s: prefix %s- is in no README table" % (ident, grammar.rel(path), prefix))
             continue
-        status = m.group(3)
-        blocked_by = m.group(4)
-        impl_status[ident] = status
-        if status == "blocked" and not blocked_by:
-            warn("%s is blocked but names nothing in Blocked By" % ident)
-        if status != "blocked" and blocked_by:
-            warn("%s has Blocked By (%s) but status %s" % (ident, blocked_by, status))
-        if status == "blocked":
-            blocked.append({"id": ident, "prefix": m.group(1), "file": grammar.rel(path), "desc": m.group(5),
-                            "blocked_by": [b.strip() for b in blocked_by.split(",") if b.strip()]})
-        c[STATUS_FIELD[status]] += 1
+        impl_status[ident] = s.status
+        if s.status == "blocked":
+            blocked.append({"id": ident, "prefix": prefix, "file": grammar.rel(path), "desc": s.desc,
+                            "blocked_by": list(s.blocked_by)})
+        c[STATUS_FIELD[s.status]] += 1
 
 
 def parse_impl(path, grammar):
@@ -157,37 +144,39 @@ def parse_impl(path, grammar):
             m = grammar.cov_row_re.match(line)
             if m:
                 out["coverage"].append({"id": m.group(1), "items": m.group(2), "tests": m.group(3), "line": start + k + 1})
-    # Items: from each '### XX-In' heading to the next heading of level 2 or 3.
-    cur = None
-    for n, line in enumerate(lines, 1):
-        h = grammar.item_head_re.match(line)
-        if h or line.startswith("## "):
-            cur = None
-        if h:
-            title = line[h.end():].strip()
-            cur = {"id": h.group(1), "title": title, "line": n, "body": []}
-            out["items"].append(cur)
-        elif cur is not None:
-            cur["body"].append(line)
-    for it in out["items"]:
-        body = it["body"]
-        sums = [l for l in body if l.startswith("Summary:")]
-        first = next((l for l in body if l.strip()), "")
-        it["n_summary"], it["summary_first"] = len(sums), first.startswith("Summary:")
-        # File line of the first Summary line (TC-D88); the heading's own line when there is none.
-        it["summary_line"] = it["line"] + 1 + body.index(sums[0]) if sums else it["line"]
-        m = grammar.summary_re.match(sums[0]) if sums else None
-        it["status"] = m.group(3) if m else None
-        it["blocked_by"] = [b.strip() for b in m.group(4).split(",") if b.strip()] if m else []
-        it["summary_id"] = "%s-%s%s" % (m.group(1), grammar.ki, m.group(2)) if m else None
-        it["desc"] = m.group(5).strip() if m else ""
-        f = item_fields(body)
-        it["covers_raw"] = f.get("covers")
-        it["covers"] = [i for i in grammar.expand(f.get("covers", "")) if grammar.md in i]
-        it["depends"] = [i for i in grammar.expand(f.get("implementation item dependencies", "")) if grammar.mi in i]
-        it["depends_raw"] = f.get("implementation item dependencies")
-        it["builds_on"] = grammar.expand(f.get("builds on", ""))  # any kind of id; blocks nothing (MI-D34)
-        it["evidence"] = re.sub(r"[\s`.*_]", "", f.get("evidence", ""))
+    # Items: from each '### XX-In' heading to the next heading of level 2 or the next item, read by the grammar module
+    # (MI-D44); a Summary line outside every item is in `strays`, a malformed line of an item in its `problems`.
+    read = item_grammar.read_file(lines, grammar.cfg.prefix, grammar.cfg.project_prefix)
+    out["strays"] = [{"line": p.line, "id": p.id, "reasons": list(p.reasons)} for p in read.strays]
+    for g in read.items:
+        body = g.body
+        first = g.summaries[0][1] if g.summaries else None
+        s = g.summary
+        it = {"id": g.id, "title": g.title, "line": g.heading_line, "body": body,
+              "n_summary": len(g.summaries), "summary_first": g.summary_first,
+              # File line of the first Summary line (TC-D88); the heading's own line when there is none.
+              "summary_line": g.summaries[0][0] if g.summaries else g.heading_line,
+              "status": s.status if s else None,
+              "blocked_by": list(s.blocked_by) if s else [],
+              "summary_id": s.id if s else (first.id or None if first is not None else None),
+              "desc": s.desc if s else "",
+              "problems": [{"line": p.line, "id": p.id, "reasons": list(p.reasons)} for p in g.problems]}
+        out["items"].append(it)
+        f = g.fields
+
+        def text(name):
+            return f[name].text if name in f else None
+
+        def ids(name):
+            return list(f[name].ids) if name in f else []
+
+        it["covers_raw"] = text("Covers")
+        it["covers"] = [i for i in ids("Covers") if grammar.md in i]
+        it["depends"] = [i for i in ids("Implementation Item Dependencies") if grammar.mi in i]
+        it["depends_raw"] = text("Implementation Item Dependencies")
+        it["builds_on"] = ids("Builds On")  # any kind of id; blocks nothing (MI-D34)
+        it["evidence"] = re.sub(r"[\s`.*_]", "", text("Evidence") or "")
+        it["fields"] = OrderedDict((name.lower(), x.text) for name, x in f.items())
         mm = re.search(r"\*?Manual:\*?\s*(.*)", "\n".join(body))
         it["manual"] = mm.group(1).strip().replace("`", "") if mm else None
     return out

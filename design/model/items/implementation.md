@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-17)
+*Status:* done  (as of 2026-12-17)
 
 ## Seams
 
@@ -22,7 +22,7 @@ Summary: MI-I1 Status: done Blocked By: Desc: The README, the subsystem folders,
   - Manual: `docs/conventions.md`
 - *Done when:*
   - healthly's docs tree reads to the same overview as with healthly's own script (the golden run)
-- *Implementation Item Dependencies:* nothing
+- *Implementation Item Dependencies:*
 - *Evidence:* extracted from healthly in Phase A and checked by the golden run (`TR-I2`); `tests/test_checks.py` passes
 
 ### MI-I2 Document the conventions and the README grammar
@@ -351,7 +351,7 @@ Summary: MI-I20 Status: done Blocked By: Desc: One pattern for the first line of
 - *Evidence:* `src/dq_design/tag_grammar.py`, `src/dq_design/config.py` (`TAG_WORDS` and the tables beside it);
   `tests/test_checks.py` (`TagGrammarTests`: `test_mi_d36_*` to `test_mi_d42_*`) passes. The module is not wired into the
   model yet (`MI-I21`).
-- *Implementation Item Dependencies:* nothing
+- *Implementation Item Dependencies:*
 
 ### MI-I21 Read the new grammar
 
@@ -428,26 +428,27 @@ Summary: MI-I23 Status: done Blocked By: Desc: One pure module reads the Summary
   `src/dq_design/output/markdown.py` (the readers use the new words); `tests/test_checks.py`
   (`ChangeGrammarTests.test_mi_d43_*`, and the fixtures of changes in the new spelling) passes, and `build --strict` is
   clean on this repository and on healthly's changes.
-- *Implementation Item Dependencies:* none
+- *Implementation Item Dependencies:*
 
 ### MI-I24 The grammar module for an implementation item
 
-Summary: MI-I24 Status: todo Blocked By: Desc: One pure module reads the heading, the Summary line and the fields of an implementation item, and the model reads only it.
+Summary: MI-I24 Status: done Blocked By: Desc: One pure module reads the heading, the Summary line and the fields of an implementation item, and the model reads only it.
 
-- *Covers:* `MI-D44`
+- *Covers:* `MI-D44`, `CX-D34`
 - *Deliverables:*
-  - Code: `src/dq_design/item_grammar.py` (imports nothing of the model), `src/dq_design/grammar.py`, `src/dq_design/model/impl.py` (`parse_impl`, `classify_impl`, `item_fields`)
-  - Unit tests: `tests/test_checks.py` (`mi_d44_*`: one case per row of the probe of `P-C93`, and the clean cases; `ConfigTests` still checks clean)
+  - Code: `src/dq_design/item_grammar.py` (imports nothing of the model), `src/dq_design/grammar.py`, `src/dq_design/model/impl.py` (`parse_impl`, `classify_impl`, `item_fields`), `src/dq_design/checks/cross.py`, `src/dq_design/checks/goals.py`, `src/dq_design/config.py` (`item-malformed` in `OTHER_KINDS`)
+  - Unit tests: `tests/test_checks.py` (`mi_d44_*`: one case per row of the probe of `P-C93`, and the clean cases; `cx_d34_*`: the finding; `ConfigTests` still checks clean)
   - Manual: none here: `MI-I25` writes the text
   - Docs: none here: `MI-I25` writes the one `CHANGELOG.md` entry of `P-C93`
 - *Done when:*
   - a malformed line is returned with every reason, and a clean file reads as before
   - the finding kind of the `CX-` decision reports it, and this repository checks clean and unit tests pass
-- *Implementation Item Dependencies:* none
+- *Evidence:* `src/dq_design/item_grammar.py` (`read_summary`, `read_heading`, `read_fields`, `read_item`, `read_file`: a pure module), `src/dq_design/model/impl.py` (reads only through it), `src/dq_design/checks/cross.py` and `checks/goals.py` (report `item-malformed`), `src/dq_design/config.py` (`item-malformed` in `OTHER_KINDS`); `tests/test_checks.py` (`ItemGrammarTests.test_mi_d44_*`, `cx_d34_*`) passes, and `build --strict` is clean on this repository.
+- *Implementation Item Dependencies:*
 
 ### MI-I25 Migrate and document the implementation item grammar
 
-Summary: MI-I25 Status: blocked Blocked By: MI-I24 Desc: `migrate tags` rewrites the mechanical cases of an implementation item and lists the rest, and the manual, the guide and `CHANGELOG.md` say what is closed.
+Summary: MI-I25 Status: done Blocked By: Desc: `migrate tags` rewrites the mechanical cases of an implementation item and lists the rest, and the manual, the guide and `CHANGELOG.md` say what is closed.
 
 - *Covers:* `MI-D44`
 - *Deliverables:*
@@ -459,6 +460,7 @@ Summary: MI-I25 Status: blocked Blocked By: MI-I24 Desc: `migrate tags` rewrites
   - `migrate tags` fixes the mechanical cases and lists the others with file, line and reason
   - the text says what is closed, and this repository checks clean
 - *Implementation Item Dependencies:* `MI-I24`
+- *Evidence:* `src/dq_design/migrate_tags.py` (walks the implementation files), `src/dq_design/item_grammar.py` (`rewrite_summary`, `rewrite_field`), `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/model-files.md`, `src/dq_design/skill/guide.md`, `CHANGELOG.md`; `tests/test_checks.py` (`MigrateTagsTests.test_mi_d44_*`) passes, and `build --strict` is clean on this repository.
 
 
 ## Coverage

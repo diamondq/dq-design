@@ -243,6 +243,24 @@ what each one means are in `docs/conventions.md`.
   covered and keeps its name for them. (6) *A file that is not read* keeps its id registered, as a malformed tag does
   (`CX-D30` (3)). (7) *The readers* (`ready`, `show`, `build`, `claims`) read `blocked; by <ids>` and `superseded; by
   <id>`.
+- **CX-D34** *(approved)* A new finding kind, `item-malformed`, reports a heading, a Summary line or a field of an
+  implementation item that the grammar of `MI-D44` does not accept (`P-C93`). (1) *What it reports.* One finding per line
+  that breaks `MI-D44`, with every reason of the line: a status word that is not one of the five or has text after it, a
+  `Blocked By` that is not an ids list or is not empty exactly when the status is `blocked`, an empty `Desc:`, spacing
+  other than one space, a Summary line out of order or in another case, a heading with no title or with the wrong
+  spacing, a field outside the closed names, a field twice, a bullet that looks like a field and is not, an ids list
+  (`Covers`, `Implementation Item Dependencies`, `Builds On`) that holds prose, a range, `none`, `nothing` or a final
+  period, a parenthetical of `Covers` that is not balanced, and a `Summary:` line outside every item. (2) *`item-summary`
+  is kept* for the three things it reports today (the number of Summary lines, the line not directly under the heading,
+  the line naming another id), and `item-malformed` does not repeat them; `depends-wrong-kind` is kept as `CX-D28`
+  defines it, so a word that is no id in `Implementation Item Dependencies` is reported by both kinds, each for its own
+  rule. (3) *The message* names the rule, the line and the fix (`CX-D9`). (4) *A line that is not read.* An
+  item whose Summary line is malformed keeps its heading registered, so that text that cites it is not dangling, and is
+  not counted; the warnings of the model for an unreadable Summary line, for `blocked` with nothing in `Blocked By` and
+  for a `Blocked By` on another status go, being `item-malformed`. (5) *The ratchet.* It is an ordinary kind of
+  `OTHER_KINDS` (`CX-D1`), never a guard kind, so a project that has such an item baselines it and is not stopped
+  before `migrate tags` (`MI-D44` (5)) rewrites it. (6) *`CHANGELOG.md`* names the new kind and the replaced warnings
+  (`TR-D5`).
 
 
 ## Questions

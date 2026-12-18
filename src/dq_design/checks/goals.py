@@ -54,6 +54,7 @@ def malformed_checks(kind, rec, adv, skip=()):
 
 # MI-D43 (6): the heading that is not directly followed by the Summary line is the `*-summary` finding's.
 SUMMARY_FIRST = "MI-D43 (6): the heading is not directly followed"
+SUMMARY_FIRST_ITEM = "MI-D44 (4): the heading is not directly followed"  # the same for an item: `item-summary`
 
 
 def _format_checks(model, grammar, adv):

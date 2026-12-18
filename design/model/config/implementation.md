@@ -22,7 +22,7 @@ Summary: MC-I1 Status: done Blocked By: Desc: dq-design.toml sets layout, ids, s
   - Manual: `none: the settings are listed by --show-config and in the docstring of config.py`
 - *Done when:*
   - a variant project with non-default settings in every table checks clean with the same counts as the default fixture
-- *Implementation Item Dependencies:* nothing
+- *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/config.py`; `ConfigTests` passes; golden run identical (Phase B step 3)
 
 ### MC-I2 Generic defaults

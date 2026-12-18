@@ -165,7 +165,7 @@ Summary: OV-I10 Status: done Blocked By: Desc: Deferred changes, questions, rese
 
 Summary: OV-I11 Status: done Blocked By: Desc: The HTML page remembers its open detail rows in the tab's sessionStorage and reopens them after each refresh.
 
-- *Covers:* none
+- *Covers:*
 - *Deliverables:*
   - Code: `src/dq_design/output/html.py` (`render_html`)
   - Unit tests: `tests/test_checks.py` (`test_open_detail_rows_survive_the_refresh`)
@@ -690,7 +690,7 @@ Summary: OV-I42 Status: done Blocked By: Desc: `build --site <dir>` writes `inde
   - no file outside `out` is written, and a clean checkout is still clean after the run
   - a file in `out` that the run did not write is removed
   - without `--site` the output is byte for byte what it was, and unit tests pass
-- *Implementation Item Dependencies:* none
+- *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/cli.py` (`--site`, `SITE_INDEX`; the pages are written under `<dir>/index.html` and the Markdown is not written), `src/dq_design/output/copies.py` (`prune_folder`); `html.py` needed no change, since its page names and copies folder already come from the output path; `tests/test_checks.py` (`test_ov_d52_*`) passes
 
 ### OV-I43 Site mode: plain-text project links and the shallow-clone refusal
@@ -724,7 +724,7 @@ Summary: OV-I44 Status: done Blocked By: Desc: `ready --ai --target <id>` says `
   - a target with exactly one ready, in progress or blocked item gets `Start <id> in a subagent`
   - every other condition of `OV-D45` is as it was, and `conventions.md` agrees
   - `build --strict` and the tests pass
-- *Implementation Item Dependencies:* none
+- *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/output/ready.py` (`_wants_subagent`: at least one ready or blocked item), `src/dq_design/skill/references/conventions.md` (the `ready --ai` paragraph of the implement state); `tests/test_checks.py` (`test_tc_d95_the_nudge_fires_for_one_remaining_item_and_not_for_none`, and the one-item case of `test_ov_d45_start_says_in_a_subagent_only_when_all_six_conditions_hold`) passes
 ### OV-I45 The Changes group counts superseded
 

@@ -6,13 +6,13 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 1 | 2 | 93 | 1 | 3 | · | · | 19 | · | 3 | · | · | 76 | 53 | · | · | 266 | · | · | 15 | · | 221 | · | 1 | 1 | · | 99% |
+| **P: All of dq-design** |  | 1 | 1 | 94 | 1 | 3 | · | · | 19 | · | 3 | · | · | 76 | 53 | · | · | 267 | · | · | 15 | · | 223 | · | · | · | · | 100% |
 | &nbsp;&nbsp;Project-scoped |  | · | 1 | 30 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| **M: Model** |  | · | 1 | 4 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 55 | · | · | 1 | · | 30 | · | 1 | 1 | · | 94% |
-| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | 1 | 3 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 43 | · | · | 1 | · | 23 | · | 1 | 1 | · | 92% |
+| **M: Model** |  | · | · | 5 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 55 | · | · | 1 | · | 32 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 4 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 43 | · | · | 1 | · | 25 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | 12 | · | · | · | · | 7 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 3 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 46 | · | · | 2 | · | 38 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 33 | · | · | · | · | 28 | · | · | · | · | 100% |
+| **C: Checks** |  | 1 | · | 3 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 47 | · | · | 2 | · | 38 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 34 | · | · | · | · | 28 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | · | · | 2 | · | · | · | · | 15 | 14 | · | · | 8 | · | · | 2 | · | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 9 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 50 | · | · | 5 | · | 45 | · | · | · | · | 100% |
@@ -27,15 +27,10 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 |---|---|---|---|---|
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | accepted | project | 30 not-pending, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R46`, `MI-R48`, `MI-R49`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R25`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15` | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
-| [P-C93 Tighten the syntax of the Summary line and the fields of an implementation item](changes/2026/P-C93-tighten-the-syntax-of-an-implementation-item.md) | accepted | MI | 1 not-pending, `MI-I24`, `MI-I25` | The heading, the Summary line and the fields of an implementation item are read loosely, so a malformed one is partly accepted, partly dropped and partly misread as prose; give them one grammar module in the manner of `P-C86` and `P-C90`, with closed fields, ids-only lists and a finding for a line that looks like one but is not. |
 
 ## Blocked items
 
-<details><summary>Items and ids (<code>MI-</code>): 1 blocked</summary>
-
-- `MI-I25` waits on `MI-I24` (item (todo)): `migrate tags` rewrites the mechanical cases of an implementation item and lists the rest, and the manual, the guide and `CHANGELOG.md` say what is closed.
-
-</details>
+Nothing is blocked.
 
 ## Waiting on a person
 
@@ -63,17 +58,17 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 <details><summary>Research todo: Cross-file checks (<code>CX-</code>): 11</summary>
 
-- `CX-R13` (`design/checks/cross/design.md:306`) Decision Log for Confluence is a commercial Atlassian Marketplace app that keeps a decision register with status, owner, date and supersedes.
-- `CX-R14` (`design/checks/cross/design.md:309`) SAP LeanIX is a quote-only enterprise-architecture suite (buyers report about $19,000 to $91,000 a year) that keeps architecture decisions beside fact sheets.
-- `CX-R15` (`design/checks/cross/design.md:312`) Ardoq is a quote-only enterprise-architecture product for decision governance.
-- `CX-R16` (`design/checks/cross/design.md:314`) Sparx Enterprise Architect is a perpetual-licence modelling tool that keeps requirements, traceability and decisions in a file or database.
-- `CX-R17` (`design/checks/cross/design.md:317`) Avolution Abacus is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R18` (`design/checks/cross/design.md:320`) Bizzdesign is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R19` (`design/checks/cross/design.md:323`) Software AG ARIS is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R20` (`design/checks/cross/design.md:326`) MEGA HOPEX is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R21` (`design/checks/cross/design.md:329`) ADOIT is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R22` (`design/checks/cross/design.md:332`) Confluence is a commercial wiki used for decision logs by template and convention, with no checks.
-- `CX-R25` (`design/checks/cross/design.md:341`) Roadie is a commercial service catalogue with scorecards.
+- `CX-R13` (`design/checks/cross/design.md:324`) Decision Log for Confluence is a commercial Atlassian Marketplace app that keeps a decision register with status, owner, date and supersedes.
+- `CX-R14` (`design/checks/cross/design.md:327`) SAP LeanIX is a quote-only enterprise-architecture suite (buyers report about $19,000 to $91,000 a year) that keeps architecture decisions beside fact sheets.
+- `CX-R15` (`design/checks/cross/design.md:330`) Ardoq is a quote-only enterprise-architecture product for decision governance.
+- `CX-R16` (`design/checks/cross/design.md:332`) Sparx Enterprise Architect is a perpetual-licence modelling tool that keeps requirements, traceability and decisions in a file or database.
+- `CX-R17` (`design/checks/cross/design.md:335`) Avolution Abacus is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R18` (`design/checks/cross/design.md:338`) Bizzdesign is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R19` (`design/checks/cross/design.md:341`) Software AG ARIS is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R20` (`design/checks/cross/design.md:344`) MEGA HOPEX is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R21` (`design/checks/cross/design.md:347`) ADOIT is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R22` (`design/checks/cross/design.md:350`) Confluence is a commercial wiki used for decision logs by template and convention, with no checks.
+- `CX-R25` (`design/checks/cross/design.md:359`) Roadie is a commercial service catalogue with scorecards.
 
 </details>
 
@@ -116,12 +111,6 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 Nothing blocked waits on a person.
 
-### Other things implementation items wait on
-
-| Blocker | Kind | Blocks | Items | Defined at |
-|---|---|---:|---|---|
-| `MI-I24` | item (todo) | 1 | `MI-I25` |  |
-
 ## Build order
 
 Derived from the `Implementation Item Dependencies` of every implementation item, rolled up to subsystems; nothing here is written by hand. A step builds on the steps above it. Subsystems that depend on each other share a step and are built together behind their seams. Only subsystems with an `implementation.md` are listed.
@@ -129,7 +118,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 7 / 7 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 207 / 209 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 209 / 209 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -150,8 +139,8 @@ flowchart TB
     CS["Source traceability<br/>100%"]
     CR["Ratchet<br/>100%"]
   end
-  subgraph M["Model · 94%"]
-    MI["Items and ids<br/>92%"]
+  subgraph M["Model · 100%"]
+    MI["Items and ids<br/>100%"]
     MC["Configuration<br/>100%"]
   end
   T --> O
@@ -167,7 +156,7 @@ flowchart TB
   style CX fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CR fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style M fill:#aceba2,stroke:#57606a,color:#1b1f24
-  style MI fill:#aeeba2,stroke:#57606a,color:#1b1f24
+  style M fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style MI fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style MC fill:#a2eba2,stroke:#57606a,color:#1b1f24
 ```

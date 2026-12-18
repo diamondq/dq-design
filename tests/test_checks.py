@@ -185,7 +185,7 @@ Summary: PX-I1 Status: done Blocked By: Desc: The service starts.
   - Manual: `manual/start.md`
 - *Done when:*
   - It starts.
-- *Implementation Item Dependencies:* none
+- *Implementation Item Dependencies:*
 - *Evidence:* `core/src/start.rs`, `core/tests/px_i1.rs` (1 test).
 
 ### PX-I2 Stop
@@ -284,7 +284,20 @@ CASES = {
                            "- *Implementation Item Dependencies:* `PX-I1`\n- *Builds On:* `PX-D99`")],
     "builds-on-retired": [D3_SUPERSEDED, (IMPL, "- *Implementation Item Dependencies:* `PX-I1`",
                                           "- *Implementation Item Dependencies:* `PX-I1`\n- *Builds On:* `PX-D3`")],
-    "depends-cycle": [(IMPL, "- *Implementation Item Dependencies:* none", "- *Implementation Item Dependencies:* `PX-I2`")],
+    "depends-cycle": [(IMPL, "- *Implementation Item Dependencies:*\n- *Evidence:* `core/src/start.rs`",
+                       "- *Implementation Item Dependencies:* `PX-I2`\n- *Evidence:* `core/src/start.rs`")],
+    # CX-D34, MI-D44: each way an item breaks the grammar is one finding of `item-malformed`.
+    "item-malformed": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: wip Blocked By: Desc")],
+    "item-malformed#spacing": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2  Status: todo Blocked By: Desc")],
+    "item-malformed#blocked": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: blocked Blocked By: Desc")],
+    "item-malformed#blocked by": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: todo Blocked By: PX-I1 Desc")],
+    "item-malformed#field": [(IMPL, "- *Evidence:*\n\n## Coverage", "- *Evidence:*\n- *Mood:* fine\n\n## Coverage")],
+    "item-malformed#twice": [(IMPL, "- *Evidence:*\n\n## Coverage", "- *Evidence:*\n- *Evidence:* `x`\n\n## Coverage")],
+    "item-malformed#looks like a field": [(IMPL, "- *Evidence:*\n\n## Coverage", "- *Evidence:*\n- *Known gaps*: none\n\n## Coverage")],
+    "item-malformed#none": [(IMPL, "- *Implementation Item Dependencies:* `PX-I1`", "- *Implementation Item Dependencies:* none")],
+    "item-malformed#covers": [(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2` (the stop")],
+    "item-malformed#heading": [(IMPL, "### PX-I2 Stop", "### PX-I2")],
+    "item-malformed#stray": [(IMPL, "## Seams", "Summary: PX-I7 Status: todo Blocked By: Desc: Stray.\n\n## Seams")],
     "blocked-by-finished": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: blocked Blocked By: PX-I1 Desc")],
     "blocked-by-unknown": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: blocked Blocked By: PX-I66 Desc")],
     # CX-D29: the tag `blocked; by` of a decision, a question, a research topic and a change.
@@ -1628,6 +1641,47 @@ class Checks(unittest.TestCase):
         self.assertNotIn("change-malformed", kinds, messages)
         self.assertNotIn("goal-malformed", kinds, messages)
 
+    def test_cx_d34_each_malformed_item_is_a_finding_that_names_the_rule_and_the_fix(self):
+        runs = dict(self.case_runs())
+        expected = {
+            "item-malformed": "not a status word",
+            "item-malformed#spacing": "one space",
+            "item-malformed#blocked": "names nothing in `Blocked By:`",
+            "item-malformed#blocked by": "empty unless the status is `blocked`",
+            "item-malformed#field": "not a field of an item",
+            "item-malformed#twice": "written twice",
+            "item-malformed#looks like a field": "looks like a field",
+            "item-malformed#none": "holds ids only",
+            "item-malformed#covers": "`Covers:` holds decision ids",
+            "item-malformed#heading": "no title",
+            "item-malformed#stray": "outside every item",
+        }
+        for key, fragment in expected.items():
+            with self.subTest(case=key):
+                own = [m for m in runs[key][2] if m.startswith("item-malformed:")]
+                self.assertTrue(any(fragment in m for m in own), runs[key][2])
+                self.assertRegex(own[0], r"\.md:\d+")  # the message names the line
+        # An id of another kind in the dependencies stays `depends-wrong-kind` and is not malformed.
+        self.assertNotIn("item-malformed", runs["depends-wrong-kind"][1])
+        # The Summary line's number, place and name stay `item-summary`.
+        self.assertNotIn("item-malformed", runs["item-summary"][1])
+
+    def test_cx_d34_the_kind_is_in_the_ratchet_and_a_baselined_item_does_not_stop_the_run(self):
+        self.assertIn("item-malformed", config.OTHER_KINDS)
+        self.assertIn("item-malformed", config.ALL_KINDS)
+        root = self.copy(CASES["item-malformed#spacing"])
+        self.assertEqual(run(root, "--update-baseline", "--allow-new")[0], 0)
+        with open(os.path.join(root, "design", "design-baseline.txt"), encoding="utf-8") as fh:
+            self.assertIn("item-malformed", fh.read())
+        sh(root, PY, "-m", "dq_design", "build", "--root", root, env=PKG_ENV)
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertEqual(rc, 0, (messages, err))
+
+    def test_cx_d34_a_malformed_summary_line_leaves_the_item_registered_and_uncounted(self):
+        rc, kinds, messages, problems, err = dict(self.case_runs())["item-malformed"]
+        self.assertNotIn("dangling-ref", kinds, messages)  # PX-I2 is still a known id
+        self.assertFalse([p for p in problems if "Summary" in p], problems)  # no warning of the model is left
+
     def test_cx_d29_an_item_cycle_of_dependencies_alone_stays_depends_cycle(self):
         rc, kinds, messages, problems, err = dict(self.case_runs())["depends-cycle"]
         self.assertIn("depends-cycle", kinds)
@@ -1679,7 +1733,7 @@ class Checks(unittest.TestCase):
         quiet = [(IMPL, dep, dep + "\n- *Builds On:* `PX-D1`, `PX-Q1`, `PX-I1`, `PX-Q2`")]
         for kind in ("builds-on-unknown", "builds-on-retired", "depends-wrong-kind"):
             self.assertEqual(hits(kind, quiet), [], kind)
-        self.assertEqual(hits("depends-wrong-kind", [(IMPL, dep, "- *Implementation Item Dependencies:* none")]), [])
+        self.assertEqual(hits("depends-wrong-kind", [(IMPL, dep, "- *Implementation Item Dependencies:*")]), [])
         # An id that does not exist.
         found = hits("builds-on-unknown", [(IMPL, dep, dep + "\n- *Builds On:* `PX-D99`")])
         self.assertEqual(len(found), 1, found)
@@ -5959,6 +6013,56 @@ class MigrateTagsTests(unittest.TestCase):
         again = self.migrate(root)
         self.assertTrue(again.stdout.startswith("nothing to migrate\n"), again.stdout)
 
+    ITEM_OLD = [
+        (IMPL, "Summary: PX-I1 Status: done Blocked By: Desc:", "Summary: PX-I1  Status: done Blocked By:   Desc:  "),
+        (IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc:", "Summary: PX-I2 Status: todo Blocked By: nothing. Desc:"),
+        (IMPL, "- *Implementation Item Dependencies:*\n", "- *Implementation Item Dependencies:* none\n"),
+        (IMPL, "- *Implementation Item Dependencies:* `PX-I1`\n", "- *Implementation Item Dependencies:* `PX-I1`.\n"),
+        (IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2` (the stop)."),
+    ]
+
+    def test_mi_d44_an_item_gets_one_space_and_no_period_or_nothing_in_an_ids_list(self):
+        root = self.case(self.ITEM_OLD)
+        r = self.migrate(root)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("+Summary: PX-I1 Status: done Blocked By: Desc: The service starts.", r.stdout)
+        self.assertEqual(self.text(root, IMPL).count("Blocked By: nothing."), 1)  # a dry run changes nothing
+        self.assertEqual(self.migrate(root, "--write").returncode, 0)
+        text = self.text(root, IMPL)
+        self.assertIn("Summary: PX-I1 Status: done Blocked By: Desc: The service starts.\n", text)
+        self.assertIn("Summary: PX-I2 Status: todo Blocked By: Desc: The service stops.\n", text)
+        self.assertIn("- *Implementation Item Dependencies:*\n", text)
+        self.assertIn("- *Implementation Item Dependencies:* `PX-I1`\n", text)
+        self.assertIn("- *Covers:* `PX-D2` (the stop)\n", text)
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "migrated")
+        again = self.migrate(root)
+        self.assertTrue(again.stdout.startswith("nothing to migrate\n"), again.stdout)  # idempotent
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertNotIn("item-malformed", kinds)
+
+    def test_mi_d44_a_line_it_cannot_rewrite_is_listed_and_left_alone(self):
+        root = self.case([(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc:", "Summary: PX-I2 Status: wip Blocked By: Desc:"),
+                          (IMPL, "- *Evidence:*\n\n## Coverage", "- *Evidence:*\n- *Mood:* fine\n\n## Coverage")])
+        r = self.migrate(root, "--write")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        left = r.stdout[r.stdout.index("cannot rewrite"):]
+        self.assertRegex(left, r"%s:\d+: PX-I2: .*MI-D44 \(1\).*not a status word" % re.escape(IMPL))
+        self.assertRegex(left, r"%s:\d+: -: .*MI-D44 \(3\).*Mood" % re.escape(IMPL))
+        self.assertIn("Status: wip", self.text(root, IMPL))
+
+    def test_mi_d44_a_fenced_example_of_an_item_is_not_rewritten_and_uncommitted_changes_refuse(self):
+        fenced = "```\nSummary: PX-I2  Status: todo Blocked By: none. Desc: x\n```\n\n## Coverage"
+        root = self.case([(IMPL, "## Coverage", fenced)] + self.ITEM_OLD)
+        self.assertIn("Blocked By: none. Desc: x", self.migrate(root, "--write").stdout.replace("+", "") + self.text(root, IMPL))
+        self.assertIn("Summary: PX-I2  Status: todo Blocked By: none. Desc: x", self.text(root, IMPL))
+        root = self.case(self.ITEM_OLD)
+        apply(root, [(IMPL, "The service stops.", "The service stops, edited.")])
+        r = self.migrate(root, "--write")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn(IMPL, r.stderr)
+        self.assertEqual(self.migrate(root).returncode, 0)  # the dry run is never refused
+
     def test_tc_d89_a_file_with_crlf_keeps_its_line_ends(self):
         root = self.case([(DES, "x")])
         self.assertEqual(self.migrate(root, "--write").returncode, 0)
@@ -7531,9 +7635,9 @@ class ReadyQueryTests(unittest.TestCase):
             "- *Implementation Item Dependencies:* nothing",
             "- *Evidence:*",
             "",
-            "### PA-I5 Ready with stale finished blocker",
+            "### PA-I5 Ready with an empty Blocked By",
             "",
-            "Summary: PA-I5 Status: todo Blocked By: PA-I1 Desc: Blocked By lists already-done PA-I1.",
+            "Summary: PA-I5 Status: todo Blocked By: Desc: A todo item with nothing in Blocked By.",
             "",
             "- *Covers:* `PA-D1`",
             "- *Implementation Item Dependencies:* `PA-I1`",
@@ -7541,7 +7645,7 @@ class ReadyQueryTests(unittest.TestCase):
             "",
             "### PA-I6 Blocked by unknown id",
             "",
-            "Summary: PA-I6 Status: todo Blocked By: PA-I99 Desc: Fail-closed on unknown id.",
+            "Summary: PA-I6 Status: blocked Blocked By: PA-I99 Desc: Fail-closed on unknown id.",
             "",
             "- *Covers:* `PA-D1`",
             "- *Implementation Item Dependencies:* nothing",
@@ -7658,7 +7762,7 @@ class ReadyQueryTests(unittest.TestCase):
         self.assertEqual(by_id["PA-I4"]["stage"], "ready to refine")
         self.assertIn("covers proposed decision PA-D2", by_id["PA-I4"]["refine_reasons"])
         self.assertEqual(by_id["PA-I5"]["stage"], "ready to start")
-        self.assertEqual([b["id"] for b in by_id["PA-I5"]["stale_blockers"]], ["PA-I1"])
+        self.assertEqual([b["id"] for b in by_id["PA-I5"]["stale_blockers"]], [])  # MI-D44: `todo` takes no Blocked By, so a stale blocker is no longer written on an item
         self.assertEqual(by_id["PA-I8"]["stage"], "in progress")
         self.assertEqual(by_id["PA-R1"]["kind"], "research")
         self.assertEqual(by_id["PA-R1"]["stage"], "ready to start")
@@ -7807,8 +7911,8 @@ class ReadyQueryTests(unittest.TestCase):
         self.assertTrue({"PB-I1", "PB-I2"} <= members("`P-C5`"))
         # A question named in Needs does too; the same question behind an item's Blocked By does not.
         self.assertIn("PA-I2", members("`PA-Q2`"))
-        apply(repo, [("design/platform/alpha/implementation.md", "Status: todo Blocked By: PA-I1",
-                      "Status: todo Blocked By: PA-Q2")])
+        apply(repo, [("design/platform/alpha/implementation.md", "Summary: PA-I5 Status: todo Blocked By: Desc",
+                      "Summary: PA-I5 Status: blocked Blocked By: PA-Q2 Desc")])
         self.assertNotIn("PA-I2", members("`PA-I5`"))
         # A superseded decision passes on how it was reached.
         apply(repo, [
@@ -11593,11 +11697,11 @@ class CiWorkflowTests(unittest.TestCase):
 
 def _run_item(number, title, status="todo", blocked=""):
     return (
-        "### PX-I%d %s\n\nSummary: PX-I%d Status: %s Blocked By: %s Desc: The service %s.\n\n- *Covers:* `PX-D2`\n"
+        "### PX-I%d %s\n\nSummary: PX-I%d Status: %s Blocked By:%s Desc: The service %s.\n\n- *Covers:* `PX-D2`\n"
         "- *Deliverables:*\n  - Code: `core/src/run%d.rs`\n  - Unit tests: `core/tests/px_i%d.rs` (`px_d2_*`)\n"
         "  - Api: rustdoc.\n  - End-to-end: none, pure logic.\n  - Manual: none: internal\n- *Done when:*\n  - It works.\n"
         "- *Implementation Item Dependencies:* `PX-I1`\n- *Evidence:*\n\n" % (
-            number, title, number, status, blocked, title.lower(), number, number))
+            number, title, number, status, (" " + blocked) if blocked else "", title.lower(), number, number))
 
 
 def _run_change(number, status, spawned, outcome="", desc=None):
@@ -12410,6 +12514,178 @@ class ChangeGrammarTests(unittest.TestCase):
                              ("P-C5", None, 1, 1))
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+
+
+class ItemGrammarTests(unittest.TestCase):
+    """MI-D44, MI-I24: the grammar module of the heading, the Summary line and the fields of an implementation item. One
+    case per row of the probe of P-C93, and the clean cases."""
+
+    PREFIX = "[A-Z]{2,3}"
+
+    def read(self, line):
+        from dq_design import item_grammar as ig
+        return ig.read_summary(line, self.PREFIX)
+
+    def bad(self, line, *fragments):
+        from dq_design import item_grammar as ig
+        got = self.read(line)
+        self.assertIsInstance(got, ig.Malformed, line)
+        text = " ".join(got.reasons)
+        for f in fragments:
+            self.assertIn(f, text, line)
+        return got
+
+    def fields(self, *lines):
+        from dq_design import item_grammar as ig
+        return ig.read_fields(list(lines), self.PREFIX)
+
+    def test_mi_d44_the_clean_lines_are_read(self):
+        from dq_design import item_grammar as ig
+        for word in ("todo", "in progress", "done", "dropped"):
+            got = self.read("Summary: PX-I3 Status: %s Blocked By: Desc: Something." % word)
+            self.assertEqual((got.id, got.status, got.blocked_by, got.desc), ("PX-I3", word, (), "Something."))
+        got = self.read("Summary: PX-I3 Status: blocked Blocked By: PX-I1, `PX-Q2` and P-C4 Desc: A: b.")
+        self.assertEqual((got.status, got.blocked_by, got.desc), ("blocked", ("PX-I1", "PX-Q2", "P-C4"), "A: b."))
+        self.assertEqual(self.read("Summary: PX-I3 Status: blocked Blocked By: PX, PY Desc: d").blocked_by, ("PX", "PY"))
+        self.assertIsNone(self.read("Some other line"))
+        self.assertEqual(ig.WORDS, ("todo", "blocked", "in progress", "done", "dropped"))  # TC-D81
+
+    def test_mi_d44_the_status_is_one_of_the_five_words_and_bare(self):
+        for status in ("blocked-ish", "done by bob", "in  progress", "wip", "", "in-progress"):
+            self.bad("Summary: PX-I3 Status: %s Blocked By: Desc: d" % status, "not a status word")
+        self.bad("Summary: PX-I3 Status: Done Blocked By: Desc: d", "lower case")
+
+    def test_mi_d44_blocked_by_is_an_ids_list_empty_unless_blocked(self):
+        self.bad("Summary: PX-I3 Status: blocked Blocked By: Desc: d", "names nothing")
+        self.bad("Summary: PX-I3 Status: todo Blocked By: PX-I1 Desc: d", "empty unless")
+        for text in ("PX-I1.", "PX-I1; PX-I2", "PX-I1,PX-I2", "waiting for PX-I1", "PX-I1 to PX-I3", "nothing", "PX-I1 (soon)"):
+            self.bad("Summary: PX-I3 Status: blocked Blocked By: %s Desc: d" % text, "ids")
+
+    def test_mi_d44_one_space_between_the_parts_and_a_desc_and_the_order(self):
+        self.bad("Summary: PX-I3  Status: todo Blocked By: Desc: d", "one space")
+        self.bad("Summary: PX-I3 Status: todo  Blocked By: Desc: d", "one space")
+        self.bad("Summary: PX-I3 Status: todo Blocked By:  Desc: d", "one space")
+        self.bad("Summary: PX-I3 Status: todo Blocked By: Desc:  d", "one space")
+        self.bad("Summary: PX-I3 Status: todo Blocked By: Desc:", "`Desc:` is empty")
+        self.bad("Summary: PX-I3 Blocked By: Status: todo Desc: d", "another order")
+        self.bad("Summary: PX-I3 Status: todo Desc: d", "missing")
+        self.bad("Summary: PX-I3 Status: todo Blocked by: Desc: d", "missing")
+        self.bad("summary: PX-I3 Status: todo Blocked By: Desc: d", "write `Summary:`")
+        self.bad("Summary: PX-C3 Status: todo Blocked By: Desc: d", "not the id of an implementation item")
+
+    def test_mi_d44_every_reason_is_returned_together(self):
+        got = self.bad("Summary: PX-I3  Status: wip Blocked By: PX-I1. Desc:")
+        self.assertGreaterEqual(len(got.reasons), 3)
+        self.assertTrue(all(r.startswith("MI-D44 (") for r in got.reasons))
+        self.assertEqual(got.id, "PX-I3")
+
+    def test_mi_d44_the_heading_is_one_space_each_side_and_has_a_title(self):
+        from dq_design import item_grammar as ig
+        self.assertEqual(ig.read_heading("### PX-I3 A title", self.PREFIX), ig.Heading("PX-I3", "A title"))
+        for line, fragment in (("### PX-I3", "no title"), ("### PX-I3   ", "no title"), ("###  PX-I3 T", "one space"),
+                               ("### PX-I3  T", "one space"), ("###PX-I3 T", "one space")):
+            got = ig.read_heading(line, self.PREFIX)
+            self.assertIsInstance(got, ig.Malformed, line)
+            self.assertEqual(got.id, "PX-I3")
+            self.assertIn(fragment, got.reasons[0])
+        self.assertIsNone(ig.read_heading("## PX-I3 T", self.PREFIX))
+        self.assertIsNone(ig.read_heading("#### PX-I3 T", self.PREFIX))
+        self.assertIsNone(ig.read_heading("### Not an id", self.PREFIX))
+
+    def test_mi_d44_the_fields_are_closed_by_name_and_once(self):
+        lines = ["- *%s:* x" % n for n in ("Covers", "Deliverables", "Done when", "Implementation Item Dependencies",
+                                          "Builds On", "Evidence", "Known gaps", "Manual")]
+        lines[0] = "- *Covers:* `PX-D1`"
+        lines[3] = "- *Implementation Item Dependencies:* PX-I1"
+        lines[4] = "- *Builds On:* PX-D2"
+        fields, problems = self.fields(*lines)
+        self.assertEqual(problems, [])
+        self.assertEqual(len(fields), 8)
+        for name in ("Dropped", "Seam change", "Status"):
+            _, problems = self.fields("- *%s:* x" % name)
+            self.assertIn("not a field of an item", problems[0].reasons[0])
+        _, problems = self.fields("- *Evidence:* a", "- *Evidence:* b")
+        self.assertIn("written twice", problems[0].reasons[0])
+        _, problems = self.fields("- *evidence:* a")
+        self.assertIn("write `Evidence`", problems[0].reasons[0])
+
+    def test_mi_d44_a_bullet_that_looks_like_a_field_and_is_not_one_is_found(self):
+        for line in ("- *Covers*: `PX-D1`", "* *Covers:* `PX-D1`", "- *Evidence:*x", "- *Evidence:*  x", "- _Evidence:_ x"):
+            fields, problems = self.fields(line)
+            self.assertEqual(len(problems), 1, line)
+            self.assertEqual(dict(fields), {}, line)
+        # Emphasis in prose, a bold lead-in, a nested bullet and a fence are not fields.
+        _, problems = self.fields("- *emphasised* text", "- **Note:** text", "- plain", "  - *Mood:* nested",
+                                  "```", "- *Mood*: x", "```")
+        self.assertEqual(problems, [])
+
+    def test_mi_d44_the_ids_fields_hold_ids_only(self):
+        for name in ("Implementation Item Dependencies", "Builds On"):
+            for text in ("PX-I1 to PX-I5", "the parser", "none", "nothing", "PX-I1.", "PX-I1; PX-I2", "PX-I1,PX-I2",
+                         "PX-I1 (and more)"):
+                _, problems = self.fields("- *%s:* %s" % (name, text))
+                self.assertEqual(len(problems), 1, text)
+                self.assertIn("ids only", problems[0].reasons[0])
+            fields, problems = self.fields("- *%s:*" % name)
+            self.assertEqual((problems, fields[name].ids), ([], ()))
+        fields, _ = self.fields("- *Builds On:* `PX-I1`, `P-G2` and P-C3, PX-D4")
+        self.assertEqual(fields["Builds On"].ids, ("PX-I1", "P-G2", "P-C3", "PX-D4"))
+        fields, problems = self.fields("- *Implementation Item Dependencies:* PX-I1,", "  PX-I2")  # a continuation is joined
+        self.assertEqual((problems, fields["Implementation Item Dependencies"].ids), ([], ("PX-I1", "PX-I2")))
+
+    def test_mi_d44_covers_takes_decision_ids_each_with_one_balanced_parenthetical(self):
+        fields, problems = self.fields("- *Covers:* `PX-D1` (a plan, with (nested) text; anything), `PX-D2` and PX-D3 (x)")
+        self.assertEqual(problems, [])
+        self.assertEqual(fields["Covers"].ids, ("PX-D1", "PX-D2", "PX-D3"))
+        fields, problems = self.fields("- *Covers:* `PX-D1` (a long note that", "  goes on), `PX-D2`")  # joined lines
+        self.assertEqual((problems, fields["Covers"].ids), ([], ("PX-D1", "PX-D2")))
+        for text in ("`PX-D1` (unbalanced", "`PX-D1` (a) (b)", "`PX-D1` (a).", "`PX-D1`.", "`PX-I1`", "`PX-D1` prose",
+                     "none", "`PX-D1` to `PX-D3`", "`PX-D1` (a)(b)", "`PX-D1`, "):
+            _, problems = self.fields("- *Covers:* %s" % text)
+            self.assertEqual(len(problems), 1, text)
+            self.assertIn("`Covers:` holds decision ids", problems[0].reasons[0])
+        # An id inside the parenthetical is a note, not a covered decision.
+        fields, _ = self.fields("- *Covers:* `PX-D1` (see PX-D9)")
+        self.assertEqual(fields["Covers"].ids, ("PX-D1",))
+
+    def test_mi_d44_free_text_fields_keep_their_text_and_nested_bullets(self):
+        fields, problems = self.fields("- *Deliverables:*", "  - Code: `a.py`", "  - Manual: none: why",
+                                       "- *Done when:*", "  - it works: yes (really)", "- *Known gaps:* one [tracked: P-C1]")
+        self.assertEqual(problems, [])
+        self.assertIn("Code: `a.py`", fields["Deliverables"].text)
+        self.assertIn("it works", fields["Done when"].text)
+
+    def test_mi_d44_a_summary_line_outside_an_item_or_not_directly_under_its_heading_is_reported(self):
+        from dq_design import item_grammar as ig
+        text = ["# T", "", "Summary: PX-I9 Status: todo Blocked By: Desc: stray", "", "## Items", "",
+                "### PX-I1 One", "", "Intro line.", "Summary: PX-I1 Status: todo Blocked By: Desc: d", "",
+                "### PX-I2 Two", "", "Summary: PX-I2 Status: todo Blocked By: Desc: d",
+                "Summary: PX-I2 Status: todo Blocked By: Desc: again", "", "## Coverage", "",
+                "Summary: PX-I3 Status: todo Blocked By: Desc: after"]
+        read = ig.read_file(text, self.PREFIX)
+        self.assertEqual([s.line for s in read.strays], [3, 19])
+        self.assertTrue(all("outside every item" in s.reasons[0] for s in read.strays))
+        one, two = read.items
+        self.assertFalse(one.summary_first)
+        self.assertTrue(any("not directly followed" in r for p in one.problems for r in p.reasons))
+        self.assertEqual(len(two.summaries), 2)
+        self.assertTrue(two.summary_first)
+        self.assertEqual(two.summary.id, "PX-I2")
+
+    def test_mi_d44_a_clean_file_is_read_with_no_problem(self):
+        from dq_design import item_grammar as ig
+        text = ["### PX-I1 One", "", "Summary: PX-I1 Status: blocked Blocked By: PX-I2 Desc: d", "",
+                "- *Covers:* `PX-D1` (why)", "- *Deliverables:*", "  - Code: `x`", "- *Done when:*", "  - ok",
+                "- *Implementation Item Dependencies:*", "- *Evidence:*", ""]
+        read = ig.read_file(text, self.PREFIX)
+        self.assertEqual((read.strays, read.items[0].problems), ([], []))
+        self.assertEqual(read.items[0].summary.blocked_by, ("PX-I2",))
+
+    def test_mi_d44_the_module_imports_nothing_of_the_model(self):
+        with open(os.path.join(SRC, "dq_design", "item_grammar.py"), encoding="utf-8") as fh:
+            imports = [l for l in fh.read().splitlines() if re.match(r"^(from|import) ", l)]
+        self.assertEqual(sorted(imports), ["from collections import OrderedDict", "from dataclasses import dataclass, field",
+                                           "import re"])
 
 
 if __name__ == "__main__":

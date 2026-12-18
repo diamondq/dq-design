@@ -68,10 +68,7 @@ class Grammar:
         # Overview / design doc grammar
         self.row_re = re.compile(r"^\|\s*`(%s)-`\s*\|\s*(.*?)\s*\|\s*`([^`]+)`\s*\|" % p)
         self.item_re = re.compile(r"^\s*-\s+\*\*(%s)-([%s%s%s])(\d+)\*\*\s*(.*)$" % (p, kd, kq, kr))
-        self.summary_re = re.compile(
-            r"^Summary:\s+(%s)-%s(\d+)\s+Status:\s+(%s)\s+" % (p, ki, config.alt(cfg.status_words("implementation"))) +
-            r"Blocked By:\s*(.*?)\s*Desc:\s*(.*)$"
-        )
+        # The Summary line, the fields and the heading of an implementation item are read by item_grammar (MI-D44).
         self.id_any = re.compile(r"%s%s-[%s%s%s]\d+" % (nf, p, kd, kq, kr))
         self.copy_def_re = re.compile(r"^\*\*(%s)\*\*" % self.id_any.pattern)
         self.copy_item_head_re = re.compile(r"^((?:%s)-%s\d+)\b" % (p, ki))

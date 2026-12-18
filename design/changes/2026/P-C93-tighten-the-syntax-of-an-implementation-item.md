@@ -1,10 +1,10 @@
 # P-C93 Tighten the syntax of the Summary line and the fields of an implementation item
 
-Summary: P-C93 Status: accepted Scope: MI Desc: The heading, the Summary line and the fields of an implementation item are read loosely, so a malformed one is partly accepted, partly dropped and partly misread as prose; give them one grammar module in the manner of `P-C86` and `P-C90`, with closed fields, ids-only lists and a finding for a line that looks like one but is not.
+Summary: P-C93 Status: done Scope: MI Desc: The heading, the Summary line and the fields of an implementation item are read loosely, so a malformed one is partly accepted, partly dropped and partly misread as prose; give them one grammar module in the manner of `P-C86` and `P-C90`, with closed fields, ids-only lists and a finding for a line that looks like one but is not.
 
 - *Created:* 2026-12-17
-- *Spawned:* MI-D44, MI-I24, MI-I25
-- *Outcome:*
+- *Spawned:* MI-D44, CX-D34, MI-I24, MI-I25
+- *Outcome:* Done on 2026-12-17 through MI-D44, CX-D34 and the items MI-I24 and MI-I25. One pure module, `item_grammar.py`, reads the heading, the Summary line and the fields of an implementation item, and the model reads only it. `check` reports `item-malformed` (in the ratchet) in place of the model warnings for an unreadable Summary line and for `Blocked By` on the wrong status. `migrate tags` rewrites a trailing period, `none` and `nothing` in an ids list and the spacing of a Summary line, and lists the other rejected lines. The manual, the guide and `CHANGELOG.md` say what is closed.
 
 Raised by the user on 2026-12-17, who asked, while `P-C90` was being widened to the Summary line and fields of a change and
 a goal, for the same treatment of an implementation item. This change is the record only: no decision is written and

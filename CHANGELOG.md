@@ -13,6 +13,23 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The heading, the Summary line and the fields of an implementation item are closed** (`P-C93`, `MI-D44`, `CX-D34`,
+  `MI-I24`, `MI-I25`). One grammar module reads them: one space between the parts, the words `todo`, `blocked`,
+  `in progress`, `done` and `dropped` bare, a `Blocked By` that is an ids list (`, ` or ` and `, plain or in backticks, or
+  bare subsystem prefixes) and is empty unless the status is `blocked`, a non-empty `Desc:`, a heading `### <id> <title>`,
+  closed field names (`Covers`, `Deliverables`, `Done when`, `Implementation Item Dependencies`, `Builds On`, `Evidence`,
+  `Known gaps`, `Manual`, each once), ids only in `Implementation Item Dependencies` and `Builds On`, and decision ids with
+  one balanced parenthetical in `Covers`. **Finding kind added:** `item-malformed` (one finding per line, with every
+  reason; an ordinary kind of the ratchet, never a guard kind). **Replaced:** the model warnings for an unreadable Summary
+  line, for `blocked` with nothing in `Blocked By` and for a `Blocked By` on another status are now `item-malformed`;
+  `item-summary` keeps the number of Summary lines, the line not directly under the heading and the line naming another id.
+  A project that has such a line (healthly's `Dropped` and `Seam change` fields, a `Blocked By: none.`) sees `item-malformed`
+  until it is migrated or baselined; healthly shows it until `dq-design migrate tags --write` has been run there and the
+  rest fixed by hand. `dq-design migrate tags` now removes a final period of a `Blocked By:` list or of an ids field,
+  rewrites `none` and `nothing` as the empty list, sets one space between the parts of a Summary line, lists every other
+  rejected line with file, line and reason, is a dry run unless `--write` is given, is idempotent and refuses over
+  uncommitted changes.
+
 - **start-work reports its status as one fenced block** (`P-C100`, `TC-D100`, `TC-I96`). The note of `P-C99` was
   not followed. `dq-design start-work` now prints an instruction first (report the block below exactly, as the next
   message text and before any tool call), then one fenced `text` block of three lines (`<change id> stands at <n> of <m>

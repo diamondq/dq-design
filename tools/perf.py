@@ -249,16 +249,16 @@ def _impl_text(sub, spawned_note=None):
                                                                   for q in item.get("blocked_q", [])]
         code, test = _paths(sub, n)
         out += ["### %s %s" % (ident, item["text"].capitalize()), "",
-                "Summary: %s Status: %s Blocked By: %s Desc: The tool %s." % (
-                    ident, item["status"], ", ".join(blockers), item["text"]), "",
+                "Summary: %s Status: %s Blocked By:%s Desc: The tool %s." % (
+                    ident, item["status"], "".join(" " + ", ".join(blockers) for _ in blockers[:1]), item["text"]), "",
                 "- *Covers:* `%s`" % sub.did(item["covers"] + 1),
                 "- *Deliverables:*",
                 "  - Code: `%s`" % code,
                 "  - Unit tests: `%s` (`%s_*`)" % (test, _test_name(sub, item["covers"])),
                 "  - Api: rustdoc.", "  - End-to-end: none, pure logic.", "  - Manual: none: internal",
                 "- *Done when:*", "  - It works.",
-                "- *Implementation Item Dependencies:* %s" % (
-                    ", ".join("`%s`" % sub.iid(d + 1) for d in item["deps"]) or "nothing")]
+                "- *Implementation Item Dependencies:*" + "".join(
+                    " " + ", ".join("`%s`" % sub.iid(d + 1) for d in item["deps"]) for _ in item["deps"][:1])]
         if item["status"] == "done":
             out.append("- *Evidence:* `%s`, `%s` (1 test)." % (code, test))
         elif item["status"] == "dropped":

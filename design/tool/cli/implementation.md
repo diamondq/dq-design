@@ -22,7 +22,7 @@ Summary: TC-I1 Status: done Blocked By: Desc: The tool runs on any repository gi
   - Manual: `none: README.md`
 - *Done when:*
   - the tests build a fixture repository and run `python -m dq_design --root <fixture>` on it
-- *Implementation Item Dependencies:* nothing
+- *Implementation Item Dependencies:*
 - *Evidence:* Phase A step 3; `tests/test_checks.py` passes
 
 ### TC-I2 Commands
@@ -914,7 +914,7 @@ Summary: TC-I59 Status: done Blocked By: Desc: `design/token-baseline.json` hold
   - a test fails when a size is above the snapshot and when it is below it, with a message to run `baseline update`
   - `measure --compare` prints before and after per output and per scenario, with the saving in bytes and tokens, and runs against a repository given by `--root` without writing a file
   - `CHANGELOG.md` notes the change and unit tests pass
-- *Implementation Item Dependencies:* nothing
+- *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/measure.py` (`collect`, `differences`, `growth`, `render_compare`), `src/dq_design/cli.py` (`run_measure`, `_update_sizes`), `design/token-baseline.json` (the first snapshot, 12 outputs; the size of each is the starting point for `TC-I60` to `TC-I62`), `docs/conventions.md`; `tests/test_checks.py` (`MeasureTests`: `test_tc_d75_*`). `CHANGELOG.md` has no entry yet: its rule gives one entry per change when the change is completed, so `P-C75` writes it when its last item is done.
 
 ### TC-I60 build prints what it wrote as one line
@@ -1078,7 +1078,7 @@ Summary: TC-I68 Status: done Blocked By: Desc: `show` prints the decisions a dec
   - plain citations in the text are not followed and `ready --ai --next` keeps its hint
   - `measure` was run on the "implement one item" scenario of `P-C75` and `CHANGELOG.md` notes the change
   - `TC-D77` carries `modified by TC-D82` once the user approved `TC-D82`, and unit tests pass
-- *Implementation Item Dependencies:* nothing
+- *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/model/show.py` (`_successors`: the step back over `modifies`), `src/dq_design/skill/references/conventions.md` and `docs/conventions.md` ("Reading one id (`show`)"), `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d82_a_decision_prints_the_decisions_it_modifies_after_it_to_the_end_of_the_chain`, `test_tc_d82_an_item_prints_item_then_decision_then_bases`, `test_tc_d82_a_cycle_of_modifications_stops_where_it_comes_back`, `test_tc_d82_no_follow_prints_none_of_the_bases_and_brief_prints_them_briefly`, `test_tc_d82_json_carries_the_bases_with_the_new_why`, `test_tc_d82_a_plain_citation_in_the_text_is_not_followed`). `measure --compare`: `skill --reference conventions.md` 65298 to 65653 bytes; the "implement one item" scenario is unchanged (17801).
 
 ### TC-I69 Check how git treats a claim ref
@@ -1097,7 +1097,7 @@ Summary: TC-I69 Status: done Blocked By: Desc: three facts `TC-D84` rests on are
   - the time `git ls-remote` takes on the remote is noted during the probe, and a short timeout is chosen for `ready`
   - no test pushes to this project's remote: the `tc_d84_*` tests refuse to run a push whose remote is outside the temporary folder
   - a fact that turns out false is put to the user as a change to `TC-D84`, not worked around
-- *Implementation Item Dependencies:* nothing
+- *Implementation Item Dependencies:*
 - *Evidence:* `tests/test_checks.py` (`ClaimRefGitFactTests`: `test_tc_d84_a_second_unrelated_commit_pushed_to_an_existing_claim_ref_is_refused`, `test_tc_d84_a_push_that_names_the_commit_it_saw_replaces_it_and_a_stale_name_does_not`, `test_tc_d84_release_deletes_the_ref_and_ls_remote_then_lists_none`, `test_tc_d84_commit_tree_with_signing_set_makes_an_unsigned_commit_and_asks_nothing`, `test_tc_d84_the_guard_refuses_a_push_to_a_remote_outside_the_temporary_folder`; the helper `_git` refuses a push or `ls-remote` whose remote is outside the temporary folder). Findings, all true, so `TC-D84` needs no change: (1) a second unrelated commit pushed to an existing claim ref without force is rejected as non-fast-forward, on the bare repository and on the project's remote; (2) `--force-with-lease=<ref>:<seen commit> <new>:<ref>` replaces it, and the same push naming a commit that is no longer the ref's value is refused; `push --delete` removes the ref; (3) `git commit-tree` does not sign, even with `commit.gpgsign=true` (here with a signing program that cannot run, and in the probe with the user's real signing set), so it asks for no passphrase and the commit has no `gpgsig` header. Probe by hand on `origin` (github.com, over https) on 2026-12-17, in the throwaway namespace refs/dq-design/claims-probe/cd85ce19a3ec (random, no item id): the first push created the ref (1.9 s), the second unrelated commit was rejected (non-fast-forward, 1.0 s), the renewal with `--force-with-lease` replaced it (2.0 s), the delete took 1.7 s, and `git ls-remote origin "refs/dq-design/*"` then listed nothing; no local ref was made. `git ls-remote origin "refs/dq-design/claims/*"` took 0.46 to 0.57 s (three runs, 0.5 s on average). Timeout chosen for `ready`'s claim read: 5 seconds (about ten times the measured cost; pushes took about 2 s).
 
 ### TC-I70 The claim and release commands
@@ -1158,7 +1158,7 @@ Summary: TC-I72 Status: done Blocked By: Desc: `tools/perf.py generate` builds a
   - the generated repository has the stated number of items, with every status, decisions citing each other, changes spawning items, items blocking each other, and source and test files citing ids
   - `build --strict` on the generated repository reports no problems
   - the same seed gives the same repository, and unit tests pass
-- *Implementation Item Dependencies:* nothing
+- *Implementation Item Dependencies:*
 - *Evidence:* `tools/perf.py` (`generate`: `build_files` makes the files from the seed, `generate` writes, commits and builds them), `tests/test_checks.py` (`PerfGeneratorTests`: `test_tc_d85_a_small_generated_repository_builds_strict_with_no_problems`, `test_tc_d85_other_seeds_and_sizes_also_check_clean`, `test_tc_d85_the_repository_has_the_stated_number_of_items`, `test_tc_d85_the_mix_has_every_status_and_the_references_between_items`, `test_tc_d85_one_seed_gives_the_same_files_and_another_gives_different_ones`, `test_tc_d85_the_command_line_builds_into_a_given_folder_and_refuses_a_used_one`). Run by hand at 100, 1000 and 5000 items: `build --strict` reports 0 problems and 0 findings, and generating takes about 2, 5 and 15 seconds.
 
 ### TC-I73 The timing report
@@ -1175,7 +1175,7 @@ Summary: TC-I73 Status: done Blocked By: Desc: `DQ_DESIGN_TIMINGS` and `[perf] t
   - the switch works as `TC-D85` (1) and (2) say, and the table lists the phases, the git call count and time, and the counts of the run
   - with the switch off, a run is not measurably slower and prints and writes nothing extra
   - `measure` was run and unit tests pass
-- *Implementation Item Dependencies:* nothing
+- *Implementation Item Dependencies:*
 - *Known gaps:*
   - The cross-file checks are one phase with `goal checks`, `source scan`, `manual checks` and `source checks` inside it; the other check groups run interleaved inside `cross.run` and are not timed one by one. [accepted: a span for each would mean splitting a function of 600 lines, and `TC-R6` found the cross-file checks as a whole to be the unit worth reading]
 - *Evidence:* `src/dq_design/timing.py` (the recorder, the report and the JSON), `src/dq_design/git.py` (`_run` counts and times each subprocess call), `src/dq_design/config.py` (the `[perf]` table, `perf_timings`, `perf_json`), `src/dq_design/cli.py` (`TIMED_COMMANDS`, the spans around the model, the renderers, the cross-file checks and the approval guard, the report in `main`), `src/dq_design/model/build.py`, `src/dq_design/model/ready.py`, `src/dq_design/checks/cross.py`, `src/dq_design/output/html.py`, `docs/conventions.md` ("Timing the tool"), `tests/test_checks.py` (`TimingTests`: `test_tc_d85_the_report_is_on_stderr_with_the_switch_on_and_stdout_is_unchanged`, `test_tc_d85_with_the_switch_off_nothing_is_printed_or_written`, `test_tc_d85_check_writes_nothing_to_the_repository_with_the_switch_on`, `test_tc_d85_a_path_in_the_variable_also_receives_the_report_as_json`, `test_tc_d85_a_build_counts_the_html_copies_written_and_skipped`, `test_tc_d85_the_setting_turns_the_report_on_and_the_variable_wins`, `test_tc_d85_the_setting_is_validated_and_shown_by_show_config`). `measure --compare` was run: only `skill --reference conventions.md` changed, by +2076 bytes (the new manual section), and the +15 bytes of `skill` are older (`P-C85`).
@@ -1216,7 +1216,7 @@ Summary: TC-I75 Status: done Blocked By: Desc: the snapshot test runs only with 
   - `baseline update` rewrites the snapshot to the current sizes and warns of each growth
   - `baseline update` was run once so the snapshot matches the current sizes, and the open change about the sizes above the snapshot is closed
   - unit tests pass
-- *Implementation Item Dependencies:* nothing
+- *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/cli.py` (`_update_sizes` writes the sizes and prints `warning: <name> grew to N bytes, the snapshot had M` for each growth; no `check[size-grew]`; `--allow-new` unused for sizes); `tests/test_checks.py` (`MeasureTests`: `test_tc_d75_the_snapshot_holds_the_size_of_each_output_on_the_fixture` skips unless `DQ_DESIGN_TOKEN_CHECK=1`; `test_tc_d86_baseline_update_writes_a_size_above_the_snapshot_and_warns`, `test_tc_d86_the_snapshot_test_is_skipped_without_the_variable`; the refusal test replaced); `docs/conventions.md` and `src/dq_design/skill/references/conventions.md` ("token-baseline.json" paragraph), `CHANGELOG.md`; `design/token-baseline.json` (`measure --compare` then `baseline update` without `--allow-new`: `skill --reference conventions.md` 78517 to 78705, +188 bytes, from the reworded paragraph; all other outputs unchanged).
 
 ### TC-I76 Cut the git time of build, check and ready
@@ -1378,7 +1378,7 @@ Summary: TC-I84 Status: done Blocked By: Desc: Both implement guides tell the im
 - *Done when:*
   - both guides carry the same rule, with no text that has the implementer record a change
   - `CHANGELOG.md` has the entry, and `build --strict` and the tests pass
-- *Implementation Item Dependencies:* none
+- *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/skill/implement.md` ("What to tell the subagent", "Part of the item, or not", "End of the run") and `src/dq_design/skill/implement-worktrees.md` (the child's task, "End of the run"; the shared section is the one in `implement.md`), `CHANGELOG.md`, `design/token-baseline.json` (`measure` run: the guide shrank); `tests/test_checks.py` (`test_tc_d94_implement_guides_return_observations_and_the_parent_asks`, and `test_tc_d63_implement_guides_say_how_to_record_changes`, `test_tc_d38_*`, `test_tc_d39_skill_implement_worktrees_serves_the_variant` updated).
 
 ### TC-I85 The implement guides hand every item to a subagent and print status lines
@@ -1394,7 +1394,7 @@ Summary: TC-I85 Status: done Blocked By: Desc: Both implement guides tell the pa
 - *Done when:*
   - both guides carry the same rules, with the formats of `TC-D95` (4) and (5)
   - `CHANGELOG.md` has the entry, and `build --strict` and the tests pass
-- *Implementation Item Dependencies:* none
+- *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/skill/implement.md` (step 3 gives every item to a subagent; "A change stays in the parent"; "Status lines") and `src/dq_design/skill/implement-worktrees.md` (step 3, the shared "A change stays in the parent", its own "Status lines" with `to a child`), `docs/conventions.md` and its reference copy, `CHANGELOG.md`, `design/token-baseline.json` (`measure --compare`: `skill --implement` 8939 to 9788, `--worktrees` 14336 to 15278, `conventions.md` 78340 to 78517; the guides grew by the new rules); `tests/test_checks.py` (`test_tc_d95_implement_guides_hand_every_item_over_and_print_status_lines`; `test_tc_d36_skill_implement_serves_the_workflow` updated).
 
 ### TC-I86 This repository publishes its own design site
@@ -1518,7 +1518,7 @@ Summary: TC-I93 Status: done Blocked By: Desc: Each subcommand adds `--scope NAM
   - Docs: none beyond `TC-I94`
 - *Done when:*
   - `dq-design show <id> --scope x` prints what `dq-design show <id>` prints, for every subcommand the same holds, and the tests and `build --strict` pass
-- *Implementation Item Dependencies:* none
+- *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/cli.py` (`add_ignored_scope_options` adds both options with `argparse.SUPPRESS` help and default to every subcommand except `SCOPE_COMMANDS` = `state`, `ready`, which keep their own); `tests/test_checks.py` (`StateCommandTests`, `test_tc_d98_*`).
 
 ### TC-I94 The text of the --scope change

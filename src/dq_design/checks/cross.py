@@ -23,9 +23,9 @@ from .. import git, timing
 from ..grammar import TEST_LEAD
 from ..model.docs import FINISHED, LAYER_RE, blockers as blocker_ids, change_files, goal_files, parse_decisions
 from ..config import CHANGES_INDEX, GOALS_INDEX
-from ..model.impl import item_fields, known_gaps, parse_impl, read_text_lines
+from ..model.impl import known_gaps, parse_impl, read_text_lines
 from ..model.ready import CHANGE_FINISHED, ITEM_FINISHED, _is_tag_finished
-from .goals import SUMMARY_FIRST, check_goals, malformed_checks
+from .goals import SUMMARY_FIRST, SUMMARY_FIRST_ITEM, check_goals, malformed_checks
 from .projects import Projects, check_lines
 from .source import (
     HISTORY_WORDS,
@@ -382,13 +382,19 @@ def run(model, grammar, config_path=None):
                 adv("header-status", "%s says not started but an implementation item is under way or done" % f)
             elif st.startswith("in progress") and all(s in ("done", "dropped") for s in statuses):
                 adv("header-status", "%s says in progress but every implementation item is done or dropped" % f)
+        for stray in im["strays"]:  # CX-D34 (1): a Summary line outside every item
+            adv("item-malformed", "%s (%s:%d) breaks the item grammar: %s" % (
+                stray["id"] or f, f, stray["line"], "; ".join(stray["reasons"])))
         for it in im["items"]:
             where = "%s:%d" % (f, it["line"])
+            # CX-D34 (1): `item-summary` keeps the count, the place and the name of the Summary line (rule 4 of MI-D44).
+            malformed_checks("item", {"id": it["id"], "file": f, "line": it["line"], "problems": it["problems"]}, adv,
+                             (SUMMARY_FIRST_ITEM,))
             if it["n_summary"] != 1:
                 adv("item-summary", "%s (%s) has %d Summary lines, not one" % (it["id"], where, it["n_summary"]))
             elif not it["summary_first"]:
                 adv("item-summary", "%s (%s): the Summary line is not directly under the heading" % (it["id"], where))
-            elif it["summary_id"] != it["id"]:
+            elif it["summary_id"] and it["summary_id"] != it["id"]:
                 adv("item-summary", "%s (%s): the Summary line names %s" % (it["id"], where, it["summary_id"]))
             if it["status"] in ("done", "dropped") and not it["evidence"]:
                 adv("item-evidence", "%s (%s) is %s with an empty Evidence line" % (it["id"], where, it["status"]))
@@ -436,7 +442,7 @@ def run(model, grammar, config_path=None):
                     adv("gap-target-self", "%s (%s): the gap is tracked by its own implementation item: %s" % (it["id"], where, head))
             # A done item's Evidence and Deliverables name files; each must exist (a bare name matches the tail of a file).
             if it["status"] == "done":
-                fields = item_fields(it["body"])
+                fields = it["fields"]
                 if tails is None:
                     exact = repo_files(repo, grammar.cfg.skip_dirs)
                     tails = tail_index(exact)

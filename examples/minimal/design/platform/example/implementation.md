@@ -25,7 +25,7 @@ Summary: PX-I1 Status: done Blocked By: Desc: A second start of the service is r
   - Manual: `none: nothing a user sees changes`
 - *Done when:*
   - starting the service twice fails the second time with a message, and the test says so
-- *Implementation Item Dependencies:* nothing
+- *Implementation Item Dependencies:*
 - *Evidence:* `core/src/service.py`, `core/tests/test_service.py` (passing)
 
 ### PX-I2 Startup message

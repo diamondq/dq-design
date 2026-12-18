@@ -23,7 +23,7 @@ import os
 import re
 import sys
 
-from . import change_grammar, git, tag_grammar
+from . import change_grammar, git, item_grammar, tag_grammar
 from .model import docs
 
 _ITEM_HEAD = re.compile(r"^[ ]*-[ ]\*\*(?P<id>[A-Z]{2,3}-(?P<kind>[DQR])\d+)\*\*")
@@ -67,6 +67,17 @@ def design_files(grammar):
     for path in sorted(glob.glob(os.path.join(grammar.docs, "**", "*.md"), recursive=True)):
         rel = os.path.relpath(path, grammar.docs).replace("\\", "/")
         if rel in grammar.top_level or os.path.basename(path) == grammar.cfg.implementation_file:
+            continue
+        paths.append(path)
+    return paths
+
+
+def impl_files(grammar):
+    """Every implementation file outside the history folder."""
+    paths = []
+    for path in sorted(glob.glob(os.path.join(grammar.docs, "**", grammar.cfg.implementation_file), recursive=True)):
+        rel = os.path.relpath(path, grammar.docs).replace("\\", "/")
+        if "/%s/" % grammar.cfg.history_dir in "/" + rel:
             continue
         paths.append(path)
     return paths
@@ -142,6 +153,30 @@ def plan(grammar):
                 if history and read.rule != "tag-malformed":
                     continue  # TC-D89 (4): a preserved item may have no tag at all
                 result.left.append((rel, i + 1, read.id or head.group("id"), "; ".join(read.reasons)))
+    impl_rels = []
+    for path in impl_files(grammar):  # MI-D44 (5): the Summary line and the ids fields of an implementation item
+        rel = grammar.rel(path)
+        try:
+            with open(path, encoding="utf-8", newline="") as fh:
+                text = fh.read()
+        except (OSError, UnicodeDecodeError) as e:
+            result.left.append((rel, 0, "", "the file cannot be read as UTF-8 (%s)" % e))
+            continue
+        lines, ends = _split(text)
+        state[rel] = [path, text, lines, ends, bool(text) and not text.endswith("\n")]
+        impl_rels.append(rel)
+        fence = None
+        for i, line in enumerate(lines):
+            f = _FENCE.match(line)
+            if f:
+                fence = None if fence == f.group(1)[0] else (fence or f.group(1)[0])
+                continue
+            if fence:
+                continue
+            new = (item_grammar.rewrite_summary(line, grammar.cfg.prefix, grammar.cfg.project_prefix)
+                   or item_grammar.rewrite_field(line, grammar.cfg.prefix, grammar.cfg.project_prefix))
+            if new is not None:
+                lines[i] = new
     for base, by, rel, lineno in pending:
         where = heads.get(base)
         if where is None:
@@ -158,6 +193,10 @@ def plan(grammar):
         state[brel][2][bi] = new
     for rel, kind in grammar_files:  # MI-D43 (7): every other rejected line is listed for a person
         for p in change_grammar.read_file(kind, state[rel][2], grammar.cfg.project_prefix).problems:
+            result.left.append((rel, p.line, p.id, "; ".join(p.reasons)))
+    for rel in impl_rels:  # every other rejected line of an implementation item is listed for a person
+        read = item_grammar.read_file(state[rel][2], grammar.cfg.prefix, grammar.cfg.project_prefix)
+        for p in read.strays + [q for it in read.items for q in it.problems]:
             result.left.append((rel, p.line, p.id, "; ".join(p.reasons)))
     for rel, (path, text, lines, ends, no_final) in state.items():
         new_text = _join(lines, ends, no_final)

@@ -230,7 +230,7 @@ Summary: %P-I1 Status: todo Blocked By: Desc: The example service starts and say
   - Manual: `none: README.md`
 - *Done when:*
   - the service prints its name
-- *Implementation Item Dependencies:* nothing
+- *Implementation Item Dependencies:*
 - *Evidence:* pending
 
 ## Coverage

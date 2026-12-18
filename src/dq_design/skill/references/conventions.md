@@ -204,6 +204,10 @@ by <id>` (a change only), and the parts of the Summary line get one space betwee
 goal that breaks the grammar (the Summary line, a field, the heading, a missing `Outcome`) is listed with its file, line
 and reason, and left for a person. It is a dry run unless `--write` is given, and it is idempotent.
 
+It does the same for an implementation item (`MI-D44`, `MI-I25`): a final period of a `Blocked By:` list or of an ids field
+(`Covers`, `Implementation Item Dependencies`, `Builds On`) is removed, `nothing` and `none` become the empty list, and the
+Summary line gets one space between its parts; every other line the grammar rejects is listed with its file, line and reason.
+
 ### Approved decisions are guarded
 
 An approved decision does not change in place. The approval guard compares the working tree with git `HEAD` and reports:
@@ -332,11 +336,27 @@ Every implementation item has exactly one, on its own line directly under its he
 Summary: <id> Status: <status> Blocked By: <blocked_items> Desc: <description>
 ```
 
+The line is closed (`MI-D44`, `CX-D34`): one space between the parts, in this order only, and a non-empty `Desc:`.
+
 - `<id>` is the implementation item's own id.
-- `<status>` is `todo`, `blocked`, `in progress`, `done` or `dropped`.
-- `<blocked_items>` is a comma-and-space list: each entry an id (`example-KC-Q4`, `example-KC-I2`) or a bare subsystem prefix (`TS`) when
-  no implementation item of it exists yet. Empty is written as nothing: `Blocked By: Desc: ...`.
+- `<status>` is `todo`, `blocked`, `in progress`, `done` or `dropped`, bare: `in progress` is the one word with a space, and
+  `blocked-ish` or `done by bob` are not words.
+- `<blocked_items>` is a list separated by `, ` or ` and `: each entry an id (`example-KC-Q4`, `example-KC-I2`), plain or in backticks, or a
+  bare subsystem prefix (`TS`) when no implementation item of it exists yet. Empty is written as nothing: `Blocked By: Desc: ...`
+  (not `none`, not `nothing`, and no final period). It keeps its column and does not take the `; by <ids>` clause of the other kinds.
 - `<description>` is a one-sentence outcome. It never contains `Status:` or `Blocked By:`.
+
+The heading is `### <id> <title>`, one space each side of the id and a non-empty title. A field is `- *Name:* text`, once per
+item, and the names are closed: `Covers`, `Deliverables`, `Done when`, `Implementation Item Dependencies`, `Builds On`,
+`Evidence`, `Known gaps` and `Manual` (there is no setting to add one). `Covers` holds decision ids, each optionally followed by
+one balanced parenthetical note and nothing else; `Implementation Item Dependencies` and `Builds On` hold ids only; each is a
+list separated by `, ` or ` and `, empty when it has nothing, with no `none`, no range and no final period. `Done when`,
+`Deliverables` and `Known gaps` keep their free text. A line that breaks any of this is `item-malformed`, one finding per
+line with every reason, each naming the rule and the fix. It is an ordinary kind of the ratchet, so a project baselines it
+until `dq-design migrate tags` rewrites what it can: a final period of a list, `nothing` or `none` as the empty list, and one
+space between the parts of a Summary line. Every other rejected line is listed with its file, line and reason for a person.
+An item whose Summary line is malformed keeps its heading registered, so text that cites it is not dangling, and is not
+counted.
 
 | Status | `Blocked By` |
 |---|---|
@@ -349,7 +369,8 @@ Summary: <id> Status: <status> Blocked By: <blocked_items> Desc: <description>
 An entry clears when an implementation item is `done`, a question or research topic is done, a decision is approved, or a bare
 subsystem gets the implementation item that provides what is needed (the entry is then replaced by that id). An entry that names an id
 that does not exist, or one already finished, is reported (`blocked-by-unknown`, `-finished`, `-deferred`, `-cycle`, `-self`; also for the tag `blocked; by`, `CX-D29`). A wrong number
-of Summary lines, one not directly under the heading, or one naming another id is `item-summary`. To find the work, use
+of Summary lines, one not directly under the heading, or one naming another id is `item-summary`; every other break of the
+grammar above is `item-malformed`. To find the work, use
 the read-only `dq-design ready` (see "Querying ready work" below).
 
 ### Querying ready work

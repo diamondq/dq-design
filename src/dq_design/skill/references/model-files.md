@@ -188,7 +188,8 @@ implementation item done or dropped. A missing header is not reported.
 Summary: example-PC-I1 Status: todo Blocked By: Desc: One command model serves the console and chat.
 ```
 
-- `### <id> <title>`: three hashes, the implementation item id at the start, then anything. The title is optional.
+- `### <id> <title>`: three hashes, one space, the implementation item id, one space and a non-empty title (`MI-D44`; a heading
+  that breaks this is `item-malformed`).
 - The body runs to the next `## ` heading or the next `### <id>` heading. Another `### ` heading does not end it.
 - Implementation items are read wherever they are in the file, not only under `## Items`.
 
@@ -200,14 +201,20 @@ Exactly one, on its own line directly under the heading (the first non-blank lin
 Summary: <id> Status: <status> Blocked By: <blocked> Desc: <description>
 ```
 
+The line is closed (`MI-D44`): one space between the parts, in this order only, and a non-empty `Desc:`. One grammar module,
+`item_grammar.py`, reads it (it imports nothing of the model).
+
 - `<id>` is the implementation item's own id; naming another id is `item-summary`.
-- `<status>` is one of `todo`, `blocked`, `in progress`, `done`, `dropped`.
-- `<blocked>` is a comma-and-space list of ids, or of bare subsystem prefixes when no implementation item of that subsystem exists
-  yet. It is empty unless the status is `blocked`, and a `blocked` implementation item must name something: the parser reports both a
-  `blocked` item with an empty list and a non-empty list on any other status.
+- `<status>` is one of `todo`, `blocked`, `in progress`, `done`, `dropped`, bare (nothing after the word).
+- `<blocked>` is a list of ids separated by `, ` or ` and `, plain or in backticks, or of bare subsystem prefixes when no
+  implementation item of that subsystem exists yet; no `none`, no `nothing` and no final period. It is empty unless the status is
+  `blocked`, and a `blocked` implementation item must name something: both a `blocked` item with an empty list and a non-empty list on
+  any other status are `item-malformed`.
 - `<description>` is a one-sentence outcome and must not contain `Status:` or `Blocked By:`.
-- The parser reads every line that starts with `Summary:`, whether or not it is under an implementation item heading, so a Summary
-  copied into prose can define an implementation item twice. A line that does not parse is a problem.
+- A line that starts `Summary:` in any case and is not read, a Summary line outside the item it names, a second one, and a heading
+  not directly followed by one are reported with the rule (`item-malformed`, or `item-summary` for the number and the place),
+  instead of the item being called unreadable. A Summary line copied into prose outside every item is reported too. An item whose
+  line is malformed keeps its heading registered and is not counted.
 
 | Status | `Blocked By` | Means |
 |---|---|---|
@@ -238,10 +245,12 @@ not start a field: a `  - Code: ...` line under `Deliverables` is appended to th
 | `Manual` | a `Manual:` line, normally under `Deliverables` | yes, unless `dropped`, when `[checks] manual` is on | a `[manual] folder` page, `generated`, or `none: <why>` |
 
 Only `Evidence` and `Manual` are required by a check; the others are conventions that the checks read when they are
-there. `Covers` keeps only ids of the right kind: a word, or an id of another kind, is dropped
-without a message, so a malformed id is silent (a well-formed id that does not exist is still reported).
-`Implementation Item Dependencies` keeps only implementation item ids too, but reports what it drops
-(`depends-wrong-kind`); `Builds On` keeps ids of every kind (`builds-on-unknown`, `builds-on-retired`).
+there. The names are closed (`MI-D44`): a field outside the table, a name written twice, and a bullet that looks like a field
+and does not match `- *Name:* text` are `item-malformed`, one finding per line. `Covers` holds decision ids, each optionally
+followed by one balanced parenthetical note; `Implementation Item Dependencies` and `Builds On` hold ids only; each is a list
+separated by `, ` or ` and `, or empty, and prose, a range, `none`, `nothing` or a final period in one is `item-malformed`.
+`Implementation Item Dependencies` also reports an id of another kind (`depends-wrong-kind`); `Builds On` keeps ids of every
+kind (`builds-on-unknown`, `builds-on-retired`).
 
 ### The Coverage table
 

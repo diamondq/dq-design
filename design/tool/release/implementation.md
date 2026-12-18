@@ -21,7 +21,7 @@ Summary: TR-I1 Status: done Blocked By: Desc: An installable package with no dep
   - Manual: `none: README.md`
 - *Done when:*
   - `pip install -e .` works and every source file carries the Apache header
-- *Implementation Item Dependencies:* nothing
+- *Implementation Item Dependencies:*
 - *Evidence:* commit `c6bcf77`; `pyproject.toml`, `LICENSE`
 
 ### TR-I2 Golden runs
@@ -34,7 +34,7 @@ Summary: TR-I2 Status: done Blocked By: Desc: Each behaviour change of the extra
   - Manual: `none: tools outside the repository`
 - *Done when:*
   - every Phase A and Phase B step has an identical (or deliberately and documentedly different) comparison
-- *Implementation Item Dependencies:* nothing
+- *Implementation Item Dependencies:*
 - *Evidence:* the results of each comparison in `design/history/TODO.md`; the tools and the snapshots (old, new,
   v010, brokenold and brokennew to brokennew5) were deleted afterwards (`TR-D16`)
 
@@ -93,7 +93,7 @@ Summary: TR-I6 Status: done Blocked By: Desc: dq-design's design lives in design
   - Manual: `none: the design tree is internal`
 - *Done when:*
   - `python -m dq_design check --strict` passes on this repository with an empty baseline
-- *Implementation Item Dependencies:* nothing
+- *Implementation Item Dependencies:*
 - *Evidence:* `dq-design.toml`, `design/README.md`, `design/history/TODO.md`
 
 ### TR-I7 The markdown-it-py dependency
@@ -153,7 +153,7 @@ Summary: TR-I10 Status: done Blocked By: Desc: .pre-commit-hooks.yaml, the READM
   - Manual: `none: README.md`
 - *Done when:*
   - no file or test names `.pre-commit-hooks.yaml` except `CHANGELOG.md` history and the design docs; `CHANGELOG.md` notes the removal; `python -m dq_design check --strict` passes
-- *Implementation Item Dependencies:* none
+- *Implementation Item Dependencies:*
 - *Evidence:* the hook definition file, its README line and its test removed; `CHANGELOG.md`; `check --strict` passes
 
 ### TR-I11 LF test checks only git-tracked files
@@ -166,7 +166,7 @@ Summary: TR-I11 Status: done Blocked By: Desc: PackagingTests.test_every_text_fi
   - Manual: `none: test change only`
 - *Done when:*
   - the test passes with a CRLF `dq-design.local.toml` present in the repository folder, and still fails for a tracked text file with CRLF endings; `CHANGELOG.md` needs no entry (no finding kind changes); `python -m dq_design build --strict` passes
-- *Implementation Item Dependencies:* none
+- *Implementation Item Dependencies:*
 - *Evidence:* `tests/test_checks.py` (`PackagingTests.test_every_text_file_has_lf_endings` reads `git ls-files`); checked by hand: a CRLF
   git-ignored local settings file passes, a CRLF tracked file fails; `check --strict` passes
 
@@ -184,7 +184,7 @@ Summary: TR-I12 Status: done Blocked By: Desc: One function gives the pin line `
   - the pin of `0.3.9` is `dq-design @ git+https://github.com/diamondq/dq-design.git@v0.3.9`
   - a version that is not `X.Y.Z` is refused, naming the version and saying why
   - the reader and the writer agree on every line the writer makes, and unit tests pass
-- *Implementation Item Dependencies:* none
+- *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/workflow_pin.py` (`pin_line`, `PinError`, `read_pin`); `tests/test_checks.py`
   (`WorkflowPinTests`, `test_tr_d22_*`) passes
 

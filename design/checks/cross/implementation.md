@@ -534,3 +534,4 @@ Summary: CX-I28 Status: done Blocked By: Desc: `check` reports `change-malformed
 | `CX-D31` | `CX-I24`, `CX-I27` | `cx_d31_*` |
 | `CX-D32` | `CX-I26` | `cx_d32_*` |
 | `CX-D33` | `CX-I28` | `cx_d33_*` |
+| `CX-D34` | `MI-I24` | `cx_d34_*` |

@@ -167,7 +167,7 @@ CHECK_GROUPS = {
 OTHER_KINDS = [
     "coverage-missing", "coverage-unknown", "coverage-unknown-item", "coverage-row", "coverage-mismatch",
     "covers-unknown", "covers-superseded", "done-covers-proposed",
-    "item-summary", "item-evidence", "evidence-missing-path", "deliverable-missing-path", "item-deviations",
+    "item-summary", "item-malformed", "item-evidence", "evidence-missing-path", "deliverable-missing-path", "item-deviations",
     "depends-unknown", "depends-unfinished", "depends-cycle", "blocked-by-finished", "blocked-by-unknown",
     "blocked-by-deferred", "blocked-by-cycle", "blocked-by-self",  # CX-D29
     "header-status",
