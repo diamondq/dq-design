@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* done  (as of 2026-12-17)
+*Status:* in progress  (as of 2026-12-17)
 
 ## Seams
 
@@ -430,6 +430,36 @@ Summary: MI-I23 Status: done Blocked By: Desc: One pure module reads the Summary
   clean on this repository and on healthly's changes.
 - *Implementation Item Dependencies:* none
 
+### MI-I24 The grammar module for an implementation item
+
+Summary: MI-I24 Status: todo Blocked By: Desc: One pure module reads the heading, the Summary line and the fields of an implementation item, and the model reads only it.
+
+- *Covers:* `MI-D44`
+- *Deliverables:*
+  - Code: `src/dq_design/item_grammar.py` (imports nothing of the model), `src/dq_design/grammar.py`, `src/dq_design/model/impl.py` (`parse_impl`, `classify_impl`, `item_fields`)
+  - Unit tests: `tests/test_checks.py` (`mi_d44_*`: one case per row of the probe of `P-C93`, and the clean cases; `ConfigTests` still checks clean)
+  - Manual: none here: `MI-I25` writes the text
+  - Docs: none here: `MI-I25` writes the one `CHANGELOG.md` entry of `P-C93`
+- *Done when:*
+  - a malformed line is returned with every reason, and a clean file reads as before
+  - the finding kind of the `CX-` decision reports it, and this repository checks clean and unit tests pass
+- *Implementation Item Dependencies:* none
+
+### MI-I25 Migrate and document the implementation item grammar
+
+Summary: MI-I25 Status: blocked Blocked By: MI-I24 Desc: `migrate tags` rewrites the mechanical cases of an implementation item and lists the rest, and the manual, the guide and `CHANGELOG.md` say what is closed.
+
+- *Covers:* `MI-D44`
+- *Deliverables:*
+  - Code: `src/dq_design/migrate_tags.py`
+  - Unit tests: `tests/test_checks.py` (`MigrateTagsTests`: periods, `nothing` and `none`, spacing, idempotence, dry run, refusal over uncommitted changes)
+  - Manual: none: the text is in the bundled references and the guide, which are not manual pages
+  - Docs: one `CHANGELOG.md` entry for `P-C93`
+- *Done when:*
+  - `migrate tags` fixes the mechanical cases and lists the others with file, line and reason
+  - the text says what is closed, and this repository checks clean
+- *Implementation Item Dependencies:* `MI-I24`
+
 
 ## Coverage
 
@@ -477,3 +507,4 @@ Summary: MI-I23 Status: done Blocked By: Desc: One pure module reads the Summary
 | `MI-D42` | `MI-I20` | `mi_d42_*` |
 | `MI-D40` | `MI-I21` | `mi_d40_*` |
 | `MI-D43` | `MI-I23`, `TC-I92` | `mi_d43_*` |
+| `MI-D44` | `MI-I24`, `MI-I25` | `mi_d44_*` |

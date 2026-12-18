@@ -349,6 +349,34 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   finding kinds `change-malformed` and `goal-malformed` (in the ratchet; `change-deferred-finished` and `change-folded`
   go in favour of the `superseded` rules) are a decision of `CX-`, and the `superseded` column of the overview, as for
   questions, is one of `OV-`; both are written once this decision is approved.
+- **MI-D44** *(approved; settles P-C93 questions 1, 2, 3, 4 and 5)* The heading, the Summary line and the fields of an implementation
+  item are closed, as those of a change and a goal are (`MI-D43`), and one pure grammar module reads them (it imports
+  nothing of the model, so `migrate tags` and the checks can use it). It returns the line read, a malformed line with
+  every reason (each naming the rule and the fix), or nothing. (1) *The line.* `Summary: <id> Status: <word> Blocked By:
+  <ids> Desc: <text>`: one space between the parts, in this order only, and a non-empty `Desc:`. The words are `todo`,
+  `blocked`, `in progress`, `done` and `dropped` (`TC-D81`), bare, so `in progress` is the one word with a space and
+  `blocked-ish` or `done by bob` are not words. `Blocked By` keeps its column and does not take the clause form of the
+  other kinds, because `ready`, `show` and the blocker checks read it and every item would change; the spelling that
+  differs from `MI-D38` and `MI-D43` is deliberate. It is an ids list (`, ` or ` and `, plain or in backticks, or bare
+  subsystem prefixes), empty unless the status is `blocked` and then not empty. (2) *The heading* is `### <id> <title>`,
+  one space each side of the id and a non-empty title. (3) *The fields.* A field line is `- *Name:* text`, once per item.
+  The names are `Covers`, `Deliverables`, `Done when`, `Implementation Item Dependencies`, `Builds On`, `Evidence`,
+  `Known gaps` and `Manual`; a name outside the list (healthly's `Dropped` and `Seam change`) is a finding, and there is
+  no setting to add one. A bullet that looks like a field and does not match, and a name written twice, are findings.
+  `Implementation Item Dependencies` and `Builds On` hold ids only (implementation items, and ids of any kind), or are
+  empty. `Covers` holds decision ids, each optionally followed by one balanced parenthetical of free text and nothing
+  else. `Done when`, `Deliverables` and `Known gaps` keep their free text and nested bullets, and the paths of
+  `Deliverables` and `Evidence` are checked as now. (4) *A line that tries to be a Summary line.* A line that starts
+  `Summary:` in any case and is not read, a Summary line outside the item it names, a second one, and a heading not
+  directly followed by one are reported with the rule, instead of the item being called unreadable. (5) *The migration.*
+  `migrate tags` removes a trailing period of an ids list, rewrites `nothing` and `none` to an empty list, and sets the
+  spacing of a Summary line to one space, and lists every other rejected line with file, line and reason for a person.
+  It is a dry run unless `--write` is given, is idempotent, and refuses to write over uncommitted changes to the files it
+  would touch. (6) *Not in this decision.* The text of `Desc:`, `Done when`, `Deliverables` and `Known gaps`, the
+  `Coverage` table and the `*Status:*` line of the file header, the `[tracked: …]` markers, and which decisions an item
+  may cover. (7) *To follow.* The finding kind (`item-malformed`, in the ratchet, with the overlapping `item-summary`
+  kept or folded in) is a decision of `CX-`, written once this decision is approved, and a change of a finding kind goes
+  in `CHANGELOG.md` (`TR-D5`).
 
 ## Questions
 

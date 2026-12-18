@@ -1,9 +1,9 @@
 # P-C93 Tighten the syntax of the Summary line and the fields of an implementation item
 
-Summary: P-C93 Status: open Scope: MI Desc: The heading, the Summary line and the fields of an implementation item are read loosely, so a malformed one is partly accepted, partly dropped and partly misread as prose; give them one grammar module in the manner of `P-C86` and `P-C90`, with closed fields, ids-only lists and a finding for a line that looks like one but is not.
+Summary: P-C93 Status: accepted Scope: MI Desc: The heading, the Summary line and the fields of an implementation item are read loosely, so a malformed one is partly accepted, partly dropped and partly misread as prose; give them one grammar module in the manner of `P-C86` and `P-C90`, with closed fields, ids-only lists and a finding for a line that looks like one but is not.
 
 - *Created:* 2026-12-17
-- *Spawned:*
+- *Spawned:* MI-D44, MI-I24, MI-I25
 - *Outcome:*
 
 Raised by the user on 2026-12-17, who asked, while `P-C90` was being widened to the Summary line and fields of a change and
@@ -94,17 +94,17 @@ have a change of their own; the `[tracked: …]` markers in `Known gaps`; and th
 
 ## Questions to settle when accepted
 
-1. What may follow the ids in `Covers`? Healthly's 312 parentheticals say what the item takes from the decision, and a
+1. *(done; by MI-D44)* What may follow the ids in `Covers`? Healthly's 312 parentheticals say what the item takes from the decision, and a
    rule of ids only would mean rewriting nearly every item there. I recommend allowing an optional parenthetical after each
    id, `` `XX-Dn` (text) ``, with the text free but balanced, and nothing else; and keeping ids only for the other two lists.
-2. Does an implementation item's `blocked` word take the clause form of the other kinds (`Status: blocked; by <ids>`, with
+2. *(done; by MI-D44)* Does an implementation item's `blocked` word take the clause form of the other kinds (`Status: blocked; by <ids>`, with
    `Blocked By:` dropped) or keep its column? The Summary line is a different shape from a tag, `Blocked By` is read in many
    places (`ready`, `show`, the blocker checks) and every one of the 518 items would change. I recommend keeping the
    column, and saying so in the decision, so that the one spelling that differs from `P-C86` and `P-C90` is deliberate.
-3. Are the unknown fields of healthly (`Dropped`, `Seam change`) an error, or does the project list its own extra names in
+3. *(done; by MI-D44)* Are the unknown fields of healthly (`Dropped`, `Seam change`) an error, or does the project list its own extra names in
    `dq-design.toml`? A setting is a new surface (`TC-D81` fixed the words for this reason), so I recommend an error, with
    the migration listing them for a person.
-4. Is a trailing period, or `nothing` and `none`, in an ids list migrated by the tool or reported? I recommend migrated,
+4. *(done; by MI-D44)* Is a trailing period, or `nothing` and `none`, in an ids list migrated by the tool or reported? I recommend migrated,
    since the meaning is clear and healthly alone has 314 periods.
-5. Is `in progress` kept? No item in either repository uses it, but it is a word of the grammar, and removing it would be a
+5. *(done; by MI-D44)* Is `in progress` kept? No item in either repository uses it, but it is a word of the grammar, and removing it would be a
    separate decision from this tightening. I recommend keeping it.
