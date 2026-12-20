@@ -1138,7 +1138,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `cProfile` on this repository and on a generated one of 1,000 items; how much two runs on one machine differ (so the
   tolerance of `TC-D85` rests on a measurement); whether the HTML copies dominate `build`, and whether "rewritten only
   when stale" (`OV-D12`) keeps a second run cheap at scale; and how much of the time is git subprocess calls.
-- **TC-R7** *(todo)* Does Claude Code raise `idle_prompt` for the main agent while a background subagent is still
+- **TC-R7** *(done; findings research/TC-R7-idle-prompt-with-subagents.md)* Does Claude Code raise `idle_prompt` for the main agent while a background subagent is still
   running, for `P-C104`? Keep a log of `Notification`, `Stop`, `SubagentStart` and `SubagentStop` events with timestamps
   for a run in which the main agent ends its turn while a subagent works and then stays idle for more than 60 seconds.
   `TC-R2` read in the documentation that `idle_prompt` comes only if no background agent is still running; this topic

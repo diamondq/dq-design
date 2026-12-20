@@ -1568,7 +1568,7 @@ Summary: TC-I96 Status: done Blocked By: Desc: `start-work` prints the instructi
 
 ### TC-I97 No end message while a subagent runs
 
-Summary: TC-I97 Status: blocked Blocked By: TC-R7, TC-D101 Desc: `agent-hook` records a marker per running subagent of Claude Code (`SubagentStart`, removed by `SubagentStop`, with an age limit) and drops the end message while one stands, `init` adds the event, and `CHANGELOG.md` has the entry of `P-C104`.
+Summary: TC-I97 Status: blocked Blocked By: TC-D101 Desc: `agent-hook` records a marker per running subagent of Claude Code (`SubagentStart`, removed by `SubagentStop`, with an age limit) and drops the end message while one stands, `init` adds the event, and `CHANGELOG.md` has the entry of `P-C104`.
 
 - *Covers:* `TC-D101`
 - *Deliverables:*
