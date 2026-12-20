@@ -1044,7 +1044,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   (2) left it; the order, the fence and the three lines are fixed here. (6) *The guides.* "Status lines" in
   `implement.md` and `implement-worktrees.md` says that the agent reports the block exactly, as the next message text
   and before any tool call. (7) *Release.* `CHANGELOG.md` has the one entry of `P-C100`.
-- **TC-D101** *(proposed)* The end message of Claude Code is not sent while a subagent of the session is
+- **TC-D101** *(approved)* The end message of Claude Code is not sent while a subagent of the session is
   running (`P-C104`). Adds to `TC-D54`; the rest of it stands. (1) *Why.* The main agent may end its turn while a
   subagent has handed its work to a background shell, and the user is then told the agent "is waiting for you" while
   work continues. `TC-R7` found that Claude Code holds `idle_prompt` back while a subagent is actively working, and does
@@ -1159,7 +1159,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   in a terminal session, in the desktop app and in an IDE; whether a hook fires for a `Bash` call made inside a subagent;
   and what the hook receives on stdin (the command and the tool result), to tell a `start-work` run from a command that
   mentions it. The findings go in `research/TC-R8-post-tool-use-system-message.md`.
-- **TC-R9** *(todo)* What does the `PostToolUse` hook of Claude Code receive when a subagent runs a shell command in the
+- **TC-R9** *(done; findings research/TC-R9-subagent-background-shell-hook.md)* What does the `PostToolUse` hook of Claude Code receive when a subagent runs a shell command in the
   background, for `P-C104` and `TC-D101`? Keep a log of the stdin of `PostToolUse` for a run in which a background
   subagent starts a background shell (the `TC-R7` run 1 prompt) and for one where it runs a foreground shell: whether
   `agent_id` is present, which field says the call runs in the background (`run_in_background` or another), the tool
