@@ -1,9 +1,13 @@
 # P-C110 Notifications are sent as plain text, with no project or event marker and no summary of the item
 
-Summary: P-C110 Status: accepted Scope: TC Desc: the messages of `notify`, the agent hooks and `end-work` are sent to Apprise as plain text, so Matrix shows a literal `# <project>` line; they carry no marker of the event or the project, and name an item only by its id; send them as markdown to every service, with an event glyph, a project glyph, the item's own text as a quiet quote under the lead line and the comment, as rendered markdown, below it.
+Summary: P-C110 Status: done Scope: TC Desc: the messages of `notify`, the agent hooks and `end-work` are sent to Apprise as plain text, so Matrix shows a literal `# <project>` line; they carry no marker of the event or the project, and name an item only by its id; send them as markdown to every service, with an event glyph, a project glyph, the item's own text as a quiet quote under the lead line and the comment, as rendered markdown, below it.
 
 - *Created:* 2026-12-20
 - *Spawned:* `TC-D103`, `MC-D13`, `TC-I99`, `MC-I8`
+- *Outcome:* MC-I8 and TC-I99 are done. `[notify]` takes `glyph`, and a project without one gets a square picked by the
+  SHA-256 of its name. `notify`, the agent hooks and `end-work` build one message (project glyph and name as the title,
+  an event glyph, word and id as the lead line, the item's text as a quote, then the comment) and send it to Apprise as
+  markdown. `notify` takes `--kind`.
 
 Raised by the user on 2026-12-20, who reads the messages in the Cinny Matrix client, where the notifications of several
 projects (healthly, medialy, dq-design, ...) arrive in one room. This change is the record only: no decision is written
