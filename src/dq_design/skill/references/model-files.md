@@ -247,8 +247,9 @@ not start a field: a `  - Code: ...` line under `Deliverables` is appended to th
 Only `Evidence` and `Manual` are required by a check; the others are conventions that the checks read when they are
 there. The names are closed (`MI-D44`): a field outside the table, a name written twice, and a bullet that looks like a field
 and does not match `- *Name:* text` are `item-malformed`, one finding per line. `Covers` holds decision ids, each optionally
-followed by one balanced parenthetical note; `Implementation Item Dependencies` and `Builds On` hold ids only; each is a list
-separated by `, ` or ` and `, or empty, and prose, a range, `none`, `nothing` or a final period in one is `item-malformed`.
+followed by one balanced parenthetical note, or it is `none (<reason>)` when the item covers no decision on purpose (`MI-D47`);
+`Implementation Item Dependencies` and `Builds On` hold ids only; each is a list
+separated by `, ` or ` and `, or empty, and prose, a range, a bare `none`, `nothing` or a final period in one is `item-malformed`.
 `Implementation Item Dependencies` also reports an id of another kind (`depends-wrong-kind`); `Builds On` keeps ids of every
 kind (`builds-on-unknown`, `builds-on-retired`).
 

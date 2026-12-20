@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-20)
+*Status:* done  (as of 2026-12-20)
 
 ## Seams
 
@@ -480,7 +480,7 @@ Summary: MI-I26 Status: done Blocked By: Desc: `ready` no longer defaults an ite
 
 ### MI-I27 An item may cover no decision on purpose
 
-Summary: MI-I27 Status: todo Blocked By: Desc: `Covers: none (<reason>)` is read by the grammar and makes an item startable in `ready`, a bare `none` stays rejected, and `migrate tags` lists it instead of rewriting it.
+Summary: MI-I27 Status: done Blocked By: Desc: `Covers: none (<reason>)` is read by the grammar and makes an item startable in `ready`, a bare `none` stays rejected, and `migrate tags` lists it instead of rewriting it.
 
 - *Covers:* `MI-D47`
 - *Deliverables:*
@@ -492,6 +492,7 @@ Summary: MI-I27 Status: todo Blocked By: Desc: `Covers: none (<reason>)` is read
   - an item with `Covers: none (<reason>)` is read, is `ready to start` and is shown with that text
   - the other forms of `none` are reported as `MI-D44` says, and this repository checks clean and unit tests pass
 - *Implementation Item Dependencies:* `MI-I24`
+- *Evidence:* `src/dq_design/item_grammar.py` (`covers_none`, read by `_list` for `Covers`, and `rewrite_field` leaving a bare `none` in `Covers` for a person), `src/dq_design/model/ready.py` (`_refine_reasons` reads `covers_none`), `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/model-files.md`, `src/dq_design/skill/guide.md`, `docs/conventions.md`, `docs/model-files.md`, `CHANGELOG.md` (the `P-C103` entry); `tests/test_checks.py` (`test_mi_d47_*`) passes, and `build --strict` is clean on this repository.
 
 
 ## Coverage

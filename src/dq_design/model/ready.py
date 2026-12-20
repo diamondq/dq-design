@@ -20,6 +20,7 @@ from collections import OrderedDict, deque
 
 from .. import git, timing
 from ..grammar import Grammar
+from ..item_grammar import covers_none
 from .build import build, percent
 from .docs import FINISHED, blockers as blocker_ids
 from .goals import GOAL_FINISHED, Links, membership
@@ -231,8 +232,7 @@ def _refine_reasons(it, tags):
     if covers_raw is None or not covers_raw.strip():
         reasons.append("no Covers: line")
     else:
-        low = covers_raw.strip().lower()
-        if low != "none" and not low.startswith("none:"):
+        if not covers_none(covers_raw):  # MI-D47: `none (<reason>)` is a deliberate empty list
             if not it["covers"]:
                 reasons.append("no Covers: line")
             else:

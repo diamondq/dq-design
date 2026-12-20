@@ -1704,6 +1704,17 @@ class Checks(unittest.TestCase):
         self.assertEqual(rec["blockers"], [])
         self.assertIn("status blocked with finished blockers", rec["reason"])
 
+    def test_mi_d47_an_item_that_covers_no_decision_on_purpose_is_ready_to_start(self):
+        def stage(edit):
+            root = self.copy(edit)
+            r = sh(root, PY, "-m", "dq_design", "ready", "--root", root, "--ready", "--json", env=PKG_ENV)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return {it["id"]: it for it in json.loads(r.stdout)["items"]}["PX-I2"]["stage"]
+        self.assertEqual(stage([(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* none (a cleanup)")]), "ready to start")
+        self.assertEqual(stage([(IMPL, "- *Covers:* `PX-D2`", "- *Covers:*")]), "ready to refine")
+        root = self.copy([(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* none (a cleanup)")])
+        self.assertNotIn("item-malformed", run(root)[1])
+
     def test_cx_d29_an_item_cycle_of_dependencies_alone_stays_depends_cycle(self):
         rc, kinds, messages, problems, err = dict(self.case_runs())["depends-cycle"]
         self.assertIn("depends-cycle", kinds)
@@ -6062,6 +6073,16 @@ class MigrateTagsTests(unittest.TestCase):
         self.assertTrue(again.stdout.startswith("nothing to migrate\n"), again.stdout)  # idempotent
         rc, kinds, messages, problems, err = run(root, "--strict")
         self.assertNotIn("item-malformed", kinds)
+
+    def test_mi_d47_a_bare_none_in_covers_is_listed_but_still_rewritten_in_the_other_lists(self):
+        root = self.case([(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* none"),
+                          (IMPL, "- *Implementation Item Dependencies:*\n", "- *Implementation Item Dependencies:* none\n")])
+        r = self.migrate(root, "--write")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        text = self.text(root, IMPL)
+        self.assertIn("- *Covers:* none\n", text)  # a reason is for a person to write
+        self.assertIn("- *Implementation Item Dependencies:*\n", text)
+        self.assertRegex(r.stdout[r.stdout.index("cannot rewrite"):], r"%s:\d+: \S+: MI-D44 \(3\): `Covers:` holds decision ids" % re.escape(IMPL))
 
     def test_mi_d44_a_line_it_cannot_rewrite_is_listed_and_left_alone(self):
         root = self.case([(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc:", "Summary: PX-I2 Status: wip Blocked By: Desc:"),
@@ -12669,6 +12690,16 @@ class ItemGrammarTests(unittest.TestCase):
         # An id inside the parenthetical is a note, not a covered decision.
         fields, _ = self.fields("- *Covers:* `PX-D1` (see PX-D9)")
         self.assertEqual(fields["Covers"].ids, ("PX-D1",))
+
+    def test_mi_d47_covers_none_with_a_reason_is_read_and_the_other_forms_are_not(self):
+        for text in ("none (a cleanup)", "none (a cleanup (of the layout), twice)"):
+            fields, problems = self.fields("- *Covers:* %s" % text)
+            self.assertEqual((problems, fields["Covers"].ids), ([], ()), text)
+        for text in ("none", "nothing", "none ()", "none (  )", "none (a) b", "none (a)(b)", "none (unbalanced", "none(a)",
+                     "None (a)", "`PX-D1`, none (a)", "none (a), `PX-D1`", "none: why", "none (a)."):
+            _, problems = self.fields("- *Covers:* %s" % text)
+            self.assertEqual(len(problems), 1, text)
+            self.assertIn("`Covers:` holds decision ids", problems[0].reasons[0])
 
     def test_mi_d44_free_text_fields_keep_their_text_and_nested_bullets(self):
         fields, problems = self.fields("- *Deliverables:*", "  - Code: `a.py`", "  - Manual: none: why",

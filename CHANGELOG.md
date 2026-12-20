@@ -13,6 +13,14 @@ covers what that release holds.
 
 ## Unreleased
 
+- **An implementation item may cover no decision on purpose** (`P-C103`, `MI-D47`, `MI-I27`). `- *Covers:* none
+  (<reason>)` (the word `none`, one space and one balanced, non-empty parenthetical, with nothing else) is read by the
+  grammar and `ready` lists the item as `ready to start`; an empty `Covers:` stays `ready to refine`. A bare `none` or
+  `nothing`, an empty parenthetical and a mix with ids stay `item-malformed`. `dq-design migrate tags` no longer rewrites
+  a bare `none` or `nothing` in `Covers` to an empty list: it lists the line for a person to give a reason. It still
+  rewrites them in `Implementation Item Dependencies`, `Builds On` and `Blocked By`. No finding kind was added or
+  removed.
+
 - **`ready` leaves out an item with an unreadable Summary line** (`P-C101`, `MI-D45`, `MI-I26`). Such an item has no
   status, and `ready` no longer reads it as a `todo`: it is in no list (ready, blocked, waiting or `--next`) and is
   counted nowhere. `check` still reports it as `item-malformed`. No finding kind or subject changed.

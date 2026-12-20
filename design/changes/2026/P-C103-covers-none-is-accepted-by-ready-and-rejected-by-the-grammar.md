@@ -1,10 +1,10 @@
 # P-C103 `ready` still accepts `Covers: none`, which the grammar of an implementation item now rejects
 
-Summary: P-C103 Status: accepted Scope: MI Desc: `_refine_reasons` in `ready` treats `Covers: none` as a deliberate empty list, but `MI-D44` rejects `none` in an ids list and an empty `Covers:` means "no Covers: line", so an item that covers nothing can only be ready to refine; say whether it may be started.
+Summary: P-C103 Status: done Scope: MI Desc: `_refine_reasons` in `ready` treats `Covers: none` as a deliberate empty list, but `MI-D44` rejects `none` in an ids list and an empty `Covers:` means "no Covers: line", so an item that covers nothing can only be ready to refine; say whether it may be started.
 
 - *Created:* 2026-12-17
 - *Spawned:* MI-D47, MI-I27
-- *Outcome:*
+- *Outcome:* Done on 2026-12-20 through MI-D47 and MI-I27. `Covers: none (<reason>)` is read by the grammar and makes an item `ready to start`; a bare `none`, `nothing` and an empty parenthetical stay `item-malformed`, and `migrate tags` lists a bare `none` in `Covers` instead of rewriting it. The references, the guide and `CHANGELOG.md` say so.
 
 Observed by the implementer of `MI-I24` (`P-C93`) on 2026-12-17 and kept by the user. This change is the record only: no
 decision is written and nothing is implemented.

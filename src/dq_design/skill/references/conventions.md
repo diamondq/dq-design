@@ -205,8 +205,9 @@ goal that breaks the grammar (the Summary line, a field, the heading, a missing 
 and reason, and left for a person. It is a dry run unless `--write` is given, and it is idempotent.
 
 It does the same for an implementation item (`MI-D44`, `MI-I25`): a final period of a `Blocked By:` list or of an ids field
-(`Covers`, `Implementation Item Dependencies`, `Builds On`) is removed, `nothing` and `none` become the empty list, and the
-Summary line gets one space between its parts; every other line the grammar rejects is listed with its file, line and reason.
+(`Covers`, `Implementation Item Dependencies`, `Builds On`) is removed, `nothing` and `none` become the empty list (except in `Covers`, where a bare `none` needs a reason that a person writes,
+so it is listed), and the Summary line gets one space between its parts; every other line the grammar rejects is listed with its
+file, line and reason.
 
 ### Approved decisions are guarded
 
@@ -349,7 +350,8 @@ The line is closed (`MI-D44`, `CX-D34`): one space between the parts, in this or
 The heading is `### <id> <title>`, one space each side of the id and a non-empty title. A field is `- *Name:* text`, once per
 item, and the names are closed: `Covers`, `Deliverables`, `Done when`, `Implementation Item Dependencies`, `Builds On`,
 `Evidence`, `Known gaps` and `Manual` (there is no setting to add one). `Covers` holds decision ids, each optionally followed by
-one balanced parenthetical note and nothing else; `Implementation Item Dependencies` and `Builds On` hold ids only; each is a
+one balanced parenthetical note and nothing else, or is `none (<reason>)` for an item that covers no decision on purpose (`MI-D47`; a
+bare `none` is rejected, and the item is then `ready to start`); `Implementation Item Dependencies` and `Builds On` hold ids only; each is a
 list separated by `, ` or ` and `, empty when it has nothing, with no `none`, no range and no final period. `Done when`,
 `Deliverables` and `Known gaps` keep their free text. A line that breaks any of this is `item-malformed`, one finding per
 line with every reason, each naming the rule and the fix. It is an ordinary kind of the ratchet, so a project baselines it
@@ -382,8 +384,8 @@ one line per item:
   waiting items, and `open` changes (one line per change: id, scope, title) under a summary header, so one command
   answers "what's next?".
 - **Ready (`--ready`)**: unfinished `todo` / `in progress` implementation items whose `Blocked By` entries are all
-  finished, plus `todo` research topics. Ready `todo` items are split into `ready to refine` (missing `Covers:` or
-  covering a `*(proposed)*` decision) and `ready to start` (design preconditions met). Unknown ids and bare subsystem
+  finished, plus `todo` research topics. Ready `todo` items are split into `ready to refine` (missing or empty `Covers:`, or
+  covering a `*(proposed)*` decision; `Covers: none (<reason>)` has no precondition left) and `ready to start` (design preconditions met). Unknown ids and bare subsystem
   prefixes in `Blocked By` fail closed (blocking); already-finished entries do not block readiness and are reported as
   stale.
 - **Blocked decisions, questions, research topics and changes**: one tagged `blocked; by <ids>` (a change `Status: blocked by <ids>`,

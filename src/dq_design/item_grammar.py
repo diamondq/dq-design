@@ -113,6 +113,25 @@ def _id_pats(prefix, project):
     return own, foreign
 
 
+def covers_none(text):
+    """MI-D47 (1): `none (<reason>)`, the `Covers:` of an item that covers no decision on purpose: the word `none`, one
+    space, and one balanced parenthetical with a reason in it, and nothing before or after."""
+    text = (text or "").strip()
+    if not text.startswith("none (") or not text.endswith(")"):
+        return False
+    depth = 0
+    for k in range(5, len(text)):
+        if text[k] == "(":
+            depth += 1
+        elif text[k] == ")":
+            depth -= 1
+            if depth == 0 and k != len(text) - 1:
+                return False  # the first parenthesis closes early: text follows it
+            if depth < 0:
+                return False
+    return depth == 0 and bool(text[6:-1].strip())
+
+
 def _list(text, prefix, project, bare=False, decisions=False):
     """(the ids of a list written as `a, b and c`, plain or in backticks; whether the whole text is such a list). With
     `bare`, a subsystem prefix on its own is an entry (`Blocked By`); with `decisions`, an entry may be followed by one
@@ -125,6 +144,8 @@ def _list(text, prefix, project, bare=False, decisions=False):
     text = text.strip()
     if not text:
         return (), True
+    if decisions and covers_none(text):
+        return (), True  # MI-D47: an item that covers no decision on purpose
     out, i, n = [], 0, len(text)
     while True:
         m = one.match(text, i)
@@ -236,6 +257,8 @@ def rewrite_field(line, prefix, project="P"):
         return None
     name = m.group("name")
     text = _mechanical_list(m.group("text") or "")
+    if name == "Covers" and (m.group("text") or "").strip().rstrip(".").strip().lower() in ("nothing", "none"):
+        return None  # MI-D47 (4): a bare `none` or `nothing` needs a reason, which a person writes
     if not _list(text, prefix, project, decisions=(name == "Covers"))[1]:
         return None
     out = "- *%s:*%s" % (name, " " + text if text else "")
