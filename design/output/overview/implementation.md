@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* done
+*Status:* in progress
 
 ## Seams
 
@@ -776,6 +776,23 @@ Summary: OV-I47 Status: done Blocked By: Desc: `build` writes each generated ove
 - *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/atomic.py` (`write_text`: temporary file in the same folder, `os.replace` retried 5 times, then the in-place write); `cli.write` and the HTML copies in `src/dq_design/output/copies.py` call it; `tests/test_checks.py` (`ov_d57_*`).
 
+### OV-I48 The generated pages carry an icon
+
+Summary: OV-I48 Status: todo Blocked By: Desc: `[output] icon` (default `<docs>/favicon.svg`) is embedded as a `data:` URI icon link in the overview, the deferred pages and the HTML copies, and its bytes are part of the copies' hash.
+
+- *Covers:* `OV-D58`
+- *Deliverables:*
+  - Code: `[output] icon` in `src/dq_design/config.py` (default, empty turns off, validation of a missing file, the type and the 16 KB limit, `--show-config`), the icon link in the three page heads (`src/dq_design/output/html.py`, `src/dq_design/output/copies.py`) built by one shared helper, the icon bytes in the copies' hash, and the mention in `dq-design init`
+  - Unit tests: `tests/test_checks.py` (`ov_d58_*`: the default file is embedded in all three kinds of page; no file means no link; an empty setting turns it off; a named missing file, an unknown extension and a file above 16 KB are config errors; `.png` and `.ico` get their MIME type; an edited icon rewrites the copies and an unchanged one keeps them; the variant fixture of `ConfigTests` with a non-default path checks clean)
+  - Manual: `docs/conventions.md` (the `[output]` settings) names `[output] icon`, its default, the empty value and the 16 KB limit
+  - Docs: `CHANGELOG.md` (one entry for `P-C108`: the generated pages change)
+- *Done when:*
+  - the three kinds of page carry the icon when one is found, and are byte for byte what they were when none is
+  - a missing, mistyped or oversize icon stops the run with a message that names the file
+  - this repository builds clean and unit tests pass
+- *Implementation Item Dependencies:*
+- *Evidence:*
+
 
 ## Coverage
 
@@ -834,3 +851,4 @@ Summary: OV-I47 Status: done Blocked By: Desc: `build` writes each generated ove
 | `OV-D55` | `OV-I45` | `ov_d55_*` |
 | `OV-D56` | `OV-I46` | `ov_d56_*` |
 | `OV-D57` | `OV-I47` | `ov_d57_*` |
+| `OV-D58` | `OV-I48` | `ov_d58_*` |

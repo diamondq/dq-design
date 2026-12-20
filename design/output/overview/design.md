@@ -376,6 +376,17 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   with a sharing violation: the write retries briefly, and when the rename still fails it falls back to writing the
   target in place. The page script of `OV-D19` is not changed: a reload that fails is left to a manual reload. The
   research into what removed `design-overview.html` is not recorded.
+- **OV-D58** *(approved; settles P-C108 questions 1, 2, 3, 4 and 5)* The generated HTML pages carry an icon (`P-C108`). (1) *Where
+  it is found.* `[output] icon` in `dq-design.toml` is a path relative to the repository root. Its default is
+  `<docs>/favicon.svg` (here `design/favicon.svg`, following `[project] docs`). When the setting is not given and the
+  default file is absent, the pages carry no icon, as before, and no finding is raised. An empty value turns the icon
+  off even when the default file exists. A path that names a missing file, or a file of another type, stops the run with
+  a config error. (2) *Types.* `.svg`, `.png` and `.ico`; the MIME type of the link comes from the extension. (3) *How it
+  reaches the pages.* The bytes are embedded in each page as a `data:` URI in `<link rel=icon>`, so a page works on its
+  own from `file://`, from a static host (`build --site` copies no extra file) and when a single page is copied. An icon above 16 KB is a config error that names the size. This covers `design-overview.html`, the deferred
+  pages of `OV-D15` and the HTML copies of `OV-D12`. (4) *Stale copies.* The icon bytes go into the hash of the first
+  line of each copy, so an edited, added or removed icon makes the copies stale and they are rewritten. (5) `init` only
+  mentions the setting; it writes no icon.
 
 
 ## Questions
