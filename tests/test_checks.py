@@ -1695,6 +1695,15 @@ class Checks(unittest.TestCase):
         clean = sh(clean_root, PY, "-m", "dq_design", "ready", "--root", clean_root, "--ready", "--json", env=PKG_ENV)
         self.assertIn("PX-I2", [it["id"] for it in json.loads(clean.stdout)["items"]])
 
+    def test_mi_d46_a_blocked_item_with_a_finished_blocker_keeps_it_as_stale(self):
+        root = self.copy([(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: blocked Blocked By: PX-I1 Desc")])
+        r = sh(root, PY, "-m", "dq_design", "ready", "--root", root, "--blocked", "--json", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        rec = {it["id"]: it for it in json.loads(r.stdout)["items"]}["PX-I2"]
+        self.assertEqual([b["id"] for b in rec["stale_blockers"]], ["PX-I1"])  # PX-I1 is done
+        self.assertEqual(rec["blockers"], [])
+        self.assertIn("status blocked with finished blockers", rec["reason"])
+
     def test_cx_d29_an_item_cycle_of_dependencies_alone_stays_depends_cycle(self):
         rc, kinds, messages, problems, err = dict(self.case_runs())["depends-cycle"]
         self.assertIn("depends-cycle", kinds)

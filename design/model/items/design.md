@@ -381,6 +381,11 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   status, and `ready` does not default it to `todo`: it is left out of every list (ready, blocked and waiting, and
   `--next`) and counted nowhere, as `CX-D34` (4) says. Its heading stays registered, and `check` reports it as
   `item-malformed`, which is how the author is told. No stage of its own is added to `ready`.
+- **MI-D46** *(approved; settles P-C102 question 1)* `ready` keeps `stale_blockers` for implementation items, in the code
+  and in the JSON. Since `MI-D44` a `todo` item takes no `Blocked By`, but a `blocked` item can still name finished
+  blockers: with some of them unfinished the finished ones are listed as stale, and with all of them finished `ready`
+  says `status blocked with finished blockers` from that list, and `check` reports `blocked-by-finished`. The field
+  stays the same for every kind, and nothing is removed.
 
 ## Questions
 

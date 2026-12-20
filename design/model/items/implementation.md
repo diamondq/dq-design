@@ -116,7 +116,7 @@ Summary: MI-I7 Status: done Blocked By: Desc: A change file whose name, year fol
 
 Summary: MI-I8 Status: done Blocked By: Desc: Compute readiness, two-stage refinement, dependency waves, scores, waiting queue, change progress, worktree status and --since deltas from the parsed model.
 
-- *Covers:* `MI-D17`, `MI-D18`
+- *Covers:* `MI-D17`, `MI-D18`, `MI-D46`
 - *Deliverables:*
   - Code: `src/dq_design/model/ready.py`, `src/dq_design/git.py`
   - Unit tests: `tests/test_checks.py` (`mi_d17_*`, `mi_d18_*`)
@@ -527,3 +527,4 @@ Summary: MI-I26 Status: done Blocked By: Desc: `ready` no longer defaults an ite
 | `MI-D43` | `MI-I23`, `TC-I92` | `mi_d43_*` |
 | `MI-D44` | `MI-I24`, `MI-I25` | `mi_d44_*` |
 | `MI-D45` | `MI-I26` | `mi_d45_*` |
+| `MI-D46` | `MI-I8` | `mi_d46_*` |

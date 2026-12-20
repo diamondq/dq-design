@@ -6,10 +6,10 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 6 | 1 | 95 | 1 | 3 | · | · | 19 | · | 3 | · | · | 76 | 53 | · | · | 268 | · | · | 15 | · | 224 | · | · | · | · | 100% |
+| **P: All of dq-design** |  | 5 | 1 | 96 | 1 | 3 | · | · | 19 | · | 3 | · | · | 76 | 53 | · | · | 269 | · | · | 15 | · | 224 | · | · | · | · | 100% |
 | &nbsp;&nbsp;Project-scoped |  | · | 1 | 30 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| **M: Model** |  | 2 | · | 6 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 56 | · | · | 1 | · | 33 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | 2 | · | 5 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 44 | · | · | 1 | · | 26 | · | · | · | · | 100% |
+| **M: Model** |  | 1 | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 57 | · | · | 1 | · | 33 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | 1 | · | 6 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 45 | · | · | 1 | · | 26 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | 12 | · | · | · | · | 7 | · | · | · | · | 100% |
 | **C: Checks** |  | 1 | · | 3 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 47 | · | · | 2 | · | 38 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 34 | · | · | · | · | 28 | · | · | · | · | 100% |
@@ -26,7 +26,6 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | Change | Status | Scope | Spawned | Description |
 |---|---|---|---|---|
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
-| [P-C102 The stale-blocker path for implementation items in `ready` can no longer be reached](changes/2026/P-C102-the-stale-blocker-path-for-implementation-items-is-dead.md) | open | MI |  | `ready` still collects the finished blockers of an implementation item (`stale_blockers`), but since `MI-D44` a `Blocked By` on any status but `blocked` is malformed, so the path is dead for items and should be removed or given a purpose. |
 | [P-C103 `ready` still accepts `Covers: none`, which the grammar of an implementation item now rejects](changes/2026/P-C103-covers-none-is-accepted-by-ready-and-rejected-by-the-grammar.md) | open | MI |  | `_refine_reasons` in `ready` treats `Covers: none` as a deliberate empty list, but `MI-D44` rejects `none` in an ids list and an empty `Covers:` means "no Covers: line", so an item that covers nothing can only be ready to refine; say whether it may be started. |
 | [P-C104 The end-of-turn notification of Claude Code fires on `idle_prompt` even while subagents still work](changes/2026/P-C104-the-end-of-turn-notification-fires-while-subagents-still-work.md) | open | TC |  | for Claude Code the hook sends "finished its turn and is waiting for you" on every main-agent `idle_prompt`, with no check for subagents that are still running, and the message says nothing about which task ended; say whether and how `agent-hook` holds it back while subagents work. |
 | [P-C105 The overview page stops refreshing for good after one reload fails, because the error page has no script](changes/2026/P-C105-the-overview-page-stops-refreshing-after-one-failed-reload.md) | open | OV |  | `design-overview.html` reloads itself every 15 seconds by a script (`OV-D19`); when a reload lands while the file is missing, the browser shows its 404 page, which has no script, so the page never reloads again even after a build writes the file back. |
@@ -41,23 +40,23 @@ Nothing is blocked.
 
 <details><summary>Research todo: Items and ids (<code>MI-</code>): 17</summary>
 
-- `MI-R32` (`design/model/items/design.md:501`) YouTrack is the JetBrains commercial tracker, SaaS or on-premises, with issues, boards and custom workflows.
-- `MI-R33` (`design/model/items/design.md:504`) Shortcut is a commercial tracker for issues and sprints.
-- `MI-R34` (`design/model/items/design.md:506`) Plane is an open-core tracker (AGPL core) with a paid cloud, work items and an official MCP server.
-- `MI-R35` (`design/model/items/design.md:509`) Asana is a commercial planning SaaS with AI add-ons and no repository coupling.
-- `MI-R36` (`design/model/items/design.md:512`) ClickUp is a commercial planning SaaS with AI add-ons and no repository coupling.
-- `MI-R37` (`design/model/items/design.md:515`) monday is a commercial planning SaaS with AI add-ons and no repository coupling.
-- `MI-R38` (`design/model/items/design.md:518`) Height is a commercial planning SaaS with AI add-ons and no repository coupling.
-- `MI-R39` (`design/model/items/design.md:520`) Notion is a commercial workspace used for planning and for decision logs by template and convention.
-- `MI-R40` (`design/model/items/design.md:523`) Airtable is a commercial database SaaS used as a planning tool, with AI add-ons.
-- `MI-R41` (`design/model/items/design.md:525`) Wrike is a commercial planning SaaS with AI add-ons and no repository coupling.
-- `MI-R42` (`design/model/items/design.md:527`) Hive is a commercial planning SaaS with AI add-ons and no repository coupling.
-- `MI-R46` (`design/model/items/design.md:538`) Sourcegraph is a commercial code search and codebase context product for agents, with Amp billed by usage.
-- `MI-R48` (`design/model/items/design.md:543`) SpecFlow.ai is a paid generator of product requirement documents from one-line ideas.
-- `MI-R49` (`design/model/items/design.md:545`) CrewPE is a closed spec-driven pilot with no published price.
-- `MI-R52` (`design/model/items/design.md:553`) Letta is an agent memory product that keeps memory outside the repository.
-- `MI-R53` (`design/model/items/design.md:555`) Pieces is an agent memory product that keeps memory outside the repository.
-- `MI-R54` (`design/model/items/design.md:557`) Supermemory is an agent memory product that keeps memory outside the repository.
+- `MI-R32` (`design/model/items/design.md:506`) YouTrack is the JetBrains commercial tracker, SaaS or on-premises, with issues, boards and custom workflows.
+- `MI-R33` (`design/model/items/design.md:509`) Shortcut is a commercial tracker for issues and sprints.
+- `MI-R34` (`design/model/items/design.md:511`) Plane is an open-core tracker (AGPL core) with a paid cloud, work items and an official MCP server.
+- `MI-R35` (`design/model/items/design.md:514`) Asana is a commercial planning SaaS with AI add-ons and no repository coupling.
+- `MI-R36` (`design/model/items/design.md:517`) ClickUp is a commercial planning SaaS with AI add-ons and no repository coupling.
+- `MI-R37` (`design/model/items/design.md:520`) monday is a commercial planning SaaS with AI add-ons and no repository coupling.
+- `MI-R38` (`design/model/items/design.md:523`) Height is a commercial planning SaaS with AI add-ons and no repository coupling.
+- `MI-R39` (`design/model/items/design.md:525`) Notion is a commercial workspace used for planning and for decision logs by template and convention.
+- `MI-R40` (`design/model/items/design.md:528`) Airtable is a commercial database SaaS used as a planning tool, with AI add-ons.
+- `MI-R41` (`design/model/items/design.md:530`) Wrike is a commercial planning SaaS with AI add-ons and no repository coupling.
+- `MI-R42` (`design/model/items/design.md:532`) Hive is a commercial planning SaaS with AI add-ons and no repository coupling.
+- `MI-R46` (`design/model/items/design.md:543`) Sourcegraph is a commercial code search and codebase context product for agents, with Amp billed by usage.
+- `MI-R48` (`design/model/items/design.md:548`) SpecFlow.ai is a paid generator of product requirement documents from one-line ideas.
+- `MI-R49` (`design/model/items/design.md:550`) CrewPE is a closed spec-driven pilot with no published price.
+- `MI-R52` (`design/model/items/design.md:558`) Letta is an agent memory product that keeps memory outside the repository.
+- `MI-R53` (`design/model/items/design.md:560`) Pieces is an agent memory product that keeps memory outside the repository.
+- `MI-R54` (`design/model/items/design.md:562`) Supermemory is an agent memory product that keeps memory outside the repository.
 
 </details>
 
