@@ -368,6 +368,14 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   and the id as tie-breaks; the id's prefix is never part of the order. The sort is made where the two renderers build
   the list. The model's list of changes, the JSON (`OV-D2`), the changes index of `OV-D24` and the deferred page of
   `OV-D15` keep the order they have; they are changed only if they show the same fault.
+- **OV-D57** *(approved)* Every generated overview file is written whole or not at all (`P-C105`). `build` writes the
+  text to a temporary file in the same folder and renames it over the target (`os.replace`, as `state.py` does for the
+  notify state), so a reader, or a page that reloads itself (`OV-D19`), never finds the file missing or half written.
+  The rule covers `design-overview.html`, the deferred pages of `OV-D15`, `STATUS.md`, the changes index, the HTML
+  copies of `OV-D12` and the other files `build` writes. On Windows a rename over a file a viewer holds open can fail
+  with a sharing violation: the write retries briefly, and when the rename still fails it falls back to writing the
+  target in place. The page script of `OV-D19` is not changed: a reload that fails is left to a manual reload. The
+  research into what removed `design-overview.html` is not recorded.
 
 
 ## Questions

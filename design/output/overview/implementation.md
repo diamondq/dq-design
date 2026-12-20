@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* done
+*Status:* in progress
 
 ## Seams
 
@@ -759,6 +759,23 @@ Summary: OV-I46 Status: done Blocked By: Desc: The list of open and accepted cha
 - *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/output/__init__.py` (`live_changes`, the one sort key), `src/dq_design/output/html.py` and `src/dq_design/output/markdown.py` (the `live` list); `tests/test_checks.py` (`test_ov_d56_*`) passes
 
+### OV-I47 The generated files are written by a rename
+
+Summary: OV-I47 Status: todo Blocked By: Desc: `build` writes each generated overview file to a temporary file and renames it over the target, retrying and then falling back to an in-place write.
+
+- *Covers:* `OV-D57`
+- *Deliverables:*
+  - Code: `write` in `src/dq_design/cli.py` and the writers of the HTML copies in `src/dq_design/output/copies.py`, so every generated file goes through one atomic write
+  - Unit tests: `tests/test_checks.py` (`ov_d57_*`: the target is replaced by a rename and no temporary file is left behind; a failed rename is retried and then falls back to the in-place write; the content and the line endings are as before)
+  - Manual: none: no `docs/` page describes how the files are written
+  - Docs: `CHANGELOG.md` (one entry for `P-C105`)
+- *Done when:*
+  - a generated file is never missing or partly written while `build` runs
+  - a rename that fails with a sharing violation falls back to the in-place write
+  - this repository builds clean and unit tests pass
+- *Implementation Item Dependencies:*
+- *Evidence:*
+
 
 ## Coverage
 
@@ -816,3 +833,4 @@ Summary: OV-I46 Status: done Blocked By: Desc: The list of open and accepted cha
 | `OV-D54` | `OV-I43` | `ov_d54_*` |
 | `OV-D55` | `OV-I45` | `ov_d55_*` |
 | `OV-D56` | `OV-I46` | `ov_d56_*` |
+| `OV-D57` | `OV-I47` | `ov_d57_*` |

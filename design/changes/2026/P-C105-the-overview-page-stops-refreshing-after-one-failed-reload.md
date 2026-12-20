@@ -1,9 +1,9 @@
 # P-C105 The overview page stops refreshing for good after one reload fails, because the error page has no script
 
-Summary: P-C105 Status: open Scope: OV Desc: `design-overview.html` reloads itself every 15 seconds by a script (`OV-D19`); when a reload lands while the file is missing, the browser shows its 404 page, which has no script, so the page never reloads again even after a build writes the file back.
+Summary: P-C105 Status: accepted Scope: OV Desc: `design-overview.html` reloads itself every 15 seconds by a script (`OV-D19`); when a reload lands while the file is missing, the browser shows its 404 page, which has no script, so the page never reloads again even after a build writes the file back.
 
 - *Created:* 2026-12-20
-- *Spawned:*
+- *Spawned:* `OV-D57`, `OV-I47`
 - *Outcome:*
 
 Raised by the user on 2026-12-20: the open `design-overview.html` showed a 404 after a refresh, apparently because a
@@ -33,21 +33,21 @@ Two separate gaps follow, and either one can be the one the user hit:
 
 ## Questions to settle when accepted
 
-1. What removed the file? This is a research topic: the answer comes from reproducing it (run `build` while the page is
+1. *(done; by OV-D57)* What removed the file? This is a research topic: the answer comes from reproducing it (run `build` while the page is
    open, and watch the folder), not from a choice. If the tool itself deletes it, that is a defect to fix first; if
    something outside does, only the recovery of question 2 is left.
-2. How does a page recover after a failed reload? Options: (a) the script fetches the page with `fetch` first and calls
+2. *(done; by OV-D57)* How does a page recover after a failed reload? Options: (a) the script fetches the page with `fetch` first and calls
    `location.reload()` only when the answer is good, otherwise it keeps the page it has and tries again on the next tick;
    (b) the same with a short retry interval after a failure; (c) nothing, since a manual reload is enough. I recommend (a):
    the page stays in front of the user, with its open rows, and the next tick picks up the file once it is back. This
    does not work from `file://` in some browsers (`fetch` of a `file:` URL is blocked), so for that case the script would
    need a fallback, for example an `<iframe>` or an image probe; whether to support it is part of the question.
-3. Should the tool write the HTML page (and the other generated files) to a temporary file in the same folder and
+3. *(done; by OV-D57)* Should the tool write the HTML page (and the other generated files) to a temporary file in the same folder and
    rename it over the target (`os.replace`), as `state.py` already does for the notify state? I recommend yes for the
    overview files, so a reader never sees a missing or partial file. On Windows `os.replace` can fail with a sharing
    violation when a viewer holds the file open without share-delete, so a retry or a fallback to the in-place write is
    part of the question.
-4. Does the same apply to the deferred pages (`design-overview-deferred-*.html`, `OV-D15`) and the copies under
+4. *(done; by OV-D57)* Does the same apply to the deferred pages (`design-overview-deferred-*.html`, `OV-D15`) and the copies under
    `design-overview.files/`? They carry the same reload script, so I expect yes.
 
 ## To record when accepted
