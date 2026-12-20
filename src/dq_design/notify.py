@@ -93,12 +93,15 @@ def title_of(cfg, root, name=None):
 def compose(cfg, root, comment, ident="", kind="", word="", text="", name=None):
     """The title and the markdown body of a message (TC-D103). The lead line is the event glyph of `kind`, the event
     `word` and the id, each only when there is one; under it the item `text` as a block quote, when the id was found;
-    then a blank line and the `comment` as the caller wrote it."""
+    then a blank line and the `comment` as the caller wrote it. A lead line that would be only the event glyph, with no
+    word and no id, is not left alone: the comment follows it on the same line (TC-D104)."""
     lead = " ".join(p for p in (KIND_GLYPHS.get(kind, ""), word, escape(ident) if ident else "") if p)
     top = [lead] if lead else []
     if lead and ident and text and text.strip():
         top.append("> " + escape(text))
     comment = comment if comment and comment.strip() else ""
+    if comment and lead and lead == KIND_GLYPHS.get(kind, ""):
+        return title_of(cfg, root, name), "%s %s" % (lead, comment)
     return title_of(cfg, root, name), "\n\n".join(p for p in ("\n".join(top), comment) if p)
 
 

@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 1 | 3 | 102 | 1 | 3 | · | · | 19 | · | 3 | · | · | 76 | 55 | · | · | 277 | 1 | · | 15 | · | 231 | · | · | 2 | · | 99% |
+| **P: All of dq-design** |  | 1 | 3 | 103 | 1 | 3 | · | · | 19 | · | 3 | · | · | 76 | 55 | · | · | 278 | 1 | · | 15 | · | 232 | · | · | 2 | · | 99% |
 | &nbsp;&nbsp;Project-scoped |  | · | 1 | 30 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 59 | · | · | 1 | · | 35 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 46 | · | · | 1 | · | 27 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 53 | · | · | 5 | · | 48 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 53 | · | · | 5 | · | 48 | · | · | · | · | 100% |
-| **T: Tool** |  | · | 2 | 49 | · | 1 | · | · | 9 | · | · | · | · | 6 | 2 | · | · | 118 | 1 | · | 7 | · | 110 | · | · | 2 | · | 98% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | 2 | 47 | · | 1 | · | · | 4 | · | · | · | · | 6 | 2 | · | · | 97 | 1 | · | 5 | · | 97 | · | · | 2 | · | 98% |
+| **T: Tool** |  | · | 2 | 50 | · | 1 | · | · | 9 | · | · | · | · | 6 | 2 | · | · | 119 | 1 | · | 7 | · | 111 | · | · | 2 | · | 98% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | 2 | 48 | · | 1 | · | · | 4 | · | · | · | · | 6 | 2 | · | · | 98 | 1 | · | 5 | · | 98 | · | · | 2 | · | 98% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | 2 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 21 | · | · | 2 | · | 13 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -122,8 +122,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 <details><summary>Research todo: Command line (<code>TC-</code>): 2</summary>
 
-- `TC-R7` (`design/tool/cli/design.md:1135`) Does Claude Code raise `idle_prompt` for the main agent while a background subagent is still running, for `P-C104`?
-- `TC-R8` (`design/tool/cli/design.md:1140`) Does the `systemMessage` of a `PostToolUse` hook show to the user, for `P-C106`?
+- `TC-R7` (`design/tool/cli/design.md:1141`) Does Claude Code raise `idle_prompt` for the main agent while a background subagent is still running, for `P-C104`?
+- `TC-R8` (`design/tool/cli/design.md:1146`) Does the `systemMessage` of a `PostToolUse` hook show to the user, for `P-C106`?
 
 </details>
 
@@ -132,8 +132,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | Blocker | Kind | Blocks | Items | Defined at |
 |---|---|---:|---|---|
 | `TC-D101` | proposed decision | 1 | `TC-I97` | `design/tool/cli/design.md:1047` |
-| `TC-R7` | research todo | 1 | `TC-I97` | `design/tool/cli/design.md:1135` |
-| `TC-R8` | research todo | 1 | `TC-I98` | `design/tool/cli/design.md:1140` |
+| `TC-R7` | research todo | 1 | `TC-I97` | `design/tool/cli/design.md:1141` |
+| `TC-R8` | research todo | 1 | `TC-I98` | `design/tool/cli/design.md:1146` |
 
 ## Build order
 
@@ -142,7 +142,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 8 / 8 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 216 / 218 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 217 / 219 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem

@@ -1612,6 +1612,22 @@ Summary: TC-I99 Status: done Blocked By: Desc: one function builds the title lin
 - *Implementation Item Dependencies:* `MC-I8`
 - *Evidence:* `src/dq_design/notify.py` (`compose`, `escape`, `item_text`); `tc_d103_*` in `tests/test_checks.py` pass
 
+### TC-I100 A notification with only an event glyph puts the comment on that line
+
+Summary: TC-I100 Status: done Blocked By: Desc: `compose` puts the comment on the lead line when that line is only the event glyph, with a test and the manual and `CHANGELOG.md` texts.
+
+- *Covers:* `TC-D104`
+- *Deliverables:*
+  - Code: `src/dq_design/notify.py` (`compose`)
+  - Unit tests: `tests/test_checks.py` (`tc_d104_*`: a kind with a comment and no id is `✅ <comment>`; a multi-paragraph comment keeps its other paragraphs; a kind with no comment is the glyph alone; an id or an event word keeps the layout of `TC-D103`; no kind keeps the comment alone)
+  - Manual: `docs/conventions.md` (the `notify` section: the layout)
+  - Docs: `CHANGELOG.md` (one entry for `P-C111`)
+- *Done when:*
+  - `notify --kind finished "<comment>"` sends `✅ <comment>` as the body, and every other layout of `TC-D103` is unchanged
+  - the tests cover the cases above and the false matches, and `build --strict` and the tests pass
+- *Implementation Item Dependencies:* `TC-I99`
+- *Evidence:* `src/dq_design/notify.py` (`compose`); `tc_d104_*` in `tests/test_checks.py` pass
+
 
 ## Coverage
 
@@ -1720,3 +1736,4 @@ Summary: TC-I99 Status: done Blocked By: Desc: one function builds the title lin
 | `TC-D101` | `TC-I97` | `tc_d101_*` |
 | `TC-D102` | `TC-I98` | `tc_d102_*` |
 | `TC-D103` | `TC-I99` | `tc_d103_*` |
+| `TC-D104` | `TC-I100` | `tc_d104_*` |

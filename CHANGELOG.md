@@ -13,6 +13,11 @@ covers what that release holds.
 
 ## Unreleased
 
+- **A notification with only an event glyph puts the comment on that line** (`P-C111`, `TC-D104`, `TC-I100`). A message
+  with an event kind but no id and no event word (`notify --kind finished "<comment>"`, or an end-of-turn message that
+  names no item) was a lone glyph with the comment below it; it is now `✅ <comment>`. A message with an id or an event
+  word keeps its layout. No finding kind or subject changed.
+
 - **Apprise is a required dependency** (`P-C109`, `TR-D23`, `TR-I13`). `apprise>=1.9,<3` joins `markdown-it-py` in
   `dependencies`, so `notify` works after a plain install (about 26 MB more installed, in every install, the generated
   workflow's included). The extra `dq-design[notify]` stays as an empty alias, so existing instructions keep working.

@@ -1069,7 +1069,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `end-work`.* It prints no status block (`TC-D99`) and gets no hook. (6) *If `TC-R8` finds that `systemMessage` is not
   shown to the user* in the places the user works, this decision is withdrawn and nothing is built. (7) *Release.*
   `CHANGELOG.md` has the one entry of `P-C106`; the hooks `init` writes gain an event.
-- **TC-D103** *(approved; modifies TC-D52, TC-D54)* A notification is sent as markdown, with a title line, an event
+- **TC-D103** *(approved; modifies TC-D52, TC-D54; modified by TC-D104)* A notification is sent as markdown, with a title line, an event
   glyph, the text of the item it names and a comment (`P-C110`). Replaces the body of `TC-D52` (`ID: summary`) and the
   fixed text of `TC-D54`; the rest of both stands. (1) *Words.* What `notify "<...>"` takes, which `TC-D52` calls the
   summary, is the *comment*. The *item text* is the `Desc:` text of the item the message names, else its title. The word
@@ -1093,6 +1093,12 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `end-work` look the id up in the design; the waiting process of a hook builds the model for it, and on any failure
   sends the bare id, so a message is never lost to a slow or broken build. (10) *Release.* `CHANGELOG.md` has the one
   entry of `P-C110`; the text of every notification changes.
+
+- **TC-D104** *(approved; modifies TC-D103)* When the lead line of a notification would be only the event glyph, with no
+  event word and no id (`notify --kind finished "<comment>"`, or the end of a turn that names no item), the comment
+  follows the glyph on that line, after a space (`✅ <comment>`), in place of the blank line of `TC-D103` (6). A comment
+  of several paragraphs starts on that line and keeps its other paragraphs. A message with an event word or an id, and
+  a message with no comment, keep the layout of `TC-D103`. Raised by `P-C111`; `CHANGELOG.md` has its entry.
 
 ## Research
 

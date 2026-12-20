@@ -26,7 +26,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (102)
+### done (103)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -132,6 +132,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C108](changes/2026/P-C108-the-generated-html-pages-have-no-icon.md) | The generated HTML pages have no icon, so their browser tabs show the browser's blank default | OV | 2026-12-20 |  | `OV-D58`, `OV-I48` |
 | [P-C109](changes/2026/P-C109-apprise-becomes-a-required-dependency.md) | Apprise becomes a required dependency instead of an optional extra | TR | 2026-12-20 |  | `TR-D23`, `TR-I13` |
 | [P-C110](changes/2026/P-C110-notifications-are-plain-text-with-no-project-or-event-marker-and-no-item-summary.md) | Notifications are sent as plain text, with no project or event marker and no summary of the item | TC | 2026-12-20 |  | `TC-D103`, `MC-D13`, `TC-I99`, `MC-I8` |
+| [P-C111](changes/2026/P-C111-a-notification-with-only-an-event-glyph-puts-the-comment-on-that-line.md) | A notification with only an event glyph shows a first line that is just the glyph | TC | 2026-12-20 |  | `TC-D104`, `TC-I100` |
 
 ### rejected (3)
 

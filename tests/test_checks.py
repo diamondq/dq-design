@@ -3726,8 +3726,19 @@ class NotifyTests(unittest.TestCase):
         for kind, glyph in glyphs.items():
             self.assertEqual(self.notify("c", "--id", "OV-D58", "--kind", kind)[0], 0)
             self.assertEqual(self.sent()[-1]["body"], "%s OV-D58\n\nc" % glyph, kind)
-        self.assertEqual(self.notify("c", "--kind", "question")[0], 0)  # a glyph alone is a lead line
-        self.assertEqual(self.sent()[-1]["body"], "❓\n\nc")
+        self.assertEqual(self.notify("c", "--kind", "question")[0], 0)  # a glyph alone: the comment joins it (TC-D104)
+        self.assertEqual(self.sent()[-1]["body"], "❓ c")
+
+    def test_tc_d104_the_comment_joins_a_lead_line_that_is_only_the_glyph(self):
+        cfg = config.load(self.root)
+        for kind, glyph in notify_mod.KIND_GLYPHS.items():
+            self.assertEqual(notify_mod.compose(cfg, self.root, "c", "", kind)[1], "%s c" % glyph, kind)
+        self.assertEqual(notify_mod.compose(cfg, self.root, "a\n\nb", "", "finished")[1], "✅ a\n\nb")  # paragraphs kept
+        self.assertEqual(notify_mod.compose(cfg, self.root, "", "", "finished")[1], "✅")  # no comment: the glyph alone
+        self.assertEqual(notify_mod.compose(cfg, self.root, "c", "OV-D58", "finished")[1], "✅ OV-D58\n\nc")  # an id
+        self.assertEqual(notify_mod.compose(cfg, self.root, "c", "", "finished", "Finished")[1], "✅ Finished\n\nc")  # a word
+        self.assertEqual(notify_mod.compose(cfg, self.root, "c")[1], "c")  # no kind: the comment alone
+        self.assertEqual(notify_mod.compose(cfg, self.root, "c", "", "bogus")[1], "c")  # an unknown kind has no glyph
 
     def test_tc_d103_no_id_no_comment_and_no_kind_leave_their_part_out(self):
         self.assertEqual(self.notify("c")[0], 0)  # no id, no kind: no lead line
@@ -4238,8 +4249,8 @@ class AgentHookTests(AgentHookFixture):
         def broken(grammar, **kwargs):
             raise RuntimeError("cannot build")
 
-        for item, lead in (("PX-I2", "❓ PX-I2"), ("", "❓")):
-            self.assertEqual(self.waiting_send(item, build=broken)[1], lead + "\n\nClaude Code has a question for you")
+        for item, lead in (("PX-I2", "❓ PX-I2\n\n"), ("", "❓ ")):  # a glyph alone is joined by the comment (TC-D104)
+            self.assertEqual(self.waiting_send(item, build=broken)[1], lead + "Claude Code has a question for you")
         self.assertEqual(self.waiting_send("PX-I2")[1], "❓ PX-I2\n\nClaude Code has a question for you")  # no docs
 
     def test_tc_d54_claude_a_permission_prompt_starts_the_send_and_names_no_id(self):
