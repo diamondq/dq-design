@@ -918,6 +918,83 @@ class Checks(unittest.TestCase):
             with open(os.path.join(root, "design", "changes.md"), encoding="utf-8") as fh:
                 self.assertNotIn("not-pending", fh.read())
 
+    def test_ov_d57_the_target_is_replaced_by_a_rename_and_no_temporary_file_is_left(self):
+        """OV-D57: a generated file is written to a temporary file and renamed over the target; the content and the line
+        endings are as before (UTF-8, LF)."""
+        from dq_design import atomic
+        with tempfile.TemporaryDirectory() as folder:
+            target = os.path.join(folder, "out.html")
+            with open(target, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write("old")
+            real = os.replace
+            calls = []
+
+            def spy(src, dst):
+                calls.append((src, dst))
+                self.assertEqual(os.path.dirname(src), os.path.dirname(dst))
+                real(src, dst)
+
+            with mock.patch("os.replace", spy):
+                atomic.write_text(target, "a\nb é\n")
+            self.assertEqual(len(calls), 1)
+            with open(target, "rb") as fh:
+                self.assertEqual(fh.read(), "a\nb é\n".encode("utf-8"))
+            self.assertEqual(os.listdir(folder), ["out.html"])
+
+    def test_ov_d57_a_failed_rename_is_retried_and_then_falls_back_to_the_in_place_write(self):
+        """OV-D57: a rename that fails (a sharing violation) is tried again; when it keeps failing the target is written
+        in place and no temporary file is left."""
+        from dq_design import atomic
+        with tempfile.TemporaryDirectory() as folder:
+            target = os.path.join(folder, "out.md")
+            real = os.replace
+            attempts = []
+
+            def once(src, dst):
+                attempts.append(1)
+                if len(attempts) < 3:
+                    raise PermissionError("sharing violation")
+                real(src, dst)
+
+            with mock.patch("os.replace", once), mock.patch.object(atomic, "RETRY_PAUSE", 0):
+                atomic.write_text(target, "retried\n")
+            self.assertEqual(len(attempts), 3)
+            with open(target, encoding="utf-8") as fh:
+                self.assertEqual(fh.read(), "retried\n")
+
+            attempts.clear()
+
+            def never(src, dst):
+                attempts.append(1)
+                raise PermissionError("sharing violation")
+
+            with mock.patch("os.replace", never), mock.patch.object(atomic, "RETRY_PAUSE", 0):
+                atomic.write_text(target, "in place\n")
+            self.assertEqual(len(attempts), atomic.RETRIES)
+            with open(target, "rb") as fh:
+                self.assertEqual(fh.read(), b"in place\n")
+            self.assertEqual(os.listdir(folder), ["out.md"])
+
+    def test_ov_d57_build_writes_the_overview_files_through_the_rename(self):
+        """OV-D57: the files `build` writes (the overview page, STATUS.md, the HTML copies) go through one atomic write."""
+        from dq_design import atomic
+        with tempfile.TemporaryDirectory() as base:
+            root = os.path.join(base, "repo")
+            build_base(root)
+            seen = []
+            real = atomic.write_text
+
+            def spy(path, text):
+                seen.append(os.path.basename(path))
+                real(path, text)
+
+            with mock.patch.object(atomic, "write_text", spy):
+                from dq_design.cli import main
+                with mock.patch("sys.stdout"):
+                    main(["build", "--root", root, "-o", os.path.join(base, "page.html")])
+            self.assertIn("STATUS.md", seen)
+            self.assertIn("page.html", seen)
+
     def test_ov_d56_the_open_and_accepted_changes_are_sorted_by_change_number(self):
         """OV-D56: the open and accepted changes below the table, in the HTML and in STATUS.md, are sorted by the number
         of the change id (P-C20 before P-C100 before P-C107), whatever the year folder; the changes index keeps its order."""

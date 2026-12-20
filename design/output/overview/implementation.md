@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* in progress
+*Status:* done
 
 ## Seams
 
@@ -761,7 +761,7 @@ Summary: OV-I46 Status: done Blocked By: Desc: The list of open and accepted cha
 
 ### OV-I47 The generated files are written by a rename
 
-Summary: OV-I47 Status: todo Blocked By: Desc: `build` writes each generated overview file to a temporary file and renames it over the target, retrying and then falling back to an in-place write.
+Summary: OV-I47 Status: done Blocked By: Desc: `build` writes each generated overview file to a temporary file and renames it over the target, retrying and then falling back to an in-place write.
 
 - *Covers:* `OV-D57`
 - *Deliverables:*
@@ -774,7 +774,7 @@ Summary: OV-I47 Status: todo Blocked By: Desc: `build` writes each generated ove
   - a rename that fails with a sharing violation falls back to the in-place write
   - this repository builds clean and unit tests pass
 - *Implementation Item Dependencies:*
-- *Evidence:*
+- *Evidence:* `src/dq_design/atomic.py` (`write_text`: temporary file in the same folder, `os.replace` retried 5 times, then the in-place write); `cli.write` and the HTML copies in `src/dq_design/output/copies.py` call it; `tests/test_checks.py` (`ov_d57_*`).
 
 
 ## Coverage

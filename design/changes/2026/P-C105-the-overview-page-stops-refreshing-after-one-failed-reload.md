@@ -1,10 +1,10 @@
 # P-C105 The overview page stops refreshing for good after one reload fails, because the error page has no script
 
-Summary: P-C105 Status: accepted Scope: OV Desc: `design-overview.html` reloads itself every 15 seconds by a script (`OV-D19`); when a reload lands while the file is missing, the browser shows its 404 page, which has no script, so the page never reloads again even after a build writes the file back.
+Summary: P-C105 Status: done Scope: OV Desc: `design-overview.html` reloads itself every 15 seconds by a script (`OV-D19`); when a reload lands while the file is missing, the browser shows its 404 page, which has no script, so the page never reloads again even after a build writes the file back.
 
 - *Created:* 2026-12-20
 - *Spawned:* `OV-D57`, `OV-I47`
-- *Outcome:*
+- *Outcome:* every generated overview file is written to a temporary file and renamed over the target, with a retry and an in-place fallback (`OV-D57`, `OV-I47`), so a reader never finds the file missing or half written; the page script is unchanged and a failed reload is left to a manual reload.
 
 Raised by the user on 2026-12-20: the open `design-overview.html` showed a 404 after a refresh, apparently because a
 rebuild had removed the file before writing it again, and the page did not come back by itself once the build was done.

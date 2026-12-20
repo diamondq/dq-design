@@ -36,6 +36,8 @@ import markdown_it
 from markdown_it import MarkdownIt
 from markdown_it.token import Token
 
+from .. import atomic
+
 CSS = """
 body{font:14px/1.5 system-ui,sans-serif;margin:0;color:#1b1f24;background:#fff}
 .src{padding:.45rem 1rem;color:#59636e;background:#f6f8fa;border-bottom:1px solid #d1d9e0;font-size:13px}
@@ -369,8 +371,7 @@ def write_copies(repo, docs, folder, def_re, item_head_re, defined=None, id_link
                     render(text, rel, docs, back, def_re, item_head_re, defined, id_link_re, change_id_re, sources,
                            foreign_re, foreign)))
         os.makedirs(os.path.dirname(target), exist_ok=True)
-        with open(target, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(page)
+        atomic.write_text(target, page)  # OV-D57
         written += 1
     if os.path.isdir(folder):
         for dirpath, dirnames, filenames in os.walk(folder, topdown=False):

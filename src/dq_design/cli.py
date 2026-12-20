@@ -30,6 +30,7 @@ from collections import OrderedDict
 
 from . import agents as agents_mod, ci_workflow, config, git, hooks as hooks_mod, initq, instructions, package_version, skill
 from . import agent_hooks
+from . import atomic
 from . import claims as claims_mod
 from . import state as state_mod
 from . import timing
@@ -168,8 +169,7 @@ TOP_LEVEL_HELP_DESTS = ("help", "version", "root", "config", "show_config")
 
 def write(path, text, say=True):
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(text)
+    atomic.write_text(path, text)  # OV-D57
     if say:
         print("wrote %s" % path)
 

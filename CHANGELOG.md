@@ -13,6 +13,12 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The generated files are written by a rename** (`P-C105`, `OV-D57`, `OV-I47`). `build` writes each generated file
+  (the overview page, `STATUS.md`, the changes index, the HTML copies and the other files it writes) to a temporary
+  file in the same folder and renames it over the target, so a reader or a page that reloads itself never finds the
+  file missing or half written. A rename that fails (on Windows, a sharing violation) is retried briefly, then the
+  target is written in place. Content and line endings are unchanged; no finding kind or subject changed.
+
 - **The open and accepted changes are sorted by change number** (`P-C107`, `OV-D56`, `OV-I46`). The list "Changes: open
   and accepted" in the HTML page and in `STATUS.md` is sorted by the number of the change id, ascending, so `P-C20`
   comes before `P-C107` (the year folder and the id break a tie). The JSON, the changes index and the deferred page keep
