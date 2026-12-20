@@ -1,9 +1,9 @@
 # P-C106 `start-work` relies on the agent to show its status block to the user, and the agent can fail to, so a hook should show it
 
-Summary: P-C106 Status: open Scope: TC Desc: `start-work` asks the agent to report its fenced status block word for word (`TC-D99`, `TC-D100`), but that is only a request to the model and it was paraphrased in use; say whether `init` installs a Claude Code `PostToolUse` hook that shows the block to the user itself, through `systemMessage`.
+Summary: P-C106 Status: accepted Scope: TC Desc: `start-work` asks the agent to report its fenced status block word for word (`TC-D99`, `TC-D100`), but that is only a request to the model and it was paraphrased in use; say whether `init` installs a Claude Code `PostToolUse` hook that shows the block to the user itself, through `systemMessage`.
 
 - *Created:* 2026-12-20
-- *Spawned:*
+- *Spawned:* TC-R8, TC-D102, TC-I98
 - *Outcome:*
 
 Raised by the user on 2026-12-20, from a run of `dq-design start-work` in another project (medialy). This change is the
@@ -38,19 +38,19 @@ hook carry a short alert only.
 
 ## Questions to settle when accepted
 
-1. Does `systemMessage` from a `PostToolUse` hook show the block to the user in the places the user works (terminal,
+1. *(done; by TC-D102)* Does `systemMessage` from a `PostToolUse` hook show the block to the user in the places the user works (terminal,
    desktop app, IDE)? This is a research topic: the answer comes from the Claude Code hooks documentation and a test
    run, not from a choice.
-2. If it does: does the hook replace the instruction to the agent ("Report the block below ...") or sit beside it? With
+2. *(done; by TC-D102)* If it does: does the hook replace the instruction to the agent ("Report the block below ...") or sit beside it? With
    the hook alone, the note of `TC-D99` and the fenced-block layout of `TC-D100` could shrink, but a project that has
    not installed the hook would then show nothing. I recommend both, with the note unchanged, until the hook is known
    to be installed.
-3. How does the hook find the block: from the fence in the tool result, or by running `dq-design start-work` output
+3. *(done; by TC-D102)* How does the hook find the block: from the fence in the tool result, or by running `dq-design start-work` output
    through a new subcommand such as `agent-hook` handling `PostToolUse`? Reusing `agent-hook` keeps the launcher
    entries of `init` in one place; I recommend that.
-4. Does `init --agent-hooks` add the `PostToolUse` entry on its own (it already writes the other events), or only print
+4. *(done; by TC-D102)* Does `init --agent-hooks` add the `PostToolUse` entry on its own (it already writes the other events), or only print
    the snippet? The entry changes a project's `settings.json`, as `P-C104`'s `SubagentStart` would.
-5. Does `end-work` need the same? It prints no status block today (`TC-D99`), so I recommend no.
+5. *(done; by TC-D102)* Does `end-work` need the same? It prints no status block today (`TC-D99`), so I recommend no.
 
 ## To record when accepted
 

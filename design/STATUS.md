@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 2 | 2 | 99 | 1 | 3 | · | · | 19 | · | 3 | · | · | 76 | 54 | · | · | 272 | 1 | · | 15 | · | 227 | · | · | 1 | · | 100% |
+| **P: All of dq-design** |  | 1 | 3 | 99 | 1 | 3 | · | · | 19 | · | 3 | · | · | 76 | 55 | · | · | 273 | 1 | · | 15 | · | 227 | · | · | 2 | · | 99% |
 | &nbsp;&nbsp;Project-scoped |  | · | 1 | 30 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 58 | · | · | 1 | · | 34 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 46 | · | · | 1 | · | 27 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 11 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 52 | · | · | 5 | · | 47 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 11 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 52 | · | · | 5 | · | 47 | · | · | · | · | 100% |
-| **T: Tool** |  | 1 | 1 | 47 | · | 1 | · | · | 9 | · | · | · | · | 6 | 1 | · | · | 115 | 1 | · | 7 | · | 108 | · | · | 1 | · | 99% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 1 | 1 | 46 | · | 1 | · | · | 4 | · | · | · | · | 6 | 1 | · | · | 95 | 1 | · | 5 | · | 96 | · | · | 1 | · | 99% |
+| **T: Tool** |  | · | 2 | 47 | · | 1 | · | · | 9 | · | · | · | · | 6 | 2 | · | · | 116 | 1 | · | 7 | · | 108 | · | · | 2 | · | 98% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | 2 | 46 | · | 1 | · | · | 4 | · | · | · | · | 6 | 2 | · | · | 96 | 1 | · | 5 | · | 96 | · | · | 2 | · | 98% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | 1 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 20 | · | · | 2 | · | 12 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -28,13 +28,14 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | accepted | project | 30 not-pending, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R46`, `MI-R48`, `MI-R49`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R25`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15` | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C104 The end-of-turn notification of Claude Code fires on `idle_prompt` even while subagents still work](changes/2026/P-C104-the-end-of-turn-notification-fires-while-subagents-still-work.md) | accepted | TC | `TC-R7`, `TC-D101`, `TC-I97` | for Claude Code the hook sends "finished its turn and is waiting for you" on every main-agent `idle_prompt`, with no check for subagents that are still running, and the message says nothing about which task ended; say whether and how `agent-hook` holds it back while subagents work. |
-| [P-C106 `start-work` relies on the agent to show its status block to the user, and the agent can fail to, so a hook should show it](changes/2026/P-C106-start-work-relies-on-the-agent-to-show-its-status-block-to-the-user.md) | open | TC |  | `start-work` asks the agent to report its fenced status block word for word (`TC-D99`, `TC-D100`), but that is only a request to the model and it was paraphrased in use; say whether `init` installs a Claude Code `PostToolUse` hook that shows the block to the user itself, through `systemMessage`. |
+| [P-C106 `start-work` relies on the agent to show its status block to the user, and the agent can fail to, so a hook should show it](changes/2026/P-C106-start-work-relies-on-the-agent-to-show-its-status-block-to-the-user.md) | accepted | TC | 1 not-pending, `TC-R8`, `TC-I98` | `start-work` asks the agent to report its fenced status block word for word (`TC-D99`, `TC-D100`), but that is only a request to the model and it was paraphrased in use; say whether `init` installs a Claude Code `PostToolUse` hook that shows the block to the user itself, through `systemMessage`. |
 
 ## Blocked items
 
-<details><summary>Command line (<code>TC-</code>): 1 blocked</summary>
+<details><summary>Command line (<code>TC-</code>): 2 blocked</summary>
 
 - `TC-I97` waits on `TC-R7` (research todo), `TC-D101` (proposed decision): `agent-hook` records a marker per running subagent of Claude Code (`SubagentStart`, removed by `SubagentStop`, with an age limit) and drops the end message while one stands, `init` adds the event, and `CHANGELOG.md` has the entry of `P-C104`.
+- `TC-I98` waits on `TC-R8` (research todo): `agent-hook` handles `PostToolUse` for `Bash` calls that run `dq-design start-work` and returns the fenced status block as `systemMessage`, `init` adds the event, and `CHANGELOG.md` has the entry of `P-C106`.
 
 </details>
 
@@ -119,9 +120,10 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 </details>
 
-<details><summary>Research todo: Command line (<code>TC-</code>): 1</summary>
+<details><summary>Research todo: Command line (<code>TC-</code>): 2</summary>
 
-- `TC-R7` (`design/tool/cli/design.md:1098`) Does Claude Code raise `idle_prompt` for the main agent while a background subagent is still running, for `P-C104`?
+- `TC-R7` (`design/tool/cli/design.md:1111`) Does Claude Code raise `idle_prompt` for the main agent while a background subagent is still running, for `P-C104`?
+- `TC-R8` (`design/tool/cli/design.md:1116`) Does the `systemMessage` of a `PostToolUse` hook show to the user, for `P-C106`?
 
 </details>
 
@@ -130,7 +132,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | Blocker | Kind | Blocks | Items | Defined at |
 |---|---|---:|---|---|
 | `TC-D101` | proposed decision | 1 | `TC-I97` | `design/tool/cli/design.md:1047` |
-| `TC-R7` | research todo | 1 | `TC-I97` | `design/tool/cli/design.md:1098` |
+| `TC-R7` | research todo | 1 | `TC-I97` | `design/tool/cli/design.md:1111` |
+| `TC-R8` | research todo | 1 | `TC-I98` | `design/tool/cli/design.md:1116` |
 
 ## Build order
 
@@ -139,7 +142,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 7 / 7 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 213 / 214 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 213 / 215 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -148,8 +151,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 99%"]
-    TC["Command line<br/>99%"]
+  subgraph T["Tool · 98%"]
+    TC["Command line<br/>98%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
@@ -168,8 +171,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a4eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a4eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#a5eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#a5eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24

@@ -1581,6 +1581,21 @@ Summary: TC-I97 Status: blocked Blocked By: TC-R7, TC-D101 Desc: `agent-hook` re
 - *Implementation Item Dependencies:*
 - *Evidence:*
 
+### TC-I98 A PostToolUse hook shows the start-work status block
+
+Summary: TC-I98 Status: blocked Blocked By: TC-R8 Desc: `agent-hook` handles `PostToolUse` for `Bash` calls that run `dq-design start-work` and returns the fenced status block as `systemMessage`, `init` adds the event, and `CHANGELOG.md` has the entry of `P-C106`.
+
+- *Covers:* `TC-D102`
+- *Deliverables:*
+  - Code: `src/dq_design/agent_hooks.py` (`PostToolUse` in `CLAUDE_EVENTS`, the handling in `_claude`: find the fenced `text` block in the tool result of a `start-work` run and return it as `systemMessage`), `init` (the entry in the launcher events and the project's `settings.json`)
+  - Unit tests: `tests/test_checks.py` (`tc_d102_*`: a `start-work` result gives the block as `systemMessage`; a command that only mentions `start-work` gives nothing; a result without a block gives nothing; `init --agent-hooks` adds the `PostToolUse` entry to a project that has the other events)
+  - Manual: none
+  - Docs: `CHANGELOG.md` (one entry for `P-C106`)
+- *Done when:*
+  - a `start-work` run shows its block through the hook, `init` adds the event, the tests cover both and the false match, and `build --strict` and the tests pass
+- *Implementation Item Dependencies:*
+- *Evidence:*
+
 
 ## Coverage
 
@@ -1687,3 +1702,4 @@ Summary: TC-I97 Status: blocked Blocked By: TC-R7, TC-D101 Desc: `agent-hook` re
 | `TC-D99` | `TC-I95` | `tc_d99_*` |
 | `TC-D100` | `TC-I96` | `tc_d99_*` |
 | `TC-D101` | `TC-I97` | `tc_d101_*` |
+| `TC-D102` | `TC-I98` | `tc_d102_*` |

@@ -1056,6 +1056,19 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   Antigravity already check for a subagent (`payload.subagent`, `rootConversationId`) and are not changed. (6) *If
   `TC-R7` finds that Claude Code never raises `idle_prompt` while a subagent runs,* this decision is withdrawn and
   nothing is built. (7) *Release.* `CHANGELOG.md` has the one entry of `P-C104`; the hooks `init` writes gain an event.
+- **TC-D102** *(approved)* A `PostToolUse` hook of Claude Code shows the fenced status block of `start-work` to the
+  user itself (`P-C106`). Adds to `TC-D99` and `TC-D100`; the rest of both stands. (1) *Why.* The instruction to the agent
+  to report the block exactly is a request to the model, and in use the agent paraphrased it. A hook is run by Claude
+  Code, so the block reaches the user whatever the agent writes. (2) *How.* `agent-hook` handles `PostToolUse` for
+  `Bash` calls: it reads the tool result from stdin, and when the command is a `dq-design start-work` run it takes the
+  fenced `text` block of `TC-D100` and returns it as `systemMessage`. A command that only mentions `start-work` (a commit
+  message, a `grep`) shows nothing; how the hook tells the two apart is the implementation's to choose, and it is
+  tested. (3) *The instruction stays.* The note of `TC-D99` and the fenced layout of `TC-D100` are unchanged, so a project
+  that has not installed the hook still gets the agent's report. (4) *Install.* `init --agent-hooks` writes the
+  `PostToolUse` entry into the launcher events and a project's `settings.json`, as it does the other events. (5) *Not
+  `end-work`.* It prints no status block (`TC-D99`) and gets no hook. (6) *If `TC-R8` finds that `systemMessage` is not
+  shown to the user* in the places the user works, this decision is withdrawn and nothing is built. (7) *Release.*
+  `CHANGELOG.md` has the one entry of `P-C106`; the hooks `init` writes gain an event.
 
 ## Research
 
@@ -1100,6 +1113,11 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   for a run in which the main agent ends its turn while a subagent works and then stays idle for more than 60 seconds.
   `TC-R2` read in the documentation that `idle_prompt` comes only if no background agent is still running; this topic
   checks that by observation. The findings go in `research/TC-R7-idle-prompt-with-subagents.md`.
+- **TC-R8** *(todo)* Does the `systemMessage` of a `PostToolUse` hook show to the user, for `P-C106`? Read the Claude
+  Code hooks documentation, then run a test hook for a `Bash` call and note whether and how prominently the text shows
+  in a terminal session, in the desktop app and in an IDE; whether a hook fires for a `Bash` call made inside a subagent;
+  and what the hook receives on stdin (the command and the tool result), to tell a `start-work` run from a command that
+  mentions it. The findings go in `research/TC-R8-post-tool-use-system-message.md`.
 
 ## Questions
 
