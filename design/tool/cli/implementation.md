@@ -1596,6 +1596,22 @@ Summary: TC-I98 Status: blocked Blocked By: TC-R8 Desc: `agent-hook` handles `Po
 - *Implementation Item Dependencies:*
 - *Evidence:*
 
+### TC-I99 Notifications are sent as markdown with glyphs, the item text and a comment
+
+Summary: TC-I99 Status: blocked Blocked By: MC-I8 Desc: one function builds the title line, the lead line, the item text as a quote and the comment, `notify` sends them to Apprise as markdown, and `notify`, the agent hooks and `end-work` call it, with the event glyph, the `--kind` option, the id lookup and the skill, manual and `CHANGELOG.md` texts.
+
+- *Covers:* `TC-D103`
+- *Deliverables:*
+  - Code: `src/dq_design/notify.py` (the builder, the markdown escape, the body format on the send), `src/dq_design/cli.py` (`notify` with `--kind`, `--id` looked up, the help calls the argument the comment; `end-work`), `src/dq_design/agent_hooks.py` (the waiting process looks the id up and falls back to the bare id), `src/dq_design/workrun.py` (the finish message passes `Finished` or `Aborted` and the comment), `src/dq_design/skill/implement.md` and `implement-worktrees.md` (the comment)
+  - Unit tests: `tests/test_checks.py` (`tc_d103_*`: the four event glyphs and the lead lines; the quote line for a found id and none for an unknown id; the escape of the id and the item text and none for the comment; a comment with markdown reaches Apprise unchanged; no id, no comment, no `--kind`; the hook falls back to the bare id when the model cannot be built; Apprise gets the markdown body format)
+  - Manual: `docs/conventions.md` (the `notify` section: the comment, the layout, `--kind`)
+  - Docs: `CHANGELOG.md` (one entry for `P-C110`)
+- *Done when:*
+  - a message sent by `notify`, a hook and `end-work` has the title line, the lead line, the item text as a quote and the comment as `TC-D103` says, and Matrix shows the heading, not `# <project>` as text
+  - the tests cover the cases above and the false matches, and `build --strict` and the tests pass
+- *Implementation Item Dependencies:* `MC-I8`
+- *Evidence:*
+
 
 ## Coverage
 
@@ -1703,3 +1719,4 @@ Summary: TC-I98 Status: blocked Blocked By: TC-R8 Desc: `agent-hook` handles `Po
 | `TC-D100` | `TC-I96` | `tc_d99_*` |
 | `TC-D101` | `TC-I97` | `tc_d101_*` |
 | `TC-D102` | `TC-I98` | `tc_d102_*` |
+| `TC-D103` | `TC-I99` | `tc_d103_*` |

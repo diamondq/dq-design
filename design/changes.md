@@ -12,7 +12,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 
-### accepted (5)
+### accepted (6)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -21,6 +21,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C106](changes/2026/P-C106-start-work-relies-on-the-agent-to-show-its-status-block-to-the-user.md) | `start-work` relies on the agent to show its status block to the user, and the agent can fail to, so a hook should show it | TC | 2026-12-20 |  | `TC-R8`, `TC-D102`, `TC-I98` |
 | [P-C108](changes/2026/P-C108-the-generated-html-pages-have-no-icon.md) | The generated HTML pages have no icon, so their browser tabs show the browser's blank default | OV | 2026-12-20 |  | `OV-D58`, `OV-I48` |
 | [P-C109](changes/2026/P-C109-apprise-becomes-a-required-dependency.md) | Apprise becomes a required dependency instead of an optional extra | TR | 2026-12-20 |  | `TR-D23`, `TR-I13` |
+| [P-C110](changes/2026/P-C110-notifications-are-plain-text-with-no-project-or-event-marker-and-no-item-summary.md) | Notifications are sent as plain text, with no project or event marker and no summary of the item | TC | 2026-12-20 |  | `TC-D103`, `MC-D13`, `TC-I99`, `MC-I8` |
 
 ### deferred (1)
 

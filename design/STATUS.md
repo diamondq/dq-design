@@ -6,19 +6,19 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 1 | 5 | 99 | 1 | 3 | · | · | 19 | · | 3 | · | · | 76 | 55 | · | · | 275 | 1 | · | 15 | · | 227 | · | 2 | 2 | · | 98% |
+| **P: All of dq-design** |  | 1 | 6 | 99 | 1 | 3 | · | · | 19 | · | 3 | · | · | 76 | 55 | · | · | 277 | 1 | · | 15 | · | 227 | · | 3 | 3 | · | 97% |
 | &nbsp;&nbsp;Project-scoped |  | · | 1 | 30 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 58 | · | · | 1 | · | 34 | · | · | · | · | 100% |
+| **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 59 | · | · | 1 | · | 34 | · | 1 | · | · | 97% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 46 | · | · | 1 | · | 27 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | 12 | · | · | · | · | 7 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | 13 | · | · | · | · | 7 | · | 1 | · | · | 88% |
 | **C: Checks** |  | 1 | · | 3 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 47 | · | · | 2 | · | 38 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 34 | · | · | · | · | 28 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | · | · | 2 | · | · | · | · | 15 | 14 | · | · | 8 | · | · | 2 | · | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | 1 | 11 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 53 | · | · | 5 | · | 47 | · | 1 | · | · | 98% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | 1 | 11 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 53 | · | · | 5 | · | 47 | · | 1 | · | · | 98% |
-| **T: Tool** |  | · | 3 | 47 | · | 1 | · | · | 9 | · | · | · | · | 6 | 2 | · | · | 117 | 1 | · | 7 | · | 108 | · | 1 | 2 | · | 97% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | 2 | 46 | · | 1 | · | · | 4 | · | · | · | · | 6 | 2 | · | · | 96 | 1 | · | 5 | · | 96 | · | · | 2 | · | 98% |
+| **T: Tool** |  | · | 4 | 47 | · | 1 | · | · | 9 | · | · | · | · | 6 | 2 | · | · | 118 | 1 | · | 7 | · | 108 | · | 1 | 3 | · | 96% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | 3 | 46 | · | 1 | · | · | 4 | · | · | · | · | 6 | 2 | · | · | 97 | 1 | · | 5 | · | 96 | · | · | 3 | · | 97% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | 1 | 1 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 21 | · | · | 2 | · | 12 | · | 1 | · | · | 92% |
 
 ## Changes: open and accepted
@@ -31,13 +31,15 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C106 `start-work` relies on the agent to show its status block to the user, and the agent can fail to, so a hook should show it](changes/2026/P-C106-start-work-relies-on-the-agent-to-show-its-status-block-to-the-user.md) | accepted | TC | 1 not-pending, `TC-R8`, `TC-I98` | `start-work` asks the agent to report its fenced status block word for word (`TC-D99`, `TC-D100`), but that is only a request to the model and it was paraphrased in use; say whether `init` installs a Claude Code `PostToolUse` hook that shows the block to the user itself, through `systemMessage`. |
 | [P-C108 The generated HTML pages have no icon, so their browser tabs show the browser's blank default](changes/2026/P-C108-the-generated-html-pages-have-no-icon.md) | accepted | OV | 1 not-pending, `OV-I48` | the overview, the deferred pages and the HTML copies of the docs carry no `&lt;link rel=icon&gt;`, so every tab shows the default icon; a project should be able to put its own icon on them, found at a default location and overridable in `dq-design.toml`. |
 | [P-C109 Apprise becomes a required dependency instead of an optional extra](changes/2026/P-C109-apprise-becomes-a-required-dependency.md) | accepted | TR | 1 not-pending, `TR-I13` | `TR-D20` makes Apprise the optional extra `dq-design[notify]`; make it a required runtime dependency, so `notify` works after a plain install. |
+| [P-C110 Notifications are sent as plain text, with no project or event marker and no summary of the item](changes/2026/P-C110-notifications-are-plain-text-with-no-project-or-event-marker-and-no-item-summary.md) | accepted | TC | 2 not-pending, `TC-I99`, `MC-I8` | the messages of `notify`, the agent hooks and `end-work` are sent to Apprise as plain text, so Matrix shows a literal `# &lt;project&gt;` line; they carry no marker of the event or the project, and name an item only by its id; send them as markdown to every service, with an event glyph, a project glyph, the item's own text as a quiet quote under the lead line and the comment, as rendered markdown, below it. |
 
 ## Blocked items
 
-<details><summary>Command line (<code>TC-</code>): 2 blocked</summary>
+<details><summary>Command line (<code>TC-</code>): 3 blocked</summary>
 
 - `TC-I97` waits on `TC-R7` (research todo), `TC-D101` (proposed decision): `agent-hook` records a marker per running subagent of Claude Code (`SubagentStart`, removed by `SubagentStop`, with an age limit) and drops the end message while one stands, `init` adds the event, and `CHANGELOG.md` has the entry of `P-C104`.
 - `TC-I98` waits on `TC-R8` (research todo): `agent-hook` handles `PostToolUse` for `Bash` calls that run `dq-design start-work` and returns the fenced status block as `systemMessage`, `init` adds the event, and `CHANGELOG.md` has the entry of `P-C106`.
+- `TC-I99` waits on `MC-I8` (item (todo)): one function builds the title line, the lead line, the item text as a quote and the comment, `notify` sends them to Apprise as markdown, and `notify`, the agent hooks and `end-work` call it, with the event glyph, the `--kind` option, the id lookup and the skill, manual and `CHANGELOG.md` texts.
 
 </details>
 
@@ -124,8 +126,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 <details><summary>Research todo: Command line (<code>TC-</code>): 2</summary>
 
-- `TC-R7` (`design/tool/cli/design.md:1111`) Does Claude Code raise `idle_prompt` for the main agent while a background subagent is still running, for `P-C104`?
-- `TC-R8` (`design/tool/cli/design.md:1116`) Does the `systemMessage` of a `PostToolUse` hook show to the user, for `P-C106`?
+- `TC-R7` (`design/tool/cli/design.md:1135`) Does Claude Code raise `idle_prompt` for the main agent while a background subagent is still running, for `P-C104`?
+- `TC-R8` (`design/tool/cli/design.md:1140`) Does the `systemMessage` of a `PostToolUse` hook show to the user, for `P-C106`?
 
 </details>
 
@@ -134,8 +136,14 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | Blocker | Kind | Blocks | Items | Defined at |
 |---|---|---:|---|---|
 | `TC-D101` | proposed decision | 1 | `TC-I97` | `design/tool/cli/design.md:1047` |
-| `TC-R7` | research todo | 1 | `TC-I97` | `design/tool/cli/design.md:1111` |
-| `TC-R8` | research todo | 1 | `TC-I98` | `design/tool/cli/design.md:1116` |
+| `TC-R7` | research todo | 1 | `TC-I97` | `design/tool/cli/design.md:1135` |
+| `TC-R8` | research todo | 1 | `TC-I98` | `design/tool/cli/design.md:1140` |
+
+### Other things implementation items wait on
+
+| Blocker | Kind | Blocks | Items | Defined at |
+|---|---|---:|---|---|
+| `MC-I8` | item (todo) | 1 | `TC-I99` |  |
 
 ## Build order
 
@@ -143,8 +151,8 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
-| 1 | `MC` | nothing | 7 / 7 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 213 / 217 |
+| 1 | `MC` | nothing | 7 / 8 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 213 / 218 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -153,8 +161,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 97%"]
-    TC["Command line<br/>98%"]
+  subgraph T["Tool · 96%"]
+    TC["Command line<br/>97%"]
     TR["Packaging and release<br/>92%"]
   end
   subgraph O["Output · 98%"]
@@ -165,16 +173,16 @@ flowchart TB
     CS["Source traceability<br/>100%"]
     CR["Ratchet<br/>100%"]
   end
-  subgraph M["Model · 100%"]
+  subgraph M["Model · 97%"]
     MI["Items and ids<br/>100%"]
-    MC["Configuration<br/>100%"]
+    MC["Configuration<br/>88%"]
   end
   T --> O
   O --> C
   C --> M
 
-  style T fill:#a6eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a5eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#a8eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#a7eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#aeeba2,stroke:#57606a,color:#1b1f24
   style O fill:#a5eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a5eba2,stroke:#57606a,color:#1b1f24
@@ -182,7 +190,7 @@ flowchart TB
   style CX fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CR fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style M fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style M fill:#a7eba2,stroke:#57606a,color:#1b1f24
   style MI fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style MC fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style MC fill:#b5eba2,stroke:#57606a,color:#1b1f24
 ```

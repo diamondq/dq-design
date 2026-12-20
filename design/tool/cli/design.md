@@ -436,7 +436,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `[projects]` `path` in it leads to a folder from the main checkout but not from the worktree, the command warns.
 - **TC-D51** *(approved; modifies TC-D39; see TC-D50; modified by TC-D58)* The worktree variant of the implement workflow
   tells each child to run `dq-design worktree-setup` in its worktree before anything else.
-- **TC-D52** *(approved; modifies TC-D59; supersedes TC-D1; see TR-D20 and MC-D10; revised 2026-12-14; modified by TC-D53)* `dq-design notify "summary" [--id ID]` sends a
+- **TC-D52** *(approved; modifies TC-D59; supersedes TC-D1; see TR-D20 and MC-D10; revised 2026-12-14; modified by TC-D53, TC-D103)* `dq-design notify "summary" [--id ID]` sends a
   message to every configured URL. The title is the project name and the body is `ID: summary`, or the summary alone
   when no id is given. A message goes through a third-party service, so it carries the project name, any id and a short
   summary of what is needed, never code or file contents. With no URLs configured the command says so and exits 0, so a
@@ -444,7 +444,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   error, and the agent carries on.
 - **TC-D53** *(approved; modifies TC-D52; modified by TC-D54, TC-D58)* `notify "summary" --delay SECONDS --key KEY` sends after that time,
   unless `notify --cancel KEY` comes first.
-- **TC-D54** *(approved; modifies TC-D53; see TC-R2; modified by TC-D55, TC-D56, TC-D57, TC-D58)* Hooks of Claude Code, OpenCode and Antigravity start and
+- **TC-D54** *(approved; modifies TC-D53; see TC-R2; modified by TC-D55, TC-D56, TC-D57, TC-D58, TC-D103)* Hooks of Claude Code, OpenCode and Antigravity start and
   cancel the delayed send: for a question, a permission prompt and the end of a turn, so that the user is notified
   after 60 seconds without an answer, and an answer or a new prompt cancels it. Where the agent has already waited 60
   seconds when the hook runs (Claude Code's end of turn) the message is sent at once. Antigravity has no event for a
@@ -1069,6 +1069,30 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `end-work`.* It prints no status block (`TC-D99`) and gets no hook. (6) *If `TC-R8` finds that `systemMessage` is not
   shown to the user* in the places the user works, this decision is withdrawn and nothing is built. (7) *Release.*
   `CHANGELOG.md` has the one entry of `P-C106`; the hooks `init` writes gain an event.
+- **TC-D103** *(approved; modifies TC-D52, TC-D54)* A notification is sent as markdown, with a title line, an event
+  glyph, the text of the item it names and a comment (`P-C110`). Replaces the body of `TC-D52` (`ID: summary`) and the
+  fixed text of `TC-D54`; the rest of both stands. (1) *Words.* What `notify "<...>"` takes, which `TC-D52` calls the
+  summary, is the *comment*. The *item text* is the `Desc:` text of the item the message names, else its title. The word
+  summary stays for the `Summary:` line of an item. (2) *Format.* Every message goes to Apprise with the body format
+  markdown, to every service. Apprise converts it for each service; a service that shows text only shows the markdown
+  as written, and that cost is accepted. (3) *Title line.* The title given to Apprise is the project name, preceded by
+  the project glyph (`MC-D13`) when there is one: `# <glyph> <project>` in Matrix. (4) *Lead line.* The first line of the
+  body is the event glyph, then the event word, then the id, each only when there is one: `✅ Finished P-C12`,
+  `❓ OV-D58`. The event word is `Finished` or `Aborted` for `end-work` and absent for a question, a permission prompt
+  and the end of a turn. A message with no glyph, no event word and no id has no lead line. (5) *Item text.* When the
+  message names an id that is found in the design, the line under the lead line is the item text as a block quote
+  (`> <item text>`), a quieter line than the comment. An id that is not found is shown as it is, with no quote line. The
+  id and the item text are data and are escaped for markdown: backslash, backtick, asterisk, underscore, square
+  brackets, and a `#` or `>` at the start of a line. (6) *Comment.* A blank line, then the comment as the caller wrote
+  it: it is markdown and is rendered, so a caller decides what is rendered, and it is not escaped. The message stays a
+  short statement of what is needed, never code or file contents (`TC-D52`). (7) *Event glyphs.* Fixed in the tool, not
+  set in the settings: `❓` a question, `🔔` a permission prompt, `✅` the end of a turn and a finished run, `🛑` an
+  aborted run. `dq-design notify` takes `--kind question|permission|finished|aborted` for a message sent by hand, and
+  has no event glyph without it. (8) *The argument.* The argument of `notify` is called the comment in the help, the
+  docs and the skill texts; the command line is unchanged. (9) *Finding the item text.* `notify --id`, the hooks and
+  `end-work` look the id up in the design; the waiting process of a hook builds the model for it, and on any failure
+  sends the bare id, so a message is never lost to a slow or broken build. (10) *Release.* `CHANGELOG.md` has the one
+  entry of `P-C110`; the text of every notification changes.
 
 ## Research
 

@@ -2,7 +2,7 @@
 
 *Subsystem `MC` (configuration). Design: `design.md`. Implementation item IDs are `MC-I<n>`.*
 
-*Status:* done  (as of 2026-12-17)
+*Status:* in progress
 
 ## Seams
 
@@ -122,6 +122,22 @@ Summary: MC-I7 Status: done Blocked By: Desc: The question counters are `q_todo`
 - *Implementation Item Dependencies:* `MC-I1`
 - *Evidence:* `src/dq_design/config.py` (`STATUS_DEFAULTS`, `COUNTERS`), `src/dq_design/model/build.py` (`FIELDS`), `src/dq_design/model/docs.py`, `src/dq_design/model/ready.py`, `src/dq_design/timing.py`, `src/dq_design/output/`; `tests/test_checks.py` (`QuestionRoleTests`, `test_mc_d12_*`) passes
 
+### MC-I8 The project glyph of a notification
+
+Summary: MC-I8 Status: todo Blocked By: Desc: `[notify]` takes `glyph`, and a project without one gets a square picked by the SHA-256 of its name, validated and listed by `--show-config`.
+
+- *Covers:* `MC-D13`
+- *Deliverables:*
+  - Code: `src/dq_design/config.py` (`DEFAULTS["notify"]`, the validation of `glyph`, the default from the hash, `--show-config`)
+  - Unit tests: `tests/test_checks.py` (`mc_d13_*`: a set glyph, an empty glyph, a glyph with whitespace or too long stops the run with exit 2, the default is the same on two runs and for two checkouts, `--show-config` says set or default; the variant fixture of `ConfigTests` sets it)
+  - Manual: `docs/conventions.md` and its copy under `src/dq_design/skill/references/` (the `[notify]` table)
+  - Docs: none here: `TC-I99` writes the one `CHANGELOG.md` entry of `P-C110`
+- *Done when:*
+  - the setting is read, validated and shown, and the default is stable
+  - unit tests pass
+- *Implementation Item Dependencies:* `MC-I1`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -138,3 +154,4 @@ Summary: MC-I7 Status: done Blocked By: Desc: The question counters are `q_todo`
 | `MC-D10` | `MC-I4` | `mc_d10_*` |
 | `MC-D11` | `MC-I6` | `mc_d11_*` |
 | `MC-D12` | `MC-I7` | `mc_d12_*` |
+| `MC-D13` | `MC-I8` | `mc_d13_*` |

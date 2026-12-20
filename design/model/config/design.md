@@ -48,7 +48,7 @@ its docstring and in `dq-design --show-config`).
   git-ignored files that a new worktree needs (`P-C52`). An entry is the path of a file or a glob pattern, relative
   to the project root and inside the repository. The list is empty by default (`MC-D2`).
 
-- **MC-D10** *(approved)* A `[notify]` table lists, in `urls`, the Apprise URLs that `notify` sends to (`P-C51`,
+- **MC-D10** *(approved; modified by MC-D13)* A `[notify]` table lists, in `urls`, the Apprise URLs that `notify` sends to (`P-C51`,
   `TC-D52`). The list is empty by default. It usually sits in `dq-design.local.toml` (`MC-D8`), since it belongs to
   one developer, and whoever's URLs are configured is the developer notified; there is no registration step. The URLs
   hold tokens: `--show-config` masks each as `<scheme>://****`, and a URL in the committed `dq-design.toml` is a
@@ -71,3 +71,13 @@ its docstring and in `dq-design --show-config`).
   `q_settled`. `q_deferred` is unchanged. (3) *Everywhere a counter is read.* The overview, the JSON, `ready`, the
   timing report and `--show-config` use the new names (`OV-D51`). This modifies `MC-D3`, which names the old roles; the
   rest of it stands.
+
+- **MC-D13** *(approved; modifies MC-D10)* The `[notify]` table gains `glyph`, the emoji that marks the project in the
+  title line of a notification (`P-C110`, `TC-D103`); the rest of `MC-D10` stands. (1) *Value.* A string of at most
+  eight characters with no whitespace and no control character, normally one emoji; an empty string turns the project
+  glyph off; any other value stops the run (`MC-D1`). It may sit in the committed `dq-design.toml` or in
+  `dq-design.local.toml`, since it names the project and holds no secret. (2) *Default.* When `glyph` is absent the glyph
+  is one of nine squares (🟥 🟧 🟨 🟩 🟦 🟪 🟫 ⬛ ⬜) picked by the SHA-256 of the project name (`[project] name`, else the
+  name of the root folder), so two checkouts of one project agree and a project with no setup is told apart in a shared
+  room; two projects can pick the same square, which `glyph` resolves. (3) *Show.* `--show-config` lists the value in
+  use and says whether it is set or the default. (4) *Release.* The entry of `P-C110` in `CHANGELOG.md` covers it.
