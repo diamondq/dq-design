@@ -362,6 +362,12 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   the columns of the group must still differ for the narrow page of `OV-D7`, which is checked when the item is
   built. The JSON key follows the counter, which is a change of the `"format"` number of `OV-D2` if a key is
   renamed, and `CHANGELOG.md` says so (`TR-D5`). A blocked change is counted as before.
+- **OV-D56** *(approved)* Adds to `OV-D14` (`P-C107`): the open and accepted changes listed below the table, in the HTML
+  page and in `STATUS.md`, are sorted by the number of the change id, ascending, so `P-C20` comes before `P-C107`. The key is
+  the number read from the id (`<project prefix>-C<number>`), compared as a number, with the year folder of the file
+  and the id as tie-breaks; the id's prefix is never part of the order. The sort is made where the two renderers build
+  the list. The model's list of changes, the JSON (`OV-D2`), the changes index of `OV-D24` and the deferred page of
+  `OV-D15` keep the order they have; they are changed only if they show the same fault.
 
 
 ## Questions

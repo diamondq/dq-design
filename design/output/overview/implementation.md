@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* done
+*Status:* in progress
 
 ## Seams
 
@@ -742,6 +742,23 @@ Summary: OV-I45 Status: done Blocked By: Desc: The Changes group counts `superse
 - *Implementation Item Dependencies:* `MI-I23`
 - *Evidence:* `src/dq_design/config.py` (`COUNTERS`: a superseded change counts in `c_superseded`), `src/dq_design/model/build.py` (`FIELDS`), `src/dq_design/output/__init__.py` (the `superseded` column of the Changes group, which `html.py` and `markdown.py` read; `html.py` `CHANGE_STATUS_FIELD` gives it a detail row), `src/dq_design/output/json.py` (`JSON_FORMAT` 3, as `c_folded` was renamed); `tests/test_checks.py` (`test_ov_d55_*`) passes
 
+### OV-I46 The open and accepted changes are sorted by change number
+
+Summary: OV-I46 Status: todo Blocked By: Desc: The list of open and accepted changes in the HTML page and in `STATUS.md` is sorted by the number of the change id, ascending.
+
+- *Covers:* `OV-D56`
+- *Deliverables:*
+  - Code: `src/dq_design/output/html.py` and `src/dq_design/output/markdown.py` (the `live` list), with one shared sort key so the two agree
+  - Unit tests: `tests/test_checks.py` (`ov_d56_*`: a fixture with `P-C20`, `P-C100` and `P-C107` lists them in that order in the HTML and in `STATUS.md`; a change of another year folder and a changed project prefix keep the numeric order; the JSON, the changes index and the deferred page keep their order)
+  - Manual: none: no `docs/` page describes the order of the list
+  - Docs: `CHANGELOG.md` (one entry for `P-C107`: the generated order of the list changes, `TR-D5`)
+- *Done when:*
+  - both outputs list the open and accepted changes by ascending change number
+  - the JSON, the changes index and the deferred page are byte for byte what they were, and unit tests pass
+  - `build --strict` is clean
+- *Implementation Item Dependencies:*
+- *Evidence:*
+
 
 ## Coverage
 
@@ -798,3 +815,4 @@ Summary: OV-I45 Status: done Blocked By: Desc: The Changes group counts `superse
 | `OV-D53` | `OV-I43` | `ov_d53_*` |
 | `OV-D54` | `OV-I43` | `ov_d54_*` |
 | `OV-D55` | `OV-I45` | `ov_d55_*` |
+| `OV-D56` | `OV-I46` | `ov_d56_*` |
