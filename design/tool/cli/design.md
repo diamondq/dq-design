@@ -1046,16 +1046,27 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   and before any tool call. (7) *Release.* `CHANGELOG.md` has the one entry of `P-C100`.
 - **TC-D101** *(proposed)* The end message of Claude Code is not sent while a subagent of the session is
   running (`P-C104`). Adds to `TC-D54`; the rest of it stands. (1) *Why.* The main agent may end its turn while a
-  background subagent still works, and the user is then told the agent "is waiting for you" while work continues. (2)
-  *How the tool knows.* A `SubagentStart` hook, added to `CLAUDE_EVENTS` and so to a project's settings by the next
-  `init --agent-hooks`, records a marker per `agent_id` in the notify state folder, and `SubagentStop` removes it. A
-  marker has an age limit, because a subagent that dies leaves no `SubagentStop`; its length is the implementation's to
-  choose. (3) *What happens to the message.* While a marker stands, the end message of the main agent's `idle_prompt` is
-  dropped, not held: the user still gets the message of the next `idle_prompt` if the main agent is idle then. (4) *The
-  text.* The end message keeps its fixed summary; no text about what finished is added. (5) *Other agents.* OpenCode and
-  Antigravity already check for a subagent (`payload.subagent`, `rootConversationId`) and are not changed. (6) *If
-  `TC-R7` finds that Claude Code never raises `idle_prompt` while a subagent runs,* this decision is withdrawn and
-  nothing is built. (7) *Release.* `CHANGELOG.md` has the one entry of `P-C104`; the hooks `init` writes gain an event.
+  subagent has handed its work to a background shell, and the user is then told the agent "is waiting for you" while
+  work continues. `TC-R7` found that Claude Code holds `idle_prompt` back while a subagent is actively working, and does
+  not once the subagent has handed its work to a background shell: `SubagentStop` fires at the hand-off and
+  `SubagentStart` fires again when the shell ends. The shell case is the one this decision covers. (2) *How the tool
+  knows.* Hooks, added to `CLAUDE_EVENTS` and so to a project's settings by the next `init --agent-hooks`, keep two
+  files per `agent_id` in the notify state folder. A `SubagentStart` hook records a *running* marker. A `PostToolUse`
+  hook of a shell tool call that has an `agent_id` (a subagent) and runs in the background records a *waiting on a
+  shell* marker. `SubagentStop` removes the running marker, and leaves the waiting marker; the next `SubagentStart` of
+  that `agent_id` (the shell ended) removes the waiting marker, and the `SubagentStop` after it ends the work. Both
+  markers have an age limit, because a subagent or a shell that dies leaves no event; its length is the
+  implementation's to choose. (3) *What happens to the message.* While either marker of any subagent of the session
+  stands, the end message of the main agent's `idle_prompt` is dropped, not held: the user still gets the message of
+  the next `idle_prompt` if the main agent is idle then. (4) *The text.* The end message keeps its fixed summary; no
+  text about what finished is added. (5) *Other agents.* OpenCode and Antigravity already check for a subagent
+  (`payload.subagent`, `rootConversationId`) and are not changed. (6) *Not covered.* A subagent that waits on
+  something other than a background shell (a monitor, a long tool call that is not a shell) is not seen, because no
+  hook marks it; `TC-R7` did not test it. (7) *If `TC-R9` finds that the `PostToolUse` payload of a subagent's
+  background shell call has no `agent_id` or no way to tell a background call,* this decision is withdrawn and
+  nothing is built: a `SubagentStart` and `SubagentStop` marker alone changes nothing, since Claude Code already holds
+  `idle_prompt` back for a working subagent. (8) *Release.* `CHANGELOG.md` has the one entry of `P-C104`; the hooks
+  `init` writes gain two events.
 - **TC-D102** *(approved)* A `PostToolUse` hook of Claude Code shows the fenced status block of `start-work` to the
   user itself (`P-C106`). Adds to `TC-D99` and `TC-D100`; the rest of both stands. (1) *Why.* The instruction to the agent
   to report the block exactly is a request to the model, and in use the agent paraphrased it. A hook is run by Claude
@@ -1148,6 +1159,13 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   in a terminal session, in the desktop app and in an IDE; whether a hook fires for a `Bash` call made inside a subagent;
   and what the hook receives on stdin (the command and the tool result), to tell a `start-work` run from a command that
   mentions it. The findings go in `research/TC-R8-post-tool-use-system-message.md`.
+- **TC-R9** *(todo)* What does the `PostToolUse` hook of Claude Code receive when a subagent runs a shell command in the
+  background, for `P-C104` and `TC-D101`? Keep a log of the stdin of `PostToolUse` for a run in which a background
+  subagent starts a background shell (the `TC-R7` run 1 prompt) and for one where it runs a foreground shell: whether
+  `agent_id` is present, which field says the call runs in the background (`run_in_background` or another), the tool
+  names for both shells (`Bash`, `PowerShell`), and the order of the events against the `SubagentStop` of the hand-off.
+  Also note whether a hook for the end of a background shell exists. The findings go in
+  `research/TC-R9-subagent-background-shell-hook.md`.
 
 ## Questions
 

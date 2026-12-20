@@ -3,11 +3,14 @@
 Summary: P-C104 Status: accepted Scope: TC Desc: for Claude Code the hook sends "finished its turn and is waiting for you" on every main-agent `idle_prompt`, with no check for subagents that are still running, and the message says nothing about which task ended; say whether and how `agent-hook` holds it back while subagents work.
 
 - *Created:* 2026-12-20
-- *Spawned:* `TC-R7`, `TC-D101`, `TC-I97`
+- *Spawned:* `TC-R7`, `TC-R9`, `TC-D101`, `TC-I97`
 - *Outcome:*
 
 Raised by the user on 2026-12-20 while debugging a notification "Claude Code finished its turn and is waiting for you" in
-the medialy project. This change is the record only: no decision is written and nothing is implemented.
+the medialy project. `TC-R7` (done) found that Claude Code holds `idle_prompt` back while a subagent works, but raises it
+when the subagent has handed its work to a background shell. `TC-D101` (proposed) is rewritten for that case: a
+running marker plus a waiting-on-a-shell marker. `TC-R9` checks that the `PostToolUse` payload allows it, and `TC-I97`
+waits on both.
 
 What the code does today (`src/dq_design/agent_hooks.py`, `_claude`, for `TC-D54`, `TC-D57` and `TC-D58`):
 
@@ -26,19 +29,21 @@ The gap: the main agent may end its turn while a background subagent still works
 `idle_prompt` interval, the user is told the agent "is waiting for you" while work continues. The message also carries no
 text about what finished, only the id of a question the agent asked in its last paragraph, if any (`TC-D54`).
 
-What is not known: whether Claude Code raises `idle_prompt` while a background subagent runs. A log of `Notification`,
-`Stop`, `SubagentStart` and `SubagentStop` events with timestamps, kept for a run with subagents, would show it.
+Answered by `TC-R7`: Claude Code does not raise `idle_prompt` while a subagent actively works, and does raise it while a
+subagent waits on its own background shell (`SubagentStop` fires at the hand-off, `SubagentStart` again when the shell
+ends). Open in `TC-R9`: what the `PostToolUse` payload of such a shell call carries.
 
 ## Questions to settle when accepted
 
 1. *(done; by TC-D101)* Does Claude Code raise `idle_prompt` for the main agent while a background subagent is still running? This is a
-   research topic: the answer comes from a logged run, not from a choice. If it does not, the rest of this change has
-   nothing to fix.
-2. *(done; by TC-D101)* If it does: how does `agent-hook` know that a subagent is running? One way is a `SubagentStart` hook (an event
-   `CLAUDE_EVENTS` does not list today, which `init` would add to a project's settings on its next run, since
-   `_merge_claude` adds an event that has no launcher entry) that records a marker per `agent_id` in the notify state
-   folder, with `SubagentStop` removing it. A marker needs an age limit, because a subagent that dies leaves no
-   `SubagentStop`.
+   research topic: the answer comes from a logged run (`TC-R7`), not from a choice. If it does not, the rest of this
+   change has nothing to fix. Answer: not while the subagent works; yes while it waits on a background shell.
+2. *(done; by TC-D101)* How does `agent-hook` know that a subagent waits on a shell? A `SubagentStart` marker removed by
+   `SubagentStop` does not (the stop fires at the hand-off), so `TC-D101` adds a waiting-on-a-shell marker, set by the
+   `PostToolUse` of a subagent's background shell call and removed by the next `SubagentStart`. Both events are ones
+   `CLAUDE_EVENTS` does not list today, which `init` adds to a project's settings on its next run, since
+   `_merge_claude` adds an event that has no launcher entry. Markers need an age limit, because a subagent or shell that
+   dies leaves no event.
 3. *(done; by TC-D101)* While a marker stands, is the end message dropped, or held and sent when the last subagent stops? Dropped is
    simpler, and the user still gets the message of the next `idle_prompt`, if the main agent is still idle then. I
    recommend dropped.
@@ -50,9 +55,11 @@ What is not known: whether Claude Code raises `idle_prompt` while a background s
 
 ## To record when accepted
 
-- A research topic for question 1, with the logged run as its findings.
+- A research topic for question 1, with the logged run as its findings (`TC-R7`, done), and one for the payload the
+  marker rests on (`TC-R9`).
 - If it is a problem: a decision (proposed; modifies `TC-D54`) that the Claude Code end message is not sent while a
-  subagent of the session is running, how that is known (question 2) and what happens to the held message (question 3).
-- An implementation item for the `SubagentStart` entry in `CLAUDE_EVENTS`, the marker handling in `agent_hooks.py` and
-  `notify.py`, tests, and a `CHANGELOG.md` entry (the hooks `init` writes gain an event).
+  subagent of the session is running or waits on a shell, how that is known (question 2) and what happens to the held
+  message (question 3).
+- An implementation item for the two new entries in `CLAUDE_EVENTS`, the marker handling in `agent_hooks.py` and
+  `notify.py`, tests, and a `CHANGELOG.md` entry (the hooks `init` writes gain two events).
 - No edit of `settings.json` in a project is needed by hand: `init --agent-hooks` adds the missing event.
