@@ -33,3 +33,15 @@ languages = ["python"]
 
 [evidence]
 extensions = [".py", ".md", ".toml", ".yaml", ".yml", ".txt"]
+
+[init]
+name = "dq-design"
+docs = "design"
+layer = "M"
+layer-name = "Model"
+subsystem = "MI"
+subsystem-name = "Items and ids"
+install-for = "claude"
+instruction-file = "CLAUDE.md"
+hooks = "yes"
+agent-hooks = "yes"

@@ -1,0 +1,114 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/dq_design_hook.py\" claude PreToolUse 2>/dev/null || python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dq_design_hook.py\" claude PreToolUse 2>/dev/null || exit 0",
+            "timeout": 30,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/dq_design_hook.py\" claude PermissionRequest 2>/dev/null || python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dq_design_hook.py\" claude PermissionRequest 2>/dev/null || exit 0",
+            "timeout": 30,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/dq_design_hook.py\" claude PostToolUse 2>/dev/null || python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dq_design_hook.py\" claude PostToolUse 2>/dev/null || exit 0",
+            "timeout": 30,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/dq_design_hook.py\" claude PostToolUseFailure 2>/dev/null || python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dq_design_hook.py\" claude PostToolUseFailure 2>/dev/null || exit 0",
+            "timeout": 30,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/dq_design_hook.py\" claude UserPromptSubmit 2>/dev/null || python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dq_design_hook.py\" claude UserPromptSubmit 2>/dev/null || exit 0",
+            "timeout": 30,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/dq_design_hook.py\" claude Stop 2>/dev/null || python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dq_design_hook.py\" claude Stop 2>/dev/null || exit 0",
+            "timeout": 30,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/dq_design_hook.py\" claude SubagentStart 2>/dev/null || python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dq_design_hook.py\" claude SubagentStart 2>/dev/null || exit 0",
+            "timeout": 30,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/dq_design_hook.py\" claude SubagentStop 2>/dev/null || python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dq_design_hook.py\" claude SubagentStop 2>/dev/null || exit 0",
+            "timeout": 30,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "idle_prompt|permission_prompt",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/dq_design_hook.py\" claude Notification 2>/dev/null || python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dq_design_hook.py\" claude Notification 2>/dev/null || exit 0",
+            "timeout": 30,
+            "async": true
+          }
+        ]
+      }
+    ]
+  }
+}
