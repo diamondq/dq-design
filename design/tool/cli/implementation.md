@@ -1594,7 +1594,6 @@ Summary: TC-I98 Status: done Blocked By: Desc: `agent-hook` handles `PostToolUse
 - *Done when:*
   - a `start-work` run shows its block through the hook, `init` adds the event, the tests cover both and the false match, and `build --strict` and the tests pass- *Implementation Item Dependencies:*
 - *Known gaps:*
-  - The display of the `systemMessage` in an interactive terminal, the desktop app and an IDE was not observed (`TC-R8`). [tracked: P-C113]
 - *Evidence:* `src/dq_design/agent_hooks.py` (`SHOW`, `_runs_start_work`, `_status_block`, the `message` action and `out` of `handle`, the second `PostToolUse` group of `claude_entries` and its merge), `src/dq_design/agent_files/dq_design_hook.py` (passes the output on; copied to `.claude/hooks/`), `tests/test_checks.py` (`tc_d102_*`), `CHANGELOG.md` (the entry of `P-C106`)
 
 ### TC-I99 Notifications are sent as markdown with glyphs, the item text and a comment

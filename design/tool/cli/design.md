@@ -1183,6 +1183,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   log of a run with two shells that end well apart, and of one with two that end at nearly the same time, to see whether
   a count of shells (up on a background call, down on a `SubagentStart`) would stay right. The findings go in
   `research/TC-R10-two-background-shells-of-a-subagent.md`.
+- **TC-R11** *(done; findings research/TC-R11-start-work-block-in-terminal-desktop-app-and-ide.md)* Does the status block of a `start-work` run show to the user through the `PostToolUse` hook of `TC-D102`, and how prominently, in an interactive terminal session, in the desktop app and in an IDE, for `P-C113`? The user runs a `start-work` that ends with a hand-off line in each place, after `init --agent-hooks` and in a fresh session, and says what shows. The findings go in `research/TC-R11-start-work-block-in-terminal-desktop-app-and-ide.md`.
 
 ## Questions
 

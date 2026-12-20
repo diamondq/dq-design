@@ -6,12 +6,11 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (2)
+### open (1)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
-| [P-C113](changes/2026/P-C113-look-at-the-start-work-status-block-hook-in-a-terminal-the-desktop-app-and-an-ide.md) | Look at the `start-work` status block hook in a terminal, the desktop app and an IDE | TC | 2026-12-20 |  |  |
 
 ### accepted (1)
 
@@ -25,7 +24,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (106)
+### done (107)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -135,6 +134,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C110](changes/2026/P-C110-notifications-are-plain-text-with-no-project-or-event-marker-and-no-item-summary.md) | Notifications are sent as plain text, with no project or event marker and no summary of the item | TC | 2026-12-20 |  | `TC-D103`, `MC-D13`, `TC-I99`, `MC-I8` |
 | [P-C111](changes/2026/P-C111-a-notification-with-only-an-event-glyph-puts-the-comment-on-that-line.md) | A notification with only an event glyph shows a first line that is just the glyph | TC | 2026-12-20 |  | `TC-D104`, `TC-I100` |
 | [P-C112](changes/2026/P-C112-a-subagent-with-two-background-shells-clears-its-waiting-marker-at-the-first-end.md) | A subagent with two background shells clears its waiting marker at the end of the first one | TC | 2026-12-20 |  | `TC-R10`, `TC-D105`, `TC-I101` |
+| [P-C113](changes/2026/P-C113-look-at-the-start-work-status-block-hook-in-a-terminal-the-desktop-app-and-an-ide.md) | Look at the `start-work` status block hook in a terminal, the desktop app and an IDE | TC | 2026-12-20 |  | `TC-R11` |
 
 ### rejected (3)
 
