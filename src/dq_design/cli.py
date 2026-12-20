@@ -1263,7 +1263,7 @@ def _run(args):
         print("error: %s" % e, file=sys.stderr)
         return 2
     if args.show_config:
-        print(config.dump(cfg), end="")
+        print(config.dump(cfg, root), end="")
         # TC-D21: comments, so the output stays valid TOML.
         print("# agents installed: %s" % (", ".join(a.name for a in agents_mod.installed_agents()) or "none"))
         print("# calling agent: %s" % (agents_mod.calling_agent() or "none"))

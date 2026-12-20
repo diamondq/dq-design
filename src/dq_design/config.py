@@ -55,7 +55,9 @@ being settings (TC-D81), so a file that sets one is an unknown key.
   [worktree]   copy (the git-ignored files that `worktree-setup` copies from the main checkout into a new worktree:
                paths or glob patterns relative to the project root, with / as the separator; empty by default, MC-D9)
   [notify]     urls (the Apprise URLs that notifications go to, each as <scheme>://..., MC-D10; they hold tokens, so
-               they belong in dq-design.local.toml: --show-config masks them, and one in dq-design.toml is a finding)
+               they belong in dq-design.local.toml: --show-config masks them, and one in dq-design.toml is a finding),
+               glyph (the emoji that marks the project in a notification: at most eight characters, no whitespace, empty
+               for none; default one of nine squares picked by the SHA-256 of the project name, MC-D13)
   [claims]     enabled (true, the default; false switches the whole claim feature and every text about it off), remote
                (the git remote the claims are pushed to, default origin), namespace (the part of the claim ref
                refs/<namespace>/<id> between refs/ and the id, default dq-design/claims; it must make a valid ref name and
@@ -78,10 +80,12 @@ being settings (TC-D81), so a file that sets one is an unknown key.
 A second file, `dq-design.local.toml`, next to the first, holds the settings of one machine (MC-D8): it is merged over
 the first before validation, table by table with the local value winning, and it is kept out of git.
 """
+import hashlib
 import json
 import os
 import re
 import tomllib
+import unicodedata
 
 from . import languages, package_version
 
@@ -188,6 +192,9 @@ CHANGES_INDEX = "changes.md"
 # The generated goals index beside it (OV-D39), written only in a project that has goal files.
 GOALS_INDEX = "goals.md"
 
+GLYPH_MAX = 8  # the longest [notify] glyph (MC-D13)
+GLYPH_SQUARES = ("\U0001F7E5", "\U0001F7E7", "\U0001F7E8", "\U0001F7E9", "\U0001F7E6", "\U0001F7EA", "\U0001F7EB",
+                 "⬛", "⬜")  # red, orange, yellow, green, blue, purple, brown, black, white (MC-D13 (2))
 PROJECT_KEYS = ("path", "url")  # the keys of a [projects.<name>] table (MC-D7)
 NOTIFY_URL = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*://\S(?:.*\S)?")  # an entry of [notify] urls (MC-D10)
 
@@ -213,7 +220,8 @@ DEFAULTS = {
     # The git-ignored files that `worktree-setup` copies into a new worktree (MC-D9).
     "worktree": {"copy": []},
     # The Apprise URLs that notifications go to (MC-D10).
-    "notify": {"urls": []},
+    # glyph (MC-D13): None is absent, so that the project picks a square by its name (Config.notify_glyph).
+    "notify": {"urls": [], "glyph": None},
     # TC-D84 (4), (10): claiming an item through a git ref. `enabled` switches the whole feature; `remote` is the remote the
     # claims are pushed to; `namespace` is the part of the ref name between refs/ and the id; `stale_days` is the age at
     # which a claim is reported stale.
@@ -267,6 +275,16 @@ def _check_type(where, value, default):
     if not ok:
         want = {bool: "true or false", int: "an integer", list: "a list of strings", str: "a string"}[type(default)]
         raise ConfigError("%s must be %s" % (where, want))
+
+
+def _check_glyph(where, value):
+    """MC-D13 (1): a string of at most eight characters, none of them whitespace or a control character; empty is off."""
+    if not isinstance(value, str):
+        raise ConfigError("%s must be a string" % where)
+    if len(value) > GLYPH_MAX:
+        raise ConfigError("%s must be at most %d characters" % (where, GLYPH_MAX))
+    if any(c.isspace() or unicodedata.category(c) == "Cc" for c in value):
+        raise ConfigError("%s must have no whitespace and no control character" % where)
 
 
 def _rel_path(where, value):
@@ -445,7 +463,10 @@ def _merge(user, where):
         for key, value in body.items():
             if key not in DEFAULTS[table]:
                 raise ConfigError("%s: unknown key %s in [%s]" % (where, key, table))
-            _check_type("%s: [%s] %s" % (where, table, key), value, DEFAULTS[table][key])
+            if (table, key) == ("notify", "glyph"):  # MC-D13
+                _check_glyph("%s: [notify] glyph" % where, value)
+            else:
+                _check_type("%s: [%s] %s" % (where, table, key), value, DEFAULTS[table][key])
             data[table][key] = list(value) if isinstance(value, list) else value
     # MC-D10. Checked here rather than in _validate so that the message names the file that holds the URL; it must not
     # repeat the value, which holds a token.
@@ -506,6 +527,17 @@ class Config:
     worktree_copy = property(lambda self: list(self.data["worktree"]["copy"]))
     # [notify]
     notify_urls = property(lambda self: list(self.data["notify"]["urls"]))
+    glyph_given = property(lambda self: self.data["notify"]["glyph"] is not None)
+
+    def notify_glyph(self, root=None):
+        """The glyph that marks the project in a notification (MC-D13): the set value (empty is off), else one of nine
+        squares picked by the SHA-256 of the project name, or of the name of the root folder."""
+        given = self.data["notify"]["glyph"]
+        if given is not None:
+            return given
+        name = self.name or (os.path.basename(os.path.abspath(root)) if root else "")
+        digest = hashlib.sha256(name.encode("utf-8")).digest()
+        return GLYPH_SQUARES[int.from_bytes(digest, "big") % len(GLYPH_SQUARES)]
     # [claims]
     claims_enabled = property(lambda self: self.data["claims"]["enabled"])
     claims_remote = property(lambda self: self.data["claims"]["remote"])
@@ -651,7 +683,7 @@ def _value(v):
         return "true" if v else "false"
     if isinstance(v, list):
         return "[" + ", ".join(json.dumps(x) for x in v) + "]"
-    return json.dumps(v) if isinstance(v, str) else str(v)
+    return json.dumps(v, ensure_ascii=False) if isinstance(v, str) else str(v)  # an emoji is not a \u surrogate pair
 
 
 def with_init_answers(text, answers):
@@ -680,7 +712,7 @@ def mask_url(url):
     return "%s://****" % url.partition("://")[0]
 
 
-def dump(cfg):
+def dump(cfg, root=None):
     """The settings as the text of a dq-design.toml (what --show-config prints)."""
     out = ["# dq-design %s" % package_version(), "schema = %d" % SCHEMA]  # TC-D9
     for table, body in cfg.data.items():
@@ -691,6 +723,9 @@ def dump(cfg):
             if path == ("notify", "urls"):  # MC-D10: the URLs hold tokens
                 v = [mask_url(url) for url in v]
             mark = "  # from %s" % LOCAL_NAME if path in cfg.local_keys else ""
+            if path == ("notify", "glyph"):  # MC-D13 (3): the value in use, and whether it is set or the default
+                v = cfg.notify_glyph(root)
+                mark = mark or ("  # set" if cfg.glyph_given else "  # default, picked by the SHA-256 of the project name")
             return "%s = %s%s" % (_key(k), _value(v), mark)
 
         if table == "projects":

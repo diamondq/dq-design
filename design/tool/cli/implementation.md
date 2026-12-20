@@ -1598,7 +1598,7 @@ Summary: TC-I98 Status: blocked Blocked By: TC-R8 Desc: `agent-hook` handles `Po
 
 ### TC-I99 Notifications are sent as markdown with glyphs, the item text and a comment
 
-Summary: TC-I99 Status: blocked Blocked By: MC-I8 Desc: one function builds the title line, the lead line, the item text as a quote and the comment, `notify` sends them to Apprise as markdown, and `notify`, the agent hooks and `end-work` call it, with the event glyph, the `--kind` option, the id lookup and the skill, manual and `CHANGELOG.md` texts.
+Summary: TC-I99 Status: todo Blocked By: Desc: one function builds the title line, the lead line, the item text as a quote and the comment, `notify` sends them to Apprise as markdown, and `notify`, the agent hooks and `end-work` call it, with the event glyph, the `--kind` option, the id lookup and the skill, manual and `CHANGELOG.md` texts.
 
 - *Covers:* `TC-D103`
 - *Deliverables:*

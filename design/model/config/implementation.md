@@ -2,7 +2,7 @@
 
 *Subsystem `MC` (configuration). Design: `design.md`. Implementation item IDs are `MC-I<n>`.*
 
-*Status:* in progress
+*Status:* done  (as of 2026-12-20)
 
 ## Seams
 
@@ -124,7 +124,7 @@ Summary: MC-I7 Status: done Blocked By: Desc: The question counters are `q_todo`
 
 ### MC-I8 The project glyph of a notification
 
-Summary: MC-I8 Status: todo Blocked By: Desc: `[notify]` takes `glyph`, and a project without one gets a square picked by the SHA-256 of its name, validated and listed by `--show-config`.
+Summary: MC-I8 Status: done Blocked By: Desc: `[notify]` takes `glyph`, and a project without one gets a square picked by the SHA-256 of its name, validated and listed by `--show-config`.
 
 - *Covers:* `MC-D13`
 - *Deliverables:*
@@ -136,7 +136,7 @@ Summary: MC-I8 Status: todo Blocked By: Desc: `[notify]` takes `glyph`, and a pr
   - the setting is read, validated and shown, and the default is stable
   - unit tests pass
 - *Implementation Item Dependencies:* `MC-I1`
-- *Evidence:*
+- *Evidence:* `src/dq_design/config.py` (`DEFAULTS["notify"]`, `_check_glyph`, `Config.notify_glyph`, `dump`), `src/dq_design/cli.py` (`--show-config` passes the root), `docs/conventions.md` and its copy under `src/dq_design/skill/references/`; `tests/test_checks.py` (`NotifyGlyphTests`, `test_mc_d13_*`, the variant fixture of `ConfigTests`) passes
 
 ## Coverage
 

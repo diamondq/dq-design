@@ -24,6 +24,7 @@ report a kind that no test breaks the fixture for, so a new check brings its tes
 """
 import base64
 import datetime
+import hashlib
 import html
 import json
 import os
@@ -2576,6 +2577,10 @@ markdown = "notes/STATUS-OVERVIEW.md"
 json = "out/overview.json"
 baseline = "notes/baseline.txt"
 icon = "notes/logo.png"
+
+[notify]
+urls = []
+glyph = "🧪"
 """
 PNG_BYTES = b"\x89PNG\r\n\x1a\n" + bytes(range(32))  # not a real picture; the tool never decodes an icon
 def variant(path, text):
@@ -2715,7 +2720,8 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(shown.pop("schema"), 1)
         shown.setdefault("init", {})  # an empty [init] table is not printed (TC-D32 (3))
         shown.setdefault("projects", {})  # nor an empty [projects] table (MC-D7)
-        self.assertEqual(shown, config.default_config().data)
+        self.assertEqual(shown["notify"].pop("glyph"), config.default_config().notify_glyph(self.base))  # MC-D13
+        self.assertEqual(shown, dict(config.default_config().data, notify={"urls": []}))
         self.assertEqual(shown["output"], {
             "html": "target/design-overview.html", "markdown": "design/STATUS.md",
             "json": "target/design-overview.json", "baseline": "design/design-baseline.txt",
@@ -2731,7 +2737,7 @@ class ConfigTests(unittest.TestCase):
         r = sh(self.variant, PY, "-m", "dq_design", "--root", self.variant, "--show-config", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         shown, written = tomllib.loads(r.stdout), tomllib.loads(VARIANT_TOML)
-        for table in ("checks", "source", "evidence", "worktree", "notify", "claims", "perf", "status"):  # the file does not set these
+        for table in ("checks", "source", "evidence", "worktree", "claims", "perf", "status"):  # the file does not set these
             self.assertEqual(shown.pop(table), config.default_config().data[table])
         self.assertEqual(shown.pop("goals"), config.default_config().data["goals"])  # the file does not set them either
         self.assertEqual(shown, written)
@@ -3449,6 +3455,96 @@ class Apprise:
             raise RuntimeError("cannot reach " + self.url)
         return "refused" not in self.url
 '''
+
+
+class NotifyGlyphTests(unittest.TestCase):
+    """MC-D13, MC-I8: the `[notify] glyph` setting (validated, a default picked by the project name, listed by --show-config)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-glyph-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def copy(self, shared, local=None, folder="repo"):
+        type(self).n += 1
+        top = os.path.join(self.tmp, "case%d" % self.n)
+        shutil.copytree(os.path.join(self.tmp, "base"), top)
+        if folder != "repo":
+            os.rename(os.path.join(top, "repo"), os.path.join(top, folder))
+        root = os.path.join(top, folder)
+        write(os.path.join(root, "dq-design.toml"), shared)
+        if local is not None:
+            write(os.path.join(root, "dq-design.local.toml"), local)
+        return root
+
+    def tool(self, root, *args):
+        return sh(root, PY, "-m", "dq_design", "--root", root, *args, env=PKG_ENV)
+
+    def glyph(self, body, local=None):
+        root = self.copy("schema = 1\n[notify]\n%s\n" % body, local)
+        return config.load(root).notify_glyph(root)
+
+    def test_mc_d13_a_set_glyph_is_read_from_either_file(self):
+        self.assertEqual(self.glyph('glyph = "🟦"'), "🟦")
+        self.assertEqual(self.glyph("", "schema = 1\n[notify]\nglyph = \"🛠\"\n"), "🛠")
+        self.assertEqual(self.glyph('glyph = "🟦"', "schema = 1\n[notify]\nglyph = \"ab\"\n"), "ab")
+        self.assertEqual(self.glyph('glyph = "12345678"'), "12345678")  # eight characters is the longest
+
+    def test_mc_d13_an_empty_glyph_turns_it_off(self):
+        self.assertEqual(self.glyph('glyph = ""'), "")
+        self.assertTrue(config.load_text('schema = 1\n[notify]\nglyph = ""\n', "t").glyph_given)
+
+    def test_mc_d13_a_bad_glyph_stops_the_run_with_exit_2(self):
+        for body in ('glyph = "a b"', 'glyph = " x"', 'glyph = "x "', 'glyph = "a\\tb"', 'glyph = "a\\nb"',
+                     'glyph = "a\\u0000b"', 'glyph = "123456789"', "glyph = 3", "glyph = true", 'glyph = ["x"]'):
+            r = self.tool(self.copy("schema = 1\n[notify]\n%s\n" % body), "check")
+            self.assertEqual(r.returncode, 2, body)
+            self.assertIn("[notify] glyph", r.stderr, body)
+        r = self.tool(self.copy("schema = 1\n", "schema = 1\n[notify]\nglyph = \"a b\"\n"), "check")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("dq-design.local.toml", r.stderr)  # a bad value of the local file names that file
+
+    def test_mc_d13_the_default_is_one_of_nine_squares_by_the_sha256_of_the_name(self):
+        squares = "🟥🟧🟨🟩🟦🟪🟫⬛⬜"
+        picked = set()
+        for name in ("alpha", "beta", "gamma", "delta", "healthly", "dq-design", "Acme", "x1", "x2", "x3", "x4", "x5"):
+            glyph = config.load_text('schema = 1\n[project]\nname = "%s"\n' % name, "t").notify_glyph()
+            self.assertIn(glyph, squares, name)
+            picked.add(glyph)
+            digest = hashlib.sha256(name.encode("utf-8")).digest()
+            self.assertEqual(glyph, squares[int.from_bytes(digest, "big") % 9], name)
+        self.assertGreater(len(picked), 1)
+
+    def test_mc_d13_the_default_is_the_same_on_two_runs_and_for_two_checkouts(self):
+        shared = 'schema = 1\n[project]\nname = "Same"\n'
+        one, two = self.copy(shared, folder="one"), self.copy(shared, folder="two")
+        a, b = (self.tool(r, "--show-config") for r in (one, two))
+        self.assertEqual(a.returncode, 0, a.stderr)
+        self.assertEqual(tomllib.loads(a.stdout)["notify"]["glyph"], tomllib.loads(b.stdout)["notify"]["glyph"])
+        self.assertEqual(self.tool(one, "--show-config").stdout, a.stdout)
+        self.assertEqual(config.load(one).notify_glyph(one), config.load(two).notify_glyph(two))
+
+    def test_mc_d13_without_a_project_name_the_root_folder_name_is_hashed(self):
+        shared = "schema = 1\n"
+        one, two = self.copy(shared, folder="same-name"), self.copy(shared, folder="same-name")
+        self.assertEqual(config.load(one).notify_glyph(one), config.load(two).notify_glyph(two))
+        named = config.load_text('schema = 1\n[project]\nname = "same-name"\n', "t")
+        self.assertEqual(config.load(one).notify_glyph(one), named.notify_glyph())
+
+    def test_mc_d13_show_config_says_set_or_default(self):
+        out = self.tool(self.copy('schema = 1\n[notify]\nglyph = "🟦"\n'), "--show-config").stdout
+        self.assertIn('glyph = "🟦"  # set\n', out)
+        out = self.tool(self.copy("schema = 1\n"), "--show-config").stdout
+        self.assertRegex(out, r'glyph = "[🟥🟧🟨🟩🟦🟪🟫⬛⬜]"  # default')
+        out = self.tool(self.copy("schema = 1\n", "schema = 1\n[notify]\nglyph = \"\"\n"), "--show-config").stdout
+        self.assertIn('glyph = ""  # from dq-design.local.toml\n', out)
+        self.assertEqual(tomllib.loads(out)["notify"]["glyph"], "")
 
 
 class StatusConfigTests(unittest.TestCase):
