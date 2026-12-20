@@ -29,6 +29,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from collections import namedtuple
 from importlib import resources
 
@@ -125,7 +126,12 @@ def _claude(event, data, id_re):
         options = data.get("tool_input")
         if (event == "PostToolUse" and agent and isinstance(agent, str) and tool in SHELL_TOOLS
                 and isinstance(options, dict) and options.get("run_in_background") is True):
-            actions.append(Action("sub_wait", key, _digest(agent), what=agent))  # a subagent's shell runs on (TC-D101)
+            # A subagent's shell runs on: one marker per shell, named by its task id, else by its own event (TC-D105).
+            response = data.get("tool_response")
+            task = response.get("backgroundTaskId") if isinstance(response, dict) else None
+            if not isinstance(task, str) or not task:
+                task = "event-%s-%s" % (data.get("tool_use_id") or "", time.time_ns())
+            actions.append(Action("sub_wait", key, _digest(agent), what=agent, item=task))
         return actions
     if event == "SubagentStart":
         return [Action("sub_run", key, _digest(agent), what=agent)] if agent and isinstance(agent, str) else []
@@ -246,12 +252,12 @@ def handle(agent, event, root, payload, start=_start):
         elif action.kind == "clear_skip":
             notify_mod.clear_skip_end(root)
         elif action.kind == "sub_run":  # the first start, or the end of the shell the subagent waited on
-            notify_mod.subagent_clear(root, key, "wait", action.what)
+            notify_mod.subagent_clear_oldest(root, key, action.what)  # one shell ended: the oldest marker (TC-D105)
             notify_mod.subagent_mark(root, key, "run", action.what)
-        elif action.kind == "sub_stop":  # the waiting marker stays: the shell may still run
+        elif action.kind == "sub_stop":  # the waiting markers stay: the shells may still run
             notify_mod.subagent_clear(root, key, "run", action.what)
         elif action.kind == "sub_wait":
-            notify_mod.subagent_mark(root, key, "wait", action.what)
+            notify_mod.subagent_mark(root, key, "wait", action.what, action.item)
         elif action.kind == "note":
             path = _note_path(root, key)
             if on and action.item:

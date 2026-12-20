@@ -1630,7 +1630,7 @@ Summary: TC-I100 Status: done Blocked By: Desc: `compose` puts the comment on th
 
 ### TC-I101 A subagent's waiting state is one marker per background shell
 
-Summary: TC-I101 Status: todo Blocked By: Desc: `agent-hook` keeps one waiting marker per background shell of a subagent (named by its `backgroundTaskId`), each `SubagentStart` of the agent removes the oldest, and the end message is dropped while any marker of the session stands, with tests for two shells and a `CHANGELOG.md` entry.
+Summary: TC-I101 Status: done Blocked By: Desc: `agent-hook` keeps one waiting marker per background shell of a subagent (named by its `backgroundTaskId`), each `SubagentStart` of the agent removes the oldest, and the end message is dropped while any marker of the session stands, with tests for two shells and a `CHANGELOG.md` entry.
 
 - *Covers:* `TC-D105`
 - *Deliverables:*
@@ -1641,7 +1641,7 @@ Summary: TC-I101 Status: todo Blocked By: Desc: `agent-hook` keeps one waiting m
 - *Done when:*
   - a main `idle_prompt` sends no end message while a subagent has a background shell marker, the first end of two shells leaves one, the tests cover the cases above, and `build --strict` and the tests pass
 - *Implementation Item Dependencies:* `TC-I97`
-- *Evidence:*
+- *Evidence:* `src/dq_design/agent_hooks.py` (the `sub_wait` action carries the `backgroundTaskId`, `sub_run` removes the oldest waiting marker), `src/dq_design/notify.py` (`subagent_mark` with a task, `subagent_clear_oldest`), `CHANGELOG.md` (the entry of `P-C112`); `tests/test_checks.py` (`test_tc_d105_*`).
 
 
 ## Coverage

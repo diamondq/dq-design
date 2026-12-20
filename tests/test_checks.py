@@ -4331,8 +4331,77 @@ class AgentHookTests(AgentHookFixture):
         self.claude("Notification", notification_type="idle_prompt")
         return len(self.pending())
 
-    def background(self, tool="PowerShell", agent_id="sub", **extra):
-        self.claude("PostToolUse", tool_name=tool, tool_input=dict({"command": "sleep 90"}, **extra), agent_id=agent_id)
+    def background(self, tool="PowerShell", agent_id="sub", task=None, **extra):
+        response = {"backgroundTaskId": task} if task else {}
+        self.claude("PostToolUse", tool_name=tool, tool_input=dict({"command": "sleep 90"}, **extra), agent_id=agent_id,
+                    tool_response=response)
+
+    def age_markers(self):
+        """Gives each waiting marker its own modification time, the first one made the oldest."""
+        names = sorted((os.path.getmtime(os.path.join(f, n)), os.path.join(f, n))
+                       for f, _, files in os.walk(os.path.join(self.tmp, "state")) for n in files if n.startswith("sub-wait-"))
+        for i, (_, path) in enumerate(names):
+            os.utime(path, (time.time() - 100 + i, time.time() - 100 + i))
+
+    def test_tc_d105_two_shells_that_end_apart_leave_a_marker_after_the_first_end_and_none_after_the_second(self):
+        self.claude("SubagentStart", agent_id="sub")
+        self.background(task="t1", run_in_background=True)
+        self.background(task="t2", run_in_background=True)
+        self.claude("SubagentStop", agent_id="sub")
+        self.assertEqual(self.markers(), ["wait", "wait"])
+        self.age_markers()
+        self.claude("SubagentStart", agent_id="sub")  # the first shell ended
+        self.claude("SubagentStop", agent_id="sub")
+        self.assertEqual((self.markers(), self.end_pending()), (["wait"], 0))
+        self.claude("SubagentStart", agent_id="sub")  # the second ended
+        self.claude("SubagentStop", agent_id="sub")
+        self.assertEqual((self.markers(), self.end_pending()), ([], 1))
+
+    def test_tc_d105_a_start_removes_the_oldest_marker(self):
+        self.background(task="t1", run_in_background=True)
+        self.background(task="t2", run_in_background=True)
+        self.age_markers()
+        notify_mod.subagent_mark(self.root, "hook:claude:s1", "wait", "sub", "t1")  # t1 is renewed: t2 is now the oldest
+        os.utime(notify_mod._subagent_path(self.root, "hook:claude:s1", "wait", "sub", "t2"), (time.time() - 200,) * 2)
+        self.assertTrue(notify_mod.subagent_clear_oldest(self.root, "hook:claude:s1", "sub"))
+        left = notify_mod._subagent_path(self.root, "hook:claude:s1", "wait", "sub", "t1")
+        self.assertEqual([os.path.exists(left)], [True])
+        self.assertFalse(os.path.exists(notify_mod._subagent_path(self.root, "hook:claude:s1", "wait", "sub", "t2")))
+
+    def test_tc_d105_two_shells_that_end_together_leave_none_after_two_starts(self):
+        self.background(task="t1", run_in_background=True)
+        self.background(task="t2", run_in_background=True)
+        self.claude("SubagentStart", agent_id="sub")
+        self.claude("SubagentStart", agent_id="sub")
+        self.claude("SubagentStop", agent_id="sub")
+        self.assertEqual((self.markers(), self.end_pending()), ([], 1))
+
+    def test_tc_d105_a_start_that_finds_no_waiting_marker_removes_nothing(self):
+        self.background(task="t1", agent_id="other", run_in_background=True)
+        self.claude("SubagentStart", agent_id="sub")  # another agent's marker stays
+        self.assertEqual(self.markers(), ["run", "wait"])
+        self.assertFalse(notify_mod.subagent_clear_oldest(self.root, "hook:claude:s1", "nobody"))
+
+    def test_tc_d105_a_second_call_with_the_same_task_id_makes_no_second_marker(self):
+        self.background(task="t1", run_in_background=True)
+        self.background(task="t1", run_in_background=True)
+        self.assertEqual(self.markers(), ["wait"])
+
+    def test_tc_d105_a_shell_call_without_a_task_id_still_makes_a_marker_each(self):
+        self.background(run_in_background=True)
+        self.background(run_in_background=True)
+        self.assertEqual(self.markers(), ["wait", "wait"])
+        self.assertEqual(self.end_pending(), 0)
+
+    def test_tc_d105_an_old_waiting_marker_of_two_is_ignored(self):
+        self.background(task="t1", run_in_background=True)
+        self.background(task="t2", run_in_background=True)
+        old = time.time() - notify_mod.SUBAGENT_AGE - 5
+        for folder, _, files in os.walk(os.path.join(self.tmp, "state")):
+            for name in files:
+                if name.startswith("sub-"):
+                    os.utime(os.path.join(folder, name), (old, old))
+        self.assertEqual((self.end_pending(), self.markers()), (1, []))
 
     def test_tc_d101_a_running_marker_stands_after_the_start_and_is_gone_after_the_stop(self):
         self.claude("SubagentStart", agent_id="sub", agent_type="general-purpose")

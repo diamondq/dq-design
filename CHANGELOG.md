@@ -13,9 +13,16 @@ covers what that release holds.
 
 ## Unreleased
 
+- **A subagent's waiting state is one marker per background shell** (`P-C112`, `TC-D105`, `TC-I101`). The waiting marker
+  of `TC-D101` was one per subagent, so the end of the first of two background shells removed it while the second still
+  ran. The `PostToolUse` of a subagent's background shell call now records one marker per shell, named by the
+  `backgroundTaskId` of its result (by its own event when it has none), and each `SubagentStart` of the agent removes the
+  oldest of its waiting markers. The end message is still dropped while any marker of the session stands, and a marker is
+  still ignored after an hour. No new hook event, so `init` writes nothing new; no finding kind or subject changed.
+
 - **No end message while a subagent runs** (`P-C104`, `TC-D101`, `TC-I97`). The Claude Code hooks keep two markers per
   subagent in the notify state folder (running: `SubagentStart` to `SubagentStop`; waiting on a shell: a subagent's
-  background `Bash` or `PowerShell` call until its next `SubagentStart`), each ignored after an hour, and the end
+  background `Bash` or `PowerShell` call until its next `SubagentStart`, one per shell since `P-C112`), each ignored after an hour, and the end
   message of the main agent's `idle_prompt` is dropped while one stands. `init --agent-hooks` adds the `SubagentStart`
   hook to a project that has the other events, so run it once to get the change. No finding kind or subject changed.
 

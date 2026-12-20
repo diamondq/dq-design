@@ -246,20 +246,37 @@ SUBAGENT_AGE = 3600  # seconds after which a subagent marker is ignored: a subag
 SUBAGENT_KINDS = ("run", "wait")  # running; waiting on a background shell
 
 
-def _subagent_path(root, key, kind, agent):
-    return os.path.join(state_dir(), "sub-%s-%s%s" % (kind, prefix(root, key), digest(agent)[:16]))
+def _subagent_path(root, key, kind, agent, task=None):
+    """The running marker of an agent, or with `task` one waiting marker of one shell of it (TC-D105)."""
+    name = "sub-%s-%s%s" % (kind, prefix(root, key), digest(agent)[:16])
+    return os.path.join(state_dir(), name if task is None else "%s-%s" % (name, digest(task)[:16]))
 
 
-def subagent_mark(root, key, kind, agent):
-    """Records that subagent `agent` of session `key` is running or waiting on a shell; touching an old marker renews it
-    (TC-D101)."""
-    with open(_subagent_path(root, key, kind, agent), "wb"):
+def subagent_mark(root, key, kind, agent, task=None):
+    """Records that subagent `agent` of session `key` is running, or (with `task`, the id of a background shell) waiting
+    on that shell; touching an old marker renews it (TC-D101, TC-D105)."""
+    with open(_subagent_path(root, key, kind, agent, task), "wb"):
         pass
 
 
 def subagent_clear(root, key, kind, agent):
-    """Removes one marker of `subagent_mark`; none is not an error (TC-D101)."""
+    """Removes the running marker of `subagent_mark`; none is not an error (TC-D101)."""
     _remove(_subagent_path(root, key, kind, agent))
+
+
+def subagent_clear_oldest(root, key, agent):
+    """Removes the oldest waiting marker (by modification time) of `agent`, if any; returns whether one was removed
+    (TC-D105)."""
+    folder = state_dir()
+    start = os.path.basename(_subagent_path(root, key, "wait", agent)) + "-"
+    found = []
+    for name in os.listdir(folder):
+        if name.startswith(start):
+            try:
+                found.append((os.path.getmtime(os.path.join(folder, name)), name))
+            except OSError:
+                continue
+    return bool(found) and _remove(os.path.join(folder, min(found)[1]))
 
 
 def subagent_active(root, key, age=SUBAGENT_AGE, now=None):
