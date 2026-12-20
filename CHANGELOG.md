@@ -11,7 +11,7 @@ completed, naming the change. A new standalone decision that belongs to no chang
 entry may refer to the implementation items for details. If a release goes out before a change is completed, its entry
 covers what that release holds.
 
-## Unreleased
+## 0.3.11 (2026-12-20)
 
 - **A hook shows the start-work status block to the user** (`P-C106`, `TC-D102`, `TC-I98`). The agent paraphrased the
   block it was asked to report, so a synchronous `PostToolUse` hook of Claude Code now takes the fenced `text` block from
