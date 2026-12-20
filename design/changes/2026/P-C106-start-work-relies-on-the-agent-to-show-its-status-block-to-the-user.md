@@ -1,10 +1,10 @@
 # P-C106 `start-work` relies on the agent to show its status block to the user, and the agent can fail to, so a hook should show it
 
-Summary: P-C106 Status: accepted Scope: TC Desc: `start-work` asks the agent to report its fenced status block word for word (`TC-D99`, `TC-D100`), but that is only a request to the model and it was paraphrased in use; say whether `init` installs a Claude Code `PostToolUse` hook that shows the block to the user itself, through `systemMessage`.
+Summary: P-C106 Status: done Scope: TC Desc: `start-work` asks the agent to report its fenced status block word for word (`TC-D99`, `TC-D100`), but that is only a request to the model and it was paraphrased in use; say whether `init` installs a Claude Code `PostToolUse` hook that shows the block to the user itself, through `systemMessage`.
 
 - *Created:* 2026-12-20
 - *Spawned:* TC-R8, TC-D102, TC-I98
-- *Outcome:*
+- *Outcome:* TC-R8 found that a synchronous `PostToolUse` hook shows its `systemMessage` (headless mode only; an async one does not). TC-D102 is approved and TC-I98 is done: `init` writes a synchronous `PostToolUseShow` group for `Bash` and `PowerShell`, and a `start-work` run shows its status block through it, for Claude Code only. The look in a terminal, the desktop app and an IDE is `P-C113`.
 
 Raised by the user on 2026-12-20, from a run of `dq-design start-work` in another project (medialy). This change is the
 record only: no decision is written and nothing is implemented.
