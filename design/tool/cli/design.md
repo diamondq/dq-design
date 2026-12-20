@@ -1044,6 +1044,18 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   (2) left it; the order, the fence and the three lines are fixed here. (6) *The guides.* "Status lines" in
   `implement.md` and `implement-worktrees.md` says that the agent reports the block exactly, as the next message text
   and before any tool call. (7) *Release.* `CHANGELOG.md` has the one entry of `P-C100`.
+- **TC-D101** *(proposed)* The end message of Claude Code is not sent while a subagent of the session is
+  running (`P-C104`). Adds to `TC-D54`; the rest of it stands. (1) *Why.* The main agent may end its turn while a
+  background subagent still works, and the user is then told the agent "is waiting for you" while work continues. (2)
+  *How the tool knows.* A `SubagentStart` hook, added to `CLAUDE_EVENTS` and so to a project's settings by the next
+  `init --agent-hooks`, records a marker per `agent_id` in the notify state folder, and `SubagentStop` removes it. A
+  marker has an age limit, because a subagent that dies leaves no `SubagentStop`; its length is the implementation's to
+  choose. (3) *What happens to the message.* While a marker stands, the end message of the main agent's `idle_prompt` is
+  dropped, not held: the user still gets the message of the next `idle_prompt` if the main agent is idle then. (4) *The
+  text.* The end message keeps its fixed summary; no text about what finished is added. (5) *Other agents.* OpenCode and
+  Antigravity already check for a subagent (`payload.subagent`, `rootConversationId`) and are not changed. (6) *If
+  `TC-R7` finds that Claude Code never raises `idle_prompt` while a subagent runs,* this decision is withdrawn and
+  nothing is built. (7) *Release.* `CHANGELOG.md` has the one entry of `P-C104`; the hooks `init` writes gain an event.
 
 ## Research
 
@@ -1083,6 +1095,11 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `cProfile` on this repository and on a generated one of 1,000 items; how much two runs on one machine differ (so the
   tolerance of `TC-D85` rests on a measurement); whether the HTML copies dominate `build`, and whether "rewritten only
   when stale" (`OV-D12`) keeps a second run cheap at scale; and how much of the time is git subprocess calls.
+- **TC-R7** *(todo)* Does Claude Code raise `idle_prompt` for the main agent while a background subagent is still
+  running, for `P-C104`? Keep a log of `Notification`, `Stop`, `SubagentStart` and `SubagentStop` events with timestamps
+  for a run in which the main agent ends its turn while a subagent works and then stays idle for more than 60 seconds.
+  `TC-R2` read in the documentation that `idle_prompt` comes only if no background agent is still running; this topic
+  checks that by observation. The findings go in `research/TC-R7-idle-prompt-with-subagents.md`.
 
 ## Questions
 

@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | 2 | 97 | 1 | 3 | · | · | 19 | · | 3 | · | · | 76 | 53 | · | · | 271 | · | · | 15 | · | 225 | · | 1 | · | · | 100% |
+| **P: All of dq-design** |  | 3 | 3 | 97 | 1 | 3 | · | · | 19 | · | 3 | · | · | 76 | 54 | · | · | 271 | 1 | · | 15 | · | 225 | · | 1 | 1 | · | 99% |
 | &nbsp;&nbsp;Project-scoped |  | · | 1 | 30 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 58 | · | · | 1 | · | 34 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 46 | · | · | 1 | · | 27 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | 1 | 1 | 9 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 51 | · | · | 5 | · | 45 | · | 1 | · | · | 98% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | 1 | 1 | 9 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 51 | · | · | 5 | · | 45 | · | 1 | · | · | 98% |
-| **T: Tool** |  | 2 | · | 47 | · | 1 | · | · | 9 | · | · | · | · | 6 | · | · | · | 115 | · | · | 7 | · | 108 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 2 | · | 46 | · | 1 | · | · | 4 | · | · | · | · | 6 | · | · | · | 95 | · | · | 5 | · | 96 | · | · | · | · | 100% |
+| **T: Tool** |  | 1 | 1 | 47 | · | 1 | · | · | 9 | · | · | · | · | 6 | 1 | · | · | 115 | 1 | · | 7 | · | 108 | · | · | 1 | · | 99% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | 1 | 1 | 46 | · | 1 | · | · | 4 | · | · | · | · | 6 | 1 | · | · | 95 | 1 | · | 5 | · | 96 | · | · | 1 | · | 99% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | 1 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 20 | · | · | 2 | · | 12 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -26,7 +26,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | Change | Status | Scope | Spawned | Description |
 |---|---|---|---|---|
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
-| [P-C104 The end-of-turn notification of Claude Code fires on `idle_prompt` even while subagents still work](changes/2026/P-C104-the-end-of-turn-notification-fires-while-subagents-still-work.md) | open | TC |  | for Claude Code the hook sends "finished its turn and is waiting for you" on every main-agent `idle_prompt`, with no check for subagents that are still running, and the message says nothing about which task ended; say whether and how `agent-hook` holds it back while subagents work. |
+| [P-C104 The end-of-turn notification of Claude Code fires on `idle_prompt` even while subagents still work](changes/2026/P-C104-the-end-of-turn-notification-fires-while-subagents-still-work.md) | accepted | TC | `TC-R7`, `TC-D101`, `TC-I97` | for Claude Code the hook sends "finished its turn and is waiting for you" on every main-agent `idle_prompt`, with no check for subagents that are still running, and the message says nothing about which task ended; say whether and how `agent-hook` holds it back while subagents work. |
 | [P-C105 The overview page stops refreshing for good after one reload fails, because the error page has no script](changes/2026/P-C105-the-overview-page-stops-refreshing-after-one-failed-reload.md) | open | OV |  | `design-overview.html` reloads itself every 15 seconds by a script (`OV-D19`); when a reload lands while the file is missing, the browser shows its 404 page, which has no script, so the page never reloads again even after a build writes the file back. |
 | [P-C106 `start-work` relies on the agent to show its status block to the user, and the agent can fail to, so a hook should show it](changes/2026/P-C106-start-work-relies-on-the-agent-to-show-its-status-block-to-the-user.md) | open | TC |  | `start-work` asks the agent to report its fenced status block word for word (`TC-D99`, `TC-D100`), but that is only a request to the model and it was paraphrased in use; say whether `init` installs a Claude Code `PostToolUse` hook that shows the block to the user itself, through `systemMessage`. |
 | [P-C107 The list of open and accepted changes is not sorted by change number](changes/2026/P-C107-the-open-and-accepted-changes-are-not-sorted-by-change-number.md) | accepted | OV | 1 not-pending, `OV-I46` | the "Changes: open and accepted" list of `design-overview.html` (and of `STATUS.md`) follows the order of the file names, so `P-C107` comes before `P-C20`; sort it by the number in the change id, ascending. |
@@ -34,9 +34,19 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 ## Blocked items
 
-Nothing is blocked.
+<details><summary>Command line (<code>TC-</code>): 1 blocked</summary>
+
+- `TC-I97` waits on `TC-R7` (research todo), `TC-D101` (proposed decision): `agent-hook` records a marker per running subagent of Claude Code (`SubagentStart`, removed by `SubagentStop`, with an age limit) and drops the end message while one stands, `init` adds the event, and `CHANGELOG.md` has the entry of `P-C104`.
+
+</details>
 
 ## Waiting on a person
+
+<details><summary>Proposed decisions: Command line (<code>TC-</code>): 1</summary>
+
+- `TC-D101` (`design/tool/cli/design.md:1047`) The end message of Claude Code is not sent while a subagent of the session is running (`P-C104`).
+
+</details>
 
 <details><summary>Research todo: Items and ids (<code>MI-</code>): 17</summary>
 
@@ -111,9 +121,18 @@ Nothing is blocked.
 
 </details>
 
+<details><summary>Research todo: Command line (<code>TC-</code>): 1</summary>
+
+- `TC-R7` (`design/tool/cli/design.md:1098`) Does Claude Code raise `idle_prompt` for the main agent while a background subagent is still running, for `P-C104`?
+
+</details>
+
 ## Decide next: what blocks the most implementation items
 
-Nothing blocked waits on a person.
+| Blocker | Kind | Blocks | Items | Defined at |
+|---|---|---:|---|---|
+| `TC-D101` | proposed decision | 1 | `TC-I97` | `design/tool/cli/design.md:1047` |
+| `TC-R7` | research todo | 1 | `TC-I97` | `design/tool/cli/design.md:1098` |
 
 ## Build order
 
@@ -122,7 +141,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 7 / 7 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 211 / 212 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 211 / 213 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -131,8 +150,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 100%"]
-    TC["Command line<br/>100%"]
+  subgraph T["Tool · 99%"]
+    TC["Command line<br/>99%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 98%"]
@@ -151,8 +170,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#a4eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#a4eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a6eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a6eba2,stroke:#57606a,color:#1b1f24

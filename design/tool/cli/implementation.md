@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done
+*Status:* in progress
 
 ## Seams
 
@@ -1566,6 +1566,21 @@ Summary: TC-I96 Status: done Blocked By: Desc: `start-work` prints the instructi
 - *Implementation Item Dependencies:* `TC-I95`
 - *Evidence:* `src/dq_design/workrun.py` (`report_block`, `REPORT_INSTRUCTION`, `FOR_SUBAGENT`), `src/dq_design/cli.py` (`run_start_work` prints through it), `src/dq_design/skill/implement.md` and `implement-worktrees.md` ("Status lines"), `CHANGELOG.md` (the entry of `P-C100`), `design/token-baseline.json` (`measure --compare`: the "implement one item" scenario 21481 to 21635 bytes); `tests/test_checks.py` (`test_tc_d99_*`, `test_tc_d97_*` updated for the block).
 
+### TC-I97 No end message while a subagent runs
+
+Summary: TC-I97 Status: blocked Blocked By: TC-R7, TC-D101 Desc: `agent-hook` records a marker per running subagent of Claude Code (`SubagentStart`, removed by `SubagentStop`, with an age limit) and drops the end message while one stands, `init` adds the event, and `CHANGELOG.md` has the entry of `P-C104`.
+
+- *Covers:* `TC-D101`
+- *Deliverables:*
+  - Code: `src/dq_design/agent_hooks.py` (`SubagentStart` in `CLAUDE_EVENTS`, the marker handling in `_claude`), `src/dq_design/notify.py` (the marker files in the state folder and their age limit)
+  - Unit tests: `tests/test_checks.py` (`tc_d101_*`: a marker stands after `SubagentStart` and is gone after `SubagentStop`; a main `idle_prompt` sends nothing while a marker stands and sends when none stands; an old marker is ignored; `init --agent-hooks` adds the `SubagentStart` entry to a project that has the other events)
+  - Manual: none
+  - Docs: `CHANGELOG.md` (one entry for `P-C104`)
+- *Done when:*
+  - a main `idle_prompt` sends no end message while a subagent marker stands, `init` adds the event, the tests cover both, and `build --strict` and the tests pass
+- *Implementation Item Dependencies:*
+- *Evidence:*
+
 
 ## Coverage
 
@@ -1671,3 +1686,4 @@ Summary: TC-I96 Status: done Blocked By: Desc: `start-work` prints the instructi
 | `TC-D98` | `TC-I93`, `TC-I94` | `tc_d98_*` |
 | `TC-D99` | `TC-I95` | `tc_d99_*` |
 | `TC-D100` | `TC-I96` | `tc_d99_*` |
+| `TC-D101` | `TC-I97` | `tc_d101_*` |

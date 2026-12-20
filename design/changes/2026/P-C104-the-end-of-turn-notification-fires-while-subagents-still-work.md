@@ -1,9 +1,9 @@
 # P-C104 The end-of-turn notification of Claude Code fires on `idle_prompt` even while subagents still work
 
-Summary: P-C104 Status: open Scope: TC Desc: for Claude Code the hook sends "finished its turn and is waiting for you" on every main-agent `idle_prompt`, with no check for subagents that are still running, and the message says nothing about which task ended; say whether and how `agent-hook` holds it back while subagents work.
+Summary: P-C104 Status: accepted Scope: TC Desc: for Claude Code the hook sends "finished its turn and is waiting for you" on every main-agent `idle_prompt`, with no check for subagents that are still running, and the message says nothing about which task ended; say whether and how `agent-hook` holds it back while subagents work.
 
 - *Created:* 2026-12-20
-- *Spawned:*
+- *Spawned:* `TC-R7`, `TC-D101`, `TC-I97`
 - *Outcome:*
 
 Raised by the user on 2026-12-20 while debugging a notification "Claude Code finished its turn and is waiting for you" in
@@ -31,21 +31,21 @@ What is not known: whether Claude Code raises `idle_prompt` while a background s
 
 ## Questions to settle when accepted
 
-1. Does Claude Code raise `idle_prompt` for the main agent while a background subagent is still running? This is a
+1. *(done; by TC-D101)* Does Claude Code raise `idle_prompt` for the main agent while a background subagent is still running? This is a
    research topic: the answer comes from a logged run, not from a choice. If it does not, the rest of this change has
    nothing to fix.
-2. If it does: how does `agent-hook` know that a subagent is running? One way is a `SubagentStart` hook (an event
+2. *(done; by TC-D101)* If it does: how does `agent-hook` know that a subagent is running? One way is a `SubagentStart` hook (an event
    `CLAUDE_EVENTS` does not list today, which `init` would add to a project's settings on its next run, since
    `_merge_claude` adds an event that has no launcher entry) that records a marker per `agent_id` in the notify state
    folder, with `SubagentStop` removing it. A marker needs an age limit, because a subagent that dies leaves no
    `SubagentStop`.
-3. While a marker stands, is the end message dropped, or held and sent when the last subagent stops? Dropped is
+3. *(done; by TC-D101)* While a marker stands, is the end message dropped, or held and sent when the last subagent stops? Dropped is
    simpler, and the user still gets the message of the next `idle_prompt`, if the main agent is still idle then. I
    recommend dropped.
-4. Should the end message say anything more than the fixed summary? `TC-D54` keeps the question's text out of a
+4. *(done; by TC-D101)* Should the end message say anything more than the fixed summary? `TC-D54` keeps the question's text out of a
    message, and the agent records no current item for a hook to read. I recommend no change; the user can tell the task
    from the title and the id.
-5. Is the same needed for OpenCode and Antigravity? OpenCode's `payload.subagent` is already checked, and
+5. *(done; by TC-D101)* Is the same needed for OpenCode and Antigravity? OpenCode's `payload.subagent` is already checked, and
    Antigravity's `rootConversationId` is, so only Claude Code seems affected; research topic 1 may show more.
 
 ## To record when accepted
