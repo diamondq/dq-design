@@ -6,7 +6,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (5)
+### open (6)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -15,6 +15,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C102](changes/2026/P-C102-the-stale-blocker-path-for-implementation-items-is-dead.md) | The stale-blocker path for implementation items in `ready` can no longer be reached | MI | 2026-12-17 |  |  |
 | [P-C103](changes/2026/P-C103-covers-none-is-accepted-by-ready-and-rejected-by-the-grammar.md) | `ready` still accepts `Covers: none`, which the grammar of an implementation item now rejects | MI | 2026-12-17 |  |  |
 | [P-C104](changes/2026/P-C104-the-end-of-turn-notification-fires-while-subagents-still-work.md) | The end-of-turn notification of Claude Code fires on `idle_prompt` even while subagents still work | TC | 2026-12-20 |  |  |
+| [P-C105](changes/2026/P-C105-the-overview-page-stops-refreshing-after-one-failed-reload.md) | The overview page stops refreshing for good after one reload fails, because the error page has no script | OV | 2026-12-20 |  |  |
 
 ### accepted (1)
 
