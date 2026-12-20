@@ -6,12 +6,11 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (7)
+### open (6)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
-| [P-C101](changes/2026/P-C101-an-item-with-an-unreadable-summary-line-is-read-as-ready.md) | An implementation item with an unreadable Summary line is read by `ready` as a ready `todo` | MI | 2026-12-17 |  |  |
 | [P-C102](changes/2026/P-C102-the-stale-blocker-path-for-implementation-items-is-dead.md) | The stale-blocker path for implementation items in `ready` can no longer be reached | MI | 2026-12-17 |  |  |
 | [P-C103](changes/2026/P-C103-covers-none-is-accepted-by-ready-and-rejected-by-the-grammar.md) | `ready` still accepts `Covers: none`, which the grammar of an implementation item now rejects | MI | 2026-12-17 |  |  |
 | [P-C104](changes/2026/P-C104-the-end-of-turn-notification-fires-while-subagents-still-work.md) | The end-of-turn notification of Claude Code fires on `idle_prompt` even while subagents still work | TC | 2026-12-20 |  |  |
@@ -30,7 +29,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (94)
+### done (95)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -128,6 +127,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C98](changes/2026/P-C98-every-subcommand-accepts-scope-and-parent-session.md) | Every subcommand accepts `--scope` and `--parent-session`, so a subagent cannot waste a turn on one that does not | TC | 2026-12-17 |  | `TC-D98`, `TC-I93`, `TC-I94` |
 | [P-C99](changes/2026/P-C99-start-work-tells-the-agent-to-report-the-status-lines.md) | `start-work` prints the status lines but the user never sees them, so it must tell the agent to report them | TC | 2026-12-17 |  | `TC-D99`, `TC-I95` |
 | [P-C100](changes/2026/P-C100-start-work-reports-its-status-as-one-fenced-block.md) | `start-work` prints its status as one fenced block, with the instruction to report it first | TC | 2026-12-17 |  | `TC-D100`, `TC-I96` |
+| [P-C101](changes/2026/P-C101-an-item-with-an-unreadable-summary-line-is-read-as-ready.md) | An implementation item with an unreadable Summary line is read by `ready` as a ready `todo` | MI | 2026-12-17 |  | `MI-D45`, `MI-I26` |
 
 ### rejected (3)
 

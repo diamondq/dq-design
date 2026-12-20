@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* done  (as of 2026-12-17)
+*Status:* done  (as of 2026-12-20)
 
 ## Seams
 
@@ -462,6 +462,22 @@ Summary: MI-I25 Status: done Blocked By: Desc: `migrate tags` rewrites the mecha
 - *Implementation Item Dependencies:* `MI-I24`
 - *Evidence:* `src/dq_design/migrate_tags.py` (walks the implementation files), `src/dq_design/item_grammar.py` (`rewrite_summary`, `rewrite_field`), `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/model-files.md`, `src/dq_design/skill/guide.md`, `CHANGELOG.md`; `tests/test_checks.py` (`MigrateTagsTests.test_mi_d44_*`) passes, and `build --strict` is clean on this repository.
 
+### MI-I26 Leave an item with an unreadable Summary line out of `ready`
+
+Summary: MI-I26 Status: done Blocked By: Desc: `ready` no longer defaults an item without a status to `todo`, so an item with an unreadable Summary line is in no list and `--next` never offers it.
+
+- *Covers:* `MI-D45`
+- *Deliverables:*
+  - Code: `src/dq_design/model/ready.py` (the `it["status"] or "todo"` default)
+  - Unit tests: `tests/test_checks.py` (`mi_d45_*`: an item with a malformed Summary line is in no `ready` list and not offered by `--next`, while `check` still reports `item-malformed`; a clean item is unchanged)
+  - Manual: none
+  - Docs: one `CHANGELOG.md` entry for `P-C101`
+- *Done when:*
+  - an item with an unreadable Summary line appears in no `ready` list and is never the `--next` item
+  - `check` still reports it as `item-malformed`, and this repository checks clean and unit tests pass
+- *Implementation Item Dependencies:* `MI-I24`
+- *Evidence:* `src/dq_design/model/ready.py` (an item with no status is skipped when the unfinished work is built, and the `or "todo"` default is gone), `CHANGELOG.md` (the `P-C101` entry); `tests/test_checks.py` (`test_mi_d45_an_item_with_an_unreadable_summary_line_is_in_no_ready_list`) passes, and `build --strict` is clean on this repository.
+
 
 ## Coverage
 
@@ -510,3 +526,4 @@ Summary: MI-I25 Status: done Blocked By: Desc: `migrate tags` rewrites the mecha
 | `MI-D40` | `MI-I21` | `mi_d40_*` |
 | `MI-D43` | `MI-I23`, `TC-I92` | `mi_d43_*` |
 | `MI-D44` | `MI-I24`, `MI-I25` | `mi_d44_*` |
+| `MI-D45` | `MI-I26` | `mi_d45_*` |

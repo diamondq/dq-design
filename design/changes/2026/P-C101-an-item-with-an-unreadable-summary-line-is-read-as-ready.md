@@ -1,10 +1,10 @@
 # P-C101 An implementation item with an unreadable Summary line is read by `ready` as a ready `todo`
 
-Summary: P-C101 Status: open Scope: MI Desc: `ready` takes the status of an implementation item as `it["status"] or "todo"`, so an item whose Summary line is malformed or missing (and so has no status) is listed as a ready `todo`; it should not be offered as work.
+Summary: P-C101 Status: done Scope: MI Desc: `ready` takes the status of an implementation item as `it["status"] or "todo"`, so an item whose Summary line is malformed or missing (and so has no status) is listed as a ready `todo`; it should not be offered as work.
 
 - *Created:* 2026-12-17
-- *Spawned:*
-- *Outcome:*
+- *Spawned:* MI-D45, MI-I26
+- *Outcome:* Done on 2026-12-20 through MI-D45 and MI-I26. `ready` no longer reads an item without a status as a `todo`: an item with an unreadable Summary line is in no list and `--next` never offers it, and `check` still reports it as `item-malformed`.
 
 Observed by the implementer of `MI-I24` (`P-C93`) on 2026-12-17 and kept by the user. This change is the record only: no
 decision is written and nothing is implemented.
@@ -17,6 +17,6 @@ grammar, when an unreadable line was a warning only.
 
 ## Questions to settle when accepted
 
-1. Should `ready` leave an item with an unreadable Summary line out of every list (the finding already tells the author),
+1. *(done; by MI-D45)* Should `ready` leave an item with an unreadable Summary line out of every list (the finding already tells the author),
    or list it under its own stage (such as `malformed`) so that it is visible? I recommend leaving it out of the ready
    lists and counting it nowhere, as `CX-D34` (4) says.

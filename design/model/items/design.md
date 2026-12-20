@@ -377,6 +377,10 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   may cover. (7) *To follow.* The finding kind (`item-malformed`, in the ratchet, with the overlapping `item-summary`
   kept or folded in) is a decision of `CX-`, written once this decision is approved, and a change of a finding kind goes
   in `CHANGELOG.md` (`TR-D5`).
+- **MI-D45** *(approved; settles P-C101 question 1)* An implementation item whose Summary line is unreadable has no
+  status, and `ready` does not default it to `todo`: it is left out of every list (ready, blocked and waiting, and
+  `--next`) and counted nowhere, as `CX-D34` (4) says. Its heading stays registered, and `check` reports it as
+  `item-malformed`, which is how the author is told. No stage of its own is added to `ready`.
 
 ## Questions
 

@@ -11,6 +11,12 @@ completed, naming the change. A new standalone decision that belongs to no chang
 entry may refer to the implementation items for details. If a release goes out before a change is completed, its entry
 covers what that release holds.
 
+## Unreleased
+
+- **`ready` leaves out an item with an unreadable Summary line** (`P-C101`, `MI-D45`, `MI-I26`). Such an item has no
+  status, and `ready` no longer reads it as a `todo`: it is in no list (ready, blocked, waiting or `--next`) and is
+  counted nowhere. `check` still reports it as `item-malformed`. No finding kind or subject changed.
+
 ## 0.3.10 (2026-12-17)
 
 - **The heading, the Summary line and the fields of an implementation item are closed** (`P-C93`, `MI-D44`, `CX-D34`,

@@ -1682,6 +1682,19 @@ class Checks(unittest.TestCase):
         self.assertNotIn("dangling-ref", kinds, messages)  # PX-I2 is still a known id
         self.assertFalse([p for p in problems if "Summary" in p], problems)  # no warning of the model is left
 
+    def test_mi_d45_an_item_with_an_unreadable_summary_line_is_in_no_ready_list(self):
+        root = self.copy(CASES["item-malformed"])  # PX-I2's status is `wip`, so its Summary line is unreadable
+        for view in ("--ready", "--blocked", "--waiting", "--next"):
+            with self.subTest(view=view):
+                r = sh(root, PY, "-m", "dq_design", "ready", "--root", root, view, "--json", env=PKG_ENV)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertNotIn("PX-I2", [it["id"] for it in json.loads(r.stdout)["items"]])
+        # `check` still reports it, and a clean item is unchanged.
+        self.assertIn("item-malformed", dict(self.case_runs())["item-malformed"][1])
+        clean_root = self.copy(())
+        clean = sh(clean_root, PY, "-m", "dq_design", "ready", "--root", clean_root, "--ready", "--json", env=PKG_ENV)
+        self.assertIn("PX-I2", [it["id"] for it in json.loads(clean.stdout)["items"]])
+
     def test_cx_d29_an_item_cycle_of_dependencies_alone_stays_depends_cycle(self):
         rc, kinds, messages, problems, err = dict(self.case_runs())["depends-cycle"]
         self.assertIn("depends-cycle", kinds)

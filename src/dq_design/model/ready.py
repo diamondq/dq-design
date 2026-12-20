@@ -311,10 +311,12 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
     for ident, it in items.items():
         if it["status"] in ITEM_FINISHED:
             continue
+        if not it["status"]:
+            continue  # MI-D45: an unreadable Summary line leaves the item in no list (`check` reports item-malformed)
         resolved = [_resolve_blocker(b, items, tags, changes, subs, grammar) for b in it["blocked_by"]]
         active_blockers = [b for b in resolved if not b["finished"]]
         stale_blockers = [b for b in resolved if b["finished"]]
-        status = it["status"] or "todo"
+        status = it["status"]
         if status in ("todo", "in progress") and not active_blockers:
             is_ready = True
             if status == "in progress":
