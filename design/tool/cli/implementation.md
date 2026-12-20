@@ -1628,6 +1628,21 @@ Summary: TC-I100 Status: done Blocked By: Desc: `compose` puts the comment on th
 - *Implementation Item Dependencies:* `TC-I99`
 - *Evidence:* `src/dq_design/notify.py` (`compose`); `tc_d104_*` in `tests/test_checks.py` pass
 
+### TC-I101 A subagent's waiting state is one marker per background shell
+
+Summary: TC-I101 Status: todo Blocked By: Desc: `agent-hook` keeps one waiting marker per background shell of a subagent (named by its `backgroundTaskId`), each `SubagentStart` of the agent removes the oldest, and the end message is dropped while any marker of the session stands, with tests for two shells and a `CHANGELOG.md` entry.
+
+- *Covers:* `TC-D105`
+- *Deliverables:*
+  - Code: `src/dq_design/agent_hooks.py` (the `sub_wait` and `sub_run` handling), `src/dq_design/notify.py` (the waiting markers per shell, the removal of the oldest, `subagent_active`)
+  - Unit tests: `tests/test_checks.py` (`tc_d105_*`: two shells that end apart leave a marker after the first end and none after the second; two that end together leave none after two starts; a `SubagentStart` that finds no waiting marker removes nothing; a second call with the same `backgroundTaskId` makes no second marker; a shell call without a `backgroundTaskId` still makes a marker; an old marker is ignored)
+  - Manual: none
+  - Docs: `CHANGELOG.md` (one entry for `P-C112`)
+- *Done when:*
+  - a main `idle_prompt` sends no end message while a subagent has a background shell marker, the first end of two shells leaves one, the tests cover the cases above, and `build --strict` and the tests pass
+- *Implementation Item Dependencies:* `TC-I97`
+- *Evidence:*
+
 
 ## Coverage
 
@@ -1737,3 +1752,4 @@ Summary: TC-I100 Status: done Blocked By: Desc: `compose` puts the comment on th
 | `TC-D102` | `TC-I98` | `tc_d102_*` |
 | `TC-D103` | `TC-I99` | `tc_d103_*` |
 | `TC-D104` | `TC-I100` | `tc_d104_*` |
+| `TC-D105` | `TC-I101` | `tc_d105_*` |

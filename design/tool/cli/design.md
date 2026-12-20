@@ -1044,7 +1044,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   (2) left it; the order, the fence and the three lines are fixed here. (6) *The guides.* "Status lines" in
   `implement.md` and `implement-worktrees.md` says that the agent reports the block exactly, as the next message text
   and before any tool call. (7) *Release.* `CHANGELOG.md` has the one entry of `P-C100`.
-- **TC-D101** *(approved)* The end message of Claude Code is not sent while a subagent of the session is
+- **TC-D101** *(approved; modified by TC-D105)* The end message of Claude Code is not sent while a subagent of the session is
   running (`P-C104`). Adds to `TC-D54`; the rest of it stands. (1) *Why.* The main agent may end its turn while a
   subagent has handed its work to a background shell, and the user is then told the agent "is waiting for you" while
   work continues. `TC-R7` found that Claude Code holds `idle_prompt` back while a subagent is actively working, and does
@@ -1110,6 +1110,18 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   follows the glyph on that line, after a space (`✅ <comment>`), in place of the blank line of `TC-D103` (6). A comment
   of several paragraphs starts on that line and keeps its other paragraphs. A message with an event word or an id, and
   a message with no comment, keep the layout of `TC-D103`. Raised by `P-C111`; `CHANGELOG.md` has its entry.
+- **TC-D105** *(approved; modifies TC-D101)* The waiting state of a subagent of Claude Code is one marker per background
+  shell, not one marker per subagent (`P-C112`). Replaces the waiting marker of `TC-D101` (2) and its use in (3); the rest
+  of it stands. (1) *Why.* `TC-R10` found that the end of each background shell gives its own `SubagentStart` of the
+  subagent, so one marker per subagent is removed by the first end while the second shell runs. (2) *How the tool
+  knows.* The `PostToolUse` of a subagent's background `Bash` or `PowerShell` call records a marker named by the
+  `backgroundTaskId` of its result (one per agent and shell, in the notify state folder). Each `SubagentStart` of an
+  agent removes the oldest waiting marker of that agent, if any: it names the agent and not the shell, which is enough,
+  because only "none left" matters. A shell call whose result has no `backgroundTaskId` still records a marker, named
+  by its own event. The running marker of `TC-D101` is unchanged. (3) *The message.* The end message of the main agent's
+  `idle_prompt` is dropped while any running or waiting marker of the session stands. (4) *Age limit.* A marker is
+  ignored after one hour, as in `TC-D101`; a shell that runs longer, or one that is killed with no event, is no longer
+  seen after that. (5) *Release.* `CHANGELOG.md` has the one entry of `P-C112`; `init` writes no new event.
 
 ## Research
 

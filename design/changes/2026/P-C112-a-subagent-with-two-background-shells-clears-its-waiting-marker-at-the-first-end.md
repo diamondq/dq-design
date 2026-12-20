@@ -1,9 +1,9 @@
 # P-C112 A subagent with two background shells clears its waiting marker at the end of the first one
 
-Summary: P-C112 Status: open Scope: TC Desc: the waiting-on-a-shell marker of `TC-D101` (2) is one file per subagent that the next `SubagentStart` removes, so when a subagent has two background shells the end of the first clears it while the second still runs; count the shells instead (up on a background shell call, down on a `SubagentStart`).
+Summary: P-C112 Status: accepted Scope: TC Desc: the waiting-on-a-shell marker of `TC-D101` (2) is one file per subagent that the next `SubagentStart` removes, so when a subagent has two background shells the end of the first clears it while the second still runs; count the shells instead (up on a background shell call, down on a `SubagentStart`).
 
 - *Created:* 2026-12-20
-- *Spawned:* `TC-R10`
+- *Spawned:* `TC-R10`, `TC-D105`, `TC-I101`
 - *Outcome:*
 
 Raised on 2026-12-20 while closing `P-C104`, as the limit noted in `TC-R9` and in the outcome of `P-C104`. This change is the
@@ -26,11 +26,11 @@ end in one second, and a shell that is killed early (the age limit covers it).
 
 ## Questions to settle when accepted
 
-1. Is the count to be kept as a file per agent that holds the number (read and written under a lock, since two hooks can run
+1. *(done; by TC-D105)* Is the count to be kept as a file per agent that holds the number (read and written under a lock, since two hooks can run
    at the same time), or as one marker file per shell, named by the `backgroundTaskId` of the `PostToolUse` result, with a
    `SubagentStart` removing the oldest one? The second needs no lock, because each hook touches its own file; I
    recommend it.
-2. Does the age limit stay one hour for each shell marker? A shell that runs longer than an hour is not seen after that.
+2. *(done; by TC-D105)* Does the age limit stay one hour for each shell marker? A shell that runs longer than an hour is not seen after that.
    I recommend no change; the length was left to the implementation by `TC-D101`.
 
 ## To record when accepted
