@@ -6,11 +6,12 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (1)
+### open (2)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
+| [P-C113](changes/2026/P-C113-look-at-the-start-work-status-block-hook-in-a-terminal-the-desktop-app-and-an-ide.md) | Look at the `start-work` status block hook in a terminal, the desktop app and an IDE | TC | 2026-12-20 |  |  |
 
 ### accepted (2)
 

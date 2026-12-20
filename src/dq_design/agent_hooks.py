@@ -20,8 +20,8 @@ the internal command
     dq-design agent-hook AGENT EVENT ROOT        (the event as JSON on stdin)
 
 so that what a hook does comes with the installed release and not with the committed files. That command starts a
-detached `dq-design agent-hook send ROOT MARKER SECONDS SUMMARY ID` for a delayed message. It prints nothing and always
-exits 0. A message carries the project name, an id named in the question and a fixed summary, never the question's text.
+detached `dq-design agent-hook send ROOT MARKER SECONDS SUMMARY ID` for a delayed message. It prints nothing, except one
+JSON object with a `systemMessage` for the `PostToolUseShow` event of Claude Code (TC-D102), and always exits 0. A message carries the project name, an id named in the question and a fixed summary, never the question's text.
 """
 import contextlib
 import json
@@ -61,6 +61,8 @@ OPENCODE_PLUGIN = ".opencode/plugins/dq-design-notify.js"
 CLAUDE_EVENTS = (("PreToolUse", "AskUserQuestion"), ("PermissionRequest", None), ("PostToolUse", None),
                  ("PostToolUseFailure", None), ("UserPromptSubmit", None), ("Stop", None), ("SubagentStart", None),
                  ("SubagentStop", None), ("Notification", "idle_prompt|permission_prompt"))
+SHOW = "PostToolUseShow"  # the synchronous PostToolUse hook that shows the block of `start-work` (TC-D102)
+SHOW_MATCHER = "Bash|PowerShell"
 SHELL_TOOLS = ("Bash", "PowerShell")  # a background call of these by a subagent leaves a waiting marker (TC-D101, TC-R9)
 
 
@@ -105,10 +107,44 @@ def _id_asked(text, id_re):
     return ""
 
 
+_ENV = re.compile(r"^[A-Za-z_]\w*=\S*\s+")
+_START_WORK = re.compile(r"^(?:\S*[\\/])?(?:dq-design(?:\.exe)?|\S*python[\w.]*\s+(?:-\S+\s+)*-m\s+dq_design)\s+"
+                         r"(?:-\S+(?:\s+[^-\s]\S*)?\s+)*start-work(?:\s|$)")
+_BLOCK = re.compile(r"```text\r?\n(.*?)\r?\n```", re.DOTALL)
+
+
+def _runs_start_work(command):
+    """Whether a shell command runs `dq-design start-work`, and does not only mention it: one of its parts (split at
+    `;`, `|`, `&&`, `||` and a new line) begins with the tool, after environment assignments (TC-D102 (2))."""
+    if not isinstance(command, str):
+        return False
+    for part in re.split(r"&&|\|\||;|\||\r?\n", command):
+        part = part.strip().removeprefix("&").strip()
+        while _ENV.match(part):
+            part = _ENV.sub("", part, count=1)
+        if _START_WORK.match(part):
+            return True
+    return False
+
+
+def _status_block(data):
+    """The fenced `text` block in the output of a `start-work` run (TC-D100), without its fences, or None."""
+    options = data.get("tool_input")
+    if not isinstance(options, dict) or not _runs_start_work(options.get("command")):
+        return None
+    response = data.get("tool_response")
+    text = response.get("stdout") if isinstance(response, dict) else response
+    found = _BLOCK.search(text) if isinstance(text, str) else None
+    return found.group(1) if found else None
+
+
 def _claude(event, data, id_re):
     key = data.get("session_id")
     if not isinstance(key, str) or not key:
         return []
+    if event == SHOW:
+        block = _status_block(data) if data.get("tool_name") in SHELL_TOOLS else None
+        return [Action("message", key, what=block)] if block else []
     agent = data.get("agent_id")  # set in a subagent
     tool = data.get("tool_name")
     if event in ("PreToolUse", "PermissionRequest"):
@@ -231,8 +267,14 @@ def _start(root, marker, delay, what, item, kind=""):
             os.remove(marker)
 
 
-def handle(agent, event, root, payload, start=_start):
-    """Does what one event of one agent asks for; `start` begins a delayed send and is replaced by the tests."""
+def _print_json(value):
+    sys.stdout.write(json.dumps(value) + "\n")
+    sys.stdout.flush()
+
+
+def handle(agent, event, root, payload, start=_start, out=_print_json):
+    """Does what one event of one agent asks for; `start` begins a delayed send and `out` prints the one JSON object a
+    hook answers with (TC-D102), both replaced by the tests."""
     translate = TRANSLATE.get(agent)
     if translate is None or not isinstance(payload, dict):
         return
@@ -245,7 +287,9 @@ def handle(agent, event, root, payload, start=_start):
     id_re = Grammar(cfg, root).id_link_re if on else re.compile(r"(?!)")
     for action in translate(event, payload, id_re):
         key = "hook:%s:%s" % (agent, action.key)
-        if action.kind == "cancel":
+        if action.kind == "message":
+            out({"systemMessage": action.what})
+        elif action.kind == "cancel":
             notify_mod.cancel(root, key, action.tag)
         elif action.kind == "release":
             notify_mod.release(root, key)
@@ -345,6 +389,9 @@ def claude_entries():
         group = {} if matcher is None else {"matcher": matcher}
         group["hooks"] = [{"type": "command", "command": claude_command(event), "timeout": 30, "async": True}]
         entries[event] = [group]
+    # The block of `start-work` is shown by a synchronous hook: the message of an async one is not shown (TC-R8).
+    entries["PostToolUse"].append({"matcher": SHOW_MATCHER,
+                                   "hooks": [{"type": "command", "command": claude_command(SHOW), "timeout": 30}]})
     return entries
 
 
@@ -368,9 +415,12 @@ def _merge_claude(data):
         have = hooks.setdefault(event, [])
         if not isinstance(have, list):
             return None
-        if not _names_launcher(have):
-            have.extend(groups)
-            added = True
+        for number, group in enumerate(groups):
+            command = group["hooks"][0]["command"]
+            # The first group is there when any hook runs the launcher; a later one only when its own command is.
+            if not (_names_launcher(have) if number == 0 else any(command in text for text in _strings(have))):
+                have.append(group)
+                added = True
     return added
 
 

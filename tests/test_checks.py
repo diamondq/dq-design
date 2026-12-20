@@ -27,6 +27,7 @@ import contextlib
 import datetime
 import hashlib
 import html
+import io
 import json
 import os
 import pathlib
@@ -4461,7 +4462,91 @@ class AgentHookTests(AgentHookFixture):
         self.make("claude", urls=False)
         hooks = json.loads(open(os.path.join(self.root, ".claude", "settings.json"), encoding="utf-8").read())["hooks"]
         self.assertIn("SubagentStart", hooks)
-        self.assertEqual(len(hooks["PostToolUse"]), 1)  # the others are not added twice
+        self.assertEqual(len(hooks["PostToolUse"]), 2)  # the others are not added twice
+
+    BLOCK = "Change P-C1: Demo\nNext action: do it"
+    RUN = "Hand-off line.\n\n```text\n%s\n```\nFor the subagent.\n" % BLOCK
+
+    def shown(self, command, stdout=RUN, agent="claude", event="PostToolUseShow", tool="Bash", **extra):
+        """What the hook of one `PostToolUse` event prints, as the list of objects handed to `out`."""
+        out = []
+        payload = dict(dict(session_id="s1", conversationId="c1", tool_name=tool, tool_input={"command": command},
+                            tool_response={"stdout": stdout, "stderr": ""}), **extra)
+        agent_hooks_mod.handle(agent, event, self.root, payload, start=lambda *a: None, out=out.append)
+        return out
+
+    def test_tc_d102_a_start_work_run_gives_its_block_as_the_system_message(self):
+        for command in ("dq-design start-work TC-I1", "PYTHONPATH=src python -m dq_design start-work",
+                        "cd x && .venv/Scripts/python -m dq_design --root y start-work P-C1 --restart",
+                        "dq-design start-work | cat", "dq-design.exe start-work"):
+            self.assertEqual(self.shown(command), [{"systemMessage": self.BLOCK}], command)
+        self.assertEqual(self.shown("dq-design start-work", tool="PowerShell"), [{"systemMessage": self.BLOCK}])
+
+    def test_tc_d102_a_command_that_only_mentions_start_work_gives_nothing(self):
+        for command in ("git commit -m 'dq-design start-work shows a block'", "grep -rn 'dq-design start-work' design",
+                        "echo dq-design start-work", "dq-design end-work", "dq-design show start-work"):
+            self.assertEqual(self.shown(command), [], command)
+        self.assertEqual(self.shown("grep -rn start-work design", stdout=self.RUN), [])  # output with a fence
+
+    def test_tc_d102_a_result_without_a_block_or_another_tool_gives_nothing(self):
+        self.assertEqual(self.shown("dq-design start-work", stdout="error: no session\n"), [])
+        self.assertEqual(self.shown("dq-design start-work", stdout=""), [])
+        self.assertEqual(self.shown("dq-design start-work", tool="Read"), [])
+        self.assertEqual(self.shown("dq-design start-work", tool_response="odd"), [])
+        self.assertEqual(self.shown("dq-design start-work", event="PostToolUse"), [])  # the async hook shows nothing
+
+    def test_tc_d102_a_call_with_an_agent_id_is_handled_like_any_other(self):
+        self.assertEqual(self.shown("dq-design start-work", agent_id="sub", agent_type="general-purpose"),
+                         [{"systemMessage": self.BLOCK}])
+
+    def test_tc_d102_opencode_and_antigravity_print_nothing(self):
+        for agent in ("opencode", "antigravity"):
+            for event in ("PostToolUse", "PostToolUseShow"):
+                self.assertEqual(self.shown("dq-design start-work", agent=agent, event=event), [], agent)
+
+    def test_tc_d102_the_hook_prints_one_json_object(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            agent_hooks_mod.handle("claude", "PostToolUseShow", self.root,
+                                   {"session_id": "s1", "tool_name": "Bash", "tool_input": {"command": "dq-design start-work"},
+                                    "tool_response": {"stdout": self.RUN}}, start=lambda *a: None)
+        self.assertEqual(json.loads(out.getvalue()), {"systemMessage": self.BLOCK})
+
+    def test_tc_d102_init_writes_the_synchronous_entry(self):
+        self.make("claude", urls=False)
+        groups = self.json_of(".claude/settings.json")["hooks"]["PostToolUse"]
+        self.assertEqual([g.get("matcher") for g in groups], [None, "Bash|PowerShell"])
+        self.assertTrue(groups[0]["hooks"][0]["async"])
+        self.assertNotIn("async", groups[1]["hooks"][0])
+        self.assertIn("claude PostToolUseShow", groups[1]["hooks"][0]["command"])
+
+    def test_tc_d102_init_adds_it_to_a_project_that_has_the_async_entry_and_not_twice(self):
+        old = {e: g[:1] for e, g in agent_hooks_mod.claude_entries().items()}
+        write(os.path.join(self.root, ".claude", "settings.json"), json.dumps({"hooks": old}))
+        self.make("claude", urls=False)
+        self.make("claude", urls=False)
+        groups = self.json_of(".claude/settings.json")["hooks"]["PostToolUse"]
+        self.assertEqual(len(groups), 2)
+        self.assertTrue(groups[0]["hooks"][0]["async"])
+        self.assertNotIn("async", groups[1]["hooks"][0])
+        self.assertEqual(len(self.json_of(".claude/settings.json")["hooks"]["Stop"]), 1)
+
+    def test_tc_d102_the_files_of_opencode_and_antigravity_have_no_new_entry(self):
+        self.make("opencode,antigravity", urls=False)
+        tree = self.tree()
+        self.assertNotIn(b"PostToolUseShow", b"".join(tree.values()))
+        self.assertEqual(self.json_of(".agents/hooks.json")["dq-design-notify"], agent_hooks_mod.antigravity_entry())
+
+    @unittest.skipUnless(shutil.which("sh"), "needs sh")
+    def test_tc_d102_the_written_command_prints_the_message(self):
+        self.make("claude", urls=False)
+        groups = self.json_of(".claude/settings.json")["hooks"]["PostToolUse"]
+        command = groups[1]["hooks"][0]["command"]
+        env = dict(self.env, CLAUDE_PROJECT_DIR=self.root)
+        payload = json.dumps({"session_id": "s1", "tool_name": "Bash", "tool_input": {"command": "dq-design start-work"},
+                              "tool_response": {"stdout": self.RUN}})
+        rc, out, err, _ = self.run_hook(command, payload, self.tmp, shutil.which("sh"), env)
+        self.assertEqual((rc, json.loads(out)), (0, {"systemMessage": self.BLOCK}))
 
     def antigravity(self, event, conversation="c1", **payload):
         self.hook("antigravity", event, conversationId=conversation, rootConversationId="c1", cwd="/elsewhere",
@@ -7135,8 +7220,8 @@ class SkillTests(unittest.TestCase):
         return subprocess.run([PY, "-m", "dq_design", "skill", *args], cwd=self.ROOT, capture_output=True, text=True,
                               encoding="utf-8", env=env)
 
-    def _worktree_run(self, orca):
-        r = self._skill_in(orca, "--implement", "--worktrees", "--root", self.ROOT)
+    def _worktree_run(self, orca, root=None):
+        r = self._skill_in(orca, "--implement", "--worktrees", "--root", root or self.ROOT)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertNotIn("{{", r.stdout)
         return r.stdout
@@ -7306,11 +7391,13 @@ class SkillTests(unittest.TestCase):
         self.assertIn("run `dq-design notify --skip-end`, and end your turn", orca)
 
     def test_tc_d56_both_runs_say_how_to_reach_the_user(self):
-        texts = [self._skill_in(False, "--implement", "--root", self.ROOT).stdout,
-                 self._worktree_run(False), self._worktree_run(True)]
+        # A folder with no agent hooks, as this repository has them installed since 7e916c0 (TC-D70 has the other case).
+        with tempfile.TemporaryDirectory() as bare:
+            texts = [self._skill_in(False, "--implement", "--root", bare).stdout,
+                     self._worktree_run(False, bare), self._worktree_run(True, bare)]
         for text in texts:
             flat = " ".join(text.split())
-            # This repository has no agent hooks, so the "With no hook" bullet stays (TC-D70 has the other case).
+            # With no agent hooks the "With no hook" bullet stays.
             for rule in ("**Name the id** in every question to the user",
                          "**With no hook,** before you ask", '--id <id> --kind question --delay 60 --key <key>` in the background',
                          "`dq-design notify --cancel <key>` in the same project root",

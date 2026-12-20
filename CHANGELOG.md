@@ -13,6 +13,15 @@ covers what that release holds.
 
 ## Unreleased
 
+- **A hook shows the start-work status block to the user** (`P-C106`, `TC-D102`, `TC-I98`). The agent paraphrased the
+  block it was asked to report, so a synchronous `PostToolUse` hook of Claude Code now takes the fenced `text` block from
+  the output of a `dq-design start-work` run (a command that only mentions it shows nothing) and prints it as a
+  `systemMessage`. `init --agent-hooks` adds a second `PostToolUse` group (matcher `Bash|PowerShell`, no `async`, event
+  `PostToolUseShow`) to a project that has the other events, also one that already has the async `PostToolUse` entry.
+  The hook launcher `.claude/hooks/dq_design_hook.py` now passes the output of `agent-hook` on, but `init` keeps a
+  launcher that exists, so delete the old copy before running `init --agent-hooks` to get it. OpenCode and Antigravity are
+  unchanged. No finding kind or subject changed.
+
 - **A subagent's waiting state is one marker per background shell** (`P-C112`, `TC-D105`, `TC-I101`). The waiting marker
   of `TC-D101` was one per subagent, so the end of the first of two background shells removed it while the second still
   ran. The `PostToolUse` of a subagent's background shell call now records one marker per shell, named by the

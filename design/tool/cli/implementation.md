@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress
+*Status:* done
 
 ## Seams
 
@@ -1583,7 +1583,7 @@ Summary: TC-I97 Status: done Blocked By: Desc: `agent-hook` keeps a running mark
 
 ### TC-I98 A PostToolUse hook shows the start-work status block
 
-Summary: TC-I98 Status: todo Blocked By: Desc: `agent-hook` handles `PostToolUse` for `Bash` calls that run `dq-design start-work` and returns the fenced status block as `systemMessage`, `init` adds the event, and `CHANGELOG.md` has the entry of `P-C106`.
+Summary: TC-I98 Status: done Blocked By: Desc: `agent-hook` handles `PostToolUse` for `Bash` calls that run `dq-design start-work` and returns the fenced status block as `systemMessage`, `init` adds the event, and `CHANGELOG.md` has the entry of `P-C106`.
 
 - *Covers:* `TC-D102`
 - *Deliverables:*
@@ -1592,10 +1592,10 @@ Summary: TC-I98 Status: todo Blocked By: Desc: `agent-hook` handles `PostToolUse
   - Manual: none
   - Docs: `CHANGELOG.md` (one entry for `P-C106`)
 - *Done when:*
-  - a `start-work` run shows its block through the hook, `init` adds the event, the tests cover both and the false match, and `build --strict` and the tests pass
-  - the user has looked at one real `start-work` run in a terminal, the desktop app and an IDE, since `TC-R8` could observe only headless mode
-- *Implementation Item Dependencies:*
-- *Evidence:*
+  - a `start-work` run shows its block through the hook, `init` adds the event, the tests cover both and the false match, and `build --strict` and the tests pass- *Implementation Item Dependencies:*
+- *Known gaps:*
+  - The display of the `systemMessage` in an interactive terminal, the desktop app and an IDE was not observed (`TC-R8`). [tracked: P-C113]
+- *Evidence:* `src/dq_design/agent_hooks.py` (`SHOW`, `_runs_start_work`, `_status_block`, the `message` action and `out` of `handle`, the second `PostToolUse` group of `claude_entries` and its merge), `src/dq_design/agent_files/dq_design_hook.py` (passes the output on; copied to `.claude/hooks/`), `tests/test_checks.py` (`tc_d102_*`), `CHANGELOG.md` (the entry of `P-C106`)
 
 ### TC-I99 Notifications are sent as markdown with glyphs, the item text and a comment
 

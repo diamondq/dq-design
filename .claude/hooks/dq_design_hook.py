@@ -39,24 +39,30 @@ def forward(agent, event):
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     for command in commands(root):
         try:
-            done = subprocess.run(command + ["agent-hook", agent, event, root], input=data, stdout=subprocess.DEVNULL,
+            done = subprocess.run(command + ["agent-hook", agent, event, root], input=data, stdout=subprocess.PIPE,
                                   stderr=subprocess.DEVNULL, timeout=20)
         except subprocess.TimeoutExpired:
-            return
+            return b""
         except (OSError, ValueError):
             continue
         if done.returncode == 0:
-            return
+            return done.stdout  # one JSON line for the event that shows a message (TC-D102), else nothing
+    return b""
 
 
 def main():
     if sys.version_info[0] < 3:
         sys.exit(1)  # the shell then tries python3
     agent, event = (sys.argv[1:] + ["", ""])[:2]
+    shown = b""
     try:
-        forward(agent, event)
+        shown = forward(agent, event)
     except BaseException:  # a hook never fails
         pass
+    if shown and agent == "claude":
+        sys.stdout.buffer.write(shown)
+        sys.stdout.buffer.flush()
+        return
     reply = REPLIES.get((agent, event))
     if reply:
         print(reply)
