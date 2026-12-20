@@ -1598,7 +1598,7 @@ Summary: TC-I98 Status: blocked Blocked By: TC-R8 Desc: `agent-hook` handles `Po
 
 ### TC-I99 Notifications are sent as markdown with glyphs, the item text and a comment
 
-Summary: TC-I99 Status: todo Blocked By: Desc: one function builds the title line, the lead line, the item text as a quote and the comment, `notify` sends them to Apprise as markdown, and `notify`, the agent hooks and `end-work` call it, with the event glyph, the `--kind` option, the id lookup and the skill, manual and `CHANGELOG.md` texts.
+Summary: TC-I99 Status: done Blocked By: Desc: one function builds the title line, the lead line, the item text as a quote and the comment, `notify` sends them to Apprise as markdown, and `notify`, the agent hooks and `end-work` call it, with the event glyph, the `--kind` option, the id lookup and the skill, manual and `CHANGELOG.md` texts.
 
 - *Covers:* `TC-D103`
 - *Deliverables:*
@@ -1610,7 +1610,7 @@ Summary: TC-I99 Status: todo Blocked By: Desc: one function builds the title lin
   - a message sent by `notify`, a hook and `end-work` has the title line, the lead line, the item text as a quote and the comment as `TC-D103` says, and Matrix shows the heading, not `# <project>` as text
   - the tests cover the cases above and the false matches, and `build --strict` and the tests pass
 - *Implementation Item Dependencies:* `MC-I8`
-- *Evidence:*
+- *Evidence:* `src/dq_design/notify.py` (`compose`, `escape`, `item_text`); `tc_d103_*` in `tests/test_checks.py` pass
 
 
 ## Coverage

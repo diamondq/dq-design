@@ -23,6 +23,7 @@ regex or logic stops working fails here instead of going quiet. test_every_kind_
 report a kind that no test breaks the fixture for, so a new check brings its test with it.
 """
 import base64
+import contextlib
 import datetime
 import hashlib
 import html
@@ -3445,9 +3446,9 @@ class Apprise:
         logging.getLogger("apprise").error("adding %s", url)
         return "unknown" not in url
 
-    def notify(self, body, title):
+    def notify(self, body, title, body_format=None):
         with open(os.environ["FAKE_APPRISE_LOG"], "a", encoding="utf-8") as fh:
-            fh.write(json.dumps({"url": self.url, "title": title, "body": body}) + "\\n")
+            fh.write(json.dumps({"url": self.url, "title": title, "body": body, "format": body_format}) + "\\n")
         print("posting to", self.url)
         print("posting to", self.url, file=sys.stderr)
         logging.getLogger("urllib3").critical("retrying %s", self.url)
@@ -3701,19 +3702,101 @@ class NotifyTests(unittest.TestCase):
         root = self.project("two", [self.URL, "json://localhost/t0ken"])
         rc, out, err = self.notify("answer needed", "--id", "P-C51", root=root)
         self.assertEqual((rc, out, err), (0, "sent to 2 of 2 URL(s)\n", ""))
-        self.assertEqual(self.sent(), [{"url": url, "title": "Demo", "body": "P-C51: answer needed"}
+        self.assertEqual(self.sent(), [{"url": url, "title": self.glyph(root) + " Demo", "body": "P-C51\n\nanswer needed",
+                                        "format": "markdown"}
                                        for url in (self.URL, "json://localhost/t0ken")])
 
-    def test_tc_d52_without_an_id_the_body_is_the_summary(self):
+    def glyph(self, root, name=None):
+        return config.load(root).notify_glyph(root)
+
+    def test_tc_d52_without_an_id_the_body_is_the_comment(self):
         self.assertEqual(self.notify("run finished")[0], 0)
         self.assertEqual(self.sent()[0]["body"], "run finished")
 
     def test_tc_d52_the_title_is_the_folder_without_a_name_and_name_overrides(self):
         root = self.project("shop", [self.URL])
-        write(os.path.join(root, "dq-design.toml"), "schema = 1\n")
+        write(os.path.join(root, "dq-design.toml"), "schema = 1\n[notify]\nglyph = \"\"\n")
         self.assertEqual(self.notify("x", root=root)[0], 0)
         self.assertEqual(self.notify("x", "--name", "Other", root=root)[0], 0)
         self.assertEqual([m["title"] for m in self.sent()], ["shop", "Other"])
+
+    def test_tc_d103_the_four_event_glyphs_and_their_lead_lines(self):
+        glyphs = {"question": "❓", "permission": "\U0001F514", "finished": "✅", "aborted": "\U0001F6D1"}
+        self.assertEqual(notify_mod.KIND_GLYPHS, glyphs)
+        for kind, glyph in glyphs.items():
+            self.assertEqual(self.notify("c", "--id", "OV-D58", "--kind", kind)[0], 0)
+            self.assertEqual(self.sent()[-1]["body"], "%s OV-D58\n\nc" % glyph, kind)
+        self.assertEqual(self.notify("c", "--kind", "question")[0], 0)  # a glyph alone is a lead line
+        self.assertEqual(self.sent()[-1]["body"], "❓\n\nc")
+
+    def test_tc_d103_no_id_no_comment_and_no_kind_leave_their_part_out(self):
+        self.assertEqual(self.notify("c")[0], 0)  # no id, no kind: no lead line
+        self.assertEqual(self.sent()[-1]["body"], "c")
+        self.assertEqual(self.notify("  c  ", "--id", "OV-D58")[0], 0)  # no kind: the lead line is the id
+        self.assertEqual(self.sent()[-1]["body"], "OV-D58\n\n  c  ")
+        title, body = notify_mod.compose(config.load(self.root), self.root, "", "OV-D58", "question")
+        self.assertEqual(body, "❓ OV-D58")  # no comment: no blank line either
+        self.assertEqual(notify_mod.compose(config.load(self.root), self.root, "", "")[1], "")
+
+    def test_tc_d103_the_title_has_the_project_glyph_and_no_heading_mark(self):
+        for given, expect in (("", "Demo"), ("\U0001FA7A", "\U0001FA7A Demo")):
+            root = self.project("g" + str(len(given)), [self.URL])
+            write(os.path.join(root, "dq-design.toml"),
+                  "schema = 1\n[project]\nname = \"Demo\"\n[notify]\nglyph = %s\n" % json.dumps(given, ensure_ascii=False))
+            self.assertEqual(self.notify("x", root=root)[0], 0)
+            self.assertEqual(self.sent()[-1]["title"], expect)
+        self.assertEqual(self.sent()[0]["title"].startswith("#"), False)
+
+    def test_tc_d103_apprise_gets_the_markdown_body_format_for_every_url(self):
+        root = self.project("fmt", [self.URL, "json://localhost/t0ken"])
+        self.assertEqual(self.notify("x", root=root)[0], 0)
+        self.assertEqual([m["format"] for m in self.sent()], ["markdown", "markdown"])
+
+    def test_tc_d103_a_comment_with_markdown_reaches_apprise_unchanged(self):
+        comment = "**Pick** one:\n\n- `a`_b_\n- [x](y)\n# not escaped"
+        self.assertEqual(self.notify(comment, "--id", "OV-D58")[0], 0)
+        self.assertEqual(self.sent()[-1]["body"], "OV-D58\n\n" + comment)
+
+    def test_tc_d103_the_id_and_the_item_text_are_escaped_and_the_comment_is_not(self):
+        cfg = config.load(self.root)
+        _, body = notify_mod.compose(cfg, self.root, "*c*", "#A_B", "finished", "Finished", "> use `x`*y*_z_ [l] \\ w")
+        self.assertEqual(body, "✅ Finished \\#A\\_B\n> \\> use \\`x\\`\\*y\\*\\_z\\_ \\[l\\] \\\\ w\n\n*c*")
+        self.assertEqual(notify_mod.escape("a\nb  #c"), "a b #c")  # only a leading # or > is escaped
+        self.assertEqual(notify_mod.escape("# h"), "\\# h")
+
+    def test_tc_d103_the_quote_line_is_there_for_a_found_id_and_not_for_an_unknown_one(self):
+        repo = os.path.join(self.tmp, "design-repo")
+        build_base(repo)
+        write(os.path.join(repo, "dq-design.toml"), "schema = 1\n")  # the fixture has none, and no local file is read
+        write(os.path.join(repo, "dq-design.local.toml"), "schema = 1\n[notify]\nurls = %s\n" % json.dumps([self.URL]))
+        cfg = config.load(repo)
+        for ident, text in (("PX-I2", "The service stops."), ("P-C1", "The service can run without output.")):
+            self.assertEqual(notify_mod.item_text(cfg, repo, ident), text)
+            self.assertEqual(self.notify("c", "--id", ident, "--kind", "finished", root=repo)[0], 0)
+            self.assertEqual(self.sent()[-1]["body"], "✅ %s\n> %s\n\nc" % (ident, text))
+        for unknown in ("PX-I99", "ZZ-I1", "PX-D1"):  # not in the design; a decision has no Desc: or title
+            self.assertEqual(notify_mod.item_text(cfg, repo, unknown), "")
+            self.assertEqual(self.notify("c", "--id", unknown, root=repo)[0], 0)
+            self.assertEqual(self.sent()[-1]["body"], "%s\n\nc" % unknown)
+
+    def test_tc_d103_a_design_that_cannot_be_read_sends_the_bare_id(self):
+        self.assertEqual(notify_mod.item_text(config.load(self.root), self.root, "PX-I2"), "")  # no docs folder
+        self.assertEqual(self.notify("c", "--id", "PX-I2")[0], 0)
+        self.assertEqual(self.sent()[-1]["body"], "PX-I2\n\nc")
+
+    def test_tc_d103_kind_is_one_of_four_and_not_with_cancel_or_skip_end(self):
+        for args in (("x", "--kind", "other"), ("--cancel", "k", "--kind", "question"),
+                     ("--skip-end", "--kind", "question")):
+            rc, _, err = self.notify(*args)
+            self.assertEqual(rc, 2, "%s: %s" % (args, err))
+        self.assertEqual(self.sent(), [])
+
+    def test_tc_d103_the_help_calls_the_argument_the_comment(self):
+        r = subprocess.run([PY, "-m", "dq_design", "notify", "--help"], capture_output=True, text=True,
+                           encoding="utf-8", env=self.env(), timeout=60)
+        self.assertIn("COMMENT", r.stdout)
+        self.assertNotIn("SUMMARY", r.stdout)
+        self.assertIn("--kind", r.stdout)
 
     def test_tc_d52_with_no_url_it_says_so_and_exits_0_without_apprise(self):
         bare = os.path.join(self.tmp, "bare")
@@ -4095,9 +4178,11 @@ class AgentHookTests(AgentHookFixture):
         write(os.path.join(self.root, "dq-design.local.toml"),
               "schema = 1\n[notify]\nurls = %s\n" % json.dumps([self.URL]))
         self.started = []  # (delay, message body, marker)
+        self.kinds = []  # the event of each started send (TC-D103)
 
     def hook(self, agent, event, **payload):
-        def start(root, marker, delay, what, item):
+        def start(root, marker, delay, what, item, kind):
+            self.kinds.append(kind)
             self.started.append((delay, "%s: %s" % (item, what) if item else what, marker))
         agent_hooks_mod.handle(agent, event, self.root, payload, start=start)
 
@@ -4120,6 +4205,41 @@ class AgentHookTests(AgentHookFixture):
         self.assertEqual(self.pending(), [self.ASKED])
         self.claude("PostToolUse", tool_name="AskUserQuestion", tool_input=self.QUESTION)
         self.assertEqual((self.pending(), self.waiting()), ([], []))
+
+    def test_tc_d103_each_send_carries_the_kind_of_its_event(self):
+        self.claude("PreToolUse", tool_name="AskUserQuestion", tool_input=self.QUESTION)
+        self.claude("PermissionRequest", tool_name="Bash", tool_input={})
+        self.claude("Notification", notification_type="idle_prompt")
+        self.assertEqual(self.kinds, ["question", "permission", "finished"])
+
+    def waiting_send(self, item, kind="question", build=None):
+        """The message the waiting process sends for `item`, as (title, body); `build` replaces the model build."""
+        sent = []
+        marker = notify_mod.mark(self.root, "k")
+        patches = [mock.patch.object(notify_mod, "send", lambda urls, title, body: sent.append((title, body)))]
+        if build:
+            patches.append(mock.patch("dq_design.model.build.build", build))
+        with contextlib.ExitStack() as stack:
+            for p in patches:
+                stack.enter_context(p)
+            agent_hooks_mod.send(self.root, marker, "0", "Claude Code has a question for you", item, kind)
+        self.assertEqual(len(sent), 1)
+        return sent[0]
+
+    def test_tc_d103_the_waiting_process_looks_the_id_up_and_quotes_its_text(self):
+        glyph = config.load(self.root).notify_glyph(self.root)
+        with mock.patch.object(notify_mod, "item_text", lambda cfg, root, ident: "The *service* stops."):
+            title, body = self.waiting_send("PX-I2")
+        self.assertEqual((title, body), (glyph + " Demo", "❓ PX-I2\n> The \\*service\\* stops.\n\n"
+                                         "Claude Code has a question for you"))
+
+    def test_tc_d103_the_waiting_process_sends_the_bare_id_when_the_model_cannot_be_built(self):
+        def broken(grammar, **kwargs):
+            raise RuntimeError("cannot build")
+
+        for item, lead in (("PX-I2", "❓ PX-I2"), ("", "❓")):
+            self.assertEqual(self.waiting_send(item, build=broken)[1], lead + "\n\nClaude Code has a question for you")
+        self.assertEqual(self.waiting_send("PX-I2")[1], "❓ PX-I2\n\nClaude Code has a question for you")  # no docs
 
     def test_tc_d54_claude_a_permission_prompt_starts_the_send_and_names_no_id(self):
         self.claude("PermissionRequest", tool_name="Bash", tool_input={"command": "rm PX-D1"})
@@ -4382,8 +4502,9 @@ class AgentHookTests(AgentHookFixture):
         self.claude_written("Stop", last_assistant_message="TC-D9? " + self.SECRET)
         self.claude_written("Notification", notification_type="idle_prompt")
         self.wait_until(lambda: self.sent())
-        self.assertEqual(self.sent(), [{"url": self.URL, "title": "Demo",
-                                        "body": "TC-D9: Claude Code finished its turn and is waiting for you"}])
+        title = config.load(self.root).notify_glyph(self.root) + " Demo"  # TC-D103: TC-D9 is not in this design
+        self.assertEqual(self.sent(), [{"url": self.URL, "title": title, "format": "markdown",
+                                        "body": "✅ TC-D9\n\nClaude Code finished its turn and is waiting for you"}])
 
     def test_tc_d54_the_antigravity_command_answers_allow_and_waits_in_the_background(self):
         self.make()
@@ -7037,7 +7158,7 @@ class SkillTests(unittest.TestCase):
             flat = " ".join(text.split())
             # This repository has no agent hooks, so the "With no hook" bullet stays (TC-D70 has the other case).
             for rule in ("**Name the id** in every question to the user",
-                         "**With no hook,** before you ask", '--id <id> --delay 60 --key <key>` in the background',
+                         "**With no hook,** before you ask", '--id <id> --kind question --delay 60 --key <key>` in the background',
                          "`dq-design notify --cancel <key>` in the same project root",
                          "**When the run finishes or stops,**", "at once, with hooks or without",
                          "Only the parent notifies"):
@@ -12616,13 +12737,18 @@ class EndWorkTests(RunCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         with open(log, encoding="utf-8") as fh:
             sent = [json.loads(line) for line in fh]
-        self.assertEqual([m["body"] for m in sent], ["Finished PX-I2: 1 commit(s), 0 change(s) recorded"])
+        # TC-D103: the lead line, the item's text as a quote, a blank line and the comment; markdown for Apprise
+        self.assertEqual([m["body"] for m in sent],
+                         ["✅ Finished PX-I2\n> The service stops.\n\n1 commit(s), 0 change(s) recorded"])
+        self.assertEqual(sent[0]["format"], "markdown")
         self.assertTrue(sent[0]["title"])
         self.assertNotIn("s3cret", r.stdout + r.stderr)
         self.start(root, "PX-I3", "--commit", "no")
         self.assertEqual(self.end(root, "--abort", **env).returncode, 0)
         with open(log, encoding="utf-8") as fh:
-            self.assertEqual(json.loads(fh.readlines()[-1])["body"], "Aborted PX-I3: 0 commit(s), 0 change(s) recorded")
+            self.assertEqual(json.loads(fh.readlines()[-1])["body"],
+                             "\U0001F6D1 Aborted PX-I3\n> The service pauses.\n\n"
+                             "0 commit(s), 0 change(s) recorded")
 
     def test_tc_d97_a_refused_end_work_sends_nothing_and_a_failed_send_does_not_undo_the_end(self):
         root = self.repo()

@@ -40,6 +40,7 @@ DELAY = 60  # seconds without an answer before the user is notified (TC-D54)
 
 AGENTS = ("claude", "opencode", "antigravity")
 NAMES = {"claude": "Claude Code", "opencode": "OpenCode", "antigravity": "Antigravity"}
+KINDS = {"question": "question", "permission": "permission", "end": "finished"}  # the event glyph of each (TC-D103 (7))
 SUMMARIES = {
     "question": "%s has a question for you",
     "permission": "%s needs your permission",
@@ -202,9 +203,9 @@ def _spawn(args, **options):
         return subprocess.Popen(args, creationflags=flags, **options)
 
 
-def _start(root, marker, delay, what, item):
+def _start(root, marker, delay, what, item, kind=""):
     try:
-        _spawn([sys.executable, "-P", "-m", "dq_design", COMMAND, "send", root, marker, str(delay), what, item],
+        _spawn([sys.executable, "-P", "-m", "dq_design", COMMAND, "send", root, marker, str(delay), what, item, kind],
                cwd=os.path.dirname(marker))  # not the project: a waiting process must not hold its folder
     except OSError:
         with contextlib.suppress(OSError):
@@ -257,17 +258,19 @@ def handle(agent, event, root, payload, start=_start):
             # Claude Code raises nothing when a prompt is refused, so its prompts wait to be seen still open (TC-D57).
             if agent == "claude" and action.what != "end":
                 notify_mod.hold(marker)
-            start(root, marker, action.delay, SUMMARIES[action.what] % NAMES[agent], item)
+            start(root, marker, action.delay, SUMMARIES[action.what] % NAMES[agent], item, KINDS[action.what])
 
 
-def send(root, marker, delay, summary, item):
-    """The waiting process of one delayed send."""
+def send(root, marker, delay, comment, item, kind=""):
+    """The waiting process of one delayed send. It looks the item text up in the design, and on any failure sends the bare
+    id, so a message is never lost to a slow or broken build (TC-D103 (9))."""
     if not notify_mod.wait_for(marker, float(delay)):
         return
     cfg = config.load(root)
     if cfg.notify_urls:
-        title = cfg.name or os.path.basename(root) or root
-        notify_mod.send(cfg.notify_urls, title, "%s: %s" % (item, summary) if item else summary)
+        text = notify_mod.item_text(cfg, root, item) if item else ""
+        title, body = notify_mod.compose(cfg, root, comment, item, kind, text=text)
+        notify_mod.send(cfg.notify_urls, title, body)
 
 
 def main(argv):

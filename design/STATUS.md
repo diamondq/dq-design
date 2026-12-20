@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 1 | 5 | 100 | 1 | 3 | · | · | 19 | · | 3 | · | · | 76 | 55 | · | · | 277 | 1 | · | 15 | · | 229 | · | 2 | 2 | · | 98% |
+| **P: All of dq-design** |  | 1 | 5 | 100 | 1 | 3 | · | · | 19 | · | 3 | · | · | 76 | 55 | · | · | 277 | 1 | · | 15 | · | 230 | · | 1 | 2 | · | 99% |
 | &nbsp;&nbsp;Project-scoped |  | · | 1 | 30 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 59 | · | · | 1 | · | 35 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 46 | · | · | 1 | · | 27 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 53 | · | · | 5 | · | 48 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 53 | · | · | 5 | · | 48 | · | · | · | · | 100% |
-| **T: Tool** |  | · | 4 | 47 | · | 1 | · | · | 9 | · | · | · | · | 6 | 2 | · | · | 118 | 1 | · | 7 | · | 108 | · | 2 | 2 | · | 96% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | 3 | 46 | · | 1 | · | · | 4 | · | · | · | · | 6 | 2 | · | · | 97 | 1 | · | 5 | · | 96 | · | 1 | 2 | · | 97% |
+| **T: Tool** |  | · | 4 | 47 | · | 1 | · | · | 9 | · | · | · | · | 6 | 2 | · | · | 118 | 1 | · | 7 | · | 109 | · | 1 | 2 | · | 97% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | 3 | 46 | · | 1 | · | · | 4 | · | · | · | · | 6 | 2 | · | · | 97 | 1 | · | 5 | · | 97 | · | · | 2 | · | 98% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | 1 | 1 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 21 | · | · | 2 | · | 12 | · | 1 | · | · | 92% |
 
 ## Changes: open and accepted
@@ -30,7 +30,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C104 The end-of-turn notification of Claude Code fires on `idle_prompt` even while subagents still work](changes/2026/P-C104-the-end-of-turn-notification-fires-while-subagents-still-work.md) | accepted | TC | `TC-R7`, `TC-D101`, `TC-I97` | for Claude Code the hook sends "finished its turn and is waiting for you" on every main-agent `idle_prompt`, with no check for subagents that are still running, and the message says nothing about which task ended; say whether and how `agent-hook` holds it back while subagents work. |
 | [P-C106 `start-work` relies on the agent to show its status block to the user, and the agent can fail to, so a hook should show it](changes/2026/P-C106-start-work-relies-on-the-agent-to-show-its-status-block-to-the-user.md) | accepted | TC | 1 not-pending, `TC-R8`, `TC-I98` | `start-work` asks the agent to report its fenced status block word for word (`TC-D99`, `TC-D100`), but that is only a request to the model and it was paraphrased in use; say whether `init` installs a Claude Code `PostToolUse` hook that shows the block to the user itself, through `systemMessage`. |
 | [P-C109 Apprise becomes a required dependency instead of an optional extra](changes/2026/P-C109-apprise-becomes-a-required-dependency.md) | accepted | TR | 1 not-pending, `TR-I13` | `TR-D20` makes Apprise the optional extra `dq-design[notify]`; make it a required runtime dependency, so `notify` works after a plain install. |
-| [P-C110 Notifications are sent as plain text, with no project or event marker and no summary of the item](changes/2026/P-C110-notifications-are-plain-text-with-no-project-or-event-marker-and-no-item-summary.md) | accepted | TC | 3 not-pending, `TC-I99` | the messages of `notify`, the agent hooks and `end-work` are sent to Apprise as plain text, so Matrix shows a literal `# &lt;project&gt;` line; they carry no marker of the event or the project, and name an item only by its id; send them as markdown to every service, with an event glyph, a project glyph, the item's own text as a quiet quote under the lead line and the comment, as rendered markdown, below it. |
+| [P-C110 Notifications are sent as plain text, with no project or event marker and no summary of the item](changes/2026/P-C110-notifications-are-plain-text-with-no-project-or-event-marker-and-no-item-summary.md) | accepted | TC | 4 not-pending | the messages of `notify`, the agent hooks and `end-work` are sent to Apprise as plain text, so Matrix shows a literal `# &lt;project&gt;` line; they carry no marker of the event or the project, and name an item only by its id; send them as markdown to every service, with an event glyph, a project glyph, the item's own text as a quiet quote under the lead line and the comment, as rendered markdown, below it. |
 
 ## Blocked items
 
@@ -144,7 +144,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 8 / 8 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 214 / 218 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 215 / 218 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -153,8 +153,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 96%"]
-    TC["Command line<br/>97%"]
+  subgraph T["Tool · 97%"]
+    TC["Command line<br/>98%"]
     TR["Packaging and release<br/>92%"]
   end
   subgraph O["Output · 100%"]
@@ -173,8 +173,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a8eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a7eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#a6eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#a5eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#aeeba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24

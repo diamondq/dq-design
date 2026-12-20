@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, MC-I8 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, MC-I8, TC-I99 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -892,8 +892,8 @@ glyph = "🟦"
 ### Sending a notification
 
 ```text
-dq-design notify "summary" [--id P-C51]        send now
-dq-design notify "summary" --delay 60 --key K  send in 60 s unless cancelled
+dq-design notify "comment" [--id P-C51] [--kind question]   send now
+dq-design notify "comment" --delay 60 --key K  send in 60 s unless cancelled
 dq-design notify --cancel K                    cancel
 dq-design notify --skip-end                    skip the next end-of-turn hook notification
 ```
@@ -901,9 +901,29 @@ dq-design notify --skip-end                    skip the next end-of-turn hook no
 `notify` needs Apprise, which the extra `notify` installs: install the package as `dq-design[notify]` (from a checkout
 of dq-design, `pip install -e ".[notify]"`). Nothing else imports it (`TR-D20`).
 
-- Every URL of `[notify] urls` gets the message. Its title is the project name and its body is `ID: summary`, or the
-  summary alone without `--id` (`TC-D52`). A message goes through a third-party service: keep the summary short, and
-  put no code or file contents in it.
+- Every URL of `[notify] urls` gets the message, as markdown, whatever the service (`TC-D103`). A service that shows
+  text only shows the markdown as written. The argument of `notify` is the *comment*; the word summary is the `Summary:`
+  line of an item. A message goes through a third-party service: keep the comment short, and put no code or file
+  contents in it (`TC-D52`).
+- The layout of a message, each part only when there is one:
+
+  ```text
+  # <project glyph> <project name>        the title: Matrix shows it as the heading
+  ✅ Finished P-C12                       the lead line: event glyph, event word, id
+  > the Desc: text of P-C12              the item text, as a quote
+                                          (a blank line)
+  The comment, as you wrote it.           the comment
+  ```
+
+  The title is the project name, preceded by the project glyph. The event glyph is `❓` for a question, `🔔` for a
+  permission prompt, `✅` for the end of a turn and a finished run, and `🛑` for an aborted run; the event word
+  (`Finished` or `Aborted`) comes only from `end-work`. A message with none of the three has no lead line.
+- `--kind question|permission|finished|aborted` puts the glyph of that event on a message sent by hand; without it the
+  message has no event glyph.
+- `--id` names the goal, change or implementation item the message is about. It is looked up in the design, and the
+  `Desc:` text of the item (its title when it has none) is the quote line. An id that is not found, or a design that
+  cannot be read, gives the bare id and no quote line. The id and the item text are escaped for markdown; the comment is
+  not, so markdown in it is rendered.
 - With no URL configured the command says so and exits 0, so a script can always call it.
 - It exits 1 when a message could not be sent: Apprise is not installed, or does not accept a URL, or a send failed.
   Each failed URL is named by its position in the list and its scheme, never in full, and the others are still tried.
@@ -944,9 +964,10 @@ changes nothing. To get a newer release's version of a file, delete it (or its e
 | The end of a turn | `Notification` `idle_prompt`, sent at once | a finished or failed execution, send after 60 s | `Stop` with `fullyIdle`, send after 60 s |
 | The answer or a new prompt (cancel) | `PostToolUse`, `PostToolUseFailure`, `UserPromptSubmit`, `Stop`, `SubagentStop` | `form.replied`, `form.cancelled`, `permission.replied`, a started execution | `PostToolUse`, `PreInvocation` |
 
-- The message has the project name as its title, and as its body a fixed line such as "Claude Code needs your
-  permission", with an id before it when the question names one. It never holds the question's text, code or file
-  contents. For the end of a turn the id is the first one in the last paragraph of the reply that has a `?`; Antigravity
+- The message has the layout of `notify` above: the event glyph and the id (when the question names one) on the lead
+  line, the item text of that id as a quote when the design has it, and as the comment a fixed line such as "Claude
+  Code needs your permission". The waiting process looks the id up in the design, and sends the bare id when that
+  fails. It never holds the question's text, code or file contents. For the end of a turn the id is the first one in the last paragraph of the reply that has a `?`; Antigravity
   gives no reply text, so there it has none.
 - The end of a subagent's turn sends nothing. A question or a permission prompt inside a subagent does notify.
 - Claude Code raises no event when you refuse a permission prompt or dismiss a question, and none for an approval until

@@ -427,17 +427,17 @@ def run_notify(args):
     Exit 0 when the message was sent, was cancelled, was skipped or there is nowhere to send it, 1 when it could not be
     sent, 2 on a wrong command line or a bad settings file."""
     if args.skip_end:
-        if any(v is not None for v in (args.summary, args.item_id, args.delay, args.key, args.cancel)):
-            problem = "--skip-end takes no message, --id, --delay, --key or --cancel"
+        if any(v is not None for v in (args.summary, args.item_id, args.kind, args.delay, args.key, args.cancel)):
+            problem = "--skip-end takes no message, --id, --kind, --delay, --key or --cancel"
         else:
             problem = None
     elif args.cancel is not None:
-        if any(v is not None for v in (args.summary, args.item_id, args.delay, args.key)):
-            problem = "--cancel KEY takes no message, --id, --delay or --key"
+        if any(v is not None for v in (args.summary, args.item_id, args.kind, args.delay, args.key)):
+            problem = "--cancel KEY takes no message, --id, --kind, --delay or --key"
         else:
             problem = None if args.cancel else "--cancel needs a key that is not empty"
     elif args.summary is None or not args.summary.strip():
-        problem = "give the summary of what is needed, --cancel KEY or --skip-end"
+        problem = "give the comment on what is needed, --cancel KEY or --skip-end"
     elif (args.delay is None) != (args.key is None):
         problem = "--delay and --key go together"
     else:
@@ -468,8 +468,9 @@ def run_notify(args):
         if args.delay is not None and not notify_mod.wait(root, args.key, args.delay):
             print("cancelled, so nothing was sent")
             return 0
-        title = args.name or cfg.name or os.path.basename(root) or root
-        body = "%s: %s" % (args.item_id, args.summary) if args.item_id else args.summary
+        text = notify_mod.item_text(cfg, root, args.item_id) if args.item_id else ""  # TC-D103 (9)
+        title, body = notify_mod.compose(cfg, root, args.summary, args.item_id or "", args.kind or "", text=text,
+                                         name=args.name)
         problems = notify_mod.send(urls, title, body)
     except (notify_mod.NotifyError, OSError) as e:
         print("error: %s" % e, file=sys.stderr)
@@ -648,7 +649,7 @@ def run_end_work(args):
     run = workrun.Run(root, cfg, grammar, layers, lambda: build(grammar, git_age=False),
                       lambda: _strict_build(root, args.config))
     try:
-        lines, message = workrun.end(run, args.abort)
+        lines, finish = workrun.end(run, args.abort)
     except workrun.WorkError as e:
         print("error: %s" % e, file=sys.stderr)
         return e.code
@@ -660,7 +661,9 @@ def run_end_work(args):
     urls = cfg.notify_urls
     if urls:
         try:
-            problems = notify_mod.send(urls, cfg.name or os.path.basename(root) or root, message)
+            title, body = notify_mod.compose(cfg, root, finish.comment, finish.target, finish.kind, finish.word,
+                                             finish.text)
+            problems = notify_mod.send(urls, title, body)
         except (notify_mod.NotifyError, OSError) as e:
             problems = [str(e)]
         for line in problems:
@@ -1088,10 +1091,13 @@ def add_tool_flags(p):
 
 def add_notify_options(p):
     """The message of `notify` (TC-D52) and its delay and cancel (TC-D53)."""
-    p.add_argument("summary", nargs="?", metavar="SUMMARY",
-                   help="a short summary of what is needed; it goes through a third-party service, so never code or "
-                        "file contents")
-    p.add_argument("--id", dest="item_id", metavar="ID", help="the id the message is about, put before the summary")
+    p.add_argument("summary", nargs="?", metavar="COMMENT",
+                   help="a short comment on what is needed, sent as markdown below the item text; it goes through a "
+                        "third-party service, so never code or file contents")
+    p.add_argument("--id", dest="item_id", metavar="ID",
+                   help="the id the message is about; it is shown on the first line, with the item's own text as a quote")
+    p.add_argument("--kind", choices=notify_mod.KINDS, metavar="KIND",
+                   help="the event of the message, which puts its glyph on the first line: %s" % ", ".join(notify_mod.KINDS))
     p.add_argument("--delay", type=seconds, metavar="SECONDS",
                    help="wait this long in this process, then send, unless --cancel comes first; needs --key")
     p.add_argument("--key", metavar="KEY", help="the name under which a delayed send can be cancelled")

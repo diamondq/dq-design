@@ -37,10 +37,10 @@ The user may be away during the run.
   target's when there is no narrower one.
 {{text.hooks}}
 {{if.no-hooks}}
-- **With no hook,** before you ask, start `dq-design notify "<summary>" --id <id> --delay 60 --key <key>` in the
+- **With no hook,** before you ask, start `dq-design notify "<comment>" --id <id> --kind question --delay 60 --key <key>` in the
   background, where `<key>` is one word such as the target id. As soon as the user answers, run
   `dq-design notify --cancel <key>` in the same project root. A permission prompt cannot be covered this way.
-- **When the run finishes or stops,** for example because a commit failed, send `dq-design notify "<summary>" --id <id>`
+- **When the run finishes or stops,** for example because a commit failed, send `dq-design notify "<comment>" --id <id> --kind aborted`
   at once, with hooks or without. `end-work` sends the notification of a run that finishes, so this is for a run that
   stops.
 - {{text.notify-failure}}

@@ -53,12 +53,12 @@ def load_implement():
 
 
 _NOTIFY_FAILURE = (
-    "A summary is a few words on what is needed, never code or file contents. `notify` is safe to call when no URL is\n"
-    "  configured. If it fails, carry on."
+    "A comment is a few words on what is needed, never code or file contents; it is sent as markdown. `notify` is safe\n"
+    "  to call when no URL is configured. If it fails, carry on."
 )
 _ANTIGRAVITY_NOTIFY_FAILURE = (
-    "A summary is a few words on what is needed, never code or file contents. `notify` is safe to call when no URL is\n"
-    "  configured. Under Antigravity, `dq-design notify` needs outbound network access; if the command sandbox blocks it,\n"
+    "A comment is a few words on what is needed, never code or file contents; it is sent as markdown. `notify` is safe\n"
+    "  to call when no URL is configured. Under Antigravity, `dq-design notify` needs outbound network access; if the command sandbox blocks it,\n"
     "  retry outside the sandbox, and carry on only if the send still fails."
 )
 

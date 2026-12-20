@@ -13,6 +13,19 @@ covers what that release holds.
 
 ## Unreleased
 
+- **Notifications are sent as markdown, with glyphs, the item text and a comment** (`P-C110`, `TC-D103`, `MC-D13`,
+  `TC-I99`, `MC-I8`). The text of every notification of `notify`, the agent hooks and `end-work` changes (the body
+  `ID: summary` and the plain title are gone), so a project that compares messages must expect the new layout. Every
+  message goes to Apprise with the body format markdown, to every service. The title is the project name preceded by the
+  project glyph (the new `[notify] glyph` setting; absent, one of nine squares picked by the project name; an empty string
+  turns it off), which Matrix shows as the heading. The body is a lead line (the event glyph, then `Finished` or `Aborted`
+  for `end-work`, then the id), the `Desc:` text of the named goal, change or item as a block quote when the design has it,
+  and a blank line and the comment as the caller wrote it, which is rendered. `notify` takes `--kind
+  question|permission|finished|aborted` for the event glyph, looks `--id` up in the design, and calls its argument the
+  comment in the help, the manual and the skill texts; the command line is otherwise unchanged. The waiting process of a
+  hook looks the id up too, and sends the bare id when that fails. No finding kind or subject changed (the setting is
+  `MC-I8`).
+
 - **The generated HTML pages carry an icon** (`P-C108`, `OV-D58`, `OV-I48`). `[output] icon` (default `favicon.svg` in
   the docs folder; `.svg`, `.png` or `.ico`, at most 16 KB; empty turns it off) is embedded as a `data:` URI
   `<link rel=icon>` in the overview page, the deferred pages and the HTML copies, whose stamp now includes the icon

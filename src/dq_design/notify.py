@@ -25,6 +25,7 @@ import hashlib
 import io
 import logging
 import os
+import re
 import tempfile
 import time
 import warnings
@@ -67,6 +68,54 @@ def _load_apprise():
     return apprise
 
 
+KIND_GLYPHS = {"question": "❓", "permission": "\U0001F514", "finished": "✅", "aborted": "\U0001F6D1"}  # TC-D103 (7)
+KINDS = tuple(KIND_GLYPHS)
+BODY_FORMAT = "markdown"  # Apprise's NotifyFormat.MARKDOWN: every message goes to every service as markdown (TC-D103 (2))
+
+_ESCAPED = re.compile(r"([\\`*_\[\]])")
+_LINE_START = re.compile(r"^([#>])")
+
+
+def escape(text):
+    """`text` as data in markdown (TC-D103 (5)): backslash, backtick, asterisk, underscore and square brackets, and a `#`
+    or `>` at the start."""
+    return _LINE_START.sub(r"\\\1", _ESCAPED.sub(r"\\\1", " ".join(text.split())))
+
+
+def title_of(cfg, root, name=None):
+    """The title given to Apprise (TC-D103 (3)): the project name, preceded by the project glyph (MC-D13) when there is
+    one. Matrix turns it into the heading."""
+    project = name or cfg.name or os.path.basename(root) or root
+    glyph = cfg.notify_glyph(root)
+    return "%s %s" % (glyph, project) if glyph else project
+
+
+def compose(cfg, root, comment, ident="", kind="", word="", text="", name=None):
+    """The title and the markdown body of a message (TC-D103). The lead line is the event glyph of `kind`, the event
+    `word` and the id, each only when there is one; under it the item `text` as a block quote, when the id was found;
+    then a blank line and the `comment` as the caller wrote it."""
+    lead = " ".join(p for p in (KIND_GLYPHS.get(kind, ""), word, escape(ident) if ident else "") if p)
+    top = [lead] if lead else []
+    if lead and ident and text and text.strip():
+        top.append("> " + escape(text))
+    comment = comment if comment and comment.strip() else ""
+    return title_of(cfg, root, name), "\n\n".join(p for p in ("\n".join(top), comment) if p)
+
+
+def item_text(cfg, root, ident):
+    """The `Desc:` text of the goal, change or implementation item `ident`, else its title, or "" when the design does
+    not have it or cannot be read (TC-D103 (9)): a message is never lost to a slow or broken build."""
+    try:
+        from .grammar import Grammar
+        from .model import ready as ready_model
+        from .model.build import build
+        from .workrun import summary_of
+        grammar = Grammar(cfg, root)
+        return summary_of(ready_model.run_analysis(build(grammar, git_age=False), grammar), ident)
+    except Exception:
+        return ""
+
+
 def _send_one(apprise, url, title, body):
     """Sends to one URL; returns None, or why it failed."""
     try:
@@ -74,7 +123,7 @@ def _send_one(apprise, url, title, body):
             target = apprise.Apprise()
             if not target.add(url):
                 return "Apprise does not accept this URL"
-            if not target.notify(body=body, title=title):
+            if not target.notify(body=body, title=title, body_format=BODY_FORMAT):
                 return "the send failed"
     except Exception as e:  # the text of the error may hold the URL
         return "the send failed (%s)" % type(e).__name__

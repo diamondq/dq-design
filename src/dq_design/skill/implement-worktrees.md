@@ -112,4 +112,4 @@ With worktrees the unfinished work is in the stopped child's worktree, not in yo
 - Ask the user to review the merged result. **Remove no worktree or branch before the user says they are happy with
   it.**
 - Then clean up as "Worktrees" says, and confirm that no child, worktree or branch of the run is left.
-- Send `dq-design notify "<summary>" --id <id>` when you ask for the review.
+- Send `dq-design notify "<comment>" --id <id> --kind question` when you ask for the review.

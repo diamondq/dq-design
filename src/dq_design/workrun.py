@@ -27,6 +27,7 @@ The run is recorded in the calling session's state (`state.py`) under these keys
 `end-work` (TC-I89) releases what `work-claimed` lists and deletes these keys. A refused step raises `WorkError`; the command prints it after `error:` and
 exits with its code (1 for a stop of the run, 2 for a wrong command line or settings).
 """
+import collections
 import json
 import re
 
@@ -417,9 +418,13 @@ def _number(ident):
     return int(re.search(r"(\d+)$", ident).group(1))
 
 
+Finish = collections.namedtuple("Finish", "word target kind comment text")  # the parts of the finish notification (TC-D103)
+
+
 def end(run, abort=False):
     """`end-work [--abort]`: refuse while items remain (not with `--abort`), then list the commits and the changes of the
-    run, release the claims still held and delete the keys. Returns (lines to print, the notification text)."""
+    run, release the claims still held and delete the keys. Returns (lines to print, the `Finish` of the notification:
+    `Finished` or `Aborted`, the target, the kind of event, the comment and the target's own text, TC-D103)."""
     if state_mod.in_subagent(run.layers):
         raise WorkError("end-work is run by the parent only, not by a subagent", 2)
     target = run.get(TARGET)
@@ -443,8 +448,8 @@ def end(run, abort=False):
     lines += ["  " + c for c in commits]
     lines.append("Changes recorded during the run (%d):" % len(changes) if changes else "No changes recorded during the run.")
     lines += ["  " + c for c in changes]
-    message = "%s %s: %d commit(s), %d change(s) recorded" % (word, target, len(commits), len(changes))
-    return lines, message
+    comment = "%d commit(s), %d change(s) recorded" % (len(commits), len(changes))
+    return lines, Finish(word, target, "aborted" if abort else "finished", comment, summary_of(st, target))
 
 
 def _row(run, model):
