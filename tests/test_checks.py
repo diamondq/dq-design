@@ -22,6 +22,7 @@ pins what each check deliberately ignores. A check whose
 regex or logic stops working fails here instead of going quiet. test_every_kind_has_a_test fails when impl_checks.py can
 report a kind that no test breaks the fixture for, so a new check brings its test with it.
 """
+import base64
 import datetime
 import html
 import json
@@ -2574,7 +2575,9 @@ html = "out/overview.html"
 markdown = "notes/STATUS-OVERVIEW.md"
 json = "out/overview.json"
 baseline = "notes/baseline.txt"
+icon = "notes/logo.png"
 """
+PNG_BYTES = b"\x89PNG\r\n\x1a\n" + bytes(range(32))  # not a real picture; the tool never decodes an icon
 def variant(path, text):
     """One file of FIXTURE as the project of VARIANT_TOML writes it: (new path, new text)."""
     if path == "design/README.md":
@@ -2597,6 +2600,8 @@ def build_variant(base):
         write(os.path.join(base, *variant(path, text)[0].split("/")), variant(path, text)[1])
     write(os.path.join(base, "notes", "scratch", "design-notes.md"), "# Scratch\n")  # a folder of unlisted_dirs
     write(os.path.join(base, "dq-design.toml"), VARIANT_TOML)
+    with open(os.path.join(base, "notes", "logo.png"), "wb") as fh:  # OV-D58: an icon at a non-default path
+        fh.write(PNG_BYTES)
     git(base, "init", "-q")
     git(base, "add", "-A")
     git(base, "commit", "-q", "-m", "fixture")
@@ -2713,7 +2718,8 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(shown, config.default_config().data)
         self.assertEqual(shown["output"], {
             "html": "target/design-overview.html", "markdown": "design/STATUS.md",
-            "json": "target/design-overview.json", "baseline": "design/design-baseline.txt"})
+            "json": "target/design-overview.json", "baseline": "design/design-baseline.txt",
+            "icon": "design/favicon.svg"})
         self.assertNotIn("pre-coding-checklist.md", shown["layout"]["top_level_ignore"])
         self.assertEqual(shown["ids"], {"prefix": "[A-Z]{2,3}", "project_prefix": "P"})
         self.assertEqual(shown["changes"], {"folder": "changes"})
@@ -2778,6 +2784,106 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertTrue(os.path.exists(os.path.join(root, "notes", "baseline.txt")))
         self.assertFalse(os.path.exists(os.path.join(root, "design")))
+        self.assertIn("data:image/png;base64,%s" % base64.b64encode(PNG_BYTES).decode(), page)  # OV-D58
+
+    def ov_d58_pages(self, root, toml=None, icon_file=None, verbose=True):
+        """Builds the pages of a copy of the base fixture into a fresh folder; returns (the result, the folder). `toml`
+        is the text of its dq-design.toml, `icon_file` a (path, bytes) to put in it first."""
+        if toml is not None:
+            write(os.path.join(root, "dq-design.toml"), toml)
+        if icon_file:
+            os.makedirs(os.path.dirname(os.path.join(root, icon_file[0])), exist_ok=True)
+            with open(os.path.join(root, icon_file[0]), "wb") as fh:
+                fh.write(icon_file[1])
+        folder = os.path.join(os.path.dirname(root), "pages")
+        r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", os.path.join(folder, "index.html"),
+               *(["--verbose"] if verbose else []), env=PKG_ENV)
+        return r, folder
+
+    @staticmethod
+    def ov_d58_html_files(folder):
+        return sorted(os.path.join(d, n) for d, _, names in os.walk(folder) for n in names if n.endswith(".html"))
+
+    def test_ov_d58_the_default_file_is_embedded_in_all_three_kinds_of_page(self):
+        svg = b'<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'
+        root = self.copy(self.base)
+        r, folder = self.ov_d58_pages(root, icon_file=("design/favicon.svg", svg))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        link = '<link rel=icon href="data:image/svg+xml;base64,%s">' % base64.b64encode(svg).decode()
+        pages = self.ov_d58_html_files(folder)
+        names = [os.path.relpath(p, folder).replace("\\", "/") for p in pages]
+        self.assertIn("index.html", names)
+        self.assertTrue(any(n.startswith("index-deferred-") for n in names), names)
+        self.assertTrue(any(n.startswith("index.files/") for n in names), names)
+        for page in pages:
+            with open(page, encoding="utf-8") as fh:
+                text = fh.read()
+            self.assertEqual(text.count(link), 1, page)
+            self.assertLess(text.index(link), text.index("<title>"), page)
+
+    def test_ov_d58_no_file_means_no_link_and_an_empty_setting_turns_it_off(self):
+        root = self.copy(self.base)
+        r, folder = self.ov_d58_pages(root)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for page in self.ov_d58_html_files(folder):
+            with open(page, encoding="utf-8") as fh:
+                self.assertNotIn("rel=icon", fh.read(), page)
+        root = self.copy(self.base)
+        r, folder = self.ov_d58_pages(root, toml="schema = 1\n[output]\nicon = ''\n",
+                                      icon_file=("design/favicon.svg", b"<svg/>"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for page in self.ov_d58_html_files(folder):
+            with open(page, encoding="utf-8") as fh:
+                self.assertNotIn("rel=icon", fh.read(), page)
+
+    def test_ov_d58_a_named_icon_that_cannot_be_used_stops_the_run_with_its_name(self):
+        for toml, icon_file, expected in [
+                ("schema = 1\n[output]\nicon = 'art/none.svg'\n", None, "art/none.svg"),
+                ("schema = 1\n[output]\nicon = 'art/logo.gif'\n", ("art/logo.gif", b"GIF89a"), "art/logo.gif"),
+                ("schema = 1\n[output]\nicon = 'art/big.svg'\n", ("art/big.svg", b"x" * (16 * 1024 + 1)), "art/big.svg"),
+                ("schema = 1\n[output]\nicon = '/abs/logo.svg'\n", None, "relative to the project root")]:
+            root = self.copy(self.base)
+            r, folder = self.ov_d58_pages(root, toml=toml, icon_file=icon_file)
+            self.assertEqual(r.returncode, 2, "%s: %s" % (toml, r.stderr))
+            self.assertIn(expected, r.stderr)
+            self.assertFalse(os.path.exists(folder), toml)
+        root = self.copy(self.base)  # exactly 16 KB is allowed
+        r, _ = self.ov_d58_pages(root, toml="schema = 1\n[output]\nicon = 'art/ok.svg'\n",
+                                 icon_file=("art/ok.svg", b"x" * (16 * 1024)))
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_ov_d58_png_and_ico_get_their_mime_type(self):
+        for ext, mime in [("png", "image/png"), ("ico", "image/x-icon"), ("SVG", "image/svg+xml")]:
+            root = self.copy(self.base)
+            r, folder = self.ov_d58_pages(root, toml="schema = 1\n[output]\nicon = 'art/logo.%s'\n" % ext,
+                                          icon_file=("art/logo.%s" % ext, b"\x00\x01data"))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            with open(os.path.join(folder, "index.html"), encoding="utf-8") as fh:
+                self.assertIn('<link rel=icon href="data:%s;base64,' % mime, fh.read())
+
+    def test_ov_d58_an_edited_icon_rewrites_the_copies_and_an_unchanged_one_keeps_them(self):
+        root = self.copy(self.base)
+        r, _ = self.ov_d58_pages(root, icon_file=("design/favicon.svg", b"<svg>1</svg>"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(" 0 unchanged", r.stdout)
+        r, _ = self.ov_d58_pages(root)
+        self.assertIn(" 0 written", r.stdout)  # the same bytes: every copy is kept
+        r, folder = self.ov_d58_pages(root, icon_file=("design/favicon.svg", b"<svg>2</svg>"))
+        self.assertIn(" 0 unchanged", r.stdout)  # an edited icon: every copy is stale
+        os.remove(os.path.join(root, "design", "favicon.svg"))
+        r, folder = self.ov_d58_pages(root)  # a removed icon: stale again, and the links are gone
+        self.assertIn(" 0 unchanged", r.stdout)
+        for page in self.ov_d58_html_files(folder):
+            with open(page, encoding="utf-8") as fh:
+                self.assertNotIn("rel=icon", fh.read(), page)
+
+    def test_ov_d58_show_config_lists_the_icon_and_init_mentions_it(self):
+        r = sh(self.base, PY, "-m", "dq_design", "--root", self.base, "--show-config", env=PKG_ENV)
+        self.assertIn('icon = "design/favicon.svg"', r.stdout)
+        root = os.path.join(self.tmp, "fresh")
+        r = sh(self.tmp, PY, "-m", "dq_design", "init", "--root", root, "--yes", "--force-human", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("[output] icon", r.stdout + r.stderr)
 
     def test_the_variant_needs_its_config(self):
         root = self.copy(self.variant)

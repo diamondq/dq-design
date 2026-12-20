@@ -13,6 +13,13 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The generated HTML pages carry an icon** (`P-C108`, `OV-D58`, `OV-I48`). `[output] icon` (default `favicon.svg` in
+  the docs folder; `.svg`, `.png` or `.ico`, at most 16 KB; empty turns it off) is embedded as a `data:` URI
+  `<link rel=icon>` in the overview page, the deferred pages and the HTML copies, whose stamp now includes the icon
+  bytes. With no icon file the pages are as before; a named file that is missing, of another type or too large stops the
+  run with exit 2. `init` mentions the setting. This repository gets `design/favicon.svg`. No finding kind or subject
+  changed.
+
 - **The generated files are written by a rename** (`P-C105`, `OV-D57`, `OV-I47`). `build` writes each generated file
   (the overview page, `STATUS.md`, the changes index, the HTML copies and the other files it writes) to a temporary
   file in the same folder and renames it over the target, so a reader or a page that reloads itself never finds the

@@ -25,6 +25,7 @@ from ..model.build import DEFERRED_PAGES, LIVE_CHANGE, blocker_kind, percent
 from ..model.docs import blockers
 from ..model.ready import spawned_cell
 from . import COLUMNS, LABEL_MEANS, N_COLS, copies, days_ago, has_own_changes, heat_color, live_changes, pct_text
+from . import icon as icon_out
 from .foreign import links as foreign_links
 
 # Which fields get a colour when non-zero (a zero cell is never highlighted). The three that wait on
@@ -272,7 +273,8 @@ def write_copies(out_path, defined, grammar, say=True):
     written, kept, removed = copies.write_copies(
         grammar.repo, grammar.cfg.docs, folder,
         grammar.copy_def_re, grammar.copy_item_head_re,
-        defined, grammar.id_link_re, grammar.change_id_re, grammar.foreign_re, foreign_links(grammar))
+        defined, grammar.id_link_re, grammar.change_id_re, grammar.foreign_re, foreign_links(grammar),
+        getattr(grammar, "icon", None))
     timing.count("html copies written", written)  # TC-D85 (2): a cold run and a warm run show apart
     timing.count("html copies skipped", kept)
     if say:
@@ -293,8 +295,8 @@ def render_deferred(model, out_path, field, name, noun, grammar):
             deferred_entry(ids(item_id(field, it)), deferred_body(field, it, files, ids), it["refs"], model, ids,
                            item_id(field, it)) for it in items)
     title = "%s: deferred %s" % (html.escape(grammar.name), name)
-    h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8>"
-         "<title>%s</title>" % title, "<style>%s</style><body>" % CSS, "<h1>%s</h1>" % title,
+    h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8>" + icon_out.link(getattr(grammar, "icon", None))
+         + "<title>%s</title>" % title, "<style>%s</style><body>" % CSS, "<h1>%s</h1>" % title,
          '<div class="sub">Every %s that is deferred, from <code>%s/</code>; the &ldquo;later&rdquo; column of the '
          '<a href="%s">overview</a> counts them.</div>'
          % (noun, html.escape(grammar.cfg.docs), html.escape(urllib.parse.quote(os.path.basename(out_path))))]
@@ -424,8 +426,8 @@ def render_html(model, out_path, stale_days, grammar):
                      'autocomplete="off" hidden><ul>%s</ul></td></tr>'
                      % (toggle[f], N_COLS - (0 if git_age else 2), toggle[f], "".join(lis)))
 
-    h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8>"
-         "<title>%s design overview</title>" % html.escape(grammar.name),
+    h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8>" + icon_out.link(getattr(grammar, "icon", None))
+         + "<title>%s design overview</title>" % html.escape(grammar.name),
          "<style>%s</style><body>" % CSS,
          "<h1>%s design overview</h1>" % html.escape(grammar.name)]
     if copies.has_changelog(grammar.repo):  # OV-D41: under the title, only when the copy of OV-D40 exists

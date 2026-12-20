@@ -37,6 +37,7 @@ from markdown_it import MarkdownIt
 from markdown_it.token import Token
 
 from .. import atomic
+from . import icon as icon_out
 
 CSS = """
 body{font:14px/1.5 system-ui,sans-serif;margin:0;color:#1b1f24;background:#fff}
@@ -300,9 +301,9 @@ def prune_folder(folder, keep, copies_folder):
     return removed
 
 
-def stamp_base(docs, folder, def_re, item_head_re, id_link_re=None, change_id_re=None, foreign_re=None):
+def stamp_base(docs, folder, def_re, item_head_re, id_link_re=None, change_id_re=None, foreign_re=None, icon=None):
     """What every copy depends on besides its own source: this renderer (its code and markdown-it-py's version), the
-    docs folder, where the copies live, and the id patterns."""
+    docs folder, where the copies live, the id patterns and, when there is one, the icon (OV-D58 (4))."""
     with open(__file__, "rb") as fh:
         h = hashlib.sha256(fh.read())
     parts = [markdown_it.__version__, docs, folder, def_re.pattern, item_head_re.pattern]
@@ -314,15 +315,17 @@ def stamp_base(docs, folder, def_re, item_head_re, id_link_re=None, change_id_re
         parts.append(foreign_re.pattern)
     for part in parts:
         h.update(b"\0" + part.encode("utf-8"))
+    if icon:  # no icon leaves the stamp as it was
+        h.update(b"\0icon " + icon[0].encode("ascii") + b"\0" + icon[1])
     return h
 
 
 def write_copies(repo, docs, folder, def_re, item_head_re, defined=None, id_link_re=None, change_id_re=None,
-                 foreign_re=None, foreign=None):
+                 foreign_re=None, foreign=None, icon=None):
     """Brings the copies folder up to date with every Markdown file under the docs folder (`docs`, relative to `repo`)
     and the changelog at the root of `repo` (OV-D40): writes the copies that are missing or stale, removes those whose source is gone. Returns (written, kept, removed).
     `foreign_re` and `foreign` (`foreign.py`) link another project's ids through its checkout (OV-D47)."""
-    base = stamp_base(docs, folder, def_re, item_head_re, id_link_re, change_id_re, foreign_re)
+    base = stamp_base(docs, folder, def_re, item_head_re, id_link_re, change_id_re, foreign_re, icon)
     want = {}
     for dirpath, dirnames, filenames in os.walk(os.path.join(repo, *docs.split("/"))):
         dirnames.sort()
@@ -363,11 +366,11 @@ def write_copies(repo, docs, folder, def_re, item_head_re, defined=None, id_link
                     continue
         back = os.path.relpath(os.path.dirname(src), os.path.dirname(target)).replace("\\", "/")
         original = posixpath.join(back, posixpath.basename(rel))
-        page = ("%s\n<html lang=en><meta charset=utf-8><meta name=viewport content=\"width=device-width\">"
+        page = ("%s\n<html lang=en><meta charset=utf-8><meta name=viewport content=\"width=device-width\">%s"
                 "<title>%s</title><style>%s</style><body>\n"
                 '<div class="src"><a href="%s">%s</a> &mdash; rendered by dq-design for the design overview; edit '
                 "the file itself</div>\n<main>\n%s</main>\n</body></html>\n" % (
-                    first, html.escape(rel), CSS, html.escape(urllib.parse.quote(original)), html.escape(rel),
+                    first, icon_out.link(icon), html.escape(rel), CSS, html.escape(urllib.parse.quote(original)), html.escape(rel),
                     render(text, rel, docs, back, def_re, item_head_re, defined, id_link_re, change_id_re, sources,
                            foreign_re, foreign)))
         os.makedirs(os.path.dirname(target), exist_ok=True)

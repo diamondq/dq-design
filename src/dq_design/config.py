@@ -49,8 +49,9 @@ being settings (TC-D81), so a file that sets one is an unknown key.
   [evidence]   extensions (a backticked token with one of these extensions counts as a file path in an item's Evidence and
                Deliverables, and `name.ext:12` positions are stripped from messages), ignore_dirs (folder names whose
                paths are not checked, e.g. build output that git ignores)
-  [output]     html, markdown, json, baseline (markdown and baseline default to STATUS.md and design-baseline.txt in the
-               docs folder, wherever [project] docs puts it)
+  [output]     html, markdown, json, baseline, icon (markdown, baseline and icon default to STATUS.md,
+               design-baseline.txt and favicon.svg in the docs folder, wherever [project] docs puts it; icon is a .svg,
+               .png or .ico file of at most 16 KB embedded in the HTML pages, empty for none, OV-D58)
   [worktree]   copy (the git-ignored files that `worktree-setup` copies from the main checkout into a new worktree:
                paths or glob patterns relative to the project root, with / as the separator; empty by default, MC-D9)
   [notify]     urls (the Apprise URLs that notifications go to, each as <scheme>://..., MC-D10; they hold tokens, so
@@ -181,7 +182,7 @@ OTHER_KINDS = [
 ALL_KINDS = sorted(set(OTHER_KINDS).union(*CHECK_GROUPS.values()))
 
 # The [output] files that live in the docs folder: unless a project sets them, they follow [project] docs.
-IN_DOCS = {"markdown": "STATUS.md", "baseline": "design-baseline.txt"}
+IN_DOCS = {"markdown": "STATUS.md", "baseline": "design-baseline.txt", "icon": "favicon.svg"}
 # The generated change index, written next to the Markdown overview in the docs folder (OV-D24).
 CHANGES_INDEX = "changes.md"
 # The generated goals index beside it (OV-D39), written only in a project that has goal files.
@@ -232,6 +233,7 @@ DEFAULTS = {
         "markdown": "design/STATUS.md",
         "json": "target/design-overview.json",
         "baseline": "design/design-baseline.txt",
+        "icon": "design/favicon.svg",  # OV-D58: empty turns the icon off; an absent default file means no icon
     },
     "checks": {"approval_guard": True, "manual": True, "source": True, "known_gaps": True, "layout": True,
                "changes": True, "goals": True, "research": True, "readme": True, "projects": True, "no_code_reason": False, "modifications": False, "disable_kinds": [], "unknown_prefix_skip": []},
@@ -348,7 +350,11 @@ def _validate(data):
     if data["goals"]["folder"] == data["changes"]["folder"]:
         raise ConfigError("[goals] folder and [changes] folder must differ")
     for key, value in out.items():
+        if key == "icon" and not value:  # OV-D58: empty turns the icon off
+            continue
         _rel_path("[output] %s" % key, value)
+    if out["icon"] and not re.search(r"\.(svg|png|ico)$", out["icon"], re.I):
+        raise ConfigError("[output] icon %s must be a .svg, .png or .ico file" % out["icon"])
     src = data["source"]
     for r in src["roots"]:
         _rel_path("[source] roots entry", r)
@@ -455,8 +461,9 @@ def _merge(user, where):
 class Config:
     """The validated settings. `data` is the merged nested dict (what --show-config prints)."""
 
-    def __init__(self, data, local_file=None, local_keys=(), shared_file=None, shared_notify_urls=0):
+    def __init__(self, data, local_file=None, local_keys=(), shared_file=None, shared_notify_urls=0, icon_given=False):
         self.data = data
+        self.icon_given = icon_given  # OV-D58: [output] icon was set, so a missing file is an error, not "no icon"
         self.shared_file = shared_file  # the dq-design.toml that was read from disk, None for text without a file
         self.shared_notify_urls = shared_notify_urls  # how many [notify] urls that file holds (MC-D10)
         self.local_file = local_file  # MC-D8: where dq-design.local.toml is (or would be), None for text without a file
@@ -525,6 +532,7 @@ class Config:
     markdown = property(lambda self: self.data["output"]["markdown"])
     json = property(lambda self: self.data["output"]["json"])
     baseline = property(lambda self: self.data["output"]["baseline"])
+    icon = property(lambda self: self.data["output"]["icon"])
 
     def letter(self, kind):
         """The letter of a kind of id: letter("decision") is "D" (TC-D81)."""
@@ -609,7 +617,8 @@ def load_text(text, where, local_text=None, local_where=None, local_file=None):
         # MC-D8: the local file is named unless the shared file has the same problem without it
         blame = local_where if local_text is not None and _error(shared, where) != str(e) else where
         raise ConfigError("%s: %s" % (blame, e))
-    return Config(data, local_file, local_keys, where if local_file else None, shared_notify_urls)
+    return Config(data, local_file, local_keys, where if local_file else None, shared_notify_urls,
+                  "icon" in user.get("output", {}))
 
 
 def _read(path):

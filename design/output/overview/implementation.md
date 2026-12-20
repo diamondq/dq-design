@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* in progress
+*Status:* done
 
 ## Seams
 
@@ -778,7 +778,7 @@ Summary: OV-I47 Status: done Blocked By: Desc: `build` writes each generated ove
 
 ### OV-I48 The generated pages carry an icon
 
-Summary: OV-I48 Status: todo Blocked By: Desc: `[output] icon` (default `<docs>/favicon.svg`) is embedded as a `data:` URI icon link in the overview, the deferred pages and the HTML copies, and its bytes are part of the copies' hash.
+Summary: OV-I48 Status: done Blocked By: Desc: `[output] icon` (default `<docs>/favicon.svg`) is embedded as a `data:` URI icon link in the overview, the deferred pages and the HTML copies, and its bytes are part of the copies' hash.
 
 - *Covers:* `OV-D58`
 - *Deliverables:*
@@ -791,7 +791,7 @@ Summary: OV-I48 Status: todo Blocked By: Desc: `[output] icon` (default `<docs>/
   - a missing, mistyped or oversize icon stops the run with a message that names the file
   - this repository builds clean and unit tests pass
 - *Implementation Item Dependencies:*
-- *Evidence:*
+- *Evidence:* `src/dq_design/output/icon.py` (`load`, `link`: the one shared helper), `src/dq_design/config.py` (`[output] icon`), `src/dq_design/output/html.py` and `src/dq_design/output/copies.py` (the link and the stamp), `src/dq_design/cli.py` (the load and the `init` mention), `design/favicon.svg`; `docs/conventions.md`; `tests/test_checks.py` (`test_ov_d58_*`) passes
 
 
 ## Coverage

@@ -46,6 +46,7 @@ from .model import show as show_model
 from .model.build import DEFERRED_PAGES, build
 from .output import copies
 from .output import html as html_out
+from .output import icon as icon_out
 from .output import json as json_out
 from .output import markdown as md_out
 from .output import ready as ready_out
@@ -254,6 +255,8 @@ def init_project(root, answers, claude=False, agents=False, changed=()):
         hooks_mod.install(root, cfg.docs, cfg.baseline)
     if answers["agent-hooks"] == initq.YES:  # TC-D55
         agent_hooks.install(root, names)
+    print("the HTML pages get an icon from `[output] icon` in dq-design.toml (default %s/favicon.svg, .svg, .png or .ico, "
+          "at most 16 KB); init writes none" % docs)  # OV-D58 (5)
     print("next: edit the README table and design.md, then run `python -m dq_design build --strict` and commit "
           "(`python -m dq_design --show-config` lists every setting)")
     return 0
@@ -1277,6 +1280,11 @@ def _run(args):
     if args.stale_days is None:
         args.stale_days = cfg.stale_days
     grammar = Grammar(cfg, root)
+    try:
+        grammar.icon = icon_out.load(cfg, grammar.repo)  # OV-D58: a named icon that cannot be used stops the run
+    except config.ConfigError as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 2
     if not os.path.isfile(os.path.join(grammar.docs, cfg.readme)):
         print("error: %s/%s does not exist; [project] docs in %s names the design-docs folder (default %s; it was "
               "docs before 0.3.0)" % (cfg.docs, cfg.readme, config.CONFIG_NAME, config.DEFAULTS["project"]["docs"]),
