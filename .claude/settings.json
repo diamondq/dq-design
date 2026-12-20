@@ -35,6 +35,16 @@
             "async": true
           }
         ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/dq_design_hook.py\" claude PostToolUseShow 2>/dev/null || python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/dq_design_hook.py\" claude PostToolUseShow 2>/dev/null || exit 0",
+            "timeout": 30
+          }
+        ]
       }
     ],
     "PostToolUseFailure": [
