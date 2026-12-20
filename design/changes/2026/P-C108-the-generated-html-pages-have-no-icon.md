@@ -1,9 +1,13 @@
 # P-C108 The generated HTML pages have no icon, so their browser tabs show the browser's blank default
 
-Summary: P-C108 Status: accepted Scope: OV Desc: the overview, the deferred pages and the HTML copies of the docs carry no `<link rel=icon>`, so every tab shows the default icon; a project should be able to put its own icon on them, found at a default location and overridable in `dq-design.toml`.
+Summary: P-C108 Status: done Scope: OV Desc: the overview, the deferred pages and the HTML copies of the docs carry no `<link rel=icon>`, so every tab shows the default icon; a project should be able to put its own icon on them, found at a default location and overridable in `dq-design.toml`.
 
 - *Created:* 2026-12-20
 - *Spawned:* `OV-D58`, `OV-I48`
+- *Outcome:* OV-I48 is done. The overview, the deferred pages and the HTML copies embed a `data:` URI icon link. The
+  icon defaults to `<docs>/favicon.svg` and is set with `[output] icon` in `dq-design.toml` (empty turns it off, a named
+  missing file or a wrong type is a config error), and its bytes are part of the copies' hash. This repository now has a
+  `design/favicon.svg`.
 
 Raised by the user on 2026-12-20: the generated HTML pages should show an icon. The tool should look for the icon file
 at a default location, and `dq-design.toml` should be able to name another file. This change is the record only: no
