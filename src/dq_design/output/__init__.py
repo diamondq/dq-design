@@ -13,6 +13,7 @@
 # limitations under the License.
 """Overview renderers (HTML, Markdown, JSON) and rendered HTML copies of the docs."""
 import colorsys
+import re
 import time
 
 from ..model.docs import NODE_RE, SUB_RE
@@ -40,6 +41,22 @@ N_COLS = 2 + sum(len(f) for _, f in COLUMNS) + 3
 def has_own_changes(own):
     """Whether a layer or the root row has any displayed change scoped directly to itself (OV-D26)."""
     return any(own[f] for f, _ in COLUMNS[0][1])
+
+
+_CHANGE_NUM_RE = re.compile(r"(\d+)\s*$")
+
+
+def live_changes(model, live_statuses):
+    """The open and accepted changes, sorted by the number of the change id, ascending (OV-D56).
+
+    The tie-breaks are the year folder of the file, then the id; the id's prefix is not part of the order.
+    The model's own list keeps its order."""
+    def key(c):
+        m = _CHANGE_NUM_RE.search(c["id"])
+        parts = c["file"].replace("\\", "/").split("/")
+        year = parts[-2] if len(parts) > 1 else ""
+        return (int(m.group(1)) if m else 0, year, c["id"])
+    return sorted((c for c in model["changes"] if c["status"] in live_statuses), key=key)
 
 
 def days_ago(epoch):

@@ -1,10 +1,10 @@
 # P-C107 The list of open and accepted changes is not sorted by change number
 
-Summary: P-C107 Status: accepted Scope: OV Desc: the "Changes: open and accepted" list of `design-overview.html` (and of `STATUS.md`) follows the order of the file names, so `P-C107` comes before `P-C20`; sort it by the number in the change id, ascending.
+Summary: P-C107 Status: done Scope: OV Desc: the "Changes: open and accepted" list of `design-overview.html` (and of `STATUS.md`) follows the order of the file names, so `P-C107` comes before `P-C20`; sort it by the number in the change id, ascending.
 
 - *Created:* 2026-12-20
 - *Spawned:* `OV-D56`, `OV-I46`
-- *Outcome:*
+- *Outcome:* the open and accepted changes list of `design-overview.html` and `STATUS.md` is sorted by the number of the change id, ascending (`OV-D56`, `OV-I46`); the model, the JSON and the changes index keep their order.
 
 Raised by the user on 2026-12-20: in `design-overview.html`, under "Changes: open and accepted", `P-C20` is listed after
 `P-C106`. This change is the record only: no decision is written and nothing is implemented.

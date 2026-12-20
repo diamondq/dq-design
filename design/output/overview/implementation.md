@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* in progress
+*Status:* done
 
 ## Seams
 
@@ -744,7 +744,7 @@ Summary: OV-I45 Status: done Blocked By: Desc: The Changes group counts `superse
 
 ### OV-I46 The open and accepted changes are sorted by change number
 
-Summary: OV-I46 Status: todo Blocked By: Desc: The list of open and accepted changes in the HTML page and in `STATUS.md` is sorted by the number of the change id, ascending.
+Summary: OV-I46 Status: done Blocked By: Desc: The list of open and accepted changes in the HTML page and in `STATUS.md` is sorted by the number of the change id, ascending.
 
 - *Covers:* `OV-D56`
 - *Deliverables:*
@@ -757,7 +757,7 @@ Summary: OV-I46 Status: todo Blocked By: Desc: The list of open and accepted cha
   - the JSON, the changes index and the deferred page are byte for byte what they were, and unit tests pass
   - `build --strict` is clean
 - *Implementation Item Dependencies:*
-- *Evidence:*
+- *Evidence:* `src/dq_design/output/__init__.py` (`live_changes`, the one sort key), `src/dq_design/output/html.py` and `src/dq_design/output/markdown.py` (the `live` list); `tests/test_checks.py` (`test_ov_d56_*`) passes
 
 
 ## Coverage

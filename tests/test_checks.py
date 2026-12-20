@@ -918,6 +918,36 @@ class Checks(unittest.TestCase):
             with open(os.path.join(root, "design", "changes.md"), encoding="utf-8") as fh:
                 self.assertNotIn("not-pending", fh.read())
 
+    def test_ov_d56_the_open_and_accepted_changes_are_sorted_by_change_number(self):
+        """OV-D56: the open and accepted changes below the table, in the HTML and in STATUS.md, are sorted by the number
+        of the change id (P-C20 before P-C100 before P-C107), whatever the year folder; the changes index keeps its order."""
+        def change(num, year):
+            text = FIXTURE[C3].replace("P-C3", "P-C%d" % num)
+            if year != "2026":
+                text = text.replace("*Created:* 2026-12-01", "*Created:* %s-12-01" % year)
+            return ("design/changes/%s/P-C%d-numbered.md" % (year, num), None, text)
+        root = self.copy([change(107, "2025"), change(100, "2026"), change(20, "2026")])
+        rc, _, _, _, err = run(root, "--markdown")
+        self.assertEqual(rc, 0, err)
+        with open(os.path.join(root, "design", "STATUS.md"), encoding="utf-8") as fh:
+            status = fh.read()
+        rows = status.split("## Changes: open and accepted")[1].split("\n## ")[0].splitlines()
+        md_ids = re.findall(r"^\| \[(P-C\d+) ", "\n".join(rows), re.M)
+        self.assertEqual(md_ids, ["P-C1", "P-C3", "P-C20", "P-C100", "P-C107"])
+        with open(os.path.join(root, "..", "out.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        table = page.split("Changes: open and accepted</h2>")[1].split("</table>")[0]
+        html_ids = re.findall(r"<tr><td class=\"l\"><code>(?:<a [^>]*>)?(P-C\d+)", table)
+        self.assertEqual(html_ids, ["P-C1", "P-C3", "P-C20", "P-C100", "P-C107"])
+        # The changes index is not changed by OV-D56: it keeps its own order (P-C100 is listed before P-C1).
+        with open(os.path.join(root, "design", "changes.md"), encoding="utf-8") as fh:
+            index_ids = re.findall(r"\bP-C\d+\b", fh.read())
+        first = []
+        for i in index_ids:
+            if i not in first:
+                first.append(i)
+        self.assertLess(first.index("P-C100"), first.index("P-C1"), first)
+
     def test_ov_d35_ov_d36_detail_rows_render_inline_markdown_without_path_and_line(self):
         """OV-D35, OV-D36: an expandable detail row shows inline Markdown as formatting (not literal asterisks or backticks),
         keeps raw HTML as text, still links ids, and no longer shows the file path and line number."""

@@ -13,6 +13,11 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The open and accepted changes are sorted by change number** (`P-C107`, `OV-D56`, `OV-I46`). The list "Changes: open
+  and accepted" in the HTML page and in `STATUS.md` is sorted by the number of the change id, ascending, so `P-C20`
+  comes before `P-C107` (the year folder and the id break a tie). The JSON, the changes index and the deferred page keep
+  their order. The generated order of that list changes; no finding kind or subject changed.
+
 - **An implementation item may cover no decision on purpose** (`P-C103`, `MI-D47`, `MI-I27`). `- *Covers:* none
   (<reason>)` (the word `none`, one space and one balanced, non-empty parenthetical, with nothing else) is read by the
   grammar and `ready` lists the item as `ready to start`; an empty `Covers:` stays `ready to refine`. A bare `none` or

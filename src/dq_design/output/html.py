@@ -24,7 +24,7 @@ from .. import timing
 from ..model.build import DEFERRED_PAGES, LIVE_CHANGE, blocker_kind, percent
 from ..model.docs import blockers
 from ..model.ready import spawned_cell
-from . import COLUMNS, LABEL_MEANS, N_COLS, copies, days_ago, has_own_changes, heat_color, pct_text
+from . import COLUMNS, LABEL_MEANS, N_COLS, copies, days_ago, has_own_changes, heat_color, live_changes, pct_text
 from .foreign import links as foreign_links
 
 # Which fields get a colour when non-zero (a zero cell is never highlighted). The three that wait on
@@ -530,7 +530,7 @@ def render_html(model, out_path, stale_days, grammar):
                  "Amber when older than %d days." % stale_days)
     h.append("</div>")
 
-    live = [c for c in model["changes"] if c["status"] in LIVE_CHANGE]
+    live = live_changes(model, LIVE_CHANGE)
     h.append("<h2>Changes: open and accepted</h2>")
     if not live:
         h.append('<div class="mute">No change is open or accepted.</div>')
