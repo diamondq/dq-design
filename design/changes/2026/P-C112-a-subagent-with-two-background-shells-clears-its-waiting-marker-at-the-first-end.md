@@ -1,10 +1,10 @@
 # P-C112 A subagent with two background shells clears its waiting marker at the end of the first one
 
-Summary: P-C112 Status: accepted Scope: TC Desc: the waiting-on-a-shell marker of `TC-D101` (2) is one file per subagent that the next `SubagentStart` removes, so when a subagent has two background shells the end of the first clears it while the second still runs; count the shells instead (up on a background shell call, down on a `SubagentStart`).
+Summary: P-C112 Status: done Scope: TC Desc: the waiting-on-a-shell marker of `TC-D101` (2) is one file per subagent that the next `SubagentStart` removes, so when a subagent has two background shells the end of the first clears it while the second still runs; count the shells instead (up on a background shell call, down on a `SubagentStart`).
 
 - *Created:* 2026-12-20
 - *Spawned:* `TC-R10`, `TC-D105`, `TC-I101`
-- *Outcome:*
+- *Outcome:* the waiting state of a subagent is one marker per background shell, named by the `backgroundTaskId` of the `PostToolUse` result, and each `SubagentStart` of the agent removes the oldest (`TC-D105`, `TC-I101`; `TC-R10` found that each shell's end gives its own `SubagentStart`). The one-hour age limit stands and covers a shell that is killed with no event.
 
 Raised on 2026-12-20 while closing `P-C104`, as the limit noted in `TC-R9` and in the outcome of `P-C104`. This change is the
 record only: no decision is written and nothing is implemented, apart from the research topic below.
