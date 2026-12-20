@@ -2,7 +2,7 @@
 
 *Subsystem `TR` (packaging and release). Design: `design.md`. Implementation item IDs are `TR-I<n>`.*
 
-*Status:* done  (as of 2026-12-17)
+*Status:* in progress  (as of 2026-12-20)
 
 ## Seams
 
@@ -188,6 +188,23 @@ Summary: TR-I12 Status: done Blocked By: Desc: One function gives the pin line `
 - *Evidence:* `src/dq_design/workflow_pin.py` (`pin_line`, `PinError`, `read_pin`); `tests/test_checks.py`
   (`WorkflowPinTests`, `test_tr_d22_*`) passes
 
+### TR-I13 Apprise is a required dependency
+
+Summary: TR-I13 Status: todo Blocked By: Desc: `apprise` moves into `dependencies`, the `notify` extra stays as an empty alias, and every text and test that calls Apprise optional says it is required.
+
+- *Covers:* `TR-D23`
+- *Deliverables:*
+  - Code: `pyproject.toml` (`apprise>=1.9,<3` in `dependencies`, `notify = []`, the comment cites `TR-D23`); `src/dq_design/notify.py` (docstrings and comments cite `TR-D23`; the import stays lazy)
+  - Unit tests: `tests/test_checks.py` (`tr_d23_*`: `apprise` is in `dependencies`, the `notify` extra exists and is empty, `notify.py` is the only module that imports `apprise`; the `tr_d20_*` tests that call it optional are replaced)
+  - Manual: `docs/conventions.md` and `src/dq_design/skill/references/conventions.md` (the `notify` section no longer says to install the extra), `README.md`
+  - Docs: `CLAUDE.md` ("One runtime dependency" names both); `CHANGELOG.md` one entry for `P-C109`
+- *Done when:*
+  - a plain `pip install` of the package gives a working `notify`, with no extra named
+  - `pip install dq-design[notify]` still installs
+  - no text says Apprise is optional or that the extra is needed; `python -m dq_design build --strict` and the tests pass
+- *Implementation Item Dependencies:*
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -212,3 +229,4 @@ Summary: TR-I12 Status: done Blocked By: Desc: One function gives the pin line `
 | `TR-D20` | `TC-I42` | `tr_d20_*` |
 | `TR-D21` | `TR-I11` | `test_every_text_file_has_lf_endings` |
 | `TR-D22` | `TR-I12` | `tr_d22_*` |
+| `TR-D23` | `TR-I13` | `tr_d23_*` |

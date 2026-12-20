@@ -39,7 +39,7 @@ The package, its licence, its releases, its CI, and how projects (healthly first
 - **TR-D12** *(approved)* dq-design tracks its own design with itself, in `design/`, run from the source
   tree (`python -m dq_design check --strict`), not from a release, so the docs and the code move together. The user
   documentation in `docs/` is the manual the manual checks read.
-- **TR-D13** *(approved)* Replaces `TR-D1`. The package has one runtime dependency, `markdown-it-py`
+- **TR-D13** *(approved; modified by TR-D23)* Replaces `TR-D1`. The package has one runtime dependency, `markdown-it-py`
   (`>=3,<5` in `pyproject.toml`), which renders the HTML copies of the docs (`OV-D11`); a project that pins dq-design
   gets it from pip with the pin. Everything else stays standard library, and another dependency needs a decision. Test
   helpers (pytest, pytest-xdist) are an optional extra. It was chosen over Python-Markdown, mistune and cmarkgfm by
@@ -70,7 +70,7 @@ The package, its licence, its releases, its CI, and how projects (healthly first
   hook definition `.pre-commit-hooks.yaml` is removed from the repository, with the README line that points to it and
   the test that reads it. Projects run the check from a plain git hook that `init --hooks` writes (`TC-D29`). The
   framework route can come back with a new decision, tried first with `pre-commit try-repo`, if it is ever wanted.
-- **TR-D20** *(approved)* Extends `TR-D13` (`P-C51`): Apprise is an optional extra, `dq-design[notify]`,
+- **TR-D20** *(approved; modified by TR-D23)* Extends `TR-D13` (`P-C51`): Apprise is an optional extra, `dq-design[notify]`,
   imported only by `notify`. It was about 26 MB installed with its dependencies (Apprise 2.4.0, on Windows), so it is
   not a runtime dependency.
 - **TR-D21** *(approved)* Refines `TR-D9` (`P-C60`): the test of the LF rule checks only the files git
@@ -83,6 +83,15 @@ The package, its licence, its releases, its CI, and how projects (healthly first
   index step. When the tool runs from a build that is not a tagged release (a source tree with a version no tag
   names, or a dirty `.dev` version), `init --ci` stops and says so, rather than write a pin that does not exist.
   `CHANGELOG.md` names the new command (`TR-D5`).
+- **TR-D23** *(approved; modifies TR-D13, TR-D20)* Apprise is a required runtime dependency (`P-C109`): `apprise`
+  (`>=1.9,<3`) is in `dependencies` in `pyproject.toml` beside `markdown-it-py`, so `notify` works after a plain
+  install, and a project that pins dq-design gets it with the pin. The extra `dq-design[notify]` stays as an empty alias,
+  so an existing `pip install dq-design[notify]` keeps working. Apprise is still imported only by `notify`, and only
+  when a message is sent, so no other command pays for the import. The size is accepted: about 26 MB installed with its
+  dependencies (Apprise 2.4.0, on Windows), in every install, the generated workflow's included (`TC-D92`), whether or
+  not a project has `[notify]` URLs. `TR-D13`'s "one runtime dependency" becomes two, and `TR-D14` is unchanged in kind
+  (Apprise is BSD-2-Clause, installed by pip from its own wheel, so it needs no entry). The message of `notify` for a
+  missing Apprise stays for a broken install.
 
 ## Questions
 

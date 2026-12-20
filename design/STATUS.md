@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 1 | 4 | 99 | 1 | 3 | · | · | 19 | · | 3 | · | · | 76 | 55 | · | · | 274 | 1 | · | 15 | · | 227 | · | 1 | 2 | · | 99% |
+| **P: All of dq-design** |  | 1 | 5 | 99 | 1 | 3 | · | · | 19 | · | 3 | · | · | 76 | 55 | · | · | 275 | 1 | · | 15 | · | 227 | · | 2 | 2 | · | 98% |
 | &nbsp;&nbsp;Project-scoped |  | · | 1 | 30 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 58 | · | · | 1 | · | 34 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 46 | · | · | 1 | · | 27 | · | · | · | · | 100% |
@@ -17,9 +17,9 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | 1 | 11 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 53 | · | · | 5 | · | 47 | · | 1 | · | · | 98% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | 1 | 11 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 53 | · | · | 5 | · | 47 | · | 1 | · | · | 98% |
-| **T: Tool** |  | · | 2 | 47 | · | 1 | · | · | 9 | · | · | · | · | 6 | 2 | · | · | 116 | 1 | · | 7 | · | 108 | · | · | 2 | · | 98% |
+| **T: Tool** |  | · | 3 | 47 | · | 1 | · | · | 9 | · | · | · | · | 6 | 2 | · | · | 117 | 1 | · | 7 | · | 108 | · | 1 | 2 | · | 97% |
 | &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | 2 | 46 | · | 1 | · | · | 4 | · | · | · | · | 6 | 2 | · | · | 96 | 1 | · | 5 | · | 96 | · | · | 2 | · | 98% |
-| &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | 1 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 20 | · | · | 2 | · | 12 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | 1 | 1 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 21 | · | · | 2 | · | 12 | · | 1 | · | · | 92% |
 
 ## Changes: open and accepted
 
@@ -30,6 +30,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C104 The end-of-turn notification of Claude Code fires on `idle_prompt` even while subagents still work](changes/2026/P-C104-the-end-of-turn-notification-fires-while-subagents-still-work.md) | accepted | TC | `TC-R7`, `TC-D101`, `TC-I97` | for Claude Code the hook sends "finished its turn and is waiting for you" on every main-agent `idle_prompt`, with no check for subagents that are still running, and the message says nothing about which task ended; say whether and how `agent-hook` holds it back while subagents work. |
 | [P-C106 `start-work` relies on the agent to show its status block to the user, and the agent can fail to, so a hook should show it](changes/2026/P-C106-start-work-relies-on-the-agent-to-show-its-status-block-to-the-user.md) | accepted | TC | 1 not-pending, `TC-R8`, `TC-I98` | `start-work` asks the agent to report its fenced status block word for word (`TC-D99`, `TC-D100`), but that is only a request to the model and it was paraphrased in use; say whether `init` installs a Claude Code `PostToolUse` hook that shows the block to the user itself, through `systemMessage`. |
 | [P-C108 The generated HTML pages have no icon, so their browser tabs show the browser's blank default](changes/2026/P-C108-the-generated-html-pages-have-no-icon.md) | accepted | OV | 1 not-pending, `OV-I48` | the overview, the deferred pages and the HTML copies of the docs carry no `&lt;link rel=icon&gt;`, so every tab shows the default icon; a project should be able to put its own icon on them, found at a default location and overridable in `dq-design.toml`. |
+| [P-C109 Apprise becomes a required dependency instead of an optional extra](changes/2026/P-C109-apprise-becomes-a-required-dependency.md) | accepted | TR | 1 not-pending, `TR-I13` | `TR-D20` makes Apprise the optional extra `dq-design[notify]`; make it a required runtime dependency, so `notify` works after a plain install. |
 
 ## Blocked items
 
@@ -143,7 +144,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 7 / 7 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 213 / 216 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 213 / 217 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -152,9 +153,9 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 98%"]
+  subgraph T["Tool · 97%"]
     TC["Command line<br/>98%"]
-    TR["Packaging and release<br/>100%"]
+    TR["Packaging and release<br/>92%"]
   end
   subgraph O["Output · 98%"]
     OV["Overview<br/>98%"]
@@ -172,9 +173,9 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a5eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#a6eba2,stroke:#57606a,color:#1b1f24
   style TC fill:#a5eba2,stroke:#57606a,color:#1b1f24
-  style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style TR fill:#aeeba2,stroke:#57606a,color:#1b1f24
   style O fill:#a5eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a5eba2,stroke:#57606a,color:#1b1f24
   style C fill:#a2eba2,stroke:#57606a,color:#1b1f24
