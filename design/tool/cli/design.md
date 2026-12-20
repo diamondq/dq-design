@@ -1166,6 +1166,11 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   names for both shells (`Bash`, `PowerShell`), and the order of the events against the `SubagentStop` of the hand-off.
   Also note whether a hook for the end of a background shell exists. The findings go in
   `research/TC-R9-subagent-background-shell-hook.md`.
+- **TC-R10** *(done; findings research/TC-R10-two-background-shells-of-a-subagent.md)* When a subagent has two background
+  shells, does the end of each give its own `SubagentStart`, for `TC-D101` (2) and the limit noted in `TC-R9`? Keep the
+  log of a run with two shells that end well apart, and of one with two that end at nearly the same time, to see whether
+  a count of shells (up on a background call, down on a `SubagentStart`) would stay right. The findings go in
+  `research/TC-R10-two-background-shells-of-a-subagent.md`.
 
 ## Questions
 

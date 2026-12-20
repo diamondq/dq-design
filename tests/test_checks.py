@@ -3985,7 +3985,12 @@ class AgentHookFixture(unittest.TestCase):
 
     def waiting(self):
         return [f for _, _, files in os.walk(os.path.join(self.tmp, "state")) for f in files
-                if not f.startswith("note-")]
+                if not f.startswith(("note-", "sub-"))]
+
+    def markers(self):
+        """The subagent markers (TC-D101), as the kind of each: run or wait."""
+        return sorted(f.split("-")[1] for _, _, files in os.walk(os.path.join(self.tmp, "state")) for f in files
+                      if f.startswith("sub-"))
 
     def sent(self):
         if not os.path.exists(self.log):
@@ -4320,6 +4325,74 @@ class AgentHookTests(AgentHookFixture):
         self.claude("Notification", notification_type="permission_prompt")
         self.claude("PreToolUse", tool_name="Bash", tool_input={})
         self.assertEqual(self.started, [])
+
+    def end_pending(self):
+        self.started.clear()
+        self.claude("Notification", notification_type="idle_prompt")
+        return len(self.pending())
+
+    def background(self, tool="PowerShell", agent_id="sub", **extra):
+        self.claude("PostToolUse", tool_name=tool, tool_input=dict({"command": "sleep 90"}, **extra), agent_id=agent_id)
+
+    def test_tc_d101_a_running_marker_stands_after_the_start_and_is_gone_after_the_stop(self):
+        self.claude("SubagentStart", agent_id="sub", agent_type="general-purpose")
+        self.assertEqual(self.markers(), ["run"])
+        self.assertEqual(self.end_pending(), 0)  # dropped, not held
+        self.claude("SubagentStop", agent_id="sub")
+        self.assertEqual(self.markers(), [])
+        self.assertEqual(self.end_pending(), 1)
+
+    def test_tc_d101_a_background_shell_of_a_subagent_leaves_a_waiting_marker_until_the_next_start(self):
+        self.claude("SubagentStart", agent_id="sub")
+        self.background(run_in_background=True)
+        self.claude("SubagentStop", agent_id="sub")  # the hand-off
+        self.assertEqual(self.markers(), ["wait"])
+        self.assertEqual(self.end_pending(), 0)
+        self.claude("SubagentStart", agent_id="sub")  # the shell ended
+        self.assertEqual(self.markers(), ["run"])
+        self.claude("SubagentStop", agent_id="sub")
+        self.assertEqual((self.markers(), self.end_pending()), ([], 1))
+
+    def test_tc_d101_the_bash_tool_counts_too(self):
+        self.background("Bash", run_in_background=True)
+        self.assertEqual(self.markers(), ["wait"])
+
+    def test_tc_d101_a_foreground_call_or_a_main_agent_call_leaves_no_marker(self):
+        self.background()
+        self.background(run_in_background=False)
+        self.background(agent_id=None, run_in_background=True)  # the main agent's own shell
+        self.background("Read", run_in_background=True)  # not a shell tool
+        self.claude("PostToolUse", tool_name="Bash", tool_input="odd", agent_id="sub")
+        self.claude("SubagentStart")  # no agent_id
+        self.assertEqual((self.markers(), self.end_pending()), ([], 1))
+
+    def test_tc_d101_a_marker_of_another_session_does_not_hold_the_message_back(self):
+        self.hook("claude", "SubagentStart", session_id="s2", agent_id="sub", hook_event_name="SubagentStart")
+        self.assertEqual(self.markers(), ["run"])
+        self.assertEqual(self.end_pending(), 1)
+
+    def test_tc_d101_an_old_marker_is_ignored(self):
+        for kind in ("run", "wait"):
+            self.claude("SubagentStart", agent_id="sub")
+            if kind == "wait":
+                self.background(run_in_background=True)
+                self.claude("SubagentStop", agent_id="sub")
+            self.assertTrue(notify_mod.subagent_active(self.root, "hook:claude:s1"))
+            old = time.time() - notify_mod.SUBAGENT_AGE - 5
+            for folder, _, files in os.walk(os.path.join(self.tmp, "state")):
+                for name in files:
+                    if name.startswith("sub-"):
+                        os.utime(os.path.join(folder, name), (old, old))
+            self.assertEqual(self.end_pending(), 1, kind)
+            self.assertEqual(self.markers(), [], kind)
+
+    def test_tc_d101_init_adds_the_new_event_to_a_project_that_has_the_others(self):
+        old = {e: g for e, g in agent_hooks_mod.claude_entries().items() if e != "SubagentStart"}
+        write(os.path.join(self.root, ".claude", "settings.json"), json.dumps({"hooks": old}))
+        self.make("claude", urls=False)
+        hooks = json.loads(open(os.path.join(self.root, ".claude", "settings.json"), encoding="utf-8").read())["hooks"]
+        self.assertIn("SubagentStart", hooks)
+        self.assertEqual(len(hooks["PostToolUse"]), 1)  # the others are not added twice
 
     def antigravity(self, event, conversation="c1", **payload):
         self.hook("antigravity", event, conversationId=conversation, rootConversationId="c1", cwd="/elsewhere",

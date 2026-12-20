@@ -1568,7 +1568,7 @@ Summary: TC-I96 Status: done Blocked By: Desc: `start-work` prints the instructi
 
 ### TC-I97 No end message while a subagent runs
 
-Summary: TC-I97 Status: todo Blocked By: Desc: `agent-hook` keeps a running marker (`SubagentStart`, removed by `SubagentStop`) and a waiting-on-a-shell marker (a subagent's background shell call, removed by the next `SubagentStart`), each with an age limit, and drops the end message while either stands, `init` adds the events, and `CHANGELOG.md` has the entry of `P-C104`.
+Summary: TC-I97 Status: done Blocked By: Desc: `agent-hook` keeps a running marker (`SubagentStart`, removed by `SubagentStop`) and a waiting-on-a-shell marker (a subagent's background shell call, removed by the next `SubagentStart`), each with an age limit, and drops the end message while either stands, `init` adds the events, and `CHANGELOG.md` has the entry of `P-C104`.
 
 - *Covers:* `TC-D101`
 - *Deliverables:*
@@ -1579,7 +1579,7 @@ Summary: TC-I97 Status: todo Blocked By: Desc: `agent-hook` keeps a running mark
 - *Done when:*
   - a main `idle_prompt` sends no end message while a running or waiting marker stands, `init` adds the events, the tests cover both, and `build --strict` and the tests pass
 - *Implementation Item Dependencies:*
-- *Evidence:*
+- *Evidence:* `src/dq_design/agent_hooks.py` (`SubagentStart` in `CLAUDE_EVENTS`, the `sub_run`, `sub_stop` and `sub_wait` actions, the end message dropped in `handle`), `src/dq_design/notify.py` (`subagent_mark`, `subagent_clear`, `subagent_active`, `SUBAGENT_AGE`), `CHANGELOG.md` (the entry of `P-C104`); `tests/test_checks.py` (`test_tc_d101_*`).
 
 ### TC-I98 A PostToolUse hook shows the start-work status block
 

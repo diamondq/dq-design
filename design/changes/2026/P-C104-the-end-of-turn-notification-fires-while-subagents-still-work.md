@@ -1,16 +1,16 @@
 # P-C104 The end-of-turn notification of Claude Code fires on `idle_prompt` even while subagents still work
 
-Summary: P-C104 Status: accepted Scope: TC Desc: for Claude Code the hook sends "finished its turn and is waiting for you" on every main-agent `idle_prompt`, with no check for subagents that are still running, and the message says nothing about which task ended; say whether and how `agent-hook` holds it back while subagents work.
+Summary: P-C104 Status: done Scope: TC Desc: for Claude Code the hook sends "finished its turn and is waiting for you" on every main-agent `idle_prompt`, with no check for subagents that are still running, and the message says nothing about which task ended; say whether and how `agent-hook` holds it back while subagents work.
 
 - *Created:* 2026-12-20
 - *Spawned:* `TC-R7`, `TC-R9`, `TC-D101`, `TC-I97`
-- *Outcome:*
+- *Outcome:* `agent-hook` drops the end message of the main agent's `idle_prompt` while a subagent runs or waits on a background shell (`TC-D101`, `TC-I97`). Claude Code already holds `idle_prompt` back for a working subagent (`TC-R7`), so the markers cover the shell case, using the `PostToolUse` payload found in `TC-R9`. Known limit: a subagent with two background shells clears its waiting marker at the first shell's end, and the one-hour age limit covers the rest.
 
 Raised by the user on 2026-12-20 while debugging a notification "Claude Code finished its turn and is waiting for you" in
 the medialy project. `TC-R7` (done) found that Claude Code holds `idle_prompt` back while a subagent works, but raises it
-when the subagent has handed its work to a background shell. `TC-D101` (proposed) is rewritten for that case: a
-running marker plus a waiting-on-a-shell marker. `TC-R9` checks that the `PostToolUse` payload allows it, and `TC-I97`
-waits on both.
+when the subagent has handed its work to a background shell. `TC-D101` (approved) was written for that case: a
+running marker plus a waiting-on-a-shell marker. `TC-R9` confirmed that the `PostToolUse` payload allows it, and `TC-I97`
+built it.
 
 What the code does today (`src/dq_design/agent_hooks.py`, `_claude`, for `TC-D54`, `TC-D57` and `TC-D58`):
 

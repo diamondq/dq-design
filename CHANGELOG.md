@@ -13,6 +13,12 @@ covers what that release holds.
 
 ## Unreleased
 
+- **No end message while a subagent runs** (`P-C104`, `TC-D101`, `TC-I97`). The Claude Code hooks keep two markers per
+  subagent in the notify state folder (running: `SubagentStart` to `SubagentStop`; waiting on a shell: a subagent's
+  background `Bash` or `PowerShell` call until its next `SubagentStart`), each ignored after an hour, and the end
+  message of the main agent's `idle_prompt` is dropped while one stands. `init --agent-hooks` adds the `SubagentStart`
+  hook to a project that has the other events, so run it once to get the change. No finding kind or subject changed.
+
 - **A notification with only an event glyph puts the comment on that line** (`P-C111`, `TC-D104`, `TC-I100`). A message
   with an event kind but no id and no event word (`notify --kind finished "<comment>"`, or an end-of-turn message that
   names no item) was a lone glyph with the comment below it; it is now `✅ <comment>`. A message with an id or an event

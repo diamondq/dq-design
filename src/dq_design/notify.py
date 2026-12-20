@@ -242,6 +242,49 @@ def cancel(root, key, tag=""):
     return sum(_remove(os.path.join(folder, name)) for name in os.listdir(folder) if name.startswith(start))
 
 
+SUBAGENT_AGE = 3600  # seconds after which a subagent marker is ignored: a subagent or shell that dies leaves no event (TC-D101)
+SUBAGENT_KINDS = ("run", "wait")  # running; waiting on a background shell
+
+
+def _subagent_path(root, key, kind, agent):
+    return os.path.join(state_dir(), "sub-%s-%s%s" % (kind, prefix(root, key), digest(agent)[:16]))
+
+
+def subagent_mark(root, key, kind, agent):
+    """Records that subagent `agent` of session `key` is running or waiting on a shell; touching an old marker renews it
+    (TC-D101)."""
+    with open(_subagent_path(root, key, kind, agent), "wb"):
+        pass
+
+
+def subagent_clear(root, key, kind, agent):
+    """Removes one marker of `subagent_mark`; none is not an error (TC-D101)."""
+    _remove(_subagent_path(root, key, kind, agent))
+
+
+def subagent_active(root, key, age=SUBAGENT_AGE, now=None):
+    """Whether some subagent of session `key` has a running or waiting marker younger than `age` seconds. An older marker
+    is removed (TC-D101)."""
+    now = time.time() if now is None else now
+    folder = state_dir()
+    active = False
+    for kind in SUBAGENT_KINDS:
+        start = "sub-%s-%s" % (kind, prefix(root, key))
+        for name in os.listdir(folder):
+            if not name.startswith(start):
+                continue
+            try:
+                old = now - os.path.getmtime(os.path.join(folder, name)) > age
+            except OSError:
+                continue
+            if old:
+                with contextlib.suppress(OSError):
+                    _remove(os.path.join(folder, name))
+            else:
+                active = True
+    return active
+
+
 def _suppress_path(root, permanent=False):
     return os.path.join(state_dir(), ("mute-end-" if permanent else "skip-end-") + prefix(root, "end"))
 

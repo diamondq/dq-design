@@ -58,8 +58,9 @@ OPENCODE_PLUGIN = ".opencode/plugins/dq-design-notify.js"
 
 # Claude Code's events, each with its matcher (None for every call).
 CLAUDE_EVENTS = (("PreToolUse", "AskUserQuestion"), ("PermissionRequest", None), ("PostToolUse", None),
-                 ("PostToolUseFailure", None), ("UserPromptSubmit", None), ("Stop", None), ("SubagentStop", None),
-                 ("Notification", "idle_prompt|permission_prompt"))
+                 ("PostToolUseFailure", None), ("UserPromptSubmit", None), ("Stop", None), ("SubagentStart", None),
+                 ("SubagentStop", None), ("Notification", "idle_prompt|permission_prompt"))
+SHELL_TOOLS = ("Bash", "PowerShell")  # a background call of these by a subagent leaves a waiting marker (TC-D101, TC-R9)
 
 
 # ---- what a hook does (TC-D54) ----
@@ -118,9 +119,21 @@ def _claude(event, data, id_re):
             return [Action("send", key, tag, DELAY, "question", _id_in(data.get("tool_input"), id_re))]
         return [Action("send", key, tag, DELAY, "permission")]
     if event in ("PostToolUse", "PostToolUseFailure"):  # a tool that fails raises only the second
-        return [Action("cancel", key, _digest(agent) + _digest(tool))] if isinstance(tool, str) else []
+        if not isinstance(tool, str):
+            return []
+        actions = [Action("cancel", key, _digest(agent) + _digest(tool))]
+        options = data.get("tool_input")
+        if (event == "PostToolUse" and agent and isinstance(agent, str) and tool in SHELL_TOOLS
+                and isinstance(options, dict) and options.get("run_in_background") is True):
+            actions.append(Action("sub_wait", key, _digest(agent), what=agent))  # a subagent's shell runs on (TC-D101)
+        return actions
+    if event == "SubagentStart":
+        return [Action("sub_run", key, _digest(agent), what=agent)] if agent and isinstance(agent, str) else []
     if event == "SubagentStop":
-        return [Action("cancel", key, _digest(agent))] if agent else []
+        if not agent:
+            return []
+        return [Action("cancel", key, _digest(agent))] + (
+            [Action("sub_stop", key, _digest(agent), what=agent)] if isinstance(agent, str) else [])
     if event == "UserPromptSubmit":
         return [Action("cancel", key), Action("note", key), Action("clear_skip", key)]
     if event == "Stop" and not agent:
@@ -232,6 +245,13 @@ def handle(agent, event, root, payload, start=_start):
             notify_mod.release(root, key)
         elif action.kind == "clear_skip":
             notify_mod.clear_skip_end(root)
+        elif action.kind == "sub_run":  # the first start, or the end of the shell the subagent waited on
+            notify_mod.subagent_clear(root, key, "wait", action.what)
+            notify_mod.subagent_mark(root, key, "run", action.what)
+        elif action.kind == "sub_stop":  # the waiting marker stays: the shell may still run
+            notify_mod.subagent_clear(root, key, "run", action.what)
+        elif action.kind == "sub_wait":
+            notify_mod.subagent_mark(root, key, "wait", action.what)
         elif action.kind == "note":
             path = _note_path(root, key)
             if on and action.item:
@@ -243,6 +263,9 @@ def handle(agent, event, root, payload, start=_start):
         elif action.kind == "send":
             # End-of-turn suppression is checked and consumed even without a URL so a skip never leaks to a later turn (TC-D58).
             if action.what == "end" and notify_mod.end_suppressed(root):
+                continue
+            # A subagent runs, or waits on a background shell: the message is dropped, not held (TC-D101).
+            if action.what == "end" and agent == "claude" and notify_mod.subagent_active(root, key):
                 continue
             if not on:
                 continue
