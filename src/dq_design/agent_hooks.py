@@ -458,5 +458,5 @@ def install(root, names):
         else:
             _add_file(root, ANTIGRAVITY_ALLOW, '{"decision":"allow"}\n')
             _add_json(root, ANTIGRAVITY_HOOKS, _merge_antigravity, {ANTIGRAVITY_KEY: antigravity_entry()})
-    print("the hooks notify the URLs in [notify] urls (usually in %s) and need the extra dq-design[notify]"
+    print("the hooks notify the URLs in [notify] urls (usually in %s)"
           % config.LOCAL_NAME)

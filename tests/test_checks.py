@@ -3635,7 +3635,7 @@ class StatusConfigTests(unittest.TestCase):
 
 
 class NotifyTests(unittest.TestCase):
-    """TC-D52 (`notify`), TC-D53 (the delayed send and its cancel) and TR-D20 (Apprise is an optional extra)."""
+    """TC-D52 (`notify`), TC-D53 (the delayed send and its cancel) and TR-D23 (Apprise is a required dependency)."""
 
     ROOT = os.path.dirname(HERE)
     URL = "discord://123/s3cret"
@@ -3810,7 +3810,7 @@ class NotifyTests(unittest.TestCase):
         rc, out, err = self.notify("x", module="none")
         self.assertEqual((rc, out), (1, ""))
         self.assertIn("error: Apprise is not installed", err)
-        self.assertIn("dq-design[notify]", err)
+        self.assertIn("reinstall dq-design", err)
         self.assertNotIn("s3cret", err)
 
     def test_tc_d52_a_failed_send_is_an_error_without_the_url_and_the_others_are_sent(self):
@@ -3900,13 +3900,13 @@ class NotifyTests(unittest.TestCase):
             self.assertEqual(rc, 2, "%s: %s" % (args, err))
             self.assertIn("error", err, args)
 
-    def test_tr_d20_apprise_is_an_extra_and_no_dependency(self):
+    def test_tr_d23_apprise_is_a_dependency_and_the_notify_extra_is_empty(self):
         with open(os.path.join(self.ROOT, "pyproject.toml"), "rb") as fh:
             project = tomllib.load(fh)["project"]
-        self.assertEqual([d for d in project["dependencies"] if "apprise" in d], [])
-        self.assertTrue(project["optional-dependencies"]["notify"][0].startswith("apprise"))
+        self.assertEqual([d for d in project["dependencies"] if d.startswith("apprise")], ["apprise>=1.9,<3"])
+        self.assertEqual(project["optional-dependencies"]["notify"], [])
 
-    def test_tr_d20_only_the_send_imports_apprise(self):
+    def test_tr_d23_only_the_send_imports_apprise(self):
         found = []
         for folder, _, files in os.walk(os.path.join(SRC, "dq_design")):
             for name in (f for f in files if f.endswith(".py")):
@@ -3998,7 +3998,8 @@ class AgentHookInitTests(AgentHookFixture):
             for machine in (self.tmp, sys.prefix):  # committed files: no path of this machine
                 for form in (machine, machine.replace("\\", "/"), machine.replace("\\", "\\\\")):
                     self.assertNotIn(form.encode(), tree[rel], rel)
-        self.assertIn("need the extra dq-design[notify]", r.stdout)
+        self.assertIn("the hooks notify the URLs in [notify] urls", r.stdout)
+        self.assertNotIn("extra", r.stdout)
         with open(os.path.join(self.root, "dq-design.toml"), "rb") as fh:
             self.assertEqual(tomllib.load(fh)["init"]["agent-hooks"], "yes")
 

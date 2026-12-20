@@ -12,11 +12,12 @@ license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "DiamondQ Consulting Inc." }]
 # TR-D13: markdown-it-py renders the HTML copies of the docs next to the overview page.
-dependencies = ["markdown-it-py>=3,<5"]
+# TR-D23: Apprise sends the messages of `notify`, which alone imports it (lazily).
+dependencies = ["markdown-it-py>=3,<5", "apprise>=1.9,<3"]
 
 [project.optional-dependencies]
-# TR-D20: Apprise sends the messages of `notify`, which alone imports it.
-notify = ["apprise>=1.9,<3"]
+# TR-D23: an empty alias, so `pip install dq-design[notify]` keeps working.
+notify = []
 # Only to run the tests in parallel (`python -m pytest -n auto`); `python -m unittest discover -s tests` needs only the
 # dependencies above.
 test = ["pytest>=8", "pytest-xdist>=3"]

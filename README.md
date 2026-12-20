@@ -13,7 +13,7 @@ Copyright 2026 DiamondQ Consulting Inc. Licensed under the Apache License, Versi
 ```
 python -m dq_design init                       # asks the questions still open and writes nothing until every answer is given or already held by the project in dq-design.toml's [init] table (--yes takes the defaults for the rest, --json prints them as data; it writes only when an AI agent runs it, a script or CI adds --force-human); then a starter dq-design.toml and a small design/ tree, and the dq-design section in AGENTS.md (CLAUDE.md and GEMINI.md link to it)
 python -m dq_design worktree-setup               # in a new git worktree: copies dq-design.local.toml and the ignored files listed in [worktree] copy from the main checkout
-python -m dq_design notify "summary" --id P-C1  # send a message to the [notify] urls (needs the extra notify, below); --delay 60 --key K waits first, and notify --cancel K stops it
+python -m dq_design notify "summary" --id P-C1  # send a message to the [notify] urls (see below); --delay 60 --key K waits first, and notify --cancel K stops it
 python -m dq_design state KEY [VALUE]          # remember a one-line value for this agent session (needs a session id: Claude Code, OpenCode or Antigravity); no VALUE prints it (exit 1 when missing); --delete [VALUE] removes it; --scope NAME and --parent-session ID give a subagent its own layer
 python -m dq_design init --hooks               # also write .githooks/pre-commit (runs check --strict when design files are staged); enable it with: git config core.hooksPath .githooks
 python -m dq_design init --agent-hooks         # also write hooks for the agents of --install-for that notify you when one waits for you (see "Agent hooks" in docs/conventions.md)
@@ -33,9 +33,8 @@ top level of the current directory. A project's settings go in `dq-design.toml` 
 effective ones). For `build` and `check`, findings go to stderr and `--json` writes the model and findings as JSON
 (`"format": 1`).
 
-`notify` sends through [Apprise](https://github.com/caronc/apprise), an optional extra: install the package as
-`dq-design[notify]` (from a checkout, `pip install -e ".[notify]"`), and see "Notification targets" in
-`docs/conventions.md`.
+`notify` sends through [Apprise](https://github.com/caronc/apprise), which a plain install brings; see "Notification
+targets" in `docs/conventions.md`.
 
 ## Documentation
 

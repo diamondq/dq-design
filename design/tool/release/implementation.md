@@ -2,7 +2,7 @@
 
 *Subsystem `TR` (packaging and release). Design: `design.md`. Implementation item IDs are `TR-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-20)
+*Status:* done  (as of 2026-12-20)
 
 ## Seams
 
@@ -190,7 +190,7 @@ Summary: TR-I12 Status: done Blocked By: Desc: One function gives the pin line `
 
 ### TR-I13 Apprise is a required dependency
 
-Summary: TR-I13 Status: todo Blocked By: Desc: `apprise` moves into `dependencies`, the `notify` extra stays as an empty alias, and every text and test that calls Apprise optional says it is required.
+Summary: TR-I13 Status: done Blocked By: Desc: `apprise` moves into `dependencies`, the `notify` extra stays as an empty alias, and every text and test that calls Apprise optional says it is required.
 
 - *Covers:* `TR-D23`
 - *Deliverables:*
@@ -203,7 +203,8 @@ Summary: TR-I13 Status: todo Blocked By: Desc: `apprise` moves into `dependencie
   - `pip install dq-design[notify]` still installs
   - no text says Apprise is optional or that the extra is needed; `python -m dq_design build --strict` and the tests pass
 - *Implementation Item Dependencies:*
-- *Evidence:*
+- *Evidence:* `pyproject.toml` (`apprise` in `dependencies`, `notify = []`); `src/dq_design/notify.py`;
+  `tests/test_checks.py` (`test_tr_d23_*`) passes
 
 ## Coverage
 
@@ -226,7 +227,7 @@ Summary: TR-I13 Status: todo Blocked By: Desc: `apprise` moves into `dependencie
 | `TR-D17` | `TR-I8` | none |
 | `TR-D18` | `TR-I9` | none |
 | `TR-D19` | `TR-I10` | none |
-| `TR-D20` | `TC-I42` | `tr_d20_*` |
+| `TR-D20` | `TC-I42` | none: `TR-D23` modifies it and its tests are `tr_d23_*` |
 | `TR-D21` | `TR-I11` | `test_every_text_file_has_lf_endings` |
 | `TR-D22` | `TR-I12` | `tr_d22_*` |
 | `TR-D23` | `TR-I13` | `tr_d23_*` |

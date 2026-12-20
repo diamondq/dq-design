@@ -7,8 +7,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 `dq-design` manages a project's design mechanism: a tree of design docs (decisions, questions, research, implementation
 items, each with a status tag), a status overview built from it (HTML, Markdown, JSON), cross-file consistency checks, a
 findings ratchet (`design-baseline.txt`), and checks that code and tests only cite decisions that exist. It was
-extracted from the `healthly` repo (`C:\DQGitHub\healthly`) and generalised. One runtime dependency, `markdown-it-py`
-(`TR-D13`, for the HTML copies of the docs); everything else is standard library, and a new dependency needs a decision.
+extracted from the `healthly` repo (`C:\DQGitHub\healthly`) and generalised. Two runtime dependencies,
+`markdown-it-py` (`TR-D13`, for the HTML copies of the docs) and `apprise` (`TR-D23`, for `notify`, imported only
+there); everything else is standard library, and a new dependency needs a decision.
 Python >= 3.11, Apache 2.0, owner DiamondQ Consulting Inc.
 
 **dq-design tracks its own design with itself.** Use the `dq-design` skill (installed at

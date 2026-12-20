@@ -1,9 +1,13 @@
 # P-C109 Apprise becomes a required dependency instead of an optional extra
 
-Summary: P-C109 Status: accepted Scope: TR Desc: `TR-D20` makes Apprise the optional extra `dq-design[notify]`; make it a required runtime dependency, so `notify` works after a plain install.
+Summary: P-C109 Status: done Scope: TR Desc: `TR-D20` makes Apprise the optional extra `dq-design[notify]`; make it a required runtime dependency, so `notify` works after a plain install.
 
 - *Created:* 2026-12-20
 - *Spawned:* `TR-D23`, `TR-I13`
+- *Outcome:* TR-I13 is done. `apprise>=1.9,<3` is a runtime dependency beside `markdown-it-py`, the `notify` extra stays
+  as an empty alias, and Apprise is still imported lazily, only when a message is sent. The missing-Apprise message now
+  says to reinstall dq-design. The README, both conventions files, `migrate.md`, `CLAUDE.md` and the `init --agent-hooks`
+  output no longer call Apprise optional, the `tr_d20_*` tests became `tr_d23_*`, and `CHANGELOG.md` has one entry.
 
 `TR-D20` (`P-C51`) made Apprise an optional extra, `dq-design[notify]`, imported only by `notify`, because it was about
 26 MB installed with its dependencies and `TR-D13` allows one runtime dependency. A plain install therefore cannot send

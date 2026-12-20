@@ -14,7 +14,7 @@
 """`notify`: sends a message to the [notify] URLs through Apprise (TC-D52), now or after a delay (TC-D53).
 
 A URL holds a token, so no message of this module repeats one, and nothing Apprise (or a library it uses) logs, prints
-or raises is passed on. Apprise is an optional extra and is imported only when a message is sent (TR-D20).
+or raises is passed on. Apprise is a required dependency (TR-D23) and is imported only when a message is sent.
 
 A delayed send that is waiting is a file in a folder of the user's temporary directory, named from a hash of the
 project root and the key. Cancelling removes the files of the key; the waiting process sends only when it can remove its
@@ -35,7 +35,7 @@ from . import config
 POLL_SECONDS = 0.5  # how often a waiting send looks whether it was cancelled
 HELD, RELEASED = b"?", b"!"  # what the marker of a held send holds, before and after its release
 
-NOT_INSTALLED = "Apprise is not installed; install dq-design with its extra, dq-design[notify]"
+NOT_INSTALLED = "Apprise is not installed; reinstall dq-design"  # a broken install (TR-D23)
 
 
 class NotifyError(Exception):
@@ -57,7 +57,7 @@ def _quiet():
 
 
 def _load_apprise():
-    """The apprise module (TR-D20: imported here and nowhere else)."""
+    """The apprise module (TR-D23: imported here, lazily, and nowhere else)."""
     try:
         with _quiet():
             import apprise

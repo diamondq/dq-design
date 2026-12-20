@@ -13,6 +13,12 @@ covers what that release holds.
 
 ## Unreleased
 
+- **Apprise is a required dependency** (`P-C109`, `TR-D23`, `TR-I13`). `apprise>=1.9,<3` joins `markdown-it-py` in
+  `dependencies`, so `notify` works after a plain install (about 26 MB more installed, in every install, the generated
+  workflow's included). The extra `dq-design[notify]` stays as an empty alias, so existing instructions keep working.
+  Apprise is still imported only by `notify`, and only when a message is sent. The message for a missing Apprise now
+  says to reinstall, and `init --agent-hooks` no longer says the extra is needed. No finding kind or subject changed.
+
 - **Notifications are sent as markdown, with glyphs, the item text and a comment** (`P-C110`, `TC-D103`, `MC-D13`,
   `TC-I99`, `MC-I8`). The text of every notification of `notify`, the agent hooks and `end-work` changes (the body
   `ID: summary` and the plain title are gone), so a project that compares messages must expect the new layout. Every
