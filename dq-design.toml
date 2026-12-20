@@ -15,6 +15,9 @@ name = "dq-design"
 # The made-up project that the manual, the design and the source use for example ids: example-PC-D5.
 [projects.example]
 
+[notify]
+glyph = "📐"
+
 [checks]
 # The tests build fixture projects whose ids (PX-D1, ...) are really theirs, so they are not read for an unknown prefix
 # (CX-D21).
