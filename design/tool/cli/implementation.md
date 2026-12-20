@@ -1583,16 +1583,17 @@ Summary: TC-I97 Status: done Blocked By: Desc: `agent-hook` keeps a running mark
 
 ### TC-I98 A PostToolUse hook shows the start-work status block
 
-Summary: TC-I98 Status: blocked Blocked By: TC-R8 Desc: `agent-hook` handles `PostToolUse` for `Bash` calls that run `dq-design start-work` and returns the fenced status block as `systemMessage`, `init` adds the event, and `CHANGELOG.md` has the entry of `P-C106`.
+Summary: TC-I98 Status: todo Blocked By: Desc: `agent-hook` handles `PostToolUse` for `Bash` calls that run `dq-design start-work` and returns the fenced status block as `systemMessage`, `init` adds the event, and `CHANGELOG.md` has the entry of `P-C106`.
 
 - *Covers:* `TC-D102`
 - *Deliverables:*
-  - Code: `src/dq_design/agent_hooks.py` (`PostToolUse` in `CLAUDE_EVENTS`, the handling in `_claude`: find the fenced `text` block in the tool result of a `start-work` run and return it as `systemMessage`), `init` (the entry in the launcher events and the project's `settings.json`)
-  - Unit tests: `tests/test_checks.py` (`tc_d102_*`: a `start-work` result gives the block as `systemMessage`; a command that only mentions `start-work` gives nothing; a result without a block gives nothing; `init --agent-hooks` adds the `PostToolUse` entry to a project that has the other events)
+  - Code: `src/dq_design/agent_hooks.py` (the handling in `_claude` and a way for `handle` to print the JSON of one event to stdout, which no hook does today; only the Claude path changes, `_opencode`, `_antigravity` and their installs stay as they are, as `TC-D102` is Claude's only: find the fenced `text` block in `tool_response.stdout` of a `start-work` run (the command is `tool_input.command`) and return it as `systemMessage`), `init` (`PostToolUse` is already in `CLAUDE_EVENTS` with the async waiting-marker entry of `TC-D101`, and `claude_entries` makes one async group per event while `_merge_claude` skips an event that already names the launcher, so both change: `PostToolUse` gets a second group, and a project that already has the async one, as this repository does, still gets the new one; the new group has matcher `Bash` (and `PowerShell` if `start-work` can run there), and **no `async`**, because the `systemMessage` of an async hook is not shown to the user (`TC-R8`; every other entry `init` writes is async)). A subagent's `systemMessage` was not shown in the `TC-R8` run, which does not matter because the parent runs `start-work`
+  - Unit tests: `tests/test_checks.py` (`tc_d102_*`: a `start-work` result gives the block as `systemMessage`; a command that only mentions `start-work` gives nothing, including a `grep` whose output holds a fence; a result without a block gives nothing; a call with an `agent_id` is handled like any other; `init --agent-hooks` adds the `PostToolUse` entry without `async` to a project that has the other events, and to one that already has the async `PostToolUse` entry, without duplicating either; the same `PostToolUse` payload sent as `opencode` or `antigravity` prints nothing and the `init` files of those two are unchanged)
   - Manual: none
   - Docs: `CHANGELOG.md` (one entry for `P-C106`)
 - *Done when:*
   - a `start-work` run shows its block through the hook, `init` adds the event, the tests cover both and the false match, and `build --strict` and the tests pass
+  - the user has looked at one real `start-work` run in a terminal, the desktop app and an IDE, since `TC-R8` could observe only headless mode
 - *Implementation Item Dependencies:*
 - *Evidence:*
 

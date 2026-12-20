@@ -1166,7 +1166,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   for a run in which the main agent ends its turn while a subagent works and then stays idle for more than 60 seconds.
   `TC-R2` read in the documentation that `idle_prompt` comes only if no background agent is still running; this topic
   checks that by observation. The findings go in `research/TC-R7-idle-prompt-with-subagents.md`.
-- **TC-R8** *(todo)* Does the `systemMessage` of a `PostToolUse` hook show to the user, for `P-C106`? Read the Claude
+- **TC-R8** *(done; findings research/TC-R8-post-tool-use-system-message.md)* Does the `systemMessage` of a `PostToolUse` hook show to the user, for `P-C106`? Read the Claude
   Code hooks documentation, then run a test hook for a `Bash` call and note whether and how prominently the text shows
   in a terminal session, in the desktop app and in an IDE; whether a hook fires for a `Bash` call made inside a subagent;
   and what the hook receives on stdin (the command and the tool result), to tell a `start-work` run from a command that
