@@ -77,7 +77,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   disagree: a tracker folder with no `Source: <tracker>:...`, a `Source:` naming a tracker with no such folder, a
   tracker that differs from the folder, or more folders than a year and a tracker). A file with no heading id is
   `change-summary` and gets none of these.
-- **MI-D17** *(approved; settles MI-Q3, MI-Q4; modified by MI-D37)* Readiness is computed from the live parsed model (`MI-D3`,
+- **MI-D17** *(approved; settles MI-Q3, MI-Q4; modified by MI-D37, MI-D47)* Readiness is computed from the live parsed model (`MI-D3`,
   `MI-D4`, `MC-D3`), never stored as a status word. An implementation item is ready when its status is `todo` or
   `in progress` and every `Blocked By` entry is finished (an item `done` or `dropped`, a question `settled by`,
   `folded into` or `dropped`, a research topic `done`, or a decision `approved` or `superseded by`). An unknown id or
@@ -349,7 +349,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   finding kinds `change-malformed` and `goal-malformed` (in the ratchet; `change-deferred-finished` and `change-folded`
   go in favour of the `superseded` rules) are a decision of `CX-`, and the `superseded` column of the overview, as for
   questions, is one of `OV-`; both are written once this decision is approved.
-- **MI-D44** *(approved; settles P-C93 questions 1, 2, 3, 4 and 5)* The heading, the Summary line and the fields of an implementation
+- **MI-D44** *(approved; settles P-C93 questions 1, 2, 3, 4 and 5; modified by MI-D47)* The heading, the Summary line and the fields of an implementation
   item are closed, as those of a change and a goal are (`MI-D43`), and one pure grammar module reads them (it imports
   nothing of the model, so `migrate tags` and the checks can use it). It returns the line read, a malformed line with
   every reason (each naming the rule and the fix), or nothing. (1) *The line.* `Summary: <id> Status: <word> Blocked By:
@@ -386,6 +386,21 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   blockers: with some of them unfinished the finished ones are listed as stale, and with all of them finished `ready`
   says `status blocked with finished blockers` from that list, and `check` reports `blocked-by-finished`. The field
   stays the same for every kind, and nothing is removed.
+- **MI-D47** *(approved; modifies MI-D44, MI-D17; settles P-C103 question 1)* An implementation item may cover no
+  decision on purpose and still be startable. (1) *The form.* The `Covers:` line reads `none (<reason>)`: the word
+  `none`, one space, and one balanced, non-empty parenthetical that says why (`- *Covers:* none (a cleanup of the
+  output layout)`), with nothing before or after it. It is the only entry of the list and is never mixed with ids. This
+  adds one form to `MI-D44` (3), where `Covers` holds decision ids, each with an optional parenthetical, or is empty;
+  a bare `none` or `nothing` stays rejected, and so does `none` with an empty parenthetical. (2) *Readiness.* In
+  `ready` (`MI-D17`) an item whose `Covers:` is `none (<reason>)` has no design precondition left, so it is `ready to
+  start` when its blockers are clear; an empty `Covers:` or no `Covers:` line is still `no Covers: line`, and so is a
+  bare `none`. `show` and the ready output print the `none (<reason>)` text. (3) *Checks.* Nothing else changes: an item
+  that covers no decision has no row in the Coverage table, and `coverage-missing` and `coverage-mismatch` are not
+  raised for it. (4) *The migration.* `migrate tags` (`MI-D44` (5)) no longer rewrites a bare `none` or `nothing` in
+  `Covers` to an empty list, because the reason is for a person to write: it lists the line, as for any other rejected
+  line. It still rewrites them in `Implementation Item Dependencies` and `Builds On`, and in a `Blocked By` list.
+  (5) *Text.* `conventions.md`, `model-files.md` and the guide name the form, and `CHANGELOG.md` has one entry for
+  `P-C103`.
 
 ## Questions
 

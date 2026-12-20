@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* done  (as of 2026-12-20)
+*Status:* in progress  (as of 2026-12-20)
 
 ## Seams
 
@@ -478,6 +478,21 @@ Summary: MI-I26 Status: done Blocked By: Desc: `ready` no longer defaults an ite
 - *Implementation Item Dependencies:* `MI-I24`
 - *Evidence:* `src/dq_design/model/ready.py` (an item with no status is skipped when the unfinished work is built, and the `or "todo"` default is gone), `CHANGELOG.md` (the `P-C101` entry); `tests/test_checks.py` (`test_mi_d45_an_item_with_an_unreadable_summary_line_is_in_no_ready_list`) passes, and `build --strict` is clean on this repository.
 
+### MI-I27 An item may cover no decision on purpose
+
+Summary: MI-I27 Status: todo Blocked By: Desc: `Covers: none (<reason>)` is read by the grammar and makes an item startable in `ready`, a bare `none` stays rejected, and `migrate tags` lists it instead of rewriting it.
+
+- *Covers:* `MI-D47`
+- *Deliverables:*
+  - Code: `src/dq_design/item_grammar.py` (the form in `_list` for `Covers`, and `rewrite_field`), `src/dq_design/model/impl.py`, `src/dq_design/model/ready.py` (`_refine_reasons`), `src/dq_design/output/ready.py`
+  - Unit tests: `tests/test_checks.py` (`mi_d47_*`: the form is read, a bare `none`, `nothing`, an empty parenthetical, text after it and a mix with ids are `item-malformed`, the item is `ready to start`, an empty `Covers:` still `ready to refine`, and `migrate tags` lists a bare `none` in `Covers` but still rewrites it in the other lists)
+  - Manual: none: the text is in the bundled references and the guide, which are not manual pages
+  - Docs: `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/model-files.md`, `src/dq_design/skill/guide.md`, and one `CHANGELOG.md` entry for `P-C103`
+- *Done when:*
+  - an item with `Covers: none (<reason>)` is read, is `ready to start` and is shown with that text
+  - the other forms of `none` are reported as `MI-D44` says, and this repository checks clean and unit tests pass
+- *Implementation Item Dependencies:* `MI-I24`
+
 
 ## Coverage
 
@@ -528,3 +543,4 @@ Summary: MI-I26 Status: done Blocked By: Desc: `ready` no longer defaults an ite
 | `MI-D44` | `MI-I24`, `MI-I25` | `mi_d44_*` |
 | `MI-D45` | `MI-I26` | `mi_d45_*` |
 | `MI-D46` | `MI-I8` | `mi_d46_*` |
+| `MI-D47` | `MI-I27` | `mi_d47_*` |
