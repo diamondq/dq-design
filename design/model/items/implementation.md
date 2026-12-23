@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* done  (as of 2026-12-20)
+*Status:* in progress  (as of 2026-12-23)
 
 ## Seams
 
@@ -495,6 +495,21 @@ Summary: MI-I27 Status: done Blocked By: Desc: `Covers: none (<reason>)` is read
 - *Evidence:* `src/dq_design/item_grammar.py` (`covers_none`, read by `_list` for `Covers`, and `rewrite_field` leaving a bare `none` in `Covers` for a person), `src/dq_design/model/ready.py` (`_refine_reasons` reads `covers_none`), `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/model-files.md`, `src/dq_design/skill/guide.md`, `docs/conventions.md`, `docs/model-files.md`, `CHANGELOG.md` (the `P-C103` entry); `tests/test_checks.py` (`test_mi_d47_*`) passes, and `build --strict` is clean on this repository.
 
 
+### MI-I28 The model reads the archive and the stubs of superseded decisions
+
+Summary: MI-I28 Status: todo Blocked By: Desc: The model reads `archive.md` next to each `design.md`, attaches each entry to the stub of the same id as that decision's full text, registers the file without counting it, and reports no id twice.
+
+- *Covers:* `MI-D48`
+- *Deliverables:*
+  - Code: `src/dq_design/model/docs.py` (read `archive.md`, recognise the stub text, attach the body to the decision), `src/dq_design/model/build.py` (register the file, count the stub as the decision), `src/dq_design/grammar.py` (the file name and the stub text)
+  - Unit tests: `tests/test_checks.py` (`mi_d48_*`: a stub with an entry is one decision with its full text; a stub with no entry is read as a stub; an entry defines no id and so is no duplicate; the file is registered and not counted; the counts, the rollups and the coverage rows are the same before and after archiving)
+  - Manual: `docs/conventions.md` (the archive file and the stub)
+  - Docs: `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/model-files.md`, `src/dq_design/skill/guide.md`, and one `CHANGELOG.md` entry for `P-C115`
+- *Done when:*
+  - a repository with archived decisions builds the same overview as the same repository with the bodies in `design.md`, and `show` can read an archived body
+  - this repository checks clean and the unit tests pass
+- *Implementation Item Dependencies:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -545,3 +560,4 @@ Summary: MI-I27 Status: done Blocked By: Desc: `Covers: none (<reason>)` is read
 | `MI-D45` | `MI-I26` | `mi_d45_*` |
 | `MI-D46` | `MI-I8` | `mi_d46_*` |
 | `MI-D47` | `MI-I27` | `mi_d47_*` |
+| `MI-D48` | `MI-I28` | `mi_d48_*` |

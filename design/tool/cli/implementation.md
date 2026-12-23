@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done
+*Status:* in progress  (as of 2026-12-23)
 
 ## Seams
 
@@ -1660,6 +1660,37 @@ Summary: TC-I102 Status: done Blocked By: Desc: `[work] commit_per_implementatio
 - *Evidence:* `src/dq_design/config.py` (the `[work]` table, `work_commit_per_item`), `src/dq_design/workrun.py` (the starting answer, `per_item`, `_clean_start`, `_related`, `per_item_note`, the `end` line, `report_block` keeps the parent note out of the subagent part), `src/dq_design/cli.py` (the `--commit` help), `src/dq_design/skill/__init__.py` and `src/dq_design/skill/render.py` (the `commit-per-item` conditions, a conditional section ends at the next condition), `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/skill/guide.md`, `docs/conventions.md`, `CHANGELOG.md` (the entry of `P-C114`); `tests/test_checks.py` (`test_tc_d106_*`, the variant of `ConfigTests`).
 
 
+### TC-I103 Commands print only live decisions unless `--history` is given
+
+Summary: TC-I103 Status: blocked Blocked By: MI-I28 Desc: `show`, every view of `ready` and any other command that prints decision text print a superseded or dropped decision as its first line only, and `--history` prints the whole text, with the guides updated.
+
+- *Covers:* `TC-D107`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py` (the flag on each command that prints decision text), `src/dq_design/model/show.py`, `src/dq_design/model/ready.py` (the one-line form, no following into it), `src/dq_design/output/` where a renderer prints decision text for an AI
+  - Guides: `src/dq_design/skill/guide.md`, `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md` (read through the commands, leave `archive.md` alone unless asked)
+  - Unit tests: `tests/test_checks.py` (`tc_d107_*`: the default prints one line for a superseded decision whether archived or not; `--history` prints the whole text from either place; `show` does not follow into a hidden decision; a command with no decision text takes no flag; the `--json` and `--ai` forms)
+  - Manual: `docs/conventions.md` (the `--history` flag)
+  - Docs: `CHANGELOG.md` (one entry for `P-C115`, shared with `TC-I104`)
+- *Done when:*
+  - the default and `--history` behave as `TC-D107` says in every command that prints decision text, and `build --strict` and the unit tests pass
+- *Implementation Item Dependencies:* `MI-I28`
+
+### TC-I104 The `archive` command moves superseded and dropped bodies and converts a repository
+
+Summary: TC-I104 Status: blocked Blocked By: MI-I28, CX-I29 Desc: `dq-design archive` moves the body of every superseded or dropped decision into `archive.md`, leaves the stub, verifies the text is identical, is idempotent, and is run on this repository with its diff reviewed by the user.
+
+- *Covers:* `TC-D108`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py` (the subcommand), a new module for the move and the identity check
+  - Guides: `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/decisions.md` (run it in the same step as a supersession)
+  - Unit tests: `tests/test_checks.py` (`tc_d108_*`: one decision moves and the entry equals the original; a second run changes nothing; a decision in another state, and any other kind of item, stay where they are; a repository with many superseded decisions converts in one run; the approval guard passes the result)
+  - Manual: `docs/conventions.md` (the `archive` command)
+  - Docs: `CHANGELOG.md` (one entry for `P-C115`, shared with `TC-I103`)
+- *Done when:*
+  - the command behaves as `TC-D108` says, and this repository's superseded and dropped decisions are archived by it, with the diff shown to the user and reviewed before any commit
+  - `build --strict` is clean with no `decision-unarchived`, and the unit tests pass
+- *Implementation Item Dependencies:* `MI-I28`, `CX-I29`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1770,3 +1801,5 @@ Summary: TC-I102 Status: done Blocked By: Desc: `[work] commit_per_implementatio
 | `TC-D104` | `TC-I100` | `tc_d104_*` |
 | `TC-D105` | `TC-I101` | `tc_d105_*` |
 | `TC-D106` | `TC-I102` | `tc_d106_*` |
+| `TC-D107` | `TC-I103` | `tc_d107_*` |
+| `TC-D108` | `TC-I104` | `tc_d108_*` |

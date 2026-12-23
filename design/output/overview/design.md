@@ -387,7 +387,22 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   pages of `OV-D15` and the HTML copies of `OV-D12`. (4) *Stale copies.* The icon bytes go into the hash of the first
   line of each copy, so an edited, added or removed icon makes the copies stale and they are rewritten. (5) `init` only
   mentions the setting; it writes no icon.
-
+- **OV-D59** *(approved)* The overview leads to the archive of superseded and dropped decisions (`MI-D48`, `P-C115`).
+  (1) *The stub links to its entry.* In the HTML copy of a `design.md` (`OV-D11`), the text `Archived: see archive.md.`
+  of a stub is a link to the entry of that id in the copy of `archive.md`, which is written like any other copy and
+  carries an anchor on each `## <id>` heading, as the definition of an id does. (2) *Citations go to the stub.* A
+  citation of an archived id links to the stub in `design.md`, as every id links to its definition (`OV-D11`); the
+  reader sees `superseded by` first and follows the link of (1) for the full text. (3) *The archive page.* With the
+  HTML page, `build` writes `design-overview-archive.html` next to it, as for the pages of `OV-D15` (named after the
+  page, in its icon and style, rewritten only when stale), listing every archived decision grouped by layer and
+  subsystem: its id (a link to the stub), its tag text, the superseding decision as a link, and a link to the full
+  entry. Superseded and dropped decisions are both listed, and the page says so when there are none. (4) *The way in.*
+  In the table of the HTML overview, a non-zero count of superseded decisions links to this page, as the "later"
+  counts link to the pages of `OV-D15`; the page lists every subsystem, so the link is the same from every row. (5)
+  *The other outputs.* `STATUS.md` has a plain relative link to each subsystem's `archive.md` in the subsystem table's
+  place of the decisions, written only for a subsystem that has one; the JSON has the archive path (`archive`, or
+  `null`) of each subsystem, and the `"format"` number of `OV-D2` is raised if a key is added to an existing object,
+  with `CHANGELOG.md` saying so (`TR-D5`). (6) *Release.* `CHANGELOG.md` has the one entry of `P-C115`.
 
 ## Questions
 

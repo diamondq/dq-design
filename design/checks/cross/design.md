@@ -261,7 +261,20 @@ what each one means are in `docs/conventions.md`.
   `OTHER_KINDS` (`CX-D1`), never a guard kind, so a project that has such an item baselines it and is not stopped
   before `migrate tags` (`MI-D44` (5)) rewrites it. (6) *`CHANGELOG.md`* names the new kind and the replaced warnings
   (`TR-D5`).
-
+- **CX-D35** *(approved)* The checks and the approval guard know the archive of `MI-D48` (`P-C115`). (1) *The guard.*
+  Moving the body of an approved decision into `archive.md` is allowed when the decision is `superseded` or `dropped`
+  and the entry in `archive.md` is identical to the text the decision had at `HEAD`, with the stub's tag the same as
+  the tag at `HEAD` (a `superseded; by` or `dropped` tag that the same working tree adds is allowed as it is today). An
+  entry that differs by any character is an approval-guard violation, and so is a stub that is removed or a decision
+  that moves out of an archive. (2) *`decision-unarchived`.* A new finding kind, an ordinary kind of `OTHER_KINDS`
+  (`CX-D1`), on by default, reports a `superseded` or `dropped` decision whose body is still in `design.md`, with the
+  fix `run dq-design archive`. A project that has such decisions and does not archive them baselines the finding. (3)
+  *`archive-orphan`.* A new kind reports a `## <id>` entry in `archive.md` whose stub is missing from the `design.md`
+  of the same folder, or whose stub has a status other than `superseded` or `dropped`. (4) *Citations.* A citation of an
+  archived id is not dangling, and `cites-superseded` and the other checks that read the status of the cited decision
+  read it from the stub. A check that reads the text of a decision (`modification-untagged`, the citation findings in
+  the text) reads the archived text when it needs it and reports nothing for an archived decision that it did not report
+  before. (5) *`CHANGELOG.md`* names the two new kinds (`TR-D5`).
 
 ## Questions
 

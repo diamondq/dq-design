@@ -401,6 +401,20 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   line. It still rewrites them in `Implementation Item Dependencies` and `Builds On`, and in a `Blocked By` list.
   (5) *Text.* `conventions.md`, `model-files.md` and the guide name the form, and `CHANGELOG.md` has one entry for
   `P-C103`.
+- **MI-D48** *(approved)* The body of a superseded or dropped decision lives in an archive file, and `design.md` keeps
+  a one-line stub (`P-C115`). (1) *The archive.* One file per subsystem, `archive.md` in the subsystem folder next to
+  `design.md`. It holds decisions only: a question, a research topic or an implementation item is never archived. Each
+  entry is the whole original text of the decision, first line included, unchanged, under a `## <id>` heading, in id
+  order. An archive entry is not a definition: the id is defined once, by its stub in `design.md`, and the model attaches
+  the entry to that decision as its full text, so no id is defined twice. (2) *The stub.* The first line of the
+  decision stays in `design.md` with its tag exactly as it was (`*(superseded; by XX-Dm)*`, or `*(dropped)*`) and the
+  text `Archived: see archive.md.`; the lines after it go. The dates are in git, as for every tag. (3) *Which
+  decisions.* A decision whose status is `superseded` or `dropped`, whatever its subsystem. Decisions in other states
+  stay whole. (4) *Ids.* The ids stay permanent and resolve as before: a citation of an archived id is a citation of a
+  decision that exists (`CX-D35`), and `show --history` reads the entry (`TC-D107`). (5) *Registration.* `archive.md`
+  is a registered file that is not counted and holds no definition; a heading in it that names no stub in the same
+  folder is reported (`CX-D35`). (6) *Text.* `conventions.md`, `model-files.md` and the guide name the file, the stub
+  and the rule that the AI does not read `archive.md` unless asked; `CHANGELOG.md` has the one entry of `P-C115`.
 
 ## Questions
 

@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* done
+*Status:* in progress  (as of 2026-12-23)
 
 ## Seams
 
@@ -794,6 +794,20 @@ Summary: OV-I48 Status: done Blocked By: Desc: `[output] icon` (default `<docs>/
 - *Evidence:* `src/dq_design/output/icon.py` (`load`, `link`: the one shared helper), `src/dq_design/config.py` (`[output] icon`), `src/dq_design/output/html.py` and `src/dq_design/output/copies.py` (the link and the stamp), `src/dq_design/cli.py` (the load and the `init` mention), `design/favicon.svg`; `docs/conventions.md`; `tests/test_checks.py` (`test_ov_d58_*`) passes
 
 
+### OV-I49 The overview links to the archive of superseded and dropped decisions
+
+Summary: OV-I49 Status: blocked Blocked By: MI-I28 Desc: A stub links to its entry in the archive copy, `design-overview-archive.html` lists every archived decision, a superseded-decisions count in the table links to it, and `STATUS.md` and the JSON name each subsystem's archive.
+
+- *Covers:* `OV-D59`
+- *Deliverables:*
+  - Code: `src/dq_design/output/copies.py` (the stub link, the anchor on each archive heading), `src/dq_design/output/html.py` (the archive page and the count link), `src/dq_design/output/markdown.py` (the relative links), `src/dq_design/output/json.py` (the `archive` path and the `"format"` number)
+  - Unit tests: `tests/test_checks.py` (`ov_d59_*`: the stub links to the entry; a citation links to the stub; the archive page lists superseded and dropped decisions by layer and subsystem and says when there are none; the count links to it; the page is rewritten only when stale; `STATUS.md` links only for a subsystem that has an archive; the JSON key)
+  - Manual: `docs/conventions.md` (the archive page and the links)
+  - Docs: `CHANGELOG.md` (one entry for `P-C115`, shared with the other items of the change)
+- *Done when:*
+  - from `design-overview.html` a reader reaches the archive page, and from it, or from a stub, the full entry in the archive copy; `build --strict` and the unit tests pass
+- *Implementation Item Dependencies:* `MI-I28`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -852,3 +866,4 @@ Summary: OV-I48 Status: done Blocked By: Desc: `[output] icon` (default `<docs>/
 | `OV-D56` | `OV-I46` | `ov_d56_*` |
 | `OV-D57` | `OV-I47` | `ov_d57_*` |
 | `OV-D58` | `OV-I48` | `ov_d58_*` |
+| `OV-D59` | `OV-I49` | `ov_d59_*` |

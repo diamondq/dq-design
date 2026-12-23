@@ -1,9 +1,9 @@
 # P-C115 Reads show only live decisions and a superseded body moves to an archive
 
-Summary: P-C115 Status: open Scope: project Desc: `show`, `ready`, the digests and the guides leave out superseded and dropped bodies by default, and a superseded decision's body moves to an archive file, leaving a one-line stub in `design.md`.
+Summary: P-C115 Status: accepted Scope: project Desc: `show`, `ready`, the digests and the guides leave out superseded and dropped bodies by default, and a superseded decision's body moves to an archive file, leaving a one-line stub in `design.md`.
 
 - *Created:* 2026-12-23
-- *Spawned:*
+- *Spawned:* MI-D48, CX-D35, TC-D107, TC-D108, OV-D59, MI-I28, CX-I29, TC-I103, TC-I104, OV-I49
 - *Outcome:*
 
 Raised by the user on 2026-12-23. New decisions often modify or supersede earlier ones, and the superseded text stays in
@@ -34,12 +34,17 @@ Things to watch:
 
 ## Questions to settle when accepted
 
-1. Which flag brings the full text of a superseded decision back (for example `--history`), and does it apply to every
-   read command or only to `show`?
-2. Is the archive one folder per subsystem, one file per decision, or one file per subsystem? Where does the stub keep
-   the date and the id of the superseding decision?
-3. Does the move happen automatically when a decision is tagged superseded (by `build`), or by an explicit command that
-   the AI runs and the user approves?
-4. Do dropped questions, research topics and implementation items get archived the same way, or only decisions?
-5. May an existing repository be converted in one step (a command that archives every superseded decision already
-   there), and does the conversion need the user's approval of the diff?
+1. *(done; by TC-D107)* Which flag brings the full text of a superseded decision back (for example `--history`), and
+   does it apply to every read command or only to `show`? (Answered 2026-12-23: `--history`, on every command that
+   prints decision text.)
+2. *(done; by MI-D48)* Is the archive one folder per subsystem, one file per decision, or one file per subsystem? Where
+   does the stub keep the date and the id of the superseding decision? (Answered 2026-12-23: one file per subsystem; the
+   stub keeps the tag with the superseding id, and git holds the date.)
+3. *(done; by TC-D108)* Does the move happen automatically when a decision is tagged superseded (by `build`), or by an
+   explicit command that the AI runs and the user approves? (Answered 2026-12-23: both: an explicit command, and a
+   finding that reports a body left in `design.md`; `build` does not edit.)
+4. *(done; by MI-D48)* Do dropped questions, research topics and implementation items get archived the same way, or
+   only decisions? (Answered 2026-12-23: decisions only.)
+5. *(done; by TC-D108)* May an existing repository be converted in one step (a command that archives every superseded
+   decision already there), and does the conversion need the user's approval of the diff? (Answered 2026-12-23: yes,
+   the same command, and the user reviews the diff.)

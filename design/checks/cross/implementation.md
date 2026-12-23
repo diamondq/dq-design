@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-17)
+*Status:* in progress  (as of 2026-12-23)
 
 ## Seams
 
@@ -497,6 +497,20 @@ Summary: CX-I28 Status: done Blocked By: Desc: `check` reports `change-malformed
 - *Implementation Item Dependencies:* `MI-I23`
 
 
+### CX-I29 The guard allows an identical move to the archive and two findings report what is left
+
+Summary: CX-I29 Status: blocked Blocked By: MI-I28 Desc: The approval guard allows an archive move only when the text is identical to `HEAD`, `decision-unarchived` and `archive-orphan` are reported, and the checks read the status of an archived decision from its stub.
+
+- *Covers:* `CX-D35`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/approval.py` (the identical-move rule), `src/dq_design/checks/cross.py` (the two kinds, and the status read from the stub), `src/dq_design/config.py` (the kinds in `OTHER_KINDS`)
+  - Unit tests: `tests/test_checks.py` (`cx_d35_*`: an identical move passes; an entry that differs by one character, a removed stub and a decision moved out of the archive are guard violations; `decision-unarchived` and `archive-orphan` are reported and fixed; a citation of an archived id is not dangling; `cites-superseded` is as before; a false-positive case for a decision that is not superseded)
+  - Manual: `docs/conventions.md` (the two kinds)
+  - Docs: `src/dq_design/skill/references/conventions.md` (the two kinds), `CHANGELOG.md` (the two new kinds, `TR-D5`)
+- *Done when:*
+  - the guard, the two findings and the citation rules behave as `CX-D35` says, the variant fixture of `ConfigTests` checks clean, and the unit tests pass
+- *Implementation Item Dependencies:* `MI-I28`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -535,3 +549,4 @@ Summary: CX-I28 Status: done Blocked By: Desc: `check` reports `change-malformed
 | `CX-D32` | `CX-I26` | `cx_d32_*` |
 | `CX-D33` | `CX-I28` | `cx_d33_*` |
 | `CX-D34` | `MI-I24` | `cx_d34_*` |
+| `CX-D35` | `CX-I29` | `cx_d35_*` |
