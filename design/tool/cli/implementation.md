@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-23)
+*Status:* in progress  (as of 2026-12-23)
 
 ## Seams
 
@@ -1693,6 +1693,23 @@ Summary: TC-I104 Status: done Blocked By: Desc: `dq-design archive` moves the bo
 - *Implementation Item Dependencies:* `MI-I28`, `CX-I29`
 - *Evidence:* `src/dq_design/archive_move.py` (`archive_file`, `run`, the identity check), `src/dq_design/cli.py` (`run_archive`, the `archive` subcommand), `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/decisions.md`, `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`TcD108Tests.test_tc_d108_*`) passes. The command was run on this repository and archived its 15 superseded decisions; the diff is for the user's review before any commit.
 
+### TC-I105 The `consolidate` command repoints citations
+
+Summary: TC-I105 Status: blocked Blocked By: MI-I29, CX-I31 Desc: `dq-design consolidate <id>` rewrites the citations of the decisions a consolidation supersedes, leaves history sentences alone, edits approved decisions only for the citation, and reports every change.
+
+- *Covers:* `TC-D110`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py` (the subcommand), a new module for the rewrite, `src/dq_design/checks/approval.py` (allow the citation-only edit)
+  - Guides: `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/decisions.md` (run it after the archive, in the same step)
+  - Unit tests: `tests/test_checks.py` (`tc_d110_*`: a citation in a design file, an implementation item, a research file and a source comment is repointed; a history sentence, a tag, the archive and the history folder are not; an approved decision gets only the citation and the `revised` mark, and any other edit is still refused; a second run changes nothing; a decision that is not approved or has no clause is refused)
+  - Manual: `docs/conventions.md` (the `consolidate` command)
+  - Docs: `CHANGELOG.md` (the `P-C116` entry shared with `MI-I29`)
+- *Done when:*
+  - the command behaves as `TC-D110` says, and the diff of a consolidation of this repository's decisions is shown to the user and reviewed before any commit
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `MI-I29`, `CX-I31`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1806,3 +1823,4 @@ Summary: TC-I104 Status: done Blocked By: Desc: `dq-design archive` moves the bo
 | `TC-D107` | `TC-I103` | `tc_d107_*` |
 | `TC-D109` | `TC-I103` | `tc_d109_*` |
 | `TC-D108` | `TC-I104` | `tc_d108_*` |
+| `TC-D110` | `TC-I105` | `tc_d110_*` |

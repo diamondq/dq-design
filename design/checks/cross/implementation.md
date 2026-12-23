@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-23)
+*Status:* in progress  (as of 2026-12-23)
 
 ## Seams
 
@@ -527,6 +527,22 @@ Summary: CX-I30 Status: done Blocked By: Desc: `stub-without-entry` reports a st
 - *Implementation Item Dependencies:* `CX-I29`
 - *Evidence:* `src/dq_design/checks/cross.py` (`stub-without-entry`), `src/dq_design/config.py` (`OTHER_KINDS`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`CxD35Tests.test_cx_d37_*`) passes
 
+### CX-I31 The checks match a supersedes clause and report a long chain
+
+Summary: CX-I31 Status: blocked Blocked By: MI-I29 Desc: `supersedes-mismatch` is reported and `notice[modification-chain-deep]` is printed as `CX-D38` says, with the `modification_chain_depth` setting.
+
+- *Covers:* `CX-D38`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py`, `src/dq_design/config.py` (the finding kind, the notice, the setting)
+  - Unit tests: `tests/test_checks.py` (`cx_d38_*`: a matched clause is clean; a clause naming a decision that is superseded by another is reported; two decisions superseded by one with no clause are reported; a chain of two modifiers prints the notice by default and no finding; depth 0 prints none; the setting changes the number; false-positive cases for a one-to-one supersession with and without a clause)
+  - Manual: `docs/conventions.md` (the finding kind, the notice and the setting)
+  - Docs: `CHANGELOG.md` (the `P-C116` entry shared with `MI-I29`)
+- *Done when:*
+  - the checks behave as `CX-D38` says and `--show-config` prints the setting
+  - this repository checks clean and the unit tests pass
+- *Implementation Item Dependencies:* `MI-I29`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -568,3 +584,4 @@ Summary: CX-I30 Status: done Blocked By: Desc: `stub-without-entry` reports a st
 | `CX-D35` | `CX-I29` | `cx_d35_*` |
 | `CX-D36` | `CX-I29` | `cx_d35_*` |
 | `CX-D37` | `CX-I30` | `cx_d37_*` |
+| `CX-D38` | `CX-I31` | `cx_d38_*` |

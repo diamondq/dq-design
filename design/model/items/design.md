@@ -398,6 +398,16 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   line. It still rewrites them in `Implementation Item Dependencies` and `Builds On`, and in a `Blocked By` list.
   (5) *Text.* `conventions.md`, `model-files.md` and the guide name the form, and `CHANGELOG.md` has one entry for
   `P-C103`.
+- **MI-D51** *(approved)* One decision may supersede several (`P-C116`). (1) *The clause.* A decision that restates a
+  base decision and the decisions that modify it carries `supersedes XX-Dn, XX-Dm` in its tag
+  (`*(approved; supersedes XX-Dn, XX-Dm)*`), ids separated by `, ` or ` and `. Each decision it names takes the tag
+  `*(superseded; by NEW)*`, as today, so each old decision still has exactly one successor. (2) *Approval.* The user's
+  approval of the new decision is also the approval of those tag edits, which cover only the ids named by its
+  `supersedes` clause, as for `modifies`. The user also reviews the text of the new decision: it must carry everything
+  that still holds from the old ones, which the tool cannot check. (3) *Only chains.* The clause is for a base decision
+  and its modifiers. A decision superseded by one decision with no modifiers keeps the present form, one
+  `superseded by` tag and no clause; the clause is optional there. (4) *Archive.* The old bodies move to `archive.md`
+  (`MI-D48`), so a consolidation leaves one live decision and stubs.
 - **MI-D49** *(approved; modifies MI-D48)* Only a `superseded` decision is archived (`P-C115`). A decision has no
   `dropped` status: one that is no longer relevant is superseded. So in `MI-D48` (2) and (3), read "a decision whose
   status is `superseded`" and a stub tag of `*(superseded; by XX-Dm)*`, and ignore "or dropped" in its first sentence.

@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* done  (as of 2026-12-23)
+*Status:* in progress  (as of 2026-12-23)
 
 ## Seams
 
@@ -511,6 +511,21 @@ Summary: MI-I28 Status: done Blocked By: Desc: The model reads `archive.md` next
 - *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/model/docs.py` (`parse_archive`, the `stub` key of a tag), `src/dq_design/model/build.py` (`_attach_archives`, the archive keys of the model), `src/dq_design/model/show.py` (an archived decision prints its entry), `src/dq_design/grammar.py` (`ARCHIVE_FILE`, `STUB_TEXT`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/model-files.md`, `src/dq_design/skill/guide.md`, `CHANGELOG.md` (the `P-C115` entry); `tests/test_checks.py` (`MiD48Tests.test_mi_d48_*`) passes, and `build --strict` is clean on this repository.
 
+### MI-I29 The model reads a supersedes clause
+
+Summary: MI-I29 Status: todo Blocked By: Desc: The tag grammar accepts `supersedes XX-Dn, XX-Dm` on an approved decision, and the model records the several decisions it supersedes.
+
+- *Covers:* `MI-D51`
+- *Deliverables:*
+  - Code: `src/dq_design/model/docs.py` (the clause), `src/dq_design/grammar.py`
+  - Unit tests: `tests/test_checks.py` (`mi_d51_*`: a clause with one, two and three ids; a clause with a repeated id or a malformed list is a tag finding; a decision with no clause still reads as before)
+  - Manual: `docs/conventions.md` (the `supersedes` clause)
+  - Docs: `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/model-files.md`, `src/dq_design/skill/references/decisions.md` (a consolidation), and one `CHANGELOG.md` entry for `P-C116`
+- *Done when:*
+  - the model holds each decision's `supersedes` list, and this repository checks clean and the unit tests pass
+- *Implementation Item Dependencies:*
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -564,3 +579,4 @@ Summary: MI-I28 Status: done Blocked By: Desc: The model reads `archive.md` next
 | `MI-D48` | `MI-I28` | `mi_d48_*` |
 | `MI-D49` | `MI-I28` | `mi_d48_*` |
 | `MI-D50` | none | no code: only the wording of three decisions and four items changes; no behaviour does |
+| `MI-D51` | `MI-I29` | `mi_d51_*` |

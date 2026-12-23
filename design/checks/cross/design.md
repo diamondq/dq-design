@@ -268,6 +268,14 @@ what each one means are in `docs/conventions.md`.
   `archive.md` is read like any other `.md` file under the docs folder by the checks that scan every file (citations,
   `modifies-mismatch`), and `CX-I29` settles what those checks report on it, which is nothing that they did not report
   before the decision was archived (`CX-D35` (4)).
+- **CX-D38** *(approved)* The checks match a `supersedes` clause and report a long chain (`P-C116`). (1) *Matching.*
+  A decision whose tag has `supersedes XX-Dn` must be the `superseded by` successor of `XX-Dn`, and a decision that two
+  or more decisions name in `superseded by` must carry a `supersedes` clause naming all of them. A mismatch is reported
+  as `supersedes-mismatch`. (2) *A long chain.* An approved decision with at least a set number of `modified by` tags gets a notice,
+  `notice[modification-chain-deep]`, with a hint to consolidate it. It is a notice, not a finding: it fails nothing and
+  goes in no baseline, so it is on by default and a project that never reads the settings still sees it. The number is
+  the `[checks]` setting `modification_chain_depth`, whose default is 2; `0` turns the notice off. (3) *Citations.* `cites-superseded` is unchanged; `TC-D110` is
+  what repoints the citations.
 - **CX-D37** *(approved)* A stub whose body is missing from the archive is reported (`P-C115`). *`stub-without-entry`.*
   A new finding kind, an ordinary kind of `OTHER_KINDS` (`CX-D1`), on by default, reports a decision in `design.md`
   whose text is the stub text of `MI-D48` (`Archived: see archive.md.`) and that has no `## <id>` entry in the

@@ -1120,6 +1120,19 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   that is still unarchived (`decision-unarchived`, `CX-D35`), so it is not forgotten; `build` does not edit
   `design.md`. (5) *The guides* tell the AI to run the command when it supersedes a decision, in the same step as the
   supersession. (6) *Release.* `CHANGELOG.md` has the one entry of `P-C115`.
+- **TC-D110** *(approved)* A command, `dq-design consolidate <id>`, repoints the citations of the decisions that a
+  consolidation supersedes (`P-C116`). (1) *When.* The AI runs it by hand after the user has approved the new decision
+  `<id>` and run `dq-design archive`; `build` never runs it, and it refuses a decision that is not `approved` or has no
+  `supersedes` clause. (2) *What it rewrites.* In the design tree and in the comments and tests of the source, every
+  citation of a decision named in the `supersedes` clause becomes a citation of `<id>`. It leaves alone the tags, the
+  text of `<id>` itself, `archive.md`, the files under the history folder, and a citation inside a history sentence
+  (one holding a word the tool already reads, such as `supersedes`, `superseded by`, `modifies`, `modified by` or
+  `settles`). (3) *Approved decisions.* It edits an approved decision only to change such a citation, and the approval
+  guard allows exactly that edit when the only change in the decision is an id named by the clause; the tag gains
+  `; revised YYYY-MM-DD` (today's date), as `decisions.md` says for a revised citation. The user's approval of `<id>`
+  covers it, and the user reviews the diff before any commit. (4) *Report.* It prints each change as file, line, old id
+  and new id, and a second run changes nothing. (5) *Only chains.* A decision superseded by one decision with no
+  modifiers (`MI-D51` (3)) keeps being handled as today, by hand.
 - **TC-D109** *(approved; modifies TC-D107)* `show` passes through a superseded decision (`P-C115`). In `TC-D107` (2),
   a superseded decision that `show` reaches by following (from an item's `Covers`, or from another decision's
   `superseded by` or `modified by`) prints as its first line only, as one that was asked for does, and `show` goes on
