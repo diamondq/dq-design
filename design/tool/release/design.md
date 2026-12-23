@@ -7,8 +7,7 @@ The package, its licence, its releases, its CI, and how projects (healthly first
 
 ## Decisions
 
-- **TR-D1** *(superseded; by TR-D13)* Standard library only; the package has no runtime dependency. Test helpers
-  (pytest, pytest-xdist) are an optional extra.
+- **TR-D1** *(superseded; by TR-D13)* Archived: see archive.md.
 - **TR-D2** *(approved; settles TR-Q1)* Python 3.11 is the floor (`requires-python >= 3.11` in `pyproject.toml`), because it has
   `tomllib`. Supporting an older Python would make `tomli` a second dependency, or move the configuration to JSON.
 - **TR-D3** *(approved)* Apache License 2.0, owner DiamondQ Consulting Inc. (abbreviated dq); every source
@@ -22,10 +21,7 @@ The package, its licence, its releases, its CI, and how projects (healthly first
 - **TR-D6** *(approved)* CI runs the tests on Linux and Windows with Python 3.11 and 3.13. There is no CI
   job against a pinned healthly: dq-design has no requirement against healthly, and healthly checks a new release
   itself when it bumps its pin.
-- **TR-D7** *(superseded; by TR-D19)* Support the pre-commit framework as the way projects run the check. `.pre-commit-hooks.yaml`
-  stays in the repository, untested. healthly keeps its own git hook and editable install, which the framework would
-  not use. If taken up: first give `check` the baseline-growth notice that healthly's hook prints, then try it with
-  `pre-commit try-repo` on a throwaway healthly branch.
+- **TR-D7** *(superseded; by TR-D19)* Archived: see archive.md.
 - **TR-D8** *(approved)* healthly takes a release by a pinned requirement (`docs/requirements.txt` there,
   installed with `python -m pip install -r docs/requirements.txt`); a zipapp was considered and rejected. Development
   against healthly uses an editable install, and healthly is pinned to a tag only at checkpoints.

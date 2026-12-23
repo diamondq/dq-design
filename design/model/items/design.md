@@ -31,10 +31,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
 - **MI-D7** *(approved)* Changes are numbered once for the whole project, with a project prefix
   (`[ids] project_prefix`, default `P`) that no subsystem prefix can match. The scope of a change is a field (the
   project, a layer letter or a subsystem prefix), not part of the id, because a change's scope moves and its id must not.
-- **MI-D8** *(superseded; by MI-D15)* One file per change, all in one changes folder (`[changes] folder`, default
-  `changes/` in the docs folder), because the numbering is project-wide; a `README.md` there is not a change. A file is
-  shaped like an implementation item: a heading with the id, one Summary line with the scope, the fields `Spawned:` and
-  `Outcome:`, then free text. One file each keeps a later tracker sync simple.
+- **MI-D8** *(superseded; by MI-D15)* Archived: see archive.md.
 - **MI-D9** *(approved; modified by MI-D35)* The statuses of a change are open, accepted, deferred (optionally deferred until an
   item), done, rejected and folded into another change.
 - **MI-D10** *(approved)* The links between a change and what it led to live on the change (`Spawned:`), so

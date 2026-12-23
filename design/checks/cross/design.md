@@ -268,6 +268,13 @@ what each one means are in `docs/conventions.md`.
   `archive.md` is read like any other `.md` file under the docs folder by the checks that scan every file (citations,
   `modifies-mismatch`), and `CX-I29` settles what those checks report on it, which is nothing that they did not report
   before the decision was archived (`CX-D35` (4)).
+- **CX-D37** *(approved)* A stub whose body is missing from the archive is reported (`P-C115`). *`stub-without-entry`.*
+  A new finding kind, an ordinary kind of `OTHER_KINDS` (`CX-D1`), on by default, reports a decision in `design.md`
+  whose text is the stub text of `MI-D48` (`Archived: see archive.md.`) and that has no `## <id>` entry in the
+  `archive.md` of the same folder, because the body of a superseded decision would then be lost. The message names the
+  decision and the fix (restore the entry from `git`, or the body of the decision into `design.md`). It complements
+  `archive-orphan` of `CX-D35` (3), which reports the opposite case, an entry with no stub. `CHANGELOG.md` names the
+  new kind (`TR-D5`).
 - **CX-D35** *(approved; modified by CX-D36)* The checks and the approval guard know the archive of `MI-D48` (`P-C115`). (1) *The guard.*
   Moving the body of an approved decision into `archive.md` is allowed when the decision is `superseded` or `dropped`
   and the entry in `archive.md` is identical to the text the decision had at `HEAD`, with the stub's tag the same as

@@ -22,6 +22,12 @@ covers what that release holds.
   archive are `approved-text-changed` or `approved-removed`. A citation of an archived id is not dangling, and the heading
   of an archive entry is not a citation.
 
+- **A command archives superseded decisions** (`P-C115`, `TC-D108`, `TC-I104`). New command `dq-design archive` moves the
+  body of every superseded decision into the `archive.md` next to its `design.md`, leaves the stub, checks that each entry
+  equals the text it removed, and changes nothing on a second run. It is also how a repository that has such decisions
+  already is converted, and the guides tell the AI to run it in the same step as a supersession. No finding kind or
+  subject changed.
+
 - **The model reads the archive of superseded decisions** (`P-C115`, `MI-D48`, `MI-I28`). A subsystem may hold `archive.md`
   next to `design.md`: the full text of a superseded decision under a `## <id>` heading, with a one-line stub
   (`Archived: see archive.md.`) left in `design.md`. The model attaches each entry to the stub of the same id as that

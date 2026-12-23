@@ -6,19 +6,19 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 3 | 2 | 108 | 1 | 3 | · | · | 19 | · | 3 | · | · | 81 | 53 | · | · | 288 | · | · | 15 | · | 238 | · | 3 | · | · | 99% |
-| &nbsp;&nbsp;Project-scoped |  | 2 | 2 | 30 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| **P: All of dq-design** |  | 4 | 2 | 108 | 1 | 3 | · | · | 19 | · | 3 | · | · | 81 | 53 | · | · | 289 | · | · | 15 | · | 239 | · | 3 | · | · | 99% |
+| &nbsp;&nbsp;Project-scoped |  | 3 | 2 | 30 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 61 | · | · | 1 | · | 36 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 48 | · | · | 1 | · | 28 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | 13 | · | · | · | · | 8 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 3 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 49 | · | · | 2 | · | 39 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 36 | · | · | · | · | 29 | · | · | · | · | 100% |
+| **C: Checks** |  | 1 | · | 3 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 50 | · | · | 2 | · | 39 | · | 1 | · | · | 98% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 37 | · | · | · | · | 29 | · | 1 | · | · | 97% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) | `CS-` | 1 | · | · | · | · | · | · | 2 | · | · | · | · | 15 | 14 | · | · | 8 | · | · | 2 | · | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 54 | · | · | 5 | · | 48 | · | 1 | · | · | 98% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) | `OV-` | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 54 | · | · | 5 | · | 48 | · | 1 | · | · | 98% |
-| **T: Tool** |  | · | · | 55 | · | 1 | · | · | 9 | · | · | · | · | 11 | · | · | · | 124 | · | · | 7 | · | 115 | · | 2 | · | · | 98% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 53 | · | 1 | · | · | 4 | · | · | · | · | 11 | · | · | · | 103 | · | · | 5 | · | 102 | · | 2 | · | · | 98% |
+| **T: Tool** |  | · | · | 55 | · | 1 | · | · | 9 | · | · | · | · | 11 | · | · | · | 124 | · | · | 7 | · | 116 | · | 1 | · | · | 99% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) | `TC-` | · | · | 53 | · | 1 | · | · | 4 | · | · | · | · | 11 | · | · | · | 103 | · | · | 5 | · | 103 | · | 1 | · | · | 99% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) | `TR-` | · | · | 2 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 21 | · | · | 2 | · | 13 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -27,9 +27,10 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 |---|---|---|---|---|
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | accepted | project | 30 not-pending, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R46`, `MI-R48`, `MI-R49`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R25`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15` | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
-| [P-C115 Reads show only live decisions and a superseded body moves to an archive](changes/2026/P-C115-show-only-live-decisions-and-archive-superseded-bodies.md) | accepted | project | 7 not-pending, `TC-I103`, `TC-I104`, `OV-I49` | `show`, `ready`, the digests and the guides leave out superseded and dropped bodies by default, and a superseded decision's body moves to an archive file, leaving a one-line stub in `design.md`. |
+| [P-C115 Reads show only live decisions and a superseded body moves to an archive](changes/2026/P-C115-show-only-live-decisions-and-archive-superseded-bodies.md) | accepted | project | 11 not-pending, `CX-I30`, `TC-I103`, `OV-I49` | `show`, `ready`, the digests and the guides leave out superseded and dropped bodies by default, and a superseded decision's body moves to an archive file, leaving a one-line stub in `design.md`. |
 | [P-C116 One decision restates a base decision and everything that modifies it](changes/2026/P-C116-consolidate-a-decision-and-its-modifiers-by-restatement.md) | open | project |  | One new decision states the whole current rule and supersedes a base decision and all the decisions that modify it, the tool repoints the citations, and a finding flags a decision with several modifiers. |
 | [P-C117 Decisions stay short and normative, and the share of dead text is measured](changes/2026/P-C117-keep-decisions-short-and-report-the-share-of-dead-text.md) | open | project |  | The guides tell the AI to keep a decision to the rule and put the why in the change or research file, a length warning flags a long decision body, and a ratcheted figure reports how much of the design text is superseded or dropped. |
+| [P-C118 Code edits must wait for an approved decision, and a hook enforces it](changes/2026/P-C118-code-edits-must-wait-for-an-approved-decision.md) | open | project |  | An agent wrote code, tests and a manual page for a decision that was still `proposed`; a hook that reads the text of an edit for ids of decisions that are not approved, and a claim that refuses an item whose decisions are not approved, would stop it before the first edit. |
 
 ## Blocked items
 
@@ -39,74 +40,74 @@ Nothing is blocked.
 
 <details><summary>Research todo: Items and ids (<code>MI-</code>): 17</summary>
 
-- `MI-R32` (`design/model/items/design.md:538`) YouTrack is the JetBrains commercial tracker, SaaS or on-premises, with issues, boards and custom workflows.
-- `MI-R33` (`design/model/items/design.md:541`) Shortcut is a commercial tracker for issues and sprints.
-- `MI-R34` (`design/model/items/design.md:543`) Plane is an open-core tracker (AGPL core) with a paid cloud, work items and an official MCP server.
-- `MI-R35` (`design/model/items/design.md:546`) Asana is a commercial planning SaaS with AI add-ons and no repository coupling.
-- `MI-R36` (`design/model/items/design.md:549`) ClickUp is a commercial planning SaaS with AI add-ons and no repository coupling.
-- `MI-R37` (`design/model/items/design.md:552`) monday is a commercial planning SaaS with AI add-ons and no repository coupling.
-- `MI-R38` (`design/model/items/design.md:555`) Height is a commercial planning SaaS with AI add-ons and no repository coupling.
-- `MI-R39` (`design/model/items/design.md:557`) Notion is a commercial workspace used for planning and for decision logs by template and convention.
-- `MI-R40` (`design/model/items/design.md:560`) Airtable is a commercial database SaaS used as a planning tool, with AI add-ons.
-- `MI-R41` (`design/model/items/design.md:562`) Wrike is a commercial planning SaaS with AI add-ons and no repository coupling.
-- `MI-R42` (`design/model/items/design.md:564`) Hive is a commercial planning SaaS with AI add-ons and no repository coupling.
-- `MI-R46` (`design/model/items/design.md:575`) Sourcegraph is a commercial code search and codebase context product for agents, with Amp billed by usage.
-- `MI-R48` (`design/model/items/design.md:580`) SpecFlow.ai is a paid generator of product requirement documents from one-line ideas.
-- `MI-R49` (`design/model/items/design.md:582`) CrewPE is a closed spec-driven pilot with no published price.
-- `MI-R52` (`design/model/items/design.md:590`) Letta is an agent memory product that keeps memory outside the repository.
-- `MI-R53` (`design/model/items/design.md:592`) Pieces is an agent memory product that keeps memory outside the repository.
-- `MI-R54` (`design/model/items/design.md:594`) Supermemory is an agent memory product that keeps memory outside the repository.
+- `MI-R32` (`design/model/items/design.md:535`) YouTrack is the JetBrains commercial tracker, SaaS or on-premises, with issues, boards and custom workflows.
+- `MI-R33` (`design/model/items/design.md:538`) Shortcut is a commercial tracker for issues and sprints.
+- `MI-R34` (`design/model/items/design.md:540`) Plane is an open-core tracker (AGPL core) with a paid cloud, work items and an official MCP server.
+- `MI-R35` (`design/model/items/design.md:543`) Asana is a commercial planning SaaS with AI add-ons and no repository coupling.
+- `MI-R36` (`design/model/items/design.md:546`) ClickUp is a commercial planning SaaS with AI add-ons and no repository coupling.
+- `MI-R37` (`design/model/items/design.md:549`) monday is a commercial planning SaaS with AI add-ons and no repository coupling.
+- `MI-R38` (`design/model/items/design.md:552`) Height is a commercial planning SaaS with AI add-ons and no repository coupling.
+- `MI-R39` (`design/model/items/design.md:554`) Notion is a commercial workspace used for planning and for decision logs by template and convention.
+- `MI-R40` (`design/model/items/design.md:557`) Airtable is a commercial database SaaS used as a planning tool, with AI add-ons.
+- `MI-R41` (`design/model/items/design.md:559`) Wrike is a commercial planning SaaS with AI add-ons and no repository coupling.
+- `MI-R42` (`design/model/items/design.md:561`) Hive is a commercial planning SaaS with AI add-ons and no repository coupling.
+- `MI-R46` (`design/model/items/design.md:572`) Sourcegraph is a commercial code search and codebase context product for agents, with Amp billed by usage.
+- `MI-R48` (`design/model/items/design.md:577`) SpecFlow.ai is a paid generator of product requirement documents from one-line ideas.
+- `MI-R49` (`design/model/items/design.md:579`) CrewPE is a closed spec-driven pilot with no published price.
+- `MI-R52` (`design/model/items/design.md:587`) Letta is an agent memory product that keeps memory outside the repository.
+- `MI-R53` (`design/model/items/design.md:589`) Pieces is an agent memory product that keeps memory outside the repository.
+- `MI-R54` (`design/model/items/design.md:591`) Supermemory is an agent memory product that keeps memory outside the repository.
 
 </details>
 
 <details><summary>Research todo: Cross-file checks (<code>CX-</code>): 11</summary>
 
-- `CX-R13` (`design/checks/cross/design.md:344`) Decision Log for Confluence is a commercial Atlassian Marketplace app that keeps a decision register with status, owner, date and supersedes.
-- `CX-R14` (`design/checks/cross/design.md:347`) SAP LeanIX is a quote-only enterprise-architecture suite (buyers report about $19,000 to $91,000 a year) that keeps architecture decisions beside fact sheets.
-- `CX-R15` (`design/checks/cross/design.md:350`) Ardoq is a quote-only enterprise-architecture product for decision governance.
-- `CX-R16` (`design/checks/cross/design.md:352`) Sparx Enterprise Architect is a perpetual-licence modelling tool that keeps requirements, traceability and decisions in a file or database.
-- `CX-R17` (`design/checks/cross/design.md:355`) Avolution Abacus is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R18` (`design/checks/cross/design.md:358`) Bizzdesign is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R19` (`design/checks/cross/design.md:361`) Software AG ARIS is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R20` (`design/checks/cross/design.md:364`) MEGA HOPEX is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R21` (`design/checks/cross/design.md:367`) ADOIT is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R22` (`design/checks/cross/design.md:370`) Confluence is a commercial wiki used for decision logs by template and convention, with no checks.
-- `CX-R25` (`design/checks/cross/design.md:379`) Roadie is a commercial service catalogue with scorecards.
+- `CX-R13` (`design/checks/cross/design.md:351`) Decision Log for Confluence is a commercial Atlassian Marketplace app that keeps a decision register with status, owner, date and supersedes.
+- `CX-R14` (`design/checks/cross/design.md:354`) SAP LeanIX is a quote-only enterprise-architecture suite (buyers report about $19,000 to $91,000 a year) that keeps architecture decisions beside fact sheets.
+- `CX-R15` (`design/checks/cross/design.md:357`) Ardoq is a quote-only enterprise-architecture product for decision governance.
+- `CX-R16` (`design/checks/cross/design.md:359`) Sparx Enterprise Architect is a perpetual-licence modelling tool that keeps requirements, traceability and decisions in a file or database.
+- `CX-R17` (`design/checks/cross/design.md:362`) Avolution Abacus is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R18` (`design/checks/cross/design.md:365`) Bizzdesign is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R19` (`design/checks/cross/design.md:368`) Software AG ARIS is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R20` (`design/checks/cross/design.md:371`) MEGA HOPEX is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R21` (`design/checks/cross/design.md:374`) ADOIT is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R22` (`design/checks/cross/design.md:377`) Confluence is a commercial wiki used for decision logs by template and convention, with no checks.
+- `CX-R25` (`design/checks/cross/design.md:386`) Roadie is a commercial service catalogue with scorecards.
 
 </details>
 
 <details><summary>Research todo: Source traceability (<code>CS-</code>): 14</summary>
 
-- `CS-R14` (`design/checks/source/design.md:97`) IBM DOORS Next and ELM is a quote-only classic requirements tool with traceability, on-premises or SaaS.
-- `CS-R15` (`design/checks/source/design.md:100`) Perforce Helix RM is a quote-only requirements tool with requirements-to-test traceability.
-- `CS-R16` (`design/checks/source/design.md:102`) Visure Requirements is a quote-only requirements tool for ISO 29148 with end-to-end traceability.
-- `CS-R17` (`design/checks/source/design.md:104`) Modern Requirements4DevOps is a per-user requirements and traceability product inside Azure DevOps.
-- `CS-R18` (`design/checks/source/design.md:106`) SpiraTeam is a quote-only Inflectra product with requirements and test traceability.
-- `CS-R19` (`design/checks/source/design.md:108`) Greenlight Guru is a quote-only quality management system for regulated products with traceability and document control.
-- `CS-R20` (`design/checks/source/design.md:111`) Veeva Vault is a quote-only quality and document control system with regulated traceability.
-- `CS-R21` (`design/checks/source/design.md:113`) Cameo and MagicDraw is Dassault's quote-only SysML modelling tools with requirements traceability.
-- `CS-R24` (`design/checks/source/design.md:119`) LDRA is a quote-only tool for DO-178 and IEC 62304 traceability from code and tests.
-- `CS-R25` (`design/checks/source/design.md:121`) VectorCAST is a quote-only tool for DO-178 and IEC 62304 traceability from code and tests.
-- `CS-R26` (`design/checks/source/design.md:123`) Parasoft is a quote-only tool for DO-178 and IEC 62304 traceability from code and tests.
-- `CS-R27` (`design/checks/source/design.md:125`) TestRail is a per-user test management tool with test-to-requirement traceability only.
-- `CS-R28` (`design/checks/source/design.md:127`) Xray is a per-user test management tool inside Jira with test-to-requirement traceability only.
-- `CS-R29` (`design/checks/source/design.md:129`) qTest is a per-user test management tool with test-to-requirement traceability only.
+- `CS-R14` (`design/checks/source/design.md:94`) IBM DOORS Next and ELM is a quote-only classic requirements tool with traceability, on-premises or SaaS.
+- `CS-R15` (`design/checks/source/design.md:97`) Perforce Helix RM is a quote-only requirements tool with requirements-to-test traceability.
+- `CS-R16` (`design/checks/source/design.md:99`) Visure Requirements is a quote-only requirements tool for ISO 29148 with end-to-end traceability.
+- `CS-R17` (`design/checks/source/design.md:101`) Modern Requirements4DevOps is a per-user requirements and traceability product inside Azure DevOps.
+- `CS-R18` (`design/checks/source/design.md:103`) SpiraTeam is a quote-only Inflectra product with requirements and test traceability.
+- `CS-R19` (`design/checks/source/design.md:105`) Greenlight Guru is a quote-only quality management system for regulated products with traceability and document control.
+- `CS-R20` (`design/checks/source/design.md:108`) Veeva Vault is a quote-only quality and document control system with regulated traceability.
+- `CS-R21` (`design/checks/source/design.md:110`) Cameo and MagicDraw is Dassault's quote-only SysML modelling tools with requirements traceability.
+- `CS-R24` (`design/checks/source/design.md:116`) LDRA is a quote-only tool for DO-178 and IEC 62304 traceability from code and tests.
+- `CS-R25` (`design/checks/source/design.md:118`) VectorCAST is a quote-only tool for DO-178 and IEC 62304 traceability from code and tests.
+- `CS-R26` (`design/checks/source/design.md:120`) Parasoft is a quote-only tool for DO-178 and IEC 62304 traceability from code and tests.
+- `CS-R27` (`design/checks/source/design.md:122`) TestRail is a per-user test management tool with test-to-requirement traceability only.
+- `CS-R28` (`design/checks/source/design.md:124`) Xray is a per-user test management tool inside Jira with test-to-requirement traceability only.
+- `CS-R29` (`design/checks/source/design.md:126`) qTest is a per-user test management tool with test-to-requirement traceability only.
 
 </details>
 
 <details><summary>Research todo: Overview (<code>OV-</code>): 11</summary>
 
-- `OV-R5` (`design/output/overview/design.md:430`) LinearB is a commercial engineering intelligence tool (about $29 to $59 per contributor a month) that reports delivery metrics and AI usage.
-- `OV-R6` (`design/output/overview/design.md:433`) Jellyfish is a quote-only engineering intelligence tool (about $30,800 for 15 seats) that reports delivery metrics and AI usage.
-- `OV-R7` (`design/output/overview/design.md:436`) Faros is a commercial engineering intelligence tool (quote, or about $15 per user a month) that reports delivery metrics and AI usage.
-- `OV-R8` (`design/output/overview/design.md:439`) Swarmia is a commercial engineering intelligence tool (about $45 per developer a month) that reports delivery metrics and AI usage.
-- `OV-R9` (`design/output/overview/design.md:442`) DX is a commercial engineering intelligence tool that reports delivery metrics and AI usage.
-- `OV-R10` (`design/output/overview/design.md:444`) Haystack is a commercial engineering intelligence tool that reports delivery metrics.
-- `OV-R11` (`design/output/overview/design.md:446`) Waydev is a commercial engineering intelligence tool that reports delivery metrics and AI usage.
-- `OV-R12` (`design/output/overview/design.md:448`) Mintlify is a commercial docs hosting product that publishes documentation only, with no design model.
-- `OV-R13` (`design/output/overview/design.md:451`) GitBook is a commercial docs hosting product that publishes documentation only, with no design model.
-- `OV-R14` (`design/output/overview/design.md:453`) ReadMe is a commercial docs hosting product that publishes documentation only, with no design model.
-- `OV-R15` (`design/output/overview/design.md:455`) Read the Docs is a docs hosting product that publishes documentation only, with no design model.
+- `OV-R5` (`design/output/overview/design.md:414`) LinearB is a commercial engineering intelligence tool (about $29 to $59 per contributor a month) that reports delivery metrics and AI usage.
+- `OV-R6` (`design/output/overview/design.md:417`) Jellyfish is a quote-only engineering intelligence tool (about $30,800 for 15 seats) that reports delivery metrics and AI usage.
+- `OV-R7` (`design/output/overview/design.md:420`) Faros is a commercial engineering intelligence tool (quote, or about $15 per user a month) that reports delivery metrics and AI usage.
+- `OV-R8` (`design/output/overview/design.md:423`) Swarmia is a commercial engineering intelligence tool (about $45 per developer a month) that reports delivery metrics and AI usage.
+- `OV-R9` (`design/output/overview/design.md:426`) DX is a commercial engineering intelligence tool that reports delivery metrics and AI usage.
+- `OV-R10` (`design/output/overview/design.md:428`) Haystack is a commercial engineering intelligence tool that reports delivery metrics.
+- `OV-R11` (`design/output/overview/design.md:430`) Waydev is a commercial engineering intelligence tool that reports delivery metrics and AI usage.
+- `OV-R12` (`design/output/overview/design.md:432`) Mintlify is a commercial docs hosting product that publishes documentation only, with no design model.
+- `OV-R13` (`design/output/overview/design.md:435`) GitBook is a commercial docs hosting product that publishes documentation only, with no design model.
+- `OV-R14` (`design/output/overview/design.md:437`) ReadMe is a commercial docs hosting product that publishes documentation only, with no design model.
+- `OV-R15` (`design/output/overview/design.md:439`) Read the Docs is a docs hosting product that publishes documentation only, with no design model.
 
 </details>
 
@@ -121,7 +122,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 8 / 8 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 223 / 226 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 224 / 227 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -130,15 +131,15 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 98%"]
-    TC["Command line<br/>98%"]
+  subgraph T["Tool · 99%"]
+    TC["Command line<br/>99%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 98%"]
     OV["Overview<br/>98%"]
   end
-  subgraph C["Checks · 100%"]
-    CX["Cross-file checks<br/>100%"]
+  subgraph C["Checks · 98%"]
+    CX["Cross-file checks<br/>97%"]
     CS["Source traceability<br/>100%"]
     CR["Ratchet<br/>100%"]
   end
@@ -150,13 +151,13 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a5eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a5eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#a4eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#a4eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a5eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a5eba2,stroke:#57606a,color:#1b1f24
-  style C fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style CX fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style C fill:#a6eba2,stroke:#57606a,color:#1b1f24
+  style CX fill:#a7eba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style M fill:#a2eba2,stroke:#57606a,color:#1b1f24

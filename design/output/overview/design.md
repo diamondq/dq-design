@@ -17,29 +17,16 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
 - **OV-D4** *(approved)* The super columns are, in order, Changes, Questions, Research, Decisions,
   Implementations. Changes has at least the columns open, accepted, done, deferred and rejected; folded changes are
   counted without a column of their own.
-- **OV-D5** *(superseded; by OV-D26)* Change counts roll up like every other column: a row counts the changes of its
-  scope and of every row under it, and a layer row and the top row show `total (own)`, own being the changes scoped to
-  that row itself.
-- **OV-D6** *(superseded; by OV-D14)* The open, accepted and deferred changes are listed below the table.
+- **OV-D5** *(superseded; by OV-D26)* Archived: see archive.md.
+- **OV-D6** *(superseded; by OV-D14)* Archived: see archive.md.
 - **OV-D7** *(approved)* The HTML page uses the full window width. When the table is still wider than the
   window, the column headers shrink to their first letter with the name as a tooltip; for that, two column labels
   are "later" (deferred) and "cancelled" (dropped). The status words and JSON keys are unchanged.
 - **OV-D8** *(approved)* In the HTML page, every link that leads to another file (a subsystem's design
   file, its implementation file, a change file) opens in a new tab (`target="_blank" rel="noopener"`), so the overview
   is never navigated away from. Links within the page (the toggles that show a cell's items) are unchanged.
-- **OV-D9** *(superseded; by OV-D10)* In the HTML page, every id of a decision, question, research topic, implementation
-  item or change that the docs define is a link to where it is defined, wherever it appears (lists, tables and the
-  text of descriptions), opening in a new tab (`OV-D8`). The link scrolls to the definition with a text fragment
-  (`#:~:text=`, with `-` written `%2D`): `**XX-Dn**` for a decision, question or research topic, `Summary: XX-In`
-  for an item, which only the definition contains; a change links to its file. An id that nothing defines stays text.
-- **OV-D10** *(superseded; by OV-D11)* Replaces `OV-D9`, whose text fragments Chromium browsers ignore in plain-text
-  files. With the HTML page, `build` writes an HTML copy of every docs file the page links to, in a folder next to the
-  page named after it (`design-overview.files/`, the file's path inside it with `.html` added; the folder is rewritten
-  on each build). A copy is the file's text unchanged in a `<pre>`, with an anchor named after each id on the line
-  that defines it: a decision's, question's or research topic's `- **XX-Dn**` line, an item's heading. Every link of
-  the page to a file opens its copy, in a new tab (`OV-D8`). Every id of a decision, question, research topic,
-  implementation item or change that the docs define is such a link wherever it appears (lists, tables, the text of
-  descriptions), to `#<id>` in the copy (a change to its copy). An id that nothing defines stays text.
+- **OV-D9** *(superseded; by OV-D10)* Archived: see archive.md.
+- **OV-D10** *(superseded; by OV-D11)* Archived: see archive.md.
 - **OV-D11** *(approved)* Replaces `OV-D10`: the copies are rendered, not plain text. With the HTML page,
   `build` writes an HTML rendering of every Markdown file of the docs folder, made with markdown-it-py (`TR-D13`;
   CommonMark with tables, raw HTML shown as text), into a folder next to the page named after it
@@ -70,10 +57,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   column header to its page; a "later" count of the top row to the start of the page, of a layer row to that layer's
   section (`#layer-<letter>`); in a subsystem row the count opens a list of the items, like the other counts that do,
   each entry linking to its place on the page.
-- **OV-D16** *(superseded; by OV-D19)* The HTML page refreshes itself every 15 seconds; a detail row that a count opened
-  stays open across the refreshes. The page keeps the ids of its open detail rows in the tab's `sessionStorage`, under
-  a key made from the page's path, writes them on every toggle and reopens them when it loads. A new tab starts with
-  every row closed, and an id the rebuilt page no longer has is ignored.
+- **OV-D16** *(superseded; by OV-D19)* Archived: see archive.md.
 - **OV-D17** *(approved)* An open question, proposed decision, research todo or deferred item is shown by
   the first sentence of its text, in `STATUS.md`, the HTML page's lists and the deferred pages (`OV-D15`). Its text is
   the rest of its bullet after the status tag, joined by single spaces with the lines that continue the bullet (indented

@@ -56,7 +56,7 @@ pre-edit event) with these parts:
 - A subcommand (a name such as `dq-design guard-edit`, to be settled) that the hook calls with the tool input. It reads
   the path and the new text of an `Edit`, a `Write` or a `NotebookEdit`.
 - For a path under a source root (`[source] roots`, `CS-D1`) it finds every id the new text cites, with the same reading
-  of ids as the source traceability check (`CS-D10`), and the test names of the convention (a test name such as `xx_d38_*` names `XX-D38`).
+  of ids as the source traceability check (`CS-D10`), and the test names of the convention (a test name such as `xx_d38_*` names `example-XX-D38`).
 - When a cited id is a decision, a question or a research topic whose status is not `approved` (or `done`, for a question
   or a research topic), the command exits with the code that makes the agent's tool call fail, and prints one line: the
   id, its status, and "ask the user to approve it; the agent never approves a decision".

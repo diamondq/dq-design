@@ -6,7 +6,7 @@
 
 Start at `<docs>/README.md`, which names the layers and subsystems (each with its id prefix and folder) that the overview, id prefixes and checks are built on (`dq-design skill --reference readme-format.md` has the grammar), and run `dq-design ready --next --ai` for what is next.
 - Files under `[layout] history_dir` (`history/`) are registered but not counted, and a reference to an id found only there is reported.
-- A superseded decision's body may sit in `archive.md` next to its `design.md`, with a one-line stub (`Archived: see archive.md.`) left in `design.md`. The stub is the decision; read it through `show`, and do not open `archive.md` unless the user asks.
+- A superseded decision's body may sit in `archive.md` next to its `design.md`, with a one-line stub (`Archived: see archive.md.`) left in `design.md`. The stub is the decision; read it through `show`, and do not open `archive.md` unless the user asks. When you supersede a decision, run `dq-design archive` in the same step (it moves the body and leaves the stub), and leave the diff for the user to review before any commit.
 - A project may record its own rules, such as which installation to run, in its own `CLAUDE.md`.
 
 ## Item types

@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-23)
+*Status:* in progress  (as of 2026-12-23)
 
 ## Seams
 
@@ -512,6 +512,20 @@ Summary: CX-I29 Status: done Blocked By: Desc: The approval guard allows an arch
 - *Implementation Item Dependencies:* `MI-I28`
 - *Evidence:* `src/dq_design/checks/approval.py` (`_archive_findings`, `_entry_is_identical`, `_absorb`), `src/dq_design/model/docs.py` (`parse_archive_lines`), `src/dq_design/checks/cross.py` (`decision-unarchived`, `archive-orphan`, the entry heading is no citation, `decision_text_ids` reads an archived text), `src/dq_design/config.py` (`OTHER_KINDS`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`CxD35Tests.test_cx_d35_*`, `test_cx_d36_*`) passes. This repository has superseded decisions that are not archived yet, so `build --strict` reports `decision-unarchived` for them until they are archived.
 
+### CX-I30 A stub with no entry in the archive is reported
+
+Summary: CX-I30 Status: todo Blocked By: Desc: `stub-without-entry` reports a stub in `design.md` whose `## <id>` entry is missing from the `archive.md` of the same folder.
+
+- *Covers:* `CX-D37`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py` (the new kind), `src/dq_design/config.py` (the kind in `OTHER_KINDS`)
+  - Unit tests: `tests/test_checks.py` (`cx_d37_*`: a stub with no entry is reported; a stub with its entry is not; a stub in a folder with no `archive.md` is reported; a decision that merely mentions the stub text is not; the variant fixture of `ConfigTests` checks clean)
+  - Manual: `docs/conventions.md` (the kind)
+  - Docs: `src/dq_design/skill/references/conventions.md` (the kind), `CHANGELOG.md` (the new kind, `TR-D5`)
+- *Done when:*
+  - the finding behaves as `CX-D37` says and the unit tests pass
+- *Implementation Item Dependencies:* `CX-I29`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -552,3 +566,4 @@ Summary: CX-I29 Status: done Blocked By: Desc: The approval guard allows an arch
 | `CX-D34` | `MI-I24` | `cx_d34_*` |
 | `CX-D35` | `CX-I29` | `cx_d35_*` |
 | `CX-D36` | `CX-I29` | `cx_d35_*` |
+| `CX-D37` | `CX-I30` | `cx_d37_*` |

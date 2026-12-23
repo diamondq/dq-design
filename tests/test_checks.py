@@ -6531,6 +6531,85 @@ class CxD35Tests(unittest.TestCase):
                                   "modification-untagged", "archive-orphan", "decision-unarchived"}, set(), messages)
 
 
+class TcD108Tests(unittest.TestCase):
+    """TC-I104: `dq-design archive` moves the body of every superseded decision into archive.md and leaves the stub
+    (TC-D108)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-tcd108-")
+        build_base(os.path.join(cls.tmp, "base", "repo"))
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def case(self, at_head, in_tree):
+        type(self).n += 1
+        top = os.path.join(self.tmp, "case%d" % self.n)
+        shutil.copytree(os.path.join(self.tmp, "base"), top)
+        root = os.path.join(top, "repo")
+        apply(root, at_head)
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "--allow-empty", "-m", "head")
+        apply(root, in_tree)
+        return root
+
+    def archive(self, root):
+        r = sh(root, PY, "-m", "dq_design", "archive", "--root", root, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return r.stdout
+
+    def read(self, root, rel):
+        with open(os.path.join(root, rel), encoding="utf-8", newline="") as fh:
+            return fh.read()
+
+    HEAD = [(DES, "- " + D3_FIRST, D3_HEAD)]
+    SUPERSEDE = [(DES, D3_HEAD, "- " + D3_LIVE + "\n" + D3_BODY)]
+
+    def test_tc_d108_one_decision_moves_and_the_entry_equals_the_original(self):
+        root = self.case(self.HEAD, self.SUPERSEDE)
+        out = self.archive(root)
+        self.assertIn("archived PX-D3", out)
+        self.assertEqual(self.read(root, ARCHIVE), "## PX-D3\n\n- " + D3_LIVE + "\n" + D3_BODY + "\n")
+        design = self.read(root, DES)
+        self.assertIn("- " + D3_STUB + "\n", design)
+        self.assertNotIn(D3_BODY, design)
+        _, kinds, messages, _, _ = run(root)
+        self.assertEqual(kinds & {"approved-text-changed", "approved-removed", "approved-reopened",
+                                  "decision-unarchived", "archive-orphan", "dangling-ref"}, set(), messages)
+
+    def test_tc_d108_a_second_run_changes_nothing(self):
+        root = self.case(self.HEAD, self.SUPERSEDE)
+        self.archive(root)
+        before = (self.read(root, DES), self.read(root, ARCHIVE))
+        self.assertIn("0 decisions archived", self.archive(root))
+        self.assertEqual((self.read(root, DES), self.read(root, ARCHIVE)), before)
+
+    def test_tc_d108_other_states_and_other_kinds_stay_where_they_are(self):
+        root = self.case([], [(DES, "- " + D3_FIRST, "- " + D3_LIVE + "\n" + D3_BODY)])
+        design = self.read(root, DES)
+        self.archive(root)
+        after = self.read(root, DES)
+        self.assertEqual(after.replace("- " + D3_STUB + "\n", "- " + D3_LIVE + "\n" + D3_BODY + "\n"), design)
+        self.assertEqual(self.read(root, ARCHIVE).count("## "), 1)
+        root = self.case([], [])
+        self.assertIn("0 decisions archived", self.archive(root))
+        self.assertFalse(os.path.exists(os.path.join(root, ARCHIVE)))
+
+    def test_tc_d108_many_superseded_decisions_convert_in_one_run_in_id_order_next_to_an_existing_archive(self):
+        d20 = "- **PX-D20** *(superseded; by PX-D1)* Twentieth.\n  More of it."
+        root = self.case([], [(DES, "- " + D3_FIRST, "- " + D3_LIVE + "\n" + D3_BODY + "\n" + d20),
+                              (ARCHIVE, None, "# Archive\n\n## PX-D19\n\n- **PX-D19** *(superseded; by PX-D3)* Old.\n")])
+        out = self.archive(root)
+        self.assertIn("2 decisions archived", out)
+        text = self.read(root, ARCHIVE)
+        self.assertEqual([l for l in text.split("\n") if l.startswith("## ")], ["## PX-D3", "## PX-D19", "## PX-D20"])
+        self.assertTrue(text.startswith("# Archive\n\n## PX-D3\n"))
+        self.assertIn("## PX-D20\n\n" + d20 + "\n", text)
+
+
 class BlockedTagTests(unittest.TestCase):
     """MI-I19: the tag `blocked; by <ids>` of a decision, a question and a research topic, and `Status: blocked by <ids>`
     of a change (MI-D35, MI-D37, MI-D38), and what `ready` and `show` do with it."""

@@ -36,6 +36,7 @@ from . import state as state_mod
 from . import timing
 from . import workrun
 from . import measure as measure_mod
+from . import archive_move
 from . import migrate_tags as migrate_tags_mod
 from . import notify as notify_mod
 from . import worktree as worktree_mod
@@ -128,6 +129,8 @@ COMMANDS = {
     "show": "print the definition of one or more ids (and the decisions an item covers); read-only",
     "migrate": "migrate tags: rewrite the design files from the old tag spellings to the new grammar (a dry run "
                "that prints diffs; --write applies them)",
+    "archive": "move the body of every superseded decision into archive.md and leave a stub (TC-D108); run it in the "
+               "same step as a supersession",
     "claim": "take an unfinished implementation item, change, research topic or goal by pushing a git ref named after "
              "it; refused, with who and since when, when someone else holds it",
     "release": "give a claim back by deleting its ref; another holder's claim needs --force",
@@ -153,6 +156,7 @@ COMMAND_OPTIONS = {
     "measure": (),  # its own --root (TC-D75): the repository to measure, not the project the tool runs in
     "show": ("root", "config"),
     "migrate": ("root", "config"),
+    "archive": ("root", "config"),
     "claim": ("root", "config"),
     "release": ("root", "config"),
     "start-work": ("root", "config"),
@@ -536,6 +540,21 @@ def run_migrate(args):
         print("error: %s/%s does not exist" % (cfg.docs, cfg.readme), file=sys.stderr)
         return 2
     return migrate_tags_mod.run(grammar, args.write)
+
+
+def run_archive(args):
+    """`archive` (TC-D108): move the body of every superseded decision into its archive.md. Exit 0, or 2 on an error."""
+    root = os.path.abspath(args.root if args.root else git.default_root())
+    try:
+        cfg = config.load(root, args.config)
+    except config.ConfigError as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 2
+    grammar = Grammar(cfg, root)
+    if not os.path.isfile(os.path.join(grammar.docs, cfg.readme)):
+        print("error: %s/%s does not exist" % (cfg.docs, cfg.readme), file=sys.stderr)
+        return 2
+    return archive_move.run(grammar)
 
 
 def run_claim(args):
@@ -1257,6 +1276,8 @@ def _run(args):
         return run_measure(args)
     if args.command == "migrate":
         return run_migrate(args)
+    if args.command == "archive":
+        return run_archive(args)
     if args.command in ("claim", "release"):
         return run_claim(args)
     if args.command == "start-work":

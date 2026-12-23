@@ -7,9 +7,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
 
 ## Decisions
 
-- **TC-D1** *(superseded; by TC-D59)* The commands are `build`, `check`, `baseline update` and `init`. No command means
-  `build`, and every option of earlier releases keeps working (`--strict`, `--stale-days`, `--baseline`, `-o`,
-  `--markdown`, `--json`).
+- **TC-D1** *(superseded; by TC-D59)* Archived: see archive.md.
 - **TC-D2** *(approved)* `check` writes nothing: no page, no Markdown.
 - **TC-D3** *(approved; modified by TC-D29, TC-D32)* `init` writes a starter `dq-design.toml` and a one-subsystem docs tree, and never
   overwrites a file.
@@ -60,11 +58,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   Windows CRLF in archived files, and expected `notice[newly-approved]` on historical approval dates). Update
   `src/dq_design/skill/guide.md` and the discovery stub (`src/dq_design/skill/SKILL.md`, `skills/dq-design/SKILL.md`)
   to advertise `migrate.md` and trigger on migration/adoption requests.
-- **TC-D12** *(superseded; by TC-D40)* Extends `TC-D8`: bundle additional companion skills (starting with `dq-design-orca`, the Orca
-  worktree orchestration workflow for implementing `dq-design` changes and ready items) as package data under
-  `src/dq_design/skill/` (keeping repo copies under `skills/<name>/SKILL.md` and `.agents/skills/<name>/SKILL.md` in
-  sync via tests), and extend `dq-design skill install-stub` so installing into a skills directory automatically
-  installs all bundled skill stubs (without overwriting existing files unless `--force` is given).
+- **TC-D12** *(superseded; by TC-D40)* Archived: see archive.md.
 - **TC-D13** *(approved; revised 2026-12-13; modified by TC-D42)* Extends `TC-D8`, `TC-D9`, `TC-D40` (which supersedes `TC-D12`): stamp
   every bundled skill stub with a version marker so installed stubs can be checked for staleness. When
   `dq-design` runs against a repository, if any bundled skill stub is installed in the repository's skill directories
@@ -151,16 +145,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   <id>.`). The line is still printed only when the run has no new findings (`TC-D22`), and the JSON `next` key follows
   the target. (4) The skill guide tells an AI that is implementing a change to run `check --strict --target <change id>`
   after each item and follow its `Next:` line, in place of running `ready --target <change id>` (`TC-D22`).
-- **TC-D24** *(superseded; by TC-D60)* `build --strict` is the one command that refreshes
-  and verifies. (1) `build` (and the default command) always writes `STATUS.md` and the changes index, as well as the
-  HTML and the JSON; it no longer needs `--markdown`, and there is no way to turn the Markdown off. (2) `--markdown` is
-  still accepted, by `build` and the default command, and does nothing except print one line on stderr that it is
-  deprecated and no longer needed; it is removed in a later release. A path given to it still names where `STATUS.md`
-  goes, as before. (3) `build` runs the same checks as `check`, exits 1 under `--strict` on a new finding, and ends
-  with the `Next:` line and the `next` JSON key when the run is clean, and takes `--target <id>`, exactly as `check`
-  does (`TC-D22`, `TC-D23`). (4) `check` is unchanged and writes nothing (`TC-D2`); it is the command for a pre-commit
-  hook or CI. (5) The stale-finding messages, the skill guide, the companion skills, the README and the manuals name
-  `build --strict`, and `check --strict` only as the read-only variant (`P-C33`).
+- **TC-D24** *(superseded; by TC-D60)* Archived: see archive.md.
 - **TC-D25** *(approved; modified by TC-D78, TC-D35, TC-D47)* Extends `TC-D8`: the skill guide (`src/dq_design/skill/guide.md`) and the bundled
   references cover what a project would otherwise restate in its own CLAUDE.md (`P-C35`). (1) The guide says in one
   sentence what `<docs>/README.md` is for: it names the layers and subsystems (each with its id prefix and folder) that
@@ -181,16 +166,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   decision stands behind it. `conventions.md` and `migrate.md` are cleared of the small-gap wording if they repeat it.
   (7) *Item 4* (find work) keeps `dq-design ready --ai` and `dq-design ready --ai --target <id>`, drops the other
   flags and the `grep` fallback, and adds one line that `ready --help` lists the rest.
-- **TC-D26** *(superseded; by TC-D27)* Extends `TC-D7` and `TC-D25`: `init` explains the
-  README and offers a CLAUDE.md snippet. (1) `INIT_README` gets text near the top that says what the file is for (it
-  names the layers and subsystems the tool is built on), that the first layer is the lowest, that a prefix is the layer
-  letter plus one or two letters, and where the grammar is (`dq-design skill --reference readme-format.md`); and under
-  the layer heading a sentence, written as an example the project replaces, saying what the layer is for and what
-  belongs in it. The parser ignores this prose (`readme-format.md`). (2) The same text is in `examples/minimal/`'s
-  README and in `readme-format.md`, and a test keeps the three in step. (3) `init` writes a short CLAUDE.md section
-  that points to the `dq-design` skill and says where the project's own design facts go: when there is no CLAUDE.md it
-  creates one; when there is one without the section it appends the section under a marker line; it never changes
-  existing text and never writes the section twice. The snippet names no project-specific rule (`P-C35`).
+- **TC-D26** *(superseded; by TC-D27)* Archived: see archive.md.
 - **TC-D27** *(approved; settles P-C35 questions 2 and 3; modified by TC-D28)* Replaces `TC-D26`: `init` explains the README and
   sets up the agent instruction files. (1) `INIT_README` gets text near the top that says what the file is for (it
   names the layers and subsystems the tool is built on), that the first layer is the lowest, that a prefix is the layer
@@ -243,25 +219,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   line saying the hook was written or kept. (8) Tests cover the written script for default and non-default settings,
   a kept existing file, no `--hooks` writing nothing, and running the script in a throwaway git repository (a clean
   tree passes, a new finding blocks, an unrelated commit skips the check); they run `sh` where it is available.
-- **TC-D30** *(superseded; by TC-D32)* `init` is a loop of
-  questions that ends in the work. (1) *One question list.* The questions are one table in code, each with an id, its
-  default, what the answer affects, the option that carries the answer, and the earlier answer it depends on, if any.
-  The prompt text, `init --help` and the skill guide are built from or checked against that table, and a test keeps
-  them in step, as `TC-D27` does for the README text. A later change (the hook of `TC-D29` is the first) adds a
-  question by adding a row. (2) *The questions.* Project name, docs folder, first layer and subsystem with their
-  prefixes, the agents to install for, the instruction file (`TC-D28`) and the hook (`TC-D29`). License and owner are
-  not asked. (3) *A turn.* Each run of `init` reads the answers on the command line. A default is shown but is not an
-  answer. A question that depends on an earlier answer (the hook route only when a hook is wanted) is asked only once
-  that answer is known, so the set of missing answers can grow from turn to turn, and the text says so. A wrong value
-  (an unknown layer letter, a prefix that clashes) is asked again with the reason. While any answer is missing, `init`
-  writes nothing and prints only the questions still open, each with its default, what it affects and its option, in
-  plain text addressed to the AI: put these to the user, do not answer them yourself, then run `init` again with the
-  answers added. `--json` prints the same as data. (4) *Exit codes.* 0 when `init` has done its work, 1 on an error
-  or when it refused (`TC-D31`), and 2 while questions remain, so the AI can tell "asking" from "done" (`TC-D5`).
-  (5) *`--yes`* accepts every default for the questions not answered, and so ends the loop at once. It does not
-  override `TC-D31`. (6) *When the project exists.* In a repository that already has a `dq-design.toml`, `init` asks
-  nothing and fills in what is missing, as `TC-D3` does today. (7) *Repeating.* The last call with the same answers
-  changes nothing (`TC-D2`, `TC-D3`); it never overwrites a file.
+- **TC-D30** *(superseded; by TC-D32)* Archived: see archive.md.
 - **TC-D31** *(approved; modifies TC-D21 and TC-D32; settles P-C36 questions 2, 3 and 4; modified by TC-D32)* `init` writes only
   when an AI agent runs it. (1) *The test* is the calling-agent detection of `TC-D21`. It cannot tell a command the
   model chose to run from one the user typed inside the agent (`TC-R1`), which is acceptable: both are inside an

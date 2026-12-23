@@ -1677,7 +1677,7 @@ Summary: TC-I103 Status: todo Blocked By: Desc: `show`, every view of `ready` an
 
 ### TC-I104 The `archive` command moves superseded and dropped bodies and converts a repository
 
-Summary: TC-I104 Status: todo Blocked By: Desc: `dq-design archive` moves the body of every superseded or dropped decision into `archive.md`, leaves the stub, verifies the text is identical, is idempotent, and is run on this repository with its diff reviewed by the user.
+Summary: TC-I104 Status: done Blocked By: Desc: `dq-design archive` moves the body of every superseded decision (`MI-D49`: there is no dropped status) into `archive.md`, leaves the stub, verifies the text is identical, is idempotent, and is run on this repository with its diff reviewed by the user.
 
 - *Covers:* `TC-D108`
 - *Deliverables:*
@@ -1687,9 +1687,10 @@ Summary: TC-I104 Status: todo Blocked By: Desc: `dq-design archive` moves the bo
   - Manual: `docs/conventions.md` (the `archive` command)
   - Docs: `CHANGELOG.md` (one entry for `P-C115`, shared with `TC-I103`)
 - *Done when:*
-  - the command behaves as `TC-D108` says, and this repository's superseded and dropped decisions are archived by it, with the diff shown to the user and reviewed before any commit
+  - the command behaves as `TC-D108` says, and this repository's superseded decisions are archived by it, with the diff shown to the user and reviewed before any commit
   - `build --strict` is clean with no `decision-unarchived`, and the unit tests pass
 - *Implementation Item Dependencies:* `MI-I28`, `CX-I29`
+- *Evidence:* `src/dq_design/archive_move.py` (`archive_file`, `run`, the identity check), `src/dq_design/cli.py` (`run_archive`, the `archive` subcommand), `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/decisions.md`, `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`TcD108Tests.test_tc_d108_*`) passes. The command was run on this repository and archived its 15 superseded decisions; the diff is for the user's review before any commit.
 
 ## Coverage
 

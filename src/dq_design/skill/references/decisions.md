@@ -10,6 +10,8 @@ A change records an idea, not every piece of work. An idea or request the user w
 
 When you supersede a decision, review every decision that cites it, and search for decisions that depend on it without citing it. A decision whose own rule would change is superseded too, and the decisions citing it are reviewed the same way. An approved decision that only needs its citation corrected (`cites-superseded`) may be revised, only with the user's approval: show them the new text, and once they approve, make the edit so that it cites the new decision and says which one that supersedes, and add `; revised YYYY-MM-DD` (today's date) to its tag.
 
+When a decision becomes `superseded`, run `dq-design archive` in the same step: it moves the body of the superseded decision into `archive.md` and leaves the stub (`TC-D108`). Show the user the diff and do not commit until they have reviewed it (the approval guard allows the move only because the text is identical).
+
 ## Modifying part of a decision
 
 When a new decision changes part of an approved one (it replaces, extends or amends part of it, and the rest of the old one stands), put `modifies XX-Dn` in the new decision's tag (`*(approved; modifies XX-Dn)*`), not only a sentence in its text; `extends` and `adds to` are not clauses. The approved decision then gains `modified by <new id>` in its tag, a tag-only edit (`*(approved; modified by XX-Dm)*`). The user's approval of the new decision is also the approval of this edit, so make it in the same step and do not ask again; it covers only the ids named by that decision's `modifies` clause. Both decisions stay `approved`; several ids are separated by `, ` or ` and `.
