@@ -18,8 +18,8 @@ import os
 import re
 
 from .. import config, git, tag_grammar
-from ..grammar import Grammar
-from ..model.docs import parse_decisions
+from ..grammar import ARCHIVE_FILE, Grammar
+from ..model.docs import parse_archive_lines, parse_decisions
 from ..model.impl import read_text_lines
 from .source import HISTORY_WORDS, sentence_at
 
@@ -133,6 +133,96 @@ def _unbacked_modification(ident, added, now_all, grammar):
         if ident not in back:
             return "%s does not say '%s %s' in its tag" % (other, "modified by" if word == "modifies" else "modifies", ident)
     return ""
+
+
+TAG_RE = re.compile(r"\*\(.*?\)\*")
+
+
+def _is_archive(path):
+    """True for an archive.md (MI-D48): its entries are read as archive entries, never as definitions."""
+    return os.path.basename(path) == ARCHIVE_FILE
+
+
+def _absorb(decisions, archive, path, lines, grammar):
+    """Reads one live file into `decisions` ({id: parsed decision}), or, for an archive.md, into `archive` ({id: entry})."""
+    if _is_archive(path):
+        for e in parse_archive_lines(lines, grammar):
+            archive.setdefault(e["id"], e)
+    else:
+        decisions.update(parse_decisions(lines, grammar))
+
+
+def _trimmed(lines):
+    """`lines` without the blank lines at either end."""
+    lines = list(lines)
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    while lines and not lines[-1].strip():
+        lines.pop()
+    return lines
+
+
+def _same_entry(now, was):
+    """True when the entry `now` is the entry `was` at HEAD, or `was` with the tag of its first line rewritten the way
+    `migrate tags` does (`tag_grammar.guard_rewrite`)."""
+    now, was = _trimmed(now), _trimmed(was)
+    if now == was:
+        return True
+    if not now or not was:
+        return False
+    mine, theirs = TAG_RE.search(now[0]), TAG_RE.search(was[0])
+    if not mine or not theirs:
+        return False
+    rewritten = "*(%s)*" % tag_grammar.guard_rewrite(theirs.group(0)[2:-2])
+    return mine.group(0) == rewritten and now[1:] == was[1:] and now[0].replace(
+        mine.group(0), theirs.group(0), 1) == was[0]
+
+
+def _entry_is_identical(entry, h, stub):
+    """CX-D35 (1): the text of the entry in archive.md is the text the decision had at HEAD, character for character.
+    Only the tag of its first line may differ, and then it is the tag the decision had at HEAD or the tag of the stub
+    (a `superseded; by` tag that the same working tree adds)."""
+    lines, was = _trimmed(entry["lines"]), _trimmed(h["lines"])
+    if not lines or not was:
+        return lines == was
+    mine, theirs = TAG_RE.search(lines[0]), TAG_RE.search(was[0])
+    if not mine or not theirs:
+        return lines == was
+    allowed = {theirs.group(0), "*(%s)*" % _tag_inner(stub)}
+    return mine.group(0) in allowed and [TAG_RE.sub("*()*", lines[0], 1)] + lines[1:] == [
+        TAG_RE.sub("*()*", was[0], 1)] + was[1:]
+
+
+def _archive_findings(head, now, now_all, head_arch, now_arch, seen):
+    """The approval guard for the archive of `MI-D48` (CX-D35 (1), CX-D36): a body moves into archive.md only as an
+    identical copy, and an archived decision never leaves, changes or loses its stub. Returns [(kind, message)]."""
+    findings = []
+    for ident, e in sorted(head_arch.items()):
+        n = now_arch.get(ident)
+        if n is None:
+            findings.append(("approved-text-changed", "%s was archived and its entry is gone from archive.md; an archived "
+                             "decision is not moved out of the archive" % ident))
+        elif not _same_entry(n["lines"], e["lines"]):
+            findings.append(("approved-text-changed", "%s is archived and its entry in archive.md was edited; an entry is "
+                             "the text of the decision at the time it was archived" % ident))
+        if ident not in now_all and ident not in seen:
+            findings.append(("approved-removed", "%s was archived and its stub is gone from design.md" % ident))
+        elif ident in head and ident in now and _tag_inner(now[ident]) not in (
+                _tag_inner(head[ident]), tag_grammar.guard_rewrite(_tag_inner(head[ident]))):
+            findings.append(("approved-text-changed", "%s is archived and the tag of its stub was edited, from *(%s)* to "
+                             "*(%s)*" % (ident, _tag_inner(head[ident]), _tag_inner(now[ident]))))
+    for ident, n in sorted(now_arch.items()):
+        h = head.get(ident)
+        stub = now.get(ident) or (now_all.get(ident) or (None, None))[1]
+        if ident in head_arch or h is None or stub is None or h["word"] not in ("approved", "superseded"):
+            continue
+        if not _entry_is_identical(n, h, stub):
+            findings.append(("approved-text-changed", "%s moved into archive.md and its entry is not identical to the text "
+                             "it had at HEAD; an archive entry is a copy of the decision, to the character" % ident))
+        elif h["word"] == "superseded" and _tag_inner(h) != _tag_inner(stub):
+            findings.append(("approved-text-changed", "%s moved into archive.md and the tag of its stub was edited, from "
+                             "*(%s)* to *(%s)*" % (ident, _tag_inner(h), _tag_inner(stub))))
+    return findings
 
 
 def _in_docs(repo_rel, docs_rel):
@@ -249,15 +339,18 @@ def approval_guard(grammar, seen, config_path=None):
         return _is_live(r, grammar)
 
     # Dates, in every live file.
-    now_all = {}
+    now_all, now_arch = {}, {}
     for path in sorted(glob.glob(os.path.join(docs, "**", "*.md"), recursive=True)):
         if not live(path):
+            continue
+        if _is_archive(path):
+            _absorb({}, now_arch, path, read_text_lines(path, errors="replace"), grammar)
             continue
         for ident, d in parse_decisions(read_text_lines(path, errors="replace"), grammar).items():
             now_all[ident] = (grammar.rel(path), d)
     # The changed files, against HEAD (CX-D12).
     head_g = _head_grammar(grammar, config_path)
-    head, now = {}, {}
+    head, now, head_arch = {}, {}, {}
     if head_g.cfg.docs.strip("/") != cfg.docs.strip("/"):
         # [project] docs moved: compare every live file in HEAD's docs folder against the working tree's live files.
         listed, err = git.run_git_result(repo, "ls-tree", "-r", "-z", "--name-only", "HEAD", "--", head_g.cfg.docs)
@@ -271,7 +364,7 @@ def approval_guard(grammar, seen, config_path=None):
                 continue
             blob = git.run_git(repo, "show", "HEAD:" + p)
             if blob is not None:
-                head.update(parse_decisions(blob.replace("\r\n", "\n").split("\n"), head_g))
+                _absorb(head, head_arch, p, blob.replace("\r\n", "\n").split("\n"), head_g)
         now = {ident: d for ident, (_, d) in now_all.items()}
     else:
         changed, err = git.run_git_result(repo, "diff", "HEAD", "-z", "--name-only", "--no-renames", "--", cfg.docs)
@@ -286,6 +379,13 @@ def approval_guard(grammar, seen, config_path=None):
             if finding:
                 findings.append(finding)
             return findings, notices
+        # The archives at HEAD, changed or not: a stub removed from an unchanged archive's decision is still a violation.
+        listed, _ = git.run_git_result(repo, "ls-tree", "-r", "-z", "--name-only", "HEAD", "--", head_g.cfg.docs)
+        for p in sorted(x for x in (listed or "").split("\0") if x):
+            if _is_archive(p) and _is_live(_in_docs(p, head_g.cfg.docs), head_g):
+                blob = git.run_git(repo, "show", "HEAD:" + p)
+                if blob is not None:
+                    _absorb(head, head_arch, p, blob.replace("\r\n", "\n").split("\n"), head_g)
         paths = sorted({p for p in changed.split("\0") + new_files.split("\0") if p})
         known_paths = set(paths)
         has_added_live = False
@@ -297,16 +397,17 @@ def approval_guard(grammar, seen, config_path=None):
                 continue
             blob = git.run_git(repo, "show", "HEAD:" + p) if head_ok else None
             if blob is not None:
-                head.update(parse_decisions(blob.replace("\r\n", "\n").split("\n"), head_g))
+                _absorb(head, head_arch, p, blob.replace("\r\n", "\n").split("\n"), head_g)
             if now_ok and os.path.exists(full):
                 if blob is None:
                     has_added_live = True
-                now.update(parse_decisions(read_text_lines(full, errors="replace"), grammar))
+                if not _is_archive(p):
+                    now.update(parse_decisions(read_text_lines(full, errors="replace"), grammar))
         if has_added_live:
             for old_p in _renamed_from_outside(repo, grammar, head_g, known_paths):
                 blob = git.run_git(repo, "show", "HEAD:" + old_p)
                 if blob is not None:
-                    head.update(parse_decisions(blob.replace("\r\n", "\n").split("\n"), head_g))
+                    _absorb(head, head_arch, old_p, blob.replace("\r\n", "\n").split("\n"), head_g)
     superseded = {ident for ident, (_, d) in now_all.items() if d["word"] == "superseded"}
     for ident, h in sorted(head.items()):
         if h["word"] != "approved":
@@ -352,4 +453,5 @@ def approval_guard(grammar, seen, config_path=None):
         where = now_all.get(ident, ("?",))[0]
         notices.append(("newly-approved", "%s (%s) is now approved (was %s)" % (
             ident, where, h["word"] if h else "not in HEAD")))
+    findings.extend(_archive_findings(head, now, now_all, head_arch, now_arch, seen))
     return findings, notices

@@ -1677,7 +1677,7 @@ Summary: TC-I103 Status: todo Blocked By: Desc: `show`, every view of `ready` an
 
 ### TC-I104 The `archive` command moves superseded and dropped bodies and converts a repository
 
-Summary: TC-I104 Status: blocked Blocked By: CX-I29 Desc: `dq-design archive` moves the body of every superseded or dropped decision into `archive.md`, leaves the stub, verifies the text is identical, is idempotent, and is run on this repository with its diff reviewed by the user.
+Summary: TC-I104 Status: todo Blocked By: Desc: `dq-design archive` moves the body of every superseded or dropped decision into `archive.md`, leaves the stub, verifies the text is identical, is idempotent, and is run on this repository with its diff reviewed by the user.
 
 - *Covers:* `TC-D108`
 - *Deliverables:*

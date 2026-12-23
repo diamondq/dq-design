@@ -20,7 +20,7 @@ import unicodedata
 from collections import OrderedDict, defaultdict
 
 from .. import git, timing
-from ..grammar import TEST_LEAD
+from ..grammar import ARCHIVE_FILE, TEST_LEAD
 from ..model.docs import FINISHED, LAYER_RE, blockers as blocker_ids, change_files, goal_files, parse_decisions
 from ..config import CHANGES_INDEX, GOALS_INDEX
 from ..model.impl import known_gaps, parse_impl, read_text_lines
@@ -167,8 +167,13 @@ def change_layout(ident, c, grammar, adv):
             % (c["file"], ident, folder, tracker))
 
 
-def decision_text_ids(ident, tags, grammar):
-    """The -Q ids cited in the text of one decision (its bullet and the lines under it), read from its file."""
+def decision_text_ids(ident, tags, grammar, archive=None):
+    """The -Q ids cited in the text of one decision (its bullet and the lines under it), read from its file; the text of an
+    archived decision is its entry in archive.md (CX-D35 (4))."""
+    entry = (archive or {}).get(ident)
+    if entry:
+        return list(OrderedDict.fromkeys(
+            i for ln in entry["lines"] for i in grammar.expand(ln) if grammar.mq in i and i != ident))
     path, _, line = tags[ident]["where"].rpartition(":")
     try:
         lines = read_text_lines(os.path.join(grammar.repo, path), errors="replace")
@@ -570,7 +575,7 @@ def run(model, grammar, config_path=None):
                 adv("done-covers-proposed", "%s (%s) is done but covers %s, which is still proposed" % (it["id"], where, d))
             covered_by[d].add(it["id"])
             if it["status"] == "done":
-                for q in decision_text_ids(d, tags, grammar):
+                for q in decision_text_ids(d, tags, grammar, model.get("archive")):
                     if q in tags and tags[q]["word"] == "todo":
                         adv("done-open-question", "%s (%s) is done but %s depends on %s, which is still open"
                             % (it["id"], where, d, q))
@@ -686,6 +691,18 @@ def run(model, grammar, config_path=None):
                 elif tt["word"] != "superseded" and ident not in tt[back]:
                     adv("modifies-mismatch", "%s (%s) says %s %s, but %s does not say %s %s in its tag" % (
                         ident, t["where"], phrase, target, target, "modified by" if field == "modifies" else "modifies", ident))
+    # ------------------------------------------------- the archive of superseded decisions (CX-D35, CX-D36)
+    for ident, t in tags.items():
+        if t["word"] == "superseded" and grammar.md in ident and not t["stub"]:
+            adv("decision-unarchived", "%s (%s) is superseded and its text is still in design.md; run dq-design archive"
+                % (ident, t["where"]))
+    for o in model.get("archive_orphans", []):
+        adv("archive-orphan", "%s:%d has an entry for %s, which has no stub in the design.md of the same folder"
+            % (o["file"], o["line"], o["id"]))
+    for ident, e in model.get("archive", {}).items():
+        if tags[ident]["word"] != "superseded":
+            adv("archive-orphan", "%s:%d has an entry for %s, whose stub is %s, not superseded; only a superseded decision "
+                "is archived" % (e["file"], e["line"], ident, tags[ident]["word"] or "untagged"))
     for path in sorted(glob.glob(os.path.join(docs, "**", "*.md"), recursive=True)):
         r = os.path.relpath(path, docs).replace("\\", "/")
         if r in grammar.top_level or "/%s/" % cfg.history_dir in "/" + r:
@@ -739,6 +756,7 @@ def run(model, grammar, config_path=None):
                 "'# %s <title>', the id and the title with no colon" % (ident, t["where"], shown, ident))
 
     nonexistent_seen = set()
+    archive_heading = re.compile(r"^##\s+(%s)\s*$" % grammar.decision_id_re.pattern)
     # A change file records what a change led to, so it may name an item that was superseded or closed since.
     change_paths = {os.path.normcase(os.path.abspath(p)) for p in change_files(grammar)}
     # Goal ids are resolved only in goal files: elsewhere a `P-G1` may be an example of the form (CX-D22).
@@ -750,9 +768,13 @@ def run(model, grammar, config_path=None):
             continue
         in_change = os.path.normcase(os.path.abspath(path)) in change_paths
         in_goal = os.path.normcase(os.path.abspath(path)) in goal_paths
+        is_archive = os.path.basename(path) == ARCHIVE_FILE
         for n, line in enumerate(read_text_lines(path, errors="replace"), 1):
             dm = grammar.def_re.match(line)
             defined = dm.group(1) if dm else None
+            if defined is None and is_archive and line.startswith("## "):  # CX-D36: the heading of an entry is its id
+                hm = archive_heading.match(line)
+                defined = hm.group(1) if hm else None
             for m in grammar.id_re.finditer(line):
                 ident = "%s-%s%s" % m.groups()
                 if m.group(1) not in prefixes or ident == defined:

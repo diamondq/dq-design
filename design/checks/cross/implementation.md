@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-23)
+*Status:* done  (as of 2026-12-23)
 
 ## Seams
 
@@ -499,7 +499,7 @@ Summary: CX-I28 Status: done Blocked By: Desc: `check` reports `change-malformed
 
 ### CX-I29 The guard allows an identical move to the archive and two findings report what is left
 
-Summary: CX-I29 Status: todo Blocked By: Desc: The approval guard allows an archive move only when the text is identical to `HEAD`, `decision-unarchived` and `archive-orphan` are reported, and the checks read the status of an archived decision from its stub.
+Summary: CX-I29 Status: done Blocked By: Desc: The approval guard allows an archive move only when the text is identical to `HEAD`, `decision-unarchived` and `archive-orphan` are reported, and the checks read the status of an archived decision from its stub.
 
 - *Covers:* `CX-D35`, `CX-D36`
 - *Deliverables:*
@@ -510,6 +510,7 @@ Summary: CX-I29 Status: todo Blocked By: Desc: The approval guard allows an arch
 - *Done when:*
   - the guard, the two findings and the citation rules behave as `CX-D35` says, the variant fixture of `ConfigTests` checks clean, and the unit tests pass
 - *Implementation Item Dependencies:* `MI-I28`
+- *Evidence:* `src/dq_design/checks/approval.py` (`_archive_findings`, `_entry_is_identical`, `_absorb`), `src/dq_design/model/docs.py` (`parse_archive_lines`), `src/dq_design/checks/cross.py` (`decision-unarchived`, `archive-orphan`, the entry heading is no citation, `decision_text_ids` reads an archived text), `src/dq_design/config.py` (`OTHER_KINDS`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`CxD35Tests.test_cx_d35_*`, `test_cx_d36_*`) passes. This repository has superseded decisions that are not archived yet, so `build --strict` reports `decision-unarchived` for them until they are archived.
 
 ## Coverage
 

@@ -13,6 +13,15 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The checks and the approval guard know the archive** (`P-C115`, `CX-D35`, `CX-D36`, `CX-I29`). Two new finding
+  kinds, on by default: `decision-unarchived` (a superseded decision whose text is still in `design.md`; the fix is
+  `dq-design archive`, and a project that does not archive its superseded decisions baselines the finding) and
+  `archive-orphan` (an entry of `archive.md` whose stub is missing from the `design.md` of the same folder, or whose stub
+  is not superseded). The approval guard allows the body of a decision to move into `archive.md` only as an identical
+  copy of its text at `HEAD`; an entry that differs, a removed stub, an edited stub tag and a decision that leaves the
+  archive are `approved-text-changed` or `approved-removed`. A citation of an archived id is not dangling, and the heading
+  of an archive entry is not a citation.
+
 - **The model reads the archive of superseded decisions** (`P-C115`, `MI-D48`, `MI-I28`). A subsystem may hold `archive.md`
   next to `design.md`: the full text of a superseded decision under a `## <id>` heading, with a one-line stub
   (`Archived: see archive.md.`) left in `design.md`. The model attaches each entry to the stub of the same id as that

@@ -211,7 +211,10 @@ def _design_text(sub, rng_unused=None):
         cite = ""
         if dec["cites"]:
             cite = " It follows %s." % ", ".join(sub.did(c + 1) for c in dec["cites"])
-        out.append("- **%s** %s The tool %s.%s" % (ident, tag, dec["text"], cite))
+        if dec["status"] == "superseded":  # CX-D35: a superseded decision is archived, its stub stays
+            out.append("- **%s** %s Archived: see archive.md." % (ident, tag))
+        else:
+            out.append("- **%s** %s The tool %s.%s" % (ident, tag, dec["text"], cite))
     out += ["", "## Questions", ""]
     for n, que in enumerate(sub.questions):
         if que["status"] == "settled":
@@ -228,6 +231,22 @@ def _design_text(sub, rng_unused=None):
             tag = "*(%s)*" % res["status"]
         out.append("- **%s** %s Survey of %s." % (ident, tag, res["text"]))
     return "\n".join(out) + "\n"
+
+
+def _archive_text(sub):
+    """The archive.md of a subsystem: the whole text of each superseded decision (CX-D35), or None when it has none."""
+    out = ["# Archive", ""]
+    found = False
+    for n, dec in enumerate(sub.decisions):
+        if dec["status"] != "superseded":
+            continue
+        found = True
+        cite = ""
+        if dec["cites"]:
+            cite = " It follows %s." % ", ".join(sub.did(c + 1) for c in dec["cites"])
+        out += ["## %s" % sub.did(n + 1), "", "- **%s** *(superseded; by %s)* The tool %s.%s" % (
+            sub.did(n + 1), sub.did(dec["by"] + 1), dec["text"], cite), ""]
+    return "\n".join(out) if found else None
 
 
 def _impl_text(sub, spawned_note=None):
@@ -370,6 +389,9 @@ def build_files(items, seed):
     for sub in subs:
         files["design/%s/design.md" % sub.folder] = _design_text(sub)
         files["design/%s/implementation.md" % sub.folder] = _impl_text(sub)
+        archive = _archive_text(sub)
+        if archive:
+            files["design/%s/archive.md" % sub.folder] = archive
         for n, res in enumerate(sub.research):
             if res["status"] == "done":
                 ident = "%s-R%d" % (sub.prefix, n + 1)

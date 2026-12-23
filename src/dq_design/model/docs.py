@@ -308,8 +308,12 @@ def parse_archive(path, grammar):
     file order, `lines` being the original text of the decision as written (the blank lines around it left out). An entry
     defines no id: the build attaches it to the stub of the same id. Text before the first heading, and a `##` heading
     that is not a decision id, belong to no entry."""
+    return parse_archive_lines(read_text_lines(path, errors="replace"), grammar)
+
+
+def parse_archive_lines(lines, grammar):
+    """`parse_archive` on the lines of an archive.md already read (the approval guard reads the copy at HEAD)."""
     heading = re.compile(r"^##\s+(%s)\s*$" % grammar.decision_id_re.pattern)
-    lines = read_text_lines(path, errors="replace")
     entries, cur = [], None
     for n, line in enumerate(lines, 1):
         if line.startswith("## "):

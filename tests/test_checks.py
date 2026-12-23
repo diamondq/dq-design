@@ -222,6 +222,10 @@ Summary: PX-I2 Status: todo Blocked By: Desc: The service stops.
 }
 
 D3_SUPERSEDED = (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(superseded; by PX-D1)*")
+# CX-D35: PX-D3 superseded and archived, so that `decision-unarchived` has nothing to report.
+D3_ARCHIVED = [D3_SUPERSEDED, (DES, "A flag is spelled `--quiet`.\n", "Archived: see archive.md.\n"),
+               ("design/platform/example/archive.md", None,
+                "# Archive\n\n## PX-D3\n\n- **PX-D3** *(superseded; by PX-D1)* A flag is spelled `--quiet`.\n")]
 
 
 def gap(text):
@@ -513,7 +517,7 @@ QUIET = {
         (IMPL, "- *Evidence:*\n\n## Coverage", "- *Evidence:* `core/src/stop.rs` is planned.\n\n## Coverage")],
     # Exemptions of other checks.
     "a sentence about a replaced decision may cite it": [
-        D3_SUPERSEDED, (IMPL, "| `PX-D3` | none | no code: spelling, proposed |\n", ""),
+        *D3_ARCHIVED, (IMPL, "| `PX-D3` | none | no code: spelling, proposed |\n", ""),
         (DES, "Which port does it use?", "Which port does it use? (PX-D3 was replaced by PX-D1.)")],
     "a test ignored with a reason": [
         ("core/tests/px_i1.rs", "#[test]", "#[test]\n#[ignore = \"needs root\"]\nfn px_d1_root() {}\n\n#[test]")],
@@ -539,7 +543,7 @@ QUIET = {
     "a rejected change with an outcome": [(C1, "Status: accepted", "Status: rejected"),
                                          (C1, "- *Outcome:*\n", "- *Outcome:* Nobody needs it.\n")],
     "a done change whose decision was superseded is finished": [
-        D3_SUPERSEDED, (IMPL, "| `PX-D3` | none | no code: spelling, proposed |\n", ""),
+        *D3_ARCHIVED, (IMPL, "| `PX-D3` | none | no code: spelling, proposed |\n", ""),
         (C1, "Status: accepted", "Status: done"), (C1, "- *Outcome:*\n", "- *Outcome:* Replaced by `PX-D1`.\n"),
         (C1, "done; by PX-I2", "done; by PX-I1")],
     "an open change may leave a question untagged": [(C3, "None.", "1. Which one?")],
@@ -598,6 +602,8 @@ UNTESTED = {
     # TC-D84 (6): only `check --claims` and `build --claims` report these, from the claims on a remote; `ClaimReadTests`
     # makes them on a bare repository in a temporary folder.
     "claim-stale", "claim-finished",
+    # CX-D35: they need a commit at HEAD to compare against or an archive file; `CxD35Tests` makes them.
+    "decision-unarchived", "archive-orphan",
 }
 
 
@@ -5717,7 +5723,7 @@ class PerfGeneratorTests(unittest.TestCase):
 
     def test_tc_d85_the_repository_has_the_stated_number_of_items(self):
         files = self.perf.build_files(250, 4)
-        text = "\n".join(files.values())
+        text = "\n".join(v for k, v in files.items() if not k.endswith("/archive.md"))  # an entry is no item (MI-D48)
         headings = re.findall(r"^- \*\*[A-Z]+-[DQR]\d+\*\*|^### [A-Z]+-I\d+|^Summary: P-C\d+ ", text, re.M)
         self.assertEqual(len(headings), 250)
 
@@ -6414,6 +6420,117 @@ class MiD48Tests(unittest.TestCase):
         self.assertEqual(m["archive_files"], [])
 
 
+D3_HEAD = "- **PX-D3** *(approved)* A flag is spelled `--quiet`.\n" + D3_BODY
+D3_MOVED = "# Archive\n\n## PX-D3\n\n- " + D3_LIVE + "\n" + D3_BODY + "\n"  # the entry with the tag of the stub
+D3_MOVED_OLD = "# Archive\n\n## PX-D3\n\n" + D3_HEAD + "\n"  # the entry with the tag it had at HEAD
+STUB_LINE = "- " + D3_STUB
+
+
+class CxD35Tests(unittest.TestCase):
+    """CX-I29: the approval guard allows an identical move into archive.md, `decision-unarchived` and `archive-orphan`
+    are reported, and the checks read the status of an archived decision from its stub (CX-D35, CX-D36)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-cxd35-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def check(self, at_head, in_tree):
+        """Commits `at_head` edits, applies `in_tree` ones on top, and runs `check`: (kinds, messages)."""
+        type(self).n += 1
+        top = os.path.join(self.tmp, "case%d" % self.n)
+        shutil.copytree(os.path.join(self.tmp, "base"), top)
+        root = os.path.join(top, "repo")
+        apply(root, at_head)
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "--allow-empty", "-m", "head")
+        apply(root, in_tree)
+        _, kinds, messages, _, _ = run(root)
+        return kinds, messages
+
+    APPROVED = [(DES, "- " + D3_FIRST, D3_HEAD)]  # PX-D3 approved, with a second line, at HEAD
+    GUARD = {"approved-text-changed", "approved-removed", "approved-reopened"}
+
+    def test_cx_d35_an_identical_move_into_the_archive_passes(self):
+        for entry in (D3_MOVED, D3_MOVED_OLD):
+            kinds, messages = self.check(self.APPROVED, [(DES, D3_HEAD, STUB_LINE), (ARCHIVE, None, entry)])
+            self.assertEqual(kinds & (self.GUARD | {"decision-unarchived", "archive-orphan", "dangling-ref"}), set(), messages)
+
+    def test_cx_d35_an_entry_that_differs_is_a_guard_violation(self):
+        for text in (D3_HEAD.replace("quiet", "quiet."), D3_HEAD.replace("manual", "manuals"), D3_HEAD + "\n  More."):
+            entry = "# Archive\n\n## PX-D3\n\n" + text + "\n"
+            kinds, messages = self.check(self.APPROVED, [(DES, D3_HEAD, STUB_LINE), (ARCHIVE, None, entry)])
+            self.assertIn("approved-text-changed", kinds, messages)
+
+    def test_cx_d35_an_approved_decision_cannot_move_while_it_stays_approved(self):
+        stub = "- **PX-D3** *(approved)* Archived: see archive.md."
+        kinds, messages = self.check(self.APPROVED, [(DES, D3_HEAD, stub), (ARCHIVE, None, D3_MOVED_OLD)])
+        self.assertIn("approved-text-changed", kinds, messages)
+        self.assertIn("archive-orphan", kinds, messages)
+
+    def test_cx_d35_a_removed_stub_a_removed_entry_and_an_edited_stub_are_guard_violations(self):
+        archived = [(DES, D3_HEAD, STUB_LINE), (ARCHIVE, None, D3_MOVED)]
+        kinds, messages = self.check(self.APPROVED + archived, [])
+        self.assertEqual(kinds & self.GUARD, set(), messages)
+        kinds, messages = self.check(self.APPROVED + archived, [(DES, STUB_LINE + "\n", "")])
+        self.assertIn("approved-removed", kinds, messages)
+        kinds, messages = self.check(self.APPROVED + archived, [(DES, STUB_LINE, "- " + D3_LIVE + "\n" + D3_BODY),
+                                                               (ARCHIVE, D3_MOVED, "# Archive\n")])
+        self.assertIn("approved-text-changed", kinds, messages)  # the decision left the archive
+        kinds, messages = self.check(self.APPROVED + archived, [(ARCHIVE, "quiet", "silent")])
+        self.assertIn("approved-text-changed", kinds, messages)
+        kinds, messages = self.check(self.APPROVED + archived, [(DES, "*(superseded; by PX-D1)* Archived", "*(superseded; by PX-D2)* Archived")])
+        self.assertIn("approved-text-changed", kinds, messages)
+
+    def test_cx_d35_a_superseded_decision_whose_body_is_in_design_md_is_unarchived(self):
+        live = [(DES, "- " + D3_FIRST, "- " + D3_LIVE + "\n" + D3_BODY)]
+        kinds, messages = self.check([], live)
+        self.assertIn("decision-unarchived", kinds, messages)
+        self.assertTrue([m for m in messages if m.startswith("decision-unarchived") and "PX-D3" in m], messages)
+        kinds, messages = self.check(live, [(DES, "- " + D3_LIVE + "\n" + D3_BODY, STUB_LINE), (ARCHIVE, None, D3_MOVED)])
+        self.assertEqual(kinds & {"decision-unarchived", "archive-orphan", "dangling-ref"}, set(), messages)
+        # A decision that is not superseded is no finding, whatever its text.
+        kinds, messages = self.check([], [])
+        self.assertNotIn("decision-unarchived", kinds, messages)
+        kinds, messages = self.check(self.APPROVED, [])
+        self.assertNotIn("decision-unarchived", kinds, messages)
+
+    def test_cx_d35_an_entry_without_a_superseded_stub_is_an_orphan(self):
+        kinds, messages = self.check([], [(ARCHIVE, None, "## PX-D3\n\n- " + D3_LIVE + "\n")])  # PX-D3 is proposed, whole
+        self.assertIn("archive-orphan", kinds, messages)
+        kinds, messages = self.check([], [(ARCHIVE, None, "## PX-D9\n\n- **PX-D9** *(superseded; by PX-D1)* Gone.\n")])
+        self.assertTrue([m for m in messages if m.startswith("archive-orphan") and "PX-D9" in m], messages)
+        stub = "- **PX-D3** *(proposed)* Archived: see archive.md."
+        kinds, messages = self.check([], [(DES, "- " + D3_FIRST, stub), (ARCHIVE, None, D3_MOVED)])
+        self.assertTrue([m for m in messages if m.startswith("archive-orphan") and "not superseded" in m], messages)
+        kinds, messages = self.check([], [(DES, "- " + D3_FIRST, STUB_LINE), (ARCHIVE, None, D3_MOVED)])
+        self.assertNotIn("archive-orphan", kinds, messages)  # fixed: a superseded stub with its entry
+
+    def test_cx_d35_a_citation_of_an_archived_id_is_not_dangling_and_reads_the_stub_status(self):
+        cite = [(DES, "The service stops cleanly.", "The service stops cleanly, like PX-D3 says.")]
+        live = [(DES, "- " + D3_FIRST, "- " + D3_LIVE + "\n" + D3_BODY)]
+        archived = [(DES, "- " + D3_FIRST, STUB_LINE), (ARCHIVE, None, D3_MOVED)]
+        _, before = self.check([], live + cite)
+        _, after = self.check([], archived + cite)
+        cites = lambda ms: sorted(m.split(":", 1)[0] + " " + m.rsplit(",", 1)[-1] for m in ms if m.startswith("cites-superseded"))
+        self.assertTrue(cites(before), before)
+        self.assertEqual(len(cites(after)), len(cites(before)), after)
+        self.assertFalse([m for m in after if m.startswith("dangling-ref")], after)
+
+    def test_cx_d36_the_entry_itself_reports_nothing_new(self):
+        entry = D3_MOVED.replace("A flag", "A flag (see PX-D1 and PX-D2)")
+        archived = [(DES, "- " + D3_FIRST, STUB_LINE), (ARCHIVE, None, entry)]
+        kinds, messages = self.check([], archived)
+        self.assertEqual(kinds & {"dangling-ref", "cites-closed", "modifies-mismatch",
+                                  "modification-untagged", "archive-orphan", "decision-unarchived"}, set(), messages)
+
+
 class BlockedTagTests(unittest.TestCase):
     """MI-I19: the tag `blocked; by <ids>` of a decision, a question and a research topic, and `Status: blocked by <ids>`
     of a change (MI-D35, MI-D37, MI-D38), and what `ready` and `show` do with it."""
@@ -6780,7 +6897,9 @@ class MigrateTagsTests(unittest.TestCase):
         self.assertEqual((r.returncode, r.stdout), (0, "nothing to migrate\n"), r.stderr)
 
     def test_tc_d89_the_migrated_tree_checks_clean(self):
-        root = self.case(self.OLD[:4] + [(DES, "## Questions\n", "- **PX-D4** *(superseded by PX-D1)* Old way to start.\n\n## Questions\n"),
+        root = self.case(self.OLD[:4] + [(DES, "## Questions\n", "- **PX-D4** *(superseded by PX-D1)* Archived: see archive.md.\n\n## Questions\n"),
+                                         ("design/platform/example/archive.md", None,
+                                          "# Archive\n\n## PX-D4\n\n- **PX-D4** *(superseded by PX-D1)* Old way to start.\n"),
                                          self.OLD[5]])
         self.assertEqual(self.migrate(root, "--write").returncode, 0)
         self.assertEqual(run(root, "--markdown")[0], 0)
