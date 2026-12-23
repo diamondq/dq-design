@@ -23,6 +23,10 @@ glyph = "📐"
 # (CX-D21).
 unknown_prefix_skip = ["tests"]
 
+[work]
+# TC-D106: an implement run commits before and after each implementation item, without asking.
+commit_per_implementation_item = true
+
 [manual]
 # The user documentation is the manual: each page names the implementation items it documents.
 folder = "docs"
