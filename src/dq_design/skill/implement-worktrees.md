@@ -66,7 +66,9 @@ Repeat until `dq-design start-work` says nothing is left, or the user must act:
 
 1. **Find the items.** `dq-design ready --ai --target <id>` shows what a target still needs; `--target` takes one id, so
    run it for each item when several are the target. When the user named none, take the items `dq-design ready --ai`
-   lists as ready at the start of the run.
+   lists as ready at the start of the run. Read decisions through `dq-design show <id>` and `dq-design ready`, which print
+   a superseded decision as its first line only; do not open `archive.md` unless the user asks (`--history` prints the
+   whole text).
 2. **Order them.** `dq-design ready --order` (and `--explain`) shows what depends on what. Items that do not depend on
    each other run in parallel, one child worktree each, when the user asks for that: `start-work` hands off one item at
    a time, so otherwise run one child at a time. An item that depends on another starts after that one is merged; tell

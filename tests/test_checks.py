@@ -6343,7 +6343,7 @@ class MiD48Tests(unittest.TestCase):
         self.assertEqual((t["word"], t["by"], t["stub"], t["archived"]), ("superseded", ["PX-D1"], True, True))
         self.assertEqual(m["archive"]["PX-D3"]["lines"], ["- " + D3_LIVE, D3_BODY])
         from dq_design.model import show as show_model
-        records, missing = show_model.show(["PX-D3"], m, grammar)
+        records, missing = show_model.show(["PX-D3"], m, grammar, history=True)  # TC-D107 (3)
         self.assertEqual(missing, [])
         self.assertEqual(records[0]["lines"], ["- " + D3_LIVE, D3_BODY])
         self.assertEqual((records[0]["file"], records[0]["line"], records[0]["end_line"]), (ARCHIVE, 5, 6))
@@ -11213,7 +11213,11 @@ class ShowTests(unittest.TestCase):
         old = r.stdout.split("\n== PA-D2", 1)[1].split("\n== PA-D3", 1)[0]
         self.assertIn("Old decision, which goes on", old)
         self.assertNotIn("over a second line", old)
-        full = self.show("PA-D2", "--no-follow")
+        # TC-D107: one line however it was reached, and --history shows all
+        default = self.show("PA-D2", "--no-follow")
+        self.assertIn("Old decision, which goes on", default.stdout)
+        self.assertNotIn("over a second line", default.stdout)
+        full = self.show("PA-D2", "--no-follow", "--history")
         self.assertIn("over a second line", full.stdout)
 
     def test_tc_d77_no_follow_prints_only_the_ids_asked_for(self):
@@ -11221,6 +11225,7 @@ class ShowTests(unittest.TestCase):
 
     def test_tc_d77_a_cycle_of_replacements_stops_where_it_comes_back(self):
         self.assertEqual(self.heads(self.show("PA-D5")), ["PA-D5", "PA-D6"])
+        self.assertEqual(self.heads(self.show("PA-D5", "--history")), ["PA-D5", "PA-D6"])
 
     def test_tc_d77_a_change_prints_its_whole_file_and_follows_nothing(self):
         r = self.show("P-C1")
@@ -14029,6 +14034,112 @@ class ItemGrammarTests(unittest.TestCase):
             imports = [l for l in fh.read().splitlines() if re.match(r"^(from|import) ", l)]
         self.assertEqual(sorted(imports), ["from collections import OrderedDict", "from dataclasses import dataclass, field",
                                            "import re"])
+
+
+class TcD107Tests(unittest.TestCase):
+    """TC-I103: a superseded decision prints as its first line only unless `--history` is given (TC-D107)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-tcd107-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def case(self, edits):
+        type(self).n += 1
+        root = os.path.join(self.tmp, "case%d" % self.n, "repo")
+        shutil.copytree(os.path.join(self.tmp, "base"), os.path.dirname(root))
+        apply(root, edits)
+        return root
+
+    LIVE = [(DES, D3_FIRST, D3_LIVE + "\n" + D3_BODY)]
+    ARCHIVED = [(DES, D3_FIRST, D3_STUB), (ARCHIVE, None, D3_ENTRY)]
+    COVERED = [(IMPL, "- *Covers:* `PX-D1`\n", "- *Covers:* `PX-D1`, `PX-D3`\n")]
+
+    def show(self, edits, *args):
+        root = self.case(edits)
+        return cli(root, "show", "--root", root, *args)
+
+    def test_tc_d107_the_default_prints_one_line_for_a_superseded_decision_archived_or_not(self):
+        for edits, line in ((self.LIVE, "- " + D3_LIVE), (self.ARCHIVED, "- " + D3_STUB)):
+            r = self.show(edits, "PX-D3", "--no-follow")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(r.stdout.splitlines()[1:], [line])
+            self.assertNotIn("documented in the manual", r.stdout)
+
+    def test_tc_d107_history_prints_the_whole_text_from_either_place(self):
+        for edits in (self.LIVE, self.ARCHIVED):
+            r = self.show(edits, "PX-D3", "--no-follow", "--history")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(r.stdout.splitlines()[1:], ["- " + D3_LIVE, D3_BODY])
+
+    def test_tc_d107_the_archived_default_does_not_read_archive_md(self):
+        r = self.show(self.ARCHIVED, "PX-D3", "--no-follow")
+        self.assertIn("design/platform/example/design.md:", r.stdout.splitlines()[0])
+        r = self.show(self.ARCHIVED, "PX-D3", "--no-follow", "--history")
+        self.assertIn("archive.md:", r.stdout.splitlines()[0])
+
+    def test_tc_d109_a_hidden_decision_reached_by_following_prints_one_line_and_its_successor_follows(self):
+        r = self.show(self.ARCHIVED + self.COVERED, "PX-I1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("== PX-D3 (decision, superseded; by PX-D1);", r.stdout)
+        self.assertIn("covered by PX-I1 ==", r.stdout)
+        self.assertIn("- " + D3_STUB, r.stdout)
+        self.assertNotIn(D3_BODY.strip(), r.stdout)
+        r = self.show(self.ARCHIVED + self.COVERED, "PX-I1", "--history")
+        self.assertIn(D3_BODY.strip(), r.stdout)
+        r = self.show(self.ARCHIVED + self.COVERED, "PX-I1", "--no-follow")
+        self.assertNotIn("== PX-D3", r.stdout)
+
+    def test_tc_d109_a_chain_through_two_superseded_decisions_reaches_the_live_one(self):
+        # PX-D3 superseded by PX-D2, PX-D2 superseded by PX-D1 (live); the item covers PX-D3
+        chain = [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(superseded; by PX-D2)*"),
+                 (DES, "**PX-D2** *(approved)* The service stops cleanly.",
+                  "**PX-D2** *(superseded; by PX-D1)* The service stops cleanly.\n  Second line.")]
+        root = self.case(self.COVERED + chain)
+        r = cli(root, "show", "--root", root, "PX-I1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        heads = [ln.split(" (")[0][3:] for ln in r.stdout.splitlines() if ln.startswith("== ")]
+        self.assertEqual(heads, ["PX-I1", "PX-D1", "PX-D3", "PX-D2"])
+        self.assertIn("supersedes PX-D3 ==", r.stdout)
+        self.assertNotIn("Second line.", r.stdout)
+        r = cli(root, "show", "--root", root, "PX-D3", "--history")
+        heads = [ln.split(" (")[0][3:] for ln in r.stdout.splitlines() if ln.startswith("== ")]
+        self.assertEqual(heads, ["PX-D3", "PX-D2", "PX-D1"])
+        self.assertIn("Second line.", r.stdout)
+
+    def test_tc_d109_a_cycle_of_superseded_decisions_stops_where_it_comes_back(self):
+        cycle = [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(superseded; by PX-D2)*"),
+                 (DES, "**PX-D2** *(approved)*", "**PX-D2** *(superseded; by PX-D3)*")]
+        root = self.case(cycle)
+        r = cli(root, "show", "--root", root, "PX-D3")
+        heads = [ln.split(" (")[0][3:] for ln in r.stdout.splitlines() if ln.startswith("== ")]
+        self.assertEqual(heads, ["PX-D3", "PX-D2"])
+
+    def test_tc_d107_the_json_form_follows_the_same_rule(self):
+        import json
+        r = self.show(self.ARCHIVED, "PX-D3", "--no-follow", "--json")
+        self.assertEqual(json.loads(r.stdout)["items"][0]["text"], "- " + D3_STUB)
+        r = self.show(self.ARCHIVED, "PX-D3", "--no-follow", "--json", "--history")
+        self.assertEqual(json.loads(r.stdout)["items"][0]["text"], "- " + D3_LIVE + "\n" + D3_BODY)
+
+    def test_tc_d107_every_view_of_ready_takes_the_flag_and_a_command_with_no_decision_text_does_not(self):
+        root = self.case(self.ARCHIVED)
+        for extra in ((), ("--ai",), ("--json",), ("--next", "--ai"), ("--blocked",), ("--waiting",)):
+            r = cli(root, "ready", "--root", root, "--history", *extra)
+            self.assertEqual(r.returncode, 0, (extra, r.stderr))
+            self.assertNotIn("documented in the manual", r.stdout)
+            plain = cli(root, "ready", "--root", root, *extra)
+            self.assertEqual(r.stdout, plain.stdout)
+        for command in ("check", "claim", "release"):
+            r = cli(root, command, "--root", root, "--history", "PX-I1")
+            self.assertEqual(r.returncode, 2, command)
+            self.assertIn("unrecognized arguments: --history", r.stderr)
 
 
 if __name__ == "__main__":

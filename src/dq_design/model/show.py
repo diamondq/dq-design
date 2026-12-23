@@ -50,7 +50,7 @@ def _record(ident, kind, status, file, line, lines, history=False, blocked_by=()
             "end_line": line + len(lines) - 1, "history": history, "why": None, "lines": lines}
 
 
-def _design_record(ident, model, grammar):
+def _design_record(ident, model, grammar, history=False):
     rel = model["seen"][ident]
     path = os.path.join(grammar.repo, *rel.split("/"))
     lines = read_text_lines(path, errors="replace")
@@ -64,7 +64,7 @@ def _design_record(ident, model, grammar):
     block = lines[i:_bullet_end(lines, i, grammar)]
     t = model["tags"].get(ident)
     entry = model.get("archive", {}).get(ident)
-    if t and entry:  # MI-D48 (4): the stub stands for the decision, and its full text is the entry in archive.md
+    if t and entry and history:  # MI-D48 (4), TC-D107 (3): the full text is the entry in archive.md
         rec = _record(ident, grammar.kind_name[letter], (t["word"] + t["detail"]).strip(), entry["file"],
                       entry["body_line"], entry["lines"], blocked_by=t["blocked_by"])
         rec["archived"] = True
@@ -106,11 +106,11 @@ def _whole_file_record(ident, kind, rec, grammar):
     return _record(ident, kind, status, rec["file"], rec["line"], lines[rec["line"] - 1:], blocked_by=waits)
 
 
-def locate(ident, model, grammar):
+def locate(ident, model, grammar, history=False):
     """The record of one id, or None when no file defines it. {id, kind, status, blocked_by, file, line, end_line,
     history, why, lines}, plus `covers` for an item."""
     if ident in model["seen"]:
-        return _design_record(ident, model, grammar)
+        return _design_record(ident, model, grammar, history)
     for c in model["changes"]:
         if c["id"] == ident:
             return _whole_file_record(ident, "change", c, grammar)
@@ -140,25 +140,32 @@ def _successors(rec, model):
     return out
 
 
-def show(idents, model, grammar, follow=True):
+def _hidden(rec):
+    """A superseded decision, which prints as its first line only unless `--history` is given (TC-D107 (2))."""
+    return rec["kind"] == "decision" and bool(rec["status"]) and rec["status"].startswith("superseded")
+
+
+def show(idents, model, grammar, follow=True, history=False):
     """({records in the order to print}, [ids that no file defines]). A followed record has `why`, the reason it is
-    there; each id appears once (a cycle stops where it comes back). A superseded decision that was only followed to
-    keeps its first line (TC-D77 (3))."""
+    there; each id appears once (a cycle stops where it comes back). A superseded decision prints as its first line
+    (the stub, when it is archived) and its successors are still followed (TC-D109); with `history` its whole text
+    prints, read from archive.md when it is archived (TC-D107)."""
     out, missing, seen = [], [], set()
 
     def add(ident, why=None):
         if ident in seen:
             return
         seen.add(ident)
-        rec = locate(ident, model, grammar)
+        rec = locate(ident, model, grammar, history)
         if rec is None:
             if why is None:
                 missing.append(ident)
             return
-        rec["why"] = why
-        if why and rec["kind"] == "decision" and rec["status"] and rec["status"].startswith("superseded"):
+        if _hidden(rec) and not history:
+            # TC-D107 (2), TC-D109: one line however it was reached, and its successors are still followed
             rec["lines"] = rec["lines"][:1]
             rec["end_line"] = rec["line"]
+        rec["why"] = why
         out.append(rec)
         if not follow:
             return

@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-23)
+*Status:* done  (as of 2026-12-23)
 
 ## Seams
 
@@ -1662,18 +1662,19 @@ Summary: TC-I102 Status: done Blocked By: Desc: `[work] commit_per_implementatio
 
 ### TC-I103 Commands print only live decisions unless `--history` is given
 
-Summary: TC-I103 Status: todo Blocked By: Desc: `show`, every view of `ready` and any other command that prints decision text print a superseded decision as its first line only, and `--history` prints the whole text, with the guides updated.
+Summary: TC-I103 Status: done Blocked By: Desc: `show`, every view of `ready` and any other command that prints decision text print a superseded decision as its first line only, and `--history` prints the whole text, with the guides updated.
 
-- *Covers:* `TC-D107`
+- *Covers:* `TC-D107`, `TC-D109`
 - *Deliverables:*
-  - Code: `src/dq_design/cli.py` (the flag on each command that prints decision text), `src/dq_design/model/show.py`, `src/dq_design/model/ready.py` (the one-line form, no following into it), `src/dq_design/output/` where a renderer prints decision text for an AI
+  - Code: `src/dq_design/cli.py` (the flag on each command that prints decision text), `src/dq_design/model/show.py`, `src/dq_design/model/ready.py` (the one-line form), `src/dq_design/output/` where a renderer prints decision text for an AI
   - Guides: `src/dq_design/skill/guide.md`, `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md` (read through the commands, leave `archive.md` alone unless asked)
-  - Unit tests: `tests/test_checks.py` (`tc_d107_*`: the default prints one line for a superseded decision whether archived or not; `--history` prints the whole text from either place; `show` does not follow into a hidden decision; a command with no decision text takes no flag; the `--json` and `--ai` forms)
+  - Unit tests: `tests/test_checks.py` (`tc_d107_*`: the default prints one line for a superseded decision whether archived or not; `--history` prints the whole text from either place; `show` prints a hidden decision reached by following as one line and goes on to its successors (`TC-D109`); a command with no decision text takes no flag; the `--json` and `--ai` forms)
   - Manual: `docs/conventions.md` (the `--history` flag)
   - Docs: `CHANGELOG.md` (one entry for `P-C115`, shared with `TC-I104`)
 - *Done when:*
   - the default and `--history` behave as `TC-D107` says in every command that prints decision text, and `build --strict` and the unit tests pass
 - *Implementation Item Dependencies:* `MI-I28`
+- *Evidence:* `src/dq_design/model/show.py` (`_hidden`, `show`, `_design_record`: the stub line by default, the archive entry with `history`), `src/dq_design/cli.py` (`--history` on `show` and on every `ready` view, `HISTORY_HELP`), `src/dq_design/skill/guide.md`, `src/dq_design/skill/SKILL.md`, `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`TcD107Tests.test_tc_d107_*`) passes. `ready` prints no text of a superseded decision, so its `--history` changes nothing today.
 
 ### TC-I104 The `archive` command moves superseded bodies and converts a repository
 
@@ -1803,4 +1804,5 @@ Summary: TC-I104 Status: done Blocked By: Desc: `dq-design archive` moves the bo
 | `TC-D105` | `TC-I101` | `tc_d105_*` |
 | `TC-D106` | `TC-I102` | `tc_d106_*` |
 | `TC-D107` | `TC-I103` | `tc_d107_*` |
+| `TC-D109` | `TC-I103` | `tc_d109_*` |
 | `TC-D108` | `TC-I104` | `tc_d108_*` |

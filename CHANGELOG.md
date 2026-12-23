@@ -35,15 +35,17 @@ covers what that release holds.
 - **A command archives superseded decisions** (`P-C115`, `TC-D108`, `TC-I104`). New command `dq-design archive` moves the
   body of every superseded decision into the `archive.md` next to its `design.md`, leaves the stub, checks that each entry
   equals the text it removed, and changes nothing on a second run. It is also how a repository that has such decisions
-  already is converted, and the guides tell the AI to run it in the same step as a supersession. No finding kind or
-  subject changed.
+  already is converted, and the guides tell the AI to run it in the same step as a supersession. `show` and `ready` now
+  print a superseded decision as its first line only (`TC-D107`, `TC-D109`, `TC-I103`), and `show` still follows through one to the live decision that replaced it; the
+  new `--history` flag on both prints the whole text, read from `archive.md` when the decision is archived. No finding
+  kind or subject changed.
 
 - **The model reads the archive of superseded decisions** (`P-C115`, `MI-D48`, `MI-I28`). A subsystem may hold `archive.md`
   next to `design.md`: the full text of a superseded decision under a `## <id>` heading, with a one-line stub
   (`Archived: see archive.md.`) left in `design.md`. The model attaches each entry to the stub of the same id as that
   decision's text, counts the stub as the decision, registers the file without counting it, and defines no id twice.
-  `show` prints the archived text. Nothing writes the archive yet and no finding reads it. No finding kind or subject
-  changed.
+  `show --history` prints the archived text. The `archive` command writes the archive and the checks read it (the
+  entries below). No finding kind or subject changed here.
 
 - **A setting makes an implement run commit before and after each implementation item** (`P-C114`, `TC-D106`,
   `TC-I102`). New setting `[work] commit_per_implementation_item` (default `false`, a boolean, listed by `--show-config`).

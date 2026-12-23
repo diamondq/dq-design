@@ -836,7 +836,8 @@ def run_ready(args, model, grammar):
 
 def run_show(args, model, grammar):
     """Print the definition of each id (TC-D77). Exit 1 when an id is not defined; the others still print."""
-    records, missing = show_model.show(args.show_ids, model, grammar, follow=not args.no_follow)
+    records, missing = show_model.show(args.show_ids, model, grammar, follow=not args.no_follow,
+                                         history=args.history)
     if args.show_json:
         sys.stdout.write(show_model.render_json(records, missing, brief_form=args.brief))
     else:
@@ -919,6 +920,10 @@ def add_option(p, name, top, claims=True):
                        if claims else argparse.SUPPRESS)
 
 
+HISTORY_HELP = ("print the whole text of a superseded decision, read from archive.md when it is archived (by default "
+                "it prints as its first line only)")
+
+
 def add_ready_options(p, top, claims=True):
     """Read-only ready-work query modes, filters, AI guidance and output formats (TC-D10, TC-D16, TC-D59). With `claims`
     false the help does not describe `--no-claims`, which is still accepted and does nothing (TC-D84 (10))."""
@@ -968,6 +973,7 @@ def add_ready_options(p, top, claims=True):
                    help="a subagent's layer of the session's state, as for `state` (tells --ai the caller is a subagent)")
     p.add_argument("--parent-session", metavar="ID", default=d(None),
                    help="OpenCode subagent: the parent's session id, as for `state`")
+    p.add_argument("--history", action="store_true", default=d(False), help=HISTORY_HELP)  # TC-D107
     p.add_argument("--no-claims", action="store_true", default=d(False),
                    help=("do not read the claims from the remote (no network call, nothing marked as held)")
                    if claims else argparse.SUPPRESS)  # TC-D84 (5)
@@ -1090,6 +1096,7 @@ def build_parser(claims=True):
                            help="print only the ids asked for (by default an item also prints the decisions it covers, "
                                 "and a decision the decisions that replace or change it)")
             p.add_argument("--json", action="store_true", dest="show_json", help="print JSON instead of text")
+            p.add_argument("--history", action="store_true", default=False, help=HISTORY_HELP)
     return ap
 
 

@@ -1099,7 +1099,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   the setting is on and say what they say today when it is off. (7) *The acceptance step.* The step of `decisions.md`
   that asks whether to commit an accepted but not implemented change is unchanged: the setting does not make that commit
   automatic. (8) *Release.* `CHANGELOG.md` has the one entry of `P-C114`.
-- **TC-D107** *(approved; modified by MI-D50)* Every command that prints the text of a decision prints only the live ones by default, and
+- **TC-D107** *(approved; modified by MI-D50, TC-D109)* Every command that prints the text of a decision prints only the live ones by default, and
   `--history` brings the rest back (`P-C115`). (1) *The commands.* `show`, every view of `ready` (including `--ai` and
   `--json`) and any other command that prints decision text. One flag, `--history`, with the same meaning in each; a
   command that prints no decision text does not take it. (2) *The default.* A `superseded` or `dropped` decision prints
@@ -1120,6 +1120,12 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   that is still unarchived (`decision-unarchived`, `CX-D35`), so it is not forgotten; `build` does not edit
   `design.md`. (5) *The guides* tell the AI to run the command when it supersedes a decision, in the same step as the
   supersession. (6) *Release.* `CHANGELOG.md` has the one entry of `P-C115`.
+- **TC-D109** *(approved; modifies TC-D107)* `show` passes through a superseded decision (`P-C115`). In `TC-D107` (2),
+  a superseded decision that `show` reaches by following (from an item's `Covers`, or from another decision's
+  `superseded by` or `modified by`) prints as its first line only, as one that was asked for does, and `show` goes on
+  to follow its successors, so the chain of `TC-D77` (3) from a replaced decision to the live one that replaced or
+  changed it is kept. Only the body of the superseded decision stays out of the output. With `--history` the whole text
+  prints, as before, and `--no-follow` still prints only the ids asked for.
 
 ## Research
 
