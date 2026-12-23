@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-23)
+*Status:* done  (as of 2026-12-23)
 
 ## Seams
 
@@ -514,7 +514,7 @@ Summary: CX-I29 Status: done Blocked By: Desc: The approval guard allows an arch
 
 ### CX-I30 A stub with no entry in the archive is reported
 
-Summary: CX-I30 Status: todo Blocked By: Desc: `stub-without-entry` reports a stub in `design.md` whose `## <id>` entry is missing from the `archive.md` of the same folder.
+Summary: CX-I30 Status: done Blocked By: Desc: `stub-without-entry` reports a stub in `design.md` whose `## <id>` entry is missing from the `archive.md` of the same folder.
 
 - *Covers:* `CX-D37`
 - *Deliverables:*
@@ -525,6 +525,7 @@ Summary: CX-I30 Status: todo Blocked By: Desc: `stub-without-entry` reports a st
 - *Done when:*
   - the finding behaves as `CX-D37` says and the unit tests pass
 - *Implementation Item Dependencies:* `CX-I29`
+- *Evidence:* `src/dq_design/checks/cross.py` (`stub-without-entry`), `src/dq_design/config.py` (`OTHER_KINDS`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`CxD35Tests.test_cx_d37_*`) passes
 
 ## Coverage
 

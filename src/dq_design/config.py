@@ -184,6 +184,7 @@ OTHER_KINDS = [
     "settled-superseded", "settled-unapproved", "settled-wrong-kind", "settled-no-settler", "open-proposed-stale",
     "tag-malformed", "item-line-malformed",  # CX-D30
     "decision-unarchived", "archive-orphan",  # CX-D35, CX-D36
+    "stub-without-entry",  # CX-D37
     "claim-stale", "claim-finished",  # TC-D84 (6): reported only by `check --claims` and `build --claims`
     "done-open-question", "layer-direction", "local-config-tracked", "notify-url-committed", "project-id-misplaced",
 ]

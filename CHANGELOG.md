@@ -20,7 +20,9 @@ covers what that release holds.
   is not superseded). The approval guard allows the body of a decision to move into `archive.md` only as an identical
   copy of its text at `HEAD`; an entry that differs, a removed stub, an edited stub tag and a decision that leaves the
   archive are `approved-text-changed` or `approved-removed`. A citation of an archived id is not dangling, and the heading
-  of an archive entry is not a citation.
+  of an archive entry is not a citation. A third new kind, `stub-without-entry` (`CX-D37`, `CX-I30`), on by default,
+  reports a stub in `design.md` (`Archived: see archive.md.`) whose `## <id>` entry is missing from the `archive.md` of
+  the same folder; the fix is to restore the entry from git, or the body of the decision into `design.md`.
 
 - **A command archives superseded decisions** (`P-C115`, `TC-D108`, `TC-I104`). New command `dq-design archive` moves the
   body of every superseded decision into the `archive.md` next to its `design.md`, leaves the stub, checks that each entry

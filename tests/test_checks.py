@@ -604,6 +604,8 @@ UNTESTED = {
     "claim-stale", "claim-finished",
     # CX-D35: they need a commit at HEAD to compare against or an archive file; `CxD35Tests` makes them.
     "decision-unarchived", "archive-orphan",
+    # CX-D37: it needs a stub in design.md; `CxD35Tests` makes it.
+    "stub-without-entry",
 }
 
 
@@ -6529,6 +6531,23 @@ class CxD35Tests(unittest.TestCase):
         kinds, messages = self.check([], archived)
         self.assertEqual(kinds & {"dangling-ref", "cites-closed", "modifies-mismatch",
                                   "modification-untagged", "archive-orphan", "decision-unarchived"}, set(), messages)
+
+    def test_cx_d37_a_stub_with_no_entry_is_reported_and_one_with_its_entry_is_not(self):
+        kinds, messages = self.check([], [(DES, "- " + D3_FIRST, STUB_LINE), (ARCHIVE, None, "# Archive\n")])
+        self.assertTrue([m for m in messages if m.startswith("stub-without-entry") and "PX-D3" in m], messages)
+        kinds, messages = self.check([], [(DES, "- " + D3_FIRST, STUB_LINE), (ARCHIVE, None, D3_MOVED)])
+        self.assertNotIn("stub-without-entry", kinds, messages)
+
+    def test_cx_d37_a_stub_in_a_folder_with_no_archive_file_is_reported(self):
+        kinds, messages = self.check([], [(DES, "- " + D3_FIRST, STUB_LINE)])
+        self.assertTrue([m for m in messages if m.startswith("stub-without-entry") and "PX-D3" in m], messages)
+
+    def test_cx_d37_a_decision_that_only_mentions_the_stub_text_is_not_reported(self):
+        mention = "- " + D3_FIRST.replace("quiet", "quiet (a stub reads `Archived: see archive.md.` and nothing else)")
+        kinds, messages = self.check([], [(DES, "- " + D3_FIRST, mention)])
+        self.assertNotIn("stub-without-entry", kinds, messages)
+        kinds, messages = self.check([], [])
+        self.assertNotIn("stub-without-entry", kinds, messages)
 
 
 class TcD108Tests(unittest.TestCase):

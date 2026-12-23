@@ -696,6 +696,11 @@ def run(model, grammar, config_path=None):
         if t["word"] == "superseded" and grammar.md in ident and not t["stub"]:
             adv("decision-unarchived", "%s (%s) is superseded and its text is still in design.md; run dq-design archive"
                 % (ident, t["where"]))
+    for ident, t in tags.items():  # CX-D37: a stub whose body is missing from the archive of the same folder
+        if t["stub"] and not t["archived"]:
+            adv("stub-without-entry", "%s (%s) is a stub (`Archived: see archive.md.`) and the archive.md of the same folder has "
+                "no `## %s` entry, so the body of the decision is lost; restore the entry from git, or the body of the "
+                "decision into design.md" % (ident, t["where"], ident))
     for o in model.get("archive_orphans", []):
         adv("archive-orphan", "%s:%d has an entry for %s, which has no stub in the design.md of the same folder"
             % (o["file"], o["line"], o["id"]))
