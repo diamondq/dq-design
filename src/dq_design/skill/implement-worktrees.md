@@ -21,6 +21,28 @@ set and delete its own `implementing`, because a child is a separate session tha
 
 {{shared.1. Settle the design before any code}}
 
+{{if.commit-per-item}}
+## 2. Commit before each child worktree and after each item
+
+`[work] commit_per_implementation_item` is on in this project, so you do not ask about committing: `start-work` starts
+the run with the answer `yes`, which a worktree run needs because each child commits on its own branch. An explicit
+`dq-design start-work --commit no` still wins for that run, and a worktree run with the answer `no` does not start: say
+so, run `dq-design end-work --abort`, and stop. The setting allows this one pattern and no other commit.
+
+- **Before each child worktree,** you do the check, not the child, because a new worktree holds only committed work:
+  `start-work` looks at `git status` before it hands off the item. A changed file that is clearly related to the run
+  (under `{{setting.docs}}/`, or named in the `Deliverables` or `Evidence` of the target or of its items) is committed by
+  you, with a message you write without asking. Any other changed file stops the run: ask the user what to do with it
+  (commit, stash or leave it), then run `dq-design start-work` again. The children do not check their own tree.
+- **After each item,** the child commits it on its own branch, and you commit what the merge and the regeneration of
+  the generated files changed (step 6 of "Implement, in child worktrees"). The commit messages are yours.
+- The acceptance step of `decisions.md` ("Ask whether to commit the acceptance") is unchanged: the setting does not make
+  that commit automatic.
+
+Note the branch you are on and what `git status` shows (`start-work` records it), so that only the run's own changes are
+committed. If uncommitted changes would get in the way of the merges, ask the user what to do with them.
+
+{{if.no-commit-per-item}}
 ## 2. Ask once about committing
 
 `start-work` prints this as the next action when nothing else waits on the user. Note the branch you are on and what

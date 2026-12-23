@@ -1,4 +1,4 @@
-<!-- {{setting.covers}}: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, MC-I8, TC-I99, TC-I100, TR-I13 -->
+<!-- {{setting.covers}}: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -821,6 +821,26 @@ With `true` the overview shows the "Last change" and "Oldest waiting" columns. W
 (`git log` per subsystem and `git blame` per file with a waiting item) are not made, and the columns are left out of
 the HTML and the JSON. The key covers only those columns: the review flag of `ready` ("unchanged in git for N days") is
 not switched by it. `--show-config` lists the key, and a value that is not a boolean stops the run with exit 2.
+
+### Committing before and after each implementation item
+
+A `[work]` table has one key, `commit_per_implementation_item`, a boolean that is `false` by default (`TC-D106`, `P-C114`):
+
+```toml
+[work]
+commit_per_implementation_item = true
+```
+
+With `true` an implement run (`dq-design skill --implement`, with or without worktrees) does not ask whether to commit:
+`start-work` starts the run with the answer `yes`, and `dq-design start-work --commit no` still wins for that run. Before
+the first item and before each next one, the parent looks at `git status`. It commits a changed file with a message it
+writes without asking only when the file is clearly related to the run, meaning it is under the design folder or is named
+in the `Deliverables` or `Evidence` of the target or of its items; any other changed file stops the run and the parent asks
+you what to do with it. The parent commits each finished item too. In a worktree run the parent makes the check before it
+creates each child worktree, and the children do not check their own tree. The setting allows this one pattern and no
+other commit: the step of `decisions.md` that asks whether to commit an accepted change is unchanged. With `false` the
+guides and the output of `start-work` and `end-work` say what they always did. `--show-config` lists the key, and a value
+that is not a boolean stops the run with exit 2.
 
 ### An icon for the HTML pages
 

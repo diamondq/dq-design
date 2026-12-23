@@ -63,6 +63,8 @@ dq-design build --strict
 - Never pass `--allow-new` to `baseline update`: the baseline only shrinks. Fix new findings instead of baselining them.
 - When `build --strict` finishes with no new findings, its last line starts with `Next:` and says what comes next in the whole repository (implement an implementation item, or what the user must settle, answer or close). What you do with it depends on what the user asked:
   - **Implement a change or a goal:** run `dq-design skill --implement` and follow it.
+{{if.commit-per-item}}
+  - **Committing in an implement run.** `[work] commit_per_implementation_item` is on in this project, so the run does not ask whether to commit: the parent commits the changed files that are clearly related to the run before each implementation item and commits each finished item, and stops to ask the user about any other changed file. Run `dq-design start-work <id> --commit no` to turn this off for one run. It allows no commit outside an implement run.
   - **Keep implementing** (or implement everything that is ready): follow the `Next:` line item by item without asking. Stop when it says the user must act, and tell the user.
   - **One implementation item, or talk about decisions, questions, research or the like:** do not start the next implementation item. Tell the user what the line says and ask whether to take it.
 - Keep LF line endings in all design and text files.

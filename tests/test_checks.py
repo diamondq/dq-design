@@ -2583,6 +2583,9 @@ icon = "notes/logo.png"
 [notify]
 urls = []
 glyph = "🧪"
+
+[work]
+commit_per_implementation_item = true
 """
 PNG_BYTES = b"\x89PNG\r\n\x1a\n" + bytes(range(32))  # not a real picture; the tool never decodes an icon
 def variant(path, text):
@@ -2657,6 +2660,8 @@ CONFIG_ERRORS = [
     ("schema = 1\n[source]\npython_tests = []\n", "python_tests needs at least one glob pattern"),
     ("schema = 1\n[status.decision]\nproposed = 'maybe'\n", "unknown key decision in [status]"),
     ("schema = 1\n[checks]\ndisable_kinds = ['made-up']\n", "not a finding kind"),
+    ("schema = 1\n[work]\ncommit_per_implementation_item = 'yes'\n", "must be true or false"),  # TC-D106
+    ("schema = 1\n[work]\ncommit_per_item = true\n", "unknown key commit_per_item in [work]"),
     ("schema = 1\n[source]\nlanguages = ['cobol']\n", "the adapters are"),
     ("schema = 1\n[source]\nroots = ['/abs']\n", "relative to the project root"),
     ("schema = 1\n[source]\nskip_dirs = ['a/b']\n", "plain folder names"),
@@ -2733,6 +2738,7 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(shown["changes"], {"folder": "changes"})
         self.assertEqual(shown["goals"], {"folder": "goals"})
         self.assertEqual(shown["status"], {"git_age": True})  # MC-D11: the only key of [status]
+        self.assertEqual(shown["work"], {"commit_per_implementation_item": False})  # TC-D106: off by default
         self.assertTrue(shown["checks"]["changes"])
 
     def test_a_config_round_trips_through_show_config(self):
@@ -12859,6 +12865,142 @@ class StartWorkTests(RunCase):
         helped = cli(root, "start-work", "--help").stdout
         for word in ("--commit", "--restart", "ID"):
             self.assertIn(word, helped)
+
+
+class CommitPerItemTests(RunCase):
+    """TC-D106, TC-I102: `[work] commit_per_implementation_item` makes an implement run commit before and after each item."""
+
+    ON = [("dq-design.toml", None, "schema = 1\n\n[work]\ncommit_per_implementation_item = true\n")]
+    NOTE = "Note for the parent:"
+
+    def test_tc_d106_the_setting_is_off_by_default_and_the_run_asks(self):
+        self.assertIs(config.default_config().work_commit_per_item, False)
+        root = self.repo()
+        r = self.start(root, "P-C4")
+        self.assertIn("ask the user once whether to commit", r.stdout)
+        self.assertEqual(self.state(root, "work-commit"), "ask")
+        self.assertNotIn(self.NOTE, self.start(root, "--commit", "yes").stdout)
+
+    def test_tc_d106_on_the_run_starts_with_yes_and_asks_nothing(self):
+        root = self.repo(self.ON)
+        r = self.start(root, "P-C4")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("ask the user once", r.stdout)
+        self.assertEqual(self.state(root, "work-commit"), "yes")
+        self.assertRegex(r.stdout, r"Handing off PX-I[23] to a subagent")
+        self.assertIn(self.NOTE, r.stdout)
+        flat = " ".join(r.stdout.split())
+        self.assertLess(flat.index(self.NOTE), flat.index("The rest of this output is for the subagent"))
+        self.assertIn("Task for the subagent", r.stdout)
+
+    def test_tc_d106_an_explicit_no_wins_for_that_run(self):
+        root = self.repo(self.ON)
+        write(os.path.join(root, "stray.txt"), "not related\n")
+        r = self.start(root, "PX-I3", "--commit", "no")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.state(root, "work-commit"), "no")
+        self.assertIn("Handing off PX-I3", r.stdout)
+        self.assertNotIn(self.NOTE, r.stdout)
+
+    def test_tc_d106_a_related_changed_file_is_to_be_committed_before_the_item(self):
+        root = self.repo(self.ON)
+        write(os.path.join(root, "design", "notes.txt"), "under the design folder\n")
+        write(os.path.join(root, "core", "src", "run3.rs"), "// named in the Deliverables of PX-I3\n")
+        r = self.start(root, "PX-I3")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("Next action: commit these changed files now", r.stdout)
+        self.assertIn("design/notes.txt", r.stdout)
+        self.assertIn("core/src/run3.rs", r.stdout)
+        self.assertIn("before PX-I3 starts", r.stdout)
+        self.assertNotIn("Handing off", r.stdout)
+        self.assertIsNone(self.state(root, "work-item"))
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "related")
+        r = self.start(root)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("Handing off PX-I3", r.stdout)
+
+    def test_tc_d106_an_unrelated_changed_file_stops_the_run(self):
+        root = self.repo(self.ON)
+        write(os.path.join(root, "core", "src", "run3.rs"), "// related\n")
+        write(os.path.join(root, "stray.txt"), "not related\n")
+        r = self.start(root, "PX-I3")
+        self.assertEqual((r.returncode, r.stdout), (1, ""))
+        self.assertIn("stray.txt", r.stderr)
+        self.assertNotIn("run3.rs", r.stderr)
+        self.assertIn("Ask the user", r.stderr)
+        self.assertIsNone(self.state(root, "work-item"))
+        os.remove(os.path.join(root, "stray.txt"))
+        r = self.start(root)  # the user dealt with it; the related file is still to commit
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("Next action: commit these changed files now", r.stdout)
+
+    def test_tc_d106_a_clean_tree_hands_the_item_off_and_a_finished_item_must_be_committed(self):
+        root = self.repo(self.ON)
+        r = self.start(root, "PX-I2")
+        self.assertIn("Handing off PX-I2", r.stdout)
+        self.finish(root, 2, commit=False)
+        r = self.start(root)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("not committed", r.stderr)
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "item")
+        self.assertEqual(self.start(root).returncode, 0)
+
+    def test_tc_d106_the_parent_checks_before_each_child_worktree(self):
+        root = self.repo(self.ON)
+        self.tool(root, "state", "implement-worktrees", "loaded")
+        write(os.path.join(root, "design", "notes.txt"), "related\n")
+        r = self.start(root, "PX-I3")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("before the child worktree of PX-I3 is created", r.stdout)
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "related")
+        r = self.start(root)
+        self.assertIn("Handing off PX-I3 to a child", r.stdout)
+        self.assertIn(self.NOTE, r.stdout)
+        self.assertIn("child commits the finished item on its own branch", r.stdout)
+        root = self.repo(self.ON)
+        self.tool(root, "state", "implement-worktrees", "loaded")
+        write(os.path.join(root, "stray.txt"), "not related\n")
+        self.assertEqual(self.start(root, "PX-I3").returncode, 1)
+
+    def test_tc_d106_end_work_says_the_pattern_was_on_only_when_it_was(self):
+        root = self.repo(self.ON)
+        self.start(root, "PX-I2")
+        r = self.tool(root, "end-work", "--abort")
+        self.assertIn("commit_per_implementation_item` was on", r.stdout)
+        root = self.repo(self.ON)
+        self.start(root, "PX-I2", "--commit", "no")
+        self.assertNotIn("commit_per_implementation_item", self.tool(root, "end-work", "--abort").stdout)
+        root = self.repo()
+        self.start(root, "PX-I2", "--commit", "yes")
+        self.assertNotIn("commit_per_implementation_item", self.tool(root, "end-work", "--abort").stdout)
+
+    def test_tc_d106_the_guides_differ_with_the_setting(self):
+        off, on = self.repo(), self.repo(self.ON)
+        for extra in ((), ("--worktrees",)):
+            plain = cli(off, "skill", "--implement", *extra, "--root", off).stdout
+            sets = cli(on, "skill", "--implement", *extra, "--root", on).stdout
+            self.assertIn("## 2. Ask once about committing", plain, extra)
+            self.assertNotIn("commit_per_implementation_item", plain, extra)
+            self.assertNotIn("## 2. Commit before", plain, extra)
+            self.assertIn("## 2. Commit before", sets, extra)
+            self.assertNotIn("## 2. Ask once about committing", sets, extra)
+            self.assertIn("commit_per_implementation_item", sets, extra)
+            self.assertIn("(\"Ask whether to commit the acceptance\") is unchanged", " ".join(sets.split()), extra)
+            self.assertIn("## 3. Implement", sets, extra)
+        self.assertIn("before each child worktree", cli(on, "skill", "--implement", "--worktrees", "--root", on).stdout)
+        guide_off, guide_on = cli(off, "skill", "--root", off).stdout, cli(on, "skill", "--root", on).stdout
+        self.assertNotIn("commit_per_implementation_item", guide_off)
+        self.assertIn("commit_per_implementation_item", guide_on)
+        self.assertIn("**Keep implementing**", guide_on)
+
+    def test_tc_d106_a_conditional_heading_section_ends_at_the_next_condition(self):
+        from dq_design.skill import render
+        text = "{{if.a}}\n## One\n\nx\n\n{{if.b}}\n## Two\n\ny\n\n## Three\n\nz\n"
+        self.assertEqual(render.render(text, {}, conditions={"a": True, "b": False}), "## One\n\nx\n\n## Three\n\nz\n")
+        self.assertEqual(render.render(text, {}, conditions={"a": False, "b": True}), "## Two\n\ny\n\n## Three\n\nz\n")
 
 
 class EndWorkTests(RunCase):

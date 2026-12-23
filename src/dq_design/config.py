@@ -66,6 +66,9 @@ being settings (TC-D81), so a file that sets one is an unknown key.
                relative to the project root, that also receives the report as JSON; default empty). The environment
                variable DQ_DESIGN_TIMINGS wins: 1 prints the report, any other non-empty value is a file path that
                also receives it as JSON (TC-D85)
+  [work]       commit_per_implementation_item (false, the default; true makes an implement run commit a clean starting point
+               before each implementation item and commit after each one, without asking: `start-work` starts with the
+               answer yes, and `--commit no` still wins for a run; it allows no other commit, TC-D106)
   [status]     git_age (true, the default, shows the "Last change" and "Oldest waiting" columns of the overview; false
                leaves them out and makes none of the git log and blame calls that fill them; the review flag of `ready`
                is not switched by it, MC-D11)
@@ -228,6 +231,8 @@ DEFAULTS = {
     "claims": {"enabled": True, "remote": "origin", "namespace": "dq-design/claims", "stale_days": 2},
     # The timing report of build, check and ready (TC-D85): off by default; DQ_DESIGN_TIMINGS wins over these.
     "perf": {"timings": False, "json": ""},
+    # TC-D106: true makes an implement run commit before and after each implementation item, without the question.
+    "work": {"commit_per_implementation_item": False},
     # MC-D11: false leaves the "Last change" and "Oldest waiting" columns out of the overview, and with them the git
     # log and blame calls that fill them.
     "status": {"git_age": True},
@@ -543,6 +548,8 @@ class Config:
     claims_remote = property(lambda self: self.data["claims"]["remote"])
     claims_namespace = property(lambda self: self.data["claims"]["namespace"])
     claims_stale_days = property(lambda self: self.data["claims"]["stale_days"])
+    # [work]
+    work_commit_per_item = property(lambda self: self.data["work"]["commit_per_implementation_item"])
     # [perf]
     perf_timings = property(lambda self: self.data["perf"]["timings"])
     perf_json = property(lambda self: self.data["perf"]["json"])

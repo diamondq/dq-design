@@ -11,6 +11,17 @@ completed, naming the change. A new standalone decision that belongs to no chang
 entry may refer to the implementation items for details. If a release goes out before a change is completed, its entry
 covers what that release holds.
 
+## Unreleased
+
+- **A setting makes an implement run commit before and after each implementation item** (`P-C114`, `TC-D106`,
+  `TC-I102`). New setting `[work] commit_per_implementation_item` (default `false`, a boolean, listed by `--show-config`).
+  With `true`, `start-work` starts the run with the answer `yes` and never asks about committing (`--commit no` still
+  wins for a run); before each item (before each child worktree in a worktree run) the parent commits the changed files
+  that are under the design folder or named in the `Deliverables` or `Evidence` of the target or its items, and the run
+  stops for the user on any other changed file; each finished item is committed too. The implement guides, the skill
+  guide and the output of `start-work` and `end-work` describe this when it is on and read as before when it is off. The
+  acceptance step of `decisions.md` is unchanged. No finding kind or subject changed.
+
 ## 0.3.11 (2026-12-20)
 
 - **A hook shows the start-work status block to the user** (`P-C106`, `TC-D102`, `TC-I98`). The agent paraphrased the

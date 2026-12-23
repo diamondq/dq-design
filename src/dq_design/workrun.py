@@ -29,9 +29,12 @@ exits with its code (1 for a stop of the run, 2 for a wrong command line or sett
 """
 import collections
 import json
+import os
 import re
 
 from . import agents as agents_mod
+from .checks.source import path_tokens
+from .model.impl import parse_impl
 from . import claims as claims_mod
 from . import git
 from . import skill as skill_mod
@@ -133,6 +136,90 @@ def beyond_start(run):
     return [line for line in status_snapshot(run.root) if line not in before]
 
 
+def per_item(run):
+    """True when the run commits before and after each implementation item (TC-D106): the setting is on and the run's
+    answer about committing is still `yes` (an explicit `--commit no` turns the pattern off for that run)."""
+    return run.cfg.work_commit_per_item and run.get(COMMIT) == "yes"
+
+
+PARENT_NOTE = "Note for the parent: "
+
+
+def per_item_note(run):
+    """The line of the hand-off output that tells the parent the pattern of TC-D106 is on (`report_block` moves it out of
+    the part that is for the subagent)."""
+    if run.worktrees():
+        return (PARENT_NOTE + "`[work] commit_per_implementation_item` is on: the child commits the finished item on its own "
+                "branch; merge that branch, commit what the merge and the regeneration changed, and run `dq-design "
+                "start-work`. Before it creates the next child worktree, `start-work` checks `git status`: you commit what is "
+                "clearly related to the run and ask the user about any other dirty file.")
+    return (PARENT_NOTE + "`[work] commit_per_implementation_item` is on: when the subagent returns, check the item and "
+            "commit it with a message you write without asking, then run `dq-design start-work`. Before the next item "
+            "`start-work` checks `git status`: you commit what is clearly related to the run and ask the user about any "
+            "other dirty file.")
+
+
+def _porcelain_path(line):
+    """The path a `git status --porcelain` line names (the new name of a rename), with git's quotes taken off."""
+    path = line[3:]
+    if " -> " in path:
+        path = path.split(" -> ", 1)[1]
+    return path.strip().strip('"').replace("\\", "/")
+
+
+def _named_paths(run, model, st, ident):
+    """The file paths that `Deliverables` and `Evidence` name (TC-D106 (3)), for the item about to be handed off, the
+    target and what the target needs: the items of a change stand for it, as a change names no files of its own."""
+    ids = {ident, run.get(TARGET), run.get(CHANGE)} | set(remaining(run, st))
+    for cid in [i for i in ids if i in st["changes"]]:
+        ids.update(st["changes"][cid]["spawned"])
+    paths = set()
+    cache = {}
+    for item in sorted(i for i in ids if i in model["defined"] and i in st["items"]):
+        rel = model["defined"][item]
+        if rel not in cache:
+            cache[rel] = parse_impl(os.path.join(run.grammar.repo, *rel.split("/")), run.grammar)["items"]
+        for it in cache[rel]:
+            if it["id"] == item:
+                for field in ("deliverables", "evidence"):
+                    paths.update(path_tokens(it["fields"].get(field, ""), run.grammar))
+    return paths
+
+
+def _related(path, docs, named):
+    """True when `path` is under the design folder or is one of the named paths (a bare or partial name matches the tail
+    of the path, a folder name the files under it)."""
+    if path == docs or path.startswith(docs + "/"):
+        return True
+    for tok in named:
+        tok = tok.rstrip("/")
+        if tok and (path == tok or path.endswith("/" + tok) or path.startswith(tok + "/") or ("/" + tok + "/") in path):
+            return True
+    return False
+
+
+def _clean_start(run, model, st, ident):
+    """The clean start of TC-D106 (3), before the item `ident` is handed off: `git status` is looked at. Returns "" when
+    the tree is clean, the next action for the parent when only related files are dirty (it commits them), and raises
+    `WorkError` when a file that is not clearly related to the run is dirty (the parent asks the user)."""
+    dirty = [_porcelain_path(line) for line in status_snapshot(run.root)]
+    if not dirty:
+        return ""
+    docs = run.cfg.docs.strip("/")
+    named = _named_paths(run, model, st, ident)
+    related = [p for p in dirty if _related(p, docs, named)]
+    other = [p for p in dirty if p not in related]
+    if other:
+        raise WorkError("`[work] commit_per_implementation_item` is on, but these changed files are not clearly related to "
+                        "the run (not under %s/ and not named in the Deliverables or Evidence of the target or its "
+                        "items):\n  %s\nAsk the user what to do with them (commit, stash or leave them), then run "
+                        "`dq-design start-work`" % (docs, "\n  ".join(other[:10])), 1)
+    return ("Next action: commit these changed files now with a message you write without asking (they are related to the "
+            "run), %s, then run `dq-design start-work`:\n  %s" % (
+                "before the child worktree of %s is created" % ident if run.worktrees() else "before %s starts" % ident,
+                "\n  ".join(related[:10])))
+
+
 def summary_of(st, ident, fallback=""):
     """The `Desc:` text of the `Summary:` line of a goal, change or item, and its title when it has none (TC-D95 (4))."""
     for table in ("goals", "changes", "items"):
@@ -197,8 +284,11 @@ def report_block(lines):
     if found is None:
         return lines
     block = [found.group("change"), found.group("hand"), found.group("summary").replace("`", "")]
+    notes = 0  # TC-D106: a note for the parent comes right after the hand-off line and is not for the subagent
+    while count + notes < len(lines) and lines[count + notes].startswith(PARENT_NOTE):
+        notes += 1
     return (lines[:count - 1] + [REPORT_INSTRUCTION, "```text"] + [b for b in block if b is not None] +
-            ["```", FOR_SUBAGENT] + lines[count:])
+            ["```"] + lines[count:count + notes] + [FOR_SUBAGENT] + lines[count + notes:])
 
 
 def scope_name(ident):
@@ -295,7 +385,8 @@ def start(run, ident, commit=None, restart=False):
         run.claim(ident)
         run.put(TARGET, ident)
         run.put(KIND, kind)
-        run.put(COMMIT, commit or "ask")
+        # TC-D106 (2): with the setting on the run starts with `yes` and never asks; an explicit `--commit no` wins.
+        run.put(COMMIT, commit or ("yes" if run.cfg.work_commit_per_item else "ask"))
         run.put(HEAD, (git.run_git(run.root, "rev-parse", "HEAD") or "none").strip())
         run.put(STATUS, json.dumps(status_snapshot(run.root)))
         st = ready_model.run_analysis(model, run.grammar)
@@ -439,9 +530,13 @@ def end(run, abort=False):
                             "run up with `dq-design end-work --abort`" % (target, len(left), ", ".join(left)), 1)
     commits, changes = _commits_since(run), _changes_recorded(run, st)
     held = run.claimed()
+    pattern = per_item(run)
     run.clear()
     word = "Aborted" if abort else "Finished"
     lines = ["%s the run for %s." % (word, target)]
+    if pattern:  # TC-D106 (6)
+        lines.append("`[work] commit_per_implementation_item` was on: each implementation item was committed before it "
+                     "started and after it finished, with messages you wrote.")
     if held:
         lines.append("Released: %s." % ", ".join(held))
     lines.append("Commits since the start (%d):" % len(commits) if commits else "No commits since the start.")
@@ -494,7 +589,11 @@ def advance(run, model, st):
         return lines + ["Next action: ask the user once whether to commit after each item; say that the answer covers "
                         "the whole run and the commit messages, which you write without asking again. Then run "
                         "`dq-design start-work --commit yes` or `dq-design start-work --commit no`."]
-    if answer == "yes":
+    if answer == "yes" and run.cfg.work_commit_per_item:
+        action = _clean_start(run, model, st, ident)
+        if action:
+            return lines + [action]
+    elif answer == "yes":
         extra = beyond_start(run)
         if extra:
             return lines + ["Next action: commit the settled design now, before the first item (changed since the start "
@@ -503,6 +602,8 @@ def advance(run, model, st):
     run.put(ITEM, ident)
     run.put("implementing", ident)
     lines.append(hand_off_line(run, st, ident, row.get("title", "")))
+    if per_item(run):
+        lines.append(per_item_note(run))
     return lines + task_lines(run, st, ident)
 
 

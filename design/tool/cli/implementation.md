@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress
+*Status:* done
 
 ## Seams
 
@@ -1645,7 +1645,7 @@ Summary: TC-I101 Status: done Blocked By: Desc: `agent-hook` keeps one waiting m
 
 ### TC-I102 A setting makes an implement run commit before and after each implementation item
 
-Summary: TC-I102 Status: todo Blocked By: Desc: `[work] commit_per_implementation_item` (off by default) makes `start-work` answer the commit question with yes, check and commit the related dirty files before each item, and the implement guides, the skill guide and the `start-work` and `end-work` output describe the pattern, with tests and a `CHANGELOG.md` entry.
+Summary: TC-I102 Status: done Blocked By: Desc: `[work] commit_per_implementation_item` (off by default) makes `start-work` answer the commit question with yes, check and commit the related dirty files before each item, and the implement guides, the skill guide and the `start-work` and `end-work` output describe the pattern, with tests and a `CHANGELOG.md` entry.
 
 - *Covers:* `TC-D106`
 - *Deliverables:*
@@ -1657,7 +1657,7 @@ Summary: TC-I102 Status: todo Blocked By: Desc: `[work] commit_per_implementatio
 - *Done when:*
   - with the setting on, a run asks no commit question, commits related dirty files before each item and each finished item, and stops on an unrelated dirty file; with it off nothing changes; the tests cover the cases above, and `build --strict` and the tests pass
 - *Implementation Item Dependencies:*
-- *Evidence:*
+- *Evidence:* `src/dq_design/config.py` (the `[work]` table, `work_commit_per_item`), `src/dq_design/workrun.py` (the starting answer, `per_item`, `_clean_start`, `_related`, `per_item_note`, the `end` line, `report_block` keeps the parent note out of the subagent part), `src/dq_design/cli.py` (the `--commit` help), `src/dq_design/skill/__init__.py` and `src/dq_design/skill/render.py` (the `commit-per-item` conditions, a conditional section ends at the next condition), `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/skill/guide.md`, `docs/conventions.md`, `CHANGELOG.md` (the entry of `P-C114`); `tests/test_checks.py` (`test_tc_d106_*`, the variant of `ConfigTests`).
 
 
 ## Coverage

@@ -23,6 +23,10 @@ first: its rules on approval, design gaps and item status apply here too.
 - **A run already recorded** in this session makes `start-work <id>` refuse and name it: `--restart` or `end-work --abort`
   clears it.
 - **Only you** run `start-work` and `end-work`, never a subagent.
+{{if.commit-per-item}}
+- **Commit per item.** `[work] commit_per_implementation_item` is on: `start-work` asks no question about committing, you
+  commit the clearly related changed files before each item and commit each finished item, and any other changed file
+  stops the run for the user (section 2).
 {{if.claims}}
 - **Claims.** `start-work` claims what it starts and `start-work` (no id) releases the item that returned, when claims are
   on. `dq-design claim <id>` and `dq-design release <id>` stay as the lower-level commands, and a refused claim (exit 1)
@@ -55,6 +59,25 @@ and record any implementation items still missing.
 `dq-design ready --ai --target <id>` shows what the target needs and what is waiting on the user. Write no code until
 nothing there waits on the user. `start-work` prints what waits on the user before anything else.
 
+{{if.commit-per-item}}
+## 2. Commit before and after each item
+
+`[work] commit_per_implementation_item` is on in this project, so you do not ask about committing: `start-work` starts the
+run with the answer `yes`. An explicit `dq-design start-work --commit no` still wins for that run, and the run then goes
+on as if the setting were off (stage each finished item, propose one commit message at the end). The setting allows this
+one pattern and no other commit.
+
+- **Before each item,** `start-work` looks at `git status`, before the first item and before each next one. A changed
+  file that is clearly related to the run (under `{{setting.docs}}/`, or named in the `Deliverables` or `Evidence` of
+  the target or of its items) is committed by you, with a message you write without asking. Any other changed file stops
+  the run: ask the user what to do with it (commit, stash or leave it), then run `dq-design start-work` again.
+- **After each item,** commit it, as step 4 of "Implement, one item at a time" says. The commit messages are yours.
+- The acceptance step of `decisions.md` ("Ask whether to commit the acceptance") is unchanged: the setting does not make
+  that commit automatic.
+
+`start-work` recorded what `git status` showed at the start; the check before an item looks at the whole of it.
+
+{{if.no-commit-per-item}}
 ## 2. Ask once about committing
 
 `start-work` prints this as the next action when nothing else waits on the user. Ask the user once whether to commit

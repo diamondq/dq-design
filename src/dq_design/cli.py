@@ -1024,7 +1024,8 @@ def build_parser(claims=True):
                            help="a goal, change, implementation item or research topic that is not finished; without "
                                 "it the recorded run goes on")
             p.add_argument("--commit", choices=list(workrun.COMMIT_ANSWERS),
-                           help="the user's answer to whether to commit after each item, recorded for the run")
+                           help="the user's answer to whether to commit after each item, recorded for the run; with "
+                                "[work] commit_per_implementation_item on the run starts with yes, and --commit no wins")
             p.add_argument("--restart", action="store_true",
                            help="with an id: clear the run that is recorded and start this one")
         if command == "end-work":

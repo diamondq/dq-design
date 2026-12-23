@@ -49,7 +49,8 @@ _FENCE = re.compile(r" {0,3}(`{3,}|~{3,})")
 
 def _section_end(text, pos):
     """Where the section that starts with the heading at `pos` ends: at the next heading of the same or a higher level
-    (a `#` line inside a fenced code block is code), at a `{{shared.<heading>}}` line (the next section of the guide), or
+    (a `#` line inside a fenced code block is code), at a `{{shared.<heading>}}` or `{{if.<key>}}` line (the next section of
+    the guide, or the next conditional one), or
     at the end of the text. None when `pos` is no heading."""
     first = _HEADING.match(text, pos)
     if first is None:
@@ -68,7 +69,7 @@ def _section_end(text, pos):
             fence = None
         elif fence is None:
             h = _HEADING.match(row)
-            if (h and len(h.group(1)) <= level) or row.startswith("{{shared."):
+            if (h and len(h.group(1)) <= level) or row.startswith(("{{shared.", "{{if.")):
                 return at
         at = stop
     return len(text)
