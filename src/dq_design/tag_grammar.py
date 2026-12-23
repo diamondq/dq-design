@@ -66,7 +66,7 @@ _DETAIL = {
                 "one or more question ids, `P-Cnn`, or `P-Cnn question[s] <numbers>` (`1, 4 and 7`, no ranges)"),
     "modifies": (_list(DEC), "one or more decision ids, separated by `, ` or ` and `"),
     "modified by": (_list(DEC), "one or more decision ids, separated by `, ` or ` and `"),
-    "supersedes": (DEC, "one decision id"),
+    "supersedes": (_list(DEC), "one or more decision ids, separated by `, ` or ` and `, each once"),  # MI-D51 (1)
     "revised": (DATE, "a date `YYYY-MM-DD`"),
     "see": (_list(ANY), "one or more ids, separated by `, ` or ` and `"),
 }
@@ -232,6 +232,13 @@ def _check_clause(kind, letter, status, name, detail, clauses, ids):
     if not pattern.match(detail):
         reasons.append("the detail of `%s` must be %s, not `%s` (MI-D38)" % (name, what, detail))
         return reasons
+    if name == "supersedes":  # MI-D51 (1): each old decision has one successor, so an id is named once
+        named = re.findall(DEC, detail)
+        repeated = sorted({i for i in named if named.count(i) > 1})
+        if repeated:
+            reasons.append("the clause `supersedes` names %s more than once; give each id once (MI-D51 (1))"
+                           % ", ".join(repeated))
+            return reasons
     clauses[name] = detail
     ids.extend(re.findall(ID + r"|P-[CG]\d+", detail))
     return reasons

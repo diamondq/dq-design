@@ -529,7 +529,7 @@ Summary: CX-I30 Status: done Blocked By: Desc: `stub-without-entry` reports a st
 
 ### CX-I31 The checks match a supersedes clause and report a long chain
 
-Summary: CX-I31 Status: blocked Blocked By: MI-I29 Desc: `supersedes-mismatch` is reported and `notice[modification-chain-deep]` is printed as `CX-D38` says, with the `modification_chain_depth` setting.
+Summary: CX-I31 Status: todo Blocked By: Desc: `supersedes-mismatch` is reported and `notice[modification-chain-deep]` is printed as `CX-D38` says, with the `modification_chain_depth` setting.
 
 - *Covers:* `CX-D38`
 - *Deliverables:*

@@ -90,6 +90,7 @@ class Grammar:
         sep = r"(?:\s*,\s*|\s+and\s+)"
         self.modifies_re = re.compile(r"\bmodifies\s+(%s(?:%s%s)*)" % (dec, sep, dec))
         self.modified_by_re = re.compile(r"\bmodified by\s+(%s(?:%s%s)*)" % (dec, sep, dec))
+        self.supersedes_re = re.compile(r"\bsupersedes\s+(%s(?:%s%s)*)" % (dec, sep, dec))  # MI-D51 (1)
         self.decision_id_re = re.compile(dec)
 
         # Per kind letter: the counter of each status word and the words (TC-D81: fixed, so nothing is translated).

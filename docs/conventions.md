@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103, MI-I29 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -150,7 +150,7 @@ Each clause has its own closed detail (`MI-D38`, `MI-D41`). Ids in a list are se
 | `settles` | a decision, after any word | question ids, `P-C12`, or `P-C12 questions 1, 4 and 7` (single numbers, no ranges) |
 | `modifies` | a decision, after any word | one or more decision ids |
 | `modified by` | a decision, after `approved` only | one or more decision ids |
-| `supersedes` | a decision, after any word | one decision id |
+| `supersedes` | a decision, after any word | one or more decision ids, each once (`MI-D51`) |
 | `revised` | a decision, after `approved` only | a date `YYYY-MM-DD`; the only date a tag holds |
 | `see` | any item, after any word | one or more ids |
 
@@ -158,6 +158,8 @@ A word that needs a clause carries exactly one of it, and no other word takes it
 its ids in one list, and the clauses may stand in any order. A clause on a kind that does not list it, a clause after a
 word that does not take it, an id of the wrong kind, a detail that is not its form, a pair of a decision and a question
 in `superseded; by`, and a clause twice are `tag-malformed`.
+
+A decision that restates a base decision and the decisions that modify it takes `supersedes XX-Dn, XX-Dm` (ids separated by `, ` or ` and `, each once; a repeated id is `tag-malformed`), after `approved`. The model records the list as the `supersedes` of that decision (`MI-D51`). A decision superseded by one decision with no modifiers needs no clause.
 
 A research topic that is `done` names its findings file in the clause `findings`: `*(done; findings research/example-PC-R1-ports.md)*`. The path is
 relative to the folder of the file that holds the topic and stays in that subsystem's `research/` folder, and the file's

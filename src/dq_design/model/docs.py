@@ -232,7 +232,9 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
                        "findings": read.clauses.get("findings", ""),
                        "settles": [i for i in grammar.id_any.findall(read.clauses.get("settles", "")) if grammar.mq in i],
                        "modifies": _clause_ids(grammar, read.clauses.get("modifies", "")),
-                       "modified_by": _clause_ids(grammar, read.clauses.get("modified by", ""))}
+                       "modified_by": _clause_ids(grammar, read.clauses.get("modified by", "")),
+                       # MI-D51 (1): the decisions a consolidating decision supersedes, in the order written.
+                       "supersedes": _clause_ids(grammar, read.clauses.get("supersedes", ""))}
         if field in ("d_proposed", "q_todo", "r_todo"):
             waiting.setdefault(prefix, []).append(
                 {"ident": ident, "path": grammar.rel(path), "line": lineno, "field": field,

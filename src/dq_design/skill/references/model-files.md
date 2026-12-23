@@ -129,7 +129,7 @@ clause gives. What the checks read from them:
   (`research-file-missing`, `research-file-name`). A topic that is not `done` needs no path.
 - `settles` on a decision: question ids, `P-C12`, or `P-C12 questions 1, 4 and 7` (single numbers, no ranges). The question
   must name the decision in its own `done; by` or `todo; proposed by` (`settled-*`, `open-proposed-stale`).
-- `modifies`, `supersedes` (decisions) and `modified by`, `revised YYYY-MM-DD` (decisions, after `approved` only): decision
+- `modifies`, `supersedes` (decisions; `supersedes` names one or more, each once, `MI-D51`) and `modified by`, `revised YYYY-MM-DD` (decisions, after `approved` only): decision
   ids and the one date a tag holds. `approved` itself has no date; a date after it is `tag-malformed`.
 - `see`: ids of any kind, on any item.
 

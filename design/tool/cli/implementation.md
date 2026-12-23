@@ -1695,7 +1695,7 @@ Summary: TC-I104 Status: done Blocked By: Desc: `dq-design archive` moves the bo
 
 ### TC-I105 The `consolidate` command repoints citations
 
-Summary: TC-I105 Status: blocked Blocked By: MI-I29, CX-I31 Desc: `dq-design consolidate <id>` rewrites the citations of the decisions a consolidation supersedes, leaves history sentences alone, edits approved decisions only for the citation, and reports every change.
+Summary: TC-I105 Status: blocked Blocked By: CX-I31 Desc: `dq-design consolidate <id>` rewrites the citations of the decisions a consolidation supersedes, leaves history sentences alone, edits approved decisions only for the citation, and reports every change.
 
 - *Covers:* `TC-D110`
 - *Deliverables:*

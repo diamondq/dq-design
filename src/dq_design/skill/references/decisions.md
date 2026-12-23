@@ -8,6 +8,8 @@ A change records an idea, not every piece of work. An idea or request the user w
 
 ## Superseding a decision
 
+To consolidate a base decision and the decisions that modify it into one new decision, write the new decision with every part that still holds, tag it `*(approved; supersedes XX-D2, XX-D3)*` (new id XX-D4) once the user approves it (`MI-D51`), and give each old decision `*(superseded; by XX-D4)*`; the user reviews the new text, which the tool cannot check. Archive the old bodies as below.
+
 When you supersede a decision, review every decision that cites it, and search for decisions that depend on it without citing it. A decision whose own rule would change is superseded too, and the decisions citing it are reviewed the same way. An approved decision that only needs its citation corrected (`cites-superseded`) may be revised, only with the user's approval: show them the new text, and once they approve, make the edit so that it cites the new decision and says which one that supersedes, and add `; revised YYYY-MM-DD` (today's date) to its tag.
 
 When a decision becomes `superseded`, run `dq-design archive` in the same step: it moves the body of the superseded decision into `archive.md` and leaves the stub (`TC-D108`). Show the user the diff and do not commit until they have reviewed it (the approval guard allows the move only because the text is identical).

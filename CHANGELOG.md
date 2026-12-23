@@ -13,6 +13,8 @@ covers what that release holds.
 
 ## Unreleased
 
+- **One decision may supersede several** (`P-C116`, `MI-D51`, `MI-I29`). The tag clause `supersedes` takes one or more decision ids, separated by `, ` or ` and `, each once (a repeated id is `tag-malformed`), and the model holds them as the `supersedes` list of the decision. A tag with one id reads as before. No finding kind or subject changed.
+
 - **The overview leads to the archive of superseded decisions** (`P-C115`, `OV-D59`, `OV-I49`). In the HTML copies, the
   text of a stub (`Archived: see archive.md.`) links to its entry in the copy of `archive.md`, whose `## <id>` headings
   carry an anchor. `build` writes a new page, `design-overview-archive.html` (named after the page, rewritten only when

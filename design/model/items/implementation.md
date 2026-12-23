@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-23)
+*Status:* done  (as of 2026-12-23)
 
 ## Seams
 
@@ -513,7 +513,7 @@ Summary: MI-I28 Status: done Blocked By: Desc: The model reads `archive.md` next
 
 ### MI-I29 The model reads a supersedes clause
 
-Summary: MI-I29 Status: todo Blocked By: Desc: The tag grammar accepts `supersedes XX-Dn, XX-Dm` on an approved decision, and the model records the several decisions it supersedes.
+Summary: MI-I29 Status: done Blocked By: Desc: The tag grammar accepts `supersedes XX-Dn, XX-Dm` on an approved decision, and the model records the several decisions it supersedes.
 
 - *Covers:* `MI-D51`
 - *Deliverables:*
@@ -524,7 +524,7 @@ Summary: MI-I29 Status: todo Blocked By: Desc: The tag grammar accepts `supersed
 - *Done when:*
   - the model holds each decision's `supersedes` list, and this repository checks clean and the unit tests pass
 - *Implementation Item Dependencies:*
-- *Evidence:*
+- *Evidence:* `src/dq_design/tag_grammar.py` (the `supersedes` detail and the repeated-id reason), `src/dq_design/model/docs.py` (the `supersedes` key of a tag), `src/dq_design/grammar.py` (`supersedes_re`), `tests/test_checks.py` (`test_mi_d51_*`).
 
 ## Coverage
 

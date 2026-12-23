@@ -1931,6 +1931,23 @@ class Checks(unittest.TestCase):
         self.assertEqual({k: t["word"] for k, t in model["tags"].items()},
                          {k: t["word"] for k, t in plain["tags"].items()})
 
+    def test_mi_d51_the_model_holds_the_decisions_a_decision_supersedes(self):
+        from dq_design import config
+        from dq_design.grammar import Grammar
+        from dq_design.model import build as build_model
+
+        root = self.copy([
+            (DES, "- **PX-D1** *(approved)*", "- **PX-D1** *(approved; supersedes PX-D2 and PX-D3)*")])
+        model = build_model.build(Grammar(config.load(root, None), root))
+        self.assertEqual(model["tags"]["PX-D1"]["supersedes"], ["PX-D2", "PX-D3"])
+        self.assertEqual(model["tags"]["PX-D1"]["word"], "approved")
+        # A decision with no clause reads as before.
+        self.assertEqual(model["tags"]["PX-D2"]["supersedes"], [])
+        plain_root = self.copy(())
+        plain = build_model.build(Grammar(config.load(plain_root, None), plain_root))
+        self.assertEqual({k: t["word"] for k, t in model["tags"].items()},
+                         {k: t["word"] for k, t in plain["tags"].items()})
+
     DROP_I2 = [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc: The service stops.",
                 "Summary: PX-I2 Status: dropped Blocked By: Desc: The service stops."),
                (IMPL, "- *Evidence:*\n\n## Coverage", "- *Evidence:* moved into PY-I1.\n\n## Coverage")]
@@ -7492,6 +7509,15 @@ class InstructionFileTests(unittest.TestCase):
 class SkillTests(unittest.TestCase):
     ROOT = os.path.dirname(HERE)
 
+    @classmethod
+    def setUpClass(cls):
+        # A project with the default settings: this repository sets `commit_per_implementation_item` (TC-D106), which
+        # drops the commit question from the implement guides, so the tests of that question must not read its file.
+        cls.DEFAULT_ROOT = tempfile.mkdtemp(prefix="dq-skill-default-")
+        cls.addClassCleanup(shutil.rmtree, cls.DEFAULT_ROOT, ignore_errors=True)
+        with open(os.path.join(cls.DEFAULT_ROOT, "dq-design.toml"), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("schema = 1\n")
+
     def test_tc_d8_skill_prints_guide_with_effective_project_settings(self):
         tmp = tempfile.mkdtemp(prefix="dq-skill-")
         self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
@@ -7664,7 +7690,7 @@ class SkillTests(unittest.TestCase):
             return r.stdout
 
         title = "# dq-design: implementing a change or a goal"
-        text = run("--implement", "--root", self.ROOT)
+        text = run("--implement", "--root", self.DEFAULT_ROOT)
         self.assertTrue(text.startswith("**dq-design version:**"))
         self.assertIn("## Effective project settings", text)
         self.assertNotIn("## Effective project settings", run("--implement", "--no-config"))
@@ -7699,13 +7725,13 @@ class SkillTests(unittest.TestCase):
                               encoding="utf-8", env=env)
 
     def _worktree_run(self, orca, root=None):
-        r = self._skill_in(orca, "--implement", "--worktrees", "--root", root or self.ROOT)
+        r = self._skill_in(orca, "--implement", "--worktrees", "--root", root or self.DEFAULT_ROOT)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertNotIn("{{", r.stdout)
         return r.stdout
 
     def test_tc_d63_implement_guides_say_how_to_record_changes(self):
-        plain = self._skill_in(False, "--implement", "--root", self.ROOT)
+        plain = self._skill_in(False, "--implement", "--root", self.DEFAULT_ROOT)
         self.assertEqual(plain.returncode, 0, plain.stderr)
         for worktrees, text in ((False, plain.stdout), (True, self._worktree_run(False))):
             flat = " ".join(text.split())
@@ -7714,7 +7740,7 @@ class SkillTests(unittest.TestCase):
                 self.assertIn(phrase, flat, (worktrees, phrase))
 
     def test_tc_d94_implement_guides_return_observations_and_the_parent_asks(self):
-        plain = self._skill_in(False, "--implement", "--root", self.ROOT)
+        plain = self._skill_in(False, "--implement", "--root", self.DEFAULT_ROOT)
         self.assertEqual(plain.returncode, 0, plain.stderr)
         for worktrees, text in ((False, plain.stdout), (True, self._worktree_run(False))):
             flat = " ".join(text.split())
@@ -7726,7 +7752,7 @@ class SkillTests(unittest.TestCase):
                 self.assertNotIn(old, flat, (worktrees, old))
 
     def test_tc_d95_implement_guides_hand_every_item_over_and_print_status_lines(self):
-        plain = self._skill_in(False, "--implement", "--root", self.ROOT)
+        plain = self._skill_in(False, "--implement", "--root", self.DEFAULT_ROOT)
         self.assertEqual(plain.returncode, 0, plain.stderr)
         for worktrees, text, who in ((False, plain.stdout, "a subagent"), (True, self._worktree_run(False), "a child")):
             flat = " ".join(text.split())
@@ -7755,7 +7781,7 @@ class SkillTests(unittest.TestCase):
         self.assertIn(rule, self._worktree_run(False))
 
     def test_tc_d97_both_guides_run_start_work_and_end_work_and_drop_the_hand_written_sections(self):
-        plain = self._skill_in(False, "--implement", "--root", self.ROOT)
+        plain = self._skill_in(False, "--implement", "--root", self.DEFAULT_ROOT)
         self.assertEqual(plain.returncode, 0, plain.stderr)
         run_heading = "## The run: start-work, do what it prints, repeat"
         for worktrees, text in ((False, plain.stdout), (True, self._worktree_run(False))):
@@ -7774,7 +7800,7 @@ class SkillTests(unittest.TestCase):
         self.assertIn(run, self._worktree_run(False))
 
     def test_tc_d97_the_guides_say_the_tool_prints_the_status_lines_with_the_progress_prefix(self):
-        plain = self._skill_in(False, "--implement", "--root", self.ROOT)
+        plain = self._skill_in(False, "--implement", "--root", self.DEFAULT_ROOT)
         self.assertEqual(plain.returncode, 0, plain.stderr)
         for worktrees, text, who in ((False, plain.stdout, "a subagent"), (True, self._worktree_run(False), "a child")):
             flat = " ".join(text.split())
@@ -7817,7 +7843,7 @@ class SkillTests(unittest.TestCase):
             for old in ("`todo` implementation item", "## 3. Implement, one item at a time", "**never to commit"):
                 self.assertNotIn(old, flat, orca)
         # The sections the two runs share are the same text.
-        plain = self._skill_in(False, "--implement", "--root", self.ROOT).stdout
+        plain = self._skill_in(False, "--implement", "--root", self.DEFAULT_ROOT).stdout
         gap = plain[plain.index("## A gap in the design"):plain.index("## Part of the item")]
         self.assertIn(gap, self._worktree_run(False))
         r = self._skill_in(False, "--worktrees")
@@ -11785,7 +11811,6 @@ class TagGrammarTests(unittest.TestCase):
         self.bad("- **XX-D1** *(approved; settles)* t", fragment="no detail")
         self.bad("- **XX-D1** *(approved; settles XX-D2)* t")
         self.bad("- **XX-D1** *(approved; modifies XX-Q2)* t")
-        self.bad("- **XX-D1** *(approved; supersedes XX-D2, XX-D3)* t")
         self.bad("- **XX-D1** *(approved; revised 2026-13-45)* t")
         self.bad("- **XX-D1** *(approved; revised soon)* t")
         self.bad("- **XX-Q1** *(done; by XX-I1)* t")
@@ -11808,6 +11833,21 @@ class TagGrammarTests(unittest.TestCase):
         r = self.ok("- **XX-D1** *(approved; supersedes XX-D4; modifies XX-D2; settles XX-Q1)* t")
         self.assertEqual(r.ids, ("XX-D4", "XX-D2", "XX-Q1"))
         self.ok("- **XX-D1** *(approved; settles XX-Q1; modifies XX-D2 and XX-D3)* t")
+
+    def test_mi_d51_supersedes_takes_one_or_several_decisions_each_once(self):
+        r = self.ok("- **XX-D1** *(approved; supersedes XX-D2)* t", clauses={"supersedes": "XX-D2"})
+        self.assertEqual(r.ids, ("XX-D2",))
+        r = self.ok("- **XX-D1** *(approved; supersedes XX-D2, XX-D3)* t")
+        self.assertEqual(r.ids, ("XX-D2", "XX-D3"))
+        r = self.ok("- **XX-D1** *(approved; supersedes XX-D2, XX-D3 and XX-D4; modifies XX-D5)* t")
+        self.assertEqual(r.ids, ("XX-D2", "XX-D3", "XX-D4", "XX-D5"))
+        self.bad("- **XX-D1** *(approved; supersedes XX-D2, XX-D2)* t", fragment="more than once")
+        self.bad("- **XX-D1** *(approved; supersedes XX-D2 and XX-D3, XX-D2)* t", fragment="more than once")
+        self.bad("- **XX-D1** *(approved; supersedes XX-D2,XX-D3)* t")
+        self.bad("- **XX-D1** *(approved; supersedes XX-D2, XX-Q3)* t")
+        self.bad("- **XX-D1** *(approved; supersedes XX-D2, )* t")
+        self.bad("- **XX-D1** *(approved; supersedes XX-D2; supersedes XX-D3)* t", fragment="twice")
+        self.bad("- **XX-D1** *(approved; supersedes)* t", fragment="no detail")
 
     def test_mi_d38_extends_and_adds_to_are_gone(self):
         self.bad("- **XX-D1** *(approved; extends XX-D2)* t", fragment="`modifies`")
