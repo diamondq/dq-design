@@ -1,9 +1,10 @@
 # P-C114 A setting makes the agent commit before and after each implementation item
 
-Summary: P-C114 Status: accepted Scope: TC Desc: A boolean `commit_per_implementation_item` in `dq-design.toml`, off by default, makes the agent commit a clean starting point before each implementation item and commit after each one, without asking, and the returned guidance says so.
+Summary: P-C114 Status: done Scope: TC Desc: A boolean `commit_per_implementation_item` in `dq-design.toml`, off by default, makes the agent commit a clean starting point before each implementation item and commit after each one, without asking, and the returned guidance says so.
 
 - *Created:* 2026-12-23
 - *Spawned:* TC-D106, TC-I102
+- *Outcome:* `TC-D106`, `TC-I102`: the boolean `[work] commit_per_implementation_item` (off by default) makes `start-work` start with the answer yes and never ask, commits the related dirty files before each item (before each child worktree in a worktree run), stops on an unrelated dirty file, and commits after each item; `--commit no` wins for a run; the guides and the `start-work` and `end-work` output describe it; the acceptance step is unchanged; `CHANGELOG.md` has the entry.
 
 Raised by the user on 2026-12-23. The default stays what it is today: the agent never commits on its own, and the
 implement guides ask once per run whether to commit after each item. A very common pattern is to make sure the working
