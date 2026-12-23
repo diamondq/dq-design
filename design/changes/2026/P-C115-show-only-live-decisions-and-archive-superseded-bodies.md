@@ -1,10 +1,10 @@
 # P-C115 Reads show only live decisions and a superseded body moves to an archive
 
-Summary: P-C115 Status: accepted Scope: project Desc: `show`, `ready`, the digests and the guides leave out superseded and dropped bodies by default, and a superseded decision's body moves to an archive file, leaving a one-line stub in `design.md`.
+Summary: P-C115 Status: done Scope: project Desc: `show`, `ready`, the digests and the guides leave out superseded bodies by default, and a superseded decision's body moves to an archive file, leaving a one-line stub in `design.md`.
 
 - *Created:* 2026-12-23
 - *Spawned:* MI-D48, CX-D35, TC-D107, TC-D108, TC-D109, OV-D59, OV-D60, MI-D49, MI-D50, CX-D36, CX-D37, MI-I28, CX-I29, CX-I30, TC-I103, TC-I104, OV-I49
-- *Outcome:*
+- *Outcome:* A superseded decision's body now lives in `archive.md` next to its `design.md`, with a one-line stub left behind. The model, the approval guard, the checks (`decision-unarchived`, `archive-orphan`, `stub-without-entry`), the overview (an archive page, links and a JSON `archive` key), `show --history` and the `dq-design archive` command are implemented, and this repository's 15 superseded decisions are archived. Decisions have no `dropped` status (`MI-D49`, `MI-D50`), an added JSON key does not raise the format (`OV-D60`), and `show` passes through a superseded decision to its successors (`TC-D109`).
 
 Raised by the user on 2026-12-23. New decisions often modify or supersede earlier ones, and the superseded text stays in
 `design.md`. Over time the dead text grows, and an AI that reads it can take a replaced rule for a current one. Two
