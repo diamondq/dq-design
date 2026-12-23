@@ -1,0 +1,33 @@
+# P-C114 A setting makes the agent commit before and after each implementation item
+
+Summary: P-C114 Status: open Scope: TC Desc: A boolean `commit_per_implementation_item` in `dq-design.toml`, off by default, makes the agent commit a clean starting point before each implementation item and commit after each one, without asking, and the returned guidance says so.
+
+- *Created:* 2026-12-23
+
+Raised by the user on 2026-12-23. The default stays what it is today: the agent never commits on its own, and the
+implement guides ask once per run whether to commit after each item. A very common pattern is to make sure the working
+set is clean before starting an implementation item (committing it if necessary) and to commit after each item is
+complete. A setting turns that pattern on, so the question is not asked and the guidance says what to do.
+
+What the user settled before recording this change:
+
+- One boolean setting, named `commit_per_implementation_item`, off by default. The name says "implementation item" on
+  purpose: "item" alone is the generic word for a change, decision, research topic, question, goal and implementation
+  item, and the setting concerns only implementation items.
+- It enables that pattern only. It does not allow automatic commits in any other situation.
+- When on, the returned prose, the skill guides and the start-work and end-work output change to describe the pattern.
+- Dirty working set before an item: commit it only when it is clearly related to the run; otherwise stop and ask the
+  user.
+- It affects `implement`, `implement --worktrees`, the generic skill guide text, and the change acceptance step in
+  `decisions.md` (whether to commit an accepted but not implemented change).
+- The agent writes the commit messages without asking, as it does today after a yes.
+
+## Questions to settle when accepted
+
+1. Which `dq-design.toml` section holds the setting, and does `--show-config` and the config validation list it?
+2. How does the setting interact with `start-work --commit yes|no`? Does an explicit flag override the setting?
+3. What counts as "clearly related" for a dirty working set: files under the design folder, files the run's target
+   names, or something else?
+4. In a worktree run, is the clean starting point checked in the parent only, or in each child worktree too?
+5. For the change acceptance step, does "commit the acceptance" become automatic when the setting is on, even though
+   the change is not being implemented?
