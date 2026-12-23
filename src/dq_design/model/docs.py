@@ -18,6 +18,7 @@ import re
 from collections import OrderedDict
 
 from .. import change_grammar, tag_grammar
+from ..grammar import STUB_TEXT
 from .impl import read_text_lines
 
 LAYER_RE = re.compile(r"^##\s+([A-Z]):\s+(.*?)\s*$")
@@ -220,6 +221,9 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
         c[field] += 1
         detail = clause_text(read)
         tags[ident] = {"word": word, "detail": detail, "refs": grammar.expand_refs(detail),
+                       # MI-D48 (2): the first line is a stub when its text is only the pointer to archive.md; `archived`
+                       # is set by the build when an entry of the same folder's archive.md is attached to it.
+                       "stub": kind == grammar.kd and read.text.strip() == STUB_TEXT, "archived": False,
                        "where": "%s:%d" % (grammar.rel(path), lineno),
                        "by": [] if word == "blocked" else grammar.expand(read.clauses.get("by", "")),
                        # MI-D35: what a `blocked; by` tag waits on, of any kind (a change too).
@@ -297,6 +301,35 @@ def parse_decisions(lines, grammar):
         out[m.group(1)] = {"word": t.group(1) if t else None, "detail": t.group(2) if t else "",
                            "text": text[t.end():] if t else text, "lines": lines[i:j]}
     return out
+
+
+def parse_archive(path, grammar):
+    """The entries of one archive.md (MI-D48 (1)): [{id, line (of its `## <id>` heading, from 1), body_line, end_line, lines}] in
+    file order, `lines` being the original text of the decision as written (the blank lines around it left out). An entry
+    defines no id: the build attaches it to the stub of the same id. Text before the first heading, and a `##` heading
+    that is not a decision id, belong to no entry."""
+    heading = re.compile(r"^##\s+(%s)\s*$" % grammar.decision_id_re.pattern)
+    lines = read_text_lines(path, errors="replace")
+    entries, cur = [], None
+    for n, line in enumerate(lines, 1):
+        if line.startswith("## "):
+            m = heading.match(line)
+            cur = {"id": m.group(1), "line": n, "lines": []} if m else None
+            if cur:
+                entries.append(cur)
+        elif cur is not None:
+            cur["lines"].append(line)
+    for e in entries:
+        body = e["lines"]
+        skipped = 0
+        while body and not body[0].strip():
+            body.pop(0)
+            skipped += 1
+        while body and not body[-1].strip():
+            body.pop()
+        e["body_line"] = e["line"] + 1 + skipped  # where the text of the decision starts
+        e["end_line"] = e["body_line"] + max(len(body), 1) - 1
+    return entries
 
 
 def changes_folder(grammar):

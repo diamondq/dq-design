@@ -13,6 +13,13 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The model reads the archive of superseded decisions** (`P-C115`, `MI-D48`, `MI-I28`). A subsystem may hold `archive.md`
+  next to `design.md`: the full text of a superseded decision under a `## <id>` heading, with a one-line stub
+  (`Archived: see archive.md.`) left in `design.md`. The model attaches each entry to the stub of the same id as that
+  decision's text, counts the stub as the decision, registers the file without counting it, and defines no id twice.
+  `show` prints the archived text. Nothing writes the archive yet and no finding reads it. No finding kind or subject
+  changed.
+
 - **A setting makes an implement run commit before and after each implementation item** (`P-C114`, `TC-D106`,
   `TC-I102`). New setting `[work] commit_per_implementation_item` (default `false`, a boolean, listed by `--show-config`).
   With `true`, `start-work` starts the run with the answer `yes` and never asks about committing (`--commit no` still

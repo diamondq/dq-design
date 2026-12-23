@@ -63,6 +63,12 @@ def _design_record(ident, model, grammar):
         return None
     block = lines[i:_bullet_end(lines, i, grammar)]
     t = model["tags"].get(ident)
+    entry = model.get("archive", {}).get(ident)
+    if t and entry:  # MI-D48 (4): the stub stands for the decision, and its full text is the entry in archive.md
+        rec = _record(ident, grammar.kind_name[letter], (t["word"] + t["detail"]).strip(), entry["file"],
+                      entry["body_line"], entry["lines"], blocked_by=t["blocked_by"])
+        rec["archived"] = True
+        return rec
     history = t is None
     if t:
         status = (t["word"] + t["detail"]).strip()

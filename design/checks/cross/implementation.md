@@ -499,9 +499,9 @@ Summary: CX-I28 Status: done Blocked By: Desc: `check` reports `change-malformed
 
 ### CX-I29 The guard allows an identical move to the archive and two findings report what is left
 
-Summary: CX-I29 Status: blocked Blocked By: MI-I28 Desc: The approval guard allows an archive move only when the text is identical to `HEAD`, `decision-unarchived` and `archive-orphan` are reported, and the checks read the status of an archived decision from its stub.
+Summary: CX-I29 Status: todo Blocked By: Desc: The approval guard allows an archive move only when the text is identical to `HEAD`, `decision-unarchived` and `archive-orphan` are reported, and the checks read the status of an archived decision from its stub.
 
-- *Covers:* `CX-D35`
+- *Covers:* `CX-D35`, `CX-D36`
 - *Deliverables:*
   - Code: `src/dq_design/checks/approval.py` (the identical-move rule), `src/dq_design/checks/cross.py` (the two kinds, and the status read from the stub), `src/dq_design/config.py` (the kinds in `OTHER_KINDS`)
   - Unit tests: `tests/test_checks.py` (`cx_d35_*`: an identical move passes; an entry that differs by one character, a removed stub and a decision moved out of the archive are guard violations; `decision-unarchived` and `archive-orphan` are reported and fixed; a citation of an archived id is not dangling; `cites-superseded` is as before; a false-positive case for a decision that is not superseded)
@@ -550,3 +550,4 @@ Summary: CX-I29 Status: blocked Blocked By: MI-I28 Desc: The approval guard allo
 | `CX-D33` | `CX-I28` | `cx_d33_*` |
 | `CX-D34` | `MI-I24` | `cx_d34_*` |
 | `CX-D35` | `CX-I29` | `cx_d35_*` |
+| `CX-D36` | `CX-I29` | `cx_d35_*` |

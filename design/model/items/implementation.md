@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-23)
+*Status:* done  (as of 2026-12-23)
 
 ## Seams
 
@@ -497,11 +497,11 @@ Summary: MI-I27 Status: done Blocked By: Desc: `Covers: none (<reason>)` is read
 
 ### MI-I28 The model reads the archive and the stubs of superseded decisions
 
-Summary: MI-I28 Status: todo Blocked By: Desc: The model reads `archive.md` next to each `design.md`, attaches each entry to the stub of the same id as that decision's full text, registers the file without counting it, and reports no id twice.
+Summary: MI-I28 Status: done Blocked By: Desc: The model reads `archive.md` next to each `design.md`, attaches each entry to the stub of the same id as that decision's full text, registers the file without counting it, and reports no id twice.
 
-- *Covers:* `MI-D48`
+- *Covers:* `MI-D48`, `MI-D49`
 - *Deliverables:*
-  - Code: `src/dq_design/model/docs.py` (read `archive.md`, recognise the stub text, attach the body to the decision), `src/dq_design/model/build.py` (register the file, count the stub as the decision), `src/dq_design/grammar.py` (the file name and the stub text)
+  - Code: `src/dq_design/model/docs.py` (read the archive file, recognise the stub text, attach the body to the decision), `src/dq_design/model/build.py` (register the file, count the stub as the decision), `src/dq_design/grammar.py` (the file name and the stub text)
   - Unit tests: `tests/test_checks.py` (`mi_d48_*`: a stub with an entry is one decision with its full text; a stub with no entry is read as a stub; an entry defines no id and so is no duplicate; the file is registered and not counted; the counts, the rollups and the coverage rows are the same before and after archiving)
   - Manual: `docs/conventions.md` (the archive file and the stub)
   - Docs: `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/model-files.md`, `src/dq_design/skill/guide.md`, and one `CHANGELOG.md` entry for `P-C115`
@@ -509,6 +509,7 @@ Summary: MI-I28 Status: todo Blocked By: Desc: The model reads `archive.md` next
   - a repository with archived decisions builds the same overview as the same repository with the bodies in `design.md`, and `show` can read an archived body
   - this repository checks clean and the unit tests pass
 - *Implementation Item Dependencies:*
+- *Evidence:* `src/dq_design/model/docs.py` (`parse_archive`, the `stub` key of a tag), `src/dq_design/model/build.py` (`_attach_archives`, the archive keys of the model), `src/dq_design/model/show.py` (an archived decision prints its entry), `src/dq_design/grammar.py` (`ARCHIVE_FILE`, `STUB_TEXT`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/model-files.md`, `src/dq_design/skill/guide.md`, `CHANGELOG.md` (the `P-C115` entry); `tests/test_checks.py` (`MiD48Tests.test_mi_d48_*`) passes, and `build --strict` is clean on this repository.
 
 ## Coverage
 
@@ -561,3 +562,4 @@ Summary: MI-I28 Status: todo Blocked By: Desc: The model reads `archive.md` next
 | `MI-D46` | `MI-I8` | `mi_d46_*` |
 | `MI-D47` | `MI-I27` | `mi_d47_*` |
 | `MI-D48` | `MI-I28` | `mi_d48_*` |
+| `MI-D49` | `MI-I28` | `mi_d48_*` |

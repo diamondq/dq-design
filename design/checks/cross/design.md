@@ -261,7 +261,14 @@ what each one means are in `docs/conventions.md`.
   `OTHER_KINDS` (`CX-D1`), never a guard kind, so a project that has such an item baselines it and is not stopped
   before `migrate tags` (`MI-D44` (5)) rewrites it. (6) *`CHANGELOG.md`* names the new kind and the replaced warnings
   (`TR-D5`).
-- **CX-D35** *(approved)* The checks and the approval guard know the archive of `MI-D48` (`P-C115`). (1) *The guard.*
+- **CX-D36** *(approved; modifies CX-D35)* The checks and the approval guard of `CX-D35` know only `superseded`
+  decisions as archivable (`MI-D49`, `P-C115`). In `CX-D35` (1), (2) and (3), a `dropped` decision does not exist: the
+  guard allows the move for a `superseded` decision only, `decision-unarchived` reports a `superseded` decision whose
+  body is still in `design.md`, and `archive-orphan` reports an entry whose stub has a status other than `superseded`.
+  `archive.md` is read like any other `.md` file under the docs folder by the checks that scan every file (citations,
+  `modifies-mismatch`), and `CX-I29` settles what those checks report on it, which is nothing that they did not report
+  before the decision was archived (`CX-D35` (4)).
+- **CX-D35** *(approved; modified by CX-D36)* The checks and the approval guard know the archive of `MI-D48` (`P-C115`). (1) *The guard.*
   Moving the body of an approved decision into `archive.md` is allowed when the decision is `superseded` or `dropped`
   and the entry in `archive.md` is identical to the text the decision had at `HEAD`, with the stub's tag the same as
   the tag at `HEAD` (a `superseded; by` or `dropped` tag that the same working tree adds is allowed as it is today). An

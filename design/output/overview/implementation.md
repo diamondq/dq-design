@@ -796,7 +796,7 @@ Summary: OV-I48 Status: done Blocked By: Desc: `[output] icon` (default `<docs>/
 
 ### OV-I49 The overview links to the archive of superseded and dropped decisions
 
-Summary: OV-I49 Status: blocked Blocked By: MI-I28 Desc: A stub links to its entry in the archive copy, `design-overview-archive.html` lists every archived decision, a superseded-decisions count in the table links to it, and `STATUS.md` and the JSON name each subsystem's archive.
+Summary: OV-I49 Status: todo Blocked By: Desc: A stub links to its entry in the archive copy, `design-overview-archive.html` lists every archived decision, a superseded-decisions count in the table links to it, and `STATUS.md` and the JSON name each subsystem's archive.
 
 - *Covers:* `OV-D59`
 - *Deliverables:*

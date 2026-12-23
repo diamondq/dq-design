@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -16,6 +16,7 @@ design/<folder>/<subsystem>/design.md   what and why: decisions, questions, rese
 design/<folder>/<subsystem>/implementation.md   what to build, in what order, how to know it is done (optional)
 design/<folder>/<subsystem>/research/<id>-<slug>.md   the findings of one research topic
 design/<folder>/<subsystem>/history/    preserved, superseded documents: registered, not counted, need no tags
+design/<folder>/<subsystem>/archive.md    the bodies of superseded decisions: registered, not counted, defines no id (see "The archive of superseded decisions")
 design/changes/<year>/<id>-<slug>.md    one change each: an idea or request the design answers (see "Changes")
 design/changes/<year>/<tracker>/...     the same, for a change imported from a tracker
 design/changes.md                       generated index of the change files (build); never edited by hand
@@ -236,6 +237,36 @@ caught. The person who really means to edit an approved
 decision commits with the environment variable named by `[approval] bypass_env` set to `1`; the findings then become
 notices. Automation and agents never set it. These findings are never written to the baseline. Turn the whole group
 off with `[checks] approval_guard = false`.
+
+### The archive of superseded decisions
+
+The body of a superseded decision lives in `archive.md`, next to the `design.md` it came from, and `design.md` keeps a
+one-line stub (`MI-D48`):
+
+```
+- **example-PC-D12** *(superseded; by example-PC-D40)* Archived: see archive.md.
+```
+
+and, in `archive.md`:
+
+```
+## example-PC-D12
+
+- **example-PC-D12** *(superseded; by example-PC-D40)* The whole original text of the decision,
+  first line included, unchanged.
+```
+
+- *The archive* holds decisions only, one `## <id>` entry per decision, in id order. Each entry is the whole original text
+  of the decision, first line included. An entry is not a definition: the id is defined once, by its stub, and the model
+  attaches the entry to the stub as that decision's full text, so no id is defined twice.
+- *The stub* is the first line of the decision with its tag exactly as it was and the text `Archived: see archive.md.`.
+  It is counted as the decision it stands for, so the counts, the rollups and the Coverage rows are the same before and
+  after archiving. The file name and the stub text are fixed, not settings.
+- *Which decisions:* those whose status is `superseded`, in any subsystem. Questions, research topics and implementation
+  items are never archived.
+- *Registration:* `archive.md` is registered and not counted. `show <id>` prints the entry of an archived decision. An
+  entry whose id has no stub in the `design.md` of the same folder is not attached to anything.
+- *Reading:* read the design through `show` and the other commands, and do not open `archive.md` unless asked.
 
 ## The implementation file
 

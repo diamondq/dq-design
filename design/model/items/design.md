@@ -401,7 +401,10 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   line. It still rewrites them in `Implementation Item Dependencies` and `Builds On`, and in a `Blocked By` list.
   (5) *Text.* `conventions.md`, `model-files.md` and the guide name the form, and `CHANGELOG.md` has one entry for
   `P-C103`.
-- **MI-D48** *(approved)* The body of a superseded or dropped decision lives in an archive file, and `design.md` keeps
+- **MI-D49** *(approved; modifies MI-D48)* Only a `superseded` decision is archived (`P-C115`). A decision has no
+  `dropped` status: one that is no longer relevant is superseded. So in `MI-D48` (2) and (3), read "a decision whose
+  status is `superseded`" and a stub tag of `*(superseded; by XX-Dm)*`, and ignore "or dropped" in its first sentence.
+- **MI-D48** *(approved; modified by MI-D49)* The body of a superseded or dropped decision lives in an archive file, and `design.md` keeps
   a one-line stub (`P-C115`). (1) *The archive.* One file per subsystem, `archive.md` in the subsystem folder next to
   `design.md`. It holds decisions only: a question, a research topic or an implementation item is never archived. Each
   entry is the whole original text of the decision, first line included, unchanged, under a `## <id>` heading, in id

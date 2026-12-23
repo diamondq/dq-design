@@ -19,7 +19,8 @@ import sys
 from collections import OrderedDict
 
 from .. import config, git, timing
-from .docs import check_references, classify_items,parse_changes, parse_diagram, parse_goals, parse_readme
+from ..grammar import ARCHIVE_FILE
+from .docs import check_references, classify_items, parse_archive, parse_changes, parse_diagram, parse_goals, parse_readme
 from .impl import classify_impl, parse_impl
 
 # The counters of one subsystem (and so of a layer and of the root, by addition).
@@ -176,6 +177,30 @@ def build_order(layers, grammar):
     return out
 
 
+def _attach_archives(grammar, paths, seen_design, tags, warn):
+    """MI-D48 (1), (5): attaches each entry of an archive.md to the stub of the same id in the design.md of the same folder,
+    as that decision's full text. Returns ({id: entry}, [orphans]); an orphan is {id, file, line}, an entry with no stub
+    there (`archive-orphan` is CX-D35's finding). An entry defines no id, so nothing is defined twice; an id with two
+    entries in one file is a warning, and the first is kept."""
+    archive, orphans = {}, []
+    for path in sorted(paths):
+        rel = grammar.rel(path)
+        folder = rel.rsplit("/", 1)[0] if "/" in rel else ""
+        for e in parse_archive(path, grammar):
+            ident = e["id"]
+            owner = seen_design.get(ident)
+            t = tags.get(ident)
+            if not (owner and t and t["stub"] and owner.rsplit("/", 1)[0] == folder):
+                orphans.append({"id": ident, "file": rel, "line": e["line"]})
+            elif ident in archive:
+                warn("%s has two entries in %s (lines %d and %d)" % (ident, rel, archive[ident]["line"], e["line"]))
+            else:
+                archive[ident] = {"file": rel, "line": e["line"], "body_line": e["body_line"],
+                                  "end_line": e["end_line"], "lines": e["lines"]}
+                t["archived"] = True
+    return archive, orphans
+
+
 def _fill_stale(grammar, layers):
     """The stale signal of each subsystem: when it last changed, and the oldest thing waiting on a person (by the
     commit that last touched the line that names it). The git calls are independent and read-only, so they run side
@@ -220,6 +245,7 @@ def build(grammar, git_age=True):
     waiting, files, deferred, blocked_tags = {}, {}, {}, {}
     malformed = []  # the lines that break the grammar of an item, for the checks (CX-D30)
     blocked = []
+    archive_paths = []  # MI-D48 (5): the archive.md files, registered and not counted
     # Items live in design.md and in the subsystem's other files (process.md, wasm.md, ...), so read
     # every markdown file once and attribute each item by its prefix. implementation.md holds only
     # Summary lines, and the files at the top of docs/ only describe the rules.
@@ -227,15 +253,22 @@ def build(grammar, git_age=True):
         r = os.path.relpath(path, grammar.docs).replace("\\", "/")
         if r in grammar.top_level or os.path.basename(path) == grammar.cfg.implementation_file:
             continue
+        if os.path.basename(path) == ARCHIVE_FILE and "/%s/" % grammar.cfg.history_dir not in "/" + r:
+            archive_paths.append(path)  # MI-D48 (1): an entry is not a definition, so the file is not read for ids
+            continue
         with timing.span("parse docs"):
             classify_items(path, counts, seen_design, waiting, files,
                            history="/%s/" % grammar.cfg.history_dir in "/" + r,
                            grammar=grammar, tags=tags, warn=warn, deferred=deferred,
                            blocked_tags=blocked_tags, malformed=malformed)
+    archive, archive_orphans = _attach_archives(grammar, archive_paths, seen_design, tags, warn)
+    archive_files = sorted(grammar.rel(p) for p in archive_paths)
     for layer in layers:
         for s in layer["subsystems"]:
             folder = os.path.join(grammar.repo, s["folder"])
             design = os.path.join(folder, grammar.cfg.design_file)
+            arch = os.path.join(folder, ARCHIVE_FILE)
+            s["archive"] = grammar.rel(arch) if grammar.rel(arch) in archive_files else None  # MI-D48, OV-D59 (5)
             impl = os.path.join(folder, grammar.cfg.implementation_file)
             s["design"] = grammar.rel(design) if os.path.exists(design) else None
             s["impl"] = grammar.rel(impl) if os.path.exists(impl) else None
@@ -246,7 +279,7 @@ def build(grammar, git_age=True):
                     classify_impl(impl, counts, seen_impl, blocked, grammar, impl_status, warn)
             # The stale signal: when the subsystem last changed, and the oldest thing waiting on a
             # person (by the commit that last touched the line that names it).
-            own = sorted(files.get(s["prefix"], set()) | {p for p in (s["design"], s["impl"]) if p})
+            own = sorted(files.get(s["prefix"], set()) | {p for p in (s["design"], s["impl"], s["archive"]) if p})
             s["files"] = own
             s["stale"] = {"last": None, "oldest": None}
             s["waiting"] = waiting.get(s["prefix"], [])
@@ -331,6 +364,9 @@ def build(grammar, git_age=True):
         "diagram": diagram,
         "seen": seen_design,
         "tags": tags,
+        "archive": archive,  # MI-D48: id -> the entry (file, line, body_line, end_line, lines) attached to its stub
+        "archive_files": archive_files,
+        "archive_orphans": archive_orphans,  # entries whose stub is not in the design.md of the same folder
         "impl_status": impl_status,
         "problems": problems,
         "malformed": malformed,

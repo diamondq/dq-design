@@ -6287,6 +6287,133 @@ class CxD30Tests(unittest.TestCase):
         self.assertEqual([k for k, _ in cross.run(m, g) if k.startswith("settled")], ["settled-wrong-kind"])
 
 
+ARCHIVE = "design/platform/example/archive.md"
+D3_FIRST = "**PX-D3** *(proposed)* A flag is spelled `--quiet`."
+D3_LIVE = "**PX-D3** *(superseded; by PX-D1)* A flag is spelled `--quiet`."
+D3_BODY = "  It is documented in the manual."
+D3_STUB = "**PX-D3** *(superseded; by PX-D1)* Archived: see archive.md."
+D3_ENTRY = "# Archive\n\n## PX-D3\n\n- " + D3_LIVE + "\n" + D3_BODY + "\n"
+
+
+class MiD48Tests(unittest.TestCase):
+    """MI-I28: the model reads archive.md next to each design.md and attaches each entry to the stub of the same id
+    (MI-D48)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-mid48-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def case(self, edits):
+        type(self).n += 1
+        root = os.path.join(self.tmp, "case%d" % self.n, "repo")
+        shutil.copytree(os.path.join(self.tmp, "base"), os.path.dirname(root))
+        apply(root, edits)
+        return root
+
+    def model(self, edits=()):
+        from dq_design.model.build import build
+        root = self.case(edits)
+        grammar = Grammar(config.default_config(), root)
+        return build(grammar, git_age=False), grammar
+
+    LIVE = [(DES, D3_FIRST, D3_LIVE + "\n" + D3_BODY)]
+    ARCHIVED = [(DES, D3_FIRST, D3_STUB), (ARCHIVE, None, D3_ENTRY)]
+
+    def test_mi_d48_a_stub_with_an_entry_is_one_decision_with_its_full_text(self):
+        m, grammar = self.model(self.ARCHIVED)
+        self.assertEqual(m["problems"], [])
+        self.assertEqual(m["seen"]["PX-D3"], DES)
+        t = m["tags"]["PX-D3"]
+        self.assertEqual((t["word"], t["by"], t["stub"], t["archived"]), ("superseded", ["PX-D1"], True, True))
+        self.assertEqual(m["archive"]["PX-D3"]["lines"], ["- " + D3_LIVE, D3_BODY])
+        from dq_design.model import show as show_model
+        records, missing = show_model.show(["PX-D3"], m, grammar)
+        self.assertEqual(missing, [])
+        self.assertEqual(records[0]["lines"], ["- " + D3_LIVE, D3_BODY])
+        self.assertEqual((records[0]["file"], records[0]["line"], records[0]["end_line"]), (ARCHIVE, 5, 6))
+        self.assertTrue(records[0]["archived"])
+
+    def test_mi_d48_a_stub_with_no_entry_is_read_as_a_stub(self):
+        m, grammar = self.model([(DES, D3_FIRST, D3_STUB)])
+        self.assertEqual(m["problems"], [])
+        t = m["tags"]["PX-D3"]
+        self.assertEqual((t["word"], t["stub"], t["archived"]), ("superseded", True, False))
+        self.assertEqual(m["archive"], {})
+        self.assertEqual(m["archive_orphans"], [])
+        from dq_design.model import show as show_model
+        records, _ = show_model.show(["PX-D3"], m, grammar)
+        self.assertEqual(records[0]["lines"], ["- " + D3_STUB])
+        self.assertNotIn("archived", records[0])
+
+    def test_mi_d48_only_the_exact_stub_text_makes_a_stub(self):
+        m, _ = self.model([(DES, D3_FIRST, D3_STUB + " And more.")])
+        self.assertFalse(m["tags"]["PX-D3"]["stub"])
+        m, _ = self.model(self.LIVE)
+        self.assertFalse(m["tags"]["PX-D3"]["stub"])
+
+    def test_mi_d48_an_entry_defines_no_id_and_so_is_no_duplicate(self):
+        m, _ = self.model(self.ARCHIVED)
+        self.assertEqual(m["problems"], [])
+        self.assertEqual(sum(1 for i in m["seen"] if i == "PX-D3"), 1)
+        self.assertEqual(m["seen"]["PX-D3"], DES)
+        self.assertEqual(m["defined"]["PX-D3"], DES)
+        m, _ = self.model(self.ARCHIVED[:1] + [(ARCHIVE, None, D3_ENTRY + "\n## PX-D3\n\n- " + D3_LIVE + "\n")])
+        self.assertEqual([p for p in m["problems"] if "defined twice" in p], [])
+        self.assertEqual([p for p in m["problems"] if "two entries" in p].__len__(), 1)
+
+    def test_mi_d48_the_file_is_registered_and_not_counted(self):
+        m, _ = self.model(self.ARCHIVED)
+        self.assertEqual(m["archive_files"], [ARCHIVE])
+        subs = {s["prefix"]: s for layer in m["layers"] for s in layer["subsystems"]}
+        self.assertEqual(subs["PX"]["archive"], ARCHIVE)
+        self.assertIsNone(subs["PY"]["archive"])
+        self.assertIn(ARCHIVE, subs["PX"]["files"])
+        self.assertEqual(m["root"]["d_superseded"], 1)  # the stub, once
+
+    def test_mi_d48_the_counts_the_rollups_and_the_coverage_are_the_same_before_and_after_archiving(self):
+        before, _ = self.model(self.LIVE)
+        after, _ = self.model(self.ARCHIVED)
+        self.assertEqual(before["problems"], after["problems"])
+        self.assertEqual(before["root"], after["root"])
+        self.assertEqual(before["blocked"], after["blocked"])
+        self.assertEqual(before["impl_status"], after["impl_status"])
+        self.assertEqual(sorted(before["seen"]), sorted(after["seen"]))
+        self.assertEqual({k: (v["word"], v["by"]) for k, v in before["tags"].items()},
+                         {k: (v["word"], v["by"]) for k, v in after["tags"].items()})
+        for lb, la in zip(before["layers"], after["layers"]):
+            self.assertEqual(lb["total"], la["total"])
+            for sb, sa in zip(lb["subsystems"], la["subsystems"]):
+                self.assertEqual(sb["c"], sa["c"])
+        for edits in (self.LIVE, self.ARCHIVED):  # a decision the coverage table names
+            m, _ = self.model(edits + [(IMPL, "| `PX-D3` | none | no code: spelling, proposed |",
+                                        "| `PX-D3` | none | no code: spelling, superseded |")])
+            self.assertEqual(m["problems"], [])
+
+    def test_mi_d48_an_entry_with_no_stub_in_the_same_folder_is_an_orphan_and_attached_to_nothing(self):
+        m, _ = self.model([(ARCHIVE, None, "## PX-D3\n\n- " + D3_LIVE + "\n")])  # PX-D3 is whole in design.md
+        self.assertEqual(m["archive"], {})
+        self.assertEqual(m["archive_orphans"], [{"id": "PX-D3", "file": ARCHIVE, "line": 1}])
+        self.assertFalse(m["tags"]["PX-D3"]["archived"])
+        other = "design/platform/other/archive.md"  # a stub of PX in the folder of PY
+        m, _ = self.model(self.ARCHIVED + [(other, None, "## PX-D3\n\n- " + D3_LIVE + "\n")])
+        self.assertEqual([o["file"] for o in m["archive_orphans"]], [other])
+        self.assertEqual(m["archive"]["PX-D3"]["file"], ARCHIVE)
+        m, _ = self.model([(ARCHIVE, None, "## PX-D9\n\n- **PX-D9** *(superseded; by PX-D1)* Gone.\n")])
+        self.assertEqual([o["id"] for o in m["archive_orphans"]], ["PX-D9"])
+        self.assertNotIn("PX-D9", m["seen"])
+
+    def test_mi_d48_a_file_under_history_is_not_an_archive(self):
+        m, _ = self.model([("design/platform/example/history/archive.md", None, D3_ENTRY)])
+        self.assertEqual(m["archive_files"], [])
+
+
 class BlockedTagTests(unittest.TestCase):
     """MI-I19: the tag `blocked; by <ids>` of a decision, a question and a research topic, and `Status: blocked by <ids>`
     of a change (MI-D35, MI-D37, MI-D38), and what `ready` and `show` do with it."""

@@ -23,6 +23,10 @@ from collections import OrderedDict
 from . import config
 
 TEST_LEAD = "test_"  # what the default test-name rule allows before the id (CS-D8)
+# MI-D48 (1), (2): the archive file of a subsystem, next to its design.md, and the text that follows the tag on the stub of an
+# archived decision. Fixed, like the status words (TC-D81): not a setting.
+ARCHIVE_FILE = "archive.md"
+STUB_TEXT = "Archived: see archive.md."
 
 
 class Grammar:
