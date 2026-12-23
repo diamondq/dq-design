@@ -1,8 +1,9 @@
 # P-C114 A setting makes the agent commit before and after each implementation item
 
-Summary: P-C114 Status: open Scope: TC Desc: A boolean `commit_per_implementation_item` in `dq-design.toml`, off by default, makes the agent commit a clean starting point before each implementation item and commit after each one, without asking, and the returned guidance says so.
+Summary: P-C114 Status: accepted Scope: TC Desc: A boolean `commit_per_implementation_item` in `dq-design.toml`, off by default, makes the agent commit a clean starting point before each implementation item and commit after each one, without asking, and the returned guidance says so.
 
 - *Created:* 2026-12-23
+- *Spawned:* TC-D106, TC-I102
 
 Raised by the user on 2026-12-23. The default stays what it is today: the agent never commits on its own, and the
 implement guides ask once per run whether to commit after each item. A very common pattern is to make sure the working
@@ -24,10 +25,14 @@ What the user settled before recording this change:
 
 ## Questions to settle when accepted
 
-1. Which `dq-design.toml` section holds the setting, and does `--show-config` and the config validation list it?
-2. How does the setting interact with `start-work --commit yes|no`? Does an explicit flag override the setting?
-3. What counts as "clearly related" for a dirty working set: files under the design folder, files the run's target
-   names, or something else?
-4. In a worktree run, is the clean starting point checked in the parent only, or in each child worktree too?
-5. For the change acceptance step, does "commit the acceptance" become automatic when the setting is on, even though
-   the change is not being implemented?
+1. *(done; by TC-D106)* Which `dq-design.toml` section holds the setting, and does `--show-config` and the config
+   validation list it? Answer: a new `[work]` section; yes, both list it.
+2. *(done; by TC-D106)* How does the setting interact with `start-work --commit yes|no`? Does an explicit flag
+   override the setting? Answer: the setting is the default and an explicit flag overrides it for that run.
+3. *(done; by TC-D106)* What counts as "clearly related" for a dirty working set: files under the design folder, files
+   the run's target names, or something else? Answer: files under the design folder and files the target names in
+   `Deliverables` or `Evidence`; anything else stops the run.
+4. *(done; by TC-D106)* In a worktree run, is the clean starting point checked in the parent only, or in each child
+   worktree too? Answer: in the parent, before each child worktree is created.
+5. *(done; by TC-D106)* For the change acceptance step, does "commit the acceptance" become automatic when the setting
+   is on, even though the change is not being implemented? Answer: no, the agent still asks.

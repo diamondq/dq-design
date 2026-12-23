@@ -1123,6 +1123,25 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   ignored after one hour, as in `TC-D101`; a shell that runs longer, or one that is killed with no event, is no longer
   seen after that. (5) *Release.* `CHANGELOG.md` has the one entry of `P-C112`; `init` writes no new event.
 
+- **TC-D106** *(approved)* A setting makes an implement run commit a clean starting point before each implementation
+  item and commit after each one, without asking (`P-C114`). It applies on top of the commit question of `TC-D37` (2)
+  and `TC-D44`, which stand for a project that leaves it off. (1) *The setting.* `[work] commit_per_implementation_item`
+  in `dq-design.toml`, a boolean, `false` by default. The name says "implementation item" because the setting concerns
+  only that kind. It is in `--show-config`, validated, and it enables this one pattern only: it allows no commit in any
+  other situation. (2) *The question.* With the setting on, `start-work` starts the run with the answer `yes` and never
+  asks the question about committing. An explicit `start-work --commit no` still wins for that run. (3) *The clean
+  start.* Before the first item and before each next one, the parent looks at `git status`. A dirty file is committed by
+  the parent, with a message the parent writes without asking, only when it is clearly related to the run: a file under
+  the design folder, or a file the target change or item names in its `Deliverables` or `Evidence`. Any other dirty file
+  stops the run and the parent asks the user what to do. (4) *After each item.* The parent commits the finished item, as
+  after a `yes` in `TC-D37` (4), and the commit messages are the parent's. (5) *Worktrees.* In a worktree run the parent
+  does the check of (3) before it creates each child worktree, because a new worktree holds only committed work; each
+  child commits on its own branch as in `TC-D44`, and the children do not check their own tree. (6) *The prose.* The
+  `implement` guides, the generic skill guide and the output of `start-work` and `end-work` describe this pattern when
+  the setting is on and say what they say today when it is off. (7) *The acceptance step.* The step of `decisions.md`
+  that asks whether to commit an accepted but not implemented change is unchanged: the setting does not make that commit
+  automatic. (8) *Release.* `CHANGELOG.md` has the one entry of `P-C114`.
+
 ## Research
 
 - **TC-R1** *(done; findings research/TC-R1-agent-detection-signals.md)* Which environment variables and process facts tell a

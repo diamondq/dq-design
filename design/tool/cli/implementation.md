@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done
+*Status:* in progress
 
 ## Seams
 
@@ -1643,6 +1643,22 @@ Summary: TC-I101 Status: done Blocked By: Desc: `agent-hook` keeps one waiting m
 - *Implementation Item Dependencies:* `TC-I97`
 - *Evidence:* `src/dq_design/agent_hooks.py` (the `sub_wait` action carries the `backgroundTaskId`, `sub_run` removes the oldest waiting marker), `src/dq_design/notify.py` (`subagent_mark` with a task, `subagent_clear_oldest`), `CHANGELOG.md` (the entry of `P-C112`); `tests/test_checks.py` (`test_tc_d105_*`).
 
+### TC-I102 A setting makes an implement run commit before and after each implementation item
+
+Summary: TC-I102 Status: todo Blocked By: Desc: `[work] commit_per_implementation_item` (off by default) makes `start-work` answer the commit question with yes, check and commit the related dirty files before each item, and the implement guides, the skill guide and the `start-work` and `end-work` output describe the pattern, with tests and a `CHANGELOG.md` entry.
+
+- *Covers:* `TC-D106`
+- *Deliverables:*
+  - Code: `src/dq_design/config.py` (the `[work]` section, validation, `--show-config`), `src/dq_design/workrun.py` (the starting answer, the clean-start check and the related-file rule, the note texts), `src/dq_design/cli.py` (`--commit` overrides the setting)
+  - Guides: `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/skill/guide.md` (the text for the setting on, unchanged text for off)
+  - Unit tests: `tests/test_checks.py` (`tc_d106_*`: off by default; on starts with `yes` and asks nothing; `--commit no` wins; a related dirty file is committed, an unrelated one stops the run; the parent checks before each child worktree; the guides differ with the setting; `ConfigTests` variant sets it)
+  - Manual: `docs/conventions.md` (the `[work]` section of `dq-design.toml`)
+  - Docs: `CHANGELOG.md` (one entry for `P-C114`)
+- *Done when:*
+  - with the setting on, a run asks no commit question, commits related dirty files before each item and each finished item, and stops on an unrelated dirty file; with it off nothing changes; the tests cover the cases above, and `build --strict` and the tests pass
+- *Implementation Item Dependencies:*
+- *Evidence:*
+
 
 ## Coverage
 
@@ -1753,3 +1769,4 @@ Summary: TC-I101 Status: done Blocked By: Desc: `agent-hook` keeps one waiting m
 | `TC-D103` | `TC-I99` | `tc_d103_*` |
 | `TC-D104` | `TC-I100` | `tc_d104_*` |
 | `TC-D105` | `TC-I101` | `tc_d105_*` |
+| `TC-D106` | `TC-I102` | `tc_d106_*` |
