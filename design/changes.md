@@ -6,11 +6,14 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (1)
+### open (4)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
+| [P-C115](changes/2026/P-C115-show-only-live-decisions-and-archive-superseded-bodies.md) | Reads show only live decisions and a superseded body moves to an archive | project | 2026-12-23 |  |  |
+| [P-C116](changes/2026/P-C116-consolidate-a-decision-and-its-modifiers-by-restatement.md) | One decision restates a base decision and everything that modifies it | project | 2026-12-23 |  |  |
+| [P-C117](changes/2026/P-C117-keep-decisions-short-and-report-the-share-of-dead-text.md) | Decisions stay short and normative, and the share of dead text is measured | project | 2026-12-23 |  |  |
 
 ### accepted (1)
 
