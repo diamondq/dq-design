@@ -3,7 +3,7 @@
 Summary: P-C115 Status: accepted Scope: project Desc: `show`, `ready`, the digests and the guides leave out superseded and dropped bodies by default, and a superseded decision's body moves to an archive file, leaving a one-line stub in `design.md`.
 
 - *Created:* 2026-12-23
-- *Spawned:* MI-D48, CX-D35, TC-D107, TC-D108, OV-D59, MI-D49, CX-D36, CX-D37, MI-I28, CX-I29, CX-I30, TC-I103, TC-I104, OV-I49
+- *Spawned:* MI-D48, CX-D35, TC-D107, TC-D108, OV-D59, OV-D60, MI-D49, MI-D50, CX-D36, CX-D37, MI-I28, CX-I29, CX-I30, TC-I103, TC-I104, OV-I49
 - *Outcome:*
 
 Raised by the user on 2026-12-23. New decisions often modify or supersede earlier ones, and the superseded text stays in

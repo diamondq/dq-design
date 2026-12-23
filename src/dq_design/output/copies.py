@@ -37,6 +37,7 @@ from markdown_it import MarkdownIt
 from markdown_it.token import Token
 
 from .. import atomic
+from ..grammar import STUB_TEXT
 from . import icon as icon_out
 
 CSS = """
@@ -212,25 +213,58 @@ def _split_ids(content, path, defined, id_link_re, change_id_re, skip_first=None
     return out, True, skip_first
 
 
+def _link_stub(children, ident, path, archive):
+    """OV-D59 (1): the text `Archived: see archive.md.` of the stub of `ident` becomes a link to the entry of that id in the
+    copy of its archive.md. `archive` maps an id to the archive.md that holds its entry; a stub with no entry stays text."""
+    target = archive.get(ident)
+    if not target:
+        return children
+    out = []
+    for c in children:
+        pos = c.content.find(STUB_TEXT) if c.type == "text" else -1
+        if pos < 0:
+            out.append(c)
+            continue
+        href = urllib.parse.quote(posixpath.relpath(target, posixpath.dirname(path) or ".")) + ".html#" + ident
+        for part, kind in ((c.content[:pos], "text"), (STUB_TEXT, "link"), (c.content[pos + len(STUB_TEXT):], "text")):
+            if kind == "link":
+                a = Token("link_open", "a", 1)
+                a.attrSet("href", href)
+                lbl = Token("text", "", 0)
+                lbl.content = part
+                out.extend([a, lbl, Token("link_close", "a", -1)])
+            elif part:
+                t = Token("text", "", 0)
+                t.content = part
+                out.append(t)
+    return out
+
+
 def render(text, path, docs, back, def_re, item_head_re, defined=None, id_link_re=None, change_id_re=None,
-           sources=None, foreign_re=None, foreign=None):
+           sources=None, foreign_re=None, foreign=None, archive=None):
     """The body of one copy: `text` (the Markdown of `path`) as HTML, with the anchors and links described above.
     `def_re` matches the start of a definition's list item (`**XX-Dn**`), `item_head_re` an item's heading. When
     `defined` and `id_link_re` are given, every defined id in prose and inline code becomes a link to its definition
     (OV-D22). `sources`, when given, is the set of Markdown files that have a copy (relative to the repository): a
     relative path of one of them in prose or inline code becomes a link to its copy (OV-D23). The changelog defines
-    nothing, so every id in it links (OV-D40)."""
+    nothing, so every id in it links (OV-D40). `archive` maps each archived id to the archive.md that holds its entry
+    (OV-D59): the stub of such an id links to the entry, and in that archive.md the `## <id>` heading of each entry
+    carries the anchor, which is not a definition (MI-D48 (1))."""
     md = renderer()
+    archive = archive or {}
+    entries = {i for i, f in archive.items() if f == path}
     tokens = md.parse(text)
     used = set()
     skip_def = {}  # index of an inline token -> the id it defines, which must not link to itself
-    defines = path != CHANGELOG
+    defines = path != CHANGELOG and not entries
     for i, t in enumerate(tokens):
         name = None
         if t.type == "heading_open":
             content = tokens[i + 1].content
             m = item_head_re.match(content) if defines else None
-            if m:
+            if content.strip() in entries:
+                name = content.strip()
+            elif m:
                 skip_def[i + 1] = m.group(1)
                 name = m.group(1) if m.group(1) not in used else slug(content, used)
             else:
@@ -279,6 +313,8 @@ def render(text, path, docs, back, def_re, item_head_re, defined=None, id_link_r
                 else:
                     new_children.append(c)
             t.children = new_children
+            if archive and skip_def.get(i) in archive:
+                t.children = _link_stub(t.children, skip_def[i], path, archive)
             if sources:
                 t.children = _link_paths(t.children, path, docs, back, sources)
     return md.renderer.render(tokens, md.options, {})
@@ -321,7 +357,7 @@ def stamp_base(docs, folder, def_re, item_head_re, id_link_re=None, change_id_re
 
 
 def write_copies(repo, docs, folder, def_re, item_head_re, defined=None, id_link_re=None, change_id_re=None,
-                 foreign_re=None, foreign=None, icon=None):
+                 foreign_re=None, foreign=None, icon=None, archive=None):
     """Brings the copies folder up to date with every Markdown file under the docs folder (`docs`, relative to `repo`)
     and the changelog at the root of `repo` (OV-D40): writes the copies that are missing or stale, removes those whose source is gone. Returns (written, kept, removed).
     `foreign_re` and `foreign` (`foreign.py`) link another project's ids through its checkout (OV-D47)."""
@@ -351,6 +387,8 @@ def write_copies(repo, docs, folder, def_re, item_head_re, defined=None, id_link
             # definition refreshes the copies that need it.
             for ident in sorted(set(id_link_re.findall(text))):
                 h.update(("\0%s=%s" % (ident, defined.get(ident) or "")).encode("utf-8"))
+                if archive and ident in archive:  # OV-D59: a stub gains or loses its entry, an archive its anchors
+                    h.update(("\0archive %s=%s" % (ident, archive[ident])).encode("utf-8"))
         if foreign_re is not None and foreign:  # OV-D47: where each cited id of another project now links
             for project, ident in sorted({(m.group(1), m.group(2)) for m in foreign_re.finditer(text)}):
                 h.update(("\0%s-%s=%s" % (project, ident, foreign.href(project, ident) or "")).encode("utf-8"))
@@ -372,7 +410,7 @@ def write_copies(repo, docs, folder, def_re, item_head_re, defined=None, id_link
                 "the file itself</div>\n<main>\n%s</main>\n</body></html>\n" % (
                     first, icon_out.link(icon), html.escape(rel), CSS, html.escape(urllib.parse.quote(original)), html.escape(rel),
                     render(text, rel, docs, back, def_re, item_head_re, defined, id_link_re, change_id_re, sources,
-                           foreign_re, foreign)))
+                           foreign_re, foreign, archive)))
         os.makedirs(os.path.dirname(target), exist_ok=True)
         atomic.write_text(target, page)  # OV-D57
         written += 1

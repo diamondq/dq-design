@@ -22,7 +22,7 @@ from . import days_ago
 # The JSON output's format. A reader checks it; a change that removes or renames a key or changes what a value means
 # raises it, an added key does not (readers ignore keys they do not know).
 JSON_FORMAT = 3  # OV-D51: q_open and q_settled became q_todo and q_done, and q_superseded was added;
-# OV-D55: c_folded became c_superseded
+# OV-D55: c_folded became c_superseded. The `archive` key of each subsystem (OV-D59) is an added key (OV-D60)
 
 
 def iso(epoch):
@@ -62,7 +62,7 @@ def render_json(model, checks=(), next_step=None):
         subs = []
         for s in layer["subsystems"]:
             subs.append({"prefix": s["prefix"], "name": s["name"], "folder": s["folder"],
-                         "design": s["design"], "implementation": s["impl"], "counts": counts_json(s["c"]),
+                         "design": s["design"], "implementation": s["impl"], "archive": s["archive"], "counts": counts_json(s["c"]),
                          "blocked": s["blocked"], **stale_json(s["stale"], git_age)})
         layers.append({"letter": layer["letter"], "name": layer["name"], "counts": counts_json(layer["total"]),
                        "own_changes": own_json(layer["own"]), **stale_json(layer["stale"], git_age), "subsystems": subs})

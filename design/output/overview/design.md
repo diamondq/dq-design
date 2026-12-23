@@ -371,7 +371,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   pages of `OV-D15` and the HTML copies of `OV-D12`. (4) *Stale copies.* The icon bytes go into the hash of the first
   line of each copy, so an edited, added or removed icon makes the copies stale and they are rewritten. (5) `init` only
   mentions the setting; it writes no icon.
-- **OV-D59** *(approved)* The overview leads to the archive of superseded and dropped decisions (`MI-D48`, `P-C115`).
+- **OV-D59** *(approved; modified by MI-D50, OV-D60)* The overview leads to the archive of superseded and dropped decisions (`MI-D48`, `P-C115`).
   (1) *The stub links to its entry.* In the HTML copy of a `design.md` (`OV-D11`), the text `Archived: see archive.md.`
   of a stub is a link to the entry of that id in the copy of `archive.md`, which is written like any other copy and
   carries an anchor on each `## <id>` heading, as the definition of an id does. (2) *Citations go to the stub.* A
@@ -387,6 +387,9 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   place of the decisions, written only for a subsystem that has one; the JSON has the archive path (`archive`, or
   `null`) of each subsystem, and the `"format"` number of `OV-D2` is raised if a key is added to an existing object,
   with `CHANGELOG.md` saying so (`TR-D5`). (6) *Release.* `CHANGELOG.md` has the one entry of `P-C115`.
+- **OV-D60** *(approved; modifies OV-D59)* An added key never raises the JSON `"format"` number (`OV-D2`, `P-C115`). In
+  `OV-D59` (5), the `archive` key of each subsystem is an added key, so `"format"` stays 3 and `CHANGELOG.md` says that
+  the key was added; the clause that raises the number for a key added to an existing object does not apply.
 
 ## Questions
 

@@ -401,6 +401,12 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
 - **MI-D49** *(approved; modifies MI-D48)* Only a `superseded` decision is archived (`P-C115`). A decision has no
   `dropped` status: one that is no longer relevant is superseded. So in `MI-D48` (2) and (3), read "a decision whose
   status is `superseded`" and a stub tag of `*(superseded; by XX-Dm)*`, and ignore "or dropped" in its first sentence.
+- **MI-D50** *(approved; modifies OV-D59, TC-D107, TC-D108)* A decision has no `dropped` status, and the archive work
+  of `P-C115` never mentions one (`MI-D49`). Where `OV-D59`, `TC-D107` and `TC-D108` say "superseded and dropped",
+  "superseded or dropped" or "`dropped`" about decisions, read "superseded": the archive page lists the superseded
+  decisions, `show`, `ready` and the other commands print a superseded decision as its first line only, and
+  `dq-design archive` moves the bodies of superseded decisions. The titles and text of `OV-I49`, `TC-I103` and
+  `TC-I104` say the same.
 - **MI-D48** *(approved; modified by MI-D49)* The body of a superseded or dropped decision lives in an archive file, and `design.md` keeps
   a one-line stub (`P-C115`). (1) *The archive.* One file per subsystem, `archive.md` in the subsystem folder next to
   `design.md`. It holds decisions only: a question, a research topic or an implementation item is never archived. Each

@@ -13,6 +13,14 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The overview leads to the archive of superseded decisions** (`P-C115`, `OV-D59`, `OV-I49`). In the HTML copies, the
+  text of a stub (`Archived: see archive.md.`) links to its entry in the copy of `archive.md`, whose `## <id>` headings
+  carry an anchor. `build` writes a new page, `design-overview-archive.html` (named after the page, rewritten only when
+  its text changed), listing every archived decision by layer and subsystem, and a non-zero count of superseded
+  decisions in the HTML table links to it. `STATUS.md` links the `archive.md` of each subsystem that has one. The JSON has
+  an `archive` key (the path, or `null`) on each subsystem; it is an added key, so `"format"` stays 3 (`OV-D60`). No
+  finding kind or subject changed.
+
 - **The checks and the approval guard know the archive** (`P-C115`, `CX-D35`, `CX-D36`, `CX-I29`). Two new finding
   kinds, on by default: `decision-unarchived` (a superseded decision whose text is still in `design.md`; the fix is
   `dq-design archive`, and a project that does not archive its superseded decisions baselines the finding) and

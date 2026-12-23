@@ -792,7 +792,7 @@ class Checks(unittest.TestCase):
         self.assertIn("C superseded", status)
         self.assertIn('title="Changes: superseded', page)
         self.assertIn('<tr class="detail" id="c_superseded-', page)
-        self.assertEqual(data["format"], 3)
+        self.assertEqual(data["format"], 3)  # OV-D60: the added `archive` key does not raise it
         self.assertEqual(data["root"]["counts"]["c_superseded"], 1)
         self.assertNotIn("c_folded", data["root"]["counts"])
         labels = [label for _, label in output.COLUMNS[0][1]]
@@ -1228,14 +1228,14 @@ class Checks(unittest.TestCase):
         return r
 
     def test_ov_d52_site_mode_writes_one_self_contained_folder_with_relative_links(self):
-        """OV-D52 (1): index.html, the four deferred pages, the copies folder and .nojekyll, every link between them
-        relative and resolving inside the folder."""
+        """OV-D52 (1): index.html, the four deferred pages, the archive page (OV-D59), the copies folder and .nojekyll,
+        every link between them relative and resolving inside the folder."""
         root = self.copy([])
         site = os.path.join(root, "..", "site-out")
         r = self._site(root, site)
         self.assertEqual(r.returncode, 0, r.stderr)
         names = set(os.listdir(site))
-        self.assertEqual(names, {"index.html", "index.files", ".nojekyll"} | {
+        self.assertEqual(names, {"index.html", "index-archive.html", "index.files", ".nojekyll"} | {
             "index-deferred-%s.html" % n for n in ("changes", "questions", "research", "decisions")})
         for name in sorted(n for n in names if n.endswith(".html")):
             with open(os.path.join(site, name), encoding="utf-8") as fh:
@@ -1298,7 +1298,8 @@ class Checks(unittest.TestCase):
         r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", out, env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         names = set(os.listdir(os.path.dirname(out)))
-        self.assertEqual(names, {"page.html", "page.files", "page-deferred-changes.html", "page-deferred-questions.html",
+        self.assertEqual(names, {"page.html", "page.files", "page-archive.html", "page-deferred-changes.html",
+                                 "page-deferred-questions.html",
                                  "page-deferred-research.html", "page-deferred-decisions.html"})
 
     def test_ids_link_to_their_definition_in_a_rendered_copy(self):
@@ -5314,7 +5315,7 @@ class CommandTests(unittest.TestCase):
         self.assertIn("check[coverage-missing]", r.stderr)
         with open(out, encoding="utf-8") as fh:
             data = json.load(fh)
-        self.assertEqual(data["format"], 3)  # OV-D51, OV-D55
+        self.assertEqual(data["format"], 3)  # OV-D51, OV-D55; the `archive` key of OV-D59 is an added key (OV-D60)
         self.assertEqual([c["kind"] for c in data["checks"]], ["coverage-missing"])
         self.assertEqual(cli(root, "check", "--root", root, "--strict").returncode, 1)
 
@@ -5947,7 +5948,7 @@ class ExampleTests(unittest.TestCase):
                env=PKG_ENV)
         with open(out, encoding="utf-8") as fh:
             data = json.load(fh)
-        self.assertEqual(data["format"], 3)  # OV-D51, OV-D55
+        self.assertEqual(data["format"], 3)  # OV-D51, OV-D55; the `archive` key of OV-D59 is an added key (OV-D60)
         self.assertEqual(list(data)[0], "format")  # a reader finds the version first
         self.assertEqual([l["letter"] for l in data["layers"]], ["K", "P"])
         self.assertEqual([b["id"] for b in data["diagram"]["boxes"]], ["P", "K"])
@@ -6627,6 +6628,133 @@ class TcD108Tests(unittest.TestCase):
         self.assertEqual([l for l in text.split("\n") if l.startswith("## ")], ["## PX-D3", "## PX-D19", "## PX-D20"])
         self.assertTrue(text.startswith("# Archive\n\n## PX-D3\n"))
         self.assertIn("## PX-D20\n\n" + d20 + "\n", text)
+
+
+class OvD59Tests(unittest.TestCase):
+    """OV-I49: the overview leads to the archive of superseded decisions (OV-D59, MI-D48)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-ovd59-")
+        build_base(os.path.join(cls.tmp, "base", "repo"))
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    ARCHIVED = [(DES, D3_FIRST, D3_STUB), (ARCHIVE, None, D3_ENTRY)]
+
+    def case(self, edits=()):
+        type(self).n += 1
+        top = os.path.join(self.tmp, "case%d" % self.n)
+        shutil.copytree(os.path.join(self.tmp, "base"), top)
+        root = os.path.join(top, "repo")
+        apply(root, edits)
+        return root
+
+    def build(self, root, *extra):
+        folder = os.path.join(os.path.dirname(root), "pages")
+        r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", os.path.join(folder, "index.html"), *extra,
+               env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return folder
+
+    @staticmethod
+    def read(folder, name):
+        with open(os.path.join(folder, *name.split("/")), encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_ov_d59_the_stub_links_to_its_entry_and_the_entry_heading_has_the_anchor(self):
+        folder = self.build(self.case(self.ARCHIVED))
+        design = self.read(folder, "index.files/design/platform/example/design.md.html")
+        self.assertIn('<a href="archive.md.html#PX-D3">Archived: see archive.md.</a>', design)
+        self.assertIn('id="PX-D3"', design)  # the stub is still the definition
+        archive = self.read(folder, "index.files/design/platform/example/archive.md.html")
+        self.assertEqual(archive.count('id="PX-D3"'), 1)
+        self.assertRegex(archive, r'<h2 id="PX-D3">')
+
+    def test_ov_d59_a_citation_of_an_archived_id_links_to_the_stub(self):
+        folder = self.build(self.case(self.ARCHIVED))
+        impl = self.read(folder, "index.files/design/platform/example/implementation.md.html")
+        self.assertIn('<a href="design.md.html#PX-D3">PX-D3</a>', impl)
+
+    def test_ov_d59_a_stub_without_an_entry_stays_text(self):
+        folder = self.build(self.case([(DES, D3_FIRST, D3_STUB)]))
+        design = self.read(folder, "index.files/design/platform/example/design.md.html")
+        self.assertIn("Archived: see archive.md.", design)
+        self.assertNotIn(">Archived: see archive.md.</a>", design)
+
+    def test_ov_d59_the_archive_page_lists_the_archived_decisions_by_layer_and_subsystem(self):
+        folder = self.build(self.case(self.ARCHIVED))
+        page = self.read(folder, "index-archive.html")
+        self.assertIn("<title>", page)
+        self.assertRegex(page, r'<h2 id="layer-[A-Z]">')
+        self.assertRegex(page, r'<h3 id="sub-PX">')
+        self.assertIn('<li id="PX-D3"><code><a href="index.files/design/platform/example/design.md.html#PX-D3"', page)
+        self.assertIn("superseded; by ", page)
+        self.assertIn('href="index.files/design/platform/example/design.md.html#PX-D1"', page)  # the superseding decision
+        self.assertIn('href="index.files/design/platform/example/archive.md.html#PX-D3"', page)  # the full entry
+        self.assertNotIn("No decision is archived.", page)
+
+    def test_ov_d59_the_archive_page_says_so_when_nothing_is_archived(self):
+        folder = self.build(self.case())
+        page = self.read(folder, "index-archive.html")
+        self.assertIn("No decision is archived.", page)
+        self.assertNotIn("<h3", page)
+
+    def test_ov_d59_a_superseded_count_links_to_the_archive_page_from_every_row(self):
+        folder = self.build(self.case(self.ARCHIVED))
+        page = self.read(folder, "index.html")
+        links = re.findall(r'<a href="index-archive.html" target="_blank" rel="noopener" title="list them">1</a>', page)
+        self.assertGreaterEqual(len(links), 3, links)  # the top row, the layer row and the subsystem row
+        folder = self.build(self.case())
+        self.assertNotIn("index-archive.html", self.read(folder, "index.html"))  # a zero count is not a link
+
+    def test_ov_d59_the_archive_page_is_rewritten_only_when_stale(self):
+        root = self.case(self.ARCHIVED)
+        folder = self.build(root)
+        path = os.path.join(folder, "index-archive.html")
+        old = time.time() - 1000
+        os.utime(path, (old, old))
+        self.build(root)
+        self.assertEqual(os.stat(path).st_mtime, old)
+        apply(root, [(ARCHIVE, None, "# Archive\n")])  # the entry is gone, so the page changes
+        self.build(root)
+        self.assertNotEqual(os.stat(path).st_mtime, old)
+        self.assertIn("No decision is archived.", self.read(folder, "index-archive.html"))
+
+    def test_ov_d59_the_copy_of_a_stub_is_rewritten_when_its_entry_appears(self):
+        root = self.case([(DES, D3_FIRST, D3_STUB)])
+        folder = self.build(root)
+        self.assertNotIn(">Archived: see archive.md.</a>", self.read(folder, "index.files/design/platform/example/design.md.html"))
+        apply(root, [(ARCHIVE, None, D3_ENTRY)])
+        folder = self.build(root)
+        self.assertIn(">Archived: see archive.md.</a>", self.read(folder, "index.files/design/platform/example/design.md.html"))
+
+    def test_ov_d59_status_md_links_only_a_subsystem_that_has_an_archive(self):
+        root = self.case(self.ARCHIVED)
+        self.build(root)
+        with open(os.path.join(root, "design", "STATUS.md"), encoding="utf-8") as fh:
+            status = fh.read()
+        self.assertEqual(status.count("[archive]("), 1)
+        self.assertIn("([archive](platform/example/archive.md))", status)
+        root = self.case()
+        self.build(root)
+        with open(os.path.join(root, "design", "STATUS.md"), encoding="utf-8") as fh:
+            self.assertNotIn("[archive](", fh.read())
+
+    def test_ov_d59_the_json_names_each_subsystems_archive_or_null(self):
+        root = self.case(self.ARCHIVED)
+        out = os.path.join(os.path.dirname(root), "out.json")
+        self.build(root, "--json", out)
+        with open(out, encoding="utf-8") as fh:
+            data = json.load(fh)
+        self.assertEqual(data["format"], 3)  # OV-D60: an added key does not raise it
+        subs ={s["prefix"]: s for layer in data["layers"] for s in layer["subsystems"]}
+        self.assertEqual(subs["PX"]["archive"], ARCHIVE)
+        self.assertTrue(all(s["archive"] is None for p, s in subs.items() if p != "PX"))
+        self.assertTrue(all("archive" in s for s in subs.values()))
 
 
 class BlockedTagTests(unittest.TestCase):

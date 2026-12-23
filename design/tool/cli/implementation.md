@@ -1662,7 +1662,7 @@ Summary: TC-I102 Status: done Blocked By: Desc: `[work] commit_per_implementatio
 
 ### TC-I103 Commands print only live decisions unless `--history` is given
 
-Summary: TC-I103 Status: todo Blocked By: Desc: `show`, every view of `ready` and any other command that prints decision text print a superseded or dropped decision as its first line only, and `--history` prints the whole text, with the guides updated.
+Summary: TC-I103 Status: todo Blocked By: Desc: `show`, every view of `ready` and any other command that prints decision text print a superseded decision as its first line only, and `--history` prints the whole text, with the guides updated.
 
 - *Covers:* `TC-D107`
 - *Deliverables:*
@@ -1675,7 +1675,7 @@ Summary: TC-I103 Status: todo Blocked By: Desc: `show`, every view of `ready` an
   - the default and `--history` behave as `TC-D107` says in every command that prints decision text, and `build --strict` and the unit tests pass
 - *Implementation Item Dependencies:* `MI-I28`
 
-### TC-I104 The `archive` command moves superseded and dropped bodies and converts a repository
+### TC-I104 The `archive` command moves superseded bodies and converts a repository
 
 Summary: TC-I104 Status: done Blocked By: Desc: `dq-design archive` moves the body of every superseded decision (`MI-D49`: there is no dropped status) into `archive.md`, leaves the stub, verifies the text is identical, is idempotent, and is run on this repository with its diff reviewed by the user.
 

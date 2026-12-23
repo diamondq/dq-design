@@ -266,15 +266,27 @@ def ids_html(text, defined, files, grammar):
     return "".join(parts)
 
 
-def write_copies(out_path, defined, grammar, say=True):
+def archive_path(out_path):
+    """The page of the archived decisions, next to the page: `design-overview-archive.html` (OV-D59)."""
+    base, ext = os.path.splitext(os.path.abspath(out_path))
+    return "%s-archive%s" % (base, ext or ".html")
+
+
+def archive_files(model):
+    """{id: the archive.md that holds its entry} for every archived decision (OV-D59)."""
+    return {ident: e["file"] for ident, e in model.get("archive", {}).items()}
+
+
+def write_copies(out_path, defined, grammar, say=True, archive=None):
     """Brings the rendered copies of the docs next to the page up to date (OV-D11, OV-D12, OV-D22; `copies.py`).
-    Returns the number written; prints the folder line only when `say` (TC-D72)."""
+    `archive` is `archive_files` of the model (OV-D59). Returns the number written; prints the folder line only when
+    `say` (TC-D72)."""
     folder = copies_dir(out_path)
     written, kept, removed = copies.write_copies(
         grammar.repo, grammar.cfg.docs, folder,
         grammar.copy_def_re, grammar.copy_item_head_re,
         defined, grammar.id_link_re, grammar.change_id_re, grammar.foreign_re, foreign_links(grammar),
-        getattr(grammar, "icon", None))
+        getattr(grammar, "icon", None), archive)
     timing.count("html copies written", written)  # TC-D85 (2): a cold run and a warm run show apart
     timing.count("html copies skipped", kept)
     if say:
@@ -323,6 +335,56 @@ def render_deferred(model, out_path, field, name, noun, grammar):
             h += part
     if not total:
         h.append('<div class="mute">No %s is deferred.</div>' % noun)
+    h.append(RELOAD_JS)
+    return "\n".join(h)
+
+
+def _id_order(ident):
+    """Sorts decision 2 of a subsystem before decision 10 of it."""
+    head, _, num = ident.rpartition("-D")
+    return (head, int(num) if num.isdigit() else 0, ident)
+
+
+def render_archive(model, out_path, grammar):
+    """The page of the archived decisions (OV-D59): every superseded decision whose body is in an archive.md, grouped by
+    layer, then subsystem. An entry has the id (a link to its stub), the tag, the superseding decision as a link, and a
+    link to the full entry in the copy of archive.md."""
+    files = urllib.parse.quote(os.path.basename(copies_dir(out_path)))
+
+    def ids(text):
+        return ids_html(text, model["defined"], files, grammar)
+
+    title = "%s: archived decisions" % html.escape(grammar.name)
+    h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8>" + icon_out.link(getattr(grammar, "icon", None))
+         + "<title>%s</title>" % title, "<style>%s</style><body>" % CSS, "<h1>%s</h1>" % title,
+         '<div class="sub">Every decision that is superseded and archived, from the <code>archive.md</code> of its '
+         'subsystem; back to the <a href="%s">overview</a>.</div>'
+         % html.escape(urllib.parse.quote(os.path.basename(out_path)))]
+    total = 0
+    for layer in model["layers"]:
+        part = []
+        for s in layer["subsystems"]:
+            idents = sorted((i for i, e in model.get("archive", {}).items() if s["archive"] and e["file"] == s["archive"]),
+                            key=_id_order)
+            if not idents:
+                continue
+            total += len(idents)
+            lis = []
+            for ident in idents:
+                t = model["tags"].get(ident)
+                tag = (t["word"] + t["detail"]).strip() if t else ""
+                full = copy_href(s["archive"], files, ident)
+                lis.append('<li id="%s"><code>%s</code> %s &mdash; <a href="%s" target="_blank" rel="noopener">'
+                           'full entry</a></li>' % (html.escape(ident), ids(ident), ids(tag), html.escape(full)))
+            part += ['<h3 id="sub-%s">%s (<code>%s-</code>)</h3>' % (
+                html.escape(s["prefix"]), html.escape(s["name"]), html.escape(s["prefix"])),
+                "<ul>%s</ul>" % "".join(lis)]
+        if part:
+            h.append('<h2 id="layer-%s">%s: %s</h2>' % (
+                html.escape(layer["letter"]), html.escape(layer["letter"]), html.escape(layer["name"])))
+            h += part
+    if not total:
+        h.append('<div class="mute">No decision is archived.</div>')
     h.append(RELOAD_JS)
     return "\n".join(h)
 
@@ -395,6 +457,8 @@ def render_html(model, out_path, stale_days, grammar):
     pages = {f: urllib.parse.quote(os.path.basename(deferred_path(out_path, name))) for f, name, _ in DEFERRED_PAGES}
     changes_copy = copy_href(grammar.cfg.docs + "/changes.md", files)
     change_hrefs = {f: changes_copy for f, _ in CHANGE_STATUS_FIELD}
+    # OV-D59 (4): a non-zero count of superseded decisions opens the archive page, the same from every row
+    change_hrefs["d_superseded"] = urllib.parse.quote(os.path.basename(archive_path(out_path)))
 
     def change_details(changes_list):
         """Expandable list items for every non-empty change column on a local row (OV-D27)."""
@@ -508,7 +572,7 @@ def render_html(model, out_path, stale_days, grammar):
                     details[f] = lis
             toggle = {f: "%s-%s" % (f, s["prefix"]) for f in details}
             h.append(row(cls, name, "<code>%s-</code>" % s["prefix"], s["c"], s["stale"], stale_days,
-                         toggle or None, git_age=git_age))
+                         toggle or None, href={"d_superseded": change_hrefs["d_superseded"]}, git_age=git_age))
             emit_details(details, toggle)
     h.append("</tbody></table>")
     h.append('<div class="leg">A change counts in its own row and rolls up into the layer and top rows above it; '

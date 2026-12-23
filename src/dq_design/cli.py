@@ -1415,8 +1415,21 @@ def _run(args):
             for field, name, noun in DEFERRED_PAGES:  # OV-D15
                 put(html_out.deferred_path(output_path, name),
                     html_out.render_deferred(model, output_path, field, name, noun, grammar))
+            # OV-D59 (3): the page of the archived decisions, rewritten only when its text changed
+            archive_page = html_out.archive_path(output_path)
+            archive_text = html_out.render_archive(model, output_path, grammar)
+            try:
+                with open(archive_page, encoding="utf-8", newline="") as fh:
+                    unchanged = fh.read() == archive_text
+            except OSError:
+                unchanged = False
+            if unchanged:
+                said.append(archive_page)
+            else:
+                put(archive_page, archive_text)
         with timing.span("html copies"):
-            copied = html_out.write_copies(output_path, model["defined"], grammar, say=verbose)
+            copied = html_out.write_copies(output_path, model["defined"], grammar, say=verbose,
+                                           archive=html_out.archive_files(model))
         if site_dir:  # OV-D52 (1), (4)
             put(os.path.join(site_dir, ".nojekyll"), "")
             gone = copies.prune_folder(site_dir, set(said), html_out.copies_dir(output_path))

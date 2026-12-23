@@ -563,3 +563,4 @@ Summary: MI-I28 Status: done Blocked By: Desc: The model reads `archive.md` next
 | `MI-D47` | `MI-I27` | `mi_d47_*` |
 | `MI-D48` | `MI-I28` | `mi_d48_*` |
 | `MI-D49` | `MI-I28` | `mi_d48_*` |
+| `MI-D50` | none | no code: only the wording of three decisions and four items changes; no behaviour does |

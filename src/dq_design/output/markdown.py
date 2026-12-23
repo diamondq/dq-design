@@ -83,6 +83,9 @@ def render_markdown(model, out_path, grammar):
             name = md_link(s["design"], s["name"], out_dir, grammar.repo) if s["design"] else s["name"]
             if s["impl"]:
                 name += " ([impl](%s))" % os.path.relpath(os.path.join(grammar.repo, s["impl"]), out_dir).replace("\\", "/")
+            if s["archive"]:  # OV-D59 (5): only a subsystem that has an archive.md
+                name += " ([archive](%s))" % os.path.relpath(
+                    os.path.join(grammar.repo, s["archive"]), out_dir).replace("\\", "/")
             o.append(md_row("&nbsp;&nbsp;" + name, "`%s-`" % s["prefix"], s["c"]))
     o += ["", "## Changes: open and accepted", ""]
     live = live_changes(model, LIVE_CHANGE)

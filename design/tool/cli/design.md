@@ -1099,7 +1099,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   the setting is on and say what they say today when it is off. (7) *The acceptance step.* The step of `decisions.md`
   that asks whether to commit an accepted but not implemented change is unchanged: the setting does not make that commit
   automatic. (8) *Release.* `CHANGELOG.md` has the one entry of `P-C114`.
-- **TC-D107** *(approved)* Every command that prints the text of a decision prints only the live ones by default, and
+- **TC-D107** *(approved; modified by MI-D50)* Every command that prints the text of a decision prints only the live ones by default, and
   `--history` brings the rest back (`P-C115`). (1) *The commands.* `show`, every view of `ready` (including `--ai` and
   `--json`) and any other command that prints decision text. One flag, `--history`, with the same meaning in each; a
   command that prints no decision text does not take it. (2) *The default.* A `superseded` or `dropped` decision prints
@@ -1109,7 +1109,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `design.md` when it is not. (4) *The guides.* The skill guide and the `implement` guides tell the AI to read through
   these commands and not to open `archive.md` unless the user asks. (5) *Release.* `CHANGELOG.md` has the one entry of
   `P-C115`.
-- **TC-D108** *(approved)* A command, `dq-design archive`, moves the bodies of superseded and dropped decisions into the
+- **TC-D108** *(approved; modified by MI-D50)* A command, `dq-design archive`, moves the bodies of superseded and dropped decisions into the
   archive, and it also converts an existing repository (`P-C115`). (1) *What it does.* For every `superseded` or
   `dropped` decision whose body is in `design.md`, it writes the entry to `archive.md` (`MI-D48`), leaves the stub, and
   checks that the entry equals the text it removed. A second run changes nothing. It edits no other text and no other
