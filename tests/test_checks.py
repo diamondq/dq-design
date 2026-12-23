@@ -270,6 +270,7 @@ CASES = {
     "coverage-none-reason#bare": [NO_CODE_ON, (IMPL, "| `PX-D3` | none | no code: spelling, proposed |",
                                                "| `PX-D3` | none |  |")],
     "modifies-mismatch": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; modifies PX-D1)*")],
+    "supersedes-mismatch": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; supersedes PX-D1)*")],  # CX-D38
     "modifies-mismatch#unknown": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; modifies PX-D77)*")],
     # off by default: the case switches the group on in dq-design.toml
     "modification-untagged": [MODIFICATIONS_ON, (DES, "A flag is spelled `--quiet`.", "A flag is spelled `--quiet`. It extends PX-D1.")],
@@ -2557,7 +2558,8 @@ class Checks(unittest.TestCase):
         src = "\n".join(open(os.path.join(checks_dir, f), encoding="utf-8").read()
                         for f in sorted(os.listdir(checks_dir)) if f.endswith(".py"))
         emitted = set(re.findall(r'\(\(?"([a-z]+(?:-[a-z]+)+)"\s*,', src))
-        emitted -= {"newly-approved", "newly-revised", "newly-modified", "workflow-pin-old"}  # notices, not findings; their own tests cover them
+        emitted -= {"newly-approved", "newly-revised", "newly-modified", "workflow-pin-old",
+                     "modification-chain-deep"}  # notices, not findings; their own tests cover them
         tested = {k.split("#")[0] for k in CASES} | {"status-stale"}
         missing = sorted(emitted - tested - UNTESTED)
         self.assertEqual(missing, [], "checks/ reports these kinds and no case in CASES breaks the fixture for them")
@@ -2668,6 +2670,7 @@ def counts(data):
 CONFIG_ERRORS = [
     ("", "schema = 1"),
     ("schema = 2\n", "schema = 1"),
+    ("schema = 1\n[checks]\nmodification_chain_depth = -1\n", "modification_chain_depth must be 0"),
     ("schema = 1\n[nope]\n", "unknown table [nope]"),
     ("schema = 1\n[project]\ncolour = 1\n", "unknown key colour in [project]"),
     ("schema = 1\n[project]\ndocs = 3\n", "must be a string"),
@@ -2795,7 +2798,8 @@ class ConfigTests(unittest.TestCase):
                         for f in sorted(os.listdir(checks_dir)) if f.endswith(".py"))
         emitted = set(re.findall(r'\(\(?"([a-z]+(?:-[a-z]+)+)"\s*,', src)) | {"evidence-missing-path",
                                                                                 "deliverable-missing-path", "status-stale"}
-        emitted -= {"newly-approved", "newly-revised", "newly-modified", "workflow-pin-old"}  # notices, not findings
+        emitted -= {"newly-approved", "newly-revised", "newly-modified", "workflow-pin-old",
+                     "modification-chain-deep"}  # notices, not findings
         self.assertEqual(sorted(emitted - set(config.ALL_KINDS)), [], "kinds the code reports that the config does not know")
         tested = {k.split("#")[0] for k in CASES} | {"status-stale"}
         self.assertEqual(sorted(set(config.ALL_KINDS) - tested - UNTESTED), [], "kinds the config lists that no case breaks")
@@ -6566,6 +6570,120 @@ class CxD35Tests(unittest.TestCase):
         self.assertNotIn("stub-without-entry", kinds, messages)
         kinds, messages = self.check([], [])
         self.assertNotIn("stub-without-entry", kinds, messages)
+
+
+class CxD38Tests(unittest.TestCase):
+    """CX-I31: `supersedes-mismatch` and `notice[modification-chain-deep]` (CX-D38)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-cxd38-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def check(self, edits, *args):
+        """Applies `edits` to a copy of the fixture and runs `check`: (kinds, messages, stderr)."""
+        type(self).n += 1
+        top = os.path.join(self.tmp, "case%d" % self.n)
+        shutil.copytree(os.path.join(self.tmp, "base"), top)
+        root = os.path.join(top, "repo")
+        apply(root, edits)
+        _, kinds, messages, _, err = run(root, *args)
+        return kinds, messages, err
+
+    @staticmethod
+    def tag(ident, text):
+        return (DES, "**%s** *(%s)*" % (ident, "proposed" if ident == "PX-D3" else "approved"), "**%s** *(%s)*" % (ident, text))
+
+    def mismatches(self, messages):
+        return [m for m in messages if m.startswith("supersedes-mismatch")]
+
+    def test_cx_d38_a_matched_clause_is_clean_with_one_and_with_several_decisions(self):
+        _, messages, _ = self.check([self.tag("PX-D1", "superseded; by PX-D3"), self.tag("PX-D3", "proposed; supersedes PX-D1")])
+        self.assertEqual(self.mismatches(messages), [], messages)
+        _, messages, _ = self.check([self.tag("PX-D1", "superseded; by PX-D3"), self.tag("PX-D2", "superseded; by PX-D3"),
+                                     self.tag("PX-D3", "proposed; supersedes PX-D1, PX-D2")])
+        self.assertEqual(self.mismatches(messages), [], messages)
+
+    def test_cx_d38_a_clause_naming_a_decision_superseded_by_another_is_reported(self):
+        _, messages, _ = self.check([self.tag("PX-D1", "superseded; by PX-D2"), self.tag("PX-D3", "proposed; supersedes PX-D1")])
+        hits = self.mismatches(messages)
+        self.assertEqual(len(hits), 1, messages)
+        self.assertIn("PX-D3", hits[0])
+        self.assertIn("superseded by PX-D2", hits[0])
+
+    def test_cx_d38_a_clause_naming_a_decision_that_is_not_superseded_or_does_not_exist_is_reported(self):
+        kinds, messages, _ = self.check([self.tag("PX-D3", "proposed; supersedes PX-D1")])
+        self.assertIn("not superseded", " ".join(self.mismatches(messages)), messages)
+        kinds, messages, _ = self.check([self.tag("PX-D3", "proposed; supersedes PX-D77")])
+        self.assertIn("does not exist", " ".join(self.mismatches(messages)), messages)
+
+    def test_cx_d38_two_decisions_superseded_by_one_with_no_clause_are_reported(self):
+        both = [self.tag("PX-D1", "superseded; by PX-D3"), self.tag("PX-D2", "superseded; by PX-D3")]
+        _, messages, _ = self.check(both)
+        hits = self.mismatches(messages)
+        self.assertEqual(len(hits), 1, messages)
+        self.assertIn("PX-D1, PX-D2", hits[0])
+        # a clause that names only one of them is reported too, and names the one left out
+        _, messages, _ = self.check(both + [self.tag("PX-D3", "proposed; supersedes PX-D1")])
+        hits = self.mismatches(messages)
+        self.assertEqual(len(hits), 1, messages)
+        self.assertIn("naming PX-D2", hits[0])
+
+    def test_cx_d38_a_one_to_one_supersession_needs_no_clause_and_may_have_one(self):
+        old = self.tag("PX-D1", "superseded; by PX-D3")
+        _, messages, _ = self.check([old])
+        self.assertEqual(self.mismatches(messages), [], messages)
+        _, messages, _ = self.check([old, self.tag("PX-D3", "proposed; supersedes PX-D1")])
+        self.assertEqual(self.mismatches(messages), [], messages)
+
+    CHAIN = [("PX-D1", "approved; modified by PX-D2, PX-D3"), ("PX-D2", "approved; modifies PX-D1"),
+             ("PX-D3", "proposed; modifies PX-D1")]
+
+    def chain(self, depth=None, names=CHAIN):
+        edits = [self.tag(i, t) for i, t in names]
+        if depth is not None:
+            edits.append(("dq-design.toml", None, "schema = 1\n\n[checks]\nmodification_chain_depth = %d\n" % depth))
+        return self.check(edits)
+
+    def test_cx_d38_a_chain_of_two_modifiers_prints_the_notice_by_default_and_no_finding(self):
+        kinds, messages, err = self.chain()
+        self.assertIn("notice[modification-chain-deep]: PX-D1", err)
+        self.assertNotIn("modification-chain-deep", kinds)
+        self.assertEqual([m for m in messages if "modification-chain" in m], [])
+
+    def test_cx_d38_depth_zero_prints_no_notice_and_the_setting_changes_the_number(self):
+        _, _, err = self.chain(0)
+        self.assertNotIn("modification-chain-deep", err)
+        _, _, err = self.chain(3)
+        self.assertNotIn("modification-chain-deep", err)
+        _, _, err = self.chain(2)
+        self.assertIn("notice[modification-chain-deep]: PX-D1", err)
+
+    def test_cx_d38_one_modifier_prints_no_notice_by_default_but_does_at_depth_one(self):
+        one = [("PX-D1", "approved; modified by PX-D2"), ("PX-D2", "approved; modifies PX-D1")]
+        _, _, err = self.chain(None, one)
+        self.assertNotIn("modification-chain-deep", err)
+        _, _, err = self.chain(1, one)
+        self.assertIn("notice[modification-chain-deep]: PX-D1", err)
+
+    def test_cx_d38_the_baseline_does_not_hold_the_notice_and_show_config_prints_the_setting(self):
+        type(self).n += 1
+        root = os.path.join(self.tmp, "case%d" % self.n, "repo")
+        shutil.copytree(os.path.join(self.tmp, "base", "repo"), root)
+        apply(root, [self.tag(i, t) for i, t in self.CHAIN])
+        rc, _, _, _, err = run(root, "--update-baseline")
+        path = os.path.join(root, "design", "design-baseline.txt")
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as fh:
+                self.assertNotIn("modification-chain", fh.read())
+        r = sh(root, PY, "-m", "dq_design", "--root", root, "--show-config", env=PKG_ENV)
+        self.assertEqual(tomllib.loads(r.stdout)["checks"]["modification_chain_depth"], 2, r.stderr)
 
 
 class TcD108Tests(unittest.TestCase):

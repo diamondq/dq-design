@@ -394,7 +394,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `[projects]` `path` in it leads to a folder from the main checkout but not from the worktree, the command warns.
 - **TC-D51** *(approved; modifies TC-D39; see TC-D50; modified by TC-D58)* The worktree variant of the implement workflow
   tells each child to run `dq-design worktree-setup` in its worktree before anything else.
-- **TC-D52** *(approved; modifies TC-D59; supersedes TC-D1; see TR-D20 and MC-D10; revised 2026-12-14; modified by TC-D53, TC-D103)* `dq-design notify "summary" [--id ID]` sends a
+- **TC-D52** *(approved; modifies TC-D59; see TR-D20 and MC-D10; revised 2026-12-14; modified by TC-D53, TC-D103)* `dq-design notify "summary" [--id ID]` sends a
   message to every configured URL. The title is the project name and the body is `ID: summary`, or the summary alone
   when no id is given. A message goes through a third-party service, so it carries the project name, any id and a short
   summary of what is needed, never code or file contents. With no URLs configured the command says so and exits 0, so a
@@ -480,7 +480,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   guide text, not a setting), and asks before a third change from one item is recorded. (8) The `Known gaps` check
   accepts a change id as a `[tracked:]` target, and counts a change as finished when it is `done`, `rejected` or
   `folded into`.
-- **TC-D64** *(approved; modifies TC-D59; supersedes TC-D1; see TC-D21; settles P-C62; modified by TC-D69, TC-D66, TC-D68)* The `state`
+- **TC-D64** *(approved; modifies TC-D59; see TC-D21; settles P-C62; modified by TC-D69, TC-D66, TC-D68)* The `state`
   command remembers small pieces of state for one agent session: `dq-design state <key> [<value>] [--delete]
   [--scope <name>] [--parent-session <id>]`. (1) With a value it sets the key, prints nothing and exits 0. (2) Without a
   value it gets the key: it prints the value and exits 0, or prints nothing and exits 1 when the key is missing or

@@ -200,12 +200,17 @@ def _test_name(sub, decision_number):
 
 def _design_text(sub, rng_unused=None):
     out = ["# %s" % sub.name, "", "*Depends on:* nothing.", "*Used by:* nothing.", "", "## Decisions", ""]
+    olds = {}  # CX-D38: a successor of two or more decisions carries a `supersedes` clause naming them all
+    for n, dec in enumerate(sub.decisions):
+        if dec["status"] == "superseded":
+            olds.setdefault(dec["by"], []).append(sub.did(n + 1))
     for n, dec in enumerate(sub.decisions):
         ident = sub.did(n + 1)
+        clause = "; supersedes " + ", ".join(olds[n]) if len(olds.get(n, ())) > 1 else ""
         if dec["status"] == "approved":
-            tag = "*(approved)*"
+            tag = "*(approved%s)*" % clause
         elif dec["status"] == "proposed":
-            tag = "*(proposed)*"
+            tag = "*(proposed%s)*" % clause
         else:
             tag = "*(superseded; by %s)*" % sub.did(dec["by"] + 1)
         cite = ""

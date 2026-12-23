@@ -77,7 +77,9 @@ being settings (TC-D81), so a file that sets one is an unknown key.
   [checks]     approval_guard, manual, source, known_gaps, layout, changes, goals, research, readme, projects (each a group of finding kinds, on
                by default), no_code_reason (a 'none' row of the Coverage table must say "no code: <reason>"; off by
                default), modifications (a decision worded as replacing, extending or amending part of an approved one
-               must say `modifies` for it; off by default), disable_kinds (single finding kinds to turn off) and unknown_prefix_skip (folders whose files
+               must say `modifies` for it; off by default), modification_chain_depth (an approved decision with at least
+               this many `modified by` tags gets `notice[modification-chain-deep]`; default 2, 0 turns it off, CX-D38),
+               disable_kinds (single finding kinds to turn off) and unknown_prefix_skip (folders whose files
                id-unknown-prefix does not read, CX-D21)
 
 A second file, `dq-design.local.toml`, next to the first, holds the settings of one machine (MC-D8): it is merged over
@@ -181,6 +183,7 @@ OTHER_KINDS = [
     "header-status",
     "dangling-ref", "cites-superseded", "cites-closed", "reading-list-unsupported", "depends-on-items-renamed",
     "modifies-mismatch", "builds-on-unknown", "builds-on-retired", "depends-wrong-kind",
+    "supersedes-mismatch",  # CX-D38 (1)
     "settled-superseded", "settled-unapproved", "settled-wrong-kind", "settled-no-settler", "open-proposed-stale",
     "tag-malformed", "item-line-malformed",  # CX-D30
     "decision-unarchived", "archive-orphan",  # CX-D35, CX-D36
@@ -251,7 +254,8 @@ DEFAULTS = {
         "icon": "design/favicon.svg",  # OV-D58: empty turns the icon off; an absent default file means no icon
     },
     "checks": {"approval_guard": True, "manual": True, "source": True, "known_gaps": True, "layout": True,
-               "changes": True, "goals": True, "research": True, "readme": True, "projects": True, "no_code_reason": False, "modifications": False, "disable_kinds": [], "unknown_prefix_skip": []},
+               "changes": True, "goals": True, "research": True, "readme": True, "projects": True, "no_code_reason": False, "modifications": False, "modification_chain_depth": 2,  # CX-D38 (2)
+               "disable_kinds": [], "unknown_prefix_skip": []},
 }
 
 
@@ -419,6 +423,8 @@ def _validate(data):
     _validate_claims(data["claims"])
     for d in data["checks"]["unknown_prefix_skip"]:
         _rel_path("[checks] unknown_prefix_skip entry", d)
+    if data["checks"]["modification_chain_depth"] < 0:
+        raise ConfigError("[checks] modification_chain_depth must be 0 (off) or more")
     for k in data["checks"]["disable_kinds"]:
         if k not in ALL_KINDS:
             raise ConfigError("[checks] disable_kinds names %r, which is not a finding kind" % k)

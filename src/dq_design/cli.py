@@ -1472,6 +1472,7 @@ def _run(args):
     else:
         guard, notices = [], []
     notices = notices + cross.workflow_pin_notices(grammar.repo)  # CX-D32: a notice, never a finding
+    notices = notices + cross.modification_chain_notices(model, grammar)  # CX-D38 (2): a notice, never a finding
     if os.environ.get(cfg.bypass_env) == "1":
         notices, guard = notices + guard, []
     findings += guard

@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-23)
+*Status:* done  (as of 2026-12-23)
 
 ## Seams
 
@@ -529,7 +529,7 @@ Summary: CX-I30 Status: done Blocked By: Desc: `stub-without-entry` reports a st
 
 ### CX-I31 The checks match a supersedes clause and report a long chain
 
-Summary: CX-I31 Status: todo Blocked By: Desc: `supersedes-mismatch` is reported and `notice[modification-chain-deep]` is printed as `CX-D38` says, with the `modification_chain_depth` setting.
+Summary: CX-I31 Status: done Blocked By: Desc: `supersedes-mismatch` is reported and `notice[modification-chain-deep]` is printed as `CX-D38` says, with the `modification_chain_depth` setting.
 
 - *Covers:* `CX-D38`
 - *Deliverables:*
@@ -541,7 +541,7 @@ Summary: CX-I31 Status: todo Blocked By: Desc: `supersedes-mismatch` is reported
   - the checks behave as `CX-D38` says and `--show-config` prints the setting
   - this repository checks clean and the unit tests pass
 - *Implementation Item Dependencies:* `MI-I29`
-- *Evidence:*
+- *Evidence:* `src/dq_design/checks/cross.py` (`supersedes-mismatch`, `modification_chain_notices`), `src/dq_design/cli.py` (the notice is printed with the others), `src/dq_design/config.py` (`OTHER_KINDS`, `modification_chain_depth`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`CxD38Tests.test_cx_d38_*`) passes
 
 ## Coverage
 
