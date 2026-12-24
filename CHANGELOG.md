@@ -13,12 +13,18 @@ covers what that release holds.
 
 ## Unreleased
 
-- **A consolidation ends clean** (`P-C120`, `TC-D111`, `CX-D40`, `CX-D41`, `TC-I108`, `CX-I32`, `CX-I33`).
-  `dq-design consolidate` also repoints a citation in the `see` clause of a decision tag (the other clauses stay), marks
-  an approved decision whose tag changed `revised`, and leaves the findings files under a `research/` folder alone, as it
-  leaves the change and goal files; the approval guard accepts such a tag edit when its only change is an id named by the
-  `supersedes` clause. `cites-superseded` reports nothing for a citation inside an entry of `archive.md`; a citation in a
-  `design.md` is reported as before. A new finding kind, `coverage-repeated` (on by default, with the other coverage
+- **A consolidation ends clean** (`P-C120`, `TC-D111`, `TC-D113`, `TC-D114`, `CX-D40`, `CX-D41`, `CX-D42`, `CX-D43`,
+  `CX-D44`, `TC-I108`, `TC-I112`, `TC-I113`, `CX-I32`, `CX-I33`, `CX-I34`, `CX-I35`, `CX-I36`).
+  `dq-design consolidate` also repoints a citation in the `see`, `modifies` and `modified by` clauses of a decision tag
+  (the `supersedes`, `superseded by` and `settles` clauses stay; an id then named twice is kept once), adds `modified by`
+  to the tag of the new decision for each decision whose `modifies` clause it repointed, marks an approved decision whose
+  tag changed `revised` (a decision already revised has the date of its one `revised` clause replaced, not a second
+  clause added; the approval guard accepts the later date), and leaves the findings files under a `research/` folder
+  alone, as it leaves the change and goal files; the approval guard accepts such a tag edit when its only change is an id
+  named by the `supersedes` clause or the added `modified by`. `cites-superseded` reports nothing for a citation inside an
+  entry of `archive.md` or a findings file under a `research/` folder; a citation in a `design.md` is reported as before.
+  `change-question-ref` accepts, in a `done` change, a question settled by a superseded decision whose `superseded by`
+  chain reaches an approved decision. A new finding kind, `coverage-repeated` (on by default, with the other coverage
   kinds), reports a decision that heads more than one row of a Coverage table, with the fix of merging the rows into one;
   a project that has such a decision merges the rows or baselines the finding. The list of repeated rows that
   `consolidate` prints names the new kind.

@@ -1,9 +1,10 @@
 # P-C120 Consolidate leaves two kinds of citation that `build --strict` then flags as `cites-superseded`
 
-Summary: P-C120 Status: accepted Scope: TC Desc: after `consolidate` on a throwaway clone, `build --strict` reports a `see` citation in a decision tag and a citation in archived text, both of which `TC-D110` tells the command to leave alone, so a consolidation does not end clean.
+Summary: P-C120 Status: done Scope: TC Desc: after `consolidate` on a throwaway clone, `build --strict` reports a `see` citation in a decision tag and a citation in archived text, both of which `TC-D110` tells the command to leave alone, so a consolidation does not end clean.
 
 - *Created:* 2026-12-23
 - *Spawned:* `TC-D111`, `CX-D40`, `CX-D41`, `TC-I108`, `CX-I32`, `CX-I33`, `TC-D113`, `CX-D42`, `CX-D43`, `TC-I112`, `CX-I34`, `CX-I35`, `TC-D114`, `CX-D44`, `TC-I113`, `CX-I36`
+- *Outcome:* A consolidation ends clean. `consolidate` repoints a `see`, `modifies` or `modified by` citation in a tag, adds the matching `modified by` to the new decision, replaces the date of an existing `revised` clause, and leaves the change, goal and research findings files alone (`TC-D111`, `TC-D113`, `TC-D114`, `CX-D44`). `cites-superseded` ignores archived text and research findings files (`CX-D40`, `CX-D42`), `change-question-ref` follows a superseded decision to a live one in a done change (`CX-D43`), and a decision that heads more than one Coverage row is a new finding, `coverage-repeated` (`CX-D41`); the two `OV-D22` rows are merged.
 
 Found by the user's test of `dq-design consolidate` on 2026-12-23. The real repository has no many-to-one `supersedes`
 decision yet, so the test ran on a clone of it (a git clone in the session's scratchpad). In the clone, a new decision
