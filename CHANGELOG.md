@@ -18,7 +18,9 @@ covers what that release holds.
   design tree (not `archive.md`, the history folder, the change and goal files or a tag) and in the sources, every citation
   of a decision named by the `supersedes` clause of `<id>` becomes a citation of `<id>`; a citation inside a history
   sentence and the text of `<id>` and of a superseded decision stay. An approved decision whose citation changed gains
-  `; revised <today>` in its tag, which the approval guard already accepts as a revision (`CX-D24`). It prints each change
+  `; revised <today>` in its tag. The approval guard accepts that revision only when the only change in the text of the
+  decision is such an id, with line wrapping and spacing ignored (`TC-I106`, `CX-D39`, which narrows `CX-D24` for these
+  citations; a revision of a decision superseded without a `supersedes` clause keeps the rule of `CX-D24`). It prints each change
   as file, line, old id and new id, and a second run changes nothing. It refuses a decision that is not approved or has
   no `supersedes` clause. No finding kind or subject changed.
 

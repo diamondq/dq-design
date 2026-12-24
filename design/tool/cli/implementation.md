@@ -1712,7 +1712,7 @@ Summary: TC-I105 Status: done Blocked By: Desc: `dq-design consolidate <id>` rew
 
 ### TC-I106 The approval guard allows a consolidation edit only when a cited id is the change
 
-Summary: TC-I106 Status: todo Blocked By: Desc: The approval guard accepts the revision of an approved decision that cites a consolidated decision only when the only change in its text is an id named by the new decision's `supersedes` clause, as `TC-D110` (3) and `CX-D39` say.
+Summary: TC-I106 Status: done Blocked By: Desc: The approval guard accepts the revision of an approved decision that cites a consolidated decision only when the only change in its text is an id named by the new decision's `supersedes` clause, as `TC-D110` (3) and `CX-D39` say.
 
 - *Covers:* `TC-D110`, `CX-D39`
 - *Deliverables:*
@@ -1723,6 +1723,7 @@ Summary: TC-I106 Status: todo Blocked By: Desc: The approval guard accepts the r
   - the guard refuses an edit of such a citation that changes anything but the ids the clause names, ignores line wrapping and spacing, and still accepts what `consolidate` writes
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I105`
+- *Evidence:* `src/dq_design/checks/approval.py` (`_consolidated`, `_cites_consolidated`, `_repointed`, `_is_revision`), `docs/conventions.md`; `tests/test_checks.py` (`TcD110Tests.test_tc_d110_*`, the revision cases) passes. The expected text is built with `repoint_line` of `consolidate.py`, so the guard accepts exactly what the command writes, and a citation inside a history sentence is not replaced, as `TC-D110` (2) says.
 
 ### TC-I107 The `consolidate` command renames the test functions named after an old decision and reports the repeated rows
 

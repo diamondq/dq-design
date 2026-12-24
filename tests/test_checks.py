@@ -6909,6 +6909,57 @@ class TcD110Tests(unittest.TestCase):
         d7 = [l for l in self.read(root, DES).split("\n") if l.startswith("- **PX-D7**")]
         self.assertEqual(d7, ["- **PX-D7** *(proposed)* Both PX-D6 hold here."])  # a proposed decision gets no mark
 
+    # TC-I106: the approval guard allows the revision of a citation of a consolidated decision only for the id (CX-D39).
+    def guard(self, head_d5, tree_d5, clause="supersedes PX-D3", extra=()):
+        """The findings of the guard for PX-D5 as `head_d5` at HEAD and `tree_d5` in the tree, PX-D6 carrying `clause`."""
+        d6 = "- **PX-D6** *(approved%s)* Quiet mode." % ("; " + clause if clause else "")
+        at_head = [(DES, "- " + D3_FIRST, D3_HEAD + "\n" + head_d5)]
+        in_tree = [(DES, D3_HEAD, "- **PX-D3** *(superseded; by PX-D6)* A flag is spelled `--quiet`.\n" + D3_BODY + "\n" + d6),
+                   (DES, head_d5, tree_d5)] + list(extra)
+        root = self.case(at_head, in_tree)
+        _, kinds, messages, _, _ = run(root)
+        return "approved-text-changed" in kinds, messages
+
+    def d5(self, body, tag="approved"):
+        return "- **PX-D5** *(%s)*%s" % (tag, body)
+
+    def test_tc_d110_a_revision_whose_only_change_is_the_id_the_clause_names_passes(self):
+        refused, messages = self.guard(self.d5(" Quiet mode follows PX-D3."),
+                                       self.d5(" Quiet mode follows PX-D6.", "approved; revised " + self.today()))
+        self.assertFalse(refused, messages)
+
+    def test_tc_d110_several_old_ids_collapsing_to_one_pass(self):
+        gone = [(DES, "**PX-D2** *(approved)*", "**PX-D2** *(superseded; by PX-D6)*")]
+        refused, messages = self.guard(self.d5(" Quiet mode follows PX-D3 and PX-D2."),
+                                       self.d5(" Quiet mode follows PX-D6.", "approved; revised " + self.today()),
+                                       "supersedes PX-D3 and PX-D2", gone)
+        self.assertFalse(refused, messages)
+
+    def test_tc_d110_a_different_wrap_and_a_longer_tag_that_moves_the_first_words_pass(self):
+        tag = "approved; revised " + self.today()
+        for head, tree in ((self.d5(" Quiet mode\n  follows PX-D3."), self.d5(" Quiet mode follows PX-D6.", tag)),
+                           (self.d5(" Quiet mode follows PX-D3."), self.d5("\n  Quiet mode follows\n  PX-D6.", tag)),
+                           (self.d5(" Quiet mode follows the flag of\n  PX-D3."),
+                            self.d5(" Quiet mode follows\n  the flag of PX-D6.", tag))):
+            refused, messages = self.guard(head, tree)
+            self.assertFalse(refused, (head, tree, messages))
+
+    def test_tc_d110_a_changed_word_an_unnamed_id_or_a_sentence_added_or_removed_is_refused(self):
+        tag = "approved; revised " + self.today()
+        head = self.d5(" Quiet mode follows PX-D3. It is on by default.")
+        for why, now in (("a word changed", " Quiet mode obeys PX-D6. It is on by default."),
+                         ("an id the clause does not name", " Quiet mode follows PX-D2. It is on by default."),
+                         ("a sentence added", " Quiet mode follows PX-D6. It is on by default. It is loud."),
+                         ("a sentence removed", " Quiet mode follows PX-D6."),
+                         ("the id kept", " Quiet mode follows PX-D3. It is on by default, as PX-D1 says.")):
+            refused, messages = self.guard(head, self.d5(now, tag))
+            self.assertTrue(refused, why)
+
+    def test_tc_d110_a_hand_revision_of_a_decision_superseded_without_a_clause_keeps_the_rule_of_cx_d24(self):
+        refused, messages = self.guard(self.d5(" Quiet mode follows PX-D3."),
+                                       self.d5(" Quiet mode obeys PX-D6.", "approved; revised " + self.today()), "")
+        self.assertFalse(refused, messages)
+
 
 class OvD59Tests(unittest.TestCase):
     """OV-I49: the overview leads to the archive of superseded decisions (OV-D59, MI-D48)."""

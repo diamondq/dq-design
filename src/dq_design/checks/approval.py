@@ -86,10 +86,47 @@ def _tag_edit_ok(h, n, head_g, grammar):
     return False
 
 
-def _is_revision(ident, h, n, superseded, head_g, grammar, today):
+def _consolidated(now_all, grammar):
+    """{old id: [ids of the live approved decisions that name it in their `supersedes` clause]} (CX-D39 (1))."""
+    out = {}
+    for new, (_, d) in sorted(now_all.items()):
+        if d["word"] != "approved":
+            continue
+        for clause in d["detail"].split("; "):
+            if clause.startswith("supersedes "):
+                for old in grammar.decision_id_re.findall(clause):
+                    out.setdefault(old, []).append(new)
+    return out
+
+
+def _cites_consolidated(ident, text, consolidated, grammar):
+    """True when `text` of the decision `ident` cites a decision in `consolidated`, outside a sentence about replacement."""
+    for m in grammar.id_re.finditer(text):
+        cited = "%s-%s%s" % m.groups()
+        if cited != ident and cited in consolidated and not HISTORY_WORDS.search(sentence_at(text, m.start())):
+            return True
+    return False
+
+
+def _repointed(ident, text, consolidated, grammar):
+    """`text` (the text of a decision at HEAD, tag excluded, whitespace collapsed) with each citation of a decision that a
+    live approved decision supersedes replaced by that decision, a run of such ids collapsing to one, as `consolidate`
+    writes it (TC-D110, CX-D39 (1))."""
+    from ..consolidate import repoint_line  # the same rewrite, so the guard accepts what the command writes
+    for new in sorted({n for news in consolidated.values() for n in news}):
+        old = {o for o, news in consolidated.items() if news[0] == new and o != ident}
+        text = repoint_line(text, grammar, old, new)[0]
+    return text
+
+
+def _is_revision(ident, h, n, superseded, head_g, grammar, today, consolidated=None):
     """True when the edit of an approved decision from `h` (at HEAD) to `n` is a revision (CX-D24): at HEAD it cited a
     superseded decision, and its tag is otherwise as at HEAD (or as the migration rewrites it) and gains a
-    `revised <date>` up to today."""
+    `revised <date>` up to today. When it cites a decision that a live approved decision supersedes, the text may change
+    only by the id that decision replaces (CX-D39)."""
+    if consolidated and _cites_consolidated(ident, h["text"], consolidated, head_g):
+        if n["text"] != _repointed(ident, h["text"], consolidated, grammar):
+            return False
     before, after = REVISED_RE.findall(h["detail"]), REVISED_RE.findall(n["detail"])
     added = after[len(before):]
     if not added or after[:len(before)] != before:
@@ -409,6 +446,7 @@ def approval_guard(grammar, seen, config_path=None):
                 if blob is not None:
                     _absorb(head, head_arch, old_p, blob.replace("\r\n", "\n").split("\n"), head_g)
     superseded = {ident for ident, (_, d) in now_all.items() if d["word"] == "superseded"}
+    consolidated = _consolidated(now_all, grammar)
     for ident, h in sorted(head.items()):
         if h["word"] != "approved":
             continue
@@ -420,7 +458,7 @@ def approval_guard(grammar, seen, config_path=None):
             findings.append(("approved-reopened", "%s was approved and is now %s" % (ident, n["word"] or "untagged")))
         elif n["word"] == "approved" and n["text"] != h["text"]:
             where = now_all.get(ident, ("",))[0]
-            if _is_revision(ident, h, n, superseded, head_g, grammar, today):
+            if _is_revision(ident, h, n, superseded, head_g, grammar, today, consolidated):
                 notices.append(("newly-revised", "%s (%s) is approved and was revised %s; check the diff" % (
                     ident, where, REVISED_RE.findall(n["detail"])[-1])))
             else:
