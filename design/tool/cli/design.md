@@ -1150,6 +1150,30 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   folder do. The research topics listed in a `design.md` are repointed, as they are live design text. (3) *Report.* The
   rows and `Covers:` fields that now hold `<id>` more than once are listed as before, and the list says that `check`
   reports a decision with more than one Coverage row (`CX-D41`).
+- **TC-D112** *(proposed; settles P-C119 questions 1, 2, 3, 4 and 5)* A command, `dq-design next-id
+  <series>`, gives a new record the next free number and reserves it through a git ref, so that two worktrees or two
+  machines never give one number to two records (`P-C119`). (1) *Command.* A series is an id prefix with its kind
+  letter, such as `TC-D`, `TC-I`, `P-C` or `P-G`; the command is added to the list of `TC-D59`. It prints the reserved
+  id and nothing else, and creates no file. (2) *Number.* The candidate is one more than the highest number of the
+  series defined in the design tree (the archive files included) of the checked-out tree; no other branch is scanned.
+  With a remote, one `git ls-remote` of the reservations of the series comes first, and the candidate starts above the
+  highest number reserved there; with no remote the local refs are read. (3) *Reservation.* The reservation is the ref
+  `refs/<namespace>/<id>` on a commit made as `TC-D84` (1) makes a claim, so the holder is the git user name and the
+  worktree folder and never an email address, and it is pushed without force (a local `update-ref` that expects no
+  old value when there is no remote). A refusal means the number is taken: add one and try again, up to 20 times, and
+  then stop with an error. The push decides; the read of (2) only saves round trips. If the remote cannot be read or
+  pushed to, the command stops with exit 1 and gives no number. (4) *Never released.* No command deletes a reservation
+  and `release` does not touch one, so a number whose branch is unmerged, cancelled or failed stays taken. A gap in a
+  series is accepted. Pruning the reservations that the default branch holds is not part of this decision. (5)
+  *Settings.* An `[ids]` table in `dq-design.toml` has `enabled` (default `true`), `remote` (default `origin`) and
+  `namespace` (default `dq-design/ids`, valid as `TC-D84` (4) requires, and different from the claims namespace and not
+  inside it). It is validated in `config.py` even when switched off. With `enabled = false` the guides, references and
+  help leave out every sentence about `next-id`, `next-id` stops with one line saying it is switched off and exits 2,
+  and a new record is numbered by looking at the tree, as before. (6) *Guides.* The guide, the `implement` guides and
+  `docs/` tell the AI to take the number of every new change, goal, decision, question, research topic and
+  implementation item from `next-id`, never to look for it; the renumbering step of `implement-worktrees.md` stays for
+  an id that was numbered by hand. (7) *Duplicates.* `check` already reports an id defined twice for every kind and
+  gains no finding. (8) *Release.* `CHANGELOG.md` has one entry for `P-C119` (`TR-D5`).
 
 ## Research
 

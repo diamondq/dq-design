@@ -1756,6 +1756,52 @@ Summary: TC-I108 Status: todo Blocked By: Desc: `dq-design consolidate <id>` rep
   - the unit tests pass
 - *Implementation Item Dependencies:* `TC-I107`
 
+### TC-I109 The `[ids]` settings table
+
+Summary: TC-I109 Status: blocked Blocked By: TC-D112 Desc: `dq-design.toml` accepts an `[ids]` table with `enabled`, `remote` and `namespace`, validated in `config.py` and shown by `--show-config`, with the namespace refused when it equals or lies inside the claims namespace.
+
+- *Covers:* `TC-D112`
+- *Deliverables:*
+  - Code: `src/dq_design/config.py` (the `[ids]` table with its defaults `true`, `origin` and `dq-design/ids`; validation as `[claims]` has it, and also when switched off; the namespace is refused when it is the claims namespace or inside it; accessors `ids_enabled`, `ids_remote`, `ids_namespace`; the `--show-config` dump and its help text)
+  - Unit tests: `tests/test_checks.py` (`tc_d112_*`: the defaults; a bad ref name, a `heads/` or `tags/` start, a remote name that is not a string, and a namespace equal to or inside the claims namespace are each refused; a typo in a switched-off table still shows; `--show-config` lists the table)
+  - Manual: `docs/conventions.md` (the `[ids]` table and its keys)
+- *Done when:*
+  - a repository with no `[ids]` table behaves as before and `--show-config` shows the defaults
+  - each invalid value stops the run with a message naming the key
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:*
+
+### TC-I110 The `next-id` command reserves the next number through a git ref
+
+Summary: TC-I110 Status: blocked Blocked By: TC-D112 Desc: `dq-design next-id <series>` takes the highest number of the series in the checked-out tree, skips above the reservations it reads, reserves the next number with a ref pushed without force, retries on a refusal, and prints the id, working with a remote, with no remote and switched off.
+
+- *Covers:* `TC-D112`
+- *Deliverables:*
+  - Code: `src/dq_design/ids.py` (the series check, the highest number of a series in the model including the archive files, the reservation commit and ref of `claims.py` reused, the read of the reservations of the series with one `ls-remote` or from the local refs, the push without force or the local `update-ref` with no old value, the retry up to 20 times, the errors), `src/dq_design/cli.py` (the `next-id` subcommand and its help, exit 1 for an unreachable remote or too many refusals and exit 2 for a bad series or a switched-off feature), `src/dq_design/git.py` (a helper only if the claim helpers do not fit)
+  - Unit tests: `tests/test_checks.py` (`tc_d112_*`: a series of an empty or a populated tree gives the next number; the number is reserved and a second call gives the following one; a reservation made from another worktree makes the first worktree skip it; two calls racing for one number give two different ids; a refused push retries and the 21st refusal stops with an error; a repository with no remote uses local refs shared by its worktrees; an unreachable remote gives exit 1 and no id; a bad series gives exit 2; `enabled = false` gives one line and exit 2; the ref and its message hold no email address; `release` leaves a reservation alone)
+  - Manual: `docs/conventions.md` (the command, its output and exit codes, that a reservation is never released and a gap is expected)
+- *Done when:*
+  - two worktrees of one repository, and two clones of one remote, never receive the same id from `next-id`
+  - the command prints the id only, and creates or edits no file
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I109`
+
+### TC-I111 The guides tell the AI to take every new number from `next-id`
+
+Summary: TC-I111 Status: blocked Blocked By: TC-D112 Desc: the skill guide, the `implement` guides, the references and `docs/` tell the AI to number each new record with `next-id` and keep the renumbering step as the fallback, every such sentence is left out when `[ids] enabled = false`, and `CHANGELOG.md` has the entry of `P-C119`.
+
+- *Covers:* `TC-D112`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/guide.md` (the "IDs are permanent" rule and the item types say to take the number from `next-id`), `src/dq_design/skill/implement-worktrees.md` (the renumbering step stays, said to be for an id numbered by hand), the other `implement` guide and `src/dq_design/skill/references/decisions.md` where they tell the AI to give a record the next number, `src/dq_design/skill/render.py` and its conditions (each sentence about `next-id` is left out when the feature is off, as the claim sentences are)
+  - Unit tests: `tests/test_checks.py` (`tc_d112_*`: the guide names `next-id` by default; with `[ids] enabled = false` no guide, reference or help text mentions it and the old wording is used)
+  - Manual: `docs/conventions.md` (how to number a new record)
+  - Docs: `CHANGELOG.md` (`TR-D5`, one entry for `P-C119`)
+- *Done when:*
+  - an agent that follows the guide never looks through the files for a number while the feature is on
+  - with the feature off, the guides read as they did before this change
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I110`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1871,3 +1917,4 @@ Summary: TC-I108 Status: todo Blocked By: Desc: `dq-design consolidate <id>` rep
 | `TC-D108` | `TC-I104` | `tc_d108_*` |
 | `TC-D110` | `TC-I105`, `TC-I106`, `TC-I107` | `tc_d110_*` |
 | `TC-D111` | `TC-I108` | `tc_d111_*` |
+| `TC-D112` | `TC-I109`, `TC-I110`, `TC-I111` | `tc_d112_*` |

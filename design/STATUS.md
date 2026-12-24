@@ -6,19 +6,19 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | 2 | 110 | 1 | 3 | · | · | 19 | · | 3 | · | · | 81 | 53 | · | · | 299 | · | · | 15 | · | 247 | · | 3 | · | · | 99% |
+| **P: All of dq-design** |  | 3 | 3 | 110 | 1 | 3 | · | · | 19 | · | 3 | · | · | 81 | 53 | · | · | 299 | 1 | · | 15 | · | 248 | · | 2 | 3 | · | 98% |
 | &nbsp;&nbsp;Project-scoped |  | 2 | 1 | 32 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 63 | · | · | 1 | · | 37 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 50 | · | · | 1 | · | 29 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | 13 | · | · | · | · | 8 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 3 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 54 | · | · | 2 | · | 41 | · | 2 | · | · | 95% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 41 | · | · | · | · | 31 | · | 2 | · | · | 94% |
+| **C: Checks** |  | 1 | · | 3 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 54 | · | · | 2 | · | 42 | · | 1 | · | · | 98% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 41 | · | · | · | · | 32 | · | 1 | · | · | 97% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) ([archive](checks/source/archive.md)) | `CS-` | 1 | · | · | · | · | · | · | 2 | · | · | · | · | 15 | 14 | · | · | 8 | · | · | 2 | · | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 55 | · | · | 5 | · | 49 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) ([archive](output/overview/archive.md)) | `OV-` | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 55 | · | · | 5 | · | 49 | · | · | · | · | 100% |
-| **T: Tool** |  | 1 | 1 | 55 | · | 1 | · | · | 9 | · | · | · | · | 11 | · | · | · | 127 | · | · | 7 | · | 120 | · | 1 | · | · | 99% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | 1 | 1 | 53 | · | 1 | · | · | 4 | · | · | · | · | 11 | · | · | · | 106 | · | · | 5 | · | 107 | · | 1 | · | · | 99% |
+| **T: Tool** |  | · | 2 | 55 | · | 1 | · | · | 9 | · | · | · | · | 11 | · | · | · | 127 | 1 | · | 7 | · | 120 | · | 1 | 3 | · | 97% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | 2 | 53 | · | 1 | · | · | 4 | · | · | · | · | 11 | · | · | · | 106 | 1 | · | 5 | · | 107 | · | 1 | 3 | · | 96% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) ([archive](tool/release/archive.md)) | `TR-` | · | · | 2 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 21 | · | · | 2 | · | 13 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -29,14 +29,26 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | accepted | project | 30 not-pending, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R46`, `MI-R48`, `MI-R49`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R25`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15` | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C117 Decisions stay short and normative, and the share of dead text is measured](changes/2026/P-C117-keep-decisions-short-and-report-the-share-of-dead-text.md) | open | project |  | The guides tell the AI to keep a decision to the rule and put the why in the change or research file, a length warning flags a long decision body, and a ratcheted figure reports how much of the design text is superseded or dropped. |
 | [P-C118 Code edits must wait for an approved decision, and a hook enforces it](changes/2026/P-C118-code-edits-must-wait-for-an-approved-decision.md) | open | project |  | An agent wrote code, tests and a manual page for a decision that was still `proposed`; a hook that reads the text of an edit for ids of decisions that are not approved, and a claim that refuses an item whose decisions are not approved, would stop it before the first edit. |
-| [P-C119 Allocate new ids through a git ref, so parallel worktrees do not reuse a number](changes/2026/P-C119-allocate-new-ids-through-a-git-ref-so-parallel-worktrees-do-not-reuse-a-number.md) | open | TC |  | a `next-id` command picks the next free number from the checked-out tree and reserves it with a never-released git ref, retrying on a refusal, so two worktrees or machines never give the same number to two new records. |
-| [P-C120 Consolidate leaves two kinds of citation that `build --strict` then flags as `cites-superseded`](changes/2026/P-C120-consolidate-leaves-citations-that-check-still-flags.md) | accepted | TC | 3 not-pending, `TC-I108`, `CX-I32`, `CX-I33` | after `consolidate` on a throwaway clone, `build --strict` reports a `see` citation in a decision tag and a citation in archived text, both of which `TC-D110` tells the command to leave alone, so a consolidation does not end clean. |
+| [P-C119 Allocate new ids through a git ref, so parallel worktrees do not reuse a number](changes/2026/P-C119-allocate-new-ids-through-a-git-ref-so-parallel-worktrees-do-not-reuse-a-number.md) | accepted | TC | `TC-D112`, `TC-I109`, `TC-I110`, `TC-I111` | a `next-id` command picks the next free number from the checked-out tree and reserves it with a never-released git ref, retrying on a refusal, so two worktrees or machines never give the same number to two new records. |
+| [P-C120 Consolidate leaves two kinds of citation that `build --strict` then flags as `cites-superseded`](changes/2026/P-C120-consolidate-leaves-citations-that-check-still-flags.md) | accepted | TC | 4 not-pending, `TC-I108`, `CX-I33` | after `consolidate` on a throwaway clone, `build --strict` reports a `see` citation in a decision tag and a citation in archived text, both of which `TC-D110` tells the command to leave alone, so a consolidation does not end clean. |
 
 ## Blocked items
 
-Nothing is blocked.
+<details><summary>Command line (<code>TC-</code>): 3 blocked</summary>
+
+- `TC-I109` waits on `TC-D112` (proposed decision): `dq-design.toml` accepts an `[ids]` table with `enabled`, `remote` and `namespace`, validated in `config.py` and shown by `--show-config`, with the namespace refused when it equals or lies inside the claims namespace.
+- `TC-I110` waits on `TC-D112` (proposed decision): `dq-design next-id <series>` takes the highest number of the series in the checked-out tree, skips above the reservations it reads, reserves the next number with a ref pushed without force, retries on a refusal, and prints the id, working with a remote, with no remote and switched off.
+- `TC-I111` waits on `TC-D112` (proposed decision): the skill guide, the `implement` guides, the references and `docs/` tell the AI to number each new record with `next-id` and keep the renumbering step as the fallback, every such sentence is left out when `[ids] enabled = false`, and `CHANGELOG.md` has the entry of `P-C119`.
+
+</details>
 
 ## Waiting on a person
+
+<details><summary>Proposed decisions: Command line (<code>TC-</code>): 1</summary>
+
+- `TC-D112` (`design/tool/cli/design.md:1153`) A command, `dq-design next-id &lt;series&gt;`, gives a new record the next free number and reserves it through a git ref, so that two worktrees or two machines never give one number to two records (`P-C119`).
+
+</details>
 
 <details><summary>Research todo: Items and ids (<code>MI-</code>): 17</summary>
 
@@ -113,7 +125,9 @@ Nothing is blocked.
 
 ## Decide next: what blocks the most implementation items
 
-Nothing blocked waits on a person.
+| Blocker | Kind | Blocks | Items | Defined at |
+|---|---|---:|---|---|
+| `TC-D112` | proposed decision | 3 | `TC-I109`, `TC-I110`, `TC-I111` | `design/tool/cli/design.md:1153` |
 
 ## Build order
 
@@ -122,7 +136,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 8 / 8 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 232 / 235 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 233 / 238 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -131,15 +145,15 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 99%"]
-    TC["Command line<br/>99%"]
+  subgraph T["Tool · 97%"]
+    TC["Command line<br/>96%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
     OV["Overview<br/>100%"]
   end
-  subgraph C["Checks · 95%"]
-    CX["Cross-file checks<br/>94%"]
+  subgraph C["Checks · 98%"]
+    CX["Cross-file checks<br/>97%"]
     CS["Source traceability<br/>100%"]
     CR["Ratchet<br/>100%"]
   end
@@ -151,13 +165,13 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a4eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a4eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#a7eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#a8eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style C fill:#a9eba2,stroke:#57606a,color:#1b1f24
-  style CX fill:#abeba2,stroke:#57606a,color:#1b1f24
+  style C fill:#a6eba2,stroke:#57606a,color:#1b1f24
+  style CX fill:#a7eba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style M fill:#a2eba2,stroke:#57606a,color:#1b1f24

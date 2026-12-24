@@ -1,9 +1,9 @@
 # P-C119 Allocate new ids through a git ref, so parallel worktrees do not reuse a number
 
-Summary: P-C119 Status: open Scope: TC Desc: a `next-id` command picks the next free number from the checked-out tree and reserves it with a never-released git ref, retrying on a refusal, so two worktrees or machines never give the same number to two new records.
+Summary: P-C119 Status: accepted Scope: TC Desc: a `next-id` command picks the next free number from the checked-out tree and reserves it with a never-released git ref, retrying on a refusal, so two worktrees or machines never give the same number to two new records.
 
 - *Created:* 2026-12-23
-- *Spawned:*
+- *Spawned:* `TC-D112`, `TC-I109`, `TC-I110`, `TC-I111`
 
 Raised by the user on 2026-12-23. Every new record (change, goal, decision, question, research topic, implementation
 item) gets the next number in its series. Today the AI finds that number with a series of shell commands over the
@@ -55,14 +55,14 @@ this change adds no finding for it.
 
 ## Questions to settle when accepted
 
-1. Should the reservation live in its own namespace and setting (`[ids]`), or share `[claims]`, so the one switch and one
+1. *(done; by TC-D112)* Should the reservation live in its own namespace and setting (`[ids]`), or share `[claims]`, so the one switch and one
    remote setting cover both? (Answered 2026-12-23: a table of its own, `[ids]`, with its own `enabled`, `remote` and
    `namespace`.)
-2. Should `next-id` skip ahead with one `ls-remote` before the first push, or only try the tree's number and retry?
+2. *(done; by TC-D112)* Should `next-id` skip ahead with one `ls-remote` before the first push, or only try the tree's number and retry?
    (Answered 2026-12-23: skip ahead with one read of the reservations, and keep the retry as the arbiter.)
-3. Is pruning the reservations that the default branch already holds wanted now, or left for later? (Answered
+3. *(done; by TC-D112)* Is pruning the reservations that the default branch already holds wanted now, or left for later? (Answered
    2026-12-23: left for later.)
-4. Does the command only print the id, or also create the file or the `###` heading with its `Summary:` line? (Answered
+4. *(done; by TC-D112)* Does the command only print the id, or also create the file or the `###` heading with its `Summary:` line? (Answered
    2026-12-23: print only.)
-5. Does `check` already report an id defined twice, and if not, is a new finding for it part of this change? (Answered
+5. *(done; by TC-D112)* Does `check` already report an id defined twice, and if not, is a new finding for it part of this change? (Answered
    2026-12-23: it already does, for every kind, and nothing more is added.)
