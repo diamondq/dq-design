@@ -575,7 +575,7 @@ Summary: CX-I33 Status: done Blocked By: Desc: `coverage-repeated` reports a dec
 
 ### CX-I34 `cites-superseded` ignores a citation inside a research findings file
 
-Summary: CX-I34 Status: todo Blocked By: Desc: `cites-superseded` reports nothing for a citation inside a findings file under a `research/` folder, and still reports one in a research topic line of a `design.md`.
+Summary: CX-I34 Status: done Blocked By: Desc: `cites-superseded` reports nothing for a citation inside a findings file under a `research/` folder, and still reports one in a research topic line of a `design.md`.
 
 - *Covers:* `CX-D42`
 - *Deliverables:*
@@ -585,6 +585,7 @@ Summary: CX-I34 Status: todo Blocked By: Desc: `cites-superseded` reports nothin
   - Docs: `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md` (the `P-C120` entry)
 - *Done when:*
   - the finding behaves as `CX-D42` says and the unit tests pass
+- *Evidence:* `src/dq_design/checks/cross.py` (`cites-superseded` skips files under a `research/` folder), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`; `tests/test_checks.py` (`CxD35Tests.test_cx_d42_*`) passes
 - *Implementation Item Dependencies:* `CX-I32`
 
 ### CX-I35 `change-question-ref` follows a superseded decision to a live one in a done change

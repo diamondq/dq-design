@@ -6596,6 +6596,19 @@ class CxD35Tests(unittest.TestCase):
         _, messages = self.check([], live)
         self.assertTrue([m for m in messages if m.startswith("cites-superseded")], messages)
 
+    def test_cx_d42_a_citation_inside_a_research_findings_file_is_not_reported_but_one_in_a_topic_line_is(self):
+        """CX-I34: a findings file under research/ records an investigation as it was; a research topic line is checked."""
+        archived = [(DES, "- " + D3_FIRST, STUB_LINE), (ARCHIVE, None, D3_MOVED)]
+        findings = "design/platform/example/research/PX-R1-ports.md"
+        cited = archived + [(findings, "Port survey", "Port survey\n\nThe service stops cleanly, like PX-D3 says.")]
+        _, messages = self.check([], cited)
+        self.assertEqual([m for m in messages if m.startswith("cites-superseded") and "research/" in m], [], messages)
+        topic = archived + [(DES, "Port survey, asked for by P-C1.", "Port survey, asked for by P-C1, like PX-D3 says.")]
+        _, messages = self.check([], topic)
+        found = [m for m in messages if m.startswith("cites-superseded") and "PX-D3" in m]
+        self.assertTrue(found, messages)
+        self.assertFalse([m for m in found if "archive.md" in m or "research/" in m], messages)
+
     def test_cx_d37_a_stub_with_no_entry_is_reported_and_one_with_its_entry_is_not(self):
         kinds, messages = self.check([], [(DES, "- " + D3_FIRST, STUB_LINE), (ARCHIVE, None, "# Archive\n")])
         self.assertTrue([m for m in messages if m.startswith("stub-without-entry") and "PX-D3" in m], messages)
@@ -6892,9 +6905,9 @@ class TcD110Tests(unittest.TestCase):
         _, kinds, messages, _, err = run(root)
         self.assertEqual(kinds & {"approved-text-changed", "approved-removed", "approved-reopened",
                                   "source-superseded-ref"}, set(), messages)
-        # the research findings file keeps its citation (TC-D111 (2)); nothing else cites PX-D3
-        self.assertEqual([m for m in messages if m.startswith("cites-superseded")],
-                         ["cites-superseded: %s:3 cites PX-D3, which is superseded" % self.RES], messages)
+        # the research findings file keeps its citation (TC-D111 (2)) and the check skips it (CX-D42); nothing else cites PX-D3
+        self.assertEqual([m for m in messages if m.startswith("cites-superseded")], [], messages)
+        self.assertIn("PX-D3", open(os.path.join(root, self.RES), encoding="utf-8").read())
         self.assertIn("notice[newly-revised]: PX-D5", err)
         # the same decision at HEAD and in the tree differ in the citation and the mark only
         now = self.D5_TREE % self.today()

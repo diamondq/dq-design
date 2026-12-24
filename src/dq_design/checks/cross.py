@@ -827,6 +827,8 @@ def run(model, grammar, config_path=None):
                     if tags[ident]["word"] == "superseded":
                         if is_archive:  # CX-D40: an entry holds the text as it was when superseded; consolidate leaves it
                             continue
+                        if "research" in r.split("/")[:-1]:  # CX-D42: a findings file records an investigation as it was
+                            continue
                         adv("cites-superseded", "%s cites %s, which is superseded" % (where, ident))
                     else:
                         adv("cites-closed", "%s cites %s, which is %s; cite what replaced it" % (
