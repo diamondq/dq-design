@@ -13,6 +13,17 @@ covers what that release holds.
 
 ## Unreleased
 
+- **A new record takes its number from `next-id`** (`P-C119`, `TC-D112`, `TC-I109`, `TC-I110`, `TC-I111`). New command
+  `dq-design next-id <series>` (a series such as `TC-D`, `TC-I`, `P-C` or `P-G`) prints the next free number of the
+  series as an id and reserves it through the git ref `refs/<namespace>/<id>` (pushed without force, with up to 20
+  retries when a number is taken), so two worktrees or two machines never give one number to two records; a reservation
+  is never released, and a gap in a series is accepted. New `[ids]` settings `enabled` (default `true`), `remote`
+  (default `origin`) and `namespace` (default `dq-design/ids`). The guide, the `implement` guides and the references
+  tell the AI to take the number of every new record from `next-id`, and the renumbering step of the worktree guide
+  stays for an id numbered by hand; with `[ids] enabled = false` every such sentence, the command and its help are left
+  out, `next-id` says so and exits 2, and a record is numbered by looking at the tree as before. No finding kind or
+  subject changes.
+
 - **A consolidation ends clean** (`P-C120`, `TC-D111`, `TC-D113`, `TC-D114`, `TC-D115`, `CX-D45`, `CX-D40`, `CX-D41`, `CX-D42`, `CX-D43`,
   `CX-D44`, `TC-I108`, `TC-I112`, `TC-I113`, `TC-I114`, `CX-I37`, `CX-I32`, `CX-I33`, `CX-I34`, `CX-I35`, `CX-I36`).
   `dq-design consolidate` also repoints a citation in the `see`, `modifies` and `modified by` clauses of a decision tag

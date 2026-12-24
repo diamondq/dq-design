@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-23)
+*Status:* done  (as of 2026-12-23)
 
 ## Seams
 
@@ -1791,7 +1791,7 @@ Summary: TC-I110 Status: done Blocked By: Desc: `dq-design next-id <series>` tak
 
 ### TC-I111 The guides tell the AI to take every new number from `next-id`
 
-Summary: TC-I111 Status: todo Blocked By: Desc: the skill guide, the `implement` guides, the references and `docs/` tell the AI to number each new record with `next-id` and keep the renumbering step as the fallback, every such sentence is left out when `[ids] enabled = false`, and `CHANGELOG.md` has the entry of `P-C119`.
+Summary: TC-I111 Status: done Blocked By: Desc: the skill guide, the `implement` guides, the references and `docs/` tell the AI to number each new record with `next-id` and keep the renumbering step as the fallback, every such sentence is left out when `[ids] enabled = false`, and `CHANGELOG.md` has the entry of `P-C119`.
 
 - *Covers:* `TC-D112`
 - *Deliverables:*
@@ -1804,6 +1804,7 @@ Summary: TC-I111 Status: todo Blocked By: Desc: the skill guide, the `implement`
   - with the feature off, the guides read as they did before this change
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I110`
+- *Evidence:* `src/dq_design/skill/guide.md`, `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/skill/references/decisions.md` (each sentence about `next-id` under `{{if.ids}}`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d112_the_guides_name_next_id_by_default_and_leave_it_out_when_switched_off`) passes.
 
 ### TC-I112 The `consolidate` command repoints the relation clauses of other decisions
 

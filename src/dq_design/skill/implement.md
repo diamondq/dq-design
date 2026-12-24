@@ -142,6 +142,8 @@ the pending ids.
 The parent then stops too and puts them to the user: the unfinished work is still in the tree and would get mixed into
 the next commit. Once they are answered, record the answers, unblock the item and give it to a new subagent to resume
 (`dq-design start-work` prints its task again).
+{{if.ids}}
+- The implementer takes the number of a record it writes (a proposed decision, an open question) from `dq-design next-id <series>`, never by looking through the files.
 
 ## Part of the item, or not
 

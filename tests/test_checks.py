@@ -8762,6 +8762,8 @@ class SkillTests(unittest.TestCase):
         with open(os.path.join(self.ROOT, "src", "dq_design", "skill", "references", "decisions.md"),
                   encoding="utf-8") as fh:
             whole = fh.read()
+        self.assertIn("{{if.ids}}\n", whole)  # TC-D112: the file holds a marker, so the output is the rendered text
+        whole = whole.replace("{{if.ids}}\n", "")
         r = self._skill_ref("--reference", "decisions.md", "--section", "superseding")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertTrue(r.stdout.startswith("## Superseding a decision\n"))
@@ -13223,6 +13225,30 @@ class NextIdTests(ClaimFixture):
             self.assertIn("no claim", r.stdout)
         self.assertEqual(self.remote_ref("PX-D4", self.NS), first)
         self.assertEqual(self.next_id(alice, "PX-D").stdout, "PX-D5\n")
+
+    def test_tc_d112_the_guides_name_next_id_by_default_and_leave_it_out_when_switched_off(self):
+        from dq_design import skill
+        cfg_on = config.load_text("schema = 1\n", "t")
+        cfg_off = config.load_text("schema = 1\n[ids]\nenabled = false\n", "t")
+        flat = lambda t: " ".join(t.split())
+        self.assertIn("dq-design next-id <series>", skill.render_guide(cfg_on))
+        self.assertIn("Never look through the files for the next number", flat(skill.render_guide(cfg_on)))
+        self.assertIn("dq-design next-id <series>", skill.render_implement(cfg_on, worktrees=False))
+        trees = flat(skill.render_implement(cfg_on, worktrees=True))
+        self.assertIn("only for an id that was numbered by hand", trees)
+        self.assertIn("gets the next free number", trees)  # the renumbering step stays
+        self.assertIn("dq-design next-id <series>", skill.render_reference("decisions.md", cfg_on))
+        self.assertIn("### Numbering a new record", skill.render_reference("conventions.md", cfg_on))
+        texts = {"guide": skill.render_guide(cfg_off), "full": skill.render_guide(cfg_off, full=True),
+                 "implement": skill.render_implement(cfg_off, worktrees=False),
+                 "worktrees": skill.render_implement(cfg_off, worktrees=True), "stub": skill.render_stub(None)}
+        for ref in skill.list_references():
+            texts[ref] = skill.render_reference(ref, cfg_off)
+        for name, text in texts.items():
+            self.assertNotIn("next-id", text, name)
+        self.assertIn("gets the next free number", flat(texts["worktrees"]))
+        self.assertIn("Give a new item the next number in its subsystem", texts["guide"])
+        self.assertEqual(texts["decisions.md"].count("\n\n\n"), 0)
 
 
 class ClaimReadTests(ClaimFixture):

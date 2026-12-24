@@ -5,6 +5,8 @@ A shorter statement of the procedures in `conventions.md` (status tags, "Approve
 ## A change records an idea
 
 A change records an idea, not every piece of work. An idea or request the user wants recorded for later, or one that still needs working out, becomes `<docs>/<changes>/<year>/<id>-<slug>.md` (next project change number, status `open`, a `Created:` date matching the year folder, and a `Scope:` of `project`, a layer letter, or a subsystem prefix). `Spawned:` names every question, decision, research topic, or implementation item that answers the change, including pre-existing implementation items that already cover part of it, which may be listed while the change is still `open`. When taken on, it becomes `accepted` (with `Spawned:` non-empty); it is `done` only when everything in `Spawned:` is finished, with an `Outcome:`. When the user asks directly for a specific decision or implementation, write the decision and the implementation item without a change.
+{{if.ids}}
+- Take the number of every new change, decision, question, research topic or implementation item from `dq-design next-id <series>` (such as `P-C` for a change), never by looking for it.
 
 ## Superseding a decision
 
