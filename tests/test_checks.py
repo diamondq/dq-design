@@ -7122,7 +7122,7 @@ class TcD110Tests(unittest.TestCase):
         root, out = self.seen()
         lines = self.lines(root)
         self.assertEqual(lines[0], "- **PX-D5** *(approved; see PX-D6; revised %s)* Quiet mode is loud." % self.today())
-        self.assertIn("- **PX-D9** *(proposed; modifies PX-D3; see PX-D6)* Wider.", lines)  # a proposed one gets no mark
+        self.assertIn("- **PX-D9** *(proposed; modifies PX-D6; see PX-D6)* Wider.", lines)  # a proposed one gets no mark
         self.assertIn("- **PX-R2** *(todo; see PX-D6)* More ports.", lines)  # a research topic line of a design.md
         self.assertRegex(out, r"design.md:\d+: PX-D3 -> PX-D6")
         _, kinds, messages, _, err = run(root)
@@ -7133,12 +7133,10 @@ class TcD110Tests(unittest.TestCase):
             self.assertFalse([m for m in messages if m.startswith("cites-superseded") and ":%d " % n in m], (ident, messages))
         self.assertIn("notice[newly-revised]: PX-D5", err)
 
-    def test_tc_d111_the_modifies_and_modified_by_clauses_are_untouched(self):
+    def test_tc_d111_the_superseded_by_clause_and_the_stub_are_untouched(self):
         root, _ = self.seen()
-        lines = self.lines(root)
-        self.assertTrue(any("*(proposed; modifies PX-D3; see PX-D6)*" in l for l in lines), lines)
-        self.assertIn("- **PX-D11** *(approved; modified by PX-D3)* Narrower.", lines)  # and no `revised` mark
         self.assertIn("- **PX-D3** *(superseded; by PX-D6)* Archived: see archive.md.", self.read(root, DES))
+        self.assertIn(self.D6 + "\n", self.read(root, DES))
 
     def test_tc_d111_a_research_findings_file_is_untouched_and_not_listed(self):
         root, out = self.seen()
@@ -7177,6 +7175,103 @@ class TcD110Tests(unittest.TestCase):
     def test_tc_d111_the_guard_refuses_a_tag_edit_when_the_text_still_cites_the_old_id(self):
         refused, _ = self.guard(self.d5(" Quiet mode follows PX-D3.", "approved; see PX-D3"),
                                 self.d5(" Quiet mode follows PX-D3.", "approved; see PX-D6; revised " + self.today()))
+        self.assertTrue(refused)
+
+    # TC-I112: the `modifies` and `modified by` clauses are repointed, a target gains `modified by` (TC-D113).
+    T_D3 = "- **PX-D3** *(approved; modifies PX-D7, PX-D11; modified by PX-D8)* A flag is spelled `--quiet`."
+    T_D3_NOW = "- **PX-D3** *(superseded; by PX-D6)* A flag is spelled `--quiet`."
+    T_D6 = ("- **PX-D6** *(approved; supersedes PX-D3; modifies PX-D7, PX-D10 and PX-D11; modified by PX-D8)* "
+            "Quiet mode.")
+    T_OTHERS = ("- **PX-D7** *(approved; modified by PX-D3)* Wide.\n"
+                "- **PX-D8** *(approved; modifies PX-D3)* Narrow.\n"
+                "- **PX-D10** *(approved)* Plain.\n"
+                "- **PX-D11** *(approved; modified by PX-D3 and PX-D6)* Both.\n"
+                "- **PX-D12** *(approved; see PX-D1)* Apart.")
+
+    def trial(self):
+        """HEAD: PX-D3 modifies PX-D7 and PX-D11. Tree: PX-D6 supersedes PX-D3 and modifies PX-D7, PX-D10, PX-D11."""
+        head = [(DES, "- " + D3_FIRST, self.T_D3 + "\n" + D3_BODY + "\n" + self.T_OTHERS)]
+        tree = [(DES, self.T_D3, self.T_D3_NOW), (DES, "Apart.", "Apart.\n" + self.T_D6)]
+        root = self.case(head, tree)
+        self.assertEqual(self.tool(root, "archive").returncode, 0)
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return root, r.stdout
+
+    def tag_of(self, root, ident):
+        return next(l for l in self.read(root, DES).split("\n") if l.startswith("- **%s**" % ident)).split("*(")[1].split(")*")[0]
+
+    def test_tc_d113_modifies_and_modified_by_clauses_naming_an_old_id_are_repointed_and_a_duplicate_is_merged(self):
+        root, out = self.trial()
+        t = self.today()
+        self.assertEqual(self.tag_of(root, "PX-D7"), "approved; modified by PX-D6; revised " + t)
+        self.assertEqual(self.tag_of(root, "PX-D8"), "approved; modifies PX-D6; revised " + t)
+        self.assertEqual(self.tag_of(root, "PX-D11"), "approved; modified by PX-D6; revised " + t)  # D3 and D6: once
+        self.assertRegex(out, r"design.md:\d+: PX-D3 -> PX-D6")
+
+    def test_tc_d113_the_other_clauses_and_the_new_decision_stay(self):
+        root, _ = self.trial()
+        self.assertEqual(self.tag_of(root, "PX-D6"), "approved; supersedes PX-D3; modifies PX-D7, PX-D10 and PX-D11; modified by PX-D8")
+        self.assertEqual(self.tag_of(root, "PX-D3"), "superseded; by PX-D6")
+        self.assertEqual(self.tag_of(root, "PX-D12"), "approved; see PX-D1")
+        from dq_design.consolidate import repoint_clauses
+        for inner in ("approved; supersedes PX-D3 and PX-D2", "superseded; by PX-D3", "approved; settles P-C1 questions 3",
+                      "done; by PX-D3"):
+            self.assertEqual(repoint_clauses(inner, {"PX-D3", "PX-D2"}, "PX-D6"), (inner, []), inner)
+        self.assertEqual(repoint_clauses("approved; modifies PX-D1, PX-D3 and PX-D2; modified by PX-D3, PX-D2",
+                                         {"PX-D3", "PX-D2"}, "PX-D6")[0],
+                         "approved; modifies PX-D1 and PX-D6; modified by PX-D6")
+
+    def test_tc_d113_a_decision_that_the_new_one_modifies_gains_modified_by(self):
+        root, out = self.trial()
+        self.assertEqual(self.tag_of(root, "PX-D10"), "approved; modified by PX-D6; revised " + self.today())
+        self.assertRegex(out, r"design.md:\d+: modified by \(none\) -> modified by PX-D6")
+
+    def test_tc_d113_a_second_run_changes_nothing(self):
+        root, _ = self.trial()
+        before = self.read(root, DES)
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
+        self.assertEqual(self.read(root, DES), before)
+
+    def test_tc_d113_the_check_reports_no_mismatch_no_superseded_citation_and_the_guard_accepts_the_edits(self):
+        root, _ = self.trial()
+        _, kinds, messages, _, err = run(root)
+        self.assertEqual(kinds & {"modifies-mismatch", "cites-superseded", "tag-malformed", "approved-text-changed",
+                                  "item-line-malformed"}, set(), messages)
+        self.assertIn("notice[newly-revised]: PX-D7", err)
+        self.assertIn("notice[newly-revised]: PX-D10", err)
+
+    def test_tc_d113_the_guard_refuses_a_text_edit_on_top_an_id_the_clause_does_not_name_and_a_missing_revised(self):
+        root, _ = self.trial()
+        design, text = os.path.join(root, DES), self.read(root, DES)
+        t = self.today()
+        for label, was, now in (
+                ("text edited too", "modified by PX-D6; revised %s)* Wide." % t, "modified by PX-D6; revised %s)* Wider." % t),
+                ("another id", "*(approved; modifies PX-D6; revised %s)* Narrow." % t,
+                 "*(approved; modifies PX-D2; revised %s)* Narrow." % t),
+                ("no revised", "*(approved; modified by PX-D6; revised %s)* Wide." % t, "*(approved; modified by PX-D6)* Wide."),
+                ("an id added that the new one does not modify", "*(approved; modified by PX-D6; revised %s)* Plain." % t,
+                 "*(approved; modified by PX-D6, PX-D2; revised %s)* Plain." % t)):
+            with open(design, "w", encoding="utf-8", newline="") as fh:
+                fh.write(text.replace(was, now))
+            self.assertIn("approved-text-changed", run(root)[1], label)
+        with open(design, "w", encoding="utf-8", newline="") as fh:
+            fh.write(text)
+
+    def test_tc_d113_the_guard_accepts_the_repointed_clause_and_the_added_modified_by_with_revised(self):
+        t = "; revised " + self.today()
+        refused, messages = self.guard(self.d5(" Quiet mode.", "approved; modified by PX-D3"),
+                                       self.d5(" Quiet mode.", "approved; modified by PX-D6" + t),
+                                       "supersedes PX-D3; modifies PX-D5")
+        self.assertFalse(refused, messages)
+        refused, messages = self.guard(self.d5(" Quiet mode.", "approved"),
+                                       self.d5(" Quiet mode.", "approved; modified by PX-D6" + t),
+                                       "supersedes PX-D3; modifies PX-D5")
+        self.assertFalse(refused, messages)
+        refused, _ = self.guard(self.d5(" Quiet mode.", "approved"), self.d5(" Quiet mode.", "approved; modified by PX-D6" + t),
+                                "supersedes PX-D3")  # PX-D6 does not modify PX-D5
         self.assertTrue(refused)
 
 

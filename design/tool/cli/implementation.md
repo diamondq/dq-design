@@ -1805,7 +1805,7 @@ Summary: TC-I111 Status: blocked Blocked By: TC-I110 Desc: the skill guide, the 
 
 ### TC-I112 The `consolidate` command repoints the relation clauses of other decisions
 
-Summary: TC-I112 Status: todo Blocked By: Desc: `dq-design consolidate <id>` replaces an old id in the `modifies` and `modified by` clauses of other decisions' tags with `<id>`, adds `modified by <id>` to each decision that `<id>` modifies, marks an approved decision whose tag changed `revised`, and the approval guard accepts those tag edits.
+Summary: TC-I112 Status: done Blocked By: Desc: `dq-design consolidate <id>` replaces an old id in the `modifies` and `modified by` clauses of other decisions' tags with `<id>`, adds `modified by <id>` to each decision that `<id>` modifies, marks an approved decision whose tag changed `revised`, and the approval guard accepts those tag edits.
 
 - *Covers:* `TC-D113`
 - *Deliverables:*
@@ -1816,6 +1816,7 @@ Summary: TC-I112 Status: todo Blocked By: Desc: `dq-design consolidate <id>` rep
 - *Done when:*
   - after `consolidate` on a consolidation like the `TC-D27`, `TC-D28`, `TC-D33` trial of `P-C120`, the tags that named an old decision in a relation clause name the new one, and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I108`
+- *Evidence:* `src/dq_design/consolidate.py` (`repoint_clauses`, `repoint_line`, `modified_by`, `consolidate_file`, `run`), `src/dq_design/checks/approval.py` (`_repointed_tag`, `_consolidation_tag_edit`, `_is_revision`, `approval_guard`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/decisions.md`; `tests/test_checks.py` (`TcD110Tests.test_tc_d113_*`) passes, and `check` on the trial reports no `modifies-mismatch`, `cites-superseded` or `tag-malformed`. A clause is rebuilt as `a, b and c` when an id in it changed.
 
 ## Coverage
 

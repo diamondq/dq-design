@@ -15,9 +15,11 @@
 
 The AI runs it by hand after the user has approved `<id>` and `dq-design archive` has run. In the design tree and in the
 sources, each citation of a decision named by the `supersedes` clause of `<id>` becomes a citation of `<id>`. It leaves
-alone the tags (but for the `see` clause, TC-D111), the text of `<id>` itself, the text of a superseded decision,
-`archive.md`, the files under the history folder (and the change and goal files and the research findings files, which
-record history) and a citation inside a history sentence (the sentences the `cites-superseded` check also excuses). An approved decision whose citation changed gains `; revised <today>` in its tag,
+alone the tags (but for the `see`, `modifies` and `modified by` clauses, TC-D111, TC-D113), the text of `<id>` itself, the
+text of a superseded decision, `archive.md`, the files under the history folder (and the change and goal files and the
+research findings files, which record history) and a citation inside a history sentence (the sentences the
+`cites-superseded` check also excuses). Each decision that the `modifies` clause of `<id>` names gains `modified by <id>`
+when it lacks it (TC-D113 (2)). An approved decision whose citation or tag changed gains `; revised <today>` in its tag,
 which the approval guard accepts as a revision (CX-D24). A second run finds nothing to change.
 """
 import datetime
@@ -31,9 +33,11 @@ from .checks.approval import TAG_RE
 from .checks.source import HISTORY_WORDS, sentence_at
 from .grammar import ARCHIVE_FILE
 from .model.docs import change_files, goal_files, read_tag_line
+from . import tag_grammar
 from .tag_grammar import ItemTag
 
 RESEARCH_DIR = "research"
+RELATION_CLAUSES = ("see ", "modifies ", "modified by ")  # the clauses of a tag that `consolidate` repoints (TC-D111, TC-D113)
 SEPARATOR = re.compile(r"\s*,\s*|\s+and\s+")
 
 
@@ -63,36 +67,57 @@ def superseded_by(grammar, ident):
     raise ConsolidateError("%s is not a decision of this project" % ident)
 
 
-def _see_spans(line, tag):
-    """[(start, end)] of the text of each `see` clause in the tag match `tag` of `line`."""
-    out, pos = [], tag.start() + 2
-    for clause in line[pos:tag.end() - 2].split("; "):
-        if clause.startswith("see "):
-            out.append((pos + 4, pos + len(clause)))
-        pos += len(clause) + 2
-    return out
+def modified_by(grammar, ident):
+    """The decisions that the `modifies` clause of the decision `ident` names, in the order written (TC-D113 (2))."""
+    for path in design_files(grammar):
+        with open(path, encoding="utf-8", newline="") as fh:
+            lines = fh.read().replace("\r\n", "\n").split("\n")
+        for found, _word, start, _end in _blocks(lines, grammar):
+            if found == ident:
+                read = read_tag_line(lines[start])
+                clause = read.clauses.get("modifies", "") if isinstance(read, ItemTag) else ""
+                return list(dict.fromkeys(grammar.decision_id_re.findall(clause)))
+    return []
+
+
+def repoint_clauses(inner, old, new):
+    """(new tag text, [old ids replaced]) for the text between `*(` and `)*` of a tag (or the `; `-joined clauses of
+    one). In a `see`, `modifies` or `modified by` clause an old id becomes `new`, a run of them and an id then named
+    twice being kept once (TC-D111 (1), TC-D113 (1)); the other clauses (`supersedes`, `superseded by`, `settles`) stay."""
+    parts, replaced = inner.split("; "), []
+    for i, part in enumerate(parts):
+        prefix = next((p for p in RELATION_CLAUSES if part.startswith(p)), None)
+        if prefix is None:
+            continue
+        ids = SEPARATOR.split(part[len(prefix):])
+        if not any(x in old for x in ids):
+            continue
+        kept = []
+        for x in ids:
+            if x in old:
+                replaced.append(x)
+                x = new
+            if x not in kept:
+                kept.append(x)
+        parts[i] = prefix + (kept[0] if len(kept) == 1 else ", ".join(kept[:-1]) + " and " + kept[-1])
+    return "; ".join(parts), replaced
 
 
 def repoint_line(line, grammar, old, new):
     """(new line, [old ids replaced]) for one line. A run of old ids separated by `, ` or ` and ` becomes one `new`."""
     defined = grammar.def_re.match(line)
     tag = TAG_RE.search(line) if defined else None
-    see = _see_spans(line, tag) if tag else []
     eligible = []
     for m in grammar.id_re.finditer(line):
         ident = "%s-%s%s" % m.groups()
         if ident not in old or (defined and m.start() == defined.start(1)):
             continue
         if tag and tag.start() <= m.start() < tag.end():
-            if any(a <= m.start() < b for a, b in see):  # TC-D111 (1): the `see` clause is repointed, the others are not
-                eligible.append((m, ident))
-            continue
+            continue  # the clauses of the tag are handled below
         if HISTORY_WORDS.search(sentence_at(line, m.start())):
             continue
         eligible.append((m, ident))
-    if not eligible:
-        return line, []
-    runs = [[eligible[0]]]
+    runs = [[eligible[0]]] if eligible else []
     for item in eligible[1:]:
         prev = runs[-1][-1][0]
         if SEPARATOR.fullmatch(line[prev.end():item[0].start()]):
@@ -102,7 +127,12 @@ def repoint_line(line, grammar, old, new):
     out = line
     for run in reversed(runs):
         out = out[:run[0][0].start()] + new + out[run[-1][0].end():]
-    return out, [ident for run in runs for _m, ident in run]
+    replaced = [ident for run in runs for _m, ident in run]
+    if tag:  # the tag lies before the text, so the edits of the text did not move it
+        inner, in_tag = repoint_clauses(line[tag.start() + 2:tag.end() - 2], old, new)
+        out = out[:tag.start() + 2] + inner + out[tag.end() - 2:]
+        replaced = in_tag + replaced
+    return out, replaced
 
 
 def _read(path):
@@ -148,6 +178,8 @@ def _source_files(grammar):
 
 def _mark_revised(line, ident, today):
     """The first line of an approved decision with `; revised <today>` added to its tag."""
+    if re.search(r"^\s*-\s+\*\*%s\*\*\s*\*\([^)]*; revised %s\)\*" % (re.escape(ident), today.isoformat()), line):
+        return line  # marked already today
     pattern = r"^(\s*-\s+\*\*%s\*\*\s*\*\([^)]*)\)\*" % re.escape(ident)
     return re.sub(pattern, lambda m: "%s; revised %s)*" % (m.group(1), today.isoformat()), line, count=1)
 
@@ -200,7 +232,8 @@ def repeated_rows(path, grammar, new):
     return sorted(out)
 
 
-def consolidate_file(path, grammar, old, new, today, is_design, pattern=None, collided=None, is_source=False):
+def consolidate_file(path, grammar, old, new, today, is_design, pattern=None, collided=None, is_source=False,
+                     targets=()):
     """Repoints one file. Returns ([(line number, old, new)], [approved decisions revised], [(line number, name)]
     collisions); writes only when it changed. A test name carrying an old spelling is renamed (TC-D110); in a source
     file a name whose new spelling already exists in the same file is left and reported; a design file renames a name
@@ -238,6 +271,13 @@ def consolidate_file(path, grammar, old, new, today, is_design, pattern=None, co
             lines[n] = fixed
     if collided is not None:
         collided.update(skip)
+    for ident, word, start, _end in blocks:  # TC-D113 (2): a decision that `new` modifies says `modified by new`
+        if word == "approved" and ident in targets and ident != new:
+            added = tag_grammar.add_modified_by(lines[start], new)
+            if added is not None and added != lines[start]:
+                lines[start] = added
+                touched.add(start)
+                changes.append((start + 1, "modified by (none)", "modified by " + new))
     revised = []
     for ident, word, start, end in blocks:
         if word == "approved" and ident != new and any(start <= n < end for n in touched):
@@ -257,6 +297,7 @@ def run(grammar, ident, today=None):
         print("error: %s" % e)
         return 2
     designs = {os.path.normcase(os.path.abspath(p)) for p in design_files(grammar)}
+    targets = set(modified_by(grammar, ident))
     pattern, collided = name_pattern(old), set()
     sources = _source_files(grammar)
     total, files, clashes = 0, 0, []
@@ -264,7 +305,7 @@ def run(grammar, ident, today=None):
     for path in sources + _doc_files(grammar):
         is_design = os.path.normcase(os.path.abspath(path)) in designs
         changes, revised, left = consolidate_file(path, grammar, old, ident, today, is_design, pattern, collided,
-                                                  path in sources)
+                                                  path in sources, targets)
         for n, was, now in changes:
             print("%s:%d: %s -> %s" % (grammar.rel(path), n, was, now))
         for r in revised:

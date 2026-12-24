@@ -121,12 +121,46 @@ def _repointed(ident, text, consolidated, grammar):
 
 def _repointed_tag(ident, detail, consolidated, grammar):
     """`detail` (the clauses of a tag, as `parse_decisions` reads it) with each id that a live approved decision supersedes
-    replaced by that decision in the `see` clause, as `consolidate` writes it (TC-D111 (1)); the other clauses stay."""
-    parts = detail.split("; ")
-    for i, part in enumerate(parts):
-        if part.startswith("see "):
-            parts[i] = _repointed(ident, part, consolidated, grammar)
-    return "; ".join(parts)
+    replaced by that decision in the `see`, `modifies` and `modified by` clauses, as `consolidate` writes it (TC-D111 (1),
+    TC-D113 (1)); the other clauses stay."""
+    from ..consolidate import repoint_clauses  # the same rewrite, so the guard accepts what the command writes
+    for new in sorted({n for news in consolidated.values() for n in news}):
+        old = {o for o, news in consolidated.items() if news[0] == new and o != ident}
+        detail = repoint_clauses(detail, old, new)[0]
+    return detail
+
+
+def _consolidation_tag_edit(ident, h, n, consolidated, now_all, head_g, grammar, today):
+    """True when the tag-only edit of the approved decision `ident` from `h` (at HEAD) to `n` is what `consolidate` writes
+    (TC-D113 (3)): the ids of the `see`, `modifies` and `modified by` clauses that a consolidation names replaced by it,
+    and `modified by <id>` added for a decision that `<id>` modifies, with `revised <date>` (up to today) gained and
+    nothing else changed."""
+    before, after = REVISED_RE.findall(h["detail"]), REVISED_RE.findall(n["detail"])
+    added = after[len(before):]
+    if not consolidated or not added or after[:len(before)] != before:
+        return False
+    try:
+        if any(datetime.date.fromisoformat(date) > today for date in added):
+            return False
+    except ValueError:
+        return False
+    strip = lambda d: dict(d, detail=REVISED_CLAUSE_RE.sub("", d["detail"]))
+    bare_n = strip(n)
+    if _tag_inner(strip(h)) == _tag_inner(bare_n):
+        return False  # a `revised` with no change to account for
+    consolidators = {x for news in consolidated.values() for x in news}
+    for base in _revision_bases(ident, h, consolidated, grammar):
+        bare = strip(base)
+        if not _tag_edit_ok(bare, bare_n, head_g, grammar):
+            continue
+        if base is not h and _repointed(ident, h["text"], consolidated, grammar) != h["text"]:
+            continue  # the text still cites an old id: a repointed tag with it is not what `consolidate` writes
+        extra = _added_modifications(bare, bare_n, head_g, grammar)
+        if any(w != "modified by" or i not in consolidators for w, i in extra):
+            continue
+        if not _unbacked_modification(ident, extra, now_all, grammar):
+            return True
+    return False
 
 
 def _revision_bases(ident, h, consolidated, grammar):
@@ -163,8 +197,8 @@ def _is_revision(ident, h, n, superseded, head_g, grammar, today, consolidated=N
           for b in _revision_bases(ident, h, consolidated, grammar)]
     if not any(ok):
         return False
-    if not ok[0] and n["text"] != _repointed(ident, h["text"], consolidated, grammar):
-        return False  # TC-D111 (1): a tag edit that repoints a `see` id comes with no other change of the text
+    if not ok[0]:  # TC-D111 (1): a tag edit that repoints an id comes with no other change of the text
+        return n["text"] == _repointed(ident, h["text"], consolidated, grammar)
     return _cites_a_superseded(ident, h["lines"], superseded, head_g)
 
 
@@ -494,10 +528,9 @@ def approval_guard(grammar, seen, config_path=None):
             # CX-D31 (2): a tag-only edit is the tag at HEAD, or the migration's rewrite of it, with `modifies` or
             # `modified by` ids that the decisions they name back (CX-D26). Any other edit of the tag is refused.
             where = now_all.get(ident, ("",))[0]
-            if (consolidated and REVISED_RE.findall(n["detail"]) != REVISED_RE.findall(h["detail"])
-                    and _repointed_tag(ident, h["detail"], consolidated, grammar) != h["detail"]
-                    and _is_revision(ident, h, n, superseded, head_g, grammar, today, consolidated)):
-                # TC-D111 (1): the only change is an id of the `see` clause that a consolidation names, with `revised`
+            if _consolidation_tag_edit(ident, h, n, consolidated, now_all, head_g, grammar, today):
+                # TC-D111 (1), TC-D113 (3): the only change is an id of a clause that a consolidation names, or the
+                # `modified by` it adds, with `revised`
                 notices.append(("newly-revised", "%s (%s) is approved and was revised %s; check the diff" % (
                     ident, where, REVISED_RE.findall(n["detail"])[-1])))
                 continue
