@@ -2817,7 +2817,8 @@ class ConfigTests(unittest.TestCase):
             "json": "target/design-overview.json", "baseline": "design/design-baseline.txt",
             "icon": "design/favicon.svg"})
         self.assertNotIn("pre-coding-checklist.md", shown["layout"]["top_level_ignore"])
-        self.assertEqual(shown["ids"], {"prefix": "[A-Z]{2,3}", "project_prefix": "P"})
+        self.assertEqual(shown["ids"], {"prefix": "[A-Z]{2,3}", "project_prefix": "P", "enabled": True,
+                                        "remote": "origin", "namespace": "dq-design/ids"})  # TC-D112 (5)
         self.assertEqual(shown["changes"], {"folder": "changes"})
         self.assertEqual(shown["goals"], {"folder": "goals"})
         self.assertEqual(shown["status"], {"git_age": True})  # MC-D11: the only key of [status]
@@ -2831,6 +2832,8 @@ class ConfigTests(unittest.TestCase):
         for table in ("checks", "source", "evidence", "worktree", "claims", "perf", "status"):  # the file does not set these
             self.assertEqual(shown.pop(table), config.default_config().data[table])
         self.assertEqual(shown.pop("goals"), config.default_config().data["goals"])  # the file does not set them either
+        for key in ("enabled", "remote", "namespace"):  # TC-D112 (5): the file sets only prefix and project_prefix of [ids]
+            self.assertEqual(shown["ids"].pop(key), config.default_config().data["ids"][key])
         self.assertEqual(shown, written)
 
     def test_a_bad_config_is_refused_with_a_message(self):
@@ -13039,6 +13042,29 @@ class ClaimCommandTests(ClaimFixture):
         shown = tomllib.loads(config.dump(config.load_text('schema = 1\n[claims]\nstale_days = 5\n', "t")))
         self.assertEqual(shown["claims"], {"enabled": True, "remote": "origin", "namespace": "dq-design/claims",
                                            "stale_days": 5})
+
+    def test_tc_d112_the_ids_settings_default_and_are_validated(self):
+        cfg = config.default_config()
+        self.assertEqual((cfg.ids_enabled, cfg.ids_remote, cfg.ids_namespace), (True, "origin", "dq-design/ids"))
+        for body, word in (('enabled = "no"', "true or false"), ('remote = ""', "[ids] remote"),
+                           ('remote = "a b"', "[ids] remote"), ("remote = 3", "a string"),
+                           ('namespace = "heads/x"', "heads/ or tags/"), ('namespace = "tags/x"', "heads/ or tags/"),
+                           ('namespace = "a..b"', "[ids] namespace"), ('namespace = "dq-design/claims"', "[ids] namespace"),
+                           ('namespace = "dq-design/claims/ids"', "not lie inside")):
+            with self.assertRaises(config.ConfigError, msg=body) as e:
+                config.load_text("schema = 1\n[ids]\n%s\n" % body, "t")
+            self.assertIn(word, str(e.exception), body)
+        # a namespace that is the claims namespace of a project that moved it
+        with self.assertRaises(config.ConfigError):
+            config.load_text('schema = 1\n[claims]\nnamespace = "x/y"\n[ids]\nnamespace = "x/y/z"\n', "t")
+        self.assertEqual(config.load_text('schema = 1\n[claims]\nnamespace = "x/y"\n[ids]\nnamespace = "x/z"\n',
+                                          "t").ids_namespace, "x/z")
+        # The keys are still validated when the ids are off, so a typo shows.
+        with self.assertRaises(config.ConfigError):
+            config.load_text('schema = 1\n[ids]\nenabled = false\nnamespace = "tags/x"\n', "t")
+        shown = tomllib.loads(config.dump(config.load_text('schema = 1\n[ids]\nenabled = false\nremote = "up"\n', "t")))
+        self.assertEqual(shown["ids"], {"prefix": "[A-Z]{2,3}", "project_prefix": "P", "enabled": False, "remote": "up",
+                                        "namespace": "dq-design/ids"})
 
     def test_tc_d84_the_helper_refuses_a_remote_outside_the_temporary_folder(self):
         alice = self.worktree("Alice", "alice-tree", bare="https://example.invalid/never.git")

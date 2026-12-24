@@ -33,7 +33,11 @@ relative to the project root and use `/`; `docs`-relative ones are named as such
                not pages). The whole group of checks is switched by [checks] manual.
   [ids]        prefix (a regex without groups for the subsystem prefix) and project_prefix (a change or goal is numbered
                for the whole project: P-C12 is change 12; the project prefix is capitals that the subsystem prefix regex
-               does not match). The letters of the kinds (D, Q, R, I, C, G) are fixed (LETTERS), TC-D81.
+               does not match). The letters of the kinds (D, Q, R, I, C, G) are fixed (LETTERS), TC-D81. Also enabled (true, the
+               default; false switches `next-id` and every text about it off), remote (the git remote the reservations are
+               pushed to, default origin) and namespace (the part of the reservation ref refs/<namespace>/<id> between
+               refs/ and the id, default dq-design/ids; valid as for [claims], and neither the [claims] namespace nor
+               inside it; TC-D112)
   [changes]    folder (the change files, relative to the docs folder; one file per change)
   [goals]      folder (the goal files, relative to the docs folder; one file per goal, MI-D22)
 
@@ -220,7 +224,9 @@ DEFAULTS = {
     "approval": {"bypass_env": "DQ_DESIGN_ALLOW_APPROVED_EDIT"},
     "manual": {"folder": "manual", "covers_keyword": "covers", "stub_marker": "<!-- stub -->",
                "ignore_files": ["README.md", "SUMMARY.md"]},
-    "ids": {"prefix": "[A-Z]{2,3}", "project_prefix": "P"},
+    # enabled, remote, namespace (TC-D112 (5)): the reservation of a new record's number through a git ref.
+    "ids": {"prefix": "[A-Z]{2,3}", "project_prefix": "P", "enabled": True, "remote": "origin",
+            "namespace": "dq-design/ids"},
     "changes": {"folder": "changes"},
     "goals": {"folder": "goals"},
     # The answers `init` was given, one key per question id, each a string (TC-D32 (3)); the keys are not fixed here,
@@ -319,17 +325,22 @@ def valid_ref_name(name):
     return all(part and not part.startswith(".") and not part.endswith(".lock") for part in name.split("/"))
 
 
+def _validate_ref_settings(table, values, what):
+    """The `namespace` and `remote` keys of `[claims]` and `[ids]` are checked alike, even when the feature is off."""
+    ns = values["namespace"]
+    if not valid_ref_name("refs/%s/x" % ns) or ns != ns.strip():
+        raise ConfigError("[%s] namespace must make a valid git ref name (refs/<namespace>/<id>), not %r" % (table, ns))
+    if ns.split("/")[0] in ("heads", "tags"):
+        raise ConfigError("[%s] namespace must not start with heads/ or tags/ (%s would become a branch or a tag), "
+                          "not %r" % (table, what, ns))
+    remote = values["remote"]
+    if not remote or re.search(r"\s", remote) or remote.startswith("-"):
+        raise ConfigError("[%s] remote must be the name of a git remote, not %r" % (table, remote))
+
+
 def _validate_claims(claims):
     """TC-D84 (4): the `[claims]` keys are checked even when claims are switched off, so a typo shows."""
-    ns = claims["namespace"]
-    if not valid_ref_name("refs/%s/x" % ns) or ns != ns.strip():
-        raise ConfigError("[claims] namespace must make a valid git ref name (refs/<namespace>/<id>), not %r" % ns)
-    if ns.split("/")[0] in ("heads", "tags"):
-        raise ConfigError("[claims] namespace must not start with heads/ or tags/ (a claim would become a branch or a tag), "
-                          "not %r" % ns)
-    remote = claims["remote"]
-    if not remote or re.search(r"\s", remote) or remote.startswith("-"):
-        raise ConfigError("[claims] remote must be the name of a git remote, not %r" % remote)
+    _validate_ref_settings("claims", claims, "a claim")
     if claims["stale_days"] < 1:
         raise ConfigError("[claims] stale_days must be at least 1")
 
@@ -422,6 +433,10 @@ def _validate(data):
     if data["perf"]["json"]:
         _rel_path("[perf] json", data["perf"]["json"])
     _validate_claims(data["claims"])
+    _validate_ref_settings("ids", ids, "a reservation")  # TC-D112 (5): also when switched off
+    cns, ins = data["claims"]["namespace"], ids["namespace"]
+    if ins == cns or ins.startswith(cns + "/"):
+        raise ConfigError("[ids] namespace %r must differ from the [claims] namespace %r and not lie inside it" % (ins, cns))
     for d in data["checks"]["unknown_prefix_skip"]:
         _rel_path("[checks] unknown_prefix_skip entry", d)
     if data["checks"]["modification_chain_depth"] < 0:
@@ -530,6 +545,9 @@ class Config:
     # [ids]
     prefix = property(lambda self: self.data["ids"]["prefix"])
     project_prefix = property(lambda self: self.data["ids"]["project_prefix"])
+    ids_enabled = property(lambda self: self.data["ids"]["enabled"])
+    ids_remote = property(lambda self: self.data["ids"]["remote"])
+    ids_namespace = property(lambda self: self.data["ids"]["namespace"])
     # [changes]
     changes_folder = property(lambda self: self.data["changes"]["folder"])
     # [goals]

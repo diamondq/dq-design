@@ -1759,11 +1759,11 @@ Summary: TC-I108 Status: done Blocked By: Desc: `dq-design consolidate <id>` rep
 
 ### TC-I109 The `[ids]` settings table
 
-Summary: TC-I109 Status: todo Blocked By: Desc: `dq-design.toml` accepts an `[ids]` table with `enabled`, `remote` and `namespace`, validated in `config.py` and shown by `--show-config`, with the namespace refused when it equals or lies inside the claims namespace.
+Summary: TC-I109 Status: done Blocked By: Desc: `dq-design.toml` accepts an `[ids]` table with `enabled`, `remote` and `namespace`, validated in `config.py` and shown by `--show-config`, with the namespace refused when it equals or lies inside the claims namespace.
 
 - *Covers:* `TC-D112`
 - *Deliverables:*
-  - Code: `src/dq_design/config.py` (the `[ids]` table with its defaults `true`, `origin` and `dq-design/ids`; validation as `[claims]` has it, and also when switched off; the namespace is refused when it is the claims namespace or inside it; accessors `ids_enabled`, `ids_remote`, `ids_namespace`; the `--show-config` dump and its help text)
+  - Code: `src/dq_design/config.py` (the `[ids]` table with its defaults `true`, `origin` and `dq-design` and `ids` joined by a slash; validation as `[claims]` has it, and also when switched off; the namespace is refused when it is the claims namespace or inside it; accessors `ids_enabled`, `ids_remote`, `ids_namespace`; the `--show-config` dump and its help text)
   - Unit tests: `tests/test_checks.py` (`tc_d112_*`: the defaults; a bad ref name, a `heads/` or `tags/` start, a remote name that is not a string, and a namespace equal to or inside the claims namespace are each refused; a typo in a switched-off table still shows; `--show-config` lists the table)
   - Manual: `docs/conventions.md` (the `[ids]` table and its keys)
 - *Done when:*
@@ -1771,10 +1771,11 @@ Summary: TC-I109 Status: todo Blocked By: Desc: `dq-design.toml` accepts an `[id
   - each invalid value stops the run with a message naming the key
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:*
+- *Evidence:* `src/dq_design/config.py` (`DEFAULTS["ids"]`, `_validate_ref_settings`, `Config.ids_enabled`, `ids_remote`, `ids_namespace`, the `[ids]` help text), `docs/conventions.md`; `tests/test_checks.py` (`test_tc_d112_the_ids_settings_default_and_are_validated`, `test_the_defaults_are_the_agreed_ones`) passes.
 
 ### TC-I110 The `next-id` command reserves the next number through a git ref
 
-Summary: TC-I110 Status: blocked Blocked By: TC-I109 Desc: `dq-design next-id <series>` takes the highest number of the series in the checked-out tree, skips above the reservations it reads, reserves the next number with a ref pushed without force, retries on a refusal, and prints the id, working with a remote, with no remote and switched off.
+Summary: TC-I110 Status: todo Blocked By: Desc: `dq-design next-id <series>` takes the highest number of the series in the checked-out tree, skips above the reservations it reads, reserves the next number with a ref pushed without force, retries on a refusal, and prints the id, working with a remote, with no remote and switched off.
 
 - *Covers:* `TC-D112`
 - *Deliverables:*
