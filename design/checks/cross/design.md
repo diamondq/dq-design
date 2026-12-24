@@ -355,6 +355,18 @@ what each one means are in `docs/conventions.md`.
   kind* is not new, so `config.py` changes nothing; a project that has such an item removes the repeat or baselines the
   finding, and `CHANGELOG.md` says that `coverage-repeated` now also reports it (`TR-D5`).
 
+- **CX-D46** *(approved; modifies TC-D112, TC-D116)* `id-gap` reports nothing when `[ids] enabled` is true (`P-C121`). It
+  modifies `TC-D112` (4), which accepts a gap in a series, and `TC-D116`, which reports a hand-numbered record as
+  `id-unreserved`. (1) *When.* With `[ids] enabled = true` (the default) the check
+  skips every series, the old numbers of a repository that began before `next-id` included, because `TC-D116` (2)
+  already leaves its old records alone and a gap there cannot be told from an abandoned reservation. With `[ids]
+  enabled = false` the check reports the gaps exactly as before, since nothing then reserves a number and a gap can mean
+  a deleted record. (2) *Reads nothing more.* The check reads the setting only: no remote and no reservation ref, so it
+  adds no `ids-unchecked` case. (3) *Kind.* The kind and its group (`layout`) stay, so `config.py` changes nothing and a
+  `disable_kinds` entry or a baseline line for it stays valid. (4) *Text.* `docs/conventions.md` and its copy under
+  `src/dq_design/skill/references/` say that a gap is reported only when `[ids] enabled` is false, and `CHANGELOG.md`
+  names the change of behaviour (`TR-D5`).
+
 ## Questions
 
 - **CX-Q1** *(done; by CX-D11)* Is "ready to refine" only a stage in the `ready` query, a `check` finding

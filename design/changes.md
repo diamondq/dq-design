@@ -26,7 +26,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (112)
+### done (113)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -142,6 +142,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C116](changes/2026/P-C116-consolidate-a-decision-and-its-modifiers-by-restatement.md) | One decision restates a base decision and everything that modifies it | project | 2026-12-23 |  | `MI-D51`, `CX-D38`, `TC-D110`, `MI-I29`, `CX-I31`, `TC-I105`, `CX-D39`, `TC-I106`, `TC-I107` |
 | [P-C119](changes/2026/P-C119-allocate-new-ids-through-a-git-ref-so-parallel-worktrees-do-not-reuse-a-number.md) | Allocate new ids through a git ref, so parallel worktrees do not reuse a number | TC | 2026-12-23 |  | `TC-D112`, `TC-I109`, `TC-I110`, `TC-I111` |
 | [P-C120](changes/2026/P-C120-consolidate-leaves-citations-that-check-still-flags.md) | Consolidate leaves two kinds of citation that `build --strict` then flags as `cites-superseded` | TC | 2026-12-23 |  | `TC-D111`, `CX-D40`, `CX-D41`, `TC-I108`, `CX-I32`, `CX-I33`, `TC-D113`, `CX-D42`, `CX-D43`, `TC-I112`, `CX-I34`, `CX-I35`, `TC-D114`, `CX-D44`, `TC-I113`, `CX-I36` |
+| [P-C121](changes/2026/P-C121-id-gap-is-noise-when-next-id-reserves-numbers.md) | `id-gap` reports gaps that `next-id` makes normal | CX | 2026-12-24 |  | `CX-D46`, `CX-I38` |
 
 ### rejected (3)
 

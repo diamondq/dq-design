@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-23)
+*Status:* done  (as of 2026-12-24)
 
 ## Seams
 
@@ -636,6 +636,22 @@ Summary: CX-I37 Status: done Blocked By: Desc: `coverage-repeated` also reports 
 - *Implementation Item Dependencies:* `CX-I33`
 - *Evidence:* `src/dq_design/checks/cross.py` (`coverage-repeated` in the coverage pass; the decisions of a `Covers:` field are then read once each), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d45_*`) passes, the variant fixture of `ConfigTests` checks clean, and this repository checks clean.
 
+### CX-I38 `id-gap` is silent when `next-id` is enabled
+
+Summary: CX-I38 Status: done Blocked By: Desc: `id-gap` reports nothing when `[ids] enabled` is true and reports gaps as before when it is false.
+
+- *Covers:* `CX-D46`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py` (the `id-gap` pass is skipped when `[ids] enabled` is true)
+  - Unit tests: `tests/test_checks.py` (`cx_d46_*`: a gap with `[ids] enabled = true` is not reported, the old range of a repository that began before `next-id` included; the same gap with `[ids] enabled = false` is reported as before; the variant fixture of `ConfigTests` checks clean)
+  - Manual: `docs/conventions.md` (a gap is reported only when `[ids] enabled` is false)
+  - Docs: `src/dq_design/skill/references/conventions.md` (the same), `CHANGELOG.md` (`id-gap` is silent when `next-id` is enabled, `TR-D5`)
+- *Done when:*
+  - the check behaves as `CX-D46` says and the unit tests pass
+  - this repository checks clean with no baselined `id-gap` finding
+- *Implementation Item Dependencies:* `CX-I3`
+- *Evidence:* `src/dq_design/checks/cross.py` (the `id-gap` pass reports only when `[ids] enabled` is false), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d46_*`) passes, the variant fixture of `ConfigTests` checks clean, and this repository checks clean.
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -685,3 +701,4 @@ Summary: CX-I37 Status: done Blocked By: Desc: `coverage-repeated` also reports 
 | `CX-D43` | `CX-I35` | `cx_d43_*` |
 | `CX-D44` | `CX-I36` | `cx_d44_*` |
 | `CX-D45` | `CX-I37` | `cx_d45_*` |
+| `CX-D46` | `CX-I38` | `cx_d46_*` |

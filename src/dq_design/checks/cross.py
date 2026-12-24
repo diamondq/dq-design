@@ -927,7 +927,7 @@ def run(model, grammar, config_path=None):
             nums[(cfg.project_prefix, cfg.letter("goal"))].add(int(g["id"].rsplit(cfg.letter("goal"), 1)[1]))
     for (p, k), ns in sorted(nums.items()):
         missing = [n for n in range(1, max(ns) + 1) if n not in ns]
-        if missing:
+        if missing and not cfg.ids_enabled:  # CX-D46: with next-id a gap is normal (TC-D112 (4))
             adv("id-gap", "%s-%s: numbers %s are not used (ids are never renumbered; was one deleted?)" % (
                 p, k, ", ".join(map(str, missing[:12])) + (" ..." if len(missing) > 12 else "")))
     for path in sorted(glob.glob(os.path.join(docs, "**", "*"), recursive=True)):

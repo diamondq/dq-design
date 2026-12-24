@@ -13301,6 +13301,17 @@ class IdReservationCheckTests(ClaimFixture):
         self.assertIn("`dq-design next-id PX-D`", r.stderr)
         self.assertEqual(r.stderr.count("check[id-unreserved]"), 1, r.stderr)
 
+    def test_cx_d46_a_gap_is_silent_while_ids_are_enabled_and_reported_when_they_are_off(self):
+        alice = self.worktree("Alice", "alice-tree")
+        self.add_decision(alice, "PX-D9")  # PX-D4 to PX-D8 are a gap
+        r = self.check(alice)
+        self.assertIn("check[id-unreserved]", r.stderr)  # the check for a hand-numbered id still fires
+        self.assertNotIn("id-gap", r.stderr)
+        bob = self.worktree("Bob", "bob-tree", shared="schema = 1\n[ids]\nenabled = false\n")
+        self.add_decision(bob, "PX-D9")
+        r = self.check(bob)
+        self.assertIn("PX-D: numbers 4, 5, 6, 7, 8 are not used", r.stderr)
+
     def test_tc_d116_an_id_that_was_at_the_merge_base_is_not_checked(self):
         alice = self.worktree("Alice", "alice-tree")
         git(alice, "checkout", "-q", "-b", "topic")

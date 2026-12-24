@@ -11,6 +11,14 @@ completed, naming the change. A new standalone decision that belongs to no chang
 entry may refer to the implementation items for details. If a release goes out before a change is completed, its entry
 covers what that release holds.
 
+## Unreleased
+
+- **`id-gap` is silent while `next-id` is enabled** (`P-C121`, `CX-D46`, `CX-I38`). With `[ids] enabled = true` (the
+  default) the existing finding kind `id-gap` reports nothing, because a reservation is never released (`TC-D112` (4))
+  and a gap in a series is normal; a hand-numbered record is still reported as `id-unreserved`. With `[ids] enabled =
+  false` it reports gaps as before. The kind, its group (`layout`) and its subjects are unchanged, so no baseline line
+  needs editing, but a line that listed an `id-gap` finding becomes a fixed one.
+
 ## 0.3.12 (2026-12-24)
 
 - **`check` and `build` report an id that `next-id` did not reserve** (`TC-Q5`, `TC-D116`, `TC-I115`, `TC-I116`). New

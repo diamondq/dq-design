@@ -1150,7 +1150,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   folder do. The research topics listed in a `design.md` are repointed, as they are live design text. (3) *Report.* The
   rows and `Covers:` fields that now hold `<id>` more than once are listed as before, and the list says that `check`
   reports a decision with more than one Coverage row (`CX-D41`).
-- **TC-D112** *(approved; modifies TC-D59; settles P-C119 questions 1, 2, 3, 4 and 5; modified by TC-D116)* A command, `dq-design next-id
+- **TC-D112** *(approved; modifies TC-D59; settles P-C119 questions 1, 2, 3, 4 and 5; modified by TC-D116 and CX-D46)* A command, `dq-design next-id
   <series>`, gives a new record the next free number and reserves it through a git ref, so that two worktrees or two
   machines never give one number to two records (`P-C119`). (1) *Command.* A series is an id prefix with its kind
   letter, such as `TC-D`, `TC-I`, `P-C` or `P-G`; the command is added to the list of `TC-D59`. It prints the reserved
@@ -1204,7 +1204,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   changed by this list. (3) *No check.* No check verifies a clause number against a decision's text, which would mean
   reading every source file on every build; the list is the only flag, and the AI reviews each line against the new
   decision's numbering by hand. (4) A second run lists nothing, since the citations are repointed already.
-- **TC-D116** *(approved; modifies TC-D112; settles TC-Q5)* `check` and `build` report a new record whose id `next-id`
+- **TC-D116** *(approved; modifies TC-D112; settles TC-Q5; modified by CX-D46)* `check` and `build` report a new record whose id `next-id`
   did not reserve, so a hand-numbered id is caught before the merge (`TC-Q5`). The check is always on while `[ids]` is
   enabled, and writes nothing (`TC-D2`). (1) *Kind.* The new finding kind `id-unreserved` is added to `OTHER_KINDS` in
   `config.py` with the comment `TC-D116`. It is an ordinary finding, so `--strict` only decides the exit code, and
