@@ -1,10 +1,9 @@
 # P-C120 Consolidate leaves two kinds of citation that `build --strict` then flags as `cites-superseded`
 
-Summary: P-C120 Status: done Scope: TC Desc: after `consolidate` on a throwaway clone, `build --strict` reports a `see` citation in a decision tag and a citation in archived text, both of which `TC-D110` tells the command to leave alone, so a consolidation does not end clean.
+Summary: P-C120 Status: accepted Scope: TC Desc: after `consolidate` on a throwaway clone, `build --strict` reports a `see` citation in a decision tag and a citation in archived text, both of which `TC-D110` tells the command to leave alone, so a consolidation does not end clean.
 
 - *Created:* 2026-12-23
-- *Spawned:* `TC-D111`, `CX-D40`, `CX-D41`, `TC-I108`, `CX-I32`, `CX-I33`
-- *Outcome:* A consolidation now ends clean. `consolidate` repoints a `see` citation in a tag and skips the research findings files (`TC-D111`), `cites-superseded` ignores archived text (`CX-D40`), and a decision that heads more than one Coverage row is a new finding, `coverage-repeated` (`CX-D41`); the two `OV-D22` rows are merged.
+- *Spawned:* `TC-D111`, `CX-D40`, `CX-D41`, `TC-I108`, `CX-I32`, `CX-I33`, `TC-D113`, `CX-D42`, `CX-D43`, `TC-I112`, `CX-I34`, `CX-I35`
 
 Found by the user's test of `dq-design consolidate` on 2026-12-23. The real repository has no many-to-one `supersedes`
 decision yet, so the test ran on a clone of it (a git clone in the session's scratchpad). In the clone, a new decision
@@ -59,6 +58,27 @@ than once (merge them by hand)", but no check reports them, so the build passes 
 - **A decision.** `conventions.md` and a decision state the one-row rule (a new decision, which the user approves; it
   modifies or extends the rule that `MI-D5` fixes for the section names).
 
+A fourth part, added on 2026-12-23 after the first implementation, from a second trial on a fresh clone of the project.
+The new decision consolidated `TC-D27`, `TC-D28` and `TC-D33` (the agent instruction files chain; the restatement was
+condensed for the test). `consolidate` repointed 63 citations in 8 files, and `build --strict` then reported 19
+findings, of which these were not yet covered:
+
+- **Relation clauses.** The tags of `TC-D7` and `TC-D32` still said `modified by TC-D33`, the tag of `TC-D21` still said
+  `modified by TC-D28`, and `TC-D34` still said `modifies TC-D33`. `consolidate` leaves those clauses alone (`TC-D111`
+  (1)), so `cites-superseded` flagged them, and the new decision's own `modifies TC-D7, TC-D21 and TC-D32` had no
+  matching `modified by` (`modifies-mismatch`, three findings). The AI would hand-edit all of these.
+- **Settled questions in change files.** Eight questions of `P-C35` and `P-C37` are tagged `done; by TC-D27`, `TC-D28`
+  or `TC-D33`, now superseded, and `change-question-ref` rejected them (`CX-D15` rejects a superseded decision). The
+  change files record history and `consolidate` skips them.
+- **Research findings.** `design/model/items/research/MI-R1-beads.md` was flagged by `cites-superseded` for citing the
+  three old decisions, and `consolidate` leaves research findings alone (`TC-D111` (2)).
+
+What changes: `TC-D113` (`consolidate` repoints the `modifies` and `modified by` clauses of other decisions and adds the
+missing `modified by`), `CX-D42` (`cites-superseded` skips research findings files, like archived text) and `CX-D43`
+(`change-question-ref` accepts, in a `done` change, a superseded decision whose chain leads to a live one). The items are
+`TC-I112`, `CX-I34` and `CX-I35`. The change is `accepted` again until they are done, and its `CHANGELOG.md` entry gains
+the three points when it closes.
+
 ## Questions to settle when accepted
 
 1. *(done; by `TC-D111`)* A `see` citation (or any other id) inside the tag of an approved decision that the consolidation
@@ -75,3 +95,11 @@ than once (merge them by hand)", but no check reports them, so the build passes 
 5. *(done; by `CX-D41`)* Does the new finding go on by default, in the group of the other coverage findings
    (`coverage-row`, `coverage-mismatch`, ...), and is the rule written as a decision of the `MI` subsystem or the `CX`
    checks? (Answered 2026-12-23: on by default, with the coverage kinds, and the rule is a decision of `CX`.)
+6. *(done; by `TC-D113`)* A `modifies` or `modified by` clause in the tag of another decision that names a decision the
+   consolidation superseded: should `consolidate` repoint it (and add the matching `modified by` to the decisions the new
+   one modifies), or leave it to the AI? (Answered 2026-12-23: `consolidate` repoints it.)
+7. *(done; by `CX-D43`)* A question of a `done` change tagged `done; by` a decision that is now superseded: should
+   `consolidate` repoint the change file, or should `change-question-ref` follow the chain to the live decision?
+   (Answered 2026-12-23: the check follows the chain, and the change file stays as written.)
+8. *(done; by `CX-D42`)* Should `cites-superseded` skip the research findings files, which `consolidate` leaves alone?
+   (Answered 2026-12-23: yes.)

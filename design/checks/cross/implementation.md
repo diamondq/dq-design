@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-23)
+*Status:* in progress  (as of 2026-12-23)
 
 ## Seams
 
@@ -573,6 +573,35 @@ Summary: CX-I33 Status: done Blocked By: Desc: `coverage-repeated` reports a dec
   - this repository checks clean with no baselined `coverage-repeated` finding
 - *Evidence:* `src/dq_design/checks/cross.py` (`coverage-repeated`), `src/dq_design/config.py` (`OTHER_KINDS`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `design/output/overview/implementation.md` (the `OV-D22` rows merged); `tests/test_checks.py` (`test_cx_d41_*`) passes
 
+### CX-I34 `cites-superseded` ignores a citation inside a research findings file
+
+Summary: CX-I34 Status: todo Blocked By: Desc: `cites-superseded` reports nothing for a citation inside a findings file under a `research/` folder, and still reports one in a research topic line of a `design.md`.
+
+- *Covers:* `CX-D42`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py` (the `cites-superseded` scan skips the files under a `research/` folder of the design tree)
+  - Unit tests: `tests/test_checks.py` (`cx_d42_*`: a citation of a superseded decision in a research findings file is not reported; the same citation in a research topic line of a `design.md` is; a citation in an archive entry is still not reported; the variant fixture of `ConfigTests` checks clean)
+  - Manual: `docs/conventions.md` (what `cites-superseded` skips)
+  - Docs: `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md` (the `P-C120` entry)
+- *Done when:*
+  - the finding behaves as `CX-D42` says and the unit tests pass
+- *Implementation Item Dependencies:* `CX-I32`
+
+### CX-I35 `change-question-ref` follows a superseded decision to a live one in a done change
+
+Summary: CX-I35 Status: todo Blocked By: Desc: `change-question-ref` accepts, in a `done` change, a question tag naming a superseded decision whose `superseded by` chain reaches an approved decision, and rejects the other cases as before.
+
+- *Covers:* `CX-D43`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py` (`question_ref_problem` follows `superseded by` for a decision in a `done` change)
+  - Unit tests: `tests/test_checks.py` (`cx_d43_*`: a `done` change whose question is settled by a superseded decision with a live successor is clean, also through two steps; a chain ending in no approved decision is reported; an `accepted` change naming a superseded decision is reported; a dropped item is reported; the variant fixture of `ConfigTests` checks clean)
+  - Manual: `docs/conventions.md` (the rule of `change-question-ref`)
+  - Docs: `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md` (the `P-C120` entry)
+- *Done when:*
+  - the finding behaves as `CX-D43` says and the unit tests pass
+  - this repository checks clean
+- *Implementation Item Dependencies:* `CX-I32`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -618,3 +647,5 @@ Summary: CX-I33 Status: done Blocked By: Desc: `coverage-repeated` reports a dec
 | `CX-D39` | `TC-I106` | `tc_d110_*` |
 | `CX-D40` | `CX-I32` | `cx_d40_*` |
 | `CX-D41` | `CX-I33` | `cx_d41_*` |
+| `CX-D42` | `CX-I34` | `cx_d42_*` |
+| `CX-D43` | `CX-I35` | `cx_d43_*` |

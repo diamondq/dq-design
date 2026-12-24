@@ -1803,6 +1803,20 @@ Summary: TC-I111 Status: blocked Blocked By: TC-I110 Desc: the skill guide, the 
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I110`
 
+### TC-I112 The `consolidate` command repoints the relation clauses of other decisions
+
+Summary: TC-I112 Status: todo Blocked By: Desc: `dq-design consolidate <id>` replaces an old id in the `modifies` and `modified by` clauses of other decisions' tags with `<id>`, adds `modified by <id>` to each decision that `<id>` modifies, marks an approved decision whose tag changed `revised`, and the approval guard accepts those tag edits.
+
+- *Covers:* `TC-D113`
+- *Deliverables:*
+  - Code: `src/dq_design/consolidate.py` (the `modifies` and `modified by` clauses of a tag are repointed with the `see` clause, a repeated id in a clause is kept once, the other clauses are not touched; each decision named by the `modifies` clause of `<id>` gains `modified by <id>` when it lacks it), `src/dq_design/checks/approval.py` (the guard accepts a tag edit whose only change is such an id or the added `modified by <id>`, with `; revised <date>`)
+  - Unit tests: `tests/test_checks.py` (`tc_d113_*`: `modified by` and `modifies` clauses naming an old id are repointed and a duplicate is merged; `supersedes`, `superseded by` and `settles` are untouched; a decision that `<id>` modifies gains `modified by <id>`; the guard accepts the edit and refuses a text edit on top of it or an id the clause does not name; a second run changes nothing; after the run `build --strict` reports no `modifies-mismatch` and no `cites-superseded` for a tag)
+  - Manual: `docs/conventions.md` (what `consolidate` rewrites in a tag)
+  - Docs: `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/decisions.md`, `CHANGELOG.md` (the `P-C120` entry)
+- *Done when:*
+  - after `consolidate` on a consolidation like the `TC-D27`, `TC-D28`, `TC-D33` trial of `P-C120`, the tags that named an old decision in a relation clause name the new one, and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I108`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1918,4 +1932,5 @@ Summary: TC-I111 Status: blocked Blocked By: TC-I110 Desc: the skill guide, the 
 | `TC-D108` | `TC-I104` | `tc_d108_*` |
 | `TC-D110` | `TC-I105`, `TC-I106`, `TC-I107` | `tc_d110_*` |
 | `TC-D111` | `TC-I108` | `tc_d111_*` |
+| `TC-D113` | `TC-I112` | `tc_d113_*` |
 | `TC-D112` | `TC-I109`, `TC-I110`, `TC-I111` | `tc_d112_*` |

@@ -1139,7 +1139,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   to follow its successors, so the chain of `TC-D77` (3) from a replaced decision to the live one that replaced or
   changed it is kept. Only the body of the superseded decision stays out of the output. With `--history` the whole text
   prints, as before, and `--no-follow` still prints only the ids asked for.
-- **TC-D111** *(approved; modifies TC-D110)* `consolidate` repoints a citation in a tag and leaves the history files
+- **TC-D111** *(approved; modifies TC-D110; modified by TC-D113)* `consolidate` repoints a citation in a tag and leaves the history files
   alone (`P-C120`). (1) *Tags.* In `TC-D110` (2), a citation in the tag of a decision, in a clause that the tool does not
   read as a relation (`see`), of a decision named by the `supersedes` clause becomes a citation of `<id>`. The clauses
   the tool reads (`supersedes`, `superseded by`, `modifies`, `modified by`, `settles`) and the tag of `<id>` itself stay
@@ -1174,6 +1174,16 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   implementation item from `next-id`, never to look for it; the renumbering step of `implement-worktrees.md` stays for
   an id that was numbered by hand. (7) *Duplicates.* `check` already reports an id defined twice for every kind and
   gains no finding. (8) *Release.* `CHANGELOG.md` has one entry for `P-C119` (`TR-D5`).
+
+- **TC-D113** *(approved; modifies TC-D111)* `consolidate` repoints the relation clauses of other decisions
+  (`P-C120`). (1) *Clauses.* In `TC-D111` (1), a decision whose tag has a `modifies` or `modified by` clause that names a
+  decision of the `supersedes` clause of `<id>` has that id replaced by `<id>`, an id then named twice in the clause
+  being kept once. The clauses `supersedes`, `superseded by` and `settles`, and the tag of `<id>` itself, stay as they
+  are. (2) *Targets.* Each decision that the `modifies` clause of `<id>` names and that does not yet say `modified by
+  <id>` gains it in its tag, so that the two clauses match (`modifies-mismatch`). (3) *Revision.* An approved decision
+  whose tag changed gains `; revised YYYY-MM-DD`, and the approval guard accepts the edit when its only change is such
+  an id, or the added `modified by <id>`, in a `modifies` or `modified by` clause, as it accepts the edit of `TC-D111`
+  (1). (4) *Report.* Each change is printed as file, line, old id and new id, and a second run changes nothing.
 
 ## Research
 

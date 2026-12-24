@@ -67,7 +67,7 @@ what each one means are in `docs/conventions.md`.
   project is skipped (matching `dangling-ref` and `CS-D1`), so another project's ids are not reported as
   `manual-covers-unknown` (`P-C11`).
 
-- **CX-D15** *(approved; modified by CX-D30)* Extends `CX-D5` and `MI-D19`, with new finding kinds in `[checks] changes` (each
+- **CX-D15** *(approved; modified by CX-D30, CX-D43)* Extends `CX-D5` and `MI-D19`, with new finding kinds in `[checks] changes` (each
   with a `config.py` entry, a test and a `CHANGELOG.md` note, `CX-D1`, `TR-D5`): `change-nothing-spawned` also covers
   a `done` change; `change-questions-missing` reports a change with no `## Questions to settle when accepted` section;
   `change-question-untagged` reports an untagged question in an `accepted` or `done` change (`open`, `deferred` and
@@ -309,7 +309,7 @@ what each one means are in `docs/conventions.md`.
   read it from the stub. A check that reads the text of a decision (`modification-untagged`, the citation findings in
   the text) reads the archived text when it needs it and reports nothing for an archived decision that it did not report
   before. (5) *`CHANGELOG.md`* names the two new kinds (`TR-D5`).
-- **CX-D40** *(approved; modifies CX-D35)* A citation in archived text is not reported (`P-C120`). In `CX-D35` (4),
+- **CX-D40** *(approved; modifies CX-D35; modified by CX-D42)* A citation in archived text is not reported (`P-C120`). In `CX-D35` (4),
   `cites-superseded` reports nothing for a citation inside an entry of `archive.md`: the entry holds the text of a
   decision as it was when the decision was superseded, and `consolidate` leaves it alone (`TC-D110` (2)). A citation in
   a `design.md` is reported as before, whether the cited decision is archived or not. `CHANGELOG.md` names the change
@@ -323,6 +323,18 @@ what each one means are in `docs/conventions.md`.
   holds (such as `modifies` after a consolidation). It blocks like the other kinds. (3) *Existing rows.* A repository
   with such a decision merges the rows or baselines the finding; this repository merges the two rows of `OV-D22`.
   (4) *`CHANGELOG.md`* names the new kind (`TR-D5`).
+
+- **CX-D42** *(approved; modifies CX-D40)* `cites-superseded` reports nothing for a citation inside a research findings
+  file (`P-C120`). In `CX-D40`, besides an entry of `archive.md`, a file under a `research/` folder of the design tree
+  is not scanned by `cites-superseded`: it records an investigation as it was, and `consolidate` leaves it alone
+  (`TC-D111` (2)). The research topics listed in a `design.md` are reported as before. `CHANGELOG.md` names the change
+  (`TR-D5`).
+- **CX-D43** *(approved; modifies CX-D15)* A settled question of a `done` change may name a superseded decision whose
+  chain leads to a live one (`P-C120`). In `CX-D15`, `change-question-ref` accepts, in a `done` change, a question tag
+  that names a superseded decision when following `superseded by` from it reaches an approved decision. A superseded
+  decision whose chain ends in no approved decision, and a superseded decision in a change that is not `done`, are
+  rejected as before, and so is a dropped item. The change file is not edited: it records which decision settled the
+  question when it did. `CHANGELOG.md` names the change (`TR-D5`).
 
 ## Questions
 
