@@ -7140,7 +7140,8 @@ class TcD110Tests(unittest.TestCase):
     def test_tc_d111_the_superseded_by_clause_and_the_stub_are_untouched(self):
         root, _ = self.seen()
         self.assertIn("- **PX-D3** *(superseded; by PX-D6)* Archived: see archive.md.", self.read(root, DES))
-        self.assertIn(self.D6 + "\n", self.read(root, DES))
+        # PX-D9 said `modifies PX-D3`, now `modifies PX-D6`, so the tag of PX-D6 gains `modified by PX-D9` (TC-D114); the rest stays
+        self.assertIn(self.D6.replace("supersedes PX-D3)", "supersedes PX-D3; modified by PX-D9)") + "\n", self.read(root, DES))
 
     def test_tc_d111_a_research_findings_file_is_untouched_and_not_listed(self):
         root, out = self.seen()
@@ -7277,6 +7278,54 @@ class TcD110Tests(unittest.TestCase):
         refused, _ = self.guard(self.d5(" Quiet mode.", "approved"), self.d5(" Quiet mode.", "approved; modified by PX-D6" + t),
                                 "supersedes PX-D3")  # PX-D6 does not modify PX-D5
         self.assertTrue(refused)
+
+    # TC-I113: the consolidating decision gains `modified by` each decision whose `modifies` clause was repointed (TC-D114).
+    def reverse(self, approved_at_head=False):
+        """HEAD: PX-D3 is modified by PX-D8 and PX-D13, which both modify it. PX-D6 supersedes PX-D3 and says `modified by
+        PX-D8` only (new in the tree, or already approved at HEAD)."""
+        d3 = self.T_D3.replace("modified by PX-D8)", "modified by PX-D8, PX-D13)")
+        d13 = "\n- **PX-D13** *(approved; modifies PX-D3)* Later."
+        head = [(DES, "- " + D3_FIRST, d3 + "\n" + D3_BODY + "\n" + self.T_OTHERS + d13)]
+        d6 = self.T_D6.replace("modifies PX-D7, PX-D10 and PX-D11", "modifies PX-D7 and PX-D11")
+        if approved_at_head:
+            head = [(DES, "- " + D3_FIRST, d3 + "\n" + D3_BODY + "\n" + self.T_OTHERS + d13 + "\n" + d6)]
+            tree = [(DES, d3, self.T_D3_NOW)]
+        else:
+            tree = [(DES, d3, self.T_D3_NOW), (DES, "Later.", "Later.\n" + d6)]
+        root = self.case(head, tree)
+        self.assertEqual(self.tool(root, "archive").returncode, 0)
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return root, r.stdout
+
+    def test_tc_d114_a_decision_repointed_to_the_new_one_is_listed_in_its_modified_by_none_twice(self):
+        root, out = self.reverse()
+        self.assertEqual(self.tag_of(root, "PX-D6"), "approved; supersedes PX-D3; modifies PX-D7 and PX-D11; modified by PX-D8, PX-D13")
+        self.assertEqual(self.tag_of(root, "PX-D13"), "approved; modifies PX-D6; revised " + self.today())
+        self.assertRegex(out, r"design.md:\d+: \*\(approved; supersedes PX-D3; modifies PX-D7 and PX-D11; modified by PX-D8\)\* -> "
+                              r"\*\(approved; supersedes PX-D3; modifies PX-D7 and PX-D11; modified by PX-D8, PX-D13\)\*")
+        self.assertEqual(self.read(root, DES).count("modified by PX-D8, PX-D13, PX-D13"), 0)
+
+    def test_tc_d114_a_second_run_changes_nothing_and_the_check_reports_no_mismatch(self):
+        root, _ = self.reverse()
+        before = self.read(root, DES)
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
+        self.assertEqual(self.read(root, DES), before)
+        _, kinds, messages, _, _ = run(root)
+        self.assertEqual(kinds & {"modifies-mismatch", "tag-malformed", "approved-text-changed"}, set(), messages)
+
+    def test_tc_d114_the_guard_accepts_the_added_modified_by_of_a_new_decision_approved_at_head_and_refuses_an_unbacked_id(self):
+        root, _ = self.reverse(approved_at_head=True)
+        self.assertEqual(self.tag_of(root, "PX-D6"), "approved; supersedes PX-D3; modifies PX-D7 and PX-D11; modified by PX-D8, PX-D13")
+        _, kinds, messages, _, err = run(root)
+        self.assertEqual(kinds & {"modifies-mismatch", "tag-malformed", "approved-text-changed"}, set(), messages)
+        self.assertIn("notice[newly-modified]: PX-D6", err)
+        design, text = os.path.join(root, DES), self.read(root, DES)
+        with open(design, "w", encoding="utf-8", newline="") as fh:
+            fh.write(text.replace("modified by PX-D8, PX-D13)* Quiet", "modified by PX-D8, PX-D12)* Quiet"))
+        self.assertIn("approved-text-changed", run(root)[1])  # PX-D12 does not say `modifies PX-D6`
 
     # CX-I36: a second revision replaces the date of the one `revised` clause (CX-D44).
     def test_cx_d44_the_guard_accepts_a_later_date_in_place_of_the_old_one_and_refuses_the_others(self):

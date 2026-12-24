@@ -80,6 +80,44 @@ def modified_by(grammar, ident):
     return []
 
 
+def modifies_map(grammar):
+    """{decision id: [ids of its `modifies` clause]} for every decision of the design files (TC-D114)."""
+    out = {}
+    for path in design_files(grammar):
+        with open(path, encoding="utf-8", newline="") as fh:
+            lines = fh.read().replace("\r\n", "\n").split("\n")
+        for ident, _word, start, _end in _blocks(lines, grammar):
+            read = read_tag_line(lines[start])
+            clause = read.clauses.get("modifies", "") if isinstance(read, ItemTag) else ""
+            out.setdefault(ident, list(dict.fromkeys(grammar.decision_id_re.findall(clause))))
+    return out
+
+
+def add_reverse_links(grammar, new, ids):
+    """Adds `modified by <id>` to the tag of the approved decision `new` for each of `ids` it does not list yet (TC-D114),
+    none twice. Returns [(path, line number, old tag, new tag)]; writes only when it changed."""
+    done = []
+    for path in design_files(grammar):
+        text = _read(path)
+        if text is None:
+            continue
+        lines = text.split("\n")
+        for ident, word, start, _end in _blocks([l.rstrip("\r") for l in lines], grammar):
+            if ident != new or word != "approved":
+                continue
+            was, now = lines[start], lines[start]
+            for other in ids:
+                added = tag_grammar.add_modified_by(now.rstrip("\r"), other)
+                if added is not None:
+                    now = added + ("\r" if now.endswith("\r") else "")
+            if now != was:
+                lines[start] = now
+                done.append((path, start + 1, TAG_RE.search(was).group(0), TAG_RE.search(now).group(0)))
+        if done and done[-1][0] == path:
+            _write(path, "\n".join(lines))
+    return done
+
+
 def repoint_clauses(inner, old, new):
     """(new tag text, [old ids replaced]) for the text between `*(` and `)*` of a tag (or the `; `-joined clauses of
     one). In a `see`, `modifies` or `modified by` clause an old id becomes `new`, a run of them and an id then named
@@ -302,6 +340,7 @@ def run(grammar, ident, today=None):
         return 2
     designs = {os.path.normcase(os.path.abspath(p)) for p in design_files(grammar)}
     targets = set(modified_by(grammar, ident))
+    before = modifies_map(grammar)
     pattern, collided = name_pattern(old), set()
     sources = _source_files(grammar)
     total, files, clashes = 0, 0, []
@@ -317,6 +356,12 @@ def run(grammar, ident, today=None):
         clashes.extend((grammar.rel(path), n, name) for n, name in left)
         total += len(changes)
         files += bool(changes)
+    # TC-D114: a decision whose `modifies` clause was repointed to `ident` is listed in the `modified by` of `ident`
+    moved = [d for d, ids in modifies_map(grammar).items() if d != ident and ident in ids and ident not in before.get(d, [])]
+    for path, n, was, now in add_reverse_links(grammar, ident, moved):
+        print("%s:%d: %s -> %s" % (grammar.rel(path), n, was, now))
+        total += 1
+        files += 1
     print("%d citation%s repointed to %s in %d file%s" % (total, "" if total == 1 else "s", ident, files,
                                                           "" if files == 1 else "s"))
     if clashes:

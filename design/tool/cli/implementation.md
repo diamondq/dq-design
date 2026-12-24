@@ -1820,7 +1820,7 @@ Summary: TC-I112 Status: done Blocked By: Desc: `dq-design consolidate <id>` rep
 
 ### TC-I113 The `consolidate` command adds the reverse `modified by` to the consolidating decision
 
-Summary: TC-I113 Status: todo Blocked By: Desc: `dq-design consolidate <id>` adds `modified by <decision>` to the tag of `<id>` for each decision whose `modifies` clause it repointed to `<id>`, so that `modifies-mismatch` does not fire, and the approval guard accepts the added id.
+Summary: TC-I113 Status: done Blocked By: Desc: `dq-design consolidate <id>` adds `modified by <decision>` to the tag of `<id>` for each decision whose `modifies` clause it repointed to `<id>`, so that `modifies-mismatch` does not fire, and the approval guard accepts the added id.
 
 - *Covers:* `TC-D114`
 - *Deliverables:*
@@ -1831,6 +1831,7 @@ Summary: TC-I113 Status: todo Blocked By: Desc: `dq-design consolidate <id>` add
 - *Done when:*
   - after `consolidate` on the `TC-D27`, `TC-D28`, `TC-D33` trial of `P-C120`, `build --strict` reports no `modifies-mismatch` for `TC-D34` and the new decision, and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I112`
+- *Evidence:* `src/dq_design/consolidate.py` (`modifies_map`, `add_reverse_links`, `run`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/decisions.md`; `tests/test_checks.py` (`TcD110Tests.test_tc_d114_*`) passes, and `check` after the run reports no `modifies-mismatch`. The approval guard needed no change: the added `modified by` of a `<id>` approved at `HEAD` is the tag-only edit that `CX-D26` accepts (the named decision's `modifies` clause backs it), and `<id>` is not marked `revised`, since its text and the other clauses of its tag do not change.
 
 ## Coverage
 
