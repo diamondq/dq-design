@@ -6554,6 +6554,20 @@ class CxD35Tests(unittest.TestCase):
         self.assertEqual(kinds & {"dangling-ref", "cites-closed", "modifies-mismatch",
                                   "modification-untagged", "archive-orphan", "decision-unarchived"}, set(), messages)
 
+    def test_cx_d40_a_citation_inside_an_archive_entry_is_not_reported_but_one_in_design_md_is(self):
+        """CX-I32: an entry holds the text as it was; the same citation in a design.md, of an archived id, is reported."""
+        cite = "The service stops cleanly, like PX-D3 says."
+        archived = [(DES, "- " + D3_FIRST, STUB_LINE), (ARCHIVE, None, D3_MOVED + "\n" + cite + "\n")]
+        _, messages = self.check([], archived)
+        self.assertEqual([m for m in messages if m.startswith("cites-superseded") and "archive.md" in m], [], messages)
+        _, messages = self.check([], archived + [(DES, "The service stops cleanly.", cite)])
+        found = [m for m in messages if m.startswith("cites-superseded") and "PX-D3" in m]
+        self.assertTrue(found, messages)
+        self.assertFalse([m for m in found if "archive.md" in m], messages)
+        live = [(DES, "- " + D3_FIRST, "- " + D3_LIVE + "\n" + D3_BODY), (DES, "The service stops cleanly.", cite)]
+        _, messages = self.check([], live)
+        self.assertTrue([m for m in messages if m.startswith("cites-superseded")], messages)
+
     def test_cx_d37_a_stub_with_no_entry_is_reported_and_one_with_its_entry_is_not(self):
         kinds, messages = self.check([], [(DES, "- " + D3_FIRST, STUB_LINE), (ARCHIVE, None, "# Archive\n")])
         self.assertTrue([m for m in messages if m.startswith("stub-without-entry") and "PX-D3" in m], messages)

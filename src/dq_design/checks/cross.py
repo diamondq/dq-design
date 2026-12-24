@@ -821,6 +821,8 @@ def run(model, grammar, config_path=None):
                     if in_change or HISTORY_WORDS.search(sentence_at(line, m.start())):
                         continue
                     if tags[ident]["word"] == "superseded":
+                        if is_archive:  # CX-D40: an entry holds the text as it was when superseded; consolidate leaves it
+                            continue
                         adv("cites-superseded", "%s cites %s, which is superseded" % (where, ident))
                     else:
                         adv("cites-closed", "%s cites %s, which is %s; cite what replaced it" % (

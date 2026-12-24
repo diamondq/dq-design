@@ -545,7 +545,7 @@ Summary: CX-I31 Status: done Blocked By: Desc: `supersedes-mismatch` is reported
 
 ### CX-I32 `cites-superseded` ignores a citation inside an entry of the archive
 
-Summary: CX-I32 Status: todo Blocked By: Desc: `cites-superseded` reports nothing for a citation inside an entry of `archive.md`, and still reports one in a `design.md`.
+Summary: CX-I32 Status: done Blocked By: Desc: `cites-superseded` reports nothing for a citation inside an entry of `archive.md`, and still reports one in a `design.md`.
 
 - *Covers:* `CX-D40`
 - *Deliverables:*
@@ -556,6 +556,7 @@ Summary: CX-I32 Status: todo Blocked By: Desc: `cites-superseded` reports nothin
 - *Done when:*
   - the finding behaves as `CX-D40` says and the unit tests pass
   - `build --strict` is clean on a clone where a consolidation left a citation in archived text
+- *Evidence:* `src/dq_design/checks/cross.py` (`cites-superseded` skips `archive.md`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`; `tests/test_checks.py` (`CxD35Tests.test_cx_d40_*`) passes
 
 ### CX-I33 A decision that heads more than one Coverage row is reported
 
