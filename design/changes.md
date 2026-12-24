@@ -6,13 +6,14 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (3)
+### open (4)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C117](changes/2026/P-C117-keep-decisions-short-and-report-the-share-of-dead-text.md) | Decisions stay short and normative, and the share of dead text is measured | project | 2026-12-23 |  |  |
 | [P-C118](changes/2026/P-C118-code-edits-must-wait-for-an-approved-decision.md) | Code edits must wait for an approved decision, and a hook enforces it | project | 2026-12-23 |  |  |
+| [P-C119](changes/2026/P-C119-allocate-new-ids-through-a-git-ref-so-parallel-worktrees-do-not-reuse-a-number.md) | Allocate new ids through a git ref, so parallel worktrees do not reuse a number | TC | 2026-12-23 |  |  |
 
 ### accepted (2)
 

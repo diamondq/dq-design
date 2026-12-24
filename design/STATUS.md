@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 3 | 2 | 109 | 1 | 3 | · | · | 19 | · | 3 | · | · | 81 | 53 | · | · | 296 | · | · | 15 | · | 246 | · | 1 | · | · | 100% |
+| **P: All of dq-design** |  | 4 | 2 | 109 | 1 | 3 | · | · | 19 | · | 3 | · | · | 81 | 53 | · | · | 296 | · | · | 15 | · | 247 | · | · | · | · | 100% |
 | &nbsp;&nbsp;Project-scoped |  | 2 | 2 | 31 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 63 | · | · | 1 | · | 37 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 50 | · | · | 1 | · | 29 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 55 | · | · | 5 | · | 49 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) ([archive](output/overview/archive.md)) | `OV-` | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 55 | · | · | 5 | · | 49 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 55 | · | 1 | · | · | 9 | · | · | · | · | 11 | · | · | · | 126 | · | · | 7 | · | 119 | · | 1 | · | · | 99% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | · | 53 | · | 1 | · | · | 4 | · | · | · | · | 11 | · | · | · | 105 | · | · | 5 | · | 106 | · | 1 | · | · | 99% |
+| **T: Tool** |  | 1 | · | 55 | · | 1 | · | · | 9 | · | · | · | · | 11 | · | · | · | 126 | · | · | 7 | · | 120 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | 1 | · | 53 | · | 1 | · | · | 4 | · | · | · | · | 11 | · | · | · | 105 | · | · | 5 | · | 107 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) ([archive](tool/release/archive.md)) | `TR-` | · | · | 2 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 21 | · | · | 2 | · | 13 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -27,9 +27,10 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 |---|---|---|---|---|
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | accepted | project | 30 not-pending, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R46`, `MI-R48`, `MI-R49`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R25`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15` | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
-| [P-C116 One decision restates a base decision and everything that modifies it](changes/2026/P-C116-consolidate-a-decision-and-its-modifiers-by-restatement.md) | accepted | project | 8 not-pending, `TC-I107` | One new decision states the whole current rule and supersedes a base decision and all the decisions that modify it, the tool repoints the citations, and a finding flags a decision with several modifiers. |
+| [P-C116 One decision restates a base decision and everything that modifies it](changes/2026/P-C116-consolidate-a-decision-and-its-modifiers-by-restatement.md) | accepted | project | 9 not-pending | One new decision states the whole current rule and supersedes a base decision and all the decisions that modify it, the tool repoints the citations, and a finding flags a decision with several modifiers. |
 | [P-C117 Decisions stay short and normative, and the share of dead text is measured](changes/2026/P-C117-keep-decisions-short-and-report-the-share-of-dead-text.md) | open | project |  | The guides tell the AI to keep a decision to the rule and put the why in the change or research file, a length warning flags a long decision body, and a ratcheted figure reports how much of the design text is superseded or dropped. |
 | [P-C118 Code edits must wait for an approved decision, and a hook enforces it](changes/2026/P-C118-code-edits-must-wait-for-an-approved-decision.md) | open | project |  | An agent wrote code, tests and a manual page for a decision that was still `proposed`; a hook that reads the text of an edit for ids of decisions that are not approved, and a claim that refuses an item whose decisions are not approved, would stop it before the first edit. |
+| [P-C119 Allocate new ids through a git ref, so parallel worktrees do not reuse a number](changes/2026/P-C119-allocate-new-ids-through-a-git-ref-so-parallel-worktrees-do-not-reuse-a-number.md) | open | TC |  | a `next-id` command picks the next free number from the checked-out tree and reserves it with a never-released git ref, retrying on a refusal, so two worktrees or machines never give the same number to two new records. |
 
 ## Blocked items
 
@@ -121,7 +122,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 8 / 8 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 231 / 232 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 232 / 232 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -130,8 +131,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 99%"]
-    TC["Command line<br/>99%"]
+  subgraph T["Tool · 100%"]
+    TC["Command line<br/>100%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
@@ -150,8 +151,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a4eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a4eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24
