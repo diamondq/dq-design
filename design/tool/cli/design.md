@@ -1175,7 +1175,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   an id that was numbered by hand. (7) *Duplicates.* `check` already reports an id defined twice for every kind and
   gains no finding. (8) *Release.* `CHANGELOG.md` has one entry for `P-C119` (`TR-D5`).
 
-- **TC-D113** *(approved; modifies TC-D111; modified by TC-D114)* `consolidate` repoints the relation clauses of other decisions
+- **TC-D113** *(approved; modifies TC-D111; modified by TC-D114 and TC-D115)* `consolidate` repoints the relation clauses of other decisions
   (`P-C120`). (1) *Clauses.* In `TC-D111` (1), a decision whose tag has a `modifies` or `modified by` clause that names a
   decision of the `supersedes` clause of `<id>` has that id replaced by `<id>`, an id then named twice in the clause
   being kept once. The clauses `supersedes`, `superseded by` and `settles`, and the tag of `<id>` itself, stay as they
@@ -1192,6 +1192,18 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   is not added twice. When `<id>` is approved and already at `HEAD`, the approval guard accepts the added id as it
   accepts any `modified by` that a decision's `modifies` clause backs (`CX-D26`); a `<id>` that is new needs no guard.
   The report prints each addition as file, line, old and new clause, and a second run changes nothing.
+
+- **TC-D115** *(approved; modifies TC-D113)* `consolidate` lists the citations that carry a clause number, for review
+  (`P-C120`). In `TC-D113` (4), a repointed citation that is followed directly by a clause number, such as `TC-D33 (2)`
+  or `TC-D33 (1), (2)`, keeps its number, but the new decision is a condensed restatement and numbers its clauses
+  differently, so the number may now point at the wrong clause or at none. (1) *What is listed.* Each repointed
+  citation, in any file `consolidate` edits (design files, sources and tests), whose old id is followed, after at most
+  a closing backtick and one space, by a parenthesised clause number or a list of them (`(2)`, `(1), (2)`, `(2) to
+  (6)`). (2) *The report.* After the repointed citations, a separate list "Clause numbers to review": file, line, the
+  old id with its number as it was, and the new id, one line each, and nothing when there is none. The text is not
+  changed by this list. (3) *No check.* No check verifies a clause number against a decision's text, which would mean
+  reading every source file on every build; the list is the only flag, and the AI reviews each line against the new
+  decision's numbering by hand. (4) A second run lists nothing, since the citations are repointed already.
 
 ## Research
 

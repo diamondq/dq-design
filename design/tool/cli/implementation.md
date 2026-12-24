@@ -1833,6 +1833,20 @@ Summary: TC-I113 Status: done Blocked By: Desc: `dq-design consolidate <id>` add
 - *Implementation Item Dependencies:* `TC-I112`
 - *Evidence:* `src/dq_design/consolidate.py` (`modifies_map`, `add_reverse_links`, `run`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/decisions.md`; `tests/test_checks.py` (`TcD110Tests.test_tc_d114_*`) passes, and `check` after the run reports no `modifies-mismatch`. The approval guard needed no change: the added `modified by` of a `<id>` approved at `HEAD` is the tag-only edit that `CX-D26` accepts (the named decision's `modifies` clause backs it), and `<id>` is not marked `revised`, since its text and the other clauses of its tag do not change.
 
+### TC-I114 The `consolidate` command lists the citations whose clause number may now be wrong
+
+Summary: TC-I114 Status: todo Blocked By: Desc: `dq-design consolidate <id>` prints a "Clause numbers to review" list of the repointed citations that carry a clause number (`TC-D33 (2)`), so that the AI checks each against the numbering of the new decision.
+
+- *Covers:* `TC-D115`
+- *Deliverables:*
+  - Code: `src/dq_design/consolidate.py` (a repointed citation followed by a parenthesised clause number or a list of them is collected with its file, line and old text, and printed after the repointed citations; nothing is printed when there is none; the files are not changed by the list)
+  - Unit tests: `tests/test_checks.py` (`tc_d115_*`: `TC-D33 (2)` in a design file and in a source comment is listed; `TC-D33 (1), (2)` and `(2) to (6)` are listed once per citation; a citation without a number is not listed; a second run lists nothing; the files are the same as without the list)
+  - Manual: `docs/conventions.md` (the report of `consolidate`)
+  - Docs: `src/dq_design/skill/references/decisions.md` (the AI reviews each listed line against the new decision), `CHANGELOG.md` (the `P-C120` entry)
+- *Done when:*
+  - after `consolidate` on a consolidation like the `TC-D27`, `TC-D28`, `TC-D33` trial of `P-C120`, every citation of an old id followed by a clause number is listed, and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I113`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1950,4 +1964,5 @@ Summary: TC-I113 Status: done Blocked By: Desc: `dq-design consolidate <id>` add
 | `TC-D111` | `TC-I108` | `tc_d111_*` |
 | `TC-D113` | `TC-I112` | `tc_d113_*` |
 | `TC-D114` | `TC-I113` | `tc_d114_*` |
+| `TC-D115` | `TC-I114` | `tc_d115_*` |
 | `TC-D112` | `TC-I109`, `TC-I110`, `TC-I111` | `tc_d112_*` |
