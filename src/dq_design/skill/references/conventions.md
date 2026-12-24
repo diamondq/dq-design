@@ -1,4 +1,4 @@
-<!-- {{setting.covers}}: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103, TC-I106, MI-I29, CX-I31, TC-I105, TC-I107, CX-I32, CX-I33, TC-I108, CX-I34, CX-I35, TC-I112 -->
+<!-- {{setting.covers}}: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103, TC-I106, MI-I29, CX-I31, TC-I105, TC-I107, CX-I32, CX-I33, TC-I108, CX-I34, CX-I35, TC-I112, CX-I36 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -228,7 +228,9 @@ An approved decision does not change in place. The approval guard compares the w
 To change an approved decision, add a decision that supersedes it. Three edits are allowed. One adds `modifies` or `modified by` ids to the tag (`CX-D26`): the text stays, and each id named is an approved decision that names this one back; that is a `notice[newly-modified]`, and `modifies-mismatch` reports a pair that does not agree. `[checks] modifications` (off by default) adds `modification-untagged`, for a decision worded as changing part of an approved one with no `modifies`. The other is a revision
 (`CX-D24`): a decision that at `HEAD` cited a superseded decision, outside a sentence about replacement (as
 `cites-superseded` reports it), may change its text when its tag gains
-`; revised YYYY-MM-DD`, not in the future. That is a `notice[newly-revised]`. The user approves a revision; it
+`; revised YYYY-MM-DD`, not in the future. That is a `notice[newly-revised]`. A tag holds one `revised` clause, so a
+second revision replaces its date by today's, which is later than the old one (`CX-D44`); the notice is printed when the
+date differs from the one at `HEAD`, and a repeated clause is `tag-malformed`. The user approves a revision; it
 cites the new decision and says which one that supersedes. A decision whose own rule changes is superseded
 instead. The third is the move to the closed grammar (`CX-D31`): the tag of an earlier release rewritten to the tag that
 `dq-design migrate tags` writes from it, with the text after the tag unchanged and no bypass variable (the date dropped,
@@ -285,7 +287,7 @@ and, in `archive.md`:
   history sentence (one with a word such as `supersedes`, `replaced` or `previously`). The research topics listed in a
   `design.md` are repointed. Each approved decision that the `modifies` clause of `<id>` names and that lacks it gains
   `modified by <id>` in its tag (`TC-D113`). An approved decision whose citation (in the text or in one of those
-  clauses) changed, or that gained `modified by <id>`, gains `; revised YYYY-MM-DD` (today) in its tag, which the approval guard accepts as a
+  clauses) changed, or that gained `modified by <id>`, gains `; revised YYYY-MM-DD` (today) in its tag, or has the date of its clause replaced by today's, which the approval guard accepts as a
   revision (`CX-D24`), but only when the text is otherwise word for word its text at git `HEAD`, with each such citation
   replaced by `<id>` (a run of them collapsing to one; line wrapping and spacing do not count, `CX-D39`); any other
   difference is `approved-text-changed`. It prints each change as file, line, old id and new id, changes nothing on a second run, and

@@ -177,9 +177,13 @@ def _source_files(grammar):
 
 
 def _mark_revised(line, ident, today):
-    """The first line of an approved decision with `; revised <today>` added to its tag."""
+    """The first line of an approved decision with `; revised <today>` added to its tag, or, when the tag has the clause
+    already, with its date replaced by today's (CX-D44)."""
     if re.search(r"^\s*-\s+\*\*%s\*\*\s*\*\([^)]*; revised %s\)\*" % (re.escape(ident), today.isoformat()), line):
         return line  # marked already today
+    again = r"^(\s*-\s+\*\*%s\*\*\s*\*\([^)]*; revised )\d{4}-\d{2}-\d{2}" % re.escape(ident)
+    if re.search(again, line):
+        return re.sub(again, lambda m: m.group(1) + today.isoformat(), line, count=1)
     pattern = r"^(\s*-\s+\*\*%s\*\*\s*\*\([^)]*)\)\*" % re.escape(ident)
     return re.sub(pattern, lambda m: "%s; revised %s)*" % (m.group(1), today.isoformat()), line, count=1)
 

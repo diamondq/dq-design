@@ -2066,8 +2066,12 @@ class Checks(unittest.TestCase):
         refused, noticed, err = guard(cites, revised % "2026-12-02")
         self.assertEqual((refused, noticed), (False, True), err)
         second = cites.replace("approved", "approved; revised 2026-12-02")
-        refused, noticed, err = guard(second, revised % "2026-12-02; revised 2026-12-02")
+        refused, noticed, err = guard(second, revised % "2026-12-03")  # CX-D44: the date is replaced
         self.assertEqual((refused, noticed), (False, True), err)
+        for why, new in (("an earlier date", "2026-12-01"), ("a date in the future", "2999-01-01"),
+                         ("a repeated clause", "2026-12-02; revised 2026-12-03")):
+            refused, noticed, err = guard(second, revised % new)
+            self.assertEqual((refused, noticed), (True, False), "cx_d44 %s\n%s" % (why, err))
 
         unchanged_tag = revised.replace("; revised %s", "")
         for why, at_head, new in (
@@ -7273,6 +7277,48 @@ class TcD110Tests(unittest.TestCase):
         refused, _ = self.guard(self.d5(" Quiet mode.", "approved"), self.d5(" Quiet mode.", "approved; modified by PX-D6" + t),
                                 "supersedes PX-D3")  # PX-D6 does not modify PX-D5
         self.assertTrue(refused)
+
+    # CX-I36: a second revision replaces the date of the one `revised` clause (CX-D44).
+    def test_cx_d44_the_guard_accepts_a_later_date_in_place_of_the_old_one_and_refuses_the_others(self):
+        old = "revised 2026-12-02"
+        head = self.d5(" Quiet mode.", "approved; see PX-D3; " + old)
+        refused, messages = self.guard(head, self.d5(" Quiet mode.", "approved; see PX-D6; revised " + self.today()))
+        self.assertFalse(refused, messages)
+        for why, now in (("the same date", self.d5(" Quiet mode.", "approved; see PX-D6; " + old)),
+                         ("an earlier date", self.d5(" Quiet mode.", "approved; see PX-D6; revised 2026-12-01")),
+                         ("a date in the future", self.d5(" Quiet mode.", "approved; see PX-D6; revised 2999-01-01")),
+                         ("a second clause", self.d5(" Quiet mode.", "approved; see PX-D6; %s; revised %s" % (old, self.today())))):
+            refused, _ = self.guard(head, now)
+            self.assertTrue(refused, why)
+
+    def test_cx_d44_a_repeated_revised_clause_stays_tag_malformed_and_the_notice_names_the_new_date(self):
+        root = self.case([(DES, "- " + D3_FIRST, D3_HEAD + "\n" + self.d5(" Quiet mode.", "approved; see PX-D3; revised 2026-12-02"))],
+                         [(DES, D3_HEAD, "- **PX-D3** *(superseded; by PX-D6)* A flag is spelled `--quiet`.\n" + D3_BODY +
+                           "\n- **PX-D6** *(approved; supersedes PX-D3)* Quiet mode.")])
+        self.assertEqual(self.tool(root, "archive").returncode, 0)
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.tag_of(root, "PX-D5"), "approved; see PX-D6; revised " + self.today())
+        _, kinds, messages, _, err = run(root)
+        self.assertEqual(kinds & {"tag-malformed", "approved-text-changed"}, set(), messages)
+        self.assertIn("notice[newly-revised]: PX-D5", err)
+        self.assertIn("revised " + self.today(), err)
+        design = os.path.join(root, DES)
+        text = self.read(root, DES).replace("revised " + self.today(), "revised 2026-12-02; revised " + self.today())
+        with open(design, "w", encoding="utf-8", newline="") as fh:
+            fh.write(text)
+        self.assertIn("tag-malformed", run(root)[1])
+
+    def test_cx_d44_consolidate_on_a_decision_already_revised_leaves_one_clause_with_todays_date(self):
+        from dq_design.consolidate import _mark_revised
+        today = datetime.date(2026, 12, 20)
+        line = "- **PX-D5** *(approved; modified by PX-D6; revised 2026-12-02)* Text."
+        self.assertEqual(_mark_revised(line, "PX-D5", today),
+                         "- **PX-D5** *(approved; modified by PX-D6; revised 2026-12-20)* Text.")
+        self.assertEqual(_mark_revised(_mark_revised(line, "PX-D5", today), "PX-D5", today),
+                         "- **PX-D5** *(approved; modified by PX-D6; revised 2026-12-20)* Text.")
+        self.assertEqual(_mark_revised("- **PX-D5** *(approved)* Text.", "PX-D5", today),
+                         "- **PX-D5** *(approved; revised 2026-12-20)* Text.")
 
 
 class OvD59Tests(unittest.TestCase):

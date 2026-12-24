@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-23)
+*Status:* done  (as of 2026-12-23)
 
 ## Seams
 
@@ -606,7 +606,7 @@ Summary: CX-I35 Status: done Blocked By: Desc: `change-question-ref` accepts, in
 
 ### CX-I36 A second revision replaces the date of the `revised` clause
 
-Summary: CX-I36 Status: todo Blocked By: Desc: the approval guard accepts the replacement of the date of the `revised` clause of an approved decision by a later date that is not in the future, `notice[newly-revised]` is printed when the date differs from `HEAD`, and `consolidate` replaces the date instead of adding a second clause.
+Summary: CX-I36 Status: done Blocked By: Desc: the approval guard accepts the replacement of the date of the `revised` clause of an approved decision by a later date that is not in the future, `notice[newly-revised]` is printed when the date differs from `HEAD`, and `consolidate` replaces the date instead of adding a second clause.
 
 - *Covers:* `CX-D44`
 - *Deliverables:*
@@ -617,6 +617,7 @@ Summary: CX-I36 Status: todo Blocked By: Desc: the approval guard accepts the re
 - *Done when:*
   - the guard, the notice and `consolidate` behave as `CX-D44` says and the unit tests pass
   - this repository checks clean
+- *Evidence:* `src/dq_design/checks/approval.py` (`_revised_date`, used by `_is_revision` and `_consolidation_tag_edit`), `src/dq_design/consolidate.py` (`_mark_revised`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/decisions.md`; `tests/test_checks.py` (`test_cx_d44_*`, `test_cx_d24_*`) passes
 - *Implementation Item Dependencies:* `TC-I112`
 
 ## Coverage

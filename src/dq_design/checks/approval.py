@@ -49,6 +49,22 @@ REVISED_RE = re.compile(r"\brevised (\d{4}-\d{2}-\d{2})\b")
 REVISED_CLAUSE_RE = re.compile(r";\s*revised \d{4}-\d{2}-\d{2}")
 
 
+def _revised_date(h, n, today):
+    """The date of the one `revised` clause of the tag `n`, when the edit from `h` (at HEAD) to `n` gains it or replaces
+    its date by a later one that is not in the future (CX-D24, CX-D44); None for any other change of the clause. A tag
+    with two `revised` clauses is `tag-malformed` and is no revision."""
+    before, after = REVISED_RE.findall(h["detail"]), REVISED_RE.findall(n["detail"])
+    if len(after) != 1 or len(before) > 1:
+        return None
+    try:
+        date = datetime.date.fromisoformat(after[0])
+        if date > today or (before and date <= datetime.date.fromisoformat(before[0])):
+            return None
+    except ValueError:
+        return None
+    return date
+
+
 def _cites_a_superseded(ident, lines, superseded, grammar):
     """True when the decision `ident`, as written in `lines`, cites a superseded decision the way `cites-superseded`
     reports it: outside a sentence about replacement (CX-D24)."""
@@ -135,14 +151,7 @@ def _consolidation_tag_edit(ident, h, n, consolidated, now_all, head_g, grammar,
     (TC-D113 (3)): the ids of the `see`, `modifies` and `modified by` clauses that a consolidation names replaced by it,
     and `modified by <id>` added for a decision that `<id>` modifies, with `revised <date>` (up to today) gained and
     nothing else changed."""
-    before, after = REVISED_RE.findall(h["detail"]), REVISED_RE.findall(n["detail"])
-    added = after[len(before):]
-    if not consolidated or not added or after[:len(before)] != before:
-        return False
-    try:
-        if any(datetime.date.fromisoformat(date) > today for date in added):
-            return False
-    except ValueError:
+    if not consolidated or _revised_date(h, n, today) is None:
         return False
     strip = lambda d: dict(d, detail=REVISED_CLAUSE_RE.sub("", d["detail"]))
     bare_n = strip(n)
@@ -182,16 +191,8 @@ def _is_revision(ident, h, n, superseded, head_g, grammar, today, consolidated=N
     if consolidated and _cites_consolidated(ident, h["text"], consolidated, head_g):
         if n["text"] != _repointed(ident, h["text"], consolidated, grammar):
             return False
-    before, after = REVISED_RE.findall(h["detail"]), REVISED_RE.findall(n["detail"])
-    added = after[len(before):]
-    if not added or after[:len(before)] != before:
+    if _revised_date(h, n, today) is None:
         return False
-    for date in added:
-        try:
-            if datetime.date.fromisoformat(date) > today:
-                return False
-        except ValueError:
-            return False
     bare_n = dict(n, detail=REVISED_CLAUSE_RE.sub("", n["detail"]))
     ok = [_tag_edit_ok(dict(b, detail=REVISED_CLAUSE_RE.sub("", b["detail"])), bare_n, head_g, grammar)
           for b in _revision_bases(ident, h, consolidated, grammar)]
