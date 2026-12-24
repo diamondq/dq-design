@@ -1743,7 +1743,7 @@ Summary: TC-I107 Status: done Blocked By: Desc: `dq-design consolidate <id>` ren
 
 ### TC-I108 The `consolidate` command repoints a `see` citation in a tag and leaves the history files alone
 
-Summary: TC-I108 Status: todo Blocked By: Desc: `dq-design consolidate <id>` repoints a citation of a superseded decision in a `see` clause of a tag, marks the approved decision `revised`, leaves the change, goal and research findings files alone, and its list of repeated rows points at the `coverage-repeated` finding.
+Summary: TC-I108 Status: done Blocked By: Desc: `dq-design consolidate <id>` repoints a citation of a superseded decision in a `see` clause of a tag, marks the approved decision `revised`, leaves the change, goal and research findings files alone, and its list of repeated rows points at the `coverage-repeated` finding.
 
 - *Covers:* `TC-D111`
 - *Deliverables:*
@@ -1755,6 +1755,7 @@ Summary: TC-I108 Status: todo Blocked By: Desc: `dq-design consolidate <id>` rep
   - after `consolidate` on a consolidation like the one of `P-C120`, `build --strict` reports no `cites-superseded` finding for a tag or for the archive
   - the unit tests pass
 - *Implementation Item Dependencies:* `TC-I107`
+- *Evidence:* `src/dq_design/consolidate.py` (`_see_spans`, `repoint_line`, `_doc_files`, `run`), `src/dq_design/checks/approval.py` (`_repointed_tag`, `_revision_bases`, `_is_revision`, `approval_guard`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/decisions.md`; `tests/test_checks.py` (`TcD110Tests.test_tc_d111_*`) passes. The guard accepts a tag edit (with or without a text edit) only when the text is otherwise as at `HEAD` with each id the clause names replaced, and its tag differs in the `see` ids and the added `revised` only; the `tc_d110_*` research-file test now expects the findings file untouched.
 
 ### TC-I109 The `[ids]` settings table
 

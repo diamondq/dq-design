@@ -6865,14 +6865,13 @@ class TcD110Tests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return root, r.stdout
 
-    def test_tc_d110_a_citation_in_a_design_file_an_item_a_research_file_and_a_source_comment_is_repointed(self):
+    def test_tc_d110_a_citation_in_a_design_file_an_item_and_a_source_comment_is_repointed(self):
         root, out = self.consolidated()
         design = self.read(root, DES)
         self.assertIn(self.D5_TREE % self.today(), design)
         self.assertIn(self.SUMMARY + ", quietly per PX-D6.", self.read(root, IMPL))
-        self.assertIn("See PX-D6 for the flag.", self.read(root, self.RES))
         self.assertIn("// PX-D6 flag\n", self.read(root, self.START))
-        for where in (DES, IMPL, self.RES, self.START):
+        for where in (DES, IMPL, self.START):
             self.assertRegex(out, r"%s:\d+: PX-D3 -> PX-D6" % re.escape(where))
 
     def test_tc_d110_a_history_sentence_a_tag_the_decision_itself_the_archive_and_the_history_folder_stay(self):
@@ -6891,8 +6890,11 @@ class TcD110Tests(unittest.TestCase):
         root, out = self.consolidated()
         self.assertIn("%s: PX-D5 is approved; its tag gains `revised %s`" % (DES, self.today()), out)
         _, kinds, messages, _, err = run(root)
-        self.assertEqual(kinds & {"approved-text-changed", "approved-removed", "approved-reopened", "cites-superseded",
+        self.assertEqual(kinds & {"approved-text-changed", "approved-removed", "approved-reopened",
                                   "source-superseded-ref"}, set(), messages)
+        # the research findings file keeps its citation (TC-D111 (2)); nothing else cites PX-D3
+        self.assertEqual([m for m in messages if m.startswith("cites-superseded")],
+                         ["cites-superseded: %s:3 cites PX-D3, which is superseded" % self.RES], messages)
         self.assertIn("notice[newly-revised]: PX-D5", err)
         # the same decision at HEAD and in the tree differ in the citation and the mark only
         now = self.D5_TREE % self.today()
@@ -6990,7 +6992,7 @@ class TcD110Tests(unittest.TestCase):
 
     def test_tc_d110_two_coverage_rows_and_a_covers_field_that_hold_the_id_twice_are_listed(self):
         root, out = self.named()
-        self.assertIn("Rows that now hold PX-D6 more than once (merge them by hand):", out)
+        self.assertIn("Rows that now hold PX-D6 more than once (merge them by hand;", out)
         after = out.split("Rows that now hold")[1]
         self.assertEqual(len(re.findall(r"implementation.md:\d+: \| `PX-D6`", after)), 2, after)
         self.assertRegex(after, r"implementation.md:\d+: - \*Covers:\* `PX-D6`, `PX-D1`, `PX-D6`")
@@ -7055,6 +7057,87 @@ class TcD110Tests(unittest.TestCase):
         refused, messages = self.guard(self.d5(" Quiet mode follows PX-D3."),
                                        self.d5(" Quiet mode obeys PX-D6.", "approved; revised " + self.today()), "")
         self.assertFalse(refused, messages)
+
+
+    # TC-I108: a `see` citation in a tag is repointed, the history files are left alone, and the guard accepts it (TC-D111).
+    D5S = "- **PX-D5** *(approved; see PX-D3)* Quiet mode is loud."
+    OTHERS = ("\n- **PX-D9** *(proposed; modifies PX-D3; see PX-D3)* Wider.\n- **PX-D11** *(approved; modified by PX-D3)* Narrower."
+              "\n- **PX-R2** *(todo; see PX-D3)* More ports.")
+
+    def seen(self):
+        at_head = [(DES, "- " + D3_FIRST, D3_HEAD + "\n" + self.D5S + self.OTHERS)]
+        in_tree = [(DES, D3_HEAD, "- **PX-D3** *(superseded; by PX-D6)* A flag is spelled `--quiet`.\n" + D3_BODY + "\n" + self.D6),
+                   (self.RES, None, "# PX-R1 Port survey\n\nSee PX-D3 for the flag.\n")]
+        root = self.case(at_head, in_tree)
+        self.assertEqual(self.tool(root, "archive").returncode, 0)
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return root, r.stdout
+
+    def lines(self, root):
+        return [l for l in self.read(root, DES).split("\n") if l.startswith("- **PX-D5") or l.startswith("- **PX-D9")
+                or l.startswith("- **PX-D11") or l.startswith("- **PX-R2")]
+
+    def test_tc_d111_a_see_citation_in_a_tag_is_repointed_and_the_approved_decision_is_marked_revised(self):
+        root, out = self.seen()
+        lines = self.lines(root)
+        self.assertEqual(lines[0], "- **PX-D5** *(approved; see PX-D6; revised %s)* Quiet mode is loud." % self.today())
+        self.assertIn("- **PX-D9** *(proposed; modifies PX-D3; see PX-D6)* Wider.", lines)  # a proposed one gets no mark
+        self.assertIn("- **PX-R2** *(todo; see PX-D6)* More ports.", lines)  # a research topic line of a design.md
+        self.assertRegex(out, r"design.md:\d+: PX-D3 -> PX-D6")
+        _, kinds, messages, _, err = run(root)
+        self.assertEqual(kinds & {"approved-text-changed"}, set(), messages)
+        text = self.read(root, DES).split("\n")
+        for ident in ("PX-D5", "PX-R2"):  # the `see` tags no longer cite the superseded decision
+            n = next(i for i, l in enumerate(text, 1) if l.startswith("- **%s**" % ident))
+            self.assertFalse([m for m in messages if m.startswith("cites-superseded") and ":%d " % n in m], (ident, messages))
+        self.assertIn("notice[newly-revised]: PX-D5", err)
+
+    def test_tc_d111_the_modifies_and_modified_by_clauses_are_untouched(self):
+        root, _ = self.seen()
+        lines = self.lines(root)
+        self.assertTrue(any("*(proposed; modifies PX-D3; see PX-D6)*" in l for l in lines), lines)
+        self.assertIn("- **PX-D11** *(approved; modified by PX-D3)* Narrower.", lines)  # and no `revised` mark
+        self.assertIn("- **PX-D3** *(superseded; by PX-D6)* Archived: see archive.md.", self.read(root, DES))
+
+    def test_tc_d111_a_research_findings_file_is_untouched_and_not_listed(self):
+        root, out = self.seen()
+        self.assertEqual(self.read(root, self.RES), "# PX-R1 Port survey\n\nSee PX-D3 for the flag.\n")
+        self.assertNotIn(self.RES, out)
+
+    def test_tc_d111_a_second_run_changes_nothing(self):
+        root, _ = self.seen()
+        before = {p: self.read(root, p) for p in (DES, IMPL, self.RES, ARCHIVE)}
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
+        self.assertEqual({p: self.read(root, p) for p in before}, before)
+
+    def test_tc_d111_the_list_of_repeated_rows_points_at_the_finding(self):
+        root, out = self.named()
+        self.assertIn("`coverage-repeated`", out)
+        self.assertIn("CX-D41", out)
+
+    def test_tc_d111_the_guard_accepts_a_tag_edit_whose_only_change_is_the_id_the_clause_names(self):
+        refused, messages = self.guard(self.d5(" Quiet mode.", "approved; see PX-D3"),
+                                       self.d5(" Quiet mode.", "approved; see PX-D6; revised " + self.today()))
+        self.assertFalse(refused, messages)
+
+    def test_tc_d111_the_guard_refuses_any_other_edit_of_the_tag(self):
+        tag = "approved; see PX-D6; revised " + self.today()
+        head = self.d5(" Quiet mode.", "approved; see PX-D3")
+        for why, now in (("no revised", self.d5(" Quiet mode.", "approved; see PX-D6")),
+                         ("an id the clause does not name", self.d5(" Quiet mode.", "approved; see PX-D1; revised " + self.today())),
+                         ("another clause added", self.d5(" Quiet mode.", tag + "; settles PX-Q2")),
+                         ("the text edited too", self.d5(" Quiet mode is loud.", tag)),
+                         ("a revised date in the future", self.d5(" Quiet mode.", "approved; see PX-D6; revised 2999-01-01"))):
+            refused, _ = self.guard(head, now)
+            self.assertTrue(refused, why)
+
+    def test_tc_d111_the_guard_refuses_a_tag_edit_when_the_text_still_cites_the_old_id(self):
+        refused, _ = self.guard(self.d5(" Quiet mode follows PX-D3.", "approved; see PX-D3"),
+                                self.d5(" Quiet mode follows PX-D3.", "approved; see PX-D6; revised " + self.today()))
+        self.assertTrue(refused)
 
 
 class OvD59Tests(unittest.TestCase):

@@ -15,9 +15,9 @@
 
 The AI runs it by hand after the user has approved `<id>` and `dq-design archive` has run. In the design tree and in the
 sources, each citation of a decision named by the `supersedes` clause of `<id>` becomes a citation of `<id>`. It leaves
-alone the tags, the text of `<id>` itself, the text of a superseded decision, `archive.md`, the files under the history
-folder (and the change and goal files, which record history) and a citation inside a history sentence (the sentences the
-`cites-superseded` check also excuses). An approved decision whose citation changed gains `; revised <today>` in its tag,
+alone the tags (but for the `see` clause, TC-D111), the text of `<id>` itself, the text of a superseded decision,
+`archive.md`, the files under the history folder (and the change and goal files and the research findings files, which
+record history) and a citation inside a history sentence (the sentences the `cites-superseded` check also excuses). An approved decision whose citation changed gains `; revised <today>` in its tag,
 which the approval guard accepts as a revision (CX-D24). A second run finds nothing to change.
 """
 import datetime
@@ -33,6 +33,7 @@ from .grammar import ARCHIVE_FILE
 from .model.docs import change_files, goal_files, read_tag_line
 from .tag_grammar import ItemTag
 
+RESEARCH_DIR = "research"
 SEPARATOR = re.compile(r"\s*,\s*|\s+and\s+")
 
 
@@ -62,16 +63,29 @@ def superseded_by(grammar, ident):
     raise ConsolidateError("%s is not a decision of this project" % ident)
 
 
+def _see_spans(line, tag):
+    """[(start, end)] of the text of each `see` clause in the tag match `tag` of `line`."""
+    out, pos = [], tag.start() + 2
+    for clause in line[pos:tag.end() - 2].split("; "):
+        if clause.startswith("see "):
+            out.append((pos + 4, pos + len(clause)))
+        pos += len(clause) + 2
+    return out
+
+
 def repoint_line(line, grammar, old, new):
     """(new line, [old ids replaced]) for one line. A run of old ids separated by `, ` or ` and ` becomes one `new`."""
     defined = grammar.def_re.match(line)
     tag = TAG_RE.search(line) if defined else None
+    see = _see_spans(line, tag) if tag else []
     eligible = []
     for m in grammar.id_re.finditer(line):
         ident = "%s-%s%s" % m.groups()
         if ident not in old or (defined and m.start() == defined.start(1)):
             continue
         if tag and tag.start() <= m.start() < tag.end():
+            if any(a <= m.start() < b for a, b in see):  # TC-D111 (1): the `see` clause is repointed, the others are not
+                eligible.append((m, ident))
             continue
         if HISTORY_WORDS.search(sentence_at(line, m.start())):
             continue
@@ -111,6 +125,8 @@ def _doc_files(grammar):
     out = []
     for path in sorted(glob.glob(os.path.join(docs, "**", "*.md"), recursive=True)):
         rel = os.path.relpath(path, docs).replace("\\", "/")
+        if RESEARCH_DIR in rel.split("/")[:-1]:  # the findings files record history (TC-D111 (2))
+            continue
         if rel in grammar.top_level or "/%s/" % cfg.history_dir in "/" + rel or os.path.basename(path) == ARCHIVE_FILE:
             continue
         if os.path.normcase(os.path.abspath(path)) in skip:
@@ -264,7 +280,8 @@ def run(grammar, ident, today=None):
             print("  %s:%d: %s (%s)" % (rel, n, name, pattern.sub(lambda m: m.group(1) + spelling(ident) + m.group(3), name)))
     repeated = [(grammar.rel(p), n, text) for p in _doc_files(grammar) for n, text in repeated_rows(p, grammar, ident)]
     if repeated:
-        print("Rows that now hold %s more than once (merge them by hand):" % ident)
+        print("Rows that now hold %s more than once (merge them by hand; `check` reports them as `coverage-repeated`, "
+              "CX-D41):" % ident)
         for rel, n, text in repeated:
             print("  %s:%d: %s" % (rel, n, text))
     return 0

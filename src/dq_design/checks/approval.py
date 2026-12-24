@@ -119,6 +119,27 @@ def _repointed(ident, text, consolidated, grammar):
     return text
 
 
+def _repointed_tag(ident, detail, consolidated, grammar):
+    """`detail` (the clauses of a tag, as `parse_decisions` reads it) with each id that a live approved decision supersedes
+    replaced by that decision in the `see` clause, as `consolidate` writes it (TC-D111 (1)); the other clauses stay."""
+    parts = detail.split("; ")
+    for i, part in enumerate(parts):
+        if part.startswith("see "):
+            parts[i] = _repointed(ident, part, consolidated, grammar)
+    return "; ".join(parts)
+
+
+def _revision_bases(ident, h, consolidated, grammar):
+    """The tags at HEAD that a revision may start from: the tag as it was, and, when it has a `see` clause citing a
+    consolidated decision, the tag with that citation repointed (TC-D111 (1))."""
+    bases = [h]
+    if consolidated:
+        moved = _repointed_tag(ident, h["detail"], consolidated, grammar)
+        if moved != h["detail"]:
+            bases.append(dict(h, detail=moved))
+    return bases
+
+
 def _is_revision(ident, h, n, superseded, head_g, grammar, today, consolidated=None):
     """True when the edit of an approved decision from `h` (at HEAD) to `n` is a revision (CX-D24): at HEAD it cited a
     superseded decision, and its tag is otherwise as at HEAD (or as the migration rewrites it) and gains a
@@ -137,9 +158,13 @@ def _is_revision(ident, h, n, superseded, head_g, grammar, today, consolidated=N
                 return False
         except ValueError:
             return False
-    bare = [dict(d, detail=REVISED_CLAUSE_RE.sub("", d["detail"])) for d in (h, n)]
-    if not _tag_edit_ok(bare[0], bare[1], head_g, grammar):
+    bare_n = dict(n, detail=REVISED_CLAUSE_RE.sub("", n["detail"]))
+    ok = [_tag_edit_ok(dict(b, detail=REVISED_CLAUSE_RE.sub("", b["detail"])), bare_n, head_g, grammar)
+          for b in _revision_bases(ident, h, consolidated, grammar)]
+    if not any(ok):
         return False
+    if not ok[0] and n["text"] != _repointed(ident, h["text"], consolidated, grammar):
+        return False  # TC-D111 (1): a tag edit that repoints a `see` id comes with no other change of the text
     return _cites_a_superseded(ident, h["lines"], superseded, head_g)
 
 
@@ -469,6 +494,13 @@ def approval_guard(grammar, seen, config_path=None):
             # CX-D31 (2): a tag-only edit is the tag at HEAD, or the migration's rewrite of it, with `modifies` or
             # `modified by` ids that the decisions they name back (CX-D26). Any other edit of the tag is refused.
             where = now_all.get(ident, ("",))[0]
+            if (consolidated and REVISED_RE.findall(n["detail"]) != REVISED_RE.findall(h["detail"])
+                    and _repointed_tag(ident, h["detail"], consolidated, grammar) != h["detail"]
+                    and _is_revision(ident, h, n, superseded, head_g, grammar, today, consolidated)):
+                # TC-D111 (1): the only change is an id of the `see` clause that a consolidation names, with `revised`
+                notices.append(("newly-revised", "%s (%s) is approved and was revised %s; check the diff" % (
+                    ident, where, REVISED_RE.findall(n["detail"])[-1])))
+                continue
             if not _tag_edit_ok(h, n, head_g, grammar):
                 findings.append(("approved-text-changed", "%s is approved and its tag was edited (%s) from *(%s)* to *(%s)*; "
                                  "an approved decision's tag changes only as `dq-design migrate tags` writes it, or "

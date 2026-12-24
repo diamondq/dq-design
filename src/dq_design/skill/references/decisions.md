@@ -14,7 +14,7 @@ When you supersede a decision, review every decision that cites it, and search f
 
 When a decision becomes `superseded`, run `dq-design archive` in the same step: it moves the body of the superseded decision into `archive.md` and leaves the stub (`TC-D108`). Show the user the diff and do not commit until they have reviewed it (the approval guard allows the move only because the text is identical).
 
-After a consolidation (a new decision with `supersedes`), run `dq-design consolidate <new id>` right after the archive, in the same step: it repoints the citations of the superseded decisions to the new one, in the design files and the sources, leaves the history sentences, tags and the archive alone, and adds `; revised YYYY-MM-DD` to each approved decision it edits (`TC-D110`; the user's approval of the new decision covers it). Read its report, and leave the diff for the user to review before any commit.
+After a consolidation (a new decision with `supersedes`), run `dq-design consolidate <new id>` right after the archive, in the same step: it repoints the citations of the superseded decisions to the new one, in the design files and the sources, leaves the history sentences, the tag clauses the tool reads, the change, goal and research findings files and the archive alone (a `see` clause of a tag is repointed), and adds `; revised YYYY-MM-DD` to each approved decision it edits (`TC-D110`, `TC-D111`; the user's approval of the new decision covers it). Read its report, and leave the diff for the user to review before any commit.
 
 ## Modifying part of a decision
 
