@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-23)
+*Status:* done  (as of 2026-12-23)
 
 ## Seams
 
@@ -590,7 +590,7 @@ Summary: CX-I34 Status: done Blocked By: Desc: `cites-superseded` reports nothin
 
 ### CX-I35 `change-question-ref` follows a superseded decision to a live one in a done change
 
-Summary: CX-I35 Status: todo Blocked By: Desc: `change-question-ref` accepts, in a `done` change, a question tag naming a superseded decision whose `superseded by` chain reaches an approved decision, and rejects the other cases as before.
+Summary: CX-I35 Status: done Blocked By: Desc: `change-question-ref` accepts, in a `done` change, a question tag naming a superseded decision whose `superseded by` chain reaches an approved decision, and rejects the other cases as before.
 
 - *Covers:* `CX-D43`
 - *Deliverables:*
@@ -601,6 +601,7 @@ Summary: CX-I35 Status: todo Blocked By: Desc: `change-question-ref` accepts, in
 - *Done when:*
   - the finding behaves as `CX-D43` says and the unit tests pass
   - this repository checks clean
+- *Evidence:* `src/dq_design/checks/cross.py` (`superseded_reaches_approved`, used by `question_ref_problem`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`; `tests/test_checks.py` (`CxD35Tests.test_cx_d43_*`) passes
 - *Implementation Item Dependencies:* `CX-I32`
 
 ## Coverage

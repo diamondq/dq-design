@@ -67,6 +67,24 @@ def change_target(grammar, ident, c, slug, year, tracker=None):
     return "/".join(parts)
 
 
+def superseded_reaches_approved(ref, state, tags, grammar):
+    """CX-D43: whether following `superseded by` from the superseded decision `ref`, through any number of steps,
+    reaches an approved decision. A cycle ends the walk; a successor that is unknown or not a decision does not count."""
+    seen = {ref}
+    todo = list(tags[ref]["by"]) if ref in tags else []
+    while todo:
+        step = todo.pop()
+        if step in seen or grammar.md not in step:
+            continue
+        seen.add(step)
+        word = state(step)
+        if word == "approved":
+            return True
+        if word == "superseded" and step in tags:
+            todo.extend(tags[step]["by"])
+    return False
+
+
 def question_ref_problem(ref, status, state, items, tags, grammar):
     """Why `ref` may not stand in a settled-by tag of a change that is `status` (CX-D15); None when it may. An accepted
     change (and any other status that carries a tag) allows a decision (proposed or approved), an item in any state but
@@ -81,6 +99,8 @@ def question_ref_problem(ref, status, state, items, tags, grammar):
         return "is %s, not done" % word if done and word != "done" else None
     if grammar.md in ref:
         if word == "superseded":
+            if done and superseded_reaches_approved(ref, state, tags, grammar):  # CX-D43
+                return None
             return "is superseded"
         return "is %s, not approved" % word if done and word != "approved" else None
     if grammar.mq in ref:

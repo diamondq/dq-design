@@ -6609,6 +6609,33 @@ class CxD35Tests(unittest.TestCase):
         self.assertTrue(found, messages)
         self.assertFalse([m for m in found if "archive.md" in m or "research/" in m], messages)
 
+    def test_cx_d43_a_done_change_may_name_a_superseded_decision_whose_chain_reaches_an_approved_one(self):
+        """CX-I35: change-question-ref follows `superseded by` in a done change, through any number of steps."""
+        ask = lambda tagged: (C2, "None.", "1. *(done; by %s)* How does it start?" % tagged)
+        refs = lambda ms: [m for m in ms if m.startswith("change-question-ref")]
+        d3 = "**PX-D3** *(proposed)* A flag is spelled `--quiet`."
+        # one step: PX-D3 is superseded by the approved PX-D1, in design.md and as an archived stub
+        _, messages = self.check([], [D3_SUPERSEDED, ask("PX-D3")])
+        self.assertEqual(refs(messages), [], messages)
+        _, messages = self.check([], [(DES, "- " + D3_FIRST, STUB_LINE), (ARCHIVE, None, D3_MOVED), ask("PX-D3")])
+        self.assertEqual(refs(messages), [], messages)
+        # two steps: PX-D3 by PX-D4, PX-D4 by the approved PX-D2
+        two = (DES, d3, "**PX-D3** *(superseded; by PX-D4)* A flag.\n- **PX-D4** *(superseded; by PX-D2)* Another flag.")
+        _, messages = self.check([], [two, ask("PX-D3")])
+        self.assertEqual(refs(messages), [], messages)
+        # a chain that ends in no approved decision, and a cycle, are reported
+        end = (DES, d3, "**PX-D3** *(superseded; by PX-D4)* A flag.\n- **PX-D4** *(proposed)* Another flag.")
+        _, messages = self.check([], [end, ask("PX-D3")])
+        self.assertTrue([m for m in refs(messages) if "PX-D3" in m and "is superseded" in m], messages)
+        loop = (DES, d3, "**PX-D3** *(superseded; by PX-D4)* A flag.\n- **PX-D4** *(superseded; by PX-D3)* Another flag.")
+        _, messages = self.check([], [loop, ask("PX-D3")])
+        self.assertTrue([m for m in refs(messages) if "PX-D3" in m and "is superseded" in m], messages)
+        # an accepted change is still rejected, and so is a dropped item
+        _, messages = self.check([], [D3_SUPERSEDED, (C2, "Status: done", "Status: accepted"), ask("PX-D3")])
+        self.assertTrue([m for m in refs(messages) if "PX-D3" in m and "is superseded" in m], messages)
+        _, messages = self.check([], [(IMPL, "Summary: PX-I2 Status: todo", "Summary: PX-I2 Status: dropped"), ask("PX-I2")])
+        self.assertTrue([m for m in refs(messages) if "PX-I2" in m and "is dropped" in m], messages)
+
     def test_cx_d37_a_stub_with_no_entry_is_reported_and_one_with_its_entry_is_not(self):
         kinds, messages = self.check([], [(DES, "- " + D3_FIRST, STUB_LINE), (ARCHIVE, None, "# Archive\n")])
         self.assertTrue([m for m in messages if m.startswith("stub-without-entry") and "PX-D3" in m], messages)
