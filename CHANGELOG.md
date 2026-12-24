@@ -13,6 +13,16 @@ covers what that release holds.
 
 ## Unreleased
 
+- **A consolidation ends clean** (`P-C120`, `TC-D111`, `CX-D40`, `CX-D41`, `TC-I108`, `CX-I32`, `CX-I33`).
+  `dq-design consolidate` also repoints a citation in the `see` clause of a decision tag (the other clauses stay), marks
+  an approved decision whose tag changed `revised`, and leaves the findings files under a `research/` folder alone, as it
+  leaves the change and goal files; the approval guard accepts such a tag edit when its only change is an id named by the
+  `supersedes` clause. `cites-superseded` reports nothing for a citation inside an entry of `archive.md`; a citation in a
+  `design.md` is reported as before. A new finding kind, `coverage-repeated` (on by default, with the other coverage
+  kinds), reports a decision that heads more than one row of a Coverage table, with the fix of merging the rows into one;
+  a project that has such a decision merges the rows or baselines the finding. The list of repeated rows that
+  `consolidate` prints names the new kind.
+
 - **A command repoints the citations of a consolidation** (`P-C116`, `TC-D110`, `TC-I105`). New command
   `dq-design consolidate <id>`, run by hand after the user approved the new decision and `dq-design archive` ran. In the
   design tree (not `archive.md`, the history folder, the change and goal files or a tag) and in the sources, every citation

@@ -1,9 +1,10 @@
 # P-C120 Consolidate leaves two kinds of citation that `build --strict` then flags as `cites-superseded`
 
-Summary: P-C120 Status: accepted Scope: TC Desc: after `consolidate` on a throwaway clone, `build --strict` reports a `see` citation in a decision tag and a citation in archived text, both of which `TC-D110` tells the command to leave alone, so a consolidation does not end clean.
+Summary: P-C120 Status: done Scope: TC Desc: after `consolidate` on a throwaway clone, `build --strict` reports a `see` citation in a decision tag and a citation in archived text, both of which `TC-D110` tells the command to leave alone, so a consolidation does not end clean.
 
 - *Created:* 2026-12-23
 - *Spawned:* `TC-D111`, `CX-D40`, `CX-D41`, `TC-I108`, `CX-I32`, `CX-I33`
+- *Outcome:* A consolidation now ends clean. `consolidate` repoints a `see` citation in a tag and skips the research findings files (`TC-D111`), `cites-superseded` ignores archived text (`CX-D40`), and a decision that heads more than one Coverage row is a new finding, `coverage-repeated` (`CX-D41`); the two `OV-D22` rows are merged.
 
 Found by the user's test of `dq-design consolidate` on 2026-12-23. The real repository has no many-to-one `supersedes`
 decision yet, so the test ran on a clone of it (a git clone in the session's scratchpad). In the clone, a new decision
