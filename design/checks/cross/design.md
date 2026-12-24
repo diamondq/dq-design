@@ -295,7 +295,7 @@ what each one means are in `docs/conventions.md`.
   decision and the fix (restore the entry from `git`, or the body of the decision into `design.md`). It complements
   `archive-orphan` of `CX-D35` (3), which reports the opposite case, an entry with no stub. `CHANGELOG.md` names the
   new kind (`TR-D5`).
-- **CX-D35** *(approved; modified by CX-D36)* The checks and the approval guard know the archive of `MI-D48` (`P-C115`). (1) *The guard.*
+- **CX-D35** *(approved; modified by CX-D36, CX-D40)* The checks and the approval guard know the archive of `MI-D48` (`P-C115`). (1) *The guard.*
   Moving the body of an approved decision into `archive.md` is allowed when the decision is `superseded` or `dropped`
   and the entry in `archive.md` is identical to the text the decision had at `HEAD`, with the stub's tag the same as
   the tag at `HEAD` (a `superseded; by` or `dropped` tag that the same working tree adds is allowed as it is today). An
@@ -309,6 +309,20 @@ what each one means are in `docs/conventions.md`.
   read it from the stub. A check that reads the text of a decision (`modification-untagged`, the citation findings in
   the text) reads the archived text when it needs it and reports nothing for an archived decision that it did not report
   before. (5) *`CHANGELOG.md`* names the two new kinds (`TR-D5`).
+- **CX-D40** *(approved; modifies CX-D35)* A citation in archived text is not reported (`P-C120`). In `CX-D35` (4),
+  `cites-superseded` reports nothing for a citation inside an entry of `archive.md`: the entry holds the text of a
+  decision as it was when the decision was superseded, and `consolidate` leaves it alone (`TC-D110` (2)). A citation in
+  a `design.md` is reported as before, whether the cited decision is archived or not. `CHANGELOG.md` names the change
+  (`TR-D5`).
+- **CX-D41** *(approved)* A decision heads one row of the Coverage table (`P-C120`). (1) *The rule.* In the Coverage
+  table of a subsystem's `implementation.md`, a decision heads one row, which lists every item that implements it (or
+  `none`) and every test prefix; `conventions.md` says so. (2) *`coverage-repeated`.* A new finding kind, an ordinary
+  kind of `OTHER_KINDS` (`CX-D1`) beside the other coverage kinds, on by default, reports a decision that heads more than
+  one row of one table, with the lines of the rows. Its fix says to merge them into one row, with the items joined by
+  `, ` and each test prefix once, and to reread the note of the merged row, which may say something that no longer
+  holds (such as `modifies` after a consolidation). It blocks like the other kinds. (3) *Existing rows.* A repository
+  with such a decision merges the rows or baselines the finding; this repository merges the two rows of `OV-D22`.
+  (4) *`CHANGELOG.md`* names the new kind (`TR-D5`).
 
 ## Questions
 

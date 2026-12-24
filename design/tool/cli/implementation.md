@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-23)
+*Status:* in progress  (as of 2026-12-23)
 
 ## Seams
 
@@ -1741,6 +1741,21 @@ Summary: TC-I107 Status: done Blocked By: Desc: `dq-design consolidate <id>` ren
 - *Implementation Item Dependencies:* `TC-I105`
 - *Evidence:* `src/dq_design/consolidate.py` (`name_pattern`, `rename_names`, `repeated_rows`, `consolidate_file`, `run`), `docs/conventions.md`; `tests/test_checks.py` (`TcD110Tests.test_tc_d110_*`, the name and repeated-row cases) passes. Names are renamed in the sources and in the design files outside decision text (the approval guard accepts only an id as the edit of an approved decision); a name colliding in one source file is left in the design tree too.
 
+### TC-I108 The `consolidate` command repoints a `see` citation in a tag and leaves the history files alone
+
+Summary: TC-I108 Status: todo Blocked By: Desc: `dq-design consolidate <id>` repoints a citation of a superseded decision in a `see` clause of a tag, marks the approved decision `revised`, leaves the change, goal and research findings files alone, and its list of repeated rows points at the `coverage-repeated` finding.
+
+- *Covers:* `TC-D111`
+- *Deliverables:*
+  - Code: `src/dq_design/consolidate.py` (the `see` clause of a tag is repointed, the other clauses are not; the research findings files are skipped as the change and goal files are; the list of repeated rows names the finding), `src/dq_design/checks/approval.py` (the guard accepts a tag edit whose only change is an id named by the clause, with `; revised`)
+  - Unit tests: `tests/test_checks.py` (`tc_d111_*`: a `see` citation in a tag is repointed and the decision is marked revised; the guard accepts the edit; a `modifies` or `superseded by` clause is untouched; a research findings file is untouched; a research topic line in a `design.md` is repointed; a second run changes nothing)
+  - Manual: `docs/conventions.md` (the command, what it leaves alone)
+  - Docs: `src/dq_design/skill/references/decisions.md`, `CHANGELOG.md` (`TR-D5`)
+- *Done when:*
+  - after `consolidate` on a consolidation like the one of `P-C120`, `build --strict` reports no `cites-superseded` finding for a tag or for the archive
+  - the unit tests pass
+- *Implementation Item Dependencies:* `TC-I107`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1855,3 +1870,4 @@ Summary: TC-I107 Status: done Blocked By: Desc: `dq-design consolidate <id>` ren
 | `TC-D109` | `TC-I103` | `tc_d109_*` |
 | `TC-D108` | `TC-I104` | `tc_d108_*` |
 | `TC-D110` | `TC-I105`, `TC-I106`, `TC-I107` | `tc_d110_*` |
+| `TC-D111` | `TC-I108` | `tc_d111_*` |

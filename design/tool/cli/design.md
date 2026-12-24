@@ -1120,7 +1120,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   that is still unarchived (`decision-unarchived`, `CX-D35`), so it is not forgotten; `build` does not edit
   `design.md`. (5) *The guides* tell the AI to run the command when it supersedes a decision, in the same step as the
   supersession. (6) *Release.* `CHANGELOG.md` has the one entry of `P-C115`.
-- **TC-D110** *(approved)* A command, `dq-design consolidate <id>`, repoints the citations of the decisions that a
+- **TC-D110** *(approved; modified by TC-D111)* A command, `dq-design consolidate <id>`, repoints the citations of the decisions that a
   consolidation supersedes (`P-C116`). (1) *When.* The AI runs it by hand after the user has approved the new decision
   `<id>` and run `dq-design archive`; `build` never runs it, and it refuses a decision that is not `approved` or has no
   `supersedes` clause. (2) *What it rewrites.* In the design tree and in the comments and tests of the source, every
@@ -1139,6 +1139,17 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   to follow its successors, so the chain of `TC-D77` (3) from a replaced decision to the live one that replaced or
   changed it is kept. Only the body of the superseded decision stays out of the output. With `--history` the whole text
   prints, as before, and `--no-follow` still prints only the ids asked for.
+- **TC-D111** *(approved; modifies TC-D110)* `consolidate` repoints a citation in a tag and leaves the history files
+  alone (`P-C120`). (1) *Tags.* In `TC-D110` (2), a citation in the tag of a decision, in a clause that the tool does not
+  read as a relation (`see`), of a decision named by the `supersedes` clause becomes a citation of `<id>`. The clauses
+  the tool reads (`supersedes`, `superseded by`, `modifies`, `modified by`, `settles`) and the tag of `<id>` itself stay
+  as they are. An approved decision whose tag changes gains `; revised YYYY-MM-DD`, and the approval guard accepts that
+  edit when the only change in the decision is an id named by the clause, as it does for a revised citation in the text
+  (`CX-D39`). (2) *Left alone.* Besides what `TC-D110` (2) names, it leaves the change files, the goal files and the
+  findings files under a `research/` folder of the design tree, which record history as the files under the history
+  folder do. The research topics listed in a `design.md` are repointed, as they are live design text. (3) *Report.* The
+  rows and `Covers:` fields that now hold `<id>` more than once are listed as before, and the list says that `check`
+  reports a decision with more than one Coverage row (`CX-D41`).
 
 ## Research
 

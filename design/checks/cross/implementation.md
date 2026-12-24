@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-23)
+*Status:* in progress  (as of 2026-12-23)
 
 ## Seams
 
@@ -543,6 +543,34 @@ Summary: CX-I31 Status: done Blocked By: Desc: `supersedes-mismatch` is reported
 - *Implementation Item Dependencies:* `MI-I29`
 - *Evidence:* `src/dq_design/checks/cross.py` (`supersedes-mismatch`, `modification_chain_notices`), `src/dq_design/cli.py` (the notice is printed with the others), `src/dq_design/config.py` (`OTHER_KINDS`, `modification_chain_depth`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`CxD38Tests.test_cx_d38_*`) passes
 
+### CX-I32 `cites-superseded` ignores a citation inside an entry of the archive
+
+Summary: CX-I32 Status: todo Blocked By: Desc: `cites-superseded` reports nothing for a citation inside an entry of `archive.md`, and still reports one in a `design.md`.
+
+- *Covers:* `CX-D40`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py` (the `cites-superseded` scan skips the text of `archive.md`)
+  - Unit tests: `tests/test_checks.py` (`cx_d40_*`: a citation of a superseded decision inside an archive entry is not reported; the same citation in a `design.md` is; a citation of an archived decision in a `design.md` is still reported; the variant fixture of `ConfigTests` checks clean)
+  - Manual: `docs/conventions.md` (what `cites-superseded` skips)
+  - Docs: `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md` (`TR-D5`)
+- *Done when:*
+  - the finding behaves as `CX-D40` says and the unit tests pass
+  - `build --strict` is clean on a clone where a consolidation left a citation in archived text
+
+### CX-I33 A decision that heads more than one Coverage row is reported
+
+Summary: CX-I33 Status: todo Blocked By: Desc: `coverage-repeated` reports a decision that heads more than one row of a Coverage table, with the fix, and the two rows of `OV-D22` are merged.
+
+- *Covers:* `CX-D41`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py` (the new kind), `src/dq_design/config.py` (the kind in `OTHER_KINDS`)
+  - Unit tests: `tests/test_checks.py` (`cx_d41_*`: two rows for one decision are reported with both lines and the fix; one row listing several items is not; the same decision in the tables of two subsystems is not; a `none` row beside an item row is reported; the variant fixture of `ConfigTests` checks clean)
+  - Manual: `docs/conventions.md` (the one-row rule and the kind)
+  - Docs: `src/dq_design/skill/references/conventions.md` (the rule and the kind), `design/output/overview/implementation.md` (the two `OV-D22` rows merged into one row), `CHANGELOG.md` (the new kind, `TR-D5`)
+- *Done when:*
+  - the finding behaves as `CX-D41` says and the unit tests pass
+  - this repository checks clean with no baselined `coverage-repeated` finding
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -586,3 +614,5 @@ Summary: CX-I31 Status: done Blocked By: Desc: `supersedes-mismatch` is reported
 | `CX-D37` | `CX-I30` | `cx_d37_*` |
 | `CX-D38` | `CX-I31` | `cx_d38_*` |
 | `CX-D39` | `TC-I106` | `tc_d110_*` |
+| `CX-D40` | `CX-I32` | `cx_d40_*` |
+| `CX-D41` | `CX-I33` | `cx_d41_*` |
