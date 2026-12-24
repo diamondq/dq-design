@@ -1712,29 +1712,30 @@ Summary: TC-I105 Status: done Blocked By: Desc: `dq-design consolidate <id>` rew
 
 ### TC-I106 The approval guard allows a consolidation edit only when a cited id is the change
 
-Summary: TC-I106 Status: todo Blocked By: Desc: The approval guard accepts the `consolidate` revision of an approved decision only when the only change in it is an id named by the new decision's `supersedes` clause, as `TC-D110` (3) says.
+Summary: TC-I106 Status: todo Blocked By: Desc: The approval guard accepts the revision of an approved decision that cites a consolidated decision only when the only change in its text is an id named by the new decision's `supersedes` clause, as `TC-D110` (3) and `CX-D39` say.
 
-- *Covers:* `TC-D110`
+- *Covers:* `TC-D110`, `CX-D39`
 - *Deliverables:*
-  - Code: `src/dq_design/checks/approval.py` (compare the old and new text of the decision with the ids named by a `supersedes` clause replaced, and refuse any other difference, whatever the tag says)
-  - Unit tests: `tests/test_checks.py` (`tc_d110_*`: a revision whose only change is such an id passes; the same edit with another word changed, an id not named by the clause, or a line added is refused; a revision made by hand with `revised <date>` keeps the rule of `CX-D24`)
+  - Code: `src/dq_design/checks/approval.py` (for a citation of a decision that a live approved decision names in its `supersedes` clause, compare the `text` of `parse_decisions` at git `HEAD` with the new `text` after replacing each id the clause names by the decision that carries it, a run of such ids joined by `, ` or ` and ` collapsing to one, and refuse any other difference as `approved-text-changed`; every other revision stays under `CX-D24`)
+  - Unit tests: `tests/test_checks.py` (`tc_d110_*`: a revision whose only change is such an id passes, also when several old ids collapse to one; a body wrapped differently with the same words passes; a longer tag that moves the first words of the body to another line passes; the same edit with one word changed, an id the clause does not name, or a sentence added or removed is refused; a revision made by hand of a decision superseded without a `supersedes` clause keeps the rule of `CX-D24`)
   - Manual: `docs/conventions.md` (the approval guard paragraph for a consolidation)
 - *Done when:*
-  - the guard refuses a consolidation edit that changes anything but a cited id named by the clause, and still accepts what `consolidate` writes
+  - the guard refuses an edit of such a citation that changes anything but the ids the clause names, ignores line wrapping and spacing, and still accepts what `consolidate` writes
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I105`
 
-### TC-I107 The `consolidate` command names the test functions and the repeated rows it cannot repoint
+### TC-I107 The `consolidate` command renames the test functions named after an old decision and reports the repeated rows
 
-Summary: TC-I107 Status: todo Blocked By: Desc: `dq-design consolidate <id>` lists the test functions named after an old decision and the coverage rows and `Covers:` fields that now cite `<id>` twice, so the user sees them in the report instead of finding them in the diff.
+Summary: TC-I107 Status: todo Blocked By: Desc: `dq-design consolidate <id>` renames the test functions named after a decision the consolidation supersedes (such as `tc_d108_*`) to the new decision's spelling, reports a name that would collide without renaming it, and lists the coverage rows and `Covers:` fields that now cite `<id>` twice.
 
 - *Covers:* `TC-D110`
 - *Deliverables:*
-  - Code: `src/dq_design/consolidate.py` (a second part of the report, after the changes: each test function whose name carries an old id such as `tc_d108_*`, and each coverage table row or `Covers:` field that holds `<id>` more than once after the rewrite)
-  - Unit tests: `tests/test_checks.py` (`tc_d110_*`: a function named after an old decision is listed and not renamed; two coverage rows that become one id are listed; a `Covers:` field that repeats the id is listed; a repository with neither prints no second part)
-  - Manual: `docs/conventions.md` (what the second part lists and that the user renames or merges them by hand)
+  - Code: `src/dq_design/consolidate.py` (a test function or test name in the source whose name carries an old id in its lower-case spelling, with or without the `test_` prefix, takes the spelling of `<id>`, and so does each place that cites that name; a name that already exists for `<id>` in the same file is not renamed and is reported; then a second part of the report, after the changes, listing each coverage table row or `Covers:` field that holds `<id>` more than once after the rewrite)
+  - Unit tests: `tests/test_checks.py` (`tc_d110_*`: a function named after an old decision is renamed, with and without the `test_` prefix, and a reference to it is repointed; a name that would collide is left and reported; a name of an unrelated decision is untouched; two coverage rows that become one id are listed; a `Covers:` field that repeats the id is listed; a second run changes nothing; a repository with none of these prints no second part)
+  - Manual: `docs/conventions.md` (that the command renames the test functions and what it lists for the user to merge by hand)
 - *Done when:*
-  - the report names every such function and row, and changes no file for them
+  - after `consolidate`, no test function in the source carries the spelling of an old decision except those it reported as colliding, and `source-superseded-ref` has no finding for a renamed one
+  - the report names every collision and every repeated row
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I105`
 

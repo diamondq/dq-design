@@ -585,3 +585,4 @@ Summary: CX-I31 Status: done Blocked By: Desc: `supersedes-mismatch` is reported
 | `CX-D36` | `CX-I29` | `cx_d35_*` |
 | `CX-D37` | `CX-I30` | `cx_d37_*` |
 | `CX-D38` | `CX-I31` | `cx_d38_*` |
+| `CX-D39` | `TC-I106` | `tc_d110_*` |
