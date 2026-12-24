@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-23)
+*Status:* in progress  (as of 2026-12-24)
 
 ## Seams
 
@@ -1851,6 +1851,37 @@ Summary: TC-I114 Status: done Blocked By: Desc: `dq-design consolidate <id>` pri
 - *Implementation Item Dependencies:* `TC-I113`
 - *Evidence:* `src/dq_design/consolidate.py` (`CLAUSE_NUMBER`, `_eligible`, `clause_numbers`, `consolidate_file`, `run`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/decisions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`TcD110Tests.test_tc_d115_*`) passes. Re-run on the clone of the `TC-D27`, `TC-D28`, `TC-D33` trial, `consolidate` lists 12 repointed citations that kept a clause number (`TC-D33 (4), (5)`, `TC-D28 (2) to (6)`), and the files hold the same text as before the list existed.
 
+### TC-I115 `check` and `build` report an added id that `next-id` did not reserve
+
+Summary: TC-I115 Status: todo Blocked By: Desc: `check` and `build` report `id-unreserved` for each id that the tree defines and the merge base with the default branch does not, when no reservation ref exists for it, and print the notice `ids-unchecked` when the reservations or the base cannot be read; nothing runs when `[ids] enabled = false`.
+
+- *Covers:* `TC-D116`
+- *Deliverables:*
+  - Code: `src/dq_design/config.py` (`id-unreserved` in `OTHER_KINDS`, the notice `ids-unchecked`, both with the comment `TC-D116`), `src/dq_design/ids.py` (the ids defined in the tree and not at the merge base of `HEAD` and the default branch of `[ids] remote`, uncommitted and untracked design files included; the reservations read with one `ls-remote`, or from the local refs when there is no remote, and only when an id was added), `src/dq_design/checks/` (the finding with the id, its file and line, and the message of `TC-D116` (6); the notice with the reason when the reservations or the base cannot be read; nothing when `[ids]` is switched off), `src/dq_design/cli.py` (the check runs in `check` and `build`)
+  - Unit tests: `tests/test_checks.py` (`tc_d116_*`: an id added on a branch with no ref is reported; the same id reserved by `next-id` is not; an id that was already at the merge base is not; an uncommitted new file counts as added; a run that adds no id makes no `ls-remote`; an unreadable remote and a missing base print `ids-unchecked` and report no finding; a repository with no remote reads the local refs; `enabled = false` reports nothing; `disable_kinds` turns the finding off; the finding is an ordinary one for the baseline)
+  - Manual: `docs/conventions.md` (the finding, the notice and what they need)
+- *Done when:*
+  - a record numbered by hand on a branch is reported by `check` and `build` before the merge, and one numbered with `next-id` is not
+  - a run that cannot read the reservations passes and says so with `ids-unchecked`
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I110`
+
+### TC-I116 `next-id` failure text and the guides name the check
+
+Summary: TC-I116 Status: blocked Blocked By: TC-I115 Desc: the error of `next-id` when the remote cannot be read or pushed to says to wait or to ask the user and never to number by looking at the tree, the guides and `docs/` say the same and say that `check` and `build` report an unreserved id, all left out when `[ids] enabled = false`, and `CHANGELOG.md` has the entry.
+
+- *Covers:* `TC-D116`
+- *Deliverables:*
+  - Code: `src/dq_design/ids.py` (the one-line error of the exit 1 case), `src/dq_design/skill/guide.md`, `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md` and `src/dq_design/skill/references/decisions.md` (the sentences of `TC-D116` (8) and (9), each under `{{if.ids}}`)
+  - Unit tests: `tests/test_checks.py` (`tc_d116_*`: the error names waiting or asking the user; the guides name the check and the outage rule by default and leave them out when `[ids] enabled = false`)
+  - Manual: `docs/conventions.md` (when `next-id` fails, and the finding that catches a hand-numbered id)
+  - Docs: `CHANGELOG.md` (`TR-D5`, one entry for `TC-Q5`)
+- *Done when:*
+  - an agent that gets the `next-id` error is told not to number by hand
+  - with the feature off, the guides and the error read as they did before this change
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I115`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1970,3 +2001,4 @@ Summary: TC-I114 Status: done Blocked By: Desc: `dq-design consolidate <id>` pri
 | `TC-D114` | `TC-I113` | `tc_d114_*` |
 | `TC-D115` | `TC-I114` | `tc_d115_*` |
 | `TC-D112` | `TC-I109`, `TC-I110`, `TC-I111` | `tc_d112_*` |
+| `TC-D116` | `TC-I115`, `TC-I116` | `tc_d116_*` |

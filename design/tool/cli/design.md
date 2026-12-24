@@ -1150,7 +1150,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   folder do. The research topics listed in a `design.md` are repointed, as they are live design text. (3) *Report.* The
   rows and `Covers:` fields that now hold `<id>` more than once are listed as before, and the list says that `check`
   reports a decision with more than one Coverage row (`CX-D41`).
-- **TC-D112** *(approved; modifies TC-D59; settles P-C119 questions 1, 2, 3, 4 and 5)* A command, `dq-design next-id
+- **TC-D112** *(approved; modifies TC-D59; settles P-C119 questions 1, 2, 3, 4 and 5; modified by TC-D116)* A command, `dq-design next-id
   <series>`, gives a new record the next free number and reserves it through a git ref, so that two worktrees or two
   machines never give one number to two records (`P-C119`). (1) *Command.* A series is an id prefix with its kind
   letter, such as `TC-D`, `TC-I`, `P-C` or `P-G`; the command is added to the list of `TC-D59`. It prints the reserved
@@ -1204,6 +1204,33 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   changed by this list. (3) *No check.* No check verifies a clause number against a decision's text, which would mean
   reading every source file on every build; the list is the only flag, and the AI reviews each line against the new
   decision's numbering by hand. (4) A second run lists nothing, since the citations are repointed already.
+- **TC-D116** *(approved; modifies TC-D112; settles TC-Q5)* `check` and `build` report a new record whose id `next-id`
+  did not reserve, so a hand-numbered id is caught before the merge (`TC-Q5`). The check is always on while `[ids]` is
+  enabled, and writes nothing (`TC-D2`). (1) *Kind.* The new finding kind `id-unreserved` is added to `OTHER_KINDS` in
+  `config.py` with the comment `TC-D116`. It is an ordinary finding, so `--strict` only decides the exit code, and
+  `disable_kinds` can turn it off alone. The new notice kind `ids-unchecked` is added the same way. (2) *Which ids.* An
+  id of a decision, question, research topic, implementation item, change or goal that the checked-out tree defines and
+  the base does not. The base is the merge base of `HEAD` and the default branch of `[ids] remote` (`origin/HEAD`, else
+  `main`, else `master`); uncommitted and untracked design files count as added. Every id in the tree before the base
+  is left alone, so a repository that began before `next-id` reports nothing for its old records. (3) *Reserved.* An id
+  is reserved when `refs/<namespace>/<id>` of `TC-D112` (3) exists, read with one `git ls-remote` of the namespace on
+  `[ids] remote`; with no remote the local refs are read. The read is made only when the run has an added id, so a run
+  that adds none makes no network call. An added id with no such ref is a finding. (4) *Switched off.* With `[ids]
+  enabled = false` the check does not run and nothing is reported. (5) *Cannot verify.* If the reservations cannot be
+  read, or no base can be found (a shallow clone, no default branch), the run is not failed: it prints the notice
+  `ids-unchecked` with the reason, and reports no `id-unreserved` finding. A run that could not verify therefore says
+  so, and never reads as one that did. (6) *Message.* The finding names the id and its file and line, says that it was
+  not taken from `next-id`, and says to renumber it by the renumbering step of `implement-worktrees.md` and to take the
+  new number from `dq-design next-id <series>`. No command reserves an id after the fact, since another worktree may
+  have taken the number. (7) *Ratchet.* It is an ordinary finding for `design-baseline.txt` (`--allow-new` is never
+  passed to baseline an `id-unreserved` finding, as for any other). (8) *Guides.* The guide, the `implement` guides and
+  `docs/` say that `check` and `build` report an id that `next-id` did not reserve, and leave it out when `[ids]
+  enabled` is false. This replaces the sentence of `TC-D112` (7) that `check` gains no finding. (9) *When `next-id`
+  fails.* In `TC-D112` (3), the one-line error that `next-id` prints when the remote cannot be read or pushed to
+  (exit 1) also says to wait until the remote can be reached, or to ask the user, and never to number the record by
+  looking at the tree. The guide, the `implement` guides and `docs/` say the same, so an outage does not send the AI back
+  to numbering by hand. A record numbered by hand during an outage is reported as `id-unreserved` by the first `check`
+  or `build` that can read the reservations. (10) *Release.* `CHANGELOG.md` has one entry (`TR-D5`).
 
 ## Research
 
@@ -1280,3 +1307,15 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   non-zero? (`P-C26`).
 - **TC-Q4** *(done; by TC-D15)* Should `dq-design.toml` walk-up happen *after* `git rev-parse` fails, or *before* invoking `git` at
   all (which also saves spawning a `git` subprocess for read-only queries)? (`P-C25`)
+- **TC-Q5** *(done; by TC-D116)* Should `check` report a record whose id was not reserved by `next-id` (`TC-D112`), so that an AI
+  that numbers a new record by looking at the tree is caught before the merge and not by a duplicate id after it? Today
+  nothing enforces `TC-D112` (6): a hand-numbered id collides with another worktree's only when both land in one tree,
+  where `check` reports it defined twice (`TC-D112` (7)). Open points: (1) *Whether at all.* The alternatives are no
+  check (the guides and the duplicate finding stay the only guard), a finding for an id in the tree with no
+  reservation ref, or a hook that blocks the write. (2) *Scope.* Records that exist before `next-id` have no
+  reservation, so the finding would have to cover only the ids added since the base branch (which branch, and how it
+  is found), not every id in the tree. (3) *Setting.* Off by default as a new `[checks]` group or kind, or on whenever
+  `[ids] enabled` is true; it must be silent with `enabled = false` and when the remote cannot be read. (4) *Cost.* It
+  needs the reservation refs, so one `git ls-remote` per run, which `check` makes none of today (`TC-D2`). (5) *Fix.*
+  What the message tells the AI to do for an id already in use elsewhere: the renumbering step of
+  `implement-worktrees.md` or a command that reserves the id after the fact. (`TC-D112`)
