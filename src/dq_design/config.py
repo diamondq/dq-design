@@ -194,6 +194,7 @@ OTHER_KINDS = [
     "decision-unarchived", "archive-orphan",  # CX-D35, CX-D36
     "stub-without-entry",  # CX-D37
     "claim-stale", "claim-finished",  # TC-D84 (6): reported only by `check --claims` and `build --claims`
+    "id-unreserved",  # TC-D116: an id added on the branch that next-id did not reserve; `ids-unchecked` is its notice
     "done-open-question", "layer-direction", "local-config-tracked", "notify-url-committed", "project-id-misplaced",
 ]
 ALL_KINDS = sorted(set(OTHER_KINDS).union(*CHECK_GROUPS.values()))

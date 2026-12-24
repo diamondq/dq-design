@@ -20,6 +20,7 @@ the remote (one `ls-remote`) or, with no remote, from the local refs. The reserv
 on a commit made as a claim is made (`claims.py`), pushed without force; a refusal means the number is taken, so the next
 one is tried, up to `RETRIES` more times. No command deletes a reservation.
 """
+import os
 import re
 import uuid
 
@@ -56,13 +57,19 @@ def check_series(model, cfg, series):
         raise IdError("%s is not a series: %s is neither the project prefix nor the prefix of a subsystem" % (series, prefix), 2)
 
 
-def tree_highest(model, series):
-    """The highest number of `series` among the ids the design tree defines (0 when there is none): the ids of the design
-    files, the implementation files, the change and goal files and the archive entries (TC-D112 (2))."""
-    pattern = re.compile(re.escape(series) + r"(\d+)")
+def tree_ids(model):
+    """Every id the design tree defines: the ids of the design files, the implementation files, the change and goal files
+    and the archive entries (TC-D112 (2))."""
     found = set(model["defined"]) | set(model["seen"]) | set(model.get("archive", {}))
     found |= {c["id"] for c in model["change_files"] if c.get("id")} | {g["id"] for g in model["goal_files"] if g.get("id")}
     found |= {g["id"] for g in model["goals"] if g.get("id")}
+    return found
+
+
+def tree_highest(model, series):
+    """The highest number of `series` among the ids the design tree defines (0 when there is none) (TC-D112 (2))."""
+    pattern = re.compile(re.escape(series) + r"(\d+)")
+    found = tree_ids(model)
     numbers = [int(m.group(1)) for m in (pattern.fullmatch(i) for i in found) if m]
     return max(numbers, default=0)
 
@@ -114,3 +121,69 @@ def next_id(root, cfg, model, series):
         # Refused: the number is taken. The read is the remote's answer too, so an unreachable remote stops here.
         number = max(number, reserved_highest(root, cfg, remote, series)) + 1
     raise IdError("cannot reserve a number of %s: %d tries were refused" % (series, RETRIES + 1))
+
+
+def _line_of(grammar, rel, ident):
+    """The 1-based line of the definition of `ident` in the file `rel` (1 for a change or goal file, or when not found)."""
+    try:
+        with open(os.path.join(grammar.repo, rel), encoding="utf-8") as fh:
+            for n, line in enumerate(fh, 1):
+                if line.startswith("- **%s**" % ident) or line.startswith("### %s " % ident):
+                    return n
+    except OSError:
+        pass
+    return 1
+
+
+def _all_reserved(root, cfg, remote):
+    """(the set of reserved ids, error): every reservation of the namespace, read with one `ls-remote` or, with no remote,
+    from the local refs (TC-D116 (3))."""
+    prefix = "refs/%s/" % cfg.ids_namespace
+    if remote is None:
+        refs = git.local_refs(root, prefix)
+    else:
+        refs, err = git.ls_remote(root, remote, prefix + "*", git.CLAIM_READ_TIMEOUT)
+        if err:
+            return set(), "cannot read the reservations from %s: %s" % (remote, err)
+    return {r[len(prefix):] for r in refs if r.startswith(prefix)}, None
+
+
+def unreserved(root, cfg, model, grammar):
+    """(findings, notices) of TC-D116: `id-unreserved` for each id that the tree defines, the merge base with the default
+    branch does not, and no reservation covers; the notice `ids-unchecked` when the reservations or the base cannot be
+    read. Nothing at all when `[ids]` is switched off or the branch added no id."""
+    if not cfg.ids_enabled:
+        return [], []
+
+    def unchecked(reason):
+        return [], [("ids-unchecked", "the ids added on this branch were not checked against the reservations of next-id "
+                                      "(%s)" % reason)]
+    try:
+        remote = _remote(cfg, root)
+    except IdError as e:
+        return unchecked(str(e))
+    ref = git.default_branch_ref(root, remote)
+    if ref is None:
+        return unchecked("no default branch found: looked for the HEAD, main and master of the remote, then main and master")
+    base, err = git.merge_base(root, ref)
+    if base is None:
+        return unchecked("no merge base with %s: %s" % (ref, err))
+    then, err = git.ids_defined_at(root, base)
+    if err:
+        return unchecked("cannot read the design files at %s: %s" % (ref, err))
+    added = sorted(i for i in tree_ids(model) - then if git.ID_DEFINITION.fullmatch(i))
+    if not added:
+        return [], []
+    reserved, err = _all_reserved(root, cfg, remote)
+    if err:
+        return unchecked(err)
+    out = []
+    for ident in added:
+        if ident in reserved:
+            continue
+        rel = model["defined"].get(ident) or model["seen"].get(ident) or next(
+            (f["file"] for f in model["goal_files"] + model["change_files"] if f.get("id") == ident and f.get("file")), "?")
+        out.append(("id-unreserved", "%s (%s:%d) was added on this branch but next-id did not reserve it: number it again "
+                    "with the renumbering step of the implement-worktrees guide, taking the new number from `dq-design "
+                    "next-id %s`" % (ident, rel, _line_of(grammar, rel, ident), re.sub(r"\d+$", "", ident))))
+    return out, []

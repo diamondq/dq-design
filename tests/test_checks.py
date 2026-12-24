@@ -401,6 +401,9 @@ CASES = {
                              ("$git", "add", "dq-design.local.toml")],
     "notify-url-committed": [("dq-design.toml", None, 'schema = 1\n[notify]\nurls = ["json://token@localhost"]\n')],
     "layer-direction": [(KX_DES, "*Depends on:* nothing.", "*Depends on:* `PX`.")],
+    "id-unreserved": [("dq-design.toml", None, "schema = 1\n[ids]\nenabled = true\n"),  # TC-D116: on, no reservation
+                      (DES, "- **PX-D3** *(proposed)* A flag is spelled `--quiet`.\n",
+                       "- **PX-D3** *(proposed)* A flag is spelled `--quiet`.\n- **PX-D9** *(proposed)* By hand.\n")],
     "done-open-question": [(DES, "The service starts and says so.", "The service starts and says so, once PX-Q2 is answered.")],
     "source-unknown-ref": [("core/src/start.rs", "// PX-D1", "// PX-D1 and PX-D99")],
     "source-superseded-ref": [D3_SUPERSEDED, ("core/src/start.rs", "// PX-D1", "// PX-D1 and PX-D3")],
@@ -611,7 +614,16 @@ UNTESTED = {
 }
 
 
+IDS_CHECK_ON = False  # TC-D116: the tests of `next-id` and of the check for an unreserved id turn it on (ClaimFixture)
+
+
 def write(path, text):
+    """Writes a fixture file. A `dq-design.toml` that a test writes gets `[ids] enabled = false`, since the tests add ids by
+    hand and the check for an id that `next-id` did not reserve (TC-D116) would report each one; it is left alone when it
+    has an `[ids]` table of its own or while IDS_CHECK_ON is set."""
+    if (not IDS_CHECK_ON and os.path.basename(path) == "dq-design.toml" and text.startswith("schema = 1")
+            and "[ids]" not in text):
+        text = text.rstrip("\n") + "\n\n[ids]\nenabled = false\n"
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)
@@ -649,10 +661,16 @@ def apply(root, edits):
                 fh.write(text.replace(edit[1], edit[2]))
 
 
-def build_base(base):
-    """The clean fixture repository, committed, with a current STATUS.md."""
+IDS_OFF = "schema = 1\n[ids]\nenabled = false\n"
+
+
+def build_base(base, ids_off=True):
+    """The clean fixture repository, committed, with a current STATUS.md. Its tests add ids by hand, so the check for an
+    id that `next-id` did not reserve (TC-D116) is switched off in its `dq-design.toml`, unless `ids_off` is false."""
     for path, text in FIXTURE.items():
         write(os.path.join(base, path), text)
+    if ids_off and "dq-design.toml" not in FIXTURE:
+        write(os.path.join(base, "dq-design.toml"), IDS_OFF)
     git(base, "init", "-q")
     git(base, "add", "-A")
     git(base, "commit", "-q", "-m", "fixture")
@@ -1520,8 +1538,7 @@ class Checks(unittest.TestCase):
         full = os.path.join(root, "..", "site-full")
         self.assertEqual(self._site(root, full).returncode, 0)
         clone = self._shallow()
-        with open(os.path.join(clone, "dq-design.toml"), "a", encoding="utf-8", newline="\n") as fh:
-            fh.write("schema = 1\n[status]\ngit_age = false\n")
+        write(os.path.join(clone, "dq-design.toml"), "schema = 1\n[status]\ngit_age = false\n")
         off = os.path.join(clone, "..", "site-off")
         r = self._site(clone, off)
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -2811,13 +2828,15 @@ class ConfigTests(unittest.TestCase):
         shown.setdefault("init", {})  # an empty [init] table is not printed (TC-D32 (3))
         shown.setdefault("projects", {})  # nor an empty [projects] table (MC-D7)
         self.assertEqual(shown["notify"].pop("glyph"), config.default_config().notify_glyph(self.base))  # MC-D13
-        self.assertEqual(shown, dict(config.default_config().data, notify={"urls": []}))
+        expected = dict(config.default_config().data, notify={"urls": []})
+        expected["ids"] = dict(expected["ids"], enabled=False)  # the fixture switches the check of TC-D116 off (build_base)
+        self.assertEqual(shown, expected)
         self.assertEqual(shown["output"], {
             "html": "target/design-overview.html", "markdown": "design/STATUS.md",
             "json": "target/design-overview.json", "baseline": "design/design-baseline.txt",
             "icon": "design/favicon.svg"})
         self.assertNotIn("pre-coding-checklist.md", shown["layout"]["top_level_ignore"])
-        self.assertEqual(shown["ids"], {"prefix": "[A-Z]{2,3}", "project_prefix": "P", "enabled": True,
+        self.assertEqual(shown["ids"], {"prefix": "[A-Z]{2,3}", "project_prefix": "P", "enabled": False,
                                         "remote": "origin", "namespace": "dq-design/ids"})  # TC-D112 (5)
         self.assertEqual(shown["changes"], {"folder": "changes"})
         self.assertEqual(shown["goals"], {"folder": "goals"})
@@ -3147,7 +3166,7 @@ class ProjectsConfigTests(unittest.TestCase):
 
     def test_mc_d8_a_local_file_beside_no_shared_file_is_not_read(self):
         # the local file means nothing without a dq-design.toml next to it: the defaults apply
-        root = self.copy([("dq-design.local.toml", None, self.LOCAL)])
+        root = self.copy([("$git", "rm", "-q", "-f", "dq-design.toml"), ("dq-design.local.toml", None, self.LOCAL)])
         self.assertEqual(config.load(root).projects, {})
 
     def test_mc_d8_show_config_marks_the_values_that_came_from_the_local_file(self):
@@ -12831,11 +12850,15 @@ class ClaimFixture(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = os.path.realpath(tempfile.mkdtemp(prefix="dq_tc_d84_cmd_"))
         cls.base = os.path.join(cls.tmp, "base", "repo")
-        build_base(cls.base)
+        global IDS_CHECK_ON
+        IDS_CHECK_ON = True
+        build_base(cls.base, ids_off=False)
         cls.n = 0
 
     @classmethod
     def tearDownClass(cls):
+        global IDS_CHECK_ON
+        IDS_CHECK_ON = False
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def setUp(self):
@@ -13249,6 +13272,103 @@ class NextIdTests(ClaimFixture):
         self.assertIn("gets the next free number", flat(texts["worktrees"]))
         self.assertIn("Give a new item the next number in its subsystem", texts["guide"])
         self.assertEqual(texts["decisions.md"].count("\n\n\n"), 0)
+
+
+class IdReservationCheckTests(ClaimFixture):
+    """TC-D116, TC-I115: `check` reports an id added on the branch that `next-id` did not reserve, on bare repositories in
+    a temporary folder."""
+
+    HAND = "- **PX-D9** *(proposed)* A decision numbered by hand.\n"
+
+    def check(self, root, *args):
+        return self.tool(root, "check", *args)
+
+    def add_decision(self, root, ident):
+        with open(os.path.join(root, DES), "a", encoding="utf-8", newline="\n") as fh:
+            fh.write("\n- **%s** *(proposed)* A decision.\n" % ident)
+
+    def test_tc_d116_an_id_numbered_by_hand_is_reported_and_one_from_next_id_is_not(self):
+        alice = self.worktree("Alice", "alice-tree")
+        r = self.check(alice)
+        self.assertNotIn("id-unreserved", r.stderr)
+        self.assertNotIn("ids-unchecked", r.stderr)
+        got = self.tool(alice, "next-id", "PX-D")
+        self.assertEqual(got.stdout, "PX-D4\n", got.stderr)
+        self.add_decision(alice, "PX-D4")
+        self.add_decision(alice, "PX-D9")
+        r = self.check(alice)
+        self.assertIn("check[id-unreserved]: PX-D9 (%s:" % DES, r.stderr)
+        self.assertIn("`dq-design next-id PX-D`", r.stderr)
+        self.assertEqual(r.stderr.count("check[id-unreserved]"), 1, r.stderr)
+
+    def test_tc_d116_an_id_that_was_at_the_merge_base_is_not_checked(self):
+        alice = self.worktree("Alice", "alice-tree")
+        git(alice, "checkout", "-q", "-b", "topic")
+        self.add_decision(alice, "PX-D9")
+        git(alice, "add", "-A")
+        git(alice, "commit", "-q", "-m", "a decision by hand")
+        r = self.check(alice)  # the branch added PX-D9; PX-D1 to PX-D3 and the others were there before
+        self.assertEqual(r.stderr.count("check[id-unreserved]"), 1, r.stderr)
+        self.assertIn("PX-D9", r.stderr)
+
+    def test_tc_d116_a_new_untracked_change_file_counts_as_added(self):
+        alice = self.worktree("Alice", "alice-tree")
+        write(os.path.join(alice, "design", "changes", "2026", "P-C9-by-hand.md"),
+              "# P-C9 By hand\n\nStatus: open\nCreated: 2026-01-01\nScope: project\n\n## Summary\n\nX.\n")
+        r = self.check(alice)
+        self.assertIn("P-C9", r.stderr)
+
+    def test_tc_d116_a_run_that_adds_no_id_makes_no_network_call(self):
+        alice = self.worktree("Alice", "alice-tree", bare=os.path.join(self.tmp, "missing.git"))
+        r = self.check(alice)  # the remote cannot be read, but nothing was added, so nothing was asked of it
+        self.assertNotIn("ids-unchecked", r.stderr)
+        self.assertNotIn("id-unreserved", r.stderr)
+
+    def test_tc_d116_a_remote_that_cannot_be_read_gives_a_notice_and_no_finding(self):
+        alice = self.worktree("Alice", "alice-tree", bare=os.path.join(self.tmp, "missing.git"))
+        self.add_decision(alice, "PX-D9")
+        r = self.check(alice)
+        self.assertIn("notice[ids-unchecked]", r.stderr)
+        self.assertIn("cannot read the reservations", r.stderr)
+        self.assertNotIn("check[id-unreserved]", r.stderr)
+
+    def test_tc_d116_no_default_branch_gives_a_notice_and_no_finding(self):
+        alice = self.worktree("Alice", "alice-tree")
+        git(alice, "branch", "-m", "topic")
+        self.add_decision(alice, "PX-D9")
+        r = self.check(alice)
+        self.assertIn("notice[ids-unchecked]", r.stderr)
+        self.assertIn("no default branch", r.stderr)
+        self.assertNotIn("check[id-unreserved]", r.stderr)
+
+    def test_tc_d116_with_no_remote_the_local_reservations_are_read(self):
+        alice = self.worktree("Alice", "alice-tree", bare=None)
+        got = self.tool(alice, "next-id", "PX-D")
+        self.assertEqual(got.stdout, "PX-D4\n", got.stderr)
+        self.add_decision(alice, "PX-D4")
+        self.assertNotIn("id-unreserved", self.check(alice).stderr)
+        self.add_decision(alice, "PX-D9")
+        self.assertEqual(self.check(alice).stderr.count("check[id-unreserved]"), 1)
+
+    def test_tc_d116_switched_off_nothing_is_reported_and_no_notice_is_printed(self):
+        alice = self.worktree("Alice", "alice-tree", bare=os.path.join(self.tmp, "missing.git"),
+                              shared="schema = 1\n[ids]\nenabled = false\n")
+        self.add_decision(alice, "PX-D9")
+        r = self.check(alice)
+        self.assertNotIn("id-unreserved", r.stderr)
+        self.assertNotIn("ids-unchecked", r.stderr)
+
+    def test_tc_d116_disable_kinds_turns_the_finding_off(self):
+        alice = self.worktree("Alice", "alice-tree", shared='schema = 1\n[checks]\ndisable_kinds = ["id-unreserved"]\n')
+        self.add_decision(alice, "PX-D9")
+        self.assertNotIn("id-unreserved", self.check(alice).stderr)
+
+    def test_tc_d116_the_finding_is_an_ordinary_one_for_the_baseline(self):
+        alice = self.worktree("Alice", "alice-tree")
+        self.add_decision(alice, "PX-D9")
+        r = self.check(alice, "--strict")
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertIn("check[id-unreserved]", r.stderr)
 
 
 class ClaimReadTests(ClaimFixture):

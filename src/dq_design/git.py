@@ -396,6 +396,52 @@ def delete_remote_ref(repo, remote, ref, expect=None):
     return None if rc == 0 else (err or "git push --delete failed")
 
 
+def default_branch_ref(repo, remote):
+    """The ref of the default branch (TC-D116 (2)): the remote's `HEAD`, else its `main`, else its `master`, then the same
+    two local branches (a repository with no remote). None when there is none."""
+    candidates = []
+    if remote:
+        head = run_git(repo, "symbolic-ref", "-q", "refs/remotes/%s/HEAD" % remote)
+        if head and head.strip():
+            candidates.append(head.strip())
+        candidates += ["refs/remotes/%s/%s" % (remote, name) for name in ("main", "master")]
+    candidates += ["refs/heads/main", "refs/heads/master"]
+    for ref in candidates:
+        if run_git(repo, "rev-parse", "--verify", "-q", ref + "^{commit}"):
+            return ref
+    return None
+
+
+def merge_base(repo, ref):
+    """(the merge base of `HEAD` and `ref`, error); the base is None when there is none (a shallow clone, an unborn HEAD)."""
+    out, err = run_git_result(repo, "merge-base", "HEAD", ref)
+    if out is None or not out.strip():
+        return None, err or "no common commit"
+    return out.strip(), None
+
+
+ID_DEFINITION = re.compile(r"[A-Z][A-Za-z0-9]*-[A-Z][0-9]+")
+
+
+def ids_defined_at(repo, rev, timeout=30):
+    """(the set of ids that the Markdown files define at `rev`, error). An id is defined by a line that starts `- **ID` or
+    `### ID`, or by the name of a change or goal file (`ID-slug.md`); the error is None on success (TC-D116 (2)). Every
+    Markdown file is read, not only those of the docs folder, so that a branch that moves the folder does not add every id."""
+    pattern = r"^(- \*\*|### )[A-Z][A-Za-z0-9]*-[A-Z][0-9]+"
+    rc, out, err = _claim_git(repo, ["grep", "-h", "-o", "-E", pattern, rev, "--", "*.md"], timeout)
+    if rc not in (0, 1):  # 1 is "no match"
+        return set(), err or "git grep failed"
+    found = set(ID_DEFINITION.findall(out))
+    rc, out, err = _claim_git(repo, ["ls-tree", "-r", "--name-only", rev], timeout)
+    if rc != 0:
+        return set(), err or "git ls-tree failed"
+    for line in out.splitlines():
+        m = re.match(r"(%s)-.*\.md$" % ID_DEFINITION.pattern, line.rsplit("/", 1)[-1])
+        if m:
+            found.add(m.group(1))
+    return found, None
+
+
 def local_refs(repo, prefix):
     """{ref: sha} of the local refs under `prefix` (a claim kept in the repository itself)."""
     rc, out, _ = _claim_git(repo, ["for-each-ref", "--format=%(objectname) %(refname)", prefix], CLAIM_PUSH_TIMEOUT)

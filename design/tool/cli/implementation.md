@@ -1853,7 +1853,7 @@ Summary: TC-I114 Status: done Blocked By: Desc: `dq-design consolidate <id>` pri
 
 ### TC-I115 `check` and `build` report an added id that `next-id` did not reserve
 
-Summary: TC-I115 Status: todo Blocked By: Desc: `check` and `build` report `id-unreserved` for each id that the tree defines and the merge base with the default branch does not, when no reservation ref exists for it, and print the notice `ids-unchecked` when the reservations or the base cannot be read; nothing runs when `[ids] enabled = false`.
+Summary: TC-I115 Status: done Blocked By: Desc: `check` and `build` report `id-unreserved` for each id that the tree defines and the merge base with the default branch does not, when no reservation ref exists for it, and print the notice `ids-unchecked` when the reservations or the base cannot be read; nothing runs when `[ids] enabled = false`.
 
 - *Covers:* `TC-D116`
 - *Deliverables:*
@@ -1865,10 +1865,11 @@ Summary: TC-I115 Status: todo Blocked By: Desc: `check` and `build` report `id-u
   - a run that cannot read the reservations passes and says so with `ids-unchecked`
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I110`
+- *Evidence:* `src/dq_design/ids.py` (`tree_ids`, `unreserved`, `_all_reserved`, `_line_of`), `src/dq_design/git.py` (`default_branch_ref`, `merge_base`, `ids_defined_at`), `src/dq_design/config.py` (`id-unreserved` in `OTHER_KINDS`), `src/dq_design/cli.py` (the check runs after the cross-file checks, `ids-unchecked` joins the notices), `docs/conventions.md` and `src/dq_design/skill/references/conventions.md` ("The check for an id that `next-id` did not reserve"); `tests/test_checks.py` (`IdReservationCheckTests`, the `test_tc_d116_*` tests, the `id-unreserved` case in `CASES`) passes, and the full suite passes (906 tests). The fixture repositories switch the check off in their `dq-design.toml` (`build_base`, `write`), since their tests add ids by hand. The base is read from every Markdown file of the merge base, not only the docs folder, so a branch that moves the docs folder does not add every id.
 
 ### TC-I116 `next-id` failure text and the guides name the check
 
-Summary: TC-I116 Status: blocked Blocked By: TC-I115 Desc: the error of `next-id` when the remote cannot be read or pushed to says to wait or to ask the user and never to number by looking at the tree, the guides and `docs/` say the same and say that `check` and `build` report an unreserved id, all left out when `[ids] enabled = false`, and `CHANGELOG.md` has the entry.
+Summary: TC-I116 Status: todo Blocked By: Desc: the error of `next-id` when the remote cannot be read or pushed to says to wait or to ask the user and never to number by looking at the tree, the guides and `docs/` say the same and say that `check` and `build` report an unreserved id, all left out when `[ids] enabled = false`, and `CHANGELOG.md` has the entry.
 
 - *Covers:* `TC-D116`
 - *Deliverables:*

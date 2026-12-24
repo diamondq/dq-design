@@ -1524,6 +1524,11 @@ def _run(args):
         if view.error:
             print("note: claims were not checked (%s)" % view.error, file=sys.stderr)
         findings += claims_mod.findings(view)
+    id_notices = []
+    if cfg.ids_enabled and "id-unreserved" not in cfg.disabled_kinds():  # TC-D116: on while [ids] is enabled
+        with timing.span("id reservations"):
+            id_findings, id_notices = ids_mod.unreserved(grammar.repo, cfg, model, grammar)
+        findings += id_findings
     written = markdown_path and os.path.abspath(markdown_path) == os.path.abspath(status_path)
     with timing.span("render markdown"):  # to compare with the files on disk
         if not written and cross.status_stale(status_path, md_out.render_markdown(model, status_path, grammar)):
@@ -1540,7 +1545,7 @@ def _run(args):
             guard, notices = approval.approval_guard(grammar, model["seen"], config_path=args.config)
     else:
         guard, notices = [], []
-    notices = notices + cross.workflow_pin_notices(grammar.repo)  # CX-D32: a notice, never a finding
+    notices = notices + id_notices + cross.workflow_pin_notices(grammar.repo)  # CX-D32: a notice, never a finding
     notices = notices + cross.modification_chain_notices(model, grammar)  # CX-D38 (2): a notice, never a finding
     if os.environ.get(cfg.bypass_env) == "1":
         notices, guard = notices + guard, []

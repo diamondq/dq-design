@@ -1,4 +1,4 @@
-<!-- {{setting.covers}}: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103, TC-I106, MI-I29, CX-I31, TC-I105, TC-I107, CX-I32, CX-I33, TC-I108, CX-I34, CX-I35, TC-I112, CX-I36, TC-I113, TC-I114, CX-I37, TC-I109, TC-I110, TC-I111 -->
+<!-- {{setting.covers}}: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103, TC-I106, MI-I29, CX-I31, TC-I105, TC-I107, CX-I32, CX-I33, TC-I108, CX-I34, CX-I35, TC-I112, CX-I36, TC-I113, TC-I114, CX-I37, TC-I109, TC-I110, TC-I111, TC-I115 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -935,6 +935,27 @@ TC-D116
   `I`), for a `[ids] remote` that the repository does not have, and with one line when `[ids] enabled` is `false`.
 - A reservation is never released: no command deletes one, and `release` does not touch one. A number whose branch is
   never merged stays taken, so a gap in a series is expected.
+
+#### The check for an id that `next-id` did not reserve
+
+`check` and `build` report a record that was numbered by hand (`TC-D116`, `TC-Q5`). The check is on while
+`[ids] enabled` is `true`, writes nothing, and `--strict` only decides the exit code, as for any finding.
+
+- It looks at the ids that the checked-out design tree defines and the merge base of `HEAD` with the default branch does
+  not: the `HEAD`, else the `main`, else the `master` of `[ids] remote`, then the local `main` and `master` when the
+  repository has no such remote branch. Design files that are changed or new in the working tree count as added. An id
+  that was already at the merge base is never looked at, so a repository that began before `next-id` reports nothing for
+  its old records.
+- An added id is reserved when `refs/<namespace>/<id>` exists, read with one `git ls-remote` of the namespace on
+  `[ids] remote` (the local refs when there is no remote). The read is made only when the branch added an id. An added id
+  with no reservation is `check[id-unreserved]`: it names the id, its file and line, and says to renumber it with the
+  renumbering step of the `implement-worktrees` guide and to take the new number from `dq-design next-id <series>`. No
+  command reserves an id afterwards, since another worktree may have taken the number.
+- When the reservations cannot be read (no network, a remote that does not exist), or the merge base cannot be found (a
+  shallow clone, no default branch), the run is not failed. It prints `notice[ids-unchecked]` with the reason, and reports
+  no `id-unreserved` finding, so a run that could not check says so.
+- With `[ids] enabled = false` nothing runs and nothing is printed. `disable_kinds = ["id-unreserved"]` turns the finding
+  off alone (the read is then not made either). The finding is an ordinary one for `design-baseline.txt`.
 
 ### The `[ids]` table
 
