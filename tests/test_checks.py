@@ -7327,6 +7327,40 @@ class TcD110Tests(unittest.TestCase):
             fh.write(text.replace("modified by PX-D8, PX-D13)* Quiet", "modified by PX-D8, PX-D12)* Quiet"))
         self.assertIn("approved-text-changed", run(root)[1])  # PX-D12 does not say `modifies PX-D6`
 
+    # TC-I114: a repointed citation followed by a clause number is listed for review (TC-D115).
+    def numbered(self, impl_text=", per `PX-D3` (2) to (3).", start_text="// PX-D3 (1), (2) flag\n// PX-D3 flag\n"):
+        tree = [e for e in self.TREE if e[0] not in (IMPL, self.START)]
+        tree += [(IMPL, self.SUMMARY + ".", self.SUMMARY + impl_text), (self.START, "// PX-D1\n", "// PX-D1\n" + start_text)]
+        root = self.case(self.HEAD, tree)
+        self.assertEqual(self.tool(root, "archive").returncode, 0)
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return root, r.stdout
+
+    def test_tc_d115_a_citation_with_clause_numbers_in_a_design_file_and_a_source_is_listed_once_each(self):
+        root, out = self.numbered()
+        self.assertIn("Clause numbers to review", out)
+        listed = out.split("Clause numbers to review", 1)[1]
+        self.assertRegex(listed, r"%s:\d+: PX-D3 \(2\) to \(3\) -> PX-D6 \(2\) to \(3\)" % re.escape(IMPL))
+        self.assertRegex(listed, r"%s:\d+: PX-D3 \(1\), \(2\) -> PX-D6 \(1\), \(2\)" % re.escape(self.START))
+        self.assertEqual(len(re.findall(r"^  \S+:\d+: PX-D3 \(", listed, re.M)), 2, listed)  # a citation without a number is not listed
+        # the text keeps the numbers: the list changes nothing
+        self.assertIn(", per `PX-D6` (2) to (3).", self.read(root, IMPL))
+        self.assertIn("// PX-D6 (1), (2) flag\n// PX-D6 flag\n", self.read(root, self.START))
+
+    def test_tc_d115_nothing_is_listed_when_no_repointed_citation_has_a_number_and_a_second_run_lists_nothing(self):
+        root, out = self.consolidated()
+        self.assertNotIn("Clause numbers to review", out)
+        root, _ = self.numbered()
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
+        self.assertNotIn("Clause numbers to review", r.stdout)
+
+    def test_tc_d115_a_number_that_does_not_follow_the_citation_directly_is_not_listed(self):
+        _, out = self.numbered(", per PX-D3, see (2).", "// PX-D3 flag (2)\n")
+        self.assertNotIn("Clause numbers to review", out)
+
     # CX-I36: a second revision replaces the date of the one `revised` clause (CX-D44).
     def test_cx_d44_the_guard_accepts_a_later_date_in_place_of_the_old_one_and_refuses_the_others(self):
         old = "revised 2026-12-02"

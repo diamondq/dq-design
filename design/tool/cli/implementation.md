@@ -1835,7 +1835,7 @@ Summary: TC-I113 Status: done Blocked By: Desc: `dq-design consolidate <id>` add
 
 ### TC-I114 The `consolidate` command lists the citations whose clause number may now be wrong
 
-Summary: TC-I114 Status: todo Blocked By: Desc: `dq-design consolidate <id>` prints a "Clause numbers to review" list of the repointed citations that carry a clause number (`TC-D33 (2)`), so that the AI checks each against the numbering of the new decision.
+Summary: TC-I114 Status: done Blocked By: Desc: `dq-design consolidate <id>` prints a "Clause numbers to review" list of the repointed citations that carry a clause number (`TC-D33 (2)`), so that the AI checks each against the numbering of the new decision.
 
 - *Covers:* `TC-D115`
 - *Deliverables:*
@@ -1846,6 +1846,7 @@ Summary: TC-I114 Status: todo Blocked By: Desc: `dq-design consolidate <id>` pri
 - *Done when:*
   - after `consolidate` on a consolidation like the `TC-D27`, `TC-D28`, `TC-D33` trial of `P-C120`, every citation of an old id followed by a clause number is listed, and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I113`
+- *Evidence:* `src/dq_design/consolidate.py` (`CLAUSE_NUMBER`, `_eligible`, `clause_numbers`, `consolidate_file`, `run`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/decisions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`TcD110Tests.test_tc_d115_*`) passes. Re-run on the clone of the `TC-D27`, `TC-D28`, `TC-D33` trial, `consolidate` lists 12 repointed citations that kept a clause number (`TC-D33 (4), (5)`, `TC-D28 (2) to (6)`), and the files hold the same text as before the list existed.
 
 ## Coverage
 

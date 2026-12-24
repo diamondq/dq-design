@@ -19,7 +19,8 @@ alone the tags (but for the `see`, `modifies` and `modified by` clauses, TC-D111
 text of a superseded decision, `archive.md`, the files under the history folder (and the change and goal files and the
 research findings files, which record history) and a citation inside a history sentence (the sentences the
 `cites-superseded` check also excuses). Each decision that the `modifies` clause of `<id>` names gains `modified by <id>`
-when it lacks it (TC-D113 (2)). An approved decision whose citation or tag changed gains `; revised <today>` in its tag,
+when it lacks it (TC-D113 (2)). A repointed citation followed by a clause number (`TC-D33 (2)`) is listed after the
+report for the AI to check against the numbering of `<id>`, without a change to the text (TC-D115). An approved decision whose citation or tag changed gains `; revised <today>` in its tag,
 which the approval guard accepts as a revision (CX-D24). A second run finds nothing to change.
 """
 import datetime
@@ -39,6 +40,9 @@ from .tag_grammar import ItemTag
 RESEARCH_DIR = "research"
 RELATION_CLAUSES = ("see ", "modifies ", "modified by ")  # the clauses of a tag that `consolidate` repoints (TC-D111, TC-D113)
 SEPARATOR = re.compile(r"\s*,\s*|\s+and\s+")
+# a clause number right after a citation, with at most a closing backtick and one space between: `(2)`, `(1), (2)`,
+# `(2) to (6)` (TC-D115 (1))
+CLAUSE_NUMBER = re.compile(r"`?[ ]?\(\d+\)(?:(?:, | to | and )\(\d+\))*")
 
 
 class ConsolidateError(Exception):
@@ -141,8 +145,8 @@ def repoint_clauses(inner, old, new):
     return "; ".join(parts), replaced
 
 
-def repoint_line(line, grammar, old, new):
-    """(new line, [old ids replaced]) for one line. A run of old ids separated by `, ` or ` and ` becomes one `new`."""
+def _eligible(line, grammar, old):
+    """([(match, old id)] of the citations of `line` that are repointed in its text, the tag of a definition or None)."""
     defined = grammar.def_re.match(line)
     tag = TAG_RE.search(line) if defined else None
     eligible = []
@@ -155,6 +159,23 @@ def repoint_line(line, grammar, old, new):
         if HISTORY_WORDS.search(sentence_at(line, m.start())):
             continue
         eligible.append((m, ident))
+    return eligible, tag
+
+
+def clause_numbers(line, grammar, old):
+    """[(old id, the clause numbers that follow it as written)] for the citations of `line` that `consolidate` repoints and
+    that are followed directly by a clause number, as in `TC-D33 (2)` or `TC-D33 (1), (2)` (TC-D115 (1))."""
+    out = []
+    for m, ident in _eligible(line, grammar, old)[0]:
+        q = CLAUSE_NUMBER.match(line, m.end())
+        if q:
+            out.append((ident, q.group(0)))
+    return out
+
+
+def repoint_line(line, grammar, old, new):
+    """(new line, [old ids replaced]) for one line. A run of old ids separated by `, ` or ` and ` becomes one `new`."""
+    eligible, tag = _eligible(line, grammar, old)
     runs = [[eligible[0]]] if eligible else []
     for item in eligible[1:]:
         prev = runs[-1][-1][0]
@@ -277,12 +298,12 @@ def repeated_rows(path, grammar, new):
 def consolidate_file(path, grammar, old, new, today, is_design, pattern=None, collided=None, is_source=False,
                      targets=()):
     """Repoints one file. Returns ([(line number, old, new)], [approved decisions revised], [(line number, name)]
-    collisions); writes only when it changed. A test name carrying an old spelling is renamed (TC-D110); in a source
+    collisions, [(line number, old id with its clause numbers)] to review, TC-D115); writes only when it changed. A test name carrying an old spelling is renamed (TC-D110); in a source
     file a name whose new spelling already exists in the same file is left and reported; a design file renames a name
     outside the decisions (the approval guard accepts only an id as the edit of an approved one)."""
     text = _read(path)
     if text is None:
-        return [], [], []
+        return [], [], [], []
     lines = text.split("\n")
     blocks = _blocks([l.rstrip("\r") for l in lines], grammar) if is_design else []
     protected = set()
@@ -297,10 +318,11 @@ def consolidate_file(path, grammar, old, new, today, is_design, pattern=None, co
             was = m.group(0)
             if m.group(3) and is_source and m.group(1) + spelling(new) + m.group(3) in taken:
                 skip.add(was)
-    changes, touched, clashes = [], set(), []
+    changes, touched, clashes, numbered = [], set(), [], []
     for n, line in enumerate(lines):
         if n in protected:
             continue
+        numbered.extend((n + 1, text) for text in clause_numbers(line, grammar, old))
         fixed, replaced = repoint_line(line, grammar, old, new)
         if replaced:
             changes.extend((n + 1, ident, new) for ident in replaced)
@@ -327,7 +349,7 @@ def consolidate_file(path, grammar, old, new, today, is_design, pattern=None, co
             revised.append(ident)
     if changes:
         _write(path, "\n".join(lines))
-    return changes, revised, clashes
+    return changes, revised, clashes, numbered
 
 
 def run(grammar, ident, today=None):
@@ -343,12 +365,13 @@ def run(grammar, ident, today=None):
     before = modifies_map(grammar)
     pattern, collided = name_pattern(old), set()
     sources = _source_files(grammar)
-    total, files, clashes = 0, 0, []
+    total, files, clashes, numbered = 0, 0, [], []
     # the sources first: the names that collide there stay in the design tree too
     for path in sources + _doc_files(grammar):
         is_design = os.path.normcase(os.path.abspath(path)) in designs
-        changes, revised, left = consolidate_file(path, grammar, old, ident, today, is_design, pattern, collided,
-                                                  path in sources, targets)
+        changes, revised, left, nums = consolidate_file(path, grammar, old, ident, today, is_design, pattern, collided,
+                                                        path in sources, targets)
+        numbered.extend((grammar.rel(path), n, text) for n, text in nums)
         for n, was, now in changes:
             print("%s:%d: %s -> %s" % (grammar.rel(path), n, was, now))
         for r in revised:
@@ -368,6 +391,12 @@ def run(grammar, ident, today=None):
         print("Not renamed, because the new name already exists in the same file:")
         for rel, n, name in dict.fromkeys(clashes):
             print("  %s:%d: %s (%s)" % (rel, n, name, pattern.sub(lambda m: m.group(1) + spelling(ident) + m.group(3), name)))
+    if numbered:  # TC-D115: the new decision numbers its clauses differently, so a kept number may point at the wrong one
+        print("Clause numbers to review (check each against the numbering of %s; the text was not changed beyond the id):"
+              % ident)
+        for rel, n, (was, number) in numbered:
+            number = " " + number.lstrip("` ")  # the backtick of the citation is not part of what is shown
+            print("  %s:%d: %s%s -> %s%s" % (rel, n, was, number, ident, number))
     repeated = [(grammar.rel(p), n, text) for p in _doc_files(grammar) for n, text in repeated_rows(p, grammar, ident)]
     if repeated:
         print("Rows that now hold %s more than once (merge them by hand; `check` reports them as `coverage-repeated`, "
