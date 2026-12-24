@@ -1758,7 +1758,7 @@ Summary: TC-I108 Status: todo Blocked By: Desc: `dq-design consolidate <id>` rep
 
 ### TC-I109 The `[ids]` settings table
 
-Summary: TC-I109 Status: blocked Blocked By: TC-D112 Desc: `dq-design.toml` accepts an `[ids]` table with `enabled`, `remote` and `namespace`, validated in `config.py` and shown by `--show-config`, with the namespace refused when it equals or lies inside the claims namespace.
+Summary: TC-I109 Status: todo Blocked By: Desc: `dq-design.toml` accepts an `[ids]` table with `enabled`, `remote` and `namespace`, validated in `config.py` and shown by `--show-config`, with the namespace refused when it equals or lies inside the claims namespace.
 
 - *Covers:* `TC-D112`
 - *Deliverables:*
@@ -1773,7 +1773,7 @@ Summary: TC-I109 Status: blocked Blocked By: TC-D112 Desc: `dq-design.toml` acce
 
 ### TC-I110 The `next-id` command reserves the next number through a git ref
 
-Summary: TC-I110 Status: blocked Blocked By: TC-D112 Desc: `dq-design next-id <series>` takes the highest number of the series in the checked-out tree, skips above the reservations it reads, reserves the next number with a ref pushed without force, retries on a refusal, and prints the id, working with a remote, with no remote and switched off.
+Summary: TC-I110 Status: blocked Blocked By: TC-I109 Desc: `dq-design next-id <series>` takes the highest number of the series in the checked-out tree, skips above the reservations it reads, reserves the next number with a ref pushed without force, retries on a refusal, and prints the id, working with a remote, with no remote and switched off.
 
 - *Covers:* `TC-D112`
 - *Deliverables:*
@@ -1788,7 +1788,7 @@ Summary: TC-I110 Status: blocked Blocked By: TC-D112 Desc: `dq-design next-id <s
 
 ### TC-I111 The guides tell the AI to take every new number from `next-id`
 
-Summary: TC-I111 Status: blocked Blocked By: TC-D112 Desc: the skill guide, the `implement` guides, the references and `docs/` tell the AI to number each new record with `next-id` and keep the renumbering step as the fallback, every such sentence is left out when `[ids] enabled = false`, and `CHANGELOG.md` has the entry of `P-C119`.
+Summary: TC-I111 Status: blocked Blocked By: TC-I110 Desc: the skill guide, the `implement` guides, the references and `docs/` tell the AI to number each new record with `next-id` and keep the renumbering step as the fallback, every such sentence is left out when `[ids] enabled = false`, and `CHANGELOG.md` has the entry of `P-C119`.
 
 - *Covers:* `TC-D112`
 - *Deliverables:*

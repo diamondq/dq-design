@@ -436,7 +436,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   (4) The worktree implement workflow tells each child to run `dq-design worktree-setup --child` instead of
   `dq-design worktree-setup`, and under Orca tells the parent to run `dq-design notify --skip-end` before ending its turn
   to wait for children.
-- **TC-D59** *(approved; supersedes TC-D1; settles P-C58 questions 1 and 2; modified by TC-D84, TC-D52, TC-D60, TC-D62, TC-D64, TC-D77)* The commands are `build`,
+- **TC-D59** *(approved; supersedes TC-D1; settles P-C58 questions 1 and 2; modified by TC-D84, TC-D52, TC-D60, TC-D62, TC-D64, TC-D77, TC-D112)* The commands are `build`,
   `check`, `baseline update`, `init`, `skill`, `ready`, `worktree-setup` and `notify`. Omitting the subcommand defaults
   to `ready` (read-only) rather than `build`. The top-level parser accepts the shared options (`-V`/`--version`,
   `--root`, `--config`, `--show-config`, `--stale-days`) and every `ready` option (including `--ready` and boolean
@@ -1150,7 +1150,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   folder do. The research topics listed in a `design.md` are repointed, as they are live design text. (3) *Report.* The
   rows and `Covers:` fields that now hold `<id>` more than once are listed as before, and the list says that `check`
   reports a decision with more than one Coverage row (`CX-D41`).
-- **TC-D112** *(proposed; settles P-C119 questions 1, 2, 3, 4 and 5)* A command, `dq-design next-id
+- **TC-D112** *(approved; modifies TC-D59; settles P-C119 questions 1, 2, 3, 4 and 5)* A command, `dq-design next-id
   <series>`, gives a new record the next free number and reserves it through a git ref, so that two worktrees or two
   machines never give one number to two records (`P-C119`). (1) *Command.* A series is an id prefix with its kind
   letter, such as `TC-D`, `TC-I`, `P-C` or `P-G`; the command is added to the list of `TC-D59`. It prints the reserved
