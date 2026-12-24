@@ -634,7 +634,10 @@ def run_next_id(args):
     try:
         ident = ids_mod.next_id(root, cfg, build(grammar, git_age=False), args.series)
     except ids_mod.IdError as e:
-        print("error: %s" % e, file=sys.stderr)
+        hint = ("; wait until the remote can be reached, or ask the user, and never number the record by looking at "
+                "the tree (TC-D116)") if e.code == 1 else ""
+        first, _, more = str(e).partition("\n")  # the hint goes on the first line, before what git printed
+        print("error: %s%s%s" % (first, hint, "\n" + more if more else ""), file=sys.stderr)
         return e.code
     print(ident)
     return 0

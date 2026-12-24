@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-24)
+*Status:* done  (as of 2026-12-24)
 
 ## Seams
 
@@ -1869,7 +1869,7 @@ Summary: TC-I115 Status: done Blocked By: Desc: `check` and `build` report `id-u
 
 ### TC-I116 `next-id` failure text and the guides name the check
 
-Summary: TC-I116 Status: todo Blocked By: Desc: the error of `next-id` when the remote cannot be read or pushed to says to wait or to ask the user and never to number by looking at the tree, the guides and `docs/` say the same and say that `check` and `build` report an unreserved id, all left out when `[ids] enabled = false`, and `CHANGELOG.md` has the entry.
+Summary: TC-I116 Status: done Blocked By: Desc: the error of `next-id` when the remote cannot be read or pushed to says to wait or to ask the user and never to number by looking at the tree, the guides and `docs/` say the same and say that `check` and `build` report an unreserved id, all left out when `[ids] enabled = false`, and `CHANGELOG.md` has the entry.
 
 - *Covers:* `TC-D116`
 - *Deliverables:*
@@ -1882,6 +1882,7 @@ Summary: TC-I116 Status: todo Blocked By: Desc: the error of `next-id` when the 
   - with the feature off, the guides and the error read as they did before this change
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I115`
+- *Evidence:* `src/dq_design/cli.py` (`run_next_id` adds the hint to the first line of an exit 1 error), `src/dq_design/skill/guide.md`, `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/skill/references/decisions.md` (each sentence under `{{if.ids}}`), `src/dq_design/skill/references/conventions.md` and `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d116_the_next_id_error_says_to_wait_or_ask_and_not_to_number_by_hand`, `test_tc_d116_the_guides_name_the_outage_rule_and_the_check_and_leave_them_out_when_switched_off`) passes.
 
 ## Coverage
 

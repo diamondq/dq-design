@@ -13363,6 +13363,38 @@ class IdReservationCheckTests(ClaimFixture):
         self.add_decision(alice, "PX-D9")
         self.assertNotIn("id-unreserved", self.check(alice).stderr)
 
+    def test_tc_d116_the_next_id_error_says_to_wait_or_ask_and_not_to_number_by_hand(self):
+        alice = self.worktree("Alice", "alice-tree", bare=os.path.join(self.tmp, "missing.git"))
+        r = self.tool(alice, "next-id", "PX-D")
+        self.assertEqual((r.returncode, r.stdout), (1, ""), r.stderr)
+        first = r.stderr.splitlines()[0]  # git's own lines may follow; the hint is on the first one
+        self.assertIn("wait until the remote can be reached, or ask the user", first)
+        self.assertIn("never number the record by looking at the tree", first)
+        r = self.tool(alice, "next-id", "bogus")  # exit 2 is a usage error, not an outage
+        self.assertEqual(r.returncode, 2)
+        self.assertNotIn("wait until", r.stderr)
+
+    def test_tc_d116_the_guides_name_the_outage_rule_and_the_check_and_leave_them_out_when_switched_off(self):
+        from dq_design import skill
+        cfg_on = config.load_text("schema = 1\n", "t")
+        cfg_off = config.load_text("schema = 1\n[ids]\nenabled = false\n", "t")
+        flat = lambda t: " ".join(t.split())
+        for name, text in (("guide", skill.render_guide(cfg_on)),
+                           ("implement", skill.render_implement(cfg_on, worktrees=False)),
+                           ("worktrees", skill.render_implement(cfg_on, worktrees=True)),
+                           ("decisions", skill.render_reference("decisions.md", cfg_on)),
+                           ("conventions", skill.render_reference("conventions.md", cfg_on))):
+            self.assertRegex(flat(text), r"next-id.{0,40} fails|When `next-id` exits 1", name)
+        for name in ("guide", "implement", "worktrees"):
+            text = {"guide": skill.render_guide(cfg_on), "implement": skill.render_implement(cfg_on, worktrees=False),
+                    "worktrees": skill.render_implement(cfg_on, worktrees=True)}[name]
+            self.assertIn("id-unreserved", text, name)
+        off = [skill.render_guide(cfg_off, full=True), skill.render_implement(cfg_off, worktrees=False),
+               skill.render_implement(cfg_off, worktrees=True)]
+        for text in off:
+            self.assertNotIn("id-unreserved", text)
+            self.assertNotIn("never number", text)
+
     def test_tc_d116_the_finding_is_an_ordinary_one_for_the_baseline(self):
         alice = self.worktree("Alice", "alice-tree")
         self.add_decision(alice, "PX-D9")

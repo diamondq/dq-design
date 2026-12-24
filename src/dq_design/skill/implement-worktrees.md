@@ -91,7 +91,7 @@ Repeat until `dq-design start-work` says nothing is left, or the user must act:
    id, and the one from the branch you are merging gets the next free number, in its file name, its `Summary:` line and
    every reference that branch added, test names included. An id that was on your branch before the run never changes.
 {{if.ids}}
-   - A child numbers each new record with `dq-design next-id <series>`, which reserves the number, so this clash happens only for an id that was numbered by hand. Renumber that one as above.
+   - A child numbers each new record with `dq-design next-id <series>`, which reserves the number, so this clash happens only for an id that was numbered by hand. Renumber that one as above. `check` and `build` report such an id (`id-unreserved`) before the merge. A child whose `next-id` fails (exit 1) waits until the remote can be reached or asks you, and never numbers a record by hand.
 7. **Repeat:** run `dq-design start-work`. It checks the merged item is `done` in your tree, so merge first.
 
 If a commit or a merge commit fails, for example because the user is not there to give a signing passphrase, stop the

@@ -13,6 +13,15 @@ covers what that release holds.
 
 ## Unreleased
 
+- **`check` and `build` report an id that `next-id` did not reserve** (`TC-Q5`, `TC-D116`, `TC-I115`, `TC-I116`). New
+  finding kind `id-unreserved`: an id that the design tree defines and the merge base with the default branch does not,
+  with no reservation ref of `next-id`. It is on by default while `[ids] enabled` is `true` (`disable_kinds` turns it off
+  alone), makes one `git ls-remote` only when a branch added an id, and is an ordinary finding for
+  `design-baseline.txt`. When the reservations or the merge base cannot be read (no network, a shallow clone) the run
+  passes and prints the new notice `ids-unchecked`. The error of `next-id` when the remote cannot be reached now says to
+  wait or ask the user and never to number by looking at the tree, and the guides say the same. A project that adds ids
+  by hand in its own tests or tooling sets `[ids] enabled = false` or lists `id-unreserved` in `disable_kinds`.
+
 - **A new record takes its number from `next-id`** (`P-C119`, `TC-D112`, `TC-I109`, `TC-I110`, `TC-I111`). New command
   `dq-design next-id <series>` (a series such as `TC-D`, `TC-I`, `P-C` or `P-G`) prints the next free number of the
   series as an id and reserves it through the git ref `refs/<namespace>/<id>` (pushed without force, with up to 20

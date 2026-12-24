@@ -143,7 +143,7 @@ The parent then stops too and puts them to the user: the unfinished work is stil
 the next commit. Once they are answered, record the answers, unblock the item and give it to a new subagent to resume
 (`dq-design start-work` prints its task again).
 {{if.ids}}
-- The implementer takes the number of a record it writes (a proposed decision, an open question) from `dq-design next-id <series>`, never by looking through the files.
+- The implementer takes the number of a record it writes (a proposed decision, an open question) from `dq-design next-id <series>`, never by looking through the files. If `next-id` fails (exit 1), it waits until the remote can be reached or returns the question to the parent, and never numbers a record by hand; `check` and `build` report an id that `next-id` did not reserve (`id-unreserved`).
 
 ## Part of the item, or not
 
