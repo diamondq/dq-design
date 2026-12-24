@@ -1175,7 +1175,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   an id that was numbered by hand. (7) *Duplicates.* `check` already reports an id defined twice for every kind and
   gains no finding. (8) *Release.* `CHANGELOG.md` has one entry for `P-C119` (`TR-D5`).
 
-- **TC-D113** *(approved; modifies TC-D111)* `consolidate` repoints the relation clauses of other decisions
+- **TC-D113** *(approved; modifies TC-D111; modified by TC-D114)* `consolidate` repoints the relation clauses of other decisions
   (`P-C120`). (1) *Clauses.* In `TC-D111` (1), a decision whose tag has a `modifies` or `modified by` clause that names a
   decision of the `supersedes` clause of `<id>` has that id replaced by `<id>`, an id then named twice in the clause
   being kept once. The clauses `supersedes`, `superseded by` and `settles`, and the tag of `<id>` itself, stay as they
@@ -1184,6 +1184,14 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   whose tag changed gains `; revised YYYY-MM-DD`, and the approval guard accepts the edit when its only change is such
   an id, or the added `modified by <id>`, in a `modifies` or `modified by` clause, as it accepts the edit of `TC-D111`
   (1). (4) *Report.* Each change is printed as file, line, old id and new id, and a second run changes nothing.
+
+- **TC-D114** *(approved; modifies TC-D113)* `consolidate` adds the reverse link to the tag of `<id>` (`P-C120`). In
+  `TC-D113` (1), the tag of `<id>` itself stays as it is except for `modified by`: when `consolidate` repoints a
+  `modifies` clause of another decision to `<id>` (so that decision now modifies `<id>`), `<id>` gains that decision in
+  its `modified by` clause, so that the two clauses match (`modifies-mismatch`). A decision that `<id>` already lists
+  is not added twice. When `<id>` is approved and already at `HEAD`, the approval guard accepts the added id as it
+  accepts any `modified by` that a decision's `modifies` clause backs (`CX-D26`); a `<id>` that is new needs no guard.
+  The report prints each addition as file, line, old and new clause, and a second run changes nothing.
 
 ## Research
 

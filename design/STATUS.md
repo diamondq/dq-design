@@ -6,19 +6,19 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 3 | 3 | 110 | 1 | 3 | · | · | 19 | · | 3 | · | · | 81 | 53 | · | · | 303 | · | · | 15 | · | 253 | · | 1 | 2 | · | 99% |
+| **P: All of dq-design** |  | 3 | 3 | 110 | 1 | 3 | · | · | 19 | · | 3 | · | · | 81 | 53 | · | · | 305 | · | · | 15 | · | 253 | · | 3 | 2 | · | 98% |
 | &nbsp;&nbsp;Project-scoped |  | 2 | 1 | 32 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 63 | · | · | 1 | · | 37 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 50 | · | · | 1 | · | 29 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | 13 | · | · | · | · | 8 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 3 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 56 | · | · | 2 | · | 45 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 43 | · | · | · | · | 35 | · | · | · | · | 100% |
+| **C: Checks** |  | 1 | · | 3 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 57 | · | · | 2 | · | 45 | · | 1 | · | · | 98% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 44 | · | · | · | · | 35 | · | 1 | · | · | 97% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) ([archive](checks/source/archive.md)) | `CS-` | 1 | · | · | · | · | · | · | 2 | · | · | · | · | 15 | 14 | · | · | 8 | · | · | 2 | · | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 55 | · | · | 5 | · | 49 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) ([archive](output/overview/archive.md)) | `OV-` | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 55 | · | · | 5 | · | 49 | · | · | · | · | 100% |
-| **T: Tool** |  | · | 2 | 55 | · | 1 | · | · | 9 | · | · | · | · | 11 | · | · | · | 129 | · | · | 7 | · | 122 | · | 1 | 2 | · | 98% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | 2 | 53 | · | 1 | · | · | 4 | · | · | · | · | 11 | · | · | · | 108 | · | · | 5 | · | 109 | · | 1 | 2 | · | 97% |
+| **T: Tool** |  | · | 2 | 55 | · | 1 | · | · | 9 | · | · | · | · | 11 | · | · | · | 130 | · | · | 7 | · | 122 | · | 2 | 2 | · | 97% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | 2 | 53 | · | 1 | · | · | 4 | · | · | · | · | 11 | · | · | · | 109 | · | · | 5 | · | 109 | · | 2 | 2 | · | 96% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) ([archive](tool/release/archive.md)) | `TR-` | · | · | 2 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 21 | · | · | 2 | · | 13 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -30,7 +30,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C117 Decisions stay short and normative, and the share of dead text is measured](changes/2026/P-C117-keep-decisions-short-and-report-the-share-of-dead-text.md) | open | project |  | The guides tell the AI to keep a decision to the rule and put the why in the change or research file, a length warning flags a long decision body, and a ratcheted figure reports how much of the design text is superseded or dropped. |
 | [P-C118 Code edits must wait for an approved decision, and a hook enforces it](changes/2026/P-C118-code-edits-must-wait-for-an-approved-decision.md) | open | project |  | An agent wrote code, tests and a manual page for a decision that was still `proposed`; a hook that reads the text of an edit for ids of decisions that are not approved, and a claim that refuses an item whose decisions are not approved, would stop it before the first edit. |
 | [P-C119 Allocate new ids through a git ref, so parallel worktrees do not reuse a number](changes/2026/P-C119-allocate-new-ids-through-a-git-ref-so-parallel-worktrees-do-not-reuse-a-number.md) | accepted | TC | 1 not-pending, `TC-I109`, `TC-I110`, `TC-I111` | a `next-id` command picks the next free number from the checked-out tree and reserves it with a never-released git ref, retrying on a refusal, so two worktrees or machines never give the same number to two new records. |
-| [P-C120 Consolidate leaves two kinds of citation that `build --strict` then flags as `cites-superseded`](changes/2026/P-C120-consolidate-leaves-citations-that-check-still-flags.md) | accepted | TC | 12 not-pending | after `consolidate` on a throwaway clone, `build --strict` reports a `see` citation in a decision tag and a citation in archived text, both of which `TC-D110` tells the command to leave alone, so a consolidation does not end clean. |
+| [P-C120 Consolidate leaves two kinds of citation that `build --strict` then flags as `cites-superseded`](changes/2026/P-C120-consolidate-leaves-citations-that-check-still-flags.md) | accepted | TC | 14 not-pending, `TC-I113`, `CX-I36` | after `consolidate` on a throwaway clone, `build --strict` reports a `see` citation in a decision tag and a citation in archived text, both of which `TC-D110` tells the command to leave alone, so a consolidation does not end clean. |
 
 ## Blocked items
 
@@ -67,17 +67,17 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 <details><summary>Research todo: Cross-file checks (<code>CX-</code>): 11</summary>
 
-- `CX-R13` (`design/checks/cross/design.md:397`) Decision Log for Confluence is a commercial Atlassian Marketplace app that keeps a decision register with status, owner, date and supersedes.
-- `CX-R14` (`design/checks/cross/design.md:400`) SAP LeanIX is a quote-only enterprise-architecture suite (buyers report about $19,000 to $91,000 a year) that keeps architecture decisions beside fact sheets.
-- `CX-R15` (`design/checks/cross/design.md:403`) Ardoq is a quote-only enterprise-architecture product for decision governance.
-- `CX-R16` (`design/checks/cross/design.md:405`) Sparx Enterprise Architect is a perpetual-licence modelling tool that keeps requirements, traceability and decisions in a file or database.
-- `CX-R17` (`design/checks/cross/design.md:408`) Avolution Abacus is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R18` (`design/checks/cross/design.md:411`) Bizzdesign is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R19` (`design/checks/cross/design.md:414`) Software AG ARIS is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R20` (`design/checks/cross/design.md:417`) MEGA HOPEX is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R21` (`design/checks/cross/design.md:420`) ADOIT is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R22` (`design/checks/cross/design.md:423`) Confluence is a commercial wiki used for decision logs by template and convention, with no checks.
-- `CX-R25` (`design/checks/cross/design.md:432`) Roadie is a commercial service catalogue with scorecards.
+- `CX-R13` (`design/checks/cross/design.md:406`) Decision Log for Confluence is a commercial Atlassian Marketplace app that keeps a decision register with status, owner, date and supersedes.
+- `CX-R14` (`design/checks/cross/design.md:409`) SAP LeanIX is a quote-only enterprise-architecture suite (buyers report about $19,000 to $91,000 a year) that keeps architecture decisions beside fact sheets.
+- `CX-R15` (`design/checks/cross/design.md:412`) Ardoq is a quote-only enterprise-architecture product for decision governance.
+- `CX-R16` (`design/checks/cross/design.md:414`) Sparx Enterprise Architect is a perpetual-licence modelling tool that keeps requirements, traceability and decisions in a file or database.
+- `CX-R17` (`design/checks/cross/design.md:417`) Avolution Abacus is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R18` (`design/checks/cross/design.md:420`) Bizzdesign is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R19` (`design/checks/cross/design.md:423`) Software AG ARIS is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R20` (`design/checks/cross/design.md:426`) MEGA HOPEX is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R21` (`design/checks/cross/design.md:429`) ADOIT is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R22` (`design/checks/cross/design.md:432`) Confluence is a commercial wiki used for decision logs by template and convention, with no checks.
+- `CX-R25` (`design/checks/cross/design.md:441`) Roadie is a commercial service catalogue with scorecards.
 
 </details>
 
@@ -134,7 +134,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 8 / 8 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 238 / 241 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 238 / 243 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -143,15 +143,15 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 98%"]
-    TC["Command line<br/>97%"]
+  subgraph T["Tool · 97%"]
+    TC["Command line<br/>96%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
     OV["Overview<br/>100%"]
   end
-  subgraph C["Checks · 100%"]
-    CX["Cross-file checks<br/>100%"]
+  subgraph C["Checks · 98%"]
+    CX["Cross-file checks<br/>97%"]
     CS["Source traceability<br/>100%"]
     CR["Ratchet<br/>100%"]
   end
@@ -163,13 +163,13 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a6eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a6eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#a7eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#a8eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style C fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style CX fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style C fill:#a6eba2,stroke:#57606a,color:#1b1f24
+  style CX fill:#a6eba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style M fill:#a2eba2,stroke:#57606a,color:#1b1f24

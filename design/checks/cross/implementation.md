@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-23)
+*Status:* in progress  (as of 2026-12-23)
 
 ## Seams
 
@@ -604,6 +604,21 @@ Summary: CX-I35 Status: done Blocked By: Desc: `change-question-ref` accepts, in
 - *Evidence:* `src/dq_design/checks/cross.py` (`superseded_reaches_approved`, used by `question_ref_problem`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`; `tests/test_checks.py` (`CxD35Tests.test_cx_d43_*`) passes
 - *Implementation Item Dependencies:* `CX-I32`
 
+### CX-I36 A second revision replaces the date of the `revised` clause
+
+Summary: CX-I36 Status: todo Blocked By: Desc: the approval guard accepts the replacement of the date of the `revised` clause of an approved decision by a later date that is not in the future, `notice[newly-revised]` is printed when the date differs from `HEAD`, and `consolidate` replaces the date instead of adding a second clause.
+
+- *Covers:* `CX-D44`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/approval.py` (the revision rules of `CX-D24` and `CX-D39` accept a changed `revised` date, and the notice compares with `HEAD`), `src/dq_design/consolidate.py` (`_mark_revised` replaces the date of an existing clause)
+  - Unit tests: `tests/test_checks.py` (`cx_d44_*`: a revision of a decision already revised on an earlier date replaces the date and is accepted; an earlier or future date is refused; a repeated `revised` clause stays `tag-malformed`; `notice[newly-revised]` is printed for the new date; `consolidate` on a decision already revised leaves one clause with today's date)
+  - Manual: `docs/conventions.md` (the one `revised` clause and the second revision)
+  - Docs: `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/decisions.md`, `CHANGELOG.md` (the `P-C120` entry)
+- *Done when:*
+  - the guard, the notice and `consolidate` behave as `CX-D44` says and the unit tests pass
+  - this repository checks clean
+- *Implementation Item Dependencies:* `TC-I112`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -651,3 +666,4 @@ Summary: CX-I35 Status: done Blocked By: Desc: `change-question-ref` accepts, in
 | `CX-D41` | `CX-I33` | `cx_d41_*` |
 | `CX-D42` | `CX-I34` | `cx_d42_*` |
 | `CX-D43` | `CX-I35` | `cx_d43_*` |
+| `CX-D44` | `CX-I36` | `cx_d44_*` |

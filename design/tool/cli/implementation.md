@@ -1818,6 +1818,20 @@ Summary: TC-I112 Status: done Blocked By: Desc: `dq-design consolidate <id>` rep
 - *Implementation Item Dependencies:* `TC-I108`
 - *Evidence:* `src/dq_design/consolidate.py` (`repoint_clauses`, `repoint_line`, `modified_by`, `consolidate_file`, `run`), `src/dq_design/checks/approval.py` (`_repointed_tag`, `_consolidation_tag_edit`, `_is_revision`, `approval_guard`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/decisions.md`; `tests/test_checks.py` (`TcD110Tests.test_tc_d113_*`) passes, and `check` on the trial reports no `modifies-mismatch`, `cites-superseded` or `tag-malformed`. A clause is rebuilt as `a, b and c` when an id in it changed.
 
+### TC-I113 The `consolidate` command adds the reverse `modified by` to the consolidating decision
+
+Summary: TC-I113 Status: todo Blocked By: Desc: `dq-design consolidate <id>` adds `modified by <decision>` to the tag of `<id>` for each decision whose `modifies` clause it repointed to `<id>`, so that `modifies-mismatch` does not fire, and the approval guard accepts the added id.
+
+- *Covers:* `TC-D114`
+- *Deliverables:*
+  - Code: `src/dq_design/consolidate.py` (the tag of `<id>` gains the decisions whose `modifies` clause was repointed to it, none twice), `src/dq_design/checks/approval.py` (the guard accepts the added `modified by` of a `<id>` that is approved at `HEAD`, backed by the `modifies` clause of the named decision)
+  - Unit tests: `tests/test_checks.py` (`tc_d114_*`: a decision that said `modifies <old id>` is repointed and `<id>` gains `modified by` it; one already listed is not added twice; a second run changes nothing; `build --strict` reports no `modifies-mismatch` after the run; the guard accepts the addition for an approved `<id>` at `HEAD` and refuses an id no decision's clause backs)
+  - Manual: `docs/conventions.md` (what `consolidate` adds to the tag of `<id>`)
+  - Docs: `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/decisions.md`, `CHANGELOG.md` (the `P-C120` entry)
+- *Done when:*
+  - after `consolidate` on the `TC-D27`, `TC-D28`, `TC-D33` trial of `P-C120`, `build --strict` reports no `modifies-mismatch` for `TC-D34` and the new decision, and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I112`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1934,4 +1948,5 @@ Summary: TC-I112 Status: done Blocked By: Desc: `dq-design consolidate <id>` rep
 | `TC-D110` | `TC-I105`, `TC-I106`, `TC-I107` | `tc_d110_*` |
 | `TC-D111` | `TC-I108` | `tc_d111_*` |
 | `TC-D113` | `TC-I112` | `tc_d113_*` |
+| `TC-D114` | `TC-I113` | `tc_d114_*` |
 | `TC-D112` | `TC-I109`, `TC-I110`, `TC-I111` | `tc_d112_*` |

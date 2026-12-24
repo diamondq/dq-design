@@ -3,7 +3,7 @@
 Summary: P-C120 Status: accepted Scope: TC Desc: after `consolidate` on a throwaway clone, `build --strict` reports a `see` citation in a decision tag and a citation in archived text, both of which `TC-D110` tells the command to leave alone, so a consolidation does not end clean.
 
 - *Created:* 2026-12-23
-- *Spawned:* `TC-D111`, `CX-D40`, `CX-D41`, `TC-I108`, `CX-I32`, `CX-I33`, `TC-D113`, `CX-D42`, `CX-D43`, `TC-I112`, `CX-I34`, `CX-I35`
+- *Spawned:* `TC-D111`, `CX-D40`, `CX-D41`, `TC-I108`, `CX-I32`, `CX-I33`, `TC-D113`, `CX-D42`, `CX-D43`, `TC-I112`, `CX-I34`, `CX-I35`, `TC-D114`, `CX-D44`, `TC-I113`, `CX-I36`
 
 Found by the user's test of `dq-design consolidate` on 2026-12-23. The real repository has no many-to-one `supersedes`
 decision yet, so the test ran on a clone of it (a git clone in the session's scratchpad). In the clone, a new decision
@@ -103,3 +103,9 @@ the three points when it closes.
    (Answered 2026-12-23: the check follows the chain, and the change file stays as written.)
 8. *(done; by `CX-D42`)* Should `cites-superseded` skip the research findings files, which `consolidate` leaves alone?
    (Answered 2026-12-23: yes.)
+9. *(done; by `TC-D114`)* After `consolidate` repoints a `modifies` clause of another decision to the new one, the new
+   decision lacks the matching `modified by` and `modifies-mismatch` fires: should `consolidate` add it to the tag of the
+   new decision? (Answered 2026-12-23: yes, a decision and an item in this change; found while implementing `TC-I112`.)
+10. *(done; by `CX-D44`)* `CX-D24` says a second revision adds a second `revised <date>`, but the tag grammar allows each
+    clause once, so a decision revised twice would have a malformed tag: should a second revision replace the date?
+    (Answered 2026-12-23: yes, fixed inside this change as a decision and an item; found while implementing `TC-I112`.)
