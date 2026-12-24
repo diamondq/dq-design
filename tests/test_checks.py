@@ -262,6 +262,7 @@ CASES = {
     "coverage-unknown": [(IMPL, "| `PX-D3` | none |", "| `PX-D77` | none | x |\n| `PX-D3` | none |")],
     "coverage-unknown-item": [(IMPL, "| `PX-D3` | none | no code", "| `PX-D3` | `PX-I77` | no code")],
     "coverage-row": [(IMPL, "| `PX-D3` | none | no code", "| `PX-D3` | soon | no code")],
+    "coverage-repeated": [(IMPL, "| `PX-D3` | none | no code", "| `PX-D3` | none | no code: a |\n| `PX-D3` | none | no code")],
     # off by default: the case switches the group on in dq-design.toml
     "coverage-none-reason": [NO_CODE_ON, (IMPL, "| `PX-D3` | none | no code: spelling, proposed |",
                                           "| `PX-D3` | none | spelling, proposed |")],
@@ -1984,6 +1985,33 @@ class Checks(unittest.TestCase):
         self.assertNotIn("coverage-none-reason", kinds, messages)
         rc, kinds, messages, problems, err = run(self.copy(self.DROP_I2))
         self.assertNotIn("coverage-none-reason", kinds, messages)
+
+    def test_cx_d41_a_decision_heading_two_rows_is_reported_with_both_lines_and_the_fix(self):
+        two = [(IMPL, "| `PX-D2` | `PX-I2` | `px_d2_*` |", "| `PX-D2` | `PX-I2` | `px_d2_*` |\n| `PX-D2` | `PX-I1` | `px_d2_*` |")]
+        rc, kinds, messages, problems, err = run(self.copy(two))
+        hits = [m for m in messages if m.startswith("coverage-repeated")]
+        self.assertEqual(len(hits), 1, messages)
+        self.assertIn("PX-D2", hits[0])
+        self.assertRegex(hits[0], r"lines \d+, \d+")
+        self.assertIn("merge them into one row", hits[0])
+        self.assertIn("reread the note", hits[0])
+        # A 'none' row beside an item row is two rows too.
+        rc, kinds, messages, problems, err = run(self.copy([
+            (IMPL, "| `PX-D2` | `PX-I2` | `px_d2_*` |", "| `PX-D2` | `PX-I2` | `px_d2_*` |\n| `PX-D2` | none | no code: x |")]))
+        self.assertEqual(len([m for m in messages if m.startswith("coverage-repeated")]), 1, messages)
+
+    def test_cx_d41_one_row_listing_several_items_is_not_reported(self):
+        one = [(IMPL, "| `PX-D2` | `PX-I2` | `px_d2_*` |", "| `PX-D2` | `PX-I2, PX-I1` | `px_d2_*` |"),
+               (IMPL, "- *Covers:* `PX-D1`", "- *Covers:* `PX-D1`, `PX-D2`")]
+        rc, kinds, messages, problems, err = run(self.copy(one))
+        self.assertNotIn("coverage-repeated", kinds, messages)
+
+    def test_cx_d41_the_same_decision_in_the_tables_of_two_subsystems_is_not_reported(self):
+        other = ("design/platform/other/implementation.md", None,
+                 "# Other: implementation\n\n## Coverage\n\n| Decision | Item | Test names |\n|---|---|---|\n"
+                 "| `PY-D1` | none | no code: x |\n| `PX-D1` | `PX-I1` | `px_d1_*` |\n")
+        rc, kinds, messages, problems, err = run(self.copy([other]))
+        self.assertNotIn("coverage-repeated", kinds, messages)
 
     def test_every_check_fires(self):
         for key, (rc, kinds, messages, problems, err) in self.case_runs():

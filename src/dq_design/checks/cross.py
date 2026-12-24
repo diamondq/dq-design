@@ -601,6 +601,10 @@ def run(model, grammar, config_path=None):
                                                                       "is only in history/" if d in seen else "does not exist"))
         for d, rs in rows.items():  # a row for another subsystem's decision is allowed (example-PD-I4 implements example-PM-D6)
             listed = set()
+            if len(rs) > 1:  # CX-D41: a decision heads one row
+                adv("coverage-repeated", "%s heads %d rows of the Coverage table of %s (lines %s): merge them into one row, "
+                    "with the items joined by ', ' and each test prefix once, and reread the note of the merged row"
+                    % (d, len(rs), f, ", ".join(str(r["line"]) for r in rs)))
             for r in rs:
                 ids = [i for i in grammar.expand(r["items"]) if grammar.mi in i]
                 if not ids and not re.search(r"\bnone\b", r["items"], re.I):

@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-23)
+*Status:* done  (as of 2026-12-23)
 
 ## Seams
 
@@ -560,7 +560,7 @@ Summary: CX-I32 Status: done Blocked By: Desc: `cites-superseded` reports nothin
 
 ### CX-I33 A decision that heads more than one Coverage row is reported
 
-Summary: CX-I33 Status: todo Blocked By: Desc: `coverage-repeated` reports a decision that heads more than one row of a Coverage table, with the fix, and the two rows of `OV-D22` are merged.
+Summary: CX-I33 Status: done Blocked By: Desc: `coverage-repeated` reports a decision that heads more than one row of a Coverage table, with the fix, and the two rows of `OV-D22` are merged.
 
 - *Covers:* `CX-D41`
 - *Deliverables:*
@@ -571,6 +571,7 @@ Summary: CX-I33 Status: todo Blocked By: Desc: `coverage-repeated` reports a dec
 - *Done when:*
   - the finding behaves as `CX-D41` says and the unit tests pass
   - this repository checks clean with no baselined `coverage-repeated` finding
+- *Evidence:* `src/dq_design/checks/cross.py` (`coverage-repeated`), `src/dq_design/config.py` (`OTHER_KINDS`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `design/output/overview/implementation.md` (the `OV-D22` rows merged); `tests/test_checks.py` (`test_cx_d41_*`) passes
 
 ## Coverage
 

@@ -176,6 +176,7 @@ CHECK_GROUPS = {
 }
 OTHER_KINDS = [
     "coverage-missing", "coverage-unknown", "coverage-unknown-item", "coverage-row", "coverage-mismatch",
+    "coverage-repeated",  # CX-D41
     "covers-unknown", "covers-superseded", "done-covers-proposed",
     "item-summary", "item-malformed", "item-evidence", "evidence-missing-path", "deliverable-missing-path", "item-deviations",
     "depends-unknown", "depends-unfinished", "depends-cycle", "blocked-by-finished", "blocked-by-unknown",

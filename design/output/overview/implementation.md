@@ -829,8 +829,7 @@ Summary: OV-I49 Status: done Blocked By: Desc: A stub links to its entry in the 
 | `OV-D19` | `OV-I14` | `test_open_detail_rows_survive_the_refresh` |
 | `OV-D20` | `OV-I14` | `test_page_works_without_scripts` |
 | `OV-D21` | `OV-I14` | `test_page_works_without_scripts` |
-| `OV-D22` | `OV-I15` | `test_copy_links_defined_ids` |
-| `OV-D22` | `OV-I16` | `test_copy_links_defined_ids` |
+| `OV-D22` | `OV-I15, OV-I16` | `test_copy_links_defined_ids` |
 | `OV-D23` | `OV-I16` | `test_copy_links_defined_ids` |
 | `OV-D24` | `OV-I17` | `tests/test_checks.py` |
 | `OV-D25` | `OV-I18` | `test_ov_d25_root_row_has_project_prefix` |
