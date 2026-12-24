@@ -13,6 +13,15 @@ covers what that release holds.
 
 ## Unreleased
 
+- **A command repoints the citations of a consolidation** (`P-C116`, `TC-D110`, `TC-I105`). New command
+  `dq-design consolidate <id>`, run by hand after the user approved the new decision and `dq-design archive` ran. In the
+  design tree (not `archive.md`, the history folder, the change and goal files or a tag) and in the sources, every citation
+  of a decision named by the `supersedes` clause of `<id>` becomes a citation of `<id>`; a citation inside a history
+  sentence and the text of `<id>` and of a superseded decision stay. An approved decision whose citation changed gains
+  `; revised <today>` in its tag, which the approval guard already accepts as a revision (`CX-D24`). It prints each change
+  as file, line, old id and new id, and a second run changes nothing. It refuses a decision that is not approved or has
+  no `supersedes` clause. No finding kind or subject changed.
+
 - **One decision may supersede several** (`P-C116`, `MI-D51`, `MI-I29`). The tag clause `supersedes` takes one or more decision ids, separated by `, ` or ` and `, each once (a repeated id is `tag-malformed`), and the model holds them as the `supersedes` list of the decision. A tag with one id reads as before. The checks match the clause (`CX-D38`, `CX-I31`): a new finding kind, `supersedes-mismatch` (always on), reports a clause naming a decision that is not superseded by this one, and a decision that two or more decisions name in `superseded; by` with no clause naming them all. A new notice, `notice[modification-chain-deep]`, is printed for an approved decision with at least `[checks] modification_chain_depth` `modified by` tags (default 2, `0` turns it off); it is not a finding and goes in no baseline. No existing finding kind or subject changed.
 
 - **The overview leads to the archive of superseded decisions** (`P-C115`, `OV-D59`, `OV-I49`). In the HTML copies, the

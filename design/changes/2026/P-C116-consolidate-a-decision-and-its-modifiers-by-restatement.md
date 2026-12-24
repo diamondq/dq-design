@@ -3,7 +3,7 @@
 Summary: P-C116 Status: accepted Scope: project Desc: One new decision states the whole current rule and supersedes a base decision and all the decisions that modify it, the tool repoints the citations, and a finding flags a decision with several modifiers.
 
 - *Created:* 2026-12-23
-- *Spawned:* MI-D51, CX-D38, TC-D110, MI-I29, CX-I31, TC-I105
+- *Spawned:* MI-D51, CX-D38, TC-D110, MI-I29, CX-I31, TC-I105, TC-I106, TC-I107
 - *Outcome:*
 
 Raised by the user on 2026-12-23. `P-C66` added `modifies` and `modified by` tags so that a reader of either decision

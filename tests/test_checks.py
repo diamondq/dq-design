@@ -6765,6 +6765,151 @@ class TcD108Tests(unittest.TestCase):
         self.assertIn("## PX-D20\n\n" + d20 + "\n", text)
 
 
+class TcD110Tests(unittest.TestCase):
+    """TC-I105: `dq-design consolidate <id>` repoints the citations of the decisions that `<id>` supersedes (TC-D110).
+    No test sets the approval-guard bypass variable."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-tcd110-")
+        build_base(os.path.join(cls.tmp, "base", "repo"))
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    RES = "design/platform/example/research/PX-R1-ports.md"
+    HIST = "design/platform/example/history/old.md"
+    START = "core/src/start.rs"
+    D5_HEAD = "- **PX-D5** *(approved)* Quiet mode follows PX-D3. PX-D3 replaced the old flag."
+    D5_TREE = "- **PX-D5** *(approved; revised %s)* Quiet mode follows PX-D6. PX-D3 replaced the old flag."
+    D6 = "- **PX-D6** *(approved; supersedes PX-D3)* Quiet mode: the flag of PX-D3 is spelled `--quiet`."
+    SUMMARY = "Summary: PX-I1 Status: done Blocked By: Desc: The service starts"
+    # PX-D3 and PX-D5 are approved at HEAD; the tree supersedes PX-D3 by PX-D6 and cites PX-D3 in every kind of file.
+    HEAD = [(DES, "- " + D3_FIRST, D3_HEAD + "\n" + D5_HEAD)]
+    TREE = [(DES, D3_HEAD, "- **PX-D3** *(superseded; by PX-D6)* A flag is spelled `--quiet`.\n" + D3_BODY + "\n" + D6),
+            (RES, "# PX-R1 Port survey\n", "# PX-R1 Port survey\n\nSee PX-D3 for the flag.\n"),
+            (IMPL, SUMMARY + ".", SUMMARY + ", quietly per PX-D3."),
+            (START, "// PX-D1\n", "// PX-D1\n// PX-D3 flag\n"),
+            (HIST, None, "# Old\n\nPX-D3 was the flag.\n")]
+
+    def today(self):
+        return datetime.date.today().isoformat()
+
+    def case(self, at_head=HEAD, in_tree=TREE):
+        type(self).n += 1
+        top = os.path.join(self.tmp, "case%d" % self.n)
+        shutil.copytree(os.path.join(self.tmp, "base"), top)
+        root = os.path.join(top, "repo")
+        apply(root, at_head)
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "--allow-empty", "-m", "head")
+        apply(root, in_tree)
+        return root
+
+    def read(self, root, rel):
+        with open(os.path.join(root, rel), encoding="utf-8", newline="") as fh:
+            return fh.read()
+
+    def tool(self, root, *args):
+        env = {k: v for k, v in os.environ.items() if k != "DQ_DESIGN_ALLOW_APPROVED_EDIT"}
+        return sh(root, PY, "-m", "dq_design", *args, "--root", root, env=dict(env, **PKG_ENV))
+
+    def consolidated(self):
+        root = self.case()
+        self.assertEqual(self.tool(root, "archive").returncode, 0)
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return root, r.stdout
+
+    def test_tc_d110_a_citation_in_a_design_file_an_item_a_research_file_and_a_source_comment_is_repointed(self):
+        root, out = self.consolidated()
+        design = self.read(root, DES)
+        self.assertIn(self.D5_TREE % self.today(), design)
+        self.assertIn(self.SUMMARY + ", quietly per PX-D6.", self.read(root, IMPL))
+        self.assertIn("See PX-D6 for the flag.", self.read(root, self.RES))
+        self.assertIn("// PX-D6 flag\n", self.read(root, self.START))
+        for where in (DES, IMPL, self.RES, self.START):
+            self.assertRegex(out, r"%s:\d+: PX-D3 -> PX-D6" % re.escape(where))
+
+    def test_tc_d110_a_history_sentence_a_tag_the_decision_itself_the_archive_and_the_history_folder_stay(self):
+        root, out = self.consolidated()
+        design = self.read(root, DES)
+        self.assertIn("PX-D3 replaced the old flag.", design)  # a history sentence
+        self.assertIn("- **PX-D3** *(superseded; by PX-D6)* Archived: see archive.md.\n", design)  # the stub and its tag
+        self.assertIn(self.D6 + "\n", design)  # the text of the decision itself, tag included
+        self.assertEqual(self.read(root, ARCHIVE), "## PX-D3\n\n- **PX-D3** *(superseded; by PX-D6)* A flag is spelled "
+                         "`--quiet`.\n" + D3_BODY + "\n")
+        self.assertEqual(self.read(root, self.HIST), "# Old\n\nPX-D3 was the flag.\n")
+        self.assertNotIn(ARCHIVE, out)
+        self.assertNotIn(self.HIST, out)
+
+    def test_tc_d110_an_approved_decision_gets_only_the_citation_and_the_revised_mark_and_the_guard_accepts_it(self):
+        root, out = self.consolidated()
+        self.assertIn("%s: PX-D5 is approved; its tag gains `revised %s`" % (DES, self.today()), out)
+        _, kinds, messages, _, err = run(root)
+        self.assertEqual(kinds & {"approved-text-changed", "approved-removed", "approved-reopened", "cites-superseded",
+                                  "source-superseded-ref"}, set(), messages)
+        self.assertIn("notice[newly-revised]: PX-D5", err)
+        # the same decision at HEAD and in the tree differ in the citation and the mark only
+        now = self.D5_TREE % self.today()
+        self.assertEqual(now.replace("; revised " + self.today(), "").replace("follows PX-D6", "follows PX-D3"), self.D5_HEAD)
+
+    def test_tc_d110_any_other_edit_of_an_approved_decision_is_still_refused(self):
+        root, _ = self.consolidated()
+        design = os.path.join(root, DES)
+        for label, was, now in (
+                ("the mark taken out", "; revised " + self.today(), ""),
+                ("a word changed, no mark", "; revised " + self.today() + ")* Quiet mode follows PX-D6", ")* Quiet mode obeys PX-D6")):
+            text = self.read(root, DES)
+            with open(design, "w", encoding="utf-8", newline="") as fh:
+                fh.write(text.replace(was, now))
+            _, kinds, messages, _, _ = run(root)
+            self.assertIn("approved-text-changed", kinds, label)
+            with open(design, "w", encoding="utf-8", newline="") as fh:
+                fh.write(text)
+
+    def test_tc_d110_a_manual_citation_edit_without_the_mark_is_refused(self):
+        root = self.case()
+        self.assertEqual(self.tool(root, "archive").returncode, 0)
+        apply(root, [(DES, "Quiet mode follows PX-D3.", "Quiet mode follows PX-D6.")])
+        _, kinds, _, _, _ = run(root)
+        self.assertIn("approved-text-changed", kinds)
+
+    def test_tc_d110_a_second_run_changes_nothing(self):
+        root, _ = self.consolidated()
+        before = {p: self.read(root, p) for p in (DES, IMPL, self.RES, self.START, ARCHIVE)}
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
+        self.assertEqual({p: self.read(root, p) for p in before}, before)
+
+    def test_tc_d110_a_decision_that_is_not_approved_or_has_no_clause_or_does_not_exist_is_refused(self):
+        root = self.case()
+        for ident, why in (("PX-D3", "is superseded, not approved"), ("PX-D2", "no `supersedes` clause"),
+                           ("PX-D9", "is not a decision of this project"), ("PX-I1", "is not a decision id")):
+            r = self.tool(root, "consolidate", ident)
+            self.assertEqual(r.returncode, 2, ident)
+            self.assertIn(why, r.stdout, ident)
+        apply(root, [(DES, "**PX-D6** *(approved; supersedes PX-D3)*", "**PX-D6** *(proposed; supersedes PX-D3)*")])
+        before = {p: self.read(root, p) for p in (DES, IMPL, self.RES, self.START)}
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("is proposed, not approved", r.stdout)
+        self.assertEqual({p: self.read(root, p) for p in before}, before)
+
+    def test_tc_d110_citations_of_several_superseded_decisions_in_a_run_become_one_citation(self):
+        root = self.case()
+        apply(root, [(DES, self.D6, "- **PX-D6** *(approved; supersedes PX-D3 and PX-D2)* Quiet mode.\n"
+                      "- **PX-D7** *(proposed)* Both PX-D3 and PX-D2 hold here.\n"),
+                     (DES, "**PX-D2** *(approved)*", "**PX-D2** *(superseded; by PX-D6)*")])
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        d7 = [l for l in self.read(root, DES).split("\n") if l.startswith("- **PX-D7**")]
+        self.assertEqual(d7, ["- **PX-D7** *(proposed)* Both PX-D6 hold here."])  # a proposed decision gets no mark
+
+
 class OvD59Tests(unittest.TestCase):
     """OV-I49: the overview leads to the archive of superseded decisions (OV-D59, MI-D48)."""
 

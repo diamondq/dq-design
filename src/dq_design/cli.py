@@ -36,7 +36,7 @@ from . import state as state_mod
 from . import timing
 from . import workrun
 from . import measure as measure_mod
-from . import archive_move
+from . import archive_move, consolidate
 from . import migrate_tags as migrate_tags_mod
 from . import notify as notify_mod
 from . import worktree as worktree_mod
@@ -131,6 +131,8 @@ COMMANDS = {
                "that prints diffs; --write applies them)",
     "archive": "move the body of every superseded decision into archive.md and leave a stub (TC-D108); run it in the "
                "same step as a supersession",
+    "consolidate": "repoint the citations of the decisions that an approved decision supersedes to that decision "
+                   "(TC-D110); run it after the archive, in the same step",
     "claim": "take an unfinished implementation item, change, research topic or goal by pushing a git ref named after "
              "it; refused, with who and since when, when someone else holds it",
     "release": "give a claim back by deleting its ref; another holder's claim needs --force",
@@ -157,6 +159,7 @@ COMMAND_OPTIONS = {
     "show": ("root", "config"),
     "migrate": ("root", "config"),
     "archive": ("root", "config"),
+    "consolidate": ("root", "config"),
     "claim": ("root", "config"),
     "release": ("root", "config"),
     "start-work": ("root", "config"),
@@ -555,6 +558,21 @@ def run_archive(args):
         print("error: %s/%s does not exist" % (cfg.docs, cfg.readme), file=sys.stderr)
         return 2
     return archive_move.run(grammar)
+
+
+def run_consolidate(args):
+    """`consolidate <id>` (TC-D110): repoint the citations of the decisions that `<id>` supersedes. Exit 0, or 2."""
+    root = os.path.abspath(args.root if args.root else git.default_root())
+    try:
+        cfg = config.load(root, args.config)
+    except config.ConfigError as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 2
+    grammar = Grammar(cfg, root)
+    if not os.path.isfile(os.path.join(grammar.docs, cfg.readme)):
+        print("error: %s/%s does not exist" % (cfg.docs, cfg.readme), file=sys.stderr)
+        return 2
+    return consolidate.run(grammar, args.consolidate_id)
 
 
 def run_claim(args):
@@ -1038,6 +1056,9 @@ def build_parser(claims=True):
             p.add_argument("--write", action="store_true",
                            help="apply the edits (refused over uncommitted changes to the files it would touch); "
                                 "without it nothing is changed and each edit is printed as a diff")
+        if command == "consolidate":
+            p.add_argument("consolidate_id", metavar="ID",
+                           help="the approved decision whose `supersedes` clause names the decisions to repoint from")
         if command in CLAIM_COMMANDS:
             p.add_argument("claim_id", metavar="ID", help="the id: an implementation item, a change, a research topic "
                            "or a goal" + (" that is not finished" if command == "claim" else ""))
@@ -1285,6 +1306,8 @@ def _run(args):
         return run_migrate(args)
     if args.command == "archive":
         return run_archive(args)
+    if args.command == "consolidate":
+        return run_consolidate(args)
     if args.command in ("claim", "release"):
         return run_claim(args)
     if args.command == "start-work":

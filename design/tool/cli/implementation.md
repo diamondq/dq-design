@@ -1695,7 +1695,7 @@ Summary: TC-I104 Status: done Blocked By: Desc: `dq-design archive` moves the bo
 
 ### TC-I105 The `consolidate` command repoints citations
 
-Summary: TC-I105 Status: todo Blocked By: Desc: `dq-design consolidate <id>` rewrites the citations of the decisions a consolidation supersedes, leaves history sentences alone, edits approved decisions only for the citation, and reports every change.
+Summary: TC-I105 Status: done Blocked By: Desc: `dq-design consolidate <id>` rewrites the citations of the decisions a consolidation supersedes, leaves history sentences alone, edits approved decisions only for the citation, and reports every change.
 
 - *Covers:* `TC-D110`
 - *Deliverables:*
@@ -1708,7 +1708,35 @@ Summary: TC-I105 Status: todo Blocked By: Desc: `dq-design consolidate <id>` rew
   - the command behaves as `TC-D110` says, and the diff of a consolidation of this repository's decisions is shown to the user and reviewed before any commit
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `MI-I29`, `CX-I31`
-- *Evidence:*
+- *Evidence:* `src/dq_design/consolidate.py` (`superseded_by`, `repoint_line`, `consolidate_file`, `run`), `src/dq_design/cli.py` (`run_consolidate`, the `consolidate` subcommand), `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/decisions.md`, `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`TcD110Tests.test_tc_d110_*`) passes. `src/dq_design/checks/approval.py` is unchanged: the revision path of `CX-D24` already accepts the edit (an approved decision that cited a decision now superseded, with `revised <today>` added to its tag), and the tests show the guard passes it without the bypass variable and refuses the same edit without the mark. The command was not run on this repository: no approved decision here has a `supersedes` clause yet, so the review of its diff is still to be done on the first consolidation.
+
+### TC-I106 The approval guard allows a consolidation edit only when a cited id is the change
+
+Summary: TC-I106 Status: todo Blocked By: Desc: The approval guard accepts the `consolidate` revision of an approved decision only when the only change in it is an id named by the new decision's `supersedes` clause, as `TC-D110` (3) says.
+
+- *Covers:* `TC-D110`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/approval.py` (compare the old and new text of the decision with the ids named by a `supersedes` clause replaced, and refuse any other difference, whatever the tag says)
+  - Unit tests: `tests/test_checks.py` (`tc_d110_*`: a revision whose only change is such an id passes; the same edit with another word changed, an id not named by the clause, or a line added is refused; a revision made by hand with `revised <date>` keeps the rule of `CX-D24`)
+  - Manual: `docs/conventions.md` (the approval guard paragraph for a consolidation)
+- *Done when:*
+  - the guard refuses a consolidation edit that changes anything but a cited id named by the clause, and still accepts what `consolidate` writes
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I105`
+
+### TC-I107 The `consolidate` command names the test functions and the repeated rows it cannot repoint
+
+Summary: TC-I107 Status: todo Blocked By: Desc: `dq-design consolidate <id>` lists the test functions named after an old decision and the coverage rows and `Covers:` fields that now cite `<id>` twice, so the user sees them in the report instead of finding them in the diff.
+
+- *Covers:* `TC-D110`
+- *Deliverables:*
+  - Code: `src/dq_design/consolidate.py` (a second part of the report, after the changes: each test function whose name carries an old id such as `tc_d108_*`, and each coverage table row or `Covers:` field that holds `<id>` more than once after the rewrite)
+  - Unit tests: `tests/test_checks.py` (`tc_d110_*`: a function named after an old decision is listed and not renamed; two coverage rows that become one id are listed; a `Covers:` field that repeats the id is listed; a repository with neither prints no second part)
+  - Manual: `docs/conventions.md` (what the second part lists and that the user renames or merges them by hand)
+- *Done when:*
+  - the report names every such function and row, and changes no file for them
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I105`
 
 ## Coverage
 
@@ -1823,4 +1851,4 @@ Summary: TC-I105 Status: todo Blocked By: Desc: `dq-design consolidate <id>` rew
 | `TC-D107` | `TC-I103` | `tc_d107_*` |
 | `TC-D109` | `TC-I103` | `tc_d109_*` |
 | `TC-D108` | `TC-I104` | `tc_d108_*` |
-| `TC-D110` | `TC-I105` | `tc_d110_*` |
+| `TC-D110` | `TC-I105`, `TC-I106`, `TC-I107` | `tc_d110_*` |
