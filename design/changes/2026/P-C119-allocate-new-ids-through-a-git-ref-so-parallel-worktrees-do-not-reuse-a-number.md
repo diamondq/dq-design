@@ -1,9 +1,12 @@
 # P-C119 Allocate new ids through a git ref, so parallel worktrees do not reuse a number
 
-Summary: P-C119 Status: accepted Scope: TC Desc: a `next-id` command picks the next free number from the checked-out tree and reserves it with a never-released git ref, retrying on a refusal, so two worktrees or machines never give the same number to two new records.
+Summary: P-C119 Status: done Scope: TC Desc: a `next-id` command picks the next free number from the checked-out tree and reserves it with a never-released git ref, retrying on a refusal, so two worktrees or machines never give the same number to two new records.
 
 - *Created:* 2026-12-23
 - *Spawned:* `TC-D112`, `TC-I109`, `TC-I110`, `TC-I111`
+- *Outcome:* `dq-design next-id <series>` reserves the next number with a never-released ref in the `[ids]` namespace
+  (`TC-D112`). `TC-I109` added the `[ids]` table (`enabled`, `remote`, `namespace`), `TC-I110` the command (`ids.py`,
+  retry on refusal, no remote, switched off), `TC-I111` the guide and docs wording and the `CHANGELOG.md` entry.
 
 Raised by the user on 2026-12-23. Every new record (change, goal, decision, question, research topic, implementation
 item) gets the next number in its series. Today the AI finds that number with a series of shell commands over the
