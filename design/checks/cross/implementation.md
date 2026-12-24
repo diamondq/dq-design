@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-23)
+*Status:* in progress  (as of 2026-12-23)
 
 ## Seams
 
@@ -620,6 +620,21 @@ Summary: CX-I36 Status: done Blocked By: Desc: the approval guard accepts the re
 - *Evidence:* `src/dq_design/checks/approval.py` (`_revised_date`, used by `_is_revision` and `_consolidation_tag_edit`), `src/dq_design/consolidate.py` (`_mark_revised`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/decisions.md`; `tests/test_checks.py` (`test_cx_d44_*`, `test_cx_d24_*`) passes
 - *Implementation Item Dependencies:* `TC-I112`
 
+### CX-I37 An item that names a decision twice in its `Covers:` field is reported
+
+Summary: CX-I37 Status: todo Blocked By: Desc: `coverage-repeated` also reports an implementation item whose `Covers:` field names the same decision more than once, with the item, the decision and the fix.
+
+- *Covers:* `CX-D45`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py` (the `coverage-repeated` check reads each item's `Covers:` field and reports a repeated id)
+  - Unit tests: `tests/test_checks.py` (`cx_d45_*`: a `Covers:` field that repeats one decision is reported with the item, the decision and the line; a decision named once, or by two different items, is not; `Covers: none (<reason>)` is not read as an id; a project's baseline holds the finding; the variant fixture of `ConfigTests` checks clean)
+  - Manual: `docs/conventions.md` (the `Covers:` field names a decision once, and the finding)
+  - Docs: `src/dq_design/skill/references/conventions.md` (the same), `CHANGELOG.md` (`coverage-repeated` also reports it, `TR-D5`)
+- *Done when:*
+  - the finding behaves as `CX-D45` says and the unit tests pass
+  - this repository checks clean with no baselined `coverage-repeated` finding
+- *Implementation Item Dependencies:* `CX-I33`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -668,3 +683,4 @@ Summary: CX-I36 Status: done Blocked By: Desc: the approval guard accepts the re
 | `CX-D42` | `CX-I34` | `cx_d42_*` |
 | `CX-D43` | `CX-I35` | `cx_d43_*` |
 | `CX-D44` | `CX-I36` | `cx_d44_*` |
+| `CX-D45` | `CX-I37` | `cx_d45_*` |

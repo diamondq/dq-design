@@ -6,13 +6,13 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 3 | 2 | 111 | 1 | 3 | · | · | 19 | · | 3 | · | · | 81 | 53 | · | · | 306 | · | · | 15 | · | 256 | · | 1 | 2 | · | 99% |
+| **P: All of dq-design** |  | 3 | 2 | 111 | 1 | 3 | · | · | 19 | · | 3 | · | · | 81 | 53 | · | · | 307 | · | · | 15 | · | 256 | · | 2 | 2 | · | 98% |
 | &nbsp;&nbsp;Project-scoped |  | 2 | 1 | 32 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 63 | · | · | 1 | · | 37 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 50 | · | · | 1 | · | 29 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | 13 | · | · | · | · | 8 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 3 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 57 | · | · | 2 | · | 46 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 44 | · | · | · | · | 36 | · | · | · | · | 100% |
+| **C: Checks** |  | 1 | · | 3 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 58 | · | · | 2 | · | 46 | · | 1 | · | · | 98% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 3 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 45 | · | · | · | · | 36 | · | 1 | · | · | 97% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) ([archive](checks/source/archive.md)) | `CS-` | 1 | · | · | · | · | · | · | 2 | · | · | · | · | 15 | 14 | · | · | 8 | · | · | 2 | · | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 55 | · | · | 5 | · | 49 | · | · | · | · | 100% |
@@ -66,17 +66,17 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 <details><summary>Research todo: Cross-file checks (<code>CX-</code>): 11</summary>
 
-- `CX-R13` (`design/checks/cross/design.md:406`) Decision Log for Confluence is a commercial Atlassian Marketplace app that keeps a decision register with status, owner, date and supersedes.
-- `CX-R14` (`design/checks/cross/design.md:409`) SAP LeanIX is a quote-only enterprise-architecture suite (buyers report about $19,000 to $91,000 a year) that keeps architecture decisions beside fact sheets.
-- `CX-R15` (`design/checks/cross/design.md:412`) Ardoq is a quote-only enterprise-architecture product for decision governance.
-- `CX-R16` (`design/checks/cross/design.md:414`) Sparx Enterprise Architect is a perpetual-licence modelling tool that keeps requirements, traceability and decisions in a file or database.
-- `CX-R17` (`design/checks/cross/design.md:417`) Avolution Abacus is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R18` (`design/checks/cross/design.md:420`) Bizzdesign is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R19` (`design/checks/cross/design.md:423`) Software AG ARIS is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R20` (`design/checks/cross/design.md:426`) MEGA HOPEX is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R21` (`design/checks/cross/design.md:429`) ADOIT is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R22` (`design/checks/cross/design.md:432`) Confluence is a commercial wiki used for decision logs by template and convention, with no checks.
-- `CX-R25` (`design/checks/cross/design.md:441`) Roadie is a commercial service catalogue with scorecards.
+- `CX-R13` (`design/checks/cross/design.md:416`) Decision Log for Confluence is a commercial Atlassian Marketplace app that keeps a decision register with status, owner, date and supersedes.
+- `CX-R14` (`design/checks/cross/design.md:419`) SAP LeanIX is a quote-only enterprise-architecture suite (buyers report about $19,000 to $91,000 a year) that keeps architecture decisions beside fact sheets.
+- `CX-R15` (`design/checks/cross/design.md:422`) Ardoq is a quote-only enterprise-architecture product for decision governance.
+- `CX-R16` (`design/checks/cross/design.md:424`) Sparx Enterprise Architect is a perpetual-licence modelling tool that keeps requirements, traceability and decisions in a file or database.
+- `CX-R17` (`design/checks/cross/design.md:427`) Avolution Abacus is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R18` (`design/checks/cross/design.md:430`) Bizzdesign is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R19` (`design/checks/cross/design.md:433`) Software AG ARIS is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R20` (`design/checks/cross/design.md:436`) MEGA HOPEX is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R21` (`design/checks/cross/design.md:439`) ADOIT is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R22` (`design/checks/cross/design.md:442`) Confluence is a commercial wiki used for decision logs by template and convention, with no checks.
+- `CX-R25` (`design/checks/cross/design.md:451`) Roadie is a commercial service catalogue with scorecards.
 
 </details>
 
@@ -133,7 +133,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 8 / 8 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 241 / 244 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 241 / 245 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -149,8 +149,8 @@ flowchart TB
   subgraph O["Output · 100%"]
     OV["Overview<br/>100%"]
   end
-  subgraph C["Checks · 100%"]
-    CX["Cross-file checks<br/>100%"]
+  subgraph C["Checks · 98%"]
+    CX["Cross-file checks<br/>97%"]
     CS["Source traceability<br/>100%"]
     CR["Ratchet<br/>100%"]
   end
@@ -167,8 +167,8 @@ flowchart TB
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style C fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style CX fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style C fill:#a6eba2,stroke:#57606a,color:#1b1f24
+  style CX fill:#a6eba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style M fill:#a2eba2,stroke:#57606a,color:#1b1f24

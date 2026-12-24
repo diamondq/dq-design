@@ -314,7 +314,7 @@ what each one means are in `docs/conventions.md`.
   decision as it was when the decision was superseded, and `consolidate` leaves it alone (`TC-D110` (2)). A citation in
   a `design.md` is reported as before, whether the cited decision is archived or not. `CHANGELOG.md` names the change
   (`TR-D5`).
-- **CX-D41** *(approved)* A decision heads one row of the Coverage table (`P-C120`). (1) *The rule.* In the Coverage
+- **CX-D41** *(approved; modified by CX-D45)* A decision heads one row of the Coverage table (`P-C120`). (1) *The rule.* In the Coverage
   table of a subsystem's `implementation.md`, a decision heads one row, which lists every item that implements it (or
   `none`) and every test prefix; `conventions.md` says so. (2) *`coverage-repeated`.* A new finding kind, an ordinary
   kind of `OTHER_KINDS` (`CX-D1`) beside the other coverage kinds, on by default, reports a decision that heads more than
@@ -344,6 +344,16 @@ what each one means are in `docs/conventions.md`.
   `HEAD`, and `consolidate` replaces the date of a decision that is already revised instead of adding a clause. A tag
   with a repeated `revised` clause stays `tag-malformed`.
   `CHANGELOG.md` names the change (`TR-D5`).
+
+- **CX-D45** *(approved; modifies CX-D41)* An item that names a decision twice in its `Covers:` field is reported as
+  `coverage-repeated` (`P-C120`). In `CX-D41` (2), `coverage-repeated` also reports an implementation item whose `Covers:` field names the same decision
+  more than once, as `consolidate` leaves it when two decisions that one item covered are replaced by one new decision
+  (`Covers: TC-D115, TC-D115`). (1) *The finding.* The same kind, with the item, the repeated decision and the line of
+  the field, in any `implementation.md`; a decision named once, or in the `Covers:` fields of two different items, is not
+  reported, and `Covers: none (<reason>)` is not read as an id. (2) *The fix* in the message says to name the decision
+  once in the field and to reread the item's `Done when` and `Deliverables`, which may describe the old split. (3) *The
+  kind* is not new, so `config.py` changes nothing; a project that has such an item removes the repeat or baselines the
+  finding, and `CHANGELOG.md` says that `coverage-repeated` now also reports it (`TR-D5`).
 
 ## Questions
 
