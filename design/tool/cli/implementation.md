@@ -1775,7 +1775,7 @@ Summary: TC-I109 Status: done Blocked By: Desc: `dq-design.toml` accepts an `[id
 
 ### TC-I110 The `next-id` command reserves the next number through a git ref
 
-Summary: TC-I110 Status: todo Blocked By: Desc: `dq-design next-id <series>` takes the highest number of the series in the checked-out tree, skips above the reservations it reads, reserves the next number with a ref pushed without force, retries on a refusal, and prints the id, working with a remote, with no remote and switched off.
+Summary: TC-I110 Status: done Blocked By: Desc: `dq-design next-id <series>` takes the highest number of the series in the checked-out tree, skips above the reservations it reads, reserves the next number with a ref pushed without force, retries on a refusal, and prints the id, working with a remote, with no remote and switched off.
 
 - *Covers:* `TC-D112`
 - *Deliverables:*
@@ -1787,10 +1787,11 @@ Summary: TC-I110 Status: todo Blocked By: Desc: `dq-design next-id <series>` tak
   - the command prints the id only, and creates or edits no file
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I109`
+- *Evidence:* `src/dq_design/ids.py` (`next_id`, `check_series`, `tree_highest`, `reserved_highest`), `src/dq_design/cli.py` (`run_next_id`, the `next-id` subcommand), `docs/conventions.md` ("Numbering a new record: `next-id`"); `tests/test_checks.py` (`NextIdTests`, the `test_tc_d112_*` tests) passes.
 
 ### TC-I111 The guides tell the AI to take every new number from `next-id`
 
-Summary: TC-I111 Status: blocked Blocked By: TC-I110 Desc: the skill guide, the `implement` guides, the references and `docs/` tell the AI to number each new record with `next-id` and keep the renumbering step as the fallback, every such sentence is left out when `[ids] enabled = false`, and `CHANGELOG.md` has the entry of `P-C119`.
+Summary: TC-I111 Status: todo Blocked By: Desc: the skill guide, the `implement` guides, the references and `docs/` tell the AI to number each new record with `next-id` and keep the renumbering step as the fallback, every such sentence is left out when `[ids] enabled = false`, and `CHANGELOG.md` has the entry of `P-C119`.
 
 - *Covers:* `TC-D112`
 - *Deliverables:*

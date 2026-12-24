@@ -13072,6 +13072,159 @@ class ClaimCommandTests(ClaimFixture):
             self.tool(alice, "claim", "PX-I2")
 
 
+class NextIdTests(ClaimFixture):
+    """TC-D112, TC-I110: `next-id` reserves the next number of a series through a git ref, on bare repositories in a
+    temporary folder."""
+
+    NS = "dq-design/ids"
+
+    def next_id(self, root, series):
+        return self.tool(root, "next-id", series)
+
+    def model_of(self, root):
+        from dq_design.model.build import build as build_model
+        cfg = config.load(root, None)
+        return cfg, build_model(Grammar(cfg, root), git_age=False)
+
+    def test_tc_d112_a_series_gives_one_more_than_the_highest_number_and_the_number_is_reserved(self):
+        alice = self.worktree("Alice", "alice-tree")
+        for series, expected in (("PX-D", "PX-D4"), ("PX-I", "PX-I3"), ("PX-Q", "PX-Q3"), ("PX-R", "PX-R2"),
+                                 ("P-C", "P-C4"), ("P-G", "P-G1")):
+            r = self.next_id(alice, series)
+            self.assertEqual((r.returncode, r.stdout), (0, expected + "\n"), r.stderr)
+            self.assertIsNotNone(self.remote_ref(expected, self.NS), expected)
+        # a second call gives the following one: the reservation is above the tree
+        r = self.next_id(alice, "PX-D")
+        self.assertEqual((r.returncode, r.stdout), (0, "PX-D5\n"), r.stderr)
+
+    def test_tc_d112_the_archive_entries_and_the_goal_files_count_toward_the_highest_number(self):
+        from dq_design import ids as ids_mod
+        alice = self.worktree("Alice", "alice-tree")
+        _, model = self.model_of(alice)
+        self.assertEqual((ids_mod.tree_highest(model, "PX-D"), ids_mod.tree_highest(model, "P-G")), (3, 0))
+        model = dict(model, archive={"PX-D9": {}}, goal_files=[{"id": "P-G7"}], goals=[])
+        self.assertEqual((ids_mod.tree_highest(model, "PX-D"), ids_mod.tree_highest(model, "P-G")), (9, 7))
+        self.assertEqual(ids_mod.tree_highest(model, "PX-D1"), 0)  # a series is not a prefix of another one
+
+    def test_tc_d112_the_command_prints_the_id_only_and_creates_or_edits_no_file(self):
+        alice = self.worktree("Alice", "alice-tree")
+        before = sh(alice, "git", "status", "--porcelain").stdout
+        r = self.next_id(alice, "PX-D")
+        self.assertEqual((r.returncode, r.stdout, r.stderr), (0, "PX-D4\n", ""))
+        self.assertEqual(sh(alice, "git", "status", "--porcelain").stdout, before)
+
+    def test_tc_d112_a_reservation_made_from_another_worktree_makes_the_first_worktree_skip_it(self):
+        alice, bob = self.worktree("Alice", "alice-tree"), self.worktree("Bob", "bob-tree")
+        self.assertEqual(self.next_id(alice, "PX-D").stdout, "PX-D4\n")
+        self.assertEqual(self.next_id(bob, "PX-D").stdout, "PX-D5\n")
+        self.assertEqual(self.next_id(alice, "PX-D").stdout, "PX-D6\n")
+
+    def test_tc_d112_calls_racing_for_one_number_give_different_ids(self):
+        trees = [self.worktree("User%d" % i, "tree%d" % i) for i in range(3)]
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            results = list(pool.map(lambda t: self.next_id(t, "PX-I"), trees * 2))
+        for r in results:
+            self.assertEqual(r.returncode, 0, r.stderr)
+        ids = [r.stdout.strip() for r in results]
+        self.assertEqual(len(set(ids)), 6, ids)
+        self.assertTrue(all(i.startswith("PX-I") and int(i[4:]) >= 3 for i in ids), ids)
+
+    def test_tc_d112_a_refused_push_is_retried_and_the_twenty_first_refusal_stops_with_an_error(self):
+        from dq_design import git as git_mod, ids as ids_mod
+        alice = self.worktree("Alice", "alice-tree")
+        cfg, model = self.model_of(alice)
+        real = git_mod.push_ref
+        calls = []
+
+        def refuse_three(*args, **kwargs):
+            calls.append(args)
+            return "refused" if len(calls) <= 3 else real(*args, **kwargs)
+        with mock.patch.object(git_mod, "push_ref", refuse_three):
+            self.assertEqual(ids_mod.next_id(alice, cfg, model, "PX-D"), "PX-D7")
+        self.assertEqual(len(calls), 4)
+        calls.clear()
+
+        def refuse_always(*args, **kwargs):
+            calls.append(args)
+            return "refused"
+        with mock.patch.object(git_mod, "push_ref", refuse_always):
+            with self.assertRaises(ids_mod.IdError) as e:
+                ids_mod.next_id(alice, cfg, model, "PX-Q")
+        self.assertEqual((e.exception.code, len(calls)), (1, 21))
+        self.assertIsNone(self.remote_ref("PX-Q3", self.NS))
+
+    def test_tc_d112_with_no_remote_the_reservation_is_a_local_ref_that_the_worktrees_share(self):
+        alice = self.worktree("Alice", "alice-tree", bare=None)
+        self.assertEqual(self.next_id(alice, "PX-D").stdout, "PX-D4\n")
+        self.assertIn("refs/dq-design/ids/PX-D4", sh(alice, "git", "for-each-ref").stdout)
+        linked = os.path.join(os.path.dirname(alice), "linked-tree")
+        git(alice, "worktree", "add", "-q", "--detach", linked)
+        r = self.next_id(linked, "PX-D")
+        self.assertEqual((r.returncode, r.stdout), (0, "PX-D5\n"), r.stderr)
+        self.assertEqual(self.next_id(alice, "PX-D").stdout, "PX-D6\n")
+
+    def test_tc_d112_a_remote_that_cannot_be_read_gives_exit_1_and_no_id(self):
+        alice = self.worktree("Alice", "alice-tree", bare=os.path.join(self.tmp, "missing.git"))
+        r = self.next_id(alice, "PX-D")
+        self.assertEqual((r.returncode, r.stdout), (1, ""), r.stderr)
+        self.assertIn("cannot read the reservations", r.stderr)
+        self.assertEqual(sh(alice, "git", "for-each-ref", "refs/dq-design").stdout, "")
+
+    def test_tc_d112_a_remote_that_is_not_the_configured_one_stops_the_run_with_exit_2(self):
+        alice = self.worktree("Alice", "alice-tree", shared='schema = 1\n[ids]\nremote = "upstream"\n')
+        r = self.next_id(alice, "PX-D")
+        self.assertEqual((r.returncode, r.stdout), (2, ""))
+        self.assertIn("[ids] remote", r.stderr)
+
+    def test_tc_d112_a_bad_series_gives_exit_2_and_no_id(self):
+        alice = self.worktree("Alice", "alice-tree")
+        for series in ("bogus", "PX-", "PX-X", "PX-C", "PX-G", "P-D", "P-I", "ZZ-D", "px-D", "PX-D1", ""):
+            r = self.next_id(alice, series)
+            self.assertEqual((r.returncode, r.stdout), (2, ""), series)
+            self.assertIn("error:", r.stderr, series)
+        self.assertEqual(sh(self.tmp, "git", "-C", self.bare, "for-each-ref").stdout, "")
+
+    def test_tc_d112_with_ids_switched_off_the_command_says_so_in_one_line_and_exits_2(self):
+        from dq_design import cli
+        alice = self.worktree("Alice", "alice-tree", shared="schema = 1\n[ids]\nenabled = false\n")
+        r = self.next_id(alice, "PX-D")
+        self.assertEqual((r.returncode, r.stderr), (2, ""))
+        self.assertEqual(len(r.stdout.splitlines()), 1)
+        self.assertIn("switched off", r.stdout)
+        self.assertEqual(sh(self.tmp, "git", "-C", self.bare, "for-each-ref").stdout, "")
+        # and the help names no such command
+        on, off = cli.build_parser(ids=True), cli.build_parser(ids=False)
+        self.assertIn("next-id", on.format_help())
+        self.assertNotIn("next-id", off.format_help())
+        self.assertEqual(r.stdout.count("next-id"), 1)
+        r = self.tool(alice, "--help")
+        self.assertNotIn("next-id", r.stdout)
+        self.assertIn("next-id", self.tool(self.worktree("Bob", "bob-tree"), "--help").stdout)
+
+    def test_tc_d112_the_ref_and_its_commit_hold_no_email_address(self):
+        alice = self.worktree("Alice", "alice-tree")
+        self.assertEqual(self.next_id(alice, "PX-D").returncode, 0)
+        sha = self.remote_ref("PX-D4", self.NS)
+        self.assertIsNotNone(sha)
+        commit = sh(self.tmp, "git", "-C", self.bare, "cat-file", "-p", sha).stdout
+        self.assertIn("holder: Alice", commit)
+        self.assertIn("worktree: alice-tree", commit)
+        self.assertNotIn("secret.example", commit)
+        self.assertEqual(sh(self.tmp, "git", "-C", self.bare, "ls-tree", sha).stdout, "")
+        self.assertNotIn("secret.example", sh(self.tmp, "git", "-C", self.bare, "for-each-ref").stdout)
+
+    def test_tc_d112_release_leaves_a_reservation_alone(self):
+        alice = self.worktree("Alice", "alice-tree")
+        self.assertEqual(self.next_id(alice, "PX-D").stdout, "PX-D4\n")
+        first = self.remote_ref("PX-D4", self.NS)
+        for extra in ((), ("--force",)):
+            r = self.tool(alice, "release", "PX-D4", *extra)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("no claim", r.stdout)
+        self.assertEqual(self.remote_ref("PX-D4", self.NS), first)
+        self.assertEqual(self.next_id(alice, "PX-D").stdout, "PX-D5\n")
+
+
 class ClaimReadTests(ClaimFixture):
     """TC-D84, TC-I71: `ready` and `check --claims` read the claims; the switch turns every trace of them off."""
 

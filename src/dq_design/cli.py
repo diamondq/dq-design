@@ -32,6 +32,7 @@ from . import agents as agents_mod, ci_workflow, config, git, hooks as hooks_mod
 from . import agent_hooks
 from . import atomic
 from . import claims as claims_mod
+from . import ids as ids_mod
 from . import state as state_mod
 from . import timing
 from . import workrun
@@ -136,6 +137,8 @@ COMMANDS = {
     "claim": "take an unfinished implementation item, change, research topic or goal by pushing a git ref named after "
              "it; refused, with who and since when, when someone else holds it",
     "release": "give a claim back by deleting its ref; another holder's claim needs --force",
+    "next-id": "print the next free number of a series (such as TC-D, TC-I, P-C or P-G) and reserve it through a git ref, "
+               "so that no other worktree or clone gets it; a reservation is never given back",
     "start-work": "start an implement run for a goal, change, implementation item or research topic, or with no id "
                   "check the item that returned and go on to the next",
     "end-work": "end the recorded implement run: refuse while items remain, delete the run's state, list its commits "
@@ -162,6 +165,7 @@ COMMAND_OPTIONS = {
     "consolidate": ("root", "config"),
     "claim": ("root", "config"),
     "release": ("root", "config"),
+    "next-id": ("root", "config"),
     "start-work": ("root", "config"),
     "end-work": ("root", "config"),
 }
@@ -609,6 +613,33 @@ def run_claim(args):
     return 0
 
 
+def run_next_id(args):
+    """`next-id <series>` (TC-D112): print the next free number of a series and reserve it through a git ref.
+
+    Exit 0 with the id alone on stdout, 1 when the remote cannot be read or pushed to or the reservation was refused too
+    often, 2 on a bad series or settings, and 2 with one line when `[ids] enabled` is false."""
+    root = os.path.abspath(args.root if args.root else git.default_root())
+    try:
+        cfg = config.load(root, args.config)
+    except config.ConfigError as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 2
+    if not cfg.ids_enabled:
+        print(IDS_OFF_LINE)
+        return 2
+    grammar = Grammar(cfg, root)
+    if not os.path.isfile(os.path.join(grammar.docs, cfg.readme)):
+        print("error: %s/%s does not exist" % (cfg.docs, cfg.readme), file=sys.stderr)
+        return 2
+    try:
+        ident = ids_mod.next_id(root, cfg, build(grammar, git_age=False), args.series)
+    except ids_mod.IdError as e:
+        print("error: %s" % e, file=sys.stderr)
+        return e.code
+    print(ident)
+    return 0
+
+
 def _strict_build(root, config_path):
     """Run `build --strict` in this process and return (exit code, what it printed), for the checks of `start-work`."""
     argv = ["build", "--strict", "--root", root] + (["--config", config_path] if config_path else [])
@@ -998,6 +1029,7 @@ def add_ready_options(p, top, claims=True):
 
 
 CLAIMS_OFF_LINE = "claims are switched off in %s ([claims] enabled = false)" % config.CONFIG_NAME  # TC-D84 (10)
+IDS_OFF_LINE = "next-id is switched off in %s ([ids] enabled = false)" % config.CONFIG_NAME  # TC-D112 (5)
 CLAIM_COMMANDS = ("claim", "release")  # TC-D84 (1): left out of the command list when claims are switched off
 
 
@@ -1011,7 +1043,7 @@ def add_ignored_scope_options(p):
     p.add_argument("--parent-session", metavar="ID", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
 
 
-def build_parser(claims=True):
+def build_parser(claims=True, ids=True):
     """The command line. With `claims` false (`[claims] enabled = false`, TC-D84 (10)) the help names no claim command and
     describes no claim option; the commands and options are still accepted, and say that claims are switched off."""
     description = __doc__.split("\n")[0]
@@ -1030,10 +1062,12 @@ def build_parser(claims=True):
     for action in ap._actions:
         if action.dest not in TOP_LEVEL_HELP_DESTS and action.option_strings:
             action.help = argparse.SUPPRESS
-    listed = [c for c in COMMANDS if claims or c not in CLAIM_COMMANDS]
+    listed = [c for c in COMMANDS if (claims or c not in CLAIM_COMMANDS) and (ids or c != "next-id")]
     sub = ap.add_subparsers(dest="command", metavar="{%s}" % ",".join(listed))
     for command, text in COMMANDS.items():
-        if command in CLAIM_COMMANDS and not claims:
+        if command == "next-id" and not ids:  # TC-D112 (5): no text about it; still accepted, and says it is off
+            p = sub.add_parser(command, description="switched off in %s" % config.CONFIG_NAME)
+        elif command in CLAIM_COMMANDS and not claims:
             # Not in the list (an argparse choice with no `help` is not listed), and no text about claiming.
             p = sub.add_parser(command, description="switched off in %s" % config.CONFIG_NAME)
         else:
@@ -1062,6 +1096,10 @@ def build_parser(claims=True):
         if command in CLAIM_COMMANDS:
             p.add_argument("claim_id", metavar="ID", help="the id: an implementation item, a change, a research topic "
                            "or a goal" + (" that is not finished" if command == "claim" else ""))
+        if command == "next-id":
+            p.add_argument("series", metavar="SERIES",
+                           help="the series: an id prefix and a kind letter, such as TC-D (a decision of the subsystem TC), "
+                                "TC-I (an item), P-C (a change) or P-G (a goal)")
         if command == "release":
             p.add_argument("--force", action="store_true",
                            help="release a claim that another holder took (also how a stale claim is reclaimed)")
@@ -1259,18 +1297,23 @@ def _prune_state(args):
         pass
 
 
-def _claims_on(argv):
-    """`[claims] enabled` of the project that the command line names, for the help texts only (TC-D84 (10)); true when the
-    project or its settings cannot be read, so that the help is never worse than before."""
+def _feature_on(argv, attr):
+    """The setting `attr` ([claims] enabled or [ids] enabled) of the project that the command line names, for the help texts
+    only (TC-D84 (10), TC-D112 (5)); true when the project or its settings cannot be read, so that the help is never worse
+    than before."""
     pre = argparse.ArgumentParser(add_help=False)
     pre.add_argument("--root")
     pre.add_argument("--config")
     known = pre.parse_known_args(argv)[0]
     try:
         root = os.path.abspath(known.root if known.root else git.default_root())
-        return config.load(root, known.config).claims_enabled
+        return getattr(config.load(root, known.config), attr)
     except (Exception, SystemExit):  # noqa: BLE001 - the help must still print outside a project (default_root exits)
         return True
+
+
+def _claims_on(argv):
+    return _feature_on(argv, "claims_enabled")
 
 
 def main(argv=None):
@@ -1278,7 +1321,8 @@ def main(argv=None):
     if argv[:1] == [agent_hooks.COMMAND]:  # internal, for the hooks `init` writes: not in --help, never fails (TC-D54)
         return agent_hooks.main(argv[1:])
     _use_utf8_output()
-    ap = build_parser(claims=_claims_on(argv) if {"-h", "--help"} & set(argv) else True)
+    helping = bool({"-h", "--help"} & set(argv))
+    ap = build_parser(claims=_claims_on(argv) if helping else True, ids=_feature_on(argv, "ids_enabled") if helping else True)
     args = ap.parse_args(argv)
     if args.command in TIMED_COMMANDS and not getattr(args, "show_config", False):
         timing.enable_from_env()  # TC-D85 (1): read at the start, so that every git call is counted
@@ -1310,6 +1354,8 @@ def _run(args):
         return run_consolidate(args)
     if args.command in ("claim", "release"):
         return run_claim(args)
+    if args.command == "next-id":
+        return run_next_id(args)
     if args.command == "start-work":
         return run_start_work(args)
     if args.command == "end-work":

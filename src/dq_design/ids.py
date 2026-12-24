@@ -1,0 +1,116 @@
+# Copyright 2026 DiamondQ Consulting Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""Reserve the next number of a series through a git ref, so that two worktrees or machines never number two records alike
+(TC-D112, P-C119).
+
+A series is an id prefix with its kind letter (`TC-D`, `TC-I`, `P-C`). The candidate is one more than the highest number
+of the series defined in the checked-out design tree (the archive files included) and above the reservations read from
+the remote (one `ls-remote`) or, with no remote, from the local refs. The reservation is the ref `refs/<namespace>/<id>`
+on a commit made as a claim is made (`claims.py`), pushed without force; a refusal means the number is taken, so the next
+one is tried, up to `RETRIES` more times. No command deletes a reservation.
+"""
+import re
+import uuid
+
+from . import claims, git
+
+RETRIES = 20  # TC-D112 (3): tries after the first
+SERIES = re.compile(r"([A-Za-z][A-Za-z0-9]*)-([A-Z])")
+HEADER = "dq-design id"
+
+
+class IdError(claims.ClaimError):
+    """A `next-id` that cannot go on; the message is printed after `error:` and the exit code is `code` (1 or 2)."""
+
+
+def check_series(model, cfg, series):
+    """Raises IdError (exit 2) unless `series` is a subsystem prefix with the letter of a decision, a question, a research
+    topic or an implementation item, or the project prefix with the letter of a change or a goal (TC-D112 (1))."""
+    m = SERIES.fullmatch(series or "")
+    if not m:
+        raise IdError("%r is not a series: give an id prefix and a kind letter, such as TC-D, TC-I, P-C or P-G" % series, 2)
+    prefix, letter = m.groups()
+    subsystems = {s["prefix"] for layer in model["layers"] for s in layer["subsystems"]}
+    own = [cfg.letter(k) for k in ("decision", "question", "research", "implementation")]
+    project = [cfg.letter(k) for k in ("change", "goal")]
+    if prefix == cfg.project_prefix:
+        if letter not in project:
+            raise IdError("%s is not a series: the project prefix %s numbers changes (%s) and goals (%s)"
+                          % (series, prefix, project[0], project[1]), 2)
+    elif prefix in subsystems:
+        if letter not in own:
+            raise IdError("%s is not a series: a subsystem numbers decisions, questions, research topics and "
+                          "implementation items (%s)" % (series, ", ".join(own)), 2)
+    else:
+        raise IdError("%s is not a series: %s is neither the project prefix nor the prefix of a subsystem" % (series, prefix), 2)
+
+
+def tree_highest(model, series):
+    """The highest number of `series` among the ids the design tree defines (0 when there is none): the ids of the design
+    files, the implementation files, the change and goal files and the archive entries (TC-D112 (2))."""
+    pattern = re.compile(re.escape(series) + r"(\d+)")
+    found = set(model["defined"]) | set(model["seen"]) | set(model.get("archive", {}))
+    found |= {c["id"] for c in model["change_files"] if c.get("id")} | {g["id"] for g in model["goal_files"] if g.get("id")}
+    found |= {g["id"] for g in model["goals"] if g.get("id")}
+    numbers = [int(m.group(1)) for m in (pattern.fullmatch(i) for i in found) if m]
+    return max(numbers, default=0)
+
+
+def _remote(cfg, root):
+    """The remote to reserve on, or None for a reservation kept as a local ref (the repository has no remote at all)."""
+    names = git.remote_names(root)
+    if not names:
+        return None
+    if cfg.ids_remote not in names:
+        raise IdError("[ids] remote names %r, but the remotes of this repository are %s" % (cfg.ids_remote, ", ".join(names)), 2)
+    return cfg.ids_remote
+
+
+def reserved_highest(root, cfg, remote, series):
+    """The highest number of `series` that is reserved (0 when none). Raises IdError (exit 1) when the remote cannot be read."""
+    prefix = "refs/%s/" % cfg.ids_namespace
+    if remote is None:
+        refs = git.local_refs(root, prefix)
+    else:
+        refs, err = git.ls_remote(root, remote, prefix + series + "*", git.CLAIM_READ_TIMEOUT)
+        if err:
+            raise IdError("cannot read the reservations from %s: %s" % (remote, err))
+    pattern = re.compile(re.escape(prefix + series) + r"(\d+)")
+    numbers = [int(m.group(1)) for m in (pattern.fullmatch(r) for r in refs) if m]
+    return max(numbers, default=0)
+
+
+def _message(ident, name, worktree):
+    return "%s %s\n\nholder: %s\nworktree: %s\nnonce: %s\n" % (HEADER, ident, name, worktree, uuid.uuid4().hex)
+
+
+def next_id(root, cfg, model, series):
+    """Reserve the next number of `series` and return the id (TC-D112). Raises IdError: exit 2 for a bad series or
+    remote setting, exit 1 when the remote cannot be read or pushed to or the reservation was refused too often."""
+    check_series(model, cfg, series)
+    remote = _remote(cfg, root)
+    name, worktree = claims.holder(root)
+    number = max(tree_highest(model, series), reserved_highest(root, cfg, remote, series)) + 1
+    for _ in range(RETRIES + 1):
+        ident = "%s%d" % (series, number)
+        ref = "refs/%s/%s" % (cfg.ids_namespace, ident)
+        sha, err = git.make_claim_commit(root, name, _message(ident, name, worktree))
+        if sha is None:
+            raise IdError("cannot make the reservation commit: %s" % err)
+        err = git.push_ref(root, remote, sha, ref) if remote else git.update_local_ref(root, ref, sha, "")
+        if err is None:
+            return ident
+        # Refused: the number is taken. The read is the remote's answer too, so an unreachable remote stops here.
+        number = max(number, reserved_highest(root, cfg, remote, series)) + 1
+    raise IdError("cannot reserve a number of %s: %d tries were refused" % (series, RETRIES + 1))
