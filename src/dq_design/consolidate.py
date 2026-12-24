@@ -136,26 +136,92 @@ def _mark_revised(line, ident, today):
     return re.sub(pattern, lambda m: "%s; revised %s)*" % (m.group(1), today.isoformat()), line, count=1)
 
 
-def consolidate_file(path, grammar, old, new, today, is_design):
-    """Repoints one file. Returns ([(line number, old id)], [approved decisions revised]); writes only when it changed."""
+def spelling(ident):
+    """The lower-case spelling of an id that test names carry: `TC-D108` -> `tc_d108`."""
+    return ident.lower().replace("-", "_")
+
+
+def name_pattern(old):
+    """The test names that carry the spelling of an old id, with or without the `test_` prefix: groups are (lead, id
+    spelling, rest of the name). The rest is empty for a wildcard such as `tc_d108_*`."""
+    spellings = "|".join(re.escape(spelling(i)) for i in old)
+    return re.compile(r"(?<!\w)((?:test_)?)(%s)(?=_)(\w*)" % spellings)
+
+
+def rename_names(line, pattern, new, skip):
+    """(new line, [(old name, new name)], [old names skipped]) for one line: a test name carrying an old spelling takes the
+    spelling of `new`, unless it is in `skip` (the names that collide)."""
+    renamed, left = [], []
+
+    def swap(m):
+        was = m.group(0)
+        if was in skip:
+            left.append(was)
+            return was
+        now = m.group(1) + spelling(new) + m.group(3)
+        renamed.append((was, now))
+        return now
+
+    return pattern.sub(swap, line), renamed, left
+
+
+def repeated_rows(path, grammar, new):
+    """The coverage rows and `Covers:` fields of a design file that hold `new` more than once: [(line number, text)]."""
     text = _read(path)
     if text is None:
-        return [], []
+        return []
+    lines = text.split("\n")
+    out, rows = [], []
+    for n, line in enumerate(lines, 1):
+        row = grammar.cov_row_re.match(line.rstrip("\r"))
+        if row and row.group(1) == new:
+            rows.append((n, line.strip()))
+        elif re.search(r"\bCovers:", line) and sum(1 for m in grammar.id_re.finditer(line)
+                                                  if "%s-%s%s" % m.groups() == new) > 1:
+            out.append((n, line.strip()))
+    if len(rows) > 1:
+        out = rows + out
+    return sorted(out)
+
+
+def consolidate_file(path, grammar, old, new, today, is_design, pattern=None, collided=None, is_source=False):
+    """Repoints one file. Returns ([(line number, old, new)], [approved decisions revised], [(line number, name)]
+    collisions); writes only when it changed. A test name carrying an old spelling is renamed (TC-D110); in a source
+    file a name whose new spelling already exists in the same file is left and reported; a design file renames a name
+    outside the decisions (the approval guard accepts only an id as the edit of an approved one)."""
+    text = _read(path)
+    if text is None:
+        return [], [], []
     lines = text.split("\n")
     blocks = _blocks([l.rstrip("\r") for l in lines], grammar) if is_design else []
     protected = set()
     for ident, word, start, end in blocks:
         if ident == new or word == "superseded":
             protected.update(range(start, end))
-    changes, touched = [], set()
+    in_block = {n for _i, _w, start, end in blocks for n in range(start, end)}
+    taken = set(re.findall(r"\w+", text)) if is_source and pattern else set()
+    skip = set() if is_source else set(collided or ())
+    if pattern:
+        for m in pattern.finditer(text):
+            was = m.group(0)
+            if m.group(3) and is_source and m.group(1) + spelling(new) + m.group(3) in taken:
+                skip.add(was)
+    changes, touched, clashes = [], set(), []
     for n, line in enumerate(lines):
         if n in protected:
             continue
         fixed, replaced = repoint_line(line, grammar, old, new)
         if replaced:
-            lines[n] = fixed
-            changes.extend((n + 1, ident) for ident in replaced)
+            changes.extend((n + 1, ident, new) for ident in replaced)
             touched.add(n)
+        if pattern and n not in in_block:
+            fixed, names, left = rename_names(fixed, pattern, new, skip)
+            changes.extend((n + 1, was, now) for was, now in names)
+            clashes.extend((n + 1, was) for was in left)
+        if fixed != line:
+            lines[n] = fixed
+    if collided is not None:
+        collided.update(skip)
     revised = []
     for ident, word, start, end in blocks:
         if word == "approved" and ident != new and any(start <= n < end for n in touched):
@@ -163,7 +229,7 @@ def consolidate_file(path, grammar, old, new, today, is_design):
             revised.append(ident)
     if changes:
         _write(path, "\n".join(lines))
-    return changes, revised
+    return changes, revised, clashes
 
 
 def run(grammar, ident, today=None):
@@ -175,16 +241,30 @@ def run(grammar, ident, today=None):
         print("error: %s" % e)
         return 2
     designs = {os.path.normcase(os.path.abspath(p)) for p in design_files(grammar)}
-    total, files = 0, 0
-    for path in _doc_files(grammar) + _source_files(grammar):
+    pattern, collided = name_pattern(old), set()
+    sources = _source_files(grammar)
+    total, files, clashes = 0, 0, []
+    # the sources first: the names that collide there stay in the design tree too
+    for path in sources + _doc_files(grammar):
         is_design = os.path.normcase(os.path.abspath(path)) in designs
-        changes, revised = consolidate_file(path, grammar, old, ident, today, is_design)
-        for n, was in changes:
-            print("%s:%d: %s -> %s" % (grammar.rel(path), n, was, ident))
+        changes, revised, left = consolidate_file(path, grammar, old, ident, today, is_design, pattern, collided,
+                                                  path in sources)
+        for n, was, now in changes:
+            print("%s:%d: %s -> %s" % (grammar.rel(path), n, was, now))
         for r in revised:
             print("%s: %s is approved; its tag gains `revised %s`" % (grammar.rel(path), r, today.isoformat()))
+        clashes.extend((grammar.rel(path), n, name) for n, name in left)
         total += len(changes)
         files += bool(changes)
     print("%d citation%s repointed to %s in %d file%s" % (total, "" if total == 1 else "s", ident, files,
                                                           "" if files == 1 else "s"))
+    if clashes:
+        print("Not renamed, because the new name already exists in the same file:")
+        for rel, n, name in dict.fromkeys(clashes):
+            print("  %s:%d: %s (%s)" % (rel, n, name, pattern.sub(lambda m: m.group(1) + spelling(ident) + m.group(3), name)))
+    repeated = [(grammar.rel(p), n, text) for p in _doc_files(grammar) for n, text in repeated_rows(p, grammar, ident)]
+    if repeated:
+        print("Rows that now hold %s more than once (merge them by hand):" % ident)
+        for rel, n, text in repeated:
+            print("  %s:%d: %s" % (rel, n, text))
     return 0

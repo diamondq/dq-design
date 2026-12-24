@@ -22,7 +22,10 @@ covers what that release holds.
   decision is such an id, with line wrapping and spacing ignored (`TC-I106`, `CX-D39`, which narrows `CX-D24` for these
   citations; a revision of a decision superseded without a `supersedes` clause keeps the rule of `CX-D24`). It prints each change
   as file, line, old id and new id, and a second run changes nothing. It refuses a decision that is not approved or has
-  no `supersedes` clause. No finding kind or subject changed.
+  no `supersedes` clause. It also renames the test functions named after an old decision (`tc_d108_*` becomes `tc_d110_*`,
+  with or without `test_`, and each place that cites the name; `TC-I107`), leaves a name whose new spelling already exists
+  in the same file and reports it, and ends its report with the coverage rows and `Covers:` fields that now hold `<id>`
+  twice, for the user to merge by hand. No finding kind or subject changed.
 
 - **One decision may supersede several** (`P-C116`, `MI-D51`, `MI-I29`). The tag clause `supersedes` takes one or more decision ids, separated by `, ` or ` and `, each once (a repeated id is `tag-malformed`), and the model holds them as the `supersedes` list of the decision. A tag with one id reads as before. The checks match the clause (`CX-D38`, `CX-I31`): a new finding kind, `supersedes-mismatch` (always on), reports a clause naming a decision that is not superseded by this one, and a decision that two or more decisions name in `superseded; by` with no clause naming them all. A new notice, `notice[modification-chain-deep]`, is printed for an approved decision with at least `[checks] modification_chain_depth` `modified by` tags (default 2, `0` turns it off); it is not a finding and goes in no baseline. No existing finding kind or subject changed.
 

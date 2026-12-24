@@ -6909,6 +6909,60 @@ class TcD110Tests(unittest.TestCase):
         d7 = [l for l in self.read(root, DES).split("\n") if l.startswith("- **PX-D7**")]
         self.assertEqual(d7, ["- **PX-D7** *(proposed)* Both PX-D6 hold here."])  # a proposed decision gets no mark
 
+    # TC-I107: the command renames the test functions named after an old decision and lists the repeated rows (TC-D110).
+    NAMES = "core/src/names.rs"
+    RUST = ("#[test]\nfn px_d3_flag() {}\n#[test]\nfn test_px_d3_loud() {}\n#[test]\nfn px_d3_dup() {}\n"
+            "#[test]\nfn px_d6_dup() {}\n#[test]\nfn px_d2_keep() {}\n// see px_d3_flag and test_px_d3_loud, px_d3_dup\n")
+    ROWS = [(IMPL, "| `PX-D3` | none | no code: spelling, proposed |\n",
+             "| `PX-D3` | `PX-I1` | `px_d3_*` |\n| `PX-D6` | `PX-I2` | `px_d6_*` |\n"),
+            (IMPL, "- *Covers:* `PX-D2`\n", "- *Covers:* `PX-D3`, `PX-D1`, `PX-D6`\n")]
+
+    def named(self, rows=True):
+        root = self.case(in_tree=self.TREE + [(self.NAMES, None, self.RUST)] + (self.ROWS if rows else []))
+        self.assertEqual(self.tool(root, "archive").returncode, 0)
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return root, r.stdout
+
+    def test_tc_d110_a_function_named_after_an_old_decision_is_renamed_with_and_without_test_and_its_references(self):
+        root, out = self.named()
+        text = self.read(root, self.NAMES)
+        self.assertIn("fn px_d6_flag() {}", text)
+        self.assertIn("fn test_px_d6_loud() {}", text)
+        self.assertIn("// see px_d6_flag and test_px_d6_loud, px_d3_dup\n", text)
+        self.assertIn("| `PX-D6` | `PX-I1` | `px_d6_*` |", self.read(root, IMPL))  # the coverage row's test names
+        self.assertRegex(out, r"names.rs:2: px_d3_flag -> px_d6_flag")
+        self.assertRegex(out, r"names.rs:4: test_px_d3_loud -> test_px_d6_loud")
+
+    def test_tc_d110_a_name_that_would_collide_is_left_and_reported_and_an_unrelated_one_is_untouched(self):
+        root, out = self.named()
+        text = self.read(root, self.NAMES)
+        self.assertIn("fn px_d3_dup() {}", text)
+        self.assertIn("fn px_d6_dup() {}", text)
+        self.assertIn("fn px_d2_keep() {}", text)
+        self.assertIn("Not renamed, because the new name already exists in the same file:", out)
+        self.assertRegex(out, r"names.rs:6: px_d3_dup \(px_d6_dup\)")
+        self.assertNotIn("px_d2_keep", out)
+        _, kinds, messages, _, _ = run(root)
+        self.assertEqual(sum("px_d3_" in m and "function" in m for m in messages), 1, messages)  # only the colliding one
+
+    def test_tc_d110_two_coverage_rows_and_a_covers_field_that_hold_the_id_twice_are_listed(self):
+        root, out = self.named()
+        self.assertIn("Rows that now hold PX-D6 more than once (merge them by hand):", out)
+        after = out.split("Rows that now hold")[1]
+        self.assertEqual(len(re.findall(r"implementation.md:\d+: \| `PX-D6`", after)), 2, after)
+        self.assertRegex(after, r"implementation.md:\d+: - \*Covers:\* `PX-D6`, `PX-D1`, `PX-D6`")
+
+    def test_tc_d110_a_second_run_renames_nothing_and_a_repository_without_repeats_prints_no_second_part(self):
+        root, _ = self.named(rows=False)
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
+        self.assertNotIn("Rows that now hold", r.stdout)
+        self.assertIn("fn px_d6_flag() {}", self.read(root, self.NAMES))
+        _, out = self.consolidated()
+        self.assertNotIn("Not renamed", out)
+        self.assertNotIn("Rows that now hold", out)
+
     # TC-I106: the approval guard allows the revision of a citation of a consolidated decision only for the id (CX-D39).
     def guard(self, head_d5, tree_d5, clause="supersedes PX-D3", extra=()):
         """The findings of the guard for PX-D5 as `head_d5` at HEAD and `tree_d5` in the tree, PX-D6 carrying `clause`."""

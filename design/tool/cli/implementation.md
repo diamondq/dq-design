@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-23)
+*Status:* done  (as of 2026-12-23)
 
 ## Seams
 
@@ -1727,7 +1727,7 @@ Summary: TC-I106 Status: done Blocked By: Desc: The approval guard accepts the r
 
 ### TC-I107 The `consolidate` command renames the test functions named after an old decision and reports the repeated rows
 
-Summary: TC-I107 Status: todo Blocked By: Desc: `dq-design consolidate <id>` renames the test functions named after a decision the consolidation supersedes (such as `tc_d108_*`) to the new decision's spelling, reports a name that would collide without renaming it, and lists the coverage rows and `Covers:` fields that now cite `<id>` twice.
+Summary: TC-I107 Status: done Blocked By: Desc: `dq-design consolidate <id>` renames the test functions named after a decision the consolidation supersedes (such as `tc_d108_*`) to the new decision's spelling, reports a name that would collide without renaming it, and lists the coverage rows and `Covers:` fields that now cite `<id>` twice.
 
 - *Covers:* `TC-D110`
 - *Deliverables:*
@@ -1739,6 +1739,7 @@ Summary: TC-I107 Status: todo Blocked By: Desc: `dq-design consolidate <id>` ren
   - the report names every collision and every repeated row
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I105`
+- *Evidence:* `src/dq_design/consolidate.py` (`name_pattern`, `rename_names`, `repeated_rows`, `consolidate_file`, `run`), `docs/conventions.md`; `tests/test_checks.py` (`TcD110Tests.test_tc_d110_*`, the name and repeated-row cases) passes. Names are renamed in the sources and in the design files outside decision text (the approval guard accepts only an id as the edit of an approved decision); a name colliding in one source file is left in the design tree too.
 
 ## Coverage
 
