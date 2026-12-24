@@ -13,8 +13,8 @@ covers what that release holds.
 
 ## Unreleased
 
-- **A consolidation ends clean** (`P-C120`, `TC-D111`, `TC-D113`, `TC-D114`, `TC-D115`, `CX-D40`, `CX-D41`, `CX-D42`, `CX-D43`,
-  `CX-D44`, `TC-I108`, `TC-I112`, `TC-I113`, `TC-I114`, `CX-I32`, `CX-I33`, `CX-I34`, `CX-I35`, `CX-I36`).
+- **A consolidation ends clean** (`P-C120`, `TC-D111`, `TC-D113`, `TC-D114`, `TC-D115`, `CX-D45`, `CX-D40`, `CX-D41`, `CX-D42`, `CX-D43`,
+  `CX-D44`, `TC-I108`, `TC-I112`, `TC-I113`, `TC-I114`, `CX-I37`, `CX-I32`, `CX-I33`, `CX-I34`, `CX-I35`, `CX-I36`).
   `dq-design consolidate` also repoints a citation in the `see`, `modifies` and `modified by` clauses of a decision tag
   (the `supersedes`, `superseded by` and `settles` clauses stay; an id then named twice is kept once), adds `modified by`
   to the tag of the new decision for each decision whose `modifies` clause it repointed, marks an approved decision whose
@@ -29,7 +29,10 @@ covers what that release holds.
   a project that has such a decision merges the rows or baselines the finding. The list of repeated rows that
   `consolidate` prints names the new kind. After the repointed citations it also prints "Clause numbers to review",
   each repointed citation that kept a clause number (`TC-D33 (2)`), since the new decision numbers its clauses
-  differently (`TC-D115`, `TC-I114`); the list changes no file and no check verifies a clause number.
+  differently (`TC-D115`, `TC-I114`); the list changes no file and no check verifies a clause number. The finding `coverage-repeated` also reports an
+  implementation item whose `Covers:` field names the same decision more than once (`CX-D45`, `CX-I37`), as
+  `consolidate` leaves it when one item covered two superseded decisions; a project with such an item names the decision
+  once or baselines the finding.
 
 - **A command repoints the citations of a consolidation** (`P-C116`, `TC-D110`, `TC-I105`). New command
   `dq-design consolidate <id>`, run by hand after the user approved the new decision and `dq-design archive` ran. In the

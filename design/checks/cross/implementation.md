@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-23)
+*Status:* done  (as of 2026-12-23)
 
 ## Seams
 
@@ -622,7 +622,7 @@ Summary: CX-I36 Status: done Blocked By: Desc: the approval guard accepts the re
 
 ### CX-I37 An item that names a decision twice in its `Covers:` field is reported
 
-Summary: CX-I37 Status: todo Blocked By: Desc: `coverage-repeated` also reports an implementation item whose `Covers:` field names the same decision more than once, with the item, the decision and the fix.
+Summary: CX-I37 Status: done Blocked By: Desc: `coverage-repeated` also reports an implementation item whose `Covers:` field names the same decision more than once, with the item, the decision and the fix.
 
 - *Covers:* `CX-D45`
 - *Deliverables:*
@@ -634,6 +634,7 @@ Summary: CX-I37 Status: todo Blocked By: Desc: `coverage-repeated` also reports 
   - the finding behaves as `CX-D45` says and the unit tests pass
   - this repository checks clean with no baselined `coverage-repeated` finding
 - *Implementation Item Dependencies:* `CX-I33`
+- *Evidence:* `src/dq_design/checks/cross.py` (`coverage-repeated` in the coverage pass; the decisions of a `Covers:` field are then read once each), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d45_*`) passes, the variant fixture of `ConfigTests` checks clean, and this repository checks clean.
 
 ## Coverage
 

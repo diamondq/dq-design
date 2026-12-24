@@ -2006,6 +2006,28 @@ class Checks(unittest.TestCase):
         rc, kinds, messages, problems, err = run(self.copy(one))
         self.assertNotIn("coverage-repeated", kinds, messages)
 
+    def test_cx_d45_a_covers_field_repeating_a_decision_is_reported_with_the_item_the_decision_and_the_fix(self):
+        rc, kinds, messages, problems, err = run(self.copy([(IMPL, "- *Covers:* `PX-D1`", "- *Covers:* `PX-D1`, `PX-D1`")]))
+        hits = [m for m in messages if m.startswith("coverage-repeated")]
+        self.assertEqual(len(hits), 1, messages)
+        self.assertIn("PX-I1", hits[0])
+        self.assertIn("PX-D1 2 times", hits[0])
+        self.assertRegex(hits[0], r"implementation.md:\d+")
+        self.assertIn("name it once", hits[0])
+        self.assertIn("Done when", hits[0])
+        self.assertEqual([m for m in messages if m.startswith("covers-")], [], messages)  # the repeat is not reported twice
+
+    def test_cx_d45_a_decision_named_once_or_by_two_different_items_is_not_reported(self):
+        rc, kinds, messages, problems, err = run(self.copy([(IMPL, "- *Covers:* `PX-D1`", "- *Covers:* `PX-D1`, `PX-D2`")]))
+        self.assertNotIn("coverage-repeated", kinds, messages)
+        rc, kinds, messages, problems, err = run(self.copy([(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D1`")]))
+        self.assertNotIn("coverage-repeated", kinds, messages)  # PX-I1 and PX-I2 both cover PX-D1
+
+    def test_cx_d45_a_covers_none_with_a_reason_is_not_read_as_an_id(self):
+        rc, kinds, messages, problems, err = run(self.copy([
+            (IMPL, "- *Covers:* `PX-D1`", "- *Covers:* none (no decision: a PX-D1 PX-D1 note)")]))
+        self.assertNotIn("coverage-repeated", kinds, messages)
+
     def test_cx_d41_the_same_decision_in_the_tables_of_two_subsystems_is_not_reported(self):
         other = ("design/platform/other/implementation.md", None,
                  "# Other: implementation\n\n## Coverage\n\n| Decision | Item | Test names |\n|---|---|---|\n"
