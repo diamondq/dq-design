@@ -1,10 +1,10 @@
 # P-C116 One decision restates a base decision and everything that modifies it
 
-Summary: P-C116 Status: accepted Scope: project Desc: One new decision states the whole current rule and supersedes a base decision and all the decisions that modify it, the tool repoints the citations, and a finding flags a decision with several modifiers.
+Summary: P-C116 Status: done Scope: project Desc: One new decision states the whole current rule and supersedes a base decision and all the decisions that modify it, the tool repoints the citations, and a finding flags a decision with several modifiers.
 
 - *Created:* 2026-12-23
 - *Spawned:* MI-D51, CX-D38, TC-D110, MI-I29, CX-I31, TC-I105, CX-D39, TC-I106, TC-I107
-- *Outcome:*
+- *Outcome:* A decision may now supersede several (`MI-D51`, `MI-I29`): the `supersedes` clause takes several ids, and the checks match it and report a decision with several modifiers as a notice (`CX-D38`, `CX-I31`). `dq-design consolidate <id>` repoints the citations of the superseded decisions, renames the test functions named after them and reports collisions and repeated rows (`TC-D110`, `TC-I105`, `TC-I107`). The approval guard accepts the revision of an approved decision that cites them only when the id is the whole change (`CX-D39`, `TC-I106`). The command has not yet been run on this repository: the 30 notices point at the decisions that could be consolidated, and the first consolidation is the first review of its diff.
 
 Raised by the user on 2026-12-23. `P-C66` added `modifies` and `modified by` tags so that a reader of either decision
 finds the other, but the current rule is then spread over a base decision and its modifiers, and the reader has to merge
