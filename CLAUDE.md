@@ -28,7 +28,10 @@ The executable is `python` (not `python3`). A git-ignored `.venv` with an editab
 `python -m venv .venv` and `.venv\Scripts\pip install -e ".[test]"` if needed (the `test` extra is pytest and
 pytest-xdist, for running the tests in parallel; the package itself needs only `markdown-it-py`).
 
-- Tests in parallel (about 2 minutes, 395 tests on 2026-12-16; wrap in a time limit): `.venv\Scripts\python -m pytest -n auto -q`
+- Tests in parallel (about 4 minutes, 852 tests on 2026-12-23; wrap in a time limit): `.venv\Scripts\python -m pytest -n auto -q`.
+  `tests/conftest.py` keeps this gentle on a shared machine: every pytest process runs at below-normal priority and
+  `-n auto` uses half the logical cores. `DQ_DESIGN_TEST_WORKERS=<n>` sets the automatic worker count (an explicit
+  `-n <n>` still wins) and `DQ_DESIGN_TEST_NICE=0` turns the priority drop off.
 - Tests without pytest (about 10 minutes, 395 tests on 2026-12-16, so run it in the background; the Python used needs `markdown-it-py`):
   `python -m unittest discover -s tests -v`
 - One test: `python -m unittest discover -s tests -v -k <test_name>` (or `.venv\Scripts\python -m pytest -k <test_name>`)

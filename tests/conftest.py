@@ -1,0 +1,40 @@
+"""Make the parallel test run gentle on a shared machine.
+
+Several agents often work on one box, and `pytest -n auto` otherwise starts one worker per logical core at normal
+priority, which starves everything else. This file does two things:
+
+- Every pytest process (the controller and each xdist worker) drops to below-normal priority. The git subprocesses the
+  tests start inherit it. Set `DQ_DESIGN_TEST_NICE=0` to turn that off.
+- `-n auto` uses half the logical cores (at least 1) instead of all of them. An explicit `-n 8` is still honoured, and
+  `DQ_DESIGN_TEST_WORKERS=<n>` overrides the automatic count.
+"""
+
+import os
+import sys
+
+
+def _lower_priority() -> None:
+    if os.environ.get("DQ_DESIGN_TEST_NICE", "1") == "0":
+        return
+    try:
+        if sys.platform == "win32":
+            import ctypes
+
+            below_normal = 0x00004000  # BELOW_NORMAL_PRIORITY_CLASS
+            kernel32 = ctypes.windll.kernel32
+            kernel32.SetPriorityClass(kernel32.GetCurrentProcess(), below_normal)
+        else:
+            os.nice(10)
+    except Exception:  # priority is a courtesy; never fail the run over it
+        pass
+
+
+def pytest_configure(config) -> None:
+    _lower_priority()
+
+
+def pytest_xdist_auto_num_workers(config) -> int:
+    override = os.environ.get("DQ_DESIGN_TEST_WORKERS")
+    if override and override.isdigit() and int(override) > 0:
+        return int(override)
+    return max(1, (os.cpu_count() or 2) // 2)

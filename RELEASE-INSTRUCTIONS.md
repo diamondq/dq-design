@@ -20,7 +20,7 @@ dq_design`), not an installed release.
    `TR-D18`, and confirm it if the user did not give it.
 3. Run the checks and the tests. Both must pass before going on:
    - `PYTHONPATH=src python -m dq_design check --strict` (0 problems)
-   - `.venv\Scripts\python -m pytest -n auto -q` (about 30 seconds; wrap in a time limit)
+   - `.venv\Scripts\python -m pytest -n auto -q` (about 4 minutes, 852 tests on 2026-12-23; wrap in a time limit)
 4. Look for performance hotspots (`TC-D85`): run `.venv\Scripts\python tools/perf.py compare` (it generates
    repositories of 100, 1000 and 5000 items and runs `check` three times on each, so it takes a few minutes; run it in
    the background). It prints the phases whose share of the time rose by more than 10 points since
