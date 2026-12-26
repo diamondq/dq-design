@@ -1952,6 +1952,41 @@ Summary: TC-I120 Status: todo Blocked By: Desc: The stub, the guide, the referen
   - after a release, a sample of new session logs (the script that sorted the old ones, kept in `tools/`) shows the share of hand-written `grep` calls over `design/` that `search`, `show` and `list` replace; the number goes in this item's `Evidence`, and a share that stays high is raised as a new change
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I118`, `TC-I119`
+- *Known gaps:*
+  - The "after a release, sample new session logs" point of Done when cannot be met yet: no release holds the guide change, so there are no new logs to count. Run `python tools/session_greps.py <logs folder>` on the logs written after the release and put the share in this item's `Evidence`; raise a new change if the share of `grep` calls stays high. On the 1395 distinct searches over `design/` in the 161 logs of this repository now, by kind: id 641, outline 160, status 251, topic 343 (the baseline). [accepted: it needs a release first, and the parent decides whether a change tracks it]
+- *Evidence:* `src/dq_design/skill/SKILL.md` and its installed copies in `.agents/skills/dq-design`, `.claude/skills/dq-design` and `skills/dq-design`, `src/dq_design/skill/guide.md` (step 1 names `search`, step 6 runs `search <id>`), `src/dq_design/skill/references/decisions.md`, `src/dq_design/skill/references/conventions.md` and `docs/conventions.md` ("Searching records (`search`)"), `tools/session_greps.py`, `CHANGELOG.md`; `tests/test_checks.py` (`SearchDocsTests`: `test_tc_d120_docs_*`) passes; `measure` shows the guide 441 bytes, the conventions reference 1477 bytes and the decisions reference 418 bytes larger (`design/token-baseline.json` rewritten; the size check is advice, `TC-D86`, and `P-C85` is rejected).
+
+### TC-I121 `show`, `ready` and `list` print the title, and the guides say how to write one
+
+Summary: TC-I121 Status: blocked Blocked By: MI-I31 Desc: `list` prints the title instead of the cut first sentence (keeping the fallback for an untitled record), `show` and `ready` print it, and the guide, the stub and the references say how to write a title.
+
+- *Covers:* `TC-D121`
+- *Deliverables:*
+  - Code: `src/dq_design/model/listing.py` and `src/dq_design/model/show.py` (the title), the `ready` renderers, `src/dq_design/skill/guide.md`, `SKILL.md` (and the installed copies) and `references/decisions.md`, `conventions.md`, `model-files.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d121_*`: `list` prints the title, an untitled record falls back to the cut first sentence, `show` and `--brief` print it, `ready` uses it, the guide text stays small)
+  - Manual: `docs/conventions.md` (equal to `references/conventions.md`)
+  - Docs: `CHANGELOG.md` (`TR-D5`, one entry for `P-C124`)
+- *Done when:*
+  - `list --subsystem XX` prints one title per record, and an untitled record still prints its first sentence
+  - the guide tells an agent to write a title when it records a decision, question or research topic
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `MI-I31`
+- *Evidence:*
+
+### TC-I122 A model titles every existing decision, question and research topic
+
+Summary: TC-I122 Status: blocked Blocked By: MI-I31, CX-I41, TC-I121 Desc: A model writes a title for each existing decision, question and research topic, one batch per subsystem for the user to review and commit, and the last batch turns the `titles` group on.
+
+- *Covers:* `TC-D121`
+- *Deliverables:*
+  - Code: none: the design files of every subsystem (and their `archive.md`), and `dq-design.toml` (the `titles` group off before the first batch, on after the last)
+  - Manual: `none: only the design files change`
+  - Docs: none
+- *Done when:*
+  - each of the subsystems CR, CS, CX, MC, MI, OV, TR and TC has a batch with a title on every decision, question and research topic, and on the stub and the archive entry of each superseded decision, committed by the user with the bypass variable after review
+  - a batch adds the title and changes nothing else in the text
+  - the last batch turns the `titles` group on, and `build --strict` reports no `title-missing` or `title-too-long`
+- *Implementation Item Dependencies:* `MI-I31`, `CX-I41`, `TC-I121`
 - *Evidence:*
 
 ## Coverage
@@ -2078,3 +2113,4 @@ Summary: TC-I120 Status: todo Blocked By: Desc: The stub, the guide, the referen
 | `TC-D118` | `TC-I117` | `tc_d118_*` |
 | `TC-D119` | `TC-I118` | `tc_d119_*` |
 | `TC-D120` | `TC-I119`, `TC-I120` | `tc_d120_*` |
+| `TC-D121` | `TC-I121`, `TC-I122` | `tc_d121_*` |

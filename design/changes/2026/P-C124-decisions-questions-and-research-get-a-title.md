@@ -1,9 +1,9 @@
 # P-C124 Decisions, questions and research topics get a bold lead-in title
 
-Summary: P-C124 Status: open Scope: project Desc: A decision, question or research topic starts its text with a bold title (`- **XX-Dn** *(approved)* **Site mode.** ...`), the model, `show`, `ready`, `list`, the HTML and the JSON carry it, a missing title fails the build, and a model titles every existing record in batches.
+Summary: P-C124 Status: accepted Scope: project Desc: A decision, question or research topic starts its text with a bold title (`- **XX-Dn** *(approved)* **Site mode.** ...`), the model, `show`, `ready`, `list`, the HTML and the JSON carry it, a missing title fails the build, and a model titles every existing record in batches.
 
 - *Created:* 2026-12-26
-- *Spawned:*
+- *Spawned:* `MI-D54`, `CX-D52`, `CX-D53`, `TC-D121`, `MI-I31`, `CX-I41`, `TC-I121`, `TC-I122`
 - *Outcome:*
 
 Raised by the user on 2026-12-26, after `P-C122` (`list`) showed that the first sentence of a decision is often a label
@@ -44,12 +44,12 @@ Things to watch:
 
 ## Questions to settle when accepted
 
-1. What exactly marks a bold lead-in as a title (the first text after the tag is a bold span that ends the sentence), and
+1. *(done; by MI-D54)* What exactly marks a bold lead-in as a title (the first text after the tag is a bold span that ends the sentence), and
    how are existing records that start with another bold span handled?
-2. How long may a title be (a character limit as a check, or a convention only), and does it end with a full stop?
-3. Does a title count in `decision_max_chars` (`CX-D48`), or is the limit counted over the text after the title?
-4. Does a superseded decision keep its title in the stub left in `design.md`, or in `archive.md` only?
-5. Are the titles of the migration written by one model pass per subsystem with the user reviewing each diff, or by a
+2. *(done; by CX-D52)* How long may a title be (a character limit as a check, or a convention only), and does it end with a full stop?
+3. *(done; by CX-D52)* Does a title count in `decision_max_chars` (`CX-D49`), or is the limit counted over the text after the title?
+4. *(done; by MI-D54)* Does a superseded decision keep its title in the stub left in `design.md`, or in `archive.md` only?
+5. *(done; by TC-D121)* Are the titles of the migration written by one model pass per subsystem with the user reviewing each diff, or by a
    check that rejects a title that repeats the id or the first words of the text?
-6. Does `list` still need the first-sentence fallback once every record has a title, or is a record without one only a
+6. *(done; by TC-D121)* Does `list` still need the first-sentence fallback once every record has a title, or is a record without one only a
    `title-missing` failure?

@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* done  (as of 2026-12-26)
+*Status:* in progress  (as of 2026-12-26)
 
 ## Seams
 
@@ -542,6 +542,22 @@ Summary: MI-I30 Status: done Blocked By: Desc: the tag grammar accepts the `rati
 - *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/tag_grammar.py` (the bare `rationale` clause), `src/dq_design/config.py` (`TAG_ITEM_CLAUSES`, `TAG_BARE_CLAUSES`), `src/dq_design/grammar.py` (`RATIONALE_DIR`), `src/dq_design/model/docs.py` (the `rationale` key of a tag), `src/dq_design/model/build.py` (`rationale`, `rationale_files`, the registered folder), `src/dq_design/checks/approval.py` (`_without_modifications`), `tests/test_checks.py` (`test_mi_d52_*`, `test_mi_d53_*`).
 
+### MI-I31 The model reads the title of a decision, question and research topic
+
+Summary: MI-I31 Status: todo Blocked By: Desc: The model reads the bold lead-in title of a decision, question or research topic apart from its text, the JSON carries it, and the stub and archive that `archive` writes keep it.
+
+- *Covers:* `MI-D54`
+- *Deliverables:*
+  - Code: `src/dq_design/model/docs.py` (the title and the text after it), `src/dq_design/model/build.py` and `src/dq_design/output/json.py` (the `title` key), the `archive` command (the stub `**Title.** Archived: see archive.md.`)
+  - Unit tests: `tests/test_checks.py` (`mi_d54_*`: a title with a full stop, a bold span that is not a title, a title at the end of the line, a superseded stub, the archive keeping the title, the JSON key, the approval guard refusing an added title)
+  - Manual: `docs/model-files.md` (equal to `references/model-files.md`)
+  - Docs: `CHANGELOG.md` (`TR-D5`, one entry for `P-C124`)
+- *Done when:*
+  - a record whose text starts with `**<title>.**` has the title in the model and in `--json`, and a record with another leading bold span has none
+  - `archive` leaves a stub that keeps the title, and `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:*
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -598,3 +614,4 @@ Summary: MI-I30 Status: done Blocked By: Desc: the tag grammar accepts the `rati
 | `MI-D51` | `MI-I29` | `mi_d51_*` |
 | `MI-D52` | `MI-I30` | `mi_d52_*` |
 | `MI-D53` | `MI-I30` | `mi_d53_*` |
+| `MI-D54` | `MI-I31` | `mi_d54_*` |

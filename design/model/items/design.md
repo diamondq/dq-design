@@ -450,6 +450,19 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
 - **MI-D53** *(approved)* The approval guard (`CX-D3`) allows a tag-only edit that adds or removes the `rationale` clause
   of an approved decision, as it does for `modified by`, so that a rationale file can be added to a decision after its
   approval. Any other edit of an approved decision is still refused. `P-C117`.
+- **MI-D54** *(approved)* A decision, a question and a research topic starts its text with a title, a bold lead-in
+  (`P-C124`).
+  1. *Form.* After the tag comes `**<title>.**`, then a space or the end of the line, as in
+     `- **OV-D7** *(approved)* **Full-width page.** The HTML page uses the full window width.` The bold span must end
+     with a full stop inside the bold. Any other bold span at the start of the text is part of the text, not a title.
+  2. *Model.* The model keeps the title apart from the rest of the text. The JSON gains a `title` key for each of these
+     records (an added key does not raise the format, `OV-D60`). Implementation items, goals and changes have a title
+     already and are unchanged.
+  3. *Superseded.* The stub that `archive` leaves in `design.md` keeps the title (`**Title.** Archived: see archive.md.`)
+     and the body in `archive.md` keeps it too (`MI-D48`). The words `Archived: see archive.md.` are not part of the
+     title, so they never count toward its limit (`CX-D52`).
+  4. *Approval guard.* Adding a title edits the text of an approved decision, so the guard (`CX-D3`) refuses it and no
+     exception is made: the migration (`TC-D121`) is left as a diff for the user, who commits it with the bypass variable.
 
 ## Questions
 

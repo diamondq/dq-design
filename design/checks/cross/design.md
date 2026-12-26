@@ -390,7 +390,7 @@ what each one means are in `docs/conventions.md`.
   `rationale-missing` reports a decision whose tag says `rationale` and that has no file. (3) Each message names the
   fix: the `git mv` target, the clause to add, or the file to write (`CX-D9`). (4) Both kinds are added to `config.py`
   (`CHECK_GROUPS`) and to `CHANGELOG.md` (`TR-D5`).
-- **CX-D49** *(approved)* `decision-too-long` reports a decision whose text is longer than the limit. It is an
+- **CX-D49** *(approved; modified by CX-D52)* `decision-too-long` reports a decision whose text is longer than the limit. It is an
   ordinary finding, on by default, and the findings ratchet holds it like the others: a decision already over the limit
   goes in `design-baseline.txt` once, and a new long decision fails the build (`CX-D1`). The limit is the setting
   `[checks] decision_max_chars`, default 1400 (about 12 lines of 120 columns). `P-C117`. (1) *Count.* The characters of
@@ -420,6 +420,21 @@ what each one means are in `docs/conventions.md`.
   a `rationale/` folder of the design tree is not scanned by `cites-superseded`: it records why a rule was chosen as it
   was then, and may name a decision that the rule replaced. `consolidate` leaves it alone (`TC-D111` (2)). The decision
   that has the file is reported as before. `CHANGELOG.md` has the one entry of `P-C117` (`TR-D5`).
+- **CX-D52** *(approved; modifies CX-D49)* Two checks guard the titles of `MI-D54`, in a switchable group `titles` in
+  `[checks]` (`P-C124`).
+  1. `title-missing` reports a decision, question or research topic whose text does not start with a title. The message
+     names the fix: a bold lead-in ending in a full stop (`CX-D9`).
+  2. `title-too-long` reports a title longer than 80 characters, counted over the text between the bold markers with its
+     full stop. Nothing else on the line counts, so the stub words `Archived: see archive.md.` of a superseded decision
+     never push a title over the limit.
+  3. The limit `[checks] decision_max_chars` of `CX-D49` is counted over the text after the title, so titling a decision
+     cannot make it too long.
+  4. Both kinds are added to `config.py` (`CHECK_GROUPS`) and to `CHANGELOG.md` (`TR-D5`). The migration (`TC-D121`)
+     titles every record, so the baseline holds none of them.
+- **CX-D53** *(approved)* The group `titles` of `CX-D52` is on by default, so a new record cannot be added without a
+  title (`P-C124`). It fires on every untitled record of a project that has not migrated, so the `CHANGELOG.md` entry
+  says so, and such a project sets the group off in `[checks]` until its records are titled (healthly does this when it
+  bumps its pin, `TR-D5`).
 
 ## Questions
 

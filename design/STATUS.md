@@ -6,19 +6,19 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 3 | 2 | 115 | 1 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 320 | · | · | 15 | · | 269 | · | 1 | · | · | 100% |
-| &nbsp;&nbsp;Project-scoped |  | 2 | 2 | 34 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 65 | · | · | 1 | · | 38 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 52 | · | · | 1 | · | 30 | · | · | · | · | 100% |
+| **P: All of dq-design** |  | 2 | 3 | 115 | 1 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 324 | · | · | 15 | · | 270 | · | 1 | 3 | · | 99% |
+| &nbsp;&nbsp;Project-scoped |  | 1 | 3 | 34 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 66 | · | · | 1 | · | 38 | · | 1 | · | · | 97% |
+| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 53 | · | · | 1 | · | 30 | · | 1 | · | · | 97% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | 13 | · | · | · | · | 8 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 4 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 64 | · | · | 2 | · | 50 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 4 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 51 | · | · | · | · | 40 | · | · | · | · | 100% |
+| **C: Checks** |  | 1 | · | 4 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 66 | · | · | 2 | · | 50 | · | · | 1 | · | 98% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 4 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 53 | · | · | · | · | 40 | · | · | 1 | · | 98% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) ([archive](checks/source/archive.md)) | `CS-` | 1 | · | · | · | · | · | · | 2 | · | · | · | · | 15 | 14 | · | · | 8 | · | · | 2 | · | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 55 | · | · | 5 | · | 49 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) ([archive](output/overview/archive.md)) | `OV-` | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 55 | · | · | 5 | · | 49 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 57 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 136 | · | · | 7 | · | 132 | · | 1 | · | · | 99% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | · | 55 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 115 | · | · | 5 | · | 119 | · | 1 | · | · | 99% |
+| **T: Tool** |  | · | · | 57 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 137 | · | · | 7 | · | 133 | · | · | 2 | · | 99% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | · | 55 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 116 | · | · | 5 | · | 120 | · | · | 2 | · | 98% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) ([archive](tool/release/archive.md)) | `TR-` | · | · | 2 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 21 | · | · | 2 | · | 13 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -28,50 +28,61 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | accepted | project | 30 not-pending, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R46`, `MI-R48`, `MI-R49`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R25`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15` | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C118 Code edits must wait for an approved decision, and a hook enforces it](changes/2026/P-C118-code-edits-must-wait-for-an-approved-decision.md) | open | project |  | An agent wrote code, tests and a manual page for a decision that was still `proposed`; a hook that reads the text of an edit for ids of decisions that are not approved, and a claim that refuses an item whose decisions are not approved, would stop it before the first edit. |
-| [P-C123 A `search` command finds items by topic](changes/2026/P-C123-search-command-finds-items-by-topic.md) | accepted | project | 2 not-pending, `TC-I120` | `dq-design search &lt;terms&gt;` finds the live decisions, questions, research topics, implementation items and changes whose text matches, and prints id, status and the matching line, so an agent can check whether the design already settles a point before it records a new decision. |
-| [P-C124 Decisions, questions and research topics get a bold lead-in title](changes/2026/P-C124-decisions-questions-and-research-get-a-title.md) | open | project |  | A decision, question or research topic starts its text with a bold title (`- **XX-Dn** *(approved)* **Site mode.** ...`), the model, `show`, `ready`, `list`, the HTML and the JSON carry it, a missing title fails the build, and a model titles every existing record in batches. |
+| [P-C123 A `search` command finds items by topic](changes/2026/P-C123-search-command-finds-items-by-topic.md) | accepted | project | 3 not-pending | `dq-design search &lt;terms&gt;` finds the live decisions, questions, research topics, implementation items and changes whose text matches, and prints id, status and the matching line, so an agent can check whether the design already settles a point before it records a new decision. |
+| [P-C124 Decisions, questions and research topics get a bold lead-in title](changes/2026/P-C124-decisions-questions-and-research-get-a-title.md) | accepted | project | 4 not-pending, `MI-I31`, `CX-I41`, `TC-I121`, `TC-I122` | A decision, question or research topic starts its text with a bold title (`- **XX-Dn** *(approved)* **Site mode.** ...`), the model, `show`, `ready`, `list`, the HTML and the JSON carry it, a missing title fails the build, and a model titles every existing record in batches. |
 
 ## Blocked items
 
-Nothing is blocked.
+<details><summary>Cross-file checks (<code>CX-</code>): 1 blocked</summary>
+
+- `CX-I41` waits on `MI-I31` (item (todo)): `title-missing` and `title-too-long` report a record without a title and a title over 80 characters, in the `titles` group, and `decision-too-long` counts the text after the title.
+
+</details>
+
+<details><summary>Command line (<code>TC-</code>): 2 blocked</summary>
+
+- `TC-I121` waits on `MI-I31` (item (todo)): `list` prints the title instead of the cut first sentence (keeping the fallback for an untitled record), `show` and `ready` print it, and the guide, the stub and the references say how to write a title.
+- `TC-I122` waits on `MI-I31` (item (todo)), `CX-I41` (item (blocked)), `TC-I121` (item (blocked)): A model writes a title for each existing decision, question and research topic, one batch per subsystem for the user to review and commit, and the last batch turns the `titles` group on.
+
+</details>
 
 ## Waiting on a person
 
 <details><summary>Research todo: Items and ids (<code>MI-</code>): 17</summary>
 
-- `MI-R32` (`design/model/items/design.md:570`) YouTrack is the JetBrains commercial tracker, SaaS or on-premises, with issues, boards and custom workflows.
-- `MI-R33` (`design/model/items/design.md:573`) Shortcut is a commercial tracker for issues and sprints.
-- `MI-R34` (`design/model/items/design.md:575`) Plane is an open-core tracker (AGPL core) with a paid cloud, work items and an official MCP server.
-- `MI-R35` (`design/model/items/design.md:578`) Asana is a commercial planning SaaS with AI add-ons and no repository coupling.
-- `MI-R36` (`design/model/items/design.md:581`) ClickUp is a commercial planning SaaS with AI add-ons and no repository coupling.
-- `MI-R37` (`design/model/items/design.md:584`) monday is a commercial planning SaaS with AI add-ons and no repository coupling.
-- `MI-R38` (`design/model/items/design.md:587`) Height is a commercial planning SaaS with AI add-ons and no repository coupling.
-- `MI-R39` (`design/model/items/design.md:589`) Notion is a commercial workspace used for planning and for decision logs by template and convention.
-- `MI-R40` (`design/model/items/design.md:592`) Airtable is a commercial database SaaS used as a planning tool, with AI add-ons.
-- `MI-R41` (`design/model/items/design.md:594`) Wrike is a commercial planning SaaS with AI add-ons and no repository coupling.
-- `MI-R42` (`design/model/items/design.md:596`) Hive is a commercial planning SaaS with AI add-ons and no repository coupling.
-- `MI-R46` (`design/model/items/design.md:607`) Sourcegraph is a commercial code search and codebase context product for agents, with Amp billed by usage.
-- `MI-R48` (`design/model/items/design.md:612`) SpecFlow.ai is a paid generator of product requirement documents from one-line ideas.
-- `MI-R49` (`design/model/items/design.md:614`) CrewPE is a closed spec-driven pilot with no published price.
-- `MI-R52` (`design/model/items/design.md:622`) Letta is an agent memory product that keeps memory outside the repository.
-- `MI-R53` (`design/model/items/design.md:624`) Pieces is an agent memory product that keeps memory outside the repository.
-- `MI-R54` (`design/model/items/design.md:626`) Supermemory is an agent memory product that keeps memory outside the repository.
+- `MI-R32` (`design/model/items/design.md:583`) YouTrack is the JetBrains commercial tracker, SaaS or on-premises, with issues, boards and custom workflows.
+- `MI-R33` (`design/model/items/design.md:586`) Shortcut is a commercial tracker for issues and sprints.
+- `MI-R34` (`design/model/items/design.md:588`) Plane is an open-core tracker (AGPL core) with a paid cloud, work items and an official MCP server.
+- `MI-R35` (`design/model/items/design.md:591`) Asana is a commercial planning SaaS with AI add-ons and no repository coupling.
+- `MI-R36` (`design/model/items/design.md:594`) ClickUp is a commercial planning SaaS with AI add-ons and no repository coupling.
+- `MI-R37` (`design/model/items/design.md:597`) monday is a commercial planning SaaS with AI add-ons and no repository coupling.
+- `MI-R38` (`design/model/items/design.md:600`) Height is a commercial planning SaaS with AI add-ons and no repository coupling.
+- `MI-R39` (`design/model/items/design.md:602`) Notion is a commercial workspace used for planning and for decision logs by template and convention.
+- `MI-R40` (`design/model/items/design.md:605`) Airtable is a commercial database SaaS used as a planning tool, with AI add-ons.
+- `MI-R41` (`design/model/items/design.md:607`) Wrike is a commercial planning SaaS with AI add-ons and no repository coupling.
+- `MI-R42` (`design/model/items/design.md:609`) Hive is a commercial planning SaaS with AI add-ons and no repository coupling.
+- `MI-R46` (`design/model/items/design.md:620`) Sourcegraph is a commercial code search and codebase context product for agents, with Amp billed by usage.
+- `MI-R48` (`design/model/items/design.md:625`) SpecFlow.ai is a paid generator of product requirement documents from one-line ideas.
+- `MI-R49` (`design/model/items/design.md:627`) CrewPE is a closed spec-driven pilot with no published price.
+- `MI-R52` (`design/model/items/design.md:635`) Letta is an agent memory product that keeps memory outside the repository.
+- `MI-R53` (`design/model/items/design.md:637`) Pieces is an agent memory product that keeps memory outside the repository.
+- `MI-R54` (`design/model/items/design.md:639`) Supermemory is an agent memory product that keeps memory outside the repository.
 
 </details>
 
 <details><summary>Research todo: Cross-file checks (<code>CX-</code>): 11</summary>
 
-- `CX-R13` (`design/checks/cross/design.md:482`) Decision Log for Confluence is a commercial Atlassian Marketplace app that keeps a decision register with status, owner, date and supersedes.
-- `CX-R14` (`design/checks/cross/design.md:485`) SAP LeanIX is a quote-only enterprise-architecture suite (buyers report about $19,000 to $91,000 a year) that keeps architecture decisions beside fact sheets.
-- `CX-R15` (`design/checks/cross/design.md:488`) Ardoq is a quote-only enterprise-architecture product for decision governance.
-- `CX-R16` (`design/checks/cross/design.md:490`) Sparx Enterprise Architect is a perpetual-licence modelling tool that keeps requirements, traceability and decisions in a file or database.
-- `CX-R17` (`design/checks/cross/design.md:493`) Avolution Abacus is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R18` (`design/checks/cross/design.md:496`) Bizzdesign is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R19` (`design/checks/cross/design.md:499`) Software AG ARIS is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R20` (`design/checks/cross/design.md:502`) MEGA HOPEX is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R21` (`design/checks/cross/design.md:505`) ADOIT is a quote-only enterprise-architecture suite with decisions as one artifact type.
-- `CX-R22` (`design/checks/cross/design.md:508`) Confluence is a commercial wiki used for decision logs by template and convention, with no checks.
-- `CX-R25` (`design/checks/cross/design.md:517`) Roadie is a commercial service catalogue with scorecards.
+- `CX-R13` (`design/checks/cross/design.md:497`) Decision Log for Confluence is a commercial Atlassian Marketplace app that keeps a decision register with status, owner, date and supersedes.
+- `CX-R14` (`design/checks/cross/design.md:500`) SAP LeanIX is a quote-only enterprise-architecture suite (buyers report about $19,000 to $91,000 a year) that keeps architecture decisions beside fact sheets.
+- `CX-R15` (`design/checks/cross/design.md:503`) Ardoq is a quote-only enterprise-architecture product for decision governance.
+- `CX-R16` (`design/checks/cross/design.md:505`) Sparx Enterprise Architect is a perpetual-licence modelling tool that keeps requirements, traceability and decisions in a file or database.
+- `CX-R17` (`design/checks/cross/design.md:508`) Avolution Abacus is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R18` (`design/checks/cross/design.md:511`) Bizzdesign is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R19` (`design/checks/cross/design.md:514`) Software AG ARIS is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R20` (`design/checks/cross/design.md:517`) MEGA HOPEX is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R21` (`design/checks/cross/design.md:520`) ADOIT is a quote-only enterprise-architecture suite with decisions as one artifact type.
+- `CX-R22` (`design/checks/cross/design.md:523`) Confluence is a commercial wiki used for decision logs by template and convention, with no checks.
+- `CX-R25` (`design/checks/cross/design.md:532`) Roadie is a commercial service catalogue with scorecards.
 
 </details>
 
@@ -114,6 +125,14 @@ Nothing is blocked.
 
 Nothing blocked waits on a person.
 
+### Other things implementation items wait on
+
+| Blocker | Kind | Blocks | Items | Defined at |
+|---|---|---:|---|---|
+| `MI-I31` | item (todo) | 3 | `CX-I41`, `TC-I121`, `TC-I122` |  |
+| `CX-I41` | item (blocked) | 1 | `TC-I122` |  |
+| `TC-I121` | item (blocked) | 1 | `TC-I122` |  |
+
 ## Build order
 
 Derived from the `Implementation Item Dependencies` of every implementation item, rolled up to subsystems; nothing here is written by hand. A step builds on the steps above it. Subsystems that depend on each other share a step and are built together behind their seams. Only subsystems with an `implementation.md` are listed.
@@ -121,7 +140,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 8 / 8 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 254 / 255 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 255 / 259 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -131,35 +150,35 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 ```mermaid
 flowchart TB
   subgraph T["Tool · 99%"]
-    TC["Command line<br/>99%"]
+    TC["Command line<br/>98%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
     OV["Overview<br/>100%"]
   end
-  subgraph C["Checks · 100%"]
-    CX["Cross-file checks<br/>100%"]
+  subgraph C["Checks · 98%"]
+    CX["Cross-file checks<br/>98%"]
     CS["Source traceability<br/>100%"]
     CR["Ratchet<br/>100%"]
   end
-  subgraph M["Model · 100%"]
-    MI["Items and ids<br/>100%"]
+  subgraph M["Model · 97%"]
+    MI["Items and ids<br/>97%"]
     MC["Configuration<br/>100%"]
   end
   T --> O
   O --> C
   C --> M
 
-  style T fill:#a4eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a4eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#a5eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#a5eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style C fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style CX fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style C fill:#a5eba2,stroke:#57606a,color:#1b1f24
+  style CX fill:#a6eba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CR fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style M fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style MI fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style M fill:#a6eba2,stroke:#57606a,color:#1b1f24
+  style MI fill:#a7eba2,stroke:#57606a,color:#1b1f24
   style MC fill:#a2eba2,stroke:#57606a,color:#1b1f24
 ```

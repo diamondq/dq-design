@@ -1261,7 +1261,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      bypass_env`). The AI never sets the variable and never commits. This is written in `decisions.md` only.
   5. *Size.* The text added to `guide.md` and `SKILL.md` is small, and `dq-design measure` shows what it added.
   6. *Release.* `CHANGELOG.md` has one entry (`TR-D5`).
-- **TC-D119** *(approved; settles P-C122 questions 1, 2, 3 and 4)* `dq-design list` prints one line per record, so an agent
+- **TC-D119** *(approved; settles P-C122 questions 1, 2, 3 and 4; modified by TC-D121)* `dq-design list` prints one line per record, so an agent
   sees what a subsystem already settles without opening `design.md`. `P-C122`.
   1. *Command.* A subcommand of its own, read-only, writing nothing, reading through the model and never the files.
      Filters `--kind decision|question|research|item|change|goal`, `--subsystem XX` and `--status <word>`; `--history`
@@ -1292,6 +1292,20 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      record, then by id. The default limit is 20 and is not a setting.
   6. *Docs.* The guide's "Implementing the design" and the stub name it; `measure` counts its output (`TC-D85`);
      `CHANGELOG.md` has one entry (`TR-D5`).
+- **TC-D121** *(approved; modifies TC-D119)* `show`, `ready` and `list` print the title of `MI-D54` (`P-C124`).
+  1. *Line.* The line of `list` is `<id> (<status>) <title>`, the title without its bold markers and with its full
+     stop, replacing the cut first sentence of `TC-D119` (2). A record without a title still prints the cut first
+     sentence of `TC-D119` (2), kept even when the `titles` group is on, so a project that switches the group off gets
+     a useful line. `show` prints the title in the header and in `--brief`, and `ready` uses it as the summary of a
+     question, a decision or a research topic.
+  2. *Migration.* A model writes a title for every existing decision, question and research topic, one batch per
+     subsystem (CR, CS, CX, MC, MI, OV, TR, then TC), and the user reviews each diff and commits it with the bypass
+     variable (`MI-D54` (4)). A batch adds the title and changes nothing else in the text, and a superseded decision gets
+     its title in the stub and in `archive.md`.
+  3. *Switch.* `dq-design.toml` of this project sets the `titles` group off until the last batch is committed, and the
+     last batch turns it on, so the build stays clean between batches.
+  4. *Docs.* The guide, the stub and the references say how to write a title (a few words that name the rule, ending in
+     a full stop, 80 characters at most), and `CHANGELOG.md` has one entry for `P-C124` (`TR-D5`).
 
 ## Research
 

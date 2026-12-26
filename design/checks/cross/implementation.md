@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-26)
+*Status:* in progress  (as of 2026-12-26)
 
 ## Seams
 
@@ -686,6 +686,23 @@ Summary: CX-I40 Status: done Blocked By: Desc: `rationale-orphan` and `rationale
 - *Implementation Item Dependencies:* `MI-I30`
 - *Evidence:* `src/dq_design/checks/cross.py` (`rationale_checks`, `decision-too-long`, `decision-multiple-lists`, the `rationale/` exemption of `cites-superseded`), `src/dq_design/consolidate.py`, `src/dq_design/config.py`, `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`; `tests/test_checks.py` (`test_cx_d48_*`, `test_cx_d49_*`, `test_cx_d50_*`, `test_cx_d51_*` in `CxI40Tests`) passes and the variant fixture of `ConfigTests` checks clean. This repository's own `build --strict` reports the `decision-too-long` findings of its existing long decisions until the user runs `baseline update --allow-new` once; `CHANGELOG.md` is left to `TC-I117`.
 
+### CX-I41 The title checks and the length limit counted after the title
+
+Summary: CX-I41 Status: blocked Blocked By: MI-I31 Desc: `title-missing` and `title-too-long` report a record without a title and a title over 80 characters, in the `titles` group, and `decision-too-long` counts the text after the title.
+
+- *Covers:* `CX-D52`, `CX-D53`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py` (the two checks and the count after the title), `src/dq_design/config.py` (both kinds in `CHECK_GROUPS`, the group on by default)
+  - Unit tests: `tests/test_checks.py` (`cx_d52_*`, `cx_d53_*`: a missing title, a title of 80 and 81 characters, a superseded stub that is not over the limit because of `Archived: see archive.md.`, a decision that stays under `decision_max_chars` once titled, the group switched off, no finding for an item, goal or change; `ConfigTests` clean on the variant fixture)
+  - Manual: `docs/conventions.md` (equal to `references/conventions.md`)
+  - Docs: `CHANGELOG.md` (`TR-D5`, the entry of `P-C124` says the group is on by default and how to switch it off)
+- *Done when:*
+  - an untitled record is `title-missing` and a title over 80 characters is `title-too-long`, each with a message that names the fix
+  - a decision's length is counted over the text after its title, and a superseded stub never exceeds the title limit by its stub words
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `MI-I31`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -741,3 +758,5 @@ Summary: CX-I40 Status: done Blocked By: Desc: `rationale-orphan` and `rationale
 | `CX-D49` | `CX-I40` | `cx_d49_*` |
 | `CX-D50` | `CX-I40` | `cx_d50_*` |
 | `CX-D51` | `CX-I40` | `cx_d51_*` |
+| `CX-D52` | `CX-I41` | `cx_d52_*` |
+| `CX-D53` | `CX-I41` | `cx_d53_*` |
