@@ -45,6 +45,7 @@ from .checks import approval, baseline, cross
 from .grammar import Grammar
 from .model import ready as ready_model
 from .model import listing as listing_model
+from .model import searching as searching_model
 from .model import show as show_model
 from .model.build import DEFERRED_PAGES, build
 from .output import copies
@@ -131,6 +132,8 @@ COMMANDS = {
     "show": "print the definition of one or more ids (and the decisions an item covers); read-only",
     "list": "print one line per decision, question, research topic, implementation item, change or goal, filtered by "
             "kind, subsystem or status (TC-D119); read-only",
+    "search": "find the live records whose text matches one or more terms, ranked, with where and the matching line "
+              "(TC-D120); read-only",
     "migrate": "migrate tags: rewrite the design files from the old tag spellings to the new grammar (a dry run "
                "that prints diffs; --write applies them)",
     "archive": "move the body of every superseded decision into archive.md and leave a stub (TC-D108); run it in the "
@@ -164,6 +167,7 @@ COMMAND_OPTIONS = {
     "measure": (),  # its own --root (TC-D75): the repository to measure, not the project the tool runs in
     "show": ("root", "config"),
     "list": ("root", "config"),
+    "search": ("root", "config"),
     "migrate": ("root", "config"),
     "archive": ("root", "config"),
     "consolidate": ("root", "config"),
@@ -920,6 +924,30 @@ def run_list(args, model, grammar):
     return 0
 
 
+def run_search(args, model, grammar):
+    """Print the records that match the terms (TC-D120): read-only, through the model. Exit 2 for an unknown subsystem,
+    an empty term or a limit below 1."""
+    if args.subsystem is not None and args.subsystem not in listing_model.known_subsystems(model):
+        print("error: %s is not a prefix or a layer letter of the README (or `project`)" % args.subsystem,
+              file=sys.stderr)
+        return 2
+    if any(not t.strip() for t in args.terms):
+        print("error: a search term cannot be empty", file=sys.stderr)
+        return 2
+    if args.limit < 1:
+        print("error: --limit must be at least 1", file=sys.stderr)
+        return 2
+    hits = searching_model.search(model, grammar, [t.strip() for t in args.terms], word=args.word,
+                                  findings=args.findings, kind=args.kind, subsystem=args.subsystem,
+                                  status=args.status, history=args.history)
+    shown = hits[:args.limit]
+    if args.search_json:
+        sys.stdout.write(searching_model.render_json(shown))
+    else:
+        sys.stdout.write(searching_model.render_lines(shown, len(hits)))
+    return 0
+
+
 def seconds(text):
     """The value of --delay: a number of seconds, not negative."""
     try:
@@ -1182,6 +1210,23 @@ def build_parser(claims=True, ids=True):
             p.add_argument("--json", action="store_true", dest="list_json",
                            help="print a flat JSON list (id, kind, subsystem, status, summary) of the records the "
                                 "filters select, whatever the filters")
+        if command == "search":
+            p.add_argument("terms", nargs="+", metavar="TERM",
+                           help="a case-insensitive substring (quote a phrase); several terms match any of them; an "
+                                "id such as TC-D10 matches as a whole token")
+            p.add_argument("--word", action="store_true", help="match the terms as whole words")
+            p.add_argument("--kind", choices=listing_model.KINDS, help="only this kind of record")
+            p.add_argument("--subsystem", metavar="XX", help="only the records of this subsystem prefix (a change at "
+                           "a layer or at the project: the layer letter or `project`)")
+            p.add_argument("--status", metavar="WORD", help="only the records with this status word")
+            p.add_argument("--history", action="store_true", default=False,
+                           help="also search the superseded and dropped records, which are left out otherwise")
+            p.add_argument("--findings", action="store_true",
+                           help="also search the findings files of the research topics")
+            p.add_argument("--limit", type=int, default=searching_model.DEFAULT_LIMIT, metavar="N",
+                           help="the number of hits to print (default %d)" % searching_model.DEFAULT_LIMIT)
+            p.add_argument("--json", action="store_true", dest="search_json",
+                           help="print a flat JSON list (id, kind, subsystem, status, file, line, end_line, match)")
         if command == "show":
             p.add_argument("show_ids", nargs="+", metavar="ID", help="the ids to print (decision, question, research topic, "
                            "implementation item, change or goal)")
@@ -1452,6 +1497,8 @@ def _run(args):
         return run_show(args, model, grammar)
     if args.command == "list":  # TC-D119: read-only
         return run_list(args, model, grammar)
+    if args.command == "search":  # TC-D120: read-only
+        return run_search(args, model, grammar)
 
     writes = args.command == "build"  # `check` and `baseline update` leave the pages alone (TC-D2, TC-D60)
     output_path = getattr(args, "output", None)

@@ -1919,7 +1919,7 @@ Summary: TC-I118 Status: done Blocked By: Desc: `dq-design list` prints one line
 
 ### TC-I119 The `search` command finds records by topic
 
-Summary: TC-I119 Status: todo Blocked By: Desc: `dq-design search <terms>` prints the live records whose text matches, ranked, with id, status, file and line range and the matching line, and `measure` counts its output.
+Summary: TC-I119 Status: done Blocked By: Desc: `dq-design search <terms>` prints the live records whose text matches, ranked, with id, status, file and line range and the matching line, and `measure` counts its output.
 
 - *Covers:* `TC-D120`
 - *Deliverables:*
@@ -1932,11 +1932,11 @@ Summary: TC-I119 Status: todo Blocked By: Desc: `dq-design search <terms>` print
   - `search <id>` prints the defining record and then the records that cite it
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I118`
-- *Evidence:*
+- *Evidence:* `src/dq_design/cli.py` (`run_search` and the flags of `search`), `src/dq_design/model/searching.py`, `src/dq_design/measure.py` (the `search` output), `CHANGELOG.md`; `tests/test_checks.py` (`SearchTests`: `test_tc_d120_*`) passes.
 
 ### TC-I120 The skill, the guides and the conventions send an agent to `search` instead of `grep`
 
-Summary: TC-I120 Status: blocked Blocked By: TC-I119 Desc: The stub, the guide, the references and the manual tell an AI agent to run `search` (and `show` and `list`) wherever the logs show it reaching for `grep`, `ls` or `cat` over the design, so the agent uses the command and not its own pipeline.
+Summary: TC-I120 Status: todo Blocked By: Desc: The stub, the guide, the references and the manual tell an AI agent to run `search` (and `show` and `list`) wherever the logs show it reaching for `grep`, `ls` or `cat` over the design, so the agent uses the command and not its own pipeline.
 
 - *Covers:* `TC-D120`
 - *Deliverables:*

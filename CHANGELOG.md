@@ -13,6 +13,15 @@ covers what that release holds.
 
 ## Unreleased
 
+- **`dq-design search`** (`P-C123`, `TC-D120`, `TC-I119`). A new read-only command, `search <term>...`, that prints the
+  live records whose text matches (case-insensitive substrings, `--word` for whole words, an id such as `TC-D10` as a
+  whole token, any of several terms), ranked by the terms matched, with the id, the status word, the file and line
+  range and the matching line cut at 100 characters; `search <id>` prints the defining record first, then the records
+  that cite it. It filters by `--kind`, `--subsystem` and `--status`, `--history` adds the superseded and dropped
+  records, `--findings` adds the research findings files, `--limit N` sets the number of hits (default 20) and `--json`
+  prints a flat list; the rationale file of a decision is searched with it. `measure` counts its output. No finding
+  kind is added or renamed. The guide and the stub naming it come with `TC-I120`.
+
 - **`dq-design list`** (`P-C122`, `TC-D119`, `TC-I118`). A new read-only command that prints one line per decision,
   question, research topic, implementation item, change or goal (id, status, first sentence cut at 100 characters),
   sorted by id, filtered by `--kind`, `--subsystem` and `--status`; `--history` adds the superseded and dropped records,

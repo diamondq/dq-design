@@ -12370,6 +12370,141 @@ class ListTests(unittest.TestCase):
             self.assertRegex(text, r"[Bb]efore you write a decision, run `[^`]*list --subsystem XX`")
 
 
+class SearchTests(unittest.TestCase):
+    """TC-D120: `dq-design search` finds the live records whose text matches, ranked."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-search-")
+        cls.root = os.path.join(cls.tmp, "repo")
+        git(cls.tmp, "init", "-q", cls.root)
+        write(os.path.join(cls.root, "design", "README.md"), "\n".join([
+            "# Sample design", "", "## P: Platform", "", "| Prefix | Name | Folder |", "|---|---|---|",
+            "| `PA-` | Alpha | `platform/alpha/` |", "| `PB-` | Beta | `platform/beta/` |", ""]))
+        write(os.path.join(cls.root, "design", "platform", "alpha", "design.md"), "\n".join([
+            "# Alpha", "", "## Decisions", "",
+            "- **PA-D1** *(approved; rationale)* The parser reads the Widget table.",
+            "- **PA-D2** *(superseded; by PA-D3)* Old rule about gadgets and widgets.",
+            "- **PA-D3** *(approved; supersedes PA-D2)* Replacement rule about gadgets.",
+            "- **PA-D10** *(approved)* Ten cites `PA-D1` and gadgets and parser.",
+            "- **PA-D100** *(approved)* Hundred is unrelated but cites PA-D10 once.",
+            "- **PA-D11** *(approved)* A long line that goes on and on and on, with filler words that keep going well "
+            "past the hundred characters limit, before the marker zebra appears.",
+            "",
+            "## Questions", "",
+            "- **PA-Q1** *(todo)* Should the parser cite PA-D1?", "",
+            "## Research", "",
+            "- **PA-R1** *(todo)* A research topic.", ""]))
+        write(os.path.join(cls.root, "design", "platform", "alpha", "rationale", "PA-D1.md"),
+              "Why: the pelican table is easy to read.\n")
+        write(os.path.join(cls.root, "design", "platform", "alpha", "research", "PA-R1-notes.md"),
+              "# Notes\n\nThe findings mention a quokka.\n")
+        write(os.path.join(cls.root, "design", "platform", "beta", "design.md"), "\n".join([
+            "# Beta", "", "## Decisions", "", "- **PB-D1** *(proposed)* Beta decision about the parser.", ""]))
+        write(os.path.join(cls.root, "design", "platform", "alpha", "implementation.md"), "\n".join([
+            "# Alpha: implementation", "", "*Status:* in progress", "", "## Items", "",
+            "### PA-I1 Build the parser", "",
+            "Summary: PA-I1 Status: todo Blocked By: Desc: First.", "",
+            "- *Covers:* `PA-D1`", "- *Evidence:*", "",
+            "## Coverage", "",
+            "| Decision | Item | Test names |", "|---|---|---|", "| `PA-D1` | `PA-I1` | `pa_d1_*` |", ""]))
+        write(os.path.join(cls.root, "design", "changes", "2026", "P-C1-one.md"), "\n".join([
+            "# P-C1 One", "", "Summary: P-C1 Status: open Scope: project Desc: x.", "",
+            "- *Created:* 2026-12-01", "- *Spawned:*", "- *Outcome:* a walrus.", ""]))
+        git(cls.root, "add", "-A")
+        git(cls.root, "commit", "-q", "-m", "fixture")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def search(self, *args, code=0):
+        r = cli(self.root, "search", "--root", self.root, *args)
+        self.assertEqual(r.returncode, code, r.stderr)
+        return r.stdout
+
+    def ids(self, *args):
+        return [ln.split(" ")[0] for ln in self.search(*args).splitlines() if re.match(r"^\S+-[A-Z]\d+ ", ln)]
+
+    def test_tc_d120_a_term_is_a_case_insensitive_substring(self):
+        self.assertEqual(self.ids("SUPERSED"), ["PA-D3"])
+        self.assertEqual(self.ids("supersed", "--history"), ["PA-D2", "PA-D3"])
+        self.assertEqual(self.ids("WIDGET"), ["PA-D1"])
+        self.assertEqual(self.ids("widget", "--history"), ["PA-D1", "PA-D2"])
+
+    def test_tc_d120_word_matches_whole_words_only(self):
+        self.assertEqual(self.ids("gadgets", "--word"), ["PA-D3", "PA-D10"])
+        self.assertEqual(self.ids("gadget", "--word"), [])
+        self.assertEqual(self.ids("gadge"), ["PA-D3", "PA-D10"])
+
+    def test_tc_d120_a_quoted_phrase_is_one_term(self):
+        self.assertEqual(self.ids("rule about gadgets"), ["PA-D3"])
+        self.assertEqual(self.ids("gadgets rule"), [])
+
+    def test_tc_d120_several_terms_match_any_and_rank_by_how_many(self):
+        self.assertEqual(self.ids("gadgets", "parser"), ["PA-D10", "PA-D1", "PA-D3", "PA-I1", "PA-Q1", "PB-D1"])
+
+    def test_tc_d120_an_id_is_a_whole_token(self):
+        self.assertEqual(self.ids("PA-D10"), ["PA-D10", "PA-D100"])
+        self.assertNotIn("PA-D100", self.ids("PA-D1"))
+        self.assertEqual(self.ids("PA-D10", "PA-D11"), ["PA-D10", "PA-D11", "PA-D100"])
+
+    def test_tc_d120_the_defining_record_comes_before_the_citing_ones(self):
+        self.assertEqual(self.ids("PA-D1"), ["PA-D1", "PA-D10", "PA-Q1", "PA-I1"])
+        self.assertEqual(self.ids("PA-D10")[0], "PA-D10")
+
+    def test_tc_d120_a_superseded_record_is_left_out_and_shown_with_history(self):
+        self.assertNotIn("PA-D2", self.ids("gadgets"))
+        self.assertIn("PA-D2", self.ids("gadgets", "--history"))
+        self.assertEqual(self.ids("gadgets", "--status", "superseded"), ["PA-D2"])
+
+    def test_tc_d120_a_rationale_hit_names_the_decision_and_the_file(self):
+        out = self.search("pelican")
+        self.assertRegex(out, r"^PA-D1 \(approved\) design/platform/alpha/rationale/PA-D1\.md:1-1 Why: the pelican")
+
+    def test_tc_d120_findings_files_are_searched_only_with_findings(self):
+        self.assertEqual(self.ids("quokka"), [])
+        out = self.search("quokka", "--findings")
+        self.assertRegex(out, r"^PA-R1 \(todo\) design/platform/alpha/research/PA-R1-notes\.md:1-3 ")
+
+    def test_tc_d120_each_filter_narrows_the_hits(self):
+        self.assertEqual(self.ids("parser", "--kind", "decision"), ["PA-D1", "PA-D10", "PB-D1"])
+        self.assertEqual(self.ids("parser", "--subsystem", "PB"), ["PB-D1"])
+        self.assertEqual(self.ids("parser", "--status", "proposed"), ["PB-D1"])
+        self.assertEqual(self.ids("walrus"), ["P-C1"])
+        self.assertEqual(self.ids("walrus", "--subsystem", "project"), ["P-C1"])
+
+    def test_tc_d120_the_limit_cuts_the_hits_and_says_how_many_more(self):
+        out = self.search("parser", "--limit", "2")
+        self.assertEqual(len(self.ids("parser", "--limit", "2")), 2)
+        self.assertIn("more records match", out)
+        self.assertNotIn("more records match", self.search("parser", "--limit", "50"))
+        self.search("parser", "--limit", "0", code=2)
+
+    def test_tc_d120_a_hit_has_the_status_the_range_and_a_line_cut_at_100_characters(self):
+        out = self.search("zebra")
+        self.assertRegex(out, r"^PA-D11 \(approved\) design/platform/alpha/design\.md:\d+-\d+ \.\.\.")
+        text = out.splitlines()[0].split(" ", 3)[3]
+        self.assertIn("zebra", text)
+        self.assertLessEqual(len(text), 106)
+
+    def test_tc_d120_json_is_a_flat_list(self):
+        data = json.loads(self.search("walrus", "--json"))
+        self.assertEqual(len(data), 1)
+        self.assertEqual(sorted(data[0]), ["end_line", "file", "id", "kind", "line", "match", "status", "subsystem"])
+        self.assertEqual((data[0]["id"], data[0]["kind"], data[0]["subsystem"], data[0]["status"]),
+                         ("P-C1", "change", "project", "open"))
+
+    def test_tc_d120_nothing_matching_says_so_and_a_bad_subsystem_is_an_error(self):
+        self.assertIn("No record matches.", self.search("nonexistentword"))
+        self.search("parser", "--subsystem", "ZZ", code=2)
+
+    def test_tc_d120_search_writes_nothing(self):
+        before = sh(self.root, "git", "status", "--porcelain").stdout
+        self.search("parser", "--history", "--findings")
+        self.assertEqual(sh(self.root, "git", "status", "--porcelain").stdout, before)
+
+
 class TimingTests(unittest.TestCase):
     """TC-D85 (1), (2), TC-I73: the timing report of `build`, `check` and `ready`: off by default, on by the variable
     `DQ_DESIGN_TIMINGS` or `[perf] timings`, on stderr, with the git calls counted."""
