@@ -6995,6 +6995,96 @@ class TcD108Tests(unittest.TestCase):
         self.assertIn("## PX-D20\n\n" + d20 + "\n", text)
 
 
+class MiD54Tests(unittest.TestCase):
+    """MI-I31: the model reads the bold lead-in title of a decision, question or research topic (MI-D54)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-mid54-")
+        build_base(os.path.join(cls.tmp, "base", "repo"))
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def case(self, at_head, in_tree=()):
+        type(self).n += 1
+        top = os.path.join(self.tmp, "case%d" % self.n)
+        shutil.copytree(os.path.join(self.tmp, "base"), top)
+        root = os.path.join(top, "repo")
+        apply(root, at_head)
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "--allow-empty", "-m", "head")
+        apply(root, in_tree)
+        return root
+
+    def model(self, root):
+        from dq_design.model.build import build
+        grammar = Grammar(config.default_config(), root)
+        return build(grammar, git_age=False), grammar
+
+    def titles(self, first, replacement):
+        root = self.case([], [(DES, D3_FIRST, replacement)])
+        m, grammar = self.model(root)
+        return m["tags"]["PX-D3"]
+
+    def test_mi_d54_a_title_with_a_full_stop_inside_the_bold_is_read_apart_from_the_text(self):
+        t = self.titles(D3_FIRST, "**PX-D3** *(proposed)* **Version 1.2 is out.** A flag is spelled `--quiet`.")
+        self.assertEqual((t["title"], t["body"]), ("Version 1.2 is out.", "A flag is spelled `--quiet`."))
+
+    def test_mi_d54_a_bold_span_that_is_not_a_title_stays_in_the_text(self):
+        for text in ("**Quiet** flag is spelled.", "**Quiet.**not followed by a space","**Two. Spans** and **more.** text", "**.** text", "**Quiet**. A flag.",
+                     "A **bold.** word in the middle."):
+            t = self.titles(D3_FIRST, "**PX-D3** *(proposed)* " + text)
+            self.assertIsNone(t["title"], text)
+            self.assertEqual(t["body"], text)
+
+    def test_mi_d54_a_title_at_the_end_of_the_line_leaves_an_empty_text(self):
+        t = self.titles(D3_FIRST, "**PX-D3** *(proposed)* **Only a title.**\n  The rest is on the next line.")
+        self.assertEqual((t["title"], t["body"]), ("Only a title.", ""))
+
+    def test_mi_d54_a_question_and_a_research_topic_have_a_title_too(self):
+        root = self.case([(DES, D3_FIRST, D3_FIRST + "\n- **PX-Q1** *(todo)* **Which flag.** Which one?\n"
+                           "- **PX-R1** *(todo)* **Flag facts.** What exists?")])
+        m, _ = self.model(root)
+        self.assertEqual((m["tags"]["PX-Q1"]["title"], m["tags"]["PX-R1"]["title"]), ("Which flag.", "Flag facts."))
+
+    def test_mi_d54_a_superseded_stub_with_a_title_is_still_a_stub_and_the_title_is_read(self):
+        root = self.case([], [(DES, D3_FIRST, "**PX-D3** *(superseded; by PX-D1)* **Quiet flag.** Archived: see archive.md.")])
+        m, _ = self.model(root)
+        t = m["tags"]["PX-D3"]
+        self.assertEqual((t["title"], t["stub"]), ("Quiet flag.", True))
+
+    def test_mi_d54_the_archive_keeps_the_title_in_the_stub_and_in_the_entry(self):
+        live = "**PX-D3** *(superseded; by PX-D1)* **Quiet flag.** A flag is spelled `--quiet`."
+        root = self.case([], [(DES, D3_FIRST, live + "\n" + D3_BODY)])
+        r = sh(root, PY, "-m", "dq_design", "archive", "--root", root, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        with open(os.path.join(root, DES), encoding="utf-8", newline="") as fh:
+            self.assertIn("- **PX-D3** *(superseded; by PX-D1)* **Quiet flag.** Archived: see archive.md.\n", fh.read())
+        with open(os.path.join(root, ARCHIVE), encoding="utf-8", newline="") as fh:
+            self.assertIn("- " + live + "\n" + D3_BODY + "\n", fh.read())
+        m, _ = self.model(root)
+        self.assertEqual((m["tags"]["PX-D3"]["title"], m["tags"]["PX-D3"]["stub"], m["tags"]["PX-D3"]["archived"]),
+                         ("Quiet flag.", True, True))
+
+    def test_mi_d54_the_json_of_show_carries_the_title_and_null_without_one(self):
+        from dq_design.model import show as show_model
+        root = self.case([], [(DES, D3_FIRST, "**PX-D3** *(proposed)* **Quiet flag.** A flag is spelled `--quiet`.")])
+        m, grammar = self.model(root)
+        records, missing = show_model.show(["PX-D3", "PX-D1"], m, grammar, follow=False)
+        data = json.loads(show_model.render_json(records, missing))
+        self.assertEqual({i["id"]: i["title"] for i in data["items"]}["PX-D3"], "Quiet flag.")
+        self.assertIsNone({i["id"]: i["title"] for i in data["items"]}["PX-D1"])
+
+    def test_mi_d54_the_approval_guard_refuses_an_added_title(self):
+        root = self.case([(DES, D3_FIRST, "**PX-D3** *(approved)* A flag is spelled `--quiet`.")],
+                         [(DES, "*(approved)* A flag", "*(approved)* **Quiet flag.** A flag")])
+        _, kinds, messages, _, _ = run(root)
+        self.assertIn("approved-text-changed", kinds, messages)
+
+
 class TcD110Tests(unittest.TestCase):
     """TC-I105: `dq-design consolidate <id>` repoints the citations of the decisions that `<id>` supersedes (TC-D110).
     No test sets the approval-guard bypass variable."""

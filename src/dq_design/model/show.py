@@ -18,7 +18,7 @@ import os
 import re
 
 from ..tag_grammar import ItemTag
-from .docs import blockers, clause_text, first_sentence, read_tag_line
+from .docs import blockers, clause_text, first_sentence, read_tag_line, split_title
 from .impl import parse_impl, read_text_lines
 
 KIND_RE = re.compile(r"-([A-Z])\d+$")
@@ -68,15 +68,21 @@ def _design_record(ident, model, grammar, history=False):
         rec = _record(ident, grammar.kind_name[letter], (t["word"] + t["detail"]).strip(), entry["file"],
                       entry["body_line"], entry["lines"], blocked_by=t["blocked_by"])
         rec["archived"] = True
+        rec["title"] = t["title"]  # MI-D54 (2)
         return rec
     history = t is None
+    read = None
     if t:
         status = (t["word"] + t["detail"]).strip()
+        title = t["title"]
     else:
         read = read_tag_line(lines[i])  # a file under history/ is registered, not counted
         status = (read.status + clause_text(read)).strip() if isinstance(read, ItemTag) else None
-    return _record(ident, grammar.kind_name[letter], status, rel, i + 1, block, history=history,
-                   blocked_by=t["blocked_by"] if t else ())  # MI-D35
+        title = split_title(read.text)[0] if isinstance(read, ItemTag) else None
+    rec = _record(ident, grammar.kind_name[letter], status, rel, i + 1, block, history=history,
+                  blocked_by=t["blocked_by"] if t else ())  # MI-D35
+    rec["title"] = title  # MI-D54 (2)
+    return rec
 
 
 def _impl_record(ident, model, grammar):

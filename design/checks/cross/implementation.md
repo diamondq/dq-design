@@ -688,7 +688,7 @@ Summary: CX-I40 Status: done Blocked By: Desc: `rationale-orphan` and `rationale
 
 ### CX-I41 The title checks and the length limit counted after the title
 
-Summary: CX-I41 Status: blocked Blocked By: MI-I31 Desc: `title-missing` and `title-too-long` report a record without a title and a title over 80 characters, in the `titles` group, and `decision-too-long` counts the text after the title.
+Summary: CX-I41 Status: todo Blocked By: Desc: `title-missing` and `title-too-long` report a record without a title and a title over 80 characters, in the `titles` group, and `decision-too-long` counts the text after the title.
 
 - *Covers:* `CX-D52`, `CX-D53`
 - *Deliverables:*

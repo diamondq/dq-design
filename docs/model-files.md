@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18, TC-I67, MI-I19, TC-I79, MI-I30, TC-I117 -->
+<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18, TC-I67, MI-I19, TC-I79, MI-I30, TC-I117, MI-I31 -->
 # The files the model is read from
 
 dq-design reads a tree of Markdown files into one in-memory model and checks that model. This page is the file-by-file
@@ -74,6 +74,12 @@ A decision, question or research topic is a bullet:
   letters are fixed; the prefix is the one in the README row.
 - The parser reads no headings: `## Decisions` and `## Questions` are conventions, and a decision written under
   `## Questions` is still a decision.
+- The text starts with a title, a bold lead-in that ends with a full stop inside the bold and is followed by a space or
+  the end of the line: `- **example-PC-D5** *(proposed)* **One instance.** The service refuses to start twice.` The
+  model keeps the title (with its full stop, without the bold markers) apart from the rest of the text, and the JSON
+  of `show` carries it as `title` (`null` without one). Any other bold span at the start of the text is part of the
+  text, not a title. The stub of a superseded decision keeps it (`**Title.** Archived: see archive.md.`), and the
+  entry in `archive.md` is the whole text, so it keeps it too (`MI-D54`).
 - An id defined twice is a problem; the first definition is the one kept.
 - Numbers run from 1 without gaps (`id-gap`), and an id is never renumbered or reused.
 

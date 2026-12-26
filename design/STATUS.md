@@ -6,19 +6,19 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 2 | 2 | 116 | 1 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 324 | · | · | 15 | · | 270 | · | 1 | 3 | · | 99% |
+| **P: All of dq-design** |  | 2 | 2 | 116 | 1 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 324 | · | · | 15 | · | 271 | · | 2 | 1 | · | 99% |
 | &nbsp;&nbsp;Project-scoped |  | 1 | 2 | 35 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 66 | · | · | 1 | · | 38 | · | 1 | · | · | 97% |
-| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 53 | · | · | 1 | · | 30 | · | 1 | · | · | 97% |
+| **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 66 | · | · | 1 | · | 39 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 53 | · | · | 1 | · | 31 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | 13 | · | · | · | · | 8 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 4 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 66 | · | · | 2 | · | 50 | · | · | 1 | · | 98% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 4 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 53 | · | · | · | · | 40 | · | · | 1 | · | 98% |
+| **C: Checks** |  | 1 | · | 4 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 66 | · | · | 2 | · | 50 | · | 1 | · | · | 98% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 4 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 53 | · | · | · | · | 40 | · | 1 | · | · | 98% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) ([archive](checks/source/archive.md)) | `CS-` | 1 | · | · | · | · | · | · | 2 | · | · | · | · | 15 | 14 | · | · | 8 | · | · | 2 | · | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 55 | · | · | 5 | · | 49 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) ([archive](output/overview/archive.md)) | `OV-` | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 55 | · | · | 5 | · | 49 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 57 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 137 | · | · | 7 | · | 133 | · | · | 2 | · | 99% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | · | 55 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 116 | · | · | 5 | · | 120 | · | · | 2 | · | 98% |
+| **T: Tool** |  | · | · | 57 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 137 | · | · | 7 | · | 133 | · | 1 | 1 | · | 99% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | · | 55 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 116 | · | · | 5 | · | 120 | · | 1 | 1 | · | 98% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) ([archive](tool/release/archive.md)) | `TR-` | · | · | 2 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 21 | · | · | 2 | · | 13 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -28,20 +28,13 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | accepted | project | 30 not-pending, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R46`, `MI-R48`, `MI-R49`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R25`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15` | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C118 Code edits must wait for an approved decision, and a hook enforces it](changes/2026/P-C118-code-edits-must-wait-for-an-approved-decision.md) | open | project |  | An agent wrote code, tests and a manual page for a decision that was still `proposed`; a hook that reads the text of an edit for ids of decisions that are not approved, and a claim that refuses an item whose decisions are not approved, would stop it before the first edit. |
-| [P-C124 Decisions, questions and research topics get a bold lead-in title](changes/2026/P-C124-decisions-questions-and-research-get-a-title.md) | accepted | project | 4 not-pending, `MI-I31`, `CX-I41`, `TC-I121`, `TC-I122` | A decision, question or research topic starts its text with a bold title (`- **XX-Dn** *(approved)* **Site mode.** ...`), the model, `show`, `ready`, `list`, the HTML and the JSON carry it, a missing title fails the build, and a model titles every existing record in batches. |
+| [P-C124 Decisions, questions and research topics get a bold lead-in title](changes/2026/P-C124-decisions-questions-and-research-get-a-title.md) | accepted | project | 5 not-pending, `CX-I41`, `TC-I121`, `TC-I122` | A decision, question or research topic starts its text with a bold title (`- **XX-Dn** *(approved)* **Site mode.** ...`), the model, `show`, `ready`, `list`, the HTML and the JSON carry it, a missing title fails the build, and a model titles every existing record in batches. |
 
 ## Blocked items
 
-<details><summary>Cross-file checks (<code>CX-</code>): 1 blocked</summary>
+<details><summary>Command line (<code>TC-</code>): 1 blocked</summary>
 
-- `CX-I41` waits on `MI-I31` (item (todo)): `title-missing` and `title-too-long` report a record without a title and a title over 80 characters, in the `titles` group, and `decision-too-long` counts the text after the title.
-
-</details>
-
-<details><summary>Command line (<code>TC-</code>): 2 blocked</summary>
-
-- `TC-I121` waits on `MI-I31` (item (todo)): `list` prints the title instead of the cut first sentence (keeping the fallback for an untitled record), `show` and `ready` print it, and the guide, the stub and the references say how to write a title.
-- `TC-I122` waits on `MI-I31` (item (todo)), `CX-I41` (item (blocked)), `TC-I121` (item (blocked)): A model writes a title for each existing decision, question and research topic, one batch per subsystem for the user to review and commit, and the last batch turns the `titles` group on.
+- `TC-I122` waits on `CX-I41` (item (todo)), `TC-I121` (item (todo)): A model writes a title for each existing decision, question and research topic, one batch per subsystem for the user to review and commit, and the last batch turns the `titles` group on.
 
 </details>
 
@@ -128,9 +121,8 @@ Nothing blocked waits on a person.
 
 | Blocker | Kind | Blocks | Items | Defined at |
 |---|---|---:|---|---|
-| `MI-I31` | item (todo) | 3 | `CX-I41`, `TC-I121`, `TC-I122` |  |
-| `CX-I41` | item (blocked) | 1 | `TC-I122` |  |
-| `TC-I121` | item (blocked) | 1 | `TC-I122` |  |
+| `CX-I41` | item (todo) | 1 | `TC-I122` |  |
+| `TC-I121` | item (todo) | 1 | `TC-I122` |  |
 
 ## Build order
 
@@ -139,7 +131,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 8 / 8 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 255 / 259 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 256 / 259 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -160,8 +152,8 @@ flowchart TB
     CS["Source traceability<br/>100%"]
     CR["Ratchet<br/>100%"]
   end
-  subgraph M["Model · 97%"]
-    MI["Items and ids<br/>97%"]
+  subgraph M["Model · 100%"]
+    MI["Items and ids<br/>100%"]
     MC["Configuration<br/>100%"]
   end
   T --> O
@@ -177,7 +169,7 @@ flowchart TB
   style CX fill:#a6eba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CR fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style M fill:#a6eba2,stroke:#57606a,color:#1b1f24
-  style MI fill:#a7eba2,stroke:#57606a,color:#1b1f24
+  style M fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style MI fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style MC fill:#a2eba2,stroke:#57606a,color:#1b1f24
 ```

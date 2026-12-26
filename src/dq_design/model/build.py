@@ -108,7 +108,8 @@ def rank_blockers(blocked, prefixes, tags, impl_status):
         kind = blocker_kind(ref, prefixes, tags, impl_status)
         t = tags.get(ref)
         out.append({"id": ref, "kind": kind, "waiting": kind in WAITING_KINDS, "items": items,
-                    "where": t["where"] if t else None})
+                    "where": t["where"] if t else None,
+                    "title": t["title"] if t else None})  # MI-D54 (2): an added key
     out.sort(key=lambda x: (-len(x["items"]), x["id"]))
     return out
 

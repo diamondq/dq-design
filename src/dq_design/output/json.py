@@ -22,7 +22,8 @@ from . import days_ago
 # The JSON output's format. A reader checks it; a change that removes or renames a key or changes what a value means
 # raises it, an added key does not (readers ignore keys they do not know).
 JSON_FORMAT = 3  # OV-D51: q_open and q_settled became q_todo and q_done, and q_superseded was added;
-# OV-D55: c_folded became c_superseded. The `archive` key of each subsystem (OV-D59) is an added key (OV-D60)
+# OV-D55: c_folded became c_superseded. The `archive` key of each subsystem (OV-D59) is an added key (OV-D60), as is
+# the `title` key of a blocker (MI-D54 (2); `show --json` carries it for each decision, question and research topic)
 
 
 def iso(epoch):

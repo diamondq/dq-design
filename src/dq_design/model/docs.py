@@ -220,10 +220,13 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
         field = grammar.tags_map[kind][word]
         c[field] += 1
         detail = clause_text(read)
+        title, body = split_title(read.text) if kind in (grammar.kd, grammar.kq, grammar.kr) else (None, read.text)
         tags[ident] = {"word": word, "detail": detail, "refs": grammar.expand_refs(detail),
+                       "title": title,  # MI-D54 (2): the bold lead-in with its full stop, or None
+                       "body": body,
                        # MI-D48 (2): the first line is a stub when its text is only the pointer to archive.md; `archived`
                        # is set by the build when an entry of the same folder's archive.md is attached to it.
-                       "stub": kind == grammar.kd and read.text.strip() == STUB_TEXT, "archived": False,
+                       "stub": kind == grammar.kd and body.strip() == STUB_TEXT, "archived": False,
                        "where": "%s:%d" % (grammar.rel(path), lineno),
                        "by": [] if word == "blocked" else grammar.expand(read.clauses.get("by", "")),
                        # MI-D35: what a `blocked; by` tag waits on, of any kind (a change too).
@@ -250,6 +253,19 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
                 {"ident": ident, "path": grammar.rel(path), "line": lineno, "field": field,
                  "text": first_sentence(item_text(read.text, line, lines, lineno)),
                  "refs": []})  # a `deferred` tag waits on nothing (MI-D37 (2)); a wait is `blocked; by` (MI-D35)
+
+
+TITLE_RE = re.compile(r"^\*\*([^*]*\.)\*\*(?:\s+(.*)|)$", re.DOTALL)
+
+
+def split_title(text):
+    """MI-D54 (1): (title, rest) of the text after a tag. The title is the text between `**` and `**` at the start,
+    which must end with a full stop inside the bold (kept in the title) and be followed by a space or the end of the
+    line. Any other leading bold span is part of the text: (None, text)."""
+    m = TITLE_RE.match(text)
+    if not m or not m.group(1).strip(". "):
+        return None, text
+    return m.group(1), m.group(2) or ""
 
 
 def blockers(grammar, text):

@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-26)
+*Status:* done  (as of 2026-12-26)
 
 ## Seams
 
@@ -544,7 +544,7 @@ Summary: MI-I30 Status: done Blocked By: Desc: the tag grammar accepts the `rati
 
 ### MI-I31 The model reads the title of a decision, question and research topic
 
-Summary: MI-I31 Status: todo Blocked By: Desc: The model reads the bold lead-in title of a decision, question or research topic apart from its text, the JSON carries it, and the stub and archive that `archive` writes keep it.
+Summary: MI-I31 Status: done Blocked By: Desc: The model reads the bold lead-in title of a decision, question or research topic apart from its text, the JSON carries it, and the stub and archive that `archive` writes keep it.
 
 - *Covers:* `MI-D54`
 - *Deliverables:*
@@ -556,7 +556,7 @@ Summary: MI-I31 Status: todo Blocked By: Desc: The model reads the bold lead-in 
   - a record whose text starts with `**<title>.**` has the title in the model and in `--json`, and a record with another leading bold span has none
   - `archive` leaves a stub that keeps the title, and `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:*
-- *Evidence:*
+- *Evidence:* `src/dq_design/model/docs.py` (`split_title`, the `title` and `body` keys of a tag, the stub read after the title), `src/dq_design/model/build.py` (`title` of a blocker), `src/dq_design/model/show.py` (`title` of a record), `src/dq_design/output/json.py` (the format note), `src/dq_design/archive_move.py` (`_stub` keeps the title), `tests/test_checks.py` (`test_mi_d54_*`), `docs/model-files.md`, `CHANGELOG.md`.
 
 ## Coverage
 

@@ -13,6 +13,12 @@ covers what that release holds.
 
 ## Unreleased
 
+- **Titles of decisions, questions and research topics** (`P-C124`, `MI-D54`, `MI-I31`). The model reads a bold
+  lead-in title (`**Title.**`, a full stop inside the bold, then a space or the end of the line) apart from the text of a
+  decision, question or research topic. `show --json` carries it as `title` (`null` without one), and so does each
+  blocker of the overview JSON (an added key, `OV-D60`). `archive` leaves a stub that keeps the title
+  (`**Title.** Archived: see archive.md.`). No finding kind is added or renamed by this part of the change.
+
 - **`dq-design search`** (`P-C123`, `TC-D120`, `TC-I119`). A new read-only command, `search <term>...`, that prints the
   live records whose text matches (case-insensitive substrings, `--word` for whole words, an id such as `TC-D10` as a
   whole token, any of several terms), ranked by the terms matched, with the id, the status word, the file and line

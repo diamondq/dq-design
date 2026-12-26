@@ -1958,7 +1958,7 @@ Summary: TC-I120 Status: done Blocked By: Desc: The stub, the guide, the referen
 
 ### TC-I121 `show`, `ready` and `list` print the title, and the guides say how to write one
 
-Summary: TC-I121 Status: blocked Blocked By: MI-I31 Desc: `list` prints the title instead of the cut first sentence (keeping the fallback for an untitled record), `show` and `ready` print it, and the guide, the stub and the references say how to write a title.
+Summary: TC-I121 Status: todo Blocked By: Desc: `list` prints the title instead of the cut first sentence (keeping the fallback for an untitled record), `show` and `ready` print it, and the guide, the stub and the references say how to write a title.
 
 - *Covers:* `TC-D121`
 - *Deliverables:*
@@ -1975,7 +1975,7 @@ Summary: TC-I121 Status: blocked Blocked By: MI-I31 Desc: `list` prints the titl
 
 ### TC-I122 A model titles every existing decision, question and research topic
 
-Summary: TC-I122 Status: blocked Blocked By: MI-I31, CX-I41, TC-I121 Desc: A model writes a title for each existing decision, question and research topic, one batch per subsystem for the user to review and commit, and the last batch turns the `titles` group on.
+Summary: TC-I122 Status: blocked Blocked By: CX-I41, TC-I121 Desc: A model writes a title for each existing decision, question and research topic, one batch per subsystem for the user to review and commit, and the last batch turns the `titles` group on.
 
 - *Covers:* `TC-D121`
 - *Deliverables:*
