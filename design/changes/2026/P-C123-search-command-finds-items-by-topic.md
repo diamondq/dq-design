@@ -1,10 +1,10 @@
 # P-C123 A `search` command finds items by topic
 
-Summary: P-C123 Status: accepted Scope: project Desc: `dq-design search <terms>` finds the live decisions, questions, research topics, implementation items and changes whose text matches, and prints id, status and the matching line, so an agent can check whether the design already settles a point before it records a new decision.
+Summary: P-C123 Status: done Scope: project Desc: `dq-design search <terms>` finds the live decisions, questions, research topics, implementation items and changes whose text matches, and prints id, status and the matching line, so an agent can check whether the design already settles a point before it records a new decision.
 
 - *Created:* 2026-12-26
 - *Spawned:* `TC-D120`, `TC-I119`, `TC-I120`
-- *Outcome:*
+- *Outcome:* `dq-design search` finds live records by topic and by who cites an id (`TC-D120`, `TC-I119`), and the stub, the guide and the references send an agent to it instead of `grep` (`TC-I120`). The check that agents really use it waits for a release: run `tools/session_greps.py` on new session logs and compare with the 2026-12-26 counts in `TC-I120`'s `Known gaps`.
 
 Raised by the user on 2026-12-26, with `P-C122`. `show` reads by id, so an agent that does not know the id falls back to
 `grep` on `design.md`, which the guide tells it not to do. Before writing a decision, the agent has to know whether the
