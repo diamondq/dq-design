@@ -1,10 +1,10 @@
 # P-C122 A `list` command prints one compact line per item
 
-Summary: P-C122 Status: accepted Scope: project Desc: `dq-design list` prints one line per decision, question, research topic, implementation item or change (id, status, first line), filtered by kind, subsystem or status, so an agent or person can see what a subsystem already settles without opening `design.md`.
+Summary: P-C122 Status: done Scope: project Desc: `dq-design list` prints one line per decision, question, research topic, implementation item or change (id, status, first line), filtered by kind, subsystem or status, so an agent or person can see what a subsystem already settles without opening `design.md`.
 
 - *Created:* 2026-12-26
 - *Spawned:* `TC-D119`, `TC-I118`
-- *Outcome:*
+- *Outcome:* `dq-design list` exists (`TC-D119`, `TC-I118`): one line per record, filtered by kind, subsystem and status, counts when no filter is given, and its own JSON list.
 
 Raised by the user on 2026-12-26, in a talk about design files that grow past 100 decisions (medialy's `processing`
 subsystem has 126). `show` needs an id, and `ready` lists work, so nothing answers "what does this subsystem already
