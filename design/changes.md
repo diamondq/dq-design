@@ -6,21 +6,21 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (5)
+### open (4)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
-| [P-C117](changes/2026/P-C117-keep-decisions-short-and-report-the-share-of-dead-text.md) | Decisions stay short and normative, and the share of dead text is measured | project | 2026-12-23 |  |  |
 | [P-C118](changes/2026/P-C118-code-edits-must-wait-for-an-approved-decision.md) | Code edits must wait for an approved decision, and a hook enforces it | project | 2026-12-23 |  |  |
 | [P-C122](changes/2026/P-C122-list-command-prints-one-line-per-item.md) | A `list` command prints one compact line per item | project | 2026-12-26 |  |  |
 | [P-C123](changes/2026/P-C123-search-command-finds-items-by-topic.md) | A `search` command finds items by topic | project | 2026-12-26 |  |  |
 
-### accepted (1)
+### accepted (2)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  | `MI-R24`, `MI-R25`, `MI-R26`, `MI-R27`, `MI-R28`, `MI-R29`, `CX-R7`, `CX-R8`, `CS-R8`, `CS-R9`, `CS-R10`, `MI-R30`, `MI-R31`, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R43`, `MI-R44`, `MI-R45`, `MI-R46`, `MI-R47`, `MI-R48`, `MI-R49`, `MI-R50`, `MI-R51`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R9`, `CX-R10`, `CX-R11`, `CX-R12`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R23`, `CX-R24`, `CX-R25`, `CS-R11`, `CS-R12`, `CS-R13`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R22`, `CS-R23`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15` |
+| [P-C117](changes/2026/P-C117-keep-decisions-short-and-put-the-reasoning-in-a-rationale-file.md) | Decisions stay short and normative, and the reasoning goes in a rationale file | project | 2026-12-23 |  | `MI-D52`, `MI-D53`, `CX-D48`, `CX-D49`, `CX-D50`, `TC-D117`, `TC-D118`, `MI-I30`, `CX-I40`, `TC-I117` |
 
 ### deferred (1)
 

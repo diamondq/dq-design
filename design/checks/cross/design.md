@@ -385,6 +385,38 @@ what each one means are in `docs/conventions.md`.
   still not checked (`CX-D20` (2)). (5) *Kind.* The kind and its group stay, so `config.py` changes nothing. (6) *Text.*
   `CHANGELOG.md` says a goal cited as `<project>-<id>` is no longer reported, is linked, and has an HTML copy
   (`TR-D5`); `docs/conventions.md` (the HTML copies) says the goal files are among them.
+- **CX-D48** *(approved)* Two checks guard the rationale files of `MI-D52`, in a switchable group `rationale` in
+  `[checks]`, on by default (an exception to `TR-D5`: it can only fire on a folder or a clause that no project had
+  before, as `CX-D6`). `P-C117`. (1) `rationale-orphan` reports a file in a `rationale/` folder whose name is not
+  `<id>.md` of an existing decision of that subsystem, and a file whose decision's tag does not say `rationale`. (2)
+  `rationale-missing` reports a decision whose tag says `rationale` and that has no file. (3) Each message names the
+  fix: the `git mv` target, the clause to add, or the file to write (`CX-D9`). (4) Both kinds are added to `config.py`
+  (`CHECK_GROUPS`) and to `CHANGELOG.md` (`TR-D5`).
+- **CX-D49** *(approved)* `decision-too-long` reports a decision whose text is longer than the limit. It is an
+  ordinary finding, on by default, and the findings ratchet holds it like the others: a decision already over the limit
+  goes in `design-baseline.txt` once, and a new long decision fails the build (`CX-D1`). The limit is the setting
+  `[checks] decision_max_chars`, default 1400 (about 12 lines of 120 columns). `P-C117`. (1) *Count.* The characters of
+  the decision's text, from its first line to the line before the next item, each line trimmed and the lines joined by
+  one space, so that a decision counts the same wrapped or on one line (a line limit would miss a decision written as
+  one long line); a blank line or a line of whitespace adds nothing. (2) *Scope.* Every long decision, whether or not it
+  has a rationale file, approved decisions included; a superseded decision is a one-line stub and never fires. (3)
+  *Message.* It names the decision and says to keep the rule and to move the reasons to `rationale/<id>.md` (`MI-D52`).
+  (4) *Upgrade.* Being on by default is an exception to `TR-D5`: a project with long decisions fails its first check
+  after the upgrade until its user runs `baseline update --allow-new` once. An agent never passes `--allow-new`. The
+  `CHANGELOG.md` entry says so. The baseline holds one entry per decision (the kind and the ids of the message), so a
+  baselined decision that grows stays known, and one trimmed under the limit is reported as fixed until `baseline
+  update` removes its entry. (5) The kind and the setting go in `config.py` (`OTHER_KINDS` or a `CHECK_GROUPS` entry,
+  and the validated setting) and in `CHANGELOG.md` (`TR-D5`).
+- **CX-D50** *(approved)* `decision-multiple-lists` reports a decision that holds more than one numbered list (`MI-D52`
+  (7)); none is fine. `P-C117`. (1) *Why.* A number in a citation (`XX-Dn (2)`) names one point only when the decision
+  has one numbering; and a consolidation that merges decisions (`MI-D51`, `TC-D110`) renumbers the points of one list,
+  not of several. (2) *What counts.* A list starts at an item numbered `1.`: an indented line of the decision that begins
+  `1. `. A decision with two or more such lines has more than one list (a second list, or a list nested in an item).
+  Items that do not start at 1, and text that merely contains `1.` mid-line, are not counted. (3) *Scope.* Every
+  decision, approved ones included; a superseded stub never fires. (4) *Kind.* An ordinary finding, on by default and held
+  by the baseline ratchet like `CX-D49` (`CX-D1`). The message names the decision and says to merge the points into one
+  list or to move them to `rationale/<id>.md`. (5) The kind goes in `config.py` (`OTHER_KINDS` or a `CHECK_GROUPS` entry)
+  and in `CHANGELOG.md` (`TR-D5`).
 
 ## Questions
 

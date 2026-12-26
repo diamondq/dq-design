@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-26)
+*Status:* in progress  (as of 2026-12-26)
 
 ## Seams
 
@@ -668,6 +668,22 @@ Summary: CX-I39 Status: done Blocked By: Desc: `model["defined"]` holds the goal
   - this repository checks clean with no baselined `project-id-unresolved` finding, the goal of another project cited in `P-C43` included
 - *Implementation Item Dependencies:* `CX-I13`
 - *Evidence:* `src/dq_design/model/build.py` (`defined` holds each goal), `src/dq_design/grammar.py` (`whole_file_id_re`), `src/dq_design/output/copies.py`, `src/dq_design/output/html.py`, `src/dq_design/output/foreign.py`, `src/dq_design/ids.py`, `src/dq_design/model/show.py`, `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d47_*`) passes, the variant fixture of `ConfigTests` checks clean, and this repository checks clean.
+### CX-I40 Rationale checks and the decision-length warning
+
+Summary: CX-I40 Status: blocked Blocked By: MI-I30 Desc: `rationale-orphan` and `rationale-missing` (group `rationale`, on by default) and `decision-too-long` (a finding held by the baseline, on by default, `[checks] decision_max_chars`, default 1400, counted in characters so that one long line counts as it does wrapped) are reported, with their kinds and the setting in `config.py`.
+
+- *Covers:* `CX-D48`, `CX-D49`, `CX-D50`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py` (the four checks: `rationale-orphan`, `rationale-missing`, `decision-too-long`, `decision-multiple-lists`), `src/dq_design/config.py` (the group, the kind, the validated setting)
+  - Unit tests: `tests/test_checks.py` (`cx_d48_*`, `cx_d49_*`: an orphan file, a file without the clause, a clause without a file, a clean pair, a decision over the limit with and without a file, a decision written as one long line and the same text wrapped counting the same, blank lines adding nothing, a superseded stub, a new long decision failing and a baselined one staying known, the setting changed, `cx_d50_*`: no list, one list, two lists, a list nested in an item, a list starting at 2 and a mid-line `1.` not counted, a superseded stub, and `ConfigTests` clean on the variant fixture)
+  - Manual: `docs/conventions.md` (the three finding kinds and the setting, equal to `references/conventions.md`)
+  - Docs: `CHANGELOG.md` (`TR-D5`, with the entry of `P-C117`; it says that a project with long decisions runs `baseline update --allow-new` once after the upgrade, which an agent never does)
+  - Baseline: `design/design-baseline.txt` of this repository, updated by the user once the check exists
+- *Done when:*
+  - each of the three kinds fires on its case and on nothing else, and each message names the fix
+  - a project with no rationale folder and no clause sees no new finding
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `MI-I30`
 
 ## Coverage
 
@@ -720,3 +736,6 @@ Summary: CX-I39 Status: done Blocked By: Desc: `model["defined"]` holds the goal
 | `CX-D45` | `CX-I37` | `cx_d45_*` |
 | `CX-D46` | `CX-I38` | `cx_d46_*` |
 | `CX-D47` | `CX-I39` | `cx_d47_*` |
+| `CX-D48` | `CX-I40` | `cx_d48_*` |
+| `CX-D49` | `CX-I40` | `cx_d49_*` |
+| `CX-D50` | `CX-I40` | `cx_d50_*` |

@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* done  (as of 2026-12-23)
+*Status:* in progress  (as of 2026-12-26)
 
 ## Seams
 
@@ -525,6 +525,21 @@ Summary: MI-I29 Status: done Blocked By: Desc: The tag grammar accepts `supersed
   - the model holds each decision's `supersedes` list, and this repository checks clean and the unit tests pass
 - *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/tag_grammar.py` (the `supersedes` detail and the repeated-id reason), `src/dq_design/model/docs.py` (the `supersedes` key of a tag), `src/dq_design/grammar.py` (`supersedes_re`), `tests/test_checks.py` (`test_mi_d51_*`).
+### MI-I30 The model reads a rationale file and the `rationale` clause
+
+Summary: MI-I30 Status: todo Blocked By: Desc: the tag grammar accepts the `rationale` clause on a decision, the model records `rationale/<id>.md` for it, registers the folder without counting it, and the approval guard allows adding or removing the clause as a tag-only edit.
+
+- *Covers:* `MI-D52`, `MI-D53`
+- *Deliverables:*
+  - Code: `src/dq_design/grammar.py` and `src/dq_design/model/docs.py` (the clause), `src/dq_design/model/build.py` (the file per decision, the registered folder), `src/dq_design/checks/approval.py` (the tag-only edit)
+  - Unit tests: `tests/test_checks.py` (`mi_d52_*`, `mi_d53_*`: the clause is accepted with other clauses, the file is recorded and not counted, `archive` leaves it in place, adding the clause to an approved decision passes the guard and another edit still fails)
+  - Manual: `docs/conventions.md` (the `rationale` clause and the folder, equal to `references/conventions.md`)
+  - Docs: `references/model-files.md` (the folder and the clause)
+- *Done when:*
+  - a decision whose tag says `rationale` has its file in the model, and no file means no entry
+  - the guard accepts the added clause on an approved decision and refuses any other edit
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:*
 
 ## Coverage
 
@@ -580,3 +595,5 @@ Summary: MI-I29 Status: done Blocked By: Desc: The tag grammar accepts `supersed
 | `MI-D49` | `MI-I28` | `mi_d48_*` |
 | `MI-D50` | none | no code: only the wording of three decisions and four items changes; no behaviour does |
 | `MI-D51` | `MI-I29` | `mi_d51_*` |
+| `MI-D52` | `MI-I30` | `mi_d52_*` |
+| `MI-D53` | `MI-I30` | `mi_d53_*` |

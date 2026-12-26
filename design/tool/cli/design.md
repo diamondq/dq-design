@@ -1231,6 +1231,36 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   looking at the tree. The guide, the `implement` guides and `docs/` say the same, so an outage does not send the AI back
   to numbering by hand. A record numbered by hand during an outage is reported as `id-unreserved` by the first `check`
   or `build` that can read the reservations. (10) *Release.* `CHANGELOG.md` has one entry (`TR-D5`).
+- **TC-D117** *(approved)* `show` prints a pointer line, `Rationale: <path>`, after a decision whose tag says
+  `rationale` (`MI-D52`), and prints the file's text only with `--rationale`, a flag of its own and not part of
+  `--history`. `P-C117`. The path is relative to the project root, like the location in the header of the entry (for
+  example `design/model/items/rationale/MI-D52.md`), so that it opens as printed; the `rationale/<id>.md` of `MI-D52`
+  names the place relative to the subsystem folder, as `research/` does. With `--json` the decision's entry gains a
+  `rationale` key holding the path (relative to the root as well), and the text when
+  `--rationale` is given (an added key does not raise the format, `OV-D60`). `ready` does not print a rationale.
+- **TC-D118** *(approved)* The guides carry the rules of `MI-D52`, `CX-D48`, `CX-D49` and `CX-D50`, so that an agent keeps a
+  decision short without being told per project. The files an agent always loads stay short and do not cover the corner
+  cases; those are in the references, which an agent loads when the line applies (`TC-D71`, `TC-D73`). `P-C117`.
+  1. *Core, in `guide.md`.* A few sentences, only what an agent needs on every run: a decision holds the rule and may
+     wrap over several lines; several points are one numbered list; the reasons go in `rationale/<id>.md`, which the AI
+     does not open unless asked; and a pointer to `decisions.md` for the rest. It gives no limit, no check name and no
+     exception.
+  2. *Stub, `SKILL.md`.* It names the `--rationale` flag of `show` (`TC-D117`) and nothing else of this change. The
+     installed copies follow the stub.
+  3. *Detail, in the references.* `references/decisions.md` (the procedures): the wrapping at about 120 columns with
+     the two-space indent; the numbered list (one at most, written `1. `, `2. `, never `(1) ... (2) ...` run together,
+     `MI-D52` (7), `CX-D50`); where the rationale file is, the `rationale` clause of the tag and `show <id> --rationale`;
+     the limit `[checks] decision_max_chars` (default 1400, about 12 lines of 120 columns) and that `decision-too-long`
+     fails the build unless it is in the baseline; and how to shorten an existing decision. `references/conventions.md`
+     and `docs/conventions.md` (the contract, which the tests hold equal): the folder, the clause and the three finding
+     kinds with the setting. `references/model-files.md`: the folder and the clause.
+  4. *Shortening an existing decision.* In place, approved ones too, because a supersession would add a decision and
+     make the file bigger: the AI rewrites the decision to the rule, moves the reasons to `rationale/<id>.md` and adds
+     the `rationale` clause to the tag (`MI-D52`). The approval guard (`CX-D3`) then refuses the edit, which is meant:
+     the AI leaves the diff for the user, who reviews it and commits with the bypass variable set (`[approval]
+     bypass_env`). The AI never sets the variable and never commits. This is written in `decisions.md` only.
+  5. *Size.* The text added to `guide.md` and `SKILL.md` is small, and `dq-design measure` shows what it added.
+  6. *Release.* `CHANGELOG.md` has one entry (`TR-D5`).
 
 ## Research
 

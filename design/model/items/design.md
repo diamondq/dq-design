@@ -431,6 +431,25 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   is a registered file that is not counted and holds no definition; a heading in it that names no stub in the same
   folder is reported (`CX-D35`). (6) *Text.* `conventions.md`, `model-files.md` and the guide name the file, the stub
   and the rule that the AI does not read `archive.md` unless asked; `CHANGELOG.md` has the one entry of `P-C115`.
+- **MI-D52** *(approved)* A decision may have one rationale file, `rationale/<decision id>.md`, in its subsystem's folder
+  beside `research/` (the folder name is fixed, `TC-D81`). `P-C117`. (1) *Content.* The alternatives considered, the
+  trade-offs and why the rule was chosen. The file is not an item (no id series, no status, no row in the overview) and
+  not research: research records what is true outside the project, and a rationale may cite research topics. (2) *Link.*
+  The decision's tag carries the clause `rationale` (`*(approved; rationale)*`), and the model records the file for that
+  decision. (3) *Non-normative.* The decision is the rule: the approval guard does not apply to the file, and the file
+  stays editable. (4) *Archive.* Superseding a decision does not move its rationale file (`MI-D48`). (5) *Registration.*
+  The file is registered and not counted, like `archive.md`, and holds no definition. (6) *Short decisions.* A decision
+  holds the rule only; the reasons, the alternatives and the history go in the rationale file, the change file or the
+  research file. A decision may run over several lines (wrapped at about 120 columns, continuation lines indented by two
+  spaces), so one line per decision is not required. (7) *Numbered points.* A decision with several points writes each as
+  an item of a Markdown numbered list, one per line (`1. `, `2. `, `3. `), indented two spaces under the decision, its
+  wrapped lines indented to the text of the item, and no blank line between items. The numbers stay the references: a
+  citation still reads `XX-Dn (2)`, and the HTML copy shows a list. A decision has at most one numbered list (`CX-D50`).
+  The points are not run together in one line as `(1) ... (2) ... (3) ...`. An existing decision keeps its inline `(1)` points until it is rewritten, and nothing
+  migrates them.
+- **MI-D53** *(approved)* The approval guard (`CX-D3`) allows a tag-only edit that adds or removes the `rationale` clause
+  of an approved decision, as it does for `modified by`, so that a rationale file can be added to a decision after its
+  approval. Any other edit of an approved decision is still refused. `P-C117`.
 
 ## Questions
 
