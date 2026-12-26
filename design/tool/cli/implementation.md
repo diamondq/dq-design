@@ -1936,7 +1936,7 @@ Summary: TC-I119 Status: done Blocked By: Desc: `dq-design search <terms>` print
 
 ### TC-I120 The skill, the guides and the conventions send an agent to `search` instead of `grep`
 
-Summary: TC-I120 Status: todo Blocked By: Desc: The stub, the guide, the references and the manual tell an AI agent to run `search` (and `show` and `list`) wherever the logs show it reaching for `grep`, `ls` or `cat` over the design, so the agent uses the command and not its own pipeline.
+Summary: TC-I120 Status: done Blocked By: Desc: The stub, the guide, the references and the manual tell an AI agent to run `search` (and `show` and `list`) wherever the logs show it reaching for `grep`, `ls` or `cat` over the design, so the agent uses the command and not its own pipeline.
 
 - *Covers:* `TC-D120`
 - *Deliverables:*

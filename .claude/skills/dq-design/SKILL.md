@@ -34,9 +34,11 @@ DQ_DESIGN ready --next --ai
 
 With a change, goal or item assigned, add `--target <id>`. For an overview, blocked items, waiting items, or open changes, run `DQ_DESIGN ready --ai`. Add `--json` for machine-readable output, or `--ready` / `--blocked` / `--waiting` to focus on one view.
 
-To read ids (decision, question, research topic, item, change, goal), run `DQ_DESIGN show <id> [<id>...]` (at least one id; several in one call are fine) instead of grep and sed. An item also prints the decisions it covers. `--brief` prints the heading and first paragraph, `--no-follow` only the ids asked for, `--rationale` also the rationale file of a decision that has one.
+To read ids (decision, question, research topic, item, change, goal), run `DQ_DESIGN show <id> [<id>...]` (at least one id; several in one call are fine) instead of grep, ls, cat and sed. An item also prints the decisions it covers. `--brief` prints the heading and first paragraph, `--no-follow` only the ids asked for, `--rationale` also the rationale file of a decision that has one.
 
 Before you write a decision, run `DQ_DESIGN list --subsystem XX` (one line per live record of the subsystem, sorted by id) to find the one to modify or supersede. `--kind decision|question|research|item|change|goal`, `--status <word>` and `--history` (adds the superseded and dropped ones) narrow it; `list` alone prints counts and `--all` every record.
+
+To find out whether the design already settles a point, or who cites an id, run `DQ_DESIGN search <term>...` (case-insensitive substrings, any of several terms; a quoted phrase is one term; an id such as `TC-D10` is a whole token) instead of grep over the design. `search <id>` prints the record that defines it, then every record that cites it. `--kind`, `--subsystem XX` and `--status <word>` narrow it, `--history` adds the superseded and dropped records, `--findings` the research findings files, `--word` makes the terms whole words, `--limit N` sets the number of hits (20).
 
 ## Load the version-matched guide before editing design docs
 

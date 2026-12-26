@@ -12,13 +12,15 @@ A change records an idea, not every piece of work. An idea or request the user w
 
 To consolidate a base decision and the decisions that modify it into one new decision, write the new decision with every part that still holds, tag it `*(approved; supersedes XX-D2, XX-D3)*` (new id XX-D4) once the user approves it (`MI-D51`), and give each old decision `*(superseded; by XX-D4)*`; the user reviews the new text, which the tool cannot check. Archive the old bodies as below.
 
-When you supersede a decision, review every decision that cites it, and search for decisions that depend on it without citing it. A decision whose own rule would change is superseded too, and the decisions citing it are reviewed the same way. An approved decision that only needs its citation corrected (`cites-superseded`) may be revised, only with the user's approval: show them the new text, and once they approve, make the edit so that it cites the new decision and says which one that supersedes, and add `; revised YYYY-MM-DD` (today's date) to its tag, or, when the tag has the clause already, replace its date by today's (`CX-D44`).
+When you supersede a decision, review every decision that cites it (`dq-design search <id>` lists the citers), and run a topic search (`dq-design search <word>...`, `--history` included) for decisions that depend on it without citing it. A decision whose own rule would change is superseded too, and the decisions citing it are reviewed the same way. An approved decision that only needs its citation corrected (`cites-superseded`) may be revised, only with the user's approval: show them the new text, and once they approve, make the edit so that it cites the new decision and says which one that supersedes, and add `; revised YYYY-MM-DD` (today's date) to its tag, or, when the tag has the clause already, replace its date by today's (`CX-D44`).
 
 When a decision becomes `superseded`, run `dq-design archive` in the same step: it moves the body of the superseded decision into `archive.md` and leaves the stub (`TC-D108`). Show the user the diff and do not commit until they have reviewed it (the approval guard allows the move only because the text is identical).
 
 After a consolidation (a new decision with `supersedes`), run `dq-design consolidate <new id>` right after the archive, in the same step: it repoints the citations of the superseded decisions to the new one, in the design files and the sources, leaves the history sentences, the `supersedes`, `superseded by` and `settles` clauses, the tag of the new decision (but for the `modified by <id>` of each decision whose `modifies` clause it repointed to the new one, `TC-D114`), the change, goal and research findings files and the archive alone (the `see`, `modifies` and `modified by` clauses of a tag are repointed, and each decision that the new one modifies gains `modified by <new id>`), and adds `; revised YYYY-MM-DD` (or replaces the date of the clause) to each approved decision it edits (`TC-D110`, `TC-D111`, `TC-D113`; the user's approval of the new decision covers it). Read its report. Under "Clause numbers to review" it lists each repointed citation that kept a clause number (`TC-D33 (2)`): the new decision numbers its clauses differently, so check each against the new text and correct the number by hand (`TC-D115`). Leave the diff for the user to review before any commit.
 
 ## Modifying part of a decision
+
+Search first (`dq-design search <word>...`, then `show` the hits) to find the decision to modify, so that you do not write a duplicate.
 
 When a new decision changes part of an approved one (it replaces, extends or amends part of it, and the rest of the old one stands), put `modifies XX-Dn` in the new decision's tag (`*(approved; modifies XX-Dn)*`), not only a sentence in its text; `extends` and `adds to` are not clauses. The approved decision then gains `modified by <new id>` in its tag, a tag-only edit (`*(approved; modified by XX-Dm)*`). The user's approval of the new decision is also the approval of this edit, so make it in the same step and do not ask again; it covers only the ids named by that decision's `modifies` clause. Both decisions stay `approved`; several ids are separated by `, ` or ` and `.
 
@@ -28,7 +30,7 @@ When the user settles a question, add a decision to the owning subsystem's `desi
 
 ## Taking on a change
 
-When the user asks you to implement, accept or work on a change (such as `P-C28`), follow these steps in order:
+When the user asks you to implement, accept or work on a change (such as `P-C28`), follow these steps in order. Before step 3, run `dq-design search <word>...` on the change's topic, so that you modify or supersede the decision that already settles it instead of writing a second one.
 
 1. **Accept the change.** Set its status to `accepted`.
 2. **Put every open question to the user, and wait.** Ask each one in the change's `## Questions to settle when accepted` section. Never answer one yourself and never start coding before the user has answered. Tag each answered question `*(done; by <id>)*` with the decision, implementation item or question that settles it.

@@ -12505,6 +12505,69 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(sh(self.root, "git", "status", "--porcelain").stdout, before)
 
 
+class SearchDocsTests(unittest.TestCase):
+    """TC-D120: the stub, the guide and the references send an agent to `search`, not to `grep`."""
+
+    ROOT = os.path.dirname(HERE)
+
+    def text(self, *rel):
+        with open(os.path.join(self.ROOT, *rel), encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_tc_d120_docs_the_guide_names_search_and_no_longer_greps_for_dependents(self):
+        guide = self.text("src", "dq_design", "skill", "guide.md")
+        self.assertIn("dq-design search <term>...", guide)
+        self.assertIn("dq-design search <id>", guide)
+        self.assertNotIn("Grep for every implementation item", guide)
+
+    def test_tc_d120_docs_the_stub_and_its_installed_copies_name_search_and_equal_each_other(self):
+        bundled = self.text("src", "dq_design", "skill", "SKILL.md")
+        self.assertIn("DQ_DESIGN search <term>...", bundled)
+        self.assertIn("grep, ls, cat and sed", bundled)
+        for rel in (("skills", "dq-design"), (".agents", "skills", "dq-design"), (".claude", "skills", "dq-design")):
+            copy = self.text(*rel, "SKILL.md")
+            self.assertIn("DQ_DESIGN search <term>...", copy, rel)
+            # the one line that differs is the command that runs the tool
+            body = lambda t: [ln for ln in t.splitlines() if not ln.startswith("Use `DQ_DESIGN` =")]
+            self.assertEqual(body(copy), body(bundled), rel)
+
+    def test_tc_d120_docs_the_references_name_search_and_the_bundled_section_equals_docs(self):
+        decisions = self.text("src", "dq_design", "skill", "references", "decisions.md")
+        self.assertIn("`dq-design search <id>` lists the citers", decisions)
+        self.assertIn("Search first (`dq-design search", decisions)
+        self.assertIn("Before step 3, run `dq-design search", decisions)
+
+        def section(t):
+            start = t.index("## Searching records (`search`)")
+            return t[start:t.index("\n## ", start + 3)]
+
+        self.assertEqual(section(self.text("docs", "conventions.md")),
+                         section(self.text("src", "dq_design", "skill", "references", "conventions.md")))
+
+    def test_tc_d120_docs_session_greps_counts_the_hand_written_searches_by_kind(self):
+        tmp = tempfile.mkdtemp(prefix="dq-sessions-")
+        try:
+            def call(name, **args):
+                return {"type": "tool_use", "name": name, "input": args}
+
+            calls = [call("Grep", pattern="TC-D10", path="C:\\r\\design"),
+                     call("Grep", pattern="^### ", path="C:\\r\\design\\a\\implementation.md"),
+                     call("Grep", pattern="Status: todo", path="C:\\r\\design"),
+                     call("Grep", pattern="supersed|archive", path="C:\\r\\design"),
+                     call("Grep", pattern="supersed|archive", path="C:\\r\\design"),
+                     call("Grep", pattern="def main", path="C:\\r\\src"),
+                     call("Bash", command="grep -rn \"notify\" design/tool/")]
+            lines = [json.dumps({"message": {"content": [c]}}) for c in calls]
+            write(os.path.join(tmp, "sub", "abcdef123.jsonl"), "\n".join(["not json"] + lines) + "\n")
+            r = sh(tmp, PY, "-I", os.path.join(self.ROOT, "tools", "session_greps.py"), tmp)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            counts = {ln.split()[0]: int(ln.split()[1]) for ln in r.stdout.splitlines()[1:]}
+            self.assertEqual(counts, {"id": 1, "outline": 1, "status": 1, "topic": 2})
+            self.assertIn("5 in 1 sessions", r.stdout)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
 class TimingTests(unittest.TestCase):
     """TC-D85 (1), (2), TC-I73: the timing report of `build`, `check` and `ready`: off by default, on by the variable
     `DQ_DESIGN_TIMINGS` or `[perf] timings`, on stderr, with the git calls counted."""

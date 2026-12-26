@@ -41,6 +41,7 @@ Load a bundled reference when its line applies, and not before:
 
 1. **Start from `dq-design show <id> [<id>...]`** (at least one id; pass several in one call; an item also prints the decisions it covers), not grep, sed or the whole design.
    **Before you write a decision, run `dq-design list --subsystem XX`** (one line per live record, sorted by id; add `--kind decision|question|research|item|change|goal` or `--status <word>`; `--history` adds the superseded and dropped ones; `list` alone prints counts, `--all` every record). Read it to find the decision to modify or supersede instead of writing a duplicate, then `show` the ones that matter.
+   **To find out whether the design already settles a point, run `dq-design search <term>...`** (case-insensitive substrings, any of several terms, a quoted phrase is one term; `--kind`, `--subsystem XX`, `--status <word>`, `--history`, `--findings`, `--word`, `--limit N`), and `dq-design search <id>` for the record that defines an id and every record that cites it. Never `grep`, `ls` or `cat` the design for this.
 2. **Never invent design decisions in code.** If the design is unclear, wrong or missing something, record **one** of these in `design.md`, never both for the same gap: a `*(proposed)*` decision when you can say what you think the answer should be (the proposal is the request for approval, so add no question asking for it), or an open question when you cannot recommend an answer (it needs facts or a preference only the user has). Put its id in the implementation item's `Blocked By` and stop that item. Never record a departure from the design in `implementation.md` (it has no "Deviations" section), and never mark an implementation item `done` while a proposed decision stands behind it.
 3. **Every implementation item has one single-line `Summary:` directly under its `###` heading:**
    `Summary: <id> Status: <todo|blocked|in progress|done|dropped> Blocked By: <ids, comma-separated> Desc: <short outcome>`
@@ -55,7 +56,7 @@ Load a bundled reference when its line applies, and not before:
 5. **Write code, tests, and docs together.** Cite the decision ID in code comments and name tests after the decision (default: `<prefix>_d<n>_*`, optionally with `test_`). Update a referenced manual page's `<!-- {{setting.covers}}: ... -->` comment if `[checks] manual` is on.
 6. **Update status and unblock dependents in the same change.** When you finish an implementation item, settle a question, or record the user's approval of a decision:
    - Update the implementation item's `Summary`, `Evidence`, header `*Status:*`, and `Coverage` table.
-   - Grep for every implementation item whose `Blocked By` names it, remove the entry, and change `blocked` to `todo` when `Blocked By` becomes empty.
+   - Run `dq-design search <id>` for every implementation item whose `Blocked By` names it, remove the entry, and change `blocked` to `todo` when `Blocked By` becomes empty.
 
 ## Verification before committing
 
