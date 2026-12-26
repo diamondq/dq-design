@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-26)
+*Status:* done  (as of 2026-12-26)
 
 ## Seams
 
@@ -527,7 +527,7 @@ Summary: MI-I29 Status: done Blocked By: Desc: The tag grammar accepts `supersed
 - *Evidence:* `src/dq_design/tag_grammar.py` (the `supersedes` detail and the repeated-id reason), `src/dq_design/model/docs.py` (the `supersedes` key of a tag), `src/dq_design/grammar.py` (`supersedes_re`), `tests/test_checks.py` (`test_mi_d51_*`).
 ### MI-I30 The model reads a rationale file and the `rationale` clause
 
-Summary: MI-I30 Status: todo Blocked By: Desc: the tag grammar accepts the `rationale` clause on a decision, the model records `rationale/<id>.md` for it, registers the folder without counting it, and the approval guard allows adding or removing the clause as a tag-only edit.
+Summary: MI-I30 Status: done Blocked By: Desc: the tag grammar accepts the `rationale` clause on a decision, the model records `rationale/<id>.md` for it, registers the folder without counting it, and the approval guard allows adding or removing the clause as a tag-only edit.
 
 - *Covers:* `MI-D52`, `MI-D53`
 - *Deliverables:*
@@ -540,6 +540,7 @@ Summary: MI-I30 Status: todo Blocked By: Desc: the tag grammar accepts the `rati
   - the guard accepts the added clause on an approved decision and refuses any other edit
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:*
+- *Evidence:* `src/dq_design/tag_grammar.py` (the bare `rationale` clause), `src/dq_design/config.py` (`TAG_ITEM_CLAUSES`, `TAG_BARE_CLAUSES`), `src/dq_design/grammar.py` (`RATIONALE_DIR`), `src/dq_design/model/docs.py` (the `rationale` key of a tag), `src/dq_design/model/build.py` (`rationale`, `rationale_files`, the registered folder), `src/dq_design/checks/approval.py` (`_without_modifications`), `tests/test_checks.py` (`test_mi_d52_*`, `test_mi_d53_*`).
 
 ## Coverage
 

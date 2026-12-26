@@ -1,4 +1,4 @@
-<!-- {{setting.covers}}: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18, TC-I67, MI-I19, TC-I79 -->
+<!-- {{setting.covers}}: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18, TC-I67, MI-I19, TC-I79, MI-I30 -->
 # The files the model is read from
 
 dq-design reads a tree of Markdown files into one in-memory model and checks that model. This page is the file-by-file
@@ -28,6 +28,7 @@ Three words are used throughout:
 | `changes/<year>/<id>-<slug>.md`, `changes/<year>/<tracker>/...` | `[changes] folder` | one change per file, named and filed after its record | optional |
 | `history/**/*.md` | `[layout] history_dir` | preserved documents: their ids are registered, nothing is counted | optional |
 | `<subsystem>/archive.md` | — (the name is fixed) | the bodies of superseded decisions, one `## <id>` entry each | optional |
+| `<subsystem>/rationale/<decision id>.md` | — (the name is fixed) | the reasoning behind one decision, linked by the `rationale` clause of its tag | optional |
 | `STATUS.md`, `changes.md`, `goals.md`, `IMPLEMENTATION.md`, `MIGRATION.md`, `README.md` | `[layout] top_level_ignore` | nothing | optional |
 | the manual pages | `[manual] folder` | the `covers` block and the stub marker (a check, not the model) | optional |
 
@@ -162,6 +163,15 @@ dangling references, and a `design.md` in it is not a `folder-unlisted` problem.
 under each `## <id>` heading the entry is the original text of the decision, which the model attaches to the stub of the
 same id in the `design.md` of the same folder. The stub is counted as the decision (`MI-D48`). An entry with no such stub
 is attached to nothing. An AI does not open the file unless asked; `show <id>` prints an entry.
+
+### rationale/<id>.md
+
+`rationale/<decision id>.md` in a subsystem folder (beside `research/`, the folder name is fixed) is the optional
+reasoning behind one decision: the alternatives, the trade-offs and why the rule was chosen. A decision points at it with
+the bare `rationale` clause in its tag (`*(approved; rationale)*`), and the model records the file for that decision (no
+file, no entry). It is registered and not counted, defines no id, is not an item and is not guarded by the approval
+guard; `archive` leaves it in place (`MI-D52`). Adding or removing the clause on an approved decision is a tag-only
+edit that the guard allows (`MI-D53`).
 
 ## implementation.md
 
@@ -409,6 +419,7 @@ A page under `[manual] folder` (`docs/` in this repository) is read by the manua
 | `changes/**/*.md` | the id, title, status, scope, description, Created, Source, Spawned, Outcome and file |
 | `history/` | the ids, as defined, so a live citation resolves |
 | `archive.md` | per entry: its id, file, lines and text, attached to the stub of the same id (not a definition) |
+| `rationale/<id>.md` | per decision whose tag says `rationale`: the decision id and the file, when the file exists (not a definition, not counted) |
 | manual pages | the ids in the covers block, and whether the page is a stub |
 
 The counts, the rollups, the blocker ranking and the build order are derived from this; the Markdown overview

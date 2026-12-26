@@ -51,6 +51,7 @@ from dq_design import agent_hooks as agent_hooks_mod, agents as agents_mod_tests
 from dq_design import notify as notify_mod, state as state_mod  # noqa: E402
 from dq_design.checks.baseline import fingerprint, subjects  # noqa: E402
 from dq_design.grammar import Grammar  # noqa: E402
+from dq_design import tag_grammar as tag_grammar_mod  # noqa: E402
 PY = sys.executable
 # The package under test is run from this checkout, whatever is installed.
 PKG_ENV = {"PYTHONPATH": SRC}
@@ -15423,6 +15424,108 @@ class TcD107Tests(unittest.TestCase):
             r = cli(root, command, "--root", root, "--history", "PX-I1")
             self.assertEqual(r.returncode, 2, command)
             self.assertIn("unrecognized arguments: --history", r.stderr)
+
+
+RATIONALE = "design/platform/example/rationale/PX-D3.md"
+D3_RATIONALE = "- **PX-D3** *(approved; rationale)* A flag is spelled `--quiet`.\n" + D3_BODY
+
+
+class MiD52Tests(unittest.TestCase):
+    """MI-I30: the tag takes the `rationale` clause, the model records `rationale/<id>.md` for it and registers the
+    folder without counting it, and the approval guard allows adding or removing the clause (MI-D52, MI-D53)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-mid52-")
+        build_base(os.path.join(cls.tmp, "base", "repo"))
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def case(self, at_head, in_tree=()):
+        type(self).n += 1
+        top = os.path.join(self.tmp, "case%d" % self.n)
+        shutil.copytree(os.path.join(self.tmp, "base"), top)
+        root = os.path.join(top, "repo")
+        apply(root, at_head)
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "--allow-empty", "-m", "head")
+        apply(root, in_tree)
+        return root
+
+    def model(self, edits=()):
+        from dq_design.model.build import build
+        root = self.case(edits)
+        return build(Grammar(config.default_config(), root), git_age=False), root
+
+    WITH = [(DES, "- " + D3_FIRST, "- **PX-D3** *(proposed; rationale)* A flag is spelled `--quiet`."),
+            (RATIONALE, None, "# PX-D3\n\nWhy.\n")]
+
+    def test_mi_d52_the_clause_is_accepted_with_other_clauses(self):
+        for tag in ("approved; rationale", "approved; modifies PX-D1; rationale", "superseded; by PX-D1; rationale",
+                    "approved; rationale; modified by PX-D2"):
+            read = tag_grammar_mod.read_item_line("- **PX-D3** *(%s)* Text." % tag)
+            self.assertIsInstance(read, tag_grammar_mod.ItemTag, tag)
+            self.assertIn("rationale", read.clauses)
+
+    def test_mi_d52_the_clause_takes_no_detail_and_only_a_decision_takes_it(self):
+        for line in ("- **PX-D3** *(approved; rationale yes)* Text.", "- **PX-Q1** *(todo; rationale)* Text.",
+                     "- **PX-D3** *(approved; rationale; rationale)* Text."):
+            self.assertNotIsInstance(tag_grammar_mod.read_item_line(line), tag_grammar_mod.ItemTag, line)
+
+    def test_mi_d52_a_decision_that_says_rationale_has_its_file_in_the_model_and_no_file_means_no_entry(self):
+        m, _ = self.model(self.WITH)
+        self.assertEqual(m["problems"], [])
+        self.assertEqual(m["rationale"], {"PX-D3": RATIONALE})
+        self.assertTrue(m["tags"]["PX-D3"]["rationale"])
+        m, _ = self.model([self.WITH[0]])  # the clause, no file
+        self.assertEqual(m["rationale"], {})
+        m, _ = self.model([self.WITH[1]])  # a file, no clause
+        self.assertEqual(m["rationale"], {})
+        self.assertEqual(m["rationale_files"], [RATIONALE])
+
+    def test_mi_d52_the_folder_is_registered_and_not_counted_and_holds_no_definition(self):
+        before, _ = self.model()
+        text = "# PX-D3\n\n- **PX-D9** *(proposed)* A line that looks like a definition.\n"
+        after, _ = self.model([self.WITH[0], (RATIONALE, None, text)])
+        self.assertEqual(after["rationale_files"], [RATIONALE])
+        self.assertEqual(before["root"], after["root"])
+        self.assertNotIn("PX-D9", after["seen"])
+        subs = {s["prefix"]: s for layer in after["layers"] for s in layer["subsystems"]}
+        self.assertIn(RATIONALE, subs["PX"]["files"])
+
+    def test_mi_d52_archive_leaves_the_rationale_file_in_place(self):
+        head = [(DES, "- " + D3_FIRST, D3_HEAD.replace("(approved)", "(approved; rationale)")), self.WITH[1]]
+        root = self.case(head, [(DES, "*(approved; rationale)*", "*(superseded; by PX-D1; rationale)*")])
+        r = sh(root, PY, "-m", "dq_design", "archive", "--root", root, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(os.path.exists(os.path.join(root, RATIONALE)))
+        self.assertTrue(os.path.exists(os.path.join(root, ARCHIVE)))
+        from dq_design.model.build import build
+        m = build(Grammar(config.default_config(), root), git_age=False)
+        self.assertEqual(m["rationale"], {"PX-D3": RATIONALE})
+
+    def test_mi_d53_adding_or_removing_the_clause_on_an_approved_decision_passes_the_guard(self):
+        guard = {"approved-text-changed", "approved-removed", "approved-reopened"}
+        _, kinds, messages, _, _ = run(self.case(
+            [(DES, "- " + D3_FIRST, D3_HEAD)], [(DES, D3_HEAD, D3_RATIONALE), (RATIONALE, None, "# PX-D3\n")]))
+        self.assertEqual(kinds & guard, set(), messages)
+        _, kinds, messages, _, _ = run(self.case(
+            [(DES, "- " + D3_FIRST, D3_RATIONALE), (RATIONALE, None, "# PX-D3\n")], [(DES, D3_RATIONALE, D3_HEAD)]))
+        self.assertEqual(kinds & guard, set(), messages)
+
+    def test_mi_d53_any_other_edit_of_an_approved_decision_is_still_refused(self):
+        _, kinds, messages, _, _ = run(self.case(
+            [(DES, "- " + D3_FIRST, D3_HEAD)], [(DES, D3_HEAD, D3_RATIONALE.replace("quiet", "quiet."))]))
+        self.assertIn("approved-text-changed", kinds, messages)
+        _, kinds, messages, _, _ = run(self.case(
+            [(DES, "- " + D3_FIRST, D3_HEAD)], [(DES, D3_HEAD, D3_RATIONALE.replace("approved;", "approved; revised 2026-01-01;"))]))
+        self.assertIn("approved-text-changed", kinds, messages)
+        _, kinds, messages, _, _ = run(self.case(
+            [(DES, "- " + D3_FIRST, D3_RATIONALE)], [(DES, D3_RATIONALE, D3_RATIONALE.replace("approved", "proposed"))]))
+        self.assertIn("approved-reopened", kinds, messages)
 
 
 if __name__ == "__main__":

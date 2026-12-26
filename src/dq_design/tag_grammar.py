@@ -73,7 +73,7 @@ _DETAIL = {
 _DETAIL = {k: (re.compile(p + r"\Z"), d) for k, (p, d) in _DETAIL.items()}
 
 # The clause words, longest first, so `modified by` is not read as `by`. Old words are named here only to be rejected.
-_CLAUSE_NAMES = ("modified by", "proposed by", "modifies", "supersedes", "settles", "findings", "revised", "see", "by")
+_CLAUSE_NAMES = ("modified by", "proposed by", "modifies", "supersedes", "settles", "findings", "revised", "rationale", "see", "by")
 CLAUSE = re.compile(r"^(?P<name>%s)(?:[ ](?P<detail>.*))?$" % "|".join(_CLAUSE_NAMES))
 
 # The old spellings and what replaces them (TC-D89 (2)): shown in the reason of a rejected old tag.
@@ -221,6 +221,12 @@ def _check_clause(kind, letter, status, name, detail, clauses, ids):
         return reasons
     if name in config.TAG_APPROVED_ONLY and status != "approved":
         reasons.append("the clause `%s` follows `approved` only, not `%s` (MI-D38 (2))" % (name, status))
+        return reasons
+    if name in config.TAG_BARE_CLAUSES:  # MI-D52 (2): `rationale` stands alone
+        if detail:
+            reasons.append("the clause `%s` takes no detail; write `%s` alone (MI-D52 (2))" % (name, name))
+            return reasons
+        clauses[name] = ""
         return reasons
     if detail is None or detail == "":
         reasons.append("the clause `%s` has no detail; write `%s <detail>` (MI-D38)" % (name, name))

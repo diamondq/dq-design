@@ -1885,7 +1885,7 @@ Summary: TC-I116 Status: done Blocked By: Desc: the error of `next-id` when the 
 - *Evidence:* `src/dq_design/cli.py` (`run_next_id` adds the hint to the first line of an exit 1 error), `src/dq_design/skill/guide.md`, `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/skill/references/decisions.md` (each sentence under `{{if.ids}}`), `src/dq_design/skill/references/conventions.md` and `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d116_the_next_id_error_says_to_wait_or_ask_and_not_to_number_by_hand`, `test_tc_d116_the_guides_name_the_outage_rule_and_the_check_and_leave_them_out_when_switched_off`) passes.
 ### TC-I117 `show --rationale` and the guides carry the rationale and short-decision rules
 
-Summary: TC-I117 Status: blocked Blocked By: MI-I30, CX-I40 Desc: `show` prints the rationale pointer line and, with `--rationale`, the file, and the guide and the stub carry only a short core of the short-decision rule while the references and the manual hold the wrapping, the numbered list, the limit, the rationale file and the request to shorten existing decisions.
+Summary: TC-I117 Status: blocked Blocked By: CX-I40 Desc: `show` prints the rationale pointer line and, with `--rationale`, the file, and the guide and the stub carry only a short core of the short-decision rule while the references and the manual hold the wrapping, the numbered list, the limit, the rationale file and the request to shorten existing decisions.
 
 - *Covers:* `TC-D117`, `TC-D118`
 - *Deliverables:*

@@ -141,7 +141,9 @@ TAG_OPTIONAL_CLAUSE = {("question", "todo"): "proposed by"}
 TAG_ITEM_CLAUSES = {
     "settles": ("decision",), "modifies": ("decision",), "modified by": ("decision",), "supersedes": ("decision",),
     "revised": ("decision",), "see": ("decision", "question", "research"),
+    "rationale": ("decision",),  # MI-D52 (2): the decision has a file `rationale/<id>.md`
 }
+TAG_BARE_CLAUSES = ("rationale",)  # clauses that take no detail (MI-D52 (2))
 TAG_APPROVED_ONLY = ("modified by", "revised")
 # The counter each role adds to (see FIELDS in build_overview.py).
 COUNTERS = {

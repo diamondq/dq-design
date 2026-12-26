@@ -19,7 +19,7 @@ import sys
 from collections import OrderedDict
 
 from .. import config, git, timing
-from ..grammar import ARCHIVE_FILE
+from ..grammar import ARCHIVE_FILE, RATIONALE_DIR
 from .docs import check_references, classify_items, parse_archive, parse_changes, parse_diagram, parse_goals, parse_readme
 from .impl import classify_impl, parse_impl
 
@@ -222,6 +222,27 @@ def _fill_stale(grammar, layers):
             s["stale"]["oldest"] = min(dated)
 
 
+def _is_rationale_path(rel, grammar):
+    """True for a file in a `rationale/` folder under the docs folder, outside the history folder (MI-D52 (1), (5))."""
+    parts = ("/" + rel).split("/")[:-1]
+    return RATIONALE_DIR in parts and grammar.cfg.history_dir not in parts
+
+
+def _rationale_map(grammar, tags, rationale_files):
+    """{decision id: path of `rationale/<id>.md`} for each decision whose tag says `rationale` and whose file exists
+    (MI-D52 (2)): no file means no entry. The folder is the one beside the file that defines the decision."""
+    have = set(rationale_files)
+    out = {}
+    for ident, t in tags.items():
+        if not t.get("rationale"):
+            continue
+        folder = t["where"].rsplit(":", 1)[0].rsplit("/", 1)[0] if "/" in t["where"] else ""
+        path = "%s/%s/%s.md" % (folder, RATIONALE_DIR, ident) if folder else "%s/%s.md" % (RATIONALE_DIR, ident)
+        if path in have:
+            out[ident] = path
+    return out
+
+
 def build(grammar, git_age=True):
     """Reads the design tree described by `grammar` and returns the complete in-memory model.
 
@@ -246,6 +267,7 @@ def build(grammar, git_age=True):
     malformed = []  # the lines that break the grammar of an item, for the checks (CX-D30)
     blocked = []
     archive_paths = []  # MI-D48 (5): the archive.md files, registered and not counted
+    rationale_paths = []  # MI-D52 (5): the rationale/*.md files, registered and not counted
     # Items live in design.md and in the subsystem's other files (process.md, wasm.md, ...), so read
     # every markdown file once and attribute each item by its prefix. implementation.md holds only
     # Summary lines, and the files at the top of docs/ only describe the rules.
@@ -256,6 +278,9 @@ def build(grammar, git_age=True):
         if os.path.basename(path) == ARCHIVE_FILE and "/%s/" % grammar.cfg.history_dir not in "/" + r:
             archive_paths.append(path)  # MI-D48 (1): an entry is not a definition, so the file is not read for ids
             continue
+        if _is_rationale_path(r, grammar):  # MI-D52 (5): registered, not counted, holds no definition
+            rationale_paths.append(path)
+            continue
         with timing.span("parse docs"):
             classify_items(path, counts, seen_design, waiting, files,
                            history="/%s/" % grammar.cfg.history_dir in "/" + r,
@@ -263,6 +288,8 @@ def build(grammar, git_age=True):
                            blocked_tags=blocked_tags, malformed=malformed)
     archive, archive_orphans = _attach_archives(grammar, archive_paths, seen_design, tags, warn)
     archive_files = sorted(grammar.rel(p) for p in archive_paths)
+    rationale_files = sorted(grammar.rel(p) for p in rationale_paths)
+    rationale = _rationale_map(grammar, tags, rationale_files)
     for layer in layers:
         for s in layer["subsystems"]:
             folder = os.path.join(grammar.repo, s["folder"])
@@ -280,6 +307,8 @@ def build(grammar, git_age=True):
             # The stale signal: when the subsystem last changed, and the oldest thing waiting on a
             # person (by the commit that last touched the line that names it).
             own = sorted(files.get(s["prefix"], set()) | {p for p in (s["design"], s["impl"], s["archive"]) if p})
+            prefix_dir = grammar.rel(os.path.join(folder, RATIONALE_DIR)) + "/"
+            own = sorted(set(own) | {p for p in rationale_files if p.startswith(prefix_dir)})
             s["files"] = own
             s["stale"] = {"last": None, "oldest": None}
             s["waiting"] = waiting.get(s["prefix"], [])
@@ -366,6 +395,8 @@ def build(grammar, git_age=True):
         "tags": tags,
         "archive": archive,  # MI-D48: id -> the entry (file, line, body_line, end_line, lines) attached to its stub
         "archive_files": archive_files,
+        "rationale": rationale,  # MI-D52 (2): decision id -> the rationale file it says it has and that exists
+        "rationale_files": rationale_files,  # MI-D52 (5): every file in a rationale folder, registered and not counted
         "archive_orphans": archive_orphans,  # entries whose stub is not in the design.md of the same folder
         "impl_status": impl_status,
         "problems": problems,

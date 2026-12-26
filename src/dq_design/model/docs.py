@@ -230,6 +230,7 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
                        "blocked_by": blockers(grammar, read.clauses.get("by", "")) if word == "blocked" else [],
                        "proposed_by": grammar.expand(read.clauses.get("proposed by", "")),
                        "findings": read.clauses.get("findings", ""),
+                       "rationale": "rationale" in read.clauses,  # MI-D52 (2)
                        "settles": [i for i in grammar.id_any.findall(read.clauses.get("settles", "")) if grammar.mq in i],
                        "modifies": _clause_ids(grammar, read.clauses.get("modifies", "")),
                        "modified_by": _clause_ids(grammar, read.clauses.get("modified by", "")),
@@ -264,7 +265,7 @@ def read_tag_line(line):
 
 def clause_text(read):
     """The tag of an ItemTag after its status word, as written: `; by XX-Dn; modifies XX-Dm`, or empty."""
-    return "".join("; %s %s" % (name, detail) for name, detail in read.clauses.items())
+    return "".join("; %s %s" % (name, detail) if detail else "; " + name for name, detail in read.clauses.items())
 
 
 def check_references(all_ids, tags, warn):

@@ -82,8 +82,9 @@ def _tag_inner(d):
 
 
 def _without_modifications(inner):
-    """The clauses of a tag other than `modifies` and `modified by`."""
-    return [s for s in inner.split("; ") if not s.startswith(("modifies ", "modified by "))]
+    """The clauses of a tag other than `modifies`, `modified by` and `rationale` (MI-D53: adding or removing `rationale`
+    is a tag-only edit, as is adding `modified by`)."""
+    return [s for s in inner.split("; ") if not s.startswith(("modifies ", "modified by ")) and s.strip() != "rationale"]
 
 
 def _tag_edit_ok(h, n, head_g, grammar):
@@ -538,7 +539,7 @@ def approval_guard(grammar, seen, config_path=None):
             if not _tag_edit_ok(h, n, head_g, grammar):
                 findings.append(("approved-text-changed", "%s is approved and its tag was edited (%s) from *(%s)* to *(%s)*; "
                                  "an approved decision's tag changes only as `dq-design migrate tags` writes it, or "
-                                 "by adding modifies or modified by" % (ident, where, _tag_inner(h), _tag_inner(n))))
+                                 "by adding modifies or modified by, or by adding or removing rationale" % (ident, where, _tag_inner(h), _tag_inner(n))))
                 continue
             added = _added_modifications(h, n, head_g, grammar)
             if not added:
