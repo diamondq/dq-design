@@ -1,10 +1,10 @@
 # P-C117 Decisions stay short and normative, and the reasoning goes in a rationale file
 
-Summary: P-C117 Status: accepted Scope: project Desc: The guides tell the AI to keep a decision to the rule and put the why in an optional rationale file beside its subsystem's design.md, and a length warning flags a long decision body.
+Summary: P-C117 Status: done Scope: project Desc: The guides tell the AI to keep a decision to the rule and put the why in an optional rationale file beside its subsystem's design.md, and a length warning flags a long decision body.
 
 - *Created:* 2026-12-23
 - *Spawned:* MI-D52, MI-D53, CX-D48, CX-D49, CX-D50, CX-D51, TC-D117, TC-D118, MI-I30, CX-I40, TC-I117
-- *Outcome:*
+- *Outcome:* Done 2026-12-26. A decision may carry a `rationale` tag clause and an optional `rationale/<id>.md` file; `show` prints a root-relative pointer and the file with `--rationale`. New findings: `rationale-orphan`, `rationale-missing`, `decision-too-long` (`[checks] decision_max_chars`, default 1400, held by the baseline; 55 existing decisions baselined) and `decision-multiple-lists`. Guides carry a short core, the references the detail.
 
 Raised by the user on 2026-12-23, with `P-C115` and `P-C116`, as the part that keeps dead text from building up again.
 On 2026-12-26 the user added the rationale file and dropped the measure of dead text (see below).
