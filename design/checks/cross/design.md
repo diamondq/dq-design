@@ -324,7 +324,7 @@ what each one means are in `docs/conventions.md`.
   with such a decision merges the rows or baselines the finding; this repository merges the two rows of `OV-D22`.
   (4) *`CHANGELOG.md`* names the new kind (`TR-D5`).
 
-- **CX-D42** *(approved; modifies CX-D40)* `cites-superseded` reports nothing for a citation inside a research findings
+- **CX-D42** *(approved; modifies CX-D40; modified by CX-D51)* `cites-superseded` reports nothing for a citation inside a research findings
   file (`P-C120`). In `CX-D40`, besides an entry of `archive.md`, a file under a `research/` folder of the design tree
   is not scanned by `cites-superseded`: it records an investigation as it was, and `consolidate` leaves it alone
   (`TC-D111` (2)). The research topics listed in a `design.md` are reported as before. `CHANGELOG.md` names the change
@@ -417,6 +417,11 @@ what each one means are in `docs/conventions.md`.
   by the baseline ratchet like `CX-D49` (`CX-D1`). The message names the decision and says to merge the points into one
   list or to move them to `rationale/<id>.md`. (5) The kind goes in `config.py` (`OTHER_KINDS` or a `CHECK_GROUPS` entry)
   and in `CHANGELOG.md` (`TR-D5`).
+- **CX-D51** *(approved; modifies CX-D42)* A rationale file (`MI-D52`) is exempt from `cites-superseded` like a research
+  findings file. `P-C117`. In `CX-D42`, besides an entry of `archive.md` and a file under a `research/` folder, a file under
+  a `rationale/` folder of the design tree is not scanned by `cites-superseded`: it records why a rule was chosen as it
+  was then, and may name a decision that the rule replaced. `consolidate` leaves it alone (`TC-D111` (2)). The decision
+  that has the file is reported as before. `CHANGELOG.md` has the one entry of `P-C117` (`TR-D5`).
 
 ## Questions
 

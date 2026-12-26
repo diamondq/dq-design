@@ -3,7 +3,7 @@
 Summary: P-C117 Status: accepted Scope: project Desc: The guides tell the AI to keep a decision to the rule and put the why in an optional rationale file beside its subsystem's design.md, and a length warning flags a long decision body.
 
 - *Created:* 2026-12-23
-- *Spawned:* MI-D52, MI-D53, CX-D48, CX-D49, CX-D50, TC-D117, TC-D118, MI-I30, CX-I40, TC-I117
+- *Spawned:* MI-D52, MI-D53, CX-D48, CX-D49, CX-D50, CX-D51, TC-D117, TC-D118, MI-I30, CX-I40, TC-I117
 - *Outcome:*
 
 Raised by the user on 2026-12-23, with `P-C115` and `P-C116`, as the part that keeps dead text from building up again.
