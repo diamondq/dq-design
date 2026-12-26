@@ -351,7 +351,7 @@ def build(grammar, git_age=True):
             continue
         seen_goal[g["id"]] = g["file"]
         goals.append(g)
-    defined = {**seen_design, **seen_impl, **seen_change}  # id -> the file that defines it (OV-D11)
+    defined = {**seen_design, **seen_impl, **seen_change, **seen_goal}  # id -> the file that defines it (OV-D11)
     order = build_order(layers, grammar)
     return {
         "layers": layers,

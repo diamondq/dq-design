@@ -13,6 +13,12 @@ covers what that release holds.
 
 ## Unreleased
 
+- **A goal is a defined id** (`CX-D47`, `CX-I39`). A goal cited as `<project>-<id>` (such as `healthly-P-G1`) is no
+  longer reported as `project-id-unresolved` when that project's checkout defines it, whatever the goal's status. A
+  goal id is now linked, with no `#<id>` anchor as for a change, in the HTML copies, the overview pages and the links
+  into a checkout, and the goal files have HTML copies. No finding kind is added or renamed; a baseline line that
+  listed such a `project-id-unresolved` finding becomes a fixed one.
+
 - **`id-gap` is silent while `next-id` is enabled** (`P-C121`, `CX-D46`, `CX-I38`). With `[ids] enabled = true` (the
   default) the existing finding kind `id-gap` reports nothing, because a reservation is never released (`TC-D112` (4))
   and a gap in a series is normal; a hand-numbered record is still reported as `id-unreserved`. With `[ids] enabled =

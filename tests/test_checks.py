@@ -1574,7 +1574,7 @@ class Checks(unittest.TestCase):
         out = copies.render(
             text, "design/platform/example/design.md", "design", "../../../../repo/design/platform/example",
             g.copy_def_re, g.copy_item_head_re,
-            defined, g.id_link_re, g.change_id_re,
+            defined, g.id_link_re, g.whole_file_id_re,
             {"design/platform/example/research/PX-R1-ports.md"},
         )
         # Own definition is not linked; references in prose and inline code are.
@@ -1604,7 +1604,7 @@ class Checks(unittest.TestCase):
             "# P-C1 Quiet mode\n\nSpawned `PX-D1`.\n",
             "design/changes/2026/P-C1-quiet-mode.md", "design", "../../../../repo/design/changes/2026",
             g.copy_def_re, g.copy_item_head_re,
-            defined, g.id_link_re, g.change_id_re,
+            defined, g.id_link_re, g.whole_file_id_re,
         )
         self.assertIn('<h1 id="p-c1-quiet-mode">P-C1 Quiet mode</h1>', chg)
         self.assertIn('<code><a href="../../platform/example/design.md.html#PX-D1">PX-D1</a></code>', chg)
@@ -2890,6 +2890,16 @@ class ConfigTests(unittest.TestCase):
         self.assertGreater(data["root"]["counts"]["d_approved"], 0)
         self.assertGreater(data["root"]["counts"]["i_done"], 0)
 
+    def test_cx_d47_the_variant_fixture_with_a_goal_checks_clean_and_the_goal_has_a_copy(self):
+        goal_text = ("# W-G1 Goal\n\nSummary: W-G1 Status: planned Desc: An outcome.\n\n- *Created:* 2026-12-01\n"
+                     "- *Needs:* `PX-I2`\n- *Excludes:*\n- *Done when:* It works.\n- *Outcome:*\n")
+        ids_off = ("dq-design.toml", 'project_prefix = "W"', 'project_prefix = "W"\nenabled = false')  # not the check of TC-D116
+        root = self.copy(self.variant, [("notes/goals/W-G1-goal.md", None, goal_text), ids_off])
+        rc, data, err = run_json(root, "--strict")
+        self.assertEqual(rc, 0, err)
+        self.assertEqual((data["problems"], data["checks"]), ([], []))
+        self.assertTrue(os.path.exists(os.path.join(root, "..", "run.files", "notes", "goals", "W-G1-goal.md.html")))
+
     def test_the_project_name_and_the_output_paths_come_from_the_config(self):
         root = self.copy(self.variant)
         r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "--strict", "--json", env=PKG_ENV)
@@ -3297,6 +3307,92 @@ class ProjectsConfigTests(unittest.TestCase):
                 "- **PX-D1** *(superseded; by PX-D2)* The service starts and says so.")
         rc, kinds, messages, _, err = run(self.copy(OTHER_PROJECT + [gone] + cite("other-PX-D1")))
         self.assertTrue(any("other-PX-D1 is superseded in the checkout of other" in m for m in messages), messages)
+
+    # ---- CX-D47: a goal is a defined id
+
+    def goal_in_other(self, number=1, status="planned"):
+        path, _, text = goal(number, status, "`PX-I2`")
+        return ("other/" + path, None, text)
+
+    def test_cx_d47_a_goal_the_checkout_defines_is_not_reported_and_one_it_lacks_is(self):
+        cite = lambda *ids: [(DES, BOTH, BOTH + " (see %s)." % " and ".join(ids))]
+        for status in ("planned", "done", "dropped"):  # whatever its status
+            with self.subTest(status=status):
+                other = self.goal_in_other(1, status)
+                rc, kinds, messages, _, err = run(self.copy(OTHER_PROJECT + [other] + cite("other-P-G1")), "--strict")
+                self.assertNotIn("project-id-unresolved", kinds, messages)
+        rc, kinds, messages, _, err = run(self.copy(OTHER_PROJECT + [self.goal_in_other()] + cite("other-P-G1", "other-P-G9")))
+        unresolved = [m for m in messages if m.startswith("project-id-unresolved")]
+        self.assertEqual(len(unresolved), 1, messages)
+        self.assertIn("other-P-G9 does not exist in the checkout of other", unresolved[0])
+        rc, kinds, messages, _, err = run(self.copy(OTHER_PROJECT + cite("other-P-G1")))  # the checkout has no goal
+        self.assertTrue(any("other-P-G1 does not exist in the checkout of other" in m for m in messages), messages)
+
+    def test_cx_d47_a_goal_id_is_in_defined_with_its_file_and_a_malformed_goal_is_not(self):
+        from dq_design.model.build import build as build_model
+        root = self.copy([goal(1, "planned", "`PX-I2`"), ("design/goals/P-G2-bad.md", None, "No heading here\n\nSummary: P-G2 Status: planned Desc: x.\n")])
+        cfg = config.load(root, None)
+        model = build_model(Grammar(cfg, root), git_age=False)
+        self.assertEqual(model["defined"].get("P-G1"), "design/goals/P-G1-goal.md")
+        self.assertNotIn("P-G2", model["defined"])
+        self.assertIn("PX-D1", model["defined"])
+
+    def test_cx_d47_a_link_to_a_goal_has_no_anchor_and_the_goal_file_has_an_html_copy(self):
+        from dq_design.output import copies
+        g = Grammar(config.default_config(), os.getcwd())
+        defined = {"P-G1": "design/goals/P-G1-goal.md", "P-C1": "design/changes/2026/P-C1-x.md",
+                   "PX-D1": "design/platform/example/design.md"}
+        self.assertIsNotNone(g.whole_file_id_re.fullmatch("P-G1"))
+        self.assertIsNotNone(g.whole_file_id_re.fullmatch("P-C1"))
+        self.assertIsNone(g.whole_file_id_re.fullmatch("PX-D1"))
+        self.assertIsNotNone(g.id_link_re.search("see P-G1."))
+        out = copies.render("See P-G1, `P-C1` and PX-D1.\n", "design/platform/example/design.md", "design",
+                            "../../../../repo/design/platform/example", g.copy_def_re, g.copy_item_head_re,
+                            defined, g.id_link_re, g.whole_file_id_re)
+        self.assertIn('<a href="../../goals/P-G1-goal.md.html">P-G1</a>', out)
+        self.assertIn('<a href="../../changes/2026/P-C1-x.md.html">P-C1</a>', out)
+        self.assertIn('<a href="#PX-D1">PX-D1</a>', out)
+        # the heading of a goal file is not a link to itself, as for a change
+        head = copies.render("# P-G1 Goal\n\nSee PX-D1.\n", "design/goals/P-G1-goal.md", "design", "../../../repo/design/goals",
+                             g.copy_def_re, g.copy_item_head_re, defined, g.id_link_re, g.whole_file_id_re)
+        self.assertIn('<h1 id="p-g1-goal">P-G1 Goal</h1>', head)
+        root = self.copy([goal(1, "planned", "`PX-I2`"), (DES, BOTH, BOTH + " (see P-G1).")])
+        page = os.path.join(root, "..", "g.html")
+        r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", page, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        files = os.path.join(root, "..", "g.files")
+        with open(os.path.join(files, "design", "goals", "P-G1-goal.md.html"), encoding="utf-8") as fh:
+            self.assertIn('<h1 id="p-g1-goal">P-G1 Goal</h1>', fh.read())
+        with open(os.path.join(files, *DES.split("/")) + ".html", encoding="utf-8") as fh:
+            self.assertRegex(fh.read(), r'<a href="[^"#]*P-G1-goal\.md\.html">P-G1</a>')
+
+    def test_cx_d47_a_goal_of_another_project_links_to_its_file_without_an_anchor(self):
+        cite = (DES, BOTH, BOTH + " (see other-P-G1).")
+        root = self.copy(OTHER_PROJECT + [self.goal_in_other(), cite])
+        page = os.path.join(root, "..", "f.html")
+        r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", page, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        with open(os.path.join(root, "..", "f.files", *DES.split("/")) + ".html", encoding="utf-8") as fh:
+            out = fh.read()
+        self.assertRegex(out, r'<a href="file:[^"#]*/P-G1-goal\.md">other-P-G1</a>')
+
+    def test_cx_d47_show_prints_a_goal_a_change_and_an_item_each_as_its_kind(self):
+        root = self.copy([goal(1, "planned", "`PX-I2`")])
+        for ident, header in (("P-G1", "== P-G1 (goal, planned);"), ("P-C1", "== P-C1 (change,"), ("PX-I1", "== PX-I1 (item,")):
+            r = sh(root, PY, "-m", "dq_design", "--root", root, "show", ident, "--no-follow", env=PKG_ENV)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn(header, r.stdout)
+        r = sh(root, PY, "-m", "dq_design", "--root", root, "show", "P-G9", env=PKG_ENV)
+        self.assertNotEqual(r.returncode, 0)
+
+    def test_cx_d47_the_tree_ids_hold_a_goal_through_defined_alone(self):
+        from dq_design import ids as ids_mod
+        from dq_design.model.build import build as build_model
+        root = self.copy([goal(7, "planned", "`PX-I2`")])
+        model = build_model(Grammar(config.load(root, None), root), git_age=False)
+        self.assertEqual(ids_mod.tree_highest(model, "P-G"), 7)
+        self.assertEqual(ids_mod.tree_highest(model, "P-C"), 3)
+        self.assertIn("P-G7", ids_mod.tree_ids(model))
 
     def test_cx_d20_a_project_with_no_checkout_is_not_checked_and_prints_nothing(self):
         cite = [(DES, BOTH, BOTH + " (see other-PX-D77).")]
@@ -13127,7 +13223,7 @@ class NextIdTests(ClaimFixture):
         alice = self.worktree("Alice", "alice-tree")
         _, model = self.model_of(alice)
         self.assertEqual((ids_mod.tree_highest(model, "PX-D"), ids_mod.tree_highest(model, "P-G")), (3, 0))
-        model = dict(model, archive={"PX-D9": {}}, goal_files=[{"id": "P-G7"}], goals=[])
+        model = dict(model, archive={"PX-D9": {}}, defined=dict(model["defined"], **{"P-G7": "design/goals/P-G7-x.md"}))  # CX-D47
         self.assertEqual((ids_mod.tree_highest(model, "PX-D"), ids_mod.tree_highest(model, "P-G")), (9, 7))
         self.assertEqual(ids_mod.tree_highest(model, "PX-D1"), 0)  # a series is not a prefix of another one
 

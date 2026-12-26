@@ -61,8 +61,6 @@ def tree_ids(model):
     """Every id the design tree defines: the ids of the design files, the implementation files, the change and goal files
     and the archive entries (TC-D112 (2))."""
     found = set(model["defined"]) | set(model["seen"]) | set(model.get("archive", {}))
-    found |= {c["id"] for c in model["change_files"] if c.get("id")} | {g["id"] for g in model["goal_files"] if g.get("id")}
-    found |= {g["id"] for g in model["goals"] if g.get("id")}
     return found
 
 
@@ -181,8 +179,7 @@ def unreserved(root, cfg, model, grammar):
     for ident in added:
         if ident in reserved:
             continue
-        rel = model["defined"].get(ident) or model["seen"].get(ident) or next(
-            (f["file"] for f in model["goal_files"] + model["change_files"] if f.get("id") == ident and f.get("file")), "?")
+        rel = model["defined"].get(ident) or model["seen"].get(ident) or "?"
         out.append(("id-unreserved", "%s (%s:%d) was added on this branch but next-id did not reserve it: number it again "
                     "with the renumbering step of the implement-worktrees guide, taking the new number from `dq-design "
                     "next-id %s`" % (ident, rel, _line_of(grammar, rel, ident), re.sub(r"\d+$", "", ident))))

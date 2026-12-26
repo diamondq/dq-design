@@ -220,7 +220,7 @@ def ids_html(text, defined, files, grammar):
         path = defined.get(m.group(0))
         if path is None:
             return html.escape(m.group(0))
-        href = copy_href(path, files, None if grammar.change_id_re.fullmatch(m.group(0)) else m.group(0))
+        href = copy_href(path, files, None if grammar.whole_file_id_re.fullmatch(m.group(0)) else m.group(0))
         return '<a href="%s" target="_blank" rel="noopener">%s</a>' % (html.escape(href), m.group(0))
 
     foreign = foreign_links(grammar)
@@ -285,7 +285,7 @@ def write_copies(out_path, defined, grammar, say=True, archive=None):
     written, kept, removed = copies.write_copies(
         grammar.repo, grammar.cfg.docs, folder,
         grammar.copy_def_re, grammar.copy_item_head_re,
-        defined, grammar.id_link_re, grammar.change_id_re, grammar.foreign_re, foreign_links(grammar),
+        defined, grammar.id_link_re, grammar.whole_file_id_re, grammar.foreign_re, foreign_links(grammar),
         getattr(grammar, "icon", None), archive)
     timing.count("html copies written", written)  # TC-D85 (2): a cold run and a warm run show apart
     timing.count("html copies skipped", kept)

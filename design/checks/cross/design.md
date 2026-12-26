@@ -106,7 +106,7 @@ what each one means are in `docs/conventions.md`.
   already allows it). (4) `Depends on items`, `Blocked By`, `Evidence`, `Manual` and the test names are unchanged:
   they already treat a dropped item as finished.
 
-- **CX-D20** *(approved; settles P-C14 questions 2 and 3; modified by CX-D21)* Cited ids of other projects are checked
+- **CX-D20** *(approved; settles P-C14 questions 2 and 3; modified by CX-D21 and CX-D47)* Cited ids of other projects are checked
   (`P-C14`). (1) *Against a checkout.* When the project of a `<project>-<id>` (`MI-D20`) has a `path` (`MC-D7`) and the
   folder exists, the id must be defined in that project's design tree and must not be superseded there; otherwise a
   finding of the new kind `project-id-unresolved` is reported. The checkout is only read. (2) *No checkout, no
@@ -366,6 +366,25 @@ what each one means are in `docs/conventions.md`.
   `disable_kinds` entry or a baseline line for it stays valid. (4) *Text.* `docs/conventions.md` and its copy under
   `src/dq_design/skill/references/` say that a gap is reported only when `[ids] enabled` is false, and `CHANGELOG.md`
   names the change of behaviour (`TR-D5`).
+
+- **CX-D47** *(approved; modifies CX-D20)* A goal is a defined id, like a change. It modifies `CX-D20` (1), which says the cited id "must
+  be defined in that project's design tree". The model's `defined` map (id to the file that defines it, `OV-D11`) holds
+  the ids of the design files, the implementation files and the changes but not the goals (`MI-D22`), so a goal cited
+  as `<project>-<id>` was reported by `project-id-unresolved` although the checkout has it, and neither the HTML copies
+  nor the links into a checkout (`OV-D47`) knew a goal. (1) *The map.* `model["defined"]` also holds each goal id, with
+  the path of its file, the first definition winning as for the other kinds. (2) *Whole-file ids.* A change and a goal
+  are each one whole file, so a link to either has no `#<id>` anchor; the places that leave the anchor off for a
+  change (the HTML copies, the deferred pages and the links into a checkout) do so for a goal too, and the HTML copy of
+  a goal file is written like that of a change file. (3) *One way to look an id up.* The places that handle a goal or
+  a change on their own because `defined` lacked a goal (the goal union in `tree_ids` and the goal and change fallback
+  of the `id-unreserved` text in `ids.py`, and the separate goal branch in `show`) are removed where `defined` now does
+  the same; `show` still tells the kinds apart, because a decision, an item, a change and a goal print differently. A
+  goal that fails to parse (`goal-malformed`) has no id and is not in the map, as now. (4) *The check.* A goal id
+  defined in the checkout satisfies `project-id-unresolved`, whatever its status; a goal has no `superseded` state, so
+  `is superseded` never applies to one; an id defined nowhere is reported as before, and a project with no checkout is
+  still not checked (`CX-D20` (2)). (5) *Kind.* The kind and its group stay, so `config.py` changes nothing. (6) *Text.*
+  `CHANGELOG.md` says a goal cited as `<project>-<id>` is no longer reported, is linked, and has an HTML copy
+  (`TR-D5`); `docs/conventions.md` (the HTML copies) says the goal files are among them.
 
 ## Questions
 

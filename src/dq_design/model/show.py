@@ -111,13 +111,13 @@ def locate(ident, model, grammar, history=False):
     history, why, lines}, plus `covers` for an item."""
     if ident in model["seen"]:
         return _design_record(ident, model, grammar, history)
-    for c in model["changes"]:
-        if c["id"] == ident:
-            return _whole_file_record(ident, "change", c, grammar)
-    for g in model["goals"]:
-        if g["id"] == ident:
-            return _whole_file_record(ident, "goal", g, grammar)
     if ident in model["defined"]:
+        if grammar.whole_file_id_re.fullmatch(ident):  # CX-D47: a change or a goal, told apart by the id's letter
+            kind = "change" if grammar.change_id_re.fullmatch(ident) else "goal"
+            for rec in model["changes"] if kind == "change" else model["goals"]:
+                if rec["id"] == ident:
+                    return _whole_file_record(ident, kind, rec, grammar)
+            return None
         rec, it = _impl_record(ident, model, grammar)
         if rec is not None:
             rec["covers"] = list(it["covers"])

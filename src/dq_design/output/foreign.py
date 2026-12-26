@@ -40,7 +40,7 @@ class ForeignLinks:
         if rel is None:
             return None
         other = self.projects.grammars[project]
-        anchor = None if other.change_id_re.fullmatch(ident) else ident  # a change has no anchor (OV-D11)
+        anchor = None if other.whole_file_id_re.fullmatch(ident) else ident  # a change or a goal has no anchor (OV-D11, CX-D47)
         page = os.path.join(other.repo, *other.cfg.html.split("/"))
         built = os.path.join(os.path.splitext(page)[0] + ".files", *rel.split("/")) + ".html"
         if os.path.isfile(built):

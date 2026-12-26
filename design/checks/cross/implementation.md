@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-24)
+*Status:* done  (as of 2026-12-26)
 
 ## Seams
 
@@ -652,6 +652,23 @@ Summary: CX-I38 Status: done Blocked By: Desc: `id-gap` reports nothing when `[i
 - *Implementation Item Dependencies:* `CX-I3`
 - *Evidence:* `src/dq_design/checks/cross.py` (the `id-gap` pass reports only when `[ids] enabled` is false), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d46_*`) passes, the variant fixture of `ConfigTests` checks clean, and this repository checks clean.
 
+### CX-I39 A goal is a defined id
+
+Summary: CX-I39 Status: done Blocked By: Desc: `model["defined"]` holds the goals, so `project-id-unresolved`, the HTML copies and the links into a checkout know a goal, and the special cases for a goal are gone.
+
+- *Covers:* `CX-D47`
+- *Deliverables:*
+  - Code: `src/dq_design/model/build.py` (`defined` also holds each goal id and its file); `src/dq_design/grammar.py` (one pattern for the ids that are a whole file, a change or a goal); `src/dq_design/output/copies.py`, `src/dq_design/output/html.py`, `src/dq_design/output/foreign.py` (no `#<id>` anchor and the whole-file heading rule for a goal as for a change, and the HTML copy of a goal file); `src/dq_design/ids.py` (the goal union in `tree_ids` and the goal and change fallback of the `id-unreserved` text removed where `defined` does the same); `src/dq_design/model/show.py` (the separate goal branch removed, the kind still told apart)
+  - Unit tests: `tests/test_checks.py` (`cx_d47_*`: a `<project>-<goal id>` that the checkout defines is not reported and one it lacks is reported as before; a goal id is in `defined`; a link to a goal, in the HTML copies and into a checkout, has no anchor; the goal file has an HTML copy; `show` prints a goal, a change and an item as before; `next-id` and `id-unreserved` give the same results as before; the variant fixture of `ConfigTests` checks clean)
+  - Manual: `docs/conventions.md` (the HTML copies include the goal files)
+  - Docs: `src/dq_design/skill/references/conventions.md` (the same, if it says which files get a copy), `CHANGELOG.md` (a cited goal is no longer reported, is linked and has an HTML copy, `TR-D5`)
+- *Done when:*
+  - the behaviour is as `CX-D47` says and the unit tests pass
+  - no `goal` special case is left that only existed because `defined` lacked goals
+  - this repository checks clean with no baselined `project-id-unresolved` finding, the goal of another project cited in `P-C43` included
+- *Implementation Item Dependencies:* `CX-I13`
+- *Evidence:* `src/dq_design/model/build.py` (`defined` holds each goal), `src/dq_design/grammar.py` (`whole_file_id_re`), `src/dq_design/output/copies.py`, `src/dq_design/output/html.py`, `src/dq_design/output/foreign.py`, `src/dq_design/ids.py`, `src/dq_design/model/show.py`, `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d47_*`) passes, the variant fixture of `ConfigTests` checks clean, and this repository checks clean.
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -702,3 +719,4 @@ Summary: CX-I38 Status: done Blocked By: Desc: `id-gap` reports nothing when `[i
 | `CX-D44` | `CX-I36` | `cx_d44_*` |
 | `CX-D45` | `CX-I37` | `cx_d45_*` |
 | `CX-D46` | `CX-I38` | `cx_d46_*` |
+| `CX-D47` | `CX-I39` | `cx_d47_*` |

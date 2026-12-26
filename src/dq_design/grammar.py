@@ -78,12 +78,15 @@ class Grammar:
         self.copy_item_head_re = re.compile(r"^((?:%s)-%s\d+)\b" % (p, ki))
         self.change_id_pat = r"%s%s-%s\d+" % (nf, re.escape(cfg.project_prefix), cfg.letter("change"))
         self.change_id_re = re.compile(self.change_id_pat)
+        # CX-D47: a change and a goal are each one whole file, so a link to either has no `#<id>` anchor.
+        self.whole_file_id_pat = r"%s%s-[%s%s]\d+" % (nf, re.escape(cfg.project_prefix), cfg.letter("change"), cfg.letter("goal"))
+        self.whole_file_id_re = re.compile(self.whole_file_id_pat)
         self.goal_id_pat = r"%s%s-%s\d+" % (nf, re.escape(cfg.project_prefix), cfg.letter("goal"))  # MI-D21
         self.goal_re = re.compile(r"\b%s\b" % self.goal_id_pat)
         # OV-D22: an id is a link, but not the id at the start of a file name (<id>-<slug>.md). An id followed
         # by a hyphen and a word is only the prefix of a longer hyphenated name, so it stays text.
         self.id_link_re = re.compile(
-            r"\b(?:%s(?:%s)-[%s%s%s%s]\d+|%s)(?![\w-])" % (nf, p, kd, kq, kr, ki, self.change_id_pat))
+            r"\b(?:%s(?:%s)-[%s%s%s%s]\d+|%s)(?![\w-])" % (nf, p, kd, kq, kr, ki, self.whole_file_id_pat))
         # MI-D31: `modifies XX-Dn[, XX-Dm]` and `modified by XX-Dn[, XX-Dm]` in a decision's tag.
         dec = r"%s-%s\d+" % (p, kd)
         # MI-D38: the ids are separated by `, ` or ` and `; the comma form of earlier releases is read too.

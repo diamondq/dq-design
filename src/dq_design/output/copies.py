@@ -100,10 +100,10 @@ def _href(href, path, docs, back, sources=None):
     return urllib.parse.quote(posixpath.join(back, parts.path)) + frag
 
 
-def _id_href(ident, target, path, change_id_re):
+def _id_href(ident, target, path, whole_file_id_re):
     """The relative link from the copy of `path` to the definition of `ident` in `target` (OV-D22): `#<id>` when in the
-    same file, `<rel>.html#<id>` otherwise, and without an anchor for a change."""
-    anchor = None if (change_id_re and change_id_re.fullmatch(ident)) else ident
+    same file, `<rel>.html#<id>` otherwise, and without an anchor for a change or a goal (CX-D47)."""
+    anchor = None if (whole_file_id_re and whole_file_id_re.fullmatch(ident)) else ident
     if target == path and anchor:
         return "#" + anchor
     rel = posixpath.relpath(target, posixpath.dirname(path) or ".")
@@ -169,7 +169,7 @@ def _link_paths(children, path, docs, back, sources):
     return out
 
 
-def _split_ids(content, path, defined, id_link_re, change_id_re, skip_first=None, foreign_re=None, foreign=None):
+def _split_ids(content, path, defined, id_link_re, whole_file_id_re, skip_first=None, foreign_re=None, foreign=None):
     """Splits `content` into text and link tokens for every defined id it contains, skipping the first match of
     `skip_first` (the id's own definition). A `<project>-<id>` that `foreign` resolves links into that project's
     checkout (OV-D47). Returns (tokens, changed, skip_remaining)."""
@@ -192,7 +192,7 @@ def _split_ids(content, path, defined, id_link_re, change_id_re, skip_first=None
             target = defined.get(ident)
             if target is None:
                 continue
-            href = _id_href(ident, target, path, change_id_re)
+            href = _id_href(ident, target, path, whole_file_id_re)
         if m.start() > pos:
             t = Token("text", "", 0)
             t.content = content[pos:m.start()]
@@ -240,7 +240,7 @@ def _link_stub(children, ident, path, archive):
     return out
 
 
-def render(text, path, docs, back, def_re, item_head_re, defined=None, id_link_re=None, change_id_re=None,
+def render(text, path, docs, back, def_re, item_head_re, defined=None, id_link_re=None, whole_file_id_re=None,
            sources=None, foreign_re=None, foreign=None, archive=None):
     """The body of one copy: `text` (the Markdown of `path`) as HTML, with the anchors and links described above.
     `def_re` matches the start of a definition's list item (`**XX-Dn**`), `item_head_re` an item's heading. When
@@ -269,8 +269,8 @@ def render(text, path, docs, back, def_re, item_head_re, defined=None, id_link_r
                 name = m.group(1) if m.group(1) not in used else slug(content, used)
             else:
                 name = slug(content, used)
-                if defined and change_id_re:
-                    cm = change_id_re.match(content.lstrip())
+                if defined and whole_file_id_re:
+                    cm = whole_file_id_re.match(content.lstrip())
                     if cm and defined.get(cm.group(0)) == path:
                         skip_def[i + 1] = cm.group(0)
         elif t.type == "list_item_open":
@@ -301,7 +301,7 @@ def render(text, path, docs, back, def_re, item_head_re, defined=None, id_link_r
                     new_children.append(c)
                 elif defined and id_link_re and link_depth == 0 and c.type in ("text", "code_inline"):
                     pieces, changed, skip_first = _split_ids(
-                        c.content, path, defined, id_link_re, change_id_re, skip_first, foreign_re, foreign)
+                        c.content, path, defined, id_link_re, whole_file_id_re, skip_first, foreign_re, foreign)
                     if not changed:
                         new_children.append(c)
                     elif c.type == "code_inline":
@@ -337,7 +337,7 @@ def prune_folder(folder, keep, copies_folder):
     return removed
 
 
-def stamp_base(docs, folder, def_re, item_head_re, id_link_re=None, change_id_re=None, foreign_re=None, icon=None):
+def stamp_base(docs, folder, def_re, item_head_re, id_link_re=None, whole_file_id_re=None, foreign_re=None, icon=None):
     """What every copy depends on besides its own source: this renderer (its code and markdown-it-py's version), the
     docs folder, where the copies live, the id patterns and, when there is one, the icon (OV-D58 (4))."""
     with open(__file__, "rb") as fh:
@@ -345,8 +345,8 @@ def stamp_base(docs, folder, def_re, item_head_re, id_link_re=None, change_id_re
     parts = [markdown_it.__version__, docs, folder, def_re.pattern, item_head_re.pattern]
     if id_link_re is not None:
         parts.append(id_link_re.pattern)
-    if change_id_re is not None:
-        parts.append(change_id_re.pattern)
+    if whole_file_id_re is not None:
+        parts.append(whole_file_id_re.pattern)
     if foreign_re is not None:
         parts.append(foreign_re.pattern)
     for part in parts:
@@ -356,12 +356,12 @@ def stamp_base(docs, folder, def_re, item_head_re, id_link_re=None, change_id_re
     return h
 
 
-def write_copies(repo, docs, folder, def_re, item_head_re, defined=None, id_link_re=None, change_id_re=None,
+def write_copies(repo, docs, folder, def_re, item_head_re, defined=None, id_link_re=None, whole_file_id_re=None,
                  foreign_re=None, foreign=None, icon=None, archive=None):
     """Brings the copies folder up to date with every Markdown file under the docs folder (`docs`, relative to `repo`)
     and the changelog at the root of `repo` (OV-D40): writes the copies that are missing or stale, removes those whose source is gone. Returns (written, kept, removed).
     `foreign_re` and `foreign` (`foreign.py`) link another project's ids through its checkout (OV-D47)."""
-    base = stamp_base(docs, folder, def_re, item_head_re, id_link_re, change_id_re, foreign_re, icon)
+    base = stamp_base(docs, folder, def_re, item_head_re, id_link_re, whole_file_id_re, foreign_re, icon)
     want = {}
     for dirpath, dirnames, filenames in os.walk(os.path.join(repo, *docs.split("/"))):
         dirnames.sort()
@@ -409,7 +409,7 @@ def write_copies(repo, docs, folder, def_re, item_head_re, defined=None, id_link
                 '<div class="src"><a href="%s">%s</a> &mdash; rendered by dq-design for the design overview; edit '
                 "the file itself</div>\n<main>\n%s</main>\n</body></html>\n" % (
                     first, icon_out.link(icon), html.escape(rel), CSS, html.escape(urllib.parse.quote(original)), html.escape(rel),
-                    render(text, rel, docs, back, def_re, item_head_re, defined, id_link_re, change_id_re, sources,
+                    render(text, rel, docs, back, def_re, item_head_re, defined, id_link_re, whole_file_id_re, sources,
                            foreign_re, foreign, archive)))
         os.makedirs(os.path.dirname(target), exist_ok=True)
         atomic.write_text(target, page)  # OV-D57

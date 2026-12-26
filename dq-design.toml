@@ -7,7 +7,7 @@ schema = 1
 name = "dq-design"
 
 # The id of another project is written <project>-<id> (MI-D20), for example healthly-PS-D21. A local checkout of a
-# project goes in dq-design.local.toml (MC-D8).
+# project goes in dq-design.local.toml (MC-D8), which gives the healthly and medialy paths.
 [projects.healthly]
 
 [projects.financialmodelling]
