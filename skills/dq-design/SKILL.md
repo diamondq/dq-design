@@ -34,7 +34,7 @@ DQ_DESIGN ready --next --ai
 
 With a change, goal or item assigned, add `--target <id>`. For an overview, blocked items, waiting items, or open changes, run `DQ_DESIGN ready --ai`. Add `--json` for machine-readable output, or `--ready` / `--blocked` / `--waiting` to focus on one view.
 
-To read one or more ids (decision, question, research topic, item, change, goal), run `DQ_DESIGN show <id>...` instead of grep and sed. An item also prints the decisions it covers. `--brief` prints the heading and first paragraph, `--no-follow` only the ids asked for.
+To read ids (decision, question, research topic, item, change, goal), run `DQ_DESIGN show <id> [<id>...]` (at least one id; several in one call are fine) instead of grep and sed. An item also prints the decisions it covers. `--brief` prints the heading and first paragraph, `--no-follow` only the ids asked for.
 
 ## Load the version-matched guide before editing design docs
 

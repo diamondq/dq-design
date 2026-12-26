@@ -59,7 +59,7 @@ and record any implementation items still missing.
 `dq-design ready --ai --target <id>` shows what the target needs and what is waiting on the user. Write no code until
 nothing there waits on the user. `start-work` prints what waits on the user before anything else.
 
-Read decisions through `dq-design show <id>` and `dq-design ready`, which print a superseded decision as its first line
+Read decisions through `dq-design show <id> [<id>...]` and `dq-design ready`, which print a superseded decision as its first line
 only; do not open `archive.md` unless the user asks. `--history` prints the whole text of a superseded decision.
 
 {{if.commit-per-item}}

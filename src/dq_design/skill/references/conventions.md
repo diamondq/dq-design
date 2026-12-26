@@ -618,6 +618,9 @@ number is 2.
 The overview links to HTML copies of the Markdown files of the docs folder, which `build` writes next to the page. A
 `CHANGELOG.md` at the repository root gets a copy too (only that name and place count): its ids link to their
 definitions, a relative link to it from a doc opens the copy, and the overview has a "Changelog" link under its title.
+The goal files are among the copies, like the change files: a change or a goal is one whole file, so an id of
+either links to its file with no `#<id>` anchor, in the copies, on the pages and into another project's checkout
+(`CX-D47`).
 
 ## Goals
 
@@ -792,7 +795,7 @@ A kind can be turned off alone (`[checks] disable_kinds`) or as a group (`[check
 
 ### Reading one id (`show`)
 
-`dq-design show <id>...` prints each id's definition (`TC-D77`), read-only, under a header
+`dq-design show <id> [<id>...]` prints each id's definition (`TC-D77`), read-only, under a header
 `== ID (kind, status); file:first-last ==`: a bullet to the next one, an item with its `Coverage` rows, a change or goal
 whole. It follows forward: an item prints the decisions it `Covers`, and a decision `superseded by` or `modified by`
 another prints that one too, once each, the header saying why (`covered by`, `supersedes`, `modifies`). It also follows

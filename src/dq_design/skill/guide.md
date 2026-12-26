@@ -39,7 +39,7 @@ Load a bundled reference when its line applies, and not before:
 
 ## Implementing the design
 
-1. **Start from `dq-design show <id>...`** (an item and the decisions it covers), not grep, sed or the whole design.
+1. **Start from `dq-design show <id> [<id>...]`** (at least one id; pass several in one call; an item also prints the decisions it covers), not grep, sed or the whole design.
 2. **Never invent design decisions in code.** If the design is unclear, wrong or missing something, record **one** of these in `design.md`, never both for the same gap: a `*(proposed)*` decision when you can say what you think the answer should be (the proposal is the request for approval, so add no question asking for it), or an open question when you cannot recommend an answer (it needs facts or a preference only the user has). Put its id in the implementation item's `Blocked By` and stop that item. Never record a departure from the design in `implementation.md` (it has no "Deviations" section), and never mark an implementation item `done` while a proposed decision stands behind it.
 3. **Every implementation item has one single-line `Summary:` directly under its `###` heading:**
    `Summary: <id> Status: <todo|blocked|in progress|done|dropped> Blocked By: <ids, comma-separated> Desc: <short outcome>`
