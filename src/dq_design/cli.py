@@ -44,6 +44,7 @@ from . import worktree as worktree_mod
 from .checks import approval, baseline, cross
 from .grammar import Grammar
 from .model import ready as ready_model
+from .model import listing as listing_model
 from .model import show as show_model
 from .model.build import DEFERRED_PAGES, build
 from .output import copies
@@ -128,6 +129,8 @@ COMMANDS = {
     "state": "get, set or delete a small piece of state kept for this agent session",
     "measure": "print the size of what an AI agent reads from dq-design, and compare it with an earlier run",
     "show": "print the definition of one or more ids (and the decisions an item covers); read-only",
+    "list": "print one line per decision, question, research topic, implementation item, change or goal, filtered by "
+            "kind, subsystem or status (TC-D119); read-only",
     "migrate": "migrate tags: rewrite the design files from the old tag spellings to the new grammar (a dry run "
                "that prints diffs; --write applies them)",
     "archive": "move the body of every superseded decision into archive.md and leave a stub (TC-D108); run it in the "
@@ -160,6 +163,7 @@ COMMAND_OPTIONS = {
     "state": ("root", "config"),
     "measure": (),  # its own --root (TC-D75): the repository to measure, not the project the tool runs in
     "show": ("root", "config"),
+    "list": ("root", "config"),
     "migrate": ("root", "config"),
     "archive": ("root", "config"),
     "consolidate": ("root", "config"),
@@ -899,6 +903,23 @@ def run_show(args, model, grammar):
     return 1 if missing else 0
 
 
+def run_list(args, model, grammar):
+    """Print one line per record (TC-D119): read-only, through the model. Exit 2 for a subsystem the README does not name."""
+    if args.subsystem is not None and args.subsystem not in listing_model.known_subsystems(model):
+        print("error: %s is not a prefix or a layer letter of the README (or `project`)" % args.subsystem,
+              file=sys.stderr)
+        return 2
+    recs = listing_model.records(model, grammar, kind=args.kind, subsystem=args.subsystem, status=args.status,
+                                 history=args.history)
+    if args.list_json:
+        sys.stdout.write(listing_model.render_json(recs))
+    elif args.kind is None and args.subsystem is None and not args.all:
+        sys.stdout.write(listing_model.render_counts(recs))
+    else:
+        sys.stdout.write(listing_model.render_lines(recs))
+    return 0
+
+
 def seconds(text):
     """The value of --delay: a number of seconds, not negative."""
     try:
@@ -1149,6 +1170,18 @@ def build_parser(claims=True, ids=True):
             add_tool_flags(p)
         if command == "ready":
             add_ready_options(p, False, claims)
+        if command == "list":
+            p.add_argument("--kind", choices=listing_model.KINDS, help="only this kind of record")
+            p.add_argument("--subsystem", metavar="XX", help="only the records of this subsystem prefix (a change at "
+                           "a layer or at the project: the layer letter or `project`)")
+            p.add_argument("--status", metavar="WORD", help="only the records with this status word")
+            p.add_argument("--all", action="store_true",
+                           help="with no --kind and no --subsystem: print every record instead of the counts")
+            p.add_argument("--history", action="store_true", default=False,
+                           help="also list the superseded and dropped records, which are left out otherwise")
+            p.add_argument("--json", action="store_true", dest="list_json",
+                           help="print a flat JSON list (id, kind, subsystem, status, summary) of the records the "
+                                "filters select, whatever the filters")
         if command == "show":
             p.add_argument("show_ids", nargs="+", metavar="ID", help="the ids to print (decision, question, research topic, "
                            "implementation item, change or goal)")
@@ -1417,6 +1450,8 @@ def _run(args):
         return run_ready(args, model, grammar)
     if args.command == "show":  # TC-D77: read-only
         return run_show(args, model, grammar)
+    if args.command == "list":  # TC-D119: read-only
+        return run_list(args, model, grammar)
 
     writes = args.command == "build"  # `check` and `baseline update` leave the pages alone (TC-D2, TC-D60)
     output_path = getattr(args, "output", None)

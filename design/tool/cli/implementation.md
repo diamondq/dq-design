@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-26)
+*Status:* done  (as of 2026-12-26)
 
 ## Seams
 
@@ -1902,7 +1902,7 @@ Summary: TC-I117 Status: done Blocked By: Desc: `show` prints the rationale poin
 
 ### TC-I118 The `list` command prints one compact line per record
 
-Summary: TC-I118 Status: todo Blocked By: Desc: `dq-design list` prints one line per decision, question, research topic, implementation item, change or goal, filtered by kind, subsystem or status, with a count summary when no filter is given, and the guide, the stub and `measure` know it.
+Summary: TC-I118 Status: done Blocked By: Desc: `dq-design list` prints one line per decision, question, research topic, implementation item, change or goal, filtered by kind, subsystem or status, with a count summary when no filter is given, and the guide, the stub and `measure` know it.
 
 - *Covers:* `TC-D119`
 - *Deliverables:*
@@ -1915,7 +1915,7 @@ Summary: TC-I118 Status: todo Blocked By: Desc: `dq-design list` prints one line
   - `list` with no filter prints counts and a hint, and `--all` prints every record
   - the guide and the stub say to run it before writing a decision, and `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:*
-- *Evidence:*
+- *Evidence:* `src/dq_design/cli.py` (`run_list` and the flags of `list`), `src/dq_design/model/listing.py`, `src/dq_design/measure.py` (the `list` output), `src/dq_design/skill/guide.md`, `src/dq_design/skill/SKILL.md` and its three installed copies, `conventions.md` ("Listing records (`list`)"), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`ListTests`: `test_tc_d119_*`) passes.
 
 ## Coverage
 

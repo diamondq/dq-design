@@ -36,6 +36,8 @@ With a change, goal or item assigned, add `--target <id>`. For an overview, bloc
 
 To read ids (decision, question, research topic, item, change, goal), run `DQ_DESIGN show <id> [<id>...]` (at least one id; several in one call are fine) instead of grep and sed. An item also prints the decisions it covers. `--brief` prints the heading and first paragraph, `--no-follow` only the ids asked for, `--rationale` also the rationale file of a decision that has one.
 
+Before you write a decision, run `DQ_DESIGN list --subsystem XX` (one line per live record of the subsystem, sorted by id) to find the one to modify or supersede. `--kind decision|question|research|item|change|goal`, `--status <word>` and `--history` (adds the superseded and dropped ones) narrow it; `list` alone prints counts and `--all` every record.
+
 ## Load the version-matched guide before editing design docs
 
 Before you implement, accept or work on any change, decision, question, research topic or item, or edit design docs, run `DQ_DESIGN skill` and read all of it first. Load the compact workflow guide (prepended with this repository's effective `dq-design.toml` settings):

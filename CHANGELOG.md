@@ -13,6 +13,12 @@ covers what that release holds.
 
 ## Unreleased
 
+- **`dq-design list`** (`P-C122`, `TC-D119`, `TC-I118`). A new read-only command that prints one line per decision,
+  question, research topic, implementation item, change or goal (id, status, first sentence cut at 100 characters),
+  sorted by id, filtered by `--kind`, `--subsystem` and `--status`; `--history` adds the superseded and dropped records,
+  `list` alone prints counts and `--all` every record, and `--json` prints a flat list. The guide and the stub say to
+  run it before writing a decision, and `measure` counts its output. No finding kind is added or renamed.
+
 - **Rationale files and short decisions** (`P-C117`, `MI-D52`, `MI-D53`, `CX-D48` to `CX-D51`, `TC-D117`, `TC-D118`,
   `MI-I30`, `CX-I40`, `TC-I117`). A decision whose tag says `rationale` has a file `rationale/<id>.md` beside its
   `design.md`. New finding kinds, on by default: `rationale-orphan` and `rationale-missing` (group `[checks]

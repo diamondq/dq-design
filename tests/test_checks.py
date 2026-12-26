@@ -12233,6 +12233,143 @@ class ShowTests(unittest.TestCase):
         self.assertEqual(sh(self.root, "git", "status", "--porcelain").stdout, before)
 
 
+class ListTests(unittest.TestCase):
+    """TC-D119: `dq-design list` prints one compact line per record."""
+
+    LONG = ("A long decision whose first sentence runs on and on past the cut, with many words that keep going until "
+            "the hundred characters are well behind it. Second sentence.")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-list-")
+        cls.root = os.path.join(cls.tmp, "repo")
+        git(cls.tmp, "init", "-q", cls.root)
+        write(os.path.join(cls.root, "design", "README.md"), "\n".join([
+            "# Sample design", "", "## P: Platform", "", "| Prefix | Name | Folder |", "|---|---|---|",
+            "| `PA-` | Alpha | `platform/alpha/` |", "| `PB-` | Beta | `platform/beta/` |", ""]))
+        write(os.path.join(cls.root, "design", "platform", "alpha", "design.md"), "\n".join([
+            "# Alpha", "", "## Decisions", "",
+            "- **PA-D1** *(approved)* First decision. It has a second sentence.",
+            "- **PA-D2** *(superseded; by PA-D3)* Old decision, which goes on",
+            "  over a second line.",
+            "- **PA-D3** *(approved; supersedes PA-D2)* Replacement decision.",
+            "- **PA-D10** *(proposed)* " + cls.LONG,
+            "- **PA-D9** *(approved)* Nine comes before ten.",
+            "",
+            "## Questions", "",
+            "- **PA-Q1** *(todo)* Open question one?", "",
+            "## Research", "",
+            "- **PA-R1** *(todo)* A research topic.", ""]))
+        write(os.path.join(cls.root, "design", "platform", "beta", "design.md"), "\n".join([
+            "# Beta", "", "## Decisions", "", "- **PB-D1** *(approved)* Beta decision.", ""]))
+        write(os.path.join(cls.root, "design", "platform", "alpha", "implementation.md"), "\n".join([
+            "# Alpha: implementation", "", "*Status:* in progress", "", "## Items", "",
+            "### PA-I1 First item", "",
+            "Summary: PA-I1 Status: todo Blocked By: Desc: First.", "",
+            "- *Covers:* `PA-D1`", "- *Evidence:*", "",
+            "### PA-I2 Dropped item", "",
+            "Summary: PA-I2 Status: dropped Blocked By: Desc: Second.", "",
+            "- *Covers:* `PA-D9`", "- *Evidence:*", "",
+            "## Coverage", "",
+            "| Decision | Item | Test names |", "|---|---|---|",
+            "| `PA-D1` | `PA-I1` | `pa_d1_*` |", "| `PA-D9` | `PA-I2` | `pa_d9_*` |", ""]))
+        write(os.path.join(cls.root, "design", "changes", "2026", "P-C1-one.md"), "\n".join([
+            "# P-C1 One", "", "Summary: P-C1 Status: open Scope: project Desc: x.", "",
+            "- *Created:* 2026-12-01", "- *Spawned:*", "- *Outcome:*", ""]))
+        write(os.path.join(cls.root, "design", "changes", "2026", "P-C2-two.md"), "\n".join([
+            "# P-C2 Two", "", "Summary: P-C2 Status: open Scope: PA Desc: x.", "",
+            "- *Created:* 2026-12-01", "- *Spawned:*", "- *Outcome:*", ""]))
+        write(os.path.join(cls.root, "design", "goals", "P-G1-goal.md"), "\n".join([
+            "# P-G1 Goal", "", "Summary: P-G1 Status: planned Desc: An outcome.", "",
+            "- *Created:* 2026-12-01", "- *Needs:* `PA-I1`", "- *Excludes:*", "- *Done when:* It works.",
+            "- *Outcome:*", ""]))
+        git(cls.root, "add", "-A")
+        git(cls.root, "commit", "-q", "-m", "fixture")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def list(self, *args):
+        r = cli(self.root, "list", "--root", self.root, *args)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout
+
+    def ids(self, *args):
+        return [ln.split(" ")[0] for ln in self.list(*args).splitlines()]
+
+    def test_tc_d119_a_subsystem_lists_its_live_records_sorted_by_id(self):
+        self.assertEqual(self.ids("--subsystem", "PA"),
+                         ["P-C2", "PA-D1", "PA-D3", "PA-D9", "PA-D10", "PA-I1", "PA-Q1", "PA-R1"])
+
+    def test_tc_d119_the_kind_filter_selects_one_kind(self):
+        self.assertEqual(self.ids("--subsystem", "PA", "--kind", "decision"), ["PA-D1", "PA-D3", "PA-D9", "PA-D10"])
+        self.assertEqual(self.ids("--kind", "question"), ["PA-Q1"])
+        self.assertEqual(self.ids("--kind", "research"), ["PA-R1"])
+        self.assertEqual(self.ids("--kind", "item"), ["PA-I1"])
+
+    def test_tc_d119_the_status_filter_selects_one_word(self):
+        self.assertEqual(self.ids("--subsystem", "PA", "--status", "proposed"), ["PA-D10"])
+        self.assertEqual(self.ids("--kind", "decision", "--status", "approved"), ["PA-D1", "PA-D3", "PA-D9", "PB-D1"])
+
+    def test_tc_d119_a_line_is_the_id_the_status_and_the_first_sentence(self):
+        self.assertIn("PA-D1 (approved) First decision.\n", self.list("--subsystem", "PA"))
+        self.assertIn("PA-Q1 (todo) Open question one?\n", self.list("--kind", "question"))
+
+    def test_tc_d119_a_sentence_over_100_characters_is_cut_with_dots(self):
+        line = [ln for ln in self.list("--subsystem", "PA").splitlines() if ln.startswith("PA-D10 ")][0]
+        text = line.split(") ", 1)[1]
+        self.assertTrue(text.endswith("..."), text)
+        self.assertEqual(len(text), 103)
+        self.assertNotIn("Second sentence", text)
+
+    def test_tc_d119_a_superseded_record_is_left_out_and_shown_with_history(self):
+        self.assertNotIn("PA-D2", self.ids("--subsystem", "PA"))
+        self.assertNotIn("PA-I2", self.ids("--subsystem", "PA"))
+        out = self.list("--subsystem", "PA", "--history")
+        self.assertIn("PA-D2 (superseded by PA-D3) Old decision, which goes on over a second line.\n", out)
+        self.assertIn("PA-I2 (dropped) Dropped item\n", out)
+        self.assertEqual(self.ids("--all", "--status", "superseded"), ["PA-D2"])
+
+    def test_tc_d119_no_filter_prints_counts_and_a_hint_and_all_prints_every_record(self):
+        out = self.list()
+        self.assertIn("PA: 4 decisions, 1 question, 1 research, 1 item, 1 change\n", out)
+        self.assertIn("PB: 1 decision\n", out)
+        self.assertIn("project: 1 change, 1 goal\n", out)
+        self.assertIn("--all", out)
+        self.assertNotIn("PA-D1 ", out)
+        self.assertEqual(self.ids("--all"), ["P-C1", "P-C2", "P-G1", "PA-D1", "PA-D3", "PA-D9", "PA-D10", "PA-I1",
+                                              "PA-Q1", "PA-R1", "PB-D1"])
+
+    def test_tc_d119_goals_and_changes_are_listed(self):
+        self.assertEqual(self.ids("--kind", "goal"), ["P-G1"])
+        self.assertIn("P-G1 (planned) Goal\n", self.list("--kind", "goal"))
+        self.assertEqual(self.ids("--kind", "change"), ["P-C1", "P-C2"])
+        self.assertEqual(self.ids("--subsystem", "project"), ["P-C1", "P-G1"])
+
+    def test_tc_d119_json_is_a_flat_list_with_five_keys(self):
+        data = json.loads(self.list("--subsystem", "PB", "--json"))
+        self.assertEqual(data, [{"id": "PB-D1", "kind": "decision", "subsystem": "PB", "status": "approved",
+                                 "summary": "Beta decision."}])
+
+    def test_tc_d119_an_unknown_subsystem_is_an_error(self):
+        r = cli(self.root, "list", "--root", self.root, "--subsystem", "ZZ")
+        self.assertEqual(r.returncode, 2)
+
+    def test_tc_d119_list_writes_nothing(self):
+        before = sh(self.root, "git", "status", "--porcelain").stdout
+        self.list("--all", "--history")
+        self.list("--subsystem", "PA")
+        self.assertEqual(sh(self.root, "git", "status", "--porcelain").stdout, before)
+
+    def test_tc_d119_the_guide_and_the_stub_say_to_run_it_before_writing_a_decision(self):
+        for name in ("guide.md", "SKILL.md"):
+            path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "dq_design", "skill", name)
+            with open(path, encoding="utf-8") as fh:
+                text = fh.read()
+            self.assertRegex(text, r"[Bb]efore you write a decision, run `[^`]*list --subsystem XX`")
+
+
 class TimingTests(unittest.TestCase):
     """TC-D85 (1), (2), TC-I73: the timing report of `build`, `check` and `ready`: off by default, on by the variable
     `DQ_DESIGN_TIMINGS` or `[perf] timings`, on stderr, with the git calls counted."""

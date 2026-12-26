@@ -44,6 +44,7 @@ COMMANDS = {
     "ready --ai": ["ready", "--ai"],
     "ready --next --ai": ["ready", "--next", "--ai"],
     "ready --json": ["ready", "--json"],
+    "list": ["list"],  # TC-D119: the counts; `list --subsystem XX` grows with the subsystem, not with this tool
     # TC-D74: one section of the longest reference, what an agent loads instead of the whole file.
     "skill --reference conventions.md --section Changes": ["skill", "--reference", "conventions.md", "--section",
                                                            "Changes"],
