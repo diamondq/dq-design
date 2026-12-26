@@ -6,12 +6,13 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (2)
+### open (3)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C118](changes/2026/P-C118-code-edits-must-wait-for-an-approved-decision.md) | Code edits must wait for an approved decision, and a hook enforces it | project | 2026-12-23 |  |  |
+| [P-C124](changes/2026/P-C124-decisions-questions-and-research-get-a-title.md) | Decisions, questions and research topics get a bold lead-in title | project | 2026-12-26 |  |  |
 
 ### accepted (2)
 
