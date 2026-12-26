@@ -1261,6 +1261,21 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      bypass_env`). The AI never sets the variable and never commits. This is written in `decisions.md` only.
   5. *Size.* The text added to `guide.md` and `SKILL.md` is small, and `dq-design measure` shows what it added.
   6. *Release.* `CHANGELOG.md` has one entry (`TR-D5`).
+- **TC-D119** *(approved; settles P-C122 questions 1, 2, 3 and 4)* `dq-design list` prints one line per record, so an agent
+  sees what a subsystem already settles without opening `design.md`. `P-C122`.
+  1. *Command.* A subcommand of its own, read-only, writing nothing, reading through the model and never the files.
+     Filters `--kind decision|question|research|item|change|goal`, `--subsystem XX` and `--status <word>`; `--history`
+     also lists superseded and dropped records, which are left out otherwise.
+  2. *Line.* The id, the status word (a superseded record prints `superseded by <id>`) and the first sentence of the
+     text, cut at 100 characters with `...`. The length is fixed and has no setting. Sorted by id, so the output
+     diffs and feeds `show <id>...`.
+  3. *No filter.* With no `--kind` and no `--subsystem` it prints a count of records per subsystem and kind and a hint,
+     not the records; `--all` prints every record.
+  4. *Kinds.* Goals and changes are covered as well as the records of `design.md` and `implementation.md`.
+  5. *JSON.* `--json` has its own flat list (`id`, `kind`, `subsystem`, `status`, `summary`), not the item list of
+     `ready --json`; the format number is unchanged (`OV-D60`).
+  6. *Docs.* The guide's "Implementing the design" and the stub say to run it before writing a decision, to find the one
+     to modify or supersede; `measure` counts its output (`TC-D85`); `CHANGELOG.md` has one entry (`TR-D5`).
 
 ## Research
 

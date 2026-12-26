@@ -1,9 +1,9 @@
 # P-C122 A `list` command prints one compact line per item
 
-Summary: P-C122 Status: open Scope: project Desc: `dq-design list` prints one line per decision, question, research topic, implementation item or change (id, status, first line), filtered by kind, subsystem or status, so an agent or person can see what a subsystem already settles without opening `design.md`.
+Summary: P-C122 Status: accepted Scope: project Desc: `dq-design list` prints one line per decision, question, research topic, implementation item or change (id, status, first line), filtered by kind, subsystem or status, so an agent or person can see what a subsystem already settles without opening `design.md`.
 
 - *Created:* 2026-12-26
-- *Spawned:*
+- *Spawned:* `TC-D119`, `TC-I118`
 - *Outcome:*
 
 Raised by the user on 2026-12-26, in a talk about design files that grow past 100 decisions (medialy's `processing`
@@ -32,8 +32,8 @@ Things to watch:
 
 ## Questions to settle when accepted
 
-1. How long is the text on a line (first sentence, a character limit, or a setting in `dq-design.toml`)?
-2. Does `list` with no filter print the whole project, or does it require a kind or a subsystem, so that a careless call
+1. *(done; by TC-D119)* How long is the text on a line (first sentence, a character limit, or a setting in `dq-design.toml`)?
+2. *(done; by TC-D119)* Does `list` with no filter print the whole project, or does it require a kind or a subsystem, so that a careless call
    does not print thousands of lines?
-3. Does it cover goals and changes, or only the items inside `design.md` and `implementation.md`?
-4. Is `ready --json`'s item list reused, or does `list` have its own JSON shape (`OV-D60`)?
+3. *(done; by TC-D119)* Does it cover goals and changes, or only the items inside `design.md` and `implementation.md`?
+4. *(done; by TC-D119)* Is `ready --json`'s item list reused, or does `list` have its own JSON shape (`OV-D60`)?

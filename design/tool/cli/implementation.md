@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-26)
+*Status:* in progress  (as of 2026-12-26)
 
 ## Seams
 
@@ -1900,6 +1900,23 @@ Summary: TC-I117 Status: done Blocked By: Desc: `show` prints the rationale poin
 - *Implementation Item Dependencies:* `MI-I30`, `CX-I40`
 - *Evidence:* `src/dq_design/cli.py` (the `--rationale` flag of `show`), `src/dq_design/model/show.py` (`_attach_rationale`, the pointer line, the `rationale` and `rationale_text` keys), `src/dq_design/skill/guide.md`, `src/dq_design/skill/SKILL.md` and its three installed copies, `src/dq_design/skill/references/decisions.md` ("Keeping a decision short"), `conventions.md`, `model-files.md`, `docs/conventions.md`, `docs/model-files.md`, `CHANGELOG.md`; `tests/test_checks.py` (`TcD117Tests`: `test_tc_d117_*`, `test_tc_d118_*`) passes.
 
+### TC-I118 The `list` command prints one compact line per record
+
+Summary: TC-I118 Status: todo Blocked By: Desc: `dq-design list` prints one line per decision, question, research topic, implementation item, change or goal, filtered by kind, subsystem or status, with a count summary when no filter is given, and the guide, the stub and `measure` know it.
+
+- *Covers:* `TC-D119`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py` (the subcommand and its flags), a new `src/dq_design/model/listing.py` (the lines and the JSON list, read through the model), `src/dq_design/skill/guide.md` and `SKILL.md` (and the installed copies), and the `measure` code (counts the output)
+  - Unit tests: `tests/test_checks.py` (`tc_d119_*`: each filter, the 100-character cut, a superseded record left out and shown with `--history`, the count summary without a filter and `--all`, goals and changes, the JSON keys, the sort order, nothing written)
+  - Manual: `docs/conventions.md` (equal to `references/conventions.md`; a short "Listing records (`list`)" section)
+  - Docs: `CHANGELOG.md` (`TR-D5`, one entry for `P-C122`)
+- *Done when:*
+  - `list --subsystem XX` prints the live records of the subsystem sorted by id, one line each
+  - `list` with no filter prints counts and a hint, and `--all` prints every record
+  - the guide and the stub say to run it before writing a decision, and `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:*
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -2022,3 +2039,4 @@ Summary: TC-I117 Status: done Blocked By: Desc: `show` prints the rationale poin
 | `TC-D116` | `TC-I115`, `TC-I116` | `tc_d116_*` |
 | `TC-D117` | `TC-I117` | `tc_d117_*` |
 | `TC-D118` | `TC-I117` | `tc_d118_*` |
+| `TC-D119` | `TC-I118` | `tc_d119_*` |
