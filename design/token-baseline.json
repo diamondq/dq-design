@@ -7,15 +7,15 @@
     "ready --ai": 416,
     "ready --json": 5400,
     "ready --next --ai": 200,
-    "skill": 12409,
+    "skill": 12621,
     "skill --implement": 11031,
     "skill --implement --worktrees": 16754,
-    "skill --reference conventions.md": 107768,
+    "skill --reference conventions.md": 108073,
     "skill --reference conventions.md --section Changes": 8550,
-    "skill --reference decisions.md": 6649,
+    "skill --reference decisions.md": 8575,
     "skill --reference init.md": 2384,
     "skill --reference migrate.md": 9900,
-    "skill --reference model-files.md": 27918,
+    "skill --reference model-files.md": 28080,
     "skill --reference readme-format.md": 5090
   }
 }

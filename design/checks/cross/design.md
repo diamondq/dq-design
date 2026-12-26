@@ -182,43 +182,39 @@ what each one means are in `docs/conventions.md`.
   tag `deferred until` on a decision, a question, a research topic or a change is reported, with the message to write
   `blocked by` (`MI-D35`). Not checked: a research topic marked `done` while a blocker is unfinished, because the tag
   is replaced and nothing is left to compare. `CHANGELOG.md` names the change of the tag word (`TR-D5`).
-- **CX-D30** *(approved; modifies CX-D15, CX-D29; settles P-C86 questions 7 and 8)* Two new finding kinds report a line
-  that the grammar of `MI-D36` to `MI-D38` does not accept, and the checks of the tag read its clauses. (1)
-  *`tag-malformed`* reports an item whose tag breaks the shape or the grammar of its word or clause: a word that is not
-  one of its kind's (`MI-D37`), a required clause that is missing, a clause after a word that does not take it or on a
-  kind that is not listed, a clause twice, an id of the wrong kind, a detail that is not its closed form (a date, a
-  list of numbers), a pair of a decision and a question in `superseded; by`, a second tag (a `(` or a `*(` directly
-  after the tag, after zero or more whitespace), and the old spellings. The message names the rule, the line and the fix (`CX-D9`); an old spelling names the new one, and
-  `deferred until` (also written `deferred; until`) says to write `blocked; by`, which replaces the separate report of
-  `CX-D29` (5). (2) *`item-line-malformed`* reports a bullet in a `design.md` that starts with an id of a known prefix
-  and a `D`, `Q` or `R` number, in any case, bold or not, with or without the colon, and is not read as an item.
-  (3) *The id is still known.* A malformed tag keeps the id registered, as a missing tag does today, so that text that
-  cites it is not dangling; the item is not counted. A line that `item-line-malformed` reports also registers its id
-  when the id is read with only its case or its bolding changed, and registers nothing when no id can be read. (4) *The
-  tag's other checks read the clauses.* `research-file-missing` and `research-file-name` read the path of `findings`;
-  `done` on a research topic with no `findings` is `tag-malformed`. A question `done` with no `by` is `tag-malformed`;
-  the kinds whose names start with `settled` (`settled-no-settler` and the others) keep their names, so that no
-  baseline changes, and read `by`. The checks of the ids a tag names (an unknown id, a `settles` that the question
-  does not name back, `modifies-mismatch`) are unchanged. (5) *In the ratchet.* Both kinds are ordinary kinds of
-  `OTHER_KINDS` or `CHECK_GROUPS` (`CX-D1`) and are never guard kinds, so a project that has such a line baselines it as
-  it does every other kind, and the migration (`TC-D89`) then shrinks the baseline. (6) *Not checked.* What the text
-  says, the first-sentence cut at 300 characters (`OV-D17`) and the number of clauses. (7) It modifies `CX-D15` where
-  a question of a change is tagged `*(done; by <id>)*` (`MI-D40`) and a `done` change allows a question that is `done`,
-  and `CX-D29` (5) as above.
-- **CX-D31** *(approved; modifies CX-D3, CX-D24, CX-D26; modified by MI-D42; settles P-C86 question 4)* The approval guard no longer
-  compares a date (`MI-D39`). (1) *Removed.* `approved-date-invalid` and `approved-undated-new` leave `config.py`. A
-  tag that is `approved` followed by a date is `tag-malformed`. (2) *The tag edits the guard accepts.* An approved
-  decision whose tag at `HEAD` has the form of an earlier release may be edited to the tag that the migration of
-  `TC-D89` writes from it, with no change to the text after the tag and no bypass variable: the date is dropped;
-  `extends` and `adds to` become `modifies`, with the `modified by` that `CX-D26` accepts on the decision it names;
-  `extends ID, which supersedes ID` becomes `modifies ID; supersedes ID`; and a bare change id (`; P-C66`) becomes
-  `settles P-C66`. The last two forms cover the three tags of this repository that the user approved the edit of on
-  2026-12-17 (`P-C86` question 1). Every other edit
-  of the tag stays `approved-text-changed`, and `notice[newly-modified]` is printed for a `modified by` as before.
-  (3) *Newly approved.* `notice[newly-approved]` stays a notice, as it is today beside the date checks: it compares with
-  `HEAD` and does not read the date, and it is not made a finding, since a finding can be cleared only by the user and
-  would only be baselined. (4) *Modified.* `CX-D3` loses "approved without a valid date", `CX-D24` its tag that keeps
-  the approval date, and `CX-D26` its sentence that the approval date stays as at `HEAD`; the rest of each stands.
+- **CX-D30** *(approved; modifies CX-D15, CX-D29; settles P-C86 questions 7 and 8; rationale)* Two finding kinds report a
+  line that the grammar of `MI-D36` to `MI-D38` does not accept, and the checks of the tag read its clauses.
+  1. `tag-malformed` reports an item whose tag breaks the shape or the grammar of its word or clause: a word that is
+     not one of its kind's (`MI-D37`), a required clause that is missing, a clause after a word that does not take it
+     or on a kind that is not listed, a clause twice, an id of the wrong kind, a detail that is not its closed form (a
+     date, a list of numbers), a pair of a decision and a question in `superseded; by`, a second tag (a `(` or a `*(`
+     directly after the tag, after zero or more whitespace), and the old spellings. The message names the rule, the
+     line and the fix (`CX-D9`); an old spelling names the new one, and `deferred until` (also written `deferred;
+     until`) says to write `blocked; by`, which replaces the separate report of `CX-D29` (5).
+  2. `item-line-malformed` reports a `design.md` bullet that starts with an id of a known prefix and a `D`, `Q` or `R`
+     number (any case, bold or not, colon or not) and is not read as an item.
+  3. A malformed tag keeps its id registered, so that text that cites it is not dangling; the item is not counted. An
+     `item-line-malformed` line registers its id when it can be read with only its case or bolding changed, and
+     registers nothing when no id can be read.
+  4. `research-file-missing` and `research-file-name` read `findings`; a `done` research topic with no `findings` and
+     a `done` question with no `by` are `tag-malformed`. The `settled` kinds (`settled-no-settler` and the others)
+     keep their names and read `by`. The checks of the ids a tag names (an unknown id, a `settles` that the question
+     does not name back, `modifies-mismatch`) are unchanged.
+  5. Both kinds are ordinary kinds (`CX-D1`), never guard kinds, and can be baselined (`TC-D89`).
+  6. Not checked: what the text says, the first-sentence cut at 300 characters (`OV-D17`), the number of clauses.
+  7. It modifies `CX-D15` (a question of a change tagged `*(done; by <id>)*`, `MI-D40`) and `CX-D29` (5).
+- **CX-D31** *(approved; modifies CX-D3, CX-D24, CX-D26; modified by MI-D42; settles P-C86 question 4; rationale)* The
+  approval guard no longer compares a date (`MI-D39`).
+  1. `approved-date-invalid` and `approved-undated-new` leave `config.py`. A tag that is `approved` followed by a date
+     is `tag-malformed`.
+  2. An approved decision whose tag at `HEAD` has the form of an earlier release may be edited to the tag that the
+     migration of `TC-D89` writes from it, with no change to the text after the tag and no bypass variable: the date
+     is dropped; `extends` and `adds to` become `modifies`, with the `modified by` that `CX-D26` accepts on the decision it names; `extends ID,
+     which supersedes ID` becomes `modifies ID; supersedes ID`; a bare change id (`; P-C66`) becomes `settles P-C66`.
+     Every other edit of the tag stays `approved-text-changed`; `notice[newly-modified]` is printed as before.
+  3. `notice[newly-approved]` stays a notice: it compares with `HEAD` and does not read the date.
+  4. `CX-D3` loses "approved without a valid date", `CX-D24` its tag that keeps the approval date, and `CX-D26` its
+     sentence that the approval date stays as at `HEAD`; the rest of each stands.
 - **CX-D32** *(approved)* A generated workflow whose pin is older than the installed tool is reported (`P-C88`). (1)
   *What is read.* Each `*.yml` and `*.yaml` under `.github/workflows/` is searched for the pin of `TR-D22`
   (`dq-design.git@v<X.Y.Z>`); a file that has none is not a generated one and is not looked at. (2) *The note.* When
@@ -227,22 +223,24 @@ what each one means are in `docs/conventions.md`.
   reported. It is a notice and never a finding: it does not fail `--strict`, is not baselined, and so a project one
   release behind is not stopped each day. (3) *Newer or equal.* A pin equal to the installed tool, or newer, prints
   nothing; a project that pins an older tool in its workflow on purpose reads the note as information.
-- **CX-D33** *(approved)* Two new finding kinds report a Summary line, a field or a heading of a change or a goal
-  that the grammar of `MI-D43` does not accept (`P-C90`). (1) *`change-malformed`* reports a change whose Summary
-  line, field or heading breaks `MI-D43`: a status word that is not one of its words, a clause that the word does
-  not take or lacks, an empty `Scope:` or `Desc:`, spacing other than one space, an old spelling (`deferred until`,
-  `blocked by` with no `;`, `folded into`), a field outside the closed names, a field twice, a bullet that looks like
-  a field and is not, prose or a range in `Spawned`, a heading with no title, a line that starts `Summary:` and is
-  not read, and a `done`, `rejected` or `superseded` change with no `Outcome`. (2) *`goal-malformed`* is the same for
-  a goal (its names and words, and `Needs` and `Excludes` in place of `Spawned`). (3) *The message* names the rule,
-  the line and the fix (`CX-D9`), and an old spelling names the new one. (4) *The ratchet.* Both are in the findings
-  ratchet and in `config.py`, so a project that has such a file baselines them and is not stopped before it
-  migrates. (5) *What goes.* `change-deferred-finished` goes, since nothing can be written `deferred until` any
-  more, and `change-folded` goes in favour of the `superseded` rules: a change superseded by nothing, by itself, or
-  by something that is not a change is `change-malformed`. `change-outcome` is subsumed by (1) for the words it
-  covered and keeps its name for them. (6) *A file that is not read* keeps its id registered, as a malformed tag does
-  (`CX-D30` (3)). (7) *The readers* (`ready`, `show`, `build`, `claims`) read `blocked; by <ids>` and `superseded; by
-  <id>`.
+- **CX-D33** *(approved; rationale)* Two finding kinds report a Summary line, a field or a heading of a change or a goal
+  that the grammar of `MI-D43` does not accept (`P-C90`).
+  1. `change-malformed` reports a change whose Summary line, field or heading breaks `MI-D43`: a status word that is
+     not one of its words, a clause that the word does not take or lacks, an empty `Scope:` or `Desc:`, spacing other
+     than one space, an old spelling (`deferred until`, `blocked by` with no `;`, `folded into`), a field outside the
+     closed names, a field twice, a bullet that looks like a field and is not, prose or a range in `Spawned`, a
+     heading with no title, a line that starts `Summary:` and is not read, and a `done`, `rejected` or `superseded`
+     change with no `Outcome`.
+  2. `goal-malformed` is the same for a goal (its names and words, and `Needs` and `Excludes` in place of `Spawned`).
+  3. The message names the rule, the line and the fix (`CX-D9`), and an old spelling names the new one.
+  4. Both are in the findings ratchet and in `config.py`, so a project that has such a file baselines them and is not
+     stopped before it migrates.
+  5. `change-deferred-finished` goes, since nothing can be written `deferred until` any more, and `change-folded`
+     goes in favour of the `superseded` rules: a change superseded by nothing, by itself, or by something that is not
+     a change is `change-malformed`. `change-outcome` is subsumed by (1) for the words it covered and keeps its name
+     for them.
+  6. A file that is not read keeps its id registered, as a malformed tag does (`CX-D30` (3)).
+  7. The readers (`ready`, `show`, `build`, `claims`) read `blocked; by <ids>` and `superseded; by <id>`.
 - **CX-D34** *(approved)* A new finding kind, `item-malformed`, reports a heading, a Summary line or a field of an
   implementation item that the grammar of `MI-D44` does not accept (`P-C93`). (1) *What it reports.* One finding per line
   that breaks `MI-D44`, with every reason of the line: a status word that is not one of the five or has text after it, a
