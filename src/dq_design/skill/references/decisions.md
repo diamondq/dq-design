@@ -36,3 +36,20 @@ When the user asks you to implement, accept or work on a change (such as `P-C28`
 4. **Ask whether to commit the acceptance** (the change set to `accepted`, the answered questions, the recorded decisions and implementation items), only when the change is accepted without being implemented. If the user's prompt explicitly says to commit, commit without asking. Otherwise commit only when the user answers yes. The commit message is the user's to approve. When the change is also to be implemented, skip this step: the workflow of step 5 has its own question about committing.
 5. **Implement** the implementation items: run `dq-design skill --implement` and follow it.
 6. **Mark the change `done` last,** once everything in `Spawned:` is finished, with an `Outcome:`. A `done` change's question tags must name an approved decision, a `done` item or a `done` question.
+
+## Keeping a decision short
+
+A decision states the rule and no more. Wrap it at about 120 columns, the continuation lines indented by two spaces. The reasons, the alternatives and the trade-offs go in a rationale file, not in the decision.
+
+- **Several points are one numbered list.** Write at most one list per decision, each point on its own indented line as `1. `, `2. `, never `(1) ... (2) ...` run together in a paragraph. A second list, or a list nested in a point, is `decision-multiple-lists`: merge the points or move them to the rationale file.
+- **The rationale file** is `rationale/<id>.md` in the subsystem folder, beside `research/`. The tag of the decision says `rationale` (`*(approved; rationale)*`); a file without the clause is `rationale-orphan`, and the clause without the file is `rationale-missing`. `show <id>` prints only a `Rationale: <path>` line after the decision; `show <id> --rationale` prints the file as well. Do not open the file unless the user asks.
+- **The limit** is `[checks] decision_max_chars` (default 1400, about 12 lines of 120 columns), counted over the text of the decision with each line trimmed and the lines joined by one space. A longer decision is `decision-too-long`, which fails the build unless the finding is in the baseline. Never add a finding to the baseline to get past it; shorten the decision.
+
+### Shortening an existing decision
+
+Do it in place, an approved decision too: a supersession would add a decision and make the file bigger.
+
+1. Rewrite the decision to the rule, with its points as one numbered list.
+2. Move the reasons to `rationale/<id>.md`.
+3. Add the `rationale` clause to the tag.
+4. Run `dq-design build --strict`. The approval guard refuses the edit of an approved decision, which is meant. Leave the diff for the user, who reviews it and commits with the bypass variable (`[approval] bypass_env`) set. Never set the variable, and never commit.

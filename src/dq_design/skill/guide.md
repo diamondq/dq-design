@@ -12,7 +12,7 @@ Start at `<docs>/README.md`, which names the layers and subsystems (each with it
 ## Item types
 
 Pick the type by what you have. Each starts in the status shown (the words are fixed; `conventions.md` lists the others of each kind, and the checks reject a wrong one). The first line of a decision, question or research topic is exactly `- **XX-Dn** *(word; clause)* text`: one word, then clauses after `; ` (`done; by XX-Dn`, `blocked; by XX-In`), and nothing else in the tag. A line that breaks it is `tag-malformed` or `item-line-malformed`.
-- **Decision** (`-D<n>`): something settled about behaviour. In `<docs>/<layer>/<subsystem>/design.md`. Starts `*(proposed)*`; only the user approves it.
+- **Decision** (`-D<n>`): something settled about behaviour. In `<docs>/<layer>/<subsystem>/design.md`. Starts `*(proposed)*`; only the user approves it. It holds the rule and may wrap over several lines; several points are one numbered list; the reasons go in `rationale/<id>.md`, which you do not open unless asked. Details in `decisions.md`.
 - **Question** (`-Q<n>`): a choice not yet made, with no answer you can recommend. In `design.md`. Starts `*(todo)*`; a question is done by a decision the user approves (`*(done; by XX-Dn)*`).
 - **Research topic** (`-R<n>`): fact-finding, not a choice. In `design.md`, with the findings in `research/<id>-<slug>.md`. Starts `*(todo)*`.
 - **Implementation item** (`-I<n>`): a unit of work, a `###` heading in `<docs>/<layer>/<subsystem>/implementation.md`. Starts `todo`.
@@ -22,7 +22,7 @@ Pick the type by what you have. Each starts in the status shown (the words are f
 A decision, question or research topic that waits on other items (of any kind) takes the word `blocked` in place of its first state: `*(blocked; by XX-In, XX-Rn)*`; a change is `Status: blocked; by XX-In` (its Summary line, fields and heading are closed too; `folded into` is `superseded; by P-Cn`, and `dq-design migrate tags` rewrites the old spellings). `ready` follows the blockers. When the last one is finished, change the tag back to `proposed` (a decision), `todo` (a question or research topic) or `open` (a change).
 
 Load a bundled reference when its line applies, and not before:
-- Before superseding or modifying a decision, settling a question, recording a change or taking one on, load `dq-design skill --reference decisions.md`.
+- Before writing, shortening, superseding or modifying a decision, settling a question, recording a change or taking one on, load `dq-design skill --reference decisions.md`.
 - Before running `dq-design init`, or when `init` prints open questions, load `dq-design skill --reference init.md`.
 - For the full contract (status tags, `implementation.md`, changes, manual pages, code traceability, baseline ratchet), load `dq-design skill --reference conventions.md` (`--section <heading>` for one part).
 - For the file-by-file parser reference (required vs. expected vs. optional fields), load `dq-design skill --reference model-files.md`.

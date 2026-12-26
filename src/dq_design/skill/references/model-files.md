@@ -1,4 +1,4 @@
-<!-- {{setting.covers}}: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18, TC-I67, MI-I19, TC-I79, MI-I30 -->
+<!-- {{setting.covers}}: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18, TC-I67, MI-I19, TC-I79, MI-I30, TC-I117 -->
 # The files the model is read from
 
 dq-design reads a tree of Markdown files into one in-memory model and checks that model. This page is the file-by-file
@@ -170,7 +170,8 @@ is attached to nothing. An AI does not open the file unless asked; `show <id>` p
 reasoning behind one decision: the alternatives, the trade-offs and why the rule was chosen. A decision points at it with
 the bare `rationale` clause in its tag (`*(approved; rationale)*`), and the model records the file for that decision (no
 file, no entry). It is registered and not counted, defines no id, is not an item and is not guarded by the approval
-guard; `archive` leaves it in place (`MI-D52`). Adding or removing the clause on an approved decision is a tag-only
+guard; `archive` leaves it in place (`MI-D52`). `show <id>` prints a `Rationale: <path>` line after the decision, and
+`show <id> --rationale` the file (`TC-D117`); an AI does not open it unless asked. Adding or removing the clause on an approved decision is a tag-only
 edit that the guard allows (`MI-D53`).
 
 ## implementation.md

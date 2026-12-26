@@ -13,6 +13,16 @@ covers what that release holds.
 
 ## Unreleased
 
+- **Rationale files and short decisions** (`P-C117`, `MI-D52`, `MI-D53`, `CX-D48` to `CX-D51`, `TC-D117`, `TC-D118`,
+  `MI-I30`, `CX-I40`, `TC-I117`). A decision whose tag says `rationale` has a file `rationale/<id>.md` beside its
+  `design.md`. New finding kinds, on by default: `rationale-orphan` and `rationale-missing` (group `[checks]
+  rationale`), `decision-too-long` (a decision over the new setting `[checks] decision_max_chars`, default 1400
+  characters) and `decision-multiple-lists` (a decision with more than one numbered list). `show` prints a
+  `Rationale: <path>` line after such a decision and, with the new flag `--rationale`, the file; `show --json` gains a
+  `rationale` key (and `rationale_text` with the flag). The guide, the stub and the references say how to keep a
+  decision short. After upgrading, run `baseline update --allow-new` once: the decisions that are already too long, or
+  hold two lists, are new findings that a project's `design-baseline.txt` does not list yet, and no file is renamed.
+
 - **A goal is a defined id** (`CX-D47`, `CX-I39`). A goal cited as `<project>-<id>` (such as `healthly-P-G1`) is no
   longer reported as `project-id-unresolved` when that project's checkout defines it, whatever the goal's status. A
   goal id is now linked, with no `#<id>` anchor as for a change, in the HTML copies, the overview pages and the links

@@ -889,7 +889,7 @@ def run_ready(args, model, grammar):
 def run_show(args, model, grammar):
     """Print the definition of each id (TC-D77). Exit 1 when an id is not defined; the others still print."""
     records, missing = show_model.show(args.show_ids, model, grammar, follow=not args.no_follow,
-                                         history=args.history)
+                                         history=args.history, rationale=args.rationale)
     if args.show_json:
         sys.stdout.write(show_model.render_json(records, missing, brief_form=args.brief))
     else:
@@ -1159,6 +1159,9 @@ def build_parser(claims=True, ids=True):
                                 "and a decision the decisions that replace or change it)")
             p.add_argument("--json", action="store_true", dest="show_json", help="print JSON instead of text")
             p.add_argument("--history", action="store_true", default=False, help=HISTORY_HELP)
+            p.add_argument("--rationale", action="store_true", default=False,
+                           help="also print the rationale file of a decision that has one (TC-D117); without it only "
+                                "a `Rationale: <path>` line follows the decision")
     return ap
 
 

@@ -15732,5 +15732,139 @@ class CxI40Tests(unittest.TestCase):
         self.assertNotIn("rationale/", r.stdout)
 
 
+class TcD117Tests(unittest.TestCase):
+    """TC-I117: `show` prints the rationale pointer line and, with `--rationale`, the file (TC-D117); the guide, the stub
+    and the references carry the rules of a short decision as TC-D118 says."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-tcd117-")
+        build_base(os.path.join(cls.tmp, "base", "repo"))
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    ROOT = os.path.dirname(SRC)
+    CLAUSE = (DES, "- " + D3_FIRST, "- **PX-D3** *(proposed; rationale)* A flag is spelled `--quiet`.")
+    FILE = (RATIONALE, None, "# PX-D3\n\nWhy the flag is spelled so.\n")
+    POINTER = "Rationale: " + RATIONALE
+
+    def case(self, edits):
+        type(self).n += 1
+        root = os.path.join(self.tmp, "case%d" % self.n, "repo")
+        shutil.copytree(os.path.join(self.tmp, "base"), os.path.dirname(root))
+        apply(root, list(edits))
+        return root
+
+    def show(self, edits, *args):
+        root = self.case(edits)
+        return cli(root, "show", "--root", root, "PX-D3", "--no-follow", *args)
+
+    def read(self, *parts):
+        with open(os.path.join(self.ROOT, *parts), encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_tc_d117_show_prints_the_pointer_line_with_the_path_from_the_root_and_not_the_file(self):
+        r = self.show([self.CLAUSE, self.FILE])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("\n" + self.POINTER + "\n", r.stdout)
+        self.assertIn("; design/platform/example/design.md:", r.stdout.splitlines()[0])
+        self.assertNotIn("Why the flag", r.stdout)
+        self.assertTrue(r.stdout.index(self.POINTER) > r.stdout.index("A flag is spelled"))
+
+    def test_tc_d117_the_flag_prints_the_file_after_the_pointer_line(self):
+        r = self.show([self.CLAUSE, self.FILE], "--rationale")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(self.POINTER + "\n\n# PX-D3\n\nWhy the flag is spelled so.", r.stdout)
+
+    def test_tc_d117_no_clause_or_no_file_means_no_pointer_and_no_error(self):
+        for edits in ([self.CLAUSE], [self.FILE], []):
+            r = self.show(edits, "--rationale")
+            self.assertEqual(r.returncode, 0, (edits, r.stderr))
+            self.assertNotIn("Rationale:", r.stdout)
+            self.assertNotIn("Why the flag", r.stdout)
+
+    def test_tc_d117_the_json_entry_gains_a_rationale_key_and_the_text_only_with_the_flag(self):
+        item = json.loads(self.show([self.CLAUSE, self.FILE], "--json").stdout)["items"][0]
+        self.assertEqual(item["rationale"], RATIONALE)
+        self.assertNotIn("rationale_text", item)
+        self.assertNotIn("Why the flag", item["text"])
+        item = json.loads(self.show([self.CLAUSE, self.FILE], "--json", "--rationale").stdout)["items"][0]
+        self.assertEqual(item["rationale"], RATIONALE)
+        self.assertIn("Why the flag is spelled so.", item["rationale_text"])
+        item = json.loads(self.show([], "--json").stdout)["items"][0]
+        self.assertNotIn("rationale", item)
+
+    def test_tc_d117_ready_prints_no_rationale(self):
+        root = self.case([self.CLAUSE, self.FILE])
+        for extra in ((), ("--ai",), ("--json",)):
+            r = cli(root, "ready", "--root", root, *extra)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertNotIn("Why the flag", r.stdout)
+            self.assertNotIn("Rationale:", r.stdout)
+
+    def test_tc_d117_a_decision_with_an_indented_numbered_list_is_one_decision_and_its_copy_shows_a_list(self):
+        from dq_design.output import copies
+        lines = ["- **PX-D3** *(proposed)* A flag is spelled `--quiet`:", "  1. first point", "  2. second point"]
+        edit = (DES, "- " + D3_FIRST, "\n".join(lines))
+        item = json.loads(self.show([edit], "--json").stdout)["items"][0]
+        self.assertEqual(item["end_line"] - item["line"], 2)
+        self.assertIn("1. first point", item["text"])
+        self.assertIn("2. second point", item["text"])
+        html_text = copies.renderer().render("\n".join(lines) + "\n")
+        self.assertIn("<ol>", html_text)
+        self.assertEqual(html_text.count("<li>"), 3)
+
+    ADDED = "It holds the rule and may wrap over several lines"
+    DETAIL = ("decision_max_chars", "decision-too-long", "decision-multiple-lists", "rationale-orphan",
+              "rationale-missing", "120 columns", "1400", "baseline", "[approval]")
+
+    def test_tc_d118_the_guide_carries_the_core_and_none_of_the_detail(self):
+        from dq_design import skill as skill_mod
+        guide = skill_mod.render_guide(config.load_text("schema = 1\n", "t"))
+        flat = " ".join(guide.split())
+        start = flat.index(self.ADDED)
+        added = flat[start:flat.index("`decisions.md`.", start) + len("`decisions.md`.")]
+        for core in ("one numbered list", "rationale/<id>.md", "you do not open unless asked", "`decisions.md`"):
+            self.assertIn(core, added)
+        for detail in self.DETAIL + ("bypass", "ALLOW", "--rationale"):
+            self.assertNotIn(detail, added)
+        self.assertLess(len(added), 400)  # TC-D118 (5): small
+
+    def test_tc_d118_the_stub_names_the_flag_and_nothing_else_of_the_change_and_the_copies_follow(self):
+        added = "`--rationale` also the rationale file of a decision that has one"
+        pkg = self.read("src", "dq_design", "skill", "SKILL.md")
+        self.assertIn(added, pkg)
+        self.assertLess(len(added), 100)
+        for detail in self.DETAIL + ("rationale/", "bypass"):
+            self.assertNotIn(detail, pkg)
+        for rel in (("skills", "dq-design"), (".agents", "skills", "dq-design"), (".claude", "skills", "dq-design")):
+            self.assertIn(added, self.read(*rel, "SKILL.md"), rel)
+
+    def test_tc_d118_decisions_md_holds_the_detail_and_the_shortening_workflow_only_there(self):
+        from dq_design import skill as skill_mod
+        cfg = config.load_text("schema = 1\n", "t")
+        decisions = " ".join(skill_mod.render_reference("decisions.md", cfg).split())
+        for detail in ("about 120 columns", "indented by two spaces", "at most one list", "`1. `, `2. `",
+                       "never `(1) ... (2) ...`", "rationale/<id>.md", "`rationale` (`*(approved; rationale)*`)",
+                       "show <id> --rationale", "[checks] decision_max_chars", "default 1400", "decision-too-long",
+                       "decision-multiple-lists", "fails the build unless the finding is in the baseline",
+                       "Shortening an existing decision", "Do it in place, an approved decision too",
+                       "approval guard refuses the edit", "[approval] bypass_env", "Never set the variable"):
+            self.assertIn(detail, decisions)
+        self.assertNotIn("DQ_DESIGN_ALLOW_APPROVED_EDIT", decisions)
+        for name in ("conventions.md", "model-files.md"):
+            text = " ".join(skill_mod.render_reference(name, cfg).split())
+            self.assertNotIn("Shortening an existing decision", text, name)
+            self.assertIn("rationale/<decision id>.md", text, name)
+        conventions = " ".join(skill_mod.render_reference("conventions.md", cfg).split())
+        for detail in ("decision_max_chars", "rationale-orphan", "rationale-missing", "decision-too-long",
+                       "decision-multiple-lists", "`--rationale` prints the file"):
+            self.assertIn(detail, conventions)
+        self.assertIn("show <id> --rationale", " ".join(skill_mod.load_reference("model-files.md").split()))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

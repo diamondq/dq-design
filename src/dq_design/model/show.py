@@ -145,11 +145,24 @@ def _hidden(rec):
     return rec["kind"] == "decision" and bool(rec["status"]) and rec["status"].startswith("superseded")
 
 
-def show(idents, model, grammar, follow=True, history=False):
+def _attach_rationale(rec, model, grammar, with_text):
+    """TC-D117: a decision whose tag says `rationale` and whose file exists gets `rationale`, the path relative to the
+    root, and with `with_text` also `rationale_text`, the file's text."""
+    path = model.get("rationale", {}).get(rec["id"]) if rec["kind"] == "decision" else None
+    if not path:
+        return
+    rec["rationale"] = path
+    if with_text:
+        text = "\n".join(read_text_lines(os.path.join(grammar.repo, *path.split("/")), errors="replace"))
+        rec["rationale_text"] = text.rstrip("\n")
+
+
+def show(idents, model, grammar, follow=True, history=False, rationale=False):
     """({records in the order to print}, [ids that no file defines]). A followed record has `why`, the reason it is
     there; each id appears once (a cycle stops where it comes back). A superseded decision prints as its first line
     (the stub, when it is archived) and its successors are still followed (TC-D109); with `history` its whole text
-    prints, read from archive.md when it is archived (TC-D107)."""
+    prints, read from archive.md when it is archived (TC-D107). A decision with a rationale file carries its path, and
+    with `rationale` the file's text (TC-D117)."""
     out, missing, seen = [], [], set()
 
     def add(ident, why=None):
@@ -165,6 +178,8 @@ def show(idents, model, grammar, follow=True, history=False):
             # TC-D107 (2), TC-D109: one line however it was reached, and its successors are still followed
             rec["lines"] = rec["lines"][:1]
             rec["end_line"] = rec["line"]
+        else:
+            _attach_rationale(rec, model, grammar, rationale)
         rec["why"] = why
         out.append(rec)
         if not follow:
@@ -213,7 +228,11 @@ def header(rec):
 def render_text(records, brief_form=False):
     blocks = []
     for rec in records:
-        body = brief(rec) if brief_form else rec["lines"]
+        body = brief(rec) if brief_form else list(rec["lines"])
+        if rec.get("rationale") and not brief_form:  # TC-D117: the pointer line, then the file only with --rationale
+            body.append("Rationale: %s" % rec["rationale"])
+            if "rationale_text" in rec:
+                body += ["", rec["rationale_text"]]
         blocks.append("\n".join([header(rec)] + body))
     return "\n\n".join(blocks) + ("\n" if blocks else "")
 
