@@ -612,6 +612,8 @@ UNTESTED = {
     "decision-unarchived", "archive-orphan",
     # CX-D37: it needs a stub in design.md; `CxD35Tests` makes it.
     "stub-without-entry",
+    # CX-D48 to CX-D50: they need a rationale file or a long decision; `CxI40Tests` makes them.
+    "rationale-orphan", "rationale-missing", "decision-too-long", "decision-multiple-lists",
 }
 
 
@@ -2743,6 +2745,7 @@ CONFIG_ERRORS = [
     ("", "schema = 1"),
     ("schema = 2\n", "schema = 1"),
     ("schema = 1\n[checks]\nmodification_chain_depth = -1\n", "modification_chain_depth must be 0"),
+    ("schema = 1\n[checks]\ndecision_max_chars = 0\n", "decision_max_chars must be"),
     ("schema = 1\n[nope]\n", "unknown table [nope]"),
     ("schema = 1\n[project]\ncolour = 1\n", "unknown key colour in [project]"),
     ("schema = 1\n[project]\ndocs = 3\n", "must be a string"),
@@ -15526,6 +15529,207 @@ class MiD52Tests(unittest.TestCase):
         _, kinds, messages, _, _ = run(self.case(
             [(DES, "- " + D3_FIRST, D3_RATIONALE)], [(DES, D3_RATIONALE, D3_RATIONALE.replace("approved", "proposed"))]))
         self.assertIn("approved-reopened", kinds, messages)
+
+
+class CxI40Tests(unittest.TestCase):
+    """CX-I40: `rationale-orphan`, `rationale-missing`, `decision-too-long`, `decision-multiple-lists`, and a rationale
+    file left alone by `cites-superseded` and `consolidate` (CX-D48 to CX-D51). Each case is a throwaway fixture repo."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-cxi40-")
+        build_base(os.path.join(cls.tmp, "base", "repo"))
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    FIRST = "- " + D3_FIRST
+    RAT1 = "design/platform/example/rationale/PX-D1.md"
+    RAT3 = "design/platform/example/rationale/PX-D3.md"
+    TAG1 = (DES, "**PX-D1** *(approved)*", "**PX-D1** *(approved; rationale)*")
+    TAG3 = (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; rationale)*")
+
+    def case(self, edits=()):
+        type(self).n += 1
+        top = os.path.join(self.tmp, "case%d" % self.n)
+        shutil.copytree(os.path.join(self.tmp, "base"), top)
+        root = os.path.join(top, "repo")
+        apply(root, list(edits))
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "--allow-empty", "-m", "head")
+        return root
+
+    def check(self, edits=(), *args):
+        _, kinds, messages, _, _ = run(self.case(edits), *args)
+        return kinds, messages
+
+    def of(self, messages, kind):
+        return [m for m in messages if m.startswith(kind + ":")]
+
+    def long_edit(self, chars, ident="PX-D3", wrapped=False, blanks=False):
+        """The PX-D3 decision with a body of `chars` characters, on one line or wrapped (CX-D49 (1))."""
+        words = ["w" * 9] * (chars // 10)
+        body = " ".join(words)
+        body += "x" * (chars - len(body))
+        assert len(body) == chars
+        if not wrapped:
+            return (DES, self.FIRST, "- **PX-D3** *(proposed)* " + body)
+        sep = "\n\n  " if blanks else "\n  "
+        return (DES, self.FIRST, "- **PX-D3** *(proposed)* " + body.replace(" ", sep))
+
+    # ---- CX-D48: the two rationale checks
+    def test_cx_d48_a_clean_pair_and_a_project_with_no_folder_and_no_clause_report_nothing(self):
+        kinds, messages = self.check([])
+        self.assertEqual(kinds & {"rationale-orphan", "rationale-missing"}, set(), messages)
+        kinds, messages = self.check([self.TAG3, (self.RAT3, None, "# PX-D3\n\nWhy.\n")])
+        self.assertEqual(kinds & {"rationale-orphan", "rationale-missing"}, set(), messages)
+
+    def test_cx_d48_a_file_whose_name_is_no_decision_is_an_orphan_and_the_message_names_the_fix(self):
+        stray = "design/platform/example/rationale/notes.md"
+        _, messages = self.check([(stray, None, "# Notes\n")])
+        found = self.of(messages, "rationale-orphan")
+        self.assertEqual(len(found), 1, messages)
+        self.assertIn(stray, found[0])
+        self.assertIn("git mv", found[0])
+        _, messages = self.check([(stray.replace("notes", "PX-D77"), None, "# x\n")])
+        self.assertEqual(len(self.of(messages, "rationale-orphan")), 1, messages)  # an id that does not exist
+
+    def test_cx_d48_a_file_of_a_decision_without_the_clause_is_an_orphan_and_the_message_says_to_add_it(self):
+        _, messages = self.check([(self.RAT3, None, "# PX-D3\n\nWhy.\n")])
+        found = self.of(messages, "rationale-orphan")
+        self.assertEqual(len(found), 1, messages)
+        self.assertIn("PX-D3", found[0])
+        self.assertIn("add the clause 'rationale'", found[0])
+        self.assertEqual(self.of(messages, "rationale-missing"), [], messages)
+
+    def test_cx_d48_a_file_in_the_folder_of_another_subsystem_is_an_orphan_with_the_git_mv_target(self):
+        other = "design/platform/other/rationale/PX-D3.md"
+        _, messages = self.check([self.TAG3, (other, None, "# PX-D3\n")])
+        found = self.of(messages, "rationale-orphan")
+        self.assertEqual(len(found), 1, messages)
+        self.assertIn("git mv", found[0])
+        self.assertIn(self.RAT3, found[0])
+        self.assertEqual(len(self.of(messages, "rationale-missing")), 1, messages)  # PX-D3 still has no file of its own
+
+    def test_cx_d48_a_clause_without_a_file_is_missing_and_the_message_names_the_file_to_write(self):
+        _, messages = self.check([self.TAG3])
+        found = self.of(messages, "rationale-missing")
+        self.assertEqual(len(found), 1, messages)
+        self.assertIn("PX-D3", found[0])
+        self.assertIn(self.RAT3, found[0])
+        self.assertEqual(self.of(messages, "rationale-orphan"), [], messages)
+
+    def test_cx_d48_the_group_switches_both_kinds_off(self):
+        edits = [self.TAG3, (self.RAT1, None, "# PX-D1\n"), ("dq-design.toml", None, "schema = 1\n[ids]\nenabled = false\n[checks]\nrationale = false\n")]
+        kinds, messages = self.check(edits)
+        self.assertEqual(kinds & {"rationale-orphan", "rationale-missing"}, set(), messages)
+
+    # ---- CX-D49: decision-too-long
+    def test_cx_d49_a_decision_over_the_limit_is_reported_with_and_without_a_file_and_the_message_names_the_fix(self):
+        _, messages = self.check([self.long_edit(1401)])
+        found = self.of(messages, "decision-too-long")
+        self.assertEqual(len(found), 1, messages)
+        self.assertIn("PX-D3", found[0])
+        self.assertIn("rationale/PX-D3.md", found[0])
+        long_tagged = (DES, self.FIRST, self.long_edit(1401)[2].replace("(proposed)", "(proposed; rationale)"))
+        _, messages = self.check([long_tagged, (self.RAT3, None, "# PX-D3\n")])
+        self.assertEqual(len(self.of(messages, "decision-too-long")), 1, messages)  # a file does not excuse it
+        _, messages = self.check([self.long_edit(1400)])
+        self.assertEqual(self.of(messages, "decision-too-long"), [], messages)  # at the limit is fine
+
+    def test_cx_d49_a_long_line_and_the_same_text_wrapped_count_alike_and_blank_lines_add_nothing(self):
+        for kwargs in ({}, {"wrapped": True}, {"wrapped": True, "blanks": True}):
+            _, messages = self.check([self.long_edit(1400, **kwargs)])
+            self.assertEqual(self.of(messages, "decision-too-long"), [], (kwargs, messages))
+            _, messages = self.check([self.long_edit(1401, **kwargs)])
+            self.assertEqual(len(self.of(messages, "decision-too-long")), 1, (kwargs, messages))
+
+    def test_cx_d49_an_approved_decision_is_counted_and_a_superseded_stub_never_fires(self):
+        long_approved = self.long_edit(1500)
+        long_approved = (DES, self.FIRST, long_approved[2].replace("(proposed)", "(approved)"))
+        _, messages = self.check([long_approved])
+        self.assertEqual(len(self.of(messages, "decision-too-long")), 1, messages)
+        stub = (DES, self.FIRST, "- **PX-D3** *(superseded; by PX-D1)* " + "stub " * 400)
+        _, messages = self.check([stub])
+        self.assertEqual(self.of(messages, "decision-too-long"), [], messages)
+
+    def test_cx_d49_the_setting_changes_the_limit_and_is_validated(self):
+        toml = "schema = 1\n[ids]\nenabled = false\n[checks]\ndecision_max_chars = 20\n"
+        _, messages = self.check([("dq-design.toml", None, toml)])
+        self.assertTrue([m for m in self.of(messages, "decision-too-long") if "PX-D1" in m], messages)
+        self.assertEqual(self.of(self.check([("dq-design.toml", None, toml.replace("20", "5000"))])[1], "decision-too-long"), [])
+        root = self.case([("dq-design.toml", None, toml.replace("20", "0"))])
+        r = sh(root, PY, "-m", "dq_design", "check", "--root", root, env=PKG_ENV)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("decision_max_chars", r.stderr + r.stdout)
+
+    def test_cx_d49_a_new_long_decision_fails_and_a_baselined_one_stays_known(self):
+        root = self.case([self.long_edit(1500)])
+        rc, _, _, _, err = run(root, "--markdown", "--strict")
+        self.assertEqual(rc, 1, err)  # new: not in the baseline
+        self.assertEqual(run(root, "--update-baseline", "--allow-new")[0], 0)
+        rc, _, _, _, err = run(root, "--markdown", "--strict")
+        self.assertEqual(rc, 0, err)
+        apply(root, [(DES, self.long_edit(1500)[2], self.long_edit(1600)[2])])  # grows: still the same entry
+        self.assertEqual(run(root, "--markdown", "--strict")[0], 0)
+        apply(root, [(DES, self.long_edit(1600)[2], self.FIRST)])  # trimmed: reported as fixed until the baseline shrinks
+        rc, _, _, _, err = run(root, "--markdown", "--strict")
+        self.assertEqual(rc, 1)
+        self.assertIn("baseline-fixed", err)
+
+    # ---- CX-D50: decision-multiple-lists
+    LIST1 = "\n  1. First.\n  2. Second."
+
+    def lists(self, text):
+        return self.of(self.check([(DES, self.FIRST, "- **PX-D3** *(proposed)* A flag." + text)])[1], "decision-multiple-lists")
+
+    def test_cx_d50_no_list_and_one_list_are_fine_and_two_lists_are_reported_with_the_fix(self):
+        self.assertEqual(self.lists(""), [])
+        self.assertEqual(self.lists(self.LIST1), [])
+        found = self.lists(self.LIST1 + "\n  Then more.\n  1. Again.\n  2. Twice.")
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("PX-D3", found[0])
+        self.assertIn("merge the points into one list", found[0])
+
+    def test_cx_d50_a_list_nested_in_an_item_counts_as_a_second_list(self):
+        self.assertEqual(len(self.lists(self.LIST1 + "\n     1. Nested.")), 1)
+
+    def test_cx_d50_a_list_starting_at_two_and_a_mid_line_one_are_not_counted(self):
+        self.assertEqual(self.lists(self.LIST1 + "\n  2. Other.\n  3. Items.\n  See item 1. of the manual."), [])
+        self.assertEqual(self.lists(self.LIST1 + "\n  Mentions 1. and then 1. again."), [])
+
+    def test_cx_d50_a_superseded_stub_never_fires(self):
+        stub = "- **PX-D3** *(superseded; by PX-D1)* Archived." + self.LIST1 + "\n  1. Again."
+        _, messages = self.check([(DES, self.FIRST, stub)])
+        self.assertEqual(self.of(messages, "decision-multiple-lists"), [], messages)
+
+    # ---- CX-D51: a rationale file is exempt from cites-superseded and left alone by consolidate
+    def test_cx_d51_a_rationale_file_citing_a_superseded_decision_is_not_reported_but_a_design_md_is(self):
+        gone = (DES, self.FIRST, "- **PX-D3** *(superseded; by PX-D1)* Archived: see archive.md.")
+        archive = (ARCHIVE, None, "# Archive\n\n## PX-D3\n\n- " + D3_LIVE + "\n")
+        base = [gone, archive, self.TAG1, (self.RAT1, None, "# PX-D1\n\nChosen over the flag of PX-D3.\n")]
+        _, messages = self.check(base)
+        self.assertEqual([m for m in self.of(messages, "cites-superseded") if "rationale/" in m], [], messages)
+        _, messages = self.check(base + [(DES, "The service stops cleanly.", "The service stops cleanly, like PX-D3 says.")])
+        found = [m for m in self.of(messages, "cites-superseded") if "/design.md:" in m]
+        self.assertEqual(len(found), 1, messages)
+
+    def test_cx_d51_consolidate_leaves_a_rationale_file_alone(self):
+        rat = "design/platform/example/rationale/PX-D6.md"
+        text = "# PX-D6\n\nThe flag of PX-D3 was chosen because of the old tools.\n"
+        tree = list(TcD110Tests.TREE) + [(rat, None, text)]
+        tree.append((DES, "supersedes PX-D3)*", "supersedes PX-D3; rationale)*"))
+        root = self.case(TcD110Tests.HEAD)
+        apply(root, tree)
+        env = dict({k: v for k, v in os.environ.items() if k != "DQ_DESIGN_ALLOW_APPROVED_EDIT"}, **PKG_ENV)
+        self.assertEqual(sh(root, PY, "-m", "dq_design", "archive", "--root", root, env=env).returncode, 0)
+        r = sh(root, PY, "-m", "dq_design", "consolidate", "PX-D6", "--root", root, env=env)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        with open(os.path.join(root, rat), encoding="utf-8", newline="") as fh:
+            self.assertEqual(fh.read(), text)
+        self.assertNotIn("rationale/", r.stdout)
 
 
 if __name__ == "__main__":

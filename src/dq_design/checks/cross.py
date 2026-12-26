@@ -20,7 +20,7 @@ import unicodedata
 from collections import Counter, OrderedDict, defaultdict
 
 from .. import git, timing
-from ..grammar import ARCHIVE_FILE, TEST_LEAD
+from ..grammar import ARCHIVE_FILE, RATIONALE_DIR, TEST_LEAD
 from ..model.docs import FINISHED, LAYER_RE, blockers as blocker_ids, change_files, goal_files, parse_decisions
 from ..config import CHANGES_INDEX, GOALS_INDEX
 from ..model.impl import known_gaps, parse_impl, read_text_lines
@@ -207,7 +207,37 @@ def decision_text_ids(ident, tags, grammar, archive=None):
     return list(OrderedDict.fromkeys(out))
 
 
-LEVEL2_HEADING = re.compile(r"^##(?!#)")
+LIST_START = re.compile(r"^[ \t]+1\.[ \t]")  # CX-D50 (2): the first item of a numbered list in a decision
+
+
+def rationale_checks(model, grammar, tags, adv):
+    """CX-D48: `rationale-orphan` for a file in a rationale/ folder that no decision of its subsystem with the clause
+    explains, `rationale-missing` for a decision whose tag says `rationale` and that has no file."""
+    for path in model.get("rationale_files", []):
+        folder, name = os.path.dirname(os.path.dirname(path)), os.path.basename(path)
+        stem = name[:-3] if name.endswith(".md") else name
+        t = tags.get(stem) if name.endswith(".md") and grammar.decision_id_re.fullmatch(stem) else None
+        if t is None:
+            adv("rationale-orphan", "%s is in a rationale/ folder but %s is not a decision; git mv it to "
+                "%s/rationale/<decision id>.md of the decision it explains, or delete it" % (path, stem, folder))
+            continue
+        where = t["where"].rpartition(":")[0]
+        home = os.path.dirname(where)
+        if home != folder:
+            adv("rationale-orphan", "%s explains %s, which is defined in %s; git mv it to %s/rationale/%s"
+                % (path, stem, where, home, name))
+        elif not t.get("rationale"):
+            adv("rationale-orphan", "%s explains %s (%s), whose tag does not say rationale; add the clause "
+                "'rationale' to its tag, or delete the file" % (path, stem, t["where"]))
+    have = model.get("rationale", {})
+    for ident, t in tags.items():
+        if t.get("rationale") and ident not in have:
+            home = os.path.dirname(t["where"].rpartition(":")[0])
+            adv("rationale-missing", "%s (%s) says rationale but has no file; write %s/rationale/%s.md, or take the "
+                "clause out of its tag" % (ident, t["where"], home, ident))
+
+
+LEVEL2_HEADING =re.compile(r"^##(?!#)")
 TABLE_SEPARATOR = re.compile(r"^\|[\s:|-]+\|?\s*$")
 # A first cell that is a subsystem prefix gone wrong: capitals, with or without the dash and the backticks.
 NEAR_PREFIX = re.compile(r"^`?[A-Z][A-Z0-9]*-?`?$")
@@ -772,6 +802,15 @@ def run(model, grammar, config_path=None):
             t = tags.get(ident)
             if t is None or t["word"] == "superseded":
                 continue
+            length = len(" ".join(d["text"].split()))  # CX-D49 (1): lines trimmed and joined by one space, blanks add nothing
+            if length > cfg.decision_max_chars:
+                adv("decision-too-long", "%s (%s) has %d characters, over the limit of %d ([checks] decision_max_chars); "
+                    "keep the rule and move the reasons to rationale/%s.md (add the clause 'rationale' to its tag)"
+                    % (ident, t["where"], length, cfg.decision_max_chars, ident))
+            starts = [ln for ln in d["lines"][1:] if LIST_START.match(ln)]  # CX-D50 (2): indented lines that begin `1. `
+            if len(starts) > 1:
+                adv("decision-multiple-lists", "%s (%s) has %d numbered lists; merge the points into one list, or move "
+                    "them to rationale/%s.md" % (ident, t["where"], len(starts), ident))
             text = d["detail"] + " " + d["text"]
             named = set()
             for m in grammar.id_re.finditer(text):
@@ -816,6 +855,8 @@ def run(model, grammar, config_path=None):
             adv("research-file-name", "%s (%s) is done but the first heading of %s does not name it; make it "
                 "'# %s <title>', the id and the title with no colon" % (ident, t["where"], shown, ident))
 
+    rationale_checks(model, grammar, tags, adv)  # CX-D48
+
     nonexistent_seen = set()
     archive_heading = re.compile(r"^##\s+(%s)\s*$" % grammar.decision_id_re.pattern)
     # A change file records what a change led to, so it may name an item that was superseded or closed since.
@@ -853,6 +894,8 @@ def run(model, grammar, config_path=None):
                         if is_archive:  # CX-D40: an entry holds the text as it was when superseded; consolidate leaves it
                             continue
                         if "research" in r.split("/")[:-1]:  # CX-D42: a findings file records an investigation as it was
+                            continue
+                        if RATIONALE_DIR in r.split("/")[:-1]:  # CX-D51: a rationale file records why a rule was chosen then
                             continue
                         adv("cites-superseded", "%s cites %s, which is superseded" % (where, ident))
                     else:

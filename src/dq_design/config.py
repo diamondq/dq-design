@@ -78,8 +78,8 @@ being settings (TC-D81), so a file that sets one is an unknown key.
                is not switched by it, MC-D11)
   [projects.N] other projects whose ids this one may cite as N-<id> (MC-D7): N is a lower-case name; path (the folder of a
                local checkout, relative to the project root or absolute) and url, both optional strings
-  [checks]     approval_guard, manual, source, known_gaps, layout, changes, goals, research, readme, projects (each a group of finding kinds, on
-               by default), no_code_reason (a 'none' row of the Coverage table must say "no code: <reason>"; off by
+  [checks]     approval_guard, manual, source, known_gaps, layout, changes, goals, research, readme, projects, rationale (each a group of finding kinds, on
+               by default), decision_max_chars (a decision longer than this many characters is `decision-too-long`; default 1400, CX-D49), no_code_reason (a 'none' row of the Coverage table must say "no code: <reason>"; off by
                default), modifications (a decision worded as replacing, extending or amending part of an approved one
                must say `modifies` for it; off by default), modification_chain_depth (an approved decision with at least
                this many `modified by` tags gets `notice[modification-chain-deep]`; default 2, 0 turns it off, CX-D38),
@@ -177,6 +177,7 @@ CHECK_GROUPS = {
     "goals": ["goal-summary", "goal-malformed", "goal-file-name", "goal-created", "goal-incomplete", "goal-cycle",
               "goal-excluded-needed", "goal-needs-deferred", "goal-needs-dead", "goal-done-unfinished", "goals-stale"],
     "projects": ["id-unknown-prefix", "project-id-unresolved"],
+    "rationale": ["rationale-orphan", "rationale-missing"],  # CX-D48
     "readme": ["readme-no-layer", "readme-layer-heading", "readme-layer-duplicate", "readme-row-duplicate",
                "readme-row-malformed", "readme-row-before-layer", "readme-folder-missing"],
 }
@@ -195,6 +196,8 @@ OTHER_KINDS = [
     "tag-malformed", "item-line-malformed",  # CX-D30
     "decision-unarchived", "archive-orphan",  # CX-D35, CX-D36
     "stub-without-entry",  # CX-D37
+    "decision-too-long",  # CX-D49: held by the baseline; the limit is [checks] decision_max_chars
+    "decision-multiple-lists",  # CX-D50
     "claim-stale", "claim-finished",  # TC-D84 (6): reported only by `check --claims` and `build --claims`
     "id-unreserved",  # TC-D116: an id added on the branch that next-id did not reserve; `ids-unchecked` is its notice
     "done-open-question", "layer-direction", "local-config-tracked", "notify-url-committed", "project-id-misplaced",
@@ -264,7 +267,8 @@ DEFAULTS = {
         "icon": "design/favicon.svg",  # OV-D58: empty turns the icon off; an absent default file means no icon
     },
     "checks": {"approval_guard": True, "manual": True, "source": True, "known_gaps": True, "layout": True,
-               "changes": True, "goals": True, "research": True, "readme": True, "projects": True, "no_code_reason": False, "modifications": False, "modification_chain_depth": 2,  # CX-D38 (2)
+               "changes": True, "goals": True, "research": True, "readme": True, "projects": True, "rationale": True, "decision_max_chars": 1400,  # CX-D48, CX-D49
+               "no_code_reason": False, "modifications": False, "modification_chain_depth": 2,  # CX-D38 (2)
                "disable_kinds": [], "unknown_prefix_skip": []},
 }
 
@@ -444,6 +448,9 @@ def _validate(data):
         _rel_path("[checks] unknown_prefix_skip entry", d)
     if data["checks"]["modification_chain_depth"] < 0:
         raise ConfigError("[checks] modification_chain_depth must be 0 (off) or more")
+    limit = data["checks"]["decision_max_chars"]
+    if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
+        raise ConfigError("[checks] decision_max_chars must be a whole number of at least 1, not %r" % (limit,))
     for k in data["checks"]["disable_kinds"]:
         if k not in ALL_KINDS:
             raise ConfigError("[checks] disable_kinds names %r, which is not a finding kind" % k)
@@ -584,6 +591,7 @@ class Config:
     perf_timings = property(lambda self: self.data["perf"]["timings"])
     perf_json = property(lambda self: self.data["perf"]["json"])
     # [status]
+    decision_max_chars = property(lambda self: self.data["checks"]["decision_max_chars"])  # CX-D49
     status_git_age = property(lambda self: self.data["status"]["git_age"])
     # [init]
     init_answers = property(lambda self: dict(self.data["init"]))

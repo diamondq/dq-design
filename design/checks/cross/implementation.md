@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-26)
+*Status:* done  (as of 2026-12-26)
 
 ## Seams
 
@@ -670,7 +670,7 @@ Summary: CX-I39 Status: done Blocked By: Desc: `model["defined"]` holds the goal
 - *Evidence:* `src/dq_design/model/build.py` (`defined` holds each goal), `src/dq_design/grammar.py` (`whole_file_id_re`), `src/dq_design/output/copies.py`, `src/dq_design/output/html.py`, `src/dq_design/output/foreign.py`, `src/dq_design/ids.py`, `src/dq_design/model/show.py`, `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d47_*`) passes, the variant fixture of `ConfigTests` checks clean, and this repository checks clean.
 ### CX-I40 Rationale checks and the decision-length warning
 
-Summary: CX-I40 Status: todo Blocked By: Desc: `rationale-orphan` and `rationale-missing` (group `rationale`, on by default) and `decision-too-long` (a finding held by the baseline, on by default, `[checks] decision_max_chars`, default 1400, counted in characters so that one long line counts as it does wrapped) are reported, with their kinds and the setting in `config.py`.
+Summary: CX-I40 Status: done Blocked By: Desc: `rationale-orphan` and `rationale-missing` (group `rationale`, on by default) and `decision-too-long` (a finding held by the baseline, on by default, `[checks] decision_max_chars`, default 1400, counted in characters so that one long line counts as it does wrapped) are reported, with their kinds and the setting in `config.py`.
 
 - *Covers:* `CX-D48`, `CX-D49`, `CX-D50`, `CX-D51`
 - *Deliverables:*
@@ -684,6 +684,7 @@ Summary: CX-I40 Status: todo Blocked By: Desc: `rationale-orphan` and `rationale
   - a project with no rationale folder and no clause sees no new finding
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `MI-I30`
+- *Evidence:* `src/dq_design/checks/cross.py` (`rationale_checks`, `decision-too-long`, `decision-multiple-lists`, the `rationale/` exemption of `cites-superseded`), `src/dq_design/consolidate.py`, `src/dq_design/config.py`, `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`; `tests/test_checks.py` (`test_cx_d48_*`, `test_cx_d49_*`, `test_cx_d50_*`, `test_cx_d51_*` in `CxI40Tests`) passes and the variant fixture of `ConfigTests` checks clean. This repository's own `build --strict` reports the `decision-too-long` findings of its existing long decisions until the user runs `baseline update --allow-new` once; `CHANGELOG.md` is left to `TC-I117`.
 
 ## Coverage
 

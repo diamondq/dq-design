@@ -17,7 +17,7 @@ The AI runs it by hand after the user has approved `<id>` and `dq-design archive
 sources, each citation of a decision named by the `supersedes` clause of `<id>` becomes a citation of `<id>`. It leaves
 alone the tags (but for the `see`, `modifies` and `modified by` clauses, TC-D111, TC-D113), the text of `<id>` itself, the
 text of a superseded decision, `archive.md`, the files under the history folder (and the change and goal files and the
-research findings files, which record history) and a citation inside a history sentence (the sentences the
+research findings files and the rationale files, which record history) and a citation inside a history sentence (the sentences the
 `cites-superseded` check also excuses). Each decision that the `modifies` clause of `<id>` names gains `modified by <id>`
 when it lacks it (TC-D113 (2)). A repointed citation followed by a clause number (`TC-D33 (2)`) is listed after the
 report for the AI to check against the numbering of `<id>`, without a change to the text (TC-D115). An approved decision whose citation or tag changed gains `; revised <today>` in its tag,
@@ -32,7 +32,7 @@ from . import languages
 from .archive_move import _blocks, design_files
 from .checks.approval import TAG_RE
 from .checks.source import HISTORY_WORDS, sentence_at
-from .grammar import ARCHIVE_FILE
+from .grammar import ARCHIVE_FILE, RATIONALE_DIR
 from .model.docs import change_files, goal_files, read_tag_line
 from . import tag_grammar
 from .tag_grammar import ItemTag
@@ -215,6 +215,8 @@ def _doc_files(grammar):
     for path in sorted(glob.glob(os.path.join(docs, "**", "*.md"), recursive=True)):
         rel = os.path.relpath(path, docs).replace("\\", "/")
         if RESEARCH_DIR in rel.split("/")[:-1]:  # the findings files record history (TC-D111 (2))
+            continue
+        if RATIONALE_DIR in rel.split("/")[:-1]:  # a rationale file records why a rule was chosen then (CX-D51)
             continue
         if rel in grammar.top_level or "/%s/" % cfg.history_dir in "/" + rel or os.path.basename(path) == ARCHIVE_FILE:
             continue
