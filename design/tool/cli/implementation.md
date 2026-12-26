@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-26)
+*Status:* in progress  (as of 2026-12-26)
 
 ## Seams
 
@@ -1917,6 +1917,43 @@ Summary: TC-I118 Status: done Blocked By: Desc: `dq-design list` prints one line
 - *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/cli.py` (`run_list` and the flags of `list`), `src/dq_design/model/listing.py`, `src/dq_design/measure.py` (the `list` output), `src/dq_design/skill/guide.md`, `src/dq_design/skill/SKILL.md` and its three installed copies, `conventions.md` ("Listing records (`list`)"), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`ListTests`: `test_tc_d119_*`) passes.
 
+### TC-I119 The `search` command finds records by topic
+
+Summary: TC-I119 Status: todo Blocked By: Desc: `dq-design search <terms>` prints the live records whose text matches, ranked, with id, status, file and line range and the matching line, and `measure` counts its output.
+
+- *Covers:* `TC-D120`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py` (the subcommand and its flags), a new `src/dq_design/model/searching.py` (the matching, the ranking and the JSON list, read through the model), and the `measure` code (counts the output)
+  - Unit tests: `tests/test_checks.py` (`tc_d120_*`: substring, `--word`, a quoted phrase, any-of with ranking, an id as a whole token, the defining record before the citing ones, a superseded record left out and shown with `--history`, a rationale hit, `--findings`, each filter, the limit, the JSON keys, nothing written)
+  - Manual: none: `TC-I120` writes the "Searching records (`search`)" section of `docs/conventions.md`
+  - Docs: `CHANGELOG.md` (`TR-D5`, one entry for `P-C123`)
+- *Done when:*
+  - `search supersed` finds the decisions that say `superseded`, and `search TC-D10` does not return `TC-D100`
+  - `search <id>` prints the defining record and then the records that cite it
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I118`
+- *Evidence:*
+
+### TC-I120 The skill, the guides and the conventions send an agent to `search` instead of `grep`
+
+Summary: TC-I120 Status: blocked Blocked By: TC-I119 Desc: The stub, the guide, the references and the manual tell an AI agent to run `search` (and `show` and `list`) wherever the logs show it reaching for `grep`, `ls` or `cat` over the design, so the agent uses the command and not its own pipeline.
+
+- *Covers:* `TC-D120`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/SKILL.md` ("Quick read-only queries": when to run `search`, with `--kind`, `--subsystem`, `--status`, `--history` and `--findings`) and its three installed copies (`.agents/skills/dq-design`, `.claude/skills/dq-design`, `skills/dq-design`); `src/dq_design/skill/guide.md` ("Implementing the design" step 1 names `search` for an unknown id or a topic and `search <id>` for who cites it; "Update status and unblock dependents" says to run `search <id>` for the items whose `Blocked By` names it, replacing "Grep for every implementation item")
+  - Manual: `src/dq_design/skill/references/decisions.md` ("Superseding a decision": `search <id>` finds the citers, a topic search finds the decisions that depend on it without citing it; "Taking on a change" and "Modifying part of a decision": search first), `conventions.md` and its twin `docs/conventions.md` (a short "Searching records (`search`)" section, which the tests hold equal); `design/README.md` or the project's `CLAUDE.md` rule that says not to `grep` the design, if one exists
+  - Unit tests: `tests/test_checks.py` (`tc_d120_docs_*`: the guide, the stub and its installed copies name `search`, the guide no longer tells the agent to grep for dependents, and the bundled references equal `docs/`)
+  - Tool: `tools/session_greps.py`, which reads a folder of session logs and prints the count of hand-written searches over `design/` by kind (id, outline, status, topic), as the P-C123 analysis did
+  - Measure: `dq-design measure` shows the added size of the guide and the stub, which stays inside the budget of `P-C85` (`TC-D85`)
+  - Docs: `CHANGELOG.md` (the entry of `TC-I119` names the guide change)
+- *Done when:*
+  - every place in the stub, the guide and the references that tells an agent to look something up in the design names the command to use (`show` by id, `list` by subsystem, `search` by topic or by who cites an id), and none tells it to `grep`, `ls` or `cat` the design
+  - the three installed copies of the stub equal the bundled one
+  - after a release, a sample of new session logs (the script that sorted the old ones, kept in `tools/`) shows the share of hand-written `grep` calls over `design/` that `search`, `show` and `list` replace; the number goes in this item's `Evidence`, and a share that stays high is raised as a new change
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I118`, `TC-I119`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -2040,3 +2077,4 @@ Summary: TC-I118 Status: done Blocked By: Desc: `dq-design list` prints one line
 | `TC-D117` | `TC-I117` | `tc_d117_*` |
 | `TC-D118` | `TC-I117` | `tc_d118_*` |
 | `TC-D119` | `TC-I118` | `tc_d119_*` |
+| `TC-D120` | `TC-I119`, `TC-I120` | `tc_d120_*` |

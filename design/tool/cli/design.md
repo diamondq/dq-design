@@ -1276,6 +1276,22 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      `ready --json`; the format number is unchanged (`OV-D60`).
   6. *Docs.* The guide's "Implementing the design" and the stub say to run it before writing a decision, to find the one
      to modify or supersede; `measure` counts its output (`TC-D85`); `CHANGELOG.md` has one entry (`TR-D5`).
+- **TC-D120** *(approved; settles P-C123 questions 1, 2, 3 and 4)* `dq-design search <term>...` finds the live records
+  whose text matches, so an agent sees whether the design already settles a point before it writes a decision. `P-C123`.
+  1. *Command.* A subcommand of its own, read-only, standard library only, reading through the model and never the
+     files. Filters `--kind`, `--subsystem XX` and `--status <word>`; `--history` also searches superseded and dropped
+     records; `--json` prints a flat list; `--limit N` sets the number of hits.
+  2. *Terms.* Case-insensitive substrings, so `supersed` finds `superseded`; `--word` makes them whole words. A quoted
+     phrase is one term. Several terms mean any of them. There are no regular expressions.
+  3. *Ids.* A term shaped like an id is a whole token (`TC-D10` never matches `TC-D100`). `search <id>` prints the record
+     that defines it first, then every record that cites it.
+  4. *What is searched.* The bodies of decisions, questions, research topics, items, changes and goals, and the rationale
+     file of a decision (a hit there names the decision and the file). Research findings files only with `--findings`.
+  5. *Hit.* The id, the status word, the file and line range (read from the model, as `show` prints them) and the line
+     that matched, cut at 100 characters. Ranked by the number of terms matched, then by a match in the first line of the
+     record, then by id. The default limit is 20 and is not a setting.
+  6. *Docs.* The guide's "Implementing the design" and the stub name it; `measure` counts its output (`TC-D85`);
+     `CHANGELOG.md` has one entry (`TR-D5`).
 
 ## Research
 
