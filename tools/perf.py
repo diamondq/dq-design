@@ -219,14 +219,14 @@ def _design_text(sub, rng_unused=None):
         if dec["status"] == "superseded":  # CX-D35: a superseded decision is archived, its stub stays
             out.append("- **%s** %s **Old rule.** Archived: see archive.md." % (ident, tag))
         else:
-            out.append("- **%s** %s **A rule.** The tool %s.%s" % (ident, tag, dec["text"], cite))
+            out.append("- **%s** %s **A rule.**\n  The tool %s.%s" % (ident, tag, dec["text"], cite))
     out += ["", "## Questions", ""]
     for n, que in enumerate(sub.questions):
         if que["status"] == "settled":
             tag = "*(done; by %s)*" % sub.did(que["by"] + 1)
         else:
             tag = "*(%s)*" % ("todo" if que["status"] == "open" else que["status"])
-        out.append("- **%s-Q%d** %s **A question.** How does it %s?" % (sub.prefix, n + 1, tag, que["text"]))
+        out.append("- **%s-Q%d** %s **A question.**\n  How does it %s?" % (sub.prefix, n + 1, tag, que["text"]))
     out += ["", "## Research", ""]
     for n, res in enumerate(sub.research):
         ident = "%s-R%d" % (sub.prefix, n + 1)
@@ -234,7 +234,7 @@ def _design_text(sub, rng_unused=None):
             tag = "*(done; findings research/%s-topic.md)*" % ident
         else:
             tag = "*(%s)*" % res["status"]
-        out.append("- **%s** %s **A survey.** Survey of %s." % (ident, tag, res["text"]))
+        out.append("- **%s** %s **A survey.**\n  Survey of %s." % (ident, tag, res["text"]))
     return "\n".join(out) + "\n"
 
 

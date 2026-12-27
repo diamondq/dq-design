@@ -92,11 +92,13 @@ INIT_DESIGN = """# {sub_name}
 
 ## Decisions
 
-- **{prefix}-D1** *(proposed)* **An example decision.** Replace this with a decision of your own. A decision is approved by the person who owns the design, who changes its tag to `*(approved)*`.
+- **{prefix}-D1** *(proposed)* **An example decision.**
+  Replace this with a decision of your own. A decision is approved by the person who owns the design, who changes its tag to `*(approved)*`.
 
 ## Questions
 
-- **{prefix}-Q1** *(todo)* **An example question.** Replace this with something you have not settled yet.
+- **{prefix}-Q1** *(todo)* **An example question.**
+  Replace this with something you have not settled yet.
 """
 INIT_CHANGE = """# {id} Example change
 

@@ -12567,6 +12567,65 @@ class TitlePrintTests(unittest.TestCase):
         self.assertLess(len(added), 400)
 
 
+class TextOnNextLineTests(unittest.TestCase):
+    """MI-D55: a new record puts its text on the line after the title, and a one-line record still checks clean."""
+
+    SKILL = os.path.join(os.path.dirname(HERE), "src", "dq_design", "skill")
+
+    def skill_text(self, *rel):
+        with open(os.path.join(self.SKILL, *rel), encoding="utf-8") as fh:
+            return fh.read()
+
+    def build_clean(self, root):
+        git(os.path.dirname(root), "init", "-q", root)
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "fixture")
+        r = cli(root, "build", "--strict", "--root", root)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("0 problems; findings: 0 new", r.stdout)
+
+    def test_mi_d55_the_guide_the_references_and_the_stub_show_the_text_on_the_next_line(self):
+        guide = self.skill_text("guide.md")
+        self.assertIn("**One instance.**`, then `  The service refuses to start twice.`", guide)
+        decisions = self.skill_text("references", "decisions.md")
+        self.assertIn("- **XX-D5** *(proposed)* **One instance.**\n  The service refuses to start twice.\n", decisions)
+        self.assertIn("raises no finding", decisions)
+        self.assertIn("from the next line", self.skill_text("references", "conventions.md"))
+        self.assertIn("from the next line", self.skill_text("references", "model-files.md"))
+        self.assertIn("from the next line", self.skill_text("SKILL.md"))
+
+    def test_mi_d55_the_init_template_uses_the_form_and_checks_clean_beside_a_one_line_record(self):
+        from dq_design import cli as cli_mod
+        design = cli_mod.INIT_DESIGN.format(sub_name="Alpha", prefix="PA")
+        self.assertIn("**An example decision.**\n  Replace", design)
+        self.assertIn("**An example question.**\n  Replace", design)
+        tmp = tempfile.mkdtemp(prefix="dq-d55-")
+        try:
+            root = os.path.join(tmp, "repo")
+            write(os.path.join(root, "design", "README.md"), "\n".join([
+                "# Sample design", "", "## P: Platform", "", "| Prefix | Name | Folder |", "|---|---|---|",
+                "| `PA-` | Alpha | `platform/alpha/` |", ""]))
+            write(os.path.join(root, "design", "platform", "alpha", "design.md"),
+                  design + "\n## Research\n\n- **PA-R1** *(todo)* **One line.** The text follows the title.\n")
+            self.build_clean(root)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_mi_d55_the_examples_use_the_form_and_check_clean(self):
+        tmp = tempfile.mkdtemp(prefix="dq-d55-")
+        try:
+            root = os.path.join(tmp, "repo")
+            shutil.copytree(os.path.join(os.path.dirname(HERE), "examples", "minimal"), root)
+            for rel in (("kinds", "example"), ("platform", "example")):
+                with open(os.path.join(root, "design", *rel, "design.md"), encoding="utf-8") as fh:
+                    text = fh.read()
+                self.assertRegex(text, r"\*\*\n  \S")
+                self.assertNotRegex(text, r"\*\*[A-Z][^*\n]*\.\*\* \S")
+            self.build_clean(root)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
 class SearchTests(unittest.TestCase):
     """TC-D120:`dq-design search` finds the live records whose text matches, ranked."""
 

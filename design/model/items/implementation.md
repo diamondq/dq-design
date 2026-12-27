@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-26)
+*Status:* done  (as of 2026-12-26)
 
 ## Seams
 
@@ -560,7 +560,7 @@ Summary: MI-I31 Status: done Blocked By: Desc: The model reads the bold lead-in 
 
 ### MI-I33 The guide, the init template and the examples put a new record's text on the line after its title
 
-Summary: MI-I33 Status: todo Blocked By: Desc: the guide, `references/decisions.md`, the `init` template and the examples write and show a new decision, question or research topic with the title alone on its line and the text from the next line.
+Summary: MI-I33 Status: done Blocked By: Desc: the guide, `references/decisions.md`, the `init` template and the examples write and show a new decision, question or research topic with the title alone on its line and the text from the next line.
 
 - *Covers:* `MI-D55`
 - *Deliverables:*
@@ -573,6 +573,7 @@ Summary: MI-I33 Status: todo Blocked By: Desc: the guide, `references/decisions.
   - a record with its text on the title's line raises no finding
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `MI-I31`
+- *Evidence:* `src/dq_design/skill/guide.md`, `src/dq_design/skill/SKILL.md` (and the installed copies), `src/dq_design/skill/references/decisions.md`, `conventions.md`, `model-files.md`, `src/dq_design/cli.py` (`INIT_DESIGN`), `examples/minimal/design/*/example/design.md`, `tools/perf.py`, `tests/test_checks.py` (`test_mi_d55_*`), `docs/conventions.md`, `docs/model-files.md`, `CHANGELOG.md`.
 
 ## Coverage
 

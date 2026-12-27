@@ -5,4 +5,5 @@
 
 ## Decisions
 
-- **KX-D1** *(approved)* **A kind exists.** A kind exists.
+- **KX-D1** *(approved)* **A kind exists.**
+  A kind exists.

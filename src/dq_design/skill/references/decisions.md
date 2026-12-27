@@ -41,7 +41,14 @@ When the user asks you to implement, accept or work on a change (such as `P-C28`
 
 ## Writing a title
 
-A decision, question or research topic starts its text with a title (`MI-D54`, `CX-D52`, `TC-D121`): a few words that name the rule, in bold, with the full stop inside the bold and a space after it, 80 characters at most counted over the words and the full stop: `- **XX-D5** *(proposed)* **One instance.** The service refuses to start twice.` The title names the rule, so `One instance.`, not `Decision about instances.`; it is not a sentence that repeats the first line of the text. `list`, `show` and `ready` print it in place of the cut first sentence, and an untitled record (a project that has `[checks] titles = false`) still prints its first sentence. A superseded decision keeps its title in the stub and in `archive.md`. Never add a title to an approved decision on your own: the approval guard refuses it, and the user adds it with the bypass variable.
+A decision, question or research topic starts its text with a title (`MI-D54`, `CX-D52`, `TC-D121`): a few words that name the rule, in bold, with the full stop inside the bold, 80 characters at most counted over the words and the full stop. Write a new record with the title alone on its line and the text from the next line, indented two spaces as the continuation of the list item (`MI-D55`):
+
+```text
+- **XX-D5** *(proposed)* **One instance.**
+  The service refuses to start twice.
+```
+
+A record whose text follows the title on the same line is still valid and raises no finding; never move the text of an existing record. The title names the rule, so `One instance.`, not `Decision about instances.`; it is not a sentence that repeats the first line of the text. `list`, `show` and `ready` print it in place of the cut first sentence, and an untitled record (a project that has `[checks] titles = false`) still prints its first sentence. A superseded decision keeps its title in the stub and in `archive.md`. Never add a title to an approved decision on your own: the approval guard refuses it, and the user adds it with the bypass variable.
 
 ## Keeping a decision short
 

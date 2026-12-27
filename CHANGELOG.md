@@ -13,6 +13,11 @@ covers what that release holds.
 
 ## Unreleased
 
+- **A new record puts its text on the line after its title** (`P-C127`, `MI-D55`, `MI-I33`). The guide, `decisions.md`,
+  `conventions.md`, `model-files.md`, the stub, the `init` template and the examples write and show a new decision,
+  question or research topic as `- **XX-D5** *(proposed)* **Title.**` with the text from the next line, indented two
+  spaces. No finding kind or subject changes: a record whose text follows its title on the same line still checks clean,
+  and an existing record is not reformatted.
 - **Titles of decisions, questions and research topics** (`P-C124`, `MI-D54`, `MI-I31`). The model reads a bold
   lead-in title (`**Title.**`, a full stop inside the bold, then a space or the end of the line) apart from the text of a
   decision, question or research topic. `show --json` carries it as `title` (`null` without one), and so does each

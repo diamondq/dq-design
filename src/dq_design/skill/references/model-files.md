@@ -75,7 +75,9 @@ A decision, question or research topic is a bullet:
 - The parser reads no headings: `## Decisions` and `## Questions` are conventions, and a decision written under
   `## Questions` is still a decision.
 - The text starts with a title, a bold lead-in that ends with a full stop inside the bold and is followed by a space or
-  the end of the line: `- **example-PC-D5** *(proposed)* **One instance.** The service refuses to start twice.` The
+  the end of the line. A new record writes the title alone and the text from the next line, indented two spaces
+  (`- **example-PC-D5** *(proposed)* **One instance.**`, then `  The service refuses to start twice.`, `MI-D55`); the text
+  on the title's line is also valid. The
   model keeps the title (with its full stop, without the bold markers) apart from the rest of the text, and the JSON
   of `show` carries it as `title` (`null` without one). `list`, `show` and `ready` print it (`TC-D121`). Any other bold span at the start of the text is part of the
   text, not a title. The stub of a superseded decision keeps it (`**Title.** Archived: see archive.md.`), and the
