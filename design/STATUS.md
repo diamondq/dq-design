@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | 2 | 117 | 1 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 327 | · | · | 15 | · | 277 | · | · | · | · | 100% |
+| **P: All of dq-design** |  | 4 | 1 | 118 | 1 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 327 | · | · | 15 | · | 277 | · | · | · | · | 100% |
 | &nbsp;&nbsp;Project-scoped |  | 1 | 1 | 36 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 67 | · | · | 1 | · | 40 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 54 | · | · | 1 | · | 32 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 56 | · | · | 5 | · | 50 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) ([archive](output/overview/archive.md)) | `OV-` | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 56 | · | · | 5 | · | 50 | · | · | · | · | 100% |
-| **T: Tool** |  | 2 | 1 | 57 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 138 | · | · | 7 | · | 136 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | 2 | 1 | 55 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 117 | · | · | 5 | · | 123 | · | · | · | · | 100% |
+| **T: Tool** |  | 2 | · | 58 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 138 | · | · | 7 | · | 136 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | 2 | · | 56 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 117 | · | · | 5 | · | 123 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) ([archive](tool/release/archive.md)) | `TR-` | · | · | 2 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 21 | · | · | 2 | · | 13 | · | · | · | · | 100% |
 
 ## Changes: open and accepted
@@ -30,7 +30,6 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C118 Code edits must wait for an approved decision, and a hook enforces it](changes/2026/P-C118-code-edits-must-wait-for-an-approved-decision.md) | open | project |  | An agent wrote code, tests and a manual page for a decision that was still `proposed`; a hook that reads the text of an edit for ids of decisions that are not approved, and a claim that refuses an item whose decisions are not approved, would stop it before the first edit. |
 | [P-C125 Finishing a change does not tell the agent to unblock the changes that wait on it](changes/2026/P-C125-finishing-a-change-does-not-unblock-the-changes-it-blocks.md) | open | TC |  | The guide says to unblock the implementation items that wait on a finished item, question or decision, but not the changes that wait on a finished change, and neither `start-work` nor the implement guide prompts for it; only the `blocked-by-finished` finding notices, so an agent can close a change and leave its dependent change `blocked`. |
 | [P-C126 The implementer task says how to run the test suite, so a subagent leaves no background work behind](changes/2026/P-C126-implementer-prompt-says-how-to-run-the-suite-without-background-work.md) | open | TC |  | The task that `start-work` prints for an implementation item says to run the full suite once but not how, so a subagent starts it in the background (a background shell or a monitor), stops with that work still running and sends its final report again each time the work reports; the task and the guides should say to run it in the foreground and to leave nothing running. |
-| [P-C127 A new decision, question or research topic puts its text on the line after the title](changes/2026/P-C127-a-new-record-puts-its-text-on-the-line-after-the-title.md) | accepted | TC | 6 not-pending | The guide and the references tell an agent to write a new decision, question or research topic with the title alone on the first line and the text from the next line, which `MI-D54` already allows (the bold title is followed by a space or the end of the line), so the rule reads apart from its title; nothing is required, and the existing records are not reformatted. |
 
 ## Blocked items
 

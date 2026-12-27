@@ -1,10 +1,13 @@
 # P-C127 A new decision, question or research topic puts its text on the line after the title
 
-Summary: P-C127 Status: accepted Scope: TC Desc: The guide and the references tell an agent to write a new decision, question or research topic with the title alone on the first line and the text from the next line, which `MI-D54` already allows (the bold title is followed by a space or the end of the line), so the rule reads apart from its title; nothing is required, and the existing records are not reformatted.
+Summary: P-C127 Status: done Scope: TC Desc: The guide and the references tell an agent to write a new decision, question or research topic with the title alone on the first line and the text from the next line, which `MI-D54` already allows (the bold title is followed by a space or the end of the line), so the rule reads apart from its title; nothing is required, and the existing records are not reformatted.
 
 - *Created:* 2026-12-26
 - *Spawned:* `MI-D55`, `OV-D61`, `TC-D122`, `MI-I33`, `OV-I51`, `TC-I123`
-- *Outcome:*
+- *Outcome:* A new decision, question or research topic is written with its title alone on its line and the text from
+  the next line (`MI-D55`, `MI-I33`): the guide, the references, the stub, the `init` template and the examples show
+  it, and a one-line record still checks clean. The HTML copies break the line after a title (`OV-D61`, `OV-I51`) and
+  `show` prints the text after the title (`TC-D122`, `TC-I123`). Existing records are not reformatted.
 
 Asked for by the user while reviewing the titles of `P-C124`: the title is only the bold lead-in, and the user thinks a
 record looks better when the text starts on the next line, so that the rule stands apart from its title, for example:
