@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-26)
+*Status:* done  (as of 2026-12-26)
 
 ## Seams
 
@@ -1975,7 +1975,7 @@ Summary: TC-I121 Status: done Blocked By: Desc: `list` prints the title instead 
 
 ### TC-I122 A model titles every existing decision, question and research topic
 
-Summary: TC-I122 Status: todo Blocked By: Desc: A model writes a title for each existing decision, question and research topic, one batch per subsystem for the user to review and commit, and the last batch turns the `titles` group on.
+Summary: TC-I122 Status: done Blocked By: Desc: A model writes a title for each existing decision, question and research topic, one batch per subsystem for the user to review and commit, and the last batch turns the `titles` group on.
 
 - *Covers:* `TC-D121`
 - *Deliverables:*
@@ -1987,7 +1987,7 @@ Summary: TC-I122 Status: todo Blocked By: Desc: A model writes a title for each 
   - a batch adds the title and changes nothing else in the text
   - the last batch turns the `titles` group on, and `build --strict` reports no `title-missing` or `title-too-long`
 - *Implementation Item Dependencies:* `MI-I31`, `CX-I41`, `TC-I121`
-- *Evidence:*
+- *Evidence:* the `design.md` and `archive.md` files of CR, CS, CX, MC, MI, OV, TR and TC (511 records titled, the stubs and archive entries of the superseded decisions included), `dq-design.toml` (the `titles = false` line removed); `build --strict` reports no `title-missing` or `title-too-long`, only `approved-text-changed` for the approved decisions, which the user commits with the bypass variable.
 
 ## Coverage
 

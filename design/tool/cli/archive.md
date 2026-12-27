@@ -1,12 +1,12 @@
 ## TC-D1
 
-- **TC-D1** *(superseded; by TC-D59)* The commands are `build`, `check`, `baseline update` and `init`. No command means
+- **TC-D1** *(superseded; by TC-D59)* **The first set of commands.** The commands are `build`, `check`, `baseline update` and `init`. No command means
   `build`, and every option of earlier releases keeps working (`--strict`, `--stale-days`, `--baseline`, `-o`,
   `--markdown`, `--json`).
 
 ## TC-D12
 
-- **TC-D12** *(superseded; by TC-D40)* Extends `TC-D8`: bundle additional companion skills (starting with `dq-design-orca`, the Orca
+- **TC-D12** *(superseded; by TC-D40)* **Companion skills bundled.** Extends `TC-D8`: bundle additional companion skills (starting with `dq-design-orca`, the Orca
   worktree orchestration workflow for implementing `dq-design` changes and ready items) as package data under
   `src/dq_design/skill/` (keeping repo copies under `skills/<name>/SKILL.md` and `.agents/skills/<name>/SKILL.md` in
   sync via tests), and extend `dq-design skill install-stub` so installing into a skills directory automatically
@@ -14,7 +14,7 @@
 
 ## TC-D24
 
-- **TC-D24** *(superseded; by TC-D60)* `build --strict` is the one command that refreshes
+- **TC-D24** *(superseded; by TC-D60)* **Build is the one refresh and verify command.** `build --strict` is the one command that refreshes
   and verifies. (1) `build` (and the default command) always writes `STATUS.md` and the changes index, as well as the
   HTML and the JSON; it no longer needs `--markdown`, and there is no way to turn the Markdown off. (2) `--markdown` is
   still accepted, by `build` and the default command, and does nothing except print one line on stderr that it is
@@ -27,7 +27,7 @@
 
 ## TC-D26
 
-- **TC-D26** *(superseded; by TC-D27)* Extends `TC-D7` and `TC-D25`: `init` explains the
+- **TC-D26** *(superseded; by TC-D27)* **Init explains the README.** Extends `TC-D7` and `TC-D25`: `init` explains the
   README and offers a CLAUDE.md snippet. (1) `INIT_README` gets text near the top that says what the file is for (it
   names the layers and subsystems the tool is built on), that the first layer is the lowest, that a prefix is the layer
   letter plus one or two letters, and where the grammar is (`dq-design skill --reference readme-format.md`); and under
@@ -40,7 +40,7 @@
 
 ## TC-D30
 
-- **TC-D30** *(superseded; by TC-D32)* `init` is a loop of
+- **TC-D30** *(superseded; by TC-D32)* **Init as a loop of questions.** `init` is a loop of
   questions that ends in the work. (1) *One question list.* The questions are one table in code, each with an id, its
   default, what the answer affects, the option that carries the answer, and the earlier answer it depends on, if any.
   The prompt text, `init --help` and the skill guide are built from or checked against that table, and a test keeps

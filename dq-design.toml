@@ -24,8 +24,6 @@ glyph = "📐"
 unknown_prefix_skip = ["tests"]
 # A decision may be up to 2100 characters (default 1400), so that the rules of CX-D30 and CX-D33 stay in the decision.
 decision_max_chars = 2100
-# The records are not titled yet: the migration of TC-D121 (TC-I122) titles them, and then this line goes (CX-D53).
-titles = false
 
 [work]
 # TC-D106: an implement run commits before and after each implementation item, without asking.

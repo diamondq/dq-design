@@ -8,41 +8,41 @@ what each one means are in `docs/conventions.md`.
 
 ## Decisions
 
-- **CX-D1** *(approved)* Every finding has a kind, and every kind is known to the configuration: either in
+- **CX-D1** *(approved)* **Every finding kind is configured.** Every finding has a kind, and every kind is known to the configuration: either in
   a switchable group (`[checks]`) or in the list of other kinds. A test fails when a kind is emitted that the
   configuration does not know, so a new check cannot be added without a way to turn it off.
-- **CX-D2** *(approved)* Groups of kinds are switched in `[checks]` (approval_guard, manual, source,
+- **CX-D2** *(approved)* **Check groups and disabled kinds.** Groups of kinds are switched in `[checks]` (approval_guard, manual, source,
   known_gaps, layout, changes, no_code_reason), and single kinds with `disable_kinds`.
-- **CX-D3** *(approved; modified by CX-D26, CX-D31, CX-D24)* The approval guard compares the approved decisions of the working tree with git
+- **CX-D3** *(approved; modified by CX-D26, CX-D31, CX-D24)* **Approval guard against HEAD.** The approval guard compares the approved decisions of the working tree with git
   `HEAD`: an approved decision may not be edited, removed, reopened, or approved without a valid date. The person who
   really means it commits with the environment variable named by `[approval] bypass_env` set to `1` (default
   `DQ_DESIGN_ALLOW_APPROVED_EDIT`); automation and agents never set it. A guard finding is never written to the baseline.
-- **CX-D4** *(approved)* The manual checks are an optional group. The manual folder, the keyword of the
+- **CX-D4** *(approved)* **Optional manual checks.** The manual checks are an optional group. The manual folder, the keyword of the
   `<!-- covers: ... -->` block and the stub marker are settings; their behaviour is the one healthly specified in its
   healthly-PS-D21 and healthly-PS-D27, now described project-neutrally in `docs/conventions.md`.
-- **CX-D5** *(approved)* Checks of changes: a done change whose spawned items are not all finished; an
+- **CX-D5** *(approved)* **Checks of changes.** Checks of changes: a done change whose spawned items are not all finished; an
   accepted change that spawned nothing; a change deferred until something already finished; a done or rejected change
   with no outcome; an unknown scope; a change folded into something that is not another change; a bad heading or
   Summary line. An unknown spawned id is an ordinary `dangling-ref`, and change ids take part in `id-gap`.
-- **CX-D6** *(approved)* The group of change checks is on by default, an exception to `TR-D5`: it can only
+- **CX-D6** *(approved)* **Change checks on by default.** The group of change checks is on by default, an exception to `TR-D5`: it can only
   fire on files in the changes folder, which no project had before changes existed.
-- **CX-D7** *(approved)* The checker never touches the network. Anything that talks to a tracker is a
+- **CX-D7** *(approved)* **The checker never uses the network.** The checker never touches the network. Anything that talks to a tracker is a
   separate command.
-- **CX-D8** *(approved)* A check compares the default word of a status role, never a project's own word
+- **CX-D8** *(approved)* **Checks compare default status words.** A check compares the default word of a status role, never a project's own word
   (`MC-D3`).
-- **CX-D9** *(approved)* A finding about a file's name, its folder or a field's value names the fix in the
+- **CX-D9** *(approved)* **Findings name the fix.** A finding about a file's name, its folder or a field's value names the fix in the
   message, not only the fault: the `git mv` source and target, the heading to write, the field to add, or the tag to
   change. It is written for whoever repairs the tree, a person or an agent that did not make it, so it says what to do
   rather than what is wrong alone. The change layout kinds (`MI-D16`) and the two research findings-file kinds
   (`MI-D14`) read this way first; a kind whose fault has no mechanical repair keeps a plain message.
-- **CX-D10** *(approved)* Every subsystem prefix starts with its parent layer's single capital letter
+- **CX-D10** *(approved)* **Prefix starts with the layer letter.** Every subsystem prefix starts with its parent layer's single capital letter
   (`<L><S>-`, e.g. `PX-` under `## P: Platform`). A subsystem whose prefix starts with another letter is `prefix-layer`,
   in `[checks] layout` and on by default (an exception to `TR-D5`: every compliant tree is quiet, and a project that
   wants another naming scheme disables `prefix-layer` or `[checks] layout`). The message names the fix (`CX-D9`).
-- **CX-D11** *(approved; settles CX-Q1)* "Ready to refine" is a stage in the `ready` query (`MI-D17`), not a
+- **CX-D11** *(approved; settles CX-Q1)* **Ready to refine is a ready stage.** "Ready to refine" is a stage in the `ready` query (`MI-D17`), not a
   `check` finding: no `item-unrefined` finding kind is added, leaving `config.py` and `check --strict` unchanged
   (`coverage-missing` and `done-covers-proposed` already enforce the strict invariants).
-- **CX-D12** *(approved; settles CX-Q2)* The approval guard (`CX-D3`) follows moved and renamed design files —
+- **CX-D12** *(approved; settles CX-Q2)* **Guard follows moved design files.** The approval guard (`CX-D3`) follows moved and renamed design files —
   including moving the whole `[project] docs` folder in the same commit — by matching decisions by ID against `HEAD`'s
   live design tree. It reads `HEAD`'s `dq-design.toml` (or the `--config` file's `HEAD` copy, defaulting to the standard
   settings when absent and falling back to the working tree's config if unreadable) to find `HEAD`'s `[project] docs`
@@ -55,19 +55,19 @@ what each one means are in `docs/conventions.md`.
   and also follows `git diff HEAD --name-status -M` renames whose target is a live file under `[project] docs` and whose
   source was outside `[project] docs` (such as a pre-0.3.0 `docs/` tree with no `dq-design.toml`), excluding `history/`
   paths.
-- **CX-D13** *(approved; settles CX-Q3)* Extends `CX-D3` and `CX-D12`: when the approval guard runs on a
+- **CX-D13** *(approved; settles CX-Q3)* **Guard fails closed on git errors.** Extends `CX-D3` and `CX-D12`: when the approval guard runs on a
   directory that contains a `.git` entry (directory or gitfile) and a required `git` command fails (after
   config-isolated retry per `TC-D14`), fail closed instead of silently skipping by emitting an ephemeral
   `approval-git-error` finding (in `[checks] approval_guard`, never written to the baseline) whose message includes
   git's `stderr` (`P-C26`). Directories without `.git` remain quiet.
-- **CX-D14** *(approved)* Extends `CX-D4`: when `manual_checks` scans a manual page for its `<!-- covers: ... -->`
+- **CX-D14** *(approved)* **Manual scan ignores fenced code.** Extends `CX-D4`: when `manual_checks` scans a manual page for its `<!-- covers: ... -->`
   block (`[manual] covers_keyword`) and its `[manual] stub_marker`, it ignores Markdown fenced code blocks (backtick or
   tilde fences of three or more characters) and inline code spans (backtick spans), so markers quoted as examples in
   documentation are not taken for the page's own. Inside a covers block, any id whose prefix is not a subsystem of the
   project is skipped (matching `dangling-ref` and `CS-D1`), so another project's ids are not reported as
   `manual-covers-unknown` (`P-C11`).
 
-- **CX-D15** *(approved; modified by CX-D30, CX-D43)* Extends `CX-D5` and `MI-D19`, with new finding kinds in `[checks] changes` (each
+- **CX-D15** *(approved; modified by CX-D30, CX-D43)* **More change checks.** Extends `CX-D5` and `MI-D19`, with new finding kinds in `[checks] changes` (each
   with a `config.py` entry, a test and a `CHANGELOG.md` note, `CX-D1`, `TR-D5`): `change-nothing-spawned` also covers
   a `done` change; `change-questions-missing` reports a change with no `## Questions to settle when accepted` section;
   `change-question-untagged` reports an untagged question in an `accepted` or `done` change (`open`, `deferred` and
@@ -75,7 +75,7 @@ what each one means are in `docs/conventions.md`.
   allowed. An `accepted` change allows a decision (proposed or approved), an item in any state, or a question in any
   state; a `done` change allows an approved decision, a `done` item, or a settled question. A tag that is present is
   checked in every status, and a dropped item or superseded decision is always rejected (`P-C29`).
-- **CX-D16** *(approved; settles P-C35 questions 4 and 5)* Extends `CX-D10`: the README's structure is
+- **CX-D16** *(approved; settles P-C35 questions 4 and 5)* **README structure checks.** Extends `CX-D10`: the README's structure is
   checked, where today a line that matches no pattern is skipped without a word (`P-C35`). (1) New finding kinds, in a
   new `[checks] readme` group so a project can switch them off, each with a `config.py` entry, a test with a quiet
   case and a `CHANGELOG.md` note (`CX-D1`, `TR-D5`): no layer heading at all; a level-2 heading that looks like a layer
@@ -87,16 +87,16 @@ what each one means are in `docs/conventions.md`.
   no box) are not wanted. (2) Each is a problem that fails `--strict`, not an advisory finding, and a finding names the
   fix (`CX-D9`). (3) Existing projects get them as ordinary findings: one that already has hits runs `baseline update`
   once when it upgrades, and the release note in `CHANGELOG.md` says so.
-- **CX-D17** *(approved; settles P-C35 question 7)* Extends `CX-D15` and `TC-D25`: a `done` implementation
+- **CX-D17** *(approved; settles P-C35 question 7)* **Done item covering a proposed decision.** Extends `CX-D15` and `TC-D25`: a `done` implementation
   item that depends on, or covers, a decision still tagged `*(proposed)*` is a problem. The kind is new, in the
   `[checks] changes` group, with a `config.py` entry, a quiet case and a `CHANGELOG.md` note, and the finding names the
   decision and the item (`P-C35`).
-- **CX-D18** *(approved; settles CX-Q4)* Extends `CX-D17`: the kind that `CX-D17` asks for is
+- **CX-D18** *(approved; settles CX-Q4)* **Reuse done-covers-proposed.** Extends `CX-D17`: the kind that `CX-D17` asks for is
   `done-covers-proposed`, which already exists (always on, in `OTHER_KINDS`), so no second kind is added and the kind
   does not move into the `changes` group (`P-C35`). A `done` item that names a `*(proposed)*` decision in `Covers:` is
   a problem, and an item cannot depend on a decision (`Depends on items:` names items only, `depends-unknown`), so
   nothing else is checked. The finding names the decision and the item.
-- **CX-D19** *(approved; modified by CX-D25)* A `dropped` item is out of coverage (`P-C39`). (1) Every check on an item's
+- **CX-D19** *(approved; modified by CX-D25)* **Dropped items are out of coverage.** A `dropped` item is out of coverage (`P-C39`). (1) Every check on an item's
   `Covers:` skips a dropped item: `coverage-mismatch` (both ways), `reading-missing`, `covers-unknown`,
   `covers-superseded` and `done-covers-proposed`; its Coverage row is not required, and a dropped item that a row still
   lists is not checked against its `Covers:`. (2) A dropped item does not count as covering: a decision whose Coverage
@@ -106,7 +106,7 @@ what each one means are in `docs/conventions.md`.
   already allows it). (4) `Depends on items`, `Blocked By`, `Evidence`, `Manual` and the test names are unchanged:
   they already treat a dropped item as finished.
 
-- **CX-D20** *(approved; settles P-C14 questions 2 and 3; modified by CX-D21 and CX-D47)* Cited ids of other projects are checked
+- **CX-D20** *(approved; settles P-C14 questions 2 and 3; modified by CX-D21 and CX-D47)* **Cited ids of other projects.** Cited ids of other projects are checked
   (`P-C14`). (1) *Against a checkout.* When the project of a `<project>-<id>` (`MI-D20`) has a `path` (`MC-D7`) and the
   folder exists, the id must be defined in that project's design tree and must not be superseded there; otherwise a
   finding of the new kind `project-id-unresolved` is reported. The checkout is only read. (2) *No checkout, no
@@ -118,35 +118,35 @@ what each one means are in `docs/conventions.md`.
   cites another's ids bare. There is no exemption for examples or code spans: an example is written with a project
   name, or lives where the scan does not look. It replaces the part of `CS-D1` that ignores such an id.
 
-- **CX-D21** *(approved; modifies CX-D20)* `[checks] unknown_prefix_skip` is a list of folders, relative to
+- **CX-D21** *(approved; modifies CX-D20)* **Folders skipped by unknown-prefix check.** `[checks] unknown_prefix_skip` is a list of folders, relative to
   the project root, whose files `id-unknown-prefix` does not read; the default is none. It switches off only that kind:
   in such a folder a cited `<project>-<id>` is still checked against a checkout (`project-id-unresolved`). A folder
   matches a file by whole path segments (`tests` does not match `tests-old`). It is for a folder whose ids are fixtures
   of other projects, such as a test suite; an example id anywhere else is written with a listed project instead, such
   as `example-PC-D5`.
-- **CX-D22** *(approved; settles P-C40 question 9)* Checks of goals in the first version (`MI-D22`,
+- **CX-D22** *(approved; settles P-C40 question 9)* **Goal checks.** Checks of goals in the first version (`MI-D22`,
   `MI-D23`): unknown ids, numbering gaps, a badly formed goal file and a cycle between goals; a hard dependency on
   an excluded id; an active goal that needs deferred work, however it is reached; an active goal whose `Needs:` names
   dropped or rejected work (reached through a link, such work is skipped); a goal marked done while something it
   needs is unfinished; an active goal with no `Needs:` or no `Done when:`.
-- **CX-D23** *(approved; settles P-C43 questions 2 and 5)* A `done` goal is checked as it is closed, not
+- **CX-D23** *(approved; settles P-C43 questions 2 and 5)* **A done goal is checked as it closes.** A `done` goal is checked as it is closed, not
   ever after: `goal-done-unfinished` and `goal-excluded-needed` are reported for a `done` goal only while it is `done` in
   the working tree and not yet `done` at git `HEAD`. So work written after a goal is closed cannot make it fail, and a
   clean checkout, CI included, reports neither for a committed `done` goal. It replaces the part of `CX-D22` that checks
   these on every run.
-- **CX-D24** *(approved; modifies CX-D3; modified by CX-D31, CX-D39, CX-D44)* The approval guard accepts an edit of an approved decision's text,
+- **CX-D24** *(approved; modifies CX-D3; modified by CX-D31, CX-D39, CX-D44)* **Guard accepts a revision.** The approval guard accepts an edit of an approved decision's text,
   as a revision, only when at git `HEAD` the decision cited a decision that is now superseded, in a way
   `cites-superseded` reports (outside a sentence about replacement), and its tag keeps the approval date and gains a
   `revised <date>` that is not in the future. `build` and `check` print `notice[newly-revised]` for it. A second
   revision adds a second `revised <date>`.
-- **CX-D25** *(approved; settles P-C65; modifies CX-D19)* The checks on the `Reading list` (`reading-missing`,
+- **CX-D25** *(approved; settles P-C65; modifies CX-D19)* **Reading list checks removed.** The checks on the `Reading list` (`reading-missing`,
   `reading-unknown`, `reading-superseded`) are removed (`MI-D30`). In their place a new finding kind,
   `reading-list-unsupported`, is always on and reports each `## Reading list` heading in an `implementation.md`, naming
   the file and line. Its message says the section is no longer supported and that the AI should delete it; the ids it
   names are not moved. The tool never deletes it itself, so a project that consumes a release with this check cleans
   itself up on its first `build --strict`. The kind stays; it is not a transition aid to be dropped later. It replaces
   `reading-missing` in the list of checks that `CX-D19` (1) says skip a dropped item.
-- **CX-D26** *(approved; settles P-C66 questions 1, 2 and 3; modifies CX-D3; modified by CX-D31)* The approval guard accepts a
+- **CX-D26** *(approved; settles P-C66 questions 1, 2 and 3; modifies CX-D3; modified by CX-D31)* **Guard accepts tag-only modifies edit.** The approval guard accepts a
   tag-only edit of an approved decision that adds `modifies` or `modified by` ids (`MI-D31`), only when, in the working
   tree, each id named is a decision that exists, is not dropped and names the edited one back (`modifies` and
   `modified by` pair up). The text and the approval date stay as at `HEAD`; `build` and `check` print
@@ -158,12 +158,12 @@ what each one means are in `docs/conventions.md`.
   `modifies` to this decision and `modified by` to the base, which (1) allows. The tool never edits a decision
   itself and does not retrofit the decisions already worded that way (`CX-D24`, `MI-D27`, `MI-D28`, `MI-D29`); with the
   group on, it reports them and the AI fixes them.
-- **CX-D27** *(approved; settles P-C71)* A new finding kind, `depends-on-items-renamed`, is always on and reports each
+- **CX-D27** *(approved; settles P-C71)* **Renamed dependency field reported.** A new finding kind, `depends-on-items-renamed`, is always on and reports each
   field `Depends on items` in an `implementation.md`, naming the file and line (`MI-D32`). Its message gives the new name,
   `Implementation Item Dependencies`, and says the AI should rename the field. The tool never edits the file itself, so a
   project that consumes a release with this check cleans itself up on its first `build --strict`, as for
   `reading-list-unsupported` (`CX-D25`). The kind stays; it is not a transition aid to be dropped later.
-- **CX-D28** *(approved; settles P-C72 questions 2 and 3)* Checks of `Builds On` (`MI-D34`) and of
+- **CX-D28** *(approved; settles P-C72 questions 2 and 3)* **Builds On and dependency checks.** Checks of `Builds On` (`MI-D34`) and of
   `Implementation Item Dependencies` (`MI-D32`), three new always-on kinds. (1) `builds-on-unknown` reports an id in
   `Builds On` of this project that does not exist. (2) `builds-on-retired` reports an id there that is dropped (an
   implementation item, question, research topic or goal), superseded (a decision) or rejected (a change); the message
@@ -172,7 +172,7 @@ what each one means are in `docs/conventions.md`.
   message says to move an id to `Builds On`. This replaces the silent drop that the field had; an empty field or `none`
   is no finding, and an id of another project is reported as `project-id-misplaced` already. The tool never edits the
   file. `CHANGELOG.md` names the three kinds as a breaking change for a project that has such ids (`TR-D5`).
-- **CX-D29** *(approved; settles P-C83 questions 1 and 3; modified by CX-D30)* Checks of the tag `blocked by` of a decision,
+- **CX-D29** *(approved; settles P-C83 questions 1 and 3; modified by CX-D30)* **Blocked by checks.** Checks of the tag `blocked by` of a decision,
   a question, a research topic or a change (`MI-D35`), new always-on kinds. (1) A blocker that does not exist, and a blocker that
   is already finished, are reported as for an item's `Blocked By` entry (`blocked-by-unknown`, `blocked-by-finished`
   already exist; the tag uses them). It replaces `change-deferred-finished`, which is retired. (2) `blocked-by-deferred` reports a blocker that is `deferred`, because waiting
@@ -182,7 +182,7 @@ what each one means are in `docs/conventions.md`.
   tag `deferred until` on a decision, a question, a research topic or a change is reported, with the message to write
   `blocked by` (`MI-D35`). Not checked: a research topic marked `done` while a blocker is unfinished, because the tag
   is replaced and nothing is left to compare. `CHANGELOG.md` names the change of the tag word (`TR-D5`).
-- **CX-D30** *(approved; modifies CX-D15, CX-D29; settles P-C86 questions 7 and 8; rationale)* Two finding kinds report a
+- **CX-D30** *(approved; modifies CX-D15, CX-D29; settles P-C86 questions 7 and 8; rationale)* **Malformed tag and item line.** Two finding kinds report a
   line that the grammar of `MI-D36` to `MI-D38` does not accept, and the checks of the tag read its clauses.
   1. `tag-malformed` reports an item whose tag breaks the shape or the grammar of its word or clause: a word that is
      not one of its kind's (`MI-D37`), a required clause that is missing, a clause after a word that does not take it
@@ -203,7 +203,7 @@ what each one means are in `docs/conventions.md`.
   5. Both kinds are ordinary kinds (`CX-D1`), never guard kinds, and can be baselined (`TC-D89`).
   6. Not checked: what the text says, the first-sentence cut at 300 characters (`OV-D17`), the number of clauses.
   7. It modifies `CX-D15` (a question of a change tagged `*(done; by <id>)*`, `MI-D40`) and `CX-D29` (5).
-- **CX-D31** *(approved; modifies CX-D3, CX-D24, CX-D26; modified by MI-D42; settles P-C86 question 4; rationale)* The
+- **CX-D31** *(approved; modifies CX-D3, CX-D24, CX-D26; modified by MI-D42; settles P-C86 question 4; rationale)* **Guard compares no date.** The
   approval guard no longer compares a date (`MI-D39`).
   1. `approved-date-invalid` and `approved-undated-new` leave `config.py`. A tag that is `approved` followed by a date
      is `tag-malformed`.
@@ -215,7 +215,7 @@ what each one means are in `docs/conventions.md`.
   3. `notice[newly-approved]` stays a notice: it compares with `HEAD` and does not read the date.
   4. `CX-D3` loses "approved without a valid date", `CX-D24` its tag that keeps the approval date, and `CX-D26` its
      sentence that the approval date stays as at `HEAD`; the rest of each stands.
-- **CX-D32** *(approved)* A generated workflow whose pin is older than the installed tool is reported (`P-C88`). (1)
+- **CX-D32** *(approved)* **Outdated workflow pin.** A generated workflow whose pin is older than the installed tool is reported (`P-C88`). (1)
   *What is read.* Each `*.yml` and `*.yaml` under `.github/workflows/` is searched for the pin of `TR-D22`
   (`dq-design.git@v<X.Y.Z>`); a file that has none is not a generated one and is not looked at. (2) *The note.* When
   the pin is older than the installed tool, `check` prints `notice[workflow-pin-old]`, naming the file, the pin, the
@@ -223,7 +223,7 @@ what each one means are in `docs/conventions.md`.
   reported. It is a notice and never a finding: it does not fail `--strict`, is not baselined, and so a project one
   release behind is not stopped each day. (3) *Newer or equal.* A pin equal to the installed tool, or newer, prints
   nothing; a project that pins an older tool in its workflow on purpose reads the note as information.
-- **CX-D33** *(approved; rationale)* Two finding kinds report a Summary line, a field or a heading of a change or a goal
+- **CX-D33** *(approved; rationale)* **Malformed change or goal.** Two finding kinds report a Summary line, a field or a heading of a change or a goal
   that the grammar of `MI-D43` does not accept (`P-C90`).
   1. `change-malformed` reports a change whose Summary line, field or heading breaks `MI-D43`: a status word that is
      not one of its words, a clause that the word does not take or lacks, an empty `Scope:` or `Desc:`, spacing other
@@ -241,7 +241,7 @@ what each one means are in `docs/conventions.md`.
      for them.
   6. A file that is not read keeps its id registered, as a malformed tag does (`CX-D30` (3)).
   7. The readers (`ready`, `show`, `build`, `claims`) read `blocked; by <ids>` and `superseded; by <id>`.
-- **CX-D34** *(approved)* A new finding kind, `item-malformed`, reports a heading, a Summary line or a field of an
+- **CX-D34** *(approved)* **Malformed implementation item.** A new finding kind, `item-malformed`, reports a heading, a Summary line or a field of an
   implementation item that the grammar of `MI-D44` does not accept (`P-C93`). (1) *What it reports.* One finding per line
   that breaks `MI-D44`, with every reason of the line: a status word that is not one of the five or has text after it, a
   `Blocked By` that is not an ids list or is not empty exactly when the status is `blocked`, an empty `Desc:`, spacing
@@ -259,14 +259,14 @@ what each one means are in `docs/conventions.md`.
   `OTHER_KINDS` (`CX-D1`), never a guard kind, so a project that has such an item baselines it and is not stopped
   before `migrate tags` (`MI-D44` (5)) rewrites it. (6) *`CHANGELOG.md`* names the new kind and the replaced warnings
   (`TR-D5`).
-- **CX-D36** *(approved; modifies CX-D35)* The checks and the approval guard of `CX-D35` know only `superseded`
+- **CX-D36** *(approved; modifies CX-D35)* **Only superseded decisions are archivable.** The checks and the approval guard of `CX-D35` know only `superseded`
   decisions as archivable (`MI-D49`, `P-C115`). In `CX-D35` (1), (2) and (3), a `dropped` decision does not exist: the
   guard allows the move for a `superseded` decision only, `decision-unarchived` reports a `superseded` decision whose
   body is still in `design.md`, and `archive-orphan` reports an entry whose stub has a status other than `superseded`.
   `archive.md` is read like any other `.md` file under the docs folder by the checks that scan every file (citations,
   `modifies-mismatch`), and `CX-I29` settles what those checks report on it, which is nothing that they did not report
   before the decision was archived (`CX-D35` (4)).
-- **CX-D38** *(approved)* The checks match a `supersedes` clause and report a long chain (`P-C116`). (1) *Matching.*
+- **CX-D38** *(approved)* **Supersedes matching and long chains.** The checks match a `supersedes` clause and report a long chain (`P-C116`). (1) *Matching.*
   A decision whose tag has `supersedes XX-Dn` must be the `superseded by` successor of `XX-Dn`, and a decision that two
   or more decisions name in `superseded by` must carry a `supersedes` clause naming all of them. A mismatch is reported
   as `supersedes-mismatch`. (2) *A long chain.* An approved decision with at least a set number of `modified by` tags gets a notice,
@@ -274,7 +274,7 @@ what each one means are in `docs/conventions.md`.
   goes in no baseline, so it is on by default and a project that never reads the settings still sees it. The number is
   the `[checks]` setting `modification_chain_depth`, whose default is 2; `0` turns the notice off. (3) *Citations.* `cites-superseded` is unchanged; `TC-D110` is
   what repoints the citations.
-- **CX-D39** *(approved; modifies CX-D24)* The approval guard holds a revision that cites a consolidated decision to the
+- **CX-D39** *(approved; modifies CX-D24)* **Guard holds a consolidation revision.** The approval guard holds a revision that cites a consolidated decision to the
   citation alone (`P-C116`, `TC-D110` (3)). (1) *When.* `CX-D24` accepts the revision of an approved decision that
   cited a decision now superseded, whatever else the text says. For a citation of a decision that a live approved
   decision names in its `supersedes` clause, the guard accepts the revision only when the text of the decision is, word
@@ -286,14 +286,14 @@ what each one means are in `docs/conventions.md`.
   clause does not name, is `approved-text-changed`. (3) *Other citations.* A citation of a decision that is superseded
   without a `supersedes` clause on its successor, and every other edit, is judged by `CX-D24` as before, so a revision
   made by hand keeps its rule.
-- **CX-D37** *(approved)* A stub whose body is missing from the archive is reported (`P-C115`). *`stub-without-entry`.*
+- **CX-D37** *(approved)* **Stub without an archive entry.** A stub whose body is missing from the archive is reported (`P-C115`). *`stub-without-entry`.*
   A new finding kind, an ordinary kind of `OTHER_KINDS` (`CX-D1`), on by default, reports a decision in `design.md`
   whose text is the stub text of `MI-D48` (`Archived: see archive.md.`) and that has no `## <id>` entry in the
   `archive.md` of the same folder, because the body of a superseded decision would then be lost. The message names the
   decision and the fix (restore the entry from `git`, or the body of the decision into `design.md`). It complements
   `archive-orphan` of `CX-D35` (3), which reports the opposite case, an entry with no stub. `CHANGELOG.md` names the
   new kind (`TR-D5`).
-- **CX-D35** *(approved; modified by CX-D36, CX-D40)* The checks and the approval guard know the archive of `MI-D48` (`P-C115`). (1) *The guard.*
+- **CX-D35** *(approved; modified by CX-D36, CX-D40)* **Checks know the archive.** The checks and the approval guard know the archive of `MI-D48` (`P-C115`). (1) *The guard.*
   Moving the body of an approved decision into `archive.md` is allowed when the decision is `superseded` or `dropped`
   and the entry in `archive.md` is identical to the text the decision had at `HEAD`, with the stub's tag the same as
   the tag at `HEAD` (a `superseded; by` or `dropped` tag that the same working tree adds is allowed as it is today). An
@@ -307,12 +307,12 @@ what each one means are in `docs/conventions.md`.
   read it from the stub. A check that reads the text of a decision (`modification-untagged`, the citation findings in
   the text) reads the archived text when it needs it and reports nothing for an archived decision that it did not report
   before. (5) *`CHANGELOG.md`* names the two new kinds (`TR-D5`).
-- **CX-D40** *(approved; modifies CX-D35; modified by CX-D42)* A citation in archived text is not reported (`P-C120`). In `CX-D35` (4),
+- **CX-D40** *(approved; modifies CX-D35; modified by CX-D42)* **Archived citations not reported.** A citation in archived text is not reported (`P-C120`). In `CX-D35` (4),
   `cites-superseded` reports nothing for a citation inside an entry of `archive.md`: the entry holds the text of a
   decision as it was when the decision was superseded, and `consolidate` leaves it alone (`TC-D110` (2)). A citation in
   a `design.md` is reported as before, whether the cited decision is archived or not. `CHANGELOG.md` names the change
   (`TR-D5`).
-- **CX-D41** *(approved; modified by CX-D45)* A decision heads one row of the Coverage table (`P-C120`). (1) *The rule.* In the Coverage
+- **CX-D41** *(approved; modified by CX-D45)* **One Coverage row per decision.** A decision heads one row of the Coverage table (`P-C120`). (1) *The rule.* In the Coverage
   table of a subsystem's `implementation.md`, a decision heads one row, which lists every item that implements it (or
   `none`) and every test prefix; `conventions.md` says so. (2) *`coverage-repeated`.* A new finding kind, an ordinary
   kind of `OTHER_KINDS` (`CX-D1`) beside the other coverage kinds, on by default, reports a decision that heads more than
@@ -322,19 +322,19 @@ what each one means are in `docs/conventions.md`.
   with such a decision merges the rows or baselines the finding; this repository merges the two rows of `OV-D22`.
   (4) *`CHANGELOG.md`* names the new kind (`TR-D5`).
 
-- **CX-D42** *(approved; modifies CX-D40; modified by CX-D51)* `cites-superseded` reports nothing for a citation inside a research findings
+- **CX-D42** *(approved; modifies CX-D40; modified by CX-D51)* **Research findings may cite superseded ids.** `cites-superseded` reports nothing for a citation inside a research findings
   file (`P-C120`). In `CX-D40`, besides an entry of `archive.md`, a file under a `research/` folder of the design tree
   is not scanned by `cites-superseded`: it records an investigation as it was, and `consolidate` leaves it alone
   (`TC-D111` (2)). The research topics listed in a `design.md` are reported as before. `CHANGELOG.md` names the change
   (`TR-D5`).
-- **CX-D43** *(approved; modifies CX-D15)* A settled question of a `done` change may name a superseded decision whose
+- **CX-D43** *(approved; modifies CX-D15)* **Settled question may name a superseded decision.** A settled question of a `done` change may name a superseded decision whose
   chain leads to a live one (`P-C120`). In `CX-D15`, `change-question-ref` accepts, in a `done` change, a question tag
   that names a superseded decision when following `superseded by` from it reaches an approved decision. A superseded
   decision whose chain ends in no approved decision, and a superseded decision in a change that is not `done`, are
   rejected as before, and so is a dropped item. The change file is not edited: it records which decision settled the
   question when it did. `CHANGELOG.md` names the change (`TR-D5`).
 
-- **CX-D44** *(approved; modifies CX-D24)* A second revision replaces the date of the `revised` clause (`P-C120`). In
+- **CX-D44** *(approved; modifies CX-D24)* **A second revision replaces the date.** A second revision replaces the date of the `revised` clause (`P-C120`). In
   `CX-D24`, the tag of an approved decision has one `revised <date>` clause (the tag grammar allows each clause once,
   `MI-D38` (3)), so a second revision does not add a second clause: the date of the clause is replaced by today's date,
   which is not in the future and later than the date it replaces. The approval guard accepts that edit under the rules
@@ -343,7 +343,7 @@ what each one means are in `docs/conventions.md`.
   with a repeated `revised` clause stays `tag-malformed`.
   `CHANGELOG.md` names the change (`TR-D5`).
 
-- **CX-D45** *(approved; modifies CX-D41)* An item that names a decision twice in its `Covers:` field is reported as
+- **CX-D45** *(approved; modifies CX-D41)* **Repeated cover is reported.** An item that names a decision twice in its `Covers:` field is reported as
   `coverage-repeated` (`P-C120`). In `CX-D41` (2), `coverage-repeated` also reports an implementation item whose `Covers:` field names the same decision
   more than once, as `consolidate` leaves it when two decisions that one item covered are replaced by one new decision
   (`Covers: TC-D115, TC-D115`). (1) *The finding.* The same kind, with the item, the repeated decision and the line of
@@ -353,7 +353,7 @@ what each one means are in `docs/conventions.md`.
   kind* is not new, so `config.py` changes nothing; a project that has such an item removes the repeat or baselines the
   finding, and `CHANGELOG.md` says that `coverage-repeated` now also reports it (`TR-D5`).
 
-- **CX-D46** *(approved; modifies TC-D112, TC-D116)* `id-gap` reports nothing when `[ids] enabled` is true (`P-C121`). It
+- **CX-D46** *(approved; modifies TC-D112, TC-D116)* **No id-gap with reservation on.** `id-gap` reports nothing when `[ids] enabled` is true (`P-C121`). It
   modifies `TC-D112` (4), which accepts a gap in a series, and `TC-D116`, which reports a hand-numbered record as
   `id-unreserved`. (1) *When.* With `[ids] enabled = true` (the default) the check
   skips every series, the old numbers of a repository that began before `next-id` included, because `TC-D116` (2)
@@ -365,7 +365,7 @@ what each one means are in `docs/conventions.md`.
   `src/dq_design/skill/references/` say that a gap is reported only when `[ids] enabled` is false, and `CHANGELOG.md`
   names the change of behaviour (`TR-D5`).
 
-- **CX-D47** *(approved; modifies CX-D20)* A goal is a defined id, like a change. It modifies `CX-D20` (1), which says the cited id "must
+- **CX-D47** *(approved; modifies CX-D20)* **A goal is a defined id.** A goal is a defined id, like a change. It modifies `CX-D20` (1), which says the cited id "must
   be defined in that project's design tree". The model's `defined` map (id to the file that defines it, `OV-D11`) holds
   the ids of the design files, the implementation files and the changes but not the goals (`MI-D22`), so a goal cited
   as `<project>-<id>` was reported by `project-id-unresolved` although the checkout has it, and neither the HTML copies
@@ -383,14 +383,14 @@ what each one means are in `docs/conventions.md`.
   still not checked (`CX-D20` (2)). (5) *Kind.* The kind and its group stay, so `config.py` changes nothing. (6) *Text.*
   `CHANGELOG.md` says a goal cited as `<project>-<id>` is no longer reported, is linked, and has an HTML copy
   (`TR-D5`); `docs/conventions.md` (the HTML copies) says the goal files are among them.
-- **CX-D48** *(approved)* Two checks guard the rationale files of `MI-D52`, in a switchable group `rationale` in
+- **CX-D48** *(approved)* **Rationale file checks.** Two checks guard the rationale files of `MI-D52`, in a switchable group `rationale` in
   `[checks]`, on by default (an exception to `TR-D5`: it can only fire on a folder or a clause that no project had
   before, as `CX-D6`). `P-C117`. (1) `rationale-orphan` reports a file in a `rationale/` folder whose name is not
   `<id>.md` of an existing decision of that subsystem, and a file whose decision's tag does not say `rationale`. (2)
   `rationale-missing` reports a decision whose tag says `rationale` and that has no file. (3) Each message names the
   fix: the `git mv` target, the clause to add, or the file to write (`CX-D9`). (4) Both kinds are added to `config.py`
   (`CHECK_GROUPS`) and to `CHANGELOG.md` (`TR-D5`).
-- **CX-D49** *(approved; modified by CX-D52)* `decision-too-long` reports a decision whose text is longer than the limit. It is an
+- **CX-D49** *(approved; modified by CX-D52)* **Decision too long.** `decision-too-long` reports a decision whose text is longer than the limit. It is an
   ordinary finding, on by default, and the findings ratchet holds it like the others: a decision already over the limit
   goes in `design-baseline.txt` once, and a new long decision fails the build (`CX-D1`). The limit is the setting
   `[checks] decision_max_chars`, default 1400 (about 12 lines of 120 columns). `P-C117`. (1) *Count.* The characters of
@@ -405,7 +405,7 @@ what each one means are in `docs/conventions.md`.
   baselined decision that grows stays known, and one trimmed under the limit is reported as fixed until `baseline
   update` removes its entry. (5) The kind and the setting go in `config.py` (`OTHER_KINDS` or a `CHECK_GROUPS` entry,
   and the validated setting) and in `CHANGELOG.md` (`TR-D5`).
-- **CX-D50** *(approved)* `decision-multiple-lists` reports a decision that holds more than one numbered list (`MI-D52`
+- **CX-D50** *(approved)* **One numbered list per decision.** `decision-multiple-lists` reports a decision that holds more than one numbered list (`MI-D52`
   (7)); none is fine. `P-C117`. (1) *Why.* A number in a citation (`XX-Dn (2)`) names one point only when the decision
   has one numbering; and a consolidation that merges decisions (`MI-D51`, `TC-D110`) renumbers the points of one list,
   not of several. (2) *What counts.* A list starts at an item numbered `1.`: an indented line of the decision that begins
@@ -415,12 +415,12 @@ what each one means are in `docs/conventions.md`.
   by the baseline ratchet like `CX-D49` (`CX-D1`). The message names the decision and says to merge the points into one
   list or to move them to `rationale/<id>.md`. (5) The kind goes in `config.py` (`OTHER_KINDS` or a `CHECK_GROUPS` entry)
   and in `CHANGELOG.md` (`TR-D5`).
-- **CX-D51** *(approved; modifies CX-D42)* A rationale file (`MI-D52`) is exempt from `cites-superseded` like a research
+- **CX-D51** *(approved; modifies CX-D42)* **Rationale files may cite superseded ids.** A rationale file (`MI-D52`) is exempt from `cites-superseded` like a research
   findings file. `P-C117`. In `CX-D42`, besides an entry of `archive.md` and a file under a `research/` folder, a file under
   a `rationale/` folder of the design tree is not scanned by `cites-superseded`: it records why a rule was chosen as it
   was then, and may name a decision that the rule replaced. `consolidate` leaves it alone (`TC-D111` (2)). The decision
   that has the file is reported as before. `CHANGELOG.md` has the one entry of `P-C117` (`TR-D5`).
-- **CX-D52** *(approved; modifies CX-D49)* Two checks guard the titles of `MI-D54`, in a switchable group `titles` in
+- **CX-D52** *(approved; modifies CX-D49)* **Title checks.** Two checks guard the titles of `MI-D54`, in a switchable group `titles` in
   `[checks]` (`P-C124`).
   1. `title-missing` reports a decision, question or research topic whose text does not start with a title. The message
      names the fix: a bold lead-in ending in a full stop (`CX-D9`).
@@ -431,23 +431,23 @@ what each one means are in `docs/conventions.md`.
      cannot make it too long.
   4. Both kinds are added to `config.py` (`CHECK_GROUPS`) and to `CHANGELOG.md` (`TR-D5`). The migration (`TC-D121`)
      titles every record, so the baseline holds none of them.
-- **CX-D53** *(approved)* The group `titles` of `CX-D52` is on by default, so a new record cannot be added without a
+- **CX-D53** *(approved)* **Titles group on by default.** The group `titles` of `CX-D52` is on by default, so a new record cannot be added without a
   title (`P-C124`). It fires on every untitled record of a project that has not migrated, so the `CHANGELOG.md` entry
   says so, and such a project sets the group off in `[checks]` until its records are titled (healthly does this when it
   bumps its pin, `TR-D5`).
 
 ## Questions
 
-- **CX-Q1** *(done; by CX-D11)* Is "ready to refine" only a stage in the `ready` query, a `check` finding
+- **CX-Q1** *(done; by CX-D11)* **Where ready to refine lives.** Is "ready to refine" only a stage in the `ready` query, a `check` finding
   (`item-unrefined`), or both? (`P-C19`).
-- **CX-Q2** *(done; by CX-D12)* When following moved design files (`P-C16`), should the approval guard resolve
+- **CX-Q2** *(done; by CX-D12)* **How the guard follows moved files.** When following moved design files (`P-C16`), should the approval guard resolve
   `HEAD`'s design folder from `HEAD`'s `dq-design.toml` alone (as `CX-D12` proposes), rely on `git diff HEAD -M` rename
   detection, or combine both so a `git mv` from outside `HEAD`'s configured folder (such as a pre-0.3.0 `docs/` tree
   with no `dq-design.toml`) is also followed?
-- **CX-Q3** *(done; by CX-D13)* When `git` genuinely fails inside a git repository (`.git` exists) during `check --strict`, should
+- **CX-Q3** *(done; by CX-D13)* **Guard when git fails.** When `git` genuinely fails inside a git repository (`.git` exists) during `check --strict`, should
   the approval guard (`CX-D3`) fail closed with a finding/problem (`approval-git-error` including git's `stderr`) rather
   than silently skipping? (`P-C26`).
-- **CX-Q4** *(done; by CX-D18)* `CX-D17` asks for a new finding kind in `[checks] changes` for a `done` item that depends on or
+- **CX-Q4** *(done; by CX-D18)* **Kind for done item covering proposed.** `CX-D17` asks for a new finding kind in `[checks] changes` for a `done` item that depends on or
   covers a `*(proposed)*` decision. The kind `done-covers-proposed` already exists: it is always on (in `OTHER_KINDS`),
   it fires for a `done` item whose `Covers:` names a proposed decision, and a test and `conventions.md` already cover
   it. An item's `Depends on items:` names items only, never decisions (`depends-unknown`), so "depends on" has nothing
@@ -457,77 +457,77 @@ what each one means are in `docs/conventions.md`.
 
 ## Research
 
-- **CX-R1** *(done; findings research/CX-R1-spec-workflow-mcp.md)* Spec Workflow MCP (`@pimzino/spec-workflow-mcp`) is an MCP server
+- **CX-R1** *(done; findings research/CX-R1-spec-workflow-mcp.md)* **Spec Workflow MCP.** Spec Workflow MCP (`@pimzino/spec-workflow-mcp`) is an MCP server
   that runs a requirements to design to tasks pipeline, with approvals given only from its dashboard. Find out what
   dq-design could learn from it: an approval surface the agent cannot satisfy itself, validation at the gate, and a
   waiting-on-the-user queue in the overview.
-- **CX-R2** *(done; findings research/CX-R2-superpowers.md)* Superpowers (`obra/superpowers`) is an MIT framework of Markdown skills
+- **CX-R2** *(done; findings research/CX-R2-superpowers.md)* **Superpowers.** Superpowers (`obra/superpowers`) is an MIT framework of Markdown skills
   and hooks that gate coding on an approved design, a plan and test-first execution. Find out what dq-design could
   learn from it: checking the approval gate when work starts, binding rules written as the excuses agents make, and a
   ruling line for calls made inside an item.
-- **CX-R3** *(done; findings research/CX-R3-adr-tools.md)* adr-tools is Nat Pryce's dormant bash CLI for a numbered log of Markdown
+- **CX-R3** *(done; findings research/CX-R3-adr-tools.md)* **adr-tools.** adr-tools is Nat Pryce's dormant bash CLI for a numbered log of Markdown
   decision records, with supersession, links and an index printed on demand. Find out what dq-design could learn from
   it: a generated decision-lineage page, a `supersede` command that retags the old record, and an example decision
   seeded by `init`.
-- **CX-R4** *(done; findings research/CX-R4-adrlint.md)* adrlint is a Rust linter for MADR records that checks structure, numbering
+- **CX-R4** *(done; findings research/CX-R4-adrlint.md)* **adrlint.** adrlint is a Rust linter for MADR records that checks structure, numbering
   gaps and immutability of accepted decisions. Find out what dq-design could learn from it: a committed hash manifest
   for accepted records, one allocator for the next id, and a disciplined `check --fix`.
-- **CX-R5** *(done; findings research/CX-R5-adrs.md)* adrs is a Rust rewrite of adr-tools with typed bidirectional links, status
+- **CX-R5** *(done; findings research/CX-R5-adrs.md)* **adrs.** adrs is a Rust rewrite of adr-tools with typed bidirectional links, status
   changes and a `doctor` linter. Find out what dq-design could learn from it: a reciprocal-link finding, severities with
   per-path suppression, and a `settle` command that leaves approval to the user.
-- **CX-R6** *(done; findings research/CX-R6-sara.md)* SARA is a Rust CLI that validates requirements-as-code graphs (broken links,
+- **CX-R6** *(done; findings research/CX-R6-sara.md)* **SARA.** SARA is a Rust CLI that validates requirements-as-code graphs (broken links,
   cycles, orphans) and diffs them across branches. Find out what dq-design could learn from it: `diff <ref>`,
   `check --at <ref>`, and a command that rewrites only one `Summary:` line.
-- **CX-R7** *(done; findings research/CX-R7-structurizr.md)* Structurizr server is a commercial tool that keeps architecture decision records with an id, title,
+- **CX-R7** *(done; findings research/CX-R7-structurizr.md)* **Structurizr server.** Structurizr server is a commercial tool that keeps architecture decision records with an id, title,
   date and status beside a C4 model in workspace DSL files. Find out what dq-design could learn from it: decisions tied to
   the model elements they affect, and its status and link checks (`P-C20`).
-- **CX-R8** *(done; findings research/CX-R8-icepanel.md)* IcePanel is a per-seat SaaS that keeps a C4 model and architecture decision records in one tool.
+- **CX-R8** *(done; findings research/CX-R8-icepanel.md)* **IcePanel.** IcePanel is a per-seat SaaS that keeps a C4 model and architecture decision records in one tool.
   Find out what dq-design could learn from it: how a decision links to model elements and how it is reviewed (`P-C20`).
-- **CX-R9** *(done; findings research/CX-R9-qodo.md)* Qodo is a commercial repository-aware review tool, priced per seat plus credits. Find out what
+- **CX-R9** *(done; findings research/CX-R9-qodo.md)* **Qodo.** Qodo is a commercial repository-aware review tool, priced per seat plus credits. Find out what
   dq-design could learn from it: how it checks a change against the repository's own rules (`P-C20`).
-- **CX-R10** *(done; findings research/CX-R10-coderabbit.md)* CodeRabbit is a commercial review tool, priced per seat plus credits, that reviews a pull request
+- **CX-R10** *(done; findings research/CX-R10-coderabbit.md)* **CodeRabbit.** CodeRabbit is a commercial review tool, priced per seat plus credits, that reviews a pull request
   against the repository. Find out what dq-design could learn from it: how it is told what to check, and how findings
   are tracked (`P-C20`).
-- **CX-R11** *(done; findings research/CX-R11-greptile.md)* Greptile is a commercial review tool that indexes the whole codebase as a graph before it reviews
+- **CX-R11** *(done; findings research/CX-R11-greptile.md)* **Greptile.** Greptile is a commercial review tool that indexes the whole codebase as a graph before it reviews
   a change. Find out what dq-design could learn from it: how a graph of the code finds a broken link between a change
   and its context (`P-C20`).
-- **CX-R12** *(done; findings research/CX-R12-decision-studio.md)* Decision Studio is a commercial Atlassian Marketplace app that keeps a decision register across a
+- **CX-R12** *(done; findings research/CX-R12-decision-studio.md)* **Decision Studio.** Decision Studio is a commercial Atlassian Marketplace app that keeps a decision register across a
   Confluence site. Find out what dq-design could learn from it: its status, owner, date and supersedes fields, and its
   status history (`P-C20`).
-- **CX-R13** *(todo)* Decision Log for Confluence is a commercial Atlassian Marketplace app that keeps a decision
+- **CX-R13** *(todo)* **Decision Log for Confluence.** Decision Log for Confluence is a commercial Atlassian Marketplace app that keeps a decision
   register with status, owner, date and supersedes. Find out what dq-design could learn from it: its status history and
   how a superseded decision is shown (`P-C20`).
-- **CX-R14** *(todo)* SAP LeanIX is a quote-only enterprise-architecture suite (buyers report about $19,000 to $91,000 a
+- **CX-R14** *(todo)* **SAP LeanIX.** SAP LeanIX is a quote-only enterprise-architecture suite (buyers report about $19,000 to $91,000 a
   year) that keeps architecture decisions beside fact sheets. Find out what dq-design could learn from it: how a
   decision attaches to a fact sheet and what its governance checks (`P-C20`).
-- **CX-R15** *(todo)* Ardoq is a quote-only enterprise-architecture product for decision governance. Find out what
+- **CX-R15** *(todo)* **Ardoq.** Ardoq is a quote-only enterprise-architecture product for decision governance. Find out what
   dq-design could learn from it: how its decisions are governed and linked, if enough is published to read (`P-C20`).
-- **CX-R16** *(todo)* Sparx Enterprise Architect is a perpetual-licence modelling tool that keeps requirements,
+- **CX-R16** *(todo)* **Sparx Enterprise Architect.** Sparx Enterprise Architect is a perpetual-licence modelling tool that keeps requirements,
   traceability and decisions in a file or database. Find out what dq-design could learn from it: its traceability links
   and what its model validation checks (`P-C20`).
-- **CX-R17** *(todo)* Avolution Abacus is a quote-only enterprise-architecture suite with decisions as one artifact
+- **CX-R17** *(todo)* **Avolution Abacus.** Avolution Abacus is a quote-only enterprise-architecture suite with decisions as one artifact
   type. Find out what dq-design could learn from it: how a decision is related to the rest of the model, if enough is
   published to read (`P-C20`).
-- **CX-R18** *(todo)* Bizzdesign is a quote-only enterprise-architecture suite with decisions as one artifact type. Find
+- **CX-R18** *(todo)* **Bizzdesign.** Bizzdesign is a quote-only enterprise-architecture suite with decisions as one artifact type. Find
   out what dq-design could learn from it: how a decision is related to the rest of the model, if enough is published to
   read (`P-C20`).
-- **CX-R19** *(todo)* Software AG ARIS is a quote-only enterprise-architecture suite with decisions as one artifact
+- **CX-R19** *(todo)* **Software AG ARIS.** Software AG ARIS is a quote-only enterprise-architecture suite with decisions as one artifact
   type. Find out what dq-design could learn from it: how a decision is related to the rest of the model, if enough is
   published to read (`P-C20`).
-- **CX-R20** *(todo)* MEGA HOPEX is a quote-only enterprise-architecture suite with decisions as one artifact type. Find
+- **CX-R20** *(todo)* **MEGA HOPEX.** MEGA HOPEX is a quote-only enterprise-architecture suite with decisions as one artifact type. Find
   out what dq-design could learn from it: how a decision is related to the rest of the model, if enough is published to
   read (`P-C20`).
-- **CX-R21** *(todo)* ADOIT is a quote-only enterprise-architecture suite with decisions as one artifact type. Find out
+- **CX-R21** *(todo)* **ADOIT.** ADOIT is a quote-only enterprise-architecture suite with decisions as one artifact type. Find out
   what dq-design could learn from it: how a decision is related to the rest of the model, if enough is published to read
   (`P-C20`).
-- **CX-R22** *(todo)* Confluence is a commercial wiki used for decision logs by template and convention, with no checks.
+- **CX-R22** *(todo)* **Confluence.** Confluence is a commercial wiki used for decision logs by template and convention, with no checks.
   Find out what dq-design could learn from it: what a decision-log template leaves unchecked, as the case for `check`
   (`P-C20`).
-- **CX-R23** *(done; findings research/CX-R23-cortex.md)* Cortex is a commercial service catalogue (reported median about $75,000 a year) with standards as
+- **CX-R23** *(done; findings research/CX-R23-cortex.md)* **Cortex.** Cortex is a commercial service catalogue (reported median about $75,000 a year) with standards as
   scorecards. Find out what dq-design could learn from it: how a scorecard rule is written and tracked over time,
   against `check --strict` (`P-C20`).
-- **CX-R24** *(done; findings research/CX-R24-opslevel.md)* OpsLevel is a commercial service catalogue (reported median about $28,800 a year) with scorecards
+- **CX-R24** *(done; findings research/CX-R24-opslevel.md)* **OpsLevel.** OpsLevel is a commercial service catalogue (reported median about $28,800 a year) with scorecards
   and an MCP server for agents. Find out what dq-design could learn from it: its checks as scorecards and what its MCP
   server gives an agent (`P-C20`).
-- **CX-R25** *(todo)* Roadie is a commercial service catalogue with scorecards. Find out what dq-design could learn from
+- **CX-R25** *(todo)* **Roadie.** Roadie is a commercial service catalogue with scorecards. Find out what dq-design could learn from
   it: its scorecards as checks over catalogue entries (`P-C20`).

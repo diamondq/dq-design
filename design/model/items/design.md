@@ -8,54 +8,54 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
 
 ## Decisions
 
-- **MI-D1** *(approved)* A design is a tree of Markdown files under one docs folder. The README in that
+- **MI-D1** *(approved)* **The design is a tree of Markdown files.** A design is a tree of Markdown files under one docs folder. The README in that
   folder names the layers and, in each, the subsystems with their folders; a subsystem's folder holds `design.md` and
   optionally `implementation.md`, and files under a `history/` folder are registered but not counted.
-- **MI-D2** *(approved)* There are five kinds of item: decision, question, research topic, implementation
+- **MI-D2** *(approved)* **The kinds of item.** There are five kinds of item: decision, question, research topic, implementation
   item and change. A subsystem's item has the id `<prefix>-<letter><number>`; ids are numbered in order of creation and
   never renumbered or reused. A retired item gets a status, it is not deleted. A gap in the numbers is a finding and a
   duplicate id a problem.
-- **MI-D3** *(approved; modified by MI-D36, MI-D37)* Every decision, question and research topic carries exactly one status tag in
+- **MI-D3** *(approved; modified by MI-D36, MI-D37)* **One status tag per record.** Every decision, question and research topic carries exactly one status tag in
   italics directly after its id. The status words differ per kind, so a word is never ambiguous, and each word plays a
   fixed role that the checks understand (`MC-D3`).
-- **MI-D4** *(approved)* An implementation item is a heading followed directly by exactly one single-line
+- **MI-D4** *(approved)* **Implementation item heading and Summary.** An implementation item is a heading followed directly by exactly one single-line
   `Summary:` line (id, status, `Blocked By`, description), so that plain `grep` finds the work. Its statuses are todo,
   blocked, in progress, done and dropped.
-- **MI-D5** *(approved; modified by MI-D30, MI-D32)* The section and field names of the implementation file (`Reading list`, `Coverage`,
+- **MI-D5** *(approved; modified by MI-D30, MI-D32)* **Fixed section and field names.** The section and field names of the implementation file (`Reading list`, `Coverage`,
   `Known gaps`, `Covers`, `Depends on items`, `Evidence`, `Manual:`, ...) and the README grammar are fixed and
   documented (`docs/conventions.md`, `docs/readme-format.md`), not configurable. Layer letters are one capital.
-- **MI-D6** *(approved; modified by TC-D83)* A *change* is a request from outside the design that the design must answer: an idea
+- **MI-D6** *(approved; modified by TC-D83)* **A change is a request from outside.** A *change* is a request from outside the design that the design must answer: an idea
   someone records or, later, a tracker ticket. It is the reason for questions, decisions, research and implementation
   items; it replaces none of them. The kind is called change and its letter is `C`: not "proposal" (it clashes with the
   decision status proposed), not "issue" or "request" (`I` and `R` are taken). The word and the letter are settings.
-- **MI-D7** *(approved)* Changes are numbered once for the whole project, with a project prefix
+- **MI-D7** *(approved)* **Changes are numbered project-wide.** Changes are numbered once for the whole project, with a project prefix
   (`[ids] project_prefix`, default `P`) that no subsystem prefix can match. The scope of a change is a field (the
   project, a layer letter or a subsystem prefix), not part of the id, because a change's scope moves and its id must not.
-- **MI-D8** *(superseded; by MI-D15)* Archived: see archive.md.
-- **MI-D9** *(approved; modified by MI-D35)* The statuses of a change are open, accepted, deferred (optionally deferred until an
+- **MI-D8** *(superseded; by MI-D15)* **One file per change.** Archived: see archive.md.
+- **MI-D9** *(approved; modified by MI-D35)* **Statuses of a change.** The statuses of a change are open, accepted, deferred (optionally deferred until an
   item), done, rejected and folded into another change.
-- **MI-D10** *(approved)* The links between a change and what it led to live on the change (`Spawned:`), so
+- **MI-D10** *(approved)* **Change links live on the change.** The links between a change and what it led to live on the change (`Spawned:`), so
   no other kind of item needs a new field. A change file is a record: it may name an item that was superseded or closed
   since without a finding.
-- **MI-D11** *(approved)* The default docs folder is `design/`, so that a project's `docs/` stays free for
+- **MI-D11** *(approved)* **Default docs folder.** The default docs folder is `design/`, so that a project's `docs/` stays free for
   its documentation. The generated Markdown overview and the baseline live in the docs folder unless `[output]` names
   them.
-- **MI-D12** *(approved; modified by OV-D24)* The files skipped by default directly in the docs folder are `README.md`,
+- **MI-D12** *(approved; modified by OV-D24)* **Files skipped in the docs folder.** The files skipped by default directly in the docs folder are `README.md`,
   `IMPLEMENTATION.md`, `MIGRATION.md` and `STATUS.md`: they belong to the design mechanism (working rules, a map of
   renamed ids, the generated overview), not to any one project.
-- **MI-D13** *(approved)* A file that holds exactly one item is named `<id>-<slug>.md` and its first heading is
+- **MI-D13** *(approved)* **One-item file naming.** A file that holds exactly one item is named `<id>-<slug>.md` and its first heading is
   `# <id> <title>`. The slug is a lowercase ASCII, hyphen-separated label written when the file is created and never
   renamed: it is a label, not the identity, so a changed title keeps the old slug. The id is the full id
   (`MI-R16-openspec.md`, never `R16-openspec.md`), so the file is still unambiguous when it is copied out of its folder.
   A file that holds many items is named by its subject. A research findings file takes this shape and lives in its
   subsystem's `research/` folder; the change files take it too once `P-C21` is implemented.
-- **MI-D14** *(approved; modified by MI-D38)* A research topic whose status is `done` names its findings file in its tag,
+- **MI-D14** *(approved; modified by MI-D38)* **Research findings file in the tag.** A research topic whose status is `done` names its findings file in its tag,
   `*(done: research/<file>.md)*`, relative to the folder of the file that holds the topic; a topic that is not done
   names no file. The file must exist in that `research/` folder, its name must start with the topic's id and end in
   `.md`, and its first heading must name the same id (`MI-D13`). A `done` tag with no path, or a path that names no
   file, is `research-file-missing`; a file outside `research/` or whose name or heading disagrees with the id is
   `research-file-name`. Both are on by default: a project with no research findings files sees neither.
-- **MI-D15** *(approved; supersedes MI-D8)* One file per change, named `<id>-<slug>.md` like every one-item
+- **MI-D15** *(approved; supersedes MI-D8)* **Change file layout.** One file per change, named `<id>-<slug>.md` like every one-item
   file (`MI-D13`), filed under `<changes>/<year>/<id>-<slug>.md`, or under
   `<changes>/<year>/<tracker>/<id>-<slug>.md` when it was imported from a tracker. `<year>` is the `YYYY` of the
   change's `Created:` date and `<tracker>` is the system it came from (`jira`, `github`, ...); a change raised inside
@@ -67,14 +67,14 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   change, and the rest of the shape is unchanged (`MI-D8`, which this replaces): a heading with the id, one Summary
   line with the scope, the fields `Spawned:` and `Outcome:`, then free text. The folders are by year, not by status or
   scope: those move (the scope may, `MI-D7`) and a path must not.
-- **MI-D16** *(approved)* Three findings check the layout of `MI-D15`, in the `[checks] changes` group and
+- **MI-D16** *(approved)* **Change layout findings.** Three findings check the layout of `MI-D15`, in the `[checks] changes` group and
   on by default: `change-file-name` (the file is not `<id>-<slug>.md`, with the heading's id and a lowercase ASCII
   hyphen-separated slug), `change-created` (no `Created:` date, a date that is not `YYYY-MM-DD`, or a year folder other
   than the one that date names, including no year folder at all) and `change-source` (`Source:` and the folder
   disagree: a tracker folder with no `Source: <tracker>:...`, a `Source:` naming a tracker with no such folder, a
   tracker that differs from the folder, or more folders than a year and a tracker). A file with no heading id is
   `change-summary` and gets none of these.
-- **MI-D17** *(approved; settles MI-Q3, MI-Q4; modified by MI-D37, MI-D47)* Readiness is computed from the live parsed model (`MI-D3`,
+- **MI-D17** *(approved; settles MI-Q3, MI-Q4; modified by MI-D37, MI-D47)* **Readiness is computed.** Readiness is computed from the live parsed model (`MI-D3`,
   `MI-D4`, `MC-D3`), never stored as a status word. An implementation item is ready when its status is `todo` or
   `in progress` and every `Blocked By` entry is finished (an item `done` or `dropped`, a question `settled by`,
   `folded into` or `dropped`, a research topic `done`, or a decision `approved` or `superseded by`). An unknown id or
@@ -85,7 +85,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   into two stages using existing fields (`MI-D5`), in the query only (`CX-D11`): `ready to refine` (blockers clear, but
   design preconditions are unmet: no `Covers:` line or a covered decision still `*(proposed)*`) and `ready to start`
   (both blockers and design preconditions met; `--next` picks only from `ready to start`).
-- **MI-D18** *(approved; modified by MI-D32, MI-D37, MI-D24)* Ready-work ordering, filtering, waiting queue, change progress and checkout context
+- **MI-D18** *(approved; modified by MI-D32, MI-D37, MI-D24)* **Ready ordering and filtering.** Ready-work ordering, filtering, waiting queue, change progress and checkout context
   are derived from the existing model with no new item fields (`MI-D5`):
   - **Dependency waves** from `Depends on items` (wave 0 is ready now, wave 1 becomes ready when wave 0 finishes, and so
     on), extending subsystem build order (`OV-D1`) to item level.
@@ -102,13 +102,13 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
     on sibling local worktrees without merging state (`MI-D1`), and `--since <ref|date>` reports readiness and status
     changes since that git ref or date.
 
-- **MI-D19** *(approved; modified by MI-D40)* Extends `MI-D15`: every change file has a `## Questions to settle when accepted`
+- **MI-D19** *(approved; modified by MI-D40)* **Questions to settle section.** Extends `MI-D15`: every change file has a `## Questions to settle when accepted`
   section, whatever its status; a change with no questions says `None.` there. The questions are a plain numbered list,
   not separate `-Q` items, because a change can come from an outside source. A question may start with a
   `*(settled by <id>)*` tag (after the list number) naming one or several decisions, items or questions that answer it
   (`P-C29`).
 
-- **MI-D20** *(approved; settles P-C14 questions 1 and 4; modified by MI-D32, MI-D38)* An id of another project is written
+- **MI-D20** *(approved; settles P-C14 questions 1 and 4; modified by MI-D32, MI-D38)* **Ids of other projects.** An id of another project is written
   `<project>-<id>`, such as `healthly-PS-D21` or `healthly-PS-D27`: `<project>` is a name listed in `[projects]`
   (`MC-D7`) and the id keeps its own grammar (layer, subsystem, kind letter, number). (1) The form is read wherever ids
   are read: the design docs, the manual pages, source comments and test names. It is never counted, covered or
@@ -116,19 +116,19 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   `Spawned:`, `Blocked By`, `Covers:`, `Depends on items` and a `settled by` tag: a finding is reported there. The tool
   cannot know when another project's item is finished, so an item waiting on it would stay blocked for ever.
   (3) A bare id with a prefix that is no subsystem of this project is not this form: `CX-D20` says what is reported.
-- **MI-D21** *(approved; settles P-C40 question 6; modified by TC-D83)* Extends `MI-D2` with a sixth kind of item, the
+- **MI-D21** *(approved; settles P-C40 question 6; modified by TC-D83)* **The goal kind.** Extends `MI-D2` with a sixth kind of item, the
   *goal*: an outcome to finish, such as a minimum viable product; an open-ended theme is not a goal. The rules of
   `MI-D2` for ids, retirement and gaps apply to it. Goals are numbered once for the whole project, like changes
   (`MI-D7`), as `P-G1`: a goal cuts across subsystems, and what it touches moves while its id must not. Several goals
   may be active at once. The kind's word (`goal`) and its letter (`G`) are settings, as for a change (`MI-D6`).
-- **MI-D22** *(approved; settles P-C40 questions 2, 3, 4 and 5)* One file per goal (`MI-D13`),
+- **MI-D22** *(approved; settles P-C40 questions 2, 3, 4 and 5)* **Goal file layout.** One file per goal (`MI-D13`),
   `goals/<id>-<slug>.md` in the docs folder, in a flat folder. It has a heading with the id, a `Summary:` line, the
   fields `Created:`, `Needs:` (the goal's end points), `Excludes:`, `Done when:` and `Outcome:`, then free text. It
   has no scope and no questions section. `Needs:` may name another goal, which pulls in everything that goal needs;
   a cycle between goals is reported. The statuses are planned, active, done and dropped; as for implementation items,
   the overview's column for dropped is headed "cancelled" (`OV-D7`). Only a person marks a goal `done`: the tool
   reports that nothing is left, and whether `Done when:` is met is a person's judgement.
-- **MI-D23** *(approved; settles P-C40 questions 1 and 8; modified by MI-D32)* A goal names only its end points, and what it
+- **MI-D23** *(approved; settles P-C40 questions 1 and 8; modified by MI-D32)* **Goals name only end points.** A goal names only its end points, and what it
   needs is computed. An item pulls in its `Depends on items`, its `Blocked By` and the decisions it covers; a
   decision pulls in the items that cover it; a question or research topic pulls in only what answers it, not what it
   blocks; a change pulls in what it spawned; a goal pulls in what it needs. No other kind gets a new field
@@ -136,10 +136,10 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   change spawned, or one of the items covering a decision) is left out silently. An excluded id reached as a hard
   dependency (`Blocked By`, `Depends on items`, `Covers:`) is a finding that shows the chain of links, because the
   goal cannot be met without it.
-- **MI-D24** *(approved; settles P-C40 question 7; modifies MI-D18)* Active goals affect the order of
+- **MI-D24** *(approved; settles P-C40 question 7; modifies MI-D18)* **Active goals order ready work.** Active goals affect the order of
   `ready`: within a dependency wave, work needed by more active goals comes first and work no active goal needs comes
   last.
-- **MI-D25** *(approved; modified by MI-D37)* Details of goals that `MI-D21` to `MI-D24` leave open. (1) The line is
+- **MI-D25** *(approved; modified by MI-D37)* **Goal details.** Details of goals that `MI-D21` to `MI-D24` leave open. (1) The line is
   `Summary: P-G1 Status: <status> Desc: <outcome>`; `Needs:` and `Excludes:` are comma-separated ids, like
   `Spawned:`; the folder is a setting, `[goals] folder`, as `[changes] folder` is. (2) An id named or reached is
   itself a member. A settled question pulls in the decisions that settle it, a folded one the question it was folded
@@ -149,28 +149,28 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   (5) The goal findings are a `[checks] goals` group, on by default, an exception to `TR-D5` as `CX-D6` is: they can
   only fire on goal files, which no project has yet.
 
-- **MI-D26** *(approved; modified by MI-D37)* Cases found while building `MI-I11`. (1) A project whose change letter is already `G`
+- **MI-D26** *(approved; modified by MI-D37)* **Goal cases from MI-I11.** Cases found while building `MI-I11`. (1) A project whose change letter is already `G`
   and that sets no goal letter gets `O` for goals, so it keeps working; setting both letters the same is an error.
   (2) A folded change pulls in the change it was folded into, as a folded question does (`MI-D25`). (3) A goal that
   another goal needs applies its own `Excludes:` to what it needs, along with the outer goal's. (4) An excluded id
   reached as a hard dependency stays a member of the goal, so progress does not count it as gone.
 
-- **MI-D27** *(approved)* Extends `MI-D20` (2): a goal's `Needs:` and `Excludes:` are fields where an
+- **MI-D27** *(approved)* **Goal fields take this project's ids.** Extends `MI-D20` (2): a goal's `Needs:` and `Excludes:` are fields where an
   id of this project must stand, so another project's id there is reported too.
-- **MI-D28** *(approved; settles P-C43 question 1)* A decision pulls in the items that cover it only when a
+- **MI-D28** *(approved; settles P-C43 question 1)* **When a decision pulls in its items.** A decision pulls in the items that cover it only when a
   goal's `Needs:`, a change or a question named there leads to it. A decision reached from an item's `Covers:` or
   `Blocked By`, even through a question or a superseding decision, pulls in no other items: a real dependency between
   items is what `Depends on items` and `Blocked By` record. It replaces the part of `MI-D23` that has every decision
   pull in the items that cover it.
-- **MI-D29** *(approved; settles P-C43 question 3)* A goal that needs a goal already `done` counts it as one
+- **MI-D29** *(approved; settles P-C43 question 3)* **A done goal counts as one member.** A goal that needs a goal already `done` counts it as one
   finished member and does not follow its links, so work written since it was closed does not reopen it through the
   outer goal. It replaces, for a done goal only, the part of `MI-D23` that has a goal pull in what it needs.
-- **MI-D30** *(approved; settles P-C65; modifies MI-D5)* `Reading list` is no longer a section of `implementation.md`: the
+- **MI-D30** *(approved; settles P-C65; modifies MI-D5)* **Reading list removed.** `Reading list` is no longer a section of `implementation.md`: the
   tool does not read it, and an implementer starts from the subsystem's `Seams` and the decisions that the next item
   names in `Covers:`. A list of the decisions to read had to name every decision the items cover, so it only repeated
   the Coverage table. It replaces `Reading list` in the section names that `MI-D5` fixes. The ids a list named are not
   moved anywhere.
-- **MI-D31** *(approved; settles P-C66 question 4; modified by MI-D38)* A decision's status tag may carry `modifies XX-Dn`
+- **MI-D31** *(approved; settles P-C66 question 4; modified by MI-D38)* **Modifies and modified by clauses.** A decision's status tag may carry `modifies XX-Dn`
   (`*(approved 2026-12-15; modifies MI-D5)*`), and a decision that another one modifies carries `modified by XX-Dn`
   (`*(approved 2026-12-06; modified by MI-D30)*`), each with several ids separated by commas. A decision that says in its
   text that it replaces, extends or changes part of an approved decision names that decision in `modifies`; the tag
@@ -178,20 +178,20 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   so its role in Coverage, rollups and the ready query is unchanged (`MC-D3`); `superseded by` still replaces a
   decision as a whole. The words `modifies` and `modified by` are fixed, like `revised` and `settles`, and are not
   configurable.
-- **MI-D32** *(approved; settles P-C71 questions 1 and 2; modifies MI-D5, MI-D18, MI-D20, MI-D23)* The field `Depends on items` of an implementation item is
+- **MI-D32** *(approved; settles P-C71 questions 1 and 2; modifies MI-D5, MI-D18, MI-D20, MI-D23)* **Implementation Item Dependencies field.** The field `Depends on items` of an implementation item is
   renamed `Implementation Item Dependencies`, so that its name says what it takes. Its rules do not change: it keeps only
   the ids of implementation items, which must exist and may not form a circle, an unfinished one must also be in
   `Blocked By`, it is read for ordering and for what a goal needs and not for readiness (`MI-D18`, `MI-D23`). An id of
   another kind is not accepted there; the other kinds go in a field of their own (`P-C72`). The decision replaces the
   one name `Depends on items` in `MI-D5`, `MI-D18`, `MI-D20` and `MI-D23`, which stand otherwise.
-- **MI-D33** *(approved; settles P-C71 question 3)* "Item" stays the generic word for every kind: decision, question,
+- **MI-D33** *(approved; settles P-C71 question 3)* **Item is the generic word.** "Item" stays the generic word for every kind: decision, question,
   research topic, implementation item, change and goal (`MI-D2`, `MI-D21`). Where a sentence means only implementation
   items it says "implementation item", and where it means a kind it names the kind (decision, research topic and so on).
   A list of kinds ends with "design, research and implementation items" where that reads naturally. The design
   documents, the guide, the bundled references, `docs/`, the help texts and the messages of the checks follow this.
   `Spawned:` keeps its name, because it takes the ids of every kind. An approved decision whose wording is unclear is
   not edited: this decision is what a reader applies to it.
-- **MI-D34** *(approved; settles P-C72 questions 1, 2 and 4)* An implementation item may carry the field `Builds On`: the
+- **MI-D34** *(approved; settles P-C72 questions 1, 2 and 4)* **Builds On field.** An implementation item may carry the field `Builds On`: the
   ids, of any kind (decision, question, research topic, implementation item, change, goal), that the item rests on
   without covering them (`Covers:`) or waiting for them (`Blocked By`). (1) It is a permanent record, like
   `Implementation Item Dependencies` (`MI-D32`): it is not edited when what it names finishes, and it is never read
@@ -200,7 +200,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   an excluded id reached this way is left out silently. (3) An id of another project (`MI-D20`) may stand there: it
   is checked as `CX-D20` says and never blocks, so the rule that keeps it out of the other link fields does not
   apply. The field name is fixed, like the other field names (`MI-D5`).
-- **MI-D35** *(approved; settles P-C83 question 1; modifies MI-D9; modified by MI-D37, MI-D38)* A decision, a question, a research topic or a
+- **MI-D35** *(approved; settles P-C83 question 1; modifies MI-D9; modified by MI-D37, MI-D38)* **Blocked by clause.** A decision, a question, a research topic or a
   change can wait on other items. (1) *The tag.* `*(blocked by XX-In, XX-Rn)*` replaces the first state of each kind: `proposed` for a
   decision, `open` for a question or a change, `todo` for a research topic (a change is written `Status: blocked by
   XX-In`). The ids are a comma-separated list, of any kind
@@ -221,7 +221,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   `--order` follow the blockers, and `show` prints `blocked by ...` as it does for an implementation item. (5) *Role.*
   The role is `blocked`; there is one counter per kind (`d_blocked`, `q_blocked`, `r_blocked`, `c_blocked`, `OV-D49`).
 
-- **MI-D36** *(approved; modifies MI-D3)* The first line of a decision, a question and a research topic has one shape,
+- **MI-D36** *(approved; modifies MI-D3)* **One shape for the first line.** The first line of a decision, a question and a research topic has one shape,
   and a line that breaks it is reported and not skipped (`P-C86`). (1) *The shape.* `- **<id>** *(<tag>)* <text>`: a
   dash and one space, the id in bold, exactly one space, the tag in italics inside parentheses, exactly one space, and a
   text that is not empty. The id is a prefix of two or three capitals, a hyphen, the kind letter `D`, `Q` or `R` and a
@@ -238,7 +238,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   lives. The pattern does not know the kind of the word, which clause may follow which word, or whether an id exists;
   the checks keep those (`CX-D30`). (5) The tag stays directly after the id and every word stays fixed (`MI-D3`,
   `TC-D81`); what changes is that a word may belong to two kinds (`MI-D37`).
-- **MI-D37** *(approved; modifies MI-D3, MI-D17, MI-D18, MI-D25, MI-D26, MI-D35)* The status words of the tag are
+- **MI-D37** *(approved; modifies MI-D3, MI-D17, MI-D18, MI-D25, MI-D26, MI-D35)* **Status words of the tag.** The status words of the tag are
   these, and each is a bare word (`MI-D36`). (1) *Decision:* `proposed`, `approved`, `superseded`, `deferred`,
   `blocked`. *Question:* `todo`, `done`, `dropped`, `superseded`, `deferred`, `blocked`. *Research topic:* `todo`,
   `done`, `deferred`, `blocked`. A decision keeps `proposed`, not `todo`: it says the decision is written and waits for
@@ -257,7 +257,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   decision `approved` or `superseded`), the waiting queue of `MI-D18` lists `todo` questions with or without
   `proposed by`, and a superseded question pulls in the question that replaced it as a folded one did (`MI-D25`,
   `MI-D26`). The words stay fixed constants in `config.py` (`TC-D81`), with no setting and no translation.
-- **MI-D38** *(approved; modifies MI-D14, MI-D20, MI-D31, MI-D35; modified by MI-D41; settles P-C86 questions 2, 3 and 10)* Each word and
+- **MI-D38** *(approved; modifies MI-D14, MI-D20, MI-D31, MI-D35; modified by MI-D41; settles P-C86 questions 2, 3 and 10)* **Closed detail of words and clauses.** Each word and
   each clause has its own closed detail, and the second pattern of `MI-D36` checks it. (1) *Clauses of a status
   word.* `by` after `done` on a question (` <ids>`: decisions or research topics), after `superseded` (one id of the
   item's own kind: a decision for a decision, a question for a question) and after `blocked` (` <ids>` of any kind);
@@ -284,18 +284,18 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   the `findings` clause, `MI-D20` where the tag that may not hold another project's id is `done; by`, and `MI-D31`
   where its words `modifies` and `modified by` are clauses of this grammar. `MI-D35`'s `blocked by` is spelled
   `blocked; by`.
-- **MI-D39** *(approved)* `approved` carries no date. Nothing but the approval guard read it, git holds the date and
+- **MI-D39** *(approved)* **Approved carries no date.** `approved` carries no date. Nothing but the approval guard read it, git holds the date and
   the author of the commit that approved, and an agent that writes "today" cannot be checked. The tag is `*(approved)*`
   or `*(approved; <clauses>)*` (`MI-D36`). `revised <date>` stays dated, since the date of a revision is the only
   record of it in the file (`MI-D38`). The checks that read the date and the guard that accepts its removal are
   `CX-D31`.
-- **MI-D40** *(approved; modifies MI-D19)* A numbered question of a change's `## Questions to settle when accepted`
+- **MI-D40** *(approved; modifies MI-D19)* **Answered question of a change.** A numbered question of a change's `## Questions to settle when accepted`
   section that has been answered starts with `*(done; by <id>)*` after the list number, where `MI-D19` had
   `*(settled by <id>)*`. The ids are as `MI-D19` allows (decisions, items or questions, several separated by `, ` or
   ` and `), and the tag is read in the status word's spelling, so one vocabulary holds in every file. The line shape of
   `MI-D36` does not apply to these lines: they are numbered list items, not bullets that define an id. The migration
   rewrites the tags (`TC-D89`).
-- **MI-D41** *(approved; modifies MI-D38)* The detail of the clause `settles` takes the forms that the approved tags of
+- **MI-D41** *(approved; modifies MI-D38)* **Settles clause forms.** The detail of the clause `settles` takes the forms that the approved tags of
   this repository already use, which `MI-D38` (2) does not list (found building `MI-I20`: `MI-D17` and `TC-D10` say
   `settles MI-Q3, MI-Q4` and `settles TC-Q1, TC-Q2`, and `TC-D29` says `settles P-C34 questions 1 to 4 and 7`). (1)
   *Question ids.* `settles` names one or more question ids, separated by `, ` or ` and `, like the other lists of
@@ -306,7 +306,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   clause is for a decision only and appears once. (5) *This repository.* The tags of `MI-D17` and `TC-D10` already fit
   (1) and need no edit. The tag of `TC-D29` is edited by hand to `settles P-C34 questions 1, 2, 3, 4 and 7`, a tag-only
   edit of an approved decision that the user approves when committing it, like the three of `TC-D89` (7).
-- **MI-D42** *(approved; modifies CX-D31, TC-D89)* It modifies `TC-D89` (2) and `CX-D31` (2). `MI-D41` (2) removes the ranges of `settles`, but 14 approved decisions of this repository
+- **MI-D42** *(approved; modifies CX-D31, TC-D89)* **Settles ranges kept.** It modifies `TC-D89` (2) and `CX-D31` (2). `MI-D41` (2) removes the ranges of `settles`, but 14 approved decisions of this repository
   carry one (found finishing `MI-I20`: `TC-D31`, `TC-D32`, `TC-D33`, `TC-D50`, `TC-D77`, `TC-D78`, `TC-D79`, `TC-D80`,
   `TC-D81`, `TC-D84`, `TC-D85`, `OV-D47`, `MI-D22` and `CX-D26`, such as `settles P-C77 questions 1 to 5`), and neither
   the migration nor the legacy mode of `TC-D91` rewrites them, so a tree with those tags would not check clean. (1)
@@ -315,7 +315,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   5`, and `1 to 4 and 7` becomes `1, 2, 3, 4 and 7`. (2) *The guard.* The tag edits that `CX-D31` (2) accepts include
   this one, with the text after the tag unchanged and no bypass variable. (3) *The one by hand.* `TC-D29` (edited by
   hand under `MI-D41` (5)) is the same edit and stays as it is.
-- **MI-D43** *(approved)* The Summary line, the fields and the heading of a change and a goal are closed, as the first
+- **MI-D43** *(approved)* **Closed change and goal grammar.** The Summary line, the fields and the heading of a change and a goal are closed, as the first
   line of a decision, question and research topic is (`MI-D36`, `MI-D38`), and one pure grammar module reads them (it
   imports nothing of the model, so `migrate tags` and the checks can use it). It returns the line read, a malformed
   line with every reason (each naming the rule and the fix), or nothing. (1) *The line.* A change is `Summary: <id>
@@ -346,7 +346,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   finding kinds `change-malformed` and `goal-malformed` (in the ratchet; `change-deferred-finished` and `change-folded`
   go in favour of the `superseded` rules) are a decision of `CX-`, and the `superseded` column of the overview, as for
   questions, is one of `OV-`; both are written once this decision is approved.
-- **MI-D44** *(approved; settles P-C93 questions 1, 2, 3, 4 and 5; modified by MI-D47)* The heading, the Summary line and the fields of an implementation
+- **MI-D44** *(approved; settles P-C93 questions 1, 2, 3, 4 and 5; modified by MI-D47)* **Closed implementation item grammar.** The heading, the Summary line and the fields of an implementation
   item are closed, as those of a change and a goal are (`MI-D43`), and one pure grammar module reads them (it imports
   nothing of the model, so `migrate tags` and the checks can use it). It returns the line read, a malformed line with
   every reason (each naming the rule and the fix), or nothing. (1) *The line.* `Summary: <id> Status: <word> Blocked By:
@@ -374,16 +374,16 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   may cover. (7) *To follow.* The finding kind (`item-malformed`, in the ratchet, with the overlapping `item-summary`
   kept or folded in) is a decision of `CX-`, written once this decision is approved, and a change of a finding kind goes
   in `CHANGELOG.md` (`TR-D5`).
-- **MI-D45** *(approved; settles P-C101 question 1)* An implementation item whose Summary line is unreadable has no
+- **MI-D45** *(approved; settles P-C101 question 1)* **Unreadable Summary has no status.** An implementation item whose Summary line is unreadable has no
   status, and `ready` does not default it to `todo`: it is left out of every list (ready, blocked and waiting, and
   `--next`) and counted nowhere, as `CX-D34` (4) says. Its heading stays registered, and `check` reports it as
   `item-malformed`, which is how the author is told. No stage of its own is added to `ready`.
-- **MI-D46** *(approved; settles P-C102 question 1)* `ready` keeps `stale_blockers` for implementation items, in the code
+- **MI-D46** *(approved; settles P-C102 question 1)* **Stale blockers kept.** `ready` keeps `stale_blockers` for implementation items, in the code
   and in the JSON. Since `MI-D44` a `todo` item takes no `Blocked By`, but a `blocked` item can still name finished
   blockers: with some of them unfinished the finished ones are listed as stale, and with all of them finished `ready`
   says `status blocked with finished blockers` from that list, and `check` reports `blocked-by-finished`. The field
   stays the same for every kind, and nothing is removed.
-- **MI-D47** *(approved; modifies MI-D44, MI-D17; settles P-C103 question 1)* An implementation item may cover no
+- **MI-D47** *(approved; modifies MI-D44, MI-D17; settles P-C103 question 1)* **Item that covers no decision.** An implementation item may cover no
   decision on purpose and still be startable. (1) *The form.* The `Covers:` line reads `none (<reason>)`: the word
   `none`, one space, and one balanced, non-empty parenthetical that says why (`- *Covers:* none (a cleanup of the
   output layout)`), with nothing before or after it. It is the only entry of the list and is never mixed with ids. This
@@ -398,7 +398,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   line. It still rewrites them in `Implementation Item Dependencies` and `Builds On`, and in a `Blocked By` list.
   (5) *Text.* `conventions.md`, `model-files.md` and the guide name the form, and `CHANGELOG.md` has one entry for
   `P-C103`.
-- **MI-D51** *(approved)* One decision may supersede several (`P-C116`). (1) *The clause.* A decision that restates a
+- **MI-D51** *(approved)* **One decision may supersede several.** One decision may supersede several (`P-C116`). (1) *The clause.* A decision that restates a
   base decision and the decisions that modify it carries `supersedes XX-Dn, XX-Dm` in its tag
   (`*(approved; supersedes XX-Dn, XX-Dm)*`), ids separated by `, ` or ` and `. Each decision it names takes the tag
   `*(superseded; by NEW)*`, as today, so each old decision still has exactly one successor. (2) *Approval.* The user's
@@ -408,16 +408,16 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   and its modifiers. A decision superseded by one decision with no modifiers keeps the present form, one
   `superseded by` tag and no clause; the clause is optional there. (4) *Archive.* The old bodies move to `archive.md`
   (`MI-D48`), so a consolidation leaves one live decision and stubs.
-- **MI-D49** *(approved; modifies MI-D48)* Only a `superseded` decision is archived (`P-C115`). A decision has no
+- **MI-D49** *(approved; modifies MI-D48)* **Only superseded decisions are archived.** Only a `superseded` decision is archived (`P-C115`). A decision has no
   `dropped` status: one that is no longer relevant is superseded. So in `MI-D48` (2) and (3), read "a decision whose
   status is `superseded`" and a stub tag of `*(superseded; by XX-Dm)*`, and ignore "or dropped" in its first sentence.
-- **MI-D50** *(approved; modifies OV-D59, TC-D107, TC-D108)* A decision has no `dropped` status, and the archive work
+- **MI-D50** *(approved; modifies OV-D59, TC-D107, TC-D108)* **No dropped decisions.** A decision has no `dropped` status, and the archive work
   of `P-C115` never mentions one (`MI-D49`). Where `OV-D59`, `TC-D107` and `TC-D108` say "superseded and dropped",
   "superseded or dropped" or "`dropped`" about decisions, read "superseded": the archive page lists the superseded
   decisions, `show`, `ready` and the other commands print a superseded decision as its first line only, and
   `dq-design archive` moves the bodies of superseded decisions. The titles and text of `OV-I49`, `TC-I103` and
   `TC-I104` say the same.
-- **MI-D48** *(approved; modified by MI-D49)* The body of a superseded or dropped decision lives in an archive file, and `design.md` keeps
+- **MI-D48** *(approved; modified by MI-D49)* **Archive of superseded decisions.** The body of a superseded or dropped decision lives in an archive file, and `design.md` keeps
   a one-line stub (`P-C115`). (1) *The archive.* One file per subsystem, `archive.md` in the subsystem folder next to
   `design.md`. It holds decisions only: a question, a research topic or an implementation item is never archived. Each
   entry is the whole original text of the decision, first line included, unchanged, under a `## <id>` heading, in id
@@ -431,7 +431,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   is a registered file that is not counted and holds no definition; a heading in it that names no stub in the same
   folder is reported (`CX-D35`). (6) *Text.* `conventions.md`, `model-files.md` and the guide name the file, the stub
   and the rule that the AI does not read `archive.md` unless asked; `CHANGELOG.md` has the one entry of `P-C115`.
-- **MI-D52** *(approved)* A decision may have one rationale file, `rationale/<decision id>.md`, in its subsystem's folder
+- **MI-D52** *(approved)* **Rationale file.** A decision may have one rationale file, `rationale/<decision id>.md`, in its subsystem's folder
   beside `research/` (the folder name is fixed, `TC-D81`). `P-C117`. (1) *Content.* The alternatives considered, the
   trade-offs and why the rule was chosen. The file is not an item (no id series, no status, no row in the overview) and
   not research: research records what is true outside the project, and a rationale may cite research topics. (2) *Link.*
@@ -447,10 +447,10 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   citation still reads `XX-Dn (2)`, and the HTML copy shows a list. A decision has at most one numbered list (`CX-D50`).
   The points are not run together in one line as `(1) ... (2) ... (3) ...`. An existing decision keeps its inline `(1)` points until it is rewritten, and nothing
   migrates them.
-- **MI-D53** *(approved)* The approval guard (`CX-D3`) allows a tag-only edit that adds or removes the `rationale` clause
+- **MI-D53** *(approved)* **Guard allows the rationale clause.** The approval guard (`CX-D3`) allows a tag-only edit that adds or removes the `rationale` clause
   of an approved decision, as it does for `modified by`, so that a rationale file can be added to a decision after its
   approval. Any other edit of an approved decision is still refused. `P-C117`.
-- **MI-D54** *(approved)* A decision, a question and a research topic starts its text with a title, a bold lead-in
+- **MI-D54** *(approved)* **Titles.** A decision, a question and a research topic starts its text with a title, a bold lead-in
   (`P-C124`).
   1. *Form.* After the tag comes `**<title>.**`, then a space or the end of the line, as in
      `- **OV-D7** *(approved)* **Full-width page.** The HTML page uses the full window width.` The bold span must end
@@ -466,175 +466,175 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
 
 ## Questions
 
-- **MI-Q1** *(deferred)* When tracker tickets are imported, is every ticket imported, or only labelled ones? Most
+- **MI-Q1** *(deferred)* **Which tickets are imported.** When tracker tickets are imported, is every ticket imported, or only labelled ones? Most
   tickets are bugs that need only an implementation item.
-- **MI-Q2** *(deferred)* When tracker tickets are imported, do local ideas keep their own change numbers, or are they
+- **MI-Q2** *(deferred)* **Numbering of imported ideas.** When tracker tickets are imported, do local ideas keep their own change numbers, or are they
   filed in the tracker first?
-- **MI-Q3** *(done; by MI-D17)* Does a finished id in `Blocked By` block readiness? `MI-D17` proposes no (the
+- **MI-Q3** *(done; by MI-D17)* **Finished id in Blocked By.** Does a finished id in `Blocked By` block readiness? `MI-D17` proposes no (the
   item is ready and the stale entry is reported, while `check --strict` still fails `blocked-by-finished`); the
   alternative is to fail closed and keep the item out of the ready list until the line is cleared (`P-C19`).
-- **MI-Q4** *(done; by MI-D17)* Does `ready` include `todo` research topics? `MI-D17` proposes putting research
+- **MI-Q4** *(done; by MI-D17)* **Research topics in ready.** Does `ready` include `todo` research topics? `MI-D17` proposes putting research
   topics in `ready` (they are work) and open questions and proposed decisions in `waiting` (they need a person)
   (`P-C19`).
 
 ## Research
 
-- **MI-R1** *(done; findings research/MI-R1-beads.md)* Beads (`bd`, Steve Yegge's issue tracker for coding agents, used by his Gas Town agent
+- **MI-R1** *(done; findings research/MI-R1-beads.md)* **Beads.** Beads (`bd`, Steve Yegge's issue tracker for coding agents, used by his Gas Town agent
   orchestrator) is an open source product that covers some of what dq-design does: work items with ids, statuses and
   dependencies, kept in the repository, and a query for the work that is ready. Find out what dq-design could borrow or
   learn from it: ideas in what it models (kinds of item, statuses, blockers, its storage and sync), in how agents find,
   claim and finish work with it, and in its commands and output, that would improve dq-design's own items, checks or
   overview.
-- **MI-R2** *(done; findings research/MI-R2-task-master-ai.md)* Task Master AI (`task-master-ai`, `tm`) is a Node CLI and MCP server
+- **MI-R2** *(done; findings research/MI-R2-task-master-ai.md)* **Task Master AI.** Task Master AI (`task-master-ai`, `tm`) is a Node CLI and MCP server
   that parses a product requirements document into dependency-ordered tasks and subtasks in a JSON file under
   `.taskmaster/`, and hands an agent the next unblocked task. Find out what dq-design could learn from it: its tags and
   per-tag id sequences, its statuses and dependency validator and repair, its ready and blocking queries and cluster
   output, how it appends notes to a subtask, and where its AI-first, cloud-optional model does not fit dq-design's
   plain-text, no-network one.
-- **MI-R3** *(done; findings research/MI-R3-backlog-md.md)* Backlog.md (`backlog.md`, `backlog`) is a TypeScript CLI and local board
+- **MI-R3** *(done; findings research/MI-R3-backlog-md.md)* **Backlog.md.** Backlog.md (`backlog.md`, `backlog`) is a TypeScript CLI and local board
   that keeps each task as a Markdown file with frontmatter and three review checkpoints, with a recent
   decision-record feature. Find out what dq-design could learn from it: how it finds ready work, keeps blockers in both
   directions, serves per-phase instructions, and settles a question in one command.
-- **MI-R4** *(done; findings research/MI-R4-taskmd.md)* Taskmd (`taskmd`) is a Go CLI and dashboard that keeps one YAML-frontmatter
+- **MI-R4** *(done; findings research/MI-R4-taskmd.md)* **Taskmd.** Taskmd (`taskmd`) is a Go CLI and dashboard that keeps one YAML-frontmatter
   file per task in `tasks/`, with dependency-ordered ready work and claims that hold across git worktrees. Find out what
   dq-design could learn from it: a claim that is a status, typed `verify` checks as runnable Evidence, and a scored
   `next` that explains itself.
-- **MI-R5** *(done; findings research/MI-R5-beans.md)* beans (`beans`) is a Go CLI that stores typed Markdown issues with blockers and a
+- **MI-R5** *(done; findings research/MI-R5-beans.md)* **beans.** beans (`beans`) is a Go CLI that stores typed Markdown issues with blockers and a
   parent hierarchy in the repository and prints a roadmap. Find out what dq-design could learn from it: `archive` into
   `history/`, a `check --fix` limited to one-answer repairs, and a primer generated from its own grammar.
-- **MI-R6** *(done; findings research/MI-R6-ai-track-down.md)* AI Track Down (`ai-trackdown`) keeps projects, epics, issues and tasks
+- **MI-R6** *(done; findings research/MI-R6-ai-track-down.md)* **AI Track Down.** AI Track Down (`ai-trackdown`) keeps projects, epics, issues and tasks
   as GFM files with frontmatter and a generated `llms.txt` for low-token session context. Find out what dq-design could
   learn from it: its agent index, a merge or duplicate status, and a change back-reference on every item.
-- **MI-R7** *(done; findings research/MI-R7-tisket.md)* tisket is a Rust CLI that keeps Markdown issues under `.tisket/`, adds scratch
+- **MI-R7** *(done; findings research/MI-R7-tisket.md)* **tisket.** tisket is a Rust CLI that keeps Markdown issues under `.tisket/`, adds scratch
   notes and cross-branch divergence, and serves them read-only over MCP. Find out what dq-design could learn from it: a
   divergence view, per-item notes written without rewriting the body, and one-call id lookup.
-- **MI-R8** *(done; findings research/MI-R8-git-issues.md)* git-issues (`steviee/git-issues`) keeps one YAML-frontmatter Markdown file
+- **MI-R8** *(done; findings research/MI-R8-git-issues.md)* **git-issues.** git-issues (`steviee/git-issues`) keeps one YAML-frontmatter Markdown file
   per issue in `.issues/`, with `next`/`claim`/`done` and a `check --fix`. Find out what dq-design could learn from it:
   provable repairs, a severity on finding kinds, and an agent command reference generated from the release.
-- **MI-R9** *(done; findings research/MI-R9-git-issue.md)* git-issue (`gi`, Allra-Fintech) keeps one Markdown file per issue in
+- **MI-R9** *(done; findings research/MI-R9-git-issue.md)* **git-issue.** git-issue (`gi`, Allra-Fintech) keeps one Markdown file per issue in
   `.issues/open/` and `.issues/closed/`, with the folder as the status. Find out what dq-design could learn from it:
   finishing in one command, a next id derived from the tree, and search over the parsed model.
-- **MI-R10** *(done; findings research/MI-R10-ticket.md)* ticket (`tk`, `wedow/ticket`) keeps tickets as Markdown with frontmatter in
+- **MI-R10** *(done; findings research/MI-R10-ticket.md)* **ticket.** ticket (`tk`, `wedow/ticket`) keeps tickets as Markdown with frontmatter in
   `.tickets/`, with ids as filenames, dependency queries and append-only notes. Find out what dq-design could learn from
   it: a timestamped notes log, one file per item, and a recently-finished view.
-- **MI-R11** *(done; findings research/MI-R11-grite.md)* grite is a Rust, git-ref task tracker for agents with TTL lease locks on items
+- **MI-R11** *(done; findings research/MI-R11-grite.md)* **grite.** grite is a Rust, git-ref task tracker for agents with TTL lease locks on items
   and paths, a typed dependency DAG and a disposable local cache. Find out what dq-design could learn from it: a claim
   with an owner and expiry, resource-scoped locks, and `init` writing the instructions it expects.
-- **MI-R12** *(done; findings research/MI-R12-git-aint.md)* git-aint keeps Markdown issues with frontmatter on a branch of their own,
+- **MI-R12** *(done; findings research/MI-R12-git-aint.md)* **git-aint.** git-aint keeps Markdown issues with frontmatter on a branch of their own,
   with random ids, five statuses, derived readiness and a scored agent digest. Find out what dq-design could learn from
   it: the agent digest, readiness derived from dependencies, and `init` installing the release's rules.
-- **MI-R13** *(done; findings research/MI-R13-bodega.md)* bodega (`bjia56/bodega`) is a small Python ticket tracker whose Markdown
+- **MI-R13** *(done; findings research/MI-R13-bodega.md)* **bodega.** bodega (`bjia56/bodega`) is a small Python ticket tracker whose Markdown
   tickets can live on a branch of their own. Find out what dq-design could learn from it: a compact list and a full
   detail view, a `howto` that prints the rules, and an importer that keeps an old-to-new id map.
-- **MI-R14** *(done; findings research/MI-R14-sprint-md.md)* aiboard (the tool C18 calls "sprint.md") is a Python, dependency-free
+- **MI-R14** *(done; findings research/MI-R14-sprint-md.md)* **aiboard.** aiboard (the tool C18 calls "sprint.md") is a Python, dependency-free
   tracker where a task's folder is its status, with atomic claims, worklogs and stale detection. Find out what
   dq-design could learn from it: folder-as-status, a narrow `check --fix`, and detecting a stale `in progress`.
-- **MI-R15** *(done; findings research/MI-R15-trackboi.md)* Trackboi is an Electron kanban whose cards, tracks and decisions are
+- **MI-R15** *(done; findings research/MI-R15-trackboi.md)* **Trackboi.** Trackboi is an Electron kanban whose cards, tracks and decisions are
   Markdown in `.trackboi`. Find out what dq-design could learn from it: a managed `AGENTS.md` block, write attribution
   without a lock, and a `rejected` decision status.
-- **MI-R16** *(done; findings research/MI-R16-openspec.md)* OpenSpec (`openspec`) keeps current specs and proposed changes in
+- **MI-R16** *(done; findings research/MI-R16-openspec.md)* **OpenSpec.** OpenSpec (`openspec`) keeps current specs and proposed changes in
   `openspec/`, with delta specs, task lists, `list`/`show`/`validate` and archiving. Find out what dq-design could learn
   from it: archiving finished changes by date, a recorded no-design-change marker, and per-change progress.
-- **MI-R17** *(done; findings research/MI-R17-spec-kit.md)* GitHub Spec Kit is GitHub's Python toolkit that runs a coding agent through
+- **MI-R17** *(done; findings research/MI-R17-spec-kit.md)* **GitHub Spec Kit.** GitHub Spec Kit is GitHub's Python toolkit that runs a coding agent through
   a gated specify to plan to tasks to implement loop, one Markdown artifact per phase. Find out what dq-design could
   learn from it: a stated retention model, a gate a person signs, and limits on how many questions are asked.
-- **MI-R18** *(done; findings research/MI-R18-kiro.md)* Kiro (AWS) is a proprietary agentic IDE whose requirements, design and tasks
+- **MI-R18** *(done; findings research/MI-R18-kiro.md)* **Kiro.** Kiro (AWS) is a proprietary agentic IDE whose requirements, design and tasks
   specs give every task a requirements back-reference and run independent tasks in dependency waves. Find out what
   dq-design could learn from it: a reverse trace, dependency waves for ready work, and an analysis pass.
-- **MI-R19** *(done; findings research/MI-R19-bmad-method.md)* BMAD Method (`BMAD-METHOD`) is an MIT multi-agent framework and Markdown
+- **MI-R19** *(done; findings research/MI-R19-bmad-method.md)* **BMAD Method.** BMAD Method (`BMAD-METHOD`) is an MIT multi-agent framework and Markdown
   artifact methodology for planning and implementation. Find out what dq-design could learn from it: a `Confirmation:`
   line on a decision, `built` kept distinct from `done`, and a one-way tracker projection.
-- **MI-R20** *(done; findings research/MI-R20-zenflow.md)* Zenflow (Zencoder) is a commercial desktop orchestrator of coding agents,
+- **MI-R20** *(done; findings research/MI-R20-zenflow.md)* **Zenflow.** Zenflow (Zencoder) is a commercial desktop orchestrator of coding agents,
   with tasks from To Do to In Progress to In Review to Done in isolated worktrees. Find out what dq-design could learn
   from it: an `in review` status, a recorded reviewer, and a gate installed rather than described.
-- **MI-R21** *(done; findings research/MI-R21-gsd.md)* GSD (`gsd-core`) is an MIT meta-prompting and spec-driven CLI workflow that locks
+- **MI-R21** *(done; findings research/MI-R21-gsd.md)* **GSD.** GSD (`gsd-core`) is an MIT meta-prompting and spec-driven CLI workflow that locks
   requirements in discussion and runs each plan in a fresh context window. Find out what dq-design could learn from it:
   a context budget on what agents read, an open-gaps page, and decision coverage governing readiness.
-- **MI-R22** *(done; findings research/MI-R22-traycer.md)* Traycer is a desktop app for running coding agents on specs and
+- **MI-R22** *(done; findings research/MI-R22-traycer.md)* **Traycer.** Traycer is a desktop app for running coding agents on specs and
   dependency-ordered tickets, with anchored comment threads and model-driven review. Find out what dq-design could
   learn from it: comments anchored to a passage, a done condition a second party scores, and small named workflow steps.
-- **MI-R23** *(done; findings research/MI-R23-cline-memory-bank.md)* Cline Memory Bank is a Markdown directory convention
+- **MI-R23** *(done; findings research/MI-R23-cline-memory-bank.md)* **Cline Memory Bank.** Cline Memory Bank is a Markdown directory convention
   (`memory-bank/`) that an agent must read and refresh across sessions. Find out what dq-design could learn from it: a
   short current-focus file, stale `in progress` detection, and a written step for stopping work.
-- **MI-R24** *(done; findings research/MI-R24-specstory.md)* SpecStory is a freemium tool that saves each AI coding session as Markdown in `.specstory/history/`
+- **MI-R24** *(done; findings research/MI-R24-specstory.md)* **SpecStory.** SpecStory is a freemium tool that saves each AI coding session as Markdown in `.specstory/history/`
   in the repository. Find out what dq-design could learn from it: recording what an agent found as a file in git, and
   what that costs in repository size and context (`P-C20`).
-- **MI-R25** *(done; findings research/MI-R25-factory.md)* Factory (Droid) is a commercial agent platform that turns Linear or Jira tickets into approved
+- **MI-R25** *(done; findings research/MI-R25-factory.md)* **Factory.** Factory (Droid) is a commercial agent platform that turns Linear or Jira tickets into approved
   Missions and then pull requests. Find out what dq-design could learn from it: how a Mission is approved, how parallel
   agents are kept apart, and what Agent Readiness checks (`P-C20`).
-- **MI-R26** *(done; findings research/MI-R26-cursor.md)* Cursor is a commercial AI editor with rules files, plan mode, cloud agents and Bugbot review. Find
+- **MI-R26** *(done; findings research/MI-R26-cursor.md)* **Cursor.** Cursor is a commercial AI editor with rules files, plan mode, cloud agents and Bugbot review. Find
   out what dq-design could learn from it: how rules files steer an agent, how plans are approved, and how its review
   checks a change against them (`P-C20`).
-- **MI-R27** *(done; findings research/MI-R27-jira.md)* Jira (Atlassian) is the commercial tracker with an official Rovo MCP server and the `acli` CLI for
+- **MI-R27** *(done; findings research/MI-R27-jira.md)* **Jira.** Jira (Atlassian) is the commercial tracker with an official Rovo MCP server and the `acli` CLI for
   agents. Find out what dq-design could learn from it: how an agent finds and claims work, and what the deferred tracker
   sync questions `MI-Q1` and `MI-Q2` would meet in it (`P-C20`).
-- **MI-R28** *(done; findings research/MI-R28-linear.md)* Linear is a commercial tracker with a remote MCP server and agents that can be assigned an issue and
+- **MI-R28** *(done; findings research/MI-R28-linear.md)* **Linear.** Linear is a commercial tracker with a remote MCP server and agents that can be assigned an issue and
   open a pull request. Find out what dq-design could learn from it: its agent assignment, its statuses and its
   issue-to-pull-request link (`P-C20`).
-- **MI-R29** *(done; findings research/MI-R29-github-issues.md)* GitHub Issues and Projects are the commercial tracker beside the repository, with issue to pull
+- **MI-R29** *(done; findings research/MI-R29-github-issues.md)* **GitHub Issues and Projects.** GitHub Issues and Projects are the commercial tracker beside the repository, with issue to pull
   request links. Find out what dq-design could learn from them: the link both ways, and how the Copilot coding agent
   takes an issue to a branch (`P-C20`).
-- **MI-R30** *(done; findings research/MI-R30-gitlab.md)* GitLab Premium and Ultimate is a commercial DevOps platform whose Ultimate tier adds requirements,
+- **MI-R30** *(done; findings research/MI-R30-gitlab.md)* **GitLab Premium and Ultimate.** GitLab Premium and Ultimate is a commercial DevOps platform whose Ultimate tier adds requirements,
   compliance frameworks and traceability over merge requests. Find out what dq-design could learn from it: how
   requirements and compliance frameworks link to merge requests, and what an agent can read of them (`P-C20`).
-- **MI-R31** *(done; findings research/MI-R31-azure-devops-boards.md)* Azure DevOps Boards is a per-user commercial tracker with work items, test plans and
+- **MI-R31** *(done; findings research/MI-R31-azure-devops-boards.md)* **Azure DevOps Boards.** Azure DevOps Boards is a per-user commercial tracker with work items, test plans and
   requirement-to-test links. Find out what dq-design could learn from it: its work item links and states, and how a
   requirement reaches a test (`P-C20`).
-- **MI-R32** *(todo)* YouTrack is the JetBrains commercial tracker, SaaS or on-premises, with issues, boards and custom
+- **MI-R32** *(todo)* **YouTrack.** YouTrack is the JetBrains commercial tracker, SaaS or on-premises, with issues, boards and custom
   workflows. Find out what dq-design could learn from it: its custom workflows and how they constrain a status change
   (`P-C20`).
-- **MI-R33** *(todo)* Shortcut is a commercial tracker for issues and sprints. Find out what dq-design could learn from
+- **MI-R33** *(todo)* **Shortcut.** Shortcut is a commercial tracker for issues and sprints. Find out what dq-design could learn from
   it: how its stories and iterations model blocked work and ready work (`P-C20`).
-- **MI-R34** *(todo)* Plane is an open-core tracker (AGPL core) with a paid cloud, work items and an official MCP
+- **MI-R34** *(todo)* **Plane.** Plane is an open-core tracker (AGPL core) with a paid cloud, work items and an official MCP
   server. Find out what dq-design could learn from it: its work item model and what its MCP server gives an agent
   (`P-C20`).
-- **MI-R35** *(todo)* Asana is a commercial planning SaaS with AI add-ons and no repository coupling. Find out what
+- **MI-R35** *(todo)* **Asana.** Asana is a commercial planning SaaS with AI add-ons and no repository coupling. Find out what
   dq-design could learn from it: how its dependencies and statuses compare with `Blocked By`, and whether anything is
   worth borrowing at all (`P-C20`).
-- **MI-R36** *(todo)* ClickUp is a commercial planning SaaS with AI add-ons and no repository coupling. Find out what
+- **MI-R36** *(todo)* **ClickUp.** ClickUp is a commercial planning SaaS with AI add-ons and no repository coupling. Find out what
   dq-design could learn from it: its task dependencies and custom statuses, and what its AI agents are given to read
   (`P-C20`).
-- **MI-R37** *(todo)* monday is a commercial planning SaaS with AI add-ons and no repository coupling. Find out what
+- **MI-R37** *(todo)* **monday.** monday is a commercial planning SaaS with AI add-ons and no repository coupling. Find out what
   dq-design could learn from it: its dependency columns and automations, and what its agents are given to read
   (`P-C20`).
-- **MI-R38** *(todo)* Height is a commercial planning SaaS with AI add-ons and no repository coupling. Find out what
+- **MI-R38** *(todo)* **Height.** Height is a commercial planning SaaS with AI add-ons and no repository coupling. Find out what
   dq-design could learn from it: its tasks and dependencies, and whether anything is worth borrowing (`P-C20`).
-- **MI-R39** *(todo)* Notion is a commercial workspace used for planning and for decision logs by template and
+- **MI-R39** *(todo)* **Notion.** Notion is a commercial workspace used for planning and for decision logs by template and
   convention. Find out what dq-design could learn from it: its databases as a work queue and its decision-log templates,
   which have no checks (`P-C20`).
-- **MI-R40** *(todo)* Airtable is a commercial database SaaS used as a planning tool, with AI add-ons. Find out what
+- **MI-R40** *(todo)* **Airtable.** Airtable is a commercial database SaaS used as a planning tool, with AI add-ons. Find out what
   dq-design could learn from it: its linked records and views as a work queue (`P-C20`).
-- **MI-R41** *(todo)* Wrike is a commercial planning SaaS with AI add-ons and no repository coupling. Find out what
+- **MI-R41** *(todo)* **Wrike.** Wrike is a commercial planning SaaS with AI add-ons and no repository coupling. Find out what
   dq-design could learn from it: its dependencies and approvals, and whether anything is worth borrowing (`P-C20`).
-- **MI-R42** *(todo)* Hive is a commercial planning SaaS with AI add-ons and no repository coupling. Find out what
+- **MI-R42** *(todo)* **Hive.** Hive is a commercial planning SaaS with AI add-ons and no repository coupling. Find out what
   dq-design could learn from it: its actions and dependencies, and whether anything is worth borrowing (`P-C20`).
-- **MI-R43** *(done; findings research/MI-R43-devin.md)* Cognition Devin is a commercial autonomous engineer that takes a ticket to a pull request in a
+- **MI-R43** *(done; findings research/MI-R43-devin.md)* **Cognition Devin.** Cognition Devin is a commercial autonomous engineer that takes a ticket to a pull request in a
   cloud VM. Find out what dq-design could learn from it: what it is given to read before it starts, and how its plan is
   approved (`P-C20`).
-- **MI-R44** *(done; findings research/MI-R44-warp-factories.md)* Warp Factories is a commercial terminal product whose issues from Linear, Jira, GitHub, GitLab or
+- **MI-R44** *(done; findings research/MI-R44-warp-factories.md)* **Warp Factories.** Warp Factories is a commercial terminal product whose issues from Linear, Jira, GitHub, GitLab or
   Slack drive fleets of agents that end in reviewed pull requests. Find out what dq-design could learn from it: how an
   issue becomes a task for an agent and how a fleet is kept apart (`P-C20`).
-- **MI-R45** *(done; findings research/MI-R45-augment-code.md)* Augment Code is a commercial coding agent whose Context Engine indexes the codebase so agents
+- **MI-R45** *(done; findings research/MI-R45-augment-code.md)* **Augment Code.** Augment Code is a commercial coding agent whose Context Engine indexes the codebase so agents
   spend fewer tokens searching. Find out what dq-design could learn from it: how it keeps what an agent reads small,
   against `ready --next --ai` and `show` (`P-C20`).
-- **MI-R46** *(todo)* Sourcegraph is a commercial code search and codebase context product for agents, with Amp billed
+- **MI-R46** *(todo)* **Sourcegraph.** Sourcegraph is a commercial code search and codebase context product for agents, with Amp billed
   by usage. Find out what dq-design could learn from it: how it gives an agent only the context it needs (`P-C20`).
-- **MI-R47** *(done; findings research/MI-R47-github-copilot.md)* GitHub Copilot is a commercial coding assistant with custom instructions, Spaces, a coding agent
+- **MI-R47** *(done; findings research/MI-R47-github-copilot.md)* **GitHub Copilot.** GitHub Copilot is a commercial coding assistant with custom instructions, Spaces, a coding agent
   and code review (the coding agent beyond what `MI-R29` read). Find out what dq-design could learn from it: its custom
   instructions and Spaces as steering for an agent (`P-C20`).
-- **MI-R48** *(todo)* SpecFlow.ai is a paid generator of product requirement documents from one-line ideas. Find out
+- **MI-R48** *(todo)* **SpecFlow.ai.** SpecFlow.ai is a paid generator of product requirement documents from one-line ideas. Find out
   what dq-design could learn from it: how an idea becomes a structured requirement, against a change (`P-C20`).
-- **MI-R49** *(todo)* CrewPE is a closed spec-driven pilot with no published price. Find out what dq-design could learn
+- **MI-R49** *(todo)* **CrewPE.** CrewPE is a closed spec-driven pilot with no published price. Find out what dq-design could learn
   from it: its spec-to-work flow, if enough is published to read (`P-C20`).
-- **MI-R50** *(done; findings research/MI-R50-mem0.md)* Mem0 is an open-core agent memory service ($19 and $249 a month) that keeps memory in a service.
+- **MI-R50** *(done; findings research/MI-R50-mem0.md)* **Mem0.** Mem0 is an open-core agent memory service ($19 and $249 a month) that keeps memory in a service.
   Find out what dq-design could learn from it: what it remembers and how, as the opposite of files in the repository
   (`P-C20`).
-- **MI-R51** *(done; findings research/MI-R51-zep.md)* Zep is a commercial agent memory service ($125 and $375 a month) that keeps memory in a service.
+- **MI-R51** *(done; findings research/MI-R51-zep.md)* **Zep.** Zep is a commercial agent memory service ($125 and $375 a month) that keeps memory in a service.
   Find out what dq-design could learn from it: what it remembers and how, as the opposite of files in the repository
   (`P-C20`).
-- **MI-R52** *(todo)* Letta is an agent memory product that keeps memory outside the repository. Find out what dq-design
+- **MI-R52** *(todo)* **Letta.** Letta is an agent memory product that keeps memory outside the repository. Find out what dq-design
   could learn from it: what it remembers and how, as the opposite of files in the repository (`P-C20`).
-- **MI-R53** *(todo)* Pieces is an agent memory product that keeps memory outside the repository. Find out what
+- **MI-R53** *(todo)* **Pieces.** Pieces is an agent memory product that keeps memory outside the repository. Find out what
   dq-design could learn from it: what it remembers and how, as the opposite of files in the repository (`P-C20`).
-- **MI-R54** *(todo)* Supermemory is an agent memory product that keeps memory outside the repository. Find out what
+- **MI-R54** *(todo)* **Supermemory.** Supermemory is an agent memory product that keeps memory outside the repository. Find out what
   dq-design could learn from it: what it remembers and how, as the opposite of files in the repository (`P-C20`).
