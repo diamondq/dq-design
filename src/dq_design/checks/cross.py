@@ -21,7 +21,7 @@ from collections import Counter, OrderedDict, defaultdict
 
 from .. import git, timing
 from ..grammar import ARCHIVE_FILE, RATIONALE_DIR, TEST_LEAD
-from ..model.docs import FINISHED, LAYER_RE, blockers as blocker_ids, change_files, goal_files, parse_decisions
+from ..model.docs import FINISHED, LAYER_RE, blockers as blocker_ids, change_files, goal_files, parse_decisions, split_title
 from ..config import CHANGES_INDEX, GOALS_INDEX
 from ..model.impl import known_gaps, parse_impl, read_text_lines
 from ..model.ready import CHANGE_FINISHED, ITEM_FINISHED, _is_tag_finished
@@ -207,6 +207,7 @@ def decision_text_ids(ident, tags, grammar, archive=None):
     return list(OrderedDict.fromkeys(out))
 
 
+TITLE_MAX_CHARS = 80  # CX-D52 (2): the longest title, counted over the text between the bold markers with its full stop
 LIST_START = re.compile(r"^[ \t]+1\.[ \t]")  # CX-D50 (2): the first item of a numbered list in a decision
 
 
@@ -794,6 +795,14 @@ def run(model, grammar, config_path=None):
         if tags[ident]["word"] != "superseded":
             adv("archive-orphan", "%s:%d has an entry for %s, whose stub is %s, not superseded; only a superseded decision "
                 "is archived" % (e["file"], e["line"], ident, tags[ident]["word"] or "untagged"))
+    # ------------------------------------------------- the titles of decisions, questions and research topics (CX-D52)
+    for ident, t in tags.items():
+        if t.get("title") is None:
+            adv("title-missing", "%s (%s) has no title; start its text with a bold lead-in that ends in a full stop, as in "
+                "`**A short title.** The rule` (CX-D9, CX-D52)" % (ident, t["where"]))
+        elif len(t["title"]) > TITLE_MAX_CHARS:
+            adv("title-too-long", "%s (%s) has a title of %d characters, over the limit of %d; shorten the bold lead-in "
+                "(CX-D52)" % (ident, t["where"], len(t["title"]), TITLE_MAX_CHARS))
     for path in sorted(glob.glob(os.path.join(docs, "**", "*.md"), recursive=True)):
         r = os.path.relpath(path, docs).replace("\\", "/")
         if r in grammar.top_level or "/%s/" % cfg.history_dir in "/" + r:
@@ -802,7 +811,8 @@ def run(model, grammar, config_path=None):
             t = tags.get(ident)
             if t is None or t["word"] == "superseded":
                 continue
-            length = len(" ".join(d["text"].split()))  # CX-D49 (1): lines trimmed and joined by one space, blanks add nothing
+            # CX-D49 (1): lines trimmed and joined by one space, blanks add nothing; CX-D52 (3): counted after the title
+            length = len(" ".join(split_title(" ".join(d["text"].split()))[1].split()))
             if length > cfg.decision_max_chars:
                 adv("decision-too-long", "%s (%s) has %d characters, over the limit of %d ([checks] decision_max_chars); "
                     "keep the rule and move the reasons to rationale/%s.md (add the clause 'rationale' to its tag)"

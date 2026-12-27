@@ -78,8 +78,8 @@ being settings (TC-D81), so a file that sets one is an unknown key.
                is not switched by it, MC-D11)
   [projects.N] other projects whose ids this one may cite as N-<id> (MC-D7): N is a lower-case name; path (the folder of a
                local checkout, relative to the project root or absolute) and url, both optional strings
-  [checks]     approval_guard, manual, source, known_gaps, layout, changes, goals, research, readme, projects, rationale (each a group of finding kinds, on
-               by default), decision_max_chars (a decision longer than this many characters is `decision-too-long`; default 1400, CX-D49), no_code_reason (a 'none' row of the Coverage table must say "no code: <reason>"; off by
+  [checks]     approval_guard, manual, source, known_gaps, layout, changes, goals, research, readme, projects, rationale, titles (each a group of finding kinds, on
+               by default; `titles` is `title-missing` and `title-too-long`, CX-D52), decision_max_chars (a decision longer than this many characters is `decision-too-long`; default 1400, CX-D49), no_code_reason (a 'none' row of the Coverage table must say "no code: <reason>"; off by
                default), modifications (a decision worded as replacing, extending or amending part of an approved one
                must say `modifies` for it; off by default), modification_chain_depth (an approved decision with at least
                this many `modified by` tags gets `notice[modification-chain-deep]`; default 2, 0 turns it off, CX-D38),
@@ -178,6 +178,7 @@ CHECK_GROUPS = {
               "goal-excluded-needed", "goal-needs-deferred", "goal-needs-dead", "goal-done-unfinished", "goals-stale"],
     "projects": ["id-unknown-prefix", "project-id-unresolved"],
     "rationale": ["rationale-orphan", "rationale-missing"],  # CX-D48
+    "titles": ["title-missing", "title-too-long"],  # CX-D52, CX-D53
     "readme": ["readme-no-layer", "readme-layer-heading", "readme-layer-duplicate", "readme-row-duplicate",
                "readme-row-malformed", "readme-row-before-layer", "readme-folder-missing"],
 }
@@ -267,7 +268,7 @@ DEFAULTS = {
         "icon": "design/favicon.svg",  # OV-D58: empty turns the icon off; an absent default file means no icon
     },
     "checks": {"approval_guard": True, "manual": True, "source": True, "known_gaps": True, "layout": True,
-               "changes": True, "goals": True, "research": True, "readme": True, "projects": True, "rationale": True, "decision_max_chars": 1400,  # CX-D48, CX-D49
+               "changes": True, "goals": True, "research": True, "readme": True, "projects": True, "rationale": True, "titles": True, "decision_max_chars": 1400,  # CX-D48, CX-D49, CX-D53
                "no_code_reason": False, "modifications": False, "modification_chain_depth": 2,  # CX-D38 (2)
                "disable_kinds": [], "unknown_prefix_skip": []},
 }

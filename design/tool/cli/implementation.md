@@ -1975,7 +1975,7 @@ Summary: TC-I121 Status: todo Blocked By: Desc: `list` prints the title instead 
 
 ### TC-I122 A model titles every existing decision, question and research topic
 
-Summary: TC-I122 Status: blocked Blocked By: CX-I41, TC-I121 Desc: A model writes a title for each existing decision, question and research topic, one batch per subsystem for the user to review and commit, and the last batch turns the `titles` group on.
+Summary: TC-I122 Status: blocked Blocked By: TC-I121 Desc: A model writes a title for each existing decision, question and research topic, one batch per subsystem for the user to review and commit, and the last batch turns the `titles` group on.
 
 - *Covers:* `TC-D121`
 - *Deliverables:*

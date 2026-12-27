@@ -405,7 +405,11 @@ CASES = {
     "id-unreserved": [("dq-design.toml", None, "schema = 1\n[ids]\nenabled = true\n"),  # TC-D116: on, no reservation
                       (DES, "- **PX-D3** *(proposed)* A flag is spelled `--quiet`.\n",
                        "- **PX-D3** *(proposed)* A flag is spelled `--quiet`.\n- **PX-D9** *(proposed)* By hand.\n")],
-    "done-open-question": [(DES, "The service starts and says so.", "The service starts and says so, once PX-Q2 is answered.")],
+    # CX-D52: the fixture records are untitled, so switching the group on makes the first; the second titles one too long.
+    "title-missing": [("dq-design.toml", None, "schema = 1\n[checks]\ntitles = true\n")],
+    "title-too-long": [("dq-design.toml", None, "schema = 1\n[checks]\ntitles = true\n"),
+                       (DES, "- **PX-D3** *(proposed)* A flag", "- **PX-D3** *(proposed)* **" + "t" * 80 + ".** A flag")],
+    "done-open-question": [(DES, "The service starts and says so.","The service starts and says so, once PX-Q2 is answered.")],
     "source-unknown-ref": [("core/src/start.rs", "// PX-D1", "// PX-D1 and PX-D99")],
     "source-superseded-ref": [D3_SUPERSEDED, ("core/src/start.rs", "// PX-D1", "// PX-D1 and PX-D3")],
     "test-not-a-test": [("core/tests/px_i1.rs", "#[test]", "fn px_d1_helper() {}\n\n#[test]")],
@@ -627,6 +631,13 @@ def write(path, text):
     if (not IDS_CHECK_ON and os.path.basename(path) == "dq-design.toml" and text.startswith("schema = 1")
             and "[ids]" not in text):
         text = text.rstrip("\n") + "\n\n[ids]\nenabled = false\n"
+    # CX-D53: the fixture records have no title, so a `dq-design.toml` that does not say `titles` gets the group off; a
+    # test of the titles writes `titles = true` itself.
+    if os.path.basename(path) == "dq-design.toml" and text.startswith("schema = 1") and "titles" not in text:
+        if "\n[checks]\n" in text:
+            text = text.replace("\n[checks]\n", "\n[checks]\ntitles = false\n", 1)
+        else:
+            text = text.rstrip("\n") + "\n\n[checks]\ntitles = false\n"
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)
@@ -664,7 +675,7 @@ def apply(root, edits):
                 fh.write(text.replace(edit[1], edit[2]))
 
 
-IDS_OFF = "schema = 1\n[ids]\nenabled = false\n"
+IDS_OFF = "schema = 1\n[ids]\nenabled = false\n[checks]\ntitles = false\n"  # CX-D53: the fixture records are untitled
 
 
 def build_base(base, ids_off=True):
@@ -672,8 +683,8 @@ def build_base(base, ids_off=True):
     id that `next-id` did not reserve (TC-D116) is switched off in its `dq-design.toml`, unless `ids_off` is false."""
     for path, text in FIXTURE.items():
         write(os.path.join(base, path), text)
-    if ids_off and "dq-design.toml" not in FIXTURE:
-        write(os.path.join(base, "dq-design.toml"), IDS_OFF)
+    if "dq-design.toml" not in FIXTURE:
+        write(os.path.join(base, "dq-design.toml"), IDS_OFF if ids_off else "schema = 1\n")  # `write` adds the titles line
     git(base, "init", "-q")
     git(base, "add", "-A")
     git(base, "commit", "-q", "-m", "fixture")
@@ -2834,6 +2845,7 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(shown["notify"].pop("glyph"), config.default_config().notify_glyph(self.base))  # MC-D13
         expected = dict(config.default_config().data, notify={"urls": []})
         expected["ids"] = dict(expected["ids"], enabled=False)  # the fixture switches the check of TC-D116 off (build_base)
+        expected["checks"] = dict(expected["checks"], titles=False)  # and the group of CX-D53, its records being untitled
         self.assertEqual(shown, expected)
         self.assertEqual(shown["output"], {
             "html": "target/design-overview.html", "markdown": "design/STATUS.md",
@@ -2853,7 +2865,10 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         shown, written = tomllib.loads(r.stdout), tomllib.loads(VARIANT_TOML)
         for table in ("checks", "source", "evidence", "worktree", "claims", "perf", "status"):  # the file does not set these
-            self.assertEqual(shown.pop(table), config.default_config().data[table])
+            default = config.default_config().data[table]
+            if table == "checks":  # `write` switches the group of CX-D53 off in a fixture file, its records being untitled
+                default = dict(default, titles=False)
+            self.assertEqual(shown.pop(table), default)
         self.assertEqual(shown.pop("goals"), config.default_config().data["goals"])  # the file does not set them either
         for key in ("enabled", "remote", "namespace"):  # TC-D112 (5): the file sets only prefix and project_prefix of [ids]
             self.assertEqual(shown["ids"].pop(key), config.default_config().data["ids"][key])
@@ -15954,6 +15969,97 @@ class MiD52Tests(unittest.TestCase):
         _, kinds, messages, _, _ = run(self.case(
             [(DES, "- " + D3_FIRST, D3_RATIONALE)], [(DES, D3_RATIONALE, D3_RATIONALE.replace("approved", "proposed"))]))
         self.assertIn("approved-reopened", kinds, messages)
+
+
+class CxI41Tests(unittest.TestCase):
+    """CX-I41: `title-missing`, `title-too-long` and the length limit counted after the title (CX-D52, CX-D53). Each case
+    is a throwaway fixture repo; the fixture records are untitled, so the cases switch the group on themselves."""
+
+    ON = ("dq-design.toml", None, "schema = 1\n[checks]\ntitles = true\n")
+    FIRST = "- " + D3_FIRST
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-cxi41-")
+        build_base(os.path.join(cls.tmp, "base", "repo"))
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def case(self, edits=()):
+        type(self).n += 1
+        top = os.path.join(self.tmp, "case%d" % self.n)
+        shutil.copytree(os.path.join(self.tmp, "base"), top)
+        root = os.path.join(top, "repo")
+        apply(root, list(edits))
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "--allow-empty", "-m", "head")
+        return root
+
+    def check(self, edits=()):
+        return run(self.case(edits))[2]
+
+    def of(self, messages, kind):
+        return [m for m in messages if m.startswith(kind + ":")]
+
+    def titled(self, title_chars):
+        """PX-D3 with a bold title of `title_chars` characters, the full stop included."""
+        return (DES, self.FIRST, "- **PX-D3** *(proposed)* **" + "t" * (title_chars - 1) + ".** A flag is spelled `--quiet`.")
+
+    def test_cx_d52_an_untitled_record_is_reported_with_a_message_that_names_the_fix(self):
+        messages = self.check([self.ON])
+        found = self.of(messages, "title-missing")
+        self.assertTrue([m for m in found if "PX-D3" in m], messages)
+        self.assertIn("bold lead-in", found[0])
+        self.assertIn("full stop", found[0])
+        self.assertTrue([m for m in found if "PX-Q" in m or "PX-R" in m], messages)  # questions and research topics too
+
+    def test_cx_d52_a_titled_record_is_not_reported(self):
+        messages = self.check([self.ON, self.titled(20)])
+        self.assertEqual([m for m in self.of(messages, "title-missing") if "PX-D3" in m], [], messages)
+
+    def test_cx_d52_a_title_of_80_characters_is_fine_and_one_of_81_is_too_long(self):
+        messages = self.check([self.ON, self.titled(80)])
+        self.assertEqual(self.of(messages, "title-too-long"), [], messages)
+        found = self.of(self.check([self.ON, self.titled(81)]), "title-too-long")
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("PX-D3", found[0])
+        self.assertIn("81", found[0])
+        self.assertIn("shorten", found[0])
+
+    def test_cx_d52_a_superseded_stub_is_not_over_the_limit_because_of_its_stub_words(self):
+        stub = (DES, self.FIRST, "- **PX-D3** *(superseded; by PX-D1)* **" + "t" * 70 + ".** Archived: see archive.md.")
+        messages = self.check([self.ON, stub])
+        self.assertEqual(self.of(messages, "title-too-long"), [], messages)
+        self.assertEqual([m for m in self.of(messages, "title-missing") if "PX-D3" in m], [], messages)
+
+    def test_cx_d52_the_length_limit_is_counted_after_the_title(self):
+        body = ("w" * 9 + " ") * 139 + "w" * 9  # 1399 characters
+        plain = (DES, self.FIRST, "- **PX-D3** *(proposed)* " + body + "xx")  # 1401: over the limit
+        self.assertEqual(len(self.of(self.check([self.ON, plain]), "decision-too-long")), 1)
+        title = "**" + "t" * 59 + ".**"
+        titled = (DES, self.FIRST, "- **PX-D3** *(proposed)* " + title + " " + body + "x")  # 1400 after the title
+        messages = self.check([self.ON, titled])
+        self.assertEqual(self.of(messages, "decision-too-long"), [], messages)
+        over = (DES, self.FIRST, "- **PX-D3** *(proposed)* " + title + " " + body + "xx")  # 1401 after the title
+        self.assertEqual(len(self.of(self.check([self.ON, over]), "decision-too-long")), 1)
+
+    def test_cx_d53_the_group_is_on_by_default_and_a_project_switches_it_off(self):
+        root = self.case()
+        os.remove(os.path.join(root, "dq-design.toml"))  # no setting at all: the default
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "no toml")
+        messages = run(root)[2]
+        self.assertTrue(self.of(messages, "title-missing"), messages)
+        off = self.check([("dq-design.toml", None, "schema = 1\n[checks]\ntitles = false\n")])
+        self.assertEqual(self.of(off, "title-missing") + self.of(off, "title-too-long"), [], off)
+
+    def test_cx_d52_an_item_a_goal_and_a_change_get_no_title_finding(self):
+        messages = self.check([self.ON])
+        for m in self.of(messages, "title-missing"):
+            self.assertRegex(m, r"^title-missing: [A-Z]{2}-[DQR]\d+ ", m)
 
 
 class CxI40Tests(unittest.TestCase):

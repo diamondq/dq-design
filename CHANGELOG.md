@@ -17,7 +17,12 @@ covers what that release holds.
   lead-in title (`**Title.**`, a full stop inside the bold, then a space or the end of the line) apart from the text of a
   decision, question or research topic. `show --json` carries it as `title` (`null` without one), and so does each
   blocker of the overview JSON (an added key, `OV-D60`). `archive` leaves a stub that keeps the title
-  (`**Title.** Archived: see archive.md.`). No finding kind is added or renamed by this part of the change.
+  (`**Title.** Archived: see archive.md.`). Two finding kinds are added (`CX-D52`, `CX-D53`, `CX-I41`):
+  `title-missing` (a decision, question or research topic that does not start with a title) and `title-too-long` (a
+  title over 80 characters), in the new group `[checks] titles`, **on by default**. A project whose records are not
+  titled yet fails its first check after the upgrade, so it sets `titles = false` under `[checks]` until the records
+  are titled (healthly does this when it bumps its pin); the baseline holds none of them. `decision-too-long` now
+  counts the text after the title, so titling a decision never makes it too long.
 
 - **`dq-design search`** (`P-C123`, `TC-D120`, `TC-I119`). A new read-only command, `search <term>...`, that prints the
   live records whose text matches (case-insensitive substrings, `--word` for whole words, an id such as `TC-D10` as a

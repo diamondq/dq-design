@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-26)
+*Status:* done  (as of 2026-12-26)
 
 ## Seams
 
@@ -688,7 +688,7 @@ Summary: CX-I40 Status: done Blocked By: Desc: `rationale-orphan` and `rationale
 
 ### CX-I41 The title checks and the length limit counted after the title
 
-Summary: CX-I41 Status: todo Blocked By: Desc: `title-missing` and `title-too-long` report a record without a title and a title over 80 characters, in the `titles` group, and `decision-too-long` counts the text after the title.
+Summary: CX-I41 Status: done Blocked By: Desc: `title-missing` and `title-too-long` report a record without a title and a title over 80 characters, in the `titles` group, and `decision-too-long` counts the text after the title.
 
 - *Covers:* `CX-D52`, `CX-D53`
 - *Deliverables:*
@@ -701,7 +701,7 @@ Summary: CX-I41 Status: todo Blocked By: Desc: `title-missing` and `title-too-lo
   - a decision's length is counted over the text after its title, and a superseded stub never exceeds the title limit by its stub words
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `MI-I31`
-- *Evidence:*
+- *Evidence:* `src/dq_design/checks/cross.py` (`title-missing`, `title-too-long`, `TITLE_MAX_CHARS`, the `decision-too-long` count after `split_title`), `src/dq_design/config.py` (the group `titles` in `CHECK_GROUPS` and the default), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d52_*`, `test_cx_d53_*` in `CxI41Tests`, and a case for each kind) passes and the variant fixture of `ConfigTests` checks clean. The fixture records of the tests are untitled, so the test `write` helper switches the group off in a fixture `dq-design.toml`; this repository sets `titles = false` in its own `dq-design.toml` until the migration of `TC-I122` titles its records.
 
 ## Coverage
 
