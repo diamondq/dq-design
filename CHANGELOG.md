@@ -11,7 +11,7 @@ completed, naming the change. A new standalone decision that belongs to no chang
 entry may refer to the implementation items for details. If a release goes out before a change is completed, its entry
 covers what that release holds.
 
-## Unreleased
+## 0.3.13 (2026-12-26)
 
 - **A new record puts its text on the line after its title** (`P-C127`, `MI-D55`, `OV-D61`, `TC-D122`). The guide,
   `decisions.md`, `conventions.md`, `model-files.md`, the stub, the `init` template and the examples write and show a new
