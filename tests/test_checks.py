@@ -8810,66 +8810,55 @@ class SkillTests(unittest.TestCase):
     def test_tc_d95_implement_guides_hand_every_item_over_and_print_status_lines(self):
         plain = self._skill_in(False, "--implement", "--root", self.DEFAULT_ROOT)
         self.assertEqual(plain.returncode, 0, plain.stderr)
-        for worktrees, text, who in ((False, plain.stdout, "a subagent"), (True, self._worktree_run(False), "a child")):
-            flat = " ".join(text.split())
-            for phrase in ("Implementing <change id>: <summary>",
-                           "Implementing goal <goal id>: <summary>",
-                           "Handing off <item id> to %s: <summary>" % who,
-                           "`Desc:` text of the `Summary:` line", "and its title when it has none",
-                           "## A change stays in the parent", "Do everything about a change yourself",
-                           "closing it with an `Outcome:`", "done entirely by you"):
-                self.assertIn(phrase, flat, (worktrees, phrase))
-            self.assertIn("tem yourself, with the same rules", flat, worktrees)  # the no-subagents fallback
-            # The other mode's hand-off line is not in this one.
-            other = "a child" if not worktrees else "a subagent"
-            self.assertNotIn("Handing off <item id> to %s:" % other, flat, worktrees)
-            # No case where the parent does the item itself because the target needs only one.
-            for old in ("needs only one item", "A single item gets its own child worktree too"):
-                self.assertNotIn(old, flat, (worktrees, old))
-        self.assertIn("every item, however many remain", " ".join(plain.stdout.split()))
-        self.assertIn("Every item gets its own child worktree, a single one too",
-                      " ".join(self._worktree_run(False).split()))
-        self.assertIn("only when you have no subagents", " ".join(plain.stdout.split()))
-        self.assertIn("Where you cannot start a child", " ".join(self._worktree_run(False).split()))
-        # The change rule is the same text in both.
-        text = plain.stdout
-        rule = text[text.index("## A change stays in the parent"):text.index("## Status lines")]
-        self.assertIn(rule, self._worktree_run(False))
+        flat = " ".join(plain.stdout.split())
+        for phrase in ("Implementing <change id>: <summary>",
+                       "Implementing goal <goal id>: <summary>",
+                       "Handing off <item id> to a subagent: <summary>",
+                       "`Desc:` text of the `Summary:` line", "and its title when it has none",
+                       "## A change stays in the parent", "Do everything about a change yourself",
+                       "closing it with an `Outcome:`", "done entirely by you"):
+            self.assertIn(phrase, flat, phrase)
+        self.assertIn("tem yourself, with the same rules", flat)  # the no-subagents fallback
+        # No case where the parent does the item itself because the target needs only one.
+        self.assertNotIn("needs only one item", flat)
+        self.assertIn("every item, however many remain", flat)
+        self.assertIn("only when you have no subagents", flat)
+        # The worktrees guide has no hand-off line and no item-by-item cycle: its child runs its own `start-work` (TC-D125).
+        wt = " ".join(self._worktree_run(False).split())
+        for gone in ("Handing off <item id>", "to a child:", "Every item gets its own child worktree",
+                     "Where you cannot start a child", "## Status lines", "## A change stays in the parent"):
+            self.assertNotIn(gone, wt, gone)
 
     def test_tc_d97_both_guides_run_start_work_and_end_work_and_drop_the_hand_written_sections(self):
         plain = self._skill_in(False, "--implement", "--root", self.DEFAULT_ROOT)
         self.assertEqual(plain.returncode, 0, plain.stderr)
         run_heading = "## The run: start-work, do what it prints, repeat"
-        for worktrees, text in ((False, plain.stdout), (True, self._worktree_run(False))):
-            flat = " ".join(text.split())
-            for phrase in (run_heading, "`dq-design start-work <target id>`", "run `dq-design start-work` with no id",
-                           "run `dq-design end-work`", "`dq-design end-work --abort`", "`--restart`",
-                           "Only you** run `start-work` and `end-work`", "`dq-design state` and `dq-design notify` stay",
-                           "`dq-design claim <id>` and `dq-design release <id>` stay as the lower-level commands"):
-                self.assertIn(phrase, flat, (worktrees, phrase))
-            for gone in ("## Claiming what you work on", "## Recording what you work on", "## What to tell the subagent",
-                         "## What to tell the child", "Recording what you work on", "What to tell the"):
-                self.assertNotIn(gone, flat, (worktrees, gone))
-        # The run section is the same text in both guides.
-        text = plain.stdout
-        run = text[text.index(run_heading):text.index("## Reaching the user")]
-        self.assertIn(run, self._worktree_run(False))
+        flat = " ".join(plain.stdout.split())
+        for phrase in (run_heading, "`dq-design start-work <target id>`", "run `dq-design start-work` with no id",
+                       "run `dq-design end-work`", "`dq-design end-work --abort`", "`--restart`",
+                       "Only you** run `start-work` and `end-work`", "`dq-design state` and `dq-design notify` stay",
+                       "`dq-design claim <id>` and `dq-design release <id>` stay as the lower-level commands"):
+            self.assertIn(phrase, flat, phrase)
+        wt = " ".join(self._worktree_run(False).split())
+        for gone in ("## Claiming what you work on", "## Recording what you work on", "## What to tell the subagent",
+                     "## What to tell the child", "Recording what you work on", "What to tell the"):
+            self.assertNotIn(gone, flat, gone)
+            self.assertNotIn(gone, wt, gone)
+        # In the worktrees guide the child runs the commands, not the parent (TC-D125).
+        self.assertNotIn(run_heading, wt)
+        self.assertIn("You run neither `start-work` nor `end-work`", wt)
 
     def test_tc_d97_the_guides_say_the_tool_prints_the_status_lines_with_the_progress_prefix(self):
         plain = self._skill_in(False, "--implement", "--root", self.DEFAULT_ROOT)
         self.assertEqual(plain.returncode, 0, plain.stderr)
-        for worktrees, text, who in ((False, plain.stdout, "a subagent"), (True, self._worktree_run(False), "a child")):
-            flat = " ".join(text.split())
-            self.assertIn("`start-work` prints an instruction, then the status as one fenced `text` block of three lines",
-                          flat, worktrees)
-            self.assertIn("report the block exactly, as the text of your next message and before any tool call", flat,
-                          worktrees)
-            self.assertIn("`<change id> stands at <n> of <m> items done. Handing off <item id> to %s: <summary>`" % who,
-                          flat, worktrees)
-            self.assertIn("with `m` the items the change spawned and `n` those that are `done`, counted per change, "
-                          "also inside a goal", flat, worktrees)
-            self.assertIn("Give the task to %s" % who, flat, worktrees)
-            self.assertIn("`dq-design end-work`", flat, worktrees)
+        flat = " ".join(plain.stdout.split())
+        self.assertIn("`start-work` prints an instruction, then the status as one fenced `text` block of three lines", flat)
+        self.assertIn("report the block exactly, as the text of your next message and before any tool call", flat)
+        self.assertIn("`<change id> stands at <n> of <m> items done. Handing off <item id> to a subagent: <summary>`", flat)
+        self.assertIn("with `m` the items the change spawned and `n` those that are `done`, counted per change, "
+                      "also inside a goal", flat)
+        self.assertIn("Give the task to a subagent", flat)
+        self.assertIn("`dq-design end-work`", flat)
 
     def test_tc_d97_the_guides_name_claim_and_release_only_when_claims_are_on(self):
         from dq_design import skill
@@ -8888,20 +8877,22 @@ class SkillTests(unittest.TestCase):
             self.assertIn("## Effective project settings", text)
             flat = " ".join(text.split())
             for step in ("# dq-design: implementing with worktrees", "before any code", "what `git status` shows",
-                         "ready --order", "run in parallel", "after that one is merged", "question or pending ids",
-                         "git merge <branch>", "stop and ask the user", "build --strict", "not a full code review",
-                         "If a commit", "Only the user marks a goal `done`", "Ask the user to review",
-                         "Remove no worktree or branch before", "git branch -d <branch>",
-                         "changes behaviour, an interface or a file format", "give it to a new subagent",
-                         "returns the observation", "research topic"):
+                         "git merge <branch>", "build --strict", "not a full code review",
+                         "If a commit", "Only the user marks a goal `done`",
+                         "git branch -d", "changes behaviour, an interface or a file format",
+                         "a new child in that same worktree", "one line saying what was seen"):
                 self.assertIn(step, flat, orca)
-            # P-C44's rules win where the old skill differed (TC-D38), and the plain run's own steps are replaced.
-            for old in ("`todo` implementation item", "## 3. Implement, one item at a time", "**never to commit"):
-                self.assertNotIn(old, flat, orca)
-        # The sections the two runs share are the same text.
+            # The old item-by-item cycle is gone (TC-D125 supersedes TC-D39, TC-D43, TC-D44, TC-D45 and TC-D46).
+            for old in ("`todo` implementation item", "## 3. Implement, one item at a time", "**never to commit",
+                        "ready --order", "run in parallel", "after that one is merged", "Wait** until every child",
+                        "Ask the user to review", "Remove no worktree or branch before", "give it to a new subagent",
+                        "Every item gets its own child worktree", "needs the user's permission to commit",
+                        "the run does not start", "before each child worktree", "Handing off"):
+                self.assertNotIn(old, flat, (orca, old))
+        # The reach-the-user and design-settling sections are the plain run's text.
         plain = self._skill_in(False, "--implement", "--root", self.DEFAULT_ROOT).stdout
-        gap = plain[plain.index("## A gap in the design"):plain.index("## Part of the item")]
-        self.assertIn(gap, self._worktree_run(False))
+        settle = plain[plain.index("## 1. Settle the design before any code"):plain.index("## 2.")]
+        self.assertIn(settle, self._worktree_run(False))
         r = self._skill_in(False, "--worktrees")
         self.assertEqual(r.returncode, 2)
         self.assertIn("--worktrees needs --implement", r.stderr)
@@ -8909,7 +8900,8 @@ class SkillTests(unittest.TestCase):
     def test_tc_d125_orca_instructions_only_under_orca(self):
         with_orca = self._worktree_run(True)
         for text in ("ORCA orchestration worker-start", "--spec-file", "ORCA orchestration ask",
-                     "ORCA orchestration reply", "Never poll", "ORCA worktree rm"):
+                     "ORCA orchestration reply", "Never poll", "ORCA worktree rm", "`worker_done`", "--name <worktree name>",
+                     "exact selector", "never `active`"):
             self.assertIn(text, with_orca)
         self.assertNotIn("git worktree add", with_orca)
         without = self._worktree_run(False)
@@ -8939,8 +8931,9 @@ class SkillTests(unittest.TestCase):
     def test_tc_d51_a_child_sets_up_its_worktree_first(self):
         for orca in (False, True):
             flat = " ".join(self._worktree_run(orca).split())
-            # The child's task is printed by `start-work` (TC-D97 (3)); its text is tested there.
-            self.assertIn("exactly as printed", flat, orca)
+            self.assertIn("run `dq-design worktree-setup --child` in it before anything else", flat, orca)
+            self.assertIn("then run `dq-design skill --implement` and follow it", flat, orca)
+            self.assertLess(flat.index("worktree-setup --child"), flat.index("then run `dq-design skill --implement`"))
             self.assertNotIn("What to tell the child", flat, orca)
 
     def test_tc_d58_worktree_run_suppresses_end_of_turn_hooks(self):
@@ -9007,27 +9000,98 @@ class SkillTests(unittest.TestCase):
         flat = " ".join(self._worktree_run(False).split())
         self.assertIn("one or several implementation items, or, when the user names none, the items that are ready", flat)
 
-    def test_tc_d125_each_child_commits_and_the_parent_merges(self):
+    def test_tc_d125_one_worktree_for_the_set_of_ids_named_for_the_first(self):
         for orca in (False, True):
             flat = " ".join(self._worktree_run(orca).split())
-            for rule in ("commit the settled design now",
-                         "git merge <branch>", "the children's commits, your merges and the commit messages"):
-                self.assertIn(rule, flat)
+            for rule in ("**One worktree.** Make one worktree and branch for the whole set of ids, named for the first id",
+                         "unless the user names another", "ask the user whether to resume it or pick another name",
+                         "A second set of ids is a second run, with its own worktree",
+                         "You run neither `start-work` nor `end-work`"):
+                self.assertIn(rule, flat, (orca, rule))
 
-    def test_tc_d125_the_run_needs_permission_to_commit(self):
+    def test_tc_d125_the_child_runs_setup_then_the_implement_guide_and_its_own_start_work(self):
         for orca in (False, True):
             flat = " ".join(self._worktree_run(orca).split())
-            for rule in ("needs the user's permission to commit", "**No:** the run does not start"):
-                self.assertIn(rule, flat)
-            for no_stage_only in ("--squash", "propose one commit message", "if the user said not to commit"):
-                self.assertNotIn(no_stage_only, flat)
+            for rule in ("an agent of the same kind as you", "Run `dq-design start-work <first id> --commit <yes or no>` "
+                         "as the first `start-work`", "run `start-work` and `end-work` for one after the other",
+                         "return the report of `end-work`", "Never merge, and touch no other worktree",
+                         "Put a question for the user to the parent, naming the id"):
+                self.assertIn(rule, flat, (orca, rule))
 
-    def test_tc_d125_without_orca_git_makes_the_worktrees(self):
+    def test_tc_d125_the_parent_commits_the_design_and_passes_the_answer_about_committing(self):
+        for orca in (False, True):
+            flat = " ".join(self._worktree_run(orca).split())
+            for rule in ("**Commit the settled design** first: a new worktree holds only committed work",
+                         "`yes`: commit before and after each item", "`no`: make no commit between items",
+                         "make one commit, and at a gap stop with the work staged and uncommitted"):
+                self.assertIn(rule, flat, (orca, rule))
+        # The setting decides whether the parent asks; `no` is a valid answer either way (the permission rule is gone).
+        off, on = self.repo_setting(False), self.repo_setting(True)
+        asks = " ".join(cli(off, "skill", "--implement", "--worktrees", "--root", off).stdout.split())
+        self.assertIn("Ask the user once whether to commit", asks)
+        self.assertNotIn("commit_per_implementation_item", asks)
+        sets = " ".join(cli(on, "skill", "--implement", "--worktrees", "--root", on).stdout.split())
+        self.assertIn("you do not ask: the answer is `yes`, unless the user's prompt says not to commit, which makes it "
+                      "`no`", sets)
+        self.assertNotIn("Ask the user once whether to commit", sets)
+        for flat in (asks, sets):
+            for gone in ("needs the user's permission to commit", "the run does not start", "run `dq-design end-work --abort`",
+                         "--squash", "before each child worktree"):
+                self.assertNotIn(gone, flat)
+
+    def repo_setting(self, on):
+        """A project root whose settings file has `[work] commit_per_implementation_item` on or off."""
+        root = tempfile.mkdtemp(prefix="dq-wt-")
+        self.addCleanup(shutil.rmtree, root, True)
+        write(os.path.join(root, "dq-design.toml"),
+              "schema = 1\n[work]\ncommit_per_implementation_item = %s\n" % ("true" if on else "false"))
+        return root
+
+    def test_tc_d125_the_parent_merges_into_a_clean_tree_and_checks_before_it_cleans_up(self):
+        for orca in (False, True):
+            flat = " ".join(self._worktree_run(orca).split())
+            for rule in ("**Merge only into a clean tree.** If your working tree is not clean, ask the user",
+                         "run `git merge <branch>`", "Regenerate the generated files that conflict",
+                         "stop, keep the worktree and ask the user",
+                         "`dq-design build --strict` and the project's full build with its tests are clean on the merged "
+                         "tree", "If the check is not clean, stop and keep the worktree",
+                         "Delete the worktree by its exact selector, never `active`, and then its branch with "
+                         "`git branch -d <branch>`, also when the child was started by hand",
+                         "run `dq-design release <id>` for each id the run was to implement"):
+                self.assertIn(rule, flat, (orca, rule))
+        # The release of the claims is named only when claims are on.
+        cfg_off = config.load_text(self.OFF_CLAIMS, "t")
+        from dq_design import skill
+        self.assertNotIn("release", skill.render_implement(cfg_off, worktrees=True, environ={}))
+
+    def test_tc_d125_a_gap_keeps_the_worktree_and_a_new_child_resumes_in_it(self):
+        for orca in (False, True):
+            flat = " ".join(self._worktree_run(orca).split())
+            for rule in ("Do not merge the branch, and keep its worktree",
+                         "a new child in that same worktree records the answers, unblocks the item and starts the run again"):
+                self.assertIn(rule, flat, (orca, rule))
+
+    def test_tc_d125_without_orca_git_makes_the_worktree_and_the_user_starts_the_session(self):
         flat = " ".join(self._worktree_run(False).split())
-        for rule in ("git worktree add", "Give** it to a subagent, told to work in that folder",
-                     "If you have no subagents, do the items in the worktrees yourself, one at a time",
-                     "git worktree remove <folder>"):
-            self.assertIn(rule, flat)
+        for rule in ("git worktree add -b <branch> <folder> HEAD", "Start the child by hand",
+                     "Tell the user the command that starts one", "wait for the user to say that the child has finished",
+                     "git worktree remove <folder>", "git branch -d <branch>"):
+            self.assertIn(rule, flat, rule)
+        for old in ("Give** it to a subagent", "do the items in the worktrees yourself"):
+            self.assertNotIn(old, flat)
+
+    def test_tc_d125_the_stub_names_the_worktree_guide_wherever_it_is_installed(self):
+        from dq_design import skill
+        stub = " ".join(skill.load_stub().split())
+        self.assertIn("To implement with git worktrees, run `dq-design skill --implement --worktrees` and follow it.", stub)
+        self.assertIn("DQ_DESIGN skill --implement --worktrees", stub)
+        self.assertNotIn("Orca", stub)
+
+    def test_tc_d125_the_start_work_task_has_no_worktree_wording(self):
+        # The child runs the plain guide and its own `start-work` (TC-D125), so the task it prints for a subagent is the
+        # same whether or not the session loaded the worktrees guide.
+        from dq_design import workrun
+        self.assertFalse(hasattr(workrun.Run, "worktrees"))
 
     def _skill_ref(self, *args):
         return sh(self.ROOT, PY, "-m", "dq_design", "skill", *args, env=PKG_ENV)
@@ -11952,9 +12016,10 @@ class StateCommandTests(unittest.TestCase):
             plain = " ".join(self.implement(*extra).split())
             self.assertNotIn("## Recording what you work on", plain, extra)
             self.assertNotIn("`dq-design state implementing-goal <id>`", plain, extra)
-            self.assertIn("sets the `implementing` keys", plain, extra)
+        # Only the plain run sets the keys; in the worktrees run the child does, through its own `start-work` (TC-D125).
+        self.assertIn("sets the `implementing` keys", " ".join(self.implement().split()))
         worktrees = " ".join(self.implement("--worktrees").split())
-        self.assertIn("tells each child to set and delete its own `implementing`", worktrees)
+        self.assertNotIn("implementing", worktrees.replace("implementing with worktrees", ""))
         for name, text in {"claude": self.implement(), "antigravity": self.implement(session=None, **ag),
                            "opencode": self.implement(session=None, OPENCODE="1", OPENCODE_SESSION_ID="O"),
                            "unknown": self.implement(session=None, AI_AGENT="other"),
@@ -14457,16 +14522,17 @@ class ClaimReadTests(ClaimFixture):
         cfg_off = config.load_text(self.OFF, "t")
         plain = skill.render_implement(cfg_on, worktrees=False)
         trees = skill.render_implement(cfg_on, worktrees=True)
-        for raw in (plain, trees):
-            text = " ".join(raw.split())
-            # TC-D97 (8): `start-work` claims and releases; the guides keep the two commands as lower-level ones.
-            self.assertNotIn("## Claiming what you work on", text)
-            self.assertIn("`dq-design claim <id>`", text)
-            self.assertIn("`dq-design release <id>`", text)
-            self.assertIn("`start-work` claims what it starts", text)
-            self.assertIn("a refused claim (exit 1) means someone else holds the id", text)
+        text = " ".join(plain.split())
+        # TC-D97 (8): `start-work` claims and releases; the guide keeps the two commands as lower-level ones.
+        self.assertNotIn("## Claiming what you work on", text)
+        self.assertIn("`dq-design claim <id>`", text)
+        self.assertIn("`dq-design release <id>`", text)
+        self.assertIn("`start-work` claims what it starts", text)
+        self.assertIn("a refused claim (exit 1) means someone else holds the id", text)
+        # The worktrees guide names the claims only for the parent's one release (TC-D125): the child makes the others.
         flat = " ".join(trees.split())
-        self.assertIn("claims and releases its own", flat)
+        self.assertNotIn("## Claiming what you work on", flat)
+        self.assertIn("leaves its claims held: run `dq-design release <id>` for each id the run was to implement", flat)
         self.assertIn("dq-design claim <id>", skill.render_guide(cfg_on))
         # Switched off: no mention anywhere (a render of each text, with the settings of the project).
         texts = {"guide": skill.render_guide(cfg_off), "full": skill.render_guide(cfg_off, full=True),
@@ -15034,12 +15100,6 @@ class StartWorkTests(RunCase):
         self.assertEqual(self.state(root, "implementing-goal"), "P-G1")
         self.assertRegex(self.state(root, "implementing-change"), r"^P-C[45]$")
 
-    def test_tc_d97_the_worktrees_guide_says_to_a_child(self):
-        root = self.repo()
-        self.tool(root, "state", "implement-worktrees", "loaded")
-        r = self.start(root, "PX-I2", "--commit", "no")
-        self.assertIn("Handing off PX-I2 to a child:\nThe service stops.\n```", r.stdout)
-
     def task(self, root, *extra, **env):
         r = self.start(root, "PX-I2", "--commit", "no", *extra, **env)
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -15070,9 +15130,6 @@ class StartWorkTests(RunCase):
     def test_tc_d97_the_task_says_only_the_parent_runs_start_work_and_end_work(self):
         out = self.task(self.repo())
         self.assertIn("Only the parent runs `dq-design start-work` and `dq-design end-work`. You must not run either.", out)
-        root = self.repo()
-        self.tool(root, "state", "implement-worktrees", "loaded")
-        self.assertIn("Only the parent runs `dq-design start-work` and `dq-design end-work`.", self.task(root))
 
     def test_tc_d97_the_task_claim_line_follows_the_claims_setting(self):
         self.assertIn("Claim and release nothing: the parent claimed PX-I2 before handing it over.", self.task(self.repo()))
@@ -15093,20 +15150,16 @@ class StartWorkTests(RunCase):
         self.assertNotIn("--scope", out)
         self.assertNotIn("Set no `implementing` key", out)
 
-    def test_tc_d97_the_worktrees_task_is_worded_for_a_child(self):
+    def test_tc_d125_a_session_that_loaded_the_worktrees_guide_gets_the_plain_task_and_hand_off(self):
+        # The parent of a worktree run runs no `start-work`; a child runs the plain guide (TC-D125). Nothing in the tool
+        # words a task or a hand-off for a child any more.
         root = self.repo()
         self.tool(root, "state", "implement-worktrees", "loaded")
-        out = self.task(root)
-        self.assertIn("Task for the child", out)
-        self.assertIn("Work only in your own worktree, on your own branch.", out)
-        self.assertIn("`dq-design worktree-setup --child`", out)
-        self.assertIn("`dq-design state implementing PX-I2 --scope px-i2`", out)
-        self.assertIn("then mark the implementation item `in progress`", out)
-        self.assertIn("Commit the finished item on its own branch, and never merge.", out)
-        self.assertNotIn("Never commit or stage", out)
-        self.assertNotIn("Set no `implementing` key", out)
-        self.assertIn("your branch and its commits", out)
-        self.assertIn("and releases it after the merge", out)
+        r = self.start(root, "PX-I2", "--commit", "no")
+        self.assertIn("Handing off PX-I2 to a subagent:\nThe service stops.\n```", r.stdout)
+        self.assertIn("Task for the subagent", r.stdout)
+        for gone in ("child", "worktree", "ORCA", "Commit the finished item on its own branch"):
+            self.assertNotIn(gone, r.stdout)
 
     def test_tc_d97_a_research_topic_task_says_research_topic(self):
         out = self.start(self.repo(), "PX-R2", "--commit", "no").stdout
@@ -15418,24 +15471,6 @@ class CommitPerItemTests(RunCase):
         git(root, "commit", "-q", "-m", "item")
         self.assertEqual(self.start(root).returncode, 0)
 
-    def test_tc_d106_the_parent_checks_before_each_child_worktree(self):
-        root = self.repo(self.ON)
-        self.tool(root, "state", "implement-worktrees", "loaded")
-        write(os.path.join(root, "design", "notes.txt"), "related\n")
-        r = self.start(root, "PX-I3")
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("before the child worktree of PX-I3 is created", r.stdout)
-        git(root, "add", "-A")
-        git(root, "commit", "-q", "-m", "related")
-        r = self.start(root)
-        self.assertIn("Handing off PX-I3 to a child", r.stdout)
-        self.assertIn(self.NOTE, r.stdout)
-        self.assertIn("child commits the finished item on its own branch", r.stdout)
-        root = self.repo(self.ON)
-        self.tool(root, "state", "implement-worktrees", "loaded")
-        write(os.path.join(root, "stray.txt"), "not related\n")
-        self.assertEqual(self.start(root, "PX-I3").returncode, 1)
-
     def test_tc_d106_end_work_says_the_pattern_was_on_only_when_it_was(self):
         root = self.repo(self.ON)
         self.start(root, "PX-I2")
@@ -15450,18 +15485,23 @@ class CommitPerItemTests(RunCase):
 
     def test_tc_d106_the_guides_differ_with_the_setting(self):
         off, on = self.repo(), self.repo(self.ON)
-        for extra in ((), ("--worktrees",)):
-            plain = cli(off, "skill", "--implement", *extra, "--root", off).stdout
-            sets = cli(on, "skill", "--implement", *extra, "--root", on).stdout
-            self.assertIn("## 2. Ask once about committing", plain, extra)
-            self.assertNotIn("commit_per_implementation_item", plain, extra)
-            self.assertNotIn("## 2. Commit before", plain, extra)
-            self.assertIn("## 2. Commit before", sets, extra)
-            self.assertNotIn("## 2. Ask once about committing", sets, extra)
-            self.assertIn("commit_per_implementation_item", sets, extra)
-            self.assertIn("(\"Ask whether to commit the acceptance\") is unchanged", " ".join(sets.split()), extra)
-            self.assertIn("## 3. Implement", sets, extra)
-        self.assertIn("before each child worktree", cli(on, "skill", "--implement", "--worktrees", "--root", on).stdout)
+        plain = cli(off, "skill", "--implement", "--root", off).stdout
+        sets = cli(on, "skill", "--implement", "--root", on).stdout
+        self.assertIn("## 2. Ask once about committing", plain)
+        self.assertNotIn("commit_per_implementation_item", plain)
+        self.assertNotIn("## 2. Commit before", plain)
+        self.assertIn("## 2. Commit before", sets)
+        self.assertNotIn("## 2. Ask once about committing", sets)
+        self.assertIn("commit_per_implementation_item", sets)
+        self.assertIn("(\"Ask whether to commit the acceptance\") is unchanged", " ".join(sets.split()))
+        self.assertIn("## 3. Implement", sets)
+        # The worktrees guide has one kick-off section whose answer about committing follows the setting (TC-D125).
+        wt_off = cli(off, "skill", "--implement", "--worktrees", "--root", off).stdout
+        wt_on = cli(on, "skill", "--implement", "--worktrees", "--root", on).stdout
+        for text in (wt_off, wt_on):
+            self.assertIn("## 2. Make the worktree and kick off the child", text)
+        self.assertNotIn("commit_per_implementation_item", wt_off)
+        self.assertIn("commit_per_implementation_item", wt_on)
         guide_off, guide_on = cli(off, "skill", "--root", off).stdout, cli(on, "skill", "--root", on).stdout
         self.assertNotIn("commit_per_implementation_item", guide_off)
         self.assertIn("commit_per_implementation_item", guide_on)

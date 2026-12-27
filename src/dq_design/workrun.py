@@ -37,7 +37,6 @@ from .checks.source import path_tokens
 from .model.impl import parse_impl
 from . import claims as claims_mod
 from . import git
-from . import skill as skill_mod
 from . import state as state_mod
 from .model import goals as goals_model
 from .model import ready as ready_model
@@ -85,9 +84,6 @@ class Run:
         except ValueError:
             found = []
         return found if isinstance(found, list) else []
-
-    def worktrees(self):
-        return self.get("implement-worktrees") == "loaded"
 
     def clear(self):
         """Release what the run still holds and delete every key of it, and of the guides."""
@@ -149,11 +145,6 @@ PARENT_NOTE = "Note for the parent: "
 def per_item_note(run):
     """The line of the hand-off output that tells the parent the pattern of TC-D106 is on (`report_block` moves it out of
     the part that is for the subagent)."""
-    if run.worktrees():
-        return (PARENT_NOTE + "`[work] commit_per_implementation_item` is on: the child commits the finished item on its own "
-                "branch; merge that branch, commit what the merge and the regeneration changed, and run `dq-design "
-                "start-work`. Before it creates the next child worktree, `start-work` checks `git status`: you commit what is "
-                "clearly related to the run and ask the user about any other dirty file.")
     return (PARENT_NOTE + "`[work] commit_per_implementation_item` is on: when the subagent returns, check the item and "
             "commit it with a message you write without asking, then run `dq-design start-work`. Before the next item "
             "`start-work` checks `git status`: you commit what is clearly related to the run and ask the user about any "
@@ -216,9 +207,7 @@ def _clean_start(run, model, st, ident):
                         "items):\n  %s\nAsk the user what to do with them (commit, stash or leave them), then run "
                         "`dq-design start-work`" % (docs, "\n  ".join(other[:10])), 1)
     return ("Next action: commit these changed files now with a message you write without asking (they are related to the "
-            "run), %s, then run `dq-design start-work`:\n  %s" % (
-                "before the child worktree of %s is created" % ident if run.worktrees() else "before %s starts" % ident,
-                "\n  ".join(related[:10])))
+            "run), before %s starts, then run `dq-design start-work`:\n  %s" % (ident, "\n  ".join(related[:10])))
 
 
 def summary_of(st, ident, fallback=""):
@@ -249,16 +238,15 @@ def change_of(st, ident):
 
 
 def hand_off_line(run, st, ident, fallback=""):
-    """`[<progress>]Handing off <id> to a subagent: <summary>` (`to a child` in the worktrees guide), TC-D97 (4)."""
+    """`[<progress>]Handing off <id> to a subagent: <summary>`, TC-D97 (4). The worktrees guide has no such line: its child
+    runs its own `start-work` (TC-D125)."""
     if run.get(KIND) == "change":
         cid = run.get(TARGET)
     else:
         cid = run.get(CHANGE) if run.get(KIND) == "goal" else None
         if cid is None or ident not in st["changes"].get(cid, {}).get("spawned", ()):
             cid = change_of(st, ident)
-    return "%sHanding off %s to %s: %s" % (progress(st, cid) if cid else "", ident,
-                                          "a child" if run.worktrees() else "a subagent",
-                                          summary_of(st, ident, fallback))
+    return "%sHanding off %s to a subagent: %s" % (progress(st, cid) if cid else "", ident, summary_of(st, ident, fallback))
 
 
 def is_status_line(line):
@@ -299,45 +287,26 @@ def scope_name(ident):
 
 def task_lines(run, st, ident):
     """The subagent's task, built by the tool (TC-D97 (3)): printed after the hand-off line. It is "What to tell the
-    subagent" of `implement.md` (the child's wording of `implement-worktrees.md` when that guide is loaded), with the
-    claim conditional (claims on or off) and the state conditional (the `--scope` sentence, for the agents that get it)."""
+    subagent" of `implement.md`, with the claim conditional (claims on or off) and the state conditional (the `--scope`
+    sentence, for the agents that get it). A child in a worktree runs its own `start-work` and gets this same task for
+    each of its subagents (TC-D125)."""
     target = run.get(TARGET)
-    worktrees = run.worktrees()
     claims = run.cfg.claims_enabled
     agent = agents_mod.calling_agent()
     scope = scope_name(ident)
     noun = "implementation item" if ident in st["items"] else "research topic"
-    who = "child" if worktrees else "subagent"
-    out = ["Task for the %s (give it this text; it starts without this conversation):" % who,
+    out = ["Task for the subagent (give it this text; it starts without this conversation):",
            "You are implementing %s %s, for the target %s." % (noun, ident, target),
-           "- Only the parent runs `dq-design start-work` and `dq-design end-work`. You must not run either."]
-    if worktrees:
-        out += ["- Work only in your own worktree, on your own branch.",
-                "- Run `dq-design worktree-setup --child` in that worktree before anything else: it copies the local "
-                "settings and the listed git-ignored files from the main checkout and mutes end-of-turn hook "
-                "notifications in that worktree.",
-                "- Run `dq-design state implementing %s%s` before you start, run `dq-design state implementing --delete%s` "
-                "before returning, and stop and report when a `state` call fails." % (
-                    ident, " --scope " + scope if agent in ("claude", "opencode") else "",
-                    " --scope " + scope if agent in ("claude", "opencode") else ""),
-                "- Read `dq-design skill` first and nothing else from the guide (never `dq-design skill --implement`, "
-                "which is for the parent alone), then mark the %s `in progress` and implement it with its code, tests, "
-                "docs and status updates." % noun]
-    else:
-        out += ["- Read `dq-design skill` first and nothing else from the guide (never `dq-design skill --implement`, "
-                "which is for the parent alone), then implement the %s with its code, tests, docs and status updates."
-                % noun]
+           "- Only the parent runs `dq-design start-work` and `dq-design end-work`. You must not run either.",
+           "- Read `dq-design skill` first and nothing else from the guide (never `dq-design skill --implement`, "
+           "which is for the parent alone), then implement the %s with its code, tests, docs and status updates." % noun]
     out.append("- Run the project's full test suite once, at the end of your work, and `dq-design build --strict` "
                "before returning. Run the suite in the foreground with a long timeout and write its output to a "
                "file; start no background command and no monitor. If a run cannot finish in the longest foreground "
                "time, start it in the background, wait for it and make sure none of it still runs before you return.")
     if claims:
-        out.append("- Claim and release nothing: the parent claimed %s before handing it over%s." % (
-            ident, " and releases it after the merge" if worktrees else ""))
-    if worktrees:
-        out.append("- Commit the finished item on its own branch, and never merge.")
-    else:
-        out.append("- Never commit or stage anything.")
+        out.append("- Claim and release nothing: the parent claimed %s before handing it over." % ident)
+    out.append("- Never commit or stage anything.")
     out += ["- A gap is something the approved decisions do not settle that changes behaviour, an interface or a file "
             "format (choices inside the code are your own; when in doubt it is a gap; a decision the item covers that "
             "you cannot meet is a gap too). For a gap, record one of a `*(proposed)*` decision (when you can say what "
@@ -348,20 +317,14 @@ def task_lines(run, st, ident):
             "work of its own is an observation: record no change for it, do not fix it, carry on with the item and "
             "return it with a one-line reason it is not part of the item (what was seen, where, and during which "
             "item)."]
-    if worktrees:
-        out.append("- To ask the parent a question, %s." % (
-            "use `ORCA orchestration ask` and end your turn" if skill_mod.under_orca()
-            else "return the question instead of guessing"))
     if agent in ("claude", "opencode"):
         out.append("- Add `--scope %s` to every `dq-design state` and `dq-design ready` call%s. Its sets then stay in "
                    "its own layer and its gets still see the parent's." % (
                        scope, ", and add `--parent-session <the parent's OPENCODE_SESSION_ID>`" if agent == "opencode"
                        else ""))
-        if not worktrees:
-            out.append("- Set no `implementing` key yourself: the parent set it before handing you the item.")
-    out.append("- Return what you did, the test result (the command you ran and the outcome), %sany pending ids, and any "
-               "observations, each with a one-line reason it is not part of the item." % (
-                   "your branch and its commits, " if worktrees else ""))
+        out.append("- Set no `implementing` key yourself: the parent set it before handing you the item.")
+    out.append("- Return what you did, the test result (the command you ran and the outcome), any pending ids, and any "
+               "observations, each with a one-line reason it is not part of the item.")
     return out
 
 

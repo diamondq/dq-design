@@ -909,8 +909,8 @@ the folder name of the worktree, never an email address.
   A repository that has remotes but not the one named by `remote` stops with exit 2.
 - The `implement` guides tell the agent to claim the change, research topic or implementation item it starts on (a change
   before it is accepted, an item before it is marked `in progress`) and to release it when it is done, and, when a claim
-  is refused, to take the next ready id. In a worktree run the parent claims for each child's id and releases it after it
-  has merged that child's branch.
+  is refused, to take the next ready id. In a worktree run the child makes the claims through its own `start-work` and `end-work`; a worktree
+  that is deleted before `end-work` leaves them held, and the parent releases each requested id.
 
 `ready` reads the claims with one `git ls-remote` (a 5 second limit) and writes nothing. An item held by someone else
 is marked `held by <name> (<worktree>) since <date>` in the text, and has a `claim` key in `--json` (`holder`,
@@ -1038,8 +1038,8 @@ With `true` an implement run (`dq-design skill --implement`, with or without wor
 the first item and before each next one, the parent looks at `git status`. It commits a changed file with a message it
 writes without asking only when the file is clearly related to the run, meaning it is under the design folder or is named
 in the `Deliverables` or `Evidence` of the target or of its items; any other changed file stops the run and the parent asks
-you what to do with it. The parent commits each finished item too. In a worktree run the parent makes the check before it
-creates each child worktree, and the children do not check their own tree. The setting allows this one pattern and no
+you what to do with it. The parent commits each finished item too. In a worktree run the child does all of this in its own
+worktree, and the parent only commits the settled design before it makes the worktree. The setting allows this one pattern and no
 other commit: the step of `decisions.md` that asks whether to commit an accepted change is unchanged. With `false` the
 guides and the output of `start-work` and `end-work` say what they always did. `--show-config` lists the key, and a value
 that is not a boolean stops the run with exit 2.
@@ -1314,19 +1314,24 @@ one at a time to a subagent (every item, however many remain; a change stays wit
 runs `dq-design start-work <id>`, does what it prints and runs `dq-design start-work` again, then `dq-design end-work`:
 the tool records the run, prints those lines and the subagent's task, checks each returned item,
 and at the end lists the commits and the changes recorded.
-`dq-design skill --implement --worktrees` prints the variant that implements each item in a child git worktree, in
-parallel where the items do not depend on each other. Ask your agent to implement with worktrees. It differs as follows.
+`dq-design skill --implement --worktrees` prints the variant that does the whole run in one git worktree (`TC-D125`).
+Ask your agent to implement with worktrees. It differs as follows.
 
-- The target may also be one or several implementation items, or the ready items when you name none.
-- It needs your permission to commit: each child commits on its own branch and the parent merges it. Without the
-  permission the run does not start.
-- Each child first runs `dq-design worktree-setup --child` in its worktree (see "Setting up a new worktree").
+- The target may also be one or several implementation items, or the ready items when you name none. One worktree and
+  branch serve the whole set, named for the first id unless you name another; the agent asks you when it exists.
+- A child, an agent of the same kind as the parent, runs `dq-design worktree-setup --child` in that worktree (see
+  "Setting up a new worktree"), then `dq-design skill --implement`, and runs `start-work` and `end-work` itself.
+- The parent settles the design with you, commits it, and starts the child with your answer about committing
+  (`--commit yes` or `--commit no` on the child's first `start-work`). With `no` the child makes no commit between
+  items, one commit when the work is complete, and stops with its work staged at a gap.
 - A child's questions are relayed to you.
-- When two children give a new record the same number, the parent renumbers one and tells you at the end.
-- After the merges, you review the result before any worktree or branch is removed.
+- The parent merges only into a clean tree. It deletes the worktree and the branch (`git branch -d`) once the merge has
+  no conflicts (or only in generated files, which it regenerates) and `build --strict` and the full build with tests
+  are clean; otherwise it stops and keeps the worktree. A branch that took a number the parent's branch took first is
+  renumbered, and the parent tells you at the end.
 
-Under Orca (the `ORCA_*` environment variables are present) the text says how to do this with Orca workers; otherwise it
-uses `git worktree add` and subagents, and an agent without subagents does the items in the worktrees itself.
+Under Orca (the `ORCA_*` environment variables are present) the text says how to do this with an Orca worker; otherwise
+it uses `git worktree add` and a session you start by hand in the worktree.
 
 ## Setting up a new worktree
 

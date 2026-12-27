@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-27)
+*Status:* done
 
 ## Seams
 
@@ -2040,7 +2040,7 @@ Summary: TC-I125 Status: done Blocked By: Desc: The `start-work` task and the im
 
 ### TC-I126 The worktree guide serves one worktree per run, driven by the child
 
-Summary: TC-I126 Status: todo Blocked By: Desc: `skill --implement --worktrees`, its stub text and the recorded state describe one worktree per run that the child drives with `start-work` and `end-work`, with the parent only starting, relaying, merging and cleaning up.
+Summary: TC-I126 Status: done Blocked By: Desc: `skill --implement --worktrees`, its stub text and the recorded state describe one worktree per run that the child drives with `start-work` and `end-work`, with the parent only starting, relaying, merging and cleaning up.
 
 - *Covers:* `TC-D125`
 - *Deliverables:*
@@ -2052,7 +2052,7 @@ Summary: TC-I126 Status: todo Blocked By: Desc: `skill --implement --worktrees`,
   - The served guide and the stub carry the new text and nothing of the item-by-item cycle
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:*
-- *Evidence:*
+- *Evidence:* `src/dq_design/skill/implement-worktrees.md`, `worktrees-git.md` and `worktrees-orca.md` (the one worktree, the child's steps, the `--commit` answer, the merge check and the cleanup), `src/dq_design/workrun.py` (no worktree wording left in `start-work`), `src/dq_design/skill/references/conventions.md` and `docs/conventions.md`, `tests/test_checks.py` (`test_tc_d125_*`), `CHANGELOG.md` (the `P-C128` entry); the stub (`TC-D41`) and the state recorded for the guide (`TC-D69`) already said what `TC-D125` needs and are unchanged
 
 ## Coverage
 

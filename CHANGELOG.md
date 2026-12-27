@@ -11,6 +11,19 @@ completed, naming the change. A new standalone decision that belongs to no chang
 entry may refer to the implementation items for details. If a release goes out before a change is completed, its entry
 covers what that release holds.
 
+## Unreleased
+
+- **One worktree per run, driven by the child** (`P-C128`, `TC-D125`, `TC-I126`). `skill --implement --worktrees` now
+  serves a run in one worktree and branch for the whole set of ids, named for the first id (the parent asks when it
+  exists). The child, an agent of the same kind as the parent, runs `worktree-setup`, then `skill --implement`, and runs
+  `start-work`, `end-work` and the claims itself; the parent settles and commits the design, starts the child with the
+  answer about committing (`--commit yes` or `no` on its first `start-work`), relays its questions, merges only into a
+  clean tree, checks (`build --strict` and the full build with tests), and deletes the worktree by its exact selector
+  and the branch with `git branch -d`. `--commit no` is valid: no commit between items, one when the work is complete,
+  the work staged at a gap. Without Orca the parent runs `git worktree add` and the user starts the session by hand.
+  The item-by-item cycle and the rule that a worktree run needs permission to commit are gone, and `start-work` no
+  longer words a hand-off or a task for a child; `conventions.md` describes the new run. No finding kind changes.
+
 ## 0.3.13 (2026-12-26)
 
 - **A new record puts its text on the line after its title** (`P-C127`, `MI-D55`, `OV-D61`, `TC-D122`). The guide,
