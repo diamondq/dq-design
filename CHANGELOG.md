@@ -11,7 +11,7 @@ completed, naming the change. A new standalone decision that belongs to no chang
 entry may refer to the implementation items for details. If a release goes out before a change is completed, its entry
 covers what that release holds.
 
-## Unreleased
+## 0.3.14 (2026-12-27)
 
 - **One worktree per run, driven by the child** (`P-C128`, `TC-D125`, `TC-I126`). `skill --implement --worktrees` now
   serves a run in one worktree and branch for the whole set of ids, named for the first id (the parent asks when it
