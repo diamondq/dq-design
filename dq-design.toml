@@ -24,6 +24,8 @@ glyph = "📐"
 unknown_prefix_skip = ["tests"]
 # A decision may be up to 2100 characters (default 1400), so that the rules of CX-D30 and CX-D33 stay in the decision.
 decision_max_chars = 2100
+# 0 turns off notice[modification-chain-deep] (CX-D38), which this repository has many of.
+modification_chain_depth = 0
 
 [work]
 # TC-D106: an implement run commits before and after each implementation item, without asking.
