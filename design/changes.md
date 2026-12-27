@@ -6,12 +6,14 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (2)
+### open (4)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C118](changes/2026/P-C118-code-edits-must-wait-for-an-approved-decision.md) | Code edits must wait for an approved decision, and a hook enforces it | project | 2026-12-23 |  |  |
+| [P-C125](changes/2026/P-C125-finishing-a-change-does-not-unblock-the-changes-it-blocks.md) | Finishing a change does not tell the agent to unblock the changes that wait on it | TC | 2026-12-26 |  |  |
+| [P-C126](changes/2026/P-C126-implementer-prompt-says-how-to-run-the-suite-without-background-work.md) | The implementer task says how to run the test suite, so a subagent leaves no background work behind | TC | 2026-12-26 |  |  |
 
 ### accepted (2)
 
