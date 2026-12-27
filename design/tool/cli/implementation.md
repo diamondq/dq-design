@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-26)
+*Status:* done  (as of 2026-12-26)
 
 ## Seams
 
@@ -1991,7 +1991,7 @@ Summary: TC-I122 Status: done Blocked By: Desc: A model writes a title for each 
 
 ### TC-I123 `show` prints the text on the line after the title
 
-Summary: TC-I123 Status: todo Blocked By: Desc: `show` prints a titled decision, question or research topic with its title on its own line and the text after it, whatever the source form, and `--brief` and `--json` are unchanged.
+Summary: TC-I123 Status: done Blocked By: Desc: `show` prints a titled decision, question or research topic with its title on its own line and the text after it, whatever the source form, and `--brief` and `--json` are unchanged.
 
 - *Covers:* `TC-D122`
 - *Deliverables:*
@@ -2003,6 +2003,7 @@ Summary: TC-I123 Status: todo Blocked By: Desc: `show` prints a titled decision,
   - `show` prints the title and the text on separate lines for every titled record
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I121`
+- *Evidence:* `src/dq_design/model/show.py` (`text_after_title`, used by `render_text`; `--brief` and `--json` untouched), `CHANGELOG.md`; `tests/test_checks.py` (`TitlePrintTests`: `test_tc_d122_*`) passes.
 
 ## Coverage
 

@@ -235,10 +235,26 @@ def header(rec):
     return "== " + "; ".join(parts) + " =="
 
 
+TITLED_LINE_RE = re.compile(r"^(\s*-\s+\*\*[A-Z]+-[A-Z]\d+\*\*\s+\*\([^)]*\)\*\s+\*\*[^*]*\.\*\*)(?:\s+(\S.*))?$")
+
+
+def text_after_title(rec):
+    """TC-D122 (1): the lines of a titled record with the title alone on the first line and the rest of the text on the
+    next line, indented two spaces, also for a record written with the text on the title's line. Other records, and a
+    superseded decision printed as its first line, are as written."""
+    lines = list(rec["lines"])
+    if not rec.get("title") or rec["kind"] not in ("decision", "question", "research item") or _hidden(rec):
+        return lines
+    m = TITLED_LINE_RE.match(lines[0]) if lines else None
+    if not m or not m.group(2):
+        return lines
+    return [m.group(1), "  " + m.group(2)] + lines[1:]
+
+
 def render_text(records, brief_form=False):
     blocks = []
     for rec in records:
-        body = brief(rec) if brief_form else list(rec["lines"])
+        body = brief(rec) if brief_form else text_after_title(rec)
         if rec.get("rationale") and not brief_form:  # TC-D117: the pointer line, then the file only with --rationale
             body.append("Rationale: %s" % rec["rationale"])
             if "rationale_text" in rec:

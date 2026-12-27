@@ -13,15 +13,14 @@ covers what that release holds.
 
 ## Unreleased
 
-- **The HTML copies break the line after a title** (`P-C127`, `OV-D61`, `OV-I51`). In the HTML copy of a design file,
-  the text of a decision, question or research topic starts on a new line after its bold title, whether the source puts
-  it on the next line or on the same one. The anchor stays on the list item. No finding kind or subject changes;
-  `STATUS.md`, the overview page and the Markdown files are as before, and the copies are rewritten once.
-- **A new record puts its text on the line after its title** (`P-C127`, `MI-D55`, `MI-I33`). The guide, `decisions.md`,
-  `conventions.md`, `model-files.md`, the stub, the `init` template and the examples write and show a new decision,
-  question or research topic as `- **XX-D5** *(proposed)* **Title.**` with the text from the next line, indented two
-  spaces. No finding kind or subject changes: a record whose text follows its title on the same line still checks clean,
-  and an existing record is not reformatted.
+- **A new record puts its text on the line after its title** (`P-C127`, `MI-D55`, `OV-D61`, `TC-D122`). The guide,
+  `decisions.md`, `conventions.md`, `model-files.md`, the stub, the `init` template and the examples write and show a new
+  decision, question or research topic as `- **XX-D5** *(proposed)* **Title.**` with the text from the next line,
+  indented two spaces. A record whose text follows its title on the same line still checks clean, and an existing record
+  is not reformatted. `show` prints a titled record with its title alone on the first line and the rest on the next line,
+  and the HTML copy of a design file starts the text on a new line after the bold title, whichever form the source uses;
+  the anchor stays on the list item, `show --brief` and `show --json` are as before, and `STATUS.md`, the overview page
+  and the Markdown files are unchanged. No finding kind or subject changes.
 - **Titles of decisions, questions and research topics** (`P-C124`, `MI-D54`, `MI-I31`). The model reads a bold
   lead-in title (`**Title.**`, a full stop inside the bold, then a space or the end of the line) apart from the text of a
   decision, question or research topic. `show --json` carries it as `title` (`null` without one), and so does each

@@ -12520,7 +12520,7 @@ class TitlePrintTests(unittest.TestCase):
             "- **PA-D1** *(approved)* **One instance.** The service refuses to start twice. More text.",
             "- **PA-D2** *(proposed)* **Quiet flag.** A flag is spelled `--quiet`.",
             "- **PA-D3** *(approved)* Untitled decision. It has a second sentence.",
-            "",
+            "- **PA-D4** *(approved)* **Two lines.**", "  The text is on the next line.", "",
             "## Questions", "",
             "- **PA-Q1** *(todo)* **Which flag.** Which one should it be?",
             "- **PA-Q2** *(todo)* Untitled question?", "",
@@ -12564,6 +12564,23 @@ class TitlePrintTests(unittest.TestCase):
         self.assertNotIn("refuses", brief)
         self.assertIn("Untitled decision.", brief)
         self.assertNotIn("== PA-D3 (decision, approved) ", brief)
+
+    def test_tc_d122_a_one_line_record_and_a_two_line_record_print_the_same(self):
+        one = self.run_cli("show", "PA-D1", "--no-follow").split("\n")
+        self.assertEqual(one[1:4], ["- **PA-D1** *(approved)* **One instance.**",
+                                    "  The service refuses to start twice. More text.", ""])
+        two = self.run_cli("show", "PA-D4", "--no-follow").split("\n")
+        self.assertEqual(two[1:3], ["- **PA-D4** *(approved)* **Two lines.**", "  The text is on the next line."])
+        q = self.run_cli("show", "PA-Q1", "PA-R1", "--no-follow")
+        self.assertIn("- **PA-Q1** *(todo)* **Which flag.**\n  Which one should it be?\n", q)
+        self.assertIn("- **PA-R1** *(todo)* **Flag facts.**\n  What exists?\n", q)
+
+    def test_tc_d122_brief_prints_the_title_alone_and_json_is_unchanged(self):
+        brief = self.run_cli("show", "PA-D1", "--brief").split("\n")
+        self.assertEqual(brief[1:3], ["One instance.", ""])
+        data = json.loads(self.run_cli("show", "PA-D1", "--no-follow", "--json"))["items"][0]
+        self.assertEqual(data["title"], "One instance.")
+        self.assertEqual(data["text"], "- **PA-D1** *(approved)* **One instance.** The service refuses to start twice. More text.")
 
     def test_tc_d121_ready_summarises_a_waiting_record_by_its_title(self):
         out = self.run_cli("ready", "--waiting")
