@@ -101,6 +101,8 @@ Repeat until `dq-design start-work` says nothing is left, or the user must act:
 1. **Run `dq-design start-work`.** It prints the hand-off line (see "Status lines") and the task for the subagent.
 2. **Give the task to a subagent**, every item, however many remain, exactly as printed: it starts without this
    conversation, and the tool builds the task so that it says what the subagent must do. Wait for it to return.
+   The task has the subagent run the suite in the foreground and leave no background work running (`TC-D124`). Take no
+   action on a repeated report of an item that is already finished.
 3. **Check:** look over the changed files. This is not a full code review. `start-work` runs `dq-design build --strict`
    for you. Do not rerun the test suite: trust the result the subagent reported. Run the suite yourself only when its
    report names no test result.

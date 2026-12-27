@@ -29,6 +29,11 @@ covers what that release holds.
   by the finished target; neither edits anything. The message of `blocked-by-finished` now names the fix (same kind and
   subjects, so no baseline change), and that finding is printed first, both its `check[...]` lines and its line of the
   summary.
+- **The implementer task says how to run the suite** (`P-C126`, `TC-D124`, `TC-I125`). The task that `start-work` prints
+  says to run the test suite in the foreground with a long timeout, to write its output to a file and to start no
+  background command and no monitor; a run that cannot finish in the longest foreground time may go to the background,
+  and the subagent waits for it and stops all of it before it returns. `skill --implement` and `--worktrees` say the
+  same and tell the parent to take no action on a repeated report of a finished item. No finding kind changes.
 
 - **Titles of decisions, questions and research topics** (`P-C124`, `MI-D54`, `MI-I31`). The model reads a bold
   lead-in title (`**Title.**`, a full stop inside the bold, then a space or the end of the line) apart from the text of a

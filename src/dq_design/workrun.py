@@ -328,7 +328,9 @@ def task_lines(run, st, ident):
                 "which is for the parent alone), then implement the %s with its code, tests, docs and status updates."
                 % noun]
     out.append("- Run the project's full test suite once, at the end of your work, and `dq-design build --strict` "
-               "before returning.")
+               "before returning. Run the suite in the foreground with a long timeout and write its output to a "
+               "file; start no background command and no monitor. If a run cannot finish in the longest foreground "
+               "time, start it in the background, wait for it and make sure none of it still runs before you return.")
     if claims:
         out.append("- Claim and release nothing: the parent claimed %s before handing it over%s." % (
             ident, " and releases it after the merge" if worktrees else ""))

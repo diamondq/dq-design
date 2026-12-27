@@ -941,7 +941,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   installs the checkout and that a project that is not the tool itself should not use it. (5) *This repository.* Its
   workflow is regenerated with `init --ci github --public --from-source --force`. (6) *Release.* `CHANGELOG.md` has the
   one entry of `P-C97`, and `docs/ci-publishing.md` describes the option.
-- **TC-D97** *(approved; modifies TC-D95; settles P-C96 questions 1 and 2; modified by TC-D99)* **Start-work and end-work.** `start-work` and `end-work` run the implement cycle (`P-C96`). Adds to
+- **TC-D97** *(approved; modifies TC-D95; settles P-C96 questions 1 and 2; modified by TC-D99, TC-D124)* **Start-work and end-work.** `start-work` and `end-work` run the implement cycle (`P-C96`). Adds to
   `TC-D95` (4) and (5); the rest of it stands. (1) *`start-work <id>`.* With the id of a goal, change, implementation
   item or research topic, it records the run in `dq-design state` (the target, the answer about committing, the git
   `HEAD` and the `git status` at the start), does the start for that type, claims what it starts when claims are on and
@@ -1326,6 +1326,16 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   4. *Tell only.* No command edits the records: the agent makes the edit, so it is in the same diff.
   5. *Finding.* The message of `blocked-by-finished` names the fix, and the finding is printed first in the summary.
   6. *Release.* `CHANGELOG.md` has one entry for `P-C125` (`TR-D5`).
+- **TC-D124** *(approved; modifies TC-D97; settles P-C126 questions 1, 2 and 3)* **A subagent runs the suite in the foreground.**
+  The task of `start-work` and the implement guides say how a subagent runs the test suite and leaves no background
+  work behind (`P-C126`). Adds to `TC-D97` (3); the rest of it stands.
+  1. *Task text.* The line about the suite says to run it in the foreground with a long timeout and to write its output
+     to a file, and to start no background command and no monitor.
+  2. *Fallback.* If a run cannot finish in the longest foreground time, the subagent may start it in the background; it
+     then waits for it and makes sure none of it still runs before the final report.
+  3. *Guides.* `skill --implement` and `--worktrees`, in the section that gives the task to a subagent, say the same,
+     and say that the parent takes no action on a repeated report of a finished item.
+  4. *Release.* `CHANGELOG.md` has one entry for `P-C126` (`TR-D5`), and a test checks the printed task.
 
 ## Research
 

@@ -1,10 +1,10 @@
 # P-C126 The implementer task says how to run the test suite, so a subagent leaves no background work behind
 
-Summary: P-C126 Status: open Scope: TC Desc: The task that `start-work` prints for an implementation item says to run the full suite once but not how, so a subagent starts it in the background (a background shell or a monitor), stops with that work still running and sends its final report again each time the work reports; the task and the guides should say to run it in the foreground and to leave nothing running.
+Summary: P-C126 Status: done Scope: TC Desc: The task that `start-work` prints for an implementation item says to run the full suite once but not how, so a subagent starts it in the background (a background shell or a monitor), stops with that work still running and sends its final report again each time the work reports; the task and the guides should say to run it in the foreground and to leave nothing running.
 
 - *Created:* 2026-12-26
-- *Spawned:*
-- *Outcome:*
+- *Spawned:* `TC-D124`, `TC-I125`
+- *Outcome:* The task that `start-work` prints and both implement guides tell a subagent to run the suite in the foreground and leave no background work running, and the parent takes no action on a repeated report (`TC-D124`, `TC-I125`).
 
 Seen while implementing `P-C124` with `start-work` in this repository (`dq-design` 0.3.12). The subagent of `CX-I41`
 returned its report, and the same report then reached the parent four times, each time with a notice that the agent
@@ -40,10 +40,13 @@ no step that stops a subagent whose work is finished.
 
 ## Questions to settle when accepted
 
-1. Is a foreground run always possible? The longest foreground command is ten minutes; a suite that outgrows it would
-   need a background run. Should the text then say to wait for it and stop all of it before reporting?
-2. Should the text be one line in the task, or also a rule in the guide that every subagent reads?
-3. Should the parent be told to stop a subagent that keeps reporting (point 3), or only to ignore the repeats?
+1. *(done; by TC-D124)* Is a foreground run always possible? The longest foreground command is ten minutes; a suite
+   that outgrows it would need a background run. Should the text then say to wait for it and stop all of it before
+   reporting? Yes: foreground first, with a background fallback that is waited for and stopped before the report.
+2. *(done; by TC-D124)* Should the text be one line in the task, or also a rule in the guide that every subagent
+   reads? Both: the task line and the implement guides.
+3. *(done; by TC-D124)* Should the parent be told to stop a subagent that keeps reporting (point 3), or only to ignore
+   the repeats? Ignore the repeats; the guide does not tell the parent to run `TaskStop`.
 
 ## To record when accepted
 
