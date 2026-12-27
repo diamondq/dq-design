@@ -21,6 +21,15 @@ covers what that release holds.
   and the HTML copy of a design file starts the text on a new line after the bold title, whichever form the source uses;
   the anchor stays on the list item, `show --brief` and `show --json` are as before, and `STATUS.md`, the overview page
   and the Markdown files are unchanged. No finding kind or subject changes.
+- **Finishing a record reports what waits on it** (`P-C125`, `TC-D123`, `TC-I124`). The guide (step 6 of the workflow
+  and "End of the run" of both implement guides) says to remove a finished id from every record of any kind whose
+  `Blocked By` or `blocked; by` names it, and what each kind returns to when nothing is left (an item `todo`, a
+  decision `proposed`, a question or research topic `todo`, a change always `open`). `start-work` appends the waiting
+  ids to its last prompt ("then unblock P-C104, which waits on P-C103"), and `end-work` lists the records still blocked
+  by the finished target; neither edits anything. The message of `blocked-by-finished` now names the fix (same kind and
+  subjects, so no baseline change), and that finding is printed first, both its `check[...]` lines and its line of the
+  summary.
+
 - **Titles of decisions, questions and research topics** (`P-C124`, `MI-D54`, `MI-I31`). The model reads a bold
   lead-in title (`**Title.**`, a full stop inside the bold, then a space or the end of the line) apart from the text of a
   decision, question or research topic. `show --json` carries it as `title` (`null` without one), and so does each

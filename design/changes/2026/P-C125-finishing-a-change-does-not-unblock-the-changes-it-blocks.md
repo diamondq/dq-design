@@ -1,10 +1,10 @@
 # P-C125 Finishing a change does not tell the agent to unblock the changes that wait on it
 
-Summary: P-C125 Status: open Scope: TC Desc: The guide says to unblock the implementation items that wait on a finished item, question or decision, but not the changes that wait on a finished change, and neither `start-work` nor the implement guide prompts for it; only the `blocked-by-finished` finding notices, so an agent can close a change and leave its dependent change `blocked`.
+Summary: P-C125 Status: done Scope: TC Desc: The guide says to unblock the implementation items that wait on a finished item, question or decision, but not the changes that wait on a finished change, and neither `start-work` nor the implement guide prompts for it; only the `blocked-by-finished` finding notices, so an agent can close a change and leave its dependent change `blocked`.
 
 - *Created:* 2026-12-26
-- *Spawned:*
-- *Outcome:*
+- *Spawned:* `TC-D123`, `TC-I124`
+- *Outcome:* `TC-D123` and `TC-I124`: the guide and both implement guides say to unblock every record that waits on a finished one, `start-work` and `end-work` name those records, and the `blocked-by-finished` message names the fix and prints first.
 
 Seen in use, in the `medialy` repository (`dq-design` 0.3.12), while implementing its change `P-C103` with `start-work`.
 Another session had recorded `P-C104` as `blocked; by P-C103` (a change that needs the API of `P-C103`). The run
@@ -60,13 +60,13 @@ Points 1 and 2 are text only; point 3 is the one that would have stopped this mi
 
 ## Questions to settle when accepted
 
-1. Which status does a change return to when its blocker finishes: always `open`, or the status it had before it was
+1. *(done; by TC-D123)* Which status does a change return to when its blocker finishes: always `open`, or the status it had before it was
    blocked? (`P-C104` was `open` before; a change accepted before it was blocked would otherwise lose that.)
-2. Should the tool unblock automatically (a `dq-design unblock <id>`, or `end-work` doing it), or only tell the agent?
+2. *(done; by TC-D123)* Should the tool unblock automatically (a `dq-design unblock <id>`, or `end-work` doing it), or only tell the agent?
    The rule that only the user approves a decision is not touched, because unblocking changes no decision.
-3. Does point 3 also list blocked *items* of other changes (an item of one change that waits on an item of the
+3. *(done; by TC-D123)* Does point 3 also list blocked *items* of other changes (an item of one change that waits on an item of the
    target), or only changes?
-4. Does the same gap exist for a goal that is blocked by a change, and for a research topic? Check `blocked-by-finished`
+4. *(done; by TC-D123)* Does the same gap exist for a goal that is blocked by a change, and for a research topic? Check `blocked-by-finished`
    and the guide for every record kind that can be blocked.
 
 ## To record when accepted

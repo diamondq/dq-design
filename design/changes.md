@@ -6,13 +6,12 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (4)
+### open (3)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C10](changes/2026/P-C10-javascript-and-typescript-tests.md) | JavaScript and TypeScript tests | CS | 2026-12-06 |  |  |
 | [P-C118](changes/2026/P-C118-code-edits-must-wait-for-an-approved-decision.md) | Code edits must wait for an approved decision, and a hook enforces it | project | 2026-12-23 |  |  |
-| [P-C125](changes/2026/P-C125-finishing-a-change-does-not-unblock-the-changes-it-blocks.md) | Finishing a change does not tell the agent to unblock the changes that wait on it | TC | 2026-12-26 |  |  |
 | [P-C126](changes/2026/P-C126-implementer-prompt-says-how-to-run-the-suite-without-background-work.md) | The implementer task says how to run the test suite, so a subagent leaves no background work behind | TC | 2026-12-26 |  |  |
 
 ### accepted (1)
@@ -27,7 +26,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (118)
+### done (119)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -148,6 +147,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C122](changes/2026/P-C122-list-command-prints-one-line-per-item.md) | A `list` command prints one compact line per item | project | 2026-12-26 |  | `TC-D119`, `TC-I118` |
 | [P-C123](changes/2026/P-C123-search-command-finds-items-by-topic.md) | A `search` command finds items by topic | project | 2026-12-26 |  | `TC-D120`, `TC-I119`, `TC-I120` |
 | [P-C124](changes/2026/P-C124-decisions-questions-and-research-get-a-title.md) | Decisions, questions and research topics get a bold lead-in title | project | 2026-12-26 |  | `MI-D54`, `CX-D52`, `CX-D53`, `TC-D121`, `MI-I31`, `CX-I41`, `TC-I121`, `TC-I122` |
+| [P-C125](changes/2026/P-C125-finishing-a-change-does-not-unblock-the-changes-it-blocks.md) | Finishing a change does not tell the agent to unblock the changes that wait on it | TC | 2026-12-26 |  | `TC-D123`, `TC-I124` |
 | [P-C127](changes/2026/P-C127-a-new-record-puts-its-text-on-the-line-after-the-title.md) | A new decision, question or research topic puts its text on the line after the title | TC | 2026-12-26 |  | `MI-D55`, `OV-D61`, `TC-D122`, `MI-I33`, `OV-I51`, `TC-I123` |
 
 ### rejected (3)

@@ -2005,6 +2005,23 @@ Summary: TC-I123 Status: done Blocked By: Desc: `show` prints a titled decision,
 - *Implementation Item Dependencies:* `TC-I121`
 - *Evidence:* `src/dq_design/model/show.py` (`text_after_title`, used by `render_text`; `--brief` and `--json` untouched), `CHANGELOG.md`; `tests/test_checks.py` (`TitlePrintTests`: `test_tc_d122_*`) passes.
 
+### TC-I124 Finishing a record reports the records that wait on it
+
+Summary: TC-I124 Status: done Blocked By: Desc: The guide and the implement guides say to unblock every record that waits on a finished one, `start-work` and `end-work` name those records, and the `blocked-by-finished` message names the fix and prints first in the summary.
+
+- *Covers:* `TC-D123`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/guide.md`, `implement.md` and `implement-worktrees.md` (and the installed copies), the `start-work` and `end-work` code, `src/dq_design/checks/cross.py` (the message), the summary order of `build`
+  - Unit tests: `tests/test_checks.py` (`tc_d123_*`: the last prompt of `start-work` names a waiting change and an item, nothing when none waits, `end-work` lists a record still blocked, the message names the fix, the finding comes first)
+  - Manual: none: the guide texts are the manual
+  - Docs: `CHANGELOG.md` (`TR-D5`, one entry for `P-C125`)
+- *Done when:*
+  - `start-work` and `end-work` name the records that wait on the target
+  - the guide and both implement guides say to unblock them in the same commit, with the status each kind returns to
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:*
+- *Evidence:* `src/dq_design/skill/guide.md` (step 6), `implement.md` and `implement-worktrees.md` ("End of the run"), `references/conventions.md` and `docs/conventions.md` (working rules), `src/dq_design/workrun.py` (`waiting_on`, the last prompt of `start-work`, the list of `end-work`), `src/dq_design/checks/cross.py` (the `blocked-by-finished` message), `src/dq_design/cli.py` (that finding printed first), `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d123_*`) passes.
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -2131,3 +2148,4 @@ Summary: TC-I123 Status: done Blocked By: Desc: `show` prints a titled decision,
 | `TC-D120` | `TC-I119`, `TC-I120` | `tc_d120_*` |
 | `TC-D121` | `TC-I121`, `TC-I122` | `tc_d121_*` |
 | `TC-D122` | `TC-I123` | `tc_d122_*` |
+| `TC-D123` | `TC-I124` | `tc_d123_*` |
