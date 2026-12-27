@@ -22,7 +22,11 @@ covers what that release holds.
   title over 80 characters), in the new group `[checks] titles`, **on by default**. A project whose records are not
   titled yet fails its first check after the upgrade, so it sets `titles = false` under `[checks]` until the records
   are titled (healthly does this when it bumps its pin); the baseline holds none of them. `decision-too-long` now
-  counts the text after the title, so titling a decision never makes it too long.
+  counts the text after the title, so titling a decision never makes it too long. `list` prints the title in place of
+  the cut first sentence (an untitled record still prints the first sentence, whatever the `titles` group says),
+  `show` prints it in the header and as `--brief`, and `ready` uses it as the summary of a decision, question or
+  research topic (`TC-D121`, `TC-I121`); the `summary` key of `list --json` carries the title. The guide, the stub and
+  the references say how to write a title.
 
 - **`dq-design search`** (`P-C123`, `TC-D120`, `TC-I119`). A new read-only command, `search <term>...`, that prints the
   live records whose text matches (case-insensitive substrings, `--word` for whole words, an id such as `TC-D10` as a

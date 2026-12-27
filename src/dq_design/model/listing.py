@@ -11,8 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""One compact line per record, for `dq-design list` (TC-D119): the id, the status and the first sentence of the text of
-each decision, question, research topic, implementation item, change and goal, read through the model."""
+"""One compact line per record, for `dq-design list` (TC-D119, TC-D121): the id, the status and the title (MI-D54), or
+the first sentence of the text when there is none, of each decision, question, research topic, implementation item,
+change and goal, read through the model."""
 import json
 import os
 import re
@@ -52,9 +53,10 @@ def _status(word, by):
     return "%s by %s" % (word, ", ".join(by)) if word == "superseded" and by else (word or "")
 
 
-def _record(ident, kind, subsystem, word, by, text):
+def _record(ident, kind, subsystem, word, by, text, title=None):
+    """`title` (MI-D54) is printed as it is, with its full stop; without one the cut first sentence stays (TC-D121 (1))."""
     return {"id": ident, "kind": kind, "subsystem": subsystem, "word": word or "", "status": _status(word, by),
-            "summary": summarize(text)}
+            "summary": title.strip() if title and title.strip() else summarize(text)}
 
 
 def _design_records(model, grammar):
@@ -69,7 +71,7 @@ def _design_records(model, grammar):
             m = ID_RE.match(ident)
             read = read_tag_line(lines[lineno - 1])
             text = item_text(read.text, lines[lineno - 1], lines, lineno) if isinstance(read, ItemTag) else ""
-            out.append(_record(ident, LETTER_KIND[m.group(2)], m.group(1), t["word"], t["by"], text))
+            out.append(_record(ident, LETTER_KIND[m.group(2)], m.group(1), t["word"], t["by"], text, t.get("title")))
     return out
 
 

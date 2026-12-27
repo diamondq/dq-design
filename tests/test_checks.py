@@ -12475,8 +12475,100 @@ class ListTests(unittest.TestCase):
             self.assertRegex(text, r"[Bb]efore you write a decision, run `[^`]*list --subsystem XX`")
 
 
+class TitlePrintTests(unittest.TestCase):
+    """TC-D121: `list`, `show` and `ready` print the title (`MI-D54`), and an untitled record keeps the first sentence."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-title-")
+        cls.root = os.path.join(cls.tmp, "repo")
+        git(cls.tmp, "init", "-q", cls.root)
+        write(os.path.join(cls.root, "design", "README.md"), "\n".join([
+            "# Sample design", "", "## P: Platform", "", "| Prefix | Name | Folder |", "|---|---|---|",
+            "| `PA-` | Alpha | `platform/alpha/` |", ""]))
+        write(os.path.join(cls.root, "dq-design.toml"), "schema = 1\n\n[checks]\ntitles = false\n")
+        write(os.path.join(cls.root, "design", "platform", "alpha", "design.md"), "\n".join([
+            "# Alpha", "", "## Decisions", "",
+            "- **PA-D1** *(approved)* **One instance.** The service refuses to start twice. More text.",
+            "- **PA-D2** *(proposed)* **Quiet flag.** A flag is spelled `--quiet`.",
+            "- **PA-D3** *(approved)* Untitled decision. It has a second sentence.",
+            "",
+            "## Questions", "",
+            "- **PA-Q1** *(todo)* **Which flag.** Which one should it be?",
+            "- **PA-Q2** *(todo)* Untitled question?", "",
+            "## Research", "",
+            "- **PA-R1** *(todo)* **Flag facts.** What exists?", ""]))
+        git(cls.root, "add", "-A")
+        git(cls.root, "commit", "-q", "-m", "fixture")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def run_cli(self, *args):
+        r = cli(self.root, *args, "--root", self.root)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout
+
+    def test_tc_d121_list_prints_the_title_with_its_full_stop_and_without_the_bold_markers(self):
+        out = self.run_cli("list", "--subsystem", "PA")
+        self.assertIn("PA-D1 (approved) One instance.\n", out)
+        self.assertIn("PA-Q1 (todo) Which flag.\n", out)
+        self.assertIn("PA-R1 (todo) Flag facts.\n", out)
+        self.assertNotIn("**", out)
+        self.assertNotIn("The service refuses", out)
+
+    def test_tc_d121_an_untitled_record_prints_the_cut_first_sentence(self):
+        out = self.run_cli("list", "--subsystem", "PA")
+        self.assertIn("PA-D3 (approved) Untitled decision.\n", out)
+        self.assertIn("PA-Q2 (todo) Untitled question?\n", out)
+
+    def test_tc_d121_the_json_summary_carries_the_title(self):
+        data = {r["id"]: r["summary"] for r in json.loads(self.run_cli("list", "--subsystem", "PA", "--json"))}
+        self.assertEqual((data["PA-D2"], data["PA-D3"]), ("Quiet flag.", "Untitled decision."))
+
+    def test_tc_d121_show_prints_the_title_in_the_header_and_brief_prints_it_alone(self):
+        out = self.run_cli("show", "PA-D1", "--no-follow")
+        self.assertIn("== PA-D1 (decision, approved) One instance.;", out)
+        brief = self.run_cli("show", "PA-D1", "PA-D3", "--brief")
+        self.assertIn("== PA-D1 (decision, approved) One instance.;", brief)
+        self.assertEqual(brief.split("\n")[1], "One instance.")
+        self.assertNotIn("refuses", brief)
+        self.assertIn("Untitled decision.", brief)
+        self.assertNotIn("== PA-D3 (decision, approved) ", brief)
+
+    def test_tc_d121_ready_summarises_a_waiting_record_by_its_title(self):
+        out = self.run_cli("ready", "--waiting")
+        self.assertIn("Quiet flag.", out)
+        self.assertIn("Which flag.", out)
+        self.assertNotIn("Which one should it be", out)
+        self.assertIn("Untitled question?", out)
+
+    def test_tc_d121_docs_the_guide_the_stub_and_the_references_say_how_to_write_a_title(self):
+        skill = os.path.join(os.path.dirname(HERE), "src", "dq_design", "skill")
+
+        def text(*rel):
+            with open(os.path.join(skill, *rel), encoding="utf-8") as fh:
+                return fh.read()
+
+        guide = text("guide.md")
+        self.assertIn("Start the text of a decision, question or research topic with a title", guide)
+        self.assertIn("80 characters at most", guide)
+        self.assertIn("title of the record", text("SKILL.md"))
+        self.assertIn("## Writing a title", text("references", "decisions.md"))
+        self.assertIn("`<id> (<status>) <title>`", text("references", "conventions.md"))
+
+    def test_tc_d121_docs_the_guide_text_stays_small(self):
+        path = os.path.join(os.path.dirname(HERE), "src", "dq_design", "skill", "guide.md")
+        with open(path, encoding="utf-8") as fh:
+            before = fh.read()
+        start = before.index("Start the text of a decision")
+        added = before[start:before.index("\n", start)]
+        self.assertLess(len(added), 400)
+
+
 class SearchTests(unittest.TestCase):
-    """TC-D120: `dq-design search` finds the live records whose text matches, ranked."""
+    """TC-D120:`dq-design search` finds the live records whose text matches, ranked."""
 
     @classmethod
     def setUpClass(cls):

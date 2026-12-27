@@ -239,19 +239,21 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
                        "modified_by": _clause_ids(grammar, read.clauses.get("modified by", "")),
                        # MI-D51 (1): the decisions a consolidating decision supersedes, in the order written.
                        "supersedes": _clause_ids(grammar, read.clauses.get("supersedes", ""))}
+        # TC-D121 (1): `ready` summarises a record by its title, or by its first sentence when it has none
+        summary = title or first_sentence(item_text(read.text, line, lines, lineno))
         if field in ("d_proposed", "q_todo", "r_todo"):
             waiting.setdefault(prefix, []).append(
                 {"ident": ident, "path": grammar.rel(path), "line": lineno, "field": field,
-                 "text": first_sentence(item_text(read.text, line, lines, lineno))})
+                 "text": summary})
         elif field in BLOCKED_FIELDS and blocked_tags is not None:
             blocked_tags.setdefault(prefix, []).append(
                 {"ident": ident, "path": grammar.rel(path), "line": lineno, "field": field,
-                 "text": first_sentence(item_text(read.text, line, lines, lineno)),
+                 "text": summary,
                  "blockers": tags[ident]["blocked_by"]})
         elif field in DEFERRED_FIELDS and deferred is not None:
             deferred.setdefault(prefix, []).append(
                 {"ident": ident, "path": grammar.rel(path), "line": lineno, "field": field,
-                 "text": first_sentence(item_text(read.text, line, lines, lineno)),
+                 "text": summary,
                  "refs": []})  # a `deferred` tag waits on nothing (MI-D37 (2)); a wait is `blocked; by` (MI-D35)
 
 

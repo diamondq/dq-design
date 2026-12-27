@@ -205,6 +205,8 @@ def show(idents, model, grammar, follow=True, history=False, rationale=False):
 def brief(rec):
     """The lines of a brief record: the heading (or the first line of a bullet) and the first paragraph after it."""
     lines = rec["lines"]
+    if rec.get("title"):
+        return [rec["title"]]  # TC-D121 (1): the title is the brief form of a titled record
     if rec["kind"] in ("decision", "question", "research item"):
         text = " ".join(l.strip() for l in lines)
         return [first_sentence(re.sub(r"^-\s+", "", text))]
@@ -221,6 +223,8 @@ def brief(rec):
 def header(rec):
     """The one line above a record: id, kind, status, blockers, where it is, and why it is there when it was followed."""
     parts = ["%s (%s%s)" % (rec["id"], rec["kind"], ", " + rec["status"] if rec["status"] else "")]
+    if rec.get("title"):
+        parts[0] += " " + rec["title"]  # TC-D121 (1): the title of a decision, question or research topic
     if rec["blocked_by"]:
         parts.append("blocked by %s" % ", ".join(rec["blocked_by"]))
     parts.append("%s:%d-%d" % (rec["file"], rec["line"], rec["end_line"]))

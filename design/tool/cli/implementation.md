@@ -1958,7 +1958,7 @@ Summary: TC-I120 Status: done Blocked By: Desc: The stub, the guide, the referen
 
 ### TC-I121 `show`, `ready` and `list` print the title, and the guides say how to write one
 
-Summary: TC-I121 Status: todo Blocked By: Desc: `list` prints the title instead of the cut first sentence (keeping the fallback for an untitled record), `show` and `ready` print it, and the guide, the stub and the references say how to write a title.
+Summary: TC-I121 Status: done Blocked By: Desc: `list` prints the title instead of the cut first sentence (keeping the fallback for an untitled record), `show` and `ready` print it, and the guide, the stub and the references say how to write a title.
 
 - *Covers:* `TC-D121`
 - *Deliverables:*
@@ -1971,11 +1971,11 @@ Summary: TC-I121 Status: todo Blocked By: Desc: `list` prints the title instead 
   - the guide tells an agent to write a title when it records a decision, question or research topic
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `MI-I31`
-- *Evidence:*
+- *Evidence:* `src/dq_design/model/listing.py` (the title, with the first sentence for an untitled record), `src/dq_design/model/show.py` (header and `--brief`), `src/dq_design/model/docs.py` (the summary `ready` reads), `src/dq_design/skill/guide.md`, `SKILL.md` and its three installed copies, `references/decisions.md` ("Writing a title"), `conventions.md`, `model-files.md`, `docs/conventions.md`, `docs/model-files.md`, `CHANGELOG.md`; `tests/test_checks.py` (`TitlePrintTests`: `test_tc_d121_*`) passes.
 
 ### TC-I122 A model titles every existing decision, question and research topic
 
-Summary: TC-I122 Status: blocked Blocked By: TC-I121 Desc: A model writes a title for each existing decision, question and research topic, one batch per subsystem for the user to review and commit, and the last batch turns the `titles` group on.
+Summary: TC-I122 Status: todo Blocked By: Desc: A model writes a title for each existing decision, question and research topic, one batch per subsystem for the user to review and commit, and the last batch turns the `titles` group on.
 
 - *Covers:* `TC-D121`
 - *Deliverables:*

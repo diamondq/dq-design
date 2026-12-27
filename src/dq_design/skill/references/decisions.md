@@ -39,6 +39,10 @@ When the user asks you to implement, accept or work on a change (such as `P-C28`
 5. **Implement** the implementation items: run `dq-design skill --implement` and follow it.
 6. **Mark the change `done` last,** once everything in `Spawned:` is finished, with an `Outcome:`. A `done` change's question tags must name an approved decision, a `done` item or a `done` question.
 
+## Writing a title
+
+A decision, question or research topic starts its text with a title (`MI-D54`, `CX-D52`, `TC-D121`): a few words that name the rule, in bold, with the full stop inside the bold and a space after it, 80 characters at most counted over the words and the full stop: `- **XX-D5** *(proposed)* **One instance.** The service refuses to start twice.` The title names the rule, so `One instance.`, not `Decision about instances.`; it is not a sentence that repeats the first line of the text. `list`, `show` and `ready` print it in place of the cut first sentence, and an untitled record (a project that has `[checks] titles = false`) still prints its first sentence. A superseded decision keeps its title in the stub and in `archive.md`. Never add a title to an approved decision on your own: the approval guard refuses it, and the user adds it with the bypass variable.
+
 ## Keeping a decision short
 
 A decision states the rule and no more. Wrap it at about 120 columns, the continuation lines indented by two spaces. The reasons, the alternatives and the trade-offs go in a rationale file, not in the decision.
