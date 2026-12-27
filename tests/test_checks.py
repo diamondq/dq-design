@@ -1713,6 +1713,28 @@ class Checks(unittest.TestCase):
         quiet = run(self.copy(()))
         self.assertNotIn("done-covers-proposed", quiet[1])
 
+    def test_tc_d123_the_blocked_by_finished_message_names_the_fix_for_each_kind(self):
+        runs = dict(self.case_runs())
+        for key, status in (("blocked-by-finished", "`todo`"), ("blocked-by-finished#tag", "`proposed`"),
+                            ("blocked-by-finished#change", "`open`")):
+            with self.subTest(case=key):
+                own = [m for m in runs[key][2] if m.startswith("blocked-by-finished:")]
+                self.assertEqual(len(own), 1, own)
+                self.assertIn("remove PX-I1 from its blockers", own[0])
+                self.assertIn("set it back to " + status, own[0])
+
+    def test_tc_d123_the_blocked_by_finished_finding_is_printed_first(self):
+        edits = list(CASES["blocked-by-finished#change"]) + list(CASES["blocked-by-deferred"])
+        root = self.copy(edits)
+        r = sh(root, PY, "-m", "dq_design", "check", "--root", root, env=PKG_ENV)
+        lines = [l for l in r.stderr.splitlines() if l.startswith("check[")]
+        kinds = [re.match(r"check\[([^\]]+)\]", l).group(1) for l in lines]
+        self.assertIn("blocked-by-deferred", kinds)  # a kind that sorts before it, so the order is a rule
+        self.assertEqual(kinds[0], "blocked-by-finished", kinds)
+        summary = [l.split()[0] for l in r.stdout.splitlines() if re.match(r"  [a-z-]+ +\d+$", l)]
+        self.assertEqual(summary[0], "blocked-by-finished", r.stdout)
+        self.assertGreater(len(summary), 1, r.stdout)
+
     def test_cx_d29_the_checks_of_blocked_by_name_the_holder_the_blocker_and_report_a_cycle_once(self):
         runs = dict(self.case_runs())
         for key, holder, blocker in (("blocked-by-unknown#tag", "PX-D3", "PX-I66"), ("blocked-by-unknown#change", "P-C3", "PX-D66"),
@@ -15033,6 +15055,48 @@ class StartWorkTests(RunCase):
         self.assertIn("Implementing P-C5: The service runs 5.", text)
         self.assertIn("P-C5 stands at 0 of 1 items done.\nHanding off PX-I4", text)
         self.assertIn("nothing is left of goal P-G1", r.stdout)
+
+    def close_prompt(self, root, blocked_item=False):
+        """Runs P-C4 to the end of its items and returns the output of the last `start-work`. With `blocked_item`,
+        PX-I4 waits on P-C4, so the header of the file stays `in progress`."""
+        self.start(root, "P-C4", "--commit", "yes")
+        for n in range(2):
+            self.finish(root, int(self.state(root, "work-item")[-1]))
+            if blocked_item and n == 1:
+                apply(root, [(IMPL, "*Status:* done", "*Status:* in progress  (as of 2026-12-01)")])
+                self.commit_all(root, "header")
+            r = self.start(root)
+            self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout
+
+    def test_tc_d123_the_last_prompt_of_a_change_names_the_records_that_wait_on_it(self):
+        root = self.repo([(C3, "Status: open", "Status: blocked; by P-C4"),
+                          (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(blocked; by P-C4)*")])
+        out = self.close_prompt(root)
+        self.assertIn("every item of P-C4 is done", out)
+        self.assertIn("mark it done, then unblock P-C3, PX-D3, which wait on P-C4, run", out)
+        root = self.repo([(C3, "Status: open", "Status: blocked; by P-C4")])
+        self.assertIn("mark it done, then unblock P-C3, which waits on P-C4, run", self.close_prompt(root))
+        root = self.repo([(IMPL, "Summary: PX-I4 Status: todo Blocked By: Desc", "Summary: PX-I4 Status: blocked Blocked By: P-C4 Desc")])
+        self.assertIn("mark it done, then unblock PX-I4, which waits on P-C4, run", self.close_prompt(root, blocked_item=True))
+
+    def test_tc_d123_the_last_prompt_names_nothing_when_nothing_waits(self):
+        out = self.close_prompt(self.repo())
+        self.assertIn("every item of P-C4 is done", out)
+        self.assertNotIn("unblock", out)
+
+    def test_tc_d123_end_work_lists_a_record_still_blocked_by_the_finished_target(self):
+        root = self.repo([(C3, "Status: open", "Status: blocked; by P-C4")])
+        self.close_prompt(root)
+        path = "design/changes/2026/P-C4-run-4.md"
+        apply(root, [(path, "Status: accepted", "Status: done"), (path, "- *Outcome:*", "- *Outcome:* Done.")])
+        end = self.tool(root, "end-work")
+        self.assertEqual(end.returncode, 0, end.stderr)
+        self.assertIn("Still blocked by P-C4 (1):\n  P-C3\n", end.stdout)
+        self.assertIn("a change `open`", end.stdout)
+        root = self.repo()
+        self.close_prompt(root)
+        self.assertNotIn("Still blocked", self.tool(root, "end-work").stdout)
 
     def test_tc_d97_a_refused_move_on_exits_non_zero_and_names_why(self):
         root = self.repo()

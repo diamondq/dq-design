@@ -42,6 +42,7 @@ from . import state as state_mod
 from .model import goals as goals_model
 from .model import ready as ready_model
 from .model import show as show_model
+from .model.docs import blockers as blocker_ids
 
 TARGET, KIND, COMMIT, HEAD, STATUS = "work-target", "work-kind", "work-commit", "work-head", "work-status"
 CHANGE, ITEM, CLAIMED = "work-change", "work-item", "work-claimed"
@@ -529,6 +530,7 @@ def end(run, abort=False):
             raise WorkError("%s still has %d item(s) to do (%s); finish them with `dq-design start-work`, or give the "
                             "run up with `dq-design end-work --abort`" % (target, len(left), ", ".join(left)), 1)
     commits, changes = _commits_since(run), _changes_recorded(run, st)
+    waiting = [] if abort else waiting_on(model, run.grammar, target)  # TC-D123 (3)
     held = run.claimed()
     pattern = per_item(run)
     run.clear()
@@ -543,8 +545,43 @@ def end(run, abort=False):
     lines += ["  " + c for c in commits]
     lines.append("Changes recorded during the run (%d):" % len(changes) if changes else "No changes recorded during the run.")
     lines += ["  " + c for c in changes]
+    if waiting:  # TC-D123 (3), (4): tell only; the agent edits the records, so the edit is in the same diff
+        lines.append("Still blocked by %s (%d):" % (target, len(waiting)))
+        lines += ["  " + i for i in waiting]
+        lines.append("Unblock each: remove %s from its blockers; when none is left, an item becomes `todo`, a decision "
+                     "`proposed`, a question or research topic `todo` and a change `open`." % target)
     comment = "%d commit(s), %d change(s) recorded" % (len(commits), len(changes))
     return lines, Finish(word, target, "aborted" if abort else "finished", comment, summary_of(st, target))
+
+
+def waiting_on(model, grammar, ident):
+    """TC-D123 (2), (3): the ids of the records that wait on `ident`, found the way `blocked-by-finished` finds them: an
+    item with a `Blocked By` entry, a decision, question or research topic tagged `blocked; by`, a change `blocked; by`.
+    Sorted by id; only the records that still say `blocked` count."""
+    found = set()
+    for layer in model["layers"]:
+        for s in layer["subsystems"]:
+            if not s["impl"]:
+                continue
+            for it in parse_impl(os.path.join(grammar.repo, s["impl"]), grammar)["items"]:
+                if it["status"] == "blocked" and ident in it["blocked_by"]:
+                    found.add(it["id"])
+    for tid, t in model["tags"].items():
+        if t["word"] == "blocked" and ident in t["blocked_by"]:
+            found.add(tid)
+    for c in model.get("changes", []):
+        if c["id"] and c["status"] == "blocked" and ident in blocker_ids(grammar, c["detail"]):
+            found.add(c["id"])
+    found.discard(ident)
+    return sorted(found, key=lambda i: (i.split("-")[0], re.sub(r"\d+$", "", i), _number(i)))
+
+
+def _unblock_text(model, grammar, ident):
+    """The words that name the records waiting on `ident` and say to unblock them (TC-D123 (2)); empty when none waits."""
+    waiting = waiting_on(model, grammar, ident)
+    if not waiting:
+        return ""
+    return ", then unblock %s, which wait%s on %s" % (", ".join(waiting), "s" if len(waiting) == 1 else "", ident)
 
 
 def _row(run, model):
@@ -561,11 +598,12 @@ def advance(run, model, st):
     target, kind = run.get(TARGET), run.get(KIND)
     row = _row(run, model)
     if row is None:
-        return ["Next action: nothing is left of %s; run `dq-design end-work`." % target]
+        return ["Next action: nothing is left of %s; run `dq-design end-work`%s." % (
+            target, _unblock_text(model, run.grammar, target))]
     stage, ident = row["stage"], row["id"]
     lines = []
     if stage == "waiting":
-        return lines + [_waiting_action(run, st, row)]
+        return lines + [_waiting_action(run, st, row, model)]
     if kind == "goal" and (row["kind"] == "change" or ident in st["items"]):
         cid = ident if row["kind"] == "change" else change_of(st, ident)
         if cid:
@@ -607,8 +645,9 @@ def advance(run, model, st):
     return lines + task_lines(run, st, ident)
 
 
-def _waiting_action(run, st, row):
+def _waiting_action(run, st, row, model):
     ident, action = row["id"], row.get("action")
+    unblock = _unblock_text(model, run.grammar, ident)
     title = row.get("title") or ident
     if action in WAITING_WORDS:
         return "Next action: %s (%s) waits on the user to be %s; put it to the user, then run `dq-design start-work`." % (
@@ -617,5 +656,6 @@ def _waiting_action(run, st, row):
         return ("Next action: nothing is left of goal %s; only the user marks a goal done, so ask, then run `dq-design "
                 "end-work`." % ident)
     after = "dq-design start-work" if run.get(KIND) == "goal" else "dq-design end-work"
-    return ("Next action: every item of %s is done; write its `Outcome:`, mark it done, run `dq-design build --strict`, "
-            "commit or stage it as the user chose, then run `%s`." % (ident, after))
+    # TC-D123 (2): the records that wait on the change are named in the same prompt, so they are unblocked in its diff.
+    return ("Next action: every item of %s is done; write its `Outcome:`, mark it done%s, run `dq-design build --strict`, "
+            "commit or stage it as the user chose, then run `%s`." % (ident, unblock, after))

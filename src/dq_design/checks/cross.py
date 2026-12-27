@@ -315,6 +315,16 @@ def readme_structure(grammar, layers, adv):
                 "or remove the row" % (at, row.group(3), prefix, cfg.design_file))
 
 
+def _unblocked_status(ident, items, changes):
+    """TC-D123 (1): the status a record returns to when its last blocker is gone: an item `todo`, a change `open`, a
+    decision `proposed`, a question or research topic `todo`."""
+    if ident in changes:
+        return "`open`"
+    if ident in items:
+        return "`todo`"
+    return "`proposed`" if re.search(r"-D\d+$", ident) else "`todo`"
+
+
 def run(model, grammar, config_path=None):
     """Runs all cross-file, source, manual and layout checks on `model`. Returns a list of (kind, message) pairs."""
     out = []
@@ -370,7 +380,9 @@ def run(model, grammar, config_path=None):
             elif b not in items and b not in tags and b not in changes:
                 adv("blocked-by-unknown", "%s (%s) is blocked by %s, which does not exist" % (ident, where, b))
             elif blocker_finished(b):
-                adv("blocked-by-finished", "%s (%s) is blocked by %s, which is already %s" % (ident, where, b, state(b)))
+                # TC-D123 (5): the message names the fix, which the agent makes in the same diff as the finished record.
+                adv("blocked-by-finished", "%s (%s) is blocked by %s, which is already %s; remove %s from its blockers, "
+                    "and when none is left set it back to %s" % (ident, where, b, state(b), b, _unblocked_status(ident, items, changes)))
             elif state(b) == "deferred":
                 adv("blocked-by-deferred", "%s (%s) is blocked by %s, which is deferred, so the wait never ends; "
                     "drop the blocker or take %s up again" % (ident, where, b, b))

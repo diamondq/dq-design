@@ -56,7 +56,7 @@ Load a bundled reference when its line applies, and not before:
 5. **Write code, tests, and docs together.** Cite the decision ID in code comments and name tests after the decision (default: `<prefix>_d<n>_*`, optionally with `test_`). Update a referenced manual page's `<!-- {{setting.covers}}: ... -->` comment if `[checks] manual` is on.
 6. **Update status and unblock dependents in the same change.** When you finish an implementation item, settle a question, or record the user's approval of a decision:
    - Update the implementation item's `Summary`, `Evidence`, header `*Status:*`, and `Coverage` table.
-   - Run `dq-design search <id>` for every implementation item whose `Blocked By` names it, remove the entry, and change `blocked` to `todo` when `Blocked By` becomes empty.
+   - Run `dq-design search <id>` for every record of any kind (implementation item, change, decision, question, research topic) whose `Blocked By` or `blocked; by` names it, and remove the id. When nothing is left, an item becomes `todo`, a decision `proposed`, a question or research topic `todo`, and a change `open` (always `open`, never the status it had before it was blocked).
 
 ## Verification before committing
 

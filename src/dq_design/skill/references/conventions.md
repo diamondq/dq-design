@@ -1355,7 +1355,8 @@ copy = [".env", "certs/*.pem"]
    it covers before changing code.
 3. Write code, tests and docs together; cite the decision in the test name and in a comment.
 4. Update the Summary line, the Evidence and the Coverage table in the same change, and clear the item from the
-   `Blocked By` of its dependents. Run `dq-design build --strict`, which regenerates the overview and checks.
+   `Blocked By` (or `blocked; by`) of every record that waits on it, of any kind; when nothing is left, an item becomes
+   `todo`, a decision `proposed`, a question or research topic `todo` and a change `open`. Run `dq-design build --strict`, which regenerates the overview and checks.
 5. If the design is silent or wrong, record a proposed decision or an open question in `design.md`, never both, as
    "The implementation file" says; block the item and report it. Do not decide a design question inside code.
 6. Propose a commit message and stop.

@@ -171,7 +171,10 @@ A subagent may do a research topic that the target needs. The parent then stops 
 
 ## 4. End of the run
 
-- A change whose `Spawned:` work is all finished is marked `done`, with an `Outcome:`. Run `dq-design build --strict`,
+- A change whose `Spawned:` work is all finished is marked `done`, with an `Outcome:`. In the same change, unblock every
+  record that waits on it (the last prompt of `start-work` names them): remove its id from each `Blocked By` or
+  `blocked; by`, and when nothing is left an item becomes `todo`, a decision `proposed`, a question or research topic
+  `todo`, and a change `open` (always `open`, never the status it had before). Run `dq-design build --strict`,
   and commit or stage it like an item.
 - Only the user marks a goal `done`: ask.
 - Run `dq-design end-work`. It lists the commits since the start and the changes recorded during the run, and sends the

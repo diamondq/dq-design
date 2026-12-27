@@ -1672,7 +1672,7 @@ def _run(args):
         print("baseline: %d entries (%d added, %d removed)" % (len(baselined), len(added), len(fixed)))
         new = [f for f in new if approval.is_ephemeral(*f)]
         fixed = []
-    for kind, msg in new:
+    for kind, msg in sorted(new, key=lambda f: f[0] != "blocked-by-finished"):  # TC-D123 (5): stable, that finding first
         print("check[%s]: %s" % (kind, msg), file=sys.stderr)
     for kind, msg in notices:
         print("notice[%s]: %s" % (kind, msg), file=sys.stderr)
@@ -1682,7 +1682,8 @@ def _run(args):
     by_kind = OrderedDict()
     for kind, _ in new:
         by_kind[kind] = by_kind.get(kind, 0) + 1
-    for kind, n in sorted(by_kind.items()):
+    # TC-D123 (5): `blocked-by-finished` is printed first, so the agent sees the records left to unblock before the rest.
+    for kind, n in sorted(by_kind.items(), key=lambda kv: (kv[0] != "blocked-by-finished", kv[0])):
         print("  %-22s %d" % (kind, n))
     # TC-D22: a run that ends with no new findings says what to do next, from the model built above.
     clean = not (model["problems"] or new or fixed)
