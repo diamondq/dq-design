@@ -1,9 +1,9 @@
 # P-C127 A new decision, question or research topic puts its text on the line after the title
 
-Summary: P-C127 Status: open Scope: TC Desc: The guide and the references tell an agent to write a new decision, question or research topic with the title alone on the first line and the text from the next line, which `MI-D54` already allows (the bold title is followed by a space or the end of the line), so the rule reads apart from its title; nothing is required, and the existing records are not reformatted.
+Summary: P-C127 Status: accepted Scope: TC Desc: The guide and the references tell an agent to write a new decision, question or research topic with the title alone on the first line and the text from the next line, which `MI-D54` already allows (the bold title is followed by a space or the end of the line), so the rule reads apart from its title; nothing is required, and the existing records are not reformatted.
 
 - *Created:* 2026-12-26
-- *Spawned:*
+- *Spawned:* `MI-D55`, `OV-D61`, `TC-D122`, `MI-I33`, `OV-I51`, `TC-I123`
 - *Outcome:*
 
 Asked for by the user while reviewing the titles of `P-C124`: the title is only the bold lead-in, and the user thinks a
@@ -33,12 +33,12 @@ It is a preference for how a new record is written, not a requirement.
 
 ## Questions to settle when accepted
 
-1. Is this guidance only (as proposed), or does it need a decision of its own, such as a decision that modifies
-   `MI-D54`? The tool behaves the same either way.
-2. Should an agent that edits an existing one-line record move its text to the next line, or leave the form as it is?
-   (Proposed: leave it, since it would change the text of an approved decision for no reason.)
-3. Do the HTML, Markdown and `show` outputs keep printing the title and the text on one line, or break after the
-   title? (Proposed: unchanged; this change is about the source files.)
+1. *(done; by MI-D55)* Is this guidance only (as proposed), or does it need a decision of its own, such as a decision
+   that modifies `MI-D54`? The tool behaves the same either way. Answer: a decision of its own, `MI-D55`.
+2. *(done; by MI-D55)* Should an agent that edits an existing one-line record move its text to the next line, or leave
+   the form as it is? Answer: leave it (`MI-D55` (3)).
+3. *(done; by OV-D61)* Do the HTML, Markdown and `show` outputs keep printing the title and the text on one line, or
+   break after the title? Answer: break after the title in the HTML copies (`OV-D61`) and in `show` (`TC-D122`).
 
 ## To record when accepted
 

@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* done  (as of 2026-12-26)
+*Status:* in progress  (as of 2026-12-26)
 
 ## Seams
 
@@ -558,6 +558,22 @@ Summary: MI-I31 Status: done Blocked By: Desc: The model reads the bold lead-in 
 - *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/model/docs.py` (`split_title`, the `title` and `body` keys of a tag, the stub read after the title), `src/dq_design/model/build.py` (`title` of a blocker), `src/dq_design/model/show.py` (`title` of a record), `src/dq_design/output/json.py` (the format note), `src/dq_design/archive_move.py` (`_stub` keeps the title), `tests/test_checks.py` (`test_mi_d54_*`), `docs/model-files.md`, `CHANGELOG.md`.
 
+### MI-I33 The guide, the init template and the examples put a new record's text on the line after its title
+
+Summary: MI-I33 Status: todo Blocked By: Desc: the guide, `references/decisions.md`, the `init` template and the examples write and show a new decision, question or research topic with the title alone on its line and the text from the next line.
+
+- *Covers:* `MI-D55`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/guide.md`, `references/decisions.md`, `conventions.md` (and the installed copies of `SKILL.md`), the `INIT_DESIGN` template in `src/dq_design/cli.py`, `examples/minimal/design/*/example/design.md`, `tools/perf.py`
+  - Unit tests: `tests/test_checks.py` (`mi_d55_*`: the guide carries the example, the `init` template and the examples use the form and check clean, a one-line record still checks clean)
+  - Manual: `docs/conventions.md` (equal to `references/conventions.md`)
+  - Docs: `CHANGELOG.md` (`TR-D5`, one entry for `P-C127`)
+- *Done when:*
+  - the guide shows a new record with its text on the line after the title
+  - a record with its text on the title's line raises no finding
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `MI-I31`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -615,3 +631,4 @@ Summary: MI-I31 Status: done Blocked By: Desc: The model reads the bold lead-in 
 | `MI-D52` | `MI-I30` | `mi_d52_*` |
 | `MI-D53` | `MI-I30` | `mi_d53_*` |
 | `MI-D54` | `MI-I31` | `mi_d54_*` |
+| `MI-D55` | `MI-I33` | `mi_d55_*` |

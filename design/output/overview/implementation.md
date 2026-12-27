@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* done  (as of 2026-12-23)
+*Status:* in progress  (as of 2026-12-26)
 
 ## Seams
 
@@ -809,6 +809,21 @@ Summary: OV-I49 Status: done Blocked By: Desc: A stub links to its entry in the 
 - *Implementation Item Dependencies:* `MI-I28`
 - *Evidence:* `src/dq_design/output/copies.py` (`_link_stub`, the `archive` map, the anchor on each archive heading, the stamp), `src/dq_design/output/html.py` (`render_archive`, `archive_path`, the count link), `src/dq_design/cli.py` (the archive page written only when its text changed), `src/dq_design/output/markdown.py` (the `[archive]` link), `src/dq_design/output/json.py` (`archive`, `JSON_FORMAT` 4); `docs/conventions.md`; `CHANGELOG.md`; `tests/test_checks.py` (`test_ov_d59_*`) passes
 
+### OV-I51 The HTML copies break the line after a title
+
+Summary: OV-I51 Status: todo Blocked By: Desc: the HTML copy of a design file puts the text of a decision, question or research topic on a new line after its title, whatever the source form.
+
+- *Covers:* `OV-D61`
+- *Deliverables:*
+  - Code: `src/dq_design/output/copies.py`
+  - Unit tests: `tests/test_checks.py` (`ov_d61_*`: a one-line record and a two-line record both render the text after a break, the anchor stays on the list item, the lists of the overview print the title alone)
+  - Manual: none: the HTML copies of the design files are not described in a manual page
+  - Docs: `CHANGELOG.md` (`TR-D5`, one entry for `P-C127`)
+- *Done when:*
+  - the copy of a titled record shows its title and its text on separate lines
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `MI-I31`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -868,3 +883,4 @@ Summary: OV-I49 Status: done Blocked By: Desc: A stub links to its entry in the 
 | `OV-D58` | `OV-I48` | `ov_d58_*` |
 | `OV-D59` | `OV-I49` | `ov_d59_*` |
 | `OV-D60` | `OV-I49` | `ov_d59_*` |
+| `OV-D61` | `OV-I51` | `ov_d61_*` |

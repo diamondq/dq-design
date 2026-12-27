@@ -1292,7 +1292,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      record, then by id. The default limit is 20 and is not a setting.
   6. *Docs.* The guide's "Implementing the design" and the stub name it; `measure` counts its output (`TC-D85`);
      `CHANGELOG.md` has one entry (`TR-D5`).
-- **TC-D121** *(approved; modifies TC-D119)* **Titles in list, show and ready.** `show`, `ready` and `list` print the title of `MI-D54` (`P-C124`).
+- **TC-D121** *(approved; modifies TC-D119; modified by TC-D122)* **Titles in list, show and ready.** `show`, `ready` and `list` print the title of `MI-D54` (`P-C124`).
   1. *Line.* The line of `list` is `<id> (<status>) <title>`, the title without its bold markers and with its full
      stop, replacing the cut first sentence of `TC-D119` (2). A record without a title still prints the cut first
      sentence of `TC-D119` (2), kept even when the `titles` group is on, so a project that switches the group off gets
@@ -1306,6 +1306,13 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      last batch turns it on, so the build stays clean between batches.
   4. *Docs.* The guide, the stub and the references say how to write a title (a few words that name the rule, ending in
      a full stop, 80 characters at most), and `CHANGELOG.md` has one entry for `P-C124` (`TR-D5`).
+- **TC-D122** *(approved; modifies TC-D121)* **show prints the text on the line after the title.**
+  `show` prints the text of a decision, question or research topic on the line after its title (`P-C127`). Adds to
+  `TC-D121`; the rest of it stands.
+  1. *Rule.* For a titled record, `show` prints the title on its own line and then the rest of the text, also for a
+     record written with the text on the same line as the title. `show --brief` is unchanged: the title alone.
+  2. *JSON.* `show --json` is unchanged: `title` and the text are separate keys (`MI-D54` (2)).
+  3. *Release.* `CHANGELOG.md` has the one entry of `P-C127`.
 
 ## Research
 

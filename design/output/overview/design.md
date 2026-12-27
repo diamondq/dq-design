@@ -27,7 +27,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   is never navigated away from. Links within the page (the toggles that show a cell's items) are unchanged.
 - **OV-D9** *(superseded; by OV-D10)* **Ids link to their definition.** Archived: see archive.md.
 - **OV-D10** *(superseded; by OV-D11)* **HTML copy of every docs file.** Archived: see archive.md.
-- **OV-D11** *(approved)* **Rendered HTML copies.** Replaces `OV-D10`: the copies are rendered, not plain text. With the HTML page,
+- **OV-D11** *(approved; modified by OV-D61)* **Rendered HTML copies.** Replaces `OV-D10`: the copies are rendered, not plain text. With the HTML page,
   `build` writes an HTML rendering of every Markdown file of the docs folder, made with markdown-it-py (`TR-D13`;
   CommonMark with tables, raw HTML shown as text), into a folder next to the page named after it
   (`design-overview.files/`, each file at its path in the repository with `.html` added). The anchor of an id is on the
@@ -390,6 +390,13 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
 - **OV-D60** *(approved; modifies OV-D59)* **Added key keeps the JSON format.** An added key never raises the JSON `"format"` number (`OV-D2`, `P-C115`). In
   `OV-D59` (5), the `archive` key of each subsystem is an added key, so `"format"` stays 3 and `CHANGELOG.md` says that
   the key was added; the clause that raises the number for a key added to an existing object does not apply.
+- **OV-D61** *(approved; modifies OV-D11)* **The HTML copies break the line after a title.**
+  In the HTML copy of a design file, the text of a decision, question or research topic starts on a new line after its
+  title (`P-C127`). Adds to `OV-D11`; the rest of it stands.
+  1. *Rule.* A line break follows the title of `MI-D54` in the rendered list item, whether the source puts the text on
+     the next line (`MI-D55`) or on the same line. The anchor of the id stays on the list item.
+  2. *Not changed.* `STATUS.md`, the overview page and its lists print the title alone, as before (`OV-D17`), and the
+     Markdown files themselves are not rewritten.
 
 ## Questions
 

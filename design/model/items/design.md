@@ -450,7 +450,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
 - **MI-D53** *(approved)* **Guard allows the rationale clause.** The approval guard (`CX-D3`) allows a tag-only edit that adds or removes the `rationale` clause
   of an approved decision, as it does for `modified by`, so that a rationale file can be added to a decision after its
   approval. Any other edit of an approved decision is still refused. `P-C117`.
-- **MI-D54** *(approved)* **Titles.** A decision, a question and a research topic starts its text with a title, a bold lead-in
+- **MI-D54** *(approved; modified by MI-D55)* **Titles.** A decision, a question and a research topic starts its text with a title, a bold lead-in
   (`P-C124`).
   1. *Form.* After the tag comes `**<title>.**`, then a space or the end of the line, as in
      `- **OV-D7** *(approved)* **Full-width page.** The HTML page uses the full window width.` The bold span must end
@@ -463,6 +463,17 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
      title, so they never count toward its limit (`CX-D52`).
   4. *Approval guard.* Adding a title edits the text of an approved decision, so the guard (`CX-D3`) refuses it and no
      exception is made: the migration (`TC-D121`) is left as a diff for the user, who commits it with the bypass variable.
+- **MI-D55** *(approved; modifies MI-D54)* **A new record puts its text on the line after the title.**
+  A new decision, question or research topic is written with the title alone on its first line and the text from the
+  next line (`P-C127`). Replaces nothing in `MI-D54`: the form it allows, a title followed by a space or the end of the
+  line, stands.
+  1. *Form.* `- **XX-Dn** *(proposed)* **Title.**`, then the text from the next line, indented as the continuation of
+     the list item (two spaces). The guide, `references/decisions.md`, the `init` template and the examples of the
+     repository write and show a record in this form.
+  2. *Not required.* No check is added and no finding is raised for a record whose text follows its title on the same
+     line (`MI-D54` (1)).
+  3. *Existing records.* An existing record is not reformatted, and an agent that edits one leaves its form as it is:
+     moving the text would change the text of an approved decision for no reason (`CX-D3`).
 
 ## Questions
 

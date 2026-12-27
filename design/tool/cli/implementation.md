@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-26)
+*Status:* in progress  (as of 2026-12-26)
 
 ## Seams
 
@@ -1989,6 +1989,21 @@ Summary: TC-I122 Status: done Blocked By: Desc: A model writes a title for each 
 - *Implementation Item Dependencies:* `MI-I31`, `CX-I41`, `TC-I121`
 - *Evidence:* the `design.md` and `archive.md` files of CR, CS, CX, MC, MI, OV, TR and TC (511 records titled, the stubs and archive entries of the superseded decisions included), `dq-design.toml` (the `titles = false` line removed); `build --strict` reports no `title-missing` or `title-too-long`, only `approved-text-changed` for the approved decisions, which the user commits with the bypass variable.
 
+### TC-I123 `show` prints the text on the line after the title
+
+Summary: TC-I123 Status: todo Blocked By: Desc: `show` prints a titled decision, question or research topic with its title on its own line and the text after it, whatever the source form, and `--brief` and `--json` are unchanged.
+
+- *Covers:* `TC-D122`
+- *Deliverables:*
+  - Code: `src/dq_design/model/show.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d122_*`: a one-line record and a two-line record print the same, `--brief` prints the title alone, `--json` is unchanged)
+  - Manual: none: the layout of the `show` output is not described in a manual page
+  - Docs: `CHANGELOG.md` (`TR-D5`, one entry for `P-C127`)
+- *Done when:*
+  - `show` prints the title and the text on separate lines for every titled record
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I121`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -2114,3 +2129,4 @@ Summary: TC-I122 Status: done Blocked By: Desc: A model writes a title for each 
 | `TC-D119` | `TC-I118` | `tc_d119_*` |
 | `TC-D120` | `TC-I119`, `TC-I120` | `tc_d120_*` |
 | `TC-D121` | `TC-I121`, `TC-I122` | `tc_d121_*` |
+| `TC-D122` | `TC-I123` | `tc_d122_*` |
