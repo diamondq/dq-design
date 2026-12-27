@@ -1,10 +1,10 @@
 # P-C125 Finishing a change does not tell the agent to unblock the changes that wait on it
 
-Summary: P-C125 Status: accepted Scope: TC Desc: The guide says to unblock the implementation items that wait on a finished item, question or decision, but not the changes that wait on a finished change, and neither `start-work` nor the implement guide prompts for it; only the `blocked-by-finished` finding notices, so an agent can close a change and leave its dependent change `blocked`.
+Summary: P-C125 Status: done Scope: TC Desc: The guide says to unblock the implementation items that wait on a finished item, question or decision, but not the changes that wait on a finished change, and neither `start-work` nor the implement guide prompts for it; only the `blocked-by-finished` finding notices, so an agent can close a change and leave its dependent change `blocked`.
 
 - *Created:* 2026-12-26
 - *Spawned:* `TC-D123`, `TC-I124`
-- *Outcome:*
+- *Outcome:* `TC-D123` and `TC-I124`: the guide and both implement guides say to unblock every record that waits on a finished one, `start-work` and `end-work` name those records, and the `blocked-by-finished` message names the fix and prints first.
 
 Seen in use, in the `medialy` repository (`dq-design` 0.3.12), while implementing its change `P-C103` with `start-work`.
 Another session had recorded `P-C104` as `blocked; by P-C103` (a change that needs the API of `P-C103`). The run
