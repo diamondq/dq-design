@@ -1,10 +1,10 @@
 # P-C128 A worktree run is one child worktree that drives the whole implementation
 
-Summary: P-C128 Status: accepted Scope: TC Desc: `skill --implement --worktrees` gives each item its own child worktree and has the parent drive and merge item by item; change it so that the parent starts one worktree for the requested ids, the child runs the whole implementation there with `skill --implement`, `start-work` and `end-work`, and the parent only starts it, relays questions, then merges and cleans up.
+Summary: P-C128 Status: done Scope: TC Desc: `skill --implement --worktrees` gives each item its own child worktree and has the parent drive and merge item by item; change it so that the parent starts one worktree for the requested ids, the child runs the whole implementation there with `skill --implement`, `start-work` and `end-work`, and the parent only starts it, relays questions, then merges and cleans up.
 
 - *Created:* 2026-12-27
 - *Spawned:* `TC-D125`, `TC-I126`
-- *Outcome:*
+- *Outcome:* `TC-D125` replaced the item-by-item worktree variant; `TC-I126` rewrote the served guide, its git and Orca texts, the `start-work` task and the tests to one worktree per run driven by the child.
 
 Raised by the user on 2026-12-27, while using `skill --implement --worktrees` in the `tengri` project (v0.3.13) to
 implement change `P-C3` and finding that the guidance does not match how they want to work.
