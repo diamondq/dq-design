@@ -59,3 +59,38 @@
   override `TC-D31`. (6) *When the project exists.* In a repository that already has a `dq-design.toml`, `init` asks
   nothing and fills in what is missing, as `TC-D3` does today. (7) *Repeating.* The last call with the same answers
   changes nothing (`TC-D2`, `TC-D3`); it never overwrites a file.
+
+## TC-D39
+
+- **TC-D39** *(superseded; by TC-D125)* **The worktree variant.** `dq-design skill --implement --worktrees` serves the
+  variant of the implement run that uses git worktrees. Settling the design, asking about commits, handling gaps and
+  ending the run are as in `TC-D37` and `TC-D38`, and those rules win where the `dq-design-orca` skill differed. The
+  variant replaces only how an item is given out and brought back: a child worktree for it, in parallel where the items
+  do not depend on each other, relaying a child's questions to the user, merging, regenerating and checking, and cleanup,
+  which waits for the user's review. Orca is a detail of how this is done, not the variant itself: the served text has
+  the Orca instructions when the `ORCA_*` environment variables are present and not otherwise. It replaces the last
+  sentence of `TC-D36`.
+
+## TC-D43
+
+- **TC-D43** *(superseded; by TC-D125)* **Worktree run takes items.** Extends `TC-D39`: the worktree variant also takes implementation items as its target, one or
+  several, or the ready items when none are named, as `dq-design-orca` does. `TC-D37` gives a run only a change or a
+  goal, so without this, removing the skill would lose that use.
+
+## TC-D44
+
+- **TC-D44** *(superseded; by TC-D125)* **Commits with worktrees.** Extends `TC-D39`: how the commit question of `TC-D37` (2) applies with worktrees. A child always
+  commits on its own branch, which is how its work is brought back. The user's answer governs the parent's branch: with
+  permission the parent merges and commits; without it, it brings each branch in with `git merge --squash`, leaves the
+  work staged and proposes one commit message at the end.
+
+## TC-D45
+
+- **TC-D45** *(superseded; by TC-D125)* **Worktrees without Orca.** Extends `TC-D39`: without Orca, the parent makes each child worktree with `git worktree add` and gives it to a subagent that works in that folder. An agent without subagents does the items in the worktrees itself, one at a time.
+
+## TC-D46
+
+- **TC-D46** *(superseded; by TC-D125)* **Worktree run needs commit permission.** Extends `TC-D44`: a worktree run needs the user's permission to commit. Without it
+  the run does not start, and nothing is brought back with `git merge --squash`: git refuses a second one over staged work
+  that touches the same file, and a new child worktree does not see work that is not committed. It replaces what `TC-D44`
+  says about a run without permission.

@@ -305,13 +305,13 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   for when the implementer cannot recommend an answer (it needs facts or a preference only the user has). Its id goes in
   the item's `Blocked By` and the item stops, as in `TC-D25` (6). The guide, `conventions.md` and the Orca companion
   skill say so. No check reports a redundant pair: it cannot tell one from a question that existed before its proposal.
-- **TC-D36** *(approved; modifies TC-D8; settles P-C44 questions 1, 4 and 5; modified by TC-D39)* **Implement workflow is part of the skill.** The workflow for implementing a
+- **TC-D36** *(approved; modifies TC-D8; settles P-C44 questions 1, 4 and 5; modified by TC-D125; revised 2026-12-27)* **Implement workflow is part of the skill.** The workflow for implementing a
   change or a goal is part of the `dq-design` skill, not a companion skill. Its text is package data, served by
   `dq-design skill --implement`; it is not a reference, and `skill --full` does not print it. The guide and the discovery
   stub only say when to run that command. It replaces the guide's rule for implementing a change, including the
   instruction `TC-D23` added there; the rule for implementing everything that is ready, which has no change or goal as
   its target, stays. `dq-design-orca` does not change.
-- **TC-D37** *(approved; settles P-C44 questions 2 and 3; modified by TC-D38, TC-D39, TC-D47, TC-D56, TC-D67, TC-D68, TC-D95)* **The implement run.** The run that `TC-D36` serves. The parent is the
+- **TC-D37** *(approved; settles P-C44 questions 2 and 3; modified by TC-D38, TC-D125, TC-D47, TC-D56, TC-D67, TC-D68 and TC-D95; revised 2026-12-27)* **The implement run.** The run that `TC-D36` serves. The parent is the
   session the user talks to, and it is given a change or a goal as the target.
   (1) Before any code, the parent settles everything the target needs with the user: it accepts the open changes, puts
   their open questions to the user, gets the decisions approved and records the implementation items.
@@ -337,21 +337,14 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   saying what was seen, where and during which item, and carries on without fixing it. The file is committed with the
   item, it is not added to the target's `Spawned:`, and the parent lists these changes at the end. (4) A subagent may do
   a research topic the target needs; the parent then stops for the user to act on the result.
-- **TC-D39** *(approved; modifies TC-D36 and TC-D37; modified by TC-D41, TC-D48, TC-D51, TC-D61, TC-D63)* **The worktree variant.** `dq-design skill --implement --worktrees` serves the
-  variant of the implement run that uses git worktrees. Settling the design, asking about commits, handling gaps and
-  ending the run are as in `TC-D37` and `TC-D38`, and those rules win where the `dq-design-orca` skill differed. The
-  variant replaces only how an item is given out and brought back: a child worktree for it, in parallel where the items
-  do not depend on each other, relaying a child's questions to the user, merging, regenerating and checking, and cleanup,
-  which waits for the user's review. Orca is a detail of how this is done, not the variant itself: the served text has
-  the Orca instructions when the `ORCA_*` environment variables are present and not otherwise. It replaces the last
-  sentence of `TC-D36`.
+- **TC-D39** *(superseded; by TC-D125)* **The worktree variant.** Archived: see archive.md.
 - **TC-D40** *(approved; settles P-C45 question 2; modified by TC-D42)* **Companion skill removed.** The `dq-design-orca` companion skill is removed, and with
   it the code that bundles, installs and syncs companion skills. `dq-design` is the only skill the tool installs.
   It replaces `TC-D12`.
-- **TC-D41** *(approved; modifies TC-D17 and TC-D39; settles P-C45 question 3)* **Stub points to the worktree variant.** The `dq-design` stub,
+- **TC-D41** *(approved; modifies TC-D17 and TC-D125; settles P-C45 question 3; revised 2026-12-27)* **Stub points to the worktree variant.** The `dq-design` stub,
   its description included, always says to run `skill --implement --worktrees` for implementing with worktrees. It is
   the same wherever it is installed: `install-stub` does not look for Orca, which is decided when the text is served
-  (`TC-D39`).
+  (`TC-D125`).
 - **TC-D42** *(approved; modifies TC-D13 and TC-D40; settles P-C45 question 1)* **Leftover companion skill reported.** A leftover `dq-design-orca`
   skill is reported, and the tool deletes nothing. (1) One line on stderr on every `build`, `check`, `ready` and `skill`
   run, for each copy in the repository's `.agents/skills/`, `.claude/skills/` or `skills/` that carries the dq-design
@@ -359,23 +352,15 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   home folder is not looked at. (2) When an AI agent is the caller (`TC-D21`), the report also tells it to delete the
   folder after asking the user and getting approval, with or without `--ai`. `skill install-stub` does not give this
   instruction.
-- **TC-D43** *(approved)* **Worktree run takes items.** Extends `TC-D39`: the worktree variant also takes implementation items as its target, one or
-  several, or the ready items when none are named, as `dq-design-orca` does. `TC-D37` gives a run only a change or a
-  goal, so without this, removing the skill would lose that use.
-- **TC-D44** *(approved)* **Commits with worktrees.** Extends `TC-D39`: how the commit question of `TC-D37` (2) applies with worktrees. A child always
-  commits on its own branch, which is how its work is brought back. The user's answer governs the parent's branch: with
-  permission the parent merges and commits; without it, it brings each branch in with `git merge --squash`, leaves the
-  work staged and proposes one commit message at the end.
-- **TC-D45** *(approved)* **Worktrees without Orca.** Extends `TC-D39`: without Orca, the parent makes each child worktree with `git worktree add` and gives it to a subagent that works in that folder. An agent without subagents does the items in the worktrees itself, one at a time.
-- **TC-D46** *(approved)* **Worktree run needs commit permission.** Extends `TC-D44`: a worktree run needs the user's permission to commit. Without it
-  the run does not start, and nothing is brought back with `git merge --squash`: git refuses a second one over staged work
-  that touches the same file, and a new child worktree does not see work that is not committed. It replaces what `TC-D44`
-  says about a run without permission.
+- **TC-D43** *(superseded; by TC-D125)* **Worktree run takes items.** Archived: see archive.md.
+- **TC-D44** *(superseded; by TC-D125)* **Commits with worktrees.** Archived: see archive.md.
+- **TC-D45** *(superseded; by TC-D125)* **Worktrees without Orca.** Archived: see archive.md.
+- **TC-D46** *(superseded; by TC-D125)* **Worktree run needs commit permission.** Archived: see archive.md.
 - **TC-D47** *(approved; modifies TC-D25 and TC-D37)* **Commit question when accepting a change.** The commit question of `TC-D25` (5), and its approval of
   the message, apply when a change is accepted without being implemented. In a run of `TC-D37`, the one question of
   `TC-D37` (2) takes their place and covers the messages. A prompt that explicitly says to commit answers that question,
   and nothing is asked.
-- **TC-D48** *(approved; modifies TC-D39)* **Duplicate numbers in a worktree run.** In a worktree run, two children can give a new record the same
+- **TC-D48** *(approved; modifies TC-D125; revised 2026-12-27)* **Duplicate numbers in a worktree run.** In a worktree run, two children can give a new record the same
   number. The parent does not ask the user: the record already on its branch keeps its id, and the one from the branch
   being merged gets the next free number, with every reference that branch added. The parent lists the old and new ids
   at the end of the run. An id that was on the parent's branch before the run never changes.
@@ -392,7 +377,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   are copied: a match that git does not ignore is skipped, and the command says so. (4) An entry that matches
   nothing is reported and does not fail the command. (5) The local file is copied as it is. When a relative
   `[projects]` `path` in it leads to a folder from the main checkout but not from the worktree, the command warns.
-- **TC-D51** *(approved; modifies TC-D39; see TC-D50; modified by TC-D58)* **Children run worktree setup.** The worktree variant of the implement workflow
+- **TC-D51** *(approved; modifies TC-D125; see TC-D50; modified by TC-D58; revised 2026-12-27)* **Children run worktree setup.** The worktree variant of the implement workflow
   tells each child to run `dq-design worktree-setup` in its worktree before anything else.
 - **TC-D52** *(approved; modifies TC-D59; see TR-D20 and MC-D10; revised 2026-12-14; modified by TC-D53, TC-D103)* **Notify command.** `dq-design notify "summary" [--id ID]` sends a
   message to every configured URL. The title is the project name and the body is `ID: summary`, or the summary alone
@@ -452,7 +437,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   key when the run is clean, and takes `--target <id>`, exactly as `check` does (`TC-D22`, `TC-D23`). (4) `check` is
   unchanged and writes nothing (`TC-D2`); it is the command for a pre-commit hook or CI. (5) The stale-finding messages,
   the skill guide, the README and the manuals name `build --strict`, and `check --strict` only as the read-only variant.
-- **TC-D61** *(approved; modifies TC-D21, TC-D39 and TC-D56; settles P-C59)* **Antigravity guide notes.** When `dq-design skill --implement`
+- **TC-D61** *(approved; modifies TC-D21, TC-D125 and TC-D56; settles P-C59; revised 2026-12-27)* **Antigravity guide notes.** When `dq-design skill --implement`
   (with or without `--worktrees`) detects that the Antigravity agent is calling (`calling_agent(environ) == "antigravity"`,
   via `ANTIGRAVITY_AGENT`), the rendered `## Reaching the user` section notes that `dq-design notify` requires outbound
   network access and should be retried outside the command sandbox if blocked, carrying on only if the send still fails:
@@ -467,7 +452,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   command, exactly as `TC-D59` says, so scripts, hooks and the skill stubs keep working, but they are hidden from the
   top-level help. (4) `--stale-days` and the `ready` options are shown in the help of the commands that take them
   (`ready`, `build`, `check`, `baseline`).
-- **TC-D63** *(approved; modifies TC-D21 and TC-D39; settles P-C63; modified by TC-D94)* **Implementer does not defer work to changes.** The implement guide (`skill --implement`
+- **TC-D63** *(approved; modifies TC-D21 and TC-D125; settles P-C63; modified by TC-D94; revised 2026-12-27)* **Implementer does not defer work to changes.** The implement guide (`skill --implement`
   and `--implement --worktrees`) steers an implementer away from deferring work to changes. (1) A doubt whether
   something is a gap or an observation is treated as a gap. (2) A decision the item `Covers:` that the implementer
   cannot meet is a gap, or part of the item, and never a change. (3) Before recording a change, the implementer looks
@@ -1081,9 +1066,9 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   ignored after one hour, as in `TC-D101`; a shell that runs longer, or one that is killed with no event, is no longer
   seen after that. (5) *Release.* `CHANGELOG.md` has the one entry of `P-C112`; `init` writes no new event.
 
-- **TC-D106** *(approved)* **Commit per implementation item.** A setting makes an implement run commit a clean starting point before each implementation
+- **TC-D106** *(approved; revised 2026-12-27)* **Commit per implementation item.** A setting makes an implement run commit a clean starting point before each implementation
   item and commit after each one, without asking (`P-C114`). It applies on top of the commit question of `TC-D37` (2)
-  and `TC-D44`, which stand for a project that leaves it off. (1) *The setting.* `[work] commit_per_implementation_item`
+  and `TC-D125`, which stand for a project that leaves it off. (1) *The setting.* `[work] commit_per_implementation_item`
   in `dq-design.toml`, a boolean, `false` by default. The name says "implementation item" because the setting concerns
   only that kind. It is in `--show-config`, validated, and it enables this one pattern only: it allows no commit in any
   other situation. (2) *The question.* With the setting on, `start-work` starts the run with the answer `yes` and never
@@ -1094,7 +1079,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   stops the run and the parent asks the user what to do. (4) *After each item.* The parent commits the finished item, as
   after a `yes` in `TC-D37` (4), and the commit messages are the parent's. (5) *Worktrees.* In a worktree run the parent
   does the check of (3) before it creates each child worktree, because a new worktree holds only committed work; each
-  child commits on its own branch as in `TC-D44`, and the children do not check their own tree. (6) *The prose.* The
+  child commits on its own branch as in `TC-D125`, and the children do not check their own tree. (6) *The prose.* The
   `implement` guides, the generic skill guide and the output of `start-work` and `end-work` describe this pattern when
   the setting is on and say what they say today when it is off. (7) *The acceptance step.* The step of `decisions.md`
   that asks whether to commit an accepted but not implemented change is unchanged: the setting does not make that commit
@@ -1336,6 +1321,27 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   3. *Guides.* `skill --implement` and `--worktrees`, in the section that gives the task to a subagent, say the same,
      and say that the parent takes no action on a repeated report of a finished item.
   4. *Release.* `CHANGELOG.md` has one entry for `P-C126` (`TR-D5`), and a test checks the printed task.
+- **TC-D125** *(approved; supersedes TC-D39, TC-D43, TC-D44, TC-D45, TC-D46; modifies TC-D36 and TC-D37; modified by TC-D41, TC-D48, TC-D51, TC-D61, TC-D63)* **One worktree per run, driven by the child.**
+  Replaces the worktree variant of `P-C128`; `TC-D41`, `TC-D51`, `TC-D58`
+  and `TC-D69` stand with their text adjusted, and `TC-D48` applies only to a branch merged after the parent's branch
+  took the same number. `skill --implement --worktrees` serves this model:
+  1. *One worktree.* For a set of ids (usually one change, or implementation items, one or several, or the ready ones when none are named) the parent makes one worktree and
+     branch, named for the first id unless the user names another. If it exists, the parent asks whether to resume it
+     or pick another name. A second set of ids is a second run.
+  2. *The child.* The same kind of agent as the parent. It runs `worktree-setup`, then `skill --implement`, and runs
+     `start-work`, `end-work` and the claims. The parent runs neither; it records the kickoff and the merge.
+  3. *Kickoff.* The parent settles the design, commits it, and starts the child with the ids and `yes` or `no`, passed
+     as `--commit` to the child's first `start-work`. With `no` the child commits once, when the work is complete; at a
+     gap it stops with its work staged.
+  4. *Questions and hand-off.* A question of the child goes to the parent, which asks the user, naming the id. The
+     child's `worker_done` (Orca) carries the `end-work` report; without Orca the parent reads it in the worktree.
+  5. *Without Orca.* The parent runs `git worktree add`, tells the user the command that starts a session in it, and
+     waits for the user to say the child is finished.
+  6. *Merge and cleanup.* The parent merges only into a clean tree, else it asks the user. The merge is correct with no
+     conflicts (or only in generated files, which it regenerates) and `build --strict` and the full build with tests
+     clean; otherwise it stops and keeps the worktree. Then it deletes the worktree by its exact selector (never
+     `active`) and the branch with `git branch -d`, for a hand-started child too, and reports it. A worktree deleted
+     before `end-work` gets `dq-design release` for each requested id.
 
 ## Research
 

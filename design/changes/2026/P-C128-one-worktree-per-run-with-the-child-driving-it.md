@@ -1,9 +1,9 @@
 # P-C128 A worktree run is one child worktree that drives the whole implementation
 
-Summary: P-C128 Status: open Scope: TC Desc: `skill --implement --worktrees` gives each item its own child worktree and has the parent drive and merge item by item; change it so that the parent starts one worktree for the requested ids, the child runs the whole implementation there with `skill --implement`, `start-work` and `end-work`, and the parent only starts it, relays questions, then merges and cleans up.
+Summary: P-C128 Status: accepted Scope: TC Desc: `skill --implement --worktrees` gives each item its own child worktree and has the parent drive and merge item by item; change it so that the parent starts one worktree for the requested ids, the child runs the whole implementation there with `skill --implement`, `start-work` and `end-work`, and the parent only starts it, relays questions, then merges and cleans up.
 
 - *Created:* 2026-12-27
-- *Spawned:*
+- *Spawned:* `TC-D125`, `TC-I126`
 - *Outcome:*
 
 Raised by the user on 2026-12-27, while using `skill --implement --worktrees` in the `tengri` project (v0.3.13) to
@@ -70,16 +70,16 @@ Compared with the current decisions (`TC-D39` and the decisions that modify or e
 
 ## Questions to settle when accepted
 
-1. The user decided, 2026-12-27, that `--commit no` means no commits between items but one commit at the end of the
+1. *(done; by TC-D125)* The user decided, 2026-12-27, that `--commit no` means no commits between items but one commit at the end of the
    requested work. Does a child that stops at a gap with `no` commit what it has before it stops, so the branch can be
    kept, or leave it staged?
-2. What is the hand-off between the child and the parent when the child finishes: the `worker_done` of Orca, with
+2. *(done; by TC-D125)* What is the hand-off between the child and the parent when the child finishes: the `worker_done` of Orca, with
    `end-work`'s report of the commits and the records changed in its text? And without Orca, what does the parent read?
-3. Does the parent run `start-work` or `end-work` at all in this model, or does it record only the kickoff and the
+3. *(done; by TC-D125)* Does the parent run `start-work` or `end-work` at all in this model, or does it record only the kickoff and the
    merge (so that `dq-design state` shows what the parent is waiting for)?
-4. What is the fallback without Orca (`TC-D45`): `git worktree add` and a new agent session started by hand, a subagent
+4. *(done; by TC-D125)* What is the fallback without Orca (`TC-D45`): `git worktree add` and a new agent session started by hand, a subagent
    that cannot run `start-work`, or no worktree variant at all?
-5. Is a branch name other than the first id allowed, and what does the parent do if a worktree or branch of that name
+5. *(done; by TC-D125)* Is a branch name other than the first id allowed, and what does the parent do if a worktree or branch of that name
    already exists (resume it, or ask)?
-6. Is the cleanup also run for a child that was started by hand, and what claims does it release (`dq-design release`)
+6. *(done; by TC-D125)* Is the cleanup also run for a child that was started by hand, and what claims does it release (`dq-design release`)
    if the child is deleted before `end-work`?

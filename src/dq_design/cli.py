@@ -424,7 +424,7 @@ def _serve_skill(args, cfg, root):
         return 0
     if args.implement:
         _remember_implement_loaded(cfg, root, args.config, worktrees=args.worktrees)  # TC-D64 (6), TC-D69 (1)
-        sys.stdout.write(skill.render_implement(cfg=cfg, root=root, worktrees=args.worktrees))  # TC-D36, TC-D39
+        sys.stdout.write(skill.render_implement(cfg=cfg, root=root, worktrees=args.worktrees))  # TC-D36, TC-D125
     else:
         sys.stdout.write(skill.render_guide(cfg=cfg, root=root, full=args.full))
     return 0

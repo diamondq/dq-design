@@ -8881,7 +8881,7 @@ class SkillTests(unittest.TestCase):
 
     OFF_CLAIMS = "schema = 1\n[claims]\nenabled = false\n"
 
-    def test_tc_d39_skill_implement_worktrees_serves_the_variant(self):
+    def test_tc_d125_skill_implement_worktrees_serves_the_variant(self):
         for orca in (False, True):
             text = self._worktree_run(orca)
             self.assertTrue(text.startswith("**dq-design version:**"))
@@ -8906,7 +8906,7 @@ class SkillTests(unittest.TestCase):
         self.assertEqual(r.returncode, 2)
         self.assertIn("--worktrees needs --implement", r.stderr)
 
-    def test_tc_d39_orca_instructions_only_under_orca(self):
+    def test_tc_d125_orca_instructions_only_under_orca(self):
         with_orca = self._worktree_run(True)
         for text in ("ORCA orchestration worker-start", "--spec-file", "ORCA orchestration ask",
                      "ORCA orchestration reply", "Never poll", "ORCA worktree rm"):
@@ -9003,18 +9003,18 @@ class SkillTests(unittest.TestCase):
                 self.assertNotIn("Under Antigravity", flat, (other_env, extra_args))
                 self.assertNotIn("command sandbox", flat, (other_env, extra_args))
 
-    def test_tc_d43_the_target_may_be_items(self):
+    def test_tc_d125_the_target_may_be_items(self):
         flat = " ".join(self._worktree_run(False).split())
         self.assertIn("one or several implementation items, or, when the user names none, the items that are ready", flat)
 
-    def test_tc_d44_each_child_commits_and_the_parent_merges(self):
+    def test_tc_d125_each_child_commits_and_the_parent_merges(self):
         for orca in (False, True):
             flat = " ".join(self._worktree_run(orca).split())
             for rule in ("commit the settled design now",
                          "git merge <branch>", "the children's commits, your merges and the commit messages"):
                 self.assertIn(rule, flat)
 
-    def test_tc_d46_the_run_needs_permission_to_commit(self):
+    def test_tc_d125_the_run_needs_permission_to_commit(self):
         for orca in (False, True):
             flat = " ".join(self._worktree_run(orca).split())
             for rule in ("needs the user's permission to commit", "**No:** the run does not start"):
@@ -9022,7 +9022,7 @@ class SkillTests(unittest.TestCase):
             for no_stage_only in ("--squash", "propose one commit message", "if the user said not to commit"):
                 self.assertNotIn(no_stage_only, flat)
 
-    def test_tc_d45_without_orca_git_makes_the_worktrees(self):
+    def test_tc_d125_without_orca_git_makes_the_worktrees(self):
         flat = " ".join(self._worktree_run(False).split())
         for rule in ("git worktree add", "Give** it to a subagent, told to work in that folder",
                      "If you have no subagents, do the items in the worktrees yourself, one at a time",

@@ -64,13 +64,13 @@ _ANTIGRAVITY_NOTIFY_FAILURE = (
 
 
 def under_orca(environ=None):
-    """True when Orca's `ORCA_*` environment variables are present (TC-D39)."""
+    """True when Orca's `ORCA_*` environment variables are present (TC-D125)."""
     env = os.environ if environ is None else environ
     return any(name.startswith("ORCA_") for name in env)
 
 
 def _sections(text):
-    """The `## ` sections of a workflow, by heading: what `{{shared.<heading>}}` stands for (TC-D39)."""
+    """The `## ` sections of a workflow, by heading: what `{{shared.<heading>}}` stands for (TC-D125)."""
     # A `{{if.<key>}}` line right above a heading belongs to the next section (TC-D106), not to the one before it.
     return {m.group(1): m.group(0) for m in re.finditer(r"(?ms)^## ([^\n]+)\n.*?(?=^## |^\{\{if\.[\w-]+\}\}\n## |\Z)", text)}
 
@@ -256,11 +256,11 @@ def hooks_line(agent, root):
 
 
 def render_implement(cfg=None, root=None, worktrees=False, environ=None):
-    """Render the implement workflow, or its worktree variant, under the same header as the guide (TC-D36, TC-D39, TC-D61,
+    """Render the implement workflow, or its worktree variant, under the same header as the guide (TC-D36, TC-D125, TC-D61,
     TC-D66, TC-D70, TC-D79).
 
     The worktree variant takes the sections it shares with the plain run from that run's text, so the two cannot drift
-    apart; only how the worktrees are made and the children run depends on whether Orca is running (TC-D39)."""
+    apart; only how the worktrees are made and the children run depends on whether Orca is running (TC-D125)."""
     agent = agents_mod.calling_agent(environ)
     hooks = hooks_line(agent, root)
     values = _values(

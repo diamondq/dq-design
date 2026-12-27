@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-26)
+*Status:* in progress  (as of 2026-12-27)
 
 ## Seams
 
@@ -459,17 +459,17 @@ Summary: TC-I31 Status: done Blocked By: Desc: `dq-design skill --implement` ser
 
 Summary: TC-I32 Status: done Blocked By: Desc: `dq-design skill --implement --worktrees` serves the worktree variant of the implement workflow, with the Orca instructions under Orca.
 
-- *Covers:* `TC-D39`, `TC-D43`, `TC-D44`, `TC-D45`, `TC-D46`
+- *Covers:* `TC-D125`
 - *Deliverables:*
   - Code: `src/dq_design/cli.py`, `src/dq_design/skill/__init__.py`, the workflow text under `src/dq_design/skill/`
-  - Unit tests: `tests/test_checks.py` (`tc_d39_*`)
+  - Unit tests: `tests/test_checks.py` (`tc_d125_*`)
   - Manual: `docs/conventions.md`
 - *Done when:*
-  - `skill --implement --worktrees` prints the run with every step of `dq-design-orca` that `TC-D39` keeps and no rule
+  - `skill --implement --worktrees` prints the run with every step of `dq-design-orca` that `TC-D125` keeps and no rule
     that contradicts `TC-D37` or `TC-D38`, with the Orca instructions only under Orca, the tests do not depend on where
     they run, `CHANGELOG.md` notes it, and unit tests pass
 - *Implementation Item Dependencies:* `TC-I31`
-- *Evidence:* `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/skill/worktrees-orca.md`, `src/dq_design/skill/worktrees-git.md`, `src/dq_design/skill/__init__.py` (`load_implement_worktrees`, `under_orca`), `src/dq_design/cli.py` (`--worktrees`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d39_*`, `test_tc_d43_*`, `test_tc_d44_*`, `test_tc_d45_*`, `test_tc_d46_*`)
+- *Evidence:* `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/skill/worktrees-orca.md`, `src/dq_design/skill/worktrees-git.md`, `src/dq_design/skill/__init__.py` (`load_implement_worktrees`, `under_orca`), `src/dq_design/cli.py` (`--worktrees`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d125_*`, `test_tc_d125_*`, `test_tc_d125_*`, `test_tc_d125_*`, `test_tc_d125_*`)
 
 ### TC-I33 Remove the dq-design-orca skill
 
@@ -1379,7 +1379,7 @@ Summary: TC-I84 Status: done Blocked By: Desc: Both implement guides tell the im
   - both guides carry the same rule, with no text that has the implementer record a change
   - `CHANGELOG.md` has the entry, and `build --strict` and the tests pass
 - *Implementation Item Dependencies:*
-- *Evidence:* `src/dq_design/skill/implement.md` ("What to tell the subagent", "Part of the item, or not", "End of the run") and `src/dq_design/skill/implement-worktrees.md` (the child's task, "End of the run"; the shared section is the one in `implement.md`), `CHANGELOG.md`, `design/token-baseline.json` (`measure` run: the guide shrank); `tests/test_checks.py` (`test_tc_d94_implement_guides_return_observations_and_the_parent_asks`, and `test_tc_d63_implement_guides_say_how_to_record_changes`, `test_tc_d38_*`, `test_tc_d39_skill_implement_worktrees_serves_the_variant` updated).
+- *Evidence:* `src/dq_design/skill/implement.md` ("What to tell the subagent", "Part of the item, or not", "End of the run") and `src/dq_design/skill/implement-worktrees.md` (the child's task, "End of the run"; the shared section is the one in `implement.md`), `CHANGELOG.md`, `design/token-baseline.json` (`measure` run: the guide shrank); `tests/test_checks.py` (`test_tc_d94_implement_guides_return_observations_and_the_parent_asks`, and `test_tc_d63_implement_guides_say_how_to_record_changes`, `test_tc_d38_*`, `test_tc_d125_skill_implement_worktrees_serves_the_variant` updated).
 
 ### TC-I85 The implement guides hand every item to a subagent and print status lines
 
@@ -1488,7 +1488,7 @@ Summary: TC-I91 Status: done Blocked By: Desc: Both implement guides drop "Claim
 - *Done when:*
   - both guides carry the same rules, and `CHANGELOG.md` has the entry, and `build --strict` and the tests pass
 - *Implementation Item Dependencies:* `TC-I88`, `TC-I89`, `TC-I90`
-- *Evidence:* `src/dq_design/skill/implement.md` (new "The run: start-work, do what it prints, repeat"; "Claiming what you work on", "Recording what you work on" and "What to tell the subagent" removed; the commit question, "Status lines" with the progress prefix, the gap and observation rules, "A change stays in the parent" kept), `src/dq_design/skill/implement-worktrees.md` (the same run section as shared text; "What to tell the child" removed; merge steps kept, one child at a time through `start-work`), `src/dq_design/skill/worktrees-git.md`, `src/dq_design/cli.py` (module docstring names `start-work` and `end-work`), `docs/conventions.md` and `src/dq_design/skill/references/conventions.md` (one sentence on the cycle), `CHANGELOG.md` (the entry of `P-C96`), `design/token-baseline.json` (`measure --compare`: `skill --implement` 9788 to 10079 bytes, `skill --implement --worktrees` 15278 to 15173); `tests/test_checks.py` (`SkillTests`, `test_tc_d97_both_guides_*`, `test_tc_d97_the_guides_*`; `test_tc_d36_*`, `test_tc_d39_*`, `test_tc_d51_*`, `test_tc_d66_*`, `test_tc_d67_*`, `test_tc_d68_*`, `test_tc_d69_*`, `test_tc_d84_*` and `test_tc_d94_*` updated for the removed text).
+- *Evidence:* `src/dq_design/skill/implement.md` (new "The run: start-work, do what it prints, repeat"; "Claiming what you work on", "Recording what you work on" and "What to tell the subagent" removed; the commit question, "Status lines" with the progress prefix, the gap and observation rules, "A change stays in the parent" kept), `src/dq_design/skill/implement-worktrees.md` (the same run section as shared text; "What to tell the child" removed; merge steps kept, one child at a time through `start-work`), `src/dq_design/skill/worktrees-git.md`, `src/dq_design/cli.py` (module docstring names `start-work` and `end-work`), `docs/conventions.md` and `src/dq_design/skill/references/conventions.md` (one sentence on the cycle), `CHANGELOG.md` (the entry of `P-C96`), `design/token-baseline.json` (`measure --compare`: `skill --implement` 9788 to 10079 bytes, `skill --implement --worktrees` 15278 to 15173); `tests/test_checks.py` (`SkillTests`, `test_tc_d97_both_guides_*`, `test_tc_d97_the_guides_*`; `test_tc_d36_*`, `test_tc_d125_*`, `test_tc_d51_*`, `test_tc_d66_*`, `test_tc_d67_*`, `test_tc_d68_*`, `test_tc_d69_*`, `test_tc_d84_*` and `test_tc_d94_*` updated for the removed text).
 ### TC-I92 Migrate a change and a goal, and write the text
 
 Summary: TC-I92 Status: done Blocked By: Desc: `migrate tags` rewrites the old spellings of a change and lists the other rejected lines, and the guide, the references and `CHANGELOG.md` say what is closed.
@@ -2038,6 +2038,22 @@ Summary: TC-I125 Status: done Blocked By: Desc: The `start-work` task and the im
 - *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/workrun.py` (the task line), `src/dq_design/skill/implement.md` and `implement-worktrees.md`, `tests/test_checks.py` (`test_tc_d124_the_task_says_to_run_the_suite_in_the_foreground`), `CHANGELOG.md` (the `P-C126` entry)
 
+### TC-I126 The worktree guide serves one worktree per run, driven by the child
+
+Summary: TC-I126 Status: todo Blocked By: Desc: `skill --implement --worktrees`, its stub text and the recorded state describe one worktree per run that the child drives with `start-work` and `end-work`, with the parent only starting, relaying, merging and cleaning up.
+
+- *Covers:* `TC-D125`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/implement-worktrees.md` and the code that serves it, the stub text (`TC-D41`), the state recorded for the guide (`TC-D69`)
+  - Docs: `CHANGELOG.md` (`TR-D5`, one entry for `P-C128`)
+  - Unit tests: `tests/test_checks.py` (`tc_d125_*`: the served text has the one worktree, the child's steps, the `--commit` choice, the merge check and the cleanup)
+  - Manual: none: the guide text is not described in a manual page
+- *Done when:*
+  - The served guide and the stub carry the new text and nothing of the item-by-item cycle
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:*
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -2080,14 +2096,9 @@ Summary: TC-I125 Status: done Blocked By: Desc: The `start-work` task and the im
 | `TC-D36` | `TC-I31` | `tc_d36_*` |
 | `TC-D37` | `TC-I31` | `tc_d36_*` |
 | `TC-D38` | `TC-I31` | `tc_d36_*` |
-| `TC-D39` | `TC-I32` | `tc_d39_*` |
 | `TC-D40` | `TC-I8`, `TC-I33` | `tc_d40_*` |
 | `TC-D41` | `TC-I34` | `tc_d41_*` |
 | `TC-D42` | `TC-I35` | `tc_d42_*` |
-| `TC-D43` | `TC-I32` | `tc_d43_*` |
-| `TC-D44` | `TC-I32` | `tc_d44_*` |
-| `TC-D45` | `TC-I32` | `tc_d45_*` |
-| `TC-D46` | `TC-I32` | `tc_d46_*` |
 | `TC-D47` | `TC-I38` | `tc_d47_*` |
 | `TC-D48` | `TC-I39` | `tc_d48_*` |
 | `TC-D49` | `TC-I40` | `tc_d49_*` |
@@ -2166,3 +2177,4 @@ Summary: TC-I125 Status: done Blocked By: Desc: The `start-work` task and the im
 | `TC-D122` | `TC-I123` | `tc_d122_*` |
 | `TC-D123` | `TC-I124` | `tc_d123_*` |
 | `TC-D124` | `TC-I125` | `tc_d124_*` |
+| `TC-D125` | `TC-I32`, `TC-I126` | `tc_d125_*` |
