@@ -75,8 +75,9 @@ Repeat until `dq-design start-work` says nothing is left, or the user must act:
    the user when items they wanted in parallel cannot be. Every item gets its own child worktree, a single one too.
 3. **Run `dq-design start-work`.** It prints the hand-off line (see "Status lines") and the task for the child. Give
    the task to a child in a new worktree (see "Worktrees"), exactly as printed: it starts without this conversation, and
-   the tool builds the task so that it says what the child must do. Where you cannot start a child, do the item
-   yourself, with the same rules.
+   the tool builds the task so that it says what the child must do. The task has the child run the suite in the
+   foreground and leave no background work running (`TC-D124`). Take no action on a repeated report of an item that is
+   already finished. Where you cannot start a child, do the item yourself, with the same rules.
 4. **Wait** until every child of that batch has returned before merging any of them. If one failed, report it to the
    user instead of merging.
 5. **Merge** each finished branch into yours with `git merge <branch>`. Regenerate generated files that conflict

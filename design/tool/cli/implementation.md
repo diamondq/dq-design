@@ -2004,6 +2004,22 @@ Summary: TC-I123 Status: todo Blocked By: Desc: `show` prints a titled decision,
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I121`
 
+### TC-I125 The implementer task and the guides say how to run the suite without background work
+
+Summary: TC-I125 Status: done Blocked By: Desc: The `start-work` task and the implement guides tell a subagent to run the suite in the foreground and leave no background work running, and tell the parent to ignore a repeated report of a finished item.
+
+- *Covers:* `TC-D124`
+- *Deliverables:*
+  - Code: `src/dq_design/workrun.py` (the line about the suite in the task text)
+  - Docs: `src/dq_design/skill/implement.md` and the worktrees guide (the section that gives the task to a subagent), `CHANGELOG.md` (`TR-D5`, one entry for `P-C126`)
+  - Unit tests: `tests/test_checks.py` (`tc_d124_*`: the printed task says foreground, a file for the output, no background command or monitor, and the fallback)
+  - Manual: none: the task text is not described in a manual page
+- *Done when:*
+  - The printed task and both guides carry the new text
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:*
+- *Evidence:* `src/dq_design/workrun.py` (the task line), `src/dq_design/skill/implement.md` and `implement-worktrees.md`, `tests/test_checks.py` (`test_tc_d124_the_task_says_to_run_the_suite_in_the_foreground`), `CHANGELOG.md` (the `P-C126` entry)
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -2130,3 +2146,4 @@ Summary: TC-I123 Status: todo Blocked By: Desc: `show` prints a titled decision,
 | `TC-D120` | `TC-I119`, `TC-I120` | `tc_d120_*` |
 | `TC-D121` | `TC-I121`, `TC-I122` | `tc_d121_*` |
 | `TC-D122` | `TC-I123` | `tc_d122_*` |
+| `TC-D124` | `TC-I125` | `tc_d124_*` |

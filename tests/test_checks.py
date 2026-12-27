@@ -14934,6 +14934,13 @@ class StartWorkTests(RunCase):
         self.assertIn("Return what you did, the test result (the command you ran and the outcome)", out)
         self.assertNotIn("worktree", out)
 
+    def test_tc_d124_the_task_says_to_run_the_suite_in_the_foreground(self):
+        out = self.task(self.repo())
+        self.assertIn("Run the suite in the foreground with a long timeout and write its output to a file; "
+                      "start no background command and no monitor.", out)
+        self.assertIn("If a run cannot finish in the longest foreground time, start it in the background, wait for it "
+                      "and make sure none of it still runs before you return.", out)
+
     def test_tc_d97_the_task_says_only_the_parent_runs_start_work_and_end_work(self):
         out = self.task(self.repo())
         self.assertIn("Only the parent runs `dq-design start-work` and `dq-design end-work`. You must not run either.", out)
