@@ -1381,6 +1381,34 @@ class Checks(unittest.TestCase):
         self.assertIn('href="../../../../repo/design/platform/example/../../../docs/conventions.md"', out)
         self.assertIn('href="https://x.y/"', out)
 
+    def ov_d61_render(self, text):
+        from dq_design.grammar import default_grammar
+        from dq_design.output import copies
+        g = default_grammar()
+        return copies.render(text, "design/platform/example/design.md", "design", "../../../../repo/design/platform/example",
+                             g.copy_def_re, g.copy_item_head_re)
+
+    def test_ov_d61_a_one_line_and_a_two_line_record_break_the_line_after_the_title(self):
+        """OV-D61 (1): the text of a titled record starts after a line break, whatever the source form, and the anchor
+        stays on the list item."""
+        two = self.ov_d61_render("- **PX-D1** *(approved)* **A title.**\n  The text of it.\n")
+        one = self.ov_d61_render("- **PX-D1** *(approved)* **A title.** The text of it.\n")
+        for out in (two, one):
+            self.assertIn('<li id="PX-D1">', out)
+            self.assertIn("<strong>A title.</strong><br />\nThe text of it.", out)
+        self.assertNotIn("<strong>A title.</strong> The", one)
+
+    def test_ov_d61_a_record_without_a_title_or_a_later_bold_span_gets_no_break(self):
+        """OV-D61 (1): only the title of MI-D54 is followed by a break."""
+        out = self.ov_d61_render("- **PX-D1** *(approved)* Plain **bold.** text.\n- **PX-D2** *(approved; by PX-D1)* **No stop** text.\n")
+        self.assertNotIn("<br", out)
+
+    def test_ov_d61_the_lists_of_the_overview_print_the_title_alone(self):
+        """OV-D61 (2): the change only touches the copies (copies.py), so the overview renderers do not use it."""
+        for name in ("html.py", "markdown.py", "json.py"):
+            with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "dq_design", "output", name), encoding="utf-8") as fh:
+                self.assertNotIn("_break_after_title", fh.read())
+
     def test_copies_are_rewritten_only_when_stale(self):
         """OV-D12: a build leaves a copy alone while its source and the renderer are unchanged, rewrites it when the
         source changes, and removes the copy of a file that is gone."""

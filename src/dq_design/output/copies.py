@@ -240,6 +240,39 @@ def _link_stub(children, ident, path, archive):
     return out
 
 
+def _break_after_title(children):
+    """OV-D61: in the inline tokens of a definition's list item (`**XX-Dn** *(tag)* **Title.** text`), a hard line break
+    follows the bold title (MI-D54), whether the text is on the next line (MI-D55) or on the same one. The tokens are
+    returned as they were when the line has no title."""
+    strongs = [i for i, c in enumerate(children) if c.type == "strong_open" or c.type == "strong_close"]
+    if len(strongs) < 4 or children[strongs[0]].type != "strong_open" or children[strongs[1]].type != "strong_close":
+        return children
+    open_i, close_i = strongs[2], strongs[3]
+    if children[open_i].type != "strong_open" or children[close_i].type != "strong_close":
+        return children
+    between = children[strongs[1] + 1:open_i]
+    in_em = False
+    for c in between:  # only the tag, in emphasis, sits between the id and the title
+        if c.type == "em_open" and not in_em:
+            in_em = True
+        elif c.type == "em_close" and in_em:
+            in_em = False
+        elif c.type != "text" or not (in_em or not c.content.strip()):
+            return children
+    inner = "".join(c.content for c in children[open_i + 1:close_i])
+    if not inner.endswith(".") or not inner.strip(". "):
+        return children
+    rest = [c for c in children[close_i + 1:close_i + 3] if c.type != "text" or c.content] + children[close_i + 3:]
+    if not rest:
+        return children
+    if rest[0].type in ("softbreak", "hardbreak"):
+        return children[:close_i + 1] + [Token("hardbreak", "br", 0)] + rest[1:]
+    if rest[0].type == "text" and rest[0].content.startswith(" "):
+        rest[0].content = rest[0].content.lstrip(" ")
+        return children[:close_i + 1] + [Token("hardbreak", "br", 0)] + rest
+    return children
+
+
 def render(text, path, docs, back, def_re, item_head_re, defined=None, id_link_re=None, whole_file_id_re=None,
            sources=None, foreign_re=None, foreign=None, archive=None):
     """The body of one copy: `text` (the Markdown of `path`) as HTML, with the anchors and links described above.
@@ -290,6 +323,8 @@ def render(text, path, docs, back, def_re, item_head_re, defined=None, id_link_r
             skip_first = skip_def.get(i)
             link_depth = 0
             new_children = []
+            if skip_first and tokens[i - 1].type != "heading_open" and defines:
+                t.children = _break_after_title(t.children)
             for c in t.children:
                 if c.type == "link_open":
                     if c.attrGet("href"):

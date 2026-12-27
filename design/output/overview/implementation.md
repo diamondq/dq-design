@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-26)
+*Status:* done  (as of 2026-12-26)
 
 ## Seams
 
@@ -811,7 +811,7 @@ Summary: OV-I49 Status: done Blocked By: Desc: A stub links to its entry in the 
 
 ### OV-I51 The HTML copies break the line after a title
 
-Summary: OV-I51 Status: todo Blocked By: Desc: the HTML copy of a design file puts the text of a decision, question or research topic on a new line after its title, whatever the source form.
+Summary: OV-I51 Status: done Blocked By: Desc: the HTML copy of a design file puts the text of a decision, question or research topic on a new line after its title, whatever the source form.
 
 - *Covers:* `OV-D61`
 - *Deliverables:*
@@ -823,6 +823,7 @@ Summary: OV-I51 Status: todo Blocked By: Desc: the HTML copy of a design file pu
   - the copy of a titled record shows its title and its text on separate lines
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `MI-I31`
+- *Evidence:* `src/dq_design/output/copies.py` (`_break_after_title`); `CHANGELOG.md`; `tests/test_checks.py` (`test_ov_d61_*`) passes
 
 ## Coverage
 
