@@ -1,10 +1,12 @@
 # P-C124 Decisions, questions and research topics get a bold lead-in title
 
-Summary: P-C124 Status: accepted Scope: project Desc: A decision, question or research topic starts its text with a bold title (`- **XX-Dn** *(approved)* **Site mode.** ...`), the model, `show`, `ready`, `list`, the HTML and the JSON carry it, a missing title fails the build, and a model titles every existing record in batches.
+Summary: P-C124 Status: done Scope: project Desc: A decision, question or research topic starts its text with a bold title (`- **XX-Dn** *(approved)* **Site mode.** ...`), the model, `show`, `ready`, `list`, the HTML and the JSON carry it, a missing title fails the build, and a model titles every existing record in batches.
 
 - *Created:* 2026-12-26
 - *Spawned:* `MI-D54`, `CX-D52`, `CX-D53`, `TC-D121`, `MI-I31`, `CX-I41`, `TC-I121`, `TC-I122`
-- *Outcome:*
+- *Outcome:* A decision, question or research topic now starts with a bold title (`MI-D54`). The model, `show`, `ready`,
+  `list` and the JSON carry it (`MI-I31`, `TC-I121`), `title-missing` and `title-too-long` fail the build and
+  `decision-too-long` counts after the title (`CX-I41`), and all 511 existing records are titled (`TC-I122`).
 
 Raised by the user on 2026-12-26, after `P-C122` (`list`) showed that the first sentence of a decision is often a label
 or a relation ("Adds to `OV-D7`:", "Site mode (`P-C88`).") and so makes a poor one-line summary. Implementation items,
