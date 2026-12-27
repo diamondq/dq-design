@@ -1313,6 +1313,19 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      record written with the text on the same line as the title. `show --brief` is unchanged: the title alone.
   2. *JSON.* `show --json` is unchanged: `title` and the text are separate keys (`MI-D54` (2)).
   3. *Release.* `CHANGELOG.md` has the one entry of `P-C127`.
+- **TC-D123** *(approved; settles P-C125 questions 1, 2, 3 and 4)* **Finishing a record reports what waits on it.** When a record is finished, the agent is told
+  which records wait on it and how to unblock them (`P-C125`).
+  1. *Guide.* Step 6 of the workflow and "End of the run" of the implement guides say: for every record of any kind (item,
+     change, decision, question, research topic) whose `Blocked By` or `blocked; by` names the finished id, remove the
+     id; when nothing is left, an item becomes `todo`, a decision `proposed`, a question or research topic `todo`, and a
+     change `open`, always `open` and never the status it had before.
+  2. *start-work.* Its last prompt, before the change is marked `done`, appends the ids that wait on the target (found the
+     way `blocked-by-finished` finds them), as "then unblock P-C104, which waits on P-C103". Nothing is appended when
+     none waits.
+  3. *end-work.* It lists every record still blocked by a finished target and says how to unblock it.
+  4. *Tell only.* No command edits the records: the agent makes the edit, so it is in the same diff.
+  5. *Finding.* The message of `blocked-by-finished` names the fix, and the finding is printed first in the summary.
+  6. *Release.* `CHANGELOG.md` has one entry for `P-C125` (`TR-D5`).
 
 ## Research
 

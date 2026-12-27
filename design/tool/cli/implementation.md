@@ -2004,6 +2004,22 @@ Summary: TC-I123 Status: todo Blocked By: Desc: `show` prints a titled decision,
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I121`
 
+### TC-I124 Finishing a record reports the records that wait on it
+
+Summary: TC-I124 Status: todo Blocked By: Desc: The guide and the implement guides say to unblock every record that waits on a finished one, `start-work` and `end-work` name those records, and the `blocked-by-finished` message names the fix and prints first in the summary.
+
+- *Covers:* `TC-D123`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/guide.md`, `implement.md` and `implement-worktrees.md` (and the installed copies), the `start-work` and `end-work` code, `src/dq_design/checks/cross.py` (the message), the summary order of `build`
+  - Unit tests: `tests/test_checks.py` (`tc_d123_*`: the last prompt of `start-work` names a waiting change and an item, nothing when none waits, `end-work` lists a record still blocked, the message names the fix, the finding comes first)
+  - Manual: none: the guide texts are the manual
+  - Docs: `CHANGELOG.md` (`TR-D5`, one entry for `P-C125`)
+- *Done when:*
+  - `start-work` and `end-work` name the records that wait on the target
+  - the guide and both implement guides say to unblock them in the same commit, with the status each kind returns to
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -2130,3 +2146,4 @@ Summary: TC-I123 Status: todo Blocked By: Desc: `show` prints a titled decision,
 | `TC-D120` | `TC-I119`, `TC-I120` | `tc_d120_*` |
 | `TC-D121` | `TC-I121`, `TC-I122` | `tc_d121_*` |
 | `TC-D122` | `TC-I123` | `tc_d122_*` |
+| `TC-D123` | `TC-I124` | `tc_d123_*` |
