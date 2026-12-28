@@ -11,7 +11,7 @@ completed, naming the change. A new standalone decision that belongs to no chang
 entry may refer to the implementation items for details. If a release goes out before a change is completed, its entry
 covers what that release holds.
 
-## Unreleased
+## 0.3.16 (2026-12-28)
 
 - **The live strip counts the items of the target** (`P-C131`, `OV-D67`, `OV-I58`). `N of M items done` of the strip
   and `N of M in a worktree` of the progress mark of the overview page count the non-dropped items that the change
