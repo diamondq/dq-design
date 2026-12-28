@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done
+*Status:* in progress
 
 ## Seams
 
@@ -2054,6 +2054,23 @@ Summary: TC-I126 Status: done Blocked By: Desc: `skill --implement --worktrees`,
 - *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/skill/implement-worktrees.md`, `worktrees-git.md` and `worktrees-orca.md` (the one worktree, the child's steps, the `--commit` answer, the merge check and the cleanup), `src/dq_design/workrun.py` (no worktree wording left in `start-work`), `src/dq_design/skill/references/conventions.md` and `docs/conventions.md`, `tests/test_checks.py` (`test_tc_d125_*`), `CHANGELOG.md` (the `P-C128` entry); the stub (`TC-D41`) and the state recorded for the guide (`TC-D69`) already said what `TC-D125` needs and are unchanged
 
+### TC-I127 `next-id` reserves several numbers of several series in one call
+
+Summary: TC-I127 Status: todo Blocked By: Desc: `next-id` takes `SERIES[:COUNT]` arguments, builds the tree and reads each series once, reserves up to 100 numbers per call, and prints one id per line, with the ids already reserved when a later reservation fails.
+
+- *Covers:* `TC-D126`
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py` (`run_next_id` and its parser and help line), `src/dq_design/ids.py` (a function that reserves several numbers from one tree build and one read per series)
+  - Docs: `CHANGELOG.md` (`TR-D5`, one entry for `P-C129`), the served guides and references that name `next-id` (`implement.md`, `implement-worktrees.md`, `decisions.md`, `conventions.md`, `guide.md`) and `docs/`
+  - Unit tests: `tests/test_checks.py` (`tc_d126_*`: several numbers of one series, several series in the order given, the default count, a bad count, a repeated series and a total above 100 (exit 2, nothing reserved), a failure after the first reservation (the reserved ids printed, exit 1), and one tree build per call)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - `next-id TC-D:3 TC-I:2` prints five ids and reserves five refs with one tree build
+  - The guides tell an agent to number a whole change in one call
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:*
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -2178,3 +2195,4 @@ Summary: TC-I126 Status: done Blocked By: Desc: `skill --implement --worktrees`,
 | `TC-D123` | `TC-I124` | `tc_d123_*` |
 | `TC-D124` | `TC-I125` | `tc_d124_*` |
 | `TC-D125` | `TC-I32`, `TC-I126` | `tc_d125_*` |
+| `TC-D126` | `TC-I127` | `tc_d126_*` |

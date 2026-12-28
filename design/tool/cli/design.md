@@ -1135,7 +1135,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   folder do. The research topics listed in a `design.md` are repointed, as they are live design text. (3) *Report.* The
   rows and `Covers:` fields that now hold `<id>` more than once are listed as before, and the list says that `check`
   reports a decision with more than one Coverage row (`CX-D41`).
-- **TC-D112** *(approved; modifies TC-D59; settles P-C119 questions 1, 2, 3, 4 and 5; modified by TC-D116 and CX-D46)* **Next-id command.** A command, `dq-design next-id
+- **TC-D112** *(approved; modifies TC-D59; settles P-C119 questions 1, 2, 3, 4 and 5; modified by TC-D116, CX-D46 and TC-D126)* **Next-id command.** A command, `dq-design next-id
   <series>`, gives a new record the next free number and reserves it through a git ref, so that two worktrees or two
   machines never give one number to two records (`P-C119`). (1) *Command.* A series is an id prefix with its kind
   letter, such as `TC-D`, `TC-I`, `P-C` or `P-G`; the command is added to the list of `TC-D59`. It prints the reserved
@@ -1342,6 +1342,23 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      clean; otherwise it stops and keeps the worktree. Then it deletes the worktree by its exact selector (never
      `active`) and the branch with `git branch -d`, for a hand-started child too, and reports it. A worktree deleted
      before `end-work` gets `dq-design release` for each requested id.
+- **TC-D126** *(approved; modifies TC-D112)* **Next-id reserves several numbers.**
+  `next-id` takes several series in one call and reserves every number of the call (`P-C129`); `TC-D112` and `TC-D116`
+  stand for each number.
+  1. *Arguments.* One or more `SERIES` or `SERIES:COUNT` (`next-id TC-D:3 TC-I:5 P-C`); the count defaults to 1 and is at
+     least 1. A series may appear once. A bad series, a bad count or a series given twice exits 2 and reserves nothing.
+  2. *Limit.* A call reserves at most 100 numbers in all; a larger total exits 2 with one line and reserves nothing.
+  3. *Cost.* The tree is built once and the reservations of each series are read once per call. Each number is reserved
+     through its own ref as `TC-D112` (3) says, a refused number is skipped and the next tried, and the reservations
+     may be pushed together.
+  4. *Output.* One id per line, in the order of the arguments and increasing within a series, printed after the
+     reservations are made. `next-id <series>` prints one id as before.
+  5. *Failure.* If a reservation fails after others were made (exit 1), the call prints the ids it reserved, one per
+     line, and the error on stderr. The ids printed are taken, and no other number is given. A failure before any
+     reservation prints no id.
+  6. *Guides.* The guide, the `implement` guides, `decisions.md`, `conventions.md` and `docs/` tell the AI to take all the
+     numbers of a change in one call, and `TC-D116` (6) keeps naming `next-id <series>` for a renumbering.
+  7. *Release.* `CHANGELOG.md` has one entry for `P-C129` (`TR-D5`).
 
 ## Research
 
