@@ -406,7 +406,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
      superseded decision, a settled, folded or dropped question, a done research topic, a done or dropped item, a done,
      rejected or folded change. It is a label, not the status word `done`.
   3. *Where.* The HTML overview and `STATUS.md`, which share one helper; the other outputs are unchanged.
-- **OV-D63** *(approved; modified by OV-D64)* **Live overlay on the overview page.**
+- **OV-D63** *(approved; modified by OV-D64, OV-D66)* **Live overlay on the overview page.**
   The HTML overview shows what runs in other worktrees as an overlay (`P-C130`); it changes no status word and no count.
   1. *Script.* The page loads `live-status.js` from its own folder with a classic `<script src>`, whose `onerror` does
      nothing (a `file:///` page cannot fetch a data file). The reload of `OV-D19` reads it again every 15 seconds. Without
@@ -441,6 +441,29 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
      of a `file:///` page cannot read the shell's storage).
   4. *Fallback.* A frame not loaded after 10 seconds is dropped and the old one stays until the next refresh. A viewer
      that runs no scripts, and the deferred pages (`OV-D15`), are unchanged.
+- **OV-D66** *(approved; modifies OV-D63)* **The strip has one line per holder and branch and names what is in progress.**
+  The strip of `OV-D63` (3) says what is in progress, with one line per holder and branch, not per worktree.
+  1. *Lines.* The entries with a target are grouped by holder and branch, and each group is one line, however many
+     runs it has had. An entry whose id is a target (a change or goal claimed by hand) joins its group. An entry with
+     no target is on no line.
+  2. *Line.* `▶ in progress: <target> → <started ids> · <N> of <M> items done · <holder> · <branch> · run <age> · last
+     event <age>`. Only the started items are named, never the finished or waiting ones; several targets with a started
+     item are joined by `;`. The target is shown once when it is the item. N and M count the items (started and done) of
+     the targets shown, not the targets. The run age is since their oldest entry, the last event is the group's newest.
+     A stale line stays grey with `no news for N min`. The worktree is in the tooltip only. Every id on a line, the
+     reserved ones too, is a link to where the page's other links to that id go (plain text when the page has none),
+     and has the highlight of its state, green when started.
+  3. *No item in progress.* A group with no `started` entry says `no item in progress`, `ended` or `aborted` in place of
+     `▶ in progress`, names its newest target, and is faded to half strength. It is hidden once its last event is older
+     than `[live] stale_minutes`.
+  4. *Reserved.* One line `reserved: <ids>` of the entries newer than `stale_minutes`, the newest 6 named and the rest
+     as `+N items`, whose tooltip lists every id.
+  5. *Summary.* The freshness line adds `· N items in progress` (all runs, started entries) or `· nothing in progress`.
+  6. *Colour.* Work in progress is a light, pastel green (about `#d8f3dc`, with a border of about `#74c69d`), not the
+     yellow of `OV-D63` (3): the highlight of every started id, on the page and in the strip, and the left border of the
+     strip while an item is in progress. A tooltip stays as `OV-D63` (3) says.
+  7. *Unchanged.* The file, the marks on ids, the progress mark, the subsystem badge, the page without the file or without
+     scripts, and the other pages.
 
 ## Questions
 

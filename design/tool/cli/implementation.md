@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done
+*Status:* in progress  (as of 2026-12-28)
 
 ## Seams
 
@@ -2087,6 +2087,22 @@ Summary: TC-I128 Status: done Blocked By: Desc: `start-work`, each finished item
 - *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/live.py`, `src/dq_design/cli.py` (`run_live`, `run_claim`, `run_next_id`, the `live` command), `src/dq_design/workrun.py` (`Run.live_started`, `live_done`, `live_end`), `src/dq_design/config.py` (`[live]`), `src/dq_design/skill/implement.md`, `src/dq_design/skill/references/conventions.md`, `docs/conventions.md`, `CHANGELOG.md`, `tests/test_checks.py` (`LiveStatusTests`, `LiveIdsTests`, `tc_d127_*`)
 
+### TC-I129 Reserved and idle entries are dropped
+
+Summary: TC-I129 Status: todo Blocked By: Desc: each write of the live file and `live refresh` drop a `reserved` entry whose id is defined in the design of its worktree or of the main worktree, or that is older than `[live] stale_minutes`, and all the entries of a holder and branch with no started entry and none newer than `stale_minutes`, with one parse of each design per write however many ids `next-id` reserved.
+
+- *Covers:* `TC-D128`
+- *Deliverables:*
+  - Code: `src/dq_design/live.py` (`prune` and the lookup of the defined ids), `src/dq_design/cli.py` if the call needs the roots
+  - Unit tests: `tests/test_checks.py` (`tc_d128_*`: a reserved id that the worktree's design defines is dropped, one defined only in main is dropped, one defined nowhere stays until it is older than `stale_minutes` and is then dropped, a holder and branch with no started entry and nothing newer than `stale_minutes` loses its done, ended and aborted entries while one with a started entry loses none, a block of 70 reserved ids costs one parse per write, a design that cannot be parsed drops nothing, a started entry is never dropped by this rule)
+  - Manual: none: the file and the page show less, nothing new to describe
+  - Docs: `CHANGELOG.md` (one entry for `P-C130`)
+- *Done when:*
+  - an id reserved by `next-id` and then written into the design is gone from `live-status.js` at the next write or `live refresh`
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I128`
+- *Evidence:* none yet
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -2213,3 +2229,4 @@ Summary: TC-I128 Status: done Blocked By: Desc: `start-work`, each finished item
 | `TC-D125` | `TC-I32`, `TC-I126` | `tc_d125_*` |
 | `TC-D126` | `TC-I127` | `tc_d126_*` |
 | `TC-D127` | `TC-I128` | `tc_d127_*` |
+| `TC-D128` | `TC-I129` | `tc_d128_*` |

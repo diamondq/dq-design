@@ -905,6 +905,22 @@ Summary: OV-I56 Status: todo Blocked By: Desc: the overview page adds a hidden f
 - *Implementation Item Dependencies:* `OV-I55`
 - *Evidence:* none yet
 
+### OV-I57 One strip line per run, naming what is in progress
+
+Summary: OV-I57 Status: todo Blocked By: Desc: the overlay strip has one line per holder and branch, names the started ids, lists reserved ids on their own line (the newest 6 and `+N items` with a tooltip), and shows how many items are in progress in the freshness line and a border on the strip, with a pastel green in place of the yellow for everything in progress.
+
+- *Covers:* `OV-D66`
+- *Deliverables:*
+  - Code: `src/dq_design/output/html.py` (`LIVE_JS` `model` and `draw`, `LIVE_CSS`)
+  - Unit tests: `tests/test_checks.py` (`ov_d66_*`: a started entry is named on its run line and a done one is not, an id in the strip is a link with the href of the page's other links to it and plain text when the page has none, several runs of one holder and branch are one line, two branches are two lines, a group with no started entry says `no item in progress` and is hidden after `stale_minutes`, reserved ids are their own line, those older than `stale_minutes` are not shown and more than 6 fold into `+N items` with every id in the tooltip, the freshness line counts the items in progress, a stale run stays grey), with node checks in `tests/live_overlay_check.js`
+  - Manual: `docs/conventions.md` (what the strip shows)
+  - Docs: `CHANGELOG.md` (one entry for `P-C130`)
+- *Done when:*
+  - a sample file with one started item shows `▶ in progress: <id>` in the strip, the count in the freshness line and the border, and the page is as it was without the file
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `OV-I53`
+- *Evidence:* none yet
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -969,3 +985,4 @@ Summary: OV-I56 Status: todo Blocked By: Desc: the overview page adds a hidden f
 | `OV-D63` | `OV-I53` | `ov_d63_*` |
 | `OV-D64` | `OV-I54` | `ov_d64_*` |
 | `OV-D65` | `OV-I55`, `OV-I56` | `ov_d65_*` |
+| `OV-D66` | `OV-I57` | `ov_d66_*` |

@@ -1359,7 +1359,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   6. *Guides.* The guide, the `implement` guides, `decisions.md`, `conventions.md` and `docs/` tell the AI to take all the
      numbers of a change in one call, and `TC-D116` (6) keeps naming `next-id <series>` for a renumbering.
   7. *Release.* `CHANGELOG.md` has one entry for `P-C129` (`TR-D5`).
-- **TC-D127** *(approved)* **Commands record live status.**
+- **TC-D127** *(approved; modified by TC-D128)* **Commands record live status.**
   The commands that record work write the live file of `OV-D63` (`P-C130`). A failed write prints one note and never
   changes the exit status.
   1. *Events.* `start-work` (its ids and target), each item finished, `end-work` and `end-work --abort`, `next-id` (the
@@ -1373,6 +1373,18 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   5. *Crashed runs.* No heartbeat: the page greys an entry by age.
   6. *Settings.* `[live] enabled` (default true) and `stale_minutes` (default 60), validated in `config.py`; none for the
      place. The overlay does not depend on `[status] git_age` or `[claims] enabled`.
+- **TC-D128** *(approved; modifies TC-D127)* **Reserved and idle entries are dropped.**
+  `next-id` reserves ids in blocks (20 or 70 at once), most of which are then written into the design, and the file
+  must not grow.
+  1. *Defined.* Each write of the live file and `dq-design live refresh` also drop a `reserved` entry whose id is defined
+     in the design of the entry's worktree or of the main worktree, read from disk (the uncommitted file counts).
+  2. *Old.* The same writes drop a `reserved` entry whose `updated` is older than `[live] stale_minutes`, so an id that
+     is never used does not stay. The number itself stays reserved in git (`TC-D112`).
+  3. *Idle.* The same writes drop every entry of a holder and branch that has no `started` entry and whose newest
+     entry is older than `[live] stale_minutes` (all its `done`, `ended` and `aborted` entries), merged or not.
+  4. *Cost.* One parse of each of the two designs per write, however many ids the write reserves. When a design cannot
+     be parsed nothing is dropped for rule 1.
+  5. *Limits.* A `started` entry is never dropped by this decision, and the rule of `TC-D127` (4) stands.
 
 ## Research
 

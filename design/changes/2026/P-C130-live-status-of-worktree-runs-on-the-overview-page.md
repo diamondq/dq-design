@@ -1,14 +1,89 @@
 # P-C130 Live status of worktree runs on the overview page
 
-Summary: P-C130 Status: done Scope: project Desc: A run in a worktree changes nothing on the main branch's overview page until it is merged, so a dashboard open on main shows no progress; let `start-work`, `end-work` and the other commands that record work write a live overlay file that the page loads, so the ids being worked on are highlighted within about 15 seconds.
+Summary: P-C130 Status: accepted Scope: project Desc: A run in a worktree changes nothing on the main branch's overview page until it is merged, so a dashboard open on main shows no progress; let `start-work`, `end-work` and the other commands that record work write a live overlay file that the page loads, so the ids being worked on are highlighted within about 15 seconds.
 
 - *Created:* 2026-12-28
-- *Spawned:* `OV-D63`, `TC-D127`, `OV-I53`, `TC-I128`
-- *Outcome:* `OV-D63` set the overlay of the overview page and `TC-D127` the commands that write it; `TC-I128` implemented `live.py`, the `[live]` settings and `live refresh`, and `OV-I53` the page's script tag, strip, marks and freshness line. The manual check in a real browser from `file:///` was left to the user.
+- *Spawned:* `OV-D63`, `TC-D127`, `OV-I53`, `TC-I128`, `OV-D66`, `OV-I57`, `TC-D128`, `TC-I129`
 
 Raised by the user on 2026-12-28, in a discussion of how to show the state that `next-id`, `start-work` and `end-work`
 record in git on the overview page. Nothing has been decided; this file records the idea and the design the discussion
 reached, so that it can be accepted, questioned and turned into decisions and items.
+
+## Reopened 2026-12-28: the strip does not say what is in progress
+
+The first outcome: `OV-D63` set the overlay of the overview page and `TC-D127` the commands that write it; `TC-I128`
+implemented `live.py`, the `[live]` settings and `live refresh`, and `OV-I53` the page's script tag, strip, marks and
+freshness line. The manual check in a real browser was left to the user.
+
+The user watched a real run (`OV-I55` started on main) and saw the subsystem badge `1 in progress`, but nothing in the
+live data section said that an item was being worked on. Checked in Chrome on the generated page, the strip read:
+
+```text
+live data from 249 s ago
+main · Mike Mansell · 2 of 3 items done · run 2 h · last event 4 min ago · reserved OV-D64, OV-D65, OV-I54, OV-I56
+```
+
+The causes, in `LIVE_JS` of `output/html.py`:
+
+- The line names the reserved ids but not the started ones, and has no word for "in progress".
+- Runs are grouped by worktree name only, so the finished `OV-I53` and `TC-I128` of the earlier run count as "2 of 3 done"
+  of the current one, and the target is read from whichever entry came first (a reserved one, so it is blank).
+- The (yellow) highlight of a started id is on links inside collapsed detail rows, so it is not seen.
+
+### How the UI changes (`OV-D66`, `OV-I57`)
+
+Before, for the run above:
+
+```text
+live data from 249 s ago
+main · Mike Mansell · 2 of 3 items done · run 2 h · last event 4 min ago · reserved OV-D64, OV-D65, OV-I54, OV-I56
+```
+
+After:
+
+```text
+live data from 12 s ago · 1 item in progress                (green left border on the box)
+▶ in progress: P-C130 → OV-I57 · 1 of 3 items done · Mike Mansell · main · run 5 min · last event 4 min ago
+reserved: <id>, <id>, <id>, <id>, <id>, <id> +14 items            (newest 6; tooltip lists all; only ids newer than 60 min)
+```
+
+With a second branch (a worktree) there is a second line, `▶ in progress: <change> → <item> … · Mike Mansell · feature/x · …`.
+When nothing is started on a holder and branch, its line reads instead:
+
+```text
+no item in progress: P-C130 · 3 of 3 items done · Mike Mansell · main · run 20 min   (faded; removed after 60 min)
+```
+
+The id in progress (here `OV-I57`) is pastel green, and it is the only one named: the other items of `P-C130` are in the
+Changes section of the page. The worktree folder is in the tooltip only, since the branch is enough to tell lines
+apart. A change or goal claimed by hand and its started items are one line: the target first, then `→` and the items.
+
+- **One line per holder and branch**, however many runs it has had (`OV-D66` (1)). Before, each worktree name was a
+  line and the entries of earlier runs were counted in the current one.
+- **Every id in the strip is a link**, like the ids elsewhere on the page: it goes where the page's other links to that
+  id go (the design document's copy, at the id), and a started id is pastel green. The overlay copies the address from
+  an existing link of the page, so an id the page has no link for (a number only reserved, not yet in the design) stays
+  plain text.
+- **Idle lines go away.** A holder and branch with no started entry says `no item in progress` (or `ended`,
+  `aborted`), is faded, and once its newest entry is older than `stale_minutes` the page hides it and the commands drop
+  its entries from the file (`TC-D128` (3)), so branches clean themselves up. At most one such line per holder and
+  branch, never a growing list.
+- **Only the started ids are named** on the run line, never the finished or waiting items of the target, and they carry
+  the highlight and tooltip.
+- **Pastel green for work in progress** (about `#d8f3dc`, border about `#74c69d`) replaces the yellow: the highlight of
+  every started id, on the page and in the strip, and the left border of the strip.
+- **`▶ in progress`** starts the line of a holder and branch with a started item. A stale line stays grey with `no news
+  for N min`.
+- **Reserved ids** (no target) are a line of their own, not part of a holder and branch line. Only those newer than
+  `stale_minutes` are listed, the newest 6 by name and the rest as `+N items` with every id in a tooltip. And (`TC-D128`, `TC-I129`) the commands drop a reserved entry as soon as its id is defined in the design, and
+  also when it is older than `stale_minutes`, since `next-id` reserves 20 or 70 at once and the file must not grow.
+- **The freshness line counts**: `· 1 item in progress` or `· nothing in progress`.
+- **The strip gets a coloured left border** while something is in progress, so it can be seen from across the room.
+- **Not changed**: the subsystem badge (`1 in progress`), the marks on ids and the progress mark on change and goal rows,
+  the file, the page without the file or scripts, and the other pages.
+
+Nothing is left to ask the user: the design above is the proposal in `OV-D66`, which the user approves or changes. The
+pruning of finished entries that stay in the file (the commands' side, `TC-D127`) is not part of this change.
 
 ## Why
 
