@@ -11,6 +11,12 @@ completed, naming the change. A new standalone decision that belongs to no chang
 entry may refer to the implementation items for details. If a release goes out before a change is completed, its entry
 covers what that release holds.
 
+## Unreleased
+
+- **The Spawned column says done** (`OV-D62`, `OV-I52`). In the table of open and accepted changes, the HTML overview
+  and `STATUS.md` now read `3 done, TC-D85, TC-I73` where they read `3 not-pending, ...`. The meaning is unchanged. No
+  finding kind changes.
+
 ## 0.3.14 (2026-12-27)
 
 - **One worktree per run, driven by the child** (`P-C128`, `TC-D125`, `TC-I126`). `skill --implement --worktrees` now

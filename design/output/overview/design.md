@@ -287,7 +287,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   opens the other project's Markdown file that defines the id. When the id is not found there, or the project has only
   a `url`, the text stays plain, as before. (4) *Unchanged.* The finding for an id that is missing or superseded in the
   checkout (`CX-D20`), and the settings of `MC-D7`.
-- **OV-D48** *(approved; settles P-C82 questions 1 and 2; modified by OV-D51)* **Spawned column.** Adds to `OV-D14`: in the table of open and accepted
+- **OV-D48** *(approved; settles P-C82 questions 1 and 2; modified by OV-D51, OV-D62)* **Spawned column.** Adds to `OV-D14`: in the table of open and accepted
   changes, in the HTML page and in `STATUS.md`, the Spawned column counts what is not pending and lists only what is.
   (1) *Not-pending.* A spawned id is not-pending exactly when `_is_id_finished` (`model/ready.py`) is true for it: a
   decision that is approved or superseded; a question that is settled, folded or dropped; a research topic that is done;
@@ -397,6 +397,15 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
      the next line (`MI-D55`) or on the same line. The anchor of the id stays on the list item.
   2. *Not changed.* `STATUS.md`, the overview page and its lists print the title alone, as before (`OV-D17`), and the
      Markdown files themselves are not rewritten.
+- **OV-D62** *(approved; modifies OV-D48)* **The Spawned column says done.**
+  In the Spawned column of the table of open and accepted changes, the count of spawned ids that are not pending reads
+  `<n> done`, not `<n> not-pending`, because "not-pending" is a confusing turn of phrase. The rest of `OV-D48` stands.
+  1. *The cell.* `3 done, TC-D85, TC-I73`; with nothing pending `5 done`; with nothing done the plain list, with no
+     `0 done`.
+  2. *Meaning.* "done" here still means exactly what `OV-D48` calls not-pending (`_is_id_finished`): an approved or
+     superseded decision, a settled, folded or dropped question, a done research topic, a done or dropped item, a done,
+     rejected or folded change. It is a label, not the status word `done`.
+  3. *Where.* The HTML overview and `STATUS.md`, which share one helper; the other outputs are unchanged.
 
 ## Questions
 

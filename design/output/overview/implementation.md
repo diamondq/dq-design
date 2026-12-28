@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* done  (as of 2026-12-26)
+*Status:* done  (as of 2026-12-28)
 
 ## Seams
 
@@ -825,6 +825,22 @@ Summary: OV-I51 Status: done Blocked By: Desc: the HTML copy of a design file pu
 - *Implementation Item Dependencies:* `MI-I31`
 - *Evidence:* `src/dq_design/output/copies.py` (`_break_after_title`); `CHANGELOG.md`; `tests/test_checks.py` (`test_ov_d61_*`) passes
 
+### OV-I52 The Spawned column says done
+
+Summary: OV-I52 Status: done Blocked By: Desc: the Spawned column of the open and accepted changes reads `<n> done` where it read `<n> not-pending`, in the HTML overview and in `STATUS.md`.
+
+- *Covers:* `OV-D62`
+- *Deliverables:*
+  - Code: `src/dq_design/model/ready.py` (`spawned_cell`)
+  - Unit tests: `tests/test_checks.py` (the `ov_d48_*` test now expects the new word)
+  - Manual: none: `docs/` does not describe the column
+  - Docs: `CHANGELOG.md` (one entry)
+- *Done when:*
+  - the cell reads `<n> done, <pending ids>`, `<n> done` alone, or the plain list, in the HTML overview and in `STATUS.md`
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `OV-I38`
+- *Evidence:* `src/dq_design/model/ready.py` (`spawned_cell`); `CHANGELOG.md`; `tests/test_checks.py` (`test_ov_d48_the_spawned_column_counts_the_done_and_lists_the_pending`, covering `OV-D62`) passes
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -885,3 +901,4 @@ Summary: OV-I51 Status: done Blocked By: Desc: the HTML copy of a design file pu
 | `OV-D59` | `OV-I49` | `ov_d59_*` |
 | `OV-D60` | `OV-I49` | `ov_d59_*` |
 | `OV-D61` | `OV-I51` | `ov_d61_*` |
+| `OV-D62` | `OV-I52` | `ov_d48_*` |

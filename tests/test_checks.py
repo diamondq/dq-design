@@ -938,14 +938,14 @@ class Checks(unittest.TestCase):
         self.assertIn("change open or accepted", page)
         self.assertNotIn("c z hl", page)
 
-    def test_ov_d48_the_spawned_column_counts_the_not_pending_and_lists_the_pending(self):
-        """OV-D48: in the table of open and accepted changes, the Spawned column reads `<n> not-pending` and then the
-        pending ids; with nothing not-pending it is the plain list, with nothing pending the count alone. The full
+    def test_ov_d48_the_spawned_column_counts_the_done_and_lists_the_pending(self):
+        """OV-D48, OV-D62: in the table of open and accepted changes, the Spawned column reads `<n> done` and then the
+        pending ids; with nothing done it is the plain list, with nothing pending the count alone. The full
         table of every change and the JSON still list every id."""
         spawned = "- *Spawned:* `PX-D3`"
         cases = [
-            ("`PX-D1`, `PX-D3`, `PX-Q1`, `PX-Q2`", "2 not-pending, `PX-D3`, `PX-Q2`", "2 not-pending, PX-D3, PX-Q2"),
-            ("`PX-D1`, `PX-Q1`", "2 not-pending", "2 not-pending"),
+            ("`PX-D1`, `PX-D3`, `PX-Q1`, `PX-Q2`", "2 done, `PX-D3`, `PX-Q2`", "2 done, PX-D3, PX-Q2"),
+            ("`PX-D1`, `PX-Q1`", "2 done", "2 done"),
             ("`PX-D3`, `PX-Q2`", "`PX-D3`, `PX-Q2`", "PX-D3, PX-Q2"),
         ]
         for line, md_cell, html_text in cases:
@@ -962,7 +962,8 @@ class Checks(unittest.TestCase):
             cell = [r for r in table.split("</tr>") if "P-C1" in r][0]
             self.assertIn(">%s</td>" % html_text, re.sub(r"</?(code|a)[^>]*>", "", cell), cell)
             with open(os.path.join(root, "design", "changes.md"), encoding="utf-8") as fh:
-                self.assertNotIn("not-pending", fh.read())
+                self.assertNotIn("%d done" % 2, fh.read())
+            self.assertNotIn("not-pending", status + page)
 
     def test_ov_d57_the_target_is_replaced_by_a_rename_and_no_temporary_file_is_left(self):
         """OV-D57: a generated file is written to a temporary file and renamed over the target; the content and the line

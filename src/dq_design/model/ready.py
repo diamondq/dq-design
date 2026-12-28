@@ -78,10 +78,10 @@ def split_spawned(spawned, model, grammar):
 
 
 def spawned_cell(spawned, model, grammar, fmt=str):
-    """The Spawned cell of the open and accepted changes (OV-D48): `<n> not-pending`, then the pending ids, each
-    through `fmt`. Nothing not-pending gives the plain list, nothing pending the count alone, nothing spawned nothing."""
+    """The Spawned cell of the open and accepted changes (OV-D48, OV-D62): `<n> done`, then the pending ids, each
+    through `fmt`. Nothing done gives the plain list, nothing pending the count alone, nothing spawned nothing."""
     done, pending = split_spawned(spawned, model, grammar)
-    return ", ".join((["%d not-pending" % done] if done else []) + [fmt(r) for r in pending])
+    return ", ".join((["%d done" % done] if done else []) + [fmt(r) for r in pending])
 
 
 def is_member_finished(ident, state, grammar):
