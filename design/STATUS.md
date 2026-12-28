@@ -6,8 +6,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 2 | 1 | 123 | 1 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 333 | · | · | 20 | · | 289 | · | · | · | · | 100% |
-| &nbsp;&nbsp;Project-scoped |  | 1 | 1 | 37 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| **P: All of dq-design** |  | 2 | 2 | 123 | 1 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 334 | · | · | 20 | · | 289 | · | 1 | · | · | 100% |
+| &nbsp;&nbsp;Project-scoped |  | 1 | 2 | 37 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 67 | · | · | 1 | · | 40 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 54 | · | · | 1 | · | 32 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | 13 | · | · | · | · | 8 | · | · | · | · | 100% |
@@ -15,8 +15,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 4 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 53 | · | · | · | · | 41 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) ([archive](checks/source/archive.md)) | `CS-` | 1 | · | · | · | · | · | · | 2 | · | · | · | · | 15 | 14 | · | · | 8 | · | · | 2 | · | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
-| **O: Output** |  | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 61 | · | · | 5 | · | 56 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) ([archive](output/overview/archive.md)) | `OV-` | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 61 | · | · | 5 | · | 56 | · | · | · | · | 100% |
+| **O: Output** |  | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 62 | · | · | 5 | · | 56 | · | 1 | · | · | 98% |
+| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) ([archive](output/overview/archive.md)) | `OV-` | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 62 | · | · | 5 | · | 56 | · | 1 | · | · | 98% |
 | **T: Tool** |  | · | · | 62 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 139 | · | · | 12 | · | 142 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | · | 60 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 118 | · | · | 10 | · | 129 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) ([archive](tool/release/archive.md)) | `TR-` | · | · | 2 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 21 | · | · | 2 | · | 13 | · | · | · | · | 100% |
@@ -28,6 +28,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | accepted | project | 30 done, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R46`, `MI-R48`, `MI-R49`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R25`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15` | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C118 Code edits must wait for an approved decision, and a hook enforces it](changes/2026/P-C118-code-edits-must-wait-for-an-approved-decision.md) | open | project |  | An agent wrote code, tests and a manual page for a decision that was still `proposed`; a hook that reads the text of an edit for ids of decisions that are not approved, and a claim that refuses an item whose decisions are not approved, would stop it before the first edit. |
+| [P-C131 The live strip counts the items of the target, not the live entries](changes/2026/P-C131-the-live-strip-counts-the-items-of-the-target-not-the-live-entries.md) | accepted | project | 1 done, `OV-I58` | The live strip and the progress mark of the overview page count the items done and the items in all from the live entries (the started and done ones), so a run of a change with 40 items shows "0 of 1 items done"; count the items the change spawned instead. |
 
 ## Blocked items
 
@@ -94,17 +95,17 @@ Nothing is blocked.
 
 <details><summary>Research todo: Overview (<code>OV-</code>): 11</summary>
 
-- `OV-R5` (`design/output/overview/design.md:491`) LinearB.
-- `OV-R6` (`design/output/overview/design.md:494`) Jellyfish.
-- `OV-R7` (`design/output/overview/design.md:497`) Faros.
-- `OV-R8` (`design/output/overview/design.md:500`) Swarmia.
-- `OV-R9` (`design/output/overview/design.md:503`) DX.
-- `OV-R10` (`design/output/overview/design.md:505`) Haystack.
-- `OV-R11` (`design/output/overview/design.md:507`) Waydev.
-- `OV-R12` (`design/output/overview/design.md:509`) Mintlify.
-- `OV-R13` (`design/output/overview/design.md:512`) GitBook.
-- `OV-R14` (`design/output/overview/design.md:514`) ReadMe.
-- `OV-R15` (`design/output/overview/design.md:516`) Read the Docs.
+- `OV-R5` (`design/output/overview/design.md:505`) LinearB.
+- `OV-R6` (`design/output/overview/design.md:508`) Jellyfish.
+- `OV-R7` (`design/output/overview/design.md:511`) Faros.
+- `OV-R8` (`design/output/overview/design.md:514`) Swarmia.
+- `OV-R9` (`design/output/overview/design.md:517`) DX.
+- `OV-R10` (`design/output/overview/design.md:519`) Haystack.
+- `OV-R11` (`design/output/overview/design.md:521`) Waydev.
+- `OV-R12` (`design/output/overview/design.md:523`) Mintlify.
+- `OV-R13` (`design/output/overview/design.md:526`) GitBook.
+- `OV-R14` (`design/output/overview/design.md:528`) ReadMe.
+- `OV-R15` (`design/output/overview/design.md:530`) Read the Docs.
 
 </details>
 
@@ -119,7 +120,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 8 / 8 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 274 / 274 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 274 / 275 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -132,8 +133,8 @@ flowchart TB
     TC["Command line<br/>100%"]
     TR["Packaging and release<br/>100%"]
   end
-  subgraph O["Output · 100%"]
-    OV["Overview<br/>100%"]
+  subgraph O["Output · 98%"]
+    OV["Overview<br/>98%"]
   end
   subgraph C["Checks · 100%"]
     CX["Cross-file checks<br/>100%"]
@@ -151,8 +152,8 @@ flowchart TB
   style T fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style TC fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style O fill:#a5eba2,stroke:#57606a,color:#1b1f24
+  style OV fill:#a5eba2,stroke:#57606a,color:#1b1f24
   style C fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CX fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24

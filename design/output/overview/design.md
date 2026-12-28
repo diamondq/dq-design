@@ -406,7 +406,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
      superseded decision, a settled, folded or dropped question, a done research topic, a done or dropped item, a done,
      rejected or folded change. It is a label, not the status word `done`.
   3. *Where.* The HTML overview and `STATUS.md`, which share one helper; the other outputs are unchanged.
-- **OV-D63** *(approved; modified by OV-D64, OV-D66)* **Live overlay on the overview page.**
+- **OV-D63** *(approved; modified by OV-D64, OV-D66, OV-D67)* **Live overlay on the overview page.**
   The HTML overview shows what runs in other worktrees as an overlay (`P-C130`); it changes no status word and no count.
   1. *Script.* The page loads `live-status.js` from its own folder with a classic `<script src>`, whose `onerror` does
      nothing (a `file:///` page cannot fetch a data file). The reload of `OV-D19` reads it again every 15 seconds. Without
@@ -441,7 +441,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
      of a `file:///` page cannot read the shell's storage).
   4. *Fallback.* A frame not loaded after 10 seconds is dropped and the old one stays until the next refresh. A viewer
      that runs no scripts, and the deferred pages (`OV-D15`), are unchanged.
-- **OV-D66** *(approved; modifies OV-D63)* **The strip has one line per holder and branch and names what is in progress.**
+- **OV-D66** *(approved; modifies OV-D63; modified by OV-D67)* **The strip has one line per holder and branch and names what is in progress.**
   The strip of `OV-D63` (3) says what is in progress, with one line per holder and branch, not per worktree.
   1. *Lines.* The entries with a target are grouped by holder and branch, and each group is one line, however many
      runs it has had. An entry whose id is a target (a change or goal claimed by hand) joins its group. An entry with
@@ -464,6 +464,20 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
      strip while an item is in progress. A tooltip stays as `OV-D63` (3) says.
   7. *Unchanged.* The file, the marks on ids, the progress mark, the subsystem badge, the page without the file or without
      scripts, and the other pages.
+- **OV-D67** *(approved; modifies OV-D63, OV-D66)* **The strip counts the items of the target, not the live entries.**
+  `N of M items done` of the strip (`OV-D66` (2)) and `N of M in a worktree` of the progress mark (`OV-D63` (3)) count the
+  items that the target spawned, not the live entries, because an item has an entry only once it was reserved or started
+  (`P-C131`).
+  1. *Total.* M is the number of items that the target spawned and that are not `dropped`. For a change these are the
+     items in its `Spawned:` list; for a goal they are the items of all its changes, summed.
+  2. *Done.* N is the number of those items that are `done` when the page is built, raised by every one of them whose live
+     entry says `done` and that the page does not yet show as done (an item finished in a worktree and not merged yet).
+     An item that is `dropped` is in neither number, whatever its live entry says.
+  3. *Build.* The page carries, for each change and goal that has items, the ids of its non-dropped items and the ones
+     that are done, so that the script counts the ids, not the entries. A page with no such data for a target (a page
+     built before this decision) counts the live entries as `OV-D66` (2) did.
+  4. *Unchanged.* The hand-off line of `TC-D97` (4) and its count (a dropped item stays in that one; it is not
+     `OV-D67`'s to change), the rest of `OV-D63` and `OV-D66`, and the page without the file or without scripts.
 
 ## Questions
 

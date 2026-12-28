@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* done  (as of 2026-12-28)
+*Status:* in progress  (as of 2026-12-28)
 
 ## Seams
 
@@ -929,6 +929,22 @@ Summary: OV-I57 Status: done Blocked By: Desc: the overlay strip has one line pe
   `tests/test_checks.py` (`ov_d66_*`), `tests/live_overlay_check.js` (node check against a DOM stub with links);
   `docs/conventions.md` and `CHANGELOG.md` updated
 
+### OV-I58 The strip and the progress mark count the items of the target
+
+Summary: OV-I58 Status: todo Blocked By: Desc: the page carries the non-dropped items of each change and goal and which of them are done, and the strip and the progress mark of the live overlay count those instead of the live entries.
+
+- *Covers:* `OV-D67`
+- *Deliverables:*
+  - Code: `src/dq_design/output/html.py` (the data the page embeds for each change and goal, and `LIVE_JS` `model` and `draw`)
+  - Unit tests: `tests/test_checks.py` (`ov_d67_*`: a change with many items and one started entry says `1 of 40`-style numbers of the change, not of the entries; a dropped item is in neither number; a goal sums the items of its changes; an item whose live entry is `done` and that the page shows as `todo` raises N; a target with no embedded data counts the live entries), with node checks in `tests/live_overlay_check.js`
+  - Manual: `docs/conventions.md` (what the strip and the progress mark count)
+  - Docs: `CHANGELOG.md` (one entry for `P-C131`)
+- *Done when:*
+  - a sample file with one started item of a change of several items shows the items of the change in `N of M items done` and in the progress mark
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `OV-I57`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -994,3 +1010,4 @@ Summary: OV-I57 Status: done Blocked By: Desc: the overlay strip has one line pe
 | `OV-D64` | `OV-I54` | `ov_d64_*` |
 | `OV-D65` | `OV-I55`, `OV-I56` | `ov_d65_*` |
 | `OV-D66` | `OV-I57` | `ov_d66_*` |
+| `OV-D67` | `OV-I58` | `ov_d67_*` |
