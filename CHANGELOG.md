@@ -13,6 +13,12 @@ covers what that release holds.
 
 ## Unreleased
 
+- **`next-id` reserves several numbers in one call** (`P-C129`, `TC-D126`, `TC-I127`). `next-id` takes one or more
+  `SERIES` or `SERIES:COUNT` arguments (`next-id TC-D:3 TC-I:2 P-C`), builds the tree once, reads each series once,
+  reserves up to 100 numbers per call and prints one id per line. A bad count, a repeated series or a total above 100
+  exits 2 and reserves nothing; a failure after the first reservation prints the ids already reserved and exits 1. The
+  guides tell an agent to take all the numbers of a change in one call. `next-id <series>` behaves as before. No finding
+  kind changes.
 - **The Spawned column says done** (`OV-D62`, `OV-I52`). In the table of open and accepted changes, the HTML overview
   and `STATUS.md` now read `3 done, TC-D85, TC-I73` where they read `3 not-pending, ...`. The meaning is unchanged. No
   finding kind changes.

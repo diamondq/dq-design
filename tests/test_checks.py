@@ -14033,6 +14033,79 @@ class NextIdTests(ClaimFixture):
             self.assertIn("error:", r.stderr, series)
         self.assertEqual(sh(self.tmp, "git", "-C", self.bare, "for-each-ref").stdout, "")
 
+    def in_process(self, root, *argv):
+        """(exit code, stdout, stderr) of `cli.main` run here, so that a function can be patched."""
+        from dq_design import cli
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = cli.main(["next-id", "--root", root] + list(argv))
+        return code, out.getvalue(), err.getvalue()
+
+    def test_tc_d126_several_numbers_of_one_series_and_several_series_come_in_the_order_given(self):
+        alice = self.worktree("Alice", "alice-tree")
+        r = self.next_id(alice, "PX-D:3")
+        self.assertEqual((r.returncode, r.stdout), (0, "PX-D4\nPX-D5\nPX-D6\n"), r.stderr)
+        r = self.tool(alice, "next-id", "PX-I:2", "PX-D", "P-C:2")
+        self.assertEqual((r.returncode, r.stdout), (0, "PX-I3\nPX-I4\nPX-D7\nP-C4\nP-C5\n"), r.stderr)
+        for ident in ("PX-D4", "PX-D5", "PX-D6", "PX-D7", "PX-I3", "PX-I4", "P-C4", "P-C5"):
+            self.assertIsNotNone(self.remote_ref(ident, self.NS), ident)
+
+    def test_tc_d126_the_count_defaults_to_one(self):
+        alice = self.worktree("Alice", "alice-tree")
+        r = self.tool(alice, "next-id", "PX-D", "PX-Q:1")
+        self.assertEqual((r.returncode, r.stdout), (0, "PX-D4\nPX-Q3\n"), r.stderr)
+
+    def test_tc_d126_a_bad_count_a_repeated_series_or_a_total_over_100_exits_2_and_reserves_nothing(self):
+        alice = self.worktree("Alice", "alice-tree")
+        for argv in (("PX-D:0",), ("PX-D:x",), ("PX-D:",), ("PX-D:-1",), ("PX-D:1.5",), ("PX-D", "PX-D:2"),
+                     ("PX-D:2", "PX-D:2"), ("PX-D:60", "PX-I:41"), ("PX-D:101",), ("PX-D", "bogus"), ("PX-D:2", "PX-X:2")):
+            r = self.tool(alice, "next-id", *argv)
+            self.assertEqual((r.returncode, r.stdout), (2, ""), argv)
+            self.assertIn("error:", r.stderr, argv)
+        self.assertEqual(sh(self.tmp, "git", "-C", self.bare, "for-each-ref").stdout, "")
+        r = self.tool(alice, "next-id", "PX-D:60", "PX-I:40")  # exactly 100 is allowed
+        self.assertEqual((r.returncode, len(r.stdout.splitlines())), (0, 100), r.stderr)
+
+    def test_tc_d126_a_failure_after_the_first_reservation_prints_the_reserved_ids_and_exits_1(self):
+        from dq_design import git as git_mod
+        alice = self.worktree("Alice", "alice-tree")
+        real = git_mod.make_claim_commit
+        calls = []
+
+        def fail_third(*args, **kwargs):
+            calls.append(args)
+            return (None, "boom") if len(calls) == 3 else real(*args, **kwargs)
+        with mock.patch.object(git_mod, "make_claim_commit", fail_third):
+            code, out, err = self.in_process(alice, "PX-D:2", "PX-I:2")
+        self.assertEqual((code, out), (1, "PX-D4\nPX-D5\n"))
+        self.assertIn("boom", err)
+        self.assertIsNotNone(self.remote_ref("PX-D5", self.NS))
+        self.assertIsNone(self.remote_ref("PX-I3", self.NS))
+        # a failure before any reservation prints no id
+        calls.clear()
+        with mock.patch.object(git_mod, "make_claim_commit", lambda *a, **k: (None, "boom")):
+            code, out, err = self.in_process(alice, "PX-Q:2")
+        self.assertEqual((code, out), (1, ""))
+
+    def test_tc_d126_the_tree_is_built_once_and_each_series_is_read_once(self):
+        from dq_design import cli, ids as ids_mod
+        alice = self.worktree("Alice", "alice-tree")
+        built, read = [], []
+        real_build, real_read = cli.build, ids_mod.reserved_highest
+
+        def counting_build(*args, **kwargs):
+            built.append(1)
+            return real_build(*args, **kwargs)
+
+        def counting_read(root, cfg, remote, series):
+            read.append(series)
+            return real_read(root, cfg, remote, series)
+        with mock.patch.object(cli, "build", counting_build), mock.patch.object(ids_mod, "reserved_highest", counting_read):
+            code, out, err = self.in_process(alice, "PX-D:3", "PX-I:2")
+        self.assertEqual((code, len(out.splitlines())), (0, 5), err)
+        self.assertEqual(len(built), 1)
+        self.assertEqual(read, ["PX-D", "PX-I"])
+
     def test_tc_d112_with_ids_switched_off_the_command_says_so_in_one_line_and_exits_2(self):
         from dq_design import cli
         alice = self.worktree("Alice", "alice-tree", shared="schema = 1\n[ids]\nenabled = false\n")

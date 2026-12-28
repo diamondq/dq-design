@@ -85,7 +85,7 @@ When the child has finished, merge its work and remove the worktree.
    its `Summary:` line and every reference that branch added, test names included. An id that was on your branch before
    the run never changes.
 {{if.ids}}
-   - A child numbers each new record with `dq-design next-id <series>`, which reserves the number, so this clash happens only for an id that was numbered by hand. Renumber that one as above. `check` and `build` report such an id (`id-unreserved`) before the merge. A child whose `next-id` fails (exit 1) waits until the remote can be reached or asks you, and never numbers a record by hand.
+   - A child numbers each new record with `dq-design next-id <series>` (all the numbers it needs in one call, such as `next-id TC-D:2 TC-Q`), which reserves the numbers, so this clash happens only for an id that was numbered by hand. Renumber that one as above. `check` and `build` report such an id (`id-unreserved`) before the merge. A child whose `next-id` fails (exit 1) waits until the remote can be reached or asks you, and never numbers a record by hand.
 4. **Check.** The merge is correct when it has no conflicts, or only in generated files, and `dq-design build --strict`
    and the project's full build with its tests are clean on the merged tree. Look over the changed files; this is not a
    full code review. Commit what the regeneration and any renumbering changed. If the check is not clean, stop and keep

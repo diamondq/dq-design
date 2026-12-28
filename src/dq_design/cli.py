@@ -145,8 +145,8 @@ COMMANDS = {
     "claim": "take an unfinished implementation item, change, research topic or goal by pushing a git ref named after "
              "it; refused, with who and since when, when someone else holds it",
     "release": "give a claim back by deleting its ref; another holder's claim needs --force",
-    "next-id": "print the next free number of a series (such as TC-D, TC-I, P-C or P-G) and reserve it through a git ref, "
-               "so that no other worktree or clone gets it; a reservation is never given back",
+    "next-id": "print the next free numbers of one or more series (such as TC-D, TC-I:3, P-C or P-G) and reserve them "
+               "through git refs, so that no other worktree or clone gets them; a reservation is never given back",
     "start-work": "start an implement run for a goal, change, implementation item or research topic, or with no id "
                   "check the item that returned and go on to the next",
     "end-work": "end the recorded implement run: refuse while items remain, delete the run's state, list its commits "
@@ -624,9 +624,10 @@ def run_claim(args):
 
 
 def run_next_id(args):
-    """`next-id <series>` (TC-D112): print the next free number of a series and reserve it through a git ref.
+    """`next-id <series>[:<count>]...` (TC-D112, TC-D126): print the next free numbers of the series, one id per line, and
+    reserve them through git refs.
 
-    Exit 0 with the id alone on stdout, 1 when the remote cannot be read or pushed to or the reservation was refused too
+    Exit 0 with the ids alone on stdout, 1 when the remote cannot be read or pushed to or the reservation was refused too
     often, 2 on a bad series or settings, and 2 with one line when `[ids] enabled` is false."""
     root = os.path.abspath(args.root if args.root else git.default_root())
     try:
@@ -642,14 +643,18 @@ def run_next_id(args):
         print("error: %s/%s does not exist" % (cfg.docs, cfg.readme), file=sys.stderr)
         return 2
     try:
-        ident = ids_mod.next_id(root, cfg, build(grammar, git_age=False), args.series)
+        specs = ids_mod.parse_specs(args.series)  # TC-D126 (1), (2): before the tree is built
+        found = ids_mod.next_ids(root, cfg, build(grammar, git_age=False), specs)
     except ids_mod.IdError as e:
+        for ident in getattr(e, "reserved", ()):  # TC-D126 (5): the ids taken before the failure
+            print(ident)
         hint = ("; wait until the remote can be reached, or ask the user, and never number the record by looking at "
                 "the tree (TC-D116)") if e.code == 1 else ""
         first, _, more = str(e).partition("\n")  # the hint goes on the first line, before what git printed
         print("error: %s%s%s" % (first, hint, "\n" + more if more else ""), file=sys.stderr)
         return e.code
-    print(ident)
+    for ident in found:
+        print(ident)
     return 0
 
 
@@ -1151,9 +1156,10 @@ def build_parser(claims=True, ids=True):
             p.add_argument("claim_id", metavar="ID", help="the id: an implementation item, a change, a research topic "
                            "or a goal" + (" that is not finished" if command == "claim" else ""))
         if command == "next-id":
-            p.add_argument("series", metavar="SERIES",
-                           help="the series: an id prefix and a kind letter, such as TC-D (a decision of the subsystem TC), "
-                                "TC-I (an item), P-C (a change) or P-G (a goal)")
+            p.add_argument("series", nargs="+", metavar="SERIES[:COUNT]",
+                           help="a series: an id prefix and a kind letter, such as TC-D (a decision of the subsystem TC), "
+                                "TC-I (an item), P-C (a change) or P-G (a goal), with an optional count (TC-D:3, default 1); "
+                                "give every series of a change in one call (at most 100 numbers in all)")
         if command == "release":
             p.add_argument("--force", action="store_true",
                            help="release a claim that another holder took (also how a stale claim is reclaimed)")

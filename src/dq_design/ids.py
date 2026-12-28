@@ -100,13 +100,10 @@ def _message(ident, name, worktree):
     return "%s %s\n\nholder: %s\nworktree: %s\nnonce: %s\n" % (HEADER, ident, name, worktree, uuid.uuid4().hex)
 
 
-def next_id(root, cfg, model, series):
-    """Reserve the next number of `series` and return the id (TC-D112). Raises IdError: exit 2 for a bad series or
-    remote setting, exit 1 when the remote cannot be read or pushed to or the reservation was refused too often."""
-    check_series(model, cfg, series)
-    remote = _remote(cfg, root)
-    name, worktree = claims.holder(root)
-    number = max(tree_highest(model, series), reserved_highest(root, cfg, remote, series)) + 1
+def _reserve(root, cfg, remote, holder, series, floor):
+    """Reserve the first free number of `series` from `floor` up and return it as an id (TC-D112 (3)). Raises IdError."""
+    name, worktree = holder
+    number = floor
     for _ in range(RETRIES + 1):
         ident = "%s%d" % (series, number)
         ref = "refs/%s/%s" % (cfg.ids_namespace, ident)
@@ -119,6 +116,59 @@ def next_id(root, cfg, model, series):
         # Refused: the number is taken. The read is the remote's answer too, so an unreachable remote stops here.
         number = max(number, reserved_highest(root, cfg, remote, series)) + 1
     raise IdError("cannot reserve a number of %s: %d tries were refused" % (series, RETRIES + 1))
+
+
+def next_id(root, cfg, model, series):
+    """Reserve the next number of `series` and return the id (TC-D112). Raises IdError: exit 2 for a bad series or
+    remote setting, exit 1 when the remote cannot be read or pushed to or the reservation was refused too often."""
+    return next_ids(root, cfg, model, [(series, 1)])[0]
+
+
+MAX_RESERVED = 100  # TC-D126 (2): numbers in one call
+
+
+def parse_specs(args):
+    """The list of (series, count) of the arguments `SERIES` or `SERIES:COUNT` (TC-D126 (1)). Raises IdError (exit 2) for a
+    bad count, a series given twice, or more than `MAX_RESERVED` numbers in all."""
+    specs, seen = [], set()
+    for arg in args:
+        series, sep, text = arg.partition(":")
+        count = 1
+        if sep:
+            if not re.fullmatch(r"[0-9]+", text) or int(text) < 1:
+                raise IdError("%r has a bad count: give a whole number of at least 1 after the colon" % arg, 2)
+            count = int(text)
+        if series in seen:
+            raise IdError("the series %s is given twice: give it once, with its count" % series, 2)
+        seen.add(series)
+        specs.append((series, count))
+    total = sum(c for _, c in specs)
+    if total > MAX_RESERVED:
+        raise IdError("%d numbers asked for: a call reserves at most %d" % (total, MAX_RESERVED), 2)
+    return specs
+
+
+def next_ids(root, cfg, model, specs):
+    """Reserve `count` numbers of each `(series, count)` and return the ids, in the order given and increasing within a
+    series (TC-D126). The tree was built once by the caller and the reservations of each series are read once. Raises
+    IdError: exit 2 before anything is reserved for a bad series or setting; exit 1 as `next_id` does, with the ids
+    already reserved in the attribute `reserved`."""
+    for series, _ in specs:
+        check_series(model, cfg, series)
+    remote = _remote(cfg, root)
+    holder = claims.holder(root)
+    out = []
+    try:
+        for series, count in specs:
+            floor = max(tree_highest(model, series), reserved_highest(root, cfg, remote, series)) + 1
+            for _ in range(count):
+                ident = _reserve(root, cfg, remote, holder, series, floor)
+                out.append(ident)
+                floor = int(ident[len(series):]) + 1
+    except IdError as e:
+        e.reserved = out
+        raise
+    return out
 
 
 def _line_of(grammar, rel, ident):

@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress
+*Status:* done
 
 ## Seams
 
@@ -2056,7 +2056,7 @@ Summary: TC-I126 Status: done Blocked By: Desc: `skill --implement --worktrees`,
 
 ### TC-I127 `next-id` reserves several numbers of several series in one call
 
-Summary: TC-I127 Status: todo Blocked By: Desc: `next-id` takes `SERIES[:COUNT]` arguments, builds the tree and reads each series once, reserves up to 100 numbers per call, and prints one id per line, with the ids already reserved when a later reservation fails.
+Summary: TC-I127 Status: done Blocked By: Desc: `next-id` takes `SERIES[:COUNT]` arguments, builds the tree and reads each series once, reserves up to 100 numbers per call, and prints one id per line, with the ids already reserved when a later reservation fails.
 
 - *Covers:* `TC-D126`
 - *Deliverables:*
@@ -2069,7 +2069,7 @@ Summary: TC-I127 Status: todo Blocked By: Desc: `next-id` takes `SERIES[:COUNT]`
   - The guides tell an agent to number a whole change in one call
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:*
-- *Evidence:*
+- *Evidence:* `src/dq_design/ids.py` (`parse_specs`, `next_ids`, `MAX_RESERVED`), `src/dq_design/cli.py` (`run_next_id`, the parser and the help line), `src/dq_design/skill/guide.md`, `implement.md`, `implement-worktrees.md` and `references/decisions.md` and `references/conventions.md`, `docs/conventions.md`, `CHANGELOG.md`, `tests/test_checks.py` (`NextIdTests`, `tc_d126_*`)
 
 ## Coverage
 
