@@ -1054,7 +1054,11 @@ One writer at a time: the command takes `live-status.lock` beside the file (retr
 is about 10 seconds old), reads the file (one it cannot read counts as empty), applies its change, prunes, and writes the
 file whole. The prune drops the entries whose worktree is gone, and the finished entries (`done`, `ended`, `aborted`)
 whose branch is merged into the main worktree's branch (`git merge-base --is-ancestor`); an entry still running is never
-dropped for a merge. `dq-design live refresh` does the prune alone, for changes made outside the commands (a worktree
+dropped for a merge. The same prune drops a `reserved` entry whose id is defined in the design of its worktree or of the
+main worktree (read from disk, so an uncommitted file counts; one parse of each design per write, however many ids a
+write reserves, and nothing is dropped this way when a design cannot be parsed), a `reserved` entry older than
+`stale_minutes` (the number stays reserved in git), and every entry of a holder and branch that has no `started` entry and
+none newer than `stale_minutes`. A `started` entry is never dropped for these. `dq-design live refresh` does the prune alone, for changes made outside the commands (a worktree
 removed or a branch merged by hand). A write that fails prints one note on stderr and never changes the exit status of
 the command. There is no heartbeat: a run that crashed leaves its entries, and the page greys them by age.
 

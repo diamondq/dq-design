@@ -25,6 +25,7 @@ exit status of the command (`record` does not raise).
 """
 import contextlib
 import datetime
+import io
 import json
 import os
 import sys
@@ -120,11 +121,37 @@ def locked(folder):
             pass
 
 
-def prune(entries, main):
+def _age_minutes(entry, now):
+    """Minutes since the entry's `updated`, or None when it has none that can be read."""
+    try:
+        when = datetime.datetime.strptime(entry.get("updated"), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+    except (TypeError, ValueError):
+        return None
+    return (now - when.timestamp()) / 60.0
+
+
+def _defined_ids(cfg, folder):
+    """The ids defined in the design tree at `folder`, read from disk (an uncommitted file counts) with the parse that
+    `show` and the checks use (TC-D128 (1)); None when it cannot be parsed (TC-D128 (4))."""
+    from .grammar import Grammar
+    from .model.build import build
+    try:
+        with contextlib.redirect_stderr(io.StringIO()):  # the parse warns on stderr about what it finds
+            return set(build(Grammar(cfg, folder), git_age=False)["defined"])
+    except Exception:  # any failure to read the design: nothing is dropped for rule 1
+        return None
+
+
+def prune(entries, main, cfg=None, now=None):
     """Drops, in place, the entries whose worktree is gone, and the finished ones (`done`, `ended`, `aborted`) whose branch
     is merged into main, by `git merge-base --is-ancestor` against the main worktree's `HEAD` (TC-D127 (4)). A running
     entry is never dropped for a merge: a branch that has just been made is an ancestor of main too. Returns the ids
-    dropped. When git cannot list the worktrees nothing is dropped."""
+    dropped. When git cannot list the worktrees nothing is dropped.
+
+    With `cfg` it applies TC-D128 as well: a `reserved` entry is dropped when its id is defined in the design of its
+    worktree or of the main worktree (one parse of each, only when a reserved entry is left) or when it is older than
+    `[live] stale_minutes`; then every entry of a holder and branch with no `started` entry whose newest entry is older
+    than that goes. A `started` entry is never dropped by those."""
     trees = git.worktree_list(main)
     if not trees:
         return []
@@ -140,6 +167,44 @@ def prune(entries, main):
         if gone or merged:
             del entries[ident]
             dropped.append(ident)
+    if cfg is not None:
+        dropped += _prune_idle(entries, main, cfg, trees, time.time() if now is None else now)
+    return dropped
+
+
+def _prune_idle(entries, main, cfg, trees, now):
+    """The rules of TC-D128 on what `prune` has left."""
+    limit = cfg.live_stale_minutes
+    dropped = []
+    reserved = {i: e for i, e in entries.items() if e.get("state") == "reserved"}
+    for ident, e in list(reserved.items()):  # (2) old
+        age = _age_minutes(e, now)
+        if age is not None and age > limit:
+            del entries[ident], reserved[ident]
+            dropped.append(ident)
+    if reserved:  # (1) defined: one parse of the main design and of each worktree design that has a reserved entry
+        rel = os.path.relpath(main, trees[0]["path"])
+        folders = {os.path.basename(os.path.normpath(t["path"])): os.path.normpath(os.path.join(t["path"], rel))
+                   for t in trees}
+        folders[os.path.basename(os.path.normpath(trees[0]["path"]))] = os.path.normpath(main)
+        wanted = {os.path.normpath(main)} | {folders[e.get("worktree")] for e in reserved.values() if e.get("worktree") in folders}
+        parsed = {f: _defined_ids(cfg, f) for f in sorted(wanted)}
+        if all(v is not None for v in parsed.values()):
+            for ident, e in list(reserved.items()):
+                if ident in parsed[os.path.normpath(main)] or ident in parsed.get(folders.get(e.get("worktree")), ()):
+                    del entries[ident]
+                    dropped.append(ident)
+    groups = {}  # (3) idle: a holder and branch with no started entry and nothing newer than the limit
+    for ident, e in entries.items():
+        groups.setdefault((e.get("holder"), e.get("branch")), []).append(ident)
+    for ids in groups.values():
+        if any(entries[i].get("state") == "started" for i in ids):
+            continue
+        ages = [_age_minutes(entries[i], now) for i in ids]
+        if all(a is not None and a > limit for a in ages):
+            for i in ids:
+                del entries[i]
+                dropped.append(i)
     return dropped
 
 
@@ -152,7 +217,7 @@ def _write(root, cfg, change):
         with locked(folder):
             entries = read_entries(path)
             change(entries)
-            dropped = prune(entries, main_root(root))
+            dropped = prune(entries, main_root(root), cfg)
             atomic.write_text(path, render(entries))
     except OSError as e:
         raise LiveError("%s: %s" % (path, e))

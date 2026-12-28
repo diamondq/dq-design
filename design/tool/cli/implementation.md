@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-28)
+*Status:* done  (as of 2026-12-28)
 
 ## Seams
 
@@ -2089,7 +2089,7 @@ Summary: TC-I128 Status: done Blocked By: Desc: `start-work`, each finished item
 
 ### TC-I129 Reserved and idle entries are dropped
 
-Summary: TC-I129 Status: todo Blocked By: Desc: each write of the live file and `live refresh` drop a `reserved` entry whose id is defined in the design of its worktree or of the main worktree, or that is older than `[live] stale_minutes`, and all the entries of a holder and branch with no started entry and none newer than `stale_minutes`, with one parse of each design per write however many ids `next-id` reserved.
+Summary: TC-I129 Status: done Blocked By: Desc: each write of the live file and `live refresh` drop a `reserved` entry whose id is defined in the design of its worktree or of the main worktree, or that is older than `[live] stale_minutes`, and all the entries of a holder and branch with no started entry and none newer than `stale_minutes`, with one parse of each design per write however many ids `next-id` reserved.
 
 - *Covers:* `TC-D128`
 - *Deliverables:*
@@ -2101,7 +2101,7 @@ Summary: TC-I129 Status: todo Blocked By: Desc: each write of the live file and 
   - an id reserved by `next-id` and then written into the design is gone from `live-status.js` at the next write or `live refresh`
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I128`
-- *Evidence:* none yet
+- *Evidence:* `src/dq_design/live.py` (`prune`, `_prune_idle`, `_defined_ids`, `_age_minutes`, `_write`), `src/dq_design/skill/references/conventions.md`, `docs/conventions.md`, `CHANGELOG.md`, `tests/test_checks.py` (`LiveStatusTests`, `tc_d128_*`)
 
 ## Coverage
 

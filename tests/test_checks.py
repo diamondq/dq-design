@@ -16914,6 +16914,94 @@ class LiveStatusTests(RunCase):
         self.assertTrue(live_mod.record(fresh, cfg, [("PX-I5", "started")]))
         self.assertEqual(list(self.entries(root)), ["PX-I5"])
 
+    def backdate(self, root, ids, minutes):
+        """Sets `updated` of the entries `ids` to `minutes` ago."""
+        from dq_design import live as live_mod
+        entries = self.entries(root)
+        for i in ids:
+            entries[i]["updated"] = live_mod.now_text(time.time() - minutes * 60)
+        write(self.live_file(root), live_mod.render(entries))
+
+    def define(self, tree, ident):
+        """Writes a decision `ident` into the design of `tree`, uncommitted."""
+        path = os.path.join(tree, *DES.split("/"))
+        with open(path, encoding="utf-8", newline="") as fh:
+            text = fh.read()
+        write(path, text.replace("## Questions", "- **%s** *(proposed)* A new rule.\n\n## Questions" % ident, 1))
+
+    def test_tc_d128_a_reserved_id_defined_in_its_worktree_or_in_main_is_dropped_others_stay_until_old(self):
+        from dq_design import live as live_mod
+        root = self.repo()
+        cfg = config.load(root)
+        wt = self.new_worktree(root, "feat")
+        self.assertTrue(live_mod.record(wt, cfg, [("PX-D60", "reserved"), ("PX-D61", "reserved"), ("PX-D62", "reserved")]))
+        self.define(wt, "PX-D60")  # uncommitted, in the entry's own worktree
+        self.define(root, "PX-D61")  # in the main worktree only
+        self.assertTrue(live_mod.record(wt, cfg, [("PX-D63", "reserved")]))
+        self.assertEqual(sorted(self.entries(root)), ["PX-D62", "PX-D63"])
+        self.backdate(root, ["PX-D62"], 61)
+        self.assertEqual(live_mod.refresh(root, cfg), ["PX-D62"])
+        self.assertEqual(sorted(self.entries(root)), ["PX-D63"])
+        self.backdate(root, ["PX-D63"], 59)
+        self.assertEqual(live_mod.refresh(root, cfg), [])
+        self.define(wt, "PX-D63")
+        r = self.tool(root, "live", "refresh")
+        self.assertIn("dropped 1 entry from live-status.js: PX-D63", r.stdout)
+        self.assertEqual(self.entries(root), {})
+
+    def test_tc_d128_a_holder_and_branch_with_no_started_entry_and_nothing_new_loses_its_finished_entries(self):
+        from dq_design import live as live_mod
+        root = self.repo()
+        cfg = config.load(root)
+        idle, busy, active = (self.new_worktree(root, b) for b in ("idle", "busy", "active"))
+        for tree in (idle, busy, active):
+            git(tree, "commit", "-q", "--allow-empty", "-m", "work")  # a branch that is not merged into main
+        for tree, ident, state in ((idle, "PX-I2", "done"), (idle, "PX-I3", "ended"), (idle, "PX-I4", "aborted"),
+                                   (busy, "PX-I5", "done"), (busy, "PX-I6", "started"), (active, "PX-I7", "done"),
+                                   (active, "PX-I8", "ended")):
+            self.assertTrue(live_mod.record(tree, cfg, [(ident, state)]))
+        self.backdate(root, ["PX-I2", "PX-I3", "PX-I4", "PX-I5", "PX-I6", "PX-I7"], 120)  # active: PX-I8 is new
+        self.assertEqual(sorted(live_mod.refresh(root, cfg)), ["PX-I2", "PX-I3", "PX-I4"])
+        self.assertEqual(sorted(self.entries(root)), ["PX-I5", "PX-I6", "PX-I7", "PX-I8"])  # a started entry is never dropped
+
+    def test_tc_d128_a_block_of_reserved_ids_costs_one_parse_of_each_design_per_write(self):
+        from dq_design import live as live_mod
+        root = self.repo()
+        cfg = config.load(root)
+        wt = self.new_worktree(root, "feat")
+        ids = [("PX-D%d" % n, "reserved") for n in range(100, 170)]
+        real = live_mod._defined_ids
+        with mock.patch.object(live_mod, "_defined_ids", side_effect=real) as spy:
+            self.assertTrue(live_mod.record(wt, cfg, ids))
+            self.assertEqual(spy.call_count, 2)  # the main design and the worktree's
+            self.assertEqual(len(self.entries(root)), 70)
+            spy.reset_mock()
+            self.assertTrue(live_mod.record(root, cfg, [("PX-D200", "started")]))
+            self.assertEqual(spy.call_count, 2)
+            spy.reset_mock()
+            self.assertTrue(live_mod.record(root, cfg, [("PX-D201", "started")], target="x"))
+            self.assertEqual(spy.call_count, 2)
+
+    def test_tc_d128_a_design_that_cannot_be_parsed_drops_nothing_for_the_defined_rule(self):
+        from dq_design import live as live_mod
+        root = self.repo()
+        cfg = config.load(root)
+        self.assertTrue(live_mod.record(root, cfg, [("PX-D60", "reserved")]))
+        self.define(root, "PX-D60")  # defined, but the parse fails
+        with mock.patch("dq_design.model.build.build", side_effect=ValueError("unreadable")):
+            self.assertEqual(live_mod.refresh(root, cfg), [])
+        self.assertEqual(list(self.entries(root)), ["PX-D60"])
+        self.assertEqual(live_mod.refresh(root, cfg), ["PX-D60"])
+
+    def test_tc_d128_a_started_entry_is_never_dropped_by_age_or_definition(self):
+        from dq_design import live as live_mod
+        root = self.repo()
+        cfg = config.load(root)
+        self.assertTrue(live_mod.record(root, cfg, [("PX-D1", "started"), ("PX-I2", "started")]))
+        self.backdate(root, ["PX-D1", "PX-I2"], 600)
+        self.assertEqual(live_mod.refresh(root, cfg), [])
+        self.assertEqual(sorted(self.entries(root)), ["PX-D1", "PX-I2"])
+
     def test_tc_d127_live_refresh_creates_no_file_and_is_off_with_the_setting(self):
         root = self.repo()
         r = self.tool(root, "live", "refresh")

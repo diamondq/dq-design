@@ -20,7 +20,11 @@ covers what that release holds.
   The reserved ids are their own line (the newest 6 and `+N items`, whose tooltip lists all, only those newer than
   `stale_minutes`), every id in the strip links where the page's other links to it go, the freshness line adds the
   number of items in progress, and a pastel green (with a border on the strip) replaces the yellow of a started id. A
-  page without the file or scripts is unchanged. No finding kind changes.
+  page without the file or scripts is unchanged. Each write of the live file and `live refresh` also drop a `reserved`
+  entry whose id the design of its worktree or of the main worktree now defines (read from disk, one parse of each
+  design per write) or that is older than `stale_minutes`, and all the entries of a holder and branch with no started
+  entry and none newer than `stale_minutes` (`TC-D128`, `TC-I129`); a started entry is never dropped that way. No
+  finding kind changes.
 - **The overview refresh swaps a hidden frame** (`OV-D65`, `OV-I55`, `OV-I56`). Where scripts run, the HTML overview
   page no longer calls `location.reload()`: every 15 seconds it adds a hidden `<iframe>` of its own file with `#frame`
   and the open row ids in the URL, and when that frame has loaded and revealed itself it sizes it to the height the
