@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-28)
+*Status:* done  (as of 2026-12-28)
 
 ## Seams
 
@@ -931,7 +931,7 @@ Summary: OV-I57 Status: done Blocked By: Desc: the overlay strip has one line pe
 
 ### OV-I58 The strip and the progress mark count the items of the target
 
-Summary: OV-I58 Status: todo Blocked By: Desc: the page carries the non-dropped items of each change and goal and which of them are done, and the strip and the progress mark of the live overlay count those instead of the live entries.
+Summary: OV-I58 Status: done Blocked By: Desc: the page carries the non-dropped items of each change and goal and which of them are done, and the strip and the progress mark of the live overlay count those instead of the live entries.
 
 - *Covers:* `OV-D67`
 - *Deliverables:*
@@ -943,7 +943,12 @@ Summary: OV-I58 Status: todo Blocked By: Desc: the page carries the non-dropped 
   - a sample file with one started item of a change of several items shows the items of the change in `N of M items done` and in the progress mark
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `OV-I57`
-- *Evidence:*
+- *Evidence:* `src/dq_design/output/html.py` (`live_script` embeds `ITEMS`; `LIVE_JS`: `cnt` counts the ids of a target and
+  raises N by the entries that say `done`, `model` uses it for the strip and the progress mark and falls back to the
+  live entries for a target with no data), `src/dq_design/model/ready.py` (`live_items`: the non-dropped items of each
+  change and of each goal through its changes; `goal_summaries` records the changes of each goal),
+  `tests/test_checks.py` (`ov_d67_*`), `tests/live_overlay_check.js` (the node check the tests run);
+  `docs/conventions.md` and `CHANGELOG.md` updated
 
 ## Coverage
 

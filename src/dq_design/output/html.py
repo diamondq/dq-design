@@ -23,7 +23,7 @@ from collections import OrderedDict
 from .. import timing
 from ..model.build import DEFERRED_PAGES, LIVE_CHANGE, blocker_kind, percent
 from ..model.docs import blockers
-from ..model.ready import spawned_cell
+from ..model.ready import live_items, spawned_cell
 from . import COLUMNS, LABEL_MEANS, N_COLS, copies, days_ago, has_own_changes, heat_color, live_changes, pct_text
 from . import icon as icon_out
 from .foreign import links as foreign_links
@@ -95,13 +95,22 @@ LIVE_CSS = """
 # status word and no count, takes the file as data (text only goes in through textContent, never innerHTML), and does
 # nothing for a missing or malformed file. `model` is the pure part (file to marks); `__STALE__` is `[live] stale_minutes`.
 LIVE_JS = r"""(function(){
-var STALE=__STALE__,OK={reserved:1,started:1,done:1,ended:1,aborted:1},own=Object.prototype.hasOwnProperty;
+var STALE=__STALE__,ITEMS=__ITEMS__,OK={reserved:1,started:1,done:1,ended:1,aborted:1},own=Object.prototype.hasOwnProperty;
 function s(v){return v==null?'':String(v);}
 function ms(v){var n=Date.parse(s(v));return isNaN(n)?null:n;}
 function age(sec){return sec<90?sec+' s':sec<5400?Math.round(sec/60)+' min':Math.round(sec/3600)+' h';}
 function model(live,now,stale){
  if(!live||typeof live!=='object'||live.format!==1||!live.entries||typeof live.entries!=='object')return null;
- var o={fresh:null,marks:{},groups:[],reserved:[],busy:0,prefix:{},target:{}},by={},gl=[],rs=[],u=ms(live.updated);
+ var o={fresh:null,marks:{},groups:[],reserved:[],busy:0,prefix:{},target:{}},by={},gl=[],rs=[],u=ms(live.updated),lv={};
+ // OV-D67: the items of a target (ids and the done ones, from the page), raised by the items whose entry says done
+ function cnt(tg){
+  if(!own.call(ITEMS,tg)||!ITEMS[tg]||!ITEMS[tg].ids)return null;
+  var ids=ITEMS[tg].ids,dn={},n=0,L=own.call(lv,tg)?lv[tg]:{};
+  (ITEMS[tg].done||[]).forEach(function(i){dn[i]=1;});
+  ids.forEach(function(i){if(own.call(L,i)&&L[i]==='done')dn[i]=1;});
+  ids.forEach(function(i){if(own.call(dn,i))n++;});
+  return {done:n,total:ids.length};
+ }
  if(u!==null)o.fresh=Math.max(0,Math.round((now-u)/1000));
  Object.keys(live.entries).forEach(function(id){
   var e=live.entries[id];
@@ -112,6 +121,7 @@ function model(live,now,stale){
    (up===null?'':', '+age(Math.round((now-up)/1000))+' ago')+(old?' (no news for '+mins+' min)':'')};
   var m=/^(.*-)[A-Za-z]+\d+$/.exec(id);
   if(e.state==='started'&&m)o.prefix[m[1]]=(o.prefix[m[1]]||0)+1;
+  if(tg){(own.call(lv,tg)?lv[tg]:(lv[tg]={}))[id]=e.state;}
   if((e.state==='started'||e.state==='done')&&tg){
    var t=o.target[tg]||(o.target[tg]={done:0,total:0});t.total++;if(e.state==='done')t.done++;}
   if(e.state==='reserved'){if(up!==null&&!old)rs.push({id:id,up:up});return;}
@@ -148,7 +158,9 @@ function model(live,now,stale){
   g.shown=shown;g.last=last;g.wts=wts;g.since=null;g.done=0;g.total=0;
   shown.forEach(function(b){
    b.all.forEach(function(x){if(x.since!==null&&(g.since===null||x.since<g.since))g.since=x.since;});
-   b.items.forEach(function(x){if(x.state==='done'){g.done++;g.total++;}else if(x.state==='started')g.total++;});
+   var c=cnt(b.t);
+   if(c){g.done+=c.done;g.total+=c.total;}
+   else b.items.forEach(function(x){if(x.state==='done'){g.done++;g.total++;}else if(x.state==='started')g.total++;});
    if(g.busy)o.busy+=b.started.length;
   });
   g.stale=last!==null&&now-last>stale*60000;
@@ -156,6 +168,7 @@ function model(live,now,stale){
   if(!g.busy&&g.stale)return;
   o.groups.push(g);
  });
+ Object.keys(o.target).forEach(function(k){var c=cnt(k);if(c)o.target[k]=c;});
  o.groups.sort(function(a,b){return (b.busy?1:0)-(a.busy?1:0)||(b.last||0)-(a.last||0);});
  return o;
 }
@@ -234,11 +247,12 @@ run();
 })();"""
 
 
-def live_script(stale_minutes):
+def live_script(stale_minutes, items=None):
     """The tag that loads `live-status.js` from the page's folder (a failed load does nothing) and the overlay script
-    (OV-D63 (1)); `stale_minutes` is `[live] stale_minutes`."""
+    (OV-D63 (1)); `stale_minutes` is `[live] stale_minutes`, `items` the items of each change and goal (OV-D67 (3))."""
+    data = json.dumps(items or {}, separators=(",", ":")).replace("<", "\\u003c")
     return ('<script src="live-status.js" onerror=""></script>'
-            "<script>%s</script>" % LIVE_JS.replace("__STALE__", str(int(stale_minutes))))
+            "<script>%s</script>" % LIVE_JS.replace("__STALE__", str(int(stale_minutes))).replace("__ITEMS__", data))
 
 
 # OV-D64: the reload paints the finished page. A script in the head puts a class on the root element and the CSS hides
@@ -827,7 +841,7 @@ def render_html(model, out_path, stale_days, grammar, live_stale_minutes=None):
              "&ldquo;builds on the layer below&rdquo;: %s.</div>"
              % "; ".join(edge_text(e) for e in model["diagram"]["edges"]))
     if live_stale_minutes is not None:  # OV-D63 (1): after the page, before the reload script; each load draws it again
-        h.append(live_script(live_stale_minutes))
+        h.append(live_script(live_stale_minutes, live_items(model)))
     # OV-D19: the open detail rows (their checked boxes) are kept in the tab's sessionStorage, written on every toggle
     # and before the 15-second reload, and checked again on load. A viewer that runs no scripts never reloads.
     # OV-D65 (2): a page whose URL hash has `#frame` is the frame of the shell. The hash is `#frame` or

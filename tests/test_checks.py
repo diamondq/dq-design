@@ -51,6 +51,7 @@ from dq_design import agent_hooks as agent_hooks_mod, agents as agents_mod_tests
 from dq_design import notify as notify_mod, state as state_mod  # noqa: E402
 from dq_design.checks.baseline import fingerprint, subjects  # noqa: E402
 from dq_design.grammar import Grammar  # noqa: E402
+from dq_design.model import ready as ready_model  # noqa: E402
 from dq_design import tag_grammar as tag_grammar_mod  # noqa: E402
 PY = sys.executable
 # The package under test is run from this checkout, whatever is installed.
@@ -17163,9 +17164,14 @@ class LiveOverlayTests(unittest.TestCase):
         self.assertNotIn("insertAdjacentHTML", script)
         self.assertNotIn("document.write", script)
 
-    def run_overlay(self, cases):
-        """The overlay script of a built page, run in node against a DOM stub, once per case (a `window.DQ_LIVE`)."""
+    def run_overlay(self, cases, items=None):
+        """The overlay script of a built page, run in node against a DOM stub, once per case (a `window.DQ_LIVE`).
+        `items` replaces the items of the changes and goals that the page embeds (OV-D67)."""
         script = self.overlay_script(self.page(self.build(self.copy())))
+        if items is not None:
+            script, n = re.subn(r"ITEMS=\{.*?\},OK=", lambda m: "ITEMS=%s,OK=" % json.dumps(items), script, count=1,
+                                flags=re.S)
+            self.assertEqual(n, 1)
         folder = os.path.join(self.tmp, "node%d" % self.n)
         os.makedirs(folder, exist_ok=True)
         write(os.path.join(folder, "script.js"), script)
@@ -17287,14 +17293,14 @@ class LiveOverlayTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "needs node")
     def test_ov_d66_runs_of_one_holder_and_branch_are_one_line_and_two_branches_are_two(self):
         res = self.strip_of({
-            "OV-I1": self.entry("done", ago=300, worktree="wt-old", target="P-C1"),  # an earlier run, same branch
-            "OV-I2": self.entry("started", worktree="wt-new", target="P-C1"),
-            "TC-I3": self.entry("started", ago=0.2, worktree="wt-new", target="P-C2"),  # the newest target comes first
-            "OV-I9": self.entry("started", branch="feature/b", worktree="wt-b", target="P-C3")})
+            "OV-I1": self.entry("done", ago=300, worktree="wt-old", target="P-C901"),  # an earlier run, same branch
+            "OV-I2": self.entry("started", worktree="wt-new", target="P-C901"),
+            "TC-I3": self.entry("started", ago=0.2, worktree="wt-new", target="P-C902"),  # the newest target comes first
+            "OV-I9": self.entry("started", branch="feature/b", worktree="wt-b", target="P-C903")})
         lines = [line["text"] for line in res["strip"][1:]]
         self.assertEqual(len(lines), 2, lines)
         one = [t for t in lines if "feature/a" in t][0]
-        self.assertIn("▶ in progress: P-C2 → TC-I3; P-C1 → OV-I2 · 1 of 3 items done · me · feature/a", one)
+        self.assertIn("▶ in progress: P-C902 → TC-I3; P-C901 → OV-I2 · 1 of 3 items done · me · feature/a", one)
         self.assertEqual(sum(1 for t in lines if "feature/b" in t), 1)
         self.assertTrue(res["strip"][0]["text"].endswith(" · 3 items in progress"))
 
@@ -17343,6 +17349,72 @@ class LiveOverlayTests(unittest.TestCase):
         self.assertIn(".lv-started{background:#d8f3dc;border:1px solid #74c69d", text)
         self.assertIn(".lv.lv-busy{border-left:4px solid #74c69d}", text)
         self.assertNotIn(".lv-started{background:#fff8c5", text)
+
+    def counted(self, entries, items, fresh=0):
+        live = {"format": 1, "updated": self.stamp(fresh), "entries": entries}
+        res = self.run_overlay([live], items)[0]
+        self.assertIsNone(res["error"])
+        return res
+
+    @staticmethod
+    def many(n, done):
+        ids = ["OV-I%d" % i for i in range(100, 100 + n)]
+        return {"ids": ids, "done": ids[:done]}
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_ov_d67_a_change_with_many_items_and_one_started_entry_counts_its_items_not_its_entries(self):
+        items = {"P-C130": self.many(40, 5)}
+        res = self.counted({items["P-C130"]["ids"][5]: self.entry("started")}, items)
+        line = res["strip"][1]["text"]
+        self.assertIn("▶ in progress: P-C130 → " + items["P-C130"]["ids"][5] + " · 5 of 40 items done · ", line)
+        self.assertEqual(res["progress"], [["5 of 40 in a worktree"], []])  # the progress mark counts the items too
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_ov_d67_a_dropped_item_is_in_neither_number_whatever_its_live_entry_says(self):
+        items = {"P-C130": {"ids": ["OV-I1", "OV-I2", "OV-I3"], "done": ["OV-I1"]}}  # OV-I4 is dropped: not embedded
+        res = self.counted({"OV-I2": self.entry("started"), "OV-I4": self.entry("done")}, items)
+        self.assertIn(" · 1 of 3 items done · ", res["strip"][1]["text"])
+        self.assertEqual(res["progress"], [["1 of 3 in a worktree"], []])
+        self.assertTrue(self.run_overlay([{"format": 1, "updated": self.stamp(0), "entries": {}}], items)[0]["strip"])
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_ov_d67_a_goal_counts_the_items_of_its_changes_summed(self):
+        items = {"P-G1": {"ids": ["OV-I1", "OV-I2", "TC-I1", "TC-I2", "TC-I3"], "done": ["OV-I1", "TC-I1"]}}
+        res = self.counted({"OV-I2": self.entry("started", target="P-G1")}, items)
+        self.assertIn("▶ in progress: P-G1 → OV-I2 · 2 of 5 items done · ", res["strip"][1]["text"])
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_ov_d67_an_item_done_in_its_live_entry_and_todo_on_the_page_raises_n(self):
+        items = {"P-C130": {"ids": ["OV-I1", "OV-I2", "OV-I3"], "done": ["OV-I1"]}}
+        res = self.counted({"OV-I2": self.entry("done"), "OV-I3": self.entry("started"),
+                            "OV-I1": self.entry("done")}, items)  # OV-I1 is done on the page and in the entry: once
+        self.assertIn(" · 2 of 3 items done · ", res["strip"][1]["text"])
+        self.assertEqual(res["progress"], [["2 of 3 in a worktree"], []])
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_ov_d67_a_target_with_no_embedded_data_counts_the_live_entries(self):
+        entries = {"OV-I53": self.entry("started"), "OV-I52": self.entry("done")}
+        for items in ({}, {"P-C99": self.many(3, 0)}):
+            res = self.counted(entries, items)
+            self.assertIn(" · 1 of 2 items done · ", res["strip"][1]["text"])
+            self.assertEqual(res["progress"], [["1 of 2 in a worktree"], []])
+
+    def test_ov_d67_the_page_embeds_the_non_dropped_items_of_each_change_and_goal(self):
+        model = {"impl_status": {"A-I1": "done", "A-I2": "todo", "A-I3": "dropped", "B-I1": "done"},
+                 "changes": [{"id": "P-C1", "spawned": ["A-I1", "A-I2", "A-I3", "A-D4"]},
+                             {"id": "P-C2", "spawned": ["A-I1", "B-I1"]}, {"id": "P-C3", "spawned": ["A-I3"]},
+                             {"id": "P-C4", "spawned": []}],
+                 "goal_changes": {"P-G1": ["P-C1", "P-C2"], "P-G2": []}}
+        self.assertEqual(json.loads(json.dumps(ready_model.live_items(model))), {
+            "P-C1": {"ids": ["A-I1", "A-I2"], "done": ["A-I1"]},
+            "P-C2": {"ids": ["A-I1", "B-I1"], "done": ["A-I1", "B-I1"]},
+            "P-G1": {"ids": ["A-I1", "A-I2", "B-I1"], "done": ["A-I1", "B-I1"]}})  # dropped and non-items left out
+
+    def test_ov_d67_the_built_page_carries_the_data_and_the_script_counts_it(self):
+        script = self.overlay_script(self.page(self.build(self.copy())))
+        self.assertRegex(script, r"ITEMS=\{.*?\},OK=")
+        for piece in ("function cnt(tg)", "ITEMS[tg].ids", "ITEMS[tg].done"):
+            self.assertIn(piece, script)
 
     def page_script(self, text):
         m = re.search(r"<script>(var K='dq-design-open:'.*?)</script>", text, re.S)

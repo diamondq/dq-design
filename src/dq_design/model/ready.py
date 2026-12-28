@@ -131,7 +131,31 @@ def goal_summaries(model, grammar):
     if not model.get("goals"):
         return []
     state = _analyze(model, grammar, include_git_age=False)
+    # OV-D67 (3): the changes among what each goal needs, for the items the live overlay counts
+    model["goal_changes"] = {gid: [m for m in membership(gid, state["links"])[0] if m in state["changes"]]
+                             for gid in state["goals"]}
     return [_goal_summary(gid, state, grammar) for gid in state["goals"]]
+
+
+def live_items(model):
+    """The items the live overlay counts, per change and goal that has any (OV-D67): `{id: {"ids": [...], "done": [...]}}`
+    with the non-dropped implementation items a change spawned (a goal: those of all its changes) and the ones that are
+    `done` now. An id that is not an implementation item, and a dropped one, is left out."""
+    status = model["impl_status"]
+    spawned = {c["id"]: [i for i in c["spawned"] if status.get(i) not in (None, "dropped")]
+               for c in model.get("changes", []) if c["id"]}
+    groups = dict(spawned)
+    for gid, cids in (model.get("goal_changes") or {}).items():
+        ids = []
+        for cid in cids:
+            ids += [i for i in spawned.get(cid, []) if i not in ids]
+        groups[gid] = ids
+    out = OrderedDict()
+    for ident, ids in groups.items():
+        ids = list(OrderedDict.fromkeys(ids))
+        if ids:
+            out[ident] = {"ids": ids, "done": [i for i in ids if status[i] == "done"]}
+    return out
 
 
 def run_analysis(model, grammar):
