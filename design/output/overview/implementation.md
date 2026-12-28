@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* done  (as of 2026-12-28)
+*Status:* in progress  (as of 2026-12-28)
 
 ## Seams
 
@@ -874,6 +874,37 @@ Summary: OV-I54 Status: done Blocked By: Desc: the overview page hides its body 
 - *Implementation Item Dependencies:* `OV-I53`
 - *Evidence:* `src/dq_design/output/html.py` (`HOLD_CSS`, `HOLD_JS`, `REVEAL_JS`, `render_html`), `CHANGELOG.md`, `tests/test_checks.py` (`ov_d64_*`; `test_open_detail_rows_survive_the_refresh` reads the script before the reveal); the check by hand in Chrome or Edge is left to the user
 
+### OV-I55 The frame mode of the overview page
+
+Summary: OV-I55 Status: todo Blocked By: Desc: a page whose URL has `#frame` draws as the overview page does, makes no frame and never reloads, reopens the detail rows named in the hash, and tells its parent its content height and open row ids by `postMessage`.
+
+- *Covers:* `OV-D65`
+- *Deliverables:*
+  - Code: `src/dq_design/output/html.py` (the frame branch of the page script: no reload, the rows read from the hash, the messages on load and on each toggle)
+  - Unit tests: `tests/test_checks.py` (`ov_d65_*`: the page script has the frame branch, the message carries a height and the open ids, the page without `#frame` still draws as before), and `tests/live_overlay_check.js` style node checks of the frame branch against a DOM stub
+  - Manual: none: the frame is not used alone
+- *Done when:*
+  - the page opened with `#frame` and a list of row ids shows those rows open, does not reload and posts its height and open ids
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `OV-I54`
+- *Evidence:* none yet
+
+### OV-I56 The shell swaps a hidden frame at each refresh
+
+Summary: OV-I56 Status: blocked Blocked By: OV-I55 Desc: the overview page adds a hidden frame of itself every 15 seconds, shows it and removes the old one when it has loaded and revealed itself, sizes it to the height it reports, keeps the open ids in `sessionStorage`, and drops a frame that has not loaded after 10 seconds.
+
+- *Covers:* `OV-D65`
+- *Deliverables:*
+  - Code: `src/dq_design/output/html.py` (the shell branch of the page script in place of `location.reload()`, the frame styles)
+  - Unit tests: `tests/test_checks.py` (`ov_d65_*`: the page has no `location.reload()` for the overview page and keeps it for the deferred pages, the frame is added with `#frame` and the open ids in its hash, the swap waits for the load, a frame not loaded after 10 seconds is dropped and the old one stays, no scripts leaves the page as it was), with node checks against a DOM stub
+  - Manual: none: the page looks as before, only without a blank frame
+  - Docs: `CHANGELOG.md` (one entry for the decision)
+- *Done when:*
+  - a `file:///` page in Chrome or Edge refreshes with no blank frame or jump and keeps its open rows and its scroll position (checked by hand)
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `OV-I55`
+- *Evidence:* none yet
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -937,3 +968,4 @@ Summary: OV-I54 Status: done Blocked By: Desc: the overview page hides its body 
 | `OV-D62` | `OV-I52` | `ov_d48_*` |
 | `OV-D63` | `OV-I53` | `ov_d63_*` |
 | `OV-D64` | `OV-I54` | `ov_d64_*` |
+| `OV-D65` | `OV-I55`, `OV-I56` | `ov_d65_*` |

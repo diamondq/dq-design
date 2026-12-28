@@ -69,7 +69,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
 - **OV-D18** *(approved)* **STATUS.md holds nothing from git.** `STATUS.md` holds nothing taken from git: its table has no "Last
   change" or "Oldest waiting" column, so a `STATUS.md` generated before a commit is still current after it. The HTML
   page and the JSON keep both.
-- **OV-D19** *(approved; modified by OV-D64)* **Counts open without scripts.** Replaces `OV-D16`, whose page went blank in a viewer that runs no scripts
+- **OV-D19** *(approved; modified by OV-D64, OV-D65)* **Counts open without scripts.** Replaces `OV-D16`, whose page went blank in a viewer that runs no scripts
   (`P-C17`). A count that lists its items is a `<label>` for a hidden checkbox in its detail row, and CSS alone shows
   the row while the box is checked (`:has()`), so a row opens and closes without a script and nothing can navigate
   away from the page. The HTML page and the deferred pages (`OV-D15`) refresh every 15 seconds by a script, not a
@@ -419,7 +419,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
      reserved ids); an id is highlighted when `started`, struck through when `done`, muted when `ended` or `aborted`,
      with a tooltip; a progress mark on a change or goal row; a count badge on a subsystem row; a freshness line; an
      entry older than `[live] stale_minutes` (`TC-D127`) is grey with "no news for N min".
-- **OV-D64** *(approved; modifies OV-D19, OV-D63)* **The reload shows no flicker.**
+- **OV-D64** *(approved; modifies OV-D19, OV-D63; modified by OV-D65)* **The reload shows no flicker.**
   The 15-second reload of the overview page (`OV-D19`) paints the finished page, not a plain one that then changes
   (`OV-D63`).
   1. *Hold.* A script in the head puts a class on the root element, and CSS under it hides the body (`visibility`, so
@@ -429,6 +429,18 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
      removes it too, so a failed script or a missing `live-status.js` never leaves the page hidden.
   3. *Scope.* The deferred pages (`OV-D15`) have no overlay and are unchanged. The reload, `sessionStorage` and the
      overlay stay as `OV-D19` and `OV-D63` say.
+- **OV-D65** *(approved; modifies OV-D19, OV-D64)* **The refresh swaps a hidden frame.**
+  The overview page refreshes without navigating, so a `file:///` page shows no blank frame between two pages.
+  1. *Shell.* Where scripts run, the page does not call `location.reload()`. Every 15 seconds it adds a hidden
+     `<iframe>` of its own file, with `#frame` in the URL, and when that frame has loaded and revealed itself
+     (`OV-D64`) it shows it and removes the old frame in one step. The first frame replaces the page's own content.
+  2. *Frame.* A page whose URL has `#frame` draws as the page does (`OV-D63`), makes no frame and does not reload. It
+     tells the shell by `postMessage` its content height and the ids of its open detail rows, on load and on each toggle.
+  3. *State.* The shell sizes the frame to that height, so the scroll stays in the shell's window. It keeps the open
+     ids in `sessionStorage` as `OV-D19` says and passes them in the hash of the next frame, which reopens them (a frame
+     of a `file:///` page cannot read the shell's storage).
+  4. *Fallback.* A frame not loaded after 10 seconds is dropped and the old one stays until the next refresh. A viewer
+     that runs no scripts, and the deferred pages (`OV-D15`), are unchanged.
 
 ## Questions
 
