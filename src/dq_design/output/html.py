@@ -753,19 +753,31 @@ def render_html(model, out_path, stale_days, grammar, live_stale_minutes=None):
         h.append(live_script(live_stale_minutes))
     # OV-D19: the open detail rows (their checked boxes) are kept in the tab's sessionStorage, written on every toggle
     # and before the 15-second reload, and checked again on load. A viewer that runs no scripts never reloads.
-    h.append("<script>var K='dq-design-open:'+location.pathname,S;"
-             "try{S=window.sessionStorage;}catch(x){S=null;}"
-             "function load(){try{return JSON.parse(S&&S.getItem(K)||'[]');}catch(x){return [];}}"
-             "function save(){if(!S)return;var o=[];document.querySelectorAll('input.tog:checked').forEach("
-             "function(b){o.push(b.closest('tr.detail').id);});try{S.setItem(K,JSON.stringify(o));}catch(x){}}"
+    # OV-D65 (2): a page whose URL hash has `#frame` is the frame of the shell. The hash is `#frame` or
+    # `#frame&open=<id>,<id>,...` (the ids of the open detail rows; ids hold no `,` or `&`). The frame keeps nothing in
+    # sessionStorage, never reloads, reopens the rows of the hash (an unknown id is ignored) and tells its parent by
+    # postMessage({dqFrame:1,height:N,open:[ids]}) on load, on each toggle and on a resize.
+    h.append("<script>var K='dq-design-open:'+location.pathname,S=null,"
+             "H=location.hash.replace(/^#/,'').split('&'),F=H.indexOf('frame')>=0;"
+             "if(!F){try{S=window.sessionStorage;}catch(x){S=null;}}"
+             "function load(){if(F){var r=[];H.forEach(function(p){if(p.indexOf('open=')===0)"
+             "r=p.slice(5).split(',').filter(Boolean);});return r;}"
+             "try{return JSON.parse(S&&S.getItem(K)||'[]');}catch(x){return [];}}"
+             "function ids(){var o=[];document.querySelectorAll('input.tog:checked').forEach("
+             "function(b){o.push(b.closest('tr.detail').id);});return o;}"
+             "function save(){if(!S)return;try{S.setItem(K,JSON.stringify(ids()));}catch(x){}}"
+             "function tell(){if(!F)return;try{window.parent.postMessage({dqFrame:1,"
+             "height:document.documentElement.scrollHeight,open:ids()},'*');}catch(x){}}"
              "load().forEach(function(i){var b=document.getElementById('cb-'+i);if(b&&b.classList.contains('tog'))"
              "b.checked=true;});"
              "document.addEventListener('change',function(e){if(e.target.matches('input.tog'))save();});"
-             "setTimeout(function(){save();location.reload();},15000);"
+             "document.addEventListener('change',function(e){if(e.target.matches('input.tog'))tell();});"
+             "if(!F)setTimeout(function(){save();location.reload();},15000);"
              # When the table would be wider than the window, the column headers show only their first letter.
              "function fit(){var t=document.getElementById('overview'),d=document.documentElement;"
              "t.classList.remove('narrow');if(d.scrollWidth>d.clientWidth)t.classList.add('narrow');}"
-             "window.addEventListener('resize',fit);fit();"
+             "window.addEventListener('resize',function(){fit();tell();});fit();tell();"
+             "window.addEventListener('load',tell);"
              "</script>")
     h.append(REVEAL_JS)  # OV-D64 (2): the last script of the page
     return "\n".join(h)

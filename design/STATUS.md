@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 2 | 1 | 123 | 1 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 331 | · | · | 20 | · | 285 | · | 1 | 1 | · | 99% |
+| **P: All of dq-design** |  | 2 | 1 | 123 | 1 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 331 | · | · | 20 | · | 286 | · | 1 | · | · | 100% |
 | &nbsp;&nbsp;Project-scoped |  | 1 | 1 | 37 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 67 | · | · | 1 | · | 40 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 54 | · | · | 1 | · | 32 | · | · | · | · | 100% |
@@ -15,8 +15,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 4 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 53 | · | · | · | · | 41 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) ([archive](checks/source/archive.md)) | `CS-` | 1 | · | · | · | · | · | · | 2 | · | · | · | · | 15 | 14 | · | · | 8 | · | · | 2 | · | 7 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
-| **O: Output** |  | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 60 | · | · | 5 | · | 53 | · | 1 | 1 | · | 96% |
-| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) ([archive](output/overview/archive.md)) | `OV-` | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 60 | · | · | 5 | · | 53 | · | 1 | 1 | · | 96% |
+| **O: Output** |  | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 60 | · | · | 5 | · | 54 | · | 1 | · | · | 98% |
+| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) ([archive](output/overview/archive.md)) | `OV-` | · | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 60 | · | · | 5 | · | 54 | · | 1 | · | · | 98% |
 | **T: Tool** |  | · | · | 62 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 138 | · | · | 12 | · | 141 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | · | 60 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 117 | · | · | 10 | · | 128 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) ([archive](tool/release/archive.md)) | `TR-` | · | · | 2 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 21 | · | · | 2 | · | 13 | · | · | · | · | 100% |
@@ -31,11 +31,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 ## Blocked items
 
-<details><summary>Overview (<code>OV-</code>): 1 blocked</summary>
-
-- `OV-I56` waits on `OV-I55` (item (todo)): the overview page adds a hidden frame of itself every 15 seconds, shows it and removes the old one when it has loaded and revealed itself, sizes it to the height it reports, keeps the open ids in `sessionStorage`, and drops a frame that has not loaded after 10 seconds.
-
-</details>
+Nothing is blocked.
 
 ## Waiting on a person
 
@@ -116,12 +112,6 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 Nothing blocked waits on a person.
 
-### Other things implementation items wait on
-
-| Blocker | Kind | Blocks | Items | Defined at |
-|---|---|---:|---|---|
-| `OV-I55` | item (todo) | 1 | `OV-I56` |  |
-
 ## Build order
 
 Derived from the `Implementation Item Dependencies` of every implementation item, rolled up to subsystems; nothing here is written by hand. A step builds on the steps above it. Subsystems that depend on each other share a step and are built together behind their seams. Only subsystems with an `implementation.md` are listed.
@@ -129,7 +119,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 8 / 8 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 270 / 272 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 271 / 272 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 7 / 7 |
 
 ## Dependency view: completion by subsystem
@@ -142,8 +132,8 @@ flowchart TB
     TC["Command line<br/>100%"]
     TR["Packaging and release<br/>100%"]
   end
-  subgraph O["Output · 96%"]
-    OV["Overview<br/>96%"]
+  subgraph O["Output · 98%"]
+    OV["Overview<br/>98%"]
   end
   subgraph C["Checks · 100%"]
     CX["Cross-file checks<br/>100%"]
@@ -161,8 +151,8 @@ flowchart TB
   style T fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style TC fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style O fill:#a8eba2,stroke:#57606a,color:#1b1f24
-  style OV fill:#a8eba2,stroke:#57606a,color:#1b1f24
+  style O fill:#a5eba2,stroke:#57606a,color:#1b1f24
+  style OV fill:#a5eba2,stroke:#57606a,color:#1b1f24
   style C fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CX fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24

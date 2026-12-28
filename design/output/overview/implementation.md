@@ -876,7 +876,7 @@ Summary: OV-I54 Status: done Blocked By: Desc: the overview page hides its body 
 
 ### OV-I55 The frame mode of the overview page
 
-Summary: OV-I55 Status: todo Blocked By: Desc: a page whose URL has `#frame` draws as the overview page does, makes no frame and never reloads, reopens the detail rows named in the hash, and tells its parent its content height and open row ids by `postMessage`.
+Summary: OV-I55 Status: done Blocked By: Desc: a page whose URL has `#frame` draws as the overview page does, makes no frame and never reloads, reopens the detail rows named in the hash, and tells its parent its content height and open row ids by `postMessage`.
 
 - *Covers:* `OV-D65`
 - *Deliverables:*
@@ -887,11 +887,11 @@ Summary: OV-I55 Status: todo Blocked By: Desc: a page whose URL has `#frame` dra
   - the page opened with `#frame` and a list of row ids shows those rows open, does not reload and posts its height and open ids
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `OV-I54`
-- *Evidence:* none yet
+- *Evidence:* `src/dq_design/output/html.py` (`render_html`: the frame branch of the page script, hash `#frame&open=<id>,<id>`, `tell()` posts `{dqFrame:1,height,open}`), `tests/test_checks.py` (`ov_d65_*`), `tests/frame_check.js` (node check against a DOM stub); the shell that uses it is `OV-I56`
 
 ### OV-I56 The shell swaps a hidden frame at each refresh
 
-Summary: OV-I56 Status: blocked Blocked By: OV-I55 Desc: the overview page adds a hidden frame of itself every 15 seconds, shows it and removes the old one when it has loaded and revealed itself, sizes it to the height it reports, keeps the open ids in `sessionStorage`, and drops a frame that has not loaded after 10 seconds.
+Summary: OV-I56 Status: todo Blocked By: Desc: the overview page adds a hidden frame of itself every 15 seconds, shows it and removes the old one when it has loaded and revealed itself, sizes it to the height it reports, keeps the open ids in `sessionStorage`, and drops a frame that has not loaded after 10 seconds.
 
 - *Covers:* `OV-D65`
 - *Deliverables:*

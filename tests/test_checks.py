@@ -17158,6 +17158,57 @@ class LiveOverlayTests(unittest.TestCase):
         self.assertEqual([line["text"] for line in res["strip"]], [res["strip"][0]["text"]])  # only the freshness line
         self.assertEqual(res["badges"], [])
 
+    def page_script(self, text):
+        m = re.search(r"<script>(var K='dq-design-open:'.*?)</script>", text, re.S)
+        self.assertTrue(m, "the page script is missing")
+        return m.group(1)
+
+    def test_ov_d65_the_page_script_has_the_frame_branch_and_the_page_without_it_is_unchanged(self):
+        script = self.page_script(self.page(self.build(self.copy())))
+        for piece in ("H.indexOf('frame')>=0", "p.indexOf('open=')===0", "window.parent.postMessage({dqFrame:1,",
+                      "height:document.documentElement.scrollHeight,open:ids()},'*')", "if(!F)setTimeout(function(){save();"
+                      "location.reload();},15000);", "if(!F){try{S=window.sessionStorage;}",
+                      "document.getElementById('cb-'+i)", "window.addEventListener('load',tell)"):
+            self.assertIn(piece, script)
+        self.assertEqual(script.count("location.reload()"), 1)  # the shell of OV-I56 is not here
+        self.assertNotIn("createElement", script)  # the frame makes no frame
+
+    def run_frame(self, cases):
+        text = self.page(self.build(self.copy()))
+        folder = os.path.join(self.tmp, "frame%d" % self.n)
+        os.makedirs(folder, exist_ok=True)
+        write(os.path.join(folder, "script.js"), self.page_script(text))
+        write(os.path.join(folder, "cases.json"), json.dumps(cases))
+        r = sh(folder, self.node, os.path.join(os.path.dirname(os.path.abspath(__file__)), "frame_check.js"),
+               os.path.join(folder, "script.js"), os.path.join(folder, "cases.json"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_ov_d65_a_frame_reopens_the_rows_of_the_hash_and_posts_height_and_open_ids_without_reload(self):
+        res = self.run_frame([{"hash": "#frame&open=OV-I2,OV-I1,NOPE-I9", "toggle": ["OV-I3", "OV-I1"]},
+                              {"hash": "#frame"}, {"hash": "#frame&open="}])
+        a = res[0]
+        self.assertEqual(a["checkedAfterLoad"], ["OV-I1", "OV-I2"])  # the unknown id is ignored
+        self.assertEqual((a["timers"], a["storage"], a["reloads"]), ([], 0, 0))  # no timer, no sessionStorage
+        shapes = [(m["m"]["dqFrame"], m["m"]["height"], m["origin"]) for m in a["messages"]]
+        self.assertEqual(set(shapes), {(1, 1234, "*")})
+        self.assertEqual(a["messages"][0]["m"]["open"], ["OV-I1", "OV-I2"])  # on load
+        self.assertEqual(a["messages"][-1]["m"]["open"], ["OV-I2", "OV-I3"])  # after the toggles
+        self.assertEqual(len(a["messages"]), 4)  # on load (twice: the script end and the load event) and each toggle
+        self.assertEqual(res[1]["checkedAfterLoad"], [])
+        self.assertEqual(res[2]["messages"][0]["m"]["open"], [])
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_ov_d65_without_frame_the_page_keeps_session_storage_and_the_reload_and_posts_nothing(self):
+        res = self.run_frame([{"hash": "", "toggle": ["OV-I1"]}, {"hash": "#open=OV-I1"}])
+        a = res[0]
+        self.assertEqual(a["checkedAfterLoad"], ["OV-I3"])  # from sessionStorage, as OV-D19 says
+        self.assertEqual(a["timers"], [15000])
+        self.assertGreater(a["storage"], 1)  # read on load, written on the toggle
+        self.assertEqual(a["messages"], [])
+        self.assertEqual(res[1]["checkedAfterLoad"], ["OV-I3"])  # the hash of a plain page means nothing
+
 
 class LiveIdsTests(ClaimFixture):
     """TC-D127, TC-I128: `next-id`, and `claim` and `release` run by hand, write the live file."""
