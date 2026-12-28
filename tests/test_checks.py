@@ -1116,12 +1116,13 @@ class Checks(unittest.TestCase):
             self.assertIn('<label class="tog" for="cb-%s"' % row_id, page)
         self.assertIn("tr.detail{display:none}tr.detail:has(input.tog:checked){display:table-row}", page)
         script = page[page.rindex("<script>var K="):]  # not the reveal script after it (OV-D64)
+        self.assertNotIn("location.reload()", script)  # OV-D65: the overview page swaps a frame instead
+        self.assertIn("setTimeout(tick,15000)", script)
         self.assertIn("sessionStorage", script)
         self.assertNotIn("localStorage", script)
         self.assertIn("location.pathname", script)
         self.assertIn("b.checked=true", script)  # the restore on load
         self.assertIn("if(e.target.matches('input.tog'))save();", script)  # the save on toggle
-        self.assertIn("setTimeout(function(){save();location.reload();},15000)", script)
         self.assertLess(script.index("b.checked=true"), script.index("addEventListener('change'"))
         for name in ("changes", "questions", "research", "decisions"):
             with open(os.path.join(self.base, "..", "status-deferred-%s.html" % name), encoding="utf-8") as fh:
@@ -17005,7 +17006,7 @@ class LiveOverlayTests(unittest.TestCase):
         text = self.page(out)
         self.assertEqual(text.count(self.TAG), 1)
         self.assertLess(text.index(self.TAG), text.index("dq-design-open:"))  # before the reload script of OV-D19
-        self.assertIn("setTimeout(function(){save();location.reload();},15000)", text)  # that script still there
+        self.assertIn("setTimeout(tick,15000)", text)  # that script still there (OV-D65: it swaps a frame, no reload)
         base = os.path.splitext(out)[0]
         for name in ("-archive", "-deferred-changes", "-deferred-questions", "-deferred-research",
                      "-deferred-decisions"):
@@ -17166,12 +17167,13 @@ class LiveOverlayTests(unittest.TestCase):
     def test_ov_d65_the_page_script_has_the_frame_branch_and_the_page_without_it_is_unchanged(self):
         script = self.page_script(self.page(self.build(self.copy())))
         for piece in ("H.indexOf('frame')>=0", "p.indexOf('open=')===0", "window.parent.postMessage({dqFrame:1,",
-                      "height:document.documentElement.scrollHeight,open:ids()},'*')", "if(!F)setTimeout(function(){save();"
-                      "location.reload();},15000);", "if(!F){try{S=window.sessionStorage;}",
+                      "height:document.documentElement.scrollHeight,open:ids()},'*')", "if(F){var bs=",
+                      "else{var W=ids()", "if(!F){try{S=window.sessionStorage;}",
                       "document.getElementById('cb-'+i)", "window.addEventListener('load',tell)"):
             self.assertIn(piece, script)
-        self.assertEqual(script.count("location.reload()"), 1)  # the shell of OV-I56 is not here
-        self.assertNotIn("createElement", script)  # the frame makes no frame
+        self.assertNotIn("location.reload()", script)  # OV-D65 (1): no reload, the shell of OV-I56 swaps a frame
+        self.assertEqual(script.count("createElement('iframe')"), 1)  # made only in the else branch (not in a frame)
+        self.assertLess(script.index("else{var W=ids()"), script.index("createElement('iframe')"))
 
     def run_frame(self, cases):
         text = self.page(self.build(self.copy()))
@@ -17208,6 +17210,135 @@ class LiveOverlayTests(unittest.TestCase):
         self.assertGreater(a["storage"], 1)  # read on load, written on the toggle
         self.assertEqual(a["messages"], [])
         self.assertEqual(res[1]["checkedAfterLoad"], ["OV-I3"])  # the hash of a plain page means nothing
+        self.assertEqual(a["heads"], [])  # no base element outside a frame
+        self.assertEqual(a["reloads"], 0)
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_ov_d65_a_frame_sets_the_base_target_top_and_makes_no_frame(self):
+        res = self.run_frame([{"hash": "#frame&open=OV-I1"}])
+        self.assertEqual(res[0]["heads"], ["base:_top"])  # the links all have a target of their own (OV-D8)
+        text = self.page(self.build(self.copy()))
+        self.assertNotIn('href="#', text)  # no link in the page would be taken to the top by the base
+        res = self.run_shell([{"hash": "#frame&open=OV-I1", "steps": [{"advance": 60000}]}])[0]
+        self.assertEqual((res["start"]["pending"], res["steps"][0]["frames"], res["steps"][0]["box"]), ([], [], []))
+
+    def run_shell(self, cases):
+        text = self.page(self.build(self.copy()))
+        folder = os.path.join(self.tmp, "shell%d" % self.n)
+        os.makedirs(folder, exist_ok=True)
+        write(os.path.join(folder, "script.js"), self.page_script(text))
+        write(os.path.join(folder, "cases.json"), json.dumps(cases))
+        r = sh(folder, self.node, os.path.join(os.path.dirname(os.path.abspath(__file__)), "shell_check.js"),
+               os.path.join(folder, "script.js"), os.path.join(folder, "cases.json"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    FRAME_MSG = {"dqFrame": 1, "height": 777, "open": ["OV-I2"]}
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_ov_d65_the_shell_adds_a_hidden_frame_every_15_seconds_with_the_open_ids_in_the_hash(self):
+        res = self.run_shell([{"hash": "", "stored": ["OV-I3"], "steps": [
+            {"advance": 14999}, {"advance": 1}, {"advance": 15000}]}])[0]
+        self.assertEqual((res["start"]["frames"], res["start"]["pending"], res["start"]["reloads"]), ([], [15000], 0))
+        before, first, second = res["steps"]
+        self.assertEqual(before["frames"], [])  # nothing before 15 seconds
+        self.assertEqual(len(first["frames"]), 1)
+        f = first["frames"][0]
+        self.assertEqual(f["src"], "file:///x/out.html#frame&open=OV-I3")  # the own URL, no old hash, the saved ids
+        self.assertEqual((f["cls"], f["height"], f["scrolling"]), ("", "", "no"))  # hidden, of height 0 by the CSS
+        self.assertEqual(first["box"], ["dq-frames"])
+        self.assertEqual(first["root"], [])  # the page's own content stays until a frame is swapped in
+        self.assertEqual(second["reloads"], 0)
+        self.assertEqual([x["i"] for x in second["frames"]], [1])  # the unready frame of 15 s ago was dropped
+        text = self.page(self.build(self.copy()))
+        self.assertIn("#dq-frames iframe{position:absolute;left:0;top:0;width:100%;height:0;border:0;visibility:hidden}",
+                      text)
+        self.assertIn(".dq-shell body>:not(#dq-frames){display:none}", text)  # hidden by a class, not removed
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_ov_d65_the_swap_waits_for_the_load_and_two_messages_then_does_everything_in_one_step(self):
+        msg = self.FRAME_MSG
+        res = self.run_shell([
+            {"hash": "", "steps": [
+                {"advance": 15000},
+                {"msg": 0, "data": msg}, {"msg": "other", "data": msg}, {"msg": 0, "data": {"x": 1}},  # not ready
+                {"load": 0},  # loaded, but the second message is not here
+                {"msg": 0, "data": msg},  # now ready
+                {"advance": 15000},
+                {"msg": 1, "data": {"dqFrame": 1, "height": 900, "open": ["OV-I1", "OV-I3"]}},  # frame 1 pending
+                {"load": 1}, {"msg": 1, "data": {"dqFrame": 1, "height": 950, "open": ["OV-I1"]}},  # swap
+                {"msg": 0, "data": msg},  # the old frame is gone and is no longer heard
+            ]},
+            {"hash": "", "steps": [  # the second message before the load event
+                {"advance": 15000}, {"msg": 0, "data": msg}, {"msg": 0, "data": msg}, {"load": 0}]},
+        ])
+        a = res[0]["steps"]
+        for n in (1, 2, 3, 4):  # waiting
+            self.assertEqual([(f["cls"], f["height"]) for f in a[n]["frames"]], [("", "")], n)
+            self.assertEqual(a[n]["root"], [], n)
+        self.assertEqual(a[5]["frames"], [{"i": 0, "src": a[0]["frames"][0]["src"], "cls": "dq-on", "height": "777px",
+                                           "attached": True, "scrolling": "no"}])  # sized, shown
+        self.assertEqual(a[5]["root"], ["dq-shell"])  # the first frame hides the page's own content
+        self.assertEqual(json.loads(a[5]["stored"]), ["OV-I2"])  # the open ids of the frame are kept (OV-D19)
+        # the next frame: made after 15 s with the ids of the visible one; the visible frame stays until the swap
+        self.assertTrue(a[6]["frames"][1]["src"].endswith("#frame&open=OV-I2"))
+        self.assertEqual([(f["i"], f["cls"]) for f in a[6]["frames"]], [(0, "dq-on"), (1, "")])
+        self.assertEqual([(f["i"], f["cls"]) for f in a[7]["frames"]], [(0, "dq-on"), (1, "")])
+        self.assertEqual([(f["i"], f["cls"], f["height"]) for f in a[9]["frames"]], [(1, "dq-on", "950px")])  # one step
+        self.assertEqual(json.loads(a[9]["stored"]), ["OV-I1"])
+        self.assertEqual(a[10]["frames"], a[9]["frames"])
+        self.assertEqual(res[0]["steps"][-1]["reloads"], 0)
+        b = res[1]["steps"]  # either order of the load event and the message works
+        self.assertEqual([f["cls"] for f in b[2]["frames"]], [""])
+        self.assertEqual([(f["cls"], f["height"]) for f in b[3]["frames"]], [("dq-on", "777px")])
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_ov_d65_the_visible_frame_is_resized_and_its_open_ids_are_kept_and_passed_on(self):
+        msg = self.FRAME_MSG
+        res = self.run_shell([{"hash": "", "steps": [
+            {"advance": 15000}, {"load": 0}, {"msg": 0, "data": msg}, {"msg": 0, "data": msg},
+            {"msg": 0, "data": {"dqFrame": 1, "height": 1500, "open": ["OV-I1", "OV-I2"]}},  # a toggle in the frame
+            {"msg": "other", "data": {"dqFrame": 1, "height": 5, "open": []}},  # not from the visible frame
+            {"msg": 0, "data": "text"}, {"msg": 0, "data": None}, {"msg": 0, "data": {"height": 5}},  # not a frame message
+            {"advance": 15000}]}])[0]["steps"]
+        self.assertEqual((a := res[4])["frames"][0]["height"], "1500px")
+        self.assertEqual(json.loads(a["stored"]), ["OV-I1", "OV-I2"])
+        for n in (5, 6, 7, 8):
+            self.assertEqual((res[n]["frames"][0]["height"], json.loads(res[n]["stored"])), ("1500px", ["OV-I1", "OV-I2"]))
+        self.assertTrue(res[9]["frames"][1]["src"].endswith("#frame&open=OV-I1,OV-I2"))
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_ov_d65_a_frame_not_swapped_in_after_10_seconds_is_dropped_and_the_old_one_stays(self):
+        msg = self.FRAME_MSG
+        res = self.run_shell([
+            {"hash": "", "steps": [{"advance": 15000}, {"advance": 9999}, {"advance": 1}, {"load": 0},
+                                   {"msg": 0, "data": msg}, {"msg": 0, "data": msg}]},  # a late frame is never shown
+            {"hash": "", "steps": [{"advance": 15000}, {"load": 0}, {"msg": 0, "data": msg}, {"msg": 0, "data": msg},
+                                   {"advance": 15000}, {"advance": 10000}, {"advance": 5000}]},
+        ])
+        a = res[0]["steps"]
+        self.assertEqual([len(s["frames"]) for s in a], [1, 1, 0, 0, 0, 0])
+        self.assertEqual(a[-1]["root"], [])  # the page's own content stays
+        b = res[1]["steps"]
+        self.assertEqual([(f["i"], f["cls"]) for f in b[4]["frames"]], [(0, "dq-on"), (1, "")])
+        self.assertEqual([(f["i"], f["cls"]) for f in b[5]["frames"]], [(0, "dq-on")])  # frame 1 dropped, 0 stays
+        self.assertEqual([(f["i"], f["cls"]) for f in b[6]["frames"]], [(0, "dq-on"), (2, "")])  # the next refresh
+        self.assertTrue(all(s["reloads"] == 0 for s in a + b))
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_ov_d65_the_shell_keeps_the_own_rows_of_a_new_tab_and_the_toggles_of_its_own_page(self):
+        res = self.run_shell([{"hash": "", "stored": ["OV-I3"], "steps": [
+            {"toggle": "OV-I1"}, {"advance": 15000}]}])[0]["steps"]
+        self.assertEqual(json.loads(res[0]["stored"]), ["OV-I1", "OV-I3"])  # saved on the toggle (OV-D19)
+        self.assertTrue(res[1]["frames"][0]["src"].endswith("#frame&open=OV-I1,OV-I3"))
+
+    def test_ov_d65_the_deferred_pages_keep_the_reload_timer(self):
+        base = os.path.splitext(self.build(self.copy()))[0]
+        for name in ("changes", "questions", "research", "decisions"):
+            text = self.page("%s-deferred-%s.html" % (base, name))
+            self.assertIn("setTimeout(function(){location.reload();},15000)", text, name)
+            self.assertNotIn("iframe", text, name)
+            self.assertNotIn("dq-frames", text, name)
 
 
 class LiveIdsTests(ClaimFixture):

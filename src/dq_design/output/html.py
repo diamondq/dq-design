@@ -179,6 +179,13 @@ HOLD_JS = ("<script>(function(){var r=document.documentElement;r.classList.add('
            "setTimeout(function(){r.classList.remove('dq-hold');},1000);})();</script>")
 REVEAL_JS = "<script>document.documentElement.classList.remove('dq-hold');</script>"
 
+# OV-D65 (1): the styles of the shell. Once the first frame is shown, the class `dq-shell` on the root element hides the
+# page's own content (hidden, not removed, so a viewer without scripts shows the page as it was). A new frame is laid out
+# at the full width of the shell, hidden and of height 0 until it reports its height; `dq-on` marks the visible one.
+SHELL_CSS = (".dq-shell body{margin:0;padding:0}.dq-shell body>:not(#dq-frames){display:none}#dq-frames{position:relative}"
+             "#dq-frames iframe{position:absolute;left:0;top:0;width:100%;height:0;border:0;visibility:hidden}"
+             "#dq-frames iframe.dq-on{position:static;display:block;visibility:visible}")
+
 # The five Changes columns and the canonical change status each counts (OV-D27).
 CHANGE_STATUS_FIELD = [("c_open", "open"), ("c_accepted", "accepted"), ("c_done", "done"),
                        ("c_deferred", "deferred"), ("c_rejected", "rejected"), ("c_superseded", "superseded"),
@@ -594,7 +601,7 @@ def render_html(model, out_path, stale_days, grammar, live_stale_minutes=None):
 
     h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8>" + icon_out.link(getattr(grammar, "icon", None))
          + "<title>%s design overview</title>" % html.escape(grammar.name) + HOLD_JS,  # OV-D64 (1)
-         "<style>%s</style><body>" % (CSS + HOLD_CSS + (LIVE_CSS if live_stale_minutes is not None else "")),
+         "<style>%s</style><body>" % (CSS + HOLD_CSS + SHELL_CSS + (LIVE_CSS if live_stale_minutes is not None else "")),
          "<h1>%s design overview</h1>" % html.escape(grammar.name)]
     if copies.has_changelog(grammar.repo):  # OV-D41: under the title, only when the copy of OV-D40 exists
         h.append('<div class="sub">%s</div>' % link(copies.CHANGELOG, "Changelog", files))
@@ -772,7 +779,33 @@ def render_html(model, out_path, stale_days, grammar, live_stale_minutes=None):
              "b.checked=true;});"
              "document.addEventListener('change',function(e){if(e.target.matches('input.tog'))save();});"
              "document.addEventListener('change',function(e){if(e.target.matches('input.tog'))tell();});"
-             "if(!F)setTimeout(function(){save();location.reload();},15000);"
+             # OV-D65 (1), (3), (4): the shell. The frame links all open in a new tab (OV-D8), so `<base target=_top>` only
+             # guards a link without a target. Every 15 s a hidden iframe of this file is added with `#frame&open=<ids>`
+             # (W, the open ids the shell keeps, also in sessionStorage as OV-D19 says). A frame is swapped in, in one step
+             # (sized to its height, shown, the old frame removed, the page's own content hidden by the class dq-shell),
+             # when its `load` event has fired AND it has sent two messages: the shell cannot read a file:/// frame, and
+             # the frame posts at the end of its script and again on its window load, which is after its last script
+             # removed `dq-hold` (OV-D64), whichever of that message and the `load` event the shell sees first. A frame
+             # not swapped in after 10 s is removed and the old content stays. No scripts: none of this runs.
+             "if(F){var bs=document.createElement('base');bs.target='_top';document.head.appendChild(bs);}"
+             "else{var W=ids(),V=null,P=null,B=null,D=document.documentElement;"
+             "function keep(a){W=a;if(!S)return;try{S.setItem(K,JSON.stringify(a));}catch(x){}}"
+             "function put(f,h){if(h>0)f.style.height=h+'px';}"
+             "function drop(f){if(f&&f.parentNode)f.parentNode.removeChild(f);}"
+             "function ready(f){if(P!==f||!f.dqL||f.dqN<2)return;var o=V;put(f,f.dqH);f.className='dq-on';"
+             "D.classList.add('dq-shell');V=f;P=null;drop(o);keep(f.dqO);}"
+             "function tick(){setTimeout(tick,15000);drop(P);P=null;var f=document.createElement('iframe');"
+             "f.dqN=0;f.dqL=false;f.dqH=0;f.dqO=W;f.setAttribute('scrolling','no');"
+             "f.addEventListener('load',function(){f.dqL=true;ready(f);});"
+             "f.src=location.href.split('#')[0]+'#frame&open='+W.join(',');"
+             "if(!B){B=document.createElement('div');B.id='dq-frames';document.body.appendChild(B);}"
+             "B.appendChild(f);P=f;setTimeout(function(){if(P===f){P=null;drop(f);}},10000);}"
+             "window.addEventListener('message',function(e){var m=e.data;if(!m||m.dqFrame!==1)return;"
+             "var h=+m.height||0,o=Array.isArray(m.open)?m.open:[];"
+             "if(P&&e.source===P.contentWindow){P.dqN++;P.dqH=h;P.dqO=o;ready(P);}"
+             "else if(V&&e.source===V.contentWindow){put(V,h);keep(o);}});"
+             "document.addEventListener('change',function(e){if(e.target.matches('input.tog'))W=ids();});"
+             "setTimeout(tick,15000);}"
              # When the table would be wider than the window, the column headers show only their first letter.
              "function fit(){var t=document.getElementById('overview'),d=document.documentElement;"
              "t.classList.remove('narrow');if(d.scrollWidth>d.clientWidth)t.classList.add('narrow');}"

@@ -11,7 +11,7 @@ const script = fs.readFileSync(process.argv[2], 'utf8');
 const cases = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
 
 const out = cases.map((c) => {
-  const log = {timers: [], storage: 0, reloads: 0, messages: [], listeners: {}};
+  const log = {timers: [], storage: 0, reloads: 0, messages: [], heads: [], listeners: {}};
   const rows = ['OV-I1', 'OV-I2', 'OV-I3'].map((id) => {
     const box = {id: 'cb-' + id, checked: false, classList: {contains: (k) => k === 'tog'},
                  matches: (s) => s === 'input.tog', closest: () => ({id})};
@@ -25,6 +25,7 @@ const out = cases.map((c) => {
     querySelectorAll: () => rows.filter((b) => b.checked),
     addEventListener: (n, f) => { (log.listeners[n] = log.listeners[n] || []).push(f); },
     documentElement: {scrollHeight: 1234, scrollWidth: 100, clientWidth: 100},
+    createElement: (tag) => ({tag}), head: {appendChild: (e) => { log.heads.push(e.tag + ':' + e.target); }},
   };
   const win = {
     addEventListener: (n, f) => { (log.listeners['w:' + n] = log.listeners['w:' + n] || []).push(f); },
@@ -49,7 +50,7 @@ const out = cases.map((c) => {
   });
   result.checkedAfterToggle = checked();
   result.timers = log.timers; result.storage = log.storage; result.reloads = log.reloads;
-  result.messages = log.messages;
+  result.messages = log.messages; result.heads = log.heads;  // heads: what the page put in its head (a frame: the base)
   return result;
 });
 process.stdout.write(JSON.stringify(out));

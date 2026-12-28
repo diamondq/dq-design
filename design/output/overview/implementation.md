@@ -891,7 +891,7 @@ Summary: OV-I55 Status: done Blocked By: Desc: a page whose URL has `#frame` dra
 
 ### OV-I56 The shell swaps a hidden frame at each refresh
 
-Summary: OV-I56 Status: todo Blocked By: Desc: the overview page adds a hidden frame of itself every 15 seconds, shows it and removes the old one when it has loaded and revealed itself, sizes it to the height it reports, keeps the open ids in `sessionStorage`, and drops a frame that has not loaded after 10 seconds.
+Summary: OV-I56 Status: done Blocked By: Desc: the overview page adds a hidden frame of itself every 15 seconds, shows it and removes the old one when it has loaded and revealed itself, sizes it to the height it reports, keeps the open ids in `sessionStorage`, and drops a frame that has not loaded after 10 seconds.
 
 - *Covers:* `OV-D65`
 - *Deliverables:*
@@ -903,7 +903,11 @@ Summary: OV-I56 Status: todo Blocked By: Desc: the overview page adds a hidden f
   - a `file:///` page in Chrome or Edge refreshes with no blank frame or jump and keeps its open rows and its scroll position (checked by hand)
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `OV-I55`
-- *Evidence:* none yet
+- *Evidence:* `src/dq_design/output/html.py` (`render_html`: the shell branch of the page script, `tick()` adds the frame
+  every 15 s, `ready()` swaps it in once its `load` event has fired and it has sent two messages, a 10 s timer drops it;
+  `SHELL_CSS`; in a frame, `<base target=_top>`), `tests/test_checks.py` (`ov_d65_*`), `tests/shell_check.js` (node check
+  against a DOM stub with timers, iframes and messages), `tests/frame_check.js`; the hand check of the Done-when line on a
+  `file:///` page in Chrome or Edge is still to be made by the user
 
 ### OV-I57 One strip line per run, naming what is in progress
 

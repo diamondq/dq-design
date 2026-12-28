@@ -13,6 +13,13 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The overview refresh swaps a hidden frame** (`OV-D65`, `OV-I55`, `OV-I56`). Where scripts run, the HTML overview
+  page no longer calls `location.reload()`: every 15 seconds it adds a hidden `<iframe>` of its own file with `#frame`
+  and the open row ids in the URL, and when that frame has loaded and revealed itself it sizes it to the height the
+  frame reports by `postMessage`, shows it and removes the old frame in one step, so a `file:///` page shows no blank
+  frame between two pages and the scroll stays in the page's own window. The shell keeps the open ids in
+  `sessionStorage` as before; a frame not swapped in after 10 seconds is dropped. A viewer that runs no scripts is
+  unchanged, and so are the deferred pages, which still reload. No finding kind changes.
 - **The overview reload shows no flicker** (`OV-D64`, `OV-I54`). The HTML overview page hides its body from a script in
   the head until its other scripts (the live overlay, the reopened detail rows, the narrow column headers) have run,
   and a last script, or a timer of one second, shows it, so the 15-second reload paints the finished page and not a plain
