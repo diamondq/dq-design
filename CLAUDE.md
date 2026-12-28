@@ -74,12 +74,13 @@ Still hard-coded on purpose: the README grammar and the section and field names 
 
 ## Rules specific to this repo
 
-- Healthly must keep working with every release. A change of a finding kind or subject goes in `CHANGELOG.md` (`TR-D5`).
-  There is no golden run any more (`TR-D16`): the tests guard a change that should not alter healthly's output, and
-  healthly checks each release when it bumps its pin.
+- The projects that use dq-design must keep working with every release. A change of a finding kind or subject goes in
+  `CHANGELOG.md` (`TR-D5`). There is no golden run any more (`TR-D16`): the tests guard a change that should not alter
+  the output on an existing project, and each project checks a release when it takes it.
 - `CHANGELOG.md` gets one entry per completed change (or per standalone decision), never one per implementation item; the
   rule is at the top of that file.
 - To create a release, follow [RELEASE-INSTRUCTIONS.md](RELEASE-INSTRUCTIONS.md) step by step (including refreshing the
   editable install, so the installed version matches `pyproject.toml`).
 - LF line endings in every text file.
-- healthly's own docs guard approved decisions; never set `HEALTHLY_ALLOW_APPROVED_EDIT` (that is for the user).
+- Every project's docs guard approved decisions; never set a project's approval-guard bypass variable
+  (`[approval] bypass_env`, `DQ_DESIGN_ALLOW_APPROVED_EDIT` in this repository). It is for the user.

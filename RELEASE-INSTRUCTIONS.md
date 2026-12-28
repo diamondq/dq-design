@@ -81,8 +81,5 @@ Only when the user asks for each step:
      --exit-status` (about 5 minutes, because of the Windows jobs).
    - All four jobs must pass. If one fails, show the user the failing test (`gh run view <run id> --log-failed`) and
      stop; the tag is already pushed, so a fix is a new commit and the user decides what to do about the tag.
-4. healthly takes the release by bumping its pinned requirement
-   (`dq-design @ git+https://github.com/diamondq/dq-design.git@vX.Y.Z`, `TR-D8`) and checks it itself. That is the
-   user's step in the healthly repository; mention it, do not do it.
-
-Never set `HEALTHLY_ALLOW_APPROVED_EDIT`.
+Never set an approval-guard bypass variable (`[approval] bypass_env`, `DQ_DESIGN_ALLOW_APPROVED_EDIT` in this
+repository).
