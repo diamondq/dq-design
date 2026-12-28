@@ -19,8 +19,12 @@ covers what that release holds.
   overview in the main worktree, from any worktree, under `live-status.lock`; each write prunes the entries whose
   worktree is gone or whose branch is merged, and the new `dq-design live refresh` does the prune alone. New `[live]`
   settings: `enabled` (default true) and `stale_minutes` (default 60). A failed write prints one note and never changes the
-  exit status. The overlay that the overview page draws from the file (`OV-I53`) is added to this entry when it is done. No
-  finding kind changes.
+  exit status. The HTML overview page (not the deferred pages, the copies or `build --site`) loads the file with
+  `<script src="live-status.js" onerror="">` and draws it as an overlay (`OV-I53`, `OV-D63`): a strip of the runs per
+  worktree, highlighted, struck-through or muted item ids with a tooltip, a progress mark on a change or goal row, a count
+  badge on a subsystem row, a freshness line, and grey "no news for N min" for an entry older than `stale_minutes`. It
+  changes no status word and no count, the 15-second reload reads the file again, and with `[live] enabled` false, no file
+  or no scripts the page is as it was. No finding kind changes.
 - **`next-id` reserves several numbers in one call** (`P-C129`, `TC-D126`, `TC-I127`). `next-id` takes one or more
   `SERIES` or `SERIES:COUNT` arguments (`next-id TC-D:3 TC-I:2 P-C`), builds the tree once, reads each series once,
   reserves up to 100 numbers per call and prints one id per line. A bad count, a repeated series or a total above 100

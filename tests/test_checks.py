@@ -16958,6 +16958,183 @@ class LiveStatusTests(RunCase):
         self.assertEqual(self.tool(root, "live", "refresh").returncode, 2)  # no setting for the place
 
 
+class LiveOverlayTests(unittest.TestCase):
+    """OV-D63, OV-I53: the overview page loads `live-status.js` and draws the overlay of the runs in other worktrees."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-overlay-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.n = 0
+        cls.node = shutil.which("node")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def copy(self, toml=""):
+        type(self).n += 1
+        top = os.path.join(self.tmp, "case%d" % self.n)
+        shutil.copytree(os.path.join(self.tmp, "base"), top)
+        root = os.path.join(top, "repo")
+        if toml:
+            write(os.path.join(root, "dq-design.local.toml"), toml)
+        return root
+
+    def build(self, root, *more):
+        out = os.path.join(root, "..", "page", "out.html")
+        r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", out, *more, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return out
+
+    def page(self, path):
+        with open(path, encoding="utf-8") as fh:
+            return fh.read()
+
+    def overlay_script(self, text):
+        m = re.search(r"<script>(\(function\(\)\{\nvar STALE=.*?)</script>", text, re.S)
+        self.assertTrue(m, "the overlay script is missing")
+        return m.group(1)
+
+    TAG = '<script src="live-status.js" onerror=""></script>'
+
+    def test_ov_d63_the_tag_and_script_are_in_the_overview_page_only(self):
+        root = self.copy()
+        out = self.build(root)
+        text = self.page(out)
+        self.assertEqual(text.count(self.TAG), 1)
+        self.assertLess(text.index(self.TAG), text.index("dq-design-open:"))  # before the reload script of OV-D19
+        self.assertIn("setTimeout(function(){save();location.reload();},15000)", text)  # that script still there
+        base = os.path.splitext(out)[0]
+        for name in ("-archive", "-deferred-changes", "-deferred-questions", "-deferred-research",
+                     "-deferred-decisions"):
+            self.assertNotIn("live-status", self.page(base + name + ".html"), name)
+        for folder, _, names in os.walk(base + ".files"):
+            for name in names:
+                self.assertNotIn("live-status", self.page(os.path.join(folder, name)), name)
+        with open(os.path.join(root, "design", "STATUS.md"), encoding="utf-8") as fh:
+            self.assertNotIn("live-status", fh.read())
+
+    def test_ov_d63_site_mode_has_no_tag_and_no_script(self):
+        root = self.copy()
+        site = os.path.join(root, "..", "site")
+        r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "--site", site, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for name in os.listdir(site):
+            if name.endswith(".html"):
+                text = self.page(os.path.join(site, name))
+                self.assertNotIn("live-status", text, name)
+                self.assertNotIn("DQ_LIVE", text, name)
+                self.assertNotIn(".lv-run", text, name)
+
+    def test_ov_d63_with_the_setting_off_the_page_has_no_tag_and_no_script(self):
+        root = self.copy("schema = 1\n[live]\nenabled = false\n")
+        text = self.page(self.build(root))
+        for part in ("live-status", "DQ_LIVE", ".lv-run"):
+            self.assertNotIn(part, text)
+
+    def test_ov_d63_the_stale_threshold_is_passed_into_the_page(self):
+        text = self.page(self.build(self.copy("schema = 1\n[live]\nstale_minutes = 7\n")))
+        self.assertIn("var STALE=7,", text)
+        self.assertIn("var STALE=60,", self.page(self.build(self.copy())))
+
+    def test_ov_d63_a_missing_file_leaves_the_page_working_and_the_script_has_what_it_needs(self):
+        script = self.overlay_script(self.page(self.build(self.copy())))
+        self.assertIn('onerror=""', self.TAG)  # a failed load of the file does nothing
+        for piece in ("window.DQ_LIVE", "format!==1", "textContent", "try{", "catch(x){}", "lv-fresh", "lv-run",
+                      "lv-stale", "lv-prog", "lv-badge", "no news for", "live data from", "'lv-'+m.state",
+                      "'overview'", "table.rank td:first-child code", "tr.sub td:nth-child(2) code"):
+            self.assertIn(piece, script)
+        self.assertNotIn("innerHTML", script)  # entries are data: text goes in by textContent
+        self.assertNotIn("insertAdjacentHTML", script)
+        self.assertNotIn("document.write", script)
+
+    def run_overlay(self, cases):
+        """The overlay script of a built page, run in node against a DOM stub, once per case (a `window.DQ_LIVE`)."""
+        script = self.overlay_script(self.page(self.build(self.copy())))
+        folder = os.path.join(self.tmp, "node%d" % self.n)
+        os.makedirs(folder, exist_ok=True)
+        write(os.path.join(folder, "script.js"), script)
+        write(os.path.join(folder, "cases.json"), json.dumps(cases))
+        r = sh(folder, self.node, os.path.join(os.path.dirname(os.path.abspath(__file__)), "live_overlay_check.js"),
+               os.path.join(folder, "script.js"), os.path.join(folder, "cases.json"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    @staticmethod
+    def stamp(minutes_ago):
+        t = time.time() - minutes_ago * 60
+        return datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    def entry(self, state, ago=1, **more):
+        e = {"state": state, "holder": "me", "worktree": "wt-a", "branch": "feature/a", "target": "P-C130",
+             "since": self.stamp(30), "updated": self.stamp(ago)}
+        e.update(more)
+        return e
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_ov_d63_the_overlay_marks_started_done_ended_and_stale_ids_and_draws_the_strip(self):
+        live = {"format": 1, "updated": self.stamp(0), "entries": {
+            "OV-I53": self.entry("started"), "OV-I52": self.entry("done"), "TC-I1": self.entry("ended"),
+            "XX-I9": self.entry("reserved", worktree="wt-b", branch="feature/b", target="P-C9"),
+            "XX-I10": self.entry("started", ago=120, worktree="wt-c", branch="feature/c", target="P-C8")}}
+        res = self.run_overlay([live])[0]
+        self.assertIsNone(res["error"])
+        marks = {m["id"]: m for m in res["marks"]}
+        self.assertEqual(marks["OV-I53"]["classes"], ["lv-started"])
+        self.assertIn("worktree wt-a, branch feature/a", marks["OV-I53"]["title"])
+        self.assertEqual(marks["OV-I52"]["classes"], ["lv-done"])
+        self.assertEqual(marks["TC-I1"]["classes"], ["lv-ended"])
+        self.assertEqual(marks["P-C130"]["classes"], [])  # a change id is not an entry
+        text = [line["text"] for line in res["strip"]]
+        self.assertTrue(text[0].startswith("live data from "), text)
+        runs = {t.split(" · ")[0]: t for t in text[1:]}
+        self.assertIn("feature/a", runs)
+        self.assertIn("me · P-C130 · 1 of 2 items done", runs["feature/a"])
+        self.assertIn("run 30 min", runs["feature/a"])
+        self.assertIn("ended", runs["feature/a"])
+        self.assertIn("reserved XX-I9", runs["feature/b"])
+        stale = [line for line in res["strip"] if "no news for 12" in line["text"]]  # 120 min, over the 60 of the default
+        self.assertEqual(len(stale), 1)
+        self.assertIn("lv-stale", stale[0]["cls"])
+        self.assertEqual(res["progress"], [["1 of 2 in a worktree"], []])  # P-C130: OV-I53 started, OV-I52 done
+        self.assertEqual(res["badges"], ["1 in progress"])  # OV-: one started (XX-I10 is on another prefix)
+        self.assertEqual(res["otherBadges"], ["1 in progress"])
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_ov_d63_a_stale_entry_is_grey_and_names_the_minutes(self):
+        live = {"format": 1, "updated": self.stamp(0), "entries": {"OV-I53": self.entry("started", ago=95)}}
+        res = self.run_overlay([live])[0]
+        mark = {m["id"]: m for m in res["marks"]}["OV-I53"]
+        self.assertEqual(mark["classes"], ["lv-stale", "lv-started"])  # sorted by the stub
+        self.assertIn("no news for 95 min", mark["title"])
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_ov_d63_a_missing_or_malformed_file_changes_nothing_and_text_is_not_markup(self):
+        nothing = {"error": None, "strip": None, "badges": [], "otherBadges": [], "progress": [[], []]}
+        cases = [{"$absent": True}, None, 5, "text", [], {}, {"format": 2, "entries": {}},
+                 {"format": 1}, {"format": 1, "entries": 5}, {"format": 1, "entries": []},
+                 {"format": 1, "entries": {"OV-I53": None, "OV-I52": 7, "TC-I1": {"state": "bogus"}}}]
+        for case, res in zip(cases, self.run_overlay(cases)):
+            self.assertEqual({k: res[k] for k in nothing}, nothing, case)
+            self.assertTrue(all(m["classes"] == [] and m["title"] == "" for m in res["marks"]), case)
+        live = {"format": 1, "updated": "not a date", "entries": {
+            "OV-I53": self.entry("started", holder="<img src=x onerror=alert(1)>", updated="garbage", since=None)}}
+        res = self.run_overlay([live])[0]
+        self.assertIsNone(res["error"])
+        self.assertEqual([line["text"] for line in res["strip"]][0].count("<img"), 1)  # shown as text only
+        self.assertFalse([line for line in res["strip"] if line["text"].startswith("live data")])  # no freshness line
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_ov_d63_an_entry_that_is_pruned_leaves_no_mark(self):
+        live = {"format": 1, "updated": self.stamp(0), "entries": {}}
+        res = self.run_overlay([live])[0]
+        self.assertTrue(all(m["classes"] == [] for m in res["marks"]))
+        self.assertEqual([line["text"] for line in res["strip"]], [res["strip"][0]["text"]])  # only the freshness line
+        self.assertEqual(res["badges"], [])
+
+
 class LiveIdsTests(ClaimFixture):
     """TC-D127, TC-I128: `next-id`, and `claim` and `release` run by hand, write the live file."""
 

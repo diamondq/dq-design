@@ -1629,7 +1629,9 @@ def _run(args):
                 if goals_index:
                     put(goals_path, md_out.render_goals_index(model, goals_path, grammar))
         with timing.span("render html"):
-            put(output_path, html_out.render_html(model, output_path, args.stale_days, grammar))
+            # OV-D63: the live overlay is in the overview page only, not in site mode and not with [live] enabled false
+            live_minutes = None if site_dir or not cfg.live_enabled else cfg.live_stale_minutes
+            put(output_path, html_out.render_html(model, output_path, args.stale_days, grammar, live_minutes))
             for field, name, noun in DEFERRED_PAGES:  # OV-D15
                 put(html_out.deferred_path(output_path, name),
                     html_out.render_deferred(model, output_path, field, name, noun, grammar))

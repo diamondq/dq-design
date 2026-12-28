@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-28)
+*Status:* done  (as of 2026-12-28)
 
 ## Seams
 
@@ -843,7 +843,7 @@ Summary: OV-I52 Status: done Blocked By: Desc: the Spawned column of the open an
 
 ### OV-I53 Live overlay on the overview page
 
-Summary: OV-I53 Status: todo Blocked By: Desc: the HTML overview loads `live-status.js` and draws the strip of active runs, the item highlights, the progress marks, the badges and the freshness line, and is unchanged without the file or scripts.
+Summary: OV-I53 Status: done Blocked By: Desc: the HTML overview loads `live-status.js` and draws the strip of active runs, the item highlights, the progress marks, the badges and the freshness line, and is unchanged without the file or scripts.
 
 - *Covers:* `OV-D63`
 - *Deliverables:*
@@ -856,7 +856,7 @@ Summary: OV-I53 Status: todo Blocked By: Desc: the HTML overview loads `live-sta
   - the page is as it was with no file
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I128`
-- *Evidence:*
+- *Evidence:* `src/dq_design/output/html.py` (`LIVE_CSS`, `LIVE_JS`, `live_script`, `render_html`), `src/dq_design/cli.py` (the build passes `[live] stale_minutes`, none in site mode or with `[live] enabled` false), `src/dq_design/skill/references/conventions.md`, `docs/conventions.md`, `CHANGELOG.md`, `tests/test_checks.py` (`LiveOverlayTests`, `ov_d63_*`), `tests/live_overlay_check.js` (runs the overlay script against a DOM stub in node); the check by hand in Chrome or Edge from `file:///` is left to the user
 
 ## Coverage
 

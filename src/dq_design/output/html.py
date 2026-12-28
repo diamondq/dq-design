@@ -79,6 +79,98 @@ table.rank td.l,table.rank th.l{text-align:left;white-space:normal}
 .key{display:inline-block;width:1rem;height:.8rem;vertical-align:middle;border:1px solid #8c959f}
 """
 
+# OV-D63: the live overlay of the overview page only. Its colours are the page's (which has one scheme).
+LIVE_CSS = """
+.lv{max-width:78rem;margin:0 0 1rem;border:1px solid #d0d7de;border-radius:6px;padding:.4rem .6rem;background:#f6f8fa}
+.lv-fresh{color:#59636e;font-size:12px}.lv-run{margin-top:.2rem}
+.lv-started{background:#fff8c5;border-radius:3px;font-weight:600}
+.lv-done{text-decoration:line-through}.lv-ended,.lv-aborted{opacity:.5}
+.lv-stale,a.lv-stale,code.lv-stale{color:#8c959f!important;background:none}
+.lv-prog{color:#0969da;font-size:12px;margin-left:.4rem}
+.lv-badge{margin-left:.4rem;font-size:11px;background:#ddf4ff;color:#0969da;border-radius:8px;padding:0 .4rem}
+"""
+
+# OV-D63: reads `window.DQ_LIVE` (live-status.js, written by the commands of TC-D127) and draws the overlay. It changes no
+# status word and no count, takes the file as data (text only goes in through textContent, never innerHTML), and does
+# nothing for a missing or malformed file. `model` is the pure part (file to marks); `__STALE__` is `[live] stale_minutes`.
+LIVE_JS = r"""(function(){
+var STALE=__STALE__,OK={reserved:1,started:1,done:1,ended:1,aborted:1},own=Object.prototype.hasOwnProperty;
+function s(v){return v==null?'':String(v);}
+function ms(v){var n=Date.parse(s(v));return isNaN(n)?null:n;}
+function age(sec){return sec<90?sec+' s':sec<5400?Math.round(sec/60)+' min':Math.round(sec/3600)+' h';}
+function model(live,now,stale){
+ if(!live||typeof live!=='object'||live.format!==1||!live.entries||typeof live.entries!=='object')return null;
+ var o={fresh:null,marks:{},runs:[],prefix:{},target:{}},by={},u=ms(live.updated);
+ if(u!==null)o.fresh=Math.max(0,Math.round((now-u)/1000));
+ Object.keys(live.entries).forEach(function(id){
+  var e=live.entries[id];
+  if(!e||typeof e!=='object'||!own.call(OK,e.state))return;
+  var up=ms(e.updated),sn=ms(e.since),old=up!==null&&now-up>stale*60000,wt=s(e.worktree)||s(e.branch)||'?',r=by[wt];
+  var mins=up===null?0:Math.floor((now-up)/60000);
+  o.marks[id]={state:e.state,stale:old,tip:id+': '+e.state+', worktree '+s(e.worktree)+', branch '+s(e.branch)+
+   (up===null?'':', '+age(Math.round((now-up)/1000))+' ago')+(old?' (no news for '+mins+' min)':'')};
+  if(!r){r=by[wt]={worktree:s(e.worktree),branch:s(e.branch),holder:s(e.holder),target:s(e.target),since:sn,last:up,
+   started:0,done:0,reserved:[],outcome:''};o.runs.push(r);}
+  if(sn!==null&&(r.since===null||sn<r.since))r.since=sn;
+  if(up!==null&&(r.last===null||up>r.last))r.last=up;
+  if(e.state==='started')r.started++;
+  if(e.state==='done')r.done++;
+  if(e.state==='reserved')r.reserved.push(id);
+  if(e.state==='aborted')r.outcome='aborted';
+  if(e.state==='ended'&&r.outcome!=='aborted')r.outcome='ended';
+  var m=/^(.*-)[A-Za-z]+\d+$/.exec(id);
+  if(e.state==='started'&&m)o.prefix[m[1]]=(o.prefix[m[1]]||0)+1;
+  if((e.state==='started'||e.state==='done')&&s(e.target)){
+   var t=o.target[s(e.target)]||(o.target[s(e.target)]={done:0,total:0});t.total++;if(e.state==='done')t.done++;}
+ });
+ o.runs.forEach(function(r){r.stale=r.last!==null&&now-r.last>stale*60000;
+  r.mins=r.last===null?0:Math.floor((now-r.last)/60000);});
+ return o;
+}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function draw(o,now){
+ var tbl=document.getElementById('overview'),box=el('div','lv');
+ if(o.fresh!==null)box.appendChild(el('div','lv-fresh','live data from '+o.fresh+' s ago'));
+ o.runs.forEach(function(r){
+  var p=[r.branch||r.worktree,r.holder,r.target,r.done+' of '+(r.done+r.started)+' items done'];
+  if(r.since!==null)p.push('run '+age(Math.round((now-r.since)/1000)));
+  if(r.last!==null)p.push('last event '+age(Math.round((now-r.last)/1000))+' ago');
+  if(r.outcome)p.push(r.outcome);
+  if(r.reserved.length)p.push('reserved '+r.reserved.join(', '));
+  if(r.stale)p.push('no news for '+r.mins+' min');
+  box.appendChild(el('div','lv-run'+(r.stale?' lv-stale':''),p.filter(Boolean).join(' · ')));
+ });
+ if(tbl&&tbl.parentNode&&box.children.length)tbl.parentNode.insertBefore(box,tbl);
+ Array.prototype.forEach.call(document.querySelectorAll('a,code'),function(e){
+  var k=s(e.textContent).trim();
+  if(!own.call(o.marks,k))return;
+  var m=o.marks[k];e.classList.add('lv-'+m.state);if(m.stale)e.classList.add('lv-stale');e.title=m.tip;
+ });
+ Array.prototype.forEach.call(document.querySelectorAll('table.rank td:first-child code'),function(e){
+  var k=s(e.textContent).trim();
+  if(own.call(o.target,k)&&e.parentNode)e.parentNode.appendChild(el('span','lv-prog',
+   o.target[k].done+' of '+o.target[k].total+' in a worktree'));
+ });
+ Array.prototype.forEach.call(document.querySelectorAll('tr.sub td:nth-child(2) code'),function(e){
+  var k=s(e.textContent).trim(),row=e.closest&&e.closest('tr'),c=row&&row.firstChild;
+  if(own.call(o.prefix,k)&&c)c.appendChild(el('span','lv-badge',o.prefix[k]+' in progress'));
+ });
+}
+function run(){
+ try{var now=Date.now(),o=model(window.DQ_LIVE,now,STALE);if(o)draw(o,now);}catch(x){}
+}
+window.dqLiveModel=model;
+run();
+})();"""
+
+
+def live_script(stale_minutes):
+    """The tag that loads `live-status.js` from the page's folder (a failed load does nothing) and the overlay script
+    (OV-D63 (1)); `stale_minutes` is `[live] stale_minutes`."""
+    return ('<script src="live-status.js" onerror=""></script>'
+            "<script>%s</script>" % LIVE_JS.replace("__STALE__", str(int(stale_minutes))))
+
+
 # The five Changes columns and the canonical change status each counts (OV-D27).
 CHANGE_STATUS_FIELD = [("c_open", "open"), ("c_accepted", "accepted"), ("c_done", "done"),
                        ("c_deferred", "deferred"), ("c_rejected", "rejected"), ("c_superseded", "superseded"),
@@ -443,7 +535,9 @@ def rank_table_html(blockers, empty, ids):
     return "".join(h)
 
 
-def render_html(model, out_path, stale_days, grammar):
+def render_html(model, out_path, stale_days, grammar, live_stale_minutes=None):
+    """The overview page. `live_stale_minutes` (`[live] stale_minutes`) adds the live overlay of OV-D63; None leaves it
+    out (`[live] enabled` false, and site mode)."""
     layers, prefixes = model["layers"], {s["prefix"] for l in model["layers"] for s in l["subsystems"]}
     files = urllib.parse.quote(os.path.basename(copies_dir(out_path)))  # the copies folder, next to the page
 
@@ -492,7 +586,7 @@ def render_html(model, out_path, stale_days, grammar):
 
     h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8>" + icon_out.link(getattr(grammar, "icon", None))
          + "<title>%s design overview</title>" % html.escape(grammar.name),
-         "<style>%s</style><body>" % CSS,
+         "<style>%s</style><body>" % (CSS + (LIVE_CSS if live_stale_minutes is not None else "")),
          "<h1>%s design overview</h1>" % html.escape(grammar.name)]
     if copies.has_changelog(grammar.repo):  # OV-D41: under the title, only when the copy of OV-D40 exists
         h.append('<div class="sub">%s</div>' % link(copies.CHANGELOG, "Changelog", files))
@@ -647,6 +741,8 @@ def render_html(model, out_path, stale_days, grammar):
              '<span class="key" style="background:#e3e6ea"></span> grey = no items. Exceptions to '
              "&ldquo;builds on the layer below&rdquo;: %s.</div>"
              % "; ".join(edge_text(e) for e in model["diagram"]["edges"]))
+    if live_stale_minutes is not None:  # OV-D63 (1): after the page, before the reload script; each load draws it again
+        h.append(live_script(live_stale_minutes))
     # OV-D19: the open detail rows (their checked boxes) are kept in the tab's sessionStorage, written on every toggle
     # and before the 15-second reload, and checked again on load. A viewer that runs no scripts never reloads.
     h.append("<script>var K='dq-design-open:'+location.pathname,S;"
