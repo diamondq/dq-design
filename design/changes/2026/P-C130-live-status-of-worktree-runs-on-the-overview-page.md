@@ -1,9 +1,10 @@
 # P-C130 Live status of worktree runs on the overview page
 
-Summary: P-C130 Status: accepted Scope: project Desc: A run in a worktree changes nothing on the main branch's overview page until it is merged, so a dashboard open on main shows no progress; let `start-work`, `end-work` and the other commands that record work write a live overlay file that the page loads, so the ids being worked on are highlighted within about 15 seconds.
+Summary: P-C130 Status: done Scope: project Desc: A run in a worktree changes nothing on the main branch's overview page until it is merged, so a dashboard open on main shows no progress; let `start-work`, `end-work` and the other commands that record work write a live overlay file that the page loads, so the ids being worked on are highlighted within about 15 seconds.
 
 - *Created:* 2026-12-28
 - *Spawned:* `OV-D63`, `TC-D127`, `OV-I53`, `TC-I128`, `OV-D66`, `OV-I57`, `TC-D128`, `TC-I129`
+- *Outcome:* `OV-D63` set the overlay of the overview page and `TC-D127` the commands that write it; `TC-I128` implemented `live.py`, the `[live]` settings and `live refresh`, and `OV-I53` the page's script tag, strip, marks and freshness line. After a real run showed a strip that did not say what was in progress, `OV-D66` and `OV-I57` made the strip one line per holder and branch that names the started ids, links every id and uses a pastel green, and `TC-D128` and `TC-I129` made the commands drop reserved entries that exist or are old and idle holder and branch entries. The manual check in a real browser from `file:///` was left to the user.
 
 Raised by the user on 2026-12-28, in a discussion of how to show the state that `next-id`, `start-work` and `end-work`
 record in git on the overview page. Nothing has been decided; this file records the idea and the design the discussion
