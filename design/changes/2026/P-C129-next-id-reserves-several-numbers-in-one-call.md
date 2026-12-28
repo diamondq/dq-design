@@ -1,9 +1,10 @@
 # P-C129 `next-id` reserves several numbers in one call
 
-Summary: P-C129 Status: accepted Scope: TC Desc: `next-id` builds the whole design tree and talks to the remote on every call, so numbering a large change (about 70 records over several series) takes over two minutes; let one call reserve several numbers of one series and of several series.
+Summary: P-C129 Status: done Scope: TC Desc: `next-id` builds the whole design tree and talks to the remote on every call, so numbering a large change (about 70 records over several series) takes over two minutes; let one call reserve several numbers of one series and of several series.
 
 - *Created:* 2026-12-28
 - *Spawned:* `TC-D126`, `TC-I127`
+- *Outcome:* `TC-D126` modified `TC-D112` so that `next-id` takes `SERIES[:COUNT]` arguments, reserves up to 100 numbers per call and prints the ids already reserved when a later reservation fails; `TC-I127` implemented it with one tree build and one read per series, and updated the guides, `docs/conventions.md` and `CHANGELOG.md`.
 
 Raised by the user on 2026-12-28, after an agent in the `tengri` project numbered the records of a large change with a
 shell loop of 70 `dq-design next-id` calls (16 series, from 1 to 13 numbers each) that took over two minutes.
