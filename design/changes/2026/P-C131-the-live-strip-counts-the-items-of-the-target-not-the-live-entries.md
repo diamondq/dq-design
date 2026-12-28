@@ -1,9 +1,10 @@
 # P-C131 The live strip counts the items of the target, not the live entries
 
-Summary: P-C131 Status: accepted Scope: project Desc: The live strip and the progress mark of the overview page count the items done and the items in all from the live entries (the started and done ones), so a run of a change with 40 items shows "0 of 1 items done"; count the items the change spawned instead.
+Summary: P-C131 Status: done Scope: project Desc: The live strip and the progress mark of the overview page count the items done and the items in all from the live entries (the started and done ones), so a run of a change with 40 items shows "0 of 1 items done"; count the items the change spawned instead.
 
 - *Created:* 2026-12-28
 - *Spawned:* `OV-D67`, `OV-I58`
+- *Outcome:* `OV-D67` made the strip and the progress mark count the non-dropped items that the change spawned (a goal: those of all its changes), raised by items whose live entry says done; `OV-I58` embedded those items in the page and changed the overlay script, with tests, the manual and a changelog entry. The hand-off line of `TC-D97` still counts dropped items.
 
 Raised by the user on 2026-12-28, while watching the live status of `P-C16` in the `tengri` repository, which runs in a
 worktree (`C:/Users/me/orca/workspaces/tengri/P-C16`, branch `diamondq/P-C16`). The strip said `0 of 1 items done`,
