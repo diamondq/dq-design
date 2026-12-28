@@ -13,6 +13,14 @@ covers what that release holds.
 
 ## Unreleased
 
+- **Live status of worktree runs** (`P-C130`, `OV-D63`, `TC-D127`, `TC-I128`). `start-work`, each finished item,
+  `end-work` (and `--abort`), `next-id`, and `claim` and `release` run by hand now write `live-status.js`
+  (`window.DQ_LIVE = {...}`, an entry per item id with its state, holder, worktree, branch and target) beside the HTML
+  overview in the main worktree, from any worktree, under `live-status.lock`; each write prunes the entries whose
+  worktree is gone or whose branch is merged, and the new `dq-design live refresh` does the prune alone. New `[live]`
+  settings: `enabled` (default true) and `stale_minutes` (default 60). A failed write prints one note and never changes the
+  exit status. The overlay that the overview page draws from the file (`OV-I53`) is added to this entry when it is done. No
+  finding kind changes.
 - **`next-id` reserves several numbers in one call** (`P-C129`, `TC-D126`, `TC-I127`). `next-id` takes one or more
   `SERIES` or `SERIES:COUNT` arguments (`next-id TC-D:3 TC-I:2 P-C`), builds the tree once, reads each series once,
   reserves up to 100 numbers per call and prints one id per line. A bad count, a repeated series or a total above 100

@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103, TC-I106, MI-I29, CX-I31, TC-I105, TC-I107, CX-I32, CX-I33, TC-I108, CX-I34, CX-I35, TC-I112, CX-I36, TC-I113, TC-I114, CX-I37, CX-I38, TC-I109, TC-I110, TC-I111, TC-I115, TC-I116, CX-I39, MI-I30, CX-I40, TC-I117, TC-I118, TC-I119, TC-I120, CX-I41, TC-I121, MI-I33, TC-I127 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103, TC-I106, MI-I29, CX-I31, TC-I105, TC-I107, CX-I32, CX-I33, TC-I108, CX-I34, CX-I35, TC-I112, CX-I36, TC-I113, TC-I114, CX-I37, CX-I38, TC-I109, TC-I110, TC-I111, TC-I115, TC-I116, CX-I39, MI-I30, CX-I40, TC-I117, TC-I118, TC-I119, TC-I120, CX-I41, TC-I121, MI-I33, TC-I127, TC-I128 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -1039,6 +1039,33 @@ With `true` the overview shows the "Last change" and "Oldest waiting" columns. W
 (`git log` per subsystem and `git blame` per file with a waiting item) are not made, and the columns are left out of
 the HTML and the JSON. The key covers only those columns: the review flag of `ready` ("unchanged in git for N days") is
 not switched by it. `--show-config` lists the key, and a value that is not a boolean stops the run with exit 2.
+
+### The live status file
+
+The commands that record work write `live-status.js` (`TC-D127`, `OV-D63`, `P-C130`): `start-work` (its ids), each item
+that is checked `done`, `end-work` and `end-work --abort` (the entries of the run that are not `done` become `ended` or
+`aborted`), and the commands that reserve ids or take an item by hand. The file is
+`window.DQ_LIVE = ` and a JSON object with `"format": 1`, `"updated"` and `"entries"`, an entry per item id with `state` (`reserved`,
+`started`, `done`, `ended`, `aborted`), `holder`, `worktree`, `branch`, `target`, `since` and `updated`. It sits beside
+`[output] html` in the main worktree (the first of `git worktree list`), whichever worktree runs the command, so the
+overview page of the main worktree can show what runs in the others. There is no setting for the place.
+
+One writer at a time: the command takes `live-status.lock` beside the file (retried for a few seconds, and broken when it
+is about 10 seconds old), reads the file (one it cannot read counts as empty), applies its change, prunes, and writes the
+file whole. The prune drops the entries whose worktree is gone, and the finished entries (`done`, `ended`, `aborted`)
+whose branch is merged into the main worktree's branch (`git merge-base --is-ancestor`); an entry still running is never
+dropped for a merge. `dq-design live refresh` does the prune alone, for changes made outside the commands (a worktree
+removed or a branch merged by hand). A write that fails prints one note on stderr and never changes the exit status of
+the command. There is no heartbeat: a run that crashed leaves its entries, and the page greys them by age.
+
+```toml
+[live]
+enabled = true
+stale_minutes = 60
+```
+
+`enabled` (`true` by default) switches the writing off when `false`; `stale_minutes` (default 60, at least 1) is the age
+at which the overview page greys an entry. The file does not depend on `[status] git_age`. `--show-config` lists both keys, and a value of the wrong type stops the run with exit 2.
 
 ### Committing before and after each implementation item
 

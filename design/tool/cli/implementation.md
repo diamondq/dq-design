@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress
+*Status:* done
 
 ## Seams
 
@@ -2073,7 +2073,7 @@ Summary: TC-I127 Status: done Blocked By: Desc: `next-id` takes `SERIES[:COUNT]`
 
 ### TC-I128 The commands write the live file
 
-Summary: TC-I128 Status: todo Blocked By: Desc: `start-work`, each finished item, `end-work`, `next-id`, `claim` and `release` write `live-status.js` under a lock, prune merged entries, and `dq-design live refresh` does the prune alone.
+Summary: TC-I128 Status: done Blocked By: Desc: `start-work`, each finished item, `end-work`, `next-id`, `claim` and `release` write `live-status.js` under a lock, prune merged entries, and `dq-design live refresh` does the prune alone.
 
 - *Covers:* `TC-D127`
 - *Deliverables:*
@@ -2085,7 +2085,7 @@ Summary: TC-I128 Status: todo Blocked By: Desc: `start-work`, each finished item
   - a run in a worktree changes `live-status.js` next to the main worktree's overview page at start, at each finished item and at the end
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:*
-- *Evidence:*
+- *Evidence:* `src/dq_design/live.py`, `src/dq_design/cli.py` (`run_live`, `run_claim`, `run_next_id`, the `live` command), `src/dq_design/workrun.py` (`Run.live_started`, `live_done`, `live_end`), `src/dq_design/config.py` (`[live]`), `src/dq_design/skill/implement.md`, `src/dq_design/skill/references/conventions.md`, `docs/conventions.md`, `CHANGELOG.md`, `tests/test_checks.py` (`LiveStatusTests`, `LiveIdsTests`, `tc_d127_*`)
 
 ## Coverage
 

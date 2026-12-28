@@ -20,6 +20,9 @@ first: its rules on approval, design gaps and item status apply here too.
 - **End:** when it says nothing is left, run `dq-design end-work`. It deletes what the run recorded and prints the
   commits and the changes recorded during the run, and sends the finish notification. `dq-design end-work --abort` does
   the same for a run that stops early.
+- **Live status.** `start-work`, each finished item and `end-work` also update `live-status.js` beside the overview
+  page of the main worktree (`[live] enabled`), so a run in a worktree shows there; you do nothing for it, and a write
+  that fails prints one note and changes no exit status.
 - **A run already recorded** in this session makes `start-work <id>` refuse and name it: `--restart` or `end-work --abort`
   clears it.
 - **Only you** run `start-work` and `end-work`, never a subagent.

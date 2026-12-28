@@ -2915,7 +2915,7 @@ class ConfigTests(unittest.TestCase):
         r = sh(self.variant, PY, "-m", "dq_design", "--root", self.variant, "--show-config", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         shown, written = tomllib.loads(r.stdout), tomllib.loads(VARIANT_TOML)
-        for table in ("checks", "source", "evidence", "worktree", "claims", "perf", "status"):  # the file does not set these
+        for table in ("checks", "source", "evidence", "worktree", "claims", "perf", "status", "live"):  # the file does not set these
             default = config.default_config().data[table]
             if table == "checks":  # `write` switches the group of CX-D53 off in a fixture file, its records being untitled
                 default = dict(default, titles=False)
@@ -13677,6 +13677,7 @@ class ClaimFixture(unittest.TestCase):
         global IDS_CHECK_ON
         IDS_CHECK_ON = True
         build_base(cls.base, ids_off=False)
+        write(os.path.join(cls.base, ".gitignore"), "target/\n")  # TC-D127: the live file is written under target/
         cls.n = 0
 
     @classmethod
@@ -16776,6 +16777,207 @@ class TcD117Tests(unittest.TestCase):
                        "decision-multiple-lists", "`--rationale` prints the file"):
             self.assertIn(detail, conventions)
         self.assertIn("show <id> --rationale", " ".join(skill_mod.load_reference("model-files.md").split()))
+
+
+class LiveStatusTests(RunCase):
+    """TC-D127, TC-I128: the commands that record work write `live-status.js` beside the overview page of the main worktree."""
+
+    def live_file(self, root):
+        return os.path.join(root, "target", "live-status.js")
+
+    def entries(self, root):
+        from dq_design import live as live_mod
+        return live_mod.read_entries(self.live_file(root))
+
+    def new_worktree(self, root, branch):
+        path = os.path.join(self.tmp, "wt-%s-%d" % (branch, self.n))
+        type(self).n += 1
+        git(root, "worktree", "add", "-q", "-b", branch, path)
+        return path
+
+    def test_tc_d127_each_event_writes_its_entry_and_end_work_ends_what_is_not_done(self):
+        root = self.repo()
+        self.start(root, "P-C4")
+        e = self.entries(root)
+        self.assertEqual(e["P-C4"]["state"], "started")
+        self.assertEqual((e["P-C4"]["target"], e["P-C4"]["worktree"], e["P-C4"]["branch"]),
+                         ("P-C4", os.path.basename(root), sh(root, "git", "branch", "--show-current").stdout.strip()))
+        self.assertTrue(e["P-C4"]["holder"] and e["P-C4"]["since"] and e["P-C4"]["updated"])
+        with open(self.live_file(root), encoding="utf-8", newline="") as fh:
+            text = fh.read()
+        self.assertTrue(text.startswith('window.DQ_LIVE = {'), text)
+        self.assertNotIn("\r", text)
+        self.start(root, "--commit", "yes")
+        first = int(self.state(root, "work-item")[-1])
+        self.assertEqual(self.entries(root)["PX-I%d" % first]["state"], "started")
+        self.finish(root, first)
+        self.assertEqual(self.start(root).returncode, 0)  # the returned item is checked done here
+        second = int(self.state(root, "work-item")[-1])
+        e = self.entries(root)
+        self.assertEqual((e["PX-I%d" % first]["state"], e["PX-I%d" % second]["state"]), ("done", "started"))
+        r = self.tool(root, "end-work", "--abort")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        e = self.entries(root)
+        self.assertEqual((e["PX-I%d" % first]["state"], e["PX-I%d" % second]["state"], e["P-C4"]["state"]),
+                         ("done", "aborted", "aborted"))
+
+    def test_tc_d127_end_work_marks_the_remaining_entries_ended(self):
+        root = self.repo()
+        self.start(root, "PX-I2", "--commit", "no")
+        self.finish(root, 2)
+        self.assertEqual(self.start(root).returncode, 0)
+        self.assertEqual(self.entries(root)["PX-I2"]["state"], "done")
+        self.assertEqual(self.tool(root, "end-work").returncode, 0)
+        self.assertEqual(self.entries(root)["PX-I2"]["state"], "done")  # a finished item stays done
+        root = self.repo()
+        self.start(root, "P-C4", "--commit", "yes")
+        for _ in range(2):
+            self.finish(root, int(self.state(root, "work-item")[-1]))
+            self.assertEqual(self.start(root).returncode, 0)
+        self.assertEqual(self.tool(root, "end-work").returncode, 0)
+        e = self.entries(root)
+        self.assertEqual((e["P-C4"]["state"], e["PX-I2"]["state"], e["PX-I3"]["state"]), ("ended", "done", "done"))
+
+    def test_tc_d127_a_run_in_a_worktree_writes_into_the_main_worktrees_folder(self):
+        root = self.repo()
+        wt = self.new_worktree(root, "feat")
+        self.assertEqual(self.start(wt, "PX-I2", "--commit", "no").returncode, 0)
+        self.assertFalse(os.path.exists(self.live_file(wt)))
+        e = self.entries(root)
+        self.assertEqual((e["PX-I2"]["state"], e["PX-I2"]["branch"], e["PX-I2"]["worktree"]),
+                         ("started", "feat", os.path.basename(wt)))
+
+    def test_tc_d127_two_writers_lose_no_update(self):
+        from dq_design import live as live_mod
+        root = self.repo()
+        cfg = config.load(root)
+        ids = ["PX-I%d" % n for n in range(20, 36)]
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            results = list(pool.map(lambda i: live_mod.record(root, cfg, [(i, "started")]), ids))
+        self.assertEqual(results, [True] * len(ids))
+        self.assertEqual(sorted(self.entries(root)), sorted(ids))
+        self.assertFalse(os.path.exists(os.path.join(root, "target", live_mod.LOCK)))
+
+    def test_tc_d127_a_stale_lock_is_broken_and_a_fresh_one_is_waited_for(self):
+        from dq_design import live as live_mod
+        root = self.repo()
+        cfg = config.load(root)
+        lock = os.path.join(root, "target", live_mod.LOCK)
+        os.makedirs(os.path.dirname(lock))
+        write(lock, "")
+        old = time.time() - 60
+        os.utime(lock, (old, old))
+        self.assertTrue(live_mod.record(root, cfg, [("PX-I2", "started")]))
+        self.assertFalse(os.path.exists(lock))
+        write(lock, "")  # a fresh lock: the writer waits, gives up with a note and changes nothing
+        err = io.StringIO()
+        with mock.patch.object(live_mod, "LOCK_WAIT", 0.3), mock.patch.object(live_mod, "_noted", False), \
+                contextlib.redirect_stderr(err):
+            self.assertFalse(live_mod.record(root, cfg, [("PX-I3", "started")]))
+        self.assertIn("note: live-status.js not updated", err.getvalue())
+        self.assertEqual(list(self.entries(root)), ["PX-I2"])
+        self.assertTrue(os.path.exists(lock))
+
+    def test_tc_d127_an_unreadable_file_is_read_as_empty(self):
+        from dq_design import live as live_mod
+        root = self.repo()
+        cfg = config.load(root)
+        for junk in ("not a script", "window.DQ_LIVE = {broken", 'window.DQ_LIVE = {"format": 2, "entries": {"A-I1": {}}};',
+                     'window.DQ_LIVE = {"format": 1, "entries": []};'):
+            write(self.live_file(root), junk)
+            self.assertEqual(self.entries(root), {}, junk)
+            self.assertTrue(live_mod.record(root, cfg, [("PX-I2", "started")]), junk)
+            self.assertEqual(list(self.entries(root)), ["PX-I2"], junk)
+
+    def test_tc_d127_merged_branches_and_removed_worktrees_are_pruned_by_every_write_and_by_live_refresh(self):
+        from dq_design import live as live_mod
+        root = self.repo()
+        cfg = config.load(root)
+        merged, removed, running, fresh = (self.new_worktree(root, b) for b in ("merged", "removed", "running", "fresh"))
+        write(os.path.join(merged, "m.txt"), "m\n")
+        git(merged, "add", "m.txt")
+        git(merged, "commit", "-q", "-m", "work")
+        for tree, ident, state in ((merged, "PX-I2", "done"), (removed, "PX-I3", "started"), (running, "PX-I4", "started"),
+                                   (fresh, "PX-I5", "started")):
+            self.assertTrue(live_mod.record(tree, cfg, [(ident, state)]))
+        git(root, "merge", "-q", "--no-ff", "-m", "merge", "merged")
+        git(root, "worktree", "remove", "--force", removed)
+        r = self.tool(root, "live", "refresh")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("dropped 2 entries", r.stdout)
+        self.assertEqual(sorted(self.entries(root)), ["PX-I4", "PX-I5"])  # a running entry stays, even on a fresh branch
+        # a later write prunes too: the merged branch of a finished entry goes at the next command
+        self.assertTrue(live_mod.record(running, cfg, [("PX-I4", "done")]))
+        git(running, "commit", "-q", "--allow-empty", "-m", "more")
+        git(root, "merge", "-q", "--no-ff", "-m", "merge 2", "running")
+        self.assertTrue(live_mod.record(fresh, cfg, [("PX-I5", "started")]))
+        self.assertEqual(list(self.entries(root)), ["PX-I5"])
+
+    def test_tc_d127_live_refresh_creates_no_file_and_is_off_with_the_setting(self):
+        root = self.repo()
+        r = self.tool(root, "live", "refresh")
+        self.assertEqual((r.returncode, r.stdout), (0, "dropped 0 entries from live-status.js\n"), r.stderr)
+        self.assertFalse(os.path.exists(self.live_file(root)))
+        write(os.path.join(root, "dq-design.local.toml"), "schema = 1\n[live]\nenabled = false\n")
+        r = self.tool(root, "live", "refresh")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("[live] enabled = false", r.stdout)
+
+    def test_tc_d127_a_failed_write_prints_one_note_and_leaves_the_exit_status(self):
+        root = self.repo()
+        os.makedirs(self.live_file(root))  # a folder where the file should be: the write cannot succeed
+        r = self.start(root, "PX-I2", "--commit", "no")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stderr.count("note: live-status.js not updated"), 1, r.stderr)
+        self.assertIn("Handing off PX-I2", r.stdout)
+        r = self.tool(root, "end-work", "--abort")
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_tc_d127_live_disabled_writes_nothing(self):
+        root = self.repo()
+        write(os.path.join(root, "dq-design.local.toml"), "schema = 1\n[live]\nenabled = false\n")
+        self.assertEqual(self.start(root, "PX-I2", "--commit", "no").returncode, 0)
+        self.assertEqual(self.tool(root, "end-work", "--abort").returncode, 0)
+        self.assertFalse(os.path.exists(self.live_file(root)))
+
+    def test_tc_d127_the_overlay_does_not_depend_on_claims_or_git_age(self):
+        root = self.repo()
+        write(os.path.join(root, "dq-design.local.toml"), "schema = 1\n[claims]\nenabled = false\n[status]\ngit_age = false\n")
+        self.assertEqual(self.start(root, "PX-I2", "--commit", "no").returncode, 0)
+        self.assertEqual(self.entries(root)["PX-I2"]["state"], "started")
+
+    def test_tc_d127_the_settings_are_validated(self):
+        root = self.repo()
+        cfg = config.load(root)
+        self.assertEqual((cfg.live_enabled, cfg.live_stale_minutes), (True, 60))
+        write(os.path.join(root, "dq-design.local.toml"), "schema = 1\n[live]\nstale_minutes = 0\n")
+        r = self.tool(root, "live", "refresh")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("[live] stale_minutes must be at least 1", r.stderr)
+        write(os.path.join(root, "dq-design.local.toml"), "schema = 1\n[live]\nplace = \"x\"\n")
+        self.assertEqual(self.tool(root, "live", "refresh").returncode, 2)  # no setting for the place
+
+
+class LiveIdsTests(ClaimFixture):
+    """TC-D127, TC-I128: `next-id`, and `claim` and `release` run by hand, write the live file."""
+
+    def entries(self, root):
+        from dq_design import live as live_mod
+        return live_mod.read_entries(os.path.join(root, "target", "live-status.js"))
+
+    def test_tc_d127_next_id_records_the_reserved_ids_and_claim_and_release_by_hand_record_started_and_ended(self):
+        alice = self.worktree("Alice", "alice-tree")
+        r = self.tool(alice, "next-id", "PX-D:2", "P-C")
+        self.assertEqual((r.returncode, r.stdout, r.stderr), (0, "PX-D4\nPX-D5\nP-C4\n", ""))
+        e = self.entries(alice)
+        self.assertEqual({k: v["state"] for k, v in e.items()}, {"PX-D4": "reserved", "PX-D5": "reserved", "P-C4": "reserved"})
+        self.assertEqual((e["PX-D4"]["holder"], e["PX-D4"]["worktree"]), ("Alice", "alice-tree"))
+        self.assertEqual(self.tool(alice, "claim", "PX-I2").returncode, 0)
+        self.assertEqual(self.entries(alice)["PX-I2"]["state"], "started")
+        self.assertEqual(self.tool(alice, "release", "PX-I2").returncode, 0)
+        self.assertEqual(self.entries(alice)["PX-I2"]["state"], "ended")
+        self.assertEqual(self.tool(alice, "release", "PX-I3").returncode, 0)  # nothing held, no entry: nothing written
+        self.assertNotIn("PX-I3", self.entries(alice))
 
 
 if __name__ == "__main__":

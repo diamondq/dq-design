@@ -22,6 +22,7 @@ The run is recorded in the calling session's state (`state.py`) under these keys
 - `work-change`: the change being implemented (for a goal, the one that started last); `work-item`: the item or research
   topic handed off and not yet checked.
 - `work-claimed`: a JSON list of the ids this run claimed and has not released.
+- `work-live`: a JSON list of the ids the run wrote into the live file (TC-D127), which `end-work` ends.
 - `implementing-goal`, `implementing-change` and `implementing`: what the guides record for the session to show.
 
 `end-work` (TC-I89) releases what `work-claimed` lists and deletes these keys. A refused step raises `WorkError`; the command prints it after `error:` and
@@ -37,6 +38,7 @@ from .checks.source import path_tokens
 from .model.impl import parse_impl
 from . import claims as claims_mod
 from . import git
+from . import live as live_mod
 from . import state as state_mod
 from .model import goals as goals_model
 from .model import ready as ready_model
@@ -45,7 +47,8 @@ from .model.docs import blockers as blocker_ids
 
 TARGET, KIND, COMMIT, HEAD, STATUS = "work-target", "work-kind", "work-commit", "work-head", "work-status"
 CHANGE, ITEM, CLAIMED = "work-change", "work-item", "work-claimed"
-RUN_KEYS = (TARGET, KIND, COMMIT, HEAD, STATUS, CHANGE, ITEM, CLAIMED)
+LIVE = "work-live"  # TC-D127: a JSON list of the ids the run wrote into the live file, so that `end-work` ends them
+RUN_KEYS = (TARGET, KIND, COMMIT, HEAD, STATUS, CHANGE, ITEM, CLAIMED, LIVE)
 GUIDE_KEYS = ("implementing-goal", "implementing-change", "implementing")
 COMMIT_ANSWERS = ("yes", "no")
 HAND_OFF_KINDS = ("item", "research")  # what is handed to a subagent; a change never is (TC-D95 (3))
@@ -85,8 +88,36 @@ class Run:
             found = []
         return found if isinstance(found, list) else []
 
-    def clear(self):
-        """Release what the run still holds and delete every key of it, and of the guides."""
+    def live_ids(self):
+        text = self.get(LIVE)
+        try:
+            found = json.loads(text) if text else []
+        except ValueError:
+            found = []
+        return found if isinstance(found, list) else []
+
+    def live_started(self, ident):
+        """TC-D127 (1): the run took `ident` (the target, a change it works on or an item handed off): its live entry is
+        `started`. A failed write prints a note and changes nothing else."""
+        held = self.live_ids()
+        if ident not in held:
+            self.put(LIVE, json.dumps(held + [ident]))
+        live_mod.record(self.root, self.cfg, [(ident, "started")], target=self.get(TARGET) or ident)
+
+    def live_done(self, ident):
+        """TC-D127 (1): the item that returned is checked `done`."""
+        live_mod.record(self.root, self.cfg, [(ident, "done")], target=self.get(TARGET) or "")
+
+    def live_end(self, state):
+        """TC-D127 (1): the ids the run wrote that are not `done` become `ended` (or `aborted`)."""
+        ids = self.live_ids()
+        if ids:
+            live_mod.end_entries(self.root, self.cfg, ids, state)
+
+    def clear(self, live_state="aborted"):
+        """Release what the run still holds, end its live entries (`ended` or `aborted`) and delete every key of it, and of
+        the guides."""
+        self.live_end(live_state)
         for ident in self.claimed():
             try:
                 self.release(ident, record=False)
@@ -98,6 +129,7 @@ class Run:
 
     def claim(self, ident):
         if not self.cfg.claims_enabled:
+            self.live_started(ident)  # TC-D127 (6): the overlay does not depend on [claims] enabled
             return
         try:
             claims_mod.claim(self.root, self.cfg, ident)
@@ -106,6 +138,7 @@ class Run:
         held = self.claimed()
         if ident not in held:
             self.put(CLAIMED, json.dumps(held + [ident]))
+        self.live_started(ident)  # TC-D127 (1): after the claim is taken
 
     def release(self, ident, record=True):
         if not self.cfg.claims_enabled or ident not in self.claimed():
@@ -346,7 +379,7 @@ def start(run, ident, commit=None, restart=False):
     rec = show_model.locate(ident, model, run.grammar)
     kind = {"goal": "goal", "change": "change", "item": "item", "research item": "research"}[rec["kind"]]
     if recorded:
-        run.clear()
+        run.clear("aborted")  # TC-D127 (1): the run that is given up ends its live entries as aborted
     try:
         run.claim(ident)
         run.put(TARGET, ident)
@@ -363,7 +396,7 @@ def start(run, ident, commit=None, restart=False):
         elif kind == "change":
             lines += _focus(run, st, ident)
     except WorkError:
-        run.clear()
+        run.clear("aborted")
         raise
     return lines + advance(run, model, st)
 
@@ -379,6 +412,7 @@ def resume(run, commit=None):
     item = run.get(ITEM)
     if item:
         _check_returned(run, item)
+        run.live_done(item)  # TC-D127 (1): each item finished, where it is checked `done`
         run.release(item)
         run.drop(ITEM)
         run.drop("implementing")
@@ -498,7 +532,7 @@ def end(run, abort=False):
     waiting = [] if abort else waiting_on(model, run.grammar, target)  # TC-D123 (3)
     held = run.claimed()
     pattern = per_item(run)
-    run.clear()
+    run.clear("aborted" if abort else "ended")  # TC-D127 (1): the entries not `done` end with the run
     word = "Aborted" if abort else "Finished"
     lines = ["%s the run for %s." % (word, target)]
     if pattern:  # TC-D106 (6)

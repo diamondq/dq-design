@@ -33,6 +33,7 @@ from . import agent_hooks
 from . import atomic
 from . import claims as claims_mod
 from . import ids as ids_mod
+from . import live as live_mod
 from . import state as state_mod
 from . import timing
 from . import workrun
@@ -147,6 +148,7 @@ COMMANDS = {
     "release": "give a claim back by deleting its ref; another holder's claim needs --force",
     "next-id": "print the next free numbers of one or more series (such as TC-D, TC-I:3, P-C or P-G) and reserve them "
                "through git refs, so that no other worktree or clone gets them; a reservation is never given back",
+    "live": "live refresh: drop the entries of live-status.js whose branch is merged or whose worktree is gone (TC-D127)",
     "start-work": "start an implement run for a goal, change, implementation item or research topic, or with no id "
                   "check the item that returned and go on to the next",
     "end-work": "end the recorded implement run: refuse while items remain, delete the run's state, list its commits "
@@ -176,6 +178,7 @@ COMMAND_OPTIONS = {
     "claim": ("root", "config"),
     "release": ("root", "config"),
     "next-id": ("root", "config"),
+    "live": ("root", "config"),
     "start-work": ("root", "config"),
     "end-work": ("root", "config"),
 }
@@ -620,6 +623,42 @@ def run_claim(args):
         print("error: %s" % e, file=sys.stderr)
         return e.code
     print(line)
+    if args.command == "claim":  # TC-D127 (1): a claim or release run by hand is recorded too
+        live_mod.record(root, cfg, [(ident, "started")], target=_session_target(root, cfg))
+    else:
+        live_mod.release_entry(root, cfg, ident)
+    return 0
+
+
+def _session_target(root, cfg):
+    """The target of the run recorded in the calling session, or empty when there is no session or no run (TC-D127 (1))."""
+    try:
+        layers = state_mod.find_layers(Grammar(cfg, root).docs)
+        return (state_mod.get(layers, workrun.TARGET) or "") if layers else ""
+    except (OSError, ValueError):
+        return ""
+
+
+def run_live(args):
+    """`live refresh` (TC-D127 (4)): drop the entries of the live file whose branch is merged into main or whose worktree is
+    gone, for changes made outside the commands. Exit 0, 1 when the file cannot be written, 2 on settings that cannot be
+    read or with `[live] enabled` false."""
+    root = os.path.abspath(args.root if args.root else git.default_root())
+    try:
+        cfg = config.load(root, args.config)
+    except config.ConfigError as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 2
+    if not cfg.live_enabled:
+        print("live status is switched off in %s ([live] enabled = false)" % config.CONFIG_NAME)
+        return 2
+    try:
+        dropped = live_mod.refresh(root, cfg)
+    except live_mod.LiveError as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 1
+    print("dropped %d entr%s from %s%s" % (len(dropped), "y" if len(dropped) == 1 else "ies", live_mod.FILE,
+                                           ": " + ", ".join(sorted(dropped)) if dropped else ""))
     return 0
 
 
@@ -648,6 +687,7 @@ def run_next_id(args):
     except ids_mod.IdError as e:
         for ident in getattr(e, "reserved", ()):  # TC-D126 (5): the ids taken before the failure
             print(ident)
+        live_mod.record(root, cfg, [(i, "reserved") for i in getattr(e, "reserved", ())], target=_session_target(root, cfg))
         hint = ("; wait until the remote can be reached, or ask the user, and never number the record by looking at "
                 "the tree (TC-D116)") if e.code == 1 else ""
         first, _, more = str(e).partition("\n")  # the hint goes on the first line, before what git printed
@@ -655,6 +695,7 @@ def run_next_id(args):
         return e.code
     for ident in found:
         print(ident)
+    live_mod.record(root, cfg, [(i, "reserved") for i in found], target=_session_target(root, cfg))  # TC-D127 (1)
     return 0
 
 
@@ -1160,6 +1201,9 @@ def build_parser(claims=True, ids=True):
                            help="a series: an id prefix and a kind letter, such as TC-D (a decision of the subsystem TC), "
                                 "TC-I (an item), P-C (a change) or P-G (a goal), with an optional count (TC-D:3, default 1); "
                                 "give every series of a change in one call (at most 100 numbers in all)")
+        if command == "live":
+            p.add_argument("action", choices=["refresh"], help="refresh: drop the entries whose branch is merged into main "
+                                                              "or whose worktree is gone")
         if command == "release":
             p.add_argument("--force", action="store_true",
                            help="release a claim that another holder took (also how a stale claim is reclaimed)")
@@ -1448,6 +1492,8 @@ def _run(args):
         return run_claim(args)
     if args.command == "next-id":
         return run_next_id(args)
+    if args.command == "live":
+        return run_live(args)
     if args.command == "start-work":
         return run_start_work(args)
     if args.command == "end-work":

@@ -843,7 +843,7 @@ Summary: OV-I52 Status: done Blocked By: Desc: the Spawned column of the open an
 
 ### OV-I53 Live overlay on the overview page
 
-Summary: OV-I53 Status: blocked Blocked By: TC-I128 Desc: the HTML overview loads `live-status.js` and draws the strip of active runs, the item highlights, the progress marks, the badges and the freshness line, and is unchanged without the file or scripts.
+Summary: OV-I53 Status: todo Blocked By: Desc: the HTML overview loads `live-status.js` and draws the strip of active runs, the item highlights, the progress marks, the badges and the freshness line, and is unchanged without the file or scripts.
 
 - *Covers:* `OV-D63`
 - *Deliverables:*

@@ -76,6 +76,9 @@ being settings (TC-D81), so a file that sets one is an unknown key.
   [status]     git_age (true, the default, shows the "Last change" and "Oldest waiting" columns of the overview; false
                leaves them out and makes none of the git log and blame calls that fill them; the review flag of `ready`
                is not switched by it, MC-D11)
+  [live]       enabled (true, the default; false makes the commands write no live-status.js) and stale_minutes (the age at
+               which the overview page greys a live entry, default 60; TC-D127). The file sits beside [output] html in the
+               main worktree; no setting for the place
   [projects.N] other projects whose ids this one may cite as N-<id> (MC-D7): N is a lower-case name; path (the folder of a
                local checkout, relative to the project root or absolute) and url, both optional strings
   [checks]     approval_guard, manual, source, known_gaps, layout, changes, goals, research, readme, projects, rationale, titles (each a group of finding kinds, on
@@ -255,6 +258,9 @@ DEFAULTS = {
     # MC-D11: false leaves the "Last change" and "Oldest waiting" columns out of the overview, and with them the git
     # log and blame calls that fill them.
     "status": {"git_age": True},
+    # TC-D127 (6): the live file of OV-D63. `enabled` switches the writing; `stale_minutes` is the age at which the overview
+    # page greys an entry. There is no setting for the place: it is beside [output] html in the main worktree.
+    "live": {"enabled": True, "stale_minutes": 60},
     # Other projects whose ids may be cited as <name>-<id> (MC-D7): name -> {"path": ..., "url": ...}, both optional.
     "projects": {},
     "source": {"roots": ["core", "tools"], "skip_dirs": ["target", "node_modules", ".git"],
@@ -441,6 +447,8 @@ def _validate(data):
     if data["perf"]["json"]:
         _rel_path("[perf] json", data["perf"]["json"])
     _validate_claims(data["claims"])
+    if data["live"]["stale_minutes"] < 1:  # TC-D127 (6)
+        raise ConfigError("[live] stale_minutes must be at least 1")
     _validate_ref_settings("ids", ids, "a reservation")  # TC-D112 (5): also when switched off
     cns, ins = data["claims"]["namespace"], ids["namespace"]
     if ins == cns or ins.startswith(cns + "/"):
@@ -594,6 +602,8 @@ class Config:
     # [status]
     decision_max_chars = property(lambda self: self.data["checks"]["decision_max_chars"])  # CX-D49
     status_git_age = property(lambda self: self.data["status"]["git_age"])
+    live_enabled = property(lambda self: self.data["live"]["enabled"])
+    live_stale_minutes = property(lambda self: self.data["live"]["stale_minutes"])
     # [init]
     init_answers = property(lambda self: dict(self.data["init"]))
     # [source]
