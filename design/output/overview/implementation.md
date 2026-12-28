@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-28)
+*Status:* done  (as of 2026-12-28)
 
 ## Seams
 
@@ -909,9 +909,9 @@ Summary: OV-I56 Status: done Blocked By: Desc: the overview page adds a hidden f
   against a DOM stub with timers, iframes and messages), `tests/frame_check.js`; the hand check of the Done-when line on a
   `file:///` page in Chrome or Edge is still to be made by the user
 
-### OV-I57 One strip line per run, naming what is in progress
+### OV-I57 One strip line per holder and branch, naming what is in progress
 
-Summary: OV-I57 Status: todo Blocked By: Desc: the overlay strip has one line per holder and branch, names the started ids, lists reserved ids on their own line (the newest 6 and `+N items` with a tooltip), and shows how many items are in progress in the freshness line and a border on the strip, with a pastel green in place of the yellow for everything in progress.
+Summary: OV-I57 Status: done Blocked By: Desc: the overlay strip has one line per holder and branch, names the started ids, lists reserved ids on their own line (the newest 6 and `+N items` with a tooltip), and shows how many items are in progress in the freshness line and a border on the strip, with a pastel green in place of the yellow for everything in progress.
 
 - *Covers:* `OV-D66`
 - *Deliverables:*
@@ -923,7 +923,11 @@ Summary: OV-I57 Status: todo Blocked By: Desc: the overlay strip has one line pe
   - a sample file with one started item shows `▶ in progress: <id>` in the strip, the count in the freshness line and the border, and the page is as it was without the file
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `OV-I53`
-- *Evidence:* none yet
+- *Evidence:* `src/dq_design/output/html.py` (`LIVE_JS`: `model` groups the entries with a target by holder and branch and
+  counts the items in progress, `draw` writes the run lines, the reserved line and the freshness line and copies the
+  href of an existing link of the page for each id; `LIVE_CSS`: pastel green and the border of the strip),
+  `tests/test_checks.py` (`ov_d66_*`), `tests/live_overlay_check.js` (node check against a DOM stub with links);
+  `docs/conventions.md` and `CHANGELOG.md` updated
 
 ## Coverage
 

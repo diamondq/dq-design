@@ -17114,12 +17114,12 @@ class LiveOverlayTests(unittest.TestCase):
         self.assertEqual(marks["P-C130"]["classes"], [])  # a change id is not an entry
         text = [line["text"] for line in res["strip"]]
         self.assertTrue(text[0].startswith("live data from "), text)
-        runs = {t.split(" · ")[0]: t for t in text[1:]}
-        self.assertIn("feature/a", runs)
-        self.assertIn("me · P-C130 · 1 of 2 items done", runs["feature/a"])
+        self.assertTrue(text[0].endswith(" · 2 items in progress"), text)
+        runs = {t.split(" · ")[3]: t for t in text[1:-1]}  # the lines of the runs, by branch
+        self.assertIn("▶ in progress: P-C130 → OV-I53 · 1 of 2 items done · me · feature/a", runs["feature/a"])
         self.assertIn("run 30 min", runs["feature/a"])
-        self.assertIn("ended", runs["feature/a"])
-        self.assertIn("reserved XX-I9", runs["feature/b"])
+        self.assertNotIn("OV-I52", runs["feature/a"])  # a done item is counted, not named
+        self.assertEqual(text[-1], "reserved: XX-I9")
         stale = [line for line in res["strip"] if "no news for 12" in line["text"]]  # 120 min, over the 60 of the default
         self.assertEqual(len(stale), 1)
         self.assertIn("lv-stale", stale[0]["cls"])
@@ -17158,6 +17158,103 @@ class LiveOverlayTests(unittest.TestCase):
         self.assertTrue(all(m["classes"] == [] for m in res["marks"]))
         self.assertEqual([line["text"] for line in res["strip"]], [res["strip"][0]["text"]])  # only the freshness line
         self.assertEqual(res["badges"], [])
+
+    def strip_of(self, entries, fresh=0):
+        live = {"format": 1, "updated": self.stamp(fresh), "entries": entries}
+        res = self.run_overlay([live])[0]
+        self.assertIsNone(res["error"])
+        return res
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_ov_d66_a_started_item_is_named_a_done_one_is_not_and_each_id_is_a_link_or_plain_text(self):
+        res = self.strip_of({
+            "OV-I53": self.entry("started"), "OV-I57": self.entry("started"), "OV-I52": self.entry("done"),
+            "P-C130": self.entry("started")})  # the change claimed by hand joins the line of its items
+        self.assertEqual(res["stripCls"], "lv lv-busy")  # the border of the strip
+        self.assertEqual(res["strip"][0]["text"].split(" · ")[1:], ["2 items in progress"])  # the claim is no item
+        line = res["strip"][1]
+        self.assertEqual(len(res["strip"]), 2)
+        self.assertTrue(line["text"].startswith("▶ in progress: P-C130 → OV-I53, OV-I57 · 1 of 3 items done · me · "
+                                                "feature/a · run 30 min · last event "), line["text"])
+        ids = {i["text"]: i for i in line["ids"]}
+        self.assertEqual(sorted(ids), ["OV-I53", "OV-I57", "P-C130"])  # OV-I52 is done and not named
+        self.assertEqual((ids["OV-I53"]["tag"], ids["OV-I53"]["href"]), ("a", "copies/design.html#OV-I53"))
+        self.assertEqual(ids["P-C130"]["href"], "changes/p-c130.html#P-C130")
+        self.assertEqual((ids["OV-I57"]["tag"], ids["OV-I57"]["href"]), ("span", None))  # the page has no link to it
+        for i in ids.values():
+            self.assertIn("lv-started", i["cls"].split())  # the green of a started id
+        self.assertIn("worktree wt-a", line["title"])  # the worktree is in the tooltip only
+        self.assertNotIn("wt-a", line["text"])
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_ov_d66_an_item_that_is_its_own_target_shows_once_and_with_no_target_it_is_on_no_line(self):
+        res = self.strip_of({"OV-I55": self.entry("started", target="OV-I55"),
+                             "OV-I56": self.entry("started", target="")})
+        self.assertEqual([line["text"].split(" · ")[0][:14] for line in res["strip"]],
+                         ["live data from", "▶ in progress: OV-I55"[:14]])
+        self.assertTrue(res["strip"][1]["text"].startswith("▶ in progress: OV-I55 · "))
+        self.assertIn(" · 0 of 1 items done · ", res["strip"][1]["text"])
+        self.assertTrue(res["strip"][0]["text"].endswith(" · 2 items in progress"))  # all started entries
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_ov_d66_runs_of_one_holder_and_branch_are_one_line_and_two_branches_are_two(self):
+        res = self.strip_of({
+            "OV-I1": self.entry("done", ago=300, worktree="wt-old", target="P-C1"),  # an earlier run, same branch
+            "OV-I2": self.entry("started", worktree="wt-new", target="P-C1"),
+            "TC-I3": self.entry("started", ago=0.2, worktree="wt-new", target="P-C2"),  # the newest target comes first
+            "OV-I9": self.entry("started", branch="feature/b", worktree="wt-b", target="P-C3")})
+        lines = [line["text"] for line in res["strip"][1:]]
+        self.assertEqual(len(lines), 2, lines)
+        one = [t for t in lines if "feature/a" in t][0]
+        self.assertIn("▶ in progress: P-C2 → TC-I3; P-C1 → OV-I2 · 1 of 3 items done · me · feature/a", one)
+        self.assertEqual(sum(1 for t in lines if "feature/b" in t), 1)
+        self.assertTrue(res["strip"][0]["text"].endswith(" · 3 items in progress"))
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_ov_d66_a_group_with_nothing_started_says_so_is_faded_and_goes_after_stale_minutes(self):
+        entries = {"OV-I1": self.entry("done", ago=20), "OV-I2": self.entry("done", ago=10)}
+        res = self.strip_of(entries)
+        line = res["strip"][1]
+        self.assertTrue(line["text"].startswith("no item in progress: P-C130 · 2 of 2 items done · me · feature/a"),
+                        line["text"])
+        self.assertIn("lv-idle", line["cls"])
+        self.assertEqual(res["stripCls"], "lv")  # no border while nothing is in progress
+        self.assertTrue(res["strip"][0]["text"].endswith(" · nothing in progress"))
+        ended = self.strip_of(dict(entries, **{"OV-I3": self.entry("ended", ago=1)}))["strip"][1]
+        self.assertTrue(ended["text"].startswith("ended: P-C130"), ended["text"])
+        gone = self.strip_of({"OV-I1": self.entry("done", ago=90)})  # older than the 60 minutes of the default
+        self.assertEqual(len(gone["strip"]), 1)
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_ov_d66_reserved_ids_are_their_own_line_newest_6_then_a_count_and_the_stale_ones_are_left_out(self):
+        entries = {"XX-I%d" % n: self.entry("reserved", ago=n, target="") for n in range(1, 9)}
+        entries["XX-I99"] = self.entry("reserved", ago=90, target="")  # older than stale_minutes: not shown
+        res = self.strip_of(entries)
+        self.assertEqual(len(res["strip"]), 2)  # the freshness line and the reserved line, no run line
+        line = res["strip"][1]
+        self.assertEqual(line["text"], "reserved: XX-I1, XX-I2, XX-I3, XX-I4, XX-I5, XX-I6 +2 items")
+        self.assertEqual(line["more"], [{"text": "+2 items", "title": ", ".join("XX-I%d" % n for n in range(1, 9))}])
+        self.assertEqual([i["text"] for i in line["ids"]], ["XX-I%d" % n for n in range(1, 7)])
+        few = self.strip_of({"XX-I1": self.entry("reserved", target="")})["strip"][1]
+        self.assertEqual((few["text"], few["more"]), ("reserved: XX-I1", []))
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_ov_d66_the_freshness_line_counts_the_items_in_progress_and_a_stale_run_stays_grey(self):
+        one = self.strip_of({"OV-I53": self.entry("started")})
+        self.assertRegex(one["strip"][0]["text"], r"^live data from \d+ s ago · 1 item in progress$")
+        none = self.strip_of({})
+        self.assertRegex(none["strip"][0]["text"], r"^live data from \d+ s ago · nothing in progress$")
+        self.assertEqual(none["stripCls"], "lv")
+        old = self.strip_of({"OV-I53": self.entry("started", ago=95)})["strip"][1]
+        self.assertIn("lv-stale", old["cls"].split())
+        self.assertIn(" · no news for 95 min", old["text"])
+        self.assertIn("lv-stale", old["ids"][-1]["cls"].split())
+
+    def test_ov_d66_the_green_replaces_the_yellow_and_the_strip_has_a_border_while_work_is_in_progress(self):
+        text = self.page(self.build(self.copy()))
+        self.assertIn(".lv-started{background:#d8f3dc;border:1px solid #74c69d", text)
+        self.assertIn(".lv.lv-busy{border-left:4px solid #74c69d}", text)
+        self.assertNotIn(".lv-started{background:#fff8c5", text)
 
     def page_script(self, text):
         m = re.search(r"<script>(var K='dq-design-open:'.*?)</script>", text, re.S)

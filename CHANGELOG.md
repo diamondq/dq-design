@@ -13,6 +13,14 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The live strip names what is in progress** (`P-C130`, `OV-D66`, `OV-I57`). The strip of the overview page has one
+  line per holder and branch instead of one per worktree, `▶ in progress: <target> → <started ids> · N of M items done ·
+  <holder> · <branch> · run <age> · last event <age> ago`, naming only the started items; a holder and branch with
+  nothing started says `no item in progress` (or `ended`, `aborted`), is faded, and goes after `[live] stale_minutes`.
+  The reserved ids are their own line (the newest 6 and `+N items`, whose tooltip lists all, only those newer than
+  `stale_minutes`), every id in the strip links where the page's other links to it go, the freshness line adds the
+  number of items in progress, and a pastel green (with a border on the strip) replaces the yellow of a started id. A
+  page without the file or scripts is unchanged. No finding kind changes.
 - **The overview refresh swaps a hidden frame** (`OV-D65`, `OV-I55`, `OV-I56`). Where scripts run, the HTML overview
   page no longer calls `location.reload()`: every 15 seconds it adds a hidden `<iframe>` of its own file with `#frame`
   and the open row ids in the URL, and when that frame has loaded and revealed itself it sizes it to the height the

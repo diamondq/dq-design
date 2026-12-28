@@ -82,8 +82,9 @@ table.rank td.l,table.rank th.l{text-align:left;white-space:normal}
 # OV-D63: the live overlay of the overview page only. Its colours are the page's (which has one scheme).
 LIVE_CSS = """
 .lv{max-width:78rem;margin:0 0 1rem;border:1px solid #d0d7de;border-radius:6px;padding:.4rem .6rem;background:#f6f8fa}
-.lv-fresh{color:#59636e;font-size:12px}.lv-run{margin-top:.2rem}
-.lv-started{background:#fff8c5;border-radius:3px;font-weight:600}
+.lv.lv-busy{border-left:4px solid #74c69d}
+.lv-fresh{color:#59636e;font-size:12px}.lv-run{margin-top:.2rem}.lv-idle{opacity:.5}
+.lv-started{background:#d8f3dc;border:1px solid #74c69d;border-radius:3px;font-weight:600}
 .lv-done{text-decoration:line-through}.lv-ended,.lv-aborted{opacity:.5}
 .lv-stale,a.lv-stale,code.lv-stale{color:#8c959f!important;background:none}
 .lv-prog{color:#0969da;font-size:12px;margin-left:.4rem}
@@ -100,47 +101,115 @@ function ms(v){var n=Date.parse(s(v));return isNaN(n)?null:n;}
 function age(sec){return sec<90?sec+' s':sec<5400?Math.round(sec/60)+' min':Math.round(sec/3600)+' h';}
 function model(live,now,stale){
  if(!live||typeof live!=='object'||live.format!==1||!live.entries||typeof live.entries!=='object')return null;
- var o={fresh:null,marks:{},runs:[],prefix:{},target:{}},by={},u=ms(live.updated);
+ var o={fresh:null,marks:{},groups:[],reserved:[],busy:0,prefix:{},target:{}},by={},gl=[],rs=[],u=ms(live.updated);
  if(u!==null)o.fresh=Math.max(0,Math.round((now-u)/1000));
  Object.keys(live.entries).forEach(function(id){
   var e=live.entries[id];
   if(!e||typeof e!=='object'||!own.call(OK,e.state))return;
-  var up=ms(e.updated),sn=ms(e.since),old=up!==null&&now-up>stale*60000,wt=s(e.worktree)||s(e.branch)||'?',r=by[wt];
+  var up=ms(e.updated),sn=ms(e.since),old=up!==null&&now-up>stale*60000,tg=s(e.target);
   var mins=up===null?0:Math.floor((now-up)/60000);
   o.marks[id]={state:e.state,stale:old,tip:id+': '+e.state+', worktree '+s(e.worktree)+', branch '+s(e.branch)+
    (up===null?'':', '+age(Math.round((now-up)/1000))+' ago')+(old?' (no news for '+mins+' min)':'')};
-  if(!r){r=by[wt]={worktree:s(e.worktree),branch:s(e.branch),holder:s(e.holder),target:s(e.target),since:sn,last:up,
-   started:0,done:0,reserved:[],outcome:''};o.runs.push(r);}
-  if(sn!==null&&(r.since===null||sn<r.since))r.since=sn;
-  if(up!==null&&(r.last===null||up>r.last))r.last=up;
-  if(e.state==='started')r.started++;
-  if(e.state==='done')r.done++;
-  if(e.state==='reserved')r.reserved.push(id);
-  if(e.state==='aborted')r.outcome='aborted';
-  if(e.state==='ended'&&r.outcome!=='aborted')r.outcome='ended';
   var m=/^(.*-)[A-Za-z]+\d+$/.exec(id);
   if(e.state==='started'&&m)o.prefix[m[1]]=(o.prefix[m[1]]||0)+1;
-  if((e.state==='started'||e.state==='done')&&s(e.target)){
-   var t=o.target[s(e.target)]||(o.target[s(e.target)]={done:0,total:0});t.total++;if(e.state==='done')t.done++;}
+  if((e.state==='started'||e.state==='done')&&tg){
+   var t=o.target[tg]||(o.target[tg]={done:0,total:0});t.total++;if(e.state==='done')t.done++;}
+  if(e.state==='reserved'){if(up!==null&&!old)rs.push({id:id,up:up});return;}
+  if(!tg){if(e.state==='started')o.busy++;return;}
+  var k=s(e.holder)+'\u0001'+s(e.branch),g=by[k];
+  if(!g){g=by[k]={holder:s(e.holder),branch:s(e.branch),list:[]};gl.push(g);}
+  g.list.push({id:id,state:e.state,target:tg,since:sn,up:up,wt:s(e.worktree)});
  });
- o.runs.forEach(function(r){r.stale=r.last!==null&&now-r.last>stale*60000;
-  r.mins=r.last===null?0:Math.floor((now-r.last)/60000);});
+ rs.sort(function(a,b){return b.up-a.up;});
+ o.reserved=rs.map(function(x){return x.id;});
+ gl.forEach(function(g){
+  var bt=Object.create(null),ord=[],last=null,newest=null,wts=[];
+  g.list.forEach(function(x){
+   var b=bt[x.target];
+   if(!b){b=bt[x.target]={t:x.target,items:[],self:null,all:[],up:null};ord.push(b);}
+   if(x.id===x.target)b.self=x;else b.items.push(x);
+   b.all.push(x);
+   if(x.up!==null){if(b.up===null||x.up>b.up)b.up=x.up;if(last===null||x.up>=last){last=x.up;newest=x;}}
+   if(x.wt&&wts.indexOf(x.wt)<0)wts.push(x.wt);
+  });
+  ord.forEach(function(b){
+   if(!b.items.length&&b.self)b.items=[b.self];
+   b.started=b.items.filter(function(x){return x.state==='started';}).map(function(x){return x.id;}).sort();
+  });
+  ord.sort(function(a,b){return (b.up||0)-(a.up||0);});
+  var shown=ord.filter(function(b){return b.started.length>0;});
+  g.busy=shown.length>0;
+  g.word='';
+  if(!g.busy){
+   shown=ord.slice(0,1);
+   var ns=newest?newest.state:'';
+   g.word=ns==='ended'||ns==='aborted'?ns:'no item in progress';
+  }
+  g.shown=shown;g.last=last;g.wts=wts;g.since=null;g.done=0;g.total=0;
+  shown.forEach(function(b){
+   b.all.forEach(function(x){if(x.since!==null&&(g.since===null||x.since<g.since))g.since=x.since;});
+   b.items.forEach(function(x){if(x.state==='done'){g.done++;g.total++;}else if(x.state==='started')g.total++;});
+   if(g.busy)o.busy+=b.started.length;
+  });
+  g.stale=last!==null&&now-last>stale*60000;
+  g.mins=last===null?0:Math.floor((now-last)/60000);
+  if(!g.busy&&g.stale)return;
+  o.groups.push(g);
+ });
+ o.groups.sort(function(a,b){return (b.busy?1:0)-(a.busy?1:0)||(b.last||0)-(a.last||0);});
  return o;
 }
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function draw(o,now){
- var tbl=document.getElementById('overview'),box=el('div','lv');
- if(o.fresh!==null)box.appendChild(el('div','lv-fresh','live data from '+o.fresh+' s ago'));
- o.runs.forEach(function(r){
-  var p=[r.branch||r.worktree,r.holder,r.target,r.done+' of '+(r.done+r.started)+' items done'];
-  if(r.since!==null)p.push('run '+age(Math.round((now-r.since)/1000)));
-  if(r.last!==null)p.push('last event '+age(Math.round((now-r.last)/1000))+' ago');
-  if(r.outcome)p.push(r.outcome);
-  if(r.reserved.length)p.push('reserved '+r.reserved.join(', '));
-  if(r.stale)p.push('no news for '+r.mins+' min');
-  box.appendChild(el('div','lv-run'+(r.stale?' lv-stale':''),p.filter(Boolean).join(' · ')));
+ var tbl=document.getElementById('overview'),box=el('div','lv'+(o.busy?' lv-busy':'')),href={};
+ Array.prototype.forEach.call(document.querySelectorAll('a'),function(e){
+  var k=s(e.textContent).trim(),h=e.getAttribute&&e.getAttribute('href');
+  if(h&&!own.call(href,k))href[k]=h;
  });
- if(tbl&&tbl.parentNode&&box.children.length)tbl.parentNode.insertBefore(box,tbl);
+ function idEl(id){
+  var m=own.call(o.marks,id)?o.marks[id]:null,h=own.call(href,id)?href[id]:null,e=el(h?'a':'span',null,id);
+  if(h)e.setAttribute('href',h);
+  if(m){e.className='lv-'+m.state+(m.stale?' lv-stale':'');e.title=m.tip;}
+  return e;
+ }
+ function line(cls,parts){
+  var d=el('div','lv-run'+(cls?' '+cls:''));
+  parts.forEach(function(p){d.appendChild(typeof p==='string'?el('span',null,p):p);});
+  box.appendChild(d);return d;
+ }
+ var n=o.busy;
+ if(o.fresh!==null)box.appendChild(el('div','lv-fresh','live data from '+o.fresh+' s ago · '+
+  (n?n+(n===1?' item':' items')+' in progress':'nothing in progress')));
+ o.groups.forEach(function(g){
+  var p=[g.busy?'▶ in progress: ':g.word+': '];
+  g.shown.forEach(function(b,i){
+   if(i)p.push('; ');
+   p.push(idEl(b.t));
+   if(g.busy&&!(b.started.length===1&&b.started[0]===b.t)){
+    p.push(' → ');
+    b.started.forEach(function(id,j){if(j)p.push(', ');p.push(idEl(id));});
+   }
+  });
+  var t=[];
+  if(g.total)t.push(g.done+' of '+g.total+' items done');
+  if(g.holder)t.push(g.holder);
+  if(g.branch)t.push(g.branch);
+  if(g.since!==null)t.push('run '+age(Math.round((now-g.since)/1000)));
+  if(g.last!==null)t.push('last event '+age(Math.round((now-g.last)/1000))+' ago');
+  if(g.stale)t.push('no news for '+g.mins+' min');
+  p.push(t.length?' · '+t.join(' · '):'');
+  var d=line((g.stale?'lv-stale':'')+(g.stale&&!g.busy?' ':'')+(g.busy?'':'lv-idle'),p);
+  if(g.wts.length)d.title='worktree '+g.wts.join(', ');
+ });
+ if(o.reserved.length){
+  var q=['reserved: '],top=o.reserved.slice(0,6);
+  top.forEach(function(id,i){if(i)q.push(', ');q.push(idEl(id));});
+  if(o.reserved.length>top.length){
+   var more=el('span','lv-more','+'+(o.reserved.length-top.length)+' items');
+   more.title=o.reserved.join(', ');q.push(' ');q.push(more);
+  }
+  line('lv-reserved',q);
+ }
  Array.prototype.forEach.call(document.querySelectorAll('a,code'),function(e){
   var k=s(e.textContent).trim();
   if(!own.call(o.marks,k))return;
@@ -155,6 +224,7 @@ function draw(o,now){
   var k=s(e.textContent).trim(),row=e.closest&&e.closest('tr'),c=row&&row.firstChild;
   if(own.call(o.prefix,k)&&c)c.appendChild(el('span','lv-badge',o.prefix[k]+' in progress'));
  });
+ if(tbl&&tbl.parentNode&&box.children.length)tbl.parentNode.insertBefore(box,tbl);
 }
 function run(){
  try{var now=Date.now(),o=model(window.DQ_LIVE,now,STALE);if(o)draw(o,now);}catch(x){}

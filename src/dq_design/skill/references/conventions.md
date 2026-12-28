@@ -1,4 +1,4 @@
-<!-- {{setting.covers}}: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103, TC-I106, MI-I29, CX-I31, TC-I105, TC-I107, CX-I32, CX-I33, TC-I108, CX-I34, CX-I35, TC-I112, CX-I36, TC-I113, TC-I114, CX-I37, CX-I38, TC-I109, TC-I110, TC-I111, TC-I115, TC-I116, CX-I39, MI-I30, CX-I40, TC-I117, TC-I118, TC-I119, TC-I120, CX-I41, TC-I121, MI-I33, TC-I127, TC-I128, OV-I53 -->
+<!-- {{setting.covers}}: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103, TC-I106, MI-I29, CX-I31, TC-I105, TC-I107, CX-I32, CX-I33, TC-I108, CX-I34, CX-I35, TC-I112, CX-I36, TC-I113, TC-I114, CX-I37, CX-I38, TC-I109, TC-I110, TC-I111, TC-I115, TC-I116, CX-I39, MI-I30, CX-I40, TC-I117, TC-I118, TC-I119, TC-I120, CX-I41, TC-I121, MI-I33, TC-I127, TC-I128, OV-I53, OV-I57 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -1074,13 +1074,24 @@ file with `<script src="live-status.js" onerror="">` from its own folder and dra
 `OV-I53`); it changes no status word and no count. With `[live] enabled` false the page has no tag and no script, and
 without the file or scripts the page is as it was. The overlay shows:
 
-- a strip above the table with one line per worktree: branch, holder, target, items done of items started, the age of
-  the run and of its last event, the outcome of an ended or aborted run, and the reserved ids;
+- a strip above the table with one line per holder and branch (`OV-D66`), however many runs and worktrees it has had:
+  `▶ in progress: <target> → <started ids> · N of M items done · <holder> · <branch> · run <age> · last event <age> ago`.
+  Only the started items are named (several targets with a started item are joined by `;`, and the target is shown once
+  when it is the item); N and M count the items, started and done, of the targets shown; the run age is since the oldest
+  of their entries and the last event is the newest of the group; the worktree is in the tooltip only. An entry with no
+  target is on no line, and a change or goal that is itself an entry joins the line of its items. A holder and branch with
+  nothing started says `no item in progress`, `ended` or `aborted` in place of `▶ in progress`, names its newest target,
+  is faded, and is hidden once its last event is older than `stale_minutes`;
+- every id in the strip is a link that copies the address of an existing link of the page to that id (plain text when
+  the page has none), with the highlight of its state: a pastel green (about `#d8f3dc`, border `#74c69d`) for every
+  started id, on the page and in the strip, and for the left border of the strip while an item is in progress;
+- one line `reserved: <ids>` of the reserved entries newer than `stale_minutes`, the newest 6 named and the rest as
+  `+N items`, whose tooltip lists every id;
 - an item id that has an entry, wherever it appears (highlighted when `started`, struck through when `done`, muted when
   `ended` or `aborted`), with a tooltip naming the worktree, the branch and the time;
 - a progress mark ("1 of 2 in a worktree") on a change or goal row whose items run in a worktree, and a count badge ("2 in
   progress") on a subsystem row;
-- a line "live data from N s ago", absent when there is no file;
+- a line "live data from N s ago · N items in progress" (or "· nothing in progress"), absent when there is no file;
 - an entry (and a strip line) whose `updated` is older than `stale_minutes` in grey, with "no news for N min".
 
 The page reloads every 15 seconds (`OV-D19`) and the reload reads the file again. A page opened from `file:///` shows the
