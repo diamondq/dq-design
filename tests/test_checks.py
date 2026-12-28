@@ -1115,7 +1115,7 @@ class Checks(unittest.TestCase):
             self.assertEqual(row_id, box)
             self.assertIn('<label class="tog" for="cb-%s"' % row_id, page)
         self.assertIn("tr.detail{display:none}tr.detail:has(input.tog:checked){display:table-row}", page)
-        script = page[page.rindex("<script>"):]
+        script = page[page.rindex("<script>var K="):]  # not the reveal script after it (OV-D64)
         self.assertIn("sessionStorage", script)
         self.assertNotIn("localStorage", script)
         self.assertIn("location.pathname", script)
@@ -17015,6 +17015,30 @@ class LiveOverlayTests(unittest.TestCase):
                 self.assertNotIn("live-status", self.page(os.path.join(folder, name)), name)
         with open(os.path.join(root, "design", "STATUS.md"), encoding="utf-8") as fh:
             self.assertNotIn("live-status", fh.read())
+
+    def test_ov_d64_the_page_is_held_from_the_head_and_revealed_by_the_last_script(self):
+        root = self.copy()
+        out = self.build(root)
+        text = self.page(out)
+        hold = "classList.add('dq-hold')"
+        reveal = "<script>document.documentElement.classList.remove('dq-hold');</script>"
+        self.assertEqual(text.count(hold), 1)
+        self.assertIn(".dq-hold body{visibility:hidden}", text)
+        self.assertLess(text.index(hold), text.index("<body>"))  # the hold is in the head
+        self.assertIn("setTimeout(function(){r.classList.remove('dq-hold');},1000)", text)  # the timer
+        self.assertEqual(text.count(reveal), 1)
+        self.assertLess(text.index("dq-design-open:"), text.index(reveal))  # after the scripts it waits for
+        self.assertLess(text.index(self.TAG), text.index(reveal))
+        self.assertTrue(text.rstrip().endswith(reveal))  # the last script of the page
+        base = os.path.splitext(out)[0]  # OV-D64 (3): the deferred pages and the copies are unchanged
+        for name in ("-archive", "-deferred-changes", "-deferred-questions", "-deferred-research",
+                     "-deferred-decisions"):
+            self.assertNotIn("dq-hold", self.page(base + name + ".html"), name)
+        for folder, _, names in os.walk(base + ".files"):
+            for name in names:
+                self.assertNotIn("dq-hold", self.page(os.path.join(folder, name)), name)
+        with open(os.path.join(root, "design", "STATUS.md"), encoding="utf-8") as fh:
+            self.assertNotIn("dq-hold", fh.read())
 
     def test_ov_d63_site_mode_has_no_tag_and_no_script(self):
         root = self.copy()

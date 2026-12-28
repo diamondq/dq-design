@@ -13,6 +13,11 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The overview reload shows no flicker** (`OV-D64`, `OV-I54`). The HTML overview page hides its body from a script in
+  the head until its other scripts (the live overlay, the reopened detail rows, the narrow column headers) have run,
+  and a last script, or a timer of one second, shows it, so the 15-second reload paints the finished page and not a plain
+  one that then changes. A viewer that runs no scripts is unchanged, and so are the deferred pages. No finding kind
+  changes.
 - **Live status of worktree runs** (`P-C130`, `OV-D63`, `TC-D127`, `TC-I128`). `start-work`, each finished item,
   `end-work` (and `--abort`), `next-id`, and `claim` and `release` run by hand now write `live-status.js`
   (`window.DQ_LIVE = {...}`, an entry per item id with its state, holder, worktree, branch and target) beside the HTML

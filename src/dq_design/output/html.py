@@ -171,6 +171,14 @@ def live_script(stale_minutes):
             "<script>%s</script>" % LIVE_JS.replace("__STALE__", str(int(stale_minutes))))
 
 
+# OV-D64: the reload paints the finished page. A script in the head puts a class on the root element and the CSS hides
+# the body under it (the layout is kept); the last script of the page removes it, and a timer of one second does too, so
+# a failed script never leaves the page hidden. A viewer that runs no scripts never gets the class.
+HOLD_CSS = ".dq-hold body{visibility:hidden}"
+HOLD_JS = ("<script>(function(){var r=document.documentElement;r.classList.add('dq-hold');"
+           "setTimeout(function(){r.classList.remove('dq-hold');},1000);})();</script>")
+REVEAL_JS = "<script>document.documentElement.classList.remove('dq-hold');</script>"
+
 # The five Changes columns and the canonical change status each counts (OV-D27).
 CHANGE_STATUS_FIELD = [("c_open", "open"), ("c_accepted", "accepted"), ("c_done", "done"),
                        ("c_deferred", "deferred"), ("c_rejected", "rejected"), ("c_superseded", "superseded"),
@@ -585,8 +593,8 @@ def render_html(model, out_path, stale_days, grammar, live_stale_minutes=None):
                      % (toggle[f], N_COLS - (0 if git_age else 2), toggle[f], "".join(lis)))
 
     h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8>" + icon_out.link(getattr(grammar, "icon", None))
-         + "<title>%s design overview</title>" % html.escape(grammar.name),
-         "<style>%s</style><body>" % (CSS + (LIVE_CSS if live_stale_minutes is not None else "")),
+         + "<title>%s design overview</title>" % html.escape(grammar.name) + HOLD_JS,  # OV-D64 (1)
+         "<style>%s</style><body>" % (CSS + HOLD_CSS + (LIVE_CSS if live_stale_minutes is not None else "")),
          "<h1>%s design overview</h1>" % html.escape(grammar.name)]
     if copies.has_changelog(grammar.repo):  # OV-D41: under the title, only when the copy of OV-D40 exists
         h.append('<div class="sub">%s</div>' % link(copies.CHANGELOG, "Changelog", files))
@@ -759,4 +767,5 @@ def render_html(model, out_path, stale_days, grammar, live_stale_minutes=None):
              "t.classList.remove('narrow');if(d.scrollWidth>d.clientWidth)t.classList.add('narrow');}"
              "window.addEventListener('resize',fit);fit();"
              "</script>")
+    h.append(REVEAL_JS)  # OV-D64 (2): the last script of the page
     return "\n".join(h)

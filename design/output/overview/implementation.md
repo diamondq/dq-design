@@ -858,6 +858,22 @@ Summary: OV-I53 Status: done Blocked By: Desc: the HTML overview loads `live-sta
 - *Implementation Item Dependencies:* `TC-I128`
 - *Evidence:* `src/dq_design/output/html.py` (`LIVE_CSS`, `LIVE_JS`, `live_script`, `render_html`), `src/dq_design/cli.py` (the build passes `[live] stale_minutes`, none in site mode or with `[live] enabled` false), `src/dq_design/skill/references/conventions.md`, `docs/conventions.md`, `CHANGELOG.md`, `tests/test_checks.py` (`LiveOverlayTests`, `ov_d63_*`), `tests/live_overlay_check.js` (runs the overlay script against a DOM stub in node); the check by hand in Chrome or Edge from `file:///` is left to the user
 
+### OV-I54 The reload shows no flicker
+
+Summary: OV-I54 Status: done Blocked By: Desc: the overview page hides its body from the head until the overlay, the reopened detail rows and the header fit have run, and reveals it after, so the 15 second reload paints the finished page.
+
+- *Covers:* `OV-D64`
+- *Deliverables:*
+  - Code: `src/dq_design/output/html.py` (the head script and CSS, the reveal at the end of the page)
+  - Unit tests: `tests/test_checks.py` (`ov_d64_*`: the overview page has the hold in its head and the reveal after the last script, a failing script and the timer still reveal, the deferred pages have neither)
+  - Manual: none: the page looks as before, only without the flicker
+  - Docs: `CHANGELOG.md` (one entry for the decision)
+- *Done when:*
+  - the reload of the overview page shows no flicker in Chrome or Edge (checked by hand)
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `OV-I53`
+- *Evidence:* `src/dq_design/output/html.py` (`HOLD_CSS`, `HOLD_JS`, `REVEAL_JS`, `render_html`), `CHANGELOG.md`, `tests/test_checks.py` (`ov_d64_*`; `test_open_detail_rows_survive_the_refresh` reads the script before the reveal); the check by hand in Chrome or Edge is left to the user
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -920,3 +936,4 @@ Summary: OV-I53 Status: done Blocked By: Desc: the HTML overview loads `live-sta
 | `OV-D61` | `OV-I51` | `ov_d61_*` |
 | `OV-D62` | `OV-I52` | `ov_d48_*` |
 | `OV-D63` | `OV-I53` | `ov_d63_*` |
+| `OV-D64` | `OV-I54` | `ov_d64_*` |

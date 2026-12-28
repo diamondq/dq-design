@@ -69,7 +69,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
 - **OV-D18** *(approved)* **STATUS.md holds nothing from git.** `STATUS.md` holds nothing taken from git: its table has no "Last
   change" or "Oldest waiting" column, so a `STATUS.md` generated before a commit is still current after it. The HTML
   page and the JSON keep both.
-- **OV-D19** *(approved)* **Counts open without scripts.** Replaces `OV-D16`, whose page went blank in a viewer that runs no scripts
+- **OV-D19** *(approved; modified by OV-D64)* **Counts open without scripts.** Replaces `OV-D16`, whose page went blank in a viewer that runs no scripts
   (`P-C17`). A count that lists its items is a `<label>` for a hidden checkbox in its detail row, and CSS alone shows
   the row while the box is checked (`:has()`), so a row opens and closes without a script and nothing can navigate
   away from the page. The HTML page and the deferred pages (`OV-D15`) refresh every 15 seconds by a script, not a
@@ -406,7 +406,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
      superseded decision, a settled, folded or dropped question, a done research topic, a done or dropped item, a done,
      rejected or folded change. It is a label, not the status word `done`.
   3. *Where.* The HTML overview and `STATUS.md`, which share one helper; the other outputs are unchanged.
-- **OV-D63** *(approved)* **Live overlay on the overview page.**
+- **OV-D63** *(approved; modified by OV-D64)* **Live overlay on the overview page.**
   The HTML overview shows what runs in other worktrees as an overlay (`P-C130`); it changes no status word and no count.
   1. *Script.* The page loads `live-status.js` from its own folder with a classic `<script src>`, whose `onerror` does
      nothing (a `file:///` page cannot fetch a data file). The reload of `OV-D19` reads it again every 15 seconds. Without
@@ -419,6 +419,16 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
      reserved ids); an id is highlighted when `started`, struck through when `done`, muted when `ended` or `aborted`,
      with a tooltip; a progress mark on a change or goal row; a count badge on a subsystem row; a freshness line; an
      entry older than `[live] stale_minutes` (`TC-D127`) is grey with "no news for N min".
+- **OV-D64** *(approved; modifies OV-D19, OV-D63)* **The reload shows no flicker.**
+  The 15-second reload of the overview page (`OV-D19`) paints the finished page, not a plain one that then changes
+  (`OV-D63`).
+  1. *Hold.* A script in the head puts a class on the root element, and CSS under it hides the body (`visibility`, so
+     the layout is kept). A viewer that runs no scripts never gets the class and shows the page at once.
+  2. *Reveal.* The scripts at the end of the page (the live overlay, the reopened detail rows, the narrow column
+     headers) run first, and the last of them removes the class, also when one of them failed. A timer of one second
+     removes it too, so a failed script or a missing `live-status.js` never leaves the page hidden.
+  3. *Scope.* The deferred pages (`OV-D15`) have no overlay and are unchanged. The reload, `sessionStorage` and the
+     overlay stay as `OV-D19` and `OV-D63` say.
 
 ## Questions
 
