@@ -14,7 +14,7 @@ description: >-
   `dq-design skill --implement --worktrees` and follow it.
 ---
 
-<!-- dq-design-stub-version: 0.3.14 -->
+<!-- dq-design-stub-version: 0.3.15 -->
 
 # dq-design
 

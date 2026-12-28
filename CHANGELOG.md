@@ -11,7 +11,7 @@ completed, naming the change. A new standalone decision that belongs to no chang
 entry may refer to the implementation items for details. If a release goes out before a change is completed, its entry
 covers what that release holds.
 
-## Unreleased
+## 0.3.15 (2026-12-28)
 
 - **The live strip names what is in progress** (`P-C130`, `OV-D66`, `OV-I57`). The strip of the overview page has one
   line per holder and branch instead of one per worktree, `▶ in progress: <target> → <started ids> · N of M items done ·
