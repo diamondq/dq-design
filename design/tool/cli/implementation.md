@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done
+*Status:* in progress
 
 ## Seams
 
@@ -2071,6 +2071,22 @@ Summary: TC-I127 Status: done Blocked By: Desc: `next-id` takes `SERIES[:COUNT]`
 - *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/ids.py` (`parse_specs`, `next_ids`, `MAX_RESERVED`), `src/dq_design/cli.py` (`run_next_id`, the parser and the help line), `src/dq_design/skill/guide.md`, `implement.md`, `implement-worktrees.md` and `references/decisions.md` and `references/conventions.md`, `docs/conventions.md`, `CHANGELOG.md`, `tests/test_checks.py` (`NextIdTests`, `tc_d126_*`)
 
+### TC-I128 The commands write the live file
+
+Summary: TC-I128 Status: todo Blocked By: Desc: `start-work`, each finished item, `end-work`, `next-id`, `claim` and `release` write `live-status.js` under a lock, prune merged entries, and `dq-design live refresh` does the prune alone.
+
+- *Covers:* `TC-D127`
+- *Deliverables:*
+  - Code: `src/dq_design/live.py` (the lock, the read and write of the file, the pruning, the main worktree lookup), `src/dq_design/cli.py` (the calls from the commands and the `live refresh` command), `src/dq_design/config.py` (`[live]` with `enabled` and `stale_minutes`)
+  - Unit tests: `tests/test_checks.py` (`tc_d127_*`: each event writes its entry, a worktree writes into the main worktree's folder, two writers lose no update, a stale lock is broken, an unreadable file is read as empty, merged and removed worktrees are pruned, a failed write leaves the exit status, `[live] enabled = false` writes nothing)
+  - Manual: `docs/conventions.md` (the `[live]` settings and `live refresh`)
+  - Docs: `CHANGELOG.md` (one entry for `P-C130`, `TR-D5`), the served guides that describe `start-work` and `end-work`
+- *Done when:*
+  - a run in a worktree changes `live-status.js` next to the main worktree's overview page at start, at each finished item and at the end
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:*
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -2196,3 +2212,4 @@ Summary: TC-I127 Status: done Blocked By: Desc: `next-id` takes `SERIES[:COUNT]`
 | `TC-D124` | `TC-I125` | `tc_d124_*` |
 | `TC-D125` | `TC-I32`, `TC-I126` | `tc_d125_*` |
 | `TC-D126` | `TC-I127` | `tc_d126_*` |
+| `TC-D127` | `TC-I128` | `tc_d127_*` |

@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* done  (as of 2026-12-28)
+*Status:* in progress  (as of 2026-12-28)
 
 ## Seams
 
@@ -841,6 +841,23 @@ Summary: OV-I52 Status: done Blocked By: Desc: the Spawned column of the open an
 - *Implementation Item Dependencies:* `OV-I38`
 - *Evidence:* `src/dq_design/model/ready.py` (`spawned_cell`); `CHANGELOG.md`; `tests/test_checks.py` (`test_ov_d48_the_spawned_column_counts_the_done_and_lists_the_pending`, covering `OV-D62`) passes
 
+### OV-I53 Live overlay on the overview page
+
+Summary: OV-I53 Status: blocked Blocked By: TC-I128 Desc: the HTML overview loads `live-status.js` and draws the strip of active runs, the item highlights, the progress marks, the badges and the freshness line, and is unchanged without the file or scripts.
+
+- *Covers:* `OV-D63`
+- *Deliverables:*
+  - Code: `src/dq_design/output/html.py` (the script tag and the overlay script)
+  - Unit tests: `tests/test_checks.py` (`ov_d63_*`: the tag is in the overview page only, a missing file leaves the page as it was, the script reads a sample `DQ_LIVE` and marks started, done and ended ids, a stale entry is grey, a pruned entry leaves no mark, site mode and the deferred pages have no tag)
+  - Manual: `docs/conventions.md` (what the overlay shows)
+  - Docs: `CHANGELOG.md` (one entry for `P-C130`)
+- *Done when:*
+  - a browser opened from `file:///` shows the overlay from a sample file and re-reads it on the 15 second reload (checked by hand in Chrome or Edge)
+  - the page is as it was with no file
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I128`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -902,3 +919,4 @@ Summary: OV-I52 Status: done Blocked By: Desc: the Spawned column of the open an
 | `OV-D60` | `OV-I49` | `ov_d59_*` |
 | `OV-D61` | `OV-I51` | `ov_d61_*` |
 | `OV-D62` | `OV-I52` | `ov_d48_*` |
+| `OV-D63` | `OV-I53` | `ov_d63_*` |

@@ -1359,6 +1359,20 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   6. *Guides.* The guide, the `implement` guides, `decisions.md`, `conventions.md` and `docs/` tell the AI to take all the
      numbers of a change in one call, and `TC-D116` (6) keeps naming `next-id <series>` for a renumbering.
   7. *Release.* `CHANGELOG.md` has one entry for `P-C129` (`TR-D5`).
+- **TC-D127** *(approved)* **Commands record live status.**
+  The commands that record work write the live file of `OV-D63` (`P-C130`). A failed write prints one note and never
+  changes the exit status.
+  1. *Events.* `start-work` (its ids and target), each item finished, `end-work` and `end-work --abort`, `next-id` (the
+     reserved ids), and `claim` and `release` run by hand. An entry is keyed by item id, which a claim keeps to one
+     holder (`TC-D84`); two sessions in one worktree are told apart only by their items.
+  2. *Where.* Beside `[output] html` in the main worktree (the first of `git worktree list`), found from any worktree.
+  3. *One writer.* Take `live-status.lock` (`O_EXCL`, retried for a few seconds, broken when about 10 seconds old), read
+     the file (an unreadable one is empty), apply the change, prune, write it whole with the retry of `OV-D57`, release.
+  4. *Prune.* Each write drops the entries whose branch is merged into main (`git merge-base --is-ancestor`) or whose
+     worktree is gone. `dq-design live refresh` does the prune alone, for changes made outside the commands.
+  5. *Crashed runs.* No heartbeat: the page greys an entry by age.
+  6. *Settings.* `[live] enabled` (default true) and `stale_minutes` (default 60), validated in `config.py`; none for the
+     place. The overlay does not depend on `[status] git_age` or `[claims] enabled`.
 
 ## Research
 

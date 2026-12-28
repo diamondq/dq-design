@@ -406,6 +406,19 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
      superseded decision, a settled, folded or dropped question, a done research topic, a done or dropped item, a done,
      rejected or folded change. It is a label, not the status word `done`.
   3. *Where.* The HTML overview and `STATUS.md`, which share one helper; the other outputs are unchanged.
+- **OV-D63** *(approved)* **Live overlay on the overview page.**
+  The HTML overview shows what runs in other worktrees as an overlay (`P-C130`); it changes no status word and no count.
+  1. *Script.* The page loads `live-status.js` from its own folder with a classic `<script src>`, whose `onerror` does
+     nothing (a `file:///` page cannot fetch a data file). The reload of `OV-D19` reads it again every 15 seconds. Without
+     scripts or the file the page is as it was. Only the overview page has it, not the deferred pages, the HTML copies,
+     `STATUS.md`, the JSON or site mode (`OV-D52`).
+  2. *File.* `window.DQ_LIVE = {"format": 1, "updated": ..., "entries": {...}}`, an entry per item id with `state`
+     (`reserved`, `started`, `done`, `ended`, `aborted`), `holder`, `worktree`, `branch`, `target`, `since`, `updated`.
+     It sits beside the page, in a folder git ignores (`target/` by default); the tool edits no `.gitignore`.
+  3. *Display.* A strip of active runs (a line per worktree: branch, holder, target, items done of started, ages, outcome,
+     reserved ids); an id is highlighted when `started`, struck through when `done`, muted when `ended` or `aborted`,
+     with a tooltip; a progress mark on a change or goal row; a count badge on a subsystem row; a freshness line; an
+     entry older than `[live] stale_minutes` (`TC-D127`) is grey with "no news for N min".
 
 ## Questions
 
