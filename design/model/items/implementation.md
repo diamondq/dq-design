@@ -577,7 +577,7 @@ Summary: MI-I33 Status: done Blocked By: Desc: the guide, `references/decisions.
 
 ### MI-I34 The tag grammar and the model read `deferred; until` and derive what can be revisited
 
-Summary: MI-I34 Status: todo Blocked By: Desc: the word `deferred` takes the clause `until <ids>` on a decision, a question, a research topic and a change, the model keeps the ids, derives which deferred records can be revisited, and `migrate tags` leaves the clause alone.
+Summary: MI-I34 Status: done Blocked By: Desc: the word `deferred` takes the clause `until <ids>` on a decision, a question, a research topic and a change, the model keeps the ids, derives which deferred records can be revisited, and `migrate tags` leaves the clause alone.
 
 - *Covers:* `MI-D56`
 - *Deliverables:*
@@ -589,10 +589,11 @@ Summary: MI-I34 Status: todo Blocked By: Desc: the word `deferred` takes the cla
   - a deferred record is revisitable exactly when every record it names is no longer `deferred`
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:*
+- *Evidence:* `src/dq_design/tag_grammar.py`, `src/dq_design/config.py`, `src/dq_design/change_grammar.py`, `src/dq_design/model/docs.py`, `src/dq_design/model/build.py`, `src/dq_design/output/json.py`, `src/dq_design/skill/references/model-files.md`, `tests/test_checks.py` (`test_mi_d56_*`, `DeferredUntilTests`), `docs/model-files.md`.
 
 ### MI-I35 A change leaves a deferred record out of its counts, and `ready` lists what can be revisited
 
-Summary: MI-I35 Status: blocked Blocked By: MI-I34 Desc: `ready` leaves a spawned deferred record out of the progress, the lists and the close test of its change, and prints the revisitable records in a section of their own.
+Summary: MI-I35 Status: todo Blocked By: Desc: `ready` leaves a spawned deferred record out of the progress, the lists and the close test of its change, and prints the revisitable records in a section of their own.
 
 - *Covers:* `MI-D56`, `MI-D57`
 - *Deliverables:*
@@ -607,7 +608,7 @@ Summary: MI-I35 Status: blocked Blocked By: MI-I34 Desc: `ready` leaves a spawne
 
 ### MI-I36 The guide, the references and the changelog describe `deferred; until` and the uncounted deferred record
 
-Summary: MI-I36 Status: blocked Blocked By: MI-I34, MI-I35, CX-I43, CX-I44, OV-I59 Desc: the guide, `references/conventions.md`, `model-files.md`, `decisions.md` and `migrate.md` describe the clause, what makes a record revisitable and that a change does not count a deferred record, and `CHANGELOG.md` has the entry for `P-C134`.
+Summary: MI-I36 Status: blocked Blocked By: MI-I35, CX-I43, CX-I44, OV-I59 Desc: the guide, `references/conventions.md`, `model-files.md`, `decisions.md` and `migrate.md` describe the clause, what makes a record revisitable and that a change does not count a deferred record, and `CHANGELOG.md` has the entry for `P-C134`.
 
 - *Covers:* `MI-D56`, `MI-D57`
 - *Deliverables:*

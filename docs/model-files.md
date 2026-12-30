@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18, TC-I67, MI-I19, TC-I79, MI-I30, TC-I117, MI-I31 -->
+<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18, TC-I67, MI-I19, TC-I79, MI-I30, TC-I117, MI-I31, MI-I34 -->
 # The files the model is read from
 
 dq-design reads a tree of Markdown files into one in-memory model and checks that model. This page is the file-by-file
@@ -105,6 +105,7 @@ is `item-line-malformed`.
 | decision | `*(proposed)*` | written, not approved | proposed |
 | | `*(approved)*` | approved; no date, git holds it | approved |
 | | `*(deferred)*` | not now | deferred |
+| | `*(deferred; until XX-Qn)*` | not now; the ids say what brings it back (`MI-D56`) | deferred |
 | | `*(blocked; by XX-In, XX-Rn)*` | waits on the ids it names, of any kind (`MI-D35`) | blocked |
 | | `*(superseded; by XX-Dn)*` | replaced; kept so older text still resolves | superseded |
 | question | `*(todo)*` | nobody has answered it | todo |
@@ -132,6 +133,13 @@ clause gives. What the checks read from them:
   item's own kind, a decision for a decision and a question for a question. After `blocked` (required): ids of any kind;
   `ready` follows them, and once every one is finished the tag is stale and the item is ready again. `deferred until` is an
   old spelling and is reported.
+- `until` after `deferred` (optional, on a decision, a question and a research topic; a change writes `Status: deferred;
+  until P-C12`): one or more ids of a decision, a question, a research topic or a change (an id of another kind is
+  `tag-malformed`). The record is still deferred, not blocked: it is counted as deferred and `blocked-by-deferred` does not
+  apply. It is revisitable (`MI-D56`) when every record it names is no longer `deferred`, whatever it is instead; a named
+  id that does not exist makes it not revisitable. Nothing is written for that: the model derives it on every run
+  (`revisitable` in the JSON output, with the `until` ids), and the author retags the record by hand. `migrate tags` leaves
+  `deferred; until` alone, and a dependency written in the text is added to the tag by hand.
 - `proposed by` after `todo` on a question (optional): decision ids.
 - `findings` after `done` on a research topic (required): `research/<file>.md`, resolved from the folder of the file
   that holds the item; the file must exist in that `research/` folder and be named and headed after the id
@@ -390,6 +398,7 @@ it has a tag, and the ids in the tag.
 | `open` | raised; nobody has looked at it | nothing |
 | `accepted` | taken on | at least one id in `Spawned` |
 | `deferred` | not now | nothing |
+| `deferred; until P-Cn` | not now; the ids (a decision, question, research topic or change) say what brings it back (`MI-D56`) | each id must exist; revisitable once none of them is `deferred` |
 | `blocked; by XX-In, XX-Qn` | waits on the ids it names, of any kind (`MI-D35`); `deferred until` and `blocked by` are rejected | each id must exist; once all are finished, change it back to `open` |
 | `done` | everything it spawned is finished | every spawned id finished, and an `Outcome` |
 | `rejected` | not done | an `Outcome` |

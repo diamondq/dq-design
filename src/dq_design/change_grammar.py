@@ -60,6 +60,7 @@ class Summary:
     by: tuple
     scope: str  # "" for a goal
     desc: str
+    until: tuple = ()  # the ids of `deferred; until <ids>` (MI-D56)
 
 
 @dataclass(frozen=True)
@@ -154,6 +155,17 @@ def _status_reasons(kind, seg, project):
             clauses.append((name, detail.strip()))
     if word is None:
         return word, tuple(clauses), by, reasons
+    if kind == "change" and word == "deferred" and clauses:  # MI-D56 (1): the optional clause `until <ids>`
+        fix = "write `Status: deferred` or `Status: deferred; until <ids>`"
+        if len(clauses) != 1 or clauses[0][0] != "until":
+            reasons.append(_rule(2, "`deferred` takes only the clause `until <ids>`; %s" % fix))
+            return word, tuple(clauses), by, reasons
+        ids, ok = _ids(clauses[0][1], project)
+        kinds = r"(?:[A-Z]{2,3}-[DQR]\d+|%s-C\d+)" % re.escape(project)
+        if not ids or not ok or not all(re.fullmatch(kinds, i) for i in ids):
+            reasons.append(_rule(2, "`deferred; until` takes one or more ids of a decision, a question, a research topic or "
+                                    "a change, separated by `, ` or ` and `; %s" % fix))
+        return word, tuple(clauses), by, reasons
     if kind == "goal" or word not in ("blocked", "superseded"):
         if clauses:
             reasons.append(_rule(2, "`%s` takes no clause; write `Status: %s`" % (word, word)))
@@ -214,7 +226,8 @@ def read_summary(kind, line, project="P"):
         reasons.append(_rule(1, "write one space between the parts (`%s`)" % shape))
     if reasons:
         return Malformed(ident, tuple(reasons))
-    return Summary(kind, m.group("id"), word, clauses, by, scope, desc)
+    until = _ids(clauses[0][1], project)[0] if word == "deferred" and clauses else ()  # MI-D56 (1)
+    return Summary(kind, m.group("id"), word, clauses, by, scope, desc, until)
 
 
 def read_heading(kind, line, project="P"):

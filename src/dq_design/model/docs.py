@@ -231,6 +231,8 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
                        "by": [] if word == "blocked" else grammar.expand(read.clauses.get("by", "")),
                        # MI-D35: what a `blocked; by` tag waits on, of any kind (a change too).
                        "blocked_by": blockers(grammar, read.clauses.get("by", "")) if word == "blocked" else [],
+                       # MI-D56: what a `deferred; until` tag waits for (a decision, question, research topic or change)
+                       "until": blockers(grammar, read.clauses.get("until", "")) if word == "deferred" else [],
                        "proposed_by": grammar.expand(read.clauses.get("proposed by", "")),
                        "findings": read.clauses.get("findings", ""),
                        "rationale": "rationale" in read.clauses,  # MI-D52 (2)
@@ -254,7 +256,8 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
             deferred.setdefault(prefix, []).append(
                 {"ident": ident, "path": grammar.rel(path), "line": lineno, "field": field,
                  "text": summary,
-                 "refs": []})  # a `deferred` tag waits on nothing (MI-D37 (2)); a wait is `blocked; by` (MI-D35)
+                 "refs": [],  # a `deferred` tag waits on nothing (MI-D37 (2)); a wait is `blocked; by` (MI-D35)
+                 "until": tags[ident]["until"], "revisitable": False})  # MI-D56: set by the build once every record is read
 
 
 TITLE_RE = re.compile(r"^\*\*([^*]*\.)\*\*(?:\s+(.*)|)$", re.DOTALL)
@@ -397,6 +400,8 @@ def parse_change(path, grammar):
     s, f = cf.summary, cf.fields
     out["by"] = list(s.by) if s else []
     out["detail"] = ", ".join(out["by"])
+    out["until"] = list(s.until) if s else []  # MI-D56: the ids of `Status: deferred; until <ids>`
+    out["revisitable"] = False  # MI-D56: set by the build once every record is read
     out["scope"] = s.scope if s else ""
     out["source"] = f["Source"].text if "Source" in f else ""
     out["spawned"] = list(f["Spawned"].ids) if "Spawned" in f else []

@@ -244,6 +244,31 @@ def _rationale_map(grammar, tags, rationale_files):
     return out
 
 
+def derive_revisitable(layers, changes, tags, seen_design):
+    """MI-D56 (3): a deferred record with `until <ids>` is revisitable when every record it names is no longer
+    `deferred`, whatever it is instead; an id that does not exist makes it not revisitable. Derived on every run and
+    written nowhere: it sets `revisitable` on each deferred record of a subsystem and on each deferred change (a record
+    without the clause, and one that names nothing, is never revisitable)."""
+    status = {c["id"]: c["status"] for c in changes if c["status"] is not None}
+
+    def left_deferred(ident):
+        if ident in status:
+            return status[ident] != "deferred"
+        if ident in tags:
+            return tags[ident]["word"] != "deferred"
+        return ident in seen_design  # registered under history/: not counted, so not deferred
+
+    def revisitable(until):
+        return bool(until) and all(left_deferred(i) for i in until)
+
+    for layer in layers:
+        for s in layer["subsystems"]:
+            for d in s["deferred"]:
+                d["revisitable"] = revisitable(d["until"])
+    for c in changes:
+        c["revisitable"] = c["status"] == "deferred" and revisitable(c["until"])
+
+
 def build(grammar, git_age=True):
     """Reads the design tree described by `grammar` and returns the complete in-memory model.
 
@@ -366,6 +391,7 @@ def build(grammar, git_age=True):
     change_files_list, changes = changes, [c for c in changes if c["id"] and not c.get("duplicate")]
     for c in changes:
         c["refs"] = grammar.expand_refs(c["detail"]) if c["status"] == "deferred" else []  # "until XX-Qn" (OV-D15)
+    derive_revisitable(layers, changes, tags, seen_design)
     for layer in layers:
         layer["changes"] = [c for c in changes if c["scope"] == layer["letter"]]
         for s in layer["subsystems"]:

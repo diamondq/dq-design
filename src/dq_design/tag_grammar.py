@@ -62,6 +62,8 @@ _DETAIL = {
     "by:blocked": (_list(ANY), "one or more ids, separated by `, ` or ` and `"),
     "proposed by": (_list(DEC), "one or more decision ids, separated by `, ` or ` and `"),
     "findings": (r"research/[^\s;)/]+\.md", "a path of the form `research/<file>.md`"),
+    "until": (_list(rf"(?:{DEC}|{QUE}|{RES}|P-C\d+)"),
+              "one or more ids of a decision, a question, a research topic or a change, separated by `, ` or ` and `"),
     "settles": (rf"(?:{_list(QUE)}|P-C\d+(?:[ ]questions?[ ]{NUMBERS})?)",
                 "one or more question ids, `P-Cnn`, or `P-Cnn question[s] <numbers>` (`1, 4 and 7`, no ranges)"),
     "modifies": (_list(DEC), "one or more decision ids, separated by `, ` or ` and `"),
@@ -73,20 +75,19 @@ _DETAIL = {
 _DETAIL = {k: (re.compile(p + r"\Z"), d) for k, (p, d) in _DETAIL.items()}
 
 # The clause words, longest first, so `modified by` is not read as `by`. Old words are named here only to be rejected.
-_CLAUSE_NAMES = ("modified by", "proposed by", "modifies", "supersedes", "settles", "findings", "revised", "rationale", "see", "by")
+_CLAUSE_NAMES = ("modified by", "proposed by", "modifies", "supersedes", "settles", "findings", "revised", "rationale", "see", "until", "by")
 CLAUSE = re.compile(r"^(?P<name>%s)(?:[ ](?P<detail>.*))?$" % "|".join(_CLAUSE_NAMES))
 
 # The old spellings and what replaces them (TC-D89 (2)): shown in the reason of a rejected old tag.
 _OLD_CLAUSE = {
-    "extends": "modifies", "adds to": "modifies", "until": "blocked; by <ids>",
+    "extends": "modifies", "adds to": "modifies",
 }
 _OLD_STATUS = (
     ("open proposed by", "question", "todo; proposed by <decision ids>"),
     ("settled by", "question", "done; by <ids>"),
     ("folded into", "question", "superseded; by <question id>"),
     ("superseded by", None, "superseded; by <id>"),
-    ("deferred; until", None, "blocked; by <ids>"),
-    ("deferred until", None, "blocked; by <ids>"),
+    ("deferred until", None, "blocked; by <ids>` (to wait) or `deferred; until <ids>` (to put off"),
     ("blocked by", None, "blocked; by <ids>"),
     ("open", "question", "todo"),
 )
@@ -338,18 +339,11 @@ def rewrite_tag(inner, kind):
     modified = []
     first = parts[0]
     if kind in ("decision", "question", "research"):
-        # MI-D35 (2): `deferred until <ids>` (or `deferred; until <ids>`) is `blocked; by <ids>`; a plain `deferred` stays.
+        # MI-D35 (2): `deferred until <ids>` is `blocked; by <ids>`; `deferred` and `deferred; until <ids>` stay (MI-D56 (5)).
         m = re.fullmatch(r"deferred until (%s)" % _list(ANY), first)
         if m:
             parts = ["blocked", "by " + m.group(1)] + parts[1:]
             first = "blocked"
-        elif first == "deferred":
-            for i, seg in enumerate(parts[1:], 1):
-                m = re.fullmatch(r"until (%s)" % _list(ANY), seg)
-                if m:
-                    parts = ["blocked", "by " + m.group(1)] + parts[1:i] + parts[i + 1:]
-                    first = "blocked"
-                    break
     if kind in ("decision", "question"):
         m = re.fullmatch(r"approved \d{4}-\d\d-\d\d", first)
         if m and kind == "decision":

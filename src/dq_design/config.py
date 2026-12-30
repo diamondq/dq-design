@@ -139,7 +139,9 @@ TAG_REQUIRED_CLAUSE = {
     ("decision", "blocked"): "by", ("question", "blocked"): "by", ("research", "blocked"): "by",
 }
 # MI-D38 (1): the optional clause of a word (`proposed by` after `todo` on a question).
-TAG_OPTIONAL_CLAUSE = {("question", "todo"): "proposed by"}
+# MI-D56 (1): `deferred` takes the optional clause `until <ids>` on a decision, a question and a research topic.
+TAG_OPTIONAL_CLAUSE = {("question", "todo"): "proposed by", ("decision", "deferred"): "until",
+                       ("question", "deferred"): "until", ("research", "deferred"): "until"}
 # MI-D38 (2): the clauses that describe the item, by the kinds that take them. `modified by` and `revised` follow `approved` only.
 TAG_ITEM_CLAUSES = {
     "settles": ("decision",), "modifies": ("decision",), "modified by": ("decision",), "supersedes": ("decision",),

@@ -355,7 +355,7 @@ CASES = {
     "tag-malformed#done research no path": [(DES, "*(done; findings research/PX-R1-ports.md)*", "*(done)*")],
     "tag-malformed#old spelling settled by": [(DES, "(done; by PX-D2)", "(settled by PX-D2)")],
     "tag-malformed#old spelling deferred until": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(deferred until PX-Q1)*")],
-    "tag-malformed#old clause until": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(deferred; until PX-Q1)*")],
+    "tag-malformed#until after todo": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(todo; until PX-Q1)*")],
     "tag-malformed#second tag": [(DES, "**PX-Q2** *(todo)* Which", "**PX-Q2** *(todo)* *(dropped)* Which")],
     "tag-malformed#second tag in parentheses": [(DES, "**PX-Q2** *(todo)* Which", "**PX-Q2** *(todo)* (dropped) Which")],
     # CX-D30 (2): a bullet that looks like an item and is not read as one.
@@ -6533,8 +6533,8 @@ class CxD30Tests(unittest.TestCase):
         self.assertIn("MI-D37", msg)  # the rule
         self.assertIn("blocked; by", msg)  # the fix
         self.assertIn("deferred until PX-Q1", msg)  # the line as written
-        rc, kinds, messages, problems, err = run(self.case(CASES["tag-malformed#old clause until"]))
-        self.assertTrue(any("blocked; by" in m for m in messages if m.startswith("tag-malformed")), messages)
+        rc, kinds, messages, problems, err = run(self.case(CASES["tag-malformed#until after todo"]))
+        self.assertTrue(any("does not follow `todo`" in m for m in messages if m.startswith("tag-malformed")), messages)
         rc, kinds, messages, problems, err = run(self.case(CASES["tag-malformed#second tag"]))
         self.assertTrue(any("second tag" in m for m in messages if m.startswith("tag-malformed")), messages)
         rc, kinds, messages, problems, err = run(self.case(CASES["item-line-malformed#colon"]))
@@ -8103,8 +8103,7 @@ class BlockedTagTests(unittest.TestCase):
         self.assertEqual(tag_grammar.rewrite_tag("deferred until PX-I2, PX-Q1", "question"), ("blocked; by PX-I2, PX-Q1", ()))
         self.assertEqual(tag_grammar.rewrite_tag("deferred until PX-I2 and PX-R1", "research"),
                          ("blocked; by PX-I2 and PX-R1", ()))
-        self.assertEqual(tag_grammar.rewrite_tag("deferred; until PX-I2; see PX-D1", "decision"),
-                         ("blocked; by PX-I2; see PX-D1", ()))
+        self.assertIsNone(tag_grammar.rewrite_tag("deferred; until PX-D2; see PX-D1", "decision"))  # MI-D56 (5)
         self.assertIsNone(tag_grammar.rewrite_tag("deferred", "decision"))
         self.assertIsNone(tag_grammar.rewrite_tag("deferred until the winter", "decision"))
         self.assertEqual(tag_grammar.rewrite_change_summary(
@@ -13487,7 +13486,7 @@ class TagGrammarTests(unittest.TestCase):
         cases = [("- **XX-Q1** *(open)* t", "todo"), ("- **XX-Q1** *(open proposed by XX-D1)* t", "todo; proposed by"),
                  ("- **XX-Q1** *(settled by XX-D1)* t", "done; by"), ("- **XX-Q1** *(folded into XX-Q2)* t", "superseded; by"),
                  ("- **XX-D1** *(superseded by XX-D2)* t", "superseded; by"),
-                 ("- **XX-D1** *(deferred until XX-D2)* t", "blocked; by"), ("- **XX-D1** *(deferred; until XX-D2)* t", "blocked; by"),
+                 ("- **XX-D1** *(deferred until XX-D2)* t", "blocked; by"),
                  ("- **XX-D1** *(blocked by XX-D2)* t", "blocked; by"),
                  ("- **XX-D1** *(approved 2026-12-01)* t", "approved"), ("- **XX-R1** *(done: research/XX-R1-a.md)* t", "findings")]
         for line, fix in cases:
@@ -15865,7 +15864,7 @@ class ChangeGrammarTests(unittest.TestCase):
 
     def test_mi_d43_the_old_spellings_are_rejected_and_the_new_one_is_named(self):
         self.bad(self.CHANGE % "deferred until P-C3", "change", "blocked; by <ids>")
-        self.bad(self.CHANGE % "deferred; until P-C3", "change", "takes no clause")
+        self.bad(self.CHANGE % "deferred; by P-C3", "change", "takes only the clause `until <ids>`")
         self.bad(self.CHANGE % "blocked by PX-I1", "change", "blocked; by <ids>")
         self.bad(self.CHANGE % "folded into P-C3", "change", "superseded; by <id>")
         self.bad(self.CHANGE % "blocked by", "change", "blocked; by <ids>")
@@ -17698,6 +17697,172 @@ class LiveIdsTests(ClaimFixture):
         self.assertEqual(self.entries(alice)["PX-I2"]["state"], "ended")
         self.assertEqual(self.tool(alice, "release", "PX-I3").returncode, 0)  # nothing held, no entry: nothing written
         self.assertNotIn("PX-I3", self.entries(alice))
+
+
+class DeferredUntilTests(unittest.TestCase):
+    """MI-I34, MI-D56: `deferred; until <ids>` on a decision, a question, a research topic and a change, the ids the
+    model keeps, `revisitable`, the JSON keys and `migrate tags` leaving the clause alone."""
+
+    # PX-Q2 is todo, so everything that names it has a named record that is not deferred.
+    OPEN_Q = [
+        (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred; until PX-Q2)*"),
+        (DES, "## Research\n", "## Research\n\n- **PX-R2** *(deferred; until PX-D3, PX-Q2 and P-C1)* A survey.\n"
+                               "- **PX-R3** *(deferred)* Later.\n"),
+        (C3, "Status: open", "Status: deferred; until PX-Q2"),
+    ]
+    # PX-Q2 is deferred until PX-R1, which is done: PX-Q2 can be revisited, PX-D3 and the change cannot yet.
+    DEFERRED_Q = [
+        (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred; until PX-Q2)*"),
+        (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(deferred; until PX-R1)*"),
+        (C3, "Status: open", "Status: deferred; until PX-D3 and PX-Q2"),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-until-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def case(self, edits):
+        type(self).n += 1
+        root = os.path.join(self.tmp, "case%d" % self.n, "repo")
+        shutil.copytree(os.path.join(self.tmp, "base"), os.path.dirname(root))
+        apply(root, edits)
+        return root
+
+    def model(self, root):
+        from dq_design.model.build import build
+        return build(Grammar(config.default_config(), root), git_age=False)
+
+    def read(self, line):
+        from dq_design import tag_grammar
+        return tag_grammar.read_item_line(line)
+
+    def test_mi_d56_the_clause_is_read_on_each_of_the_four_kinds(self):
+        from dq_design import tag_grammar
+        for letter in "DQR":
+            got = self.read("- **XX-%s1** *(deferred; until XX-Q2)* text" % letter)
+            self.assertIsInstance(got, tag_grammar.ItemTag, letter)
+            self.assertEqual((got.status, got.clauses), ("deferred", {"until": "XX-Q2"}))
+        m = self.model(self.case(self.OPEN_Q))
+        self.assertEqual(m["problems"], [])
+        self.assertEqual(m["tags"]["PX-D3"]["until"], ["PX-Q2"])
+        self.assertEqual(m["tags"]["PX-R2"]["until"], ["PX-D3", "PX-Q2", "P-C1"])
+        change = {c["id"]: c for c in m["changes"]}["P-C3"]
+        self.assertEqual((change["status"], change["until"]), ("deferred", ["PX-Q2"]))
+        self.assertEqual(change["detail"], "")  # it waits on nothing: no `by` ids
+        c = m["root"]
+        self.assertEqual((c["d_deferred"], c["r_deferred"], c["c_deferred"]), (1, 2, 1))  # counted as deferred
+        self.assertEqual((c["d_blocked"], c["r_blocked"], c["c_blocked"]), (0, 0, 0))
+        q = self.model(self.case(self.DEFERRED_Q))
+        self.assertEqual(q["tags"]["PX-Q2"]["until"], ["PX-R1"])
+        self.assertEqual(q["root"]["q_deferred"], 1)
+
+    def test_mi_d56_the_change_summary_line_takes_the_clause(self):
+        from dq_design import change_grammar as cg
+        got = cg.read_summary("change", "Summary: P-C5 Status: deferred; until P-C12, PX-Q1 and PX-R1 Scope: PX Desc: d")
+        self.assertIsInstance(got, cg.Summary)
+        self.assertEqual((got.status, got.until, got.by), ("deferred", ("P-C12", "PX-Q1", "PX-R1"), ()))
+        bare = cg.read_summary("change", "Summary: P-C5 Status: deferred Scope: PX Desc: d")
+        self.assertEqual((bare.status, bare.until), ("deferred", ()))
+        for status in ("deferred; until PX-I2", "deferred; until P-G1", "deferred; until", "deferred; until PX-Q1,PX-Q2",
+                       "deferred; by P-C3", "deferred; until PX-Q1; by P-C3", "open; until PX-Q1", "deferred until PX-Q1"):
+            got = cg.read_summary("change", "Summary: P-C5 Status: %s Scope: PX Desc: d" % status)
+            self.assertIsInstance(got, cg.Malformed, status)
+
+    def test_mi_d56_an_id_of_another_kind_is_tag_malformed(self):
+        from dq_design import tag_grammar
+        for ident in ("PX-I2", "P-G1"):
+            got = self.read("- **PX-D3** *(deferred; until %s)* text" % ident)
+            self.assertIsInstance(got, tag_grammar.Malformed, ident)
+            self.assertEqual(got.rule, "tag-malformed")
+            self.assertIn("decision, a question, a research topic or a change", " ".join(got.reasons))
+        self.assertIsInstance(self.read("- **PX-D3** *(deferred; until PX-Q2, PX-I2)* text"), tag_grammar.Malformed)
+        self.assertIsInstance(self.read("- **PX-D3** *(deferred; until)* text"), tag_grammar.Malformed)
+        self.assertIsInstance(self.read("- **PX-D3** *(proposed; until PX-Q2)* text"), tag_grammar.Malformed)
+        self.assertIsInstance(self.read("- **PX-D3** *(blocked; by PX-Q2; until PX-Q2)* text"), tag_grammar.Malformed)
+
+    def test_mi_d56_several_ids_are_separated_by_comma_or_and(self):
+        for ids in ("PX-Q1, PX-D2", "PX-Q1 and PX-D2", "PX-Q1, PX-R1 and P-C4"):
+            got = self.read("- **PX-D3** *(deferred; until %s)* text" % ids)
+            self.assertEqual(got.clauses, {"until": ids}, ids)
+            self.assertEqual(sorted(got.ids), sorted(re.findall(r"[A-Z]+-[A-Z]\d+", ids)))
+        self.assertEqual(self.read("- **PX-D3** *(deferred; until PX-Q1 PX-D2)* text").rule, "tag-malformed")
+        self.assertEqual(self.read("- **PX-D3** *(deferred; until PX-Q1,PX-D2)* text").rule, "tag-malformed")
+
+    def test_mi_d56_the_bare_word_stays_valid_and_the_old_spelling_stays_rejected(self):
+        from dq_design import tag_grammar
+        for letter in "DQR":
+            got = self.read("- **XX-%s1** *(deferred)* text" % letter)
+            self.assertIsInstance(got, tag_grammar.ItemTag)
+            self.assertEqual(got.clauses, {})
+        got = self.read("- **XX-D1** *(deferred until XX-Q2)* text")
+        self.assertIsInstance(got, tag_grammar.Malformed)
+        self.assertIn("blocked; by", " ".join(got.reasons))
+        m = self.model(self.case(self.OPEN_Q))
+        self.assertEqual(m["tags"]["PX-R3"]["until"], [])
+        self.assertFalse(self.deferred(m)["PX-R3"]["revisitable"])
+
+    def deferred(self, m):
+        return {d["ident"]: d for layer in m["layers"] for s in layer["subsystems"] for d in s["deferred"]}
+
+    def test_mi_d56_revisitable_once_every_named_record_has_left_deferred_and_not_before(self):
+        m = self.model(self.case(self.OPEN_Q))
+        d = self.deferred(m)
+        self.assertTrue(d["PX-D3"]["revisitable"])  # PX-Q2 is todo
+        self.assertFalse(d["PX-R2"]["revisitable"])  # PX-D3 is still deferred
+        self.assertFalse(d["PX-R3"]["revisitable"])  # a bare deferred names nothing
+        self.assertTrue({c["id"]: c for c in m["changes"]}["P-C3"]["revisitable"])
+        m = self.model(self.case(self.DEFERRED_Q))
+        d = self.deferred(m)
+        self.assertTrue(d["PX-Q2"]["revisitable"])  # PX-R1 is done
+        self.assertFalse(d["PX-D3"]["revisitable"])  # PX-Q2 is still deferred
+        self.assertFalse({c["id"]: c for c in m["changes"]}["P-C3"]["revisitable"])  # PX-D3 and PX-Q2 are deferred
+        self.assertFalse({c["id"]: c for c in m["changes"]}["P-C1"]["revisitable"])  # not deferred at all
+
+    def test_mi_d56_whatever_a_named_record_is_instead_makes_it_revisitable(self):
+        for tag in ("*(proposed)*", "*(approved)*", "*(blocked; by PX-I2)*", "*(superseded; by PX-D2)*"):
+            m = self.model(self.case([(DES, "**PX-D3** *(proposed)*", "**PX-D3** " + tag),
+                                      (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(deferred; until PX-D3)*")]))
+            self.assertTrue(self.deferred(m)["PX-Q2"]["revisitable"], tag)
+        m = self.model(self.case([(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(deferred; until PX-I2)*")]))
+        self.assertNotIn("PX-Q2", m["tags"])  # an item id is not allowed
+
+    def test_mi_d56_a_record_that_names_an_unknown_id_is_not_revisitable(self):
+        m = self.model(self.case([(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred; until PX-Q2, PX-Q99)*"),
+                                  (C3, "Status: open", "Status: deferred; until P-C99")]))
+        self.assertFalse(self.deferred(m)["PX-D3"]["revisitable"])
+        self.assertFalse({c["id"]: c for c in m["changes"]}["P-C3"]["revisitable"])
+
+    def test_mi_d56_the_json_carries_the_until_ids_and_revisitable(self):
+        from dq_design.output.json import render_json
+        data = json.loads(render_json(self.model(self.case(self.DEFERRED_Q))))
+        self.assertEqual(data["format"], 3)  # added keys do not raise it
+        rows = {d["id"]: d for d in data["deferred"]}
+        self.assertEqual(rows["PX-Q2"], {"id": "PX-Q2", "status": "deferred", "until": ["PX-R1"], "revisitable": True})
+        self.assertEqual(rows["PX-D3"], {"id": "PX-D3", "status": "deferred", "until": ["PX-Q2"], "revisitable": False})
+        changes = {c["id"]: c for c in data["changes"]}
+        self.assertEqual((changes["P-C3"]["until"], changes["P-C3"]["revisitable"]), (["PX-D3", "PX-Q2"], False))
+        self.assertEqual((changes["P-C1"]["until"], changes["P-C1"]["revisitable"]), ([], False))
+
+    def test_mi_d56_migrate_tags_leaves_the_clause_alone(self):
+        root = self.case(self.OPEN_Q + [(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(deferred until PX-D3)*")])
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "tags")
+        r = sh(root, PY, "-m", "dq_design", "migrate", "tags", "--root", root, "--write", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(os.path.join(root, DES), encoding="utf-8") as fh:
+            des = fh.read()
+        self.assertIn("**PX-D3** *(deferred; until PX-Q2)*", des)
+        self.assertIn("**PX-R2** *(deferred; until PX-D3, PX-Q2 and P-C1)*", des)
+        self.assertIn("**PX-Q2** *(blocked; by PX-D3)*", des)  # the old spelling is still rewritten
+        with open(os.path.join(root, C3), encoding="utf-8") as fh:
+            self.assertIn("Status: deferred; until PX-Q2", fh.read())
 
 
 if __name__ == "__main__":

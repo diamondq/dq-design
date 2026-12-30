@@ -705,7 +705,7 @@ Summary: CX-I41 Status: done Blocked By: Desc: `title-missing` and `title-too-lo
 
 ### CX-I43 The checks read the clause `until` of `deferred`
 
-Summary: CX-I43 Status: blocked Blocked By: MI-I34 Desc: `check` reports an `until` that names an unknown id, the record itself or a cycle of `until` records, stops reporting `deferred; until` as an old spelling, and names both fixes for `deferred until`.
+Summary: CX-I43 Status: todo Blocked By: Desc: `check` reports an `until` that names an unknown id, the record itself or a cycle of `until` records, stops reporting `deferred; until` as an old spelling, and names both fixes for `deferred until`.
 
 - *Covers:* `CX-D54`
 - *Deliverables:*

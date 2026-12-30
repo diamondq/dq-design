@@ -23,7 +23,9 @@ from . import days_ago
 # raises it, an added key does not (readers ignore keys they do not know).
 JSON_FORMAT = 3  # OV-D51: q_open and q_settled became q_todo and q_done, and q_superseded was added;
 # OV-D55: c_folded became c_superseded. The `archive` key of each subsystem (OV-D59) is an added key (OV-D60), as is
-# the `title` key of a blocker (MI-D54 (2); `show --json` carries it for each decision, question and research topic)
+# the `title` key of a blocker (MI-D54 (2); `show --json` carries it for each decision, question and research topic).
+# MI-D56: the `until` and `revisitable` keys of each change and the `deferred` list (id, status, until, revisitable) are
+# added keys too
 
 
 def iso(epoch):
@@ -74,8 +76,13 @@ def render_json(model, checks=(), next_step=None):
                  **stale_json(model["root_stale"], git_age)},
         "layers": layers,
         "changes": [{"id": c["id"], "title": c["title"], "file": c["file"], "status": c["status"],
-                     "detail": c["detail"], "scope": c["scope"], "spawned": c["spawned"], "description": c["desc"]}
+                     "detail": c["detail"], "scope": c["scope"], "spawned": c["spawned"], "description": c["desc"],
+                     "until": c["until"], "revisitable": c["revisitable"]}  # MI-D56: added keys
                     for c in model["changes"]],
+        # MI-D56: an added key: each deferred decision, question and research topic with the ids of its `until` clause
+        # and whether it is revisitable (every record it names has left `deferred`)
+        "deferred": [{"id": d["ident"], "status": "deferred", "until": d["until"], "revisitable": d["revisitable"]}
+                     for layer in model["layers"] for s in layer["subsystems"] for d in s["deferred"]],
         "goals": model.get("goal_summaries", []),  # OV-D39: an added key
         "blockers": model["blockers"],
         "diagram": {"boxes": [box(g) for g in model["diagram"]["groups"]], "edges": model["diagram"]["edges"]},

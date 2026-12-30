@@ -952,7 +952,7 @@ Summary: OV-I58 Status: done Blocked By: Desc: the page carries the non-dropped 
 
 ### OV-I59 The overview shows what a deferred record waits for, lists what can be revisited, and does not count a deferred spawned record
 
-Summary: OV-I59 Status: blocked Blocked By: MI-I34, MI-I35 Desc: the pages of deferred records show "until" and "can be revisited", the overview has a "To revisit:" line, and the Spawned column and the strip leave out a deferred spawned record.
+Summary: OV-I59 Status: blocked Blocked By: MI-I35 Desc: the pages of deferred records show "until" and "can be revisited", the overview has a "To revisit:" line, and the Spawned column and the strip leave out a deferred spawned record.
 
 - *Covers:* `OV-D68`
 - *Deliverables:*
