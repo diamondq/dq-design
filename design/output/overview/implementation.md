@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* done  (as of 2026-12-28)
+*Status:* in progress  (as of 2026-12-30)
 
 ## Seams
 
@@ -950,6 +950,21 @@ Summary: OV-I58 Status: done Blocked By: Desc: the page carries the non-dropped 
   `tests/test_checks.py` (`ov_d67_*`), `tests/live_overlay_check.js` (the node check the tests run);
   `docs/conventions.md` and `CHANGELOG.md` updated
 
+### OV-I59 The overview shows what a deferred record waits for, lists what can be revisited, and does not count a deferred spawned record
+
+Summary: OV-I59 Status: blocked Blocked By: MI-I34, MI-I35 Desc: the pages of deferred records show "until" and "can be revisited", the overview has a "To revisit:" line, and the Spawned column and the strip leave out a deferred spawned record.
+
+- *Covers:* `OV-D68`
+- *Deliverables:*
+  - Code: `src/dq_design/output/html.py`, `markdown.py`, `json.py`, `copies.py` if needed, `src/dq_design/model/build.py` (the Spawned helper of `OV-D48`, the strip data of `OV-D67`)
+  - Unit tests: `tests/test_checks.py` (`ov_d68_*`: the entry with its linked ids and status, the revisitable entry first, the "To revisit:" line in the HTML and in `STATUS.md` and absent when empty, the Spawned cell and the strip counts without a deferred id, `changes.md` still listing every id)
+  - Manual: `docs/conventions.md` (equal to `references/conventions.md`)
+- *Done when:*
+  - a deferred record with the clause shows what it waits for and whether it can be revisited
+  - a deferred spawned id is in neither number of the Spawned cell and the strip
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `MI-I34`, `MI-I35`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -1016,3 +1031,4 @@ Summary: OV-I58 Status: done Blocked By: Desc: the page carries the non-dropped 
 | `OV-D65` | `OV-I55`, `OV-I56` | `ov_d65_*` |
 | `OV-D66` | `OV-I57` | `ov_d66_*` |
 | `OV-D67` | `OV-I58` | `ov_d67_*` |
+| `OV-D68` | `OV-I59` | `ov_d68_*` |

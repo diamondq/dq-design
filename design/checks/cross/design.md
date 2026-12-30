@@ -20,7 +20,7 @@ what each one means are in `docs/conventions.md`.
 - **CX-D4** *(approved)* **Optional manual checks.** The manual checks are an optional group. The manual folder, the keyword of the
   `<!-- covers: ... -->` block and the stub marker are settings; their behaviour is the one healthly specified in its
   healthly-PS-D21 and healthly-PS-D27, now described project-neutrally in `docs/conventions.md`.
-- **CX-D5** *(approved)* **Checks of changes.** Checks of changes: a done change whose spawned items are not all finished; an
+- **CX-D5** *(approved; modified by CX-D54)* **Checks of changes.** Checks of changes: a done change whose spawned items are not all finished; an
   accepted change that spawned nothing; a change deferred until something already finished; a done or rejected change
   with no outcome; an unknown scope; a change folded into something that is not another change; a bad heading or
   Summary line. An unknown spawned id is an ordinary `dangling-ref`, and change ids take part in `id-gap`.
@@ -172,7 +172,7 @@ what each one means are in `docs/conventions.md`.
   message says to move an id to `Builds On`. This replaces the silent drop that the field had; an empty field or `none`
   is no finding, and an id of another project is reported as `project-id-misplaced` already. The tool never edits the
   file. `CHANGELOG.md` names the three kinds as a breaking change for a project that has such ids (`TR-D5`).
-- **CX-D29** *(approved; settles P-C83 questions 1 and 3; modified by CX-D30)* **Blocked by checks.** Checks of the tag `blocked by` of a decision,
+- **CX-D29** *(approved; settles P-C83 questions 1 and 3; modified by CX-D30, CX-D54)* **Blocked by checks.** Checks of the tag `blocked by` of a decision,
   a question, a research topic or a change (`MI-D35`), new always-on kinds. (1) A blocker that does not exist, and a blocker that
   is already finished, are reported as for an item's `Blocked By` entry (`blocked-by-unknown`, `blocked-by-finished`
   already exist; the tag uses them). It replaces `change-deferred-finished`, which is retired. (2) `blocked-by-deferred` reports a blocker that is `deferred`, because waiting
@@ -182,7 +182,7 @@ what each one means are in `docs/conventions.md`.
   tag `deferred until` on a decision, a question, a research topic or a change is reported, with the message to write
   `blocked by` (`MI-D35`). Not checked: a research topic marked `done` while a blocker is unfinished, because the tag
   is replaced and nothing is left to compare. `CHANGELOG.md` names the change of the tag word (`TR-D5`).
-- **CX-D30** *(approved; modifies CX-D15, CX-D29; settles P-C86 questions 7 and 8; rationale)* **Malformed tag and item line.** Two finding kinds report a
+- **CX-D30** *(approved; modifies CX-D15, CX-D29; settles P-C86 questions 7 and 8; modified by CX-D54; rationale)* **Malformed tag and item line.** Two finding kinds report a
   line that the grammar of `MI-D36` to `MI-D38` does not accept, and the checks of the tag read its clauses.
   1. `tag-malformed` reports an item whose tag breaks the shape or the grammar of its word or clause: a word that is
      not one of its kind's (`MI-D37`), a required clause that is missing, a clause after a word that does not take it
@@ -435,6 +435,22 @@ what each one means are in `docs/conventions.md`.
   title (`P-C124`). It fires on every untitled record of a project that has not migrated, so the `CHANGELOG.md` entry
   says so, and such a project sets the group off in `[checks]` until its records are titled (healthly does this when it
   bumps its pin, `TR-D5`).
+- **CX-D54** *(approved; settles P-C134 questions 5 and 6; modifies CX-D5, CX-D29, CX-D30)* **Deferred until checks.**
+  Checks of the clause `until` of `deferred` (`MI-D56`) and of a deferred record in `Spawned:` (`MI-D57`).
+  1. *Unknown, self, cycle.* `deferred-until-unknown` reports a named id that does not exist, `deferred-until-self` a
+     record that names itself, and `deferred-until-cycle` a cycle of records that name each other in `until` clauses,
+     once for the whole cycle, because none of them could ever be revisited. Only `until` edges count: a record
+     `blocked; by` another one is not an edge. An id of a kind that cannot be deferred is `tag-malformed` (`MI-D38` (5)).
+     The three are new always-on kinds, ordinary kinds (`CX-D1`) that can be baselined (`TC-D89`).
+  2. *Not reported.* A named record that is not deferred, or is finished: the deferred record is revisitable and
+     `ready` says so (`MI-D56` (3)). `blocked-by-deferred` and `goal-needs-deferred` are unchanged; `CX-D29` (3) does not
+     read `until`.
+  3. *`CX-D30`.* `deferred; until` is no longer an old spelling. `deferred until` (no semicolon) is still reported, and
+     the message now names both fixes: `deferred; until <ids>` for a record put off on purpose and `blocked; by <ids>`
+     for one that waits. `CX-D29` (5) says only `blocked by`: it is read with this.
+  4. *Changes.* `change-unfinished` (`CX-D5`) leaves out a spawned record that is `deferred` (`MI-D57`); a record that
+     is taken up again after its change is `done` is reported by it from then on.
+  5. *`CHANGELOG.md`.* It names the three kinds and the change of `CX-D30` (`TR-D5`).
 
 ## Questions
 

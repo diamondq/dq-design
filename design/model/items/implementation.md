@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* done  (as of 2026-12-26)
+*Status:* in progress  (as of 2026-12-30)
 
 ## Seams
 
@@ -575,6 +575,51 @@ Summary: MI-I33 Status: done Blocked By: Desc: the guide, `references/decisions.
 - *Implementation Item Dependencies:* `MI-I31`
 - *Evidence:* `src/dq_design/skill/guide.md`, `src/dq_design/skill/SKILL.md` (and the installed copies), `src/dq_design/skill/references/decisions.md`, `conventions.md`, `model-files.md`, `src/dq_design/cli.py` (`INIT_DESIGN`), `examples/minimal/design/*/example/design.md`, `tools/perf.py`, `tests/test_checks.py` (`test_mi_d55_*`), `docs/conventions.md`, `docs/model-files.md`, `CHANGELOG.md`.
 
+### MI-I34 The tag grammar and the model read `deferred; until` and derive what can be revisited
+
+Summary: MI-I34 Status: todo Blocked By: Desc: the word `deferred` takes the clause `until <ids>` on a decision, a question, a research topic and a change, the model keeps the ids, derives which deferred records can be revisited, and `migrate tags` leaves the clause alone.
+
+- *Covers:* `MI-D56`
+- *Deliverables:*
+  - Code: `src/dq_design/tag_grammar.py` and `src/dq_design/config.py` (the clause `until` after `deferred`, ids of the four deferrable kinds), the grammar module of a change's Summary line (`MI-D43`), `src/dq_design/model/docs.py` and `model/build.py` (the `until` ids, `revisitable`), `src/dq_design/output/json.py` (the keys and the format note), `migrate tags` (no rewrite of `deferred; until`)
+  - Unit tests: `tests/test_checks.py` (`mi_d56_*`: the clause on each of the four kinds and on a change, an id of another kind, several ids, the bare word, the old spelling `deferred until`, revisitable once every named record has left `deferred` and not before, a record that names an unknown id, the JSON keys, `migrate tags` leaving the clause)
+  - Manual: `docs/model-files.md` (equal to `references/model-files.md`)
+- *Done when:*
+  - `*(deferred; until XX-Qn)*` is read on a decision, a question and a research topic, and `Status: deferred; until P-C12` on a change
+  - a deferred record is revisitable exactly when every record it names is no longer `deferred`
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:*
+
+### MI-I35 A change leaves a deferred record out of its counts, and `ready` lists what can be revisited
+
+Summary: MI-I35 Status: blocked Blocked By: MI-I34 Desc: `ready` leaves a spawned deferred record out of the progress, the lists and the close test of its change, and prints the revisitable records in a section of their own.
+
+- *Covers:* `MI-D56`, `MI-D57`
+- *Deliverables:*
+  - Code: `src/dq_design/model/ready.py` and `model/build.py` (the progress of a change, `--target`, `--next`, the close queue, the `revisit` section in the text, `--ai` and `--json` outputs)
+  - Unit tests: `tests/test_checks.py` (`mi_d57_*`: a change that spawned a deferred record reads `13/22`, lists nothing for it, can be closed and implemented, counts it again once it is taken up; `mi_d56_*`: the `revisit` section with the named records, a deferred record whose named record is still deferred listed nowhere)
+  - Manual: `docs/conventions.md` (equal to `references/conventions.md`)
+- *Done when:*
+  - `ready --target <change>` does not count, list or name a spawned deferred record
+  - `ready` prints a revisitable record under `revisit`, and no other list holds it
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `MI-I34`
+
+### MI-I36 The guide, the references and the changelog describe `deferred; until` and the uncounted deferred record
+
+Summary: MI-I36 Status: blocked Blocked By: MI-I34, MI-I35, CX-I43, CX-I44, OV-I59 Desc: the guide, `references/conventions.md`, `model-files.md`, `decisions.md` and `migrate.md` describe the clause, what makes a record revisitable and that a change does not count a deferred record, and `CHANGELOG.md` has the entry for `P-C134`.
+
+- *Covers:* `MI-D56`, `MI-D57`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/guide.md`, `references/conventions.md`, `model-files.md`, `decisions.md`, `migrate.md` (and the installed copies of `SKILL.md`)
+  - Unit tests: `tests/test_checks.py` (`mi_d56_*`: the guide and the conventions name the clause, the example in the conventions checks clean)
+  - Manual: `docs/conventions.md`, `docs/model-files.md` (equal to the references)
+  - Docs: `CHANGELOG.md` (`TR-D5`, one entry for `P-C134`: the clause, the three kinds of `CX-D54`, the change of `CX-D30`, the uncounted deferred record)
+- *Done when:*
+  - the guide says to write `deferred; until <ids>` for a record put off on purpose and `blocked; by` for one that waits
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `MI-I34`, `MI-I35`, `CX-I43`, `CX-I44`, `OV-I59`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -633,3 +678,5 @@ Summary: MI-I33 Status: done Blocked By: Desc: the guide, `references/decisions.
 | `MI-D53` | `MI-I30` | `mi_d53_*` |
 | `MI-D54` | `MI-I31` | `mi_d54_*` |
 | `MI-D55` | `MI-I33` | `mi_d55_*` |
+| `MI-D56` | `MI-I34`, `MI-I35`, `MI-I36` | `mi_d56_*` |
+| `MI-D57` | `MI-I35`, `MI-I36` | `mi_d57_*` |

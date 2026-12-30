@@ -47,7 +47,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
 - **OV-D14** *(approved)* **Open and accepted changes listed.** Replaces `OV-D6`: the open and accepted changes are listed below the table, in the
   HTML page and in `STATUS.md`; the deferred ones are not (`OV-D15`). `STATUS.md` lists no deferred item anywhere, and
   its "later" counts are plain numbers. The JSON still lists every change.
-- **OV-D15** *(approved)* **Pages for deferred records.** With the HTML page, `build` writes one page per kind that can be deferred
+- **OV-D15** *(approved; modified by OV-D68)* **Pages for deferred records.** With the HTML page, `build` writes one page per kind that can be deferred
   (changes, questions, research, decisions), next to the page and named after it
   (`design-overview-deferred-changes.html`, `-questions`, `-research`, `-decisions`), each listing that kind's deferred
   items grouped by layer, then subsystem; the changes page starts with a "Project" section for the changes scoped to
@@ -287,7 +287,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   opens the other project's Markdown file that defines the id. When the id is not found there, or the project has only
   a `url`, the text stays plain, as before. (4) *Unchanged.* The finding for an id that is missing or superseded in the
   checkout (`CX-D20`), and the settings of `MC-D7`.
-- **OV-D48** *(approved; settles P-C82 questions 1 and 2; modified by OV-D51, OV-D62)* **Spawned column.** Adds to `OV-D14`: in the table of open and accepted
+- **OV-D48** *(approved; settles P-C82 questions 1 and 2; modified by OV-D51, OV-D62, OV-D68)* **Spawned column.** Adds to `OV-D14`: in the table of open and accepted
   changes, in the HTML page and in `STATUS.md`, the Spawned column counts what is not pending and lists only what is.
   (1) *Not-pending.* A spawned id is not-pending exactly when `_is_id_finished` (`model/ready.py`) is true for it: a
   decision that is approved or superseded; a question that is settled, folded or dropped; a research topic that is done;
@@ -397,7 +397,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
      the next line (`MI-D55`) or on the same line. The anchor of the id stays on the list item.
   2. *Not changed.* `STATUS.md`, the overview page and its lists print the title alone, as before (`OV-D17`), and the
      Markdown files themselves are not rewritten.
-- **OV-D62** *(approved; modifies OV-D48)* **The Spawned column says done.**
+- **OV-D62** *(approved; modifies OV-D48; modified by OV-D68)* **The Spawned column says done.**
   In the Spawned column of the table of open and accepted changes, the count of spawned ids that are not pending reads
   `<n> done`, not `<n> not-pending`, because "not-pending" is a confusing turn of phrase. The rest of `OV-D48` stands.
   1. *The cell.* `3 done, TC-D85, TC-I73`; with nothing pending `5 done`; with nothing done the plain list, with no
@@ -464,7 +464,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
      strip while an item is in progress. A tooltip stays as `OV-D63` (3) says.
   7. *Unchanged.* The file, the marks on ids, the progress mark, the subsystem badge, the page without the file or without
      scripts, and the other pages.
-- **OV-D67** *(approved; modifies OV-D63, OV-D66)* **The strip counts the items of the target, not the live entries.**
+- **OV-D67** *(approved; modifies OV-D63, OV-D66; modified by OV-D68)* **The strip counts the items of the target, not the live entries.**
   `N of M items done` of the strip (`OV-D66` (2)) and `N of M in a worktree` of the progress mark (`OV-D63` (3)) count the
   items that the target spawned, not the live entries, because an item has an entry only once it was reserved or started
   (`P-C131`).
@@ -478,6 +478,20 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
      built before this decision) counts the live entries as `OV-D66` (2) did.
   4. *Unchanged.* The hand-off line of `TC-D97` (4) and its count (a dropped item stays in that one; it is not
      `OV-D67`'s to change), the rest of `OV-D63` and `OV-D66`, and the page without the file or without scripts.
+- **OV-D68** *(approved; settles P-C134 question 4; modifies OV-D15, OV-D48, OV-D62, OV-D67)* **Deferred until in the overview.**
+  The overview shows a deferred record that names what it waits for and one that can be revisited (`MI-D56`), and
+  does not count a deferred record that a change spawned (`MI-D57`).
+  1. *Pages.* An entry of a page of deferred records (`OV-D15`) whose tag has the clause shows "until `XX-Qn`" with each
+     id linked and its current status, and "can be revisited" when the record is revisitable (`MI-D56` (3)); the
+     entries that can be revisited come first in their group.
+  2. *The overview.* A line below the table, "To revisit:", lists the revisitable records with their ids linked; it is
+     absent when there are none. The Markdown and the HTML overview share one helper, and `--json` carries the same
+     records (`MI-D56` (4)). The "later" counts do not change.
+  3. *Spawned column.* A deferred spawned id is neither done nor pending: it is left out of the cell and of the count
+     (`OV-D48` (1) says that any deferred id is pending, and `OV-D62`'s count of done ids does not include it). The
+     Markdown table of every change (`changes.md`) still lists every id.
+  4. *Strip.* M of `OV-D67` (1) is the number of items that the target spawned and that are neither `dropped` nor
+     `deferred`; N does not count a deferred one.
 
 ## Questions
 

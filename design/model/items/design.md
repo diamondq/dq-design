@@ -85,7 +85,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   into two stages using existing fields (`MI-D5`), in the query only (`CX-D11`): `ready to refine` (blockers clear, but
   design preconditions are unmet: no `Covers:` line or a covered decision still `*(proposed)*`) and `ready to start`
   (both blockers and design preconditions met; `--next` picks only from `ready to start`).
-- **MI-D18** *(approved; modified by MI-D32, MI-D37, MI-D24)* **Ready ordering and filtering.** Ready-work ordering, filtering, waiting queue, change progress and checkout context
+- **MI-D18** *(approved; modified by MI-D32, MI-D37, MI-D24, MI-D56, MI-D57)* **Ready ordering and filtering.** Ready-work ordering, filtering, waiting queue, change progress and checkout context
   are derived from the existing model with no new item fields (`MI-D5`):
   - **Dependency waves** from `Depends on items` (wave 0 is ready now, wave 1 becomes ready when wave 0 finishes, and so
     on), extending subsystem build order (`OV-D1`) to item level.
@@ -200,7 +200,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   an excluded id reached this way is left out silently. (3) An id of another project (`MI-D20`) may stand there: it
   is checked as `CX-D20` says and never blocks, so the rule that keeps it out of the other link fields does not
   apply. The field name is fixed, like the other field names (`MI-D5`).
-- **MI-D35** *(approved; settles P-C83 question 1; modifies MI-D9; modified by MI-D37, MI-D38)* **Blocked by clause.** A decision, a question, a research topic or a
+- **MI-D35** *(approved; settles P-C83 question 1; modifies MI-D9; modified by MI-D37, MI-D38, MI-D56)* **Blocked by clause.** A decision, a question, a research topic or a
   change can wait on other items. (1) *The tag.* `*(blocked by XX-In, XX-Rn)*` replaces the first state of each kind: `proposed` for a
   decision, `open` for a question or a change, `todo` for a research topic (a change is written `Status: blocked by
   XX-In`). The ids are a comma-separated list, of any kind
@@ -238,7 +238,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   lives. The pattern does not know the kind of the word, which clause may follow which word, or whether an id exists;
   the checks keep those (`CX-D30`). (5) The tag stays directly after the id and every word stays fixed (`MI-D3`,
   `TC-D81`); what changes is that a word may belong to two kinds (`MI-D37`).
-- **MI-D37** *(approved; modifies MI-D3, MI-D17, MI-D18, MI-D25, MI-D26, MI-D35)* **Status words of the tag.** The status words of the tag are
+- **MI-D37** *(approved; modifies MI-D3, MI-D17, MI-D18, MI-D25, MI-D26, MI-D35; modified by MI-D56)* **Status words of the tag.** The status words of the tag are
   these, and each is a bare word (`MI-D36`). (1) *Decision:* `proposed`, `approved`, `superseded`, `deferred`,
   `blocked`. *Question:* `todo`, `done`, `dropped`, `superseded`, `deferred`, `blocked`. *Research topic:* `todo`,
   `done`, `deferred`, `blocked`. A decision keeps `proposed`, not `todo`: it says the decision is written and waits for
@@ -257,7 +257,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   decision `approved` or `superseded`), the waiting queue of `MI-D18` lists `todo` questions with or without
   `proposed by`, and a superseded question pulls in the question that replaced it as a folded one did (`MI-D25`,
   `MI-D26`). The words stay fixed constants in `config.py` (`TC-D81`), with no setting and no translation.
-- **MI-D38** *(approved; modifies MI-D14, MI-D20, MI-D31, MI-D35; modified by MI-D41; settles P-C86 questions 2, 3 and 10)* **Closed detail of words and clauses.** Each word and
+- **MI-D38** *(approved; modifies MI-D14, MI-D20, MI-D31, MI-D35; modified by MI-D41, MI-D56; settles P-C86 questions 2, 3 and 10)* **Closed detail of words and clauses.** Each word and
   each clause has its own closed detail, and the second pattern of `MI-D36` checks it. (1) *Clauses of a status
   word.* `by` after `done` on a question (` <ids>`: decisions or research topics), after `superseded` (one id of the
   item's own kind: a decision for a decision, a question for a question) and after `blocked` (` <ids>` of any kind);
@@ -315,7 +315,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   5`, and `1 to 4 and 7` becomes `1, 2, 3, 4 and 7`. (2) *The guard.* The tag edits that `CX-D31` (2) accepts include
   this one, with the text after the tag unchanged and no bypass variable. (3) *The one by hand.* `TC-D29` (edited by
   hand under `MI-D41` (5)) is the same edit and stays as it is.
-- **MI-D43** *(approved)* **Closed change and goal grammar.** The Summary line, the fields and the heading of a change and a goal are closed, as the first
+- **MI-D43** *(approved; modified by MI-D56)* **Closed change and goal grammar.** The Summary line, the fields and the heading of a change and a goal are closed, as the first
   line of a decision, question and research topic is (`MI-D36`, `MI-D38`), and one pure grammar module reads them (it
   imports nothing of the model, so `migrate tags` and the checks can use it). It returns the line read, a malformed
   line with every reason (each naming the rule and the fix), or nothing. (1) *The line.* A change is `Summary: <id>
@@ -474,6 +474,39 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
      line (`MI-D54` (1)).
   3. *Existing records.* An existing record is not reformatted, and an agent that edits one leaves its form as it is:
      moving the text would change the text of an approved decision for no reason (`CX-D3`).
+- **MI-D56** *(approved; settles P-C134 questions 1, 2, 3, 4, 5 and 6; modifies MI-D18, MI-D35, MI-D37, MI-D38, MI-D43)* **A deferred record may name what it waits for.**
+  The word `deferred` takes the optional clause `until <ids>` on a decision, a question, a research topic and a change
+  (`P-C134`), so that a record put off on purpose keeps a link that the tool can read.
+  1. *Form.* `*(deferred; until XX-Qn)*`; a change is `Status: deferred; until P-C12`. The ids are one or more, separated
+     by `, ` or ` and `, each one of the kinds that can be deferred (a decision, a question, a research topic or a change,
+     `MI-D37`); an id of another kind is `tag-malformed` (`MI-D38` (5)). The bare `*(deferred)*` stays valid and keeps its
+     meaning. The old spelling `deferred until` (no semicolon) stays rejected (`MI-D35` (2)); `deferred; until` is no
+     longer one. Where `MI-D37` (2) and `MI-D43` (2) say that `deferred` is bare, this clause replaces that.
+  2. *Meaning.* The record is put off by the user and does not wait: it is not `blocked`, so `blocked-by-deferred`
+     does not apply to it, and it is counted as deferred, in the "later" column and outside the active counts, as a bare
+     `deferred` record is. The clause says only what brings it back.
+  3. *Revisitable.* A deferred record with the clause is revisitable when every record that it names is no longer
+     `deferred`, whatever it is instead (`todo`, `proposed`, `blocked`, `done`, `approved`, `superseded` or `dropped`). It
+     is derived on every run and written nowhere; an id that does not exist makes it not revisitable (`CX-D54`). The
+     author then retags it by hand: `blocked; by <id>` while the named record still waits, otherwise `todo`,
+     `proposed` or `open` (`MI-D35` (3)).
+  4. *Ready.* `ready` prints the revisitable records in a section of their own (`revisit`), each with the named records
+     and their live state, and not among the ready, blocked or waiting records (`MI-D35` (4)); a deferred record whose
+     named record is still deferred is listed nowhere, as a bare one is. `--json` carries the `until` ids and a
+     `revisitable` flag of each deferred record.
+  5. *Migration.* `migrate tags` stops rewriting `deferred; until`; it never reads prose, so a dependency written in a
+     record's text is added to the tag by hand.
+- **MI-D57** *(approved; settles P-C134 question 7; modifies MI-D18)* **A change does not count a deferred record it spawned.**
+  A record becomes `deferred` only when the user says so, so a change that spawned one does not count it (`P-C134`).
+  1. *Counts.* A deferred record in `Spawned:` is left out of the progress of its change, in the total and in the
+     done count: `done/total` of `ready --target`, the next ready id, and the test of the close queue (an `accepted`
+     change whose other spawned ids are all finished).
+  2. *Ready.* `ready --target` does not list it as ready, blocked or waiting and names it nowhere, and it does not stop
+     the change from being implemented.
+  3. *Closing.* A `done` change may spawn a deferred record (`CX-D54` (4)).
+  4. *Kept.* The record stays in `Spawned:`, on the deferred pages and in the deferred counts. An item that is blocked
+     by it stays `blocked-by-deferred`, and `goal-needs-deferred` is unchanged.
+  5. *Taken up again.* The record is counted again as soon as it is no longer `deferred`.
 
 ## Questions
 

@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-26)
+*Status:* in progress  (as of 2026-12-30)
 
 ## Seams
 
@@ -703,6 +703,35 @@ Summary: CX-I41 Status: done Blocked By: Desc: `title-missing` and `title-too-lo
 - *Implementation Item Dependencies:* `MI-I31`
 - *Evidence:* `src/dq_design/checks/cross.py` (`title-missing`, `title-too-long`, `TITLE_MAX_CHARS`, the `decision-too-long` count after `split_title`), `src/dq_design/config.py` (the group `titles` in `CHECK_GROUPS` and the default), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d52_*`, `test_cx_d53_*` in `CxI41Tests`, and a case for each kind) passes and the variant fixture of `ConfigTests` checks clean. The fixture records of the tests are untitled, so the test `write` helper switches the group off in a fixture `dq-design.toml`; this repository sets `titles = false` in its own `dq-design.toml` until the migration of `TC-I122` titles its records.
 
+### CX-I43 The checks read the clause `until` of `deferred`
+
+Summary: CX-I43 Status: blocked Blocked By: MI-I34 Desc: `check` reports an `until` that names an unknown id, the record itself or a cycle of `until` records, stops reporting `deferred; until` as an old spelling, and names both fixes for `deferred until`.
+
+- *Covers:* `CX-D54`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py` (`deferred-until-unknown`, `deferred-until-self`, `deferred-until-cycle`, the message of the old spelling), `src/dq_design/config.py` (the three kinds in `OTHER_KINDS`)
+  - Unit tests: `tests/test_checks.py` (`cx_d54_*`: an unknown id, a self name, a cycle reported once, a chain that is no cycle, a named record that is not deferred or is finished raising nothing, `blocked-by-deferred` and `goal-needs-deferred` unchanged, `deferred until` naming both fixes, the three kinds baselined)
+  - Manual: `docs/conventions.md` (equal to `references/conventions.md`)
+- *Done when:*
+  - each of the three kinds fires on its case and on nothing else
+  - `deferred; until` raises no finding and `deferred until` names `deferred; until` and `blocked; by`
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `MI-I34`
+
+### CX-I44 `change-unfinished` leaves out a deferred spawned record
+
+Summary: CX-I44 Status: todo Blocked By: Desc: a `done` change that spawned a deferred record is not reported by `change-unfinished`, and is reported again once that record is taken up.
+
+- *Covers:* `CX-D54`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py` (the test of `change-unfinished`)
+  - Unit tests: `tests/test_checks.py` (`cx_d54_*`: a done change with a deferred spawned record checks clean, the same record `todo` is reported)
+  - Manual: `docs/conventions.md` (equal to `references/conventions.md`)
+- *Done when:*
+  - a `done` change that spawned a deferred record raises no `change-unfinished`
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -760,3 +789,4 @@ Summary: CX-I41 Status: done Blocked By: Desc: `title-missing` and `title-too-lo
 | `CX-D51` | `CX-I40` | `cx_d51_*` |
 | `CX-D52` | `CX-I41` | `cx_d52_*` |
 | `CX-D53` | `CX-I41` | `cx_d53_*` |
+| `CX-D54` | `CX-I43`, `CX-I44` | `cx_d54_*` |
