@@ -1184,7 +1184,7 @@ def build_parser(claims=True, ids=True):
             p.add_argument("main", nargs="?", metavar="MAIN",
                            help="the project root in the main checkout (default: from git's list of worktrees)")
             p.add_argument("--child", action="store_true",
-                           help="mute end-of-turn agent hook notifications in this worktree for its lifetime")
+                           help="accepted and does nothing (a plain worktree-setup; kept for older task texts)")
         if command == "migrate":
             p.add_argument("what", choices=["tags"], help="tags: the tag grammar of MI-D36 to MI-D40 (TC-D89)")
             p.add_argument("--write", action="store_true",

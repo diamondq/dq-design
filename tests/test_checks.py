@@ -4950,30 +4950,40 @@ class AgentHookTests(AgentHookFixture):
     def test_tc_d58_skip_end_and_child_mute_leave_questions_and_permissions_active(self):
         call = {"id": "t1", "name": "ask_question", "args": {"questions": [{"question": "TC-D58?"}]}}
         form = {"id": "frm_1", "sessionID": "ses_1", "title": "Q", "fields": [{"description": "TC-D58?"}]}
-        for permanent in (False, True):
-            notify_mod.skip_end(self.root, permanent=permanent)
-            self.claude("PreToolUse", tool_name="AskUserQuestion", tool_input=self.QUESTION)
-            self.claude("PermissionRequest", tool_name="Bash", tool_input={})
-            self.opencode("form.created", form=form)
-            self.opencode("permission.asked", id="per_1", sessionID="ses_1")
-            self.antigravity("PreToolUse", toolCall=call)
-            self.assertEqual(len(self.pending()), 5, permanent)
-            self.claude("UserPromptSubmit", prompt="ok")
-            self.opencode("session.execution.started", sessionID="ses_1")
-            self.antigravity("PostToolUse", toolCall=call)
-            self.assertEqual(self.pending(), [], permanent)
-
-    def test_tc_d58_permanent_mute_survives_turns_and_isolates_projects(self):
-        notify_mod.skip_end(self.root, permanent=True)
-        for _ in range(2):
-            self.claude("UserPromptSubmit", prompt="next")
-            self.claude("Stop", last_assistant_message="TC-D58?")
-            self.claude("Notification", notification_type="idle_prompt")
-            self.opencode("session.execution.started", sessionID="ses_1")
-            self.opencode("session.execution.succeeded", subagent=False, text="TC-D58?", sessionID="ses_1")
-            self.antigravity("PreInvocation", invocationNum=1)
-            self.antigravity("Stop", fullyIdle=True)
+        notify_mod.skip_end(self.root)
+        self.claude("PreToolUse", tool_name="AskUserQuestion", tool_input=self.QUESTION)
+        self.claude("PermissionRequest", tool_name="Bash", tool_input={})
+        self.opencode("form.created", form=form)
+        self.opencode("permission.asked", id="per_1", sessionID="ses_1")
+        self.antigravity("PreToolUse", toolCall=call)
+        self.assertEqual(len(self.pending()), 5)
+        self.claude("UserPromptSubmit", prompt="ok")
+        self.opencode("session.execution.started", sessionID="ses_1")
+        self.antigravity("PostToolUse", toolCall=call)
         self.assertEqual(self.pending(), [])
+
+    def test_tc_d129_an_old_mute_marker_is_deleted_and_not_honoured(self):
+        marker = notify_mod._suppress_path(self.root, permanent=True)
+        for _ in range(2):
+            with open(marker, "wb"):
+                pass
+            self.claude("Stop", last_assistant_message="TC-D129?")
+            self.claude("Notification", notification_type="idle_prompt")
+            self.assertFalse(os.path.exists(marker))
+            self.assertEqual(self.pending(), [(0, "TC-D129: Claude Code finished its turn and is waiting for you")])
+            self.claude("UserPromptSubmit", prompt="next")
+            self.assertEqual(self.pending(), [])
+        with open(marker, "wb"):
+            pass
+        self.assertFalse(notify_mod.end_suppressed(self.root))
+        self.assertFalse(os.path.exists(marker))
+
+    def test_tc_d129_the_one_turn_skip_still_suppresses_once(self):
+        notify_mod.skip_end(self.root)
+        self.opencode("session.execution.succeeded", subagent=False, text="TC-D129?", sessionID="ses_1")
+        self.assertEqual(self.pending(), [])
+        self.opencode("session.execution.succeeded", subagent=False, text="TC-D129?", sessionID="ses_1")
+        self.assertEqual(self.pending(), [(60, "TC-D129: OpenCode finished its turn and is waiting for you")])
         other = os.path.join(self.tmp, "other-project")
         os.makedirs(other, exist_ok=True)
         self.assertFalse(notify_mod.end_suppressed(other))
@@ -5226,7 +5236,7 @@ class WorktreeSetupTests(unittest.TestCase):
         self.assertEqual(r.stdout.splitlines(), ["copied .env"])
         self.assertFalse(os.path.exists(os.path.join(root, "dq-design.local.toml")))
 
-    def test_tc_d58_child_flag_mutes_end_of_turn_in_worktree_only(self):
+    def test_tc_d129_child_flag_writes_no_mute_and_prints_no_mute_line(self):
         state = os.path.join(self.tmp, "notify-state")
         os.makedirs(state, exist_ok=True)
         env = dict(PKG_ENV, TMP=state, TEMP=state, TMPDIR=state)
@@ -5239,10 +5249,10 @@ class WorktreeSetupTests(unittest.TestCase):
         self.assertFalse(notify_mod.end_suppressed(root))
         r = sh(self.tmp, PY, "-m", "dq_design", "worktree-setup", "--root", root, "--child", env=env)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("muted end-of-turn hook notifications in this worktree", r.stdout)
-        self.assertTrue(notify_mod.end_suppressed(root))
-        self.assertFalse(notify_mod.end_suppressed(self.main))
-        # Running --child in the main checkout fails and does not mute the main checkout.
+        self.assertNotIn("mute", r.stdout)
+        self.assertFalse(os.path.exists(notify_mod._suppress_path(root, permanent=True)))
+        self.assertFalse(notify_mod.end_suppressed(root))
+        # Running --child in the main checkout still fails.
         r = sh(self.tmp, PY, "-m", "dq_design", "worktree-setup", "--root", self.main, "--child", env=env)
         self.assertEqual(r.returncode, 2)
         self.assertFalse(notify_mod.end_suppressed(self.main))
@@ -8934,9 +8944,10 @@ class SkillTests(unittest.TestCase):
     def test_tc_d51_a_child_sets_up_its_worktree_first(self):
         for orca in (False, True):
             flat = " ".join(self._worktree_run(orca).split())
-            self.assertIn("run `dq-design worktree-setup --child` in it before anything else", flat, orca)
+            self.assertIn("run `dq-design worktree-setup` in it before anything else", flat, orca)
             self.assertIn("then run `dq-design skill --implement` and follow it", flat, orca)
-            self.assertLess(flat.index("worktree-setup --child"), flat.index("then run `dq-design skill --implement`"))
+            self.assertNotIn("--child", flat, orca)
+            self.assertLess(flat.index("worktree-setup"), flat.index("then run `dq-design skill --implement`"))
             self.assertNotIn("What to tell the child", flat, orca)
 
     def test_tc_d58_worktree_run_suppresses_end_of_turn_hooks(self):

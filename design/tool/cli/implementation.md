@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-29)
+*Status:* done  (as of 2026-12-29)
 
 ## Seams
 
@@ -2105,7 +2105,7 @@ Summary: TC-I129 Status: done Blocked By: Desc: each write of the live file and 
 
 ### TC-I130 A child worktree is not muted
 
-Summary: TC-I130 Status: todo Blocked By: Desc: `worktree-setup --child` stops writing the permanent end-of-turn mute, the end-of-turn check deletes an old `mute-end-*` marker instead of honouring it, and the served worktree texts and the manual say `worktree-setup`.
+Summary: TC-I130 Status: done Blocked By: Desc: `worktree-setup --child` stops writing the permanent end-of-turn mute, the end-of-turn check deletes an old `mute-end-*` marker instead of honouring it, and the served worktree texts and the manual say `worktree-setup`.
 
 - *Covers:* `TC-D129`
 - *Deliverables:*
@@ -2117,7 +2117,7 @@ Summary: TC-I130 Status: todo Blocked By: Desc: `worktree-setup --child` stops w
   - a child worktree sends its end-of-turn notification like any other session
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I47`
-- *Evidence:*
+- *Evidence:* `src/dq_design/worktree.py` (`setup`), `src/dq_design/notify.py` (`skip_end`, `end_suppressed`), `src/dq_design/cli.py` (the `--child` help), `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/skill/references/conventions.md`, `docs/conventions.md`, `CHANGELOG.md`, `tests/test_checks.py` (`tc_d129_*`, `tc_d58_skip_end_and_child_mute_leave_questions_and_permissions_active`, `tc_d51_a_child_sets_up_its_worktree_first`)
 
 ## Coverage
 

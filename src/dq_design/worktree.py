@@ -17,7 +17,7 @@ import os
 import shutil
 import sys
 
-from . import config, git, notify as notify_mod
+from . import config, git
 
 
 class SetupError(Exception):
@@ -76,7 +76,7 @@ def _warn_project_paths(root, main, cfg):
 
 def setup(root, main=None, config_path=None, child=False):
     """Copies the local settings file and the files of [worktree] copy from the main checkout into `root` (TC-D50);
-    with `child`, mutes end-of-turn hook notifications in this worktree (TC-D58)."""
+    `child` is accepted and does nothing (TC-D129 (2))."""
     main = os.path.abspath(main) if main else main_checkout(root)
     if not os.path.isdir(main):
         raise SetupError("%s is not a folder" % main)
@@ -101,6 +101,3 @@ def setup(root, main=None, config_path=None, child=False):
                 done.add(rel)
                 _copy(root, main, rel)
     _warn_project_paths(root, main, cfg)
-    if child:  # TC-D58 (2): mute end-of-turn hook notifications in a child worktree
-        notify_mod.skip_end(root, permanent=True)
-        print("muted end-of-turn hook notifications in this worktree")

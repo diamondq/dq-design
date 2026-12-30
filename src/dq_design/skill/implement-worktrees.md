@@ -32,9 +32,8 @@ its rules on approval, design gaps and item status apply here too.
   whole run, the merge and the commit messages, which are written without asking again. If the user's prompt
   explicitly says to commit, that is a yes: do not ask.
 - **Start the child** with a task that says all of this, since it starts without this conversation:
-  - Work only in this worktree, on this branch, and run `dq-design worktree-setup --child` in it before anything else:
-    it copies the local settings and the listed git-ignored files from the main checkout and mutes end-of-turn hook
-    notifications in that worktree.
+  - Work only in this worktree, on this branch, and run `dq-design worktree-setup` in it before anything else:
+    it copies the local settings and the listed git-ignored files from the main checkout.
   - Read `dq-design skill`, then run `dq-design skill --implement` and follow it. Run `dq-design start-work <first id>
     --commit <yes or no>` as the first `start-work`, with the answer given above; with several ids, run `start-work` and
     `end-work` for one after the other, in the order given, passing the same answer. With no ids named, take the items

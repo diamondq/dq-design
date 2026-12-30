@@ -11,6 +11,15 @@ completed, naming the change. A new standalone decision that belongs to no chang
 entry may refer to the implementation items for details. If a release goes out before a change is completed, its entry
 covers what that release holds.
 
+## Unreleased
+
+- **A child worktree notifies when its turn ends** (`P-C132`, `TC-D129`, `TC-I130`). `worktree-setup --child` no longer
+  mutes end-of-turn hook notifications in the worktree, so a finished child sends its end-of-turn notification like any
+  other session. The flag is still accepted and does nothing; the served worktree texts and the manual say plain
+  `worktree-setup`. A `mute-end-*` marker written by an earlier release is deleted by the end-of-turn check and not
+  honoured. The one-turn `notify --skip-end` and the question and permission-prompt hooks are unchanged. No finding
+  kind changes.
+
 ## 0.3.16 (2026-12-28)
 
 - **The live strip counts the items of the target** (`P-C131`, `OV-D67`, `OV-I58`). `N of M items done` of the strip

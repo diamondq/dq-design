@@ -306,20 +306,21 @@ def _suppress_path(root, permanent=False):
     return os.path.join(state_dir(), ("mute-end-" if permanent else "skip-end-") + prefix(root, "end"))
 
 
-def skip_end(root, permanent=False):
-    """Suppresses end-of-turn hook notifications for `root`: once, or permanently when `permanent` is True (TC-D58)."""
-    with open(_suppress_path(root, permanent=permanent), "wb"):
+def skip_end(root):
+    """Suppresses the next end-of-turn hook notification for `root` (TC-D58 (1))."""
+    with open(_suppress_path(root), "wb"):
         pass
 
 
 def clear_skip_end(root):
-    """Clears a pending one-turn end-of-turn suppression for `root`; leaves a permanent mute intact (TC-D58)."""
+    """Clears a pending one-turn end-of-turn suppression for `root` (TC-D58)."""
     _remove(_suppress_path(root, permanent=False))
 
 
 def end_suppressed(root, consume=True):
-    """True when end-of-turn hook notifications for `root` are suppressed; consumes a one-turn skip (TC-D58)."""
-    if os.path.exists(_suppress_path(root, permanent=True)):
-        return True
+    """True when the next end-of-turn hook notification for `root` is suppressed; consumes a one-turn skip (TC-D58).
+    A `mute-end-*` marker of an earlier release is deleted and not honoured (TC-D129 (3))."""
+    with contextlib.suppress(OSError):
+        _remove(_suppress_path(root, permanent=True))
     path = _suppress_path(root, permanent=False)
     return _remove(path) if consume else os.path.exists(path)
