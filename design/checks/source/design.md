@@ -23,7 +23,7 @@ test-name rule, and the checks on the files an implementation item names.
 - **CS-D6** *(approved)* **Language matrix scenarios.** Every adapter runs through the same set of end-to-end scenarios
   (`LanguageMatrixTests`), including the false-positive cases; a test fails when an adapter is added without being
   added to the matrix.
-- **CS-D7** *(approved; settles CS-Q1)* **Python tests by name glob.** Replaces `CS-D3`, which counted every Python `def` as a test. What
+- **CS-D7** *(approved; settles CS-Q1; modified by CS-D11)* **Python tests by name glob.** Replaces `CS-D3`, which counted every Python `def` as a test. What
   counts as a test is the language's own rule: a Rust `fn` under a test attribute, a Java method under `@Test`, a
   Python `def` whose name matches one of the glob patterns in `[source] python_tests` (default `["test_*"]`, the
   pattern style of pytest's `python_functions`). A skipped test must give a reason.
@@ -43,6 +43,14 @@ test-name rule, and the checks on the files an implementation item names.
   `<project>-<id>` (`MI-D20`) in comments and test names and checks it as `CX-D20` says, and an id whose prefix is no
   subsystem of the project and that is not part of that form is reported as `id-unknown-prefix`. This replaces the last
   sentence of `CS-D1` (which ignored such an id); its folders and skipped names stay.
+- **CS-D11** *(approved; modifies CS-D7)* **Annotations may span lines.**
+  The Java adapter reads the annotations of a method as one block, not line by line, and so does the Rust adapter for
+  the attributes of a `fn` (`P-C133`):
+  1. The block is the lines above the method up to a blank line, the end of the previous statement or member, or a
+     comment, joined into one text with the contents of string literals blanked, so that a `"@Test"` inside a value
+     is not an annotation.
+  2. `CS-D7` applies to that text: a method under a test annotation is a test, and a bare `@Disabled` or `#[ignore]`
+     in the block is a skipped test without a reason, wherever it sits in the block.
 
 ## Questions
 

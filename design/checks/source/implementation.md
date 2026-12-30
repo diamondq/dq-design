@@ -2,7 +2,7 @@
 
 *Subsystem `CS` (source traceability). Design: `design.md`. Implementation item IDs are `CS-I<n>`.*
 
-*Status:* done  (as of 2026-12-10)
+*Status:* in progress  (as of 2026-12-30)
 
 ## Seams
 
@@ -113,6 +113,23 @@ Summary: CS-I7 Status: done Blocked By: Desc: The scan reads <project>-<id> in c
 - *Implementation Item Dependencies:* `CX-I13`
 - *Evidence:* `src/dq_design/checks/source.py` (`scan_source` keeps the files), `src/dq_design/checks/cross.py` (the source files go through `check_lines`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cs_d10_*`) passes
 
+### CS-I9 Annotations that span lines
+
+Summary: CS-I9 Status: todo Blocked By: Desc: The Java and Rust adapters read the annotations of a method as one block, so a test under a multi-line annotation is found.
+
+- *Covers:* `CS-D11`
+- *Deliverables:*
+  - Code: `src/dq_design/languages/java.py`, `src/dq_design/languages/rust.py`
+  - Unit tests: `tests/test_checks.py` (`cs_d11_*`)
+  - Manual: `none: no manual page describes how the adapters read annotations`
+- *Done when:*
+  - a `@ParameterizedTest` above a two-line `@CsvSource` is a test, and a `@Test` above a `@Timeout` that spans lines is a test
+  - a bare `@Disabled` above a multi-line annotation is `test-ignored`, and one with a reason is not
+  - a string value that holds `@Test` is not a test
+  - a Rust `#[test_case(...)]` that spans lines above a `fn` is a test, and a bare `#[ignore]` in such a block is `test-ignored`
+  - `CHANGELOG.md` has an entry, and this repository's source and tests check clean
+- *Implementation Item Dependencies:* `CS-I1`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -125,3 +142,4 @@ Summary: CS-I7 Status: done Blocked By: Desc: The scan reads <project>-<id> in c
 | `CS-D8` | `CS-I2`, `CS-I5` | `test_a_coverage_prefix_finds_a_python_test_named_test_prefix` |
 | `CS-D9` | `CS-I6` | `cs_d9_*` |
 | `CS-D10` | `CS-I7` | `cs_d10_*` |
+| `CS-D11` | `CS-I9` | `cs_d11_*` |
