@@ -1,10 +1,10 @@
 # P-C133 A Java test under an annotation that spans several lines is not found
 
-Summary: P-C133 Status: accepted Scope: CS Desc: The Java adapter walks back from a method over lines that start with `@`, so a `@ParameterizedTest` above a `@CsvSource({...})` that runs over two lines is not seen, and `test-not-a-test` reports a real test.
+Summary: P-C133 Status: done Scope: CS Desc: The Java adapter walks back from a method over lines that start with `@`, so a `@ParameterizedTest` above a `@CsvSource({...})` that runs over two lines is not seen, and `test-not-a-test` reports a real test.
 
 - *Created:* 2026-12-30
 - *Spawned:* `CS-D11`, `CS-I9`
-- *Outcome:*
+- *Outcome:* CS-D11 and CS-I9: the Java and Rust adapters read the annotations of a method as one block, so a test under a multi-line annotation is found.
 
 Source: the user, while the `tengri` repository turned on `[source] languages = ["java"]` and got `test-not-a-test` for a
 parameterized JUnit test. The user's first reading was that `dq-design` does not support `@ParameterizedTest`.
