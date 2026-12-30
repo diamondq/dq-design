@@ -13,6 +13,13 @@ covers what that release holds.
 
 ## Unreleased
 
+- **Annotations may span lines** (`P-C133`, `CS-D11`, `CS-I9`). The Java adapter reads the annotations of a method, and
+  the Rust adapter the attributes of a `fn`, as one text (lines above up to a blank line, a comment in Java, or the end
+  of the previous statement or member), with string contents blanked. A test under an annotation that spans lines is
+  found, a bare `@Disabled` or `#[ignore]` anywhere in the block is `test-ignored`, and a string holding `@Test` is not
+  an annotation. A project may see a test it had missed, or a `test-ignored` finding that was hidden. No finding kind
+  changes.
+
 - **A child worktree notifies when its turn ends** (`P-C132`, `TC-D129`, `TC-I130`). `worktree-setup --child` no longer
   mutes end-of-turn hook notifications in the worktree, so a finished child sends its end-of-turn notification like any
   other session. The flag is still accepted and does nothing; the served worktree texts and the manual say plain

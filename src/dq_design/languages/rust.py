@@ -14,7 +14,7 @@
 """Rust: a test is a `fn` under an attribute that contains `test` (`#[test]`, `#[tokio::test]`)."""
 import re
 
-from .base import Language
+from .base import Language, annotation_block
 
 
 class Rust(Language):
@@ -33,10 +33,7 @@ class Rust(Language):
             m = self.FN_RE.search(line)
             if not m:
                 continue
-            attrs, j = [line[:m.start()]], n - 2
-            while j >= 0 and lines[j].strip().startswith(("#[", "//")):
-                if lines[j].strip().startswith("#["):
-                    attrs.append(lines[j])
-                j -= 1
-            is_test = any("test" in a for a in attrs)
-            yield n, m.group(1), is_test, is_test and any(self.BARE_IGNORE_RE.search(a) for a in attrs)
+            # CS-D11: the attributes may span lines; comment lines between them are still skipped, as before
+            block = annotation_block(lines, n - 1, line[:m.start()], self.comments, skip_comments=True)
+            is_test = "test" in block
+            yield n, m.group(1), is_test, is_test and bool(self.BARE_IGNORE_RE.search(block))

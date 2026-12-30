@@ -5304,6 +5304,75 @@ class LanguageTests(unittest.TestCase):
             ("px_d1_starts", True, False), ("px_d1_skipped", True, True), ("px_d1_skipped_with_reason", True, False),
             ("px_d2_inline", True, True), ("px_d1_helper", False, False), ("px_d99_unknown", True, False)])
 
+    def test_cs_d11_java_annotations_may_span_lines(self):
+        """CS-D11: the annotations above a method are read as one text."""
+        src = "\n".join([
+            "class T {",
+            "    @ParameterizedTest",
+            '    @CsvSource({"a,1",',
+            '                "b,2"})',
+            "    void multi_csv(String s) {}",
+            "",
+            "    @Test",
+            "    @Timeout(value = 5,",
+            "             unit = SECONDS)",
+            "    void multi_timeout() {}",
+            "",
+            "    @Test",
+            "    @Disabled",
+            "    @Foo(a = 1,",
+            "         b = 2)",
+            "    void multi_bare_skip() {}",
+            "",
+            "    @Test",
+            '    @Disabled("why",',
+            '              x = 1)',
+            "    void multi_reason() {}",
+            "",
+            '    @DisplayName("@Test")',
+            "    void string_is_no_test() {}",
+            "",
+            "    @Test",
+            "    // a comment ends the block",
+            "    void after_comment() {}",
+            "",
+            "    int field = 1;",
+            "    void after_member() {}",
+            "}"])
+        got = [g[1:] for g in languages.ADAPTERS["java"].functions(src.split("\n"))]
+        self.assertEqual(got, [
+            ("multi_csv", True, False), ("multi_timeout", True, False), ("multi_bare_skip", True, True),
+            ("multi_reason", True, False), ("string_is_no_test", False, False), ("after_comment", False, False),
+            ("after_member", False, False)])
+
+    def test_cs_d11_rust_attributes_may_span_lines(self):
+        """CS-D11: the attributes above a fn are read as one text."""
+        src = "\n".join([
+            "mod t {",
+            "    #[test_case(1,",
+            "                2)]",
+            "    fn spans() {}",
+            "",
+            "    #[test]",
+            "    #[ignore]",
+            "    #[cfg(any(unix,",
+            "              windows))]",
+            "    fn bare_skip() {}",
+            "",
+            "    #[test]",
+            '    #[ignore = "why"]',
+            "    fn with_reason() {}",
+            "",
+            '    #[doc = "a test"]',
+            "    fn string_is_no_test() {}",
+            "",
+            "    fn plain() {}",
+            "}"])
+        got = [g[1:] for g in languages.ADAPTERS["rust"].functions(src.split("\n"))]
+        self.assertEqual(got, [
+            ("spans", True, False), ("bare_skip", True, True), ("with_reason", True, False),
+            ("string_is_no_test", False, False), ("plain", False, False)])
+
     def test_python_comments_hold_no_function_and_a_test_is_told_by_its_name(self):
         """CS-D7: a Python def is a test when its name matches [source] python_tests (default test_*)."""
         lang = languages.ADAPTERS["python"]

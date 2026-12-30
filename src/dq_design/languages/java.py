@@ -15,7 +15,7 @@
 reason is a bare skip. A method is a declaration line with a return type before the name."""
 import re
 
-from .base import Language
+from .base import Language, annotation_block
 
 
 class Java(Language):
@@ -38,9 +38,6 @@ class Java(Language):
             m = self.METHOD_RE.match(line)
             if not m or m.group(1) in self.NOT_A_TYPE:
                 continue
-            annotations, j = [line], n - 2
-            while j >= 0 and lines[j].strip().startswith("@"):
-                annotations.append(lines[j])
-                j -= 1
-            is_test = any(self.TEST_RE.search(a) for a in annotations)
-            yield n, m.group(2), is_test, is_test and any(self.BARE_IGNORE_RE.search(a) for a in annotations)
+            block = annotation_block(lines, n - 1, line, self.comments)  # CS-D11: annotations may span lines
+            is_test = bool(self.TEST_RE.search(block))
+            yield n, m.group(2), is_test, is_test and bool(self.BARE_IGNORE_RE.search(block))

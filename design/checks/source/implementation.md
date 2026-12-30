@@ -2,7 +2,7 @@
 
 *Subsystem `CS` (source traceability). Design: `design.md`. Implementation item IDs are `CS-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-30)
+*Status:* done  (as of 2026-12-30)
 
 ## Seams
 
@@ -115,7 +115,7 @@ Summary: CS-I7 Status: done Blocked By: Desc: The scan reads <project>-<id> in c
 
 ### CS-I9 Annotations that span lines
 
-Summary: CS-I9 Status: todo Blocked By: Desc: The Java and Rust adapters read the annotations of a method as one block, so a test under a multi-line annotation is found.
+Summary: CS-I9 Status: done Blocked By: Desc: The Java and Rust adapters read the annotations of a method as one block, so a test under a multi-line annotation is found.
 
 - *Covers:* `CS-D11`
 - *Deliverables:*
@@ -129,6 +129,7 @@ Summary: CS-I9 Status: todo Blocked By: Desc: The Java and Rust adapters read th
   - a Rust `#[test_case(...)]` that spans lines above a `fn` is a test, and a bare `#[ignore]` in such a block is `test-ignored`
   - `CHANGELOG.md` has an entry, and this repository's source and tests check clean
 - *Implementation Item Dependencies:* `CS-I1`
+- *Evidence:* `src/dq_design/languages/base.py` (`annotation_block`), `java.py`, `rust.py`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cs_d11_*`) passes
 
 ## Coverage
 
