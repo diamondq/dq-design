@@ -407,7 +407,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   prompt is sent only if the `permission_prompt` notification, raised about six seconds into a prompt that is still
   open, has come since; an answer within those seconds sends nothing. A later answer that raises no event can still
   send one message, which is accepted.
-- **TC-D58** *(approved; modifies TC-D50, TC-D51, TC-D53, TC-D54 and TC-D56)* **End-of-turn notifications can be suppressed.** End-of-turn hook notifications
+- **TC-D58** *(approved; modifies TC-D50, TC-D51, TC-D53, TC-D54 and TC-D56; modified by TC-D129)* **End-of-turn notifications can be suppressed.** End-of-turn hook notifications
   can be suppressed when an agent waits for other agents instead of the user, with no change to the committed hook files
   (`TC-D55`).
   (1) `dq-design notify --skip-end` suppresses the next end-of-turn hook notification for the project root and clears
@@ -1385,6 +1385,16 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   4. *Cost.* One parse of each of the two designs per write, however many ids the write reserves. When a design cannot
      be parsed nothing is dropped for rule 1.
   5. *Limits.* A `started` entry is never dropped by this decision, and the rule of `TC-D127` (4) stands.
+- **TC-D129** *(approved; modifies TC-D58; settles P-C132 questions 1 and 2)* **A child worktree is not muted.**
+  A child that ends its turn is the session the user waits on (`TC-D125`), so its end-of-turn notification is sent.
+  1. *No mute.* `worktree-setup --child` no longer mutes end-of-turn hook notifications in the worktree. `TC-D58` (2) and
+     the child part of `TC-D58` (4) no longer hold.
+  2. *The flag stays.* `--child` is still accepted and does nothing beyond a plain `worktree-setup`, so a task text from
+     an earlier release keeps working. The served worktree texts say `worktree-setup`.
+  3. *Old markers.* A `mute-end-*` marker that an earlier release wrote is no longer honoured. The end-of-turn check
+     deletes it when it finds it, and a worktree needs no other cleanup.
+  4. *Parent.* The one-turn `notify --skip-end` of `TC-D58` (1) and the parent's use of it under Orca stay, as do the
+     question and permission-prompt hooks (`TC-D58` (3)).
 
 ## Research
 

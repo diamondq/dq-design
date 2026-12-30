@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-28)
+*Status:* in progress  (as of 2026-12-29)
 
 ## Seams
 
@@ -2103,6 +2103,22 @@ Summary: TC-I129 Status: done Blocked By: Desc: each write of the live file and 
 - *Implementation Item Dependencies:* `TC-I128`
 - *Evidence:* `src/dq_design/live.py` (`prune`, `_prune_idle`, `_defined_ids`, `_age_minutes`, `_write`), `src/dq_design/skill/references/conventions.md`, `docs/conventions.md`, `CHANGELOG.md`, `tests/test_checks.py` (`LiveStatusTests`, `tc_d128_*`)
 
+### TC-I130 A child worktree is not muted
+
+Summary: TC-I130 Status: todo Blocked By: Desc: `worktree-setup --child` stops writing the permanent end-of-turn mute, the end-of-turn check deletes an old `mute-end-*` marker instead of honouring it, and the served worktree texts and the manual say `worktree-setup`.
+
+- *Covers:* `TC-D129`
+- *Deliverables:*
+  - Code: `src/dq_design/worktree.py` (`setup`), `src/dq_design/notify.py` (`end_suppressed`, `skip_end`), `src/dq_design/cli.py` (the `--child` help), `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/skill/worktrees-orca.md`, `src/dq_design/skill/worktrees-git.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d129_*`: `worktree-setup --child` writes no mute and prints no mute line, an end-of-turn send in that worktree is sent, an old `mute-end-*` marker is deleted and does not suppress, the one-turn `notify --skip-end` still suppresses once, a question and a permission prompt still notify); the `tc_d58_*` tests of the child mute are changed to match
+  - Manual: `docs/conventions.md`
+  - Docs: `CHANGELOG.md` (one entry for `P-C132`, saying that a finished child now notifies)
+- *Done when:*
+  - a child worktree sends its end-of-turn notification like any other session
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I47`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -2230,3 +2246,4 @@ Summary: TC-I129 Status: done Blocked By: Desc: each write of the live file and 
 | `TC-D126` | `TC-I127` | `tc_d126_*` |
 | `TC-D127` | `TC-I128` | `tc_d127_*` |
 | `TC-D128` | `TC-I129` | `tc_d128_*` |
+| `TC-D129` | `TC-I130` | `tc_d129_*` |
