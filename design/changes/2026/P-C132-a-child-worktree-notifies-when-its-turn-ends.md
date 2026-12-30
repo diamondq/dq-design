@@ -1,9 +1,10 @@
 # P-C132 A child worktree notifies when its turn ends
 
-Summary: P-C132 Status: accepted Scope: TC Desc: `worktree-setup --child` mutes end-of-turn hook notifications for the life of the worktree, so a child that finishes its item sends nothing; stop muting in children, and keep the one-turn `notify --skip-end` for a parent that waits.
+Summary: P-C132 Status: done Scope: TC Desc: `worktree-setup --child` mutes end-of-turn hook notifications for the life of the worktree, so a child that finishes its item sends nothing; stop muting in children, and keep the one-turn `notify --skip-end` for a parent that waits.
 
 - *Created:* 2026-12-29
 - *Spawned:* `TC-D58`, `TC-D129`, `TC-I47`, `TC-I130`
+- *Outcome:* `TC-D129` stopped the permanent end-of-turn mute of a child worktree; `TC-I130` made `worktree-setup --child` an accepted flag that does nothing, made the end-of-turn check delete an old `mute-end-*` marker instead of honouring it, and changed the served text, the manual, the tests and the changelog. The one-turn `notify --skip-end` of a waiting parent stays.
 
 Raised by the user on 2026-12-29, who saw that worktrees running `dq-design worktree-setup --child` send no
 notification when an item is finished.
