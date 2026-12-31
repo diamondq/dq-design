@@ -11,7 +11,7 @@ completed, naming the change. A new standalone decision that belongs to no chang
 entry may refer to the implementation items for details. If a release goes out before a change is completed, its entry
 covers what that release holds.
 
-## Unreleased
+## 0.3.17 (2026-12-30)
 
 - **The overview lists blocked changes** (`P-C135`, `OV-D71`, `OV-I60`). The list of changes below the table, in
   `design-overview.html` and `STATUS.md`, is headed "Changes: open, accepted and blocked" (it was "Changes: open and
