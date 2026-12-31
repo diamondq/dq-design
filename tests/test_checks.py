@@ -18221,5 +18221,45 @@ class DeferredUntilChecksTests(unittest.TestCase):
         self.assertEqual(rc, 0, (messages, err))  # known to the baseline, so it does not stop the run
 
 
+class DeferredUntilTextTests(unittest.TestCase):
+    """MI-I36, MI-D56, MI-D57: the guide and the references describe `deferred; until`, and the example checks clean."""
+
+    SKILL = os.path.join(os.path.dirname(HERE), "src", "dq_design", "skill")
+
+    def skill_text(self, *rel):
+        with open(os.path.join(self.SKILL, *rel), encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_mi_d56_the_guide_says_deferred_until_for_a_record_put_off_and_blocked_by_for_one_that_waits(self):
+        guide = self.skill_text("guide.md")
+        self.assertIn("`*(deferred; until XX-Qn)*`", guide)
+        self.assertIn("write `blocked; by` for one that waits and `deferred; until` for one put off", guide)
+        self.assertIn("under `revisit`", guide)
+        self.assertIn("A change does not count a deferred record in its `Spawned:`", guide)
+
+    def test_mi_d56_the_references_name_the_clause_and_the_three_kinds(self):
+        conventions = self.skill_text("references", "conventions.md")
+        for text in ("`deferred; until <ids>`", "deferred-until-unknown", "deferred-until-self", "deferred-until-cycle",
+                     "| `deferred; until P-Cn` |"):
+            self.assertIn(text, conventions)
+        self.assertIn("*(deferred; until XX-Qn)*", self.skill_text("references", "model-files.md"))
+        self.assertIn("*(deferred; until XX-Qn)*", self.skill_text("references", "decisions.md"))
+
+    def test_mi_d57_the_references_say_a_change_does_not_count_a_deferred_record(self):
+        conventions = self.skill_text("references", "conventions.md")
+        self.assertIn("A change does not count a\n  `deferred` record in its `Spawned:` (`MI-D57`)", conventions)
+
+    def test_mi_d56_the_example_in_the_conventions_checks_clean(self):
+        tmp = tempfile.mkdtemp(prefix="dq-d56-")
+        try:
+            root = os.path.join(tmp, "repo")
+            build_base(root)
+            apply(root, [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred; until PX-Q2)*")])
+            rc, found, messages, problems, err = run(root, "--strict")
+            self.assertEqual([m for m in messages if "deferred-until" in m or "tag-malformed" in m], [], messages)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

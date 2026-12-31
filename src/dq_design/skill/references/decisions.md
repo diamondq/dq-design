@@ -28,6 +28,10 @@ When a new decision changes part of an approved one (it replaces, extends or ame
 
 When the user settles a question, add a decision to the owning subsystem's `design.md` tagged `*(approved; settles XX-Qn)*` (`approved` has no date: git holds it), and change the question's tag to `*(done; by XX-Dn)*`. A question is done by a decision.
 
+## Putting a record off
+
+Only the user puts a record off. A decision, question, research topic or change the user chooses not to do now is tagged `deferred`, with `; until <ids>` (`*(deferred; until XX-Qn)*`, a change `Status: deferred; until P-Cn`) when something brings it back: the ids are records that can be deferred, and the record is revisitable, and listed by `ready` under `revisit`, once none of them is `deferred`. Write `blocked; by <ids>` instead for a record that waits on other work. A deferred record in a change's `Spawned:` is not counted in the change's progress.
+
 ## Taking on a change
 
 When the user asks you to implement, accept or work on a change (such as `P-C28`), follow these steps in order. Before step 3, run `dq-design search <word>...` on the change's topic, so that you modify or supersede the decision that already settles it instead of writing a second one.

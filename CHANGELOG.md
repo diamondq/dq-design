@@ -13,6 +13,21 @@ covers what that release holds.
 
 ## Unreleased
 
+- **A deferred record may name what it waits for** (`P-C134`, `MI-D56`, `MI-D57`, `CX-D54`, `OV-D68`, `OV-D70`). The
+  word `deferred` takes the optional clause `until <ids>` on a decision, a question, a research topic and a change
+  (`*(deferred; until XX-Qn)*`, `Status: deferred; until P-C12`); the bare `deferred` stays valid. The record is still
+  deferred, not blocked, and is counted as deferred. It is revisitable once every record it names is no longer
+  `deferred`; `ready` lists those under `revisit`, `--json` carries `until` and `revisitable`, and the overview marks
+  them. Three new always-on finding kinds: `deferred-until-unknown` (a named id that does not exist),
+  `deferred-until-self` and `deferred-until-cycle` (once for the whole cycle). They can be baselined. `deferred; until`
+  is no longer an old spelling, and the message for the old `deferred until` (no semicolon) now names both fixes,
+  `deferred; until <ids>` and `blocked; by <ids>`; `migrate tags` still rewrites `deferred until` to `blocked; by` and
+  leaves `deferred; until` alone. A change no longer counts a spawned record that is `deferred`: `change-unfinished`
+  leaves it out (and reports it again once it is taken up after its change is `done`), and `ready --target` leaves it out
+  of `done/total`, the lists and the next ready id. The waiting action `decide` (a deferred record whose `deferred until`
+  target was finished) is removed in favour of `revisit`, so a project that reads `waiting_by_action` in the JSON sees
+  `revisit` where it saw `decide`. The guide and the references describe the clause.
+
 - **Annotations may span lines** (`P-C133`, `CS-D11`, `CS-I9`). The Java adapter reads the annotations of a method, and
   the Rust adapter the attributes of a `fn`, as one text (lines above up to a blank line, a comment in Java, or the end
   of the previous statement or member), with string contents blanked. A test under an annotation that spans lines is
