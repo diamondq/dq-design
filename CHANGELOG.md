@@ -13,6 +13,12 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The overview lists blocked changes** (`P-C135`, `OV-D71`, `OV-I60`). The list of changes below the table, in
+  `design-overview.html` and `STATUS.md`, is headed "Changes: open, accepted and blocked" (it was "Changes: open and
+  accepted") and holds the blocked changes too: the status column reads `blocked` and the description starts
+  `Blocked on <id>, <id> and <id>.`. Deferred changes stay out; the JSON and the changes index are unchanged. A project
+  that commits `STATUS.md` sees it change on the next `build`.
+
 - **A deferred record may name what it waits for** (`P-C134`, `MI-D56`, `MI-D57`, `CX-D54`, `OV-D68`, `OV-D70`). The
   word `deferred` takes the optional clause `until <ids>` on a decision, a question, a research topic and a change
   (`*(deferred; until XX-Qn)*`, `Status: deferred; until P-C12`); the bare `deferred` stays valid. The record is still

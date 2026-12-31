@@ -39,7 +39,7 @@ CHANGE_FIELDS = [f for f in FIELDS if f.startswith("c_")]
 WAITING_KINDS = ("open question", "proposed decision", "research todo")
 # The changes listed below the overview's table (the closed ones are only counted, the deferred ones have a page of
 # their own: OV-D14, OV-D15).
-LIVE_CHANGE = ("open", "accepted")
+LIVE_CHANGE = ("open", "accepted", "blocked")  # OV-D71: the changes the overview lists below its table
 # The kinds that can be deferred, each with a page of its own (OV-D15): (counter, page name, what one item is called).
 DEFERRED_PAGES = [
     ("c_deferred", "changes", "change"),

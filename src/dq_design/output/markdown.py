@@ -21,7 +21,7 @@ from .. import config
 from ..model.build import LIVE_CHANGE, blocker_kind, percent
 from ..model.docs import blockers
 from ..model.ready import spawned_cell
-from . import COLUMNS, has_own_changes, heat_mermaid, live_changes, revisitable_ids
+from . import COLUMNS, change_description, change_status_cell, has_own_changes, heat_mermaid, live_changes, revisitable_ids
 
 # The order of the statuses in the change index: the order a change moves through them (OV-D24).
 CHANGE_STATUS_ORDER = [config.CANON_WORD["change"][role] for role in config.COUNTERS["change"]]
@@ -90,18 +90,18 @@ def render_markdown(model, out_path, grammar):
     revisit = revisitable_ids(model)  # OV-D68 (2): absent when there is none
     if revisit:
         o += ["", "To revisit: " + ", ".join("`%s`" % i for i in revisit)]
-    o += ["", "## Changes: open and accepted", ""]
+    o += ["", "## Changes: open, accepted and blocked", ""]
     live = live_changes(model, LIVE_CHANGE)
     if not live:
-        o += ["No change is open or accepted.", ""]
+        o += ["No change is open, accepted or blocked.", ""]
     else:
         o += ["| Change | Status | Scope | Spawned | Description |", "|---|---|---|---|---|"]
         for c in live:
             o.append("| %s | %s | %s | %s | %s |" % (
                 md_link(c["file"], "%s %s" % (c["id"], c["title"]), out_dir, grammar.repo),
-                (c["status"] + " " + c["detail"]).strip(),
+                change_status_cell(c),
                 c["scope"], spawned_cell(c["spawned"], model, grammar, lambda i: "`%s`" % i),
-                html.escape(c["desc"], quote=False).replace("|", "\\|")))
+                html.escape(change_description(c), quote=False).replace("|", "\\|")))
         o.append("")
     goals = model.get("goal_summaries") or []
     if goals:  # OV-D39: a project with no goal has no section

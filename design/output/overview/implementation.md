@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-30)
+*Status:* done  (as of 2026-12-30)
 
 ## Seams
 
@@ -973,7 +973,7 @@ Summary: OV-I59 Status: done Blocked By: Desc: the pages of deferred records sho
 
 ### OV-I60 The overview lists blocked changes with what they wait on
 
-Summary: OV-I60 Status: todo Blocked By: Desc: the list of changes in `design-overview.html` and `STATUS.md` holds the blocked changes too, under the heading "Changes: open, accepted and blocked", with `blocked` in the status column and a first sentence naming the blocking ids.
+Summary: OV-I60 Status: done Blocked By: Desc: the list of changes in `design-overview.html` and `STATUS.md` holds the blocked changes too, under the heading "Changes: open, accepted and blocked", with `blocked` in the status column and a first sentence naming the blocking ids.
 
 - *Covers:* `OV-D71`
 - *Deliverables:*
@@ -985,7 +985,10 @@ Summary: OV-I60 Status: todo Blocked By: Desc: the list of changes in `design-ov
   - both outputs list a blocked change with its status and the first sentence
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:*
-- *Evidence:*
+- *Evidence:* `src/dq_design/model/build.py` (`LIVE_CHANGE` holds `blocked`), `src/dq_design/output/__init__.py`
+  (`change_status_cell`, `change_description`, shared), `src/dq_design/output/html.py` and `markdown.py` (the heading,
+  the status and the first sentence), `tests/test_checks.py` (`ov_d71_*`; the tests that quoted the old heading
+  updated); `docs/conventions.md` and `references/conventions.md` updated
 
 ## Coverage
 

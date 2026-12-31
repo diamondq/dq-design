@@ -24,7 +24,7 @@ from .. import timing
 from ..model.build import DEFERRED_PAGES, LIVE_CHANGE, blocker_kind, percent
 from ..model.docs import blockers
 from ..model.ready import live_items, spawned_cell
-from . import COLUMNS, LABEL_MEANS, N_COLS, copies, days_ago, has_own_changes, heat_color, live_changes, pct_text, revisitable_ids
+from . import COLUMNS, LABEL_MEANS, N_COLS, change_description, change_status_cell, copies, days_ago, has_own_changes, heat_color, live_changes, pct_text, revisitable_ids
 from . import icon as icon_out
 from .foreign import links as foreign_links
 
@@ -803,9 +803,9 @@ def render_html(model, out_path, stale_days, grammar, live_stale_minutes=None):
         h.append('<div class="revisit-line"><b>To revisit:</b> %s</div>' % ", ".join(ids(i) for i in revisit))
 
     live = live_changes(model, LIVE_CHANGE)
-    h.append("<h2>Changes: open and accepted</h2>")
+    h.append("<h2>Changes: open, accepted and blocked</h2>")
     if not live:
-        h.append('<div class="mute">No change is open or accepted.</div>')
+        h.append('<div class="mute">No change is open, accepted or blocked.</div>')
     else:
         h.append('<table class="rank"><thead><tr><th class="l">Change</th><th class="l">Status</th>'
                  '<th class="l">Scope</th><th class="l">Spawned</th><th class="l">Description</th></tr></thead><tbody>')
@@ -813,8 +813,8 @@ def render_html(model, out_path, stale_days, grammar, live_stale_minutes=None):
             h.append('<tr><td class="l"><code>%s</code> %s</td><td class="l">%s</td><td class="l">%s</td>'
                      '<td class="l">%s</td><td class="l">%s</td></tr>' % (
                          ids(c["id"]), link(c["file"], c["title"] or c["id"], files),
-                         ids((c["status"] + " " + c["detail"]).strip()), html.escape(c["scope"]),
-                         ids(spawned_cell(c["spawned"], model, grammar)), ids(c["desc"])))
+                         ids(change_status_cell(c)), html.escape(c["scope"]),
+                         ids(spawned_cell(c["spawned"], model, grammar)), ids(change_description(c))))
         h.append("</tbody></table>")
 
     goals = model.get("goal_summaries") or []

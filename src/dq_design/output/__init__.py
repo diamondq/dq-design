@@ -47,7 +47,7 @@ _CHANGE_NUM_RE = re.compile(r"(\d+)\s*$")
 
 
 def live_changes(model, live_statuses):
-    """The open and accepted changes, sorted by the number of the change id, ascending (OV-D56).
+    """The open, accepted and blocked changes, sorted by the number of the change id, ascending (OV-D56).
 
     The tie-breaks are the year folder of the file, then the id; the id's prefix is not part of the order.
     The model's own list keeps its order."""
@@ -57,6 +57,21 @@ def live_changes(model, live_statuses):
         year = parts[-2] if len(parts) > 1 else ""
         return (int(m.group(1)) if m else 0, year, c["id"])
     return sorted((c for c in model["changes"] if c["status"] in live_statuses), key=key)
+
+
+def change_status_cell(c):
+    """The status column of a listed change (OV-D71 (2)): the bare word; `blocked` never carries its ids."""
+    return c["status"] if c["status"] == "blocked" else (c["status"] + " " + c["detail"]).strip()
+
+
+def change_description(c):
+    """The description of a listed change (OV-D71 (3)): a blocked change starts with `Blocked on <id>, <id> and <id>.`
+    (the bare ids of its `Status: blocked; by ...`), then the description the other changes show."""
+    if c["status"] != "blocked" or not c.get("by"):
+        return c["desc"]
+    by = c["by"]
+    names = by[0] if len(by) == 1 else ", ".join(by[:-1]) + " and " + by[-1]
+    return ("Blocked on %s. %s" % (names, c["desc"])).strip()
 
 
 def revisitable_ids(model):

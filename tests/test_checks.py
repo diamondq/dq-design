@@ -964,7 +964,7 @@ class Checks(unittest.TestCase):
             self.assertIn("| PX | %s |" % md_cell, row, row)
             with open(os.path.join(root, "..", "out.html"), encoding="utf-8") as fh:
                 page = fh.read()
-            table = page.split("Changes: open and accepted</h2>")[1].split("</table>")[0]
+            table = page.split("Changes: open, accepted and blocked</h2>")[1].split("</table>")[0]
             cell = [r for r in table.split("</tr>") if "P-C1" in r][0]
             self.assertIn(">%s</td>" % html_text, re.sub(r"</?(code|a)[^>]*>", "", cell), cell)
             with open(os.path.join(root, "design", "changes.md"), encoding="utf-8") as fh:
@@ -1061,12 +1061,12 @@ class Checks(unittest.TestCase):
         self.assertEqual(rc, 0, err)
         with open(os.path.join(root, "design", "STATUS.md"), encoding="utf-8") as fh:
             status = fh.read()
-        rows = status.split("## Changes: open and accepted")[1].split("\n## ")[0].splitlines()
+        rows = status.split("## Changes: open, accepted and blocked")[1].split("\n## ")[0].splitlines()
         md_ids = re.findall(r"^\| \[(P-C\d+) ", "\n".join(rows), re.M)
         self.assertEqual(md_ids, ["P-C1", "P-C3", "P-C20", "P-C100", "P-C107"])
         with open(os.path.join(root, "..", "out.html"), encoding="utf-8") as fh:
             page = fh.read()
-        table = page.split("Changes: open and accepted</h2>")[1].split("</table>")[0]
+        table = page.split("Changes: open, accepted and blocked</h2>")[1].split("</table>")[0]
         html_ids = re.findall(r"<tr><td class=\"l\"><code>(?:<a [^>]*>)?(P-C\d+)", table)
         self.assertEqual(html_ids, ["P-C1", "P-C3", "P-C20", "P-C100", "P-C107"])
         # The changes index is not changed by OV-D56: it keeps its own order (P-C100 is listed before P-C1).
@@ -1077,6 +1077,36 @@ class Checks(unittest.TestCase):
             if i not in first:
                 first.append(i)
         self.assertLess(first.index("P-C100"), first.index("P-C1"), first)
+
+    def test_ov_d71_the_overview_lists_a_blocked_change_with_what_it_waits_on(self):
+        """OV-D71: the list of changes is headed "Changes: open, accepted and blocked", in the HTML and in STATUS.md; a
+        blocked change shows the status `blocked` and a description that starts `Blocked on <id> and <id>.`, sits in the
+        number order with the others, and the JSON still carries its status and ids."""
+        root = self.copy([(C3, "Status: open", "Status: blocked; by PX-Q2, PX-I2")])
+        out = os.path.join(root, "..", "out71.json")
+        r = sh(root, PY, "-m", "dq_design", "build", "--root", root, "-o", os.path.join(root, "..", "out.html"),
+               "--json", out, env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(os.path.join(root, "design", "STATUS.md"), encoding="utf-8") as fh:
+            status = fh.read()
+        rows = status.split("## Changes: open, accepted and blocked")[1].split("\n## ")[0].splitlines()
+        row = [x for x in rows if x.startswith("| [P-C3 ")][0]
+        cells = [x.strip() for x in row.strip("|").split(" | ")]
+        self.assertEqual(cells[1], "blocked")
+        self.assertTrue(cells[4].startswith("Blocked on PX-Q2 and PX-I2. "), cells[4])
+        self.assertEqual(re.findall(r"^\| \[(P-C\d+) ", "\n".join(rows), re.M), ["P-C1", "P-C3"])
+        with open(os.path.join(root, "..", "out.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        table = page.split("Changes: open, accepted and blocked</h2>")[1].split("</table>")[0]
+        tr = [x for x in table.split("<tr>") if "P-C3" in x][0]
+        self.assertIn('<td class="l">blocked</td>', tr)
+        self.assertRegex(tr, r'<td class="l">Blocked on .*PX-Q2.* and .*PX-I2.*\. ')
+        self.assertLess(table.index("P-C1"), table.index("P-C3"))
+        with open(out, encoding="utf-8") as fh:
+            data = json.load(fh)
+        c3 = [c for c in data["changes"] if c["id"] == "P-C3"][0]
+        self.assertEqual((c3["status"], c3["detail"]), ("blocked", "PX-Q2, PX-I2"))
+        self.assertNotIn("Blocked on", c3["description"])
 
     def test_ov_d35_ov_d36_detail_rows_render_inline_markdown_without_path_and_line(self):
         """OV-D35, OV-D36: an expandable detail row shows inline Markdown as formatting (not literal asterisks or backticks),
@@ -1256,12 +1286,12 @@ class Checks(unittest.TestCase):
         self.assertIn('href="out-deferred-decisions.html#layer-K" target="_blank"', overview)
         self.assertEqual(overview.count('<a class="pg" href="out-deferred-changes.html" target="_blank"'), 1)
         self.assertIn('href="out-deferred-questions.html#PX-Q3" target="_blank"', overview)  # the subsystem's list
-        listed = overview.split("<h2>Changes: open and accepted</h2>")[1].split("<h2>")[0]
+        listed = overview.split("<h2>Changes: open, accepted and blocked</h2>")[1].split("<h2>")[0]
         self.assertIn("Quiet mode", listed)
         self.assertNotIn("A second platform", listed)
         with open(os.path.join(root, "design", "STATUS.md"), encoding="utf-8") as fh:
             status = fh.read()
-        self.assertIn("## Changes: open and accepted", status)
+        self.assertIn("## Changes: open, accepted and blocked", status)
         self.assertNotIn("A second platform", status)
         self.assertNotIn("deferred-", status)
 
