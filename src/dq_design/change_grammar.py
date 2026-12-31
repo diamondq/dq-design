@@ -34,7 +34,7 @@ ID_FIELDS = ("Spawned", "Needs", "Excludes")  # MI-D43 (3): ids only
 OUTCOME_REQUIRED = {"change": ("done", "rejected", "superseded"), "goal": ("done", "dropped")}  # MI-D43 (4)
 # The old spellings and what replaces them (MI-D43 (2)).
 _OLD_STATUS = (
-    (re.compile(r"^deferred until\b"), "`Status: deferred until <ids>` is old; write `Status: blocked; by <ids>`"),
+    (re.compile(r"^deferred until\b"), "`Status: deferred until <ids>` is old; write `Status: deferred; until <ids>` (to put it off) or `Status: blocked; by <ids>` (to wait)"),
     (re.compile(r"^blocked by\b"), "`Status: blocked by <ids>` is old; write `Status: blocked; by <ids>`"),
     (re.compile(r"^folded into\b"), "`Status: folded into <id>` is old; write `Status: superseded; by <id>`"),
 )

@@ -620,6 +620,46 @@ def run(model, grammar, config_path=None):
         if n not in bcolor:
             bvisit(n, [n])
 
+    # CX-D54 (1): the clause `until` of `deferred` (MI-D56): a named id that does not exist, a record that names itself,
+    # and a cycle of records that name each other, once for the whole cycle. Only `until` edges count; a named record
+    # that is not deferred or is finished raises nothing (CX-D54 (2)).
+    until_edges = {t_id: list(t["until"]) for t_id, t in tags.items() if t["word"] == "deferred" and t.get("until")}
+    until_where = {t_id: t["where"] for t_id, t in tags.items() if t_id in until_edges}
+    for cid, c in changes.items():
+        if c["status"] == "deferred" and c.get("until"):
+            until_edges[cid] = list(c["until"])
+            until_where[cid] = "%s:%d" % (c["file"], c["line"])
+    for ident, named in until_edges.items():
+        for b in named:
+            if b in prefixes or grammar.foreign_refs(b):
+                continue
+            if b == ident:
+                adv("deferred-until-self", "%s (%s) is deferred until itself, so it could never be revisited; name "
+                    "another record in `until`, or write `deferred`" % (ident, until_where[ident]))
+            elif b not in tags and b not in changes and b not in items and b not in seen:
+                adv("deferred-until-unknown", "%s (%s) is deferred until %s, which does not exist; fix the id or write "
+                    "`deferred`" % (ident, until_where[ident], b))
+    ucolor, ureported = {}, set()
+
+    def uvisit(n, stack):
+        ucolor[n] = 1
+        for d in until_edges.get(n, []):
+            if d == n or d not in until_edges:
+                continue
+            if ucolor.get(d) == 1:
+                cyc = stack[stack.index(d):] + [d]
+                if frozenset(cyc) not in ureported:
+                    ureported.add(frozenset(cyc))
+                    adv("deferred-until-cycle", "deferred records wait for each other in a circle, so none of them could "
+                        "ever be revisited: " + " -> ".join(cyc))
+            elif d not in ucolor:
+                uvisit(d, stack + [d])
+        ucolor[n] = 2
+
+    for n in sorted(until_edges):
+        if n not in ucolor:
+            uvisit(n, [n])
+
     # ------------------------------------------------------------------ coverage
     covered_by = defaultdict(set)  # decision -> items whose Covers names it
     for it in items.values():

@@ -194,6 +194,7 @@ OTHER_KINDS = [
     "item-summary", "item-malformed", "item-evidence", "evidence-missing-path", "deliverable-missing-path", "item-deviations",
     "depends-unknown", "depends-unfinished", "depends-cycle", "blocked-by-finished", "blocked-by-unknown",
     "blocked-by-deferred", "blocked-by-cycle", "blocked-by-self",  # CX-D29
+    "deferred-until-unknown", "deferred-until-self", "deferred-until-cycle",  # CX-D54
     "header-status",
     "dangling-ref", "cites-superseded", "cites-closed", "reading-list-unsupported", "depends-on-items-renamed",
     "modifies-mismatch", "builds-on-unknown", "builds-on-retired", "depends-wrong-kind",

@@ -705,7 +705,7 @@ Summary: CX-I41 Status: done Blocked By: Desc: `title-missing` and `title-too-lo
 
 ### CX-I43 The checks read the clause `until` of `deferred`
 
-Summary: CX-I43 Status: todo Blocked By: Desc: `check` reports an `until` that names an unknown id, the record itself or a cycle of `until` records, stops reporting `deferred; until` as an old spelling, and names both fixes for `deferred until`.
+Summary: CX-I43 Status: done Blocked By: Desc: `check` reports an `until` that names an unknown id, the record itself or a cycle of `until` records, stops reporting `deferred; until` as an old spelling, and names both fixes for `deferred until`.
 
 - *Covers:* `CX-D54`
 - *Deliverables:*
@@ -717,6 +717,7 @@ Summary: CX-I43 Status: todo Blocked By: Desc: `check` reports an `until` that n
   - `deferred; until` raises no finding and `deferred until` names `deferred; until` and `blocked; by`
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `MI-I34`
+- *Evidence:* `src/dq_design/checks/cross.py` (`deferred-until-unknown`, `-self`, `-cycle`, from the `until` edges of tags and changes), `src/dq_design/config.py` (the three kinds in `OTHER_KINDS`), `src/dq_design/change_grammar.py` (the message of the old change spelling names both fixes; the message of the tag spelling already did, from `MI-I34`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`; `tests/test_checks.py` (`test_cx_d54_*` in `DeferredUntilChecksTests`, a case in `CASES` for each kind, and the `deferred; until` assertion of `test_cx_d30_the_message_names_the_rule_the_line_and_the_fix`) passes. `CHANGELOG.md` is left to `MI-I36`.
 
 ### CX-I44 `change-unfinished` leaves out a deferred spawned record
 

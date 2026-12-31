@@ -327,6 +327,11 @@ CASES = {
                          (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(blocked; by PX-D3)*")],
     "blocked-by-cycle#item": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(blocked; by PX-I2)*"),
                               (IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: blocked Blocked By: PX-D3 Desc")],
+    # CX-D54: the clause `until` of `deferred`.
+    "deferred-until-unknown": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred; until PX-Q99)*")],
+    "deferred-until-self": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred; until PX-D3)*")],
+    "deferred-until-cycle": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred; until PX-Q2)*"),
+                             (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(deferred; until PX-D3)*")],
     "header-status": [(IMPL, "*Status:* in progress", "*Status:* done")],
     "gap-untracked": [gap("an unfinished stand-in")],
     "gap-target-unknown": [gap("an unfinished stand-in [tracked: PX-I44]")],
@@ -6532,6 +6537,7 @@ class CxD30Tests(unittest.TestCase):
         self.assertIn("design/platform/example/design.md:", msg)  # the line
         self.assertIn("MI-D37", msg)  # the rule
         self.assertIn("blocked; by", msg)  # the fix
+        self.assertIn("deferred; until", msg)  # the other fix (CX-D54 (3))
         self.assertIn("deferred until PX-Q1", msg)  # the line as written
         rc, kinds, messages, problems, err = run(self.case(CASES["tag-malformed#until after todo"]))
         self.assertTrue(any("does not follow `todo`" in m for m in messages if m.startswith("tag-malformed")), messages)
@@ -17966,6 +17972,113 @@ class RevisitReadyTests(unittest.TestCase):
         self.assertEqual(data["counts"]["revisit"], 1)
         ai = out.render_text(result, ai=True, version="x")
         self.assertIn("PX-D3  [revisit]", ai)
+
+
+class DeferredUntilChecksTests(unittest.TestCase):
+    """CX-I43, CX-D54: the checks of the clause `until` of `deferred`."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-untilchecks-")
+        build_base(os.path.join(cls.tmp, "base", "repo"))
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def case(self, edits):
+        type(self).n += 1
+        root = os.path.join(self.tmp, "case%d" % self.n, "repo")
+        shutil.copytree(os.path.join(self.tmp, "base"), os.path.dirname(root))
+        apply(root, edits)
+        return root
+
+    def own(self, edits, kind):
+        rc, kinds, messages, problems, err = run(self.case(edits))
+        return [m for m in messages if m.startswith(kind + ":")], kinds, messages
+
+    def test_cx_d54_an_unknown_id_a_self_name_and_a_cycle_are_each_reported_once(self):
+        for kind in ("deferred-until-unknown", "deferred-until-self", "deferred-until-cycle"):
+            own, kinds, messages = self.own(CASES[kind], kind)
+            self.assertEqual(len(own), 1, (kind, messages))
+            self.assertIn("PX-D3", own[0])
+        own, kinds, messages = self.own(CASES["deferred-until-unknown"], "deferred-until-unknown")
+        self.assertIn("PX-Q99", own[0])
+        own, kinds, messages = self.own(CASES["deferred-until-cycle"], "deferred-until-cycle")
+        self.assertIn("PX-Q2", own[0])
+        self.assertNotIn("blocked-by-cycle", kinds)
+
+    def test_cx_d54_a_change_is_checked_as_a_tag_is(self):
+        own, kinds, messages = self.own([(C3, "Status: open", "Status: deferred; until P-C99")], "deferred-until-unknown")
+        self.assertEqual(len(own), 1, messages)
+        self.assertIn("P-C3", own[0])
+        own, kinds, messages = self.own([(C3, "Status: open", "Status: deferred; until P-C3")], "deferred-until-self")
+        self.assertEqual(len(own), 1, messages)
+        own, kinds, messages = self.own([(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred; until P-C3)*"),
+                                         (C3, "Status: open", "Status: deferred; until PX-D3")], "deferred-until-cycle")
+        self.assertEqual(len(own), 1, messages)  # a cycle across a decision and a change
+        self.assertIn("P-C3", own[0])
+
+    def test_cx_d54_a_longer_cycle_is_one_finding_and_a_chain_is_none(self):
+        own, kinds, messages = self.own(
+            [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred; until PX-Q2)*"),
+             (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(deferred; until PX-R1)*"),
+             (DES, "**PX-R1** *(done; findings research/PX-R1-ports.md)*", "**PX-R1** *(deferred; until PX-D3)*")],
+            "deferred-until-cycle")
+        self.assertEqual(len(own), 1, messages)
+        for i in ("PX-D3", "PX-Q2", "PX-R1"):
+            self.assertIn(i, own[0])
+        own, kinds, messages = self.own(
+            [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred; until PX-Q2)*"),
+             (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(deferred; until PX-R1)*")], "deferred-until-cycle")
+        self.assertEqual(own, [], messages)
+
+    def test_cx_d54_a_named_record_that_is_not_deferred_or_is_finished_raises_nothing(self):
+        for edits in ([(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred; until PX-Q2)*")],  # PX-Q2 is todo
+                      [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred; until PX-R1)*")],  # PX-R1 is done
+                      [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred; until PX-D2)*")],  # PX-D2 is approved
+                      [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred; until P-C1)*")]):
+            rc, kinds, messages, problems, err = run(self.case(edits))
+            self.assertFalse([k for k in kinds if k.startswith("deferred-until")], messages)
+            self.assertFalse([k for k in kinds if k in ("blocked-by-finished", "tag-malformed")], messages)
+
+    def test_cx_d54_a_blocked_by_edge_is_not_an_until_edge_and_the_other_kinds_are_unchanged(self):
+        own, kinds, messages = self.own(
+            [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred; until PX-Q2)*"),
+             (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(blocked; by PX-D3)*")], "deferred-until-cycle")
+        self.assertEqual(own, [], messages)
+        self.assertNotIn("blocked-by-cycle", kinds)
+        own, kinds, messages = self.own(CASES["blocked-by-deferred"], "blocked-by-deferred")
+        self.assertEqual(len(own), 1, messages)  # CX-D29 (2) is unchanged
+        rc, kinds, messages, problems, err = run(self.case(CASES["goal-needs-deferred"]))
+        self.assertIn("goal-needs-deferred", kinds)
+
+    def test_cx_d54_the_old_spelling_names_both_fixes_and_the_new_one_is_not_old(self):
+        rc, kinds, messages, problems, err = run(self.case(CASES["tag-malformed#old spelling deferred until"]))
+        msg = [m for m in messages if m.startswith("tag-malformed")][0]
+        self.assertIn("deferred; until <ids>", msg)
+        self.assertIn("blocked; by <ids>", msg)
+        rc, kinds, messages, problems, err = run(self.case([(C3, "Status: open", "Status: deferred until PX-I2")]))
+        msg = [m for m in messages if m.startswith("change-malformed")][0]
+        self.assertIn("deferred; until <ids>", msg)
+        self.assertIn("blocked; by <ids>", msg)
+        rc, kinds, messages, problems, err = run(self.case([(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred; until PX-Q2)*")]))
+        self.assertNotIn("tag-malformed", kinds, messages)
+        self.assertNotIn("change-malformed", kinds, messages)
+
+    def test_cx_d54_the_three_kinds_are_always_on_and_can_be_baselined(self):
+        kinds = ("deferred-until-unknown", "deferred-until-self", "deferred-until-cycle")
+        for kind in kinds:
+            self.assertIn(kind, config.OTHER_KINDS)
+            self.assertIn(kind, config.ALL_KINDS)
+        root = self.case(CASES["deferred-until-cycle"] + CASES["deferred-until-self"][:0])
+        self.assertEqual(run(root, "--update-baseline", "--allow-new")[0], 0)
+        with open(os.path.join(root, "design", "design-baseline.txt"), encoding="utf-8") as fh:
+            self.assertIn("deferred-until-cycle", fh.read())
+        sh(root, PY, "-m", "dq_design", "build", "--root", root, env=PKG_ENV)
+        rc, found, messages, problems, err = run(root, "--strict")
+        self.assertEqual(rc, 0, (messages, err))  # known to the baseline, so it does not stop the run
 
 
 if __name__ == "__main__":
