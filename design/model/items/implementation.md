@@ -609,7 +609,7 @@ Summary: MI-I35 Status: done Blocked By: Desc: `ready` leaves a spawned deferred
 
 ### MI-I36 The guide, the references and the changelog describe `deferred; until` and the uncounted deferred record
 
-Summary: MI-I36 Status: blocked Blocked By: CX-I44, OV-I59 Desc: the guide, `references/conventions.md`, `model-files.md`, `decisions.md` and `migrate.md` describe the clause, what makes a record revisitable and that a change does not count a deferred record, and `CHANGELOG.md` has the entry for `P-C134`.
+Summary: MI-I36 Status: blocked Blocked By: OV-I59 Desc: the guide, `references/conventions.md`, `model-files.md`, `decisions.md` and `migrate.md` describe the clause, what makes a record revisitable and that a change does not count a deferred record, and `CHANGELOG.md` has the entry for `P-C134`.
 
 - *Covers:* `MI-D56`, `MI-D57`
 - *Deliverables:*

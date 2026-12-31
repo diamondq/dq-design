@@ -18067,6 +18067,24 @@ class DeferredUntilChecksTests(unittest.TestCase):
         self.assertNotIn("tag-malformed", kinds, messages)
         self.assertNotIn("change-malformed", kinds, messages)
 
+    def test_cx_d54_a_done_change_with_a_deferred_spawned_record_is_not_unfinished(self):
+        done = CASES["change-unfinished"]
+        own, kinds, messages = self.own(done, "change-unfinished")
+        self.assertEqual(len(own), 1, messages)  # the record is proposed: reported
+        deferred = [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred)*")]
+        own, kinds, messages = self.own(done + deferred, "change-unfinished")
+        self.assertEqual(own, [], messages)
+        deferred = [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred; until PX-Q2)*")]
+        own, kinds, messages = self.own(done + deferred, "change-unfinished")
+        self.assertEqual(own, [], messages)
+
+    def test_cx_d54_a_spawned_record_taken_up_again_is_reported_by_change_unfinished(self):
+        done = CASES["change-unfinished"]
+        for word in ("proposed", "blocked; by PX-Q2"):
+            own, kinds, messages = self.own(done + [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(%s)*" % word)],
+                                            "change-unfinished")
+            self.assertEqual(len(own), 1, messages)
+
     def test_cx_d54_the_three_kinds_are_always_on_and_can_be_baselined(self):
         kinds = ("deferred-until-unknown", "deferred-until-self", "deferred-until-cycle")
         for kind in kinds:

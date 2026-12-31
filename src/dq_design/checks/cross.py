@@ -414,6 +414,8 @@ def run(model, grammar, config_path=None):
         known = [r for r in c["spawned"] if state(r) is not None]
         if c["status"] == "done":
             for r in known:
+                if state(r) == "deferred":
+                    continue  # CX-D54 (4), MI-D57: a deferred spawned record is left out; todo again, it is reported
                 if not finished(r):
                     adv("change-unfinished", "%s (%s) is done but %s, which it spawned, is %s" % (ident, where, r, state(r)))
         if c["status"] in ("accepted", "done") and not c["spawned"]:
