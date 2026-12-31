@@ -274,7 +274,7 @@ what each one means are in `docs/conventions.md`.
   goes in no baseline, so it is on by default and a project that never reads the settings still sees it. The number is
   the `[checks]` setting `modification_chain_depth`, whose default is 2; `0` turns the notice off. (3) *Citations.* `cites-superseded` is unchanged; `TC-D110` is
   what repoints the citations.
-- **CX-D39** *(approved; modifies CX-D24)* **Guard holds a consolidation revision.** The approval guard holds a revision that cites a consolidated decision to the
+- **CX-D39** *(approved; modifies CX-D24; modified by CX-D56)* **Guard holds a consolidation revision.** The approval guard holds a revision that cites a consolidated decision to the
   citation alone (`P-C116`, `TC-D110` (3)). (1) *When.* `CX-D24` accepts the revision of an approved decision that
   cited a decision now superseded, whatever else the text says. For a citation of a decision that a live approved
   decision names in its `supersedes` clause, the guard accepts the revision only when the text of the decision is, word
@@ -334,7 +334,7 @@ what each one means are in `docs/conventions.md`.
   rejected as before, and so is a dropped item. The change file is not edited: it records which decision settled the
   question when it did. `CHANGELOG.md` names the change (`TR-D5`).
 
-- **CX-D44** *(approved; modifies CX-D24)* **A second revision replaces the date.** A second revision replaces the date of the `revised` clause (`P-C120`). In
+- **CX-D44** *(approved; modifies CX-D24; modified by CX-D56)* **A second revision replaces the date.** A second revision replaces the date of the `revised` clause (`P-C120`). In
   `CX-D24`, the tag of an approved decision has one `revised <date>` clause (the tag grammar allows each clause once,
   `MI-D38` (3)), so a second revision does not add a second clause: the date of the clause is replaced by today's date,
   which is not in the future and later than the date it replaces. The approval guard accepts that edit under the rules
@@ -461,6 +461,20 @@ what each one means are in `docs/conventions.md`.
      `blocked`, are rejected in a `done` change as before; an item is never deferred; an `accepted` change allows what
      it allowed.
   3. *`CHANGELOG.md`.* It names the change of `change-question-ref` (`TR-D5`).
+- **CX-D56** *(approved; modifies CX-D39 and CX-D44; settles P-C136 questions 11 and 12)* **Guard accepts the fix of a held citation.**
+  The approval guard accepts the AI's correction of a citation that `consolidate` held back (`TC-D130`), which `CX-D39`
+  would refuse because the new number is not the old one (`P-C136`).
+  1. *When.* The text of an approved decision at `HEAD` cites a decision that a live approved decision names in its
+     `supersedes` clause, with a clause number after the id or before it.
+  2. *Masked.* In the text at `HEAD` and in the new text, each such citation, whether it names the old id or the one that
+     replaced it, with or without a number, is replaced by one placeholder before the texts are compared. The rest must
+     be word for word as `CX-D39` (2) says. Any other difference is `approved-text-changed`.
+  3. *Date.* For this edit the `revised` date may equal the date at `HEAD`; for every other revision it must be later
+     (`CX-D44`).
+  4. *Order.* The result does not depend on whether `consolidate` or the AI edited first, since the text is judged
+     against `HEAD`.
+  5. *One function.* The guard and `consolidate` use the one function that finds a held citation, so they agree.
+  6. *`CHANGELOG.md`.* It names the change of the guard (`TR-D5`).
 
 ## Questions
 

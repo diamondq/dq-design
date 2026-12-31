@@ -1105,7 +1105,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   that is still unarchived (`decision-unarchived`, `CX-D35`), so it is not forgotten; `build` does not edit
   `design.md`. (5) *The guides* tell the AI to run the command when it supersedes a decision, in the same step as the
   supersession. (6) *Release.* `CHANGELOG.md` has the one entry of `P-C115`.
-- **TC-D110** *(approved; modified by TC-D111)* **Consolidate command.** A command, `dq-design consolidate <id>`, repoints the citations of the decisions that a
+- **TC-D110** *(approved; modified by TC-D111, TC-D132 and TC-D133)* **Consolidate command.** A command, `dq-design consolidate <id>`, repoints the citations of the decisions that a
   consolidation supersedes (`P-C116`). (1) *When.* The AI runs it by hand after the user has approved the new decision
   `<id>` and run `dq-design archive`; `build` never runs it, and it refuses a decision that is not `approved` or has no
   `supersedes` clause. (2) *What it rewrites.* In the design tree and in the comments and tests of the source, every
@@ -1178,7 +1178,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   accepts any `modified by` that a decision's `modifies` clause backs (`CX-D26`); a `<id>` that is new needs no guard.
   The report prints each addition as file, line, old and new clause, and a second run changes nothing.
 
-- **TC-D115** *(approved; modifies TC-D113)* **Consolidate lists clause citations.** `consolidate` lists the citations that carry a clause number, for review
+- **TC-D115** *(approved; modifies TC-D113; modified by TC-D130 and TC-D131)* **Consolidate lists clause citations.** `consolidate` lists the citations that carry a clause number, for review
   (`P-C120`). In `TC-D113` (4), a repointed citation that is followed directly by a clause number, such as `TC-D33 (2)`
   or `TC-D33 (1), (2)`, keeps its number, but the new decision is a condensed restatement and numbers its clauses
   differently, so the number may now point at the wrong clause or at none. (1) *What is listed.* Each repointed
@@ -1395,6 +1395,82 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      deletes it when it finds it, and a worktree needs no other cleanup.
   4. *Parent.* The one-turn `notify --skip-end` of `TC-D58` (1) and the parent's use of it under Orca stay, as do the
      question and permission-prompt hooks (`TC-D58` (3)).
+- **TC-D130** *(approved; modifies TC-D115; settles P-C136 questions 1, 8 and 10)* **Consolidate holds back numbered citations.**
+  `consolidate` repoints a bare id and never rewrites a citation that carries a clause number, because no rule maps an
+  old clause to a new one (`P-C136`). In `TC-D115`, a held citation stays as written and still names the superseded
+  decision, so `cites-superseded` and `source-superseded-ref` report it until the AI corrects it.
+  1. *After the id.* `(2)`, `(1), (2)`, `(1) to (3)` or `(1) and (2)` right after the id, with or without a backtick or
+     one space.
+  2. *Before the id.* One or more numbers, with or without a noun (clause, part, step, rule, point, instruction,
+     condition, item, section), then `of` or `in`, then the id, as in `(2) of TC-D110` or `rule 4 of TC-D110`. When
+     several ids follow, every id of the run is held.
+  3. *Weak signal.* One of those nouns, `§` or an ordinal word (first to tenth, last, final) within 40 characters of the
+     id in the same sentence holds it as a possible clause reference.
+  4. *Mixed runs.* In a run of ids the bare ones are repointed and the numbered one is kept.
+  5. *A heuristic.* A phrasing it does not recognise is repointed. The tests use the lines of this repository that carry
+     numbers.
+  6. *Tags.* Tag clauses carry no clause number, so `TC-D113` (1) is unchanged.
+- **TC-D131** *(approved; modifies TC-D115; settles P-C136 question 9)* **Consolidate reports held citations as blocks.**
+  `consolidate` lists each held citation (`TC-D130`) for the AI to correct, one block per old id and number, in place of
+  the "Clause numbers to review" list of `TC-D115` (2) (`P-C136`).
+  1. *Block.* The old clause text, the numbered points of `<id>`, and under "Cited at" each file and line with its
+     comment line. A text is cut at about 160 characters and the cut shows as `...`.
+  2. *Extraction.* The old clause is read from the archived decision, or from `design.md` when it is not archived, by the
+     markers `(1)`, `(2)` in sequence (a number right after an id is a citation, not a point) or from an indented `1.`
+     list.
+  3. *Cannot extract.* When the old clause is not found, or `<id>` has no numbered points, the block says in capitals
+     that code cannot extract it and that this is no sign the citation is correct. It tells the AI to read `show <old
+     id> --history` and `show <id>`, find the point that carries the meaning and correct the number, or cite the
+     decision alone when it has no points.
+  4. *Possible clause reference.* A weak signal (`TC-D130` (3)) is a block with that heading: correct the number if the
+     comment relies on part of the old decision, otherwise replace the id.
+- **TC-D132** *(approved; modifies TC-D110; settles P-C136 questions 2, 3, 4, 5 and 15)* **Consolidate lists the other files that name an old id.**
+  `consolidate` also searches the repository for the old ids and lists the files it did not read, for the AI to correct;
+  it never edits them (`P-C136`). In `TC-D110` (2), the sources and the design tree are repointed as before.
+  1. *Files.* Every text file that git lists (tracked, or untracked and not ignored) that the source scan and the design
+     scan did not read. A file with a NUL byte or over 1 MB is skipped.
+  2. *Ids.* Only the old ids of the `supersedes` clause, in one pass; ids that exist nowhere are not searched.
+  3. *Skipped.* The files `TC-D111` (2) leaves alone, a citation inside a history sentence, and the paths of the
+     `ignore` setting.
+  4. *Setting.* `[consolidate] ignore` in `dq-design.toml`, a list of glob patterns relative to the project root
+     (default empty), validated in `config.py` and shown by `--show-config`.
+  5. *List.* One item per file with its lines, at most 10 of them: the second kind of outstanding work of `TC-D133`.
+  6. *No finding.* `check` gains no kind, so a project that never consolidates has no check for these files.
+  7. *`CHANGELOG.md`.* It names the setting (`TR-D5`).
+- **TC-D133** *(approved; modifies TC-D110; settles P-C136 questions 7, 13, 14, 18 and 19)* **Consolidate prints the same outstanding work on every run.**
+  The outstanding work is computed from the repository, not from the edits of the run, and one run shows a batch of it
+  (`P-C136`). In `TC-D110` (4):
+  1. *Outstanding work.* The held citations (`TC-D131`), the files that name an old id (`TC-D132`), the rows and
+     `Covers:` fields that hold `<id>` more than once, and the test names not renamed because the new one exists. They
+     print on every run, the same while nothing changes; the list of edits made says what the run did, so a rerun
+     prints none.
+  2. *Order.* Each list by relative path (with `/`), then line, then id, compared as plain strings; the edits in the
+     same order.
+  3. *Exit code.* 0 when nothing is outstanding, 1 when items remain, 2 on an error. The last line says that the edits
+     were applied and how many items need review before `build --strict` passes.
+  4. *Batch.* One run shows 5 items (a group of held citations, a file, a row or field, a test name) in the order of
+     point 1. `--limit N` sets the number, `--all` shows every item, `[consolidate] batch` sets the default. A group or
+     file shows at most 10 places and says how many more.
+  5. *Subset.* The first and last lines say "SHOWING 5 OF 143 OUTSTANDING ITEMS; 138 NOT SHOWN" with the count of each
+     list, and the last tells the AI to correct the shown items and run the command again. Only the report is limited:
+     the first run repoints every bare id.
+  6. *`CHANGELOG.md`.* It names the exit code and the setting (`TR-D5`).
+- **TC-D134** *(approved; settles P-C136 questions 6, 16 and 17)* **A guide to read before consolidating.**
+  The AI reads one guide before it consolidates decisions, and it covers what no tool can check (`P-C136`).
+  1. *Reference.* `references/consolidating.md`, in `REFERENCES` and in the stub `SKILL.md`; `skill --consolidate`
+     prints the same file, as `--implement` prints its workflow. `consolidate` has no flag for it.
+  2. *Pointers.* A line in `guide.md` for superseding or consolidating a decision, the first sentence of "Superseding a
+     decision" in `decisions.md` (its long paragraph on `consolidate` becomes that pointer), and the first and last
+     lines of the output of `consolidate`. `conventions.md` keeps what the command changes and leaves alone.
+  3. *Steps.* Before the command: write the new decision with every part that still holds, get the user's approval,
+     tag the old ones, search the citers by id and topic, run `archive`. Then the command and each list of its report;
+     then rerun until the exit code is 0, run `build --strict`, leave the diff and never commit.
+  4. *Comments.* In a non-design file the AI writes the new id and nothing else: no "replaced by" or "supersedes", since
+     git and the design hold the history.
+  5. *Reading.* The AI reads each outstanding citation and applies no one rule to the whole list, works from the
+     batches of `consolidate` and not from `build --strict`, and checks that a repointed comment still says what the new
+     decision supports. When no point carries what a comment relied on, it leaves the comment and lists it, with file
+     and line, for the user to decide.
 
 ## Research
 

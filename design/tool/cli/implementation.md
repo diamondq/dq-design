@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-29)
+*Status:* in progress  (as of 2026-12-31)
 
 ## Seams
 
@@ -2119,6 +2119,81 @@ Summary: TC-I130 Status: done Blocked By: Desc: `worktree-setup --child` stops w
 - *Implementation Item Dependencies:* `TC-I47`
 - *Evidence:* `src/dq_design/worktree.py` (`setup`), `src/dq_design/notify.py` (`skip_end`, `end_suppressed`), `src/dq_design/cli.py` (the `--child` help), `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/skill/references/conventions.md`, `docs/conventions.md`, `CHANGELOG.md`, `tests/test_checks.py` (`tc_d129_*`, `tc_d58_skip_end_and_child_mute_leave_questions_and_permissions_active`, `tc_d51_a_child_sets_up_its_worktree_first`)
 
+### TC-I131 The `consolidate` command holds back citations that carry a clause number
+
+Summary: TC-I131 Status: todo Blocked By: Desc: `dq-design consolidate <id>` repoints a bare id and leaves as written any citation with a clause number after or before the id, or a nearby word that may name a clause, so that no old clause number is carried to the new decision unchecked.
+
+- *Covers:* `TC-D130`
+- *Deliverables:*
+  - Code: `src/dq_design/consolidate.py` (one function, `held_citation`, that says whether a citation is held: the number after the id, the number before the id with `of` or `in` and a run of ids, a weak signal within 40 characters in the same sentence; `repoint_line` leaves a held citation as written and repoints the bare ones of a run; the approval guard imports the same function, `CX-I46`)
+  - Unit tests: `tests/test_checks.py` (`tc_d130_*`: every form of `TC-D130` (1) to (3) is held and left as written, in a design file and in a source comment; the lines of this repository that carry numbers, such as `(2) of TC-D78` and `rule 4 of MI-D43`, are held; in `A, B (2)` only `A` is repointed; a citation with no number and no signal is repointed; a held citation is still reported by `source-superseded-ref` and `cites-superseded`; a second run changes nothing)
+  - Manual: `docs/conventions.md` (what `consolidate` holds back)
+  - Docs: `src/dq_design/skill/references/conventions.md` (the contract: held citations, and that the rule is a heuristic)
+- *Done when:*
+  - `consolidate` never rewrites a citation that carries a clause number or a possible clause reference, and repoints every other citation as before
+  - the unit tests pass
+- *Implementation Item Dependencies:* `TC-I114`
+
+### TC-I132 The `consolidate` report lists each held citation as a block
+
+Summary: TC-I132 Status: blocked Blocked By: TC-I131 Desc: `dq-design consolidate <id>` prints one block per held old id and number, with the old clause text, the numbered points of the new decision and each place that cites it, and a plain warning when code cannot extract a clause.
+
+- *Covers:* `TC-D131`
+- *Deliverables:*
+  - Code: `src/dq_design/consolidate.py` (the old clause read from the archived decision, or from `design.md`, by the markers `(1)`, `(2)` in sequence or an indented `1.` list; the points of the new decision; the block, with the text cut at about 160 characters and `...`; the cannot-extract text and the "possible clause reference" heading; the block replaces the "Clause numbers to review" list)
+  - Unit tests: `tests/test_checks.py` (`tc_d131_*`: a block for a run-in decision and for a `1.` list; one block for many places of one old id and number; the cannot-extract text for a decision with no points and for a number that is not in the sequence, and that it says the citation is not thereby correct; the weak-signal heading; the text is cut and the cut is shown)
+  - Manual: `docs/conventions.md` (the report of `consolidate`)
+  - Docs: `src/dq_design/skill/references/conventions.md`
+- *Done when:*
+  - after `consolidate`, each held citation is in a block that names its old clause or says that code could not extract it
+  - the unit tests pass
+- *Implementation Item Dependencies:* `TC-I131`
+
+### TC-I133 The `consolidate` command lists the other files that name an old id
+
+Summary: TC-I133 Status: blocked Blocked By: TC-I131 Desc: `dq-design consolidate <id>` searches every other text file that git lists for the old ids and lists the files and lines, never editing them, with a `[consolidate] ignore` setting for the paths to skip.
+
+- *Covers:* `TC-D132`
+- *Deliverables:*
+  - Code: `src/dq_design/consolidate.py` (one pass over the files that git lists, tracked or untracked and not ignored, that the source scan and the design scan did not read; a file with a NUL byte or over 1 MB is skipped; the files `TC-D111` (2) leaves alone, a citation inside a history sentence and the `ignore` paths are skipped; one item per file with at most 10 lines), `src/dq_design/config.py` (the `[consolidate]` table, `ignore`, validated and in `--show-config`)
+  - Unit tests: `tests/test_checks.py` (`tc_d132_*`: a script, a YAML file and a root README that name an old id are listed and not edited; a file already repointed by the scans is not listed; a history file, a binary file and an `ignore` path are skipped; a history sentence is skipped; a bad `ignore` value stops the run with the usual configuration error)
+  - Manual: `docs/conventions.md` (the setting and the list)
+  - Docs: `src/dq_design/skill/references/conventions.md` (the setting)
+- *Done when:*
+  - a stale id in a file that no scan reads is listed by `consolidate`, and a path in `ignore` is not
+  - the unit tests pass
+- *Implementation Item Dependencies:* `TC-I131`
+
+### TC-I134 The `consolidate` output is the same on every run, with an exit code and a batch
+
+Summary: TC-I134 Status: blocked Blocked By: TC-I131, TC-I132 and TC-I133 Desc: `dq-design consolidate <id>` computes the outstanding work from the repository, prints the same sorted lists on every run, exits 0, 1 or 2, and shows a batch of 5 items with `--limit`, `--all` and a `[consolidate] batch` default.
+
+- *Covers:* `TC-D133`
+- *Deliverables:*
+  - Code: `src/dq_design/consolidate.py` (the outstanding lists built from the state of the repository: held citations, other files, repeated rows and `Covers:` fields, collided test names; sorted by relative path, line and id; the batch, the subset lines at the start and the end, at most 10 places per item), `src/dq_design/cli.py` (`--limit`, `--all`, the exit code), `src/dq_design/config.py` (`[consolidate] batch`)
+  - Unit tests: `tests/test_checks.py` (`tc_d133_*`: a second run prints the same lists as the first and no edits; the output is the same on a second tree with the files created in another order; exit 0, 1 and 2; `--limit` and `--all`; the subset line counts each list and the last line says to run the command again; the tests of `TC-D110` that assert exit 0 are changed)
+  - Manual: `docs/conventions.md` (the exit code, the batch and the setting)
+  - Docs: `src/dq_design/skill/references/conventions.md`
+- *Done when:*
+  - two runs on an unchanged tree print the same bytes, and the exit code is 1 while anything is outstanding
+  - the unit tests pass
+- *Implementation Item Dependencies:* `TC-I131`, `TC-I132` and `TC-I133`
+
+### TC-I135 The consolidation guide and `skill --consolidate`
+
+Summary: TC-I135 Status: blocked Blocked By: TC-I134 Desc: a reference `consolidating.md` holds the whole consolidation procedure for the AI, `skill --consolidate` prints it, and the guide, `decisions.md` and the output of `consolidate` point to it.
+
+- *Covers:* `TC-D134`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/references/consolidating.md` (the steps before the command, the lists of the report and what to do for each, the rule that a comment of a non-design file gets the new id and nothing else, the dropped-rule rule, the reading by hand, the finish), `src/dq_design/skill/__init__.py` (`REFERENCES`), `src/dq_design/skill/SKILL.md` (the list of references), `src/dq_design/cli.py` (`skill --consolidate`), `src/dq_design/skill/guide.md` (the line for superseding or consolidating a decision), `src/dq_design/skill/references/decisions.md` (the first sentence of "Superseding a decision" points to the guide and the long paragraph on `consolidate` is cut), the first and last lines of the output of `consolidate`
+  - Unit tests: `tests/test_checks.py` (`tc_d134_*`: the reference is listed and loads; `skill --consolidate` prints the same text; `SKILL.md` and `guide.md` name it; the output of `consolidate` names it in its first and last lines)
+  - Manual: `docs/conventions.md`
+  - Docs: `CHANGELOG.md` (the one entry for `P-C136`, naming the held citations, the report, the search and its setting, the exit code, the batch, the guard rule and the guide); the installed copies of the stub in this repository follow `SKILL.md` (`TC-D118` (2))
+- *Done when:*
+  - an AI that runs `dq-design skill --consolidate` reads the whole procedure, and the guide and `decisions.md` lead to it
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I134`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -2247,3 +2322,8 @@ Summary: TC-I130 Status: done Blocked By: Desc: `worktree-setup --child` stops w
 | `TC-D127` | `TC-I128` | `tc_d127_*` |
 | `TC-D128` | `TC-I129` | `tc_d128_*` |
 | `TC-D129` | `TC-I130` | `tc_d129_*` |
+| `TC-D130` | `TC-I131` | `tc_d130_*` |
+| `TC-D131` | `TC-I132` | `tc_d131_*` |
+| `TC-D132` | `TC-I133` | `tc_d132_*` |
+| `TC-D133` | `TC-I134` | `tc_d133_*` |
+| `TC-D134` | `TC-I135` | `tc_d134_*` |

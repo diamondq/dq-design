@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-30)
+*Status:* in progress  (as of 2026-12-31)
 
 ## Seams
 
@@ -750,6 +750,21 @@ Summary: CX-I45 Status: done Blocked By: Desc: a `done` change whose question ta
 - *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/checks/cross.py` (`question_ref_problem` lets a `done` change name a `deferred` question or decision), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md` (the `change-question-ref` line), `CHANGELOG.md` (in the entry of `P-C134`); `tests/test_checks.py` (`test_cx_d55_a_done_change_may_cite_a_deferred_question_or_decision`, `test_cx_d55_other_states_are_still_reported_in_a_done_change`) passes.
 
+### CX-I46 The approval guard accepts the fix of a held citation
+
+Summary: CX-I46 Status: blocked Blocked By: TC-I131 Desc: the approval guard compares an approved decision's text with its text at `HEAD` after masking each held citation, and accepts an equal `revised` date for that edit, so the AI can correct a citation that `consolidate` held back.
+
+- *Covers:* `CX-D56`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/approval.py` (`_repointed` and `_is_revision` mask each held citation, the old id or the new one with or without a number, with the function `held_citation` of `consolidate.py` (`TC-I131`); `_revised_date` accepts a date equal to the one at `HEAD` for this edit only)
+  - Unit tests: `tests/test_checks.py` (`cx_d56_*`: the correction of `TC-D33 (2)` to `TC-D110 (3)` in an approved decision is accepted, with a `revised` date equal to the one at `HEAD` and with a later one; the same edit made before `consolidate` runs is accepted; a changed word, an added sentence and a number changed after an id that carried none at `HEAD` are `approved-text-changed`; an equal date is still refused for any other revision)
+  - Manual: `docs/conventions.md` (equal to `references/conventions.md`), the passage on the approval guard
+  - Docs: `src/dq_design/skill/references/conventions.md`
+- *Done when:*
+  - a consolidation followed by the correction of every held citation in an approved decision, on the day of the consolidation, passes the approval guard without the bypass variable
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I131`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -809,3 +824,4 @@ Summary: CX-I45 Status: done Blocked By: Desc: a `done` change whose question ta
 | `CX-D53` | `CX-I41` | `cx_d53_*` |
 | `CX-D54` | `CX-I43`, `CX-I44` | `cx_d54_*` |
 | `CX-D55` | `CX-I45` | `cx_d55_*` |
+| `CX-D56` | `CX-I46` | `cx_d56_*` |
