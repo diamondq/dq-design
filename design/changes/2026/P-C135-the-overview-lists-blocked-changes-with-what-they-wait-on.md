@@ -1,9 +1,10 @@
 # P-C135 The overview lists blocked changes with what they wait on
 
-Summary: P-C135 Status: accepted Scope: OV Desc: the "Changes: open and accepted" section of `design-overview.html` (and of `STATUS.md`) lists blocked changes too, under the heading "Changes: open, accepted and blocked", with `blocked` in the status column and a first description line that says what the change is blocked on.
+Summary: P-C135 Status: done Scope: OV Desc: the "Changes: open and accepted" section of `design-overview.html` (and of `STATUS.md`) lists blocked changes too, under the heading "Changes: open, accepted and blocked", with `blocked` in the status column and a first description line that says what the change is blocked on.
 
 - *Created:* 2026-12-30
 - *Spawned:* `OV-D71`, `OV-I60`
+- *Outcome:* The overview lists blocked changes (`OV-D71`): the heading is "Changes: open, accepted and blocked", the status column reads `blocked`, and the description starts with `Blocked on <ids>.`, in the HTML page and in `STATUS.md`; the JSON is unchanged. Done by `OV-I60`.
 
 Raised by the user on 2026-12-30: a change that is `blocked; by <ids>` is not shown in the overview today, so a reader of
 `design-overview.html` cannot see that it exists or what it waits on. Show it.
