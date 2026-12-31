@@ -311,10 +311,14 @@ and, in `archive.md`:
   test names of a coverage row (`tc_d108_*`), outside the text of the decisions. A name whose new spelling already exists
   in the same file is not renamed; the report lists it. After the changes the report lists, for you to merge by hand,
   each coverage row of an id that now has two rows and each `Covers:` field that now names `<id>` twice, and says that
-  `check` reports them as `coverage-repeated` (`CX-D41`, and `CX-D45` for the `Covers:` field). It also lists, under "Clause numbers to review", each repointed
-  citation that is followed directly by a clause number (`TC-D33 (2)`, `TC-D33 (1), (2)`, `TC-D33 (2) to (6)`): the new
-  decision numbers its clauses differently, so check each number against the new text and fix it by hand (`TC-D115`).
-  The list changes nothing, and no check verifies a clause number.
+  `check` reports them as `coverage-repeated` (`CX-D41`, and `CX-D45` for the `Covers:` field). It leaves as written (holds back) a citation that carries a clause number, since no rule maps an old clause to a
+  new one (`TC-D130`): a number right after the id (`TC-D33 (2)`, `(1), (2)`, `(1) to (3)`); numbers before it with `of`
+  or `in` (`(2) of TC-D33`, `rule 4 of TC-D33`, which also holds every id of the run that follows); or a clause word
+  (clause, part, step, rule, point, instruction, condition, item, section), `§` or an ordinal word (first to tenth,
+  last, final) within 40 characters of the id in the same sentence, as a possible clause reference. In a run of ids the
+  bare ones are repointed and the numbered one is kept. A held citation still names the superseded decision, so
+  `source-superseded-ref` and `cites-superseded` report it until you correct it; the report lists it under "Held
+  citations". The rule is a heuristic: a phrasing it does not recognise is repointed.
 - *Reading:* read the design through `show` and the other commands, and do not open `archive.md` unless asked.
 - *The overview* leads to the archive (`OV-D59`). In the HTML copy of `design.md`, the text of a stub is a link to its
   entry in the copy of `archive.md`, which carries an anchor on each `## <id>` heading; a citation of an archived id

@@ -752,7 +752,7 @@ Summary: CX-I45 Status: done Blocked By: Desc: a `done` change whose question ta
 
 ### CX-I46 The approval guard accepts the fix of a held citation
 
-Summary: CX-I46 Status: blocked Blocked By: TC-I131 Desc: the approval guard compares an approved decision's text with its text at `HEAD` after masking each held citation, and accepts an equal `revised` date for that edit, so the AI can correct a citation that `consolidate` held back.
+Summary: CX-I46 Status: todo Blocked By: Desc: the approval guard compares an approved decision's text with its text at `HEAD` after masking each held citation, and accepts an equal `revised` date for that edit, so the AI can correct a citation that `consolidate` held back.
 
 - *Covers:* `CX-D56`
 - *Deliverables:*

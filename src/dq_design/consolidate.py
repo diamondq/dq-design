@@ -19,8 +19,8 @@ alone the tags (but for the `see`, `modifies` and `modified by` clauses, TC-D111
 text of a superseded decision, `archive.md`, the files under the history folder (and the change and goal files and the
 research findings files and the rationale files, which record history) and a citation inside a history sentence (the sentences the
 `cites-superseded` check also excuses). Each decision that the `modifies` clause of `<id>` names gains `modified by <id>`
-when it lacks it (TC-D113 (2)). A repointed citation followed by a clause number (`TC-D33 (2)`) is listed after the
-report for the AI to check against the numbering of `<id>`, without a change to the text (TC-D115). An approved decision whose citation or tag changed gains `; revised <today>` in its tag,
+when it lacks it (TC-D113 (2)). A citation that carries a clause number or may name a clause (`TC-D33 (2)`, `(2) of TC-D33`) is held: left as
+written and listed after the report, since no rule maps an old clause to a new one (TC-D130). An approved decision whose citation or tag changed gains `; revised <today>` in its tag,
 which the approval guard accepts as a revision (CX-D24). A second run finds nothing to change.
 """
 import datetime
@@ -31,7 +31,7 @@ import re
 from . import languages
 from .archive_move import _blocks, design_files
 from .checks.approval import TAG_RE
-from .checks.source import HISTORY_WORDS, sentence_at
+from .checks.source import HISTORY_WORDS, SENTENCE_END, sentence_at
 from .grammar import ARCHIVE_FILE, RATIONALE_DIR
 from .model.docs import change_files, goal_files, read_tag_line
 from . import tag_grammar
@@ -145,11 +145,55 @@ def repoint_clauses(inner, old, new):
     return "; ".join(parts), replaced
 
 
+CLAUSE_NOUNS = r"(?:clause|part|step|rule|point|instruction|condition|item|section)s?"
+_NUMBER = r"(?:\(\d+\)|\d+)"
+# the numbers before an id: `(2) of`, `rule 4 of`, `(1) and (2) in`, `points 1 to 3 of` (TC-D130 (2)); a backtick may
+# stand before the id
+NUMBER_BEFORE = re.compile(r"(?:\b%s\s+)?%s(?:(?:,\s*|\s+to\s+|\s+and\s+)%s)*\s+(?:of|in)\s+`?$" % (CLAUSE_NOUNS, _NUMBER, _NUMBER),
+                           re.I)
+NUMBER_AFTER = re.compile(r"`?[ ]?\(\d+\)")
+# a word that may name a clause, within 40 characters of the id in the same sentence (TC-D130 (3))
+WEAK_SIGNAL = re.compile(r"\b%s\b|§|\b(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|last|final)\b"
+                         % CLAUSE_NOUNS, re.I)
+RUN_SEPARATOR = re.compile(r"`?(?:\s*,\s*|\s+and\s+)`?")
+SIGNAL_DISTANCE = 40
+
+
+def held_citation(line, m, grammar):
+    """True when the citation matched by `m` in `line` carries a clause number or may name a clause, so `consolidate`
+    leaves it as written (TC-D130): a number right after the id; one or more numbers and `of` or `in` before the id or
+    the run of ids it belongs to (every id of the run is held); or a clause word, `§` or an ordinal word within 40
+    characters of the id in the same sentence. A heuristic: a phrasing it does not recognise is not held."""
+    if NUMBER_AFTER.match(line, m.end()):
+        return True
+    # the run of ids that m belongs to, back to its first id
+    spans = [x.span() for x in grammar.id_re.finditer(line)]
+    first = next(i for i, s in enumerate(spans) if s[0] == m.start())
+    while first > 0 and RUN_SEPARATOR.fullmatch(line[spans[first - 1][1]:spans[first][0]]):
+        first -= 1
+    if NUMBER_BEFORE.search(line[:spans[first][0]]):
+        return True
+    start, end = sentence_bounds(line, m.start())
+    near = line[max(start, m.start() - SIGNAL_DISTANCE):m.start()] + " " + line[m.end():min(end, m.end() + SIGNAL_DISTANCE)]
+    return bool(WEAK_SIGNAL.search(near))
+
+
+def sentence_bounds(line, pos):
+    """(start, end) of the sentence of `line` that holds offset `pos` (as `sentence_at`)."""
+    start = 0
+    for b in SENTENCE_END.finditer(line):
+        if b.end() > pos:
+            return start, b.start()
+        start = b.end()
+    return start, len(line)
+
+
 def _eligible(line, grammar, old):
-    """([(match, old id)] of the citations of `line` that are repointed in its text, the tag of a definition or None)."""
+    """([(match, old id)] of the citations of `line` that are repointed in its text, the tag of a definition or None,
+    [(match, old id)] of the citations that are held, TC-D130)."""
     defined = grammar.def_re.match(line)
     tag = TAG_RE.search(line) if defined else None
-    eligible = []
+    eligible, held = [], []
     for m in grammar.id_re.finditer(line):
         ident = "%s-%s%s" % m.groups()
         if ident not in old or (defined and m.start() == defined.start(1)):
@@ -158,24 +202,23 @@ def _eligible(line, grammar, old):
             continue  # the clauses of the tag are handled below
         if HISTORY_WORDS.search(sentence_at(line, m.start())):
             continue
-        eligible.append((m, ident))
-    return eligible, tag
+        (held if held_citation(line, m, grammar) else eligible).append((m, ident))
+    return eligible, tag, held
 
 
-def clause_numbers(line, grammar, old):
-    """[(old id, the clause numbers that follow it as written)] for the citations of `line` that `consolidate` repoints and
-    that are followed directly by a clause number, as in `TC-D33 (2)` or `TC-D33 (1), (2)` (TC-D115 (1))."""
+def held_citations(line, grammar, old):
+    """[(old id, the citation as written: the id and the clause numbers that follow it)] for the citations of `line` that
+    `consolidate` holds back (TC-D130)."""
     out = []
-    for m, ident in _eligible(line, grammar, old)[0]:
+    for m, ident in _eligible(line, grammar, old)[2]:
         q = CLAUSE_NUMBER.match(line, m.end())
-        if q:
-            out.append((ident, q.group(0)))
+        out.append((ident, ident + (" " + q.group(0).lstrip("` ") if q else "")))
     return out
 
 
 def repoint_line(line, grammar, old, new):
     """(new line, [old ids replaced]) for one line. A run of old ids separated by `, ` or ` and ` becomes one `new`."""
-    eligible, tag = _eligible(line, grammar, old)
+    eligible, tag, _held = _eligible(line, grammar, old)
     runs = [[eligible[0]]] if eligible else []
     for item in eligible[1:]:
         prev = runs[-1][-1][0]
@@ -324,7 +367,7 @@ def consolidate_file(path, grammar, old, new, today, is_design, pattern=None, co
     for n, line in enumerate(lines):
         if n in protected:
             continue
-        numbered.extend((n + 1, text) for text in clause_numbers(line, grammar, old))
+        numbered.extend((n + 1, text) for text in held_citations(line, grammar, old))
         fixed, replaced = repoint_line(line, grammar, old, new)
         if replaced:
             changes.extend((n + 1, ident, new) for ident in replaced)
@@ -393,12 +436,10 @@ def run(grammar, ident, today=None):
         print("Not renamed, because the new name already exists in the same file:")
         for rel, n, name in dict.fromkeys(clashes):
             print("  %s:%d: %s (%s)" % (rel, n, name, pattern.sub(lambda m: m.group(1) + spelling(ident) + m.group(3), name)))
-    if numbered:  # TC-D115: the new decision numbers its clauses differently, so a kept number may point at the wrong one
-        print("Clause numbers to review (check each against the numbering of %s; the text was not changed beyond the id):"
-              % ident)
-        for rel, n, (was, number) in numbered:
-            number = " " + number.lstrip("` ")  # the backtick of the citation is not part of what is shown
-            print("  %s:%d: %s%s -> %s%s" % (rel, n, was, number, ident, number))
+    if numbered:  # TC-D130: no rule maps an old clause number to the new decision, so the citation was left as written
+        print("Held citations (not repointed, because the clause number may not fit %s; correct each by hand):" % ident)
+        for rel, n, (_was, shown) in numbered:
+            print("  %s:%d: %s" % (rel, n, shown))
     repeated = [(grammar.rel(p), n, text) for p in _doc_files(grammar) for n, text in repeated_rows(p, grammar, ident)]
     if repeated:
         print("Rows that now hold %s more than once (merge them by hand; `check` reports them as `coverage-repeated`, "

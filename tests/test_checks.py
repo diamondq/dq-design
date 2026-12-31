@@ -7754,29 +7754,74 @@ class TcD110Tests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return root, r.stdout
 
-    def test_tc_d115_a_citation_with_clause_numbers_in_a_design_file_and_a_source_is_listed_once_each(self):
+    def test_tc_d130_a_citation_with_clause_numbers_in_a_design_file_and_a_source_is_held_and_left_as_written(self):
         root, out = self.numbered()
-        self.assertIn("Clause numbers to review", out)
-        listed = out.split("Clause numbers to review", 1)[1]
-        self.assertRegex(listed, r"%s:\d+: PX-D3 \(2\) to \(3\) -> PX-D6 \(2\) to \(3\)" % re.escape(IMPL))
-        self.assertRegex(listed, r"%s:\d+: PX-D3 \(1\), \(2\) -> PX-D6 \(1\), \(2\)" % re.escape(self.START))
-        self.assertEqual(len(re.findall(r"^  \S+:\d+: PX-D3 \(", listed, re.M)), 2, listed)  # a citation without a number is not listed
-        # the text keeps the numbers: the list changes nothing
-        self.assertIn(", per `PX-D6` (2) to (3).", self.read(root, IMPL))
-        self.assertIn("// PX-D6 (1), (2) flag\n// PX-D6 flag\n", self.read(root, self.START))
+        self.assertIn(", per `PX-D3` (2) to (3).", self.read(root, IMPL))  # the text keeps the id and the numbers
+        self.assertEqual(self.read(root, self.START).count("// PX-D3 (1), (2) flag\n"), 1)
+        self.assertIn("// PX-D6 flag\n", self.read(root, self.START))  # the bare one is repointed
+        self.assertEqual(len(re.findall(r"%s:\d+: PX-D3 -> PX-D6" % re.escape(self.START), out)), 1, out)
+        listed = out.split("Held citations", 1)[1]
+        self.assertRegex(listed, r"%s:\d+: PX-D3 \(2\) to \(3\)" % re.escape(IMPL))
+        self.assertRegex(listed, r"%s:\d+: PX-D3 \(1\), \(2\)" % re.escape(self.START))
 
-    def test_tc_d115_nothing_is_listed_when_no_repointed_citation_has_a_number_and_a_second_run_lists_nothing(self):
-        root, out = self.consolidated()
-        self.assertNotIn("Clause numbers to review", out)
+    def test_tc_d130_a_held_citation_is_still_reported_and_a_second_run_changes_nothing(self):
         root, _ = self.numbered()
+        _, kinds, messages, _, _ = run(root)
+        self.assertIn("source-superseded-ref", kinds, messages)
+        self.assertIn("cites-superseded", kinds, messages)
+        before = (self.read(root, IMPL), self.read(root, self.START))
         r = self.tool(root, "consolidate", "PX-D6")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
-        self.assertNotIn("Clause numbers to review", r.stdout)
+        self.assertEqual((self.read(root, IMPL), self.read(root, self.START)), before)
 
-    def test_tc_d115_a_number_that_does_not_follow_the_citation_directly_is_not_listed(self):
-        _, out = self.numbered(", per PX-D3, see (2).", "// PX-D3 flag (2)\n")
-        self.assertNotIn("Clause numbers to review", out)
+    def test_tc_d115_a_second_run_lists_no_repointed_citation_and_the_held_ones_stay_as_written(self):
+        root, _ = self.numbered()
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotRegex(r.stdout, r"-> PX-D6")
+        self.assertIn(", per `PX-D3` (2) to (3).", self.read(root, IMPL))
+
+    def test_tc_d130_a_citation_with_no_number_and_no_signal_is_repointed_and_nothing_is_held(self):
+        _, out = self.consolidated()
+        self.assertNotIn("Held citations", out)
+
+    def repointed(self, line, old=("TC-D78", "MI-D43", "AA-D1", "AA-D2", "AA-D3"), new="AA-D9"):
+        from dq_design import consolidate
+        from dq_design.grammar import default_grammar
+        return consolidate.repoint_line(line, default_grammar(), set(old), new)[0]
+
+    def test_tc_d130_every_form_of_a_clause_number_after_or_before_the_id_is_held(self):
+        for line in ("// AA-D1 (2) here", "// `AA-D1` (1), (2)", "// AA-D1(1) to (3)", "// AA-D1 (1) and (2)",
+                     "// (2) of AA-D1", "// (1) and (2) in AA-D1", "// 4 of AA-D1", "// rule 4 of AA-D1", "// clause (2) of `AA-D1`",
+                     "// points 1 to 3 of AA-D1"):
+            self.assertEqual(self.repointed(line), line, line)
+
+    def test_tc_d130_the_lines_of_this_repository_that_carry_numbers_are_held(self):
+        for line in ("the guard of (2) of TC-D78 refuses it", "see rule 4 of MI-D43 for the case", "per TC-D78 (2) and (3)"):
+            line = line.replace("TC-D78", "AA-D1").replace("MI-D43", "AA-D2")
+            self.assertEqual(self.repointed(line), line, line)
+
+    def test_tc_d130_a_run_after_a_number_and_of_is_held_whole(self):
+        line = "// (2) of AA-D1, AA-D2 and AA-D3"
+        self.assertEqual(self.repointed(line), line)
+
+    def test_tc_d130_in_a_mixed_run_only_the_bare_ids_are_repointed(self):
+        self.assertEqual(self.repointed("// see AA-D1, AA-D2 (2)"), "// see AA-D9, AA-D2 (2)")
+        self.assertEqual(self.repointed("// see AA-D1, AA-D2 and AA-D3"), "// see AA-D9")
+
+    def test_tc_d130_a_weak_signal_within_forty_characters_in_the_same_sentence_holds_the_citation(self):
+        for line in ("// the second case of AA-D1", "// AA-D1 section 3 applies", "// AA-D1 §3", "// the last step per AA-D1",
+                     "// the final rule: AA-D1"):
+            self.assertEqual(self.repointed(line), line, line)
+        far = "// the first thing we do is nothing and then, much later in the line, we cite AA-D1"
+        self.assertEqual(self.repointed(far), far.replace("AA-D1", "AA-D9"))
+        other_sentence = "// This is the first. Then AA-D1 applies."
+        self.assertEqual(self.repointed(other_sentence), other_sentence.replace("AA-D1", "AA-D9"))
+
+    def test_tc_d130_a_citation_with_no_number_and_no_signal_is_repointed_in_a_line(self):
+        self.assertEqual(self.repointed("// quiet per AA-D1 and also AA-D2."), "// quiet per AA-D9 and also AA-D9.")
+        self.assertEqual(self.repointed("// AA-D1 flag (2)"), "// AA-D9 flag (2)")  # the number does not follow directly
 
     # CX-I36: a second revision replaces the date of the one `revised` clause (CX-D44).
     def test_cx_d44_the_guard_accepts_a_later_date_in_place_of_the_old_one_and_refuses_the_others(self):

@@ -2121,7 +2121,7 @@ Summary: TC-I130 Status: done Blocked By: Desc: `worktree-setup --child` stops w
 
 ### TC-I131 The `consolidate` command holds back citations that carry a clause number
 
-Summary: TC-I131 Status: todo Blocked By: Desc: `dq-design consolidate <id>` repoints a bare id and leaves as written any citation with a clause number after or before the id, or a nearby word that may name a clause, so that no old clause number is carried to the new decision unchecked.
+Summary: TC-I131 Status: done Blocked By: Desc: `dq-design consolidate <id>` repoints a bare id and leaves as written any citation with a clause number after or before the id, or a nearby word that may name a clause, so that no old clause number is carried to the new decision unchecked.
 
 - *Covers:* `TC-D130`
 - *Deliverables:*
@@ -2133,10 +2133,11 @@ Summary: TC-I131 Status: todo Blocked By: Desc: `dq-design consolidate <id>` rep
   - `consolidate` never rewrites a citation that carries a clause number or a possible clause reference, and repoints every other citation as before
   - the unit tests pass
 - *Implementation Item Dependencies:* `TC-I114`
+- *Evidence:* `src/dq_design/consolidate.py` (`held_citation`, `_eligible`, `held_citations`, `repoint_line`, `run`; the approval guard reaches it through `repoint_line`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`; `tests/test_checks.py` (`TcD110Tests.test_tc_d130_*`) passes. The old "Clause numbers to review" list is now a plain "Held citations" list of the citations left as written, until `TC-I132` replaces it with blocks.
 
 ### TC-I132 The `consolidate` report lists each held citation as a block
 
-Summary: TC-I132 Status: blocked Blocked By: TC-I131 Desc: `dq-design consolidate <id>` prints one block per held old id and number, with the old clause text, the numbered points of the new decision and each place that cites it, and a plain warning when code cannot extract a clause.
+Summary: TC-I132 Status: todo Blocked By: Desc: `dq-design consolidate <id>` prints one block per held old id and number, with the old clause text, the numbered points of the new decision and each place that cites it, and a plain warning when code cannot extract a clause.
 
 - *Covers:* `TC-D131`
 - *Deliverables:*
@@ -2151,7 +2152,7 @@ Summary: TC-I132 Status: blocked Blocked By: TC-I131 Desc: `dq-design consolidat
 
 ### TC-I133 The `consolidate` command lists the other files that name an old id
 
-Summary: TC-I133 Status: blocked Blocked By: TC-I131 Desc: `dq-design consolidate <id>` searches every other text file that git lists for the old ids and lists the files and lines, never editing them, with a `[consolidate] ignore` setting for the paths to skip.
+Summary: TC-I133 Status: todo Blocked By: Desc: `dq-design consolidate <id>` searches every other text file that git lists for the old ids and lists the files and lines, never editing them, with a `[consolidate] ignore` setting for the paths to skip.
 
 - *Covers:* `TC-D132`
 - *Deliverables:*
@@ -2166,7 +2167,7 @@ Summary: TC-I133 Status: blocked Blocked By: TC-I131 Desc: `dq-design consolidat
 
 ### TC-I134 The `consolidate` output is the same on every run, with an exit code and a batch
 
-Summary: TC-I134 Status: blocked Blocked By: TC-I131, TC-I132 and TC-I133 Desc: `dq-design consolidate <id>` computes the outstanding work from the repository, prints the same sorted lists on every run, exits 0, 1 or 2, and shows a batch of 5 items with `--limit`, `--all` and a `[consolidate] batch` default.
+Summary: TC-I134 Status: blocked Blocked By: TC-I132 and TC-I133 Desc: `dq-design consolidate <id>` computes the outstanding work from the repository, prints the same sorted lists on every run, exits 0, 1 or 2, and shows a batch of 5 items with `--limit`, `--all` and a `[consolidate] batch` default.
 
 - *Covers:* `TC-D133`
 - *Deliverables:*
