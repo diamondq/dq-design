@@ -21,7 +21,8 @@ from . import render as render_mod
 from .render import RenderError  # noqa: F401  (the error of every render function here)
 
 # TC-D8, TC-D11: bundled reference docs served via `dq-design skill --reference <name>`.
-REFERENCES = ("conventions.md", "model-files.md", "readme-format.md", "migrate.md", "decisions.md", "init.md")
+REFERENCES = ("conventions.md", "model-files.md", "readme-format.md", "migrate.md", "decisions.md", "init.md",
+              "consolidating.md")
 
 # TC-D40: the one skill the tool installs.
 SKILL_NAME = "dq-design"

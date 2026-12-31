@@ -72,4 +72,10 @@ DQ_DESIGN skill --reference decisions.md
 DQ_DESIGN skill --reference init.md
 ```
 
+Before you consolidate decisions (a new decision that supersedes several), run this and follow it:
+
+```text
+DQ_DESIGN skill --consolidate
+```
+
 Use `DQ_DESIGN --show-config` for the full effective configuration and `DQ_DESIGN --help` for CLI flags.

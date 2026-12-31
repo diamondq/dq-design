@@ -425,6 +425,9 @@ def _serve_skill(args, cfg, root):
             text = part
         sys.stdout.write(text)
         return 0
+    if args.consolidate:  # TC-D134 (1): the same file as `--reference consolidating.md`
+        sys.stdout.write(skill.render_reference("consolidating.md", cfg, root))
+        return 0
     if args.implement:
         _remember_implement_loaded(cfg, root, args.config, worktrees=args.worktrees)  # TC-D64 (6), TC-D69 (1)
         sys.stdout.write(skill.render_implement(cfg=cfg, root=root, worktrees=args.worktrees))  # TC-D36, TC-D125
@@ -1246,6 +1249,8 @@ def build_parser(claims=True, ids=True):
                            help="print the guide followed by every bundled reference")
             p.add_argument("--implement", action="store_true",
                            help="print the workflow for implementing a change or a goal")
+            p.add_argument("--consolidate", action="store_true",
+                           help="print the procedure for consolidating decisions (the reference consolidating.md)")
             p.add_argument("--worktrees", action="store_true",
                            help="with --implement: the variant that implements each implementation item in a child git worktree")
             p.add_argument("--no-config", action="store_true",

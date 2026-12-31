@@ -642,6 +642,9 @@ def sections(held, others, repeated, clashes, grammar, ident, old, pattern):
     ]
 
 
+GUIDE_LINE = "The procedure for a consolidation is in `dq-design skill --consolidate` (TC-D134)."
+
+
 def run(grammar, ident, today=None, limit=None, show_all=False):
     """`dq-design consolidate <id>` (TC-D110, TC-D133): repoints the citations and prints each change as file, line, old id
     and new id, then the outstanding work, which is computed from the repository and so is the same on every run, as a
@@ -681,6 +684,7 @@ def run(grammar, ident, today=None, limit=None, show_all=False):
         edits.append((rel, n, was, "%s:%d: %s -> %s" % (rel, n, was, now)))
         total += 1
         files += 1
+    print(GUIDE_LINE)  # TC-D134 (2): the first line
     for edit in sorted(edits, key=lambda e: e[:3]):  # TC-D133 (2): by path, line and id
         print(edit[3])
     print("%d citation%s repointed to %s in %d file%s" % (total, "" if total == 1 else "s", ident, files,
@@ -690,7 +694,7 @@ def run(grammar, ident, today=None, limit=None, show_all=False):
     parts = sections(numbered, others, repeated, clashes, grammar, ident, old, pattern)
     count = sum(len(items) for _n, _h, items in parts)
     if not count:
-        print("The edits were applied; nothing needs review.")
+        print("The edits were applied; nothing needs review. %s" % GUIDE_LINE)
         return 0
     shown = count if show_all else min(limit, count)
     detail = ", ".join("%d %s" % (len(items), name) for name, _h, items in parts if items)
@@ -705,6 +709,6 @@ def run(grammar, ident, today=None, limit=None, show_all=False):
             print("\n".join(item))
         left -= min(left, len(items))
     print("%s. The edits were applied; %d item%s need%s review before `build --strict` passes. Correct the shown items, "
-          "then run `dq-design consolidate %s` again." % (summary, count, "" if count == 1 else "s",
-                                                          "s" if count == 1 else "", ident))
+          "then run `dq-design consolidate %s` again. %s" % (summary, count, "" if count == 1 else "s",
+                                                                 "s" if count == 1 else "", ident, GUIDE_LINE))
     return 1

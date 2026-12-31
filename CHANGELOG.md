@@ -11,6 +11,18 @@ completed, naming the change. A new standalone decision that belongs to no chang
 entry may refer to the implementation items for details. If a release goes out before a change is completed, its entry
 covers what that release holds.
 
+## Unreleased
+
+- **Consolidate leaves no stale citation unreviewed** (`P-C136`, `TC-D130` to `TC-D134`, `CX-D56`). `consolidate`
+  holds back a citation that carries a clause number and prints one block per held citation, so `cites-superseded` and
+  `source-superseded-ref` keep reporting it until a person corrects it; it searches the other text files that git lists
+  for an old id and lists them (`[consolidate] ignore` leaves paths out), and computes its report from the repository,
+  so a second run prints the same lists. The report is a batch of 5 items (`--limit N`, `--all`, `[consolidate] batch`)
+  and the exit code is 0 when nothing is outstanding, 1 while items remain and 2 on an error. The approval guard
+  accepts the correction of a held citation. A new reference, `consolidating.md`, holds the whole procedure for the AI;
+  `dq-design skill --consolidate` prints it, and the guide, `decisions.md` and the first and last lines of the output of
+  `consolidate` point to it. No finding kind changed.
+
 ## 0.3.17 (2026-12-30)
 
 - **The overview lists blocked changes** (`P-C135`, `OV-D71`, `OV-I60`). The list of changes below the table, in

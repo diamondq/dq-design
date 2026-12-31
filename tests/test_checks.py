@@ -7326,6 +7326,12 @@ class TcD110Tests(unittest.TestCase):
         self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         return root, r.stdout
 
+    def test_tc_d134_the_first_and_last_lines_of_the_report_name_the_guide(self):
+        _, out = self.consolidated()
+        lines = out.splitlines()
+        self.assertIn("dq-design skill --consolidate", lines[0])
+        self.assertIn("dq-design skill --consolidate", lines[-1])
+
     def test_tc_d110_a_citation_in_a_design_file_an_item_and_a_source_comment_is_repointed(self):
         root, out = self.consolidated()
         design = self.read(root, DES)
@@ -9613,7 +9619,7 @@ class SkillTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual([ln for ln in r.stdout.splitlines() if not ln.startswith(" ")],
                          ["conventions.md", "model-files.md", "readme-format.md", "migrate.md", "decisions.md",
-                          "init.md"])  # TC-D74: the headings of each file are indented under its name
+                          "init.md", "consolidating.md"])  # TC-D74: the headings of each file are indented under its name
 
         with open(os.path.join(self.ROOT, "docs", "conventions.md"), encoding="utf-8") as fh:
             conventions = fh.read()
@@ -17111,6 +17117,44 @@ class CxI40Tests(unittest.TestCase):
         with open(os.path.join(root, rat), encoding="utf-8", newline="") as fh:
             self.assertEqual(fh.read(), text)
         self.assertNotIn("rationale/", r.stdout)
+
+
+class TcD134Tests(unittest.TestCase):
+    """TC-I135: the reference `consolidating.md` holds the consolidation procedure, `skill --consolidate` prints it, and
+    the stub, the guide and `decisions.md` point to it (TC-D134)."""
+
+    ROOT = os.path.dirname(SRC)
+
+    def skill(self, *args):
+        return subprocess.run([PY, "-m", "dq_design", "skill", *args, "--no-config"], cwd=self.ROOT, capture_output=True,
+                              text=True, encoding="utf-8", env=dict(os.environ, **PKG_ENV))
+
+    def read(self, *parts):
+        with open(os.path.join(self.ROOT, *parts), encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_tc_d134_the_reference_is_listed_and_loads(self):
+        from dq_design import skill as skill_mod
+        self.assertIn("consolidating.md", skill_mod.list_references())
+        r = self.skill("--reference", "consolidating")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("## Before the command", r.stdout)
+        self.assertIn("## The finish", r.stdout)
+
+    def test_tc_d134_skill_consolidate_prints_the_same_text(self):
+        a, b = self.skill("--consolidate"), self.skill("--reference", "consolidating.md")
+        self.assertEqual(a.returncode, 0, a.stderr)
+        self.assertEqual(a.stdout, b.stdout)
+
+    def test_tc_d134_the_stub_the_guide_and_decisions_name_it(self):
+        self.assertIn("DQ_DESIGN skill --consolidate", self.read("src", "dq_design", "skill", "SKILL.md"))
+        self.assertIn("skill --consolidate", self.read("src", "dq_design", "skill", "guide.md"))
+        self.assertIn("skill --consolidate", self.read("src", "dq_design", "skill", "references", "decisions.md"))
+
+    def test_tc_d134_the_reference_states_the_comment_and_dropped_rule_rules(self):
+        text = self.skill("--consolidate").stdout
+        self.assertIn("the new id and nothing", text)
+        self.assertIn("leave the comment and list it", text)
 
 
 class TcD117Tests(unittest.TestCase):

@@ -6,7 +6,7 @@
 
 Start at `<docs>/README.md`, which names the layers and subsystems (each with its id prefix and folder) that the overview, id prefixes and checks are built on (`dq-design skill --reference readme-format.md` has the grammar), and run `dq-design ready --next --ai` for what is next.
 - Files under `[layout] history_dir` (`history/`) are registered but not counted, and a reference to an id found only there is reported.
-- A superseded decision's body may sit in `archive.md` next to its `design.md`, with a one-line stub (`Archived: see archive.md.`) left in `design.md`. The stub is the decision; read it through `show` and `ready`, which print a superseded decision as its first line only (`--history` prints the whole text), and do not open `archive.md` unless the user asks. When you supersede a decision, run `dq-design archive` in the same step (it moves the body and leaves the stub), and leave the diff for the user to review before any commit. After a consolidation (a new decision whose tag says `supersedes`), run `dq-design consolidate <new id>` right after the archive: it repoints the citations of the old decisions to the new one and marks an approved decision it edits `revised`.
+- A superseded decision's body may sit in `archive.md` next to its `design.md`, with a one-line stub (`Archived: see archive.md.`) left in `design.md`. The stub is the decision; read it through `show` and `ready`, which print a superseded decision as its first line only (`--history` prints the whole text), and do not open `archive.md` unless the user asks. When you supersede a decision, run `dq-design archive` in the same step (it moves the body and leaves the stub), and leave the diff for the user to review before any commit. Before you supersede or consolidate decisions (a new decision whose tag says `supersedes`), run `dq-design skill --consolidate` and follow it: it holds the whole procedure, including `dq-design consolidate <new id>`.
 - A project may record its own rules, such as which installation to run, in its own `CLAUDE.md`.
 
 ## Item types
@@ -25,6 +25,7 @@ Load a bundled reference when its line applies, and not before:
 - Before writing, shortening, superseding or modifying a decision, settling a question, recording a change or taking one on, load `dq-design skill --reference decisions.md`.
 - Before running `dq-design init`, or when `init` prints open questions, load `dq-design skill --reference init.md`.
 - For the full contract (status tags, `implementation.md`, changes, manual pages, code traceability, baseline ratchet), load `dq-design skill --reference conventions.md` (`--section <heading>` for one part).
+- Before consolidating decisions (a new decision that supersedes several), load `dq-design skill --reference consolidating.md` (the same text as `dq-design skill --consolidate`).
 - For the file-by-file parser reference (required vs. expected vs. optional fields), load `dq-design skill --reference model-files.md`.
 - For layer headings, subsystem tables and Mermaid diagram grammar, load `dq-design skill --reference readme-format.md`.
 - To adopt `dq-design` in an existing repository (the end-to-end workflow and conversion gotchas), or to move a project whose tags are in an older spelling (`dq-design migrate tags`), load `dq-design skill --reference migrate.md`.

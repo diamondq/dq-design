@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-31)
+*Status:* done  (as of 2026-12-31)
 
 ## Seams
 
@@ -2185,7 +2185,7 @@ Summary: TC-I134 Status: done Blocked By: Desc: `dq-design consolidate <id>` com
 
 ### TC-I135 The consolidation guide and `skill --consolidate`
 
-Summary: TC-I135 Status: todo Blocked By: Desc: a reference `consolidating.md` holds the whole consolidation procedure for the AI, `skill --consolidate` prints it, and the guide, `decisions.md` and the output of `consolidate` point to it.
+Summary: TC-I135 Status: done Blocked By: Desc: a reference `consolidating.md` holds the whole consolidation procedure for the AI, `skill --consolidate` prints it, and the guide, `decisions.md` and the output of `consolidate` point to it.
 
 - *Covers:* `TC-D134`
 - *Deliverables:*
@@ -2197,6 +2197,7 @@ Summary: TC-I135 Status: todo Blocked By: Desc: a reference `consolidating.md` h
   - an AI that runs `dq-design skill --consolidate` reads the whole procedure, and the guide and `decisions.md` lead to it
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I134`
+- *Evidence:* `src/dq_design/skill/references/consolidating.md`, `src/dq_design/skill/__init__.py` (`REFERENCES`), `src/dq_design/skill/SKILL.md`, `src/dq_design/cli.py` (`--consolidate`), `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/decisions.md`, `src/dq_design/consolidate.py` (`GUIDE_LINE`, `run`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`TcD134Tests.test_tc_d134_*`, `TcD110Tests.test_tc_d134_*`) passes.
 
 ## Coverage
 
