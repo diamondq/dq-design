@@ -734,6 +734,22 @@ Summary: CX-I44 Status: done Blocked By: Desc: a `done` change that spawned a de
 - *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/checks/cross.py` (the `change-unfinished` loop skips a spawned record whose state is `deferred`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`; `tests/test_checks.py` (`test_cx_d54_a_done_change_with_a_deferred_spawned_record_is_not_unfinished`, `test_cx_d54_a_spawned_record_taken_up_again_is_reported_by_change_unfinished`) passes. `CHANGELOG.md` is left to `MI-I36`.
 
+### CX-I45 `change-question-ref` accepts a deferred question or decision in a done change
+
+Summary: CX-I45 Status: done Blocked By: Desc: a `done` change whose question tag names a deferred question or decision checks clean; every other state is still rejected.
+
+- *Covers:* `CX-D55`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py` (`question_ref_problem`)
+  - Unit tests: `tests/test_checks.py` (`cx_d55_*`: a done change citing a deferred question or decision checks clean, a `todo` question and a `proposed` decision are still reported)
+  - Manual: `docs/conventions.md` (equal to `references/conventions.md`), the `change-question-ref` line
+  - `CHANGELOG.md`
+- *Done when:*
+  - a `done` change whose question is settled by a deferred question raises no `change-question-ref`
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:*
+- *Evidence:* `src/dq_design/checks/cross.py` (`question_ref_problem` lets a `done` change name a `deferred` question or decision), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md` (the `change-question-ref` line), `CHANGELOG.md` (in the entry of `P-C134`); `tests/test_checks.py` (`test_cx_d55_a_done_change_may_cite_a_deferred_question_or_decision`, `test_cx_d55_other_states_are_still_reported_in_a_done_change`) passes.
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -792,3 +808,4 @@ Summary: CX-I44 Status: done Blocked By: Desc: a `done` change that spawned a de
 | `CX-D52` | `CX-I41` | `cx_d52_*` |
 | `CX-D53` | `CX-I41` | `cx_d53_*` |
 | `CX-D54` | `CX-I43`, `CX-I44` | `cx_d54_*` |
+| `CX-D55` | `CX-I45` | `cx_d55_*` |

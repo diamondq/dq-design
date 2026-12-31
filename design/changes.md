@@ -155,7 +155,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C131](changes/2026/P-C131-the-live-strip-counts-the-items-of-the-target-not-the-live-entries.md) | The live strip counts the items of the target, not the live entries | project | 2026-12-28 |  | `OV-D67`, `OV-I58` |
 | [P-C132](changes/2026/P-C132-a-child-worktree-notifies-when-its-turn-ends.md) | A child worktree notifies when its turn ends | TC | 2026-12-29 |  | `TC-D58`, `TC-D129`, `TC-I47`, `TC-I130` |
 | [P-C133](changes/2026/P-C133-java-tests-under-a-multi-line-annotation-are-not-found.md) | A Java test under an annotation that spans several lines is not found | CS | 2026-12-30 |  | `CS-D11`, `CS-I9` |
-| [P-C134](changes/2026/P-C134-a-deferred-record-cannot-also-wait-on-another-record.md) | A deferred record cannot also depend on another record | CX | 2026-12-30 |  | `MI-D56`, `MI-D57`, `CX-D54`, `OV-D68`, `OV-D70`, `MI-I34`, `MI-I35`, `MI-I36`, `CX-I43`, `CX-I44`, `OV-I59` |
+| [P-C134](changes/2026/P-C134-a-deferred-record-cannot-also-wait-on-another-record.md) | A deferred record cannot also depend on another record | CX | 2026-12-30 |  | `MI-D56`, `MI-D57`, `CX-D54`, `OV-D68`, `OV-D70`, `MI-I34`, `MI-I35`, `MI-I36`, `CX-I43`, `CX-I44`, `OV-I59`, `CX-D55`, `CX-I45` |
 | [P-C135](changes/2026/P-C135-the-overview-lists-blocked-changes-with-what-they-wait-on.md) | The overview lists blocked changes with what they wait on | OV | 2026-12-30 |  | `OV-D71`, `OV-I60` |
 
 ### rejected (3)

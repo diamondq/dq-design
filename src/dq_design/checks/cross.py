@@ -88,7 +88,8 @@ def superseded_reaches_approved(ref, state, tags, grammar):
 def question_ref_problem(ref, status, state, items, tags, grammar):
     """Why `ref` may not stand in a settled-by tag of a change that is `status` (CX-D15); None when it may. An accepted
     change (and any other status that carries a tag) allows a decision (proposed or approved), an item in any state but
-    dropped, or a question in any state; a done change allows an approved decision, a done item or a settled question."""
+    dropped, or a question in any state; a done change allows an approved decision, a done item or a settled question,
+    and (CX-D55) a deferred question or decision, which the user put off on purpose."""
     word = state(ref)
     if word is None:
         return "does not exist"
@@ -102,9 +103,9 @@ def question_ref_problem(ref, status, state, items, tags, grammar):
             if done and superseded_reaches_approved(ref, state, tags, grammar):  # CX-D43
                 return None
             return "is superseded"
-        return "is %s, not approved" % word if done and word != "approved" else None
+        return "is %s, not approved" % word if done and word not in ("approved", "deferred") else None  # CX-D55
     if grammar.mq in ref:
-        return "is %s, not settled" % word if done and word != "done" else None
+        return "is %s, not settled" % word if done and word not in ("done", "deferred") else None  # CX-D55
     return "is not a decision, item or question"
 
 

@@ -67,7 +67,7 @@ what each one means are in `docs/conventions.md`.
   project is skipped (matching `dangling-ref` and `CS-D1`), so another project's ids are not reported as
   `manual-covers-unknown` (`P-C11`).
 
-- **CX-D15** *(approved; modified by CX-D30, CX-D43)* **More change checks.** Extends `CX-D5` and `MI-D19`, with new finding kinds in `[checks] changes` (each
+- **CX-D15** *(approved; modified by CX-D30, CX-D43, CX-D55)* **More change checks.** Extends `CX-D5` and `MI-D19`, with new finding kinds in `[checks] changes` (each
   with a `config.py` entry, a test and a `CHANGELOG.md` note, `CX-D1`, `TR-D5`): `change-nothing-spawned` also covers
   a `done` change; `change-questions-missing` reports a change with no `## Questions to settle when accepted` section;
   `change-question-untagged` reports an untagged question in an `accepted` or `done` change (`open`, `deferred` and
@@ -451,6 +451,16 @@ what each one means are in `docs/conventions.md`.
   4. *Changes.* `change-unfinished` (`CX-D5`) leaves out a spawned record that is `deferred` (`MI-D57`); a record that
      is taken up again after its change is `done` is reported by it from then on.
   5. *`CHANGELOG.md`.* It names the three kinds and the change of `CX-D30` (`TR-D5`).
+- **CX-D55** *(approved; modifies CX-D15; settles P-C134 question 8)* **A done change may cite a deferred question or decision.**
+  In `CX-D15`, `change-question-ref` accepts, in a `done` change, a question tag that names a question or a decision that is
+  `deferred`, as well as a `done` question or an approved decision.
+  1. *Why.* A change question that the user put off on purpose is settled by the deferred question that carries it
+     forward, or by the proposed decision that the user put off (`*(done; by XX-Qn)*`, `XX-Qn` or `XX-Dn` deferred); the
+     change can then be closed.
+  2. *Unchanged.* A question that is `todo`, `blocked`, `dropped` or `superseded`, and a decision that is `proposed` or
+     `blocked`, are rejected in a `done` change as before; an item is never deferred; an `accepted` change allows what
+     it allowed.
+  3. *`CHANGELOG.md`.* It names the change of `change-question-ref` (`TR-D5`).
 
 ## Questions
 

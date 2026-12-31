@@ -18237,6 +18237,27 @@ class DeferredUntilChecksTests(unittest.TestCase):
                                             "change-unfinished")
             self.assertEqual(len(own), 1, messages)
 
+    def test_cx_d55_a_done_change_may_cite_a_deferred_question_or_decision(self):
+        for ref, start in (("PX-Q2", "todo"), ("PX-D3", "proposed")):
+            cite = (C2, "None.", "1. *(done; by %s)* How does it start?" % ref)
+            own, kinds, messages = self.own([cite], "change-question-ref")
+            self.assertEqual(len(own), 1, messages)  # still todo or proposed: reported
+            for word in ("deferred", "deferred; until PX-Q1"):
+                put_off = (DES, "**%s** *(%s)*" % (ref, start), "**%s** *(%s)*" % (ref, word))
+                own, kinds, messages = self.own([put_off, cite], "change-question-ref")
+                self.assertEqual(own, [], messages)
+
+    def test_cx_d55_other_states_are_still_reported_in_a_done_change(self):
+        for ref, start in (("PX-Q2", "todo"), ("PX-D3", "proposed")):
+            blocked = (DES, "**%s** *(%s)*" % (ref, start), "**%s** *(blocked; by PX-Q2)*" % ref)
+            if ref == "PX-Q2":
+                blocked = (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(blocked; by PX-R1)*")
+            own, kinds, messages = self.own([blocked, (C2, "None.", "1. *(done; by %s)* How does it start?" % ref)],
+                                            "change-question-ref")
+            self.assertEqual(len(own), 1, messages)
+        own, kinds, messages = self.own([(C2, "None.", "1. *(done; by PX-D99)* How does it start?")], "change-question-ref")
+        self.assertEqual(len(own), 1, messages)  # an id that does not exist
+
     def test_cx_d54_the_three_kinds_are_always_on_and_can_be_baselined(self):
         kinds = ("deferred-until-unknown", "deferred-until-self", "deferred-until-cycle")
         for kind in kinds:

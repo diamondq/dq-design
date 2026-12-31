@@ -32,7 +32,9 @@ covers what that release holds.
   leaves it out (and reports it again once it is taken up after its change is `done`), and `ready --target` leaves it out
   of `done/total`, the lists and the next ready id. The waiting action `decide` (a deferred record whose `deferred until`
   target was finished) is removed in favour of `revisit`, so a project that reads `waiting_by_action` in the JSON sees
-  `revisit` where it saw `decide`. The guide and the references describe the clause.
+  `revisit` where it saw `decide`. `change-question-ref` no longer reports, in a `done` change, a question tag that names
+  a question or a decision that is `deferred` (`CX-D55`, `CX-I45`); a `todo`, `blocked`, `dropped` or `superseded`
+  question and a `proposed` or `blocked` decision are still reported. The guide and the references describe the clause.
 
 - **Annotations may span lines** (`P-C133`, `CS-D11`, `CS-I9`). The Java adapter reads the annotations of a method, and
   the Rust adapter the attributes of a `fn`, as one text (lines above up to a blank line, a comment in Java, or the end
