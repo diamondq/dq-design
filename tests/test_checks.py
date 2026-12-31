@@ -2952,7 +2952,7 @@ class ConfigTests(unittest.TestCase):
         r = sh(self.variant, PY, "-m", "dq_design", "--root", self.variant, "--show-config", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         shown, written = tomllib.loads(r.stdout), tomllib.loads(VARIANT_TOML)
-        for table in ("checks", "source", "evidence", "worktree", "claims", "perf", "status", "live"):  # the file does not set these
+        for table in ("checks", "source", "evidence", "worktree", "claims", "perf", "status", "live", "consolidate"):  # the file does not set these
             default = config.default_config().data[table]
             if table == "checks":  # `write` switches the group of CX-D53 off in a fixture file, its records being untitled
                 default = dict(default, titles=False)
@@ -7907,6 +7907,85 @@ class TcD110Tests(unittest.TestCase):
     def test_tc_d130_a_citation_with_no_number_and_no_signal_is_repointed_in_a_line(self):
         self.assertEqual(self.repointed("// quiet per AA-D1 and also AA-D2."), "// quiet per AA-D9 and also AA-D9.")
         self.assertEqual(self.repointed("// AA-D1 flag (2)"), "// AA-D9 flag (2)")  # the number does not follow directly
+
+    # TC-I133: the other files that name an old id are listed and never edited (TC-D132).
+    OTHER_FILES = [("scripts/check.sh", None, "#!/bin/sh\n# see PX-D3 for the flag\necho ok\n"),
+              ("ci/build.yml", None, "name: build\n# PX-D3 and PX-D1\n"),
+              ("README.md", None, "# Example\n\nThe flag is described by PX-D3.\n")]
+
+    def others_run(self, extra=(), config=None):
+        root = self.case(self.HEAD, self.TREE + list(self.OTHER_FILES) + list(extra))
+        if config:
+            with open(os.path.join(root, "dq-design.toml"), "a", encoding="utf-8", newline="") as fh:
+                fh.write(config)
+        self.assertEqual(self.tool(root, "archive").returncode, 0)
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return root, r.stdout
+
+    def other_part(self, out):
+        return out.split("Other files that name", 1)[1] if "Other files that name" in out else ""
+
+    def test_tc_d132_a_script_a_yaml_file_and_a_root_readme_that_name_an_old_id_are_listed_and_not_edited(self):
+        root, out = self.others_run()
+        part = self.other_part(out)
+        for rel, _none, text in self.OTHER_FILES:
+            self.assertRegex(part, r"(?m)^  %s$" % re.escape(rel))
+            self.assertEqual(self.read(root, rel), text)  # never edited
+        self.assertRegex(part, r"(?m)^    2: # see PX-D3 for the flag$")
+        self.assertNotIn("echo ok", part)  # only the lines that name the id
+        self.assertEqual(self.tool(root, "consolidate", "PX-D6").stdout.count("scripts/check.sh"), 1)  # the same on every run
+
+    def test_tc_d132_a_file_that_a_scan_read_is_not_listed(self):
+        _, out = self.others_run()
+        part = self.other_part(out)
+        for rel in (DES, IMPL, self.START):
+            self.assertNotIn(rel, part)
+
+    def test_tc_d132_a_history_file_a_binary_file_a_big_file_and_a_history_sentence_are_skipped(self):
+        root, out = self.others_run([("tools/blob.bin", None, "PX-D3\0\n"),
+                                     ("tools/big.txt", None, "PX-D3 " + "x" * (1024 * 1024 + 1) + "\n"),
+                                     ("tools/log.txt", None, "PX-D6 supersedes PX-D3.\n")])
+        part = self.other_part(out)
+        self.assertIn("scripts/check.sh", part)
+        for rel in (self.HIST, self.RES, "blob.bin", "big.txt", "log.txt"):
+            self.assertNotIn(rel, part)
+
+    def test_tc_d132_a_path_of_the_ignore_setting_is_not_listed(self):
+        _, out = self.others_run(config='\n[consolidate]\nignore = ["scripts/*.sh", "ci"]\n')
+        part = self.other_part(out)
+        self.assertNotIn("scripts/check.sh", part)
+        self.assertNotIn("ci/build.yml", part)
+        self.assertRegex(part, r"(?m)^  README\.md$")
+
+    def test_tc_d132_at_most_ten_lines_of_a_file_are_listed_and_the_rest_are_counted(self):
+        _, out = self.others_run([("notes.txt", None, "".join("line %d PX-D3\n" % i for i in range(1, 14)))])
+        part = self.other_part(out)
+        self.assertIn("    10: line 10 PX-D3", part)
+        self.assertNotIn("line 11 PX-D3", part)
+        self.assertIn("... and 3 more lines", part)
+
+    def test_tc_d132_nothing_is_listed_when_no_other_file_names_an_old_id(self):
+        root = self.case()
+        self.assertEqual(self.tool(root, "archive").returncode, 0)
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("Other files that name", r.stdout)
+
+    def test_tc_d132_a_bad_ignore_value_stops_the_run_with_the_configuration_error(self):
+        self.assertEqual(config.default_config().consolidate_ignore, [])
+        self.assertEqual(config.default_config().data["consolidate"], {"ignore": []})
+        for bad in ('["../x"]', '["/x"]', '["a\\\\b"]', '[""]', '"x"', "[1]"):
+            with self.assertRaises(config.ConfigError, msg=bad):
+                config.load_text("schema = 1\n[consolidate]\nignore = %s\n" % bad, "dq-design.toml")
+        root = self.case()
+        with open(os.path.join(root, "dq-design.toml"), "a", encoding="utf-8", newline="") as fh:
+            fh.write('\n[consolidate]\nignore = ["../x"]\n')
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("[consolidate] ignore", r.stdout + r.stderr)
+        shown = self.tool(self.case(), "--show-config")
+        self.assertIn("[consolidate]\nignore = []", shown.stdout)
 
     # CX-I36: a second revision replaces the date of the one `revised` clause (CX-D44).
     def test_cx_d44_the_guard_accepts_a_later_date_in_place_of_the_old_one_and_refuses_the_others(self):

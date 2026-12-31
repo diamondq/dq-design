@@ -2153,7 +2153,7 @@ Summary: TC-I132 Status: done Blocked By: Desc: `dq-design consolidate <id>` pri
 
 ### TC-I133 The `consolidate` command lists the other files that name an old id
 
-Summary: TC-I133 Status: todo Blocked By: Desc: `dq-design consolidate <id>` searches every other text file that git lists for the old ids and lists the files and lines, never editing them, with a `[consolidate] ignore` setting for the paths to skip.
+Summary: TC-I133 Status: done Blocked By: Desc: `dq-design consolidate <id>` searches every other text file that git lists for the old ids and lists the files and lines, never editing them, with a `[consolidate] ignore` setting for the paths to skip.
 
 - *Covers:* `TC-D132`
 - *Deliverables:*
@@ -2165,10 +2165,11 @@ Summary: TC-I133 Status: todo Blocked By: Desc: `dq-design consolidate <id>` sea
   - a stale id in a file that no scan reads is listed by `consolidate`, and a path in `ignore` is not
   - the unit tests pass
 - *Implementation Item Dependencies:* `TC-I131`
+- *Evidence:* `src/dq_design/consolidate.py` (`glob_regex`, `ignored`, `git_files`, `other_files`, `run`), `src/dq_design/config.py` (`[consolidate] ignore`, `consolidate_ignore`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`; `tests/test_checks.py` (`TcD110Tests.test_tc_d132_*`) passes.
 
 ### TC-I134 The `consolidate` output is the same on every run, with an exit code and a batch
 
-Summary: TC-I134 Status: blocked Blocked By: TC-I133 Desc: `dq-design consolidate <id>` computes the outstanding work from the repository, prints the same sorted lists on every run, exits 0, 1 or 2, and shows a batch of 5 items with `--limit`, `--all` and a `[consolidate] batch` default.
+Summary: TC-I134 Status: todo Blocked By: Desc: `dq-design consolidate <id>` computes the outstanding work from the repository, prints the same sorted lists on every run, exits 0, 1 or 2, and shows a batch of 5 items with `--limit`, `--all` and a `[consolidate] batch` default.
 
 - *Covers:* `TC-D133`
 - *Deliverables:*

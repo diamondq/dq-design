@@ -73,6 +73,8 @@ being settings (TC-D81), so a file that sets one is an unknown key.
   [work]       commit_per_implementation_item (false, the default; true makes an implement run commit a clean starting point
                before each implementation item and commit after each one, without asking: `start-work` starts with the
                answer yes, and `--commit no` still wins for a run; it allows no other commit, TC-D106)
+  [consolidate] ignore (glob patterns, relative to the project root with / as the separator, of the files that
+               `consolidate` does not search for the old ids; empty by default, TC-D132)
   [status]     git_age (true, the default, shows the "Last change" and "Oldest waiting" columns of the overview; false
                leaves them out and makes none of the git log and blame calls that fill them; the review flag of `ready`
                is not switched by it, MC-D11)
@@ -258,6 +260,8 @@ DEFAULTS = {
     "perf": {"timings": False, "json": ""},
     # TC-D106: true makes an implement run commit before and after each implementation item, without the question.
     "work": {"commit_per_implementation_item": False},
+    # TC-D132 (4): the paths that `consolidate` leaves out when it lists the other files that name an old id.
+    "consolidate": {"ignore": []},
     # MC-D11: false leaves the "Last change" and "Oldest waiting" columns out of the overview, and with them the git
     # log and blame calls that fill them.
     "status": {"git_age": True},
@@ -447,6 +451,8 @@ def _validate(data):
         raise ConfigError("[projects.%s] is this project itself; list only other projects" % own)
     for e in data["worktree"]["copy"]:
         _rel_path("[worktree] copy entry", e)
+    for e in data["consolidate"]["ignore"]:
+        _rel_path("[consolidate] ignore entry", e)
     if data["perf"]["json"]:
         _rel_path("[perf] json", data["perf"]["json"])
     _validate_claims(data["claims"])
@@ -478,6 +484,7 @@ def _merge(user, where):
     data["checks"]["disable_kinds"] = []
     data["checks"]["unknown_prefix_skip"] = []
     data["worktree"]["copy"] = []
+    data["consolidate"]["ignore"] = []
     data["notify"]["urls"] = []
     for key in ("roots", "skip_dirs", "languages", "python_tests"):
         data["source"][key] = list(DEFAULTS["source"][key])
@@ -599,6 +606,8 @@ class Config:
     claims_stale_days = property(lambda self: self.data["claims"]["stale_days"])
     # [work]
     work_commit_per_item = property(lambda self: self.data["work"]["commit_per_implementation_item"])
+    # [consolidate]
+    consolidate_ignore = property(lambda self: list(self.data["consolidate"]["ignore"]))
     # [perf]
     perf_timings = property(lambda self: self.data["perf"]["timings"])
     perf_json = property(lambda self: self.data["perf"]["json"])

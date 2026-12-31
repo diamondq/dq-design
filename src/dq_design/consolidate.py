@@ -28,7 +28,7 @@ import glob
 import os
 import re
 
-from . import languages
+from . import git, languages
 from .archive_move import _blocks, design_files
 from .checks.approval import TAG_RE
 from .checks.source import HISTORY_WORDS, SENTENCE_END, sentence_at
@@ -537,6 +537,86 @@ def consolidate_file(path, grammar, old, new, today, is_design, pattern=None, co
     return changes, revised, clashes, numbered
 
 
+MAX_PLACES = 10  # the lines listed for one file (TC-D132 (5))
+MAX_BYTES = 1024 * 1024  # a larger file is skipped (TC-D132 (1))
+
+
+def glob_regex(pattern):
+    """The regex of a glob pattern of `[consolidate] ignore`: `*` and `?` stay inside a folder, `**` crosses folders."""
+    out, i = [], 0
+    while i < len(pattern):
+        if pattern.startswith("**/", i):
+            out.append("(?:.*/)?")
+            i += 3
+        elif pattern.startswith("**", i):
+            out.append(".*")
+            i += 2
+        elif pattern[i] == "*":
+            out.append("[^/]*")
+            i += 1
+        elif pattern[i] == "?":
+            out.append("[^/]")
+            i += 1
+        else:
+            out.append(re.escape(pattern[i]))
+            i += 1
+    return re.compile("".join(out))
+
+
+def ignored(rel, patterns):
+    """True when `rel` (with `/`) or a folder above it matches one of the `ignore` patterns."""
+    parts = rel.split("/")
+    return any(rx.fullmatch("/".join(parts[:k])) for rx in patterns for k in range(1, len(parts) + 1))
+
+
+def git_files(grammar):
+    """The files that git lists, tracked or untracked and not ignored, as paths relative to the project root with `/`,
+    sorted as plain strings (TC-D132 (1)); empty when git cannot say."""
+    out = git.run_git(grammar.repo, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
+    return sorted({p for p in (out or "").split("\0") if p})
+
+
+def other_files(grammar, old, scanned):
+    """[(path with `/`, [(line number, text)], number of lines beyond the first 10)] for the text files that name an old id
+    in `old` and that the source scan and the design scan did not read (TC-D132), by path. A file with a NUL byte or over
+    1 MB, the design folder, the generated outputs, a citation inside a history sentence and the
+    `ignore` paths are skipped."""
+    cfg = grammar.cfg
+    patterns = [glob_regex(p) for p in cfg.consolidate_ignore]
+    docs = grammar.rel(grammar.docs) if grammar.docs else None
+    outputs = {cfg.markdown, cfg.json, cfg.html, cfg.baseline, cfg.icon}
+    read = {grammar.rel(p) for p in scanned}
+    found = []
+    for rel in git_files(grammar):
+        in_docs = docs is not None and rel.startswith(docs + "/")
+        # the whole design folder is the design scan's: what it rewrites is not listed, and the history, change, goal,
+        # findings and archive files there are left alone (TC-D111 (2))
+        if rel in read or rel in outputs or ignored(rel, patterns) or in_docs:
+            continue
+        path = os.path.join(grammar.repo, *rel.split("/"))
+        try:
+            if os.path.getsize(path) > MAX_BYTES:
+                continue
+            with open(path, "rb") as fh:
+                raw = fh.read()
+        except OSError:
+            continue
+        if b"\0" in raw:
+            continue
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            text = raw.decode("latin-1")
+        places = []
+        for n, line in enumerate(text.split("\n"), 1):
+            if any("%s-%s%s" % m.groups() in old and not HISTORY_WORDS.search(sentence_at(line, m.start()))
+                   for m in grammar.id_re.finditer(line)):
+                places.append((n, line.strip()))
+        if places:
+            found.append((rel, places[:MAX_PLACES], max(0, len(places) - MAX_PLACES)))
+    return found
+
+
 def run(grammar, ident, today=None):
     """`dq-design consolidate <id>`: prints each change as file, line, old id and new id. Exit code 0, or 2 on an error."""
     today = today or datetime.date.today()
@@ -584,4 +664,14 @@ def run(grammar, ident, today=None):
               "CX-D41):" % ident)
         for rel, n, text in repeated:
             print("  %s:%d: %s" % (rel, n, text))
+    others = other_files(grammar, old, [p for p in sources + _doc_files(grammar)])
+    if others:  # TC-D132: files that no scan reads; listed for the AI to correct, never edited
+        print("Other files that name %s (not edited; correct each by hand, or add its path to `[consolidate] ignore`):"
+              % ", ".join(old))
+        for rel, places, more in others:
+            print("  %s" % rel)
+            for n, text in places:
+                print("    %d: %s" % (n, cut(text)))
+            if more:
+                print("    ... and %d more line%s" % (more, "" if more == 1 else "s"))
     return 0
