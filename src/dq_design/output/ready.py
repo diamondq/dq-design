@@ -356,7 +356,7 @@ def next_step(result, target=None):
         elif kind == "item":
             text = "the user must review in-progress item %s." % ident
         else:
-            text = "the user must %s %s %s." % (action or "decide", kind or "item", ident)
+            text = "the user must %s %s %s." % (action or "review", kind or "item", ident)
         return _next("user", ident, text)
     blocked = sections["blocked"]
     if blocked:

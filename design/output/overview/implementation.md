@@ -2,7 +2,7 @@
 
 *Subsystem `OV` (overview). Design: `design.md`. Implementation item IDs are `OV-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-30)
+*Status:* done  (as of 2026-12-30)
 
 ## Seams
 
@@ -952,7 +952,7 @@ Summary: OV-I58 Status: done Blocked By: Desc: the page carries the non-dropped 
 
 ### OV-I59 The overview shows what a deferred record waits for, lists what can be revisited, and does not count a deferred spawned record
 
-Summary: OV-I59 Status: todo Blocked By: Desc: the pages of deferred records show "until" and "can be revisited", the overview has a "To revisit:" line, and the Spawned column and the strip leave out a deferred spawned record.
+Summary: OV-I59 Status: done Blocked By: Desc: the pages of deferred records show "until" and "can be revisited", the overview has a "To revisit:" line, and the Spawned column and the strip leave out a deferred spawned record.
 
 - *Covers:* `OV-D68`, `OV-D70`
 - *Deliverables:*
@@ -964,6 +964,12 @@ Summary: OV-I59 Status: todo Blocked By: Desc: the pages of deferred records sho
   - a deferred spawned id is in neither number of the Spawned cell and the strip
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `MI-I34`, `MI-I35`
+- *Evidence:* `src/dq_design/output/html.py` (`deferred_entry` shows `until` and "can be revisited", `revisit_first`, the
+  "To revisit:" line), `src/dq_design/output/markdown.py` (the same line), `src/dq_design/output/__init__.py`
+  (`revisitable_ids`, shared), `src/dq_design/model/docs.py` and `build.py` (`refs` of a deferred record are its
+  `until`), `src/dq_design/model/ready.py` (`split_spawned` and `live_items` leave a deferred id out),
+  `src/dq_design/output/ready.py` (the fallback action is `review`, no `decide`), `tests/test_checks.py`
+  (`DeferredOverviewTests`, `ov_d68_*`, `ov_d70_*`); `docs/conventions.md` and `references/conventions.md` updated
 
 ## Coverage
 

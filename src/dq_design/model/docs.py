@@ -256,7 +256,7 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
             deferred.setdefault(prefix, []).append(
                 {"ident": ident, "path": grammar.rel(path), "line": lineno, "field": field,
                  "text": summary,
-                 "refs": [],  # a `deferred` tag waits on nothing (MI-D37 (2)); a wait is `blocked; by` (MI-D35)
+                 "refs": list(tags[ident]["until"]),  # OV-D68 (1): what the clause `until` names; none without it
                  "until": tags[ident]["until"], "revisitable": False})  # MI-D56: set by the build once every record is read
 
 

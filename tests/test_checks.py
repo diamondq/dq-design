@@ -17974,6 +17974,128 @@ class RevisitReadyTests(unittest.TestCase):
         self.assertIn("PX-D3  [revisit]", ai)
 
 
+class DeferredOverviewTests(unittest.TestCase):
+    """OV-I59, OV-D68, OV-D70: the pages of the deferred records show what each waits for and whether it can be
+    revisited, the overview has a "To revisit:" line, and a deferred spawned record is counted nowhere."""
+
+    EARLY = (DES, "- **PX-D3** *(proposed)*", "- **PX-D8** *(deferred)* A bare one.\n- **PX-D3** *(proposed)*")
+    D3_UNTIL_Q2 = (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred; until PX-Q2)*")
+    SPAWNED = (C1, "- *Spawned:* `PX-D3`", "- *Spawned:* `PX-D3`, `PX-I1`, `PX-I2`")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-ovrevisit-")
+        build_base(os.path.join(cls.tmp, "base", "repo"))
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def case(self, edits):
+        from dq_design.model.build import build
+        type(self).n += 1
+        root = os.path.join(self.tmp, "case%d" % self.n, "repo")
+        shutil.copytree(os.path.join(self.tmp, "base"), os.path.dirname(root))
+        apply(root, edits)
+        grammar = Grammar(config.default_config(), root)
+        return build(grammar, git_age=False), grammar, os.path.join(os.path.dirname(root), "out.html")
+
+    def deferred_page(self, edits, field, name, noun):
+        from dq_design.output import html as html_out
+        model, grammar, out = self.case(edits)
+        return html_out.render_deferred(model, out, field, name, noun, grammar)
+
+    def test_ov_d68_an_entry_shows_what_it_waits_for_with_linked_ids_and_status(self):
+        page = self.deferred_page([self.D3_UNTIL_Q2], "d_deferred", "decisions", "decision")
+        entry = page.split('<li id="PX-D3">')[1].split("</li>")[0]
+        self.assertIn('<span class="mute">until</span>', entry)
+        self.assertRegex(entry, r'<a href="[^"]*PX-Q2"[^>]*>PX-Q2</a> <span class="mute">\(todo\)</span>')
+        self.assertIn("can be revisited", entry)  # PX-Q2 is todo, so it has left deferred
+
+    def test_ov_d68_a_record_whose_named_record_is_still_deferred_cannot_be_revisited(self):
+        edits = [self.D3_UNTIL_Q2, (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(deferred)*")]
+        entry = self.deferred_page(edits, "d_deferred", "decisions", "decision").split('<li id="PX-D3">')[1].split("</li>")[0]
+        self.assertIn("until</span>", entry)
+        self.assertIn("(deferred)", entry)
+        self.assertNotIn("can be revisited", entry)
+
+    def test_ov_d68_a_bare_deferred_record_shows_neither(self):
+        page = self.deferred_page([self.EARLY], "d_deferred", "decisions", "decision")
+        entry = page.split('<li id="PX-D8">')[1].split("</li>")[0]
+        self.assertNotIn("until</span>", entry)
+        self.assertNotIn("can be revisited", entry)
+
+    def test_ov_d68_the_entries_that_can_be_revisited_come_first_in_their_group(self):
+        page = self.deferred_page([self.EARLY, self.D3_UNTIL_Q2], "d_deferred", "decisions", "decision")
+        self.assertLess(page.index('<li id="PX-D3">'), page.index('<li id="PX-D8">'))  # PX-D8 comes first in the file
+        plain = self.deferred_page([self.EARLY], "d_deferred", "decisions", "decision")
+        self.assertIn('<li id="PX-D8">', plain)
+
+    def test_ov_d68_a_deferred_change_shows_its_until_and_can_be_revisited(self):
+        page = self.deferred_page([(C3, "Status: open", "Status: deferred; until PX-Q2")], "c_deferred", "changes", "change")
+        entry = page.split('<li id="P-C3">')[1].split("</li>")[0]
+        self.assertRegex(entry, r"PX-Q2</a> <span class=\"mute\">\(todo\)</span>")
+        self.assertIn("can be revisited", entry)
+
+    def test_ov_d68_the_overview_lists_what_can_be_revisited_in_html_and_markdown(self):
+        from dq_design.output import html as html_out, markdown as md_out
+        edits = [self.D3_UNTIL_Q2, (C3, "Status: open", "Status: deferred; until PX-Q2")]
+        model, grammar, out = self.case(edits)
+        page = html_out.render_html(model, out, 14, grammar)
+        line = page.split('<div class="revisit-line">')[1].split("</div>")[0]
+        self.assertIn("To revisit:", line)
+        self.assertRegex(line, r">P-C3</a>, .*>PX-D3</a>")
+        self.assertIn("To revisit: `P-C3`, `PX-D3`", md_out.render_markdown(model, out, grammar))
+        entry = page.split('<li><code>')  # the row details of the subsystem list the entry as well
+        self.assertTrue(any("can be revisited" in e for e in entry))
+
+    def test_ov_d68_the_line_is_absent_when_nothing_can_be_revisited(self):
+        from dq_design.output import html as html_out, markdown as md_out
+        for edits in ([], [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred)*")],
+                      [self.D3_UNTIL_Q2, (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(deferred)*")]):
+            model, grammar, out = self.case(edits)
+            self.assertNotIn("To revisit", html_out.render_html(model, out, 14, grammar))
+            self.assertNotIn("To revisit", md_out.render_markdown(model, out, grammar))
+
+    def test_ov_d68_the_json_carries_the_same_records(self):
+        from dq_design.output.json import render_json
+        model, _, _ = self.case([self.D3_UNTIL_Q2])
+        rows = {d["id"]: d for d in json.loads(render_json(model))["deferred"]}
+        self.assertTrue(rows["PX-D3"]["revisitable"])
+
+    def test_ov_d68_a_deferred_spawned_id_is_neither_done_nor_pending(self):
+        from dq_design.model.ready import spawned_cell
+        model, grammar, _ = self.case([self.SPAWNED])
+        spawned = {c["id"]: c for c in model["changes"]}["P-C1"]["spawned"]
+        self.assertEqual(spawned_cell(spawned, model, grammar), "1 done, PX-D3, PX-I2")  # PX-D3 is proposed
+        model, grammar, _ = self.case([self.SPAWNED, (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred)*")])
+        self.assertEqual(spawned_cell(spawned, model, grammar), "1 done, PX-I2")
+        model, grammar, _ = self.case([self.SPAWNED, (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred; until PX-Q2)*")])
+        self.assertEqual(spawned_cell(spawned, model, grammar), "1 done, PX-I2")
+        self.assertEqual(spawned_cell(["PX-D3"], model, grammar), "")  # only a deferred id: nothing in the cell
+
+    def test_ov_d68_the_strip_counts_leave_out_a_deferred_id(self):
+        model, _, _ = self.case([self.SPAWNED, (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred)*")])
+        self.assertEqual(ready_model.live_items(model)["P-C1"], {"ids": ["PX-I1", "PX-I2"], "done": ["PX-I1"]})
+
+    def test_ov_d68_changes_md_still_lists_every_id(self):
+        from dq_design.output import markdown as md_out
+        model, grammar, out = self.case([self.SPAWNED, (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred)*")])
+        index = md_out.render_changes_index(model, out, grammar)
+        self.assertIn("`PX-D3`, `PX-I1`, `PX-I2`", index)
+
+    def test_ov_d70_a_revisitable_record_is_not_waiting_and_decide_is_not_an_action(self):
+        from dq_design.output import ready as out
+        model, grammar, _ = self.case([self.D3_UNTIL_Q2])
+        state = ready_model.run_analysis(model, grammar)
+        self.assertEqual([r["id"] for r in state["revisit"]], ["PX-D3"])
+        self.assertNotIn("PX-D3", [r["id"] for r in state["waiting"]])
+        self.assertNotIn("decide", {r["action"] for r in state["waiting"]})
+        self.assertEqual([a for a, _ in out._WAITING_ACTIONS], ["approve", "answer", "review", "close"])
+        self.assertNotIn("decide", out._waiting_breakdown({"waiting_by_action": {"approve": 1}}))
+
+
 class DeferredUntilChecksTests(unittest.TestCase):
     """CX-I43, CX-D54: the checks of the clause `until` of `deferred`."""
 

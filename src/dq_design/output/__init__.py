@@ -59,6 +59,15 @@ def live_changes(model, live_statuses):
     return sorted((c for c in model["changes"] if c["status"] in live_statuses), key=key)
 
 
+def revisitable_ids(model):
+    """The ids of the deferred records that can be revisited (OV-D68 (2), `MI-D56` (3)): decisions, questions and
+    research topics of every subsystem, and changes, sorted by id. The Markdown and the HTML overview share it."""
+    found = {d["ident"] for layer in model["layers"] for s in layer["subsystems"] for d in s.get("deferred", [])
+             if d.get("revisitable")}
+    found |= {c["id"] for c in model["changes"] if c.get("revisitable")}
+    return sorted(found)
+
+
 def days_ago(epoch):
     return max(0, int((time.time() - epoch) // 86400))
 

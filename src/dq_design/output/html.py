@@ -24,7 +24,7 @@ from .. import timing
 from ..model.build import DEFERRED_PAGES, LIVE_CHANGE, blocker_kind, percent
 from ..model.docs import blockers
 from ..model.ready import live_items, spawned_cell
-from . import COLUMNS, LABEL_MEANS, N_COLS, copies, days_ago, has_own_changes, heat_color, live_changes, pct_text
+from . import COLUMNS, LABEL_MEANS, N_COLS, copies, days_ago, has_own_changes, heat_color, live_changes, pct_text, revisitable_ids
 from . import icon as icon_out
 from .foreign import links as foreign_links
 
@@ -363,12 +363,15 @@ def ref_status(ref, model):
     return (c["status"] or "no status") if c else "not defined"
 
 
-def deferred_entry(ident_html, body_html, refs, model, ids, li_id=None):
-    """One deferred item, in a page or a subsystem's list: its id, its text and what reopens it, with that status."""
+def deferred_entry(ident_html, body_html, refs, model, ids, li_id=None, revisitable=False):
+    """One deferred item, in a page or a subsystem's list: its id, its text and what it waits for (`until`), each id
+    linked with its current status, and "can be revisited" when it is revisitable (OV-D15, OV-D68 (1))."""
     until = ""
     if refs:
         until = ' <span class="mute">until</span> ' + ", ".join(
             '%s <span class="mute">(%s)</span>' % (ids(r), ids(ref_status(r, model))) for r in refs)
+    if revisitable:
+        until += ' <b class="revisit">can be revisited</b>'
     return '<li%s><code>%s</code> %s%s</li>' % (' id="%s"' % html.escape(li_id) if li_id else "", ident_html,
                                                  body_html, until)
 
@@ -376,8 +379,13 @@ def deferred_entry(ident_html, body_html, refs, model, ids, li_id=None):
 def deferred_items(field, holder):
     """The deferred items of one kind that a layer (its own changes) or a subsystem holds."""
     if field == "c_deferred":
-        return [c for c in holder.get("changes", []) if c["status"] == "deferred"]
-    return [d for d in holder.get("deferred", []) if d["field"] == field]
+        return revisit_first([c for c in holder.get("changes", []) if c["status"] == "deferred"])
+    return revisit_first([d for d in holder.get("deferred", []) if d["field"] == field])
+
+
+def revisit_first(items):
+    """The entries that can be revisited come first in their group, the rest in their order (OV-D68 (1))."""
+    return sorted(items, key=lambda i: not i.get("revisitable"))
 
 
 def deferred_body(field, item, files, ids):
@@ -496,7 +504,7 @@ def render_deferred(model, out_path, field, name, noun, grammar):
     def entries(items):
         return "<ul>%s</ul>" % "".join(
             deferred_entry(ids(item_id(field, it)), deferred_body(field, it, files, ids), it["refs"], model, ids,
-                           item_id(field, it)) for it in items)
+                           item_id(field, it), it.get("revisitable")) for it in items)
     title = "%s: deferred %s" % (html.escape(grammar.name), name)
     h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8>" + icon_out.link(getattr(grammar, "icon", None))
          + "<title>%s</title>" % title, "<style>%s</style><body>" % CSS, "<h1>%s</h1>" % title,
@@ -505,7 +513,7 @@ def render_deferred(model, out_path, field, name, noun, grammar):
          % (noun, html.escape(grammar.cfg.docs), html.escape(urllib.parse.quote(os.path.basename(out_path))))]
     total = 0
     if field == "c_deferred":
-        own = [c for c in model["changes"] if c["scope"] == "project" and c["status"] == "deferred"]
+        own = revisit_first([c for c in model["changes"] if c["scope"] == "project" and c["status"] == "deferred"])
         if own:
             total += len(own)
             h += ['<h2 id="project">Project</h2>', entries(own)]
@@ -664,7 +672,8 @@ def render_html(model, out_path, stale_days, grammar, live_stale_minutes=None):
                 details[f] = [deferred_entry(
                     '<a class="pg" href="%s#%s" target="_blank" rel="noopener">%s</a>' % (
                         html.escape(pages[f]), urllib.parse.quote(c["id"]), html.escape(c["id"])),
-                    deferred_body(f, c, files, ids), c["refs"], model, ids) for c in items]
+                    deferred_body(f, c, files, ids), c["refs"], model, ids,
+                    revisitable=c.get("revisitable")) for c in revisit_first(items)]
             elif f == "c_blocked":  # OV-D49: the detail row names the blockers
                 details[f] = ['<li><code>%s</code> %s waits on %s &mdash; %s</li>' % (
                     ids(c["id"]), link(c["file"], c["title"] or c["id"], files),
@@ -760,7 +769,8 @@ def render_html(model, out_path, stale_days, grammar, live_stale_minutes=None):
                 lis = [deferred_entry(
                     '<a class="pg" href="%s#%s" target="_blank" rel="noopener">%s</a>' % (
                         html.escape(pages[f]), urllib.parse.quote(item_id(f, it)), html.escape(item_id(f, it))),
-                    deferred_body(f, it, files, ids), it["refs"], model, ids) for it in deferred_items(f, s)]
+                    deferred_body(f, it, files, ids), it["refs"], model, ids,
+                    revisitable=it.get("revisitable")) for it in deferred_items(f, s)]
                 if lis:
                     details[f] = lis
             toggle = {f: "%s-%s" % (f, s["prefix"]) for f in details}
@@ -788,6 +798,9 @@ def render_html(model, out_path, stale_days, grammar, live_stale_minutes=None):
                  "commit that last changed the line that names it (so rewording a line restarts its clock). "
                  "Amber when older than %d days." % stale_days)
     h.append("</div>")
+    revisit = revisitable_ids(model)  # OV-D68 (2): a line below the table, absent when there is none
+    if revisit:
+        h.append('<div class="revisit-line"><b>To revisit:</b> %s</div>' % ", ".join(ids(i) for i in revisit))
 
     live = live_changes(model, LIVE_CHANGE)
     h.append("<h2>Changes: open and accepted</h2>")

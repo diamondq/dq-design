@@ -390,7 +390,7 @@ def build(grammar, git_age=True):
     blockers = rank_blockers(blocked, set(counts), tags, impl_status)
     change_files_list, changes = changes, [c for c in changes if c["id"] and not c.get("duplicate")]
     for c in changes:
-        c["refs"] = grammar.expand_refs(c["detail"]) if c["status"] == "deferred" else []  # "until XX-Qn" (OV-D15)
+        c["refs"] = list(c["until"]) if c["status"] == "deferred" else []  # `deferred; until XX-Qn` (OV-D15, OV-D68)
     derive_revisitable(layers, changes, tags, seen_design)
     for layer in layers:
         layer["changes"] = [c for c in changes if c["scope"] == layer["letter"]]

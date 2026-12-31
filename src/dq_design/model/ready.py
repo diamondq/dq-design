@@ -86,8 +86,10 @@ def split_spawned(spawned, model, grammar):
     when `_is_id_finished` is true for it; an id that does not resolve is pending, so a typo stays visible."""
     items = {ident: {"status": st} for ident, st in model["impl_status"].items()}
     changes = {c["id"]: c for c in model["changes"]}
-    pending = [r for r in spawned if not _is_id_finished(r, items, model["tags"], changes, grammar)]
-    return len(spawned) - len(pending), pending
+    # OV-D68 (3): a deferred spawned id is neither done nor pending, so it is left out of the cell and of the count
+    live = [r for r in spawned if not _is_deferred(r, model["tags"], changes)]
+    pending = [r for r in live if not _is_id_finished(r, items, model["tags"], changes, grammar)]
+    return len(live) - len(pending), pending
 
 
 def spawned_cell(spawned, model, grammar, fmt=str):
@@ -155,7 +157,8 @@ def live_items(model):
     with the non-dropped implementation items a change spawned (a goal: those of all its changes) and the ones that are
     `done` now. An id that is not an implementation item, and a dropped one, is left out."""
     status = model["impl_status"]
-    spawned = {c["id"]: [i for i in c["spawned"] if status.get(i) not in (None, "dropped")]
+    # OV-D68 (4): M and N leave a deferred id out too (a deferred record is no implementation item, so it has no status)
+    spawned = {c["id"]: [i for i in c["spawned"] if status.get(i) not in (None, "dropped", "deferred")]
                for c in model.get("changes", []) if c["id"]}
     groups = dict(spawned)
     for gid, cids in (model.get("goal_changes") or {}).items():

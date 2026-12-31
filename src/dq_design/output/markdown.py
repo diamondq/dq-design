@@ -21,7 +21,7 @@ from .. import config
 from ..model.build import LIVE_CHANGE, blocker_kind, percent
 from ..model.docs import blockers
 from ..model.ready import spawned_cell
-from . import COLUMNS, has_own_changes, heat_mermaid, live_changes
+from . import COLUMNS, has_own_changes, heat_mermaid, live_changes, revisitable_ids
 
 # The order of the statuses in the change index: the order a change moves through them (OV-D24).
 CHANGE_STATUS_ORDER = [config.CANON_WORD["change"][role] for role in config.COUNTERS["change"]]
@@ -87,6 +87,9 @@ def render_markdown(model, out_path, grammar):
                 name += " ([archive](%s))" % os.path.relpath(
                     os.path.join(grammar.repo, s["archive"]), out_dir).replace("\\", "/")
             o.append(md_row("&nbsp;&nbsp;" + name, "`%s-`" % s["prefix"], s["c"]))
+    revisit = revisitable_ids(model)  # OV-D68 (2): absent when there is none
+    if revisit:
+        o += ["", "To revisit: " + ", ".join("`%s`" % i for i in revisit)]
     o += ["", "## Changes: open and accepted", ""]
     live = live_changes(model, LIVE_CHANGE)
     if not live:
