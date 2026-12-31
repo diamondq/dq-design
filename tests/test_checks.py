@@ -7761,8 +7761,10 @@ class TcD110Tests(unittest.TestCase):
         self.assertIn("// PX-D6 flag\n", self.read(root, self.START))  # the bare one is repointed
         self.assertEqual(len(re.findall(r"%s:\d+: PX-D3 -> PX-D6" % re.escape(self.START), out)), 1, out)
         listed = out.split("Held citations", 1)[1]
-        self.assertRegex(listed, r"%s:\d+: PX-D3 \(2\) to \(3\)" % re.escape(IMPL))
-        self.assertRegex(listed, r"%s:\d+: PX-D3 \(1\), \(2\)" % re.escape(self.START))
+        for n in (1, 2, 3):
+            self.assertRegex(listed, r"(?m)^PX-D3 \(%d\)$" % n)
+        self.assertRegex(listed, r"%s:\d+: .*PX-D3` \(2\) to \(3\)" % re.escape(IMPL))
+        self.assertRegex(listed, r"%s:\d+: // PX-D3 \(1\), \(2\) flag" % re.escape(self.START))
 
     def test_tc_d130_a_held_citation_is_still_reported_and_a_second_run_changes_nothing(self):
         root, _ = self.numbered()
@@ -7785,6 +7787,89 @@ class TcD110Tests(unittest.TestCase):
     def test_tc_d130_a_citation_with_no_number_and_no_signal_is_repointed_and_nothing_is_held(self):
         _, out = self.consolidated()
         self.assertNotIn("Held citations", out)
+
+    # TC-I132: each held citation is reported in a block (TC-D131).
+    D3_RUNIN = ("- **PX-D3** *(approved)* **Quiet flag.** (1) A flag is spelled `--quiet`. (2) It is documented in the "
+                "manual.")
+    D3_LIST = "- **PX-D3** *(approved)* **Quiet flag.**\n  The flag.\n  1. A flag is spelled `--quiet`.\n  2. It is documented\n     in the manual."
+    D6_RUNIN = ("- **PX-D6** *(approved; supersedes PX-D3)* **Quiet mode.** (1) The flag is `--quiet`. (2) The short form "
+                "is `-q`.")
+    D6_LIST = ("- **PX-D6** *(approved; supersedes PX-D3)* **Quiet mode.**\n  The flag.\n  1. The flag is `--quiet`.\n"
+               "  2. The short form is `-q`.")
+
+    def pointed(self, d3, d6, start_text, impl_text=""):
+        head = [(DES, "- " + D3_FIRST, d3)]
+        tree = [(DES, d3, d3.replace("(approved)", "(superseded; by PX-D6)") + "\n" + d6),
+                (IMPL, self.SUMMARY + ".", self.SUMMARY + impl_text + "."), (self.START, "// PX-D1\n", "// PX-D1\n" + start_text)]
+        root = self.case(head, tree)
+        self.assertEqual(self.tool(root, "archive").returncode, 0)
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return r.stdout.split("Held citations", 1)[1]
+
+    def test_tc_d131_a_block_for_a_run_in_decision_has_the_old_clause_the_new_points_and_the_places(self):
+        out = self.pointed(self.D3_RUNIN, self.D6_RUNIN, "// PX-D3 (2) flag\n")
+        block = out.split("PX-D3 (2)\n", 1)[1]
+        self.assertIn("Old clause: It is documented in the manual.", block)
+        self.assertIn("PX-D6 points:\n    (1) The flag is `--quiet`.\n    (2) The short form is `-q`.", block)
+        self.assertRegex(block, r"Cited at:\n    %s:\d+: // PX-D3 \(2\) flag" % re.escape(self.START))
+        self.assertNotIn("CANNOT EXTRACT", out)
+
+    def test_tc_d131_a_block_for_an_indented_numbered_list_joins_the_continuation_lines(self):
+        out = self.pointed(self.D3_LIST, self.D6_LIST, "// (2) of PX-D3\n")
+        block = out.split("PX-D3 (2)\n", 1)[1]
+        self.assertIn("Old clause: It is documented in the manual.", block)
+        self.assertIn("(2) The short form is `-q`.", block)
+
+    def test_tc_d131_many_places_of_one_old_id_and_number_are_one_block(self):
+        out = self.pointed(self.D3_RUNIN, self.D6_RUNIN, "// PX-D3 (1) a\n// PX-D3 (1) b\n// rule 1 of PX-D3\n",
+                           ", per PX-D3 (1)")
+        self.assertEqual(out.count("PX-D3 (1)\n"), 1, out)
+        self.assertEqual(len(re.findall(r"^    \S+:\d+: ", out.split("PX-D3 (1)\n", 1)[1], re.M)), 4, out)
+
+    def test_tc_d131_a_range_of_numbers_gives_one_block_for_each_number(self):
+        out = self.pointed(self.D3_RUNIN, self.D6_RUNIN, "// PX-D3 (1) to (2)\n")
+        self.assertEqual(len(re.findall(r"(?m)^PX-D3 \(\d\)$", out)), 2, out)
+
+    def test_tc_d131_a_decision_with_no_points_says_that_code_cannot_extract_the_clause(self):
+        _, out = self.numbered()
+        self.assertIn("CODE CANNOT EXTRACT THE CLAUSE", out)
+        self.assertIn("THIS IS NO SIGN THAT THE CITATION IS CORRECT", out)
+        self.assertIn("`dq-design show PX-D3 --history`", out)
+        self.assertIn("`dq-design show PX-D6`", out)
+        self.assertIn("PX-D6 has no numbered points.", out)
+        self.assertIn("or cite PX-D6 alone when it has no points", out)
+
+    def test_tc_d131_a_number_that_is_not_in_the_sequence_cannot_be_extracted(self):
+        out = self.pointed(self.D3_RUNIN, self.D6_RUNIN, "// PX-D3 (7) flag\n// PX-D3 (2) flag\n")
+        two, seven = out.split("PX-D3 (2)\n", 1)[1].split("PX-D3 (7)\n", 1)
+        self.assertIn("CODE CANNOT EXTRACT THE CLAUSE (it has no numbered point (7))", seven)
+        self.assertIn("THIS IS NO SIGN THAT THE CITATION IS CORRECT", seven)
+        self.assertNotIn("CANNOT EXTRACT", two)
+
+    def test_tc_d131_a_weak_signal_is_a_block_with_the_possible_clause_reference_heading(self):
+        out = self.pointed(self.D3_RUNIN, self.D6_RUNIN, "// the second case of PX-D3\n")
+        block = out.split("PX-D3: possible clause reference\n", 1)[1]
+        self.assertIn("Correct the number if the comment relies on part of PX-D3, otherwise replace the id with PX-D6.", block)
+        self.assertIn("PX-D6 points:", block)
+        self.assertIn("// the second case of PX-D3", block)
+
+    def test_tc_d131_a_text_over_160_characters_is_cut_and_the_cut_is_shown(self):
+        long = "x" * 200
+        out = self.pointed(self.D3_RUNIN.replace("documented in the manual.", long), self.D6_RUNIN, "// PX-D3 (2) flag\n")
+        self.assertIn("Old clause: " + "It is " + "x" * 154 + "...", out)
+        self.assertNotIn("x" * 161, out)
+
+    def test_tc_d131_the_points_of_a_decision_skip_a_number_right_after_an_id(self):
+        from dq_design import consolidate
+        from dq_design.grammar import default_grammar
+        g = default_grammar()
+        lines = ["- **AA-D5** *(approved)* **T.** (1) Per AA-D2 (2) rule. (2) Second `AA-D2` (1) point. (3) Third."]
+        self.assertEqual(consolidate.clause_points(lines, g),
+                         {1: "Per AA-D2 (2) rule.", 2: "Second `AA-D2` (1) point.", 3: "Third."})
+        self.assertEqual(consolidate.clause_points(["- **AA-D5** *(approved)* **T.** No points, see AA-D2 (1)."], g), {})
+        self.assertEqual(consolidate.numbers_in("(1), (2) and (5)"), [1, 2, 5])
+        self.assertEqual(consolidate.numbers_in("points 2 to 4 of"), [2, 3, 4])
 
     def repointed(self, line, old=("TC-D78", "MI-D43", "AA-D1", "AA-D2", "AA-D3"), new="AA-D9"):
         from dq_design import consolidate

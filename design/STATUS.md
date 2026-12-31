@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 2 | 2 | 128 | 1 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 349 | · | · | 20 | · | 301 | · | 3 | 2 | · | 98% |
+| **P: All of dq-design** |  | 2 | 2 | 128 | 1 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 349 | · | · | 20 | · | 302 | · | 2 | 2 | · | 99% |
 | &nbsp;&nbsp;Project-scoped |  | 1 | 1 | 38 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 69 | · | · | 1 | · | 43 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 56 | · | · | 1 | · | 35 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 13 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 65 | · | · | 5 | · | 59 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) ([archive](output/overview/archive.md)) | `OV-` | · | · | 13 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 65 | · | · | 5 | · | 59 | · | · | · | · | 100% |
-| **T: Tool** |  | · | 1 | 63 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 145 | · | · | 12 | · | 144 | · | 2 | 2 | · | 97% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | 1 | 61 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 124 | · | · | 10 | · | 131 | · | 2 | 2 | · | 97% |
+| **T: Tool** |  | · | 1 | 63 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 145 | · | · | 12 | · | 145 | · | 1 | 2 | · | 98% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | 1 | 61 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 124 | · | · | 10 | · | 132 | · | 1 | 2 | · | 98% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) ([archive](tool/release/archive.md)) | `TR-` | · | · | 2 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 21 | · | · | 2 | · | 13 | · | · | · | · | 100% |
 
 ## Changes: open, accepted and blocked
@@ -28,13 +28,13 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | accepted | project | 30 done, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R46`, `MI-R48`, `MI-R49`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R25`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15` | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C118 Code edits must wait for an approved decision, and a hook enforces it](changes/2026/P-C118-code-edits-must-wait-for-an-approved-decision.md) | open | project |  | An agent wrote code, tests and a manual page for a decision that was still `proposed`; a hook that reads the text of an edit for ids of decisions that are not approved, and a claim that refuses an item whose decisions are not approved, would stop it before the first edit. |
-| [P-C136 Consolidate leaves no stale citation unreviewed: clause numbers, files outside the scanned sources, a repeatable report, and a guide to read first](changes/2026/P-C136-consolidate-leaves-no-stale-citation-unreviewed.md) | accepted | TC | 7 done, `TC-I132`, `TC-I133`, `TC-I134`, `TC-I135`, `CX-I46` | after `consolidate`, a citation with a clause number can point at the wrong clause and no check notices, an id in a file that `consolidate` and `check` do not scan stays stale, a second run prints less than the first, and no guide tells the AI what to read before it runs the command. |
+| [P-C136 Consolidate leaves no stale citation unreviewed: clause numbers, files outside the scanned sources, a repeatable report, and a guide to read first](changes/2026/P-C136-consolidate-leaves-no-stale-citation-unreviewed.md) | accepted | TC | 8 done, `TC-I133`, `TC-I134`, `TC-I135`, `CX-I46` | after `consolidate`, a citation with a clause number can point at the wrong clause and no check notices, an id in a file that `consolidate` and `check` do not scan stays stale, a second run prints less than the first, and no guide tells the AI what to read before it runs the command. |
 
 ## Blocked items
 
 <details><summary>Command line (<code>TC-</code>): 2 blocked</summary>
 
-- `TC-I134` waits on `TC-I132` (item (todo)), `TC-I133` (item (todo)): `dq-design consolidate <id>` computes the outstanding work from the repository, prints the same sorted lists on every run, exits 0, 1 or 2, and shows a batch of 5 items with `--limit`, `--all` and a `[consolidate] batch` default.
+- `TC-I134` waits on `TC-I133` (item (todo)): `dq-design consolidate <id>` computes the outstanding work from the repository, prints the same sorted lists on every run, exits 0, 1 or 2, and shows a batch of 5 items with `--limit`, `--all` and a `[consolidate] batch` default.
 - `TC-I135` waits on `TC-I134` (item (blocked)): a reference `consolidating.md` holds the whole consolidation procedure for the AI, `skill --consolidate` prints it, and the guide, `decisions.md` and the output of `consolidate` point to it.
 
 </details>
@@ -122,7 +122,6 @@ Nothing blocked waits on a person.
 
 | Blocker | Kind | Blocks | Items | Defined at |
 |---|---|---:|---|---|
-| `TC-I132` | item (todo) | 1 | `TC-I134` |  |
 | `TC-I133` | item (todo) | 1 | `TC-I134` |  |
 | `TC-I134` | item (blocked) | 1 | `TC-I135` |  |
 
@@ -133,7 +132,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 8 / 8 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 285 / 290 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 286 / 290 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 8 / 8 |
 
 ## Dependency view: completion by subsystem
@@ -142,8 +141,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 97%"]
-    TC["Command line<br/>97%"]
+  subgraph T["Tool · 98%"]
+    TC["Command line<br/>98%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
@@ -162,8 +161,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a6eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a7eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#a5eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#a6eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24

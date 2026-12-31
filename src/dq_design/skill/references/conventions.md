@@ -1,4 +1,4 @@
-<!-- {{setting.covers}}: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103, TC-I106, MI-I29, CX-I31, TC-I105, TC-I107, CX-I32, CX-I33, TC-I108, CX-I34, CX-I35, TC-I112, CX-I36, TC-I113, TC-I114, CX-I37, CX-I38, TC-I109, TC-I110, TC-I111, TC-I115, TC-I116, CX-I39, MI-I30, CX-I40, TC-I117, TC-I118, TC-I119, TC-I120, CX-I41, TC-I121, MI-I33, TC-I127, TC-I128, OV-I53, OV-I57, OV-I58, TC-I130, MI-I35, CX-I43, CX-I44, CX-I45, OV-I59, MI-I36, OV-I60 -->
+<!-- {{setting.covers}}: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103, TC-I106, MI-I29, CX-I31, TC-I105, TC-I107, CX-I32, CX-I33, TC-I108, CX-I34, CX-I35, TC-I112, CX-I36, TC-I113, TC-I114, CX-I37, CX-I38, TC-I109, TC-I110, TC-I111, TC-I115, TC-I116, CX-I39, MI-I30, CX-I40, TC-I117, TC-I118, TC-I119, TC-I120, CX-I41, TC-I121, MI-I33, TC-I127, TC-I128, OV-I53, OV-I57, OV-I58, TC-I130, MI-I35, CX-I43, CX-I44, CX-I45, OV-I59, MI-I36, OV-I60, TC-I131, TC-I132 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -317,8 +317,16 @@ and, in `archive.md`:
   (clause, part, step, rule, point, instruction, condition, item, section), `§` or an ordinal word (first to tenth,
   last, final) within 40 characters of the id in the same sentence, as a possible clause reference. In a run of ids the
   bare ones are repointed and the numbered one is kept. A held citation still names the superseded decision, so
-  `source-superseded-ref` and `cites-superseded` report it until you correct it; the report lists it under "Held
-  citations". The rule is a heuristic: a phrasing it does not recognise is repointed.
+  `source-superseded-ref` and `cites-superseded` report it until you correct it. The rule is a heuristic: a phrasing it
+  does not recognise is repointed. The report lists the held citations under "Held citations" as one block per old id
+  and number (`TC-D131`): the old clause text (read from the archived decision, or from `design.md`, by the markers
+  `(1)`, `(2)` in sequence or an indented `1.` list), the numbered points of `<id>`, and under "Cited at" each file and
+  line with its comment line (a text is cut at about 160 characters and the cut shows as `...`). When code cannot find
+  the old clause, or `<id>` has no numbered points, the block says in capitals that code cannot extract it and that this
+  is no sign the citation is correct: read `show <old id> --history` and `show <id>`, find the point that carries the
+  meaning and correct the number, or cite the decision alone when it has no points. A citation held only as a possible
+  clause reference is a block headed "possible clause reference": correct the number if the comment relies on part of
+  the old decision, otherwise replace the id.
 - *Reading:* read the design through `show` and the other commands, and do not open `archive.md` unless asked.
 - *The overview* leads to the archive (`OV-D59`). In the HTML copy of `design.md`, the text of a stub is a link to its
   entry in the copy of `archive.md`, which carries an anchor on each `## <id>` heading; a citation of an archived id

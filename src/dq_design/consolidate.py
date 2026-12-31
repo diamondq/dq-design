@@ -33,7 +33,7 @@ from .archive_move import _blocks, design_files
 from .checks.approval import TAG_RE
 from .checks.source import HISTORY_WORDS, SENTENCE_END, sentence_at
 from .grammar import ARCHIVE_FILE, RATIONALE_DIR
-from .model.docs import change_files, goal_files, read_tag_line
+from .model.docs import change_files, goal_files, parse_archive_lines, read_tag_line
 from . import tag_grammar
 from .tag_grammar import ItemTag
 
@@ -159,6 +159,40 @@ RUN_SEPARATOR = re.compile(r"`?(?:\s*,\s*|\s+and\s+)`?")
 SIGNAL_DISTANCE = 40
 
 
+def _run_start(line, m, grammar):
+    """The offset of the first id of the run of ids that the id matched by `m` belongs to."""
+    spans = [x.span() for x in grammar.id_re.finditer(line)]
+    first = next(i for i, s in enumerate(spans) if s[0] == m.start())
+    while first > 0 and RUN_SEPARATOR.fullmatch(line[spans[first - 1][1]:spans[first][0]]):
+        first -= 1
+    return spans[first][0]
+
+
+def numbers_in(text):
+    """The clause numbers that `text` names, in order: `(1), (2)` is 1 and 2, `(1) to (3)` and `1 to 3` are 1, 2, 3."""
+    out, range_from = [], None
+    for tok in re.findall(r"\d+|\bto\b", text):
+        if tok == "to":
+            range_from = out[-1] if out else None
+            continue
+        n = int(tok)
+        if range_from is not None and range_from < n <= range_from + 50:
+            out.extend(range(range_from + 1, n))
+        range_from = None
+        out.append(n)
+    return out
+
+
+def held_numbers(line, m, grammar):
+    """The clause numbers of the held citation matched by `m`: those right after the id, else those before it (or its
+    run of ids); empty for a citation held only as a possible clause reference (TC-D130 (3))."""
+    after = CLAUSE_NUMBER.match(line, m.end())
+    if after:
+        return numbers_in(after.group(0))
+    before = NUMBER_BEFORE.search(line[:_run_start(line, m, grammar)])
+    return numbers_in(before.group(0)) if before else []
+
+
 def held_citation(line, m, grammar):
     """True when the citation matched by `m` in `line` carries a clause number or may name a clause, so `consolidate`
     leaves it as written (TC-D130): a number right after the id; one or more numbers and `of` or `in` before the id or
@@ -166,12 +200,7 @@ def held_citation(line, m, grammar):
     characters of the id in the same sentence. A heuristic: a phrasing it does not recognise is not held."""
     if NUMBER_AFTER.match(line, m.end()):
         return True
-    # the run of ids that m belongs to, back to its first id
-    spans = [x.span() for x in grammar.id_re.finditer(line)]
-    first = next(i for i, s in enumerate(spans) if s[0] == m.start())
-    while first > 0 and RUN_SEPARATOR.fullmatch(line[spans[first - 1][1]:spans[first][0]]):
-        first -= 1
-    if NUMBER_BEFORE.search(line[:spans[first][0]]):
+    if NUMBER_BEFORE.search(line[:_run_start(line, m, grammar)]):
         return True
     start, end = sentence_bounds(line, m.start())
     near = line[max(start, m.start() - SIGNAL_DISTANCE):m.start()] + " " + line[m.end():min(end, m.end() + SIGNAL_DISTANCE)]
@@ -207,13 +236,124 @@ def _eligible(line, grammar, old):
 
 
 def held_citations(line, grammar, old):
-    """[(old id, the citation as written: the id and the clause numbers that follow it)] for the citations of `line` that
-    `consolidate` holds back (TC-D130)."""
-    out = []
-    for m, ident in _eligible(line, grammar, old)[2]:
-        q = CLAUSE_NUMBER.match(line, m.end())
-        out.append((ident, ident + (" " + q.group(0).lstrip("` ") if q else "")))
-    return out
+    """[(old id, [clause numbers])] for the citations of `line` that `consolidate` holds back (TC-D130); the numbers are
+    empty for a possible clause reference."""
+    return [(ident, held_numbers(line, m, grammar)) for m, ident in _eligible(line, grammar, old)[2]]
+
+
+CUT = 160
+
+
+def cut(text):
+    """`text` with its spaces collapsed, cut at about 160 characters with `...` showing the cut (TC-D131 (1))."""
+    text = " ".join(text.split())
+    return text if len(text) <= CUT else text[:CUT].rstrip() + "..."
+
+
+def clause_points(lines, grammar):
+    """{number: text} of the numbered points of the decision whose lines are `lines` (TC-D131 (2)): an indented `1.`
+    list, else the markers `(1)`, `(2)` in sequence in the text (a number right after an id is a citation, not a
+    point). Empty when there are none."""
+    points, expect = {}, 1
+    for line in lines[1:]:
+        m = re.match(r"^\s+(\d+)\.\s+(.*)$", line)
+        if m and int(m.group(1)) == expect:
+            points[expect] = m.group(2)
+            expect += 1
+        elif points and line.strip():
+            points[expect - 1] += " " + line.strip()
+    if points:
+        return {n: cut(t) for n, t in points.items()}
+    text = " ".join(l.strip() for l in lines)
+    marks = []
+    for m in re.finditer(r"\((\d+)\)", text):
+        if int(m.group(1)) != len(marks) + 1:
+            continue
+        last = None
+        for last in grammar.id_re.finditer(text[:m.start()]):
+            pass
+        if last and re.fullmatch(r"`?[ ]?", text[last.end():m.start()]):
+            continue
+        marks.append(m)
+    for i, m in enumerate(marks):
+        end = marks[i + 1].start() if i + 1 < len(marks) else len(text)
+        points[i + 1] = cut(text[m.end():end])
+    return points
+
+
+def decision_lines(grammar, ident):
+    """The lines of the decision `ident`: its entry in an `archive.md`, else its block in a `design.md`; None when
+    neither holds it."""
+    for path in design_files(grammar):
+        apath = os.path.join(os.path.dirname(path), ARCHIVE_FILE)
+        text = _read(apath) if os.path.isfile(apath) else None
+        for e in parse_archive_lines(text.replace("\r\n", "\n").split("\n"), grammar) if text else []:
+            if e["id"] == ident:
+                return e["lines"]
+    for path in design_files(grammar):
+        text = _read(path)
+        lines = text.replace("\r\n", "\n").split("\n") if text else []
+        for found, _word, start, end in _blocks(lines, grammar):
+            if found == ident:
+                return lines[start:end]
+    return None
+
+
+def print_held(held, grammar, new):
+    """Prints one block per old id and clause number of the held citations `held` [(path, line number, id, numbers, line
+    text)], and one per old id for a possible clause reference (TC-D131). The old clause is read from the archived
+    decision, or from `design.md` (TC-D131 (2))."""
+    numbered, weak = {}, {}
+    for rel, n, ident, nums, text in held:
+        groups = [(numbered, (ident, k)) for k in dict.fromkeys(nums)] or [(weak, ident)]
+        for table, key in groups:
+            places = table.setdefault(key, [])
+            if (rel, n) not in [p[:2] for p in places]:
+                places.append((rel, n, text))
+    print("Held citations (left as written; correct each by hand, `source-superseded-ref` and `cites-superseded` report "
+          "them until then):")
+    new_lines = decision_lines(grammar, new)
+    new_points = clause_points(new_lines, grammar) if new_lines else {}
+    old_points = {}
+
+    def points_of(ident):
+        if ident not in old_points:
+            lines = decision_lines(grammar, ident)
+            old_points[ident] = clause_points(lines, grammar) if lines else {}
+        return old_points[ident]
+
+    def show_new():
+        if new_points:
+            print("  %s points:" % new)
+            for k, text in new_points.items():
+                print("    (%d) %s" % (k, text))
+        else:
+            print("  %s has no numbered points." % new)
+
+    def show_places(places):
+        print("  Cited at:")
+        for rel, n, text in sorted(places, key=lambda p: (p[0], p[1])):
+            print("    %s:%d: %s" % (rel, n, cut(text)))
+
+    for (ident, k) in sorted(numbered):
+        old = points_of(ident).get(k)
+        print("%s (%d)" % (ident, k))
+        if old is not None and new_points:
+            print("  Old clause: %s" % old)
+        else:
+            why = ("it has no numbered point (%d)" % k if old is None else "%s has no numbered points" % new)
+            print("  CODE CANNOT EXTRACT THE CLAUSE (%s). THIS IS NO SIGN THAT THE CITATION IS CORRECT." % why)
+            print("  Read `dq-design show %s --history` and `dq-design show %s`, find the point that carries the meaning "
+                  "and correct the number, or cite %s alone when it has no points." % (ident, new, new))
+            if old is not None:
+                print("  Old clause: %s" % old)
+        show_new()
+        show_places(numbered[(ident, k)])
+    for ident in sorted(weak):
+        print("%s: possible clause reference" % ident)
+        print("  Correct the number if the comment relies on part of %s, otherwise replace the id with %s." % (ident, new))
+        show_new()
+        show_places(weak[ident])
 
 
 def repoint_line(line, grammar, old, new):
@@ -367,7 +507,7 @@ def consolidate_file(path, grammar, old, new, today, is_design, pattern=None, co
     for n, line in enumerate(lines):
         if n in protected:
             continue
-        numbered.extend((n + 1, text) for text in held_citations(line, grammar, old))
+        numbered.extend((n + 1, ident, nums, line) for ident, nums in held_citations(line, grammar, old))
         fixed, replaced = repoint_line(line, grammar, old, new)
         if replaced:
             changes.extend((n + 1, ident, new) for ident in replaced)
@@ -416,7 +556,7 @@ def run(grammar, ident, today=None):
         is_design = os.path.normcase(os.path.abspath(path)) in designs
         changes, revised, left, nums = consolidate_file(path, grammar, old, ident, today, is_design, pattern, collided,
                                                         path in sources, targets)
-        numbered.extend((grammar.rel(path), n, text) for n, text in nums)
+        numbered.extend((grammar.rel(path), n, held, numbers, text) for n, held, numbers, text in nums)
         for n, was, now in changes:
             print("%s:%d: %s -> %s" % (grammar.rel(path), n, was, now))
         for r in revised:
@@ -437,9 +577,7 @@ def run(grammar, ident, today=None):
         for rel, n, name in dict.fromkeys(clashes):
             print("  %s:%d: %s (%s)" % (rel, n, name, pattern.sub(lambda m: m.group(1) + spelling(ident) + m.group(3), name)))
     if numbered:  # TC-D130: no rule maps an old clause number to the new decision, so the citation was left as written
-        print("Held citations (not repointed, because the clause number may not fit %s; correct each by hand):" % ident)
-        for rel, n, (_was, shown) in numbered:
-            print("  %s:%d: %s" % (rel, n, shown))
+        print_held(numbered, grammar, ident)  # TC-D131: one block per old id and number
     repeated = [(grammar.rel(p), n, text) for p in _doc_files(grammar) for n, text in repeated_rows(p, grammar, ident)]
     if repeated:
         print("Rows that now hold %s more than once (merge them by hand; `check` reports them as `coverage-repeated`, "

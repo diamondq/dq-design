@@ -2137,7 +2137,7 @@ Summary: TC-I131 Status: done Blocked By: Desc: `dq-design consolidate <id>` rep
 
 ### TC-I132 The `consolidate` report lists each held citation as a block
 
-Summary: TC-I132 Status: todo Blocked By: Desc: `dq-design consolidate <id>` prints one block per held old id and number, with the old clause text, the numbered points of the new decision and each place that cites it, and a plain warning when code cannot extract a clause.
+Summary: TC-I132 Status: done Blocked By: Desc: `dq-design consolidate <id>` prints one block per held old id and number, with the old clause text, the numbered points of the new decision and each place that cites it, and a plain warning when code cannot extract a clause.
 
 - *Covers:* `TC-D131`
 - *Deliverables:*
@@ -2149,6 +2149,7 @@ Summary: TC-I132 Status: todo Blocked By: Desc: `dq-design consolidate <id>` pri
   - after `consolidate`, each held citation is in a block that names its old clause or says that code could not extract it
   - the unit tests pass
 - *Implementation Item Dependencies:* `TC-I131`
+- *Evidence:* `src/dq_design/consolidate.py` (`numbers_in`, `held_numbers`, `held_citations`, `clause_points`, `decision_lines`, `print_held`, `run`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`; `tests/test_checks.py` (`TcD110Tests.test_tc_d131_*`) passes.
 
 ### TC-I133 The `consolidate` command lists the other files that name an old id
 
@@ -2167,7 +2168,7 @@ Summary: TC-I133 Status: todo Blocked By: Desc: `dq-design consolidate <id>` sea
 
 ### TC-I134 The `consolidate` output is the same on every run, with an exit code and a batch
 
-Summary: TC-I134 Status: blocked Blocked By: TC-I132 and TC-I133 Desc: `dq-design consolidate <id>` computes the outstanding work from the repository, prints the same sorted lists on every run, exits 0, 1 or 2, and shows a batch of 5 items with `--limit`, `--all` and a `[consolidate] batch` default.
+Summary: TC-I134 Status: blocked Blocked By: TC-I133 Desc: `dq-design consolidate <id>` computes the outstanding work from the repository, prints the same sorted lists on every run, exits 0, 1 or 2, and shows a batch of 5 items with `--limit`, `--all` and a `[consolidate] batch` default.
 
 - *Covers:* `TC-D133`
 - *Deliverables:*
