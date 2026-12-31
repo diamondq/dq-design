@@ -1,10 +1,10 @@
 # P-C134 A deferred record cannot also depend on another record
 
-Summary: P-C134 Status: accepted Scope: CX Desc: A record cannot be both deferred and depend on another record, so a record that is put off until something else is taken up has no machine-readable link to it; add a way to defer a record and keep the dependency, so that the deferred record is revisited when the other one is handled.
+Summary: P-C134 Status: done Scope: CX Desc: A record cannot be both deferred and depend on another record, so a record that is put off until something else is taken up has no machine-readable link to it; add a way to defer a record and keep the dependency, so that the deferred record is revisited when the other one is handled.
 
 - *Created:* 2026-12-30
 - *Spawned:* `MI-D56`, `MI-D57`, `CX-D54`, `OV-D68`, `OV-D70`, `MI-I34`, `MI-I35`, `MI-I36`, `CX-I43`, `CX-I44`, `OV-I59`
-- *Outcome:*
+- *Outcome:* A record can be put off and still name what it waits for: `*(deferred; until <ids>)*` (`MI-D56`), read by the model, the checks (`CX-D54`: unknown id, itself, cycle) and the overview (`OV-D68`). `ready` lists a record whose `until` records have left `deferred` under `revisit`, which replaces the waiting action `decide` (`OV-D70`). A change does not count a deferred record that it spawned (`MI-D57`, `CX-I44`). Done by `MI-I34`, `MI-I35`, `MI-I36`, `CX-I43`, `CX-I44` and `OV-I59`; the guide, the references and `CHANGELOG.md` describe it.
 
 Raised by the user on 2026-12-30, while working on the tengri project (the checkout `C:\DQGitHub\tengri`, a change that makes one component find another), where a new question could not be answered until an older question was taken up.
 
