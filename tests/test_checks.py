@@ -7520,6 +7520,54 @@ class TcD110Tests(unittest.TestCase):
         self.assertFalse(refused, messages)
 
 
+    # CX-I46: the guard accepts the correction of a held citation (CX-D56).
+    def test_cx_d56_the_correction_of_a_held_citation_passes_with_an_equal_date_and_with_a_later_one(self):
+        head = self.d5(" Quiet mode follows PX-D3 (2) and the flag of PX-D3.", "approved; revised " + self.today())
+        fixed = " Quiet mode follows PX-D6 (3) and the flag of PX-D6."
+        refused, messages = self.guard(head, self.d5(fixed, "approved; revised " + self.today()))
+        self.assertFalse(refused, messages)
+        head = self.d5(" Quiet mode follows PX-D3 (2) and the flag of PX-D3.", "approved; revised 2026-12-02")
+        refused, messages = self.guard(head, self.d5(fixed, "approved; revised " + self.today()))
+        self.assertFalse(refused, messages)
+        head = self.d5(" Quiet mode follows (2) of PX-D3.")
+        refused, messages = self.guard(head, self.d5(" Quiet mode follows (3) of PX-D6.", "approved; revised " + self.today()))
+        self.assertFalse(refused, messages)
+
+    def test_cx_d56_the_same_edit_after_consolidate_ran_is_accepted(self):
+        today = self.today()
+        head = self.d5(" Quiet mode follows PX-D3 (2) and the flag of PX-D3.", "approved; revised " + today)
+        root = self.case([(DES, "- " + D3_FIRST, D3_HEAD + "\n" + head)],
+                         [(DES, D3_HEAD, "- **PX-D3** *(superseded; by PX-D6)* A flag is spelled `--quiet`.\n" + D3_BODY +
+                           "\n- **PX-D6** *(approved; supersedes PX-D3)* Quiet mode.")])
+        self.assertEqual(self.tool(root, "archive").returncode, 0)
+        self.tool(root, "consolidate", "PX-D6")
+        text = self.read(root, DES)
+        self.assertIn("PX-D3 (2)", text)  # held back
+        self.assertIn("the flag of PX-D6", text)
+        with open(os.path.join(root, DES), "w", encoding="utf-8", newline="") as fh:
+            fh.write(text.replace("PX-D3 (2)", "PX-D6 (3)"))
+        _, kinds, messages, _, _ = run(root)
+        self.assertNotIn("approved-text-changed", kinds, messages)
+
+    def test_cx_d56_a_changed_word_an_added_sentence_or_a_number_after_an_id_without_one_is_refused(self):
+        tag = "approved; revised " + self.today()
+        head = self.d5(" Quiet mode follows PX-D3 (2) and the flag of PX-D3.", tag)
+        for why, now in (("a word changed", " Quiet mode obeys PX-D6 (3) and the flag of PX-D6."),
+                         ("a sentence added", " Quiet mode follows PX-D6 (3) and the flag of PX-D6. It is loud."),
+                         ("a number added to an id without one", " Quiet mode follows PX-D6 (3) and the flag of PX-D6 (1)."),
+                         ("an id the clause does not name", " Quiet mode follows PX-D2 (3) and the flag of PX-D6.")):
+            refused, _ = self.guard(head, self.d5(now, tag))
+            self.assertTrue(refused, why)
+
+    def test_cx_d56_an_equal_date_is_refused_for_any_other_revision(self):
+        tag = "approved; revised " + self.today()
+        head = self.d5(" Quiet mode follows PX-D3.", tag)
+        refused, _ = self.guard(head, self.d5(" Quiet mode follows PX-D6.", tag))
+        self.assertTrue(refused)
+        head = self.d5(" Quiet mode follows PX-D3 (2).", tag)
+        refused, _ = self.guard(head, self.d5(" Quiet mode follows PX-D6 (2).", "approved; revised 2026-12-01"))
+        self.assertTrue(refused)  # an earlier date is refused for the fix too
+
     # TC-I108: a `see` citation in a tag is repointed, the history files are left alone, and the guard accepts it (TC-D111).
     D5S = "- **PX-D5** *(approved; see PX-D3)* Quiet mode is loud."
     OTHERS = ("\n- **PX-D9** *(proposed; modifies PX-D3; see PX-D3)* Wider.\n- **PX-D11** *(approved; modified by PX-D3)* Narrower."

@@ -49,16 +49,18 @@ REVISED_RE = re.compile(r"\brevised (\d{4}-\d{2}-\d{2})\b")
 REVISED_CLAUSE_RE = re.compile(r";\s*revised \d{4}-\d{2}-\d{2}")
 
 
-def _revised_date(h, n, today):
+def _revised_date(h, n, today, equal_ok=False):
     """The date of the one `revised` clause of the tag `n`, when the edit from `h` (at HEAD) to `n` gains it or replaces
-    its date by a later one that is not in the future (CX-D24, CX-D44); None for any other change of the clause. A tag
-    with two `revised` clauses is `tag-malformed` and is no revision."""
+    its date by a later one that is not in the future (CX-D24, CX-D44), or, with `equal_ok`, keeps it (the correction of
+    a held citation, CX-D56 (3)); None for any other change of the clause. A tag with two `revised` clauses is
+    `tag-malformed` and is no revision."""
     before, after = REVISED_RE.findall(h["detail"]), REVISED_RE.findall(n["detail"])
     if len(after) != 1 or len(before) > 1:
         return None
     try:
         date = datetime.date.fromisoformat(after[0])
-        if date > today or (before and date <= datetime.date.fromisoformat(before[0])):
+        if date > today or (before and date < datetime.date.fromisoformat(before[0])) or (
+                before and not equal_ok and date == datetime.date.fromisoformat(before[0])):
             return None
     except ValueError:
         return None
@@ -184,15 +186,65 @@ def _revision_bases(ident, h, consolidated, grammar):
     return bases
 
 
+HELD_MASK = "\x00held\x00"
+
+
+def _citation_spans(text, ids, ident, grammar):
+    """[(start, end, cited id)] of the citations in `text` of an id in `ids` other than `ident`, each with the clause
+    number after it or before it (`TC-D110 (3)`, `(2) of TC-D33`), in order (CX-D56 (2))."""
+    from ..consolidate import CLAUSE_NUMBER, NUMBER_BEFORE
+    out = []
+    for m in grammar.id_re.finditer(text):
+        cited = "%s-%s%s" % m.groups()
+        if cited == ident or cited not in ids:
+            continue
+        start, end = m.start(), m.end()
+        after = CLAUSE_NUMBER.match(text, end)
+        if after:
+            end = after.end()
+        before = NUMBER_BEFORE.search(text[:start])
+        if before:
+            start = before.start()
+        out.append((start, end, cited, m))
+    return out
+
+
+def _held_fix(ident, h, n, consolidated, grammar):
+    """True when the text of `n` is the text of `h` (at HEAD, repointed as `consolidate` writes it) but for its held
+    citations (CX-D56): each citation of an old id that `consolidate` holds back, and, in the new text, the citation at the
+    same place, old id or new, with or without a number, is one placeholder; the text must then be word for word the
+    same, with at least one held citation at HEAD and a text that is not the repointed text itself."""
+    from ..consolidate import held_citation
+    if not consolidated:
+        return False
+    repointed = _repointed(ident, h["text"], consolidated, grammar)
+    if n["text"] == repointed:
+        return False
+    ids = set(consolidated) | {x for news in consolidated.values() for x in news}
+    was, now = _citation_spans(repointed, ids, ident, grammar), _citation_spans(n["text"], ids, ident, grammar)
+    held = [i for i, (_, _, cited, m) in enumerate(was) if cited in consolidated and held_citation(repointed, m, grammar)
+            and not HISTORY_WORDS.search(sentence_at(repointed, m.start()))]
+    if not held or len(was) != len(now):
+        return False
+
+    def mask(text, spans):
+        for i in reversed(held):
+            text = text[:spans[i][0]] + HELD_MASK + text[spans[i][1]:]
+        return text
+    return mask(repointed, was) == mask(n["text"], now)
+
+
 def _is_revision(ident, h, n, superseded, head_g, grammar, today, consolidated=None):
     """True when the edit of an approved decision from `h` (at HEAD) to `n` is a revision (CX-D24): at HEAD it cited a
     superseded decision, and its tag is otherwise as at HEAD (or as the migration rewrites it) and gains a
     `revised <date>` up to today. When it cites a decision that a live approved decision supersedes, the text may change
-    only by the id that decision replaces (CX-D39)."""
+    only by the id that decision replaces (CX-D39), and by the correction of a held citation (CX-D56), for which the
+    `revised` date may equal the one at HEAD."""
+    fix = _held_fix(ident, h, n, consolidated, grammar)
     if consolidated and _cites_consolidated(ident, h["text"], consolidated, head_g):
-        if n["text"] != _repointed(ident, h["text"], consolidated, grammar):
+        if n["text"] != _repointed(ident, h["text"], consolidated, grammar) and not fix:
             return False
-    if _revised_date(h, n, today) is None:
+    if _revised_date(h, n, today, equal_ok=fix) is None:
         return False
     bare_n = dict(n, detail=REVISED_CLAUSE_RE.sub("", n["detail"]))
     ok = [_tag_edit_ok(dict(b, detail=REVISED_CLAUSE_RE.sub("", b["detail"])), bare_n, head_g, grammar)

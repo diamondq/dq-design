@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-31)
+*Status:* done  (as of 2026-12-31)
 
 ## Seams
 
@@ -752,7 +752,7 @@ Summary: CX-I45 Status: done Blocked By: Desc: a `done` change whose question ta
 
 ### CX-I46 The approval guard accepts the fix of a held citation
 
-Summary: CX-I46 Status: todo Blocked By: Desc: the approval guard compares an approved decision's text with its text at `HEAD` after masking each held citation, and accepts an equal `revised` date for that edit, so the AI can correct a citation that `consolidate` held back.
+Summary: CX-I46 Status: done Blocked By: Desc: the approval guard compares an approved decision's text with its text at `HEAD` after masking each held citation, and accepts an equal `revised` date for that edit, so the AI can correct a citation that `consolidate` held back.
 
 - *Covers:* `CX-D56`
 - *Deliverables:*
@@ -764,6 +764,7 @@ Summary: CX-I46 Status: todo Blocked By: Desc: the approval guard compares an ap
   - a consolidation followed by the correction of every held citation in an approved decision, on the day of the consolidation, passes the approval guard without the bypass variable
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I131`
+- *Evidence:* `src/dq_design/checks/approval.py` (`_held_fix` masks each held citation, the old id or the new one with or without a number, with `held_citation` of `consolidate.py`; `_is_revision` accepts it and `_revised_date` takes an equal date for it only), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`; `tests/test_checks.py` (`test_cx_d56_the_correction_of_a_held_citation_passes_with_an_equal_date_and_with_a_later_one`, `test_cx_d56_the_same_edit_after_consolidate_ran_is_accepted`, `test_cx_d56_a_changed_word_an_added_sentence_or_a_number_after_an_id_without_one_is_refused`, `test_cx_d56_an_equal_date_is_refused_for_any_other_revision`) passes. `CHANGELOG.md` is left to the completion of `P-C136`.
 
 ## Coverage
 
