@@ -8005,6 +8005,16 @@ class TcD110Tests(unittest.TestCase):
         for rel in (self.HIST, self.RES, "blob.bin", "big.txt", "log.txt"):
             self.assertNotIn(rel, part)
 
+    def test_tc_d132_a_non_markdown_file_in_the_design_folder_is_listed_but_its_markdown_and_history_files_are_not(self):
+        _, out = self.others_run([("design/platform/example/notes.txt", None, "see PX-D3\n"),
+                                  ("design/platform/example/history/log.txt", None, "see PX-D3\n"),
+                                  ("design/platform/example/research/data.csv", None, "PX-D3\n"),
+                                  ("design/platform/example/rationale/why.txt", None, "PX-D3\n")])
+        part = self.other_part(out)
+        self.assertRegex(part, r"(?m)^  design/platform/example/notes\.txt$")
+        for rel in ("history/log.txt", "research/data.csv", "rationale/why.txt", DES, IMPL):
+            self.assertNotIn(rel, part)
+
     def test_tc_d132_a_path_of_the_ignore_setting_is_not_listed(self):
         _, out = self.others_run(config='\n[consolidate]\nignore = ["scripts/*.sh", "ci"]\n')
         part = self.other_part(out)

@@ -578,7 +578,7 @@ def git_files(grammar):
 def other_files(grammar, old, scanned):
     """[(path with `/`, [(line number, text)], number of lines beyond the first 10)] for the text files that name an old id
     in `old` and that the source scan and the design scan did not read (TC-D132), by path. A file with a NUL byte or over
-    1 MB, the design folder, the generated outputs, a citation inside a history sentence and the
+    1 MB, the Markdown files and the history, findings and rationale folders of the design folder, the generated outputs, a citation inside a history sentence and the
     `ignore` paths are skipped."""
     cfg = grammar.cfg
     patterns = [glob_regex(p) for p in cfg.consolidate_ignore]
@@ -587,9 +587,12 @@ def other_files(grammar, old, scanned):
     read = {grammar.rel(p) for p in scanned}
     found = []
     for rel in git_files(grammar):
-        in_docs = docs is not None and rel.startswith(docs + "/")
-        # the whole design folder is the design scan's: what it rewrites is not listed, and the history, change, goal,
-        # findings and archive files there are left alone (TC-D111 (2))
+        # in the design folder the Markdown files are the design scan's (what it rewrites is not listed, and the history,
+        # change, goal, findings, rationale and archive files are left alone, TC-D111 (2)), and the history, findings and
+        # rationale folders are left alone whatever their files are; any other file there is searched (TC-D132 (3))
+        parts = rel.split("/")[:-1]
+        in_docs = docs is not None and rel.startswith(docs + "/") and (
+            rel.endswith(".md") or cfg.history_dir in parts or RESEARCH_DIR in parts or RATIONALE_DIR in parts)
         if rel in read or rel in outputs or ignored(rel, patterns) or in_docs:
             continue
         path = os.path.join(grammar.repo, *rel.split("/"))

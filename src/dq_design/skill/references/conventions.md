@@ -335,7 +335,7 @@ and, in `archive.md`:
   the old decision, otherwise replace the id. It also searches the other text files that git lists (tracked, or
   untracked and not ignored) for the old ids of the `supersedes` clause, and lists under "Other files that name" each
   file that no scan read with its lines (at most 10, then a count of the rest), for you to correct by hand; it never edits
-  them (`TC-D132`). A file with a NUL byte or over 1 MB, the design folder, the generated outputs, the files that
+  them (`TC-D132`). A file with a NUL byte or over 1 MB, the Markdown files and the history, findings and rationale folders of the design folder (any other file there is searched), the generated outputs, the files that
   `[consolidate] ignore` names and a citation inside a history sentence are skipped. `check` has no finding for these
   files. The outstanding work (`TC-D133`) is computed from the repository, not from the edits of the run: the held
   citations, the other files, the rows and `Covers:` fields that hold `<id>` more than once and the test names not
