@@ -952,11 +952,11 @@ Summary: OV-I58 Status: done Blocked By: Desc: the page carries the non-dropped 
 
 ### OV-I59 The overview shows what a deferred record waits for, lists what can be revisited, and does not count a deferred spawned record
 
-Summary: OV-I59 Status: blocked Blocked By: MI-I35 Desc: the pages of deferred records show "until" and "can be revisited", the overview has a "To revisit:" line, and the Spawned column and the strip leave out a deferred spawned record.
+Summary: OV-I59 Status: todo Blocked By: Desc: the pages of deferred records show "until" and "can be revisited", the overview has a "To revisit:" line, and the Spawned column and the strip leave out a deferred spawned record.
 
-- *Covers:* `OV-D68`
+- *Covers:* `OV-D68`, `OV-D70`
 - *Deliverables:*
-  - Code: `src/dq_design/output/html.py`, `markdown.py`, `json.py`, `copies.py` if needed, `src/dq_design/model/build.py` (the Spawned helper of `OV-D48`, the strip data of `OV-D67`)
+  - Code: `src/dq_design/output/ready.py`, `src/dq_design/model/ready.py` (`decide` removed, done by `MI-I35`; `OV-D70`), `src/dq_design/output/html.py`, `markdown.py`, `json.py`, `copies.py` if needed, `src/dq_design/model/build.py` (the Spawned helper of `OV-D48`, the strip data of `OV-D67`)
   - Unit tests: `tests/test_checks.py` (`ov_d68_*`: the entry with its linked ids and status, the revisitable entry first, the "To revisit:" line in the HTML and in `STATUS.md` and absent when empty, the Spawned cell and the strip counts without a deferred id, `changes.md` still listing every id)
   - Manual: `docs/conventions.md` (equal to `references/conventions.md`)
 - *Done when:*
@@ -1032,3 +1032,4 @@ Summary: OV-I59 Status: blocked Blocked By: MI-I35 Desc: the pages of deferred r
 | `OV-D66` | `OV-I57` | `ov_d66_*` |
 | `OV-D67` | `OV-I58` | `ov_d67_*` |
 | `OV-D68` | `OV-I59` | `ov_d68_*` |
+| `OV-D70` | `OV-I59` | `ov_d70_*` |

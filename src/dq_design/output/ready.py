@@ -29,7 +29,7 @@ VALID_FIELDS = (
 
 # OV-D32: row budgets per section of the combined text view; Ready and Open changes get more rows than the
 # sections that are summarized by counts.
-SECTION_BUDGETS = {"ready": 10, "blocked": 3, "waiting": 3, "open_changes": 10}
+SECTION_BUDGETS = {"ready": 10, "blocked": 3, "waiting": 3, "revisit": 3, "open_changes": 10}
 # OV-D37: rows of the per-subsystem state in the combined text view.
 SUBSYSTEM_BUDGET = 10
 # OV-D39: rows of the goals in the combined text view, and ids named per goal as holding it up.
@@ -41,6 +41,7 @@ SECTION_MORE_COMMAND = {
     "ready": "dq-design ready --ready",
     "blocked": "dq-design ready --blocked",
     "waiting": "dq-design ready --waiting",
+    "revisit": "dq-design ready --all",
     "open_changes": "dq-design ready --all",
 }
 
@@ -84,7 +85,6 @@ def _format_open_change(rec, ai=False):
 _WAITING_ACTIONS = (
     ("approve", "approve proposed decisions"),
     ("answer", "answer todo questions"),
-    ("decide", "decide deferred items"),
     ("review", "review in-progress items"),
     ("close", "close finished changes"),
 )
@@ -523,6 +523,8 @@ def _serialize_item(rec):
         out["goals"] = rec["goals"]  # MI-D24: an added key, which keeps the format number
     if rec.get("action"):
         out["action"] = rec["action"]
+    if rec.get("until"):
+        out["until"] = rec["until"]  # MI-D56 (4): the named records with their live state, on a revisit record
     if rec.get("refine_reasons"):
         out["refine_reasons"] = rec["refine_reasons"]
     if rec.get("other_worktrees"):
@@ -650,6 +652,7 @@ def render_text(result, explain=False, ai=False, version=None, all_items=False, 
             ("ready", "Ready"),
             ("blocked", "Blocked"),
             ("waiting", "Waiting on a person"),
+            ("revisit", "Revisit (deferred, and what they waited for has moved on)"),
             ("open_changes", "Open changes"),
         )
         totals = result.get("section_totals") or {}

@@ -52,7 +52,7 @@ RUN_KEYS = (TARGET, KIND, COMMIT, HEAD, STATUS, CHANGE, ITEM, CLAIMED, LIVE)
 GUIDE_KEYS = ("implementing-goal", "implementing-change", "implementing")
 COMMIT_ANSWERS = ("yes", "no")
 HAND_OFF_KINDS = ("item", "research")  # what is handed to a subagent; a change never is (TC-D95 (3))
-WAITING_WORDS = {"approve": "approved", "answer": "answered", "decide": "decided", "review": "reviewed"}
+WAITING_WORDS = {"approve": "approved", "answer": "answered", "review": "reviewed"}
 
 
 class WorkError(Exception):

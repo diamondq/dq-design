@@ -593,22 +593,23 @@ Summary: MI-I34 Status: done Blocked By: Desc: the word `deferred` takes the cla
 
 ### MI-I35 A change leaves a deferred record out of its counts, and `ready` lists what can be revisited
 
-Summary: MI-I35 Status: todo Blocked By: Desc: `ready` leaves a spawned deferred record out of the progress, the lists and the close test of its change, and prints the revisitable records in a section of their own.
+Summary: MI-I35 Status: done Blocked By: Desc: `ready` leaves a spawned deferred record out of the progress, the lists and the close test of its change, and prints the revisitable records in a section of their own.
 
 - *Covers:* `MI-D56`, `MI-D57`
 - *Deliverables:*
   - Code: `src/dq_design/model/ready.py` and `model/build.py` (the progress of a change, `--target`, `--next`, the close queue, the `revisit` section in the text, `--ai` and `--json` outputs)
-  - Unit tests: `tests/test_checks.py` (`mi_d57_*`: a change that spawned a deferred record reads `13/22`, lists nothing for it, can be closed and implemented, counts it again once it is taken up; `mi_d56_*`: the `revisit` section with the named records, a deferred record whose named record is still deferred listed nowhere)
+  - Unit tests: `tests/test_checks.py` (`mi_d57_*`: a change that spawned a deferred record leaves it out of its done and total counts, lists nothing for it, can be closed and implemented, counts it again once it is taken up; `mi_d56_*`: the `revisit` section with the named records, a deferred record whose named record is still deferred listed nowhere)
   - Manual: `docs/conventions.md` (equal to `references/conventions.md`)
 - *Done when:*
   - `ready --target <change>` does not count, list or name a spawned deferred record
   - `ready` prints a revisitable record under `revisit`, and no other list holds it
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `MI-I34`
+- *Evidence:* `src/dq_design/model/ready.py`, `src/dq_design/output/ready.py`, `src/dq_design/cli.py` and `src/dq_design/workrun.py` (the unused `decide` waiting action removed), `src/dq_design/skill/references/conventions.md`, `tests/test_checks.py` (`test_mi_d56_*`, `test_mi_d57_*`, `RevisitReadyTests`), `docs/conventions.md`.
 
 ### MI-I36 The guide, the references and the changelog describe `deferred; until` and the uncounted deferred record
 
-Summary: MI-I36 Status: blocked Blocked By: MI-I35, CX-I43, CX-I44, OV-I59 Desc: the guide, `references/conventions.md`, `model-files.md`, `decisions.md` and `migrate.md` describe the clause, what makes a record revisitable and that a change does not count a deferred record, and `CHANGELOG.md` has the entry for `P-C134`.
+Summary: MI-I36 Status: blocked Blocked By: CX-I43, CX-I44, OV-I59 Desc: the guide, `references/conventions.md`, `model-files.md`, `decisions.md` and `migrate.md` describe the clause, what makes a record revisitable and that a change does not count a deferred record, and `CHANGELOG.md` has the entry for `P-C134`.
 
 - *Covers:* `MI-D56`, `MI-D57`
 - *Deliverables:*

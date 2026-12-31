@@ -17865,5 +17865,108 @@ class DeferredUntilTests(unittest.TestCase):
             self.assertIn("Status: deferred; until PX-Q2", fh.read())
 
 
+class RevisitReadyTests(unittest.TestCase):
+    """MI-I35, MI-D56 (4), MI-D57: `ready` leaves a deferred record a change spawned out of the change's counts, lists
+    and close test, and prints the revisitable records under `revisit` and in no other list."""
+
+    SPAWNED = (C1, "- *Spawned:* `PX-D3`", "- *Spawned:* `PX-D3`, `PX-I1`, `PX-I2`")
+    D3_DEFERRED = (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred)*")
+    D3_UNTIL_Q2 = (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred; until PX-Q2)*")
+    Q2_UNTIL_R1 = (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(deferred; until PX-R1)*")
+    C3_UNTIL_Q2 = (C3, "Status: open", "Status: deferred; until PX-Q2")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-revisit-")
+        build_base(os.path.join(cls.tmp, "base", "repo"))
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def run_query(self, edits, **kw):
+        from dq_design.model.build import build
+        from dq_design.model.ready import query
+        type(self).n += 1
+        root = os.path.join(self.tmp, "case%d" % self.n, "repo")
+        shutil.copytree(os.path.join(self.tmp, "base"), os.path.dirname(root))
+        apply(root, edits)
+        grammar = Grammar(config.default_config(), root)
+        return query(build(grammar, git_age=False), grammar, git_age=False, **kw), root
+
+    def everywhere(self, result):
+        """Every id that any list of a combined result holds."""
+        return [r["id"] for rs in result["sections"].values() for r in rs]
+
+    def test_mi_d57_a_deferred_record_is_left_out_of_the_progress_the_lists_and_the_next_id(self):
+        result, _ = self.run_query([self.SPAWNED, self.D3_DEFERRED], mode="ready", target="P-C1")
+        self.assertEqual((result["target"]["done"], result["target"]["total"]), (1, 2))  # PX-I1 of PX-I1, PX-I2
+        self.assertEqual(result["target"]["next_ready"], "PX-I2")
+        self.assertNotIn("PX-D3", [r["id"] for r in result["items"]])
+        combined, _ = self.run_query([self.SPAWNED, self.D3_DEFERRED], mode="combined", target="P-C1")
+        self.assertNotIn("PX-D3", self.everywhere(combined))
+
+    def test_mi_d57_a_deferred_change_it_spawned_is_left_out_too(self):
+        result, _ = self.run_query([self.SPAWNED, (C1, "`PX-D3`, `PX-I1`", "`P-C3`, `PX-I1`"),
+                                    (C3, "Status: open", "Status: deferred")], mode="ready", target="P-C1")
+        self.assertEqual((result["target"]["done"], result["target"]["total"]), (1, 2))
+
+    def test_mi_d57_the_record_is_counted_again_once_it_is_taken_up(self):
+        result, _ = self.run_query([self.SPAWNED], mode="ready", target="P-C1")  # PX-D3 is proposed
+        self.assertEqual((result["target"]["done"], result["target"]["total"]), (1, 3))
+        combined, _ = self.run_query([self.SPAWNED], mode="combined", target="P-C1")
+        self.assertIn("PX-D3", self.everywhere(combined))  # waiting to be approved, as any proposed decision
+
+    def test_mi_d57_a_change_that_spawned_a_deferred_record_can_be_closed(self):
+        edits = [(C1, "- *Spawned:* `PX-D3`", "- *Spawned:* `PX-D3`, `PX-I1`"), self.D3_DEFERRED]
+        result, _ = self.run_query(edits, mode="waiting")
+        closing = {r["id"]: r for r in result["items"]}
+        self.assertEqual(closing["P-C1"]["action"], "close")
+        self.assertIn("all 1 spawned items finished", closing["P-C1"]["reason"])
+        again, _ = self.run_query(edits[:1], mode="waiting")  # PX-D3 proposed: not finished, not closable
+        self.assertNotIn("P-C1", [r["id"] for r in again["items"]])
+
+    def test_mi_d57_the_record_stays_in_spawned_and_in_the_deferred_counts(self):
+        _, root = self.run_query([self.SPAWNED, self.D3_DEFERRED], mode="ready", target="P-C1")
+        from dq_design.model.build import build
+        model = build(Grammar(config.default_config(), root), git_age=False)
+        self.assertIn("PX-D3", {c["id"]: c for c in model["changes"]}["P-C1"]["spawned"])
+        self.assertEqual(model["root"]["d_deferred"], 1)
+
+    def test_mi_d56_revisit_names_the_records_with_their_live_state_and_no_other_list_holds_them(self):
+        result, _ = self.run_query([self.D3_UNTIL_Q2, self.C3_UNTIL_Q2], mode="combined")
+        revisit = {r["id"]: r for r in result["sections"]["revisit"]}
+        self.assertEqual(sorted(revisit), ["P-C3", "PX-D3"])
+        self.assertEqual(revisit["PX-D3"]["until"], [{"id": "PX-Q2", "kind": "question", "state": "todo"}])
+        self.assertEqual((revisit["PX-D3"]["kind"], revisit["PX-D3"]["stage"]), ("decision", "revisit"))
+        self.assertEqual(revisit["P-C3"]["kind"], "change")
+        self.assertEqual(result["counts"]["revisit"], 2)
+        for name, rs in result["sections"].items():
+            if name != "revisit":
+                self.assertFalse({"PX-D3", "P-C3"} & {r["id"] for r in rs}, name)
+
+    def test_mi_d56_a_deferred_record_whose_named_record_is_still_deferred_is_listed_nowhere(self):
+        result, _ = self.run_query([self.D3_UNTIL_Q2, self.Q2_UNTIL_R1], mode="combined")
+        self.assertEqual([r["id"] for r in result["sections"]["revisit"]], ["PX-Q2"])  # PX-R1 is done
+        self.assertNotIn("PX-D3", self.everywhere(result))  # PX-Q2 is still deferred
+        bare, _ = self.run_query([self.D3_DEFERRED], mode="combined")
+        self.assertEqual(bare["sections"]["revisit"], [])
+        self.assertNotIn("PX-D3", self.everywhere(bare))
+
+    def test_mi_d56_the_text_and_the_json_print_the_revisit_section(self):
+        from dq_design.output import ready as out
+        result, root = self.run_query([self.D3_UNTIL_Q2], mode="combined")
+        text = out.render_text(result, version="x")
+        self.assertIn("Revisit (", text)
+        self.assertRegex(text, r"PX-D3  \[revisit\]  .*\(until PX-Q2 \(todo\)\)")
+        data = json.loads(out.render_json(result, version="x"))
+        self.assertEqual([r["id"] for r in data["sections"]["revisit"]], ["PX-D3"])
+        self.assertEqual(data["sections"]["revisit"][0]["until"][0]["state"], "todo")
+        self.assertEqual(data["counts"]["revisit"], 1)
+        ai = out.render_text(result, ai=True, version="x")
+        self.assertIn("PX-D3  [revisit]", ai)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

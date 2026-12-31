@@ -1083,7 +1083,7 @@ def add_ready_options(p, top, claims=True):
     p.add_argument("--blocked", action="store_true", default=d(False),
                    help="show blocked items and their blocking entries with kind and live state")
     p.add_argument("--waiting", action="store_true", default=d(False),
-                   help="show items waiting on a person (approve, answer, decide, review, close)")
+                   help="show items waiting on a person (approve, answer, review, close)")
     p.add_argument("--next", action="store_true", dest="next_one", default=d(False),
                    help="show only the single highest-ranked ready-to-start item")
     p.add_argument("--order", action="store_true", default=d(False),

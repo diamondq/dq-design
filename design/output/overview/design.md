@@ -149,7 +149,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
     `--json`, attach that guidance under the top-level key `"ai"` with shape
     `{"state": "<short-state>", "summary": "<1-2 sentence explanation>", "next_steps": ["<action>", ...]}` (keeping
     `"format": 1` per `OV-D2`). (`P-C25`)
-- **OV-D31** *(approved; modified by OV-D44)* **AI guidance refinements.** Refines `OV-D30`'s `--ai` guidance (`build_ai_guidance()`):
+- **OV-D31** *(approved; modified by OV-D44, OV-D70)* **AI guidance refinements.** Refines `OV-D30`'s `--ai` guidance (`build_ai_guidance()`):
   - Never suggest running `dq-design ready --next` when the top `ready to start` item is already named in the guidance
     (or when the ready list is already present in the output), so the guidance does not invite an unnecessary second
     query.
@@ -254,7 +254,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   Claude Code or OpenCode, the two that get the `--scope` sentence (`TC-D66` (3)). When the state cannot be read there is
   no nudge and `ready` does not fail. The other instructions of `OV-D44`, `ready` without `--ai`, and `ready --ai
   --json` are unchanged.
-- **OV-D46** *(approved; modifies OV-D29, OV-D44, TC-D78)* **AI Guidance priority.** The `AI Guidance:` line of `ready --ai` and `ready --next`
+- **OV-D46** *(approved; modifies OV-D29, OV-D44, TC-D78; modified by OV-D70)* **AI Guidance priority.** The `AI Guidance:` line of `ready --ai` and `ready --next`
   follow one priority over the types of work, and `--next` always returns the one item of the first row that has
   anything in scope. (1) *The rows.* The first row with something in scope decides; the rows are, in order:
   (1) *waiting on a person* (a proposed decision to approve, an open question to answer, a deferred decision to decide,
@@ -492,6 +492,19 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
      Markdown table of every change (`changes.md`) still lists every id.
   4. *Strip.* M of `OV-D67` (1) is the number of items that the target spawned and that are neither `dropped` nor
      `deferred`; N does not count a deferred one.
+- **OV-D70** *(approved; settles P-C134 question 4; modifies OV-D31, OV-D46)* **`revisit` replaces `decide` among the waiting actions.**
+  A deferred record whose `until` records have all left `deferred` is revisitable (`MI-D56` (3)) and is listed in the
+  `revisit` section, not in the waiting queue, so the waiting action `decide` (`MI-D18`) no longer exists.
+  1. *Actions.* The waiting actions are `approve`, `answer`, `review` and `close`. The breakdown of `ready --ai`
+     (`OV-D31`) names only these, each when non-zero, and the `revisit` records are counted in a part of their own
+     (`MI-D56` (4)), not as a waiting action.
+  2. *Next-work choice.* Row 1 of `OV-D46` (1), waiting on a person, no longer holds "a deferred decision to decide": it
+     is a proposed decision to approve, an open question to answer, an item to review, and a finished change or goal to
+     close. A revisitable record is not in any row of the choice.
+  3. *`--next`.* The order of the best waiting item in `OV-D46` (3) is approve, answer, review, close, then the higher
+     score, then the id. `--next` never returns a revisitable record.
+  4. *Unchanged.* The rest of `OV-D31` and `OV-D46`, and the `revisit` section of `ready` and the "To revisit:" line
+     of the overview (`OV-D68` (2)).
 
 ## Questions
 

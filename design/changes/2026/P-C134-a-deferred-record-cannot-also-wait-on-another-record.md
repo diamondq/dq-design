@@ -3,7 +3,7 @@
 Summary: P-C134 Status: accepted Scope: CX Desc: A record cannot be both deferred and depend on another record, so a record that is put off until something else is taken up has no machine-readable link to it; add a way to defer a record and keep the dependency, so that the deferred record is revisited when the other one is handled.
 
 - *Created:* 2026-12-30
-- *Spawned:* `MI-D56`, `MI-D57`, `CX-D54`, `OV-D68`, `MI-I34`, `MI-I35`, `MI-I36`, `CX-I43`, `CX-I44`, `OV-I59`
+- *Spawned:* `MI-D56`, `MI-D57`, `CX-D54`, `OV-D68`, `OV-D70`, `MI-I34`, `MI-I35`, `MI-I36`, `CX-I43`, `CX-I44`, `OV-I59`
 - *Outcome:*
 
 Raised by the user on 2026-12-30, while working on the tengri project (the checkout `C:\DQGitHub\tengri`, a change that makes one component find another), where a new question could not be answered until an older question was taken up.
@@ -57,7 +57,7 @@ The shape is for the discussion. Ideas, none decided:
 1. *(done; by MI-D56)* Which form of tag: option 1, the clause `*(deferred; until <id>)*`. The old spelling `deferred until` (no semicolon) stays reported by `CX-D30`.
 2. *(done; by MI-D56)* When is the deferred record revisitable: when the record that it names is no longer `deferred`, whether or not that record is finished. Then the author retags it by hand (`blocked; by <id>` while the named record is unanswered, `todo` or `proposed` otherwise).
 3. *(done; by MI-D56)* Which kinds may take the clause: the four that can be deferred (changes, questions, research topics, decisions). Items and goals do not.
-4. *(done; by MI-D56, OV-D68)* How do `ready`, the overview and the deferred pages (`OV-D15`) show a deferred record that depends on another, and one that can be revisited? The deferred pages show "deferred until <id>", and "can be revisited" once the named record has left `deferred`; `ready` and the overview list the revisitable ones in a line of their own, not as ready, blocked or waiting.
+4. *(done; by MI-D56, OV-D68, OV-D70)* How do `ready`, the overview and the deferred pages (`OV-D15`) show a deferred record that depends on another, and one that can be revisited? The deferred pages show "deferred until <id>", and "can be revisited" once the named record has left `deferred`; `ready` and the overview list the revisitable ones in a line of their own, not as ready, blocked or waiting.
 5. *(done; by MI-D56, CX-D54)* What happens to a record that is already `deferred` with its dependency in prose? Nothing automatic: no migration and no check for the prose; the author adds the clause by hand (the tengri question is one).
 6. *(done; by CX-D54)* Do the cycle check (`CX-D29` (3)) and `goal-needs-deferred` read the new dependency? The cycle check reads it (a loop of `deferred; until` records is reported, since none could be revisited); `goal-needs-deferred` is unchanged.
 7. *(done; by MI-D57)* When a change spawns a deferred record, the change does not count it: not in `done/total`, not in `ready --target`, not in `change-unfinished`, and it does not block implementing the change (see "What a change that spawns a deferred record shows"). Kept in this change (the user, 2026-12-30), not split into a change of its own.

@@ -68,6 +68,19 @@ def _is_id_finished(ident, items, tags, changes, grammar):
     return False
 
 
+def _is_deferred(ident, tags, changes):
+    """True when `ident` is a decision, question, research topic or change that is `deferred` now (MI-D57)."""
+    if ident in tags:
+        return tags[ident]["word"] == "deferred"
+    return ident in changes and changes[ident]["status"] == "deferred"
+
+
+def counted_spawned(spawned, tags, changes):
+    """The ids of a change's `Spawned:` that its progress, `--target` lists and close test count (MI-D57 (1)): a record
+    the user deferred is left out, and it counts again as soon as it is no longer `deferred` (MI-D57 (5))."""
+    return [r for r in spawned if not _is_deferred(r, tags, changes)]
+
+
 def split_spawned(spawned, model, grammar):
     """(not-pending count, pending ids) of a change's spawned ids, in their order (OV-D48). An id is not-pending exactly
     when `_is_id_finished` is true for it; an id that does not resolve is pending, so a typo stays visible."""
@@ -221,6 +234,29 @@ def _resolve_blocker(ref, items, tags, changes, subs, grammar):
         "finished": False,
         "stale": False,
         "where": None,
+    }
+
+
+def _revisit_record(ident, kind, layer, subsystem, title, where, until, items, tags, changes, subs, grammar):
+    """A deferred record that can be revisited (MI-D56 (4)): the records it named, each with its live state."""
+    named = [_resolve_blocker(r, items, tags, changes, subs, grammar) for r in until]
+    return {
+        "id": ident,
+        "kind": kind,
+        "layer": layer,
+        "subsystem": subsystem,
+        "status": "deferred",
+        "stage": "revisit",
+        "title": title,
+        "reason": "until %s" % ", ".join("%s (%s)" % (n["id"], n["state"]) for n in named),
+        "until": [{"id": n["id"], "kind": n["kind"], "state": n["state"]} for n in named],
+        "blockers": [],
+        "stale_blockers": [],
+        "wave": None,
+        "score": 0,
+        "score_parts": {"transitive_unblocks": 0, "chain_length": 0},
+        "unblocks": [],
+        "where": where,
     }
 
 
@@ -551,6 +587,7 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
 
     # Waiting-on-a-person queue (MI-D18).
     waiting = []
+    revisit = []  # MI-D56 (4): deferred records whose `until` records have all left `deferred`
     for layer in layers:
         for s in layer["subsystems"]:
             for w in s.get("waiting", []) + revived.get(s["prefix"], []):
@@ -597,29 +634,12 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
                         "where": "%s:%d" % (w["path"], w["line"]),
                     })
             for d in s.get("deferred", []):
-                refs = d.get("refs") or []
-                if refs and all(_is_id_finished(r, items, tags, changes, grammar) for r in refs):
+                if d.get("revisitable"):  # MI-D56 (4): listed under `revisit`, in no other list
                     kind = {"d_deferred": "decision", "q_deferred": "question", "r_deferred": "research"}.get(
-                        d["field"], "design"
-                    )
-                    waiting.append({
-                        "id": d["ident"],
-                        "kind": kind,
-                        "layer": layer["letter"],
-                        "subsystem": s["prefix"],
-                        "status": "deferred",
-                        "stage": "waiting",
-                        "action": "decide",
-                        "title": d["text"],
-                        "reason": "deferred until %s (finished)" % ", ".join(refs),
-                        "blockers": [],
-                        "stale_blockers": [],
-                        "wave": None,
-                        "score": 0,
-                        "score_parts": {"transitive_unblocks": 0, "chain_length": 0},
-                        "unblocks": [],
-                        "where": "%s:%d" % (d["path"], d["line"]),
-                    })
+                        d["field"], "design")
+                    revisit.append(_revisit_record(d["ident"], kind, layer["letter"], s["prefix"], d["text"],
+                                                   "%s:%d" % (d["path"], d["line"]), d["until"],
+                                                   items, tags, changes, subs, grammar))
 
     # `in progress` items covering a proposed decision or unchanged in git for N days (MI-D18). Only the line of the
     # Summary of each item is blamed, one call per file, side by side (TC-D87 (1), (3)).
@@ -693,28 +713,14 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
                 "where": "%s:%d" % (c["file"], c["line"]),
             })
         elif c["status"] == "deferred":
-            refs = list(OrderedDict.fromkeys(grammar.expand(c["detail"]) + grammar.change_re.findall(c["detail"])))
-            if refs and all(_is_id_finished(r, items, tags, changes, grammar) for r in refs):
-                waiting.append({
-                    "id": cid,
-                    "kind": "change",
-                    "layer": c_layer,
-                    "subsystem": c_sub,
-                    "status": "deferred",
-                    "stage": "waiting",
-                    "action": "decide",
-                    "title": c["title"] or c["desc"],
-                    "reason": "deferred until %s (finished)" % ", ".join(refs),
-                    "blockers": [],
-                    "stale_blockers": [],
-                    "wave": None,
-                    "score": 0,
-                    "score_parts": {"transitive_unblocks": 0, "chain_length": 0},
-                    "unblocks": [],
-                    "where": "%s:%d" % (c["file"], c["line"]),
-                })
+            if c.get("revisitable"):  # MI-D56 (4)
+                rec = _revisit_record(cid, "change", c_layer, c_sub, c["title"] or c["desc"],
+                                      "%s:%d" % (c["file"], c["line"]), c["until"], items, tags, changes, subs, grammar)
+                rec["scope"] = c["scope"]
+                revisit.append(rec)
         elif c["status"] == "accepted" and c["spawned"]:
-            all_fin = all(_is_id_finished(r, items, tags, changes, grammar) for r in c["spawned"])
+            counted = counted_spawned(c["spawned"], tags, changes)  # MI-D57 (1): a deferred record is not counted
+            all_fin = all(_is_id_finished(r, items, tags, changes, grammar) for r in counted)
             has_outcome = bool(re.sub(r"[\s`.*_]", "", c["outcome"]))
             if all_fin and not has_outcome:
                 waiting.append({
@@ -726,7 +732,7 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
                     "stage": "waiting",
                     "action": "close",
                     "title": c["title"] or c["desc"],
-                    "reason": "all %d spawned items finished; needs Outcome" % len(c["spawned"]),
+                    "reason": "all %d spawned items finished; needs Outcome" % len(counted),
                     "blockers": [],
                     "stale_blockers": [],
                     "wave": None,
@@ -782,7 +788,7 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
 
     ready_list = sorted([r for r in work.values() if r["ready"]], key=sort_key)
     blocked_list = sorted([r for r in work.values() if not r["ready"]], key=sort_key)
-    action_order = {"approve": 0, "answer": 1, "decide": 2, "review": 3, "close": 4}
+    action_order = {"approve": 0, "answer": 1, "review": 2, "close": 3}
     waiting.sort(key=lambda r: (action_order.get(r["action"], 9), -r["score"], r["id"]))
 
     return {
@@ -796,6 +802,7 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
         "ready": ready_list,
         "blocked": blocked_list,
         "waiting": waiting,
+        "revisit": sorted(revisit, key=lambda r: r["id"]),
         "open_changes": open_changes,
     }
 
@@ -832,7 +839,7 @@ def _resolve_target(target_id, state, grammar):
         return scope, info
     if target_id in changes:
         c = changes[target_id]
-        spawned = list(c["spawned"])
+        spawned = counted_spawned(c["spawned"], tags, changes)  # MI-D57: a deferred record is named nowhere
         scope = _collect_upstream(spawned, items) | {target_id}
         total = len(spawned)
         done = sum(1 for r in spawned if _is_id_finished(r, items, tags, changes, grammar))
@@ -944,7 +951,7 @@ def lowest_id(records):
 def _next_item(waiting, ready, open_changes, blocked, has_target):
     """The one item `--next` returns (OV-D46 (3)): the first row with something in scope decides.
 
-    The rows are waiting on a person (already ranked: approve, answer, decide, review, close, then score), in progress,
+    The rows are waiting on a person (already ranked: approve, answer, review, close, then score), in progress,
     ready to start, ready to refine, open changes (an item only with a target: the lowest id), and blocked."""
     if waiting:
         return waiting[:1]
@@ -996,7 +1003,7 @@ def _subsystem_state(model, layer=None, subsystem=None):
 def _action_counts(records):
     """Waiting records counted by action, in the order of the waiting queue (OV-D31)."""
     by_action = OrderedDict()
-    for a in ("approve", "answer", "decide", "review", "close"):
+    for a in ("approve", "answer", "review", "close"):
         n = sum(1 for r in records if r.get("action") == a)
         if n:
             by_action[a] = n
@@ -1055,11 +1062,12 @@ def query(
     f_blocked = [r for r in state["blocked"] if _matches_filters(r, **f_kw)]
     f_waiting = [r for r in state["waiting"] if _matches_filters(r, **f_kw)]
     f_open_changes = [r for r in state["open_changes"] if _matches_filters(r, **f_kw)]
+    f_revisit = [r for r in state["revisit"] if _matches_filters(r, **f_kw)]  # MI-D56 (4): shown in the combined view
 
     skipped = []
     if claims is not None and not claims.error:
         # TC-D84 (5): an item that is claimed shows who holds it, and `--next` skips one held by someone else.
-        for rec in state["ready"] + state["blocked"] + state["waiting"] + state["open_changes"]:
+        for rec in state["ready"] + state["blocked"] + state["waiting"] + state["open_changes"] + state["revisit"]:
             claim = claims.by_id.get(rec["id"])
             if claim is not None:
                 rec["claim"] = claims.describe(claim)
@@ -1067,8 +1075,8 @@ def query(
             def free(rs):
                 skipped.extend(r["id"] for r in rs if claims.held_by_other(r["id"]))
                 return [r for r in rs if not claims.held_by_other(r["id"])]
-            f_ready, f_blocked, f_waiting, f_open_changes = (
-                free(f_ready), free(f_blocked), free(f_waiting), free(f_open_changes))
+            f_ready, f_blocked, f_waiting, f_open_changes, f_revisit = (
+                free(f_ready), free(f_blocked), free(f_waiting), free(f_open_changes), free(f_revisit))
 
     waves = None
     tracks = None
@@ -1079,9 +1087,10 @@ def query(
             ("ready", f_ready),
             ("blocked", f_blocked),
             ("waiting", f_waiting),
+            ("revisit", f_revisit),
             ("open_changes", f_open_changes),
         ])
-        selected = f_ready + f_blocked + f_waiting + f_open_changes
+        selected = f_ready + f_blocked + f_waiting + f_revisit + f_open_changes
     elif mode == "ready":
         selected = f_ready
     elif mode == "blocked":
@@ -1140,6 +1149,7 @@ def query(
         "waiting": len(f_waiting),
         "waiting_by_action": _action_counts(f_waiting),
         "open_changes": len(f_open_changes),
+        "revisit": len(f_revisit),
     }
 
     result = {
@@ -1174,7 +1184,7 @@ def query(
         # TC-D93: the `AI Guidance` line never names an item held by someone else. The lists keep every item and its
         # `held by` mark; the guidance is built from these free lists and counts, and the note names what it skipped.
         lists = OrderedDict([("ready", f_ready), ("blocked", f_blocked), ("waiting", f_waiting),
-                             ("open_changes", f_open_changes)])
+                             ("revisit", f_revisit), ("open_changes", f_open_changes)])
         free_lists = OrderedDict(
             (k, [r for r in rs if not claims.held_by_other(r["id"])]) for k, rs in lists.items())
         skipped = [r["id"] for rs in lists.values() for r in rs if claims.held_by_other(r["id"])]
@@ -1190,6 +1200,7 @@ def query(
                 waiting=len(free_lists["waiting"]),
                 waiting_by_action=_action_counts(free_lists["waiting"]),
                 open_changes=len(free_lists["open_changes"]),
+                revisit=len(free_lists["revisit"]),
             )
             result["guidance"] = {
                 "counts": guided,

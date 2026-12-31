@@ -6,17 +6,17 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 3 | 2 | 126 | 1 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 340 | · | · | 20 | · | 293 | · | 3 | 2 | · | 98% |
+| **P: All of dq-design** |  | 3 | 2 | 126 | 1 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 341 | · | · | 20 | · | 294 | · | 3 | 1 | · | 99% |
 | &nbsp;&nbsp;Project-scoped |  | 1 | 1 | 38 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 69 | · | · | 1 | · | 41 | · | 1 | 1 | · | 95% |
-| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 56 | · | · | 1 | · | 33 | · | 1 | 1 | · | 94% |
+| **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 69 | · | · | 1 | · | 42 | · | · | 1 | · | 98% |
+| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 56 | · | · | 1 | · | 34 | · | · | 1 | · | 97% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | 13 | · | · | · | · | 8 | · | · | · | · | 100% |
 | **C: Checks** |  | 1 | 1 | 5 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 68 | · | · | 2 | · | 52 | · | 2 | · | · | 96% |
 | &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | 1 | 4 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 54 | · | · | · | · | 41 | · | 2 | · | · | 95% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) ([archive](checks/source/archive.md)) | `CS-` | 1 | · | 1 | · | · | · | · | 2 | · | · | · | · | 15 | 14 | · | · | 9 | · | · | 2 | · | 8 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
-| **O: Output** |  | 1 | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 63 | · | · | 5 | · | 57 | · | · | 1 | · | 98% |
-| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) ([archive](output/overview/archive.md)) | `OV-` | 1 | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 63 | · | · | 5 | · | 57 | · | · | 1 | · | 98% |
+| **O: Output** |  | 1 | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 64 | · | · | 5 | · | 57 | · | 1 | · | · | 98% |
+| &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) ([archive](output/overview/archive.md)) | `OV-` | 1 | · | 12 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 64 | · | · | 5 | · | 57 | · | 1 | · | · | 98% |
 | **T: Tool** |  | · | · | 63 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 140 | · | · | 12 | · | 143 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | · | 61 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 119 | · | · | 10 | · | 130 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) ([archive](tool/release/archive.md)) | `TR-` | · | · | 2 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 21 | · | · | 2 | · | 13 | · | · | · | · | 100% |
@@ -28,20 +28,14 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | accepted | project | 30 done, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R46`, `MI-R48`, `MI-R49`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R25`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15` | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C118 Code edits must wait for an approved decision, and a hook enforces it](changes/2026/P-C118-code-edits-must-wait-for-an-approved-decision.md) | open | project |  | An agent wrote code, tests and a manual page for a decision that was still `proposed`; a hook that reads the text of an edit for ids of decisions that are not approved, and a claim that refuses an item whose decisions are not approved, would stop it before the first edit. |
-| [P-C134 A deferred record cannot also depend on another record](changes/2026/P-C134-a-deferred-record-cannot-also-wait-on-another-record.md) | accepted | CX | 5 done, `MI-I35`, `MI-I36`, `CX-I43`, `CX-I44`, `OV-I59` | A record cannot be both deferred and depend on another record, so a record that is put off until something else is taken up has no machine-readable link to it; add a way to defer a record and keep the dependency, so that the deferred record is revisited when the other one is handled. |
+| [P-C134 A deferred record cannot also depend on another record](changes/2026/P-C134-a-deferred-record-cannot-also-wait-on-another-record.md) | accepted | CX | 7 done, `MI-I36`, `CX-I43`, `CX-I44`, `OV-I59` | A record cannot be both deferred and depend on another record, so a record that is put off until something else is taken up has no machine-readable link to it; add a way to defer a record and keep the dependency, so that the deferred record is revisited when the other one is handled. |
 | [P-C135 The overview lists blocked changes with what they wait on](changes/2026/P-C135-the-overview-lists-blocked-changes-with-what-they-wait-on.md) | open | OV |  | the "Changes: open and accepted" section of `design-overview.html` (and of `STATUS.md`) lists blocked changes too, under the heading "Changes: open, accepted and blocked", with `blocked` in the status column and a first description line that says what the change is blocked on. |
 
 ## Blocked items
 
 <details><summary>Items and ids (<code>MI-</code>): 1 blocked</summary>
 
-- `MI-I36` waits on `MI-I35` (item (todo)), `CX-I43` (item (todo)), `CX-I44` (item (todo)), `OV-I59` (item (blocked)): the guide, `references/conventions.md`, `model-files.md`, `decisions.md` and `migrate.md` describe the clause, what makes a record revisitable and that a change does not count a deferred record, and `CHANGELOG.md` has the entry for `P-C134`.
-
-</details>
-
-<details><summary>Overview (<code>OV-</code>): 1 blocked</summary>
-
-- `OV-I59` waits on `MI-I35` (item (todo)): the pages of deferred records show "until" and "can be revisited", the overview has a "To revisit:" line, and the Spawned column and the strip leave out a deferred spawned record.
+- `MI-I36` waits on `CX-I43` (item (todo)), `CX-I44` (item (todo)), `OV-I59` (item (todo)): the guide, `references/conventions.md`, `model-files.md`, `decisions.md` and `migrate.md` describe the clause, what makes a record revisitable and that a change does not count a deferred record, and `CHANGELOG.md` has the entry for `P-C134`.
 
 </details>
 
@@ -106,17 +100,17 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 <details><summary>Research todo: Overview (<code>OV-</code>): 11</summary>
 
-- `OV-R5` (`design/output/overview/design.md:519`) LinearB.
-- `OV-R6` (`design/output/overview/design.md:522`) Jellyfish.
-- `OV-R7` (`design/output/overview/design.md:525`) Faros.
-- `OV-R8` (`design/output/overview/design.md:528`) Swarmia.
-- `OV-R9` (`design/output/overview/design.md:531`) DX.
-- `OV-R10` (`design/output/overview/design.md:533`) Haystack.
-- `OV-R11` (`design/output/overview/design.md:535`) Waydev.
-- `OV-R12` (`design/output/overview/design.md:537`) Mintlify.
-- `OV-R13` (`design/output/overview/design.md:540`) GitBook.
-- `OV-R14` (`design/output/overview/design.md:542`) ReadMe.
-- `OV-R15` (`design/output/overview/design.md:544`) Read the Docs.
+- `OV-R5` (`design/output/overview/design.md:532`) LinearB.
+- `OV-R6` (`design/output/overview/design.md:535`) Jellyfish.
+- `OV-R7` (`design/output/overview/design.md:538`) Faros.
+- `OV-R8` (`design/output/overview/design.md:541`) Swarmia.
+- `OV-R9` (`design/output/overview/design.md:544`) DX.
+- `OV-R10` (`design/output/overview/design.md:546`) Haystack.
+- `OV-R11` (`design/output/overview/design.md:548`) Waydev.
+- `OV-R12` (`design/output/overview/design.md:550`) Mintlify.
+- `OV-R13` (`design/output/overview/design.md:553`) GitBook.
+- `OV-R14` (`design/output/overview/design.md:555`) ReadMe.
+- `OV-R15` (`design/output/overview/design.md:557`) Read the Docs.
 
 </details>
 
@@ -128,10 +122,9 @@ Nothing blocked waits on a person.
 
 | Blocker | Kind | Blocks | Items | Defined at |
 |---|---|---:|---|---|
-| `MI-I35` | item (todo) | 2 | `MI-I36`, `OV-I59` |  |
 | `CX-I43` | item (todo) | 1 | `MI-I36` |  |
 | `CX-I44` | item (todo) | 1 | `MI-I36` |  |
-| `OV-I59` | item (blocked) | 1 | `MI-I36` |  |
+| `OV-I59` | item (todo) | 1 | `MI-I36` |  |
 
 ## Build order
 
@@ -140,7 +133,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 8 / 8 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 277 / 282 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 278 / 282 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 8 / 8 |
 
 ## Dependency view: completion by subsystem
@@ -161,8 +154,8 @@ flowchart TB
     CS["Source traceability<br/>100%"]
     CR["Ratchet<br/>100%"]
   end
-  subgraph M["Model · 95%"]
-    MI["Items and ids<br/>94%"]
+  subgraph M["Model · 98%"]
+    MI["Items and ids<br/>97%"]
     MC["Configuration<br/>100%"]
   end
   T --> O
@@ -178,7 +171,7 @@ flowchart TB
   style CX fill:#a9eba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CR fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style M fill:#a9eba2,stroke:#57606a,color:#1b1f24
-  style MI fill:#abeba2,stroke:#57606a,color:#1b1f24
+  style M fill:#a6eba2,stroke:#57606a,color:#1b1f24
+  style MI fill:#a7eba2,stroke:#57606a,color:#1b1f24
   style MC fill:#a2eba2,stroke:#57606a,color:#1b1f24
 ```
