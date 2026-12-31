@@ -299,10 +299,11 @@ def decision_lines(grammar, ident):
     return None
 
 
-def print_held(held, grammar, new):
-    """Prints one block per old id and clause number of the held citations `held` [(path, line number, id, numbers, line
-    text)], and one per old id for a possible clause reference (TC-D131). The old clause is read from the archived
-    decision, or from `design.md` (TC-D131 (2))."""
+def held_groups(held, grammar, new):
+    """One group per old id and clause number of the held citations `held` [(path, line number, id, numbers, line text)],
+    and one per old id for a possible clause reference (TC-D131), sorted by id and number: [list of the lines of the
+    block]. The old clause is read from the archived decision, or from `design.md` (TC-D131 (2)). A block shows at most 10
+    places and says how many more (TC-D133 (4))."""
     numbered, weak = {}, {}
     for rel, n, ident, nums, text in held:
         groups = [(numbered, (ident, k)) for k in dict.fromkeys(nums)] or [(weak, ident)]
@@ -310,8 +311,6 @@ def print_held(held, grammar, new):
             places = table.setdefault(key, [])
             if (rel, n) not in [p[:2] for p in places]:
                 places.append((rel, n, text))
-    print("Held citations (left as written; correct each by hand, `source-superseded-ref` and `cites-superseded` report "
-          "them until then):")
     new_lines = decision_lines(grammar, new)
     new_points = clause_points(new_lines, grammar) if new_lines else {}
     old_points = {}
@@ -324,36 +323,36 @@ def print_held(held, grammar, new):
 
     def show_new():
         if new_points:
-            print("  %s points:" % new)
-            for k, text in new_points.items():
-                print("    (%d) %s" % (k, text))
-        else:
-            print("  %s has no numbered points." % new)
+            return ["  %s points:" % new] + ["    (%d) %s" % (k, text) for k, text in new_points.items()]
+        return ["  %s has no numbered points." % new]
 
     def show_places(places):
-        print("  Cited at:")
-        for rel, n, text in sorted(places, key=lambda p: (p[0], p[1])):
-            print("    %s:%d: %s" % (rel, n, cut(text)))
+        places = sorted(places, key=lambda p: (p[0], p[1]))
+        more = len(places) - MAX_PLACES
+        out = ["  Cited at:"] + ["    %s:%d: %s" % (rel, n, cut(text)) for rel, n, text in places[:MAX_PLACES]]
+        if more > 0:
+            out.append("    ... and %d more place%s" % (more, "" if more == 1 else "s"))
+        return out
 
+    blocks = []
     for (ident, k) in sorted(numbered):
         old = points_of(ident).get(k)
-        print("%s (%d)" % (ident, k))
+        out = ["%s (%d)" % (ident, k)]
         if old is not None and new_points:
-            print("  Old clause: %s" % old)
+            out.append("  Old clause: %s" % old)
         else:
             why = ("it has no numbered point (%d)" % k if old is None else "%s has no numbered points" % new)
-            print("  CODE CANNOT EXTRACT THE CLAUSE (%s). THIS IS NO SIGN THAT THE CITATION IS CORRECT." % why)
-            print("  Read `dq-design show %s --history` and `dq-design show %s`, find the point that carries the meaning "
-                  "and correct the number, or cite %s alone when it has no points." % (ident, new, new))
+            out.append("  CODE CANNOT EXTRACT THE CLAUSE (%s). THIS IS NO SIGN THAT THE CITATION IS CORRECT." % why)
+            out.append("  Read `dq-design show %s --history` and `dq-design show %s`, find the point that carries the "
+                       "meaning and correct the number, or cite %s alone when it has no points." % (ident, new, new))
             if old is not None:
-                print("  Old clause: %s" % old)
-        show_new()
-        show_places(numbered[(ident, k)])
+                out.append("  Old clause: %s" % old)
+        blocks.append(out + show_new() + show_places(numbered[(ident, k)]))
     for ident in sorted(weak):
-        print("%s: possible clause reference" % ident)
-        print("  Correct the number if the comment relies on part of %s, otherwise replace the id with %s." % (ident, new))
-        show_new()
-        show_places(weak[ident])
+        out = ["%s: possible clause reference" % ident,
+               "  Correct the number if the comment relies on part of %s, otherwise replace the id with %s." % (ident, new)]
+        blocks.append(out + show_new() + show_places(weak[ident]))
+    return blocks
 
 
 def repoint_line(line, grammar, old, new):
@@ -617,61 +616,95 @@ def other_files(grammar, old, scanned):
     return found
 
 
-def run(grammar, ident, today=None):
-    """`dq-design consolidate <id>`: prints each change as file, line, old id and new id. Exit code 0, or 2 on an error."""
+def sections(held, others, repeated, clashes, grammar, ident, old, pattern):
+    """The outstanding work, computed from the state of the repository (TC-D133 (1)): [(name, heading, [item])] in the
+    order of the decision, each item a list of lines, each list sorted by path, line and id as plain strings (TC-D133
+    (2))."""
+    held_items = held_groups(sorted(held, key=lambda h: (h[0], h[1], h[2])), grammar, ident)
+    file_items = []
+    for rel, places, more in sorted(others, key=lambda o: o[0]):
+        lines = ["  %s" % rel] + ["    %d: %s" % (n, cut(text)) for n, text in places]
+        if more:
+            lines.append("    ... and %d more line%s" % (more, "" if more == 1 else "s"))
+        file_items.append(lines)
+    row_items = ["  %s:%d: %s" % r for r in sorted(repeated)]
+    name_items = ["  %s:%d: %s (%s)" % (rel, n, name,
+                                        pattern.sub(lambda m: m.group(1) + spelling(ident) + m.group(3), name))
+                  for rel, n, name in sorted(set(clashes))]
+    return [
+        ("held citations", "Held citations (left as written; correct each by hand, `source-superseded-ref` and "
+                           "`cites-superseded` report them until then):", held_items),
+        ("other files", "Other files that name %s (not edited; correct each by hand, or add its path to "
+                        "`[consolidate] ignore`):" % ", ".join(old), file_items),
+        ("rows and fields", "Rows that now hold %s more than once (merge them by hand; `check` reports them as "
+                            "`coverage-repeated`, CX-D41):" % ident, [[x] for x in row_items]),
+        ("test names", "Not renamed, because the new name already exists in the same file:", [[x] for x in name_items]),
+    ]
+
+
+def run(grammar, ident, today=None, limit=None, show_all=False):
+    """`dq-design consolidate <id>` (TC-D110, TC-D133): repoints the citations and prints each change as file, line, old id
+    and new id, then the outstanding work, which is computed from the repository and so is the same on every run, as a
+    batch of `limit` items (`[consolidate] batch` by default, every item with `show_all`). Exit code 0 when nothing is
+    outstanding, 1 when items remain, 2 on an error."""
     today = today or datetime.date.today()
     try:
         old = superseded_by(grammar, ident)
     except ConsolidateError as e:
         print("error: %s" % e)
         return 2
+    limit = limit or grammar.cfg.consolidate_batch
     designs = {os.path.normcase(os.path.abspath(p)) for p in design_files(grammar)}
     targets = set(modified_by(grammar, ident))
     before = modifies_map(grammar)
     pattern, collided = name_pattern(old), set()
-    sources = _source_files(grammar)
-    total, files, clashes, numbered = 0, 0, [], []
+    docs = _doc_files(grammar)
+    sources = sorted(_source_files(grammar), key=grammar.rel)
+    total, files, clashes, numbered, edits = 0, 0, [], [], []
     # the sources first: the names that collide there stay in the design tree too
-    for path in sources + _doc_files(grammar):
+    for path in sources + docs:
         is_design = os.path.normcase(os.path.abspath(path)) in designs
         changes, revised, left, nums = consolidate_file(path, grammar, old, ident, today, is_design, pattern, collided,
                                                         path in sources, targets)
-        numbered.extend((grammar.rel(path), n, held, numbers, text) for n, held, numbers, text in nums)
-        for n, was, now in changes:
-            print("%s:%d: %s -> %s" % (grammar.rel(path), n, was, now))
-        for r in revised:
-            print("%s: %s is approved; its tag gains `revised %s`" % (grammar.rel(path), r, today.isoformat()))
-        clashes.extend((grammar.rel(path), n, name) for n, name in left)
+        rel = grammar.rel(path)
+        numbered.extend((rel, n, held, numbers, text) for n, held, numbers, text in nums)
+        edits.extend((rel, n, was, "%s:%d: %s -> %s" % (rel, n, was, now)) for n, was, now in changes)
+        edits.extend((rel, 0, r, "%s: %s is approved; its tag gains `revised %s`" % (rel, r, today.isoformat()))
+                     for r in revised)
+        clashes.extend((rel, n, name) for n, name in left)
         total += len(changes)
         files += bool(changes)
     # TC-D114: a decision whose `modifies` clause was repointed to `ident` is listed in the `modified by` of `ident`
     moved = [d for d, ids in modifies_map(grammar).items() if d != ident and ident in ids and ident not in before.get(d, [])]
     for path, n, was, now in add_reverse_links(grammar, ident, moved):
-        print("%s:%d: %s -> %s" % (grammar.rel(path), n, was, now))
+        rel = grammar.rel(path)
+        edits.append((rel, n, was, "%s:%d: %s -> %s" % (rel, n, was, now)))
         total += 1
         files += 1
+    for edit in sorted(edits, key=lambda e: e[:3]):  # TC-D133 (2): by path, line and id
+        print(edit[3])
     print("%d citation%s repointed to %s in %d file%s" % (total, "" if total == 1 else "s", ident, files,
                                                           "" if files == 1 else "s"))
-    if clashes:
-        print("Not renamed, because the new name already exists in the same file:")
-        for rel, n, name in dict.fromkeys(clashes):
-            print("  %s:%d: %s (%s)" % (rel, n, name, pattern.sub(lambda m: m.group(1) + spelling(ident) + m.group(3), name)))
-    if numbered:  # TC-D130: no rule maps an old clause number to the new decision, so the citation was left as written
-        print_held(numbered, grammar, ident)  # TC-D131: one block per old id and number
-    repeated = [(grammar.rel(p), n, text) for p in _doc_files(grammar) for n, text in repeated_rows(p, grammar, ident)]
-    if repeated:
-        print("Rows that now hold %s more than once (merge them by hand; `check` reports them as `coverage-repeated`, "
-              "CX-D41):" % ident)
-        for rel, n, text in repeated:
-            print("  %s:%d: %s" % (rel, n, text))
-    others = other_files(grammar, old, [p for p in sources + _doc_files(grammar)])
-    if others:  # TC-D132: files that no scan reads; listed for the AI to correct, never edited
-        print("Other files that name %s (not edited; correct each by hand, or add its path to `[consolidate] ignore`):"
-              % ", ".join(old))
-        for rel, places, more in others:
-            print("  %s" % rel)
-            for n, text in places:
-                print("    %d: %s" % (n, cut(text)))
-            if more:
-                print("    ... and %d more line%s" % (more, "" if more == 1 else "s"))
-    return 0
+    repeated = [(grammar.rel(p), n, text) for p in docs for n, text in repeated_rows(p, grammar, ident)]
+    others = other_files(grammar, old, sources + docs)  # TC-D132: files that no scan reads; never edited
+    parts = sections(numbered, others, repeated, clashes, grammar, ident, old, pattern)
+    count = sum(len(items) for _n, _h, items in parts)
+    if not count:
+        print("The edits were applied; nothing needs review.")
+        return 0
+    shown = count if show_all else min(limit, count)
+    detail = ", ".join("%d %s" % (len(items), name) for name, _h, items in parts if items)
+    summary = "SHOWING %d OF %d OUTSTANDING ITEMS; %d NOT SHOWN (%s)" % (shown, count, count - shown, detail)
+    print(summary)
+    left = shown
+    for _name, heading, items in parts:
+        if not items or left <= 0:
+            continue
+        print(heading)
+        for item in items[:left]:
+            print("\n".join(item))
+        left -= min(left, len(items))
+    print("%s. The edits were applied; %d item%s need%s review before `build --strict` passes. Correct the shown items, "
+          "then run `dq-design consolidate %s` again." % (summary, count, "" if count == 1 else "s",
+                                                          "s" if count == 1 else "", ident))
+    return 1

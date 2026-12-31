@@ -7323,7 +7323,7 @@ class TcD110Tests(unittest.TestCase):
         root = self.case()
         self.assertEqual(self.tool(root, "archive").returncode, 0)
         r = self.tool(root, "consolidate", "PX-D6")
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         return root, r.stdout
 
     def test_tc_d110_a_citation_in_a_design_file_an_item_and_a_source_comment_is_repointed(self):
@@ -7386,7 +7386,7 @@ class TcD110Tests(unittest.TestCase):
         root, _ = self.consolidated()
         before = {p: self.read(root, p) for p in (DES, IMPL, self.RES, self.START, ARCHIVE)}
         r = self.tool(root, "consolidate", "PX-D6")
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
         self.assertEqual({p: self.read(root, p) for p in before}, before)
 
@@ -7410,7 +7410,7 @@ class TcD110Tests(unittest.TestCase):
                       "- **PX-D7** *(proposed)* Both PX-D3 and PX-D2 hold here.\n"),
                      (DES, "**PX-D2** *(approved)*", "**PX-D2** *(superseded; by PX-D6)*")])
         r = self.tool(root, "consolidate", "PX-D6")
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         d7 = [l for l in self.read(root, DES).split("\n") if l.startswith("- **PX-D7**")]
         self.assertEqual(d7, ["- **PX-D7** *(proposed)* Both PX-D6 hold here."])  # a proposed decision gets no mark
 
@@ -7426,7 +7426,7 @@ class TcD110Tests(unittest.TestCase):
         root = self.case(in_tree=self.TREE + [(self.NAMES, None, self.RUST)] + (self.ROWS if rows else []))
         self.assertEqual(self.tool(root, "archive").returncode, 0)
         r = self.tool(root, "consolidate", "PX-D6")
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         return root, r.stdout
 
     def test_tc_d110_a_function_named_after_an_old_decision_is_renamed_with_and_without_test_and_its_references(self):
@@ -7532,7 +7532,7 @@ class TcD110Tests(unittest.TestCase):
         root = self.case(at_head, in_tree)
         self.assertEqual(self.tool(root, "archive").returncode, 0)
         r = self.tool(root, "consolidate", "PX-D6")
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         return root, r.stdout
 
     def lines(self, root):
@@ -7569,7 +7569,7 @@ class TcD110Tests(unittest.TestCase):
         root, _ = self.seen()
         before = {p: self.read(root, p) for p in (DES, IMPL, self.RES, ARCHIVE)}
         r = self.tool(root, "consolidate", "PX-D6")
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
         self.assertEqual({p: self.read(root, p) for p in before}, before)
 
@@ -7617,7 +7617,7 @@ class TcD110Tests(unittest.TestCase):
         root = self.case(head, tree)
         self.assertEqual(self.tool(root, "archive").returncode, 0)
         r = self.tool(root, "consolidate", "PX-D6")
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         return root, r.stdout
 
     def tag_of(self, root, ident):
@@ -7653,7 +7653,7 @@ class TcD110Tests(unittest.TestCase):
         root, _ = self.trial()
         before = self.read(root, DES)
         r = self.tool(root, "consolidate", "PX-D6")
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
         self.assertEqual(self.read(root, DES), before)
 
@@ -7712,7 +7712,7 @@ class TcD110Tests(unittest.TestCase):
         root = self.case(head, tree)
         self.assertEqual(self.tool(root, "archive").returncode, 0)
         r = self.tool(root, "consolidate", "PX-D6")
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         return root, r.stdout
 
     def test_tc_d114_a_decision_repointed_to_the_new_one_is_listed_in_its_modified_by_none_twice(self):
@@ -7727,7 +7727,7 @@ class TcD110Tests(unittest.TestCase):
         root, _ = self.reverse()
         before = self.read(root, DES)
         r = self.tool(root, "consolidate", "PX-D6")
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
         self.assertEqual(self.read(root, DES), before)
         _, kinds, messages, _, _ = run(root)
@@ -7751,7 +7751,7 @@ class TcD110Tests(unittest.TestCase):
         root = self.case(self.HEAD, tree)
         self.assertEqual(self.tool(root, "archive").returncode, 0)
         r = self.tool(root, "consolidate", "PX-D6")
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         return root, r.stdout
 
     def test_tc_d130_a_citation_with_clause_numbers_in_a_design_file_and_a_source_is_held_and_left_as_written(self):
@@ -7773,14 +7773,14 @@ class TcD110Tests(unittest.TestCase):
         self.assertIn("cites-superseded", kinds, messages)
         before = (self.read(root, IMPL), self.read(root, self.START))
         r = self.tool(root, "consolidate", "PX-D6")
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
         self.assertEqual((self.read(root, IMPL), self.read(root, self.START)), before)
 
     def test_tc_d115_a_second_run_lists_no_repointed_citation_and_the_held_ones_stay_as_written(self):
         root, _ = self.numbered()
         r = self.tool(root, "consolidate", "PX-D6")
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         self.assertNotRegex(r.stdout, r"-> PX-D6")
         self.assertIn(", per `PX-D3` (2) to (3).", self.read(root, IMPL))
 
@@ -7804,7 +7804,7 @@ class TcD110Tests(unittest.TestCase):
         root = self.case(head, tree)
         self.assertEqual(self.tool(root, "archive").returncode, 0)
         r = self.tool(root, "consolidate", "PX-D6")
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         return r.stdout.split("Held citations", 1)[1]
 
     def test_tc_d131_a_block_for_a_run_in_decision_has_the_old_clause_the_new_points_and_the_places(self):
@@ -7920,7 +7920,7 @@ class TcD110Tests(unittest.TestCase):
                 fh.write(config)
         self.assertEqual(self.tool(root, "archive").returncode, 0)
         r = self.tool(root, "consolidate", "PX-D6")
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         return root, r.stdout
 
     def other_part(self, out):
@@ -7969,12 +7969,12 @@ class TcD110Tests(unittest.TestCase):
         root = self.case()
         self.assertEqual(self.tool(root, "archive").returncode, 0)
         r = self.tool(root, "consolidate", "PX-D6")
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         self.assertNotIn("Other files that name", r.stdout)
 
     def test_tc_d132_a_bad_ignore_value_stops_the_run_with_the_configuration_error(self):
         self.assertEqual(config.default_config().consolidate_ignore, [])
-        self.assertEqual(config.default_config().data["consolidate"], {"ignore": []})
+        self.assertEqual(config.default_config().data["consolidate"], {"ignore": [], "batch": 5})
         for bad in ('["../x"]', '["/x"]', '["a\\\\b"]', '[""]', '"x"', "[1]"):
             with self.assertRaises(config.ConfigError, msg=bad):
                 config.load_text("schema = 1\n[consolidate]\nignore = %s\n" % bad, "dq-design.toml")
@@ -7986,6 +7986,100 @@ class TcD110Tests(unittest.TestCase):
         self.assertIn("[consolidate] ignore", r.stdout + r.stderr)
         shown = self.tool(self.case(), "--show-config")
         self.assertIn("[consolidate]\nignore = []", shown.stdout)
+
+    # TC-I134: the outstanding work is the same on every run, with an exit code and a batch (TC-D133).
+    def many(self, n=8):
+        """A tree with `n` other files that name PX-D3, each one outstanding item."""
+        return [("tools/f%02d.txt" % i, None, "see PX-D3\n") for i in range(n)]
+
+    def run_of(self, root, *args):
+        return self.tool(root, "consolidate", "PX-D6", *args)
+
+    def test_tc_d133_a_second_run_prints_the_same_lists_as_the_first_and_no_edits(self):
+        root, first = self.named()
+        second = self.run_of(root)
+        third = self.run_of(root)
+        self.assertEqual(second.stdout, third.stdout)
+        self.assertEqual(first.split("SHOWING", 1)[1], second.stdout.split("SHOWING", 1)[1])
+        self.assertIn("0 citations repointed to PX-D6 in 0 files", second.stdout)
+        self.assertNotRegex(second.stdout, r"-> PX-D6")
+        for part in ("Rows that now hold", "Not renamed, because"):
+            self.assertIn(part, second.stdout)
+
+    def test_tc_d133_the_output_is_the_same_on_a_second_tree_with_the_files_created_in_another_order(self):
+        extra = self.many(6) + [("core/src/zeta.rs", None, "// PX-D3 (1)\n"), ("core/src/alpha.rs", None, "// PX-D3 (1)\n")]
+        outs = []
+        for files in (extra, list(reversed(extra))):
+            root = self.case(self.HEAD, self.TREE + list(self.OTHER_FILES) + files)
+            self.assertEqual(self.tool(root, "archive").returncode, 0)
+            outs.append(self.run_of(root, "--all").stdout)
+        self.assertEqual(outs[0], outs[1])
+        lines = [l for l in outs[0].split("\n") if re.match(r"    \S+:\d+: ", l)]
+        self.assertEqual(lines, sorted(lines))
+        edits = [l for l in outs[0].split("\n") if re.match(r"\S+:\d+: PX-D3 -> PX-D6", l)]
+        self.assertEqual(edits, sorted(edits, key=lambda l: (l.split(":")[0], int(l.split(":")[1]))))
+
+    def test_tc_d133_the_exit_code_is_0_when_nothing_is_outstanding_1_while_anything_is_and_2_on_an_error(self):
+        root = self.case()
+        self.assertEqual(self.tool(root, "archive").returncode, 0)
+        r = self.run_of(root)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("nothing needs review", r.stdout.strip().split("\n")[-1])
+        self.assertNotIn("SHOWING", r.stdout)
+        for build, rerun in ((self.others_run, True), (self.numbered, True), (self.named, True)):
+            root, out = build()
+            self.assertIn("SHOWING", out)
+            self.assertEqual(self.run_of(root).returncode, 1)  # still outstanding on a second run
+        self.assertEqual(self.run_of(self.case(), "--limit", "0").returncode, 2)
+        self.assertEqual(self.tool(self.case(), "consolidate", "PX-D9").returncode, 2)
+
+    def test_tc_d133_one_run_shows_a_batch_of_5_items_and_the_first_and_last_lines_count_the_rest(self):
+        root, out = self.others_run(self.many(8))  # 3 + 8 files
+        lines = out.strip().split("\n")
+        first = next(l for l in lines if l.startswith("SHOWING"))
+        self.assertEqual(first, "SHOWING 5 OF 11 OUTSTANDING ITEMS; 6 NOT SHOWN (11 other files)")
+        last = lines[-1]
+        self.assertTrue(last.startswith(first + "."), last)
+        self.assertIn("11 items need review before `build --strict` passes", last)
+        self.assertIn("run `dq-design consolidate PX-D6` again", last)
+        self.assertEqual(len(re.findall(r"(?m)^  \S+\.\w+$", out)), 5, out)
+        self.assertEqual(self.run_of(root).returncode, 1)
+
+    def test_tc_d133_limit_and_all_set_the_number_of_items_and_each_list_is_counted(self):
+        root, out = self.others_run(self.many(8) + [("core/src/held.rs", None, "// PX-D3 (2)\n")])
+        two = self.run_of(root, "--limit", "2").stdout
+        self.assertIn("SHOWING 2 OF 12 OUTSTANDING ITEMS; 10 NOT SHOWN (1 held citations, 11 other files)", two)
+        self.assertIn("Held citations", two)  # the held group comes first, then one file
+        self.assertEqual(len(re.findall(r"(?m)^  \S+\.\w+$", two)), 1, two)
+        everything = self.run_of(root, "--all").stdout
+        self.assertIn("SHOWING 12 OF 12 OUTSTANDING ITEMS; 0 NOT SHOWN", everything)
+        self.assertEqual(len(re.findall(r"(?m)^  \S+\.\w+$", everything)), 11, everything)
+        self.assertEqual(self.run_of(root, "--all", "--limit", "3").returncode, 2)
+
+    def test_tc_d133_the_batch_setting_is_the_default_and_limit_wins_and_a_bad_value_stops_the_run(self):
+        root = self.case(self.HEAD, self.TREE + self.many(6))
+        with open(os.path.join(root, "dq-design.toml"), "a", encoding="utf-8", newline="") as fh:
+            fh.write("\n[consolidate]\nbatch = 2\n")
+        self.assertEqual(self.tool(root, "archive").returncode, 0)
+        self.assertIn("SHOWING 2 OF 6 OUTSTANDING ITEMS", self.run_of(root).stdout)
+        self.assertIn("SHOWING 4 OF 6 OUTSTANDING ITEMS", self.run_of(root, "--limit", "4").stdout)
+        self.assertIn("SHOWING 6 OF 6 OUTSTANDING ITEMS", self.run_of(root, "--all").stdout)
+        self.assertEqual(config.default_config().consolidate_batch, 5)
+        for bad in ("0", "-1", '"5"', "true"):
+            with self.assertRaises(config.ConfigError, msg=bad):
+                config.load_text("schema = 1\n[consolidate]\nbatch = %s\n" % bad, "dq-design.toml")
+        self.assertIn("[consolidate]\nignore = []\nbatch = 5", self.tool(self.case(), "--show-config").stdout)
+
+    def test_tc_d133_the_sections_follow_the_order_of_the_decision_and_a_block_shows_ten_places(self):
+        root, out = self.named()
+        self.assertLess(out.index("Rows that now hold"), out.index("Not renamed, because"))
+        many_places = "".join("// PX-D3 (1) n%d\n" % i for i in range(13))
+        root = self.case(self.HEAD, self.TREE + list(self.OTHER_FILES) + [("core/src/many.rs", None, many_places)])
+        self.assertEqual(self.tool(root, "archive").returncode, 0)
+        out = self.run_of(root, "--all").stdout
+        self.assertLess(out.index("Held citations"), out.index("Other files that name"))
+        self.assertEqual(len(re.findall(r"(?m)^    core/src/many\.rs:\d+: ", out)), 10, out)
+        self.assertIn("    ... and 3 more places", out)
 
     # CX-I36: a second revision replaces the date of the one `revised` clause (CX-D44).
     def test_cx_d44_the_guard_accepts_a_later_date_in_place_of_the_old_one_and_refuses_the_others(self):
@@ -8006,7 +8100,7 @@ class TcD110Tests(unittest.TestCase):
                            "\n- **PX-D6** *(approved; supersedes PX-D3)* Quiet mode.")])
         self.assertEqual(self.tool(root, "archive").returncode, 0)
         r = self.tool(root, "consolidate", "PX-D6")
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         self.assertEqual(self.tag_of(root, "PX-D5"), "approved; see PX-D6; revised " + self.today())
         _, kinds, messages, _, err = run(root)
         self.assertEqual(kinds & {"tag-malformed", "approved-text-changed"}, set(), messages)
@@ -16965,7 +17059,7 @@ class CxI40Tests(unittest.TestCase):
         env = dict({k: v for k, v in os.environ.items() if k != "DQ_DESIGN_ALLOW_APPROVED_EDIT"}, **PKG_ENV)
         self.assertEqual(sh(root, PY, "-m", "dq_design", "archive", "--root", root, env=env).returncode, 0)
         r = sh(root, PY, "-m", "dq_design", "consolidate", "PX-D6", "--root", root, env=env)
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)
         with open(os.path.join(root, rat), encoding="utf-8", newline="") as fh:
             self.assertEqual(fh.read(), text)
         self.assertNotIn("rationale/", r.stdout)

@@ -2169,7 +2169,7 @@ Summary: TC-I133 Status: done Blocked By: Desc: `dq-design consolidate <id>` sea
 
 ### TC-I134 The `consolidate` output is the same on every run, with an exit code and a batch
 
-Summary: TC-I134 Status: todo Blocked By: Desc: `dq-design consolidate <id>` computes the outstanding work from the repository, prints the same sorted lists on every run, exits 0, 1 or 2, and shows a batch of 5 items with `--limit`, `--all` and a `[consolidate] batch` default.
+Summary: TC-I134 Status: done Blocked By: Desc: `dq-design consolidate <id>` computes the outstanding work from the repository, prints the same sorted lists on every run, exits 0, 1 or 2, and shows a batch of 5 items with `--limit`, `--all` and a `[consolidate] batch` default.
 
 - *Covers:* `TC-D133`
 - *Deliverables:*
@@ -2181,10 +2181,11 @@ Summary: TC-I134 Status: todo Blocked By: Desc: `dq-design consolidate <id>` com
   - two runs on an unchanged tree print the same bytes, and the exit code is 1 while anything is outstanding
   - the unit tests pass
 - *Implementation Item Dependencies:* `TC-I131`, `TC-I132` and `TC-I133`
+- *Evidence:* `src/dq_design/consolidate.py` (`held_groups`, `sections`, `run`), `src/dq_design/cli.py` (`run_consolidate`, `--limit`, `--all`), `src/dq_design/config.py` (`[consolidate] batch`, `consolidate_batch`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`; `tests/test_checks.py` (`TcD110Tests.test_tc_d133_*`) passes.
 
 ### TC-I135 The consolidation guide and `skill --consolidate`
 
-Summary: TC-I135 Status: blocked Blocked By: TC-I134 Desc: a reference `consolidating.md` holds the whole consolidation procedure for the AI, `skill --consolidate` prints it, and the guide, `decisions.md` and the output of `consolidate` point to it.
+Summary: TC-I135 Status: todo Blocked By: Desc: a reference `consolidating.md` holds the whole consolidation procedure for the AI, `skill --consolidate` prints it, and the guide, `decisions.md` and the output of `consolidate` point to it.
 
 - *Covers:* `TC-D134`
 - *Deliverables:*

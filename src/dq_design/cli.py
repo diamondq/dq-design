@@ -578,7 +578,11 @@ def run_archive(args):
 
 
 def run_consolidate(args):
-    """`consolidate <id>` (TC-D110): repoint the citations of the decisions that `<id>` supersedes. Exit 0, or 2."""
+    """`consolidate <id>` (TC-D110, TC-D133): repoint the citations of the decisions that `<id>` supersedes. Exit 0 when
+    nothing is outstanding, 1 when items remain, 2 on an error (also a `--limit` below 1)."""
+    if args.limit is not None and args.limit < 1:
+        print("error: --limit must be at least 1", file=sys.stderr)
+        return 2
     root = os.path.abspath(args.root if args.root else git.default_root())
     try:
         cfg = config.load(root, args.config)
@@ -589,7 +593,7 @@ def run_consolidate(args):
     if not os.path.isfile(os.path.join(grammar.docs, cfg.readme)):
         print("error: %s/%s does not exist" % (cfg.docs, cfg.readme), file=sys.stderr)
         return 2
-    return consolidate.run(grammar, args.consolidate_id)
+    return consolidate.run(grammar, args.consolidate_id, limit=args.limit, show_all=args.all)
 
 
 def run_claim(args):
@@ -1193,6 +1197,10 @@ def build_parser(claims=True, ids=True):
         if command == "consolidate":
             p.add_argument("consolidate_id", metavar="ID",
                            help="the approved decision whose `supersedes` clause names the decisions to repoint from")
+            batch = p.add_mutually_exclusive_group()
+            batch.add_argument("--limit", type=int, metavar="N", default=None,
+                               help="show N outstanding items (default: [consolidate] batch, 5; TC-D133)")
+            batch.add_argument("--all", action="store_true", help="show every outstanding item")
         if command in CLAIM_COMMANDS:
             p.add_argument("claim_id", metavar="ID", help="the id: an implementation item, a change, a research topic "
                            "or a goal" + (" that is not finished" if command == "claim" else ""))

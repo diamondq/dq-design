@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103, TC-I106, MI-I29, CX-I31, TC-I105, TC-I107, CX-I32, CX-I33, TC-I108, CX-I34, CX-I35, TC-I112, CX-I36, TC-I113, TC-I114, CX-I37, CX-I38, TC-I109, TC-I110, TC-I111, TC-I115, TC-I116, CX-I39, MI-I30, CX-I40, TC-I117, TC-I118, TC-I119, TC-I120, CX-I41, TC-I121, MI-I33, TC-I127, TC-I128, OV-I53, OV-I57, OV-I58, TC-I130, MI-I35, CX-I43, CX-I44, CX-I45, OV-I59, MI-I36, OV-I60, TC-I131, TC-I132, TC-I133 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103, TC-I106, MI-I29, CX-I31, TC-I105, TC-I107, CX-I32, CX-I33, TC-I108, CX-I34, CX-I35, TC-I112, CX-I36, TC-I113, TC-I114, CX-I37, CX-I38, TC-I109, TC-I110, TC-I111, TC-I115, TC-I116, CX-I39, MI-I30, CX-I40, TC-I117, TC-I118, TC-I119, TC-I120, CX-I41, TC-I121, MI-I33, TC-I127, TC-I128, OV-I53, OV-I57, OV-I58, TC-I130, MI-I35, CX-I43, CX-I44, CX-I45, OV-I59, MI-I36, OV-I60, TC-I131, TC-I132, TC-I133, TC-I134 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -331,7 +331,16 @@ and, in `archive.md`:
   file that no scan read with its lines (at most 10, then a count of the rest), for you to correct by hand; it never edits
   them (`TC-D132`). A file with a NUL byte or over 1 MB, the design folder, the generated outputs, the files that
   `[consolidate] ignore` names and a citation inside a history sentence are skipped. `check` has no finding for these
-  files.
+  files. The outstanding work (`TC-D133`) is computed from the repository, not from the edits of the run: the held
+  citations, the other files, the rows and `Covers:` fields that hold `<id>` more than once and the test names not
+  renamed, in that order, each list by relative path (with `/`), then line, then id, as plain strings, so a second run
+  prints the same lists and no edits. The exit code is 0 when nothing is outstanding, 1 while items remain and 2 on an
+  error. One run shows a batch of 5 items (a group of held citations, a file, a row or field, a test name; a group or
+  file shows at most 10 places and says how many more): `--limit N` sets the number, `--all` shows every item, and
+  `[consolidate] batch` sets the default. The first line of the report reads "SHOWING 5 OF 143 OUTSTANDING ITEMS; 138
+  NOT SHOWN" with the count of each list, and the last line repeats it, says that the edits were applied and how many
+  items need review before `build --strict` passes, and tells you to correct the shown items and run the command
+  again. Only the report is limited: the first run repoints every bare id.
 - *Reading:* read the design through `show` and the other commands, and do not open `archive.md` unless asked.
 - *The overview* leads to the archive (`OV-D59`). In the HTML copy of `design.md`, the text of a stub is a link to its
   entry in the copy of `archive.md`, which carries an anchor on each `## <id>` heading; a citation of an archived id
@@ -1171,6 +1180,9 @@ ignore = ["vendor", "scripts/legacy-*.sh"]
 `dq-design consolidate <id>` leaves these paths out of its list of the other files that name an old id. An entry that is
 absolute, uses `\`, or leaves the project root with `..` stops the run with the usual configuration error, and
 `--show-config` lists the key.
+
+`[consolidate] batch` is the number of outstanding items one run shows, 5 by default (`TC-D133`); `--limit N` and
+`--all` win for one run. A value below 1, or one that is not a whole number, stops the run with the configuration error.
 
 ### An icon for the HTML pages
 
