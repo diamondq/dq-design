@@ -1,10 +1,10 @@
 # P-C136 Consolidate leaves no stale citation unreviewed: clause numbers, files outside the scanned sources, a repeatable report, and a guide to read first
 
-Summary: P-C136 Status: accepted Scope: TC Desc: after `consolidate`, a citation with a clause number can point at the wrong clause and no check notices, an id in a file that `consolidate` and `check` do not scan stays stale, a second run prints less than the first, and no guide tells the AI what to read before it runs the command.
+Summary: P-C136 Status: done Scope: TC Desc: after `consolidate`, a citation with a clause number can point at the wrong clause and no check notices, an id in a file that `consolidate` and `check` do not scan stays stale, a second run prints less than the first, and no guide tells the AI what to read before it runs the command.
 
 - *Created:* 2026-12-31
 - *Spawned:* `TC-D130`, `TC-D131`, `TC-D132`, `TC-D133`, `TC-D134`, `CX-D56`, `TC-I131`, `TC-I132`, `TC-I133`, `TC-I134`, `TC-I135`, `CX-I46`
-- *Outcome:*
+- *Outcome:* `consolidate` now repoints bare ids only and holds back citations with a clause number (TC-D130), prints grouped blocks with the old clause and the new points (TC-D131), lists other files that name an old id with a `[consolidate] ignore` setting (TC-D132), computes a repeatable batched report with exit codes 0, 1 and 2 (TC-D133), and has a guide read first, `skill --consolidate` (TC-D134). The approval guard accepts the correction of a held citation (CX-D56). Items TC-I131 to TC-I135 and CX-I46 are done.
 
 Raised by the user on 2026-12-31, after a review of what `consolidate` does to source code. AI agents often write decision
 ids into code comments, so the citations that a consolidation leaves behind matter as much as the ones in the design tree.
