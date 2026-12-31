@@ -44,7 +44,7 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
 - **OV-D13** *(approved)* **Blocker rankings have no Defined at column.** The HTML page's blocker rankings ("Decide next" and "Other things implementation
   items wait on") have no "Defined at" column: a blocker the docs define already links to its definition (`OV-D11`).
   `STATUS.md`, whose ids are not links, keeps the column, and the JSON keeps `where`.
-- **OV-D14** *(approved)* **Open and accepted changes listed.** Replaces `OV-D6`: the open and accepted changes are listed below the table, in the
+- **OV-D14** *(approved; modified by OV-D71)* **Open and accepted changes listed.** Replaces `OV-D6`: the open and accepted changes are listed below the table, in the
   HTML page and in `STATUS.md`; the deferred ones are not (`OV-D15`). `STATUS.md` lists no deferred item anywhere, and
   its "later" counts are plain numbers. The JSON still lists every change.
 - **OV-D15** *(approved; modified by OV-D68)* **Pages for deferred records.** With the HTML page, `build` writes one page per kind that can be deferred
@@ -505,6 +505,16 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
      score, then the id. `--next` never returns a revisitable record.
   4. *Unchanged.* The rest of `OV-D31` and `OV-D46`, and the `revisit` section of `ready` and the "To revisit:" line
      of the overview (`OV-D68` (2)).
+- **OV-D71** *(approved; settles P-C135 questions 1, 2, 3 and 4; modifies OV-D14)* **Blocked changes are listed.**
+  The changes listed below the table of `OV-D14`, in the HTML page and in `STATUS.md`, are the open, accepted and
+  blocked ones; the deferred ones are still left out (`OV-D15`).
+  1. *Heading.* "Changes: open, accepted and blocked", in both outputs.
+  2. *Status.* The status column of a blocked change reads `blocked`.
+  3. *First sentence.* The description of a blocked change starts with `Blocked on <id>, <id> and <id>.`, the bare ids of
+     its `Status: blocked; by ...`, and then holds the description the other changes show.
+  4. *Order and columns.* The sort of `OV-D56` and the Spawned column of `OV-D48` and `OV-D62` apply to the blocked
+     changes as to the others, with no separate group.
+  5. *Unchanged.* The JSON (`OV-D2`), which already lists every change with its status, and the changes index of `OV-D24`.
 
 ## Questions
 
