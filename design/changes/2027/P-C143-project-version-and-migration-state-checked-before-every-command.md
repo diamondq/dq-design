@@ -1,10 +1,15 @@
 # P-C143 A project version and migration state, checked before every command
 
-Summary: P-C143 Status: accepted Scope: project Desc: a project has no record of which dq-design release its skills, tags and layout match, so a new release cannot tell a project that needs migrating from one that does not.
+Summary: P-C143 Status: done Scope: project Desc: a project has no record of which dq-design release its skills, tags and layout match, so a new release cannot tell a project that needs migrating from one that does not.
 
 - *Created:* 2027-01-01
 - *Spawned:* `TC-D141`, `TC-D142`, `TC-D143`, `TC-D144`, `TC-D145`, `TC-D146`, `TC-D147`, `CX-D60`, `TC-I146`, `TC-I147`, `TC-I148`, `TC-I149`, `TC-I150`, `TC-I151`, `TC-I152`, `TC-I153`, `TC-I154`, `TC-I155`, `TC-I156`, `TC-I157`, `TC-I158`, `CX-I50`
-- *Outcome:*
+- *Outcome:* a project records its release in `.dq-design-state.toml`; every command but `init`, `--version`, `--help`,
+  `skill`, `agent-hook` and `notify` refuses to run with exit code 3 until `dq-design init` has run the Migration Steps
+  between the project's version and the running one (`TC-D141` to `TC-D146`). The steps are the two built-in ones and
+  `tag-spellings` (0.3.17), `removed-settings` and `ci-workflow` (0.3.10), `agent-hooks` (0.3.11),
+  `archive-superseded` (0.3.12) and `renamed-finding-kinds` (0.3.18); `migrate tags` is gone (`TC-D147`). The approval
+  guard is content-based and names `init` (`CX-D60`).
 
 Raised by the user on 2027-01-01. Each release changes at least the version stamped into the installed skills, and
 some releases change the layout or the spelling of the design files. Today the tool only warns on stderr about a stale
