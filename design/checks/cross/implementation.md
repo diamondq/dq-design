@@ -782,6 +782,21 @@ Summary: CX-I48 Status: blocked Blocked By: MI-I41, MI-I42 Desc: `decision-point
   - `CX-D58` (5): the kind is in `config.py` and a test fails without it.
 - *Implementation Item Dependencies:* `MI-I41`, `MI-I42`
 
+### CX-I50 The guard's message names `init`
+
+Summary: CX-I50 Status: blocked Blocked By: TC-I149 Desc: the approval guard's message names `dq-design init` where it names `dq-design migrate tags`, and a test shows that the rewrite of the step `tag-spellings` passes the guard with no exemption.
+
+- *Covers:* `CX-D60`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/approval.py` (the message of `approved-text-changed` for a tag edit, and the docstrings that name the command)
+  - Unit tests: `tests/test_checks.py` (`cx_d60_*`: the tag an approved decision gets from the step `tag-spellings` is accepted with no bypass variable; any other tag edit is `approved-text-changed`; the message names `dq-design init`)
+  - Manual: none (`TC-I158` writes the text)
+- *Done when:*
+  - `CX-D60` (1): the rewrite of the step is accepted and every other edit of an approved decision's tag is refused
+  - `CX-D60` (2): no message of the guard names `migrate tags`
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I149`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -843,3 +858,4 @@ Summary: CX-I48 Status: blocked Blocked By: MI-I41, MI-I42 Desc: `decision-point
 | `CX-D55` | `CX-I45` | `cx_d55_*` |
 | `CX-D56` | `CX-I46` | `cx_d56_*` |
 | `CX-D58` | `CX-I48` | `cx_d58_*` |
+| `CX-D60` | `CX-I50` | `cx_d60_*` |

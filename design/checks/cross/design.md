@@ -203,7 +203,7 @@ what each one means are in `docs/conventions.md`.
   5. Both kinds are ordinary kinds (`CX-D1`), never guard kinds, and can be baselined (`TC-D89`).
   6. Not checked: what the text says, the first-sentence cut at 300 characters (`OV-D17`), the number of clauses.
   7. It modifies `CX-D15` (a question of a change tagged `*(done; by <id>)*`, `MI-D40`) and `CX-D29` (5).
-- **CX-D31** *(approved; modifies CX-D3, CX-D24, CX-D26; modified by MI-D42; settles P-C86 question 4; rationale)* **Guard compares no date.** The
+- **CX-D31** *(approved; modifies CX-D3, CX-D24, CX-D26; modified by MI-D42, CX-D60; settles P-C86 question 4; rationale)* **Guard compares no date.** The
   approval guard no longer compares a date (`MI-D39`).
   1. `approved-date-invalid` and `approved-undated-new` leave `config.py`. A tag that is `approved` followed by a date
      is `tag-malformed`.
@@ -486,6 +486,13 @@ what each one means are in `docs/conventions.md`.
      in `modifies` or `modified by` are `tag-malformed` (in a tag) or `implementation-malformed` (in a field).
   4. *Not here.* That every point of an approved decision is covered by an implementation item.
   5. *Kind and changelog.* The kind goes in `config.py`, and `CHANGELOG.md` names it (`TR-D5`).
+
+- **CX-D60** *(approved; modifies CX-D31; settles P-C143 question 4)* **The guard is not tied to a command.**
+  The approval guard compares the tag of an approved decision with the rewrite that the tag grammar makes of the tag at
+  `HEAD` (`CX-D31` (2)). It does not know which command wrote the edit (`P-C143`).
+  1. *No exemption.* The step `tag-spellings` (`TC-D146`) writes that rewrite, so the guard accepts it with no
+     exemption and no bypass variable. Any other edit of an approved decision stays `approved-text-changed`.
+  2. *The message.* Where the guard's message names `dq-design migrate tags`, it names `dq-design init` (`TC-D147`).
 
 ## Questions
 

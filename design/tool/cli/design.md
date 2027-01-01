@@ -9,7 +9,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
 
 - **TC-D1** *(superseded; by TC-D59)* **The first set of commands.** Archived: see archive.md.
 - **TC-D2** *(approved)* **Check writes nothing.** `check` writes nothing: no page, no Markdown.
-- **TC-D3** *(approved; modified by TC-D29, TC-D32)* **Init writes a starter and never overwrites.** `init` writes a starter `dq-design.toml` and a one-subsystem docs tree, and never
+- **TC-D3** *(approved; modified by TC-D29, TC-D32, TC-D144)* **Init writes a starter and never overwrites.** `init` writes a starter `dq-design.toml` and a one-subsystem docs tree, and never
   overwrites a file.
 - **TC-D4** *(approved)* **Root defaults to the git top level.** `--root` defaults to the git top level of the current directory; nothing is derived
   from where the package is installed.
@@ -31,7 +31,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   small, stable discovery `SKILL.md` stub (trigger frontmatter, CLI resolution, and the `dq-design skill` command) into
   a target skills directory without overwriting an existing file unless `--force` is given; this repository keeps the
   same stub at a standard path and trims its own `CLAUDE.md` to repository-specific contributor guidance.
-- **TC-D9** *(approved)* **Version on the command line.** Surface the installed `dq-design` version on the CLI so a shadowed global install is
+- **TC-D9** *(approved; modified by TC-D142)* **Version on the command line.** Surface the installed `dq-design` version on the CLI so a shadowed global install is
   immediately obvious: `-V` / `--version` prints `dq-design <version>` and exits `0`; `--show-config` begins with a
   `# dq-design <version>` TOML comment header; and `skill` always starts with a version header
   (`**dq-design version:** \`<version>\``) whether or not a `dq-design.toml` is loaded. The version comes from
@@ -59,7 +59,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `src/dq_design/skill/guide.md` and the discovery stub (`src/dq_design/skill/SKILL.md`, `skills/dq-design/SKILL.md`)
   to advertise `migrate.md` and trigger on migration/adoption requests.
 - **TC-D12** *(superseded; by TC-D40)* **Companion skills bundled.** Archived: see archive.md.
-- **TC-D13** *(approved; revised 2026-12-13; modified by TC-D42)* **Version marker on stubs.** Extends `TC-D8`, `TC-D9`, `TC-D40` (which supersedes `TC-D12`): stamp
+- **TC-D13** *(approved; revised 2026-12-13; modified by TC-D42, TC-D147)* **Version marker on stubs.** Extends `TC-D8`, `TC-D9`, `TC-D40` (which supersedes `TC-D12`): stamp
   every bundled skill stub with a version marker so installed stubs can be checked for staleness. When
   `dq-design` runs against a repository, if any bundled skill stub is installed in the repository's skill directories
   (such as `.agents/skills/`, `.claude/skills/`, or `skills/`) and its version marker is missing or out of date
@@ -272,7 +272,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   repeated run changes nothing (`TC-D2`, `TC-D3`) and never overwrites a file. (12) *Departure from the superseded `TC-D30`.* It
   asked nothing in a repository that already had a `dq-design.toml` and took every default; that rule (its (6)) is
   gone, and the rest of the superseded `TC-D30` is restated here.
-- **TC-D33** *(approved; modifies TC-D7, TC-D28 and TC-D32; settles P-C37 questions 1, 2, 3, 4 and 5; modified by TC-D34)* **Init writes only what is missing.** `init` writes a
+- **TC-D33** *(approved; modifies TC-D7, TC-D28 and TC-D32; settles P-C37 questions 1, 2, 3, 4 and 5; modified by TC-D34, TC-D144)* **Init writes only what is missing.** `init` writes a
   starter file, or a section of an instruction file, only when the project does not already have what it shows.
   (1) *The example change* is written only when the project has no change. A change is any `*.md` file under the
   changes folder, in any year folder. (2) *The example design layer* (the starter layer and subsystem row in the
@@ -804,7 +804,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   longer the line after its `###` heading. The line number of the `Summary:` line comes from the implementation parser.
   The flag of an implementation item whose Summary is edited is renewed by that edit. This changes the output of `ready` for implementation items whose
   heading is followed by a blank line, and `CHANGELOG.md` notes it.
-- **TC-D89** *(approved; settles P-C86 questions 1, 5 and 6; modified by TC-D91, MI-D42; revised 2026-12-31)* **Tag grammar migration command.** The migration to the new tag grammar is a command, for
+- **TC-D89** *(approved; settles P-C86 questions 1, 5 and 6; modified by TC-D91, MI-D42, TC-D147; revised 2026-12-31)* **Tag grammar migration command.** The migration to the new tag grammar is a command, for
   every project that uses dq-design (`MI-D36` to `MI-D40`). (1) *The command.* `dq-design migrate tags` is a command of
   its own, since it writes design files, which `build` does not do beyond the generated pages. It is a dry run that
   prints each edit as a diff and changes nothing; `--write` applies them. It is idempotent (a second run finds nothing),
@@ -847,7 +847,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   then the command lists such a line as one it leaves alone. So no release is cut between the implementation item that makes the tool
   read the new grammar and the implementation item of `P-C83` that reads `blocked`. `TC-D80`'s starting status for a question is
   modified as (1) says.
-- **TC-D91** *(approved; modifies TC-D89; revised 2026-12-31)* **Legacy mode while migrating.** The tool keeps checking its own tree while `P-C86` is implemented, so every
+- **TC-D91** *(approved; modifies TC-D89; modified by TC-D147; revised 2026-12-31)* **Legacy mode while migrating.** The tool keeps checking its own tree while `P-C86` is implemented, so every
   commit passes `build --strict`. (1) *A legacy mode.* The grammar module (`MI-D36`) reads the old spellings as well as
   the new ones for a while: with the mode on, it rewrites an old tag to the new one (the rewrite that `migrate tags`
   makes, `TC-D89` (2)) and then reads that, so every reader of the model sees only the new words. A tree with old
@@ -1514,7 +1514,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   3. *Output.* Findings are printed and written under the new name only.
   4. *Removal.* The aliases stay until a later decision removes them.
 
-- **TC-D139** *(approved; modifies CX-D26, TC-D113, TC-D130)* **Consolidate and the guard carry points.**
+- **TC-D139** *(approved; modifies CX-D26, TC-D113, TC-D130; modified by TC-D147)* **Consolidate and the guard carry points.**
   `modified by` carries points, and a consolidation holds back an entry that carries points (`MI-D60`, `P-C139`).
   1. *Modified by.* Each decision that the `modifies` clause of `<id>` names gains `modified by <id>` (`TC-D113` (2)),
      with `on (points)` when the entry had points. The entry mirrors the `modifies` entry exactly: one already equal is
@@ -1527,6 +1527,86 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      (`CX-D26`), when the points are those of the `modifies` entry on the other side. Any other edit of points is
      `approved-text-changed`.
   4. *Migration.* `migrate tags` keeps points and the `on` form.
+
+- **TC-D141** *(approved; settles P-C143 questions 2 and 7)* **The project state file.**
+  A project records the dq-design release it was migrated to in `.dq-design-state.toml` (`P-C143`).
+  1. *Place.* The project root (`--root`, by default the git top level), beside `dq-design.toml`. The place is fixed and
+     no setting names it, so the gate of `TC-D143` finds it without reading any settings.
+  2. *Contents.* `version`, the release the project was last fully migrated to. While a migration is in progress it also
+     holds `target`, the release being migrated to, and `done`, the ids of the Migration Steps (`TC-D145`) finished
+     toward it. It holds no dates; git holds them.
+  3. *Writer.* Only `init` (`TC-D144`) writes it. It is committed and never edited by hand.
+  4. *Unversioned.* A project with no such file is unversioned. It is treated as being at 0.3.9, the oldest release in
+     use, so `init` checks every Migration Step of a later release.
+
+- **TC-D142** *(approved; modifies TC-D9; settles P-C143 question 1)* **The running version is one constant.**
+  The version of the running tool is one constant, read by everything that needs it (`P-C143`).
+  1. *The constant.* `__version__` in `src/dq_design/__init__.py`, which `pyproject.toml` reads as its dynamic version.
+     `package_version()` returns it, so `-V`, `--show-config`, the header of `skill`, the stamp of the skill stubs
+     (`TC-D13`) and the gate (`TC-D143`) cannot disagree. The package metadata is no longer read and there is no `dev`
+     value, which changes `TC-D9`.
+  2. *Override.* `DQ_DESIGN_VERSION=<version>` makes the tool act as that version, for the gate and for `init`. The
+     tests use it, and so does a developer who tests a migration. The user guide does not describe it.
+  3. *Release.* A release changes the constant and does not reinstall the package. Its own stub copies are refreshed by
+     `init` (`TC-D145`); the published `skills/dq-design/SKILL.md` is still edited by hand.
+
+- **TC-D143** *(approved; settles P-C143 question 3)* **Every command checks the project's version first.**
+  Before any settings are read, every command compares `version` of the state file (`TC-D141`) with the running version
+  (`TC-D142`).
+  1. *Refusal.* A project with no state file, or with an older `version`, is refused with "run `dq-design init`". A
+     project whose `version` is newer is refused with the minimum tool version, which is that `version`. The exit code is
+     3, a code of its own (1 is a finding and 2 an error). A `version` that is not a dotted release is refused the same way.
+  2. *Compared as numbers.* `0.3.10` is after `0.3.9`.
+  3. *Not gated.* `init`, `--version`, `--help`, `skill`, `agent-hook` and `notify`. `skill` prints what the AI needs
+     during a migration; the other two are run by hooks on every AI event and must not fail there.
+
+- **TC-D144** *(approved; modifies TC-D3, TC-D33; settles P-C143 questions 6 and 8)* **`init` migrates an existing project.**
+  `init` scaffolds a new project and migrates an existing one (`P-C143`).
+  1. *Two jobs.* With no design tree it scaffolds as before and writes the state file at the running version. With a
+     tree it migrates. A Migration Step may rewrite an existing file, which `TC-D3` and `TC-D33` forbid for scaffolding.
+  2. *Migrating.* It lists the Migration Steps (`TC-D145`) after `version` that are not done, runs each automatic fix and
+     checks it again, and prints each manual step as instructions for the AI. With every step clean it writes `version`
+     at the running version and removes `target` and `done`, and exits 0. Otherwise it writes `target` and `done` and
+     exits 1.
+  3. *`--done <migration-step-id>`.* It records in `done` a step that has no check.
+  4. *Settings.* A TOML syntax error stops `init` (exit 2). An unknown key or an invalid value takes the default and is
+     reported; the check of a Migration Step finds it and its fix resolves it.
+  5. *The end.* With every step clean it runs `check` and prints its summary line, saying that a new finding is fixed
+     and that only the user baselines or disables one. It never delays the state update.
+
+- **TC-D145** *(approved; settles P-C143 questions 5 and 9)* **Migration Steps.**
+  A Migration Step is one unit of work that a release asks of a project (`P-C143`).
+  1. *Definition.* An id, the release that introduced it, instructions for the AI, an optional check and an optional
+     automatic fix. The check returns what is wrong, is empty when clean, is idempotent and reads the files as they are.
+  2. *Pending.* A step with a check is pending while its check finds something; one without is pending until
+     `init --done` records it. An automatic fix is followed by its check, which must be clean.
+  3. *Built in.* Every release has two: create the state file of an unversioned project, and refresh the stamped skill
+     stubs (`TC-D13`).
+  4. *Approved decisions.* A step edits one only as the approval guard accepts (`CX-D60`). Any other edit the
+     instructions leave to the user, and no step sets the bypass variable.
+  5. *Not steps.* The new finding kinds, the changes of the JSON output, the generated files that `build` rewrites, the
+     new settings that have defaults, and `live-status.js` with its lock file.
+
+- **TC-D146** *(approved; settles P-C143 question 5)* **The Migration Steps of the first release.**
+  After the two built-in steps, each with its check and its fix (`TC-D145`).
+  1. `tag-spellings`: an old spelling of a tag, a change, a goal or an implementation item; the rewrite of `migrate tags`.
+  2. `removed-settings`: a `[ids]` letter, a `[status.<kind>]` table or `[goals] word` (`TC-D81`); removed when equal to
+     the default, manual when the project set its own words.
+  3. `agent-hooks`: hooks that lack `SubagentStart` or `PostToolUseShow`, or a launcher that differs from the bundled one;
+     the hook files and the launcher are rewritten.
+  4. `ci-workflow`: a generated `.github/workflows/design-site.yml` pinned to an older release; regenerated.
+  5. `archive-superseded`: the finding `decision-unarchived`; `dq-design archive`, after asking when the project baselined it.
+  6. `renamed-finding-kinds`: an old kind name in `[checks]` or `design-baseline.txt` (`TC-D138`); rewritten.
+
+- **TC-D147** *(approved; modifies TC-D13, TC-D89, TC-D91, TC-D139)* **`migrate tags` becomes a Migration Step.**
+  The command is removed and its work is the step `tag-spellings` (`TC-D146`).
+  1. *Kept.* The rewrite (`TC-D89` (2)), the list of lines it leaves to a person (`TC-D89` (3)), the points and the `on`
+     form (`TC-D139` (4)) and the refusal to write over uncommitted changes to the files it would touch (`TC-D89` (1)).
+  2. *Changed.* The command, its dry run and `--write`: the step runs in `init`, and what it cannot rewrite is printed as
+     instructions with file, line and reason. The messages, the references and the help that name `migrate tags` name
+     `dq-design init`.
+  3. *The stub warning.* The message that a skill stub is out of date (`TC-D13`) goes: the gate refuses the run and the
+     built-in step refreshes the stubs.
 
 ## Research
 
