@@ -20,7 +20,7 @@ import urllib.parse
 import urllib.request
 from collections import OrderedDict
 
-from .. import timing
+from .. import package_version, timing
 from ..model.build import DEFERRED_PAGES, LIVE_CHANGE, blocker_kind, percent
 from ..model.docs import blockers
 from ..model.ready import live_items, spawned_cell
@@ -616,7 +616,7 @@ def tool_origin():
     except (metadata.PackageNotFoundError, ValueError):
         pkg_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         return "dq-design (from %s)" % pkg_dir.replace("\\", "/")
-    version = dist.version
+    version = package_version()  # TC-D142: the metadata version is not read
     if direct.get("dir_info", {}).get("editable"):
         url = direct.get("url", "")
         path = urllib.request.url2pathname(urllib.parse.urlsplit(url).path) if url.startswith("file:") else url

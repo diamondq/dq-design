@@ -2343,7 +2343,7 @@ Summary: TC-I146 Status: done Blocked By: Desc: a module reads, validates and wr
 
 ### TC-I147 The running version is one constant
 
-Summary: TC-I147 Status: todo Blocked By: Desc: `__version__` is the one version, `pyproject.toml` reads it, and `DQ_DESIGN_VERSION` overrides it for the gate and `init`.
+Summary: TC-I147 Status: done Blocked By: Desc: `__version__` is the one version, `pyproject.toml` reads it, and `DQ_DESIGN_VERSION` overrides it for the gate and `init`.
 
 - *Covers:* `TC-D142`
 - *Deliverables:*
@@ -2356,10 +2356,11 @@ Summary: TC-I147 Status: todo Blocked By: Desc: `__version__` is the one version
   - the override is read by `package_version()` and by nothing else
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:*
+- *Evidence:* `src/dq_design/__init__.py` (`__version__`, `package_version`), `pyproject.toml` (dynamic version), `src/dq_design/output/html.py` (`tool_origin` reads the constant), `RELEASE-INSTRUCTIONS.md`, `CLAUDE.md`; `tests/test_checks.py` (`RunningVersionTests`, `test_tc_d142_*`) passes.
 
 ### TC-I148 Every command checks the project's version first
 
-Summary: TC-I148 Status: blocked Blocked By: TC-I147 Desc: before any settings are read, a command is refused with exit code 3 when the state file does not match the running version, except the commands that are not gated.
+Summary: TC-I148 Status: todo Blocked By: Desc: before any settings are read, a command is refused with exit code 3 when the state file does not match the running version, except the commands that are not gated.
 
 - *Covers:* `TC-D143`
 - *Deliverables:*
@@ -2374,7 +2375,7 @@ Summary: TC-I148 Status: blocked Blocked By: TC-I147 Desc: before any settings a
 
 ### TC-I149 `init` migrates, with Migration Steps
 
-Summary: TC-I149 Status: blocked Blocked By: TC-I147 Desc: `init` on an existing project lists the pending Migration Steps, runs the automatic fixes, prints the manual ones, records progress in the state file and ends by running `check`.
+Summary: TC-I149 Status: todo Blocked By: Desc: `init` on an existing project lists the pending Migration Steps, runs the automatic fixes, prints the manual ones, records progress in the state file and ends by running `check`.
 
 - *Covers:* `TC-D144`, `TC-D145`
 - *Deliverables:*

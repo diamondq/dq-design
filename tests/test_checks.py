@@ -19062,5 +19062,70 @@ class ProjectStateTests(unittest.TestCase):
                 project_state_mod.release_key(bad)
 
 
+class RunningVersionTests(unittest.TestCase):
+    """TC-D142 (the running version is one constant)."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="dq-version-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        # The override is set by a test only; one in the environment of the run would change every answer.
+        self.env = {"DQ_DESIGN_VERSION": ""}
+
+    def outputs(self, env):
+        """The three places that print the version: -V, the --show-config header and the skill header."""
+        version = sh(self.tmp, PY, "-m", "dq_design", "-V", env=env)
+        show = sh(self.tmp, PY, "-m", "dq_design", "--root", self.tmp, "--show-config", env=env)
+        skill = sh(self.tmp, PY, "-m", "dq_design", "skill", "--root", self.tmp, env=env)
+        for r in (version, show, skill):
+            self.assertEqual(r.returncode, 0, r.stderr)
+        return version.stdout.strip(), show.stdout.splitlines()[0], skill.stdout.splitlines()[0]
+
+    def test_tc_d142_the_constant_is_the_version_and_there_is_no_dev(self):
+        from dq_design import __version__, package_version
+        self.assertRegex(__version__, r"^\d+\.\d+\.\d+$")
+        with mock.patch.dict(os.environ, {"DQ_DESIGN_VERSION": ""}):
+            self.assertEqual(package_version(), __version__)
+
+    def test_tc_d142_pyproject_reads_the_constant(self):
+        with open(os.path.join(os.path.dirname(HERE), "pyproject.toml"), "rb") as fh:
+            data = tomllib.load(fh)
+        self.assertIn("version", data["project"]["dynamic"])
+        self.assertNotIn("version", data["project"])
+        self.assertEqual(data["tool"]["setuptools"]["dynamic"]["version"], {"attr": "dq_design.__version__"})
+
+    def test_tc_d142_version_show_config_and_the_skill_header_print_the_constant(self):
+        from dq_design import __version__
+        env = dict(PKG_ENV, **self.env)
+        self.assertEqual(self.outputs(env), ("dq-design %s" % __version__, "# dq-design %s" % __version__,
+                                             "**dq-design version:** `%s`" % __version__))
+
+    def test_tc_d142_the_override_changes_all_three(self):
+        env = dict(PKG_ENV, DQ_DESIGN_VERSION="9.8.7")
+        self.assertEqual(self.outputs(env), ("dq-design 9.8.7", "# dq-design 9.8.7", "**dq-design version:** `9.8.7`"))
+
+    def test_tc_d142_the_override_is_read_by_package_version_and_by_nothing_else(self):
+        found = []
+        for folder, _, files in os.walk(os.path.join(SRC, "dq_design")):
+            for name in (f for f in files if f.endswith(".py")):
+                with open(os.path.join(folder, name), encoding="utf-8") as fh:
+                    if "DQ_DESIGN_VERSION" in fh.read():
+                        found.append(name)
+        self.assertEqual(found, ["__init__.py"])
+
+    def test_tc_d142_an_installed_package_needs_no_metadata(self):
+        import importlib.metadata
+        from dq_design import __version__, package_version
+        with mock.patch.dict(os.environ, {"DQ_DESIGN_VERSION": ""}), \
+                mock.patch.object(importlib.metadata, "version", side_effect=importlib.metadata.PackageNotFoundError):
+            self.assertEqual(package_version(), __version__)
+
+    def test_tc_d142_a_stub_is_stamped_with_the_constant_or_the_override(self):
+        from dq_design import __version__, skill as skill_mod
+        with mock.patch.dict(os.environ, {"DQ_DESIGN_VERSION": ""}):
+            self.assertEqual(skill_mod.stub_version_marker(), "<!-- dq-design-stub-version: %s -->" % __version__)
+        with mock.patch.dict(os.environ, {"DQ_DESIGN_VERSION": "9.8.7"}):
+            self.assertEqual(skill_mod.stub_version_marker(), "<!-- dq-design-stub-version: 9.8.7 -->")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
