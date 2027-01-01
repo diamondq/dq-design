@@ -11723,6 +11723,11 @@ class GitResilienceTests(unittest.TestCase):
         self.assertEqual(empty, set())
 
 
+def example_change_path(root):
+    """Path of the example change that `init` files under the year of the run."""
+    return os.path.join(root, "design", "changes", str(datetime.date.today().year), "P-C1-example-change.md")
+
+
 class InitQuestionTests(unittest.TestCase):
     """TC-D32: `init` asks questions until every answer is found, then writes the project."""
 
@@ -12027,7 +12032,7 @@ class InitQuestionTests(unittest.TestCase):
         r = self.run_init(root, *self.ALL)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("left out the example change", r.stdout)
-        self.assertFalse(os.path.exists(os.path.join(root, "design", "changes", "2026", "P-C1-example-change.md")))
+        self.assertFalse(os.path.exists(example_change_path(root)))
         self.assertTrue(os.path.exists(os.path.join(root, "design", "example", "design.md")))  # it has no design yet
         before = self.snapshot(root)
         self.assertEqual(self.run_init(root, *self.ALL).returncode, 0)
@@ -12049,7 +12054,7 @@ class InitQuestionTests(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(root, "design", "example")))
         with open(os.path.join(root, "design", "README.md"), encoding="utf-8") as fh:
             self.assertEqual(fh.read(), readme)  # never overwritten
-        self.assertTrue(os.path.exists(os.path.join(root, "design", "changes", "2026", "P-C1-example-change.md")))
+        self.assertTrue(os.path.exists(example_change_path(root)))
 
     def test_tc_d33_an_implementation_file_alone_means_the_project_has_design_documents(self):
         root = self.fresh()
@@ -12068,11 +12073,11 @@ class InitQuestionTests(unittest.TestCase):
         r = self.run_init(root, *self.ALL)
         self.assertNotIn("left out", r.stdout)
         self.assertTrue(os.path.exists(os.path.join(root, "design", "example", "design.md")))
-        self.assertTrue(os.path.exists(os.path.join(root, "design", "changes", "2026", "P-C1-example-change.md")))
+        self.assertTrue(os.path.exists(example_change_path(root)))
 
     def test_tc_d33_a_removed_example_comes_back_when_the_project_has_none(self):
         root = self.initialised()
-        os.remove(os.path.join(root, "design", "changes", "2026", "P-C1-example-change.md"))
+        os.remove(example_change_path(root))
         shutil.rmtree(os.path.join(root, "design", "example"))
         r = self.run_init(root)  # the README row of the example subsystem is still there, so it is not given back
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -12080,7 +12085,7 @@ class InitQuestionTests(unittest.TestCase):
         os.remove(os.path.join(root, "design", "README.md"))
         r = self.run_init(root)  # now the project has no design document and no row
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertTrue(os.path.exists(os.path.join(root, "design", "changes", "2026", "P-C1-example-change.md")))
+        self.assertTrue(os.path.exists(example_change_path(root)))
         self.assertTrue(os.path.exists(os.path.join(root, "design", "example", "design.md")))
 
     def test_tc_d33_a_hand_written_section_that_names_the_skill_is_left_alone(self):

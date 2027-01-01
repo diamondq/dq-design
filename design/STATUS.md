@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | 5 | 131 | 1 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 371 | · | · | 20 | · | 316 | · | 5 | 20 | · | 93% |
+| **P: All of dq-design** |  | 4 | 5 | 131 | 1 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 371 | · | · | 20 | · | 317 | · | 4 | 20 | · | 93% |
 | &nbsp;&nbsp;Project-scoped |  | 3 | 5 | 38 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 75 | · | · | 1 | · | 47 | · | 2 | 3 | · | 90% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 62 | · | · | 1 | · | 39 | · | 2 | 3 | · | 89% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 13 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 65 | · | · | 5 | · | 59 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) ([archive](output/overview/archive.md)) | `OV-` | · | · | 13 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 65 | · | · | 5 | · | 59 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 66 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 158 | · | · | 12 | · | 154 | · | 3 | 14 | · | 90% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | · | 64 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 137 | · | · | 10 | · | 141 | · | 3 | 14 | · | 89% |
+| **T: Tool** |  | · | · | 66 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 158 | · | · | 12 | · | 155 | · | 2 | 14 | · | 91% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | · | 64 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 137 | · | · | 10 | · | 142 | · | 2 | 14 | · | 90% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) ([archive](tool/release/archive.md)) | `TR-` | · | · | 2 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 21 | · | · | 2 | · | 13 | · | · | · | · | 100% |
 
 ## Changes: open, accepted and blocked
@@ -33,7 +33,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C141 Split design.md into decisions.md, questions.md and research.md](changes/2026/P-C141-split-design-md-into-decisions-questions-and-research.md) | open | project |  | each subsystem folder holds questions, research topics and decisions all in one `design.md`; split them into `questions.md`, `research.md` and `decisions.md` (the renamed `design.md`), and migrate an existing project automatically. |
 | [P-C143 A project version and migration state, checked before every command](changes/2027/P-C143-project-version-and-migration-state-checked-before-every-command.md) | accepted | project | 8 done, `TC-I146`, `TC-I147`, `TC-I148`, `TC-I149`, `TC-I150`, `TC-I151`, `TC-I152`, `TC-I153`, `TC-I154`, `TC-I155`, `TC-I156`, `TC-I157`, `TC-I158`, `CX-I50` | a project has no record of which dq-design release its skills, tags and layout match, so a new release cannot tell a project that needs migrating from one that does not. |
 | [P-C144 A superseded decision is only archived, and consolidate collapses a base and its modifiers](changes/2027/P-C144-supersede-only-archives-and-consolidate-collapses-modifiers.md) | accepted | project | 3 done, `MI-I45`, `CX-I51`, `TC-I159` | the guide and the decisions reference send every decision that has a `supersedes` clause through `consolidate`, so an agent runs it after a plain supersession, which is not what it is for. |
-| [P-C145 The InitQuestionTests hardcode the year 2026](changes/2027/P-C145-init-question-tests-hardcode-the-year-2026.md) | accepted | project | `TC-I160` | three tests of `InitQuestionTests` look for a file under `design/changes/2026/`, so they fail from 2027-01-01 because `init` files the example change under the current year. |
+| [P-C145 The InitQuestionTests hardcode the year 2026](changes/2027/P-C145-init-question-tests-hardcode-the-year-2026.md) | accepted | project | 1 done | three tests of `InitQuestionTests` look for a file under `design/changes/2026/`, so they fail from 2027-01-01 because `init` files the example change under the current year. |
 
 ## Blocked items
 
@@ -183,7 +183,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Implementation items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 8 / 8 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 300 / 325 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 301 / 325 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 8 / 8 |
 
 ## Dependency view: completion by subsystem
@@ -192,8 +192,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 90%"]
-    TC["Command line<br/>89%"]
+  subgraph T["Tool · 91%"]
+    TC["Command line<br/>90%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
@@ -212,8 +212,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#b1eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#b2eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#b0eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#b1eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24

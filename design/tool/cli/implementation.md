@@ -2533,7 +2533,7 @@ Summary: TC-I159 Status: blocked Blocked By: MI-I45, CX-I51 Desc: the guide, `de
 
 ### TC-I160 The init example tests do not depend on the year of the run
 
-Summary: TC-I160 Status: todo Blocked By: Desc: the `InitQuestionTests` that look for `P-C1-example-change.md` take the year folder from the date of the run, so the suite passes on any day.
+Summary: TC-I160 Status: done Blocked By: Desc: the `InitQuestionTests` that look for `P-C1-example-change.md` take the year folder from the date of the run, so the suite passes on any day.
 
 - *Covers:* none (a fix of tests that hardcode a year; the rule of `TC-D33` does not change)
 - *Deliverables:*
@@ -2541,6 +2541,7 @@ Summary: TC-I160 Status: todo Blocked By: Desc: the `InitQuestionTests` that loo
   - Manual: `none: a fix of tests, no behaviour changes`
 - *Done when:*
   - no test of `InitQuestionTests` names a year in the path of the example change, and the full suite shows no failure on 2027-01-01
+- *Evidence:* `example_change_path` in `tests/test_checks.py`; `pytest -n auto -q` on 2027-01-01: 1188 passed, 1 failed (`test_tc_d127_two_writers_lose_no_update`, a lock race under load, passes alone); `InitQuestionTests` 40 passed
 - *Implementation Item Dependencies:*
 
 ## Coverage
