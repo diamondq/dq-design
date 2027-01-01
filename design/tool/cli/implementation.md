@@ -2468,7 +2468,7 @@ Summary: TC-I154 Status: done Blocked By: Desc: the step `ci-workflow` finds a g
 
 ### TC-I155 The Migration Step for superseded decisions
 
-Summary: TC-I155 Status: todo Blocked By: Desc: the step `archive-superseded` finds the finding `decision-unarchived` and runs `dq-design archive`, after asking when the project baselined it.
+Summary: TC-I155 Status: done Blocked By: Desc: the step `archive-superseded` finds the finding `decision-unarchived` and runs `dq-design archive`, after asking when the project baselined it.
 
 - *Covers:* `TC-D146`
 - *Deliverables:*
@@ -2479,6 +2479,7 @@ Summary: TC-I155 Status: todo Blocked By: Desc: the step `archive-superseded` fi
   - a project with superseded decisions in `design.md` ends with none, and a second run changes nothing
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I149`
+- *Evidence:* `src/dq_design/migration.py` (`archive-superseded` of release `FIRST_RELEASE`: the check lists each superseded decision whose text is still in a `design.md`, and for one that `design-baseline.txt` holds as `decision-unarchived` it says to ask the user; the fix archives the others and leaves the baselined one, so the step stays pending); `src/dq_design/archive_move.py` (`unarchived`, and `archive_file` takes the ids to skip); `tests/test_checks.py` (`MigrationTests`, `test_tc_d146_*` archive cases) passes
 
 ### TC-I156 The Migration Step for renamed finding kinds
 
@@ -2511,7 +2512,7 @@ Summary: TC-I157 Status: blocked Blocked By: TC-I151 Desc: the command, its help
 
 ### TC-I158 The text and the release notes of the project version
 
-Summary: TC-I158 Status: blocked Blocked By: TC-I151, TC-I155, TC-I156, TC-I157 Desc: the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
+Summary: TC-I158 Status: blocked Blocked By: TC-I151, TC-I156, TC-I157 Desc: the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
 
 - *Covers:* `TC-D141`, `TC-D142`, `TC-D143`, `TC-D144`, `TC-D145`, `TC-D146`, `TC-D147`
 - *Deliverables:*

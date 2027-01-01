@@ -200,6 +200,56 @@ def _ci_workflow_fix(ctx):
     ci_workflow.refresh(ctx.root)
 
 
+def _baselined_ids(ctx):
+    """The ids that design-baseline.txt holds as a `decision-unarchived` finding (TC-D146 (5))."""
+    path = os.path.join(ctx.root, *ctx.cfg.baseline.split("/"))
+    try:
+        with open(path, encoding="utf-8") as fh:
+            lines = [l for l in fh if l.startswith("decision-unarchived ")]
+    except OSError:
+        return set()
+    return {m for l in lines for m in re.findall(r"[A-Z][A-Za-z]*-D\d+", l)}
+
+
+def _unarchived(ctx):
+    """[(id, file, line, baselined)] of the superseded decisions whose text is still in a design.md."""
+    from . import archive_move
+    from .grammar import Grammar
+    grammar = Grammar(ctx.cfg, ctx.root)
+    baselined = _baselined_ids(ctx)
+    found = []
+    for path in archive_move.design_files(grammar):
+        try:
+            for ident, line in archive_move.unarchived(path, grammar):
+                found.append((ident, grammar.rel(path), line, ident in baselined))
+        except (archive_move.ArchiveError, OSError, UnicodeDecodeError):
+            continue  # a file that cannot be read safely is reported by `check` and by `archive`
+    return found
+
+
+def _archive_superseded_check(ctx):
+    lines = []
+    for ident, rel, line, baselined in _unarchived(ctx):
+        where = "%s (%s:%d) is superseded and its text is still in design.md" % (ident, rel, line)
+        if baselined:
+            lines.append("%s, and the project baselined that finding: ask the user whether to archive it now (then run "
+                         "`dq-design archive`, and `dq-design baseline update` to drop the entry); do not decide it"
+                         % where)
+        else:
+            lines.append(where)
+    return lines
+
+
+def _archive_superseded_fix(ctx):
+    """Run `dq-design archive` on the decisions the project did not baseline (TC-D146 (5)); a baselined one stays."""
+    from . import archive_move
+    from .grammar import Grammar
+    grammar = Grammar(ctx.cfg, ctx.root)
+    skip = {ident for ident, _, _, baselined in _unarchived(ctx) if baselined}
+    for path in archive_move.design_files(grammar):
+        archive_move.archive_file(path, grammar, skip)
+
+
 # The registry. The two built-in steps of every release come first (TC-D145 (3)); a step of a release is added after.
 STEPS = [
     Step("state-file", None, "create " + project_state.FILE_NAME + " at the project root", _state_file_check,
@@ -217,6 +267,10 @@ STEPS = [
          "regenerate the design-site workflow pinned to an older release with `dq-design init --ci github --force` "
          "(add `--public` when it deploys to GitHub Pages)",
          _ci_workflow_check, _ci_workflow_fix),
+    Step("archive-superseded", FIRST_RELEASE,
+         "move the text of each superseded decision into archive.md with `dq-design archive`; when the project "
+         "baselined the finding `decision-unarchived`, put the question to the user (the step leaves that decision)",
+         _archive_superseded_check, _archive_superseded_fix),
 ]
 
 

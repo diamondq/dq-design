@@ -19679,6 +19679,92 @@ class MigrationTests(unittest.TestCase):
         with open(path, encoding="utf-8", newline="") as fh:
             self.assertEqual(fh.read(), text)
 
+    def superseded(self, root):
+        """PX-D3 superseded, its text still in design.md; returns the path of that design.md."""
+        apply(root, [D3_SUPERSEDED])
+        return os.path.join(root, DES)
+
+    def test_tc_d146_a_superseded_decision_in_design_md_is_found_and_archived(self):
+        root = self.project()
+        path = self.superseded(root)
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("Migration Step archive-superseded", out)
+        self.assertIn("PX-D3", out)
+        with open(path, encoding="utf-8", newline="") as fh:
+            self.assertIn("**PX-D3** *(superseded; by PX-D1)* Archived: see archive.md.", fh.read())
+        with open(os.path.join(root, ARCHIVE), encoding="utf-8", newline="") as fh:
+            self.assertIn("## PX-D3", fh.read())
+        _, kinds, messages, _, _ = run(root)
+        self.assertNotIn("decision-unarchived", kinds, messages)
+
+    def test_tc_d146_a_second_run_changes_nothing(self):
+        root = self.project()
+        path = self.superseded(root)
+        self.run_init(root, version="0.3.20")
+        with open(path, "rb") as fh:
+            design = fh.read()
+        with open(os.path.join(root, ARCHIVE), "rb") as fh:
+            archive = fh.read()
+        project_state_mod.write(root, project_state_mod.ProjectState(version="0.3.9"))  # migrate again
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("archive-superseded", out)
+        with open(path, "rb") as fh:
+            self.assertEqual(fh.read(), design)
+        with open(os.path.join(root, ARCHIVE), "rb") as fh:
+            self.assertEqual(fh.read(), archive)
+
+    def test_tc_d146_a_project_with_none_is_clean(self):
+        root = self.project()
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("archive-superseded", out)
+
+    def test_tc_d146_a_baselined_finding_is_left_and_reported_for_the_user(self):
+        root = self.project()
+        path = self.superseded(root)
+        write(os.path.join(root, "design", "design-baseline.txt"), "decision-unarchived PX-D3\n")
+        with open(path, "rb") as fh:
+            before = fh.read()
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("ask the user", out)
+        self.assertIn("PX-D3", out)
+        self.assertIn("archive-superseded", out.splitlines()[-1])
+        with open(path, "rb") as fh:
+            self.assertEqual(fh.read(), before)
+        self.assertFalse(os.path.exists(os.path.join(root, ARCHIVE)))
+
+    def test_tc_d146_a_baselined_decision_stays_while_another_is_archived(self):
+        root = self.project()
+        apply(root, [D3_SUPERSEDED])
+        path = os.path.join(root, DES)
+        with open(path, encoding="utf-8", newline="") as fh:
+            text = fh.read()
+        text += "\n- **PX-D7** *(superseded; by PX-D1)* Another gone rule.\n"
+        with open(path, "w", encoding="utf-8", newline="") as fh:
+            fh.write(text)
+        write(os.path.join(root, "design", "design-baseline.txt"), "decision-unarchived PX-D3\n")
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 1, out + err)
+        with open(path, encoding="utf-8", newline="") as fh:
+            result = fh.read()
+        self.assertIn("A flag is spelled `--quiet`.", result)  # PX-D3 stays whole
+        self.assertIn("**PX-D7** *(superseded; by PX-D1)* Archived: see archive.md.", result)
+
+    def test_tc_d146_the_approval_guard_accepts_the_move(self):
+        root = self.project()
+        apply(root, [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(approved)*")])
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "approve")
+        apply(root, [(DES, "**PX-D3** *(approved)*", "**PX-D3** *(superseded; by PX-D1)*")])
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        _, kinds, messages, _, _ = run(root)
+        self.assertEqual(kinds & {"approved-text-changed", "approved-removed", "approved-reopened",
+                                  "decision-unarchived", "archive-orphan"}, set(), messages)
+
     def test_tc_d147_no_command_prints_the_stale_stub_note(self):
         root = self.project(version=self.RUNNING)
         self.stub(root, ".claude", "---\nname: dq-design\n---\n\n<!-- dq-design-stub-version: 0.0.1 -->\n\n# old\n")

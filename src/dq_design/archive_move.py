@@ -87,11 +87,19 @@ def design_files(grammar):
     return sorted(p for p in found if hist not in "/" + grammar.rel(p))
 
 
-def archive_file(design_path, grammar):
-    """Moves the superseded decisions of one design.md. Returns the ids moved (empty: nothing was written)."""
+def unarchived(design_path, grammar):
+    """[(id, line number)] of the superseded decisions of one design.md whose text is still there."""
+    lines = _read(design_path)
+    return [(b[0], b[2] + 1) for b in _blocks(lines, grammar)
+            if b[1] == "superseded" and " ".join(lines[b[2]].split()).find(STUB_TEXT) < 0]
+
+
+def archive_file(design_path, grammar, skip=()):
+    """Moves the superseded decisions of one design.md, except the ids in `skip`. Returns the ids moved (empty: nothing
+    was written)."""
     lines = _read(design_path)
     todo = [b for b in _blocks(lines, grammar)
-            if b[1] == "superseded" and " ".join(lines[b[2]].split()).find(STUB_TEXT) < 0]
+            if b[1] == "superseded" and b[0] not in skip and " ".join(lines[b[2]].split()).find(STUB_TEXT) < 0]
     if not todo:
         return []
     apath = os.path.join(os.path.dirname(design_path), ARCHIVE_FILE)
