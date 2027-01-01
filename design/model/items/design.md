@@ -569,6 +569,21 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
      points of one id, and says to remove one of a single-value clause.
   5. *Tests.* Every reader of a tag is tested with a point group inside it.
 
+- **MI-D64** *(approved; modifies TC-D81)* **A decision may be replaced.**
+  A decision may be replaced by a new one, a relation beside `supersedes` that repoints nothing (`P-C144`).
+  1. *Clauses.* The new decision's tag carries `replaces XX-Dn, XX-Dm` (`*(approved; replaces XX-Dn)*`), ids separated by
+     `, ` or ` and `. Each decision it names takes `*(replaced; by NEW)*`, so each old decision has one successor. One tag
+     may carry `replaces` and `supersedes` when they name different ids.
+  2. *Status.* `replaced` is a fixed status word of a decision, like `superseded` (`TC-D81`). A replaced decision is not
+     live: it is out of Coverage, the rollups and `ready`, `dq-design archive` moves its body as it does for a superseded
+     one (`MI-D48`), and `show` prints its first line.
+  3. *No repointing.* The points of the new decision need not match those of the old, so nothing repoints a citation of a
+     replaced id: `consolidate` does not read `replaces` (`TC-D148`).
+  4. *Approval.* The user's approval of the new decision is also the approval of the tag edits of the ids it names, as
+     for `supersedes` (`MI-D51` (2)).
+  5. *Choice.* A decision that takes the place of others is written with `replaces`. `supersedes` is for a base and the
+     decisions that modify it (`MI-D51` (3)), and the user asks for it.
+
 ## Questions
 
 - **MI-Q1** *(deferred)* **Which tickets are imported.** When tracker tickets are imported, is every ticket imported, or only labelled ones? Most

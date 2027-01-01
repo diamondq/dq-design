@@ -754,6 +754,22 @@ Summary: MI-I44 Status: blocked Blocked By: MI-I42, MI-I43, CX-I48, TC-I143, TC-
   - The `CHANGELOG.md` entry names each change of a finding kind (`TR-D5`).
 - *Implementation Item Dependencies:* `MI-I42`, `MI-I43`, `CX-I48`, `TC-I143`, `TC-I144`
 
+### MI-I45 The clause `replaces` and the status `replaced`
+
+Summary: MI-I45 Status: todo Blocked By: Desc: a decision can carry `replaces`, an old one `replaced; by`, and a replaced decision is not live in Coverage, the rollups, `ready`, `list`, `show` and `archive`.
+
+- *Covers:* `MI-D64`
+- *Deliverables:*
+  - Code: `src/dq_design/config.py` (the status word `replaced` of a decision, with the other fixed words), `src/dq_design/tag_grammar.py` (the clause `replaces` and the clause `by` after `replaced`), the model of `src/dq_design/model/` (a replaced decision is not live; it has one successor), `src/dq_design/cli.py` and the archive command (a replaced decision is archived as a superseded one)
+  - Unit tests: `tests/test_checks.py` (`mi_d64_*`)
+  - Manual: none (`TC-I159` writes the text)
+- *Done when:*
+  - `MI-D64` (1): `replaces XX-Dn, XX-Dm` and `replaced; by NEW` are read, both clauses may be in one tag for different ids, and a clause named twice is `tag-malformed`.
+  - `MI-D64` (2): a replaced decision is out of Coverage, the rollups and `ready`, `archive` moves its body, and `show` prints its first line.
+  - `MI-D64` (3): `consolidate` ignores `replaces` and changes nothing for it.
+  - The status word is the one place `config.py` adds, and every comparison with `superseded` is reviewed for `replaced`.
+- *Implementation Item Dependencies:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -819,3 +835,4 @@ Summary: MI-I44 Status: blocked Blocked By: MI-I42, MI-I43, CX-I48, TC-I143, TC-
 | `MI-D60` | `MI-I41`, `MI-I42`, `MI-I44` | `mi_d60_*` |
 | `MI-D61` | `MI-I42`, `MI-I44` | `mi_d61_*` |
 | `MI-D62` | `MI-I41`, `MI-I43` | `mi_d62_*` |
+| `MI-D64` | `MI-I45`, `TC-I159` | `mi_d64_*` |

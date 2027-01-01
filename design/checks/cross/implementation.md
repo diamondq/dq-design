@@ -797,6 +797,23 @@ Summary: CX-I50 Status: blocked Blocked By: TC-I149 Desc: the approval guard's m
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I149`
 
+### CX-I51 The checks for a replaced decision
+
+Summary: CX-I51 Status: blocked Blocked By: MI-I45 Desc: `replaces-mismatch` and `covers-replaced` exist, the three superseded-citation kinds are silent for a replaced id, and the guard accepts the tag edit to `replaced; by`.
+
+- *Covers:* `CX-D61`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py` (the matching and `covers-replaced`), `src/dq_design/checks/source.py` (`source-superseded-ref` skips a replaced id), `src/dq_design/checks/approval.py` (the edit to `replaced; by NEW`), `src/dq_design/config.py` (the two kinds), `CHANGELOG.md` (one entry for `P-C144`: the status `replaced`, the clause `replaces`, the two kinds, and that a citation of a replaced id is silent)
+  - Unit tests: `tests/test_checks.py` (`cx_d61_*`, with the false-positive cases: a done item that covers a replaced decision, and a comment that cites one)
+  - Manual: none (`TC-I159` writes the text)
+- *Done when:*
+  - `CX-D61` (1): a `replaces` with no matching `replaced; by`, and the reverse, is `replaces-mismatch`.
+  - `CX-D61` (2): a citation of a replaced id raises none of `cites-superseded`, `covers-superseded` and `source-superseded-ref`.
+  - `CX-D61` (3): a `todo`, `blocked` or `in progress` implementation item that covers a replaced decision is `covers-replaced`, and a `done` or `dropped` one is not.
+  - `CX-D61` (4): the edit of an approved decision to `replaced; by NEW` is accepted only when `NEW` names it in `replaces`.
+  - `CX-D61` (5): the kinds are in `config.py` and the `CHANGELOG.md` entry names them.
+- *Implementation Item Dependencies:* `MI-I45`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -859,3 +876,4 @@ Summary: CX-I50 Status: blocked Blocked By: TC-I149 Desc: the approval guard's m
 | `CX-D56` | `CX-I46` | `cx_d56_*` |
 | `CX-D58` | `CX-I48` | `cx_d58_*` |
 | `CX-D60` | `CX-I50` | `cx_d60_*` |
+| `CX-D61` | `CX-I51` | `cx_d61_*` |

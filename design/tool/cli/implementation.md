@@ -2515,6 +2515,22 @@ Summary: TC-I158 Status: blocked Blocked By: TC-I148, TC-I150, TC-I151, TC-I152,
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I148`, `TC-I150`, `TC-I151`, `TC-I152`, `TC-I153`, `TC-I154`, `TC-I155`, `TC-I156`, `TC-I157`
 
+### TC-I159 The guide replaces by default and consolidates on request
+
+Summary: TC-I159 Status: blocked Blocked By: MI-I45, CX-I51 Desc: the guide, `decisions.md`, `consolidating.md`, the stub and the output of `consolidate` say that an AI replaces and archives, and that only the user starts a consolidation.
+
+- *Covers:* `TC-D148`, `MI-D64` (5)
+- *Deliverables:*
+  - Code: `src/dq_design/skill/guide.md` (the line of "Starting point" and the text on superseding), `src/dq_design/skill/references/decisions.md` ("Superseding a decision": `replaces` and `replaced; by`, and the sentence that runs `consolidate` right after the archive goes), `src/dq_design/skill/references/consolidating.md` (the opening), `docs/conventions.md` (the clause and the status word) with its copy, `.claude/skills/dq-design/SKILL.md` and the stub text in the source that writes it, the first and last lines of the output of `consolidate`, and `CHANGELOG.md` (covered by the entry of `CX-I51`)
+  - Unit tests: `tests/test_checks.py` (`tc_d148_*`: the guide and the references name `replaces` for a plain replacement, no text tells an AI to run `consolidate` after an archive, and the copies in `src/dq_design/skill/references/` match `docs/`)
+  - Manual: `docs/conventions.md`
+- *Done when:*
+  - `TC-D148` (1): the guide and `decisions.md` tell an AI to write `replaces`, tag `replaced; by`, run `archive` and stop.
+  - `TC-D148` (2): no text tells an AI to run `consolidate` or write `supersedes` unasked, and `consolidate` has no flag.
+  - `TC-D148` (3): the pointers of `TC-D134` (2) are split as the decision says, and `consolidating.md`, its output and the stub open with what it collapses and who starts it.
+  - `MI-D64` (5): the guide says when `supersedes` is written.
+- *Implementation Item Dependencies:* `MI-I45`, `CX-I51`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -2660,3 +2676,4 @@ Summary: TC-I158 Status: blocked Blocked By: TC-I148, TC-I150, TC-I151, TC-I152,
 | `TC-D145` | `TC-I149`, `TC-I150`, `TC-I158` | `tc_d145_*` |
 | `TC-D146` | `TC-I151`, `TC-I152`, `TC-I153`, `TC-I154`, `TC-I155`, `TC-I156`, `TC-I158` | `tc_d146_*` |
 | `TC-D147` | `TC-I150`, `TC-I151`, `TC-I157`, `TC-I158` | `tc_d147_*` |
+| `TC-D148` | `TC-I159` | `tc_d148_*` |

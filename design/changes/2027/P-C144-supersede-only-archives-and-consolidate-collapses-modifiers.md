@@ -1,9 +1,9 @@
 # P-C144 A superseded decision is only archived, and consolidate collapses a base and its modifiers
 
-Summary: P-C144 Status: open Scope: project Desc: the guide and the decisions reference send every decision that has a `supersedes` clause through `consolidate`, so an agent runs it after a plain supersession, which is not what it is for.
+Summary: P-C144 Status: accepted Scope: project Desc: the guide and the decisions reference send every decision that has a `supersedes` clause through `consolidate`, so an agent runs it after a plain supersession, which is not what it is for.
 
 - *Created:* 2027-01-01
-- *Spawned:*
+- *Spawned:* MI-D64, CX-D61, TC-D148, MI-I45, CX-I51, TC-I159
 - *Outcome:*
 
 Raised by the user on 2027-01-01, while `P-C139` was implemented with a child in a worktree. A new decision of that run
@@ -44,8 +44,24 @@ more; `consolidate` is for collapsing a base decision and the decisions that mod
 
 ## Questions to settle when accepted
 
-1. Does `consolidate` refuse a new decision that supersedes one decision with no modifiers, or only print that nothing
-   needs collapsing?
-2. Is a new decision that supersedes two unrelated decisions (neither modifies the other) a consolidation?
-3. Do `TC-D111`, `TC-D113` and `TC-D134` need a new decision that modifies them, or is the wording of the guide and the
-   reference enough?
+1. *(done; by TC-D148)* Does `consolidate` refuse a new decision that supersedes one decision with no modifiers, or only
+   print that nothing needs collapsing? Neither: the user decided on 2027-01-01 that the command gets no guard, and that
+   only the user starts it.
+2. *(done; by MI-D64)* Is a new decision that supersedes two unrelated decisions (neither modifies the other) a
+   consolidation? The tool does not classify. A plain replacement, of one decision or several, is `replaces`;
+   `supersedes` and `consolidate` are for the user to choose.
+3. *(done; by TC-D148)* Do `TC-D111`, `TC-D113` and `TC-D134` need a new decision that modifies them, or is the wording of
+   the guide and the reference enough? `TC-D134` is modified. `TC-D111` and `TC-D113` define what `consolidate` does and
+   stay as they are.
+
+## What was settled
+
+The user's answers on 2027-01-01 widened the change beyond wording, and (c) above is dropped.
+
+- A decision cannot be superseded by hand without the processing that `consolidate` does: the points of the new decision
+  need not match those of the old, so the citations cannot be corrected one for one.
+- A plain replacement therefore gets its own relation, `replaces` on the new decision and `replaced; by` on the old one,
+  with a new status word `replaced` (`MI-D64`). It repoints nothing and raises no finding for an existing citation
+  (`CX-D61`).
+- An agent replaces and archives by default. `consolidate` and `supersedes` are started only by the user, and the command
+  has no guard (`TC-D148`).

@@ -6,19 +6,19 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 6 | 3 | 131 | 1 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 368 | · | · | 20 | · | 316 | · | 3 | 18 | · | 94% |
-| &nbsp;&nbsp;Project-scoped |  | 5 | 3 | 38 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 74 | · | · | 1 | · | 47 | · | 1 | 3 | · | 92% |
-| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 61 | · | · | 1 | · | 39 | · | 1 | 3 | · | 91% |
+| **P: All of dq-design** |  | 5 | 4 | 131 | 1 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 371 | · | · | 20 | · | 316 | · | 4 | 20 | · | 93% |
+| &nbsp;&nbsp;Project-scoped |  | 4 | 4 | 38 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 75 | · | · | 1 | · | 47 | · | 2 | 3 | · | 90% |
+| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 62 | · | · | 1 | · | 39 | · | 2 | 3 | · | 89% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | 13 | · | · | · | · | 8 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 6 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 72 | · | · | 2 | · | 56 | · | · | 2 | · | 97% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 5 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 58 | · | · | · | · | 45 | · | · | 2 | · | 96% |
+| **C: Checks** |  | 1 | · | 6 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 73 | · | · | 2 | · | 56 | · | · | 3 | · | 95% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 5 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 59 | · | · | · | · | 45 | · | · | 3 | · | 94% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) ([archive](checks/source/archive.md)) | `CS-` | 1 | · | 1 | · | · | · | · | 2 | · | · | · | · | 15 | 14 | · | · | 9 | · | · | 2 | · | 8 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 13 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 65 | · | · | 5 | · | 59 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) ([archive](output/overview/archive.md)) | `OV-` | · | · | 13 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 65 | · | · | 5 | · | 59 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 66 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 157 | · | · | 12 | · | 154 | · | 2 | 13 | · | 91% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | · | 64 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 136 | · | · | 10 | · | 141 | · | 2 | 13 | · | 90% |
+| **T: Tool** |  | · | · | 66 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 158 | · | · | 12 | · | 154 | · | 2 | 14 | · | 91% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | · | 64 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 137 | · | · | 10 | · | 141 | · | 2 | 14 | · | 90% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) ([archive](tool/release/archive.md)) | `TR-` | · | · | 2 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 21 | · | · | 2 | · | 13 | · | · | · | · | 100% |
 
 ## Changes: open, accepted and blocked
@@ -32,7 +32,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C139 Clause points in modifies, modified by and Covers](changes/2026/P-C139-clause-points-in-modifies-modified-by-and-covers.md) | accepted | project | 5 done, `MI-I41`, `MI-I42`, `MI-I43`, `MI-I44`, `CX-I48`, `TC-I143`, `TC-I144` | a tag and a `Covers:` field name only ids, so which point of a decision is modified or implemented is written in prose that no tool reads. |
 | [P-C141 Split design.md into decisions.md, questions.md and research.md](changes/2026/P-C141-split-design-md-into-decisions-questions-and-research.md) | open | project |  | each subsystem folder holds questions, research topics and decisions all in one `design.md`; split them into `questions.md`, `research.md` and `decisions.md` (the renamed `design.md`), and migrate an existing project automatically. |
 | [P-C143 A project version and migration state, checked before every command](changes/2027/P-C143-project-version-and-migration-state-checked-before-every-command.md) | accepted | project | 8 done, `TC-I146`, `TC-I147`, `TC-I148`, `TC-I149`, `TC-I150`, `TC-I151`, `TC-I152`, `TC-I153`, `TC-I154`, `TC-I155`, `TC-I156`, `TC-I157`, `TC-I158`, `CX-I50` | a project has no record of which dq-design release its skills, tags and layout match, so a new release cannot tell a project that needs migrating from one that does not. |
-| [P-C144 A superseded decision is only archived, and consolidate collapses a base and its modifiers](changes/2027/P-C144-supersede-only-archives-and-consolidate-collapses-modifiers.md) | open | project |  | the guide and the decisions reference send every decision that has a `supersedes` clause through `consolidate`, so an agent runs it after a plain supersession, which is not what it is for. |
+| [P-C144 A superseded decision is only archived, and consolidate collapses a base and its modifiers](changes/2027/P-C144-supersede-only-archives-and-consolidate-collapses-modifiers.md) | accepted | project | 3 done, `MI-I45`, `CX-I51`, `TC-I159` | the guide and the decisions reference send every decision that has a `supersedes` clause through `consolidate`, so an agent runs it after a plain supersession, which is not what it is for. |
 | [P-C145 The InitQuestionTests hardcode the year 2026](changes/2027/P-C145-init-question-tests-hardcode-the-year-2026.md) | open | project |  | three tests of `InitQuestionTests` look for a file under `design/changes/2026/`, so they fail from 2027-01-01 because `init` files the example change under the current year. |
 
 ## Blocked items
@@ -45,14 +45,15 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 </details>
 
-<details><summary>Cross-file checks (<code>CX-</code>): 2 blocked</summary>
+<details><summary>Cross-file checks (<code>CX-</code>): 3 blocked</summary>
 
 - `CX-I48` waits on `MI-I41` (implementation item (todo)), `MI-I42` (implementation item (blocked)): `decision-point-unknown` reports a point that the named decision does not have, and a point on the wrong id or a malformed group is a malformed tag or field.
 - `CX-I50` waits on `TC-I149` (implementation item (blocked)): the approval guard's message names `dq-design init` where it names `dq-design migrate tags`, and a test shows that the rewrite of the step `tag-spellings` passes the guard with no exemption.
+- `CX-I51` waits on `MI-I45` (implementation item (todo)): `replaces-mismatch` and `covers-replaced` exist, the three superseded-citation kinds are silent for a replaced id, and the guard accepts the tag edit to `replaced; by`.
 
 </details>
 
-<details><summary>Command line (<code>TC-</code>): 13 blocked</summary>
+<details><summary>Command line (<code>TC-</code>): 14 blocked</summary>
 
 - `TC-I143` waits on `MI-I41` (implementation item (todo)), `MI-I43` (implementation item (blocked)): The `modified by` that the tool adds to a base mirrors the `modifies` entry with its points, an equal one is left alone and a different one is reported, and the guard accepts that tag-only edit.
 - `TC-I144` waits on `TC-I143` (implementation item (blocked)): `consolidate` repoints a bare id as before and holds an entry that carries points, reported as a block, and `migrate tags` keeps points and the `on` form.
@@ -67,6 +68,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 - `TC-I156` waits on `TC-I149` (implementation item (blocked)): the step `renamed-finding-kinds` finds an old kind name in `[checks]` or `design-baseline.txt` and writes the new name.
 - `TC-I157` waits on `TC-I151` (implementation item (blocked)): the command, its help and every message, reference and guide line that names it are gone or name `dq-design init`.
 - `TC-I158` waits on `TC-I148` (implementation item (blocked)), `TC-I150` (implementation item (blocked)), `TC-I151` (implementation item (blocked)), `TC-I152` (implementation item (blocked)), `TC-I153` (implementation item (blocked)), `TC-I154` (implementation item (blocked)), `TC-I155` (implementation item (blocked)), `TC-I156` (implementation item (blocked)), `TC-I157` (implementation item (blocked)): the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
+- `TC-I159` waits on `MI-I45` (implementation item (todo)), `CX-I51` (implementation item (blocked)): the guide, `decisions.md`, `consolidating.md`, the stub and the output of `consolidate` say that an AI replaces and archives, and that only the user starts a consolidation.
 
 </details>
 
@@ -74,39 +76,39 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 <details><summary>Research todo: Items and ids (<code>MI-</code>): 17</summary>
 
-- `MI-R32` (`design/model/items/design.md:688`) YouTrack.
-- `MI-R33` (`design/model/items/design.md:691`) Shortcut.
-- `MI-R34` (`design/model/items/design.md:693`) Plane.
-- `MI-R35` (`design/model/items/design.md:696`) Asana.
-- `MI-R36` (`design/model/items/design.md:699`) ClickUp.
-- `MI-R37` (`design/model/items/design.md:702`) monday.
-- `MI-R38` (`design/model/items/design.md:705`) Height.
-- `MI-R39` (`design/model/items/design.md:707`) Notion.
-- `MI-R40` (`design/model/items/design.md:710`) Airtable.
-- `MI-R41` (`design/model/items/design.md:712`) Wrike.
-- `MI-R42` (`design/model/items/design.md:714`) Hive.
-- `MI-R46` (`design/model/items/design.md:725`) Sourcegraph.
-- `MI-R48` (`design/model/items/design.md:730`) SpecFlow.ai.
-- `MI-R49` (`design/model/items/design.md:732`) CrewPE.
-- `MI-R52` (`design/model/items/design.md:740`) Letta.
-- `MI-R53` (`design/model/items/design.md:742`) Pieces.
-- `MI-R54` (`design/model/items/design.md:744`) Supermemory.
+- `MI-R32` (`design/model/items/design.md:703`) YouTrack.
+- `MI-R33` (`design/model/items/design.md:706`) Shortcut.
+- `MI-R34` (`design/model/items/design.md:708`) Plane.
+- `MI-R35` (`design/model/items/design.md:711`) Asana.
+- `MI-R36` (`design/model/items/design.md:714`) ClickUp.
+- `MI-R37` (`design/model/items/design.md:717`) monday.
+- `MI-R38` (`design/model/items/design.md:720`) Height.
+- `MI-R39` (`design/model/items/design.md:722`) Notion.
+- `MI-R40` (`design/model/items/design.md:725`) Airtable.
+- `MI-R41` (`design/model/items/design.md:727`) Wrike.
+- `MI-R42` (`design/model/items/design.md:729`) Hive.
+- `MI-R46` (`design/model/items/design.md:740`) Sourcegraph.
+- `MI-R48` (`design/model/items/design.md:745`) SpecFlow.ai.
+- `MI-R49` (`design/model/items/design.md:747`) CrewPE.
+- `MI-R52` (`design/model/items/design.md:755`) Letta.
+- `MI-R53` (`design/model/items/design.md:757`) Pieces.
+- `MI-R54` (`design/model/items/design.md:759`) Supermemory.
 
 </details>
 
 <details><summary>Research todo: Cross-file checks (<code>CX-</code>): 11</summary>
 
-- `CX-R13` (`design/checks/cross/design.md:555`) Decision Log for Confluence.
-- `CX-R14` (`design/checks/cross/design.md:558`) SAP LeanIX.
-- `CX-R15` (`design/checks/cross/design.md:561`) Ardoq.
-- `CX-R16` (`design/checks/cross/design.md:563`) Sparx Enterprise Architect.
-- `CX-R17` (`design/checks/cross/design.md:566`) Avolution Abacus.
-- `CX-R18` (`design/checks/cross/design.md:569`) Bizzdesign.
-- `CX-R19` (`design/checks/cross/design.md:572`) Software AG ARIS.
-- `CX-R20` (`design/checks/cross/design.md:575`) MEGA HOPEX.
-- `CX-R21` (`design/checks/cross/design.md:578`) ADOIT.
-- `CX-R22` (`design/checks/cross/design.md:581`) Confluence.
-- `CX-R25` (`design/checks/cross/design.md:590`) Roadie.
+- `CX-R13` (`design/checks/cross/design.md:570`) Decision Log for Confluence.
+- `CX-R14` (`design/checks/cross/design.md:573`) SAP LeanIX.
+- `CX-R15` (`design/checks/cross/design.md:576`) Ardoq.
+- `CX-R16` (`design/checks/cross/design.md:578`) Sparx Enterprise Architect.
+- `CX-R17` (`design/checks/cross/design.md:581`) Avolution Abacus.
+- `CX-R18` (`design/checks/cross/design.md:584`) Bizzdesign.
+- `CX-R19` (`design/checks/cross/design.md:587`) Software AG ARIS.
+- `CX-R20` (`design/checks/cross/design.md:590`) MEGA HOPEX.
+- `CX-R21` (`design/checks/cross/design.md:593`) ADOIT.
+- `CX-R22` (`design/checks/cross/design.md:596`) Confluence.
+- `CX-R25` (`design/checks/cross/design.md:605`) Roadie.
 
 </details>
 
@@ -157,11 +159,13 @@ Nothing blocked waits on a person.
 | `MI-I41` | implementation item (todo) | 4 | `MI-I42`, `MI-I43`, `CX-I48`, `TC-I143` |  |
 | `MI-I42` | implementation item (blocked) | 2 | `MI-I44`, `CX-I48` |  |
 | `MI-I43` | implementation item (blocked) | 2 | `MI-I44`, `TC-I143` |  |
+| `MI-I45` | implementation item (todo) | 2 | `CX-I51`, `TC-I159` |  |
 | `TC-I143` | implementation item (blocked) | 2 | `MI-I44`, `TC-I144` |  |
 | `TC-I146` | implementation item (todo) | 2 | `TC-I148`, `TC-I149` |  |
 | `TC-I147` | implementation item (todo) | 2 | `TC-I148`, `TC-I149` |  |
 | `TC-I151` | implementation item (blocked) | 2 | `TC-I157`, `TC-I158` |  |
 | `CX-I48` | implementation item (blocked) | 1 | `MI-I44` |  |
+| `CX-I51` | implementation item (blocked) | 1 | `TC-I159` |  |
 | `TC-I144` | implementation item (blocked) | 1 | `MI-I44` |  |
 | `TC-I148` | implementation item (blocked) | 1 | `TC-I158` |  |
 | `TC-I150` | implementation item (blocked) | 1 | `TC-I158` |  |
@@ -179,7 +183,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Implementation items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 8 / 8 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 300 / 321 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 300 / 324 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 8 / 8 |
 
 ## Dependency view: completion by subsystem
@@ -195,29 +199,29 @@ flowchart TB
   subgraph O["Output · 100%"]
     OV["Overview<br/>100%"]
   end
-  subgraph C["Checks · 97%"]
-    CX["Cross-file checks<br/>96%"]
+  subgraph C["Checks · 95%"]
+    CX["Cross-file checks<br/>94%"]
     CS["Source traceability<br/>100%"]
     CR["Ratchet<br/>100%"]
   end
-  subgraph M["Model · 92%"]
-    MI["Items and ids<br/>91%"]
+  subgraph M["Model · 90%"]
+    MI["Items and ids<br/>89%"]
     MC["Configuration<br/>100%"]
   end
   T --> O
   O --> C
   C --> M
 
-  style T fill:#afeba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#b0eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#b0eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#b1eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style C fill:#a7eba2,stroke:#57606a,color:#1b1f24
-  style CX fill:#a9eba2,stroke:#57606a,color:#1b1f24
+  style C fill:#aaeba2,stroke:#57606a,color:#1b1f24
+  style CX fill:#aceba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CR fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style M fill:#aeeba2,stroke:#57606a,color:#1b1f24
-  style MI fill:#b0eba2,stroke:#57606a,color:#1b1f24
+  style M fill:#b0eba2,stroke:#57606a,color:#1b1f24
+  style MI fill:#b3eba2,stroke:#57606a,color:#1b1f24
   style MC fill:#a2eba2,stroke:#57606a,color:#1b1f24
 ```

@@ -663,7 +663,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   stubs of `SKILL.md`, installed by `skill install-stub` and unaffected by this change. The definitions are taken from
   `conventions.md` and `decisions.md` so they do not drift, and the size added is held by the token baseline (`TC-D75`)
   and checked with `measure --compare`.
-- **TC-D81** *(approved; settles P-C78 questions 1, 2, 3 and 4)* **Fixed letters, words and goal word.** The id letters, the status words and the goal word
+- **TC-D81** *(approved; settles P-C78 questions 1, 2, 3 and 4; modified by MI-D64)* **Fixed letters, words and goal word.** The id letters, the status words and the goal word
   stop being settings. (1) *Removed.* The `[ids]` kind letters (`decision`, `question`, `research`, `implementation`,
   `change`, `goal`), every `[status.<kind>]` table and `[goals] word`. The letters are D, Q, R, I, C and G, the words
   are the default table of each kind, and the goal word is "goal". `[ids] prefix` and `project_prefix` stay, since they
@@ -1455,7 +1455,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      list, and the last tells the AI to correct the shown items and run the command again. Only the report is limited:
      the first run repoints every bare id.
   6. *`CHANGELOG.md`.* It names the exit code and the setting (`TR-D5`).
-- **TC-D134** *(approved; settles P-C136 questions 6, 16 and 17)* **A guide to read before consolidating.**
+- **TC-D134** *(approved; settles P-C136 questions 6, 16 and 17; modified by TC-D148)* **A guide to read before consolidating.**
   The AI reads one guide before it consolidates decisions, and it covers what no tool can check (`P-C136`).
   1. *Reference.* `references/consolidating.md`, in `REFERENCES` and in the stub `SKILL.md`; `skill --consolidate`
      prints the same file, as `--implement` prints its workflow. `consolidate` has no flag for it.
@@ -1607,6 +1607,18 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      `dq-design init`.
   3. *The stub warning.* The message that a skill stub is out of date (`TC-D13`) goes: the gate refuses the run and the
      built-in step refreshes the stubs.
+
+- **TC-D148** *(approved; modifies TC-D134)* **The guide replaces by default and consolidates on request.**
+  The AI replaces and archives, and only the user starts a consolidation (`P-C144`).
+  1. *Default.* A decision that takes the place of others carries `replaces` (`MI-D64`). The AI tags each old one
+     `replaced; by`, runs `dq-design archive` and stops: it corrects no citation of the old id and does not run
+     `consolidate`.
+  2. *User only.* `consolidate` is run, and `supersedes` written, only when the user asks for it in that turn; an earlier
+     request carries over to nothing. The command has no confirmation flag: the rule is in the text.
+  3. *Pointers.* In `TC-D134` (2) the line of `guide.md` and the first sentence of "Superseding a decision" in
+     `decisions.md` name replacing and consolidating apart, the second as the user's. The sentence of `decisions.md` that
+     runs `consolidate` right after the archive goes. `consolidating.md`, its output and the stub open by saying that
+     only the user starts it, and that it collapses a base decision and the decisions that modify it.
 
 ## Research
 

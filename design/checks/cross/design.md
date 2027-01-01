@@ -266,7 +266,7 @@ what each one means are in `docs/conventions.md`.
   `archive.md` is read like any other `.md` file under the docs folder by the checks that scan every file (citations,
   `modifies-mismatch`), and `CX-I29` settles what those checks report on it, which is nothing that they did not report
   before the decision was archived (`CX-D35` (4)).
-- **CX-D38** *(approved)* **Supersedes matching and long chains.** The checks match a `supersedes` clause and report a long chain (`P-C116`). (1) *Matching.*
+- **CX-D38** *(approved; modified by CX-D61)* **Supersedes matching and long chains.** The checks match a `supersedes` clause and report a long chain (`P-C116`). (1) *Matching.*
   A decision whose tag has `supersedes XX-Dn` must be the `superseded by` successor of `XX-Dn`, and a decision that two
   or more decisions name in `superseded by` must carry a `supersedes` clause naming all of them. A mismatch is reported
   as `supersedes-mismatch`. (2) *A long chain.* An approved decision with at least a set number of `modified by` tags gets a notice,
@@ -493,6 +493,21 @@ what each one means are in `docs/conventions.md`.
   1. *No exemption.* The step `tag-spellings` (`TC-D146`) writes that rewrite, so the guard accepts it with no
      exemption and no bypass variable. Any other edit of an approved decision stays `approved-text-changed`.
   2. *The message.* Where the guard's message names `dq-design migrate tags`, it names `dq-design init` (`TC-D147`).
+
+- **CX-D61** *(approved; modifies CX-D38)* **Replaced decisions and their citers.**
+  The checks match `replaces`, and a citation of a replaced decision is no finding (`MI-D64`, `P-C144`).
+  1. *Matching.* A decision whose tag has `replaces XX-Dn` must be the `replaced; by` successor of `XX-Dn`, and a decision
+     named by `replaced; by` must be named in a `replaces` clause of its successor. A mismatch is `replaces-mismatch`.
+  2. *Silent.* `cites-superseded`, `covers-superseded` and `source-superseded-ref` report nothing for a replaced id: a
+     citation of it, in a tag, a `Covers:` or `Builds On:` of a finished implementation item, a comment or a test, is
+     history, as an entry of `archive.md` is (`CX-D40`).
+  3. *New work.* An implementation item that is not `done` or `dropped` and covers a replaced decision is
+     `covers-replaced`: new work covers a live decision. The new decision needs its own Coverage row as any decision
+     does, and a replaced one needs none (`CX-D19`).
+  4. *Guard.* The approval guard accepts the tag edit of an approved decision to `replaced; by NEW` when the tag of `NEW`
+     names it in `replaces`, as it accepts `superseded; by` (`CX-D26`).
+  5. *Kinds and changelog.* `replaces-mismatch` and `covers-replaced` are ordinary kinds held by the ratchet (`CX-D1`),
+     in `config.py`, and `CHANGELOG.md` names them (`TR-D5`).
 
 ## Questions
 
