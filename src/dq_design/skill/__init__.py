@@ -370,7 +370,8 @@ def render_stub(root=None, version=None):
 
 
 def find_stale_stubs(root, expected_version=None):
-    """Return list of (rel_path, found_version) for installed stubs missing or mismatching the version marker (TC-D13)."""
+    """Return list of (rel_path, found_version) for installed stubs missing or mismatching the version marker (TC-D13).
+    It is the check of the Migration Step `skill-stubs` (TC-D145 (3), TC-D147 (3))."""
     if not root or not os.path.isdir(root):
         return []
     expected = expected_version or package_version()
@@ -388,22 +389,6 @@ def find_stale_stubs(root, expected_version=None):
         if found != expected:
             stale.append((rel_path, found))
     return stale
-
-
-def format_stale_stub_warnings(root, expected_version=None):
-    """Format stderr advisory messages for any out-of-date installed skill stubs under `root` (TC-D13)."""
-    expected = expected_version or package_version()
-    warnings = []
-    for rel_path, found in find_stale_stubs(root, expected_version=expected):
-        if found is None:
-            detail = "missing version marker; installed dq-design is %s" % expected
-        else:
-            detail = "version %s, installed dq-design is %s" % (found, expected)
-        warnings.append(
-            "note: skill stub %s is out of date (%s); run `dq-design skill install-stub --force` to refresh"
-            % (rel_path, detail)
-        )
-    return warnings
 
 
 def find_leftover_skills(root):

@@ -2392,7 +2392,7 @@ Summary: TC-I149 Status: done Blocked By: Desc: `init` on an existing project li
 
 ### TC-I150 The built-in Migration Steps
 
-Summary: TC-I150 Status: todo Blocked By: Desc: creating the state file of an unversioned project and refreshing the stamped skill stubs are Migration Steps of every release, and the stale-stub warning goes.
+Summary: TC-I150 Status: done Blocked By: Desc: creating the state file of an unversioned project and refreshing the stamped skill stubs are Migration Steps of every release, and the stale-stub warning goes.
 
 - *Covers:* `TC-D145`, `TC-D147`
 - *Deliverables:*
@@ -2404,6 +2404,7 @@ Summary: TC-I150 Status: todo Blocked By: Desc: creating the state file of an un
   - no code path prints the stale-stub note
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I149`
+- *Evidence:* `src/dq_design/migration.py` (`STEPS`: `state-file` and `skill-stubs`, both of every release, each with a check and an automatic fix), `src/dq_design/skill/__init__.py` (`find_stale_stubs` is the check of `skill-stubs`; `format_stale_stub_warnings` is gone), `src/dq_design/cli.py` (`_warn_stale_stubs` and its two calls are gone); `tests/test_checks.py` (`MigrationTests`, `test_tc_d145_*`, `test_tc_d147_*`; `test_tc_d13_skill_stub_version_stamping_and_staleness_check` now asserts no note) passes
 
 ### TC-I151 The Migration Step for old tag spellings
 
@@ -2507,7 +2508,7 @@ Summary: TC-I157 Status: blocked Blocked By: TC-I151 Desc: the command, its help
 
 ### TC-I158 The text and the release notes of the project version
 
-Summary: TC-I158 Status: blocked Blocked By: TC-I150, TC-I151, TC-I152, TC-I153, TC-I154, TC-I155, TC-I156, TC-I157 Desc: the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
+Summary: TC-I158 Status: blocked Blocked By: TC-I151, TC-I152, TC-I153, TC-I154, TC-I155, TC-I156, TC-I157 Desc: the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
 
 - *Covers:* `TC-D141`, `TC-D142`, `TC-D143`, `TC-D144`, `TC-D145`, `TC-D146`, `TC-D147`
 - *Deliverables:*

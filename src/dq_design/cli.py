@@ -310,12 +310,6 @@ def ignore_local_settings(root):
     print("added %s to %s" % (name, path))
 
 
-def _warn_stale_stubs(root):
-    """Emit stderr advisories for installed skill stubs that are missing or out of date (TC-D13)."""
-    for msg in skill.format_stale_stub_warnings(root):
-        print(msg, file=sys.stderr)
-
-
 def _warn_leftover_skills(root, instruct=True):
     """Emit a stderr line for each leftover copy of the removed skill; an AI agent that calls is also told to delete it,
     unless `instruct` is False (TC-D42)."""
@@ -383,7 +377,6 @@ def run_skill(args):
             else:
                 print("kept %s (it exists; pass --force to overwrite)" % dest)
         return 0
-    _warn_stale_stubs(root)
     if args.section and not args.reference:
         print("error: --section needs --reference NAME", file=sys.stderr)
         return 2
@@ -1640,7 +1633,6 @@ def _run(args):
     def at(rel_path):
         return os.path.join(grammar.repo, *rel_path.split("/"))
 
-    _warn_stale_stubs(root)
     if args.command != "baseline":  # TC-D42 (1): `build`, `check` and `ready`
         _warn_leftover_skills(root)
     # TC-D87 (5): `check` asks git for no age unless a result needs it: the columns are written by `build` and the review

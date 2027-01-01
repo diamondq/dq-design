@@ -10468,35 +10468,22 @@ class SkillTests(unittest.TestCase):
         claude_stub = os.path.join(repo, ".claude", "skills", "dq-design", "SKILL.md")
         write(claude_stub, "---\nname: dq-design\n---\n\n<!-- dq-design-stub-version: 0.0.1 -->\n\n# old\n")
 
-        # Advisory goes to stderr on check, ready --json (keeping stdout valid JSON), and skill; exit code stays 0.
-        r = sh(repo, PY, "-m", "dq_design", "check", "--strict", "--root", repo, env=PKG_ENV)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn(".agents/skills/dq-design/SKILL.md", r.stderr)
-        self.assertIn("missing version marker", r.stderr)
-        self.assertIn(".claude/skills/dq-design/SKILL.md", r.stderr)
-        self.assertIn("version 0.0.1", r.stderr)
-        self.assertIn("dq-design skill install-stub --force", r.stderr)
+        # TC-D147 (3): the stale stubs are found (the check of the Migration Step `skill-stubs`) and no note is printed.
+        self.assertEqual(skill_mod.find_stale_stubs(repo),
+                         [(".agents/skills/dq-design/SKILL.md", None), (".claude/skills/dq-design/SKILL.md", "0.0.1")])
+        for cmd in (["check", "--strict", "--root", repo], ["ready", "--root", repo], ["ready", "--json", "--root", repo],
+                    ["skill", "--root", repo]):
+            r = sh(repo, PY, "-m", "dq_design", *cmd, env=PKG_ENV)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertNotIn("out of date", r.stderr)
+            self.assertNotIn("install-stub --force", r.stderr)
+        self.assertFalse(hasattr(skill_mod, "format_stale_stub_warnings"))
 
-        r = sh(repo, PY, "-m", "dq_design", "ready", "--json", "--root", repo, env=PKG_ENV)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(json.loads(r.stdout)["format"], 1)
-        self.assertIn(".agents/skills/dq-design/SKILL.md", r.stderr)
-        self.assertIn("dq-design skill install-stub --force", r.stderr)
-
-        r = sh(repo, PY, "-m", "dq_design", "skill", "--root", repo, env=PKG_ENV)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn(".agents/skills/dq-design/SKILL.md", r.stderr)
-        self.assertIn("dq-design skill install-stub --force", r.stderr)
-
-        # Refreshing with install-stub --force clears the .agents/skills warning without self-warning.
+        # Refreshing with install-stub --force still works.
         r = sh(repo, PY, "-m", "dq_design", "skill", "install-stub", "--root", repo, "--force",
                "--target", os.path.join(repo, ".agents", "skills"), env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertNotIn("out of date", r.stderr)
-        r = sh(repo, PY, "-m", "dq_design", "check", "--strict", "--root", repo, env=PKG_ENV)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertNotIn(".agents/skills/dq-design/SKILL.md", r.stderr)
-        self.assertIn(".claude/skills/dq-design/SKILL.md", r.stderr)
+        self.assertEqual(skill_mod.find_stale_stubs(repo), [(".claude/skills/dq-design/SKILL.md", "0.0.1")])
 
 
 class ReadyQueryTests(unittest.TestCase):
@@ -19432,6 +19419,72 @@ class MigrationTests(unittest.TestCase):
         self.assertTrue(os.path.exists(os.path.join(root, "design", "README.md")))
         self.assertEqual(self.state(root).version, self.RUNNING)
         self.assertIsNone(self.state(root).target)
+
+    def stub(self, root, folder, text):
+        path = os.path.join(root, folder, "skills", "dq-design", "SKILL.md")
+        write(path, text)
+        return path
+
+    def test_tc_d145_an_unversioned_project_gets_its_state_file(self):
+        root = self.project(version=None)
+        self.assertFalse(os.path.exists(project_state_mod.state_path(root)))
+        code, out, err = self.run_init(root)
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("Migration Step state-file", out)
+        state = self.state(root)
+        self.assertEqual((state.present, state.version, state.target), (True, self.RUNNING, None))
+
+    def test_tc_d145_a_project_with_a_state_file_has_no_pending_state_file_step(self):
+        root = self.project()
+        code, out, err = self.run_init(root)
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("Migration Step state-file", out)
+
+    def test_tc_d145_a_broken_state_file_is_replaced_by_the_step(self):
+        root = self.project()
+        write(project_state_mod.state_path(root), "version = \n")
+        code, out, err = self.run_init(root)
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(self.state(root).version, self.RUNNING)
+
+    def test_tc_d145_the_state_file_step_is_built_in_for_every_release(self):
+        from dq_design import migration
+        self.assertEqual([s.id for s in migration.STEPS], ["state-file", "skill-stubs"])
+        self.assertTrue(all(s.release is None and s.check and s.fix for s in migration.STEPS))
+
+    def test_tc_d147_a_stale_stub_is_refreshed_and_a_current_one_is_left(self):
+        from dq_design import skill as skill_mod
+        root = self.project()
+        old = self.stub(root, ".claude", "---\nname: dq-design\n---\n\n<!-- dq-design-stub-version: 0.0.1 -->\n\n# old\n")
+        bare = self.stub(root, ".agents", "---\nname: dq-design\n---\n\n# no marker\n")
+        with mock.patch.dict(os.environ, {"DQ_DESIGN_VERSION": self.RUNNING}):
+            current = os.path.join(root, "skills", "dq-design", "SKILL.md")
+            write(current, skill_mod.stamp_stub("---\nname: dq-design\n---\n\n# mine\n", version=self.RUNNING))
+            code, out, err = self.run_init(root)
+            self.assertEqual(code, 0, out + err)
+            self.assertIn("Migration Step skill-stubs", out)
+            self.assertEqual(skill_mod.find_stale_stubs(root), [])
+        for path in (old, bare):
+            with open(path, encoding="utf-8") as fh:
+                self.assertEqual(skill_mod.parse_stub_version(fh.read()), self.RUNNING)
+        with open(current, encoding="utf-8") as fh:
+            self.assertIn("# mine", fh.read())  # a current stub is not rewritten
+        self.assertEqual(self.state(root).version, self.RUNNING)
+
+    def test_tc_d147_no_stale_stub_no_step_and_no_note(self):
+        root = self.project()
+        code, out, err = self.run_init(root)
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("Migration Step skill-stubs", out)
+        self.assertNotIn("out of date", out + err)
+
+    def test_tc_d147_no_command_prints_the_stale_stub_note(self):
+        root = self.project(version=self.RUNNING)
+        self.stub(root, ".claude", "---\nname: dq-design\n---\n\n<!-- dq-design-stub-version: 0.0.1 -->\n\n# old\n")
+        for cmd in (["check", "--root", root], ["ready", "--root", root], ["skill", "--root", root]):
+            r = sh(root, PY, "-m", "dq_design", *cmd, env=dict(PKG_ENV, DQ_DESIGN_VERSION=self.RUNNING))
+            self.assertNotIn("out of date", r.stderr)
+            self.assertNotIn("install-stub --force", r.stderr)
 
     def test_tc_d144_the_override_acts_as_the_running_version(self):
         root = self.project(version="0.3.9")

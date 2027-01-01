@@ -18,6 +18,7 @@ instructions for the AI, an optional check and an optional automatic fix. The ch
 lines, empty when clean), is idempotent and reads the files as they are. `steps()` is the registry, in the order the
 steps run; a later implementation item adds its steps to `STEPS`."""
 
+import os
 from dataclasses import dataclass
 from typing import Callable, Optional
 
@@ -47,8 +48,47 @@ class Context:
     state_error: Optional[str] = None
 
 
-# The registry. TC-I150 adds the two built-in steps of every release (TC-D145 (3)); a step of a release is added here.
-STEPS = []
+def _state_file_check(ctx):
+    """The state file of an unversioned project is missing, or cannot be read (TC-D145 (3)). It reads the disk, not
+    `ctx.state`, so the check is right after the fix."""
+    try:
+        current = project_state.read(ctx.root)
+    except project_state.StateError as e:
+        return ["%s cannot be used: %s" % (project_state.FILE_NAME, e)]
+    if not current.present:
+        return ["%s is missing (the project is unversioned)" % project_state.FILE_NAME]
+    return []
+
+
+def _state_file_fix(ctx):
+    """Create the file at the oldest release in use, so that the steps after it run (TC-D141, TC-D144 (2))."""
+    project_state.write(ctx.root, project_state.ProjectState(version=project_state.UNVERSIONED, present=True))
+
+
+def _stub_lines(ctx):
+    from . import skill
+    lines = []
+    for rel_path, found in skill.find_stale_stubs(ctx.root):
+        lines.append("%s is %s (running dq-design is %s)"
+                     % (rel_path, "missing its version marker" if found is None else "at version %s" % found,
+                        skill.package_version()))
+    return lines
+
+
+def _stub_fix(ctx):
+    """Rewrite each installed stub that is stale, and leave a current one alone (TC-D13, TC-D145 (3))."""
+    from . import skill
+    for rel_path, _ in skill.find_stale_stubs(ctx.root):
+        skill.install_stub(os.path.join(ctx.root, *rel_path.split("/")), force=True, root=ctx.root)
+
+
+# The registry. The two built-in steps of every release come first (TC-D145 (3)); a step of a release is added after.
+STEPS = [
+    Step("state-file", None, "create " + project_state.FILE_NAME + " at the project root", _state_file_check,
+         _state_file_fix),
+    Step("skill-stubs", None, "refresh the installed skill stubs with `dq-design skill install-stub --force`",
+         _stub_lines, _stub_fix),
+]
 
 
 def steps():
