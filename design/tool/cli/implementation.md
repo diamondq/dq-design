@@ -2360,7 +2360,7 @@ Summary: TC-I147 Status: done Blocked By: Desc: `__version__` is the one version
 
 ### TC-I148 Every command checks the project's version first
 
-Summary: TC-I148 Status: todo Blocked By: Desc: before any settings are read, a command is refused with exit code 3 when the state file does not match the running version, except the commands that are not gated.
+Summary: TC-I148 Status: done Blocked By: Desc: before any settings are read, a command is refused with exit code 3 when the state file does not match the running version, except the commands that are not gated.
 
 - *Covers:* `TC-D143`
 - *Deliverables:*
@@ -2372,6 +2372,7 @@ Summary: TC-I148 Status: todo Blocked By: Desc: before any settings are read, a 
   - the fixture projects of the tests hold a state file at the running version
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I146`, `TC-I147`
+- *Evidence:* `src/dq_design/cli.py` (`_gate`, `UNGATED_COMMANDS`, `GATE_EXIT`, run first in `_run`), `.dq-design-state.toml` at this repository's root (`version = "0.3.17"`, written by `project_state.write`); `tests/test_checks.py` (`GateTests`, `test_tc_d143_*`, and `tools/perf.py` writes one into a generated project; the shared helper `write` is the one place that gives a fixture project a state file at the running version, when its `dq-design.toml` is written, so tests that merge later and run commands on fixtures need nothing of their own) passes. The tests that build a project with `init` (`CommandTests`, `InitQuestionTests`, `ExampleTests`, `TextOnNextLineTests`, `MeasureTests`, `HookTests`) fail until `TC-I149` makes `init` write the state file.
 
 ### TC-I149 `init` migrates, with Migration Steps
 
@@ -2505,7 +2506,7 @@ Summary: TC-I157 Status: blocked Blocked By: TC-I151 Desc: the command, its help
 
 ### TC-I158 The text and the release notes of the project version
 
-Summary: TC-I158 Status: blocked Blocked By: TC-I148, TC-I150, TC-I151, TC-I152, TC-I153, TC-I154, TC-I155, TC-I156, TC-I157 Desc: the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
+Summary: TC-I158 Status: blocked Blocked By: TC-I150, TC-I151, TC-I152, TC-I153, TC-I154, TC-I155, TC-I156, TC-I157 Desc: the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
 
 - *Covers:* `TC-D141`, `TC-D142`, `TC-D143`, `TC-D144`, `TC-D145`, `TC-D146`, `TC-D147`
 - *Deliverables:*

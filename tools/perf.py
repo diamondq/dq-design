@@ -421,6 +421,11 @@ def generate(out, items, seed, build=True):
         os.makedirs(os.path.dirname(full), exist_ok=True)
         with open(full, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
+    # TC-D143: every command checks the state file first, so the generated project is at the running version.
+    if SRC not in sys.path:
+        sys.path.insert(0, SRC)
+    from dq_design import package_version, project_state
+    project_state.write(out, project_state.ProjectState(version=package_version()))
     _git(out, "init", "-q")
     _git(out, "add", "-A")
     _git(out, "commit", "-q", "-m", "generated")

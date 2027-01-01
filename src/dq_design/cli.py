@@ -34,6 +34,7 @@ from . import atomic
 from . import claims as claims_mod
 from . import ids as ids_mod
 from . import live as live_mod
+from . import project_state
 from . import state as state_mod
 from . import timing
 from . import workrun
@@ -1481,7 +1482,43 @@ def main(argv=None):
         timing.finish(args.command or "ready")  # prints on stderr and writes the JSON; does nothing with the switch off
 
 
+GATE_EXIT = 3  # TC-D143 (1): a code of its own; 1 is a finding and 2 an error
+UNGATED_COMMANDS = ("init", "skill", "notify")  # TC-D143 (3): with `--version`, `--help` and `agent-hook`, which never reach `_run`
+
+
+def _gate(args):
+    """Compares the version of the project state file with the running version, before any settings are read
+    (TC-D143). Returns None when they match, else the message to print; the exit code is `GATE_EXIT`.
+
+    A project with no state file, with an older version, or with a version that is not a dotted release (or a file that
+    cannot be read) is told to run `dq-design init`; a project with a newer version is told the minimum tool version,
+    which is that version. The release numbers are compared as numbers, so `0.3.10` is after `0.3.9`."""
+    root = os.path.abspath(args.root if args.root else git.default_root())
+    running = package_version()
+    try:
+        state = project_state.read(root)
+    except project_state.StateError as e:
+        return "error: %s; run `dq-design init`" % e
+    if not project_state.is_release(state.version):
+        return "error: the version %r in %s is not a dotted release; run `dq-design init`" % (
+            state.version, project_state.FILE_NAME)
+    if not project_state.is_release(running):
+        return "error: the running dq-design version %r is not a dotted release" % running
+    if project_state.release_key(state.version) > project_state.release_key(running):
+        return "error: this project needs dq-design %s or later (this is %s); install that release or a newer one" % (
+            state.version, running)
+    if project_state.release_key(state.version) < project_state.release_key(running):
+        where = "%s says %s" % (project_state.FILE_NAME, state.version) if state.present else "%s is missing" % project_state.FILE_NAME
+        return "error: this project is not at dq-design %s (%s); run `dq-design init`" % (running, where)
+    return None
+
+
 def _run(args):
+    if args.command not in UNGATED_COMMANDS:  # TC-D143: before `_prune_state` and every other read of the settings
+        problem = _gate(args)
+        if problem:
+            print(problem, file=sys.stderr)
+            return GATE_EXIT
     _prune_state(args)
     if args.command == "init":
         return run_init(args)

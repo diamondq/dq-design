@@ -48,7 +48,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(os.path.dirname(HERE), "src")
 sys.path.insert(0, SRC)  # the fingerprint functions are tested directly, from this checkout
 from dq_design import agent_hooks as agent_hooks_mod, agents as agents_mod_tests, config, initq as initq_mod, languages  # noqa: E402
-from dq_design import notify as notify_mod, project_state as project_state_mod, state as state_mod  # noqa: E402
+from dq_design import notify as notify_mod, package_version, project_state as project_state_mod, state as state_mod  # noqa: E402
 from dq_design.checks.baseline import fingerprint, subjects  # noqa: E402
 from dq_design.grammar import Grammar  # noqa: E402
 from dq_design.model import ready as ready_model  # noqa: E402
@@ -647,6 +647,14 @@ def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)
+    # TC-D143: the gate refuses a project with no state file, so a fixture project gets one at the running version, here and
+    # nowhere else, when its `dq-design.toml` is written. A test of the gate removes or rewrites it.
+    # A project with no `dq-design.toml` keeps the default settings, so the README of its default design folder marks it too.
+    folder, name = os.path.dirname(path), os.path.basename(path)
+    if name == "dq-design.toml" or (name == "README.md" and os.path.basename(folder) == "design"):
+        root = folder if name == "dq-design.toml" else os.path.dirname(folder)
+        if not os.path.exists(project_state_mod.state_path(root)):
+            project_state_mod.write(root, project_state_mod.ProjectState(version=package_version()))
 
 
 def sh(cwd, *args, env=None):
@@ -10072,6 +10080,7 @@ class SkillTests(unittest.TestCase):
             env[variable] = ""  # sh() merges os.environ, so blank what an agent running the tests has set
         tmp = tempfile.mkdtemp(prefix="dq-showcfg-")
         self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        project_state_mod.write(tmp, project_state_mod.ProjectState(version=package_version()))  # TC-D143: gated
         r = sh(tmp, PY, "-m", "dq_design", "--root", tmp, "--show-config", env=env)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("# agents installed: claude, antigravity", r.stdout)
@@ -10158,7 +10167,9 @@ class SkillTests(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), "dq-design %s" % expected_version)
 
-        # --show-config starts with `# dq-design <version>` and remains valid TOML.
+        # --show-config starts with `# dq-design <version>` and remains valid TOML. It is gated (TC-D143), so the project
+        # is at the running version.
+        project_state_mod.write(tmp, project_state_mod.ProjectState(version=expected_version))
         r = sh(tmp, PY, "-m", "dq_design", "--root", tmp, "--show-config", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(r.stdout.splitlines()[0], "# dq-design %s" % expected_version)
@@ -19062,6 +19073,98 @@ class ProjectStateTests(unittest.TestCase):
                 project_state_mod.release_key(bad)
 
 
+class GateTests(unittest.TestCase):
+    """TC-D143 (every command checks the project's version first)."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="dq-gate-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.env = dict(PKG_ENV, DQ_DESIGN_VERSION="0.3.17")
+        write(os.path.join(self.tmp, "dq-design.toml"), "schema = 1\n")
+
+    def state(self, text):
+        with open(project_state_mod.state_path(self.tmp), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+
+    def run_tool(self, *args, env=None):
+        return sh(self.tmp, PY, "-m", "dq_design", *args, env=dict(self.env, **(env or {})))
+
+    def refused(self, *args, env=None):
+        r = self.run_tool(*args, env=env)
+        self.assertEqual(r.returncode, 3, (args, r.stdout, r.stderr))
+        self.assertEqual(len(r.stderr.strip().splitlines()), 1, r.stderr)  # one message
+        return r.stderr
+
+    def test_tc_d143_no_file_is_refused_with_init_and_exit_code_3(self):
+        os.remove(project_state_mod.state_path(self.tmp))
+        for command in (("check",), ("build",), ("ready",), ("list",), ("worktree-setup",), ("state", "k")):
+            self.assertIn("dq-design init", self.refused(*command, "--root", self.tmp), command)
+        self.assertIn("dq-design init", self.refused("--root", self.tmp))  # no command: `ready`
+
+    def test_tc_d143_an_older_version_is_refused_with_init(self):
+        self.state('version = "0.3.16"\n')
+        message = self.refused("check", "--root", self.tmp)
+        self.assertIn("dq-design init", message)
+        self.assertIn("0.3.16", message)
+
+    def test_tc_d143_a_newer_version_names_the_minimum_tool_version(self):
+        self.state('version = "0.4.0"\n')
+        message = self.refused("check", "--root", self.tmp)
+        self.assertIn("0.4.0 or later", message)
+        self.assertNotIn("dq-design init", message)
+
+    def test_tc_d143_an_unreadable_version_is_refused_with_init(self):
+        for text in ('version = "dev"\n', 'version = "0.3.x"\n', 'version = ""\n', "version = 3\n", 'version = "0.3.17\n',
+                     'version = "0.3.17"\nwhen = "2027-01-01"\n', ""):
+            self.state(text)
+            self.assertIn("dq-design init", self.refused("check", "--root", self.tmp), text)
+
+    def test_tc_d143_a_matching_version_passes(self):
+        self.state('version = "0.3.17"\n')
+        r = self.run_tool("--show-config", "--root", self.tmp)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_tc_d143_0_3_10_is_after_0_3_9(self):
+        self.state('version = "0.3.9"\n')
+        message = self.refused("check", "--root", self.tmp, env={"DQ_DESIGN_VERSION": "0.3.10"})
+        self.assertIn("dq-design init", message)  # 0.3.9 is older than 0.3.10, though "0.3.9" > "0.3.10" as text
+        self.state('version = "0.3.10"\n')
+        message = self.refused("check", "--root", self.tmp, env={"DQ_DESIGN_VERSION": "0.3.9"})
+        self.assertIn("0.3.10 or later", message)
+        self.assertEqual(self.run_tool("--show-config", "--root", self.tmp, env={"DQ_DESIGN_VERSION": "0.3.10"}).returncode, 0)
+
+    def test_tc_d143_the_commands_that_are_not_gated_pass(self):
+        os.remove(project_state_mod.state_path(self.tmp))
+        for args in (("--version",), ("-V",), ("--help",), ("check", "--help"), ("skill", "--root", self.tmp),
+                     ("notify", "--root", self.tmp, "a comment"), ("init", "--help")):
+            r = self.run_tool(*args)
+            self.assertNotEqual(r.returncode, 3, (args, r.stderr))
+        r = self.run_tool("agent-hook", "--help")
+        self.assertNotEqual(r.returncode, 3, r.stderr)
+        self.assertFalse(os.path.exists(project_state_mod.state_path(self.tmp)))
+
+    def test_tc_d143_a_broken_settings_file_does_not_stop_the_gate_from_refusing(self):
+        os.remove(project_state_mod.state_path(self.tmp))
+        with open(os.path.join(self.tmp, "dq-design.toml"), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("schema = [\n")
+        self.assertIn("dq-design init", self.refused("check", "--root", self.tmp))
+        self.state('version = "0.3.17"\n')
+        r = self.run_tool("check", "--root", self.tmp)
+        self.assertEqual(r.returncode, 2, r.stderr)  # the gate passes and the settings are then read
+
+    def test_tc_d143_the_gate_reads_no_settings(self):
+        from dq_design import cli
+        os.remove(project_state_mod.state_path(self.tmp))
+        args = cli.build_parser().parse_args(["check", "--root", self.tmp])
+        with mock.patch.object(config, "load", side_effect=AssertionError("settings read")):
+            self.assertIn("dq-design init", cli._gate(args))
+
+    def test_tc_d143_the_fixture_helper_writes_a_state_file_at_the_running_version(self):
+        base = os.path.join(self.tmp, "fx")
+        write(os.path.join(base, "dq-design.toml"), "schema = 1\n")
+        self.assertEqual(project_state_mod.read(base).version, package_version())
+
+
 class RunningVersionTests(unittest.TestCase):
     """TC-D142 (the running version is one constant)."""
 
@@ -19070,9 +19173,13 @@ class RunningVersionTests(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         # The override is set by a test only; one in the environment of the run would change every answer.
         self.env = {"DQ_DESIGN_VERSION": ""}
+        write(os.path.join(self.tmp, "dq-design.toml"), "schema = 1\n")
 
     def outputs(self, env):
-        """The three places that print the version: -V, the --show-config header and the skill header."""
+        """The three places that print the version: -V, the --show-config header and the skill header. The project is
+        at the version that the run acts as, so the gate (TC-D143) lets `--show-config` through."""
+        from dq_design import __version__
+        project_state_mod.write(self.tmp, project_state_mod.ProjectState(version=env.get("DQ_DESIGN_VERSION") or __version__))
         version = sh(self.tmp, PY, "-m", "dq_design", "-V", env=env)
         show = sh(self.tmp, PY, "-m", "dq_design", "--root", self.tmp, "--show-config", env=env)
         skill = sh(self.tmp, PY, "-m", "dq_design", "skill", "--root", self.tmp, env=env)
