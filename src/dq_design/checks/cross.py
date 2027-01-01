@@ -17,9 +17,9 @@ import glob
 import os
 import re
 import unicodedata
-from collections import Counter, OrderedDict, defaultdict
+from collections import OrderedDict, defaultdict
 
-from .. import git, timing
+from .. import git, tag_grammar, timing
 from ..grammar import ARCHIVE_FILE, RATIONALE_DIR, TEST_LEAD
 from ..model.docs import FINISHED, LAYER_RE, blockers as blocker_ids, change_files, goal_files, parse_decisions, split_title
 from ..config import CHANGES_INDEX, GOALS_INDEX
@@ -50,6 +50,44 @@ CHANGE_SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 CHANGE_TRACKER = re.compile(r"^[a-z][a-z0-9]*$")
 CHANGE_SOURCE = re.compile(r"^([a-z][a-z0-9]*):(\S+)$")
 CHANGE_DATE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
+
+
+LIST_ITEM = re.compile(r"^[ \t]+(\d+)\.[ \t]")
+
+
+def clause_points(lines):
+    """The set of points of a decision whose lines are `lines` (CX-D58 (1), CX-D50): the numbers of its one numbered list,
+    an indented `1.`, `2.`, ... in sequence after the first line. Empty for a decision with no list."""
+    points = set()
+    for ln in lines[1:]:
+        m = LIST_ITEM.match(ln)
+        if m and int(m.group(1)) == len(points) + 1:
+            points.add(len(points) + 1)
+    return points
+
+
+def _missing_points(asked, have):
+    """The points of `asked` that a decision lacks, given its set of points `have` (None when its lists are not known)."""
+    return [] if have is None else [p for p in asked if p not in have]
+
+
+def _points_text(points, on):
+    """` (2, 3)` (` on (2, 3)` for a `modified by` entry) or the words for no points, for a finding message."""
+    if not points:
+        return " (no points)"
+    return "%s (%s)" % (" on" if on else "", ", ".join(str(p) for p in points))
+
+
+def _done_by_details(line):
+    """The text after `done; by` of each `*(done; by ...)*` tag of a line, found by the one reader of a tag (MI-D62 (1))."""
+    out, pos = [], 0
+    while True:
+        span = tag_grammar.find_tag(line, pos, search=True)
+        if span is None:
+            return out
+        if span.inner.startswith("done; by"):
+            out.append(span.inner[len("done; by"):])
+        pos = span.end
 
 
 def slug_for(text):
@@ -668,12 +706,7 @@ def run(model, grammar, config_path=None):
     for it in items.values():
         if it["status"] == "dropped":  # a dropped implementation item is out of coverage (CX-D19)
             continue
-        for d, n in Counter(it["covers"]).items():  # CX-D45: a decision is named once in the Covers field
-            if n > 1:
-                adv("coverage-repeated", "%s (%s:%d) names %s %d times in its Covers field: name it once, and reread the "
-                    "Done when and Deliverables of the implementation item, which may describe the old split"
-                    % (it["id"], it["file"], it["line"], d, n))
-        for d in dict.fromkeys(it["covers"]):  # once each: the repeat is reported above, not again by the checks below
+        for d in dict.fromkeys(it["covers"]):  # once each: a repeat is `implementation-malformed` (CX-D59), not reported again here
             where = "%s:%d" % (it["file"], it["line"])
             if d not in tags:
                 adv("covers-unknown", "%s (%s) covers %s, which %s" % (
@@ -807,6 +840,14 @@ def run(model, grammar, config_path=None):
                 elif tt["word"] != "superseded" and ident not in tt[back]:
                     adv("modifies-mismatch", "%s (%s) says %s %s, but %s does not say %s %s in its tag" % (
                         ident, t["where"], phrase, target, target, "modified by" if field == "modifies" else "modifies", ident))
+                elif tt["word"] != "superseded":  # TC-D139 (1): the points of the two entries are the same
+                    mine, theirs = t[field + "_points"].get(target, ()), tt[back + "_points"].get(ident, ())
+                    if mine != theirs:
+                        adv("modifies-mismatch", "%s (%s) says %s %s%s, but %s says %s %s%s in its tag; the points of the two "
+                            "entries must be the same (TC-D139 (1))" % (
+                                ident, t["where"], phrase, target, _points_text(mine, field == "modified_by"), target,
+                                "modified by" if field == "modifies" else "modifies", ident,
+                                _points_text(theirs, field == "modifies")))
     # ------------------------------------------------- the supersedes clause (MI-D51, CX-D38 (1))
     for ident, t in tags.items():
         for target in t["supersedes"]:
@@ -859,6 +900,7 @@ def run(model, grammar, config_path=None):
         elif len(t["title"]) > TITLE_MAX_CHARS:
             adv("title-too-long", "%s (%s) has a title of %d characters, over the limit of %d; shorten the bold lead-in "
                 "(CX-D52)" % (ident, t["where"], len(t["title"]), TITLE_MAX_CHARS))
+    decision_points = {}  # CX-D58: the points of each live decision, read from its one numbered list
     for path in sorted(glob.glob(os.path.join(docs, "**", "*.md"), recursive=True)):
         r = os.path.relpath(path, docs).replace("\\", "/")
         if r in grammar.top_level or "/%s/" % cfg.history_dir in "/" + r:
@@ -867,6 +909,7 @@ def run(model, grammar, config_path=None):
             t = tags.get(ident)
             if t is None or t["word"] == "superseded":
                 continue
+            decision_points[ident] = clause_points(d["lines"])
             # CX-D49 (1): lines trimmed and joined by one space, blanks add nothing; CX-D52 (3): counted after the title
             length = len(" ".join(split_title(" ".join(d["text"].split()))[1].split()))
             if length > cfg.decision_max_chars:
@@ -888,6 +931,31 @@ def run(model, grammar, config_path=None):
                     adv("modification-untagged", "%s (%s) says it changes part of %s: the AI should add 'modifies %s' to the "
                         "tag of %s, and 'modified by %s' to the tag of %s (a tag-only edit, which the approval guard allows "
                         "once both are written)" % (ident, t["where"], base, base, ident, ident, base))
+
+    # ------------------------------------------------- a named point must exist (CX-D58)
+    def point_finding(where, target, asked):
+        have = decision_points.get(target)  # None: not a live decision (unknown, superseded: other findings)
+        lacking = _missing_points(asked, have)
+        if lacking:
+            shown = ", ".join(str(p) for p in lacking)
+            adv("decision-point-unknown", "%s names %s of %s, but %s %s; name a point of its numbered list, or the whole "
+                "decision with no points (CX-D58)" % (where, ("point %s" if len(lacking) == 1 else "points %s") % shown,
+                                                        target, target, "has no numbered list" if not have else
+                                                        "has only the points 1 to %d" % len(have)))
+
+    for ident, t in tags.items():
+        for clause, field in (("modifies", "modifies_points"), ("see", "see_points")):
+            for target, asked in t[field].items():
+                point_finding("%s (%s), its `%s` clause," % (ident, t["where"], clause), target, asked)
+        for asked in t["modified_by_points"].values():  # the points are those of the decision that carries the tag
+            point_finding("%s (%s), its `modified by` clause," % (ident, t["where"]), ident, asked)
+    for p, im in impls.items():
+        for it in im["items"]:
+            for field, refs in (("Covers", it.get("covers_refs", [])), ("Builds On", it.get("builds_on_refs", []))):
+                for ref in refs:
+                    if ref.points:
+                        point_finding("%s:%d: %s, its `%s` field," % (subs[p]["impl"], it["line"], it["id"], field),
+                                      ref.id, ref.points)
 
     # ------------------------------------------------- research findings files (MI-D13, MI-D14)
     # A done research topic names its findings file in the `findings` clause of its tag ("done; findings research/<file>.md",
@@ -1050,7 +1118,6 @@ def run(model, grammar, config_path=None):
     if grammar.foreign_re:
         field_re = re.compile(r"^\s*-\s+\*(Covers|Implementation Item Dependencies|Spawned):\*(.*)$")
         blocked_re = re.compile(r"^Summary:.*?Blocked By:(.*?)(?:Desc:|$)")
-        settled_re = re.compile(r"\*\(done; by([^)]*)\)\*")
         paths = [p for s in subs.values() for p in (s["design"], s["impl"]) if p]
         paths += [c["file"] for c in model.get("change_files", [])]
         goal_field_re = re.compile(r"^\s*-\s+\*(Needs|Excludes):\*(.*)$")
@@ -1070,7 +1137,7 @@ def run(model, grammar, config_path=None):
                     if mb:
                         spans = [("Blocked By", mb.group(1))]
                 spans = [x if isinstance(x, tuple) else (field, x) for x in spans]
-                spans += [("a done; by tag", t.group(1)) for t in settled_re.finditer(line)]
+                spans += [("a done; by tag", t) for t in _done_by_details(line)]
                 for name, text in spans:
                     for project, ident in grammar.foreign_refs(text):
                         adv("project-id-misplaced", "%s:%d: %s-%s is an id of the project %s, but %s holds ids of this "

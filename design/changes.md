@@ -30,12 +30,11 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C138](changes/2026/P-C138-consolidation-records-what-became-of-each-old-point.md) | A consolidation records what became of each old point, and of the items, rows and tests behind it | project | 2026-12-31 |  |  |
 | [P-C141](changes/2026/P-C141-split-design-md-into-decisions-questions-and-research.md) | Split design.md into decisions.md, questions.md and research.md | project | 2026-12-31 |  |  |
 
-### accepted (2)
+### accepted (1)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C20](changes/2026/P-C20-survey-commercial-tools.md) | Survey commercial tools that overlap dq-design | project | 2026-12-07 |  | `MI-R24`, `MI-R25`, `MI-R26`, `MI-R27`, `MI-R28`, `MI-R29`, `CX-R7`, `CX-R8`, `CS-R8`, `CS-R9`, `CS-R10`, `MI-R30`, `MI-R31`, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R43`, `MI-R44`, `MI-R45`, `MI-R46`, `MI-R47`, `MI-R48`, `MI-R49`, `MI-R50`, `MI-R51`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R9`, `CX-R10`, `CX-R11`, `CX-R12`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R23`, `CX-R24`, `CX-R25`, `CS-R11`, `CS-R12`, `CS-R13`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R22`, `CS-R23`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15` |
-| [P-C139](changes/2026/P-C139-clause-points-in-modifies-modified-by-and-covers.md) | Clause points in modifies, modified by and Covers | project | 2026-12-31 |  | `MI-D60`, `MI-D61`, `MI-D62`, `CX-D58`, `TC-D139`, `MI-I41`, `MI-I42`, `MI-I43`, `MI-I44`, `CX-I48`, `TC-I143`, `TC-I144` |
 
 ### deferred (1)
 
@@ -43,7 +42,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 |---|---|---|---|---|---|
 | [P-C6](changes/2026/P-C6-import-tracker-tickets.md) | Import tracker tickets | project | 2026-12-06 |  | `MI-Q1`, `MI-Q2`, `CX-D7` |
 
-### done (131)
+### done (132)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -177,6 +176,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C135](changes/2026/P-C135-the-overview-lists-blocked-changes-with-what-they-wait-on.md) | The overview lists blocked changes with what they wait on | OV | 2026-12-30 |  | `OV-D71`, `OV-I60` |
 | [P-C136](changes/2026/P-C136-consolidate-leaves-no-stale-citation-unreviewed.md) | Consolidate leaves no stale citation unreviewed: clause numbers, files outside the scanned sources, a repeatable report, and a guide to read first | TC | 2026-12-31 |  | `TC-D130`, `TC-D131`, `TC-D132`, `TC-D133`, `TC-D134`, `CX-D56`, `TC-I131`, `TC-I132`, `TC-I133`, `TC-I134`, `TC-I135`, `CX-I46` |
 | [P-C137](changes/2026/P-C137-consolidate-reports-fewer-false-items.md) | Consolidate leaves history files alone | TC | 2026-12-31 |  | `TC-D135`, `TC-I136` |
+| [P-C139](changes/2026/P-C139-clause-points-in-modifies-modified-by-and-covers.md) | Clause points in modifies, modified by and Covers | project | 2026-12-31 |  | `MI-D60`, `MI-D61`, `MI-D62`, `CX-D58`, `TC-D139`, `CX-D59`, `TC-D140`, `MI-I41`, `MI-I42`, `MI-I43`, `MI-I44`, `CX-I48`, `CX-I49`, `TC-I143`, `TC-I144`, `TC-I145` |
 | [P-C140](changes/2026/P-C140-guide-files-use-item-for-implementation-item.md) | The guide files use "item" alone for an implementation item | TC | 2026-12-31 |  | `MI-D58`, `TC-D136`, `TC-D137`, `TC-D138`, `MI-I37`, `TC-I137`, `TC-I138`, `TC-I139`, `TC-I140`, `TC-I141` |
 
 ### rejected (3)

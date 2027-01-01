@@ -210,6 +210,7 @@ OTHER_KINDS = [
     "stub-without-entry",  # CX-D37
     "decision-too-long",  # CX-D49: held by the baseline; the limit is [checks] decision_max_chars
     "decision-multiple-lists",  # CX-D50
+    "decision-point-unknown",  # CX-D58
     "claim-stale", "claim-finished",  # TC-D84 (6): reported only by `check --claims` and `build --claims`
     "id-unreserved",  # TC-D116: an id added on the branch that next-id did not reserve; `ids-unchecked` is its notice
     "done-open-question", "layer-direction", "local-config-tracked", "notify-url-committed", "project-id-misplaced",

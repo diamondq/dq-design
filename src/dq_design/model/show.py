@@ -17,6 +17,7 @@ change a decision)."""
 import os
 import re
 
+from .. import tag_grammar
 from ..tag_grammar import ItemTag
 from .docs import blockers, clause_text, first_sentence, read_tag_line, split_title
 from .impl import parse_impl, read_text_lines
@@ -235,7 +236,24 @@ def header(rec):
     return "== " + "; ".join(parts) + " =="
 
 
-TITLED_LINE_RE = re.compile(r"^(\s*-\s+\*\*[A-Z]+-[A-Z]\d+\*\*\s+\*\([^)]*\)\*\s+\*\*[^*]*\.\*\*)(?:\s+(\S.*))?$")
+TITLED_HEAD_RE = re.compile(r"^\s*-\s+\*\*[A-Z]+-[A-Z]\d+\*\*\s+")
+
+
+def split_titled_line(line):
+    """(the line up to the end of its title, the text after the title or None) of a first line that holds a tag and a
+    title, else None. The tag is found by the one reader of a tag (MI-D62 (1))."""
+    head = TITLED_HEAD_RE.match(line)
+    span = tag_grammar.find_tag(line, head.end()) if head else None
+    if span is None:
+        return None
+    title = re.match(r"\s+\*\*[^*]*\.\*\*", line[span.end:])
+    if title is None:
+        return None
+    end = span.end + title.end()
+    rest = line[end:]
+    if rest and not (rest[0].isspace() and rest.strip()):
+        return None
+    return line[:end], rest.strip() and rest.lstrip() or None
 
 
 def text_after_title(rec):
@@ -245,10 +263,10 @@ def text_after_title(rec):
     lines = list(rec["lines"])
     if not rec.get("title") or rec["kind"] not in ("decision", "question", "research item") or _hidden(rec):
         return lines
-    m = TITLED_LINE_RE.match(lines[0]) if lines else None
-    if not m or not m.group(2):
+    m = split_titled_line(lines[0]) if lines else None
+    if not m or not m[1]:
         return lines
-    return [m.group(1), "  " + m.group(2)] + lines[1:]
+    return [m[0], "  " + m[1]] + lines[1:]
 
 
 def render_text(records, brief_form=False):

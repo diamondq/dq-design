@@ -312,7 +312,7 @@ what each one means are in `docs/conventions.md`.
   decision as it was when the decision was superseded, and `consolidate` leaves it alone (`TC-D110` (2)). A citation in
   a `design.md` is reported as before, whether the cited decision is archived or not. `CHANGELOG.md` names the change
   (`TR-D5`).
-- **CX-D41** *(approved; modified by CX-D45; revised 2026-12-31)* **One Coverage row per decision.** A decision heads one row of the Coverage table (`P-C120`). (1) *The rule.* In the Coverage
+- **CX-D41** *(approved; modified by CX-D59; revised 2027-01-01)* **One Coverage row per decision.** A decision heads one row of the Coverage table (`P-C120`). (1) *The rule.* In the Coverage
   table of a subsystem's `implementation.md`, a decision heads one row, which lists every implementation item that implements it (or
   `none`) and every test prefix; `conventions.md` says so. (2) *`coverage-repeated`.* A new finding kind, an ordinary
   kind of `OTHER_KINDS` (`CX-D1`) beside the other coverage kinds, on by default, reports a decision that heads more than
@@ -343,15 +343,7 @@ what each one means are in `docs/conventions.md`.
   with a repeated `revised` clause stays `tag-malformed`.
   `CHANGELOG.md` names the change (`TR-D5`).
 
-- **CX-D45** *(approved; modifies CX-D41; revised 2026-12-31)* **Repeated cover is reported.** An implementation item that names a decision twice in its `Covers:` field is reported as
-  `coverage-repeated` (`P-C120`). In `CX-D41` (2), `coverage-repeated` also reports an implementation item whose `Covers:` field names the same decision
-  more than once, as `consolidate` leaves it when two decisions that one implementation item covered are replaced by one new decision
-  (`Covers: TC-D115, TC-D115`). (1) *The finding.* The same kind, with the implementation item, the repeated decision and the line of
-  the field, in any `implementation.md`; a decision named once, or in the `Covers:` fields of two different implementation items, is not
-  reported, and `Covers: none (<reason>)` is not read as an id. (2) *The fix* in the message says to name the decision
-  once in the field and to reread the implementation item's `Done when` and `Deliverables`, which may describe the old split. (3) *The
-  kind* is not new, so `config.py` changes nothing; a project that has such an implementation item removes the repeat or baselines the
-  finding, and `CHANGELOG.md` says that `coverage-repeated` now also reports it (`TR-D5`).
+- **CX-D45** *(superseded; by CX-D59)* **Repeated cover is reported.** Archived: see archive.md.
 
 - **CX-D46** *(approved; modifies TC-D112, TC-D116)* **No id-gap with reservation on.** `id-gap` reports nothing when `[ids] enabled` is true (`P-C121`). It
   modifies `TC-D112` (4), which accepts a gap in a series, and `TC-D116`, which reports a hand-numbered record as
@@ -476,7 +468,7 @@ what each one means are in `docs/conventions.md`.
   5. *One function.* The guard and `consolidate` use the one function that finds a held citation, so they agree.
   6. *`CHANGELOG.md`.* It names the change of the guard (`TR-D5`).
 
-- **CX-D58** *(approved; modifies CX-D30)* **A named point must exist.**
+- **CX-D58** *(approved; modifies CX-D30; modified by CX-D59)* **A named point must exist.**
   A reference with points to a decision that lacks one of them is a finding (`MI-D60`, `P-C139`).
   1. *Kind.* `decision-point-unknown`, an ordinary kind held by the ratchet (`CX-D1`, `CX-D30` (5)): the decision has no
      such point in its one numbered list (`CX-D50`); a decision with no list has none.
@@ -486,6 +478,26 @@ what each one means are in `docs/conventions.md`.
      in `modifies` or `modified by` are `tag-malformed` (in a tag) or `implementation-malformed` (in a field).
   4. *Not here.* That every point of an approved decision is covered by an implementation item.
   5. *Kind and changelog.* The kind goes in `config.py`, and `CHANGELOG.md` names it (`TR-D5`).
+
+- **CX-D59** *(approved; supersedes CX-D45; modifies CX-D41, CX-D58)* **A repeated cover is malformed.**
+  A `Covers:` field that names a decision twice is malformed, as every list of references is (`MI-D60` (5), `P-C139`). It
+  replaces `CX-D45`, which reported it as `coverage-repeated` so that `consolidate` could leave one behind; `TC-D140` has
+  `consolidate` merge it instead.
+  1. *The finding.* `implementation-malformed` (`CX-D34`), one finding per field, with the implementation item, the
+     repeated decision and the line of the field; the same for `Builds On:`. A decision named once, or in the fields of
+     two different implementation items, is not reported, and `Covers: none (<reason>)` is not read as an id. This adds
+     the two fields to the list of `CX-D58` (3), which names `modifies` and `modified by`.
+  2. *The fix* in the message says to name the decision once in the field and to join the points of the entries
+     (`` `CX-D20` (2), `CX-D20` (3) `` becomes `` `CX-D20` (2, 3) ``), and to reread the `Done when` and `Deliverables` of
+     the implementation item, which may describe the old split.
+  3. *`coverage-repeated`.* It keeps the one case of `CX-D41` (2), a decision that heads more than one row of a Coverage
+     table, and no longer reads a `Covers:` field. The kind stays and `config.py` changes nothing.
+  4. *Existing fields.* In the survey of 2027-01-01 none of the 323 `Covers:` lines of this repository repeats an id, and
+     of about 1,000 lines in the five projects that use dq-design one does (`healthly`,
+     `design/trust/signing/implementation.md` line 304). A project with such a field names the decision once
+     or baselines the finding.
+  5. *`CHANGELOG.md`.* It says that a repeated id in `Covers:` is now `implementation-malformed`, that `coverage-repeated`
+     no longer reports it, and that `consolidate` merges it (`TR-D5`).
 
 - **CX-D60** *(approved; modifies CX-D31; settles P-C143 question 4)* **The guard is not tied to a command.**
   The approval guard compares the tag of an approved decision with the rewrite that the tag grammar makes of the tag at

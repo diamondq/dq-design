@@ -688,7 +688,7 @@ Summary: MI-I40 Status: done Blocked By: Desc: the approved decisions of the des
 
 ### MI-I41 The reader of a tag and of a list of references, with points
 
-Summary: MI-I41 Status: todo Blocked By: Desc: One module reads a tag and a list of references into a model that holds points, and writes them back, and the message of a clause named twice says how to merge.
+Summary: MI-I41 Status: done Blocked By: Desc: One module reads a tag and a list of references into a model that holds points, and writes them back, and the message of a clause named twice says how to merge.
 
 - *Covers:* `MI-D60`, `MI-D62` (1, 2, 4)
 - *Deliverables:*
@@ -704,12 +704,13 @@ Summary: MI-I41 Status: todo Blocked By: Desc: One module reads a tag and a list
   - `MI-D62` (2): the three functions of `refs.py` round-trip a list, and a reader that fails returns the reasons.
   - `MI-D62` (4): the message of a repeated list clause shows the merge with the points of one id joined, and that of a repeated single-value clause says to remove one.
 - *Implementation Item Dependencies:*
+- *Evidence:* `src/dq_design/refs.py` (`Ref`, `BadRefs`, `read_decision_refs()`, `read_any_refs()`, `format_refs()`, `merge_refs()`), `src/dq_design/tag_grammar.py` (`read_tag()`, `Tag`, `ItemTag.refs`, `_CLAUSE_TEXT` and `_TAG_BODY` defined once, `_read_body()`, `_twice()`), `tests/test_checks.py` (`TagPointsTests`: `test_mi_d60_*`, `test_mi_d62_*`).
 
 ### MI-I42 Covers and Builds On take points
 
-Summary: MI-I42 Status: blocked Blocked By: MI-I41 Desc: `Covers:` and `Builds On:` are read through the shared readers, a parenthetical of numbers only is the points and any other is the note.
+Summary: MI-I42 Status: done Blocked By: Desc: `Covers:` and `Builds On:` are read through the shared readers, a parenthetical of numbers only is the points and any other is the note.
 
-- *Covers:* `MI-D60` (2, 3, 4), `MI-D61` (1, 2, 4)
+- *Covers:* `MI-D60` (2, 3, 4, 5), `MI-D61` (1, 2, 4)
 - *Deliverables:*
   - Code: `src/dq_design/item_grammar.py` (`_list()` replaced by `read_decision_refs()` for `Covers` and `read_any_refs()` for `Builds On`, keeping `none (<reason>)` of `MI-D47`), `src/dq_design/model/impl.py` and the checks that read `covers` (the model holds references with points; a Coverage row is compared by id)
   - Unit tests: `tests/test_checks.py` (`mi_d60_*`, `mi_d61_*`)
@@ -720,11 +721,13 @@ Summary: MI-I42 Status: blocked Blocked By: MI-I41 Desc: `Covers:` and `Builds O
   - `MI-D61` (4): `coverage-mismatch` compares ids only.
   - `MI-D60` (2): `Builds On` takes any id, a decision's with points; `Blocked By` and `Implementation Item Dependencies` stay ids only.
   - `MI-D47`: `none (<reason>)` still reads.
+  - `MI-D60` (5): an id named twice in `Covers:` or `Builds On:` is refused by the reader and the line is `implementation-malformed`, as `CX-D59` says; `CX-I49` writes the message, and `TC-I145` makes `consolidate` merge the repeat.
 - *Implementation Item Dependencies:* `MI-I41`
+- *Evidence:* `src/dq_design/item_grammar.py` (`_refs()` normalises each entry and calls `read_decision_refs()` or `read_any_refs()`; `Field.refs`; `_numbers_only()`; `covers_none()` kept), `src/dq_design/model/impl.py` (`covers_refs`, `builds_on_refs`; `covers` and `builds_on` stay id lists, a repeat included, so `coverage-repeated` still reads it until `CX-I49`), `tests/test_checks.py` (`CoversPointsTests`: `test_mi_d60_*`, `test_mi_d61_*`, `test_mi_d47_*`; `Checks.test_mi_d60_covers_with_points_and_a_note_is_clean_and_a_repeat_is_implementation_malformed`).
 
 ### MI-I43 Every module reads a tag through the model
 
-Summary: MI-I43 Status: blocked Blocked By: MI-I41 Desc: The modules that matched a tag with a pattern of their own call the reader and use its model, and a tag with a point group inside is accepted everywhere.
+Summary: MI-I43 Status: done Blocked By: Desc: The modules that matched a tag with a pattern of their own call the reader and use its model, and a tag with a point group inside is accepted everywhere.
 
 - *Covers:* `MI-D62` (1, 3, 5)
 - *Deliverables:*
@@ -737,10 +740,11 @@ Summary: MI-I43 Status: blocked Blocked By: MI-I41 Desc: The modules that matche
   - `MI-D62` (5): each module, run on a line whose tag has a point group, gives the result it gives on the same line without points.
   - The whole suite passes and the output on an existing project does not change (`TR-D5`).
 - *Implementation Item Dependencies:* `MI-I41`
+- *Evidence:* `src/dq_design/tag_grammar.py` (`find_tag()`, `TagSpan`, `clause_parts()`, `render_inner()`, `edit_line_tag()`, `modification_refs()`; `add_modified_by()` renders through them), `src/dq_design/grammar.py` (`guard_tag()` in place of `guard_tag_re`), `src/dq_design/model/docs.py` (`_clause_ids()` reads the references of the model, `QUESTION_TAG_HEAD`), `src/dq_design/model/show.py` (`split_titled_line()`), `src/dq_design/archive_move.py`, `src/dq_design/migrate_tags.py`, `src/dq_design/checks/cross.py` (`_done_by_details()`), `src/dq_design/checks/approval.py` (`_mod_ids()`, `find_tag()`, `blank_tag()`), `src/dq_design/consolidate.py` (`repoint_clauses()`, `_mark_revised()`, `_named()`); `tests/test_checks.py` (`OneTagReaderTests`: `test_mi_d62_*`, `MigrateTagsTests.test_mi_d62_*`). An entry with points is held as written by `repoint_clauses()` (`TC-D139` (2)); reporting it as a block is `TC-I144`.
 
 ### MI-I44 The guidance, the references and the changelog name points
 
-Summary: MI-I44 Status: blocked Blocked By: MI-I42, MI-I43, CX-I48, TC-I143, TC-I144 Desc: The guide and the references show the forms with points and no longer mention the note of `Covers`, and `CHANGELOG.md` has one entry for `P-C139`.
+Summary: MI-I44 Status: done Blocked By: Desc: The guide and the references show the forms with points and no longer mention the note of `Covers`, and `CHANGELOG.md` has one entry for `P-C139`.
 
 - *Covers:* `MI-D60`, `MI-D61` (2, 3)
 - *Deliverables:*
@@ -752,7 +756,8 @@ Summary: MI-I44 Status: blocked Blocked By: MI-I42, MI-I43, CX-I48, TC-I143, TC-
   - `MI-D61` (3): the references say that what part of a decision an implementation item takes goes in its `Done when` bullets.
   - `MI-D60`: the references show the forms with points for each place that takes them.
   - The `CHANGELOG.md` entry names each change of a finding kind (`TR-D5`).
-- *Implementation Item Dependencies:* `MI-I42`, `MI-I43`, `CX-I48`, `TC-I143`, `TC-I144`
+- *Implementation Item Dependencies:* `MI-I42`, `MI-I43`, `CX-I48`, `CX-I49`, `TC-I143`, `TC-I144`, `TC-I145`
+- *Evidence:* `docs/conventions.md` and `docs/model-files.md` (the forms with points in the tag clause table, the `modifies` and `modified by` text, the consolidating entry, the `Covers` bullets and the field text), their copies `src/dq_design/skill/references/conventions.md` and `src/dq_design/skill/references/model-files.md`, `src/dq_design/skill/references/consolidating.md` (held entries with points), `src/dq_design/skill/guide.md`, `src/dq_design/item_grammar.py` (the docstring and the messages of a `Covers:` or `Builds On:` list no longer tell an author to write a note), `CHANGELOG.md` (one entry for `P-C139`), `tests/test_checks.py` (`PointsGuidanceTests`: `test_mi_d61_*`, `test_mi_d60_*`).
 
 ### MI-I45 The clause `replaces` and the status `replaced`
 

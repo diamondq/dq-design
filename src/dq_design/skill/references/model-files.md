@@ -1,4 +1,4 @@
-<!-- {{setting.covers}}: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18, TC-I67, MI-I19, TC-I79, MI-I30, TC-I117, MI-I31, MI-I34, MI-I36, TC-I140, MI-I37 -->
+<!-- {{setting.covers}}: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18, TC-I67, MI-I19, TC-I79, MI-I30, TC-I117, MI-I31, MI-I34, MI-I36, TC-I140, MI-I37, MI-I44 -->
 # The files the model is read from
 
 dq-design reads a tree of Markdown files into one in-memory model and checks that model. This page is the file-by-file
@@ -147,8 +147,8 @@ clause gives. What the checks read from them:
 - `settles` on a decision: question ids, `P-C12`, or `P-C12 questions 1, 4 and 7` (single numbers, no ranges). The question
   must name the decision in its own `done; by` or `todo; proposed by` (`settled-*`, `open-proposed-stale`).
 - `modifies`, `supersedes` (decisions; `supersedes` names one or more, each once, `MI-D51`) and `modified by`, `revised YYYY-MM-DD` (decisions, after `approved` only): decision
-  ids and the one date a tag holds. `approved` itself has no date; a date after it is `tag-malformed`.
-- `see`: ids of any kind, on any design record item.
+  ids and the one date a tag holds. `modifies` may follow an id with the points it changes (`modifies example-PC-D20 (2, 3)`) and `modified by` with `on (points)` (`modified by example-PC-D47 on (2)`), the points of the decision that carries the tag (`MI-D60`); a point the decision does not have is `decision-point-unknown`. `approved` itself has no date; a date after it is `tag-malformed`.
+- `see`: ids of any kind, on any design record item; a decision's may be followed by its points (`see example-PC-D20 (2)`).
 
 ### The text of a design record item
 
@@ -271,11 +271,11 @@ not start a field: a `  - Code: ...` line under `Deliverables` is appended to th
 
 | Field | Form | Required | What is read |
 |---|---|---|---|
-| `Covers` | `- *Covers:* \`example-PC-D2\`, \`example-PC-D3\`` | no (a Coverage row naming the implementation item makes it required) | only decision ids are kept; they must exist and not be superseded, and a `done` implementation item may not cover a proposed decision |
+| `Covers` | `- *Covers:* \`example-PC-D2\` (2, 3), \`example-PC-D3\`` | no (a Coverage row naming the implementation item makes it required) | only decision ids are kept, each with its optional points (`MI-D60`); they must exist and not be superseded, the points must exist (`decision-point-unknown`), and a `done` implementation item may not cover a proposed decision |
 | `Deliverables` | `- *Deliverables:*` with nested bullets | no | its text, for the paths of a `done` implementation item (each backticked path with a known extension must exist); the labels (`Code:`, `Unit tests:`, ...) are free |
 | `Done when` | `- *Done when:*` with bullets | no | nothing |
 | `Implementation Item Dependencies` | `- *Implementation Item Dependencies:* \`example-PC-I0\`` | no | only implementation item ids are kept; they must exist, may not form a circle, and an unfinished one must also be in `Blocked By` |
-| `Builds On` | `- *Builds On:* \`example-PC-D1\`, \`example-PC-R1\`` | no | ids of any kind that the implementation item rests on; read for what a goal pulls in, never for readiness or ordering (`MI-D34`) |
+| `Builds On` | `- *Builds On:* \`example-PC-D1\` (2), \`example-PC-R1\`` | no | ids of any kind that the implementation item rests on (a decision's may carry its points, `MI-D60`); read for what a goal pulls in, never for readiness or ordering (`MI-D34`) |
 | `Evidence` | `- *Evidence:*` | yes, for `done` and `dropped` | non-empty once spaces, backticks, `.`, `*` and `_` are ignored; for `done`, its paths must exist |
 | `Known gaps` | `- *Known gaps:*` with one bullet per gap | no | each bullet's `[tracked: ID]` or `[accepted: reason]` marker |
 | `Manual` | a `Manual:` line, normally under `Deliverables` | yes, unless `dropped`, when `[checks] manual` is on | a `[manual] folder` page, `generated`, or `none: <why>` |
@@ -283,9 +283,9 @@ not start a field: a `  - Code: ...` line under `Deliverables` is appended to th
 Only `Evidence` and `Manual` are required by a check; the others are conventions that the checks read when they are
 there. The names are closed (`MI-D44`): a field outside the table, a name written twice, and a bullet that looks like a field
 and does not match `- *Name:* text` are `implementation-malformed`, one finding per line. `Covers` holds decision ids, each optionally
-followed by one balanced parenthetical note, or it is `none (<reason>)` when the implementation item covers no decision on purpose (`MI-D47`);
-`Implementation Item Dependencies` and `Builds On` hold ids only; each is a list
-separated by `, ` or ` and `, or empty, and prose, a range, a bare `none`, `nothing` or a final period in one is `implementation-malformed`.
+followed by its points (`example-PC-D2 (2, 3)`; a bare id implements the whole decision, `MI-D60`), or it is `none (<reason>)` when the implementation item covers no decision on purpose (`MI-D47`);
+`Implementation Item Dependencies` holds implementation item ids only and `Builds On` ids of any kind, a decision's with its points; each is a list
+separated by `, ` or ` and `, or empty, and prose, a range, a bare `none`, `nothing` or a final period in one is `implementation-malformed`, and so is an id named twice in `Covers` or `Builds On` (`CX-D59`). What part of a decision an implementation item takes goes in its `Done when` bullets (`MI-D61`).
 `Implementation Item Dependencies` also reports an id of another kind (`depends-wrong-kind`); `Builds On` keeps ids of every
 kind (`builds-on-unknown`, `builds-on-retired`).
 

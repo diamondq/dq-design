@@ -624,17 +624,17 @@ Summary: CX-I36 Status: done Blocked By: Desc: the approval guard accepts the re
 
 Summary: CX-I37 Status: done Blocked By: Desc: `coverage-repeated` also reports an implementation item whose `Covers:` field names the same decision more than once, with the item, the decision and the fix.
 
-- *Covers:* `CX-D45`
+- *Covers:* `CX-D59`
 - *Deliverables:*
   - Code: `src/dq_design/checks/cross.py` (the `coverage-repeated` check reads each item's `Covers:` field and reports a repeated id)
-  - Unit tests: `tests/test_checks.py` (`cx_d45_*`: a `Covers:` field that repeats one decision is reported with the item, the decision and the line; a decision named once, or by two different items, is not; `Covers: none (<reason>)` is not read as an id; a project's baseline holds the finding; the variant fixture of `ConfigTests` checks clean)
+  - Unit tests: `tests/test_checks.py` (`cx_d59_*`: a `Covers:` field that repeats one decision is reported with the item, the decision and the line; a decision named once, or by two different items, is not; `Covers: none (<reason>)` is not read as an id; a project's baseline holds the finding; the variant fixture of `ConfigTests` checks clean)
   - Manual: `docs/conventions.md` (the `Covers:` field names a decision once, and the finding)
   - Docs: `src/dq_design/skill/references/conventions.md` (the same), `CHANGELOG.md` (`coverage-repeated` also reports it, `TR-D5`)
 - *Done when:*
-  - the finding behaves as `CX-D45` says and the unit tests pass
+  - the finding behaves as `CX-D59` says and the unit tests pass
   - this repository checks clean with no baselined `coverage-repeated` finding
 - *Implementation Item Dependencies:* `CX-I33`
-- *Evidence:* `src/dq_design/checks/cross.py` (`coverage-repeated` in the coverage pass; the decisions of a `Covers:` field are then read once each), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d45_*`) passes, the variant fixture of `ConfigTests` checks clean, and this repository checks clean.
+- *Evidence:* `src/dq_design/checks/cross.py` (`coverage-repeated` in the coverage pass; the decisions of a `Covers:` field are then read once each), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_cx_d59_*`) passes, the variant fixture of `ConfigTests` checks clean, and this repository checks clean.
 
 ### CX-I38 `id-gap` is silent when `next-id` is enabled
 
@@ -768,7 +768,7 @@ Summary: CX-I46 Status: done Blocked By: Desc: the approval guard compares an ap
 
 ### CX-I48 A named point must exist
 
-Summary: CX-I48 Status: blocked Blocked By: MI-I41, MI-I42 Desc: `decision-point-unknown` reports a point that the named decision does not have, and a point on the wrong id or a malformed group is a malformed tag or field.
+Summary: CX-I48 Status: done Blocked By: Desc: `decision-point-unknown` reports a point that the named decision does not have, and a point on the wrong id or a malformed group is a malformed tag or field.
 
 - *Covers:* `CX-D58`
 - *Deliverables:*
@@ -781,6 +781,24 @@ Summary: CX-I48 Status: blocked Blocked By: MI-I41, MI-I42 Desc: `decision-point
   - `CX-D58` (3): a point after an id that is not a decision, a range, a group that is not numbers and an id named twice are `tag-malformed` or `implementation-malformed`.
   - `CX-D58` (5): the kind is in `config.py` and a test fails without it.
 - *Implementation Item Dependencies:* `MI-I41`, `MI-I42`
+- *Evidence:* `src/dq_design/checks/cross.py` (`clause_points` reads the one numbered list; the check runs on the `modifies`, `modified by` (against the carrier), `see`, `Covers:` and `Builds On:` points of live decisions only), `src/dq_design/model/docs.py` (`see_points` of a tag), `src/dq_design/config.py` (`decision-point-unknown` in `OTHER_KINDS`); `tests/test_checks.py` (`test_cx_d58_*` in `CxD58Tests`) passes and the variant fixture of `ConfigTests` checks clean. The malformed forms (a point after a non-decision, a range, a non-number group, an id named twice) are read by `refs.py` (`MI-I41`, `MI-I42`). `CHANGELOG.md` is left to `MI-I44`.
+
+### CX-I49 A repeated cover is malformed
+
+Summary: CX-I49 Status: done Blocked By: Desc: A `Covers:` or `Builds On:` field that names a decision twice is `implementation-malformed` with the fix in its message, and `coverage-repeated` reports only a decision that heads two Coverage rows.
+
+- *Covers:* `CX-D59`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py` (`coverage-repeated` no longer reads `Covers:`), `src/dq_design/item_grammar.py` (the message of the repeat, with the merged text), `src/dq_design/model/impl.py` if the model keeps the repeat
+  - Unit tests: `tests/test_checks.py` (`cx_d59_*`; the test of `CX-D45` is replaced, and the false-positive cases stay: a decision named once, in two implementation items, and `Covers: none (<reason>)`)
+  - Manual: none (`MI-I44` writes the text)
+- *Done when:*
+  - `CX-D59` (1): a decision named twice in `Covers:` or in `Builds On:` is one `implementation-malformed` finding with the implementation item, the decision and the line.
+  - `CX-D59` (2): the message says to name the decision once, shows the merged text with the points joined, and says to reread `Done when` and `Deliverables`.
+  - `CX-D59` (3): `coverage-repeated` reports a decision that heads two Coverage rows and nothing in a `Covers:` field, and `config.py` is unchanged.
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `MI-I42`
+- *Evidence:* `src/dq_design/item_grammar.py` (`_repeat_reason()` replaces the generic repeat reason of the shared reader in `_refs()` with the fix: name each decision once, the merged text with the points joined through `merge_refs()`, and reread `Done when` and `Deliverables`; the finding cites the line of the field), `src/dq_design/checks/cross.py` (the `Covers:` repeat check of `coverage-repeated` is removed, the Coverage-row check stays), `config.py` unchanged; `tests/test_checks.py` (`test_cx_d59_*` for the `Covers:` and `Builds On:` repeats, the merged text, the field line, and the false-positive cases: a decision named once, in two implementation items, `Covers: none (<reason>)`) passes and the variant fixture of `ConfigTests` checks clean. `docs/conventions.md` and `references/conventions.md` no longer say that a repeated `Covers:` is `coverage-repeated`; the rest of the manual and `CHANGELOG.md` are left to `MI-I44`.
 
 ### CX-I50 The guard's message names `init`
 
@@ -862,7 +880,7 @@ Summary: CX-I51 Status: blocked Blocked By: MI-I45 Desc: `replaces-mismatch` and
 | `CX-D42` | `CX-I34` | `cx_d42_*` |
 | `CX-D43` | `CX-I35` | `cx_d43_*` |
 | `CX-D44` | `CX-I36` | `cx_d44_*` |
-| `CX-D45` | `CX-I37` | `cx_d45_*` |
+| `CX-D45` | none | no code: superseded by `CX-D59` |
 | `CX-D46` | `CX-I38` | `cx_d46_*` |
 | `CX-D47` | `CX-I39` | `cx_d47_*` |
 | `CX-D48` | `CX-I40` | `cx_d48_*` |
@@ -875,5 +893,6 @@ Summary: CX-I51 Status: blocked Blocked By: MI-I45 Desc: `replaces-mismatch` and
 | `CX-D55` | `CX-I45` | `cx_d55_*` |
 | `CX-D56` | `CX-I46` | `cx_d56_*` |
 | `CX-D58` | `CX-I48` | `cx_d58_*` |
+| `CX-D59` | `CX-I37`, `CX-I49` | `cx_d59_*` |
 | `CX-D60` | `CX-I50` | `cx_d60_*` |
 | `CX-D61` | `CX-I51` | `cx_d61_*` |

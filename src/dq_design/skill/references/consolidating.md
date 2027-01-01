@@ -32,16 +32,22 @@ the same lists and no edits. The exit code is 0 when nothing is outstanding, 1 w
 - **Clause numbers to review.** A citation that kept a clause number (`TC-D33 (2)`), where the new decision numbers its
   clauses differently. The report shows the new decision's points. Read the old text (`dq-design show <old id>
   --history`) and the new one, find the point that carries what the comment relies on, and correct the number; when the
-  new decision has no points, cite the decision alone.
+  new decision has no points, cite the decision alone. An entry with points in `modifies`, `modified by`, `see`,
+  `Covers:` or `Builds On:` (`CX-D20 (2)`, `CX-D20 on (2)`) is held the same way, as written, because no rule maps an old
+  point to a new one; `cites-superseded` keeps reporting it. Correct it to the new id and its points; where that makes
+  the field name the new id twice, `check` reports `implementation-malformed`, so name it once with the points joined.
+  `modified by` on a base gains `on (points)` when the `modifies` entry had points (`TC-D139`).
 - **Possible clause reference.** A citation held only because it may be a clause reference. If the comment relies on
   part of the old decision, correct the number; otherwise replace the old id with the new one.
 - **Other files that name an old id.** Text files that no scan reads (a script, a config, a workflow). The command
   never edits them. Open each line and correct it by hand. A file that records history, such as the root `CHANGELOG.md`,
   is never listed: `[consolidate] history_files` names those files (`TC-D135`), and `[consolidate] ignore` leaves out
   any other path.
-- **Rows and `Covers:` fields that hold the new id more than once.** Merge the rows of a coverage table (the implementation items
-  joined by `, `, each test prefix once) and name a decision once in a `Covers:` field; then reread the note of the
-  merged row and the implementation item's `Done when` and `Deliverables`.
+- **Rows that hold the new id more than once.** Merge the rows of a coverage table (the implementation items
+  joined by `, `, each test prefix once); then reread the note of the merged row and the implementation item's
+  `Done when` and `Deliverables`. The command merges a `Covers:` or `Builds On:` field that names the new id more than
+  once (`TC-D140`) and prints each merge as file, line, the field as it was and as it is; reread the `Done when` and
+  `Deliverables` of that implementation item too, which may describe the old split.
 - **Test names not renamed.** A test function whose new name already exists in the same file is left. Merge the two
   or rename one by hand.
 

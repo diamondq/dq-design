@@ -1619,11 +1619,11 @@ Summary: TC-I100 Status: done Blocked By: Desc: `compose` puts the comment on th
 - *Covers:* `TC-D104`
 - *Deliverables:*
   - Code: `src/dq_design/notify.py` (`compose`)
-  - Unit tests: `tests/test_checks.py` (`tc_d104_*`: a kind with a comment and no id is `✅ <comment>`; a multi-paragraph comment keeps its other paragraphs; a kind with no comment is the glyph alone; an id or an event word keeps the layout of `TC-D103`; no kind keeps the comment alone)
+  - Unit tests: `tests/test_checks.py` (`tc_d104_*`: a kind with a comment and no id is `âœ… <comment>`; a multi-paragraph comment keeps its other paragraphs; a kind with no comment is the glyph alone; an id or an event word keeps the layout of `TC-D103`; no kind keeps the comment alone)
   - Manual: `docs/conventions.md` (the `notify` section: the layout)
   - Docs: `CHANGELOG.md` (one entry for `P-C111`)
 - *Done when:*
-  - `notify --kind finished "<comment>"` sends `✅ <comment>` as the body, and every other layout of `TC-D103` is unchanged
+  - `notify --kind finished "<comment>"` sends `âœ… <comment>` as the body, and every other layout of `TC-D103` is unchanged
   - the tests cover the cases above and the false matches, and `build --strict` and the tests pass
 - *Implementation Item Dependencies:* `TC-I99`
 - *Evidence:* `src/dq_design/notify.py` (`compose`); `tc_d104_*` in `tests/test_checks.py` pass
@@ -2297,7 +2297,7 @@ Summary: TC-I141 Status: done Blocked By: Desc: a baseline or a `[checks]` setti
 
 ### TC-I143 The modified by clause carries points and the guard accepts it
 
-Summary: TC-I143 Status: blocked Blocked By: MI-I41, MI-I43 Desc: The `modified by` that the tool adds to a base mirrors the `modifies` entry with its points, an equal one is left alone and a different one is reported, and the guard accepts that tag-only edit.
+Summary: TC-I143 Status: done Blocked By: Desc: The `modified by` that the tool adds to a base mirrors the `modifies` entry with its points, an equal one is left alone and a different one is reported, and the guard accepts that tag-only edit.
 
 - *Covers:* `TC-D139` (1, 3)
 - *Deliverables:*
@@ -2309,10 +2309,11 @@ Summary: TC-I143 Status: blocked Blocked By: MI-I41, MI-I43 Desc: The `modified 
   - `TC-D139` (1): an existing `modified by <id>` that equals the `modifies` entry is left alone and a second run changes nothing; one that differs is not rewritten and `modifies-mismatch` reports the points that disagree.
   - `TC-D139` (3): the guard accepts that edit, and refuses a `modified by` whose points differ from those of the `modifies` entry with `approved-text-changed`.
 - *Implementation Item Dependencies:* `MI-I41`, `MI-I43`
+- *Evidence:* `src/dq_design/tag_grammar.py` (`add_modified_by`), `src/dq_design/model/docs.py` (`modifies_points`, `modified_by_points`), `src/dq_design/checks/cross.py` (`modifies-mismatch`), `src/dq_design/checks/approval.py` (`_mod_points`, `_tag_edit_ok`, `_unbacked_modification`); `tests/test_checks.py` (`test_tc_d139_*`) passes.
 
 ### TC-I144 Consolidate holds back an entry with points and migrate tags keeps it
 
-Summary: TC-I144 Status: blocked Blocked By: TC-I143 Desc: `consolidate` repoints a bare id as before and holds an entry that carries points, reported as a block, and `migrate tags` keeps points and the `on` form.
+Summary: TC-I144 Status: done Blocked By: Desc: `consolidate` repoints a bare id as before and holds an entry that carries points, reported as a block, and `migrate tags` keeps points and the `on` form.
 
 - *Covers:* `TC-D139` (2, 4)
 - *Deliverables:*
@@ -2324,6 +2325,24 @@ Summary: TC-I144 Status: blocked Blocked By: TC-I143 Desc: `consolidate` repoint
   - `TC-D139` (2): a held entry is still reported by `cites-superseded`, and a second run changes nothing.
   - `TC-D139` (4): `migrate tags` keeps points and the `on` form, and a second run changes nothing.
 - *Implementation Item Dependencies:* `TC-I143`
+- *Evidence:* `src/dq_design/consolidate.py` (`held_tag_entries`, `modifies_points`, `add_reverse_links` and `consolidate_file` pass the points of the `modifies` entry to `add_modified_by`); `src/dq_design/migrate_tags.py` needed no change (an old `extends` has no points, and a tag already in the new form passes through as written); `tests/test_checks.py` (`test_tc_d139_*`) passes.
+
+### TC-I145 Consolidate merges a repeated cover
+
+Summary: TC-I145 Status: done Blocked By: Desc: `consolidate` merges the entries of a `Covers:` or `Builds On:` field that name the new decision more than once, joining their points, and lists only Coverage rows as repeated.
+
+- *Covers:* `TC-D140`
+- *Deliverables:*
+  - Code: `src/dq_design/consolidate.py` (the merge of the entries, a bare entry absorbing entries with points, held entries left alone, the report lines and the list of `TC-D111` (3) cut to rows)
+  - Unit tests: `tests/test_checks.py` (`tc_d140_*`)
+  - Manual: none (`MI-I44` writes the text)
+- *Done when:*
+  - `TC-D140` (1): two bare entries become one, entries with points become one with each number once and in order, and a bare entry with an entry with points becomes the bare one.
+  - `TC-D140` (2): an entry with points to a superseded decision stays as written and is never merged with an entry of `<id>`.
+  - `TC-D140` (3): each merge is printed as file, line, old field and new field, a second run changes nothing, and only Coverage rows are listed as repeated.
+  - `TC-D140` (4): the text around the entries is unchanged and the report says to reread `Done when` and `Deliverables`.
+- *Implementation Item Dependencies:* `MI-I41`
+- *Evidence:* `src/dq_design/consolidate.py` (`merge_field` merges the entries of the new id in a `Covers:` or `Builds On:` field that the run repointed, `consolidate_file` returns the merges and `run` prints each with the reread line, `repeated_rows` lists only Coverage rows); `src/dq_design/skill/references/consolidating.md` and `conventions.md` (with `docs/conventions.md`) no longer say that the list holds `Covers:` fields; `tests/test_checks.py` (`test_tc_d140_*`) passes.
 
 ### TC-I146 The project state file is read and written
 
@@ -2682,6 +2701,7 @@ Summary: TC-I160 Status: done Blocked By: Desc: the `InitQuestionTests` that loo
 | `TC-D137` | `TC-I140` | `tc_d137_*` |
 | `TC-D138` | `TC-I141` | `tc_d138_*` |
 | `TC-D139` | `TC-I143`, `TC-I144` | `tc_d139_*` |
+| `TC-D140` | `TC-I145` | `tc_d140_*` |
 | `TC-D141` | `TC-I146`, `TC-I158` | `tc_d141_*` |
 | `TC-D142` | `TC-I147`, `TC-I158` | `tc_d142_*` |
 | `TC-D143` | `TC-I148`, `TC-I158` | `tc_d143_*` |

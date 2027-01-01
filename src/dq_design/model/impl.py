@@ -170,11 +170,16 @@ def parse_impl(path, grammar):
         def ids(name):
             return list(f[name].ids) if name in f else []
 
+        def refs(name):
+            return list(f[name].refs) if name in f else []
+
         it["covers_raw"] = text("Covers")
+        it["covers_refs"] = refs("Covers")  # MI-D60: the decisions with their points; `covers` stays the ids (a repeat too)
         it["covers"] = [i for i in ids("Covers") if grammar.md in i]
         it["depends"] = [i for i in ids("Implementation Item Dependencies") if grammar.mi in i]
         it["depends_raw"] = text("Implementation Item Dependencies")
         it["builds_on"] = ids("Builds On")  # any kind of id; blocks nothing (MI-D34)
+        it["builds_on_refs"] = refs("Builds On")  # MI-D60: a decision's with its points
         it["evidence"] = re.sub(r"[\s`.*_]", "", text("Evidence") or "")
         it["fields"] = OrderedDict((name.lower(), x.text) for name, x in f.items())
         mm = re.search(r"\*?Manual:\*?\s*(.*)", "\n".join(body))

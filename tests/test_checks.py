@@ -624,6 +624,8 @@ UNTESTED = {
     "stub-without-entry",
     # CX-D48 to CX-D50: they need a rationale file or a long decision; `CxI40Tests` makes them.
     "rationale-orphan", "rationale-missing", "decision-too-long", "decision-multiple-lists",
+    # CX-D58: it needs a decision with a numbered list; `CxD58Tests` makes it.
+    "decision-point-unknown",
 }
 
 
@@ -2125,27 +2127,53 @@ class Checks(unittest.TestCase):
         rc, kinds, messages, problems, err = run(self.copy(one))
         self.assertNotIn("coverage-repeated", kinds, messages)
 
-    def test_cx_d45_a_covers_field_repeating_a_decision_is_reported_with_the_item_the_decision_and_the_fix(self):
-        rc, kinds, messages, problems, err = run(self.copy([(IMPL, "- *Covers:* `PX-D1`", "- *Covers:* `PX-D1`, `PX-D1`")]))
-        hits = [m for m in messages if m.startswith("coverage-repeated")]
+    def test_cx_d59_a_covers_field_repeating_a_decision_is_malformed_with_the_merged_text_and_the_field_line(self):
+        root = self.copy([(IMPL, "- *Covers:* `PX-D1`", "- *Covers:* `PX-D1` (2), `PX-D1` (3)")])
+        rc, kinds, messages, problems, err = run(root)
+        hits = [m for m in messages if m.startswith("implementation-malformed")]
         self.assertEqual(len(hits), 1, messages)
         self.assertIn("PX-I1", hits[0])
-        self.assertIn("PX-D1 2 times", hits[0])
-        self.assertRegex(hits[0], r"implementation.md:\d+")
-        self.assertIn("name it once", hits[0])
+        self.assertIn("`PX-D1`", hits[0])
+        self.assertIn("name each decision once", hits[0])
+        self.assertIn("`PX-D1` (2, 3)", hits[0])  # the merged text, the points joined
         self.assertIn("Done when", hits[0])
+        self.assertIn("Deliverables", hits[0])
+        self.assertNotIn("coverage-repeated", kinds, messages)
         self.assertEqual([m for m in messages if m.startswith("covers-")], [], messages)  # the repeat is not reported twice
+        with open(os.path.join(root, IMPL), encoding="utf-8") as fh:
+            lines = fh.read().split("\n")
+        field = next(n for n, t in enumerate(lines, 1) if t.startswith("- *Covers:* `PX-D1` (2)"))
+        self.assertIn("implementation.md:%d" % field, hits[0])  # the line of the field, not of the heading
 
-    def test_cx_d45_a_decision_named_once_or_by_two_different_items_is_not_reported(self):
+    def test_cx_d59_a_builds_on_field_repeating_a_decision_is_malformed(self):
+        rc, kinds, messages, problems, err = run(self.copy([(IMPL, "- *Covers:* `PX-D1`", "- *Covers:* `PX-D1`\n- *Builds On:* `PX-D2`, `PX-D2`")]))
+        hits = [m for m in messages if m.startswith("implementation-malformed") and "Builds On" in m]
+        self.assertEqual(len(hits), 1, messages)
+        self.assertIn("`PX-D2`", hits[0])
+        self.assertNotIn("coverage-repeated", kinds, messages)
+
+    def test_cx_d59_a_decision_named_once_or_by_two_different_items_is_not_reported(self):
         rc, kinds, messages, problems, err = run(self.copy([(IMPL, "- *Covers:* `PX-D1`", "- *Covers:* `PX-D1`, `PX-D2`")]))
         self.assertNotIn("coverage-repeated", kinds, messages)
+        self.assertNotIn("implementation-malformed", kinds, messages)
         rc, kinds, messages, problems, err = run(self.copy([(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D1`")]))
         self.assertNotIn("coverage-repeated", kinds, messages)  # PX-I1 and PX-I2 both cover PX-D1
+        self.assertNotIn("implementation-malformed", kinds, messages)
 
-    def test_cx_d45_a_covers_none_with_a_reason_is_not_read_as_an_id(self):
+    def test_cx_d59_a_covers_none_with_a_reason_is_not_read_as_an_id(self):
         rc, kinds, messages, problems, err = run(self.copy([
             (IMPL, "- *Covers:* `PX-D1`", "- *Covers:* none (no decision: a PX-D1 PX-D1 note)")]))
         self.assertNotIn("coverage-repeated", kinds, messages)
+        self.assertNotIn("implementation-malformed", kinds, messages)
+
+    def test_mi_d60_covers_with_points_and_a_note_is_clean_and_a_repeat_is_implementation_malformed(self):
+        rc, kinds, messages, problems, err = run(self.copy([
+            (IMPL, "- *Covers:* `PX-D1`", "- *Covers:* `PX-D1` (1, 2) (a note), `PX-D2`")]))
+        self.assertNotIn("implementation-malformed", kinds, messages)
+        rc, kinds, messages, problems, err = run(self.copy([(IMPL, "- *Covers:* `PX-D1`", "- *Covers:* `PX-D1`, `PX-D1`")]))
+        hits = [m for m in messages if m.startswith("implementation-malformed")]
+        self.assertEqual(len(hits), 1, messages)
+        self.assertIn("named more than once", hits[0])
 
     def test_cx_d41_the_same_decision_in_the_tables_of_two_subsystems_is_not_reported(self):
         other = ("design/platform/other/implementation.md", None,
@@ -2260,6 +2288,54 @@ class Checks(unittest.TestCase):
         # Citing a modified decision is no finding, and a superseded base needs no tag on its other side.
         kinds, messages, err = guard(*both, (DES, "The service stops cleanly.", "The service stops cleanly (see PX-D1)."))
         self.assertNotIn("modifies-mismatch", kinds, messages)
+
+    def _tc_d139_guard(self, *edits, head=()):
+        root = self.copy()
+        apply(root, [(DES, "- **PX-D3** *(proposed)*", "- **PX-D3** *(approved)*")])
+        if head:
+            apply(root, list(head))
+        git(root, "commit", "--allow-empty", "-am", "approved at head")
+        apply(root, list(edits))
+        _, kinds, messages, _, err = run(root)
+        return kinds, messages, err
+
+    def test_tc_d139_the_guard_accepts_modified_by_with_the_points_of_the_modifies_entry(self):
+        d1, d2 = "**PX-D1** *(approved)*", "**PX-D2** *(approved)*"
+        kinds, messages, err = self._tc_d139_guard((DES, d1, "**PX-D1** *(approved; modified by PX-D2 on (2))*"),
+                                                   (DES, d2, "**PX-D2** *(approved; modifies PX-D1 (2))*"))
+        self.assertNotIn("approved-text-changed", kinds, messages)
+        self.assertNotIn("modifies-mismatch", kinds, messages)
+        self.assertIn("notice[newly-modified]: PX-D1", err)
+
+    def test_tc_d139_a_modified_by_whose_points_differ_from_the_modifies_entry_is_refused_and_reported(self):
+        d1, d2 = "**PX-D1** *(approved)*", "**PX-D2** *(approved)*"
+        for by, mod in (("PX-D2 on (3)", "PX-D1 (2)"), ("PX-D2", "PX-D1 (2)"), ("PX-D2 on (2)", "PX-D1")):
+            kinds, messages, err = self._tc_d139_guard((DES, d1, "**PX-D1** *(approved; modified by %s)*" % by),
+                                                       (DES, d2, "**PX-D2** *(approved; modifies %s)*" % mod))
+            self.assertIn("approved-text-changed", kinds, (by, mod, messages))
+            self.assertIn("modifies-mismatch", kinds, (by, mod, messages))
+            self.assertNotIn("notice[newly-modified]", err)
+
+    def test_tc_d139_the_guard_refuses_to_edit_the_points_of_an_entry_at_head(self):
+        head = ((DES, "**PX-D1** *(approved)*", "**PX-D1** *(approved; modified by PX-D2 on (2))*"),
+                (DES, "**PX-D2** *(approved)*", "**PX-D2** *(approved; modifies PX-D1 (2))*"))
+        kinds, messages, _ = self._tc_d139_guard(head=head)
+        self.assertNotIn("approved-text-changed", kinds, messages)
+        kinds, messages, _ = self._tc_d139_guard((DES, "modified by PX-D2 on (2)", "modified by PX-D2 on (3)"),
+                                                 (DES, "modifies PX-D1 (2)", "modifies PX-D1 (3)"), head=head)
+        self.assertIn("approved-text-changed", kinds, messages)
+
+    def test_tc_d139_add_modified_by_mirrors_the_points_and_leaves_an_existing_entry_alone(self):
+        add = tag_grammar_mod.add_modified_by
+        line = "- **PX-D1** *(approved)* **Title.** Text."
+        self.assertEqual(add(line, "PX-D9", (2, 3)), "- **PX-D1** *(approved; modified by PX-D9 on (2, 3))* **Title.** Text.")
+        self.assertEqual(add(line, "PX-D9"), "- **PX-D1** *(approved; modified by PX-D9)* **Title.** Text.")
+        once = add(line, "PX-D9", (2,))
+        self.assertEqual(add(once, "PX-D9", (2,)), once)  # an equal entry: nothing changes
+        self.assertEqual(add(once, "PX-D9", (3,)), once)  # a different one is not rewritten
+        self.assertEqual(add(once, "PX-D9"), once)
+        more = add(once, "PX-D10", (1, 4))
+        self.assertIn("modified by PX-D9 on (2), PX-D10 on (1, 4))*", more)
 
     def test_cx_d26_modification_untagged_is_off_by_default_and_quiet_when_the_decision_names_the_base(self):
         text = (DES, "A flag is spelled `--quiet`.", "A flag is spelled `--quiet`. It extends PX-D1.")
@@ -7509,12 +7585,76 @@ class TcD110Tests(unittest.TestCase):
         _, kinds, messages, _, _ = run(root)
         self.assertEqual(sum("px_d3_" in m and "function" in m for m in messages), 1, messages)  # only the colliding one
 
-    def test_tc_d110_two_coverage_rows_and_a_covers_field_that_hold_the_id_twice_are_listed(self):
+    def test_tc_d110_two_coverage_rows_that_hold_the_id_twice_are_listed_and_a_covers_field_is_merged_not_listed(self):
         root, out = self.named()
         self.assertIn("Rows that now hold PX-D6 more than once (merge them by hand;", out)
         after = out.split("Rows that now hold")[1]
         self.assertEqual(len(re.findall(r"implementation.md:\d+: \| `PX-D6`", after)), 2, after)
-        self.assertRegex(after, r"implementation.md:\d+: - \*Covers:\* `PX-D6`, `PX-D1`, `PX-D6`")
+        self.assertNotIn("Covers", after)  # TC-D140 (3)
+        self.assertIn("- *Covers:* `PX-D6`, `PX-D1`\n", self.read(root, IMPL))
+
+    # TC-I145: a repeated cover is merged (TC-D140).
+    def covers(self, field, *more):
+        """The implementation file after a consolidation of PX-D6 with the Covers field of PX-I2 set to `field`."""
+        root = self.case(in_tree=self.TREE + [(IMPL, "- *Covers:* `PX-D2`\n", field + "\n")] + list(more))
+        self.assertEqual(self.tool(root, "archive").returncode, 0)
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)
+        return root, r.stdout
+
+    def field_of(self, root):
+        return [l for l in self.read(root, IMPL).split("\n") if l.startswith("- *Covers:*")][-1]  # PX-I2's
+
+    def test_tc_d140_two_bare_entries_become_one_at_the_place_of_the_first(self):
+        root, out = self.covers("- *Covers:* `PX-D1`, `PX-D3`, `PX-D2`, `PX-D6`")
+        self.assertEqual(self.field_of(root), "- *Covers:* `PX-D1`, `PX-D6`, `PX-D2`")
+        self.assertRegex(out, r"implementation.md:\d+: merged the repeated entries of PX-D6: - \*Covers:\* `PX-D1`, `PX-D3`, "
+                              r"`PX-D2`, `PX-D6` -> - \*Covers:\* `PX-D1`, `PX-D6`, `PX-D2`")
+
+    def test_tc_d140_entries_with_points_join_each_number_once_and_in_order(self):
+        from dq_design.consolidate import merge_field
+        self.assertEqual(merge_field("- *Covers:* `PX-D6` (3), `PX-D1`, `PX-D6` (2, 3)", "PX-D6"),
+                         "- *Covers:* `PX-D6` (2, 3), `PX-D1`")
+        self.assertEqual(merge_field("- *Covers:* `PX-D6` (3) and `PX-D6` (1) and `PX-D6` (3)", "PX-D6"),
+                         "- *Covers:* `PX-D6` (1, 3)")
+        root, _ = self.covers("- *Covers:* `PX-D6` (3), `PX-D1`, `PX-D3`, `PX-D6` (2)")
+        # the entry of PX-D3 is bare once repointed, so it absorbs the points of the two others
+        self.assertEqual(self.field_of(root), "- *Covers:* `PX-D6`, `PX-D1`")
+
+    def test_tc_d140_a_bare_entry_absorbs_an_entry_with_points(self):
+        from dq_design.consolidate import merge_field
+        self.assertEqual(merge_field("- *Covers:* `PX-D6` (2), `PX-D1`, `PX-D6`", "PX-D6"), "- *Covers:* `PX-D6`, `PX-D1`")
+        self.assertEqual(merge_field("- *Covers:* `PX-D6`, `PX-D6` (2)", "PX-D6"), "- *Covers:* `PX-D6`")
+
+    def test_tc_d140_builds_on_and_a_note_are_merged_and_the_text_around_stays(self):
+        from dq_design.consolidate import merge_field
+        self.assertEqual(merge_field("- *Builds On:* `PX-Q1`, `PX-D6` (1) (why), `PX-D6` (2) (again)  ", "PX-D6"),
+                         "- *Builds On:* `PX-Q1`, `PX-D6` (1, 2) (why; again)  ")
+        self.assertIsNone(merge_field("- *Covers:* `PX-D6` (the stop", "PX-D6"))
+        self.assertIsNone(merge_field("- *Covers:* `PX-D6`, `PX-D1`", "PX-D6"))
+        self.assertIsNone(merge_field("- *Deliverables:* `PX-D6`, `PX-D6`", "PX-D6"))
+
+    def test_tc_d140_an_entry_with_points_to_a_superseded_decision_is_held_and_not_merged(self):
+        root, out = self.covers("- *Covers:* `PX-D3` (2), `PX-D3`, `PX-D6`")
+        self.assertEqual(self.field_of(root), "- *Covers:* `PX-D3` (2), `PX-D6`")
+        root, out = self.covers("- *Covers:* `PX-D3` (2), `PX-D1`")
+        self.assertEqual(self.field_of(root), "- *Covers:* `PX-D3` (2), `PX-D1`")
+        self.assertNotIn("merged the repeated", out)
+
+    def test_tc_d140_a_second_run_changes_nothing_and_the_report_says_to_reread_done_when_and_deliverables(self):
+        root, out = self.covers("- *Covers:* `PX-D1`, `PX-D3`, `PX-D6`")
+        self.assertIn("reread the `Done when` and `Deliverables`", out)
+        before = self.read(root, IMPL)
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertNotIn("merged the repeated", r.stdout)
+        self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
+        self.assertEqual(self.read(root, IMPL), before)
+        self.assertEqual(before.count("\n- *Covers:*"), self.read(root, IMPL).count("\n- *Covers:*"))
+
+    def test_tc_d140_a_field_that_repeated_the_id_before_the_run_is_left_alone(self):
+        root, out = self.covers("- *Covers:* `PX-D6`, `PX-D1`, `PX-D6`")
+        self.assertEqual(self.field_of(root), "- *Covers:* `PX-D6`, `PX-D1`, `PX-D6`")
+        self.assertNotIn("merged the repeated", out)
 
     def test_tc_d110_a_second_run_renames_nothing_and_a_repository_without_repeats_prints_no_second_part(self):
         root, _ = self.named(rows=False)
@@ -7754,6 +7894,52 @@ class TcD110Tests(unittest.TestCase):
         root, out = self.trial()
         self.assertEqual(self.tag_of(root, "PX-D10"), "approved; modified by PX-D6; revised " + self.today())
         self.assertRegex(out, r"design.md:\d+: modified by \(none\) -> modified by PX-D6")
+
+    D14 = "\n- **PX-D14** *(approved; modifies PX-D3 (2))* Held."
+
+    def points_trial(self):
+        """HEAD: PX-D14 modifies PX-D3 (2). Tree: PX-D6 supersedes PX-D3 and modifies PX-D10 (1 and 3)."""
+        head = [(DES, "- " + D3_FIRST, self.T_D3 + "\n" + D3_BODY + "\n" + self.T_OTHERS + self.D14)]
+        d6 = self.T_D6.replace("modifies PX-D7, PX-D10 and PX-D11", "modifies PX-D7, PX-D10 (1, 3) and PX-D11")
+        root = self.case(head, [(DES, self.T_D3, self.T_D3_NOW), (DES, "Apart.", "Apart.\n" + d6)])
+        self.assertEqual(self.tool(root, "archive").returncode, 0)
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)
+        return root, r.stdout
+
+    def test_tc_d139_a_modifies_entry_with_points_gives_a_modified_by_entry_with_the_same_points(self):
+        root, _ = self.points_trial()
+        self.assertEqual(self.tag_of(root, "PX-D10"), "approved; modified by PX-D6 on (1, 3); revised " + self.today())
+        self.assertEqual(self.tag_of(root, "PX-D6"), "approved; supersedes PX-D3; modifies PX-D7, PX-D10 (1, 3) and PX-D11; "
+                                                     "modified by PX-D8")
+
+    def test_tc_d139_an_entry_with_points_is_held_as_written_and_reported_as_a_block(self):
+        root, out = self.points_trial()
+        self.assertEqual(self.tag_of(root, "PX-D14"), "approved; modifies PX-D3 (2)")  # held: no rule maps the point
+        listed = out.split("Held citations", 1)[1]
+        self.assertRegex(listed, r"(?m)^PX-D3 \(2\)$")
+        self.assertRegex(listed, r"%s:\d+: .*PX-D14" % re.escape(DES))
+
+    def test_tc_d139_a_held_entry_is_still_reported_as_superseded_and_a_second_run_changes_nothing(self):
+        root, _ = self.points_trial()
+        _, kinds, messages, _, _ = run(root)
+        self.assertIn("cites-superseded", kinds, messages)
+        before = self.read(root, DES)
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)
+        self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
+        self.assertEqual(self.read(root, DES), before)
+
+    def test_tc_d139_a_bare_entry_is_repointed_as_before_next_to_a_held_one(self):
+        from dq_design.consolidate import held_tag_entries, repoint_clauses
+        from dq_design.grammar import default_grammar
+        g = default_grammar()
+        inner = "approved; modifies PX-D3, PX-D2 (2) and PX-D5; modified by PX-D3 on (1)"
+        self.assertEqual(repoint_clauses(inner, {"PX-D3", "PX-D2"}, "PX-D6"),
+                         ("approved; modifies PX-D6, PX-D2 (2) and PX-D5; modified by PX-D3 on (1)", ["PX-D3"]))
+        line = "- **PX-D8** *(approved; %s)* Text." % inner
+        self.assertEqual(held_tag_entries(line, g, {"PX-D3", "PX-D2"}), [("PX-D2", [2]), ("PX-D3", [1])])
+        self.assertEqual(held_tag_entries("- **PX-D8** *(approved; see PX-D3)* Text.", g, {"PX-D3"}), [])
 
     def test_tc_d113_a_second_run_changes_nothing(self):
         root, _ = self.trial()
@@ -8743,6 +8929,17 @@ class MigrateTagsTests(unittest.TestCase):
         self.assertIn("**PX-D2** *(approved; modifies PX-D1; supersedes PX-D3)*", des)
         self.assertIn("**PX-D1** *(approved; modified by PX-D2)*", des)
 
+    def test_mi_d62_migrate_tags_reads_a_tag_with_a_point_group_inside_it(self):
+        root = self.case([(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(approved 2026-12-01; modified by PX-D3 on (2))*"),
+                          (DES, "**PX-D2** *(approved 2026-12-01)*",
+                           "**PX-D2** *(approved 2026-12-01; adds to PX-D1; see PX-D5 (2, 3))*"),
+                          (C1, "(done; by PX-I2)", "(settled by PX-I2 (2))")])
+        self.assertEqual(self.migrate(root, "--write").returncode, 0)
+        des = self.text(root, DES)
+        self.assertIn("**PX-D1** *(approved; modified by PX-D3 on (2), PX-D2)*", des)
+        self.assertIn("**PX-D2** *(approved; modifies PX-D1; see PX-D5 (2, 3))*", des)
+        self.assertIn("1. *(done; by PX-I2 (2))* How is the service stopped?", self.text(root, C1))
+
     def test_tc_d89_an_existing_modified_by_gets_the_new_id_once(self):
         root = self.case([(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(approved 2026-12-01; modified by PX-D3)*"),
                           (DES, "**PX-D2** *(approved 2026-12-01)*", "**PX-D2** *(approved 2026-12-01; adds to PX-D1)*")])
@@ -8774,6 +8971,18 @@ class MigrateTagsTests(unittest.TestCase):
         des = self.text(root, DES)
         self.assertIn("**PX-D2** *(approved; modifies PX-D3)*", des)
         self.assertIn("**PX-D3** *(proposed)*", des)
+
+    def test_tc_d139_migrate_tags_keeps_points_and_the_on_form_and_a_second_run_changes_nothing(self):
+        root = self.case([(DES, "**PX-D1** *(approved 2026-12-01)*",
+                           "**PX-D1** *(approved 2026-12-01; modifies PX-D4 (2, 3); modified by PX-D3 on (2))*"),
+                          (DES, "**PX-D2** *(approved 2026-12-01)*", "**PX-D2** *(approved 2026-12-01; adds to PX-D1)*")])
+        self.assertEqual(self.migrate(root, "--write").returncode, 0)
+        self.assertIn("**PX-D1** *(approved; modifies PX-D4 (2, 3); modified by PX-D3 on (2), PX-D2)*", self.text(root, DES))
+        before = self.text(root, DES)
+        again = self.migrate(root, "--write")
+        self.assertEqual(again.returncode, 0, again.stderr)
+        self.assertEqual(self.text(root, DES), before)
+        self.assertNotIn("--- a/", again.stdout)
 
     def test_tc_d89_a_second_run_finds_nothing_and_a_clean_tree_says_so(self):
         root = self.case()
@@ -16717,6 +16926,8 @@ class ItemGrammarTests(unittest.TestCase):
         for name in ("Implementation Item Dependencies", "Builds On"):
             for text in ("PX-I1 to PX-I5", "the parser", "none", "nothing", "PX-I1.", "PX-I1; PX-I2", "PX-I1,PX-I2",
                          "PX-I1 (and more)"):
+                if name == "Builds On" and text == "PX-I1 (and more)":
+                    continue  # MI-D61 (1): a note after an id of `Builds On` is read
                 _, problems = self.fields("- *%s:* %s" % (name, text))
                 self.assertEqual(len(problems), 1, text)
                 self.assertIn("ids only", problems[0].reasons[0])
@@ -16733,7 +16944,9 @@ class ItemGrammarTests(unittest.TestCase):
         self.assertEqual(fields["Covers"].ids, ("PX-D1", "PX-D2", "PX-D3"))
         fields, problems = self.fields("- *Covers:* `PX-D1` (a long note that", "  goes on), `PX-D2`")  # joined lines
         self.assertEqual((problems, fields["Covers"].ids), ([], ("PX-D1", "PX-D2")))
-        for text in ("`PX-D1` (unbalanced", "`PX-D1` (a) (b)", "`PX-D1` (a).", "`PX-D1`.", "`PX-I1`", "`PX-D1` prose",
+        _, problems = self.fields("- *Covers:* `PX-D1` (a) (b)")  # MI-D61 (1): a second note
+        self.assertEqual(len(problems), 1)
+        for text in ("`PX-D1` (unbalanced", "`PX-D1` (a).", "`PX-D1`.", "`PX-I1`", "`PX-D1` prose",
                      "none", "`PX-D1` to `PX-D3`", "`PX-D1` (a)(b)", "`PX-D1`, "):
             _, problems = self.fields("- *Covers:* %s" % text)
             self.assertEqual(len(problems), 1, text)
@@ -17089,6 +17302,104 @@ class CxI41Tests(unittest.TestCase):
         messages = self.check([self.ON])
         for m in self.of(messages, "title-missing"):
             self.assertRegex(m, r"^title-missing: [A-Z]{2}-[DQR]\d+ ", m)
+
+
+class CxD58Tests(unittest.TestCase):
+    """CX-I48: `decision-point-unknown` (CX-D58) and the malformed forms that go with it (CX-D58 (3), CX-D59)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-cxd58-")
+        build_base(os.path.join(cls.tmp, "base", "repo"))
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    FIRST = "- " + D3_FIRST
+    LISTED = "- **PX-D3** *(proposed)* A flag.\n  1. First.\n  2. Second."
+    COVERS = "- *Covers:* `PX-D2`"
+
+    def check(self, edits=()):
+        type(self).n += 1
+        top = os.path.join(self.tmp, "case%d" % self.n)
+        shutil.copytree(os.path.join(self.tmp, "base"), top)
+        root = os.path.join(top, "repo")
+        apply(root, list(edits))
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "--allow-empty", "-m", "head")
+        return run(root)[2]
+
+    def of(self, messages, kind):
+        return [m for m in messages if m.startswith(kind + ":")]
+
+    def listed(self):
+        return (DES, self.FIRST, self.LISTED)
+
+    def covers(self, text):
+        return (IMPL, self.COVERS, self.COVERS + text)
+
+    def test_cx_d58_a_point_the_list_lacks_is_reported_in_covers_and_builds_on(self):
+        found = self.of(self.check([self.listed(), self.covers(", `PX-D3` (2, 3)")]), "decision-point-unknown")
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("point 3 of PX-D3", found[0])
+        self.assertIn("PX-I2", found[0])
+        found = self.of(self.check([self.listed(), (IMPL, self.COVERS, self.COVERS + "\n- *Builds On:* `PX-D3` (5)")]),
+                        "decision-point-unknown")
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("Builds On", found[0])
+
+    def test_cx_d58_points_the_list_has_and_a_bare_id_are_not_reported(self):
+        messages = self.check([self.listed(), self.covers(", `PX-D3` (1, 2)\n- *Builds On:* `PX-D3`, `PX-I1`")])
+        self.assertEqual(self.of(messages, "decision-point-unknown"), [], messages)
+
+    def test_cx_d58_a_decision_with_no_list_has_no_point(self):
+        found = self.of(self.check([self.covers(", `PX-D3` (1)")]), "decision-point-unknown")
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("no numbered list", found[0])
+
+    def test_cx_d58_modifies_and_see_are_checked(self):
+        tag = (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; modifies PX-D2 (4); see PX-D1 (2))*")
+        found = self.of(self.check([tag]), "decision-point-unknown")
+        self.assertEqual(len(found), 2, found)
+        self.assertTrue([m for m in found if "`modifies`" in m and "PX-D2" in m], found)
+        self.assertTrue([m for m in found if "`see`" in m and "PX-D1" in m], found)
+
+    def test_cx_d58_modified_by_points_are_those_of_the_carrier(self):
+        old = "- **PX-D2** *(approved)* The service stops cleanly."
+        new = "- **PX-D2** *(approved; modified by PX-D3 on (%d))* The service stops cleanly.\n  1. First.\n  2. Second."
+        found = self.of(self.check([(DES, old, new % 4)]), "decision-point-unknown")
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("point 4 of PX-D2", found[0])
+        # PX-D3 has no list, yet the points are read against PX-D2, the carrier
+        self.assertEqual(self.of(self.check([(DES, old, new % 2)]), "decision-point-unknown"), [])
+
+    def test_cx_d58_a_superseded_decision_is_cites_superseded_only(self):
+        edits = list(D3_ARCHIVED) + [self.covers(", `PX-D3` (9)")]
+        messages = self.check(edits)
+        self.assertEqual(self.of(messages, "decision-point-unknown"), [], messages)
+
+    def test_cx_d58_a_point_after_a_non_decision_a_range_and_a_non_number_are_malformed(self):
+        tag = (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; see PX-Q1 (2))*")
+        self.assertTrue(self.of(self.check([tag]), "tag-malformed"))
+        for bad in ("(1-2)", "(a)", "(1, x)"):
+            tag = (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; modifies PX-D2 %s)*" % bad)
+            self.assertTrue(self.of(self.check([tag]), "tag-malformed"), bad)
+        messages = self.check([self.covers(", `PX-D3` (1-2)")])
+        self.assertTrue(self.of(messages, "implementation-malformed"), messages)
+
+    def test_cx_d58_an_id_named_twice_is_malformed_in_a_tag_and_in_covers(self):
+        tag = (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; modifies PX-D2 (1), PX-D2 (2))*")
+        self.assertTrue(self.of(self.check([tag]), "tag-malformed"))
+        messages = self.check([self.covers(", `PX-D2`")])
+        self.assertTrue(self.of(messages, "implementation-malformed"), messages)
+        messages = self.check([self.covers(", `PX-D1`")])
+        self.assertEqual(self.of(messages, "implementation-malformed"), [], messages)
+
+    def test_cx_d58_the_kind_is_an_ordinary_kind_of_the_config(self):
+        self.assertIn("decision-point-unknown", config.OTHER_KINDS)
+        self.assertIn("decision-point-unknown", config.ALL_KINDS)
 
 
 class CxI40Tests(unittest.TestCase):
@@ -18979,6 +19290,439 @@ class DeferredUntilTextTests(unittest.TestCase):
             self.assertEqual(len(first), 1, ident)
             self.assertIn(title, first[0], ident)
             self.assertRegex(first[0], r"\(approved[^)]*; revised \d{4}-\d{2}-\d{2}[^)]*\)", ident)
+
+
+class TagPointsTests(unittest.TestCase):
+    """MI-I41: points in `modifies`, `modified by` and `see`, and the one reader of a tag and of a list (MI-D60, MI-D62)."""
+
+    @staticmethod
+    def line(tag, ident="PX-D3"):
+        return "- **%s** *(%s)* Text (with parentheses)." % (ident, tag)
+
+    def ok(self, tag, ident="PX-D3"):
+        r = tag_grammar_mod.read_item_line(self.line(tag, ident))
+        self.assertIsInstance(r, tag_grammar_mod.ItemTag, getattr(r, "reasons", None))
+        return r
+
+    def bad(self, tag, fragment=None, ident="PX-D3"):
+        r = tag_grammar_mod.read_item_line(self.line(tag, ident))
+        self.assertIsInstance(r, tag_grammar_mod.Malformed, tag)
+        self.assertEqual(r.rule, "tag-malformed", r.reasons)
+        if fragment:
+            self.assertIn(fragment, " ".join(r.reasons))
+        return r
+
+    def test_mi_d60_a_point_group_is_read_as_numbers_and_a_bare_id_has_none(self):
+        Ref = tag_grammar_mod.Ref
+        r = self.ok("approved; modifies PX-D1 (2), PX-D2 (2, 3 and 4), PX-D4")
+        self.assertEqual(r.refs["modifies"], (Ref("PX-D1", (2,)), Ref("PX-D2", (2, 3, 4)), Ref("PX-D4", ())))
+        self.assertEqual(r.clauses["modifies"], "PX-D1 (2), PX-D2 (2, 3 and 4), PX-D4")
+        self.assertEqual(r.ids, ("PX-D1", "PX-D2", "PX-D4"))
+        self.assertEqual(self.ok("approved; modifies PX-D1 (10)").refs["modifies"], (Ref("PX-D1", (10,)),))
+
+    def test_mi_d60_a_range_an_empty_group_and_a_leading_zero_are_malformed(self):
+        self.bad("approved; modifies PX-D1 (2-4)", "not a range")
+        self.bad("approved; modifies PX-D1 (2 to 4)", "not a range")
+        self.bad("approved; modifies PX-D1 ()", "is empty")
+        self.bad("approved; modifies PX-D1 (02)", "leading zero")
+        self.bad("approved; modifies PX-D1 (0)", "leading zero")
+        self.bad("approved; modifies PX-D1 (a)", "numbers separated")
+        self.bad("approved; modifies PX-D1 (2,3)", "numbers separated")
+
+    def test_mi_d60_a_point_is_accepted_in_modifies_modified_by_with_on_and_see_only(self):
+        Ref = tag_grammar_mod.Ref
+        self.assertEqual(self.ok("approved; modified by PX-D5 on (1, 2)").refs["modified by"], (Ref("PX-D5", (1, 2)),))
+        self.assertEqual(self.ok("proposed; see PX-D1 (2), PX-Q1, P-C4").refs["see"],
+                         (Ref("PX-D1", (2,)), Ref("PX-Q1"), Ref("P-C4")))
+        self.ok("todo; see PX-D1 (2)", "PX-Q2")
+        for tag in ("proposed; supersedes PX-D1 (2)", "blocked; by PX-I1 (2)", "proposed; settles PX-Q1 (2)",
+                    "proposed; settles P-C1 questions 1 (2)", "approved; revised 2027-01-01 (2)"):
+            r = self.bad(tag)
+            self.assertTrue(r.reasons, tag)
+        self.bad("approved; modifies PX-D1 (2)", None, ident="PX-Q2")
+        self.bad("todo; proposed by PX-D1 (2)", "point group is allowed in", ident="PX-Q2")
+
+    def test_mi_d60_a_point_only_after_a_decision_and_on_belongs_to_modified_by(self):
+        self.bad("proposed; see PX-Q1 (2)", "takes no points")
+        self.bad("proposed; see P-C1 (2)", "takes no points")
+        self.bad("approved; modified by PX-D5 (2)", "follow `on`")
+        self.bad("proposed; modifies PX-D1 on (2)", "belongs to `modified by` only")
+
+    def test_mi_d60_an_id_named_twice_in_one_list_is_refused(self):
+        self.bad("approved; modifies PX-D1 (1), PX-D1 (2)", "named more than once")
+        self.bad("approved; modified by PX-D5, PX-D5 on (2)", "named more than once")
+        self.bad("proposed; see PX-D1, PX-D1", "named more than once")
+
+    def test_mi_d60_a_tag_with_a_point_group_ends_at_the_first_close_outside_the_group(self):
+        r = self.ok("approved; modifies PX-D1 (2); revised 2027-01-01")
+        self.assertEqual((r.status, r.text), ("approved", "Text (with parentheses)."))
+        self.assertEqual(r.clauses["revised"], "2027-01-01")
+        r = self.ok("approved; modifies PX-D1 (2, 3)")
+        self.assertEqual(r.text, "Text (with parentheses).")
+        # a group that is not closed is not swallowed into the text
+        r = tag_grammar_mod.read_item_line("- **PX-D3** *(approved; modifies PX-D1 (2)* Text.")
+        self.assertIsInstance(r, tag_grammar_mod.Malformed)
+
+    def test_mi_d60_a_tag_without_points_reads_as_before(self):
+        r = self.ok("approved; modifies PX-D1, PX-D2; modified by PX-D5 and PX-D6; see PX-Q1")
+        self.assertEqual(r.clauses, {"modifies": "PX-D1, PX-D2", "modified by": "PX-D5 and PX-D6", "see": "PX-Q1"})
+        self.assertEqual(r.ids, ("PX-D1", "PX-D2", "PX-D5", "PX-D6", "PX-Q1"))
+        self.bad("approved; modifies PX-Q1", "not one or more decision ids")
+        self.bad("approved; modifies", "has no detail")
+
+    def test_mi_d62_read_item_line_and_read_tag_return_each_clause_parsed(self):
+        Ref = tag_grammar_mod.Ref
+        r = tag_grammar_mod.read_item_line(self.line("approved; modifies PX-D1 (2, 3); modified by PX-D5 on (1)"))
+        self.assertEqual(r.refs, {"modifies": (Ref("PX-D1", (2, 3)),), "modified by": (Ref("PX-D5", (1,)),)})
+        t = tag_grammar_mod.read_tag("*(approved; modifies PX-D1 (2, 3); modified by PX-D5 on (1))*", "decision")
+        self.assertIsInstance(t, tag_grammar_mod.Tag)
+        self.assertEqual((t.status, t.refs, t.clauses, t.ids), (r.status, r.refs, r.clauses, r.ids))
+        self.assertEqual(tag_grammar_mod.read_tag("todo; see PX-D1 (2)", "question").refs["see"], (Ref("PX-D1", (2,)),))
+        blocked = tag_grammar_mod.read_tag("*(blocked; by PX-I1, PX-Q1)*", "D")
+        self.assertEqual(blocked.refs["by"], (Ref("PX-I1"), Ref("PX-Q1")))
+        m = tag_grammar_mod.read_tag("*(proposed; modified by PX-D5 on (1))*", "decision")
+        self.assertIsInstance(m, tag_grammar_mod.Malformed)  # follows `approved` only
+        self.assertIsNone(m.id)
+        self.assertIsInstance(tag_grammar_mod.read_tag("*(proposed; see PX-D1 (2)", "decision"), tag_grammar_mod.Malformed)
+
+    def test_mi_d62_the_refs_functions_round_trip_a_list(self):
+        from dq_design import refs
+        for text, on in (("PX-D1, PX-D2 (1, 2), PX-D3 (10)", False), ("PX-D1", False), ("PX-D1 on (2), PX-D2", True)):
+            read = refs.read_decision_refs(text, on=on)
+            self.assertEqual(refs.format_refs(read, on=on), text)
+            self.assertEqual(refs.read_decision_refs(refs.format_refs(read, on=on), on=on), read)
+        text = "PX-D1 (2), PX-Q1, P-C3, PX-I4, PX-R2, P-G1"
+        self.assertEqual(refs.format_refs(refs.read_any_refs(text)), text)
+        self.assertEqual(refs.read_decision_refs("PX-D1 and PX-D2 (2 and 3)"),
+                         [refs.Ref("PX-D1"), refs.Ref("PX-D2", (2, 3))])
+        self.assertEqual(refs.format_refs(refs.read_decision_refs("PX-D2 (2 and 3)")), "PX-D2 (2, 3)")
+
+    def test_mi_d62_a_reader_that_fails_returns_the_reasons(self):
+        from dq_design import refs
+        for call in (lambda: refs.read_decision_refs("PX-Q1"), lambda: refs.read_decision_refs("PX-D1 (2-3)"),
+                     lambda: refs.read_decision_refs("PX-D1 (2), PX-D1"), lambda: refs.read_decision_refs("PX-D1 on (2)"),
+                     lambda: refs.read_decision_refs("PX-D1 (2)", on=True), lambda: refs.read_decision_refs(""),
+                     lambda: refs.read_any_refs("PX-Q1 (2)"), lambda: refs.read_any_refs("PX-D1 and"),
+                     lambda: refs.read_any_refs("soon"), lambda: refs.read_any_refs("PX-D1 PX-D2")):
+            r = call()
+            self.assertIsInstance(r, refs.BadRefs)
+            self.assertTrue(r.reasons and all("MI-D60" in why for why in r.reasons), r)
+
+    def test_mi_d62_merge_joins_the_points_of_an_id_named_in_both(self):
+        from dq_design import refs
+        merged = refs.merge_refs(refs.read_decision_refs("PX-D1 (2), PX-D2"), refs.read_decision_refs("PX-D1 (1), PX-D3 (4)"))
+        self.assertEqual(refs.format_refs(merged), "PX-D1 (1, 2), PX-D2, PX-D3 (4)")
+
+    def test_mi_d62_a_repeated_list_clause_says_to_merge_and_shows_the_merged_text(self):
+        r = self.bad("approved; modifies PX-D1 (1); modifies PX-D1 (2)")
+        self.assertIn("merge the repeats into one clause: `modifies PX-D1 (1, 2)`", " ".join(r.reasons))
+        r = self.bad("approved; modified by PX-D5 on (1); modified by PX-D5 on (2); modified by PX-D6")
+        self.assertIn("`modified by PX-D5 on (1, 2), PX-D6`", " ".join(r.reasons))
+        r = self.bad("proposed; see PX-D1; see PX-D2")
+        self.assertIn("`see PX-D1, PX-D2`", " ".join(r.reasons))
+        r = self.bad("proposed; supersedes PX-D1; supersedes PX-D2")
+        self.assertIn("`supersedes PX-D1, PX-D2`", " ".join(r.reasons))
+        r = self.bad("todo; proposed by PX-D1; proposed by PX-D2", None, ident="PX-Q2")
+        self.assertIn("`proposed by PX-D1, PX-D2`", " ".join(r.reasons))
+        r = self.bad("blocked; by PX-I1; by PX-I2")
+        self.assertIn("`by PX-I1, PX-I2`", " ".join(r.reasons))
+        r = self.bad("proposed; settles PX-Q1; settles PX-Q2")
+        self.assertIn("`settles PX-Q1, PX-Q2`", " ".join(r.reasons))
+        # a repeat that is itself unreadable still says to merge, without the text
+        r = self.bad("proposed; see PX-D1; see PX-D2 (x)")
+        self.assertIn("merge the repeats into one clause, with its ids", " ".join(r.reasons))
+        self.assertEqual(len([w for w in r.reasons if "appears twice" in w]), 1)
+
+    def test_mi_d62_a_repeated_single_value_clause_says_to_remove_one(self):
+        cases = (("approved; revised 2027-01-01; revised 2027-01-02", "revised", "PX-D3"),
+                 ("proposed; settles P-C1; settles P-C2", "settles", "PX-D3"),
+                 ("proposed; settles PX-Q1; settles P-C2", "settles", "PX-D3"),
+                 ("approved; rationale; rationale", "rationale", "PX-D3"),
+                 ("superseded; by PX-D1; by PX-D2", "by", "PX-D3"),
+                 ("done; findings research/PX-R1-a.md; findings research/PX-R1-b.md", "findings", "PX-R1"))
+        for tag, name, ident in cases:
+            r = self.bad(tag, None, ident=ident)
+            text = " ".join(r.reasons)
+            self.assertIn("`%s` appears twice, and it takes one value; remove all but one" % name, text, tag)
+            self.assertNotIn("merge", text, tag)
+
+    def test_mi_d62_every_reader_of_a_tag_accepts_a_point_group_inside_it(self):
+        from dq_design import refs
+        self.assertIsInstance(tag_grammar_mod.read_tag("*(approved; modifies PX-D1 (2))*", "decision"), tag_grammar_mod.Tag)
+        self.assertEqual(tag_grammar_mod.read_item_line(self.line("approved; modifies PX-D1 (2)")).refs["modifies"],
+                         (refs.Ref("PX-D1", (2,)),))
+        # the rewrite and the writer of the grammar module read the same tag
+        new = tag_grammar_mod.add_modified_by(self.line("approved; modifies PX-D1 (2)"), "PX-D9")
+        self.assertIn("*(approved; modifies PX-D1 (2); modified by PX-D9)*", new)
+        self.assertIsNone(tag_grammar_mod.rewrite_line(self.line("approved; modifies PX-D1 (2)")))
+
+
+class OneTagReaderTests(unittest.TestCase):
+    """MI-I43: every module reads a tag through the one reader, so a tag with a point group inside it is accepted everywhere
+    and gives the result it gives without the points (MI-D62 (1), (3), (5))."""
+
+    PLAIN = "approved; modifies PX-D1, PX-D2; see PX-D4"
+    POINTS = "approved; modifies PX-D1 (2), PX-D2 (1, 3 and 4); see PX-D4 (2)"
+
+    @staticmethod
+    def line(tag, ident="PX-D3", text="**A title.** The rule (see below)."):
+        return "- **%s** *(%s)* %s" % (ident, tag, text)
+
+    @staticmethod
+    def grammar():
+        from dq_design.grammar import default_grammar
+        return default_grammar()
+
+    def test_mi_d62_no_module_outside_the_reader_matches_a_tag_with_a_pattern_of_its_own(self):
+        src = os.path.join(SRC, "dq_design")
+        found = []
+        for folder, _dirs, names in os.walk(src):
+            for name in names:
+                if not name.endswith(".py") or name == "java.py":  # java.py reads annotations, not tags
+                    continue
+                path = os.path.join(folder, name)
+                with open(path, encoding="utf-8") as fh:
+                    for n, text in enumerate(fh, 1):
+                        # `[^)]*` and `[^;)]+` stop a tag at an inner `)`: the one reader is the only place that finds it
+                        if "[^)]*" in text or "[^;)]+" in text:
+                            found.append("%s:%d" % (os.path.relpath(path, src), n))
+        self.assertEqual(found, [])
+
+    def test_mi_d62_the_guard_reads_the_status_and_clauses_of_a_tag_with_points(self):
+        g = self.grammar()
+        for tag, text in ((self.PLAIN, "Rule."), (self.POINTS, "Rule.")):
+            t = g.guard_tag("*(%s)*  %s" % (tag, text))
+            self.assertEqual(t[:2], ("approved", tag[len("approved"):]))
+            self.assertEqual(("*(%s)*  %s" % (tag, text))[t[2]:], text)
+        self.assertIsNone(g.guard_tag("*(maybe; modifies PX-D1 (2))* Rule."))
+
+    def test_mi_d62_parse_decisions_and_the_archive_blocks_read_a_tag_with_points(self):
+        from dq_design.archive_move import _blocks, _stub
+        from dq_design.model.docs import parse_decisions
+        g = self.grammar()
+        lines = {}
+        for tag in (self.PLAIN, self.POINTS):
+            lines[tag] = [self.line(tag), "  more text.", ""]
+        plain, points = (parse_decisions(lines[t], g)["PX-D3"] for t in (self.PLAIN, self.POINTS))
+        self.assertEqual((points["word"], points["text"]), (plain["word"], plain["text"]))
+        self.assertEqual(points["detail"], self.POINTS[len("approved"):])
+        self.assertEqual(_blocks(lines[self.POINTS], g)[0][1], "approved")
+        stub = _stub(self.line("superseded; by PX-D9; see PX-D4 (2)"), "PX-D3")
+        self.assertEqual(stub, "- **PX-D3** *(superseded; by PX-D9; see PX-D4 (2))* **A title.** Archived: see archive.md.")
+
+    def test_mi_d62_a_change_question_reads_a_tag_with_points(self):
+        from dq_design.model.docs import change_questions
+        g = self.grammar()
+        body = ["## Questions to settle when accepted", "", "1. *(done; by PX-D1 (2), PX-D2)* Which flag?", "2. *(done; by PX-D1)* Which?"]
+        q = change_questions(body, g)
+        self.assertEqual([(x["tagged"], x["settled"], x["text"]) for x in q],
+                         [(True, ["PX-D1", "PX-D2"], "Which flag?"), (True, ["PX-D1"], "Which?")])
+
+    def test_mi_d62_show_splits_the_title_of_a_line_whose_tag_has_points(self):
+        from dq_design.model.show import split_titled_line
+        for tag in (self.PLAIN, self.POINTS):
+            self.assertEqual(split_titled_line(self.line(tag)), (self.line(tag, text="**A title.**"), "The rule (see below)."))
+        self.assertIsNone(split_titled_line(self.line(self.POINTS, text="No title here.")))
+        self.assertEqual(split_titled_line(self.line(self.POINTS, text="**A title.**")), (self.line(self.POINTS, text="**A title.**"), None))
+
+    def test_mi_d62_the_guard_reads_the_modifications_of_a_tag_with_points(self):
+        from dq_design.checks.approval import _mod_ids
+        g = self.grammar()
+        self.assertEqual(_mod_ids(self.POINTS, g), {"modifies": ["PX-D1", "PX-D2"], "modified by": []})
+        self.assertEqual(_mod_ids(self.PLAIN, g), _mod_ids(self.POINTS, g))
+        self.assertEqual(_mod_ids("; modified by PX-D5 on (2), PX-D6", g), {"modifies": [], "modified by": ["PX-D5", "PX-D6"]})
+        # a clause that is not a list still gives the ids in it, as the guard always read them
+        self.assertEqual(_mod_ids("approved; modifies PX-D1 (x), PX-D2", g)["modifies"], ["PX-D1", "PX-D2"])
+
+    def test_mi_d62_the_guard_compares_the_tags_of_an_entry_with_points(self):
+        from dq_design.checks.approval import _entry_is_identical, _same_entry
+        was = [self.line(self.POINTS), "  body."]
+        self.assertTrue(_same_entry(list(was), was))
+        self.assertFalse(_same_entry([self.line(self.POINTS + "; revised 2027-01-01"), "  body."], was))
+        self.assertTrue(_entry_is_identical({"lines": list(was)}, {"lines": was}, {"word": "approved", "detail": "; x"}))
+        self.assertFalse(_entry_is_identical({"lines": [self.line("approved; modifies PX-D1 (3)"), "  body."]},
+                                             {"lines": was}, {"word": "approved", "detail": "; x"}))
+
+    def test_mi_d62_the_done_by_tags_of_a_line_are_found_with_points_in_them(self):
+        from dq_design.checks.cross import _done_by_details
+        self.assertEqual(_done_by_details("1. *(done; by PX-D1)* then *(done; by PX-D2 (3), PX-D4)* and *(todo)*."),
+                         [" PX-D1", " PX-D2 (3), PX-D4"])
+
+    def test_mi_d62_repointing_an_id_renders_the_clause_from_the_model_and_leaves_the_rest(self):
+        from dq_design.consolidate import repoint_clauses
+        old = {"PX-D3", "PX-D2"}
+        # a bare entry is repointed, its neighbours (with points too) and the other clauses stay as written
+        self.assertEqual(repoint_clauses("approved; modifies PX-D1 (2), PX-D3 and PX-D2; see PX-D5 (1); supersedes PX-D3", old, "PX-D6"),
+                         ("approved; modifies PX-D1 (2) and PX-D6; see PX-D5 (1); supersedes PX-D3", ["PX-D3", "PX-D2"]))
+        self.assertEqual(repoint_clauses("approved; modified by PX-D3 on (2), PX-D2; revised 2027-01-01", old, "PX-D6"),
+                         ("approved; modified by PX-D3 on (2) and PX-D6; revised 2027-01-01", ["PX-D2"]))
+        # an entry that carries points is held as written, as a citation with a clause number is (TC-D139 (2))
+        held = "approved; modifies PX-D3 (2); see PX-D2 (1, 3)"
+        self.assertEqual(repoint_clauses(held, old, "PX-D6"), (held, []))
+        # without points the same tag gives the same result as before
+        self.assertEqual(repoint_clauses("approved; modifies PX-D1, PX-D3 and PX-D2; modified by PX-D3, PX-D2", old, "PX-D6")[0],
+                         "approved; modifies PX-D1 and PX-D6; modified by PX-D6")
+
+    def test_mi_d62_repointing_a_line_reads_the_tag_with_points_and_repoints_the_text(self):
+        from dq_design.consolidate import repoint_line
+        g = self.grammar()
+        line = "- **PX-D8** *(approved; modifies PX-D3 (2), PX-D5)* Quiet mode follows PX-D3."
+        self.assertEqual(repoint_line(line, g, {"PX-D3"}, "PX-D6")[0],
+                         "- **PX-D8** *(approved; modifies PX-D3 (2), PX-D5)* Quiet mode follows PX-D6.")
+        line = "- **PX-D8** *(approved; modifies PX-D3, PX-D5 (2))* Quiet mode follows PX-D3."
+        self.assertEqual(repoint_line(line, g, {"PX-D3"}, "PX-D6")[0],
+                         "- **PX-D8** *(approved; modifies PX-D6 and PX-D5 (2))* Quiet mode follows PX-D6.")
+
+    def test_mi_d62_marking_a_revision_renders_the_tag_and_leaves_the_rest_byte_for_byte(self):
+        import datetime
+        from dq_design.consolidate import _mark_revised
+        today = datetime.date(2027, 1, 2)
+        for tag in (self.PLAIN, self.POINTS):
+            line = self.line(tag, text="**A  title.**  Text   with (odd)  spacing.")
+            marked = _mark_revised(line, "PX-D3", today)
+            self.assertEqual(marked, line.replace(")* **A", "; revised 2027-01-02)* **A", 1))
+            self.assertEqual(_mark_revised(marked, "PX-D3", today), marked)
+            again = _mark_revised(marked, "PX-D3", datetime.date(2027, 1, 3))
+            self.assertEqual(again, marked.replace("2027-01-02", "2027-01-03"))
+        self.assertEqual(_mark_revised(self.line(self.POINTS), "PX-D9", today), self.line(self.POINTS))
+
+    def test_mi_d62_adding_modified_by_renders_the_tag_and_leaves_the_rest_byte_for_byte(self):
+        line = self.line("approved; modifies PX-D1 (2)", text="**A  title.**  Text   (odd).")
+        new = tag_grammar_mod.add_modified_by(line, "PX-D9")
+        self.assertEqual(new, line.replace("(2))*", "(2); modified by PX-D9)*"))
+        self.assertEqual(tag_grammar_mod.add_modified_by(new, "PX-D9"), new)  # once only
+        more = tag_grammar_mod.add_modified_by(new, "PX-D10")
+        self.assertIn("*(approved; modifies PX-D1 (2); modified by PX-D9, PX-D10)*", more)
+        held = self.line("approved; modified by PX-D8 on (2)")
+        self.assertIn("modified by PX-D8 on (2), PX-D9)*", tag_grammar_mod.add_modified_by(held, "PX-D9"))
+        self.assertEqual(tag_grammar_mod.add_modified_by(held, "PX-D8"), held)  # named already, with points
+        self.assertIsNone(tag_grammar_mod.add_modified_by(self.line("proposed; modifies PX-D1 (2)"), "PX-D9"))
+
+    def test_mi_d62_the_tag_model_renders_back_as_it_was(self):
+        for tag in (self.PLAIN, self.POINTS, "superseded; by PX-D9", "approved; rationale; revised 2027-01-01",
+                    "approved; odd clause; see "):
+            status, clauses = tag_grammar_mod.clause_parts(tag)
+            self.assertEqual(tag_grammar_mod.render_inner(status, clauses), tag)
+        self.assertEqual(tag_grammar_mod.clause_parts(self.POINTS)[1][0], ("modifies", "PX-D1 (2), PX-D2 (1, 3 and 4)"))
+        span = tag_grammar_mod.find_tag("x *(a; see PX-D1 (2))* y *(b)*")
+        self.assertIsNone(span)
+        span = tag_grammar_mod.find_tag("x *(a; see PX-D1 (2))* y *(b)*", search=True)
+        self.assertEqual((span.inner, span.text, span.start, span.end), ("a; see PX-D1 (2)", "*(a; see PX-D1 (2))*", 2, 22))
+
+    def test_mi_d62_the_reference_map_of_a_consolidation_reads_points(self):
+        from dq_design.consolidate import _named
+        read = tag_grammar_mod.read_item_line(self.line("approved; supersedes PX-D1, PX-D2; modifies PX-D4 (2), PX-D5 (1 and 3)"))
+        self.assertEqual(_named(read, "modifies"), ["PX-D4", "PX-D5"])
+        self.assertEqual(_named(read, "supersedes"), ["PX-D1", "PX-D2"])
+
+
+class CoversPointsTests(unittest.TestCase):
+    """MI-I42: `Covers:` and `Builds On:` read through the shared readers (MI-D60, MI-D61)."""
+
+    def read(self, name, text):
+        from dq_design import item_grammar as ig
+        fields, problems = ig.read_fields(["- *%s:* %s" % (name, text)], "[A-Z]{2,3}")
+        return fields[name], problems
+
+    def test_mi_d61_points_a_note_and_both_are_read_in_that_order(self):
+        from dq_design.refs import Ref
+        f, problems = self.read("Covers", "`CX-D1` (3, 4)")
+        self.assertEqual((f.ids, f.refs, problems), (("CX-D1",), (Ref("CX-D1", (3, 4)),), []))
+        f, problems = self.read("Covers", "`CX-D1` (the reader part)")
+        self.assertEqual((f.ids, f.refs, problems), (("CX-D1",), (Ref("CX-D1"),), []))
+        f, problems = self.read("Covers", "`CX-D1` (3, 4) (the reader part), `CX-D2` (2 and 5) (see 3, 4 and 7)")
+        self.assertEqual((f.ids, f.refs, problems), (("CX-D1", "CX-D2"), (Ref("CX-D1", (3, 4)), Ref("CX-D2", (2, 5))), []))
+
+    def test_mi_d61_the_text_of_a_note_is_never_read_as_points_or_ids(self):
+        f, problems = self.read("Covers", "`CX-D1` (the part of CX-D2 (3) and CX-D3)")
+        self.assertEqual((f.ids, problems), (("CX-D1",), []))
+
+    def test_mi_d61_a_note_before_the_points_and_a_second_note_or_points_are_refused(self):
+        for text, why in (("`CX-D1` (the reader) (3, 4)", "before its points"), ("`CX-D1` (a) (b)", "two notes"),
+                          ("`CX-D1` (3) (4)", "two groups of points")):
+            f, problems = self.read("Covers", text)
+            self.assertEqual(len(problems), 1, text)
+            self.assertIn(why, " ".join(problems[0].reasons), text)
+
+    def test_mi_d61_a_bad_point_is_refused_by_the_reader(self):
+        f, problems = self.read("Covers", "`CX-D1` (2-4)")
+        self.assertIn("not a range", " ".join(problems[0].reasons))
+        f, problems = self.read("Covers", "`CX-D1` (0)")
+        self.assertIn("leading zero", " ".join(problems[0].reasons))
+
+    def test_mi_d61_a_foreign_project_prefix_and_backticks_are_dropped(self):
+        f, problems = self.read("Covers", "`CX-D1` (2), `acme-CX-D1` (3), CX-D4")
+        self.assertEqual((f.ids, [r.id for r in f.refs], problems), (("CX-D1", "CX-D4"), ["CX-D1", "CX-D4"], []))
+
+    def test_mi_d47_none_with_a_reason_still_reads(self):
+        f, problems = self.read("Covers", "none (a cleanup, CX-D1 CX-D1)")
+        self.assertEqual((f.ids, f.refs, problems), ((), (), []))
+
+    def test_mi_d60_builds_on_takes_any_id_and_a_decisions_points(self):
+        from dq_design.refs import Ref
+        f, problems = self.read("Builds On", "CX-D1 (2, 3) (a note), CX-Q4, `MI-I5`, P-C7")
+        self.assertEqual(f.refs, (Ref("CX-D1", (2, 3)), Ref("CX-Q4"), Ref("MI-I5"), Ref("P-C7")))
+        self.assertEqual(problems, [])
+        f, problems = self.read("Builds On", "CX-Q4 (2)")
+        self.assertIn("takes no points", " ".join(problems[0].reasons))
+
+    def test_mi_d60_blocked_by_and_dependencies_stay_ids_only(self):
+        f, problems = self.read("Implementation Item Dependencies", "MI-I1 (2)")
+        self.assertEqual(len(problems), 1)
+        f, problems = self.read("Implementation Item Dependencies", "MI-I1, MI-I2")
+        self.assertEqual((f.ids, f.refs, problems), (("MI-I1", "MI-I2"), (), []))
+
+    def test_mi_d60_an_id_named_twice_is_refused_and_the_ids_stay_readable(self):
+        for name in ("Covers", "Builds On"):
+            f, problems = self.read(name, "CX-D1 (2), CX-D1 (3)")
+            self.assertEqual(len(problems), 1, name)
+            self.assertIn("named more than once", " ".join(problems[0].reasons))
+            self.assertEqual((f.ids, f.refs), (("CX-D1", "CX-D1"), ()), name)
+
+
+class PointsGuidanceTests(unittest.TestCase):
+    """MI-I44: the guide, the references and the messages show the forms with points and tell no one to write a note."""
+    ROOT = os.path.dirname(HERE)
+    PAIRS = (("docs/conventions.md", "src/dq_design/skill/references/conventions.md"),
+             ("docs/model-files.md", "src/dq_design/skill/references/model-files.md"))
+
+    def text(self, rel):
+        with open(os.path.join(self.ROOT, *rel.split("/")), encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_mi_d61_the_references_name_no_note_for_covers(self):
+        rels = [r for pair in self.PAIRS for r in pair] + ["src/dq_design/skill/guide.md",
+                                                           "src/dq_design/skill/references/consolidating.md"]
+        for rel in rels:
+            text = self.text(rel)
+            self.assertNotIn("parenthetical note", text, rel)
+            self.assertIsNone(re.search(r"Covers[^\n]{0,300}\bnotes?\b", text), rel)
+
+    def test_mi_d61_no_message_of_a_covers_field_tells_an_author_to_write_a_note(self):
+        from dq_design import item_grammar as ig
+        for text in ("`CX-D1` (2) (the reader) , `CX-D2`", "`CX-D1` nonsense", "`CX-D1` (a) (b)", "`CX-D1` (the reader) (3)",
+                     "`CX-D1` (2), `CX-D1` (3)"):
+            fields, problems = ig.read_fields(["- *Covers:* %s" % text], "[A-Z]{2,3}")
+            for reason in problems[0].reasons:
+                self.assertNotRegex(reason, r"write (?:one|the) note|then one note|\(the note\)", text)
+
+    def test_mi_d61_the_references_say_that_the_part_taken_goes_in_done_when(self):
+        for pair in self.PAIRS:
+            for rel in pair:
+                self.assertIn("in its `Done when` bullets", self.text(rel), rel)
+
+    def test_mi_d60_the_references_show_the_forms_with_points_of_each_place(self):
+        for rel in self.PAIRS[0]:
+            text = self.text(rel)
+            for form in ("`XX-Dn (2, 3)`", "`XX-Dn on (2, 3)`", "`modifies example-PC-D20 (1, 2)`", "`CX-D20 (2, 3)`",
+                         "`decision-point-unknown`", "`implementation-malformed` (`CX-D59`)"):
+                self.assertIn(form, text, (rel, form))
+        for rel in self.PAIRS[1]:
+            text = self.text(rel)
+            for form in ("modifies example-PC-D20 (2, 3)", "on (points)", "see example-PC-D20 (2)", "(2, 3)"):
+                self.assertIn(form, text, (rel, form))
+        self.assertIn("(`CX-D20 (2, 3)`;", self.text("src/dq_design/skill/guide.md"))
+
 
 
 if __name__ == "__main__":
