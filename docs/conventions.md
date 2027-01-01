@@ -319,7 +319,7 @@ and, in `archive.md`:
   test names of a coverage row (`tc_d108_*`), outside the text of the decisions. A name whose new spelling already exists
   in the same file is not renamed; the report lists it. After the changes the report lists, for you to merge by hand,
   each coverage row of an id that now has two rows and each `Covers:` field that now names `<id>` twice, and says that
-  `check` reports them as `coverage-repeated` (`CX-D41`, and `CX-D45` for the `Covers:` field). It leaves as written (holds back) a citation that carries a clause number, since no rule maps an old clause to a
+  `check` reports them (`coverage-repeated`, `CX-D41`, for the rows; `implementation-malformed`, `CX-D59`, for the `Covers:` field). It leaves as written (holds back) a citation that carries a clause number, since no rule maps an old clause to a
   new one (`TC-D130`): a number right after the id (`TC-D33 (2)`, `(1), (2)`, `(1) to (3)`); numbers before it with `of`
   or `in` (`(2) of TC-D33`, `rule 4 of TC-D33`, which also holds every id of the run that follows); or a clause word
   (clause, part, step, rule, point, instruction, condition, item, section), `§` or an ordinal word (first to tenth,
@@ -436,7 +436,7 @@ What the checks read from it:
   it, and the test-name prefix (`coverage-missing`, `coverage-unknown`, `coverage-unknown-implementation`, `coverage-row`,
   `coverage-mismatch`). A decision heads one row, which lists every implementation item that implements it (or `none`) and every test
   prefix; a decision that heads more than one row of a table is reported (`coverage-repeated`, `CX-D41`): merge the rows,
-  with the implementation items joined by `, ` and each test prefix once, and reread the note of the merged row. The `Covers:` field of an implementation item names a decision once; a repeat (as `consolidate` leaves it when one implementation item covered two superseded decisions) is reported under the same kind (`CX-D45`): name it once, and reread the implementation item's `Done when` and `Deliverables`. A row for another subsystem's decision is allowed. With `[checks] no_code_reason = true` a `none`
+  with the implementation items joined by `, ` and each test prefix once, and reread the note of the merged row. The `Covers:` field of an implementation item names a decision once; a repeat (as `consolidate` leaves it when one implementation item covered two superseded decisions) is `implementation-malformed` (`CX-D59`), not `coverage-repeated`: name it once, with the points joined, and reread the implementation item's `Done when` and `Deliverables`. A row for another subsystem's decision is allowed. With `[checks] no_code_reason = true` a `none`
   row must say `no code: <reason>` (`coverage-none-reason`; off by default). A `dropped` implementation item is out of coverage: it need
   not be listed, and a row that lists only dropped implementation items counts as a row with no implementation item, so it needs the same `no code:
   <reason>`. An implementation item may cover a decision of another subsystem (`example-PD-I4` implements `example-PM-D6`); that subsystem's table

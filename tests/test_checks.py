@@ -2127,27 +2127,44 @@ class Checks(unittest.TestCase):
         rc, kinds, messages, problems, err = run(self.copy(one))
         self.assertNotIn("coverage-repeated", kinds, messages)
 
-    def test_cx_d59_a_covers_field_repeating_a_decision_is_reported_with_the_item_the_decision_and_the_fix(self):
-        rc, kinds, messages, problems, err = run(self.copy([(IMPL, "- *Covers:* `PX-D1`", "- *Covers:* `PX-D1`, `PX-D1`")]))
-        hits = [m for m in messages if m.startswith("coverage-repeated")]
+    def test_cx_d59_a_covers_field_repeating_a_decision_is_malformed_with_the_merged_text_and_the_field_line(self):
+        root = self.copy([(IMPL, "- *Covers:* `PX-D1`", "- *Covers:* `PX-D1` (2), `PX-D1` (3)")])
+        rc, kinds, messages, problems, err = run(root)
+        hits = [m for m in messages if m.startswith("implementation-malformed")]
         self.assertEqual(len(hits), 1, messages)
         self.assertIn("PX-I1", hits[0])
-        self.assertIn("PX-D1 2 times", hits[0])
-        self.assertRegex(hits[0], r"implementation.md:\d+")
-        self.assertIn("name it once", hits[0])
+        self.assertIn("`PX-D1`", hits[0])
+        self.assertIn("name each decision once", hits[0])
+        self.assertIn("`PX-D1` (2, 3)", hits[0])  # the merged text, the points joined
         self.assertIn("Done when", hits[0])
+        self.assertIn("Deliverables", hits[0])
+        self.assertNotIn("coverage-repeated", kinds, messages)
         self.assertEqual([m for m in messages if m.startswith("covers-")], [], messages)  # the repeat is not reported twice
+        with open(os.path.join(root, IMPL), encoding="utf-8") as fh:
+            lines = fh.read().split("\n")
+        field = next(n for n, t in enumerate(lines, 1) if t.startswith("- *Covers:* `PX-D1` (2)"))
+        self.assertIn("implementation.md:%d" % field, hits[0])  # the line of the field, not of the heading
+
+    def test_cx_d59_a_builds_on_field_repeating_a_decision_is_malformed(self):
+        rc, kinds, messages, problems, err = run(self.copy([(IMPL, "- *Covers:* `PX-D1`", "- *Covers:* `PX-D1`\n- *Builds On:* `PX-D2`, `PX-D2`")]))
+        hits = [m for m in messages if m.startswith("implementation-malformed") and "Builds On" in m]
+        self.assertEqual(len(hits), 1, messages)
+        self.assertIn("`PX-D2`", hits[0])
+        self.assertNotIn("coverage-repeated", kinds, messages)
 
     def test_cx_d59_a_decision_named_once_or_by_two_different_items_is_not_reported(self):
         rc, kinds, messages, problems, err = run(self.copy([(IMPL, "- *Covers:* `PX-D1`", "- *Covers:* `PX-D1`, `PX-D2`")]))
         self.assertNotIn("coverage-repeated", kinds, messages)
+        self.assertNotIn("implementation-malformed", kinds, messages)
         rc, kinds, messages, problems, err = run(self.copy([(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D1`")]))
         self.assertNotIn("coverage-repeated", kinds, messages)  # PX-I1 and PX-I2 both cover PX-D1
+        self.assertNotIn("implementation-malformed", kinds, messages)
 
     def test_cx_d59_a_covers_none_with_a_reason_is_not_read_as_an_id(self):
         rc, kinds, messages, problems, err = run(self.copy([
             (IMPL, "- *Covers:* `PX-D1`", "- *Covers:* none (no decision: a PX-D1 PX-D1 note)")]))
         self.assertNotIn("coverage-repeated", kinds, messages)
+        self.assertNotIn("implementation-malformed", kinds, messages)
 
     def test_mi_d60_covers_with_points_and_a_note_is_clean_and_a_repeat_is_implementation_malformed(self):
         rc, kinds, messages, problems, err = run(self.copy([

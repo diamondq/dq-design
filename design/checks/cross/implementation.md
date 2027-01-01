@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress (as of 2027-01-01)
+*Status:* done  (as of 2027-01-01)
 
 ## Seams
 
@@ -785,7 +785,7 @@ Summary: CX-I48 Status: done Blocked By: Desc: `decision-point-unknown` reports 
 
 ### CX-I49 A repeated cover is malformed
 
-Summary: CX-I49 Status: todo Blocked By: Desc: A `Covers:` or `Builds On:` field that names a decision twice is `implementation-malformed` with the fix in its message, and `coverage-repeated` reports only a decision that heads two Coverage rows.
+Summary: CX-I49 Status: done Blocked By: Desc: A `Covers:` or `Builds On:` field that names a decision twice is `implementation-malformed` with the fix in its message, and `coverage-repeated` reports only a decision that heads two Coverage rows.
 
 - *Covers:* `CX-D59`
 - *Deliverables:*
@@ -798,6 +798,7 @@ Summary: CX-I49 Status: todo Blocked By: Desc: A `Covers:` or `Builds On:` field
   - `CX-D59` (3): `coverage-repeated` reports a decision that heads two Coverage rows and nothing in a `Covers:` field, and `config.py` is unchanged.
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `MI-I42`
+- *Evidence:* `src/dq_design/item_grammar.py` (`_repeat_reason()` replaces the generic repeat reason of the shared reader in `_refs()` with the fix: name each decision once, the merged text with the points joined through `merge_refs()`, and reread `Done when` and `Deliverables`; the finding cites the line of the field), `src/dq_design/checks/cross.py` (the `Covers:` repeat check of `coverage-repeated` is removed, the Coverage-row check stays), `config.py` unchanged; `tests/test_checks.py` (`test_cx_d59_*` for the `Covers:` and `Builds On:` repeats, the merged text, the field line, and the false-positive cases: a decision named once, in two implementation items, `Covers: none (<reason>)`) passes and the variant fixture of `ConfigTests` checks clean. `docs/conventions.md` and `references/conventions.md` no longer say that a repeated `Covers:` is `coverage-repeated`; the rest of the manual and `CHANGELOG.md` are left to `MI-I44`.
 
 ## Coverage
 

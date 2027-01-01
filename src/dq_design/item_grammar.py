@@ -168,6 +168,28 @@ def _numbers_only(group):
     return bool(re.fullmatch(r"[\d\s,\-–]+", rest)) and any(c.isdigit() for c in rest)
 
 
+def _repeat_reason(field, kept, repeated, wire, back, refs_mod):
+    """CX-D59 (2): the reason for an id named more than once in `Covers:` or `Builds On:`: name it once, the merged text with
+    the points joined, and reread `Done when` and `Deliverables`, which may describe the old split."""
+    lists = []
+    for ident, pts in kept:
+        read = refs_mod.read_any_refs(wire(ident) + (" (%s)" % pts if pts is not None else ""))
+        if isinstance(read, refs_mod.BadRefs):
+            lists = None
+            break
+        lists.append(read)
+    names = ", ".join("`%s`" % i for i in repeated)
+    head = "%s named more than once in `%s:`; name each decision once in the field" % (names, field)
+    tail = ("; reread the `Done when` and `Deliverables` of the implementation item, which may describe the old split "
+            "(CX-D59)")
+    if lists is None:
+        return head + ", with its points in one group" + tail
+    merged = refs_mod.merge_refs(*lists)
+    text = ", ".join("`%s`%s" % (back.get(r.id, r.id), " (%s)" % ", ".join(str(p) for p in r.points) if r.points else "")
+                     for r in merged)
+    return head + ", with its points joined: `- *%s:* %s` (keep each note)%s" % (field, text, tail)
+
+
 def _refs(text, prefix, project, decisions):
     """MI-D60, MI-D61: the `Covers` (`decisions`) or `Builds On` list as (ids, refs, reasons). An entry is an id (plain or in
     backticks, a foreign project's dropped), then the points (a parenthetical of numbers only) and then the note (any other
@@ -250,7 +272,12 @@ def _refs(text, prefix, project, decisions):
     wtext = ", ".join(wire(ident) + (" (%s)" % pts if pts is not None else "") for ident, pts in kept)
     got = refs_mod.read_decision_refs(wtext) if decisions else refs_mod.read_any_refs(wtext)
     if isinstance(got, refs_mod.BadRefs):
-        return ids, (), tuple(got.reasons)
+        reasons = list(got.reasons)
+        repeated = sorted({i for i in ids if ids.count(i) > 1})
+        if repeated:  # CX-D59: the repeat says to name the decision once, with the merged text
+            reasons = [r for r in reasons if "named more than once" not in r]
+            reasons.append(_repeat_reason(field, kept, repeated, wire, back, refs_mod))
+        return ids, (), tuple(reasons)
     return ids, tuple(refs_mod.Ref(back.get(r.id, r.id), r.points) for r in got), ()
 
 

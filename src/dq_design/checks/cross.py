@@ -17,7 +17,7 @@ import glob
 import os
 import re
 import unicodedata
-from collections import Counter, OrderedDict, defaultdict
+from collections import OrderedDict, defaultdict
 
 from .. import git, tag_grammar, timing
 from ..grammar import ARCHIVE_FILE, RATIONALE_DIR, TEST_LEAD
@@ -706,12 +706,7 @@ def run(model, grammar, config_path=None):
     for it in items.values():
         if it["status"] == "dropped":  # a dropped implementation item is out of coverage (CX-D19)
             continue
-        for d, n in Counter(it["covers"]).items():  # CX-D59: a decision is named once in the Covers field
-            if n > 1:
-                adv("coverage-repeated", "%s (%s:%d) names %s %d times in its Covers field: name it once, and reread the "
-                    "Done when and Deliverables of the implementation item, which may describe the old split"
-                    % (it["id"], it["file"], it["line"], d, n))
-        for d in dict.fromkeys(it["covers"]):  # once each: the repeat is reported above, not again by the checks below
+        for d in dict.fromkeys(it["covers"]):  # once each: a repeat is `implementation-malformed` (CX-D59), not reported again here
             where = "%s:%d" % (it["file"], it["line"])
             if d not in tags:
                 adv("covers-unknown", "%s (%s) covers %s, which %s" % (
