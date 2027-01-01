@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 """The definition of one id, for `dq-design show` (TC-D77): from its heading or tagged line to the start of the next
-sibling, with the ids it points at followed forward (the decisions an item covers, the decisions that replace or
+sibling, with the ids it points at followed forward (the decisions an implementation item covers, the decisions that replace or
 change a decision)."""
 import os
 import re
@@ -93,7 +93,7 @@ def _impl_record(ident, model, grammar):
             lines = read_text_lines(os.path.join(grammar.repo, *rel.split("/")), errors="replace")
             block = lines[it["line"] - 1:it["line"] + len(it["body"])]
             rec = _record(ident, "implementation", it["status"], rel, it["line"], block, blocked_by=it["blocked_by"])
-            # TC-D77 (4): the Coverage rows of the decisions the item covers, as written, after the item.
+            # TC-D77 (4): the Coverage rows of the decisions the implementation item covers, as written, after the implementation item.
             rows = [lines[c["line"] - 1] for c in parsed["coverage"] if c["id"] in it["covers"]]
             if rows:
                 rec["lines"] += ["", "Coverage rows:"] + rows
@@ -114,7 +114,7 @@ def _whole_file_record(ident, kind, rec, grammar):
 
 def locate(ident, model, grammar, history=False):
     """The record of one id, or None when no file defines it. {id, kind, status, blocked_by, file, line, end_line,
-    history, why, lines}, plus `covers` for an item."""
+    history, why, lines}, plus `covers` for an implementation item."""
     if ident in model["seen"]:
         return _design_record(ident, model, grammar, history)
     if ident in model["defined"]:

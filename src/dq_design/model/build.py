@@ -65,7 +65,7 @@ def percent(c):
 
 
 def attach_counts(node, layer_totals, counts):
-    """Gives every box of the diagram its counters (`c`) and its completion (`pct`, None without items)."""
+    """Gives every box of the diagram its counters (`c`) and its completion (`pct`, None without implementation items)."""
     c = zero()
     if "children" in node:
         for ch in node["children"]:
@@ -84,7 +84,7 @@ def attach_counts(node, layer_totals, counts):
 
 
 def blocker_kind(ident, prefixes, tags, impl_status):
-    """What a name in a Blocked By list is: a question, a decision, a research topic, an item or a subsystem."""
+    """What a name in a Blocked By list is: a question, a decision, a research topic, an implementation item or a subsystem."""
     t = tags.get(ident)
     if t:
         if t["word"] == "todo":  # a question and a research topic share the word (MI-D37 (3)); the kind is in the id
@@ -115,7 +115,7 @@ def rank_blockers(blocked, prefixes, tags, impl_status):
 
 
 def build_order(layers, grammar):
-    """The build order of the subsystems, derived from the items' 'Implementation Item Dependencies' (nothing is written by hand).
+    """The build order of the subsystems, derived from the implementation items' 'Implementation Item Dependencies' (nothing is written by hand).
 
     Returns a list of steps, lowest first. A step is {"members": [prefixes], "needs": {prefix: [prefixes it builds on]},
     "done": n, "total": n}. Subsystems that depend on each other (a cycle) share a step and are built together behind
@@ -275,7 +275,7 @@ def build(grammar, git_age=True):
     With `git_age` false the model has no git ages, as with `[status] git_age = false` (OV-D50, TC-D87 (5))."""
     git_age = git_age and grammar.cfg.status_git_age  # OV-D50: with the setting off no git call is made
     problems = []
-    tags = {}         # item id -> its parsed status tag, for the reference checks
+    tags = {}         # design record item id -> its parsed status tag, for the reference checks
     impl_status = {}  # implementation item id -> its status
 
     def warn(msg):
@@ -290,12 +290,12 @@ def build(grammar, git_age=True):
             counts[s["prefix"]] = zero()
     seen_design, seen_impl = {}, {}
     waiting, files, deferred, blocked_tags = {}, {}, {}, {}
-    malformed = []  # the lines that break the grammar of an item, for the checks (CX-D30)
+    malformed = []  # the lines that break the grammar of a design record item, for the checks (CX-D30)
     blocked = []
     archive_paths = []  # MI-D48 (5): the archive.md files, registered and not counted
     rationale_paths = []  # MI-D52 (5): the rationale/*.md files, registered and not counted
-    # Items live in design.md and in the subsystem's other files (process.md, wasm.md, ...), so read
-    # every markdown file once and attribute each item by its prefix. implementation.md holds only
+    # Design record items live in design.md and in the subsystem's other files (process.md, wasm.md, ...), so read
+    # every markdown file once and attribute each design record item by its prefix. implementation.md holds only
     # Summary lines, and the files at the top of docs/ only describe the rules.
     for path in sorted(glob.glob(os.path.join(grammar.docs, "**", "*.md"), recursive=True)):
         r = os.path.relpath(path, grammar.docs).replace("\\", "/")

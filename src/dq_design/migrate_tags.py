@@ -62,7 +62,7 @@ def _join(lines, ends, no_final_newline):
 
 def design_files(grammar):
     """Every markdown file the tool registers: the design files, the files under `history/` and the change files. The
-    files at the top of the docs folder (README, the generated pages) and the implementation files hold no item tags."""
+    files at the top of the docs folder (README, the generated pages) and the implementation files hold no design record item tags."""
     paths = []
     for path in sorted(glob.glob(os.path.join(grammar.docs, "**", "*.md"), recursive=True)):
         rel = os.path.relpath(path, grammar.docs).replace("\\", "/")
@@ -151,7 +151,7 @@ def plan(grammar):
             read = tag_grammar.read_item_line(line)
             if isinstance(read, tag_grammar.Malformed):
                 if history and read.rule != "tag-malformed":
-                    continue  # TC-D89 (4): a preserved item may have no tag at all
+                    continue  # TC-D89 (4): a preserved design record item may have no tag at all
                 result.left.append((rel, i + 1, read.id or head.group("id"), "; ".join(read.reasons)))
     impl_rels = []
     for path in impl_files(grammar):  # MI-D44 (5): the Summary line and the ids fields of an implementation item

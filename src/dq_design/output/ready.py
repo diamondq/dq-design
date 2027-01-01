@@ -224,7 +224,7 @@ def _all_records(result):
 
 def _wants_subagent(result, context):
     """True when `Start <id>` should say `in a subagent` (OV-D45): the plain implement guide is in use, the caller is
-    not a subagent, and at least one item of the target being implemented remains (TC-D95 (2) amends OV-D45 (5))."""
+    not a subagent, and at least one implementation item of the target being implemented remains (TC-D95 (2) amends OV-D45 (5))."""
     if not context or context.get("agent") not in ("claude", "opencode"):
         return False
     if not context.get("implement") or context.get("worktrees") or context.get("subagent"):
@@ -325,7 +325,7 @@ _NEXT_PICK = ("ready to start", "in progress", "ready to refine")
 def next_step(result, target=None):
     """The one thing to do next, from a combined query result, as {state, id, text} (TC-D22, TC-D23).
 
-    The first state that applies wins: an item to implement (the `--next` ranking, then one in progress or to refine),
+    The first state that applies wins: an implementation item to implement (the `--next` ranking, then one in progress or to refine),
     a person to act (decision, question, review, change to close), an item blocked outside the queue, nothing left.
     With a `target` the result is already limited to it, and the last state names it.
     """

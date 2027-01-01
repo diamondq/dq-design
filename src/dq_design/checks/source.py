@@ -41,7 +41,7 @@ def scan_source(grammar):
     """Reads the sources under the [source] roots once, with the language adapters of the languages package. Returns
       tests:        names of the functions that are tests (what the adapter says: a Rust fn under a `test` attribute, a
                     Java method under @Test, a Python def matching [source] python_tests);
-      refs:         (path, line, id, text, offset) of every decision/question/research/item id written anywhere in them;
+      refs:         (path, line, id, text, offset) of every decision/question/research/implementation item id written anywhere in them;
       decision_fns: (path, line, name, marker_tests, is_test) of every function named after a decision (`pc_d5_...`);
       ignored:      (path, line, name, adapter) of every test skipped with no reason (#[ignore], @Disabled);
       files:        (path, lines) of every source file read."""
@@ -175,7 +175,7 @@ def _strip_markdown_code(text):
 
 
 def manual_checks(items, grammar, prefixes=None):
-    """The manual pages (the [manual] folder) and the items that name them. A page starts with <!-- covers: ID, ID -->
+    """The manual pages (the [manual] folder) and the implementation items that name them. A page starts with <!-- covers: ID, ID -->
     (the keyword is [manual] covers_keyword); a page that is a stub carries the [manual] stub_marker. Markers inside
     Markdown fenced code blocks or inline code spans are ignored, and ids whose prefix is not in `prefixes` are skipped
     (CX-D14). Returns (kind, message) pairs."""
@@ -220,7 +220,7 @@ def manual_checks(items, grammar, prefixes=None):
     return out
 
 
-# ------------------------------------------------------------------------------------- paths of done items
+# ------------------------------------------------------------------------------------- paths of done implementation items
 
 def repo_files(repo, skip_dirs=()):
     """Every file and folder of the repository that a doc can point at (tracked, or untracked and not ignored), as paths

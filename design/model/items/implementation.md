@@ -639,6 +639,22 @@ Summary: MI-I37 Status: done Blocked By: Desc: in `src/dq_design/skill/**`, `doc
 - *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/skill/guide.md`, `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/model-files.md`, `docs/conventions.md`, `docs/model-files.md`, `README.md`, `CHANGELOG.md`, `tests/test_checks.py`
 
+### MI-I38 The comments and docstrings of the source say which kind "item" means
+
+Summary: MI-I38 Status: done Blocked By: Desc: in the comments and docstrings of `src/dq_design/**/*.py`, a bare "item" that means an implementation item says "implementation item", one that means a decision, question or research topic says "design record item", and the generic word stays.
+
+- *Covers:* `MI-D58`
+- *Deliverables:*
+  - Code: the comments and docstrings of `src/dq_design/**/*.py` (about 220 uses, listed by the scan of `P-C140`), each read in context before it is reworded; no code, string or identifier changes
+  - Unit tests: none; the check is that the syntax tree of every file, docstrings left out, is the same before and after
+  - Manual: none
+  - Docs: none
+- *Done when:*
+  - every reworded comment or docstring was judged from its context, and the ones that could not be placed are listed and left
+  - the tree of every changed file, docstrings left out, is the same as before, `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:*
+- *Evidence:* `src/dq_design/checks/cross.py`, `src/dq_design/checks/goals.py`, `src/dq_design/checks/source.py`, `src/dq_design/cli.py`, `src/dq_design/config.py`, `src/dq_design/item_grammar.py`, `src/dq_design/measure.py`, `src/dq_design/migrate_tags.py`, `src/dq_design/model/build.py`, `src/dq_design/model/docs.py`, `src/dq_design/model/goals.py`, `src/dq_design/model/impl.py`, `src/dq_design/model/ready.py`, `src/dq_design/model/show.py`, `src/dq_design/output/copies.py`, `src/dq_design/output/html.py`, `src/dq_design/output/ready.py`, `src/dq_design/tag_grammar.py`, `src/dq_design/timing.py`, `src/dq_design/workrun.py`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -699,4 +715,4 @@ Summary: MI-I37 Status: done Blocked By: Desc: in `src/dq_design/skill/**`, `doc
 | `MI-D55` | `MI-I33` | `mi_d55_*` |
 | `MI-D56` | `MI-I34`, `MI-I35`, `MI-I36` | `mi_d56_*` |
 | `MI-D57` | `MI-I35`, `MI-I36` | `mi_d57_*` |
-| `MI-D58` | `MI-I37`, `TC-I137` | `mi_d58_*` |
+| `MI-D58` | `MI-I37`, `MI-I38`, `TC-I137` | `mi_d58_*` |

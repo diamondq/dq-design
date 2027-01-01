@@ -4,9 +4,9 @@
 
 This module is pure: it imports nothing of the model, so the migration (TC-D89), the checks (CX-D30) and the guard can all use it. It reads one line and returns one of
 
-- `None`: the line is not an item at all (so that CX-I25 can tell it from a line that tries to be one);
-- an `ItemTag`: the line is an item, with its status, its clauses and the ids they name;
-- a `Malformed`: the line is, or tries to be, an item and breaks the grammar; it carries every reason, each naming the
+- `None`: the line is not a design record item at all (so that CX-I25 can tell it from a line that tries to be one);
+- an `ItemTag`: the line is a design record item, with its status, its clauses and the ids they name;
+- a `Malformed`: the line is, or tries to be, a design record item and breaks the grammar; it carries every reason, each naming the
   rule and the fix, and the id when one can be read (CX-D30 (3)).
 
 It does not know whether an id exists, or which prefixes the project has; the checks keep those (MI-D36 (4)).
@@ -50,7 +50,7 @@ ITEM = re.compile(rf"""
 
 # What a line that shows the id and a tag looks like, whatever the tag holds: it tells a bad tag from a bad shape.
 _ENVELOPE = re.compile(r"^(?P<indent>[ ]*)-[ ]\*\*(?P<id>[A-Z]{2,3}-[DQR][1-9]\d*)\*\*[ ]\*\((?P<inner>[^)]*)\)\*(?P<rest>.*)$")
-# A line that tries to be an item: a bullet, the id in any case, bold or not, with or without a colon.
+# A line that tries to be a design record item: a bullet, the id in any case, bold or not, with or without a colon.
 _ALMOST = re.compile(r"^[ ]*[-*+][ ]+(?:\*\*|__)?(?P<id>[A-Za-z]{2,3}-[DdQqRr]\d+)(?:[ :*_]|$)")
 _SECOND_TAG = re.compile(r"^\s*\*?\(")
 
@@ -95,7 +95,7 @@ _OLD_STATUS = (
 
 @dataclass(frozen=True)
 class ItemTag:
-    """A well formed item line. `clauses` maps a clause name to its detail text; `ids` lists every id the clauses name."""
+    """A well formed design record item line. `clauses` maps a clause name to its detail text; `ids` lists every id the clauses name."""
     indent: str
     id: str
     prefix: str
@@ -113,10 +113,10 @@ class ItemTag:
 
 @dataclass(frozen=True)
 class Malformed:
-    """A line that is, or tries to be, an item and breaks the grammar.
+    """A line that is, or tries to be, a design record item and breaks the grammar.
 
     `rule` is `tag-malformed` (the shape is right, the tag is not: the id stays registered) or `design-record-malformed`
-    (the line is not read as an item). `id` is the id read from the line, upper-cased when only its case was wrong,
+    (the line is not read as a design record item). `id` is the id read from the line, upper-cased when only its case was wrong,
     or None when no id can be read.
     """
     rule: str
@@ -125,7 +125,7 @@ class Malformed:
 
 
 def read_item_line(line):
-    """Read one line. None when it is not an item at all, else an ItemTag or a Malformed. An old spelling is rejected,
+    """Read one line. None when it is not a design record item at all, else an ItemTag or a Malformed. An old spelling is rejected,
     with the new spelling named (TC-D91 (3))."""
     line = line.rstrip("\r\n")
     m = ITEM.match(line)
@@ -149,7 +149,7 @@ def _malformed(rule, ident, reasons):
 
 
 def _shape_reasons(line):
-    """Why a line that tries to be an item is not one: the shape of MI-D36 (1)."""
+    """Why a line that tries to be a design record item is not one: the shape of MI-D36 (1)."""
     reasons = []
     if not re.match(r"^[ ]*-[ ]", line):
         reasons.append("the line must start with a dash and one space (`- **XX-Dn** *(tag)* text`, MI-D36 (1))")
@@ -265,7 +265,7 @@ def _missing_clause(kind, status, clauses):
 
 
 def _diagnose(e):
-    """A line with the shape of an item whose tag did not match ITEM: say why, naming the new spelling of an old one."""
+    """A line with the shape of a design record item whose tag did not match ITEM: say why, naming the new spelling of an old one."""
     inner = e.group("inner")
     rest = e.group("rest")
     kind = _KIND_NAME[e.group("id").split("-")[1][0]]
@@ -478,7 +478,7 @@ def add_modified_by(line, ident):
 
 
 def rewrite_line(line):
-    """Rewrite one item line to the new grammar, or None when it needs no mechanical change or is not an item line.
+    """Rewrite one design record item line to the new grammar, or None when it needs no mechanical change or is not a design record item line.
 
     The spacing between the id and the tag becomes exactly one space; the tag goes through `rewrite_tag`.
     """

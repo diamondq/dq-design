@@ -50,7 +50,7 @@ being settings (TC-D81), so a file that sets one is an unknown key.
                from [ids], under which a Coverage cell's `pc_d5_*` also finds `test_pc_d5_...`; the prefix is compared
                upper-cased, e.g. `^(?P<prefix>[a-z]{2,3})D(?P<number>[0-9]+)` for `pcD5Starts`), python_tests (glob
                patterns; a Python `def` is a test when its name matches one; default `["test_*"]`)
-  [evidence]   extensions (a backticked token with one of these extensions counts as a file path in an item's Evidence and
+  [evidence]   extensions (a backticked token with one of these extensions counts as a file path in an implementation item's Evidence and
                Deliverables, and `name.ext:12` positions are stripped from messages), ignore_dirs (folder names whose
                paths are not checked, e.g. build output that git ignores)
   [output]     html, markdown, json, baseline, icon (markdown, baseline and icon default to STATUS.md,
@@ -147,7 +147,7 @@ TAG_REQUIRED_CLAUSE = {
 # MI-D56 (1): `deferred` takes the optional clause `until <ids>` on a decision, a question and a research topic.
 TAG_OPTIONAL_CLAUSE = {("question", "todo"): "proposed by", ("decision", "deferred"): "until",
                        ("question", "deferred"): "until", ("research", "deferred"): "until"}
-# MI-D38 (2): the clauses that describe the item, by the kinds that take them. `modified by` and `revised` follow `approved` only.
+# MI-D38 (2): the clauses that describe the design record item, by the kinds that take them. `modified by` and `revised` follow `approved` only.
 TAG_ITEM_CLAUSES = {
     "settles": ("decision",), "modifies": ("decision",), "modified by": ("decision",), "supersedes": ("decision",),
     "revised": ("decision",), "see": ("decision", "question", "research"),

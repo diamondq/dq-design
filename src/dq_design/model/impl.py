@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Parsing implementation.md files: sections, item fields, Summary lines, Coverage tables and Known gaps."""
+"""Parsing implementation.md files: sections, implementation item fields, Summary lines, Coverage tables and Known gaps."""
 import re
 from collections import OrderedDict
 
@@ -62,14 +62,14 @@ def header_field(lines, label):
 
 
 def item_fields(body, prefix="[A-Z]{2,3}", project="P"):
-    """The '- *Name:* text' bullets of an item (name lower-cased), continuation lines joined; the grammar module reads
+    """The '- *Name:* text' bullets of an implementation item (name lower-cased), continuation lines joined; the grammar module reads
     them (MI-D44 (3)), and what it rejects is reported by the checks, not read here."""
     fields, _ = item_grammar.read_fields(body, prefix, project)
     return OrderedDict((name.lower(), f.text) for name, f in fields.items())
 
 
 def known_gaps(body):
-    """The bullets of an item's 'Known gaps' field as (text, [(marker, text)]): the field's own text counts as one bullet
+    """The bullets of an implementation item's 'Known gaps' field as (text, [(marker, text)]): the field's own text counts as one bullet
     when it has any, and every nested '  - ' line starts another. A bullet's continuation lines are joined to it."""
     gaps, cur, in_field = [], None, False
     for line in body:
@@ -96,8 +96,8 @@ def known_gaps(body):
 
 
 def classify_impl(path, counts, seen, blocked, grammar, impl_status, warn):
-    """Counts the Summary line of each item of one implementation.md; every blocked one is appended to `blocked`. A Summary
-    line the grammar does not read (MI-D44) leaves its item uncounted; `implementation-malformed` reports it (CX-D34)."""
+    """Counts the Summary line of each implementation item of one implementation.md; every blocked one is appended to `blocked`. A Summary
+    line the grammar does not read (MI-D44) leaves its implementation item uncounted; `implementation-malformed` reports it (CX-D34)."""
     read = item_grammar.read_file(read_text_lines(path), grammar.cfg.prefix, grammar.cfg.project_prefix)
     for it in read.items:
         s = it.summary
@@ -144,8 +144,8 @@ def parse_impl(path, grammar):
             m = grammar.cov_row_re.match(line)
             if m:
                 out["coverage"].append({"id": m.group(1), "items": m.group(2), "tests": m.group(3), "line": start + k + 1})
-    # Items: from each '### XX-In' heading to the next heading of level 2 or the next item, read by the grammar module
-    # (MI-D44); a Summary line outside every item is in `strays`, a malformed line of an item in its `problems`.
+    # Implementation items: from each '### XX-In' heading to the next heading of level 2 or the next implementation item, read by the grammar module
+    # (MI-D44); a Summary line outside every implementation item is in `strays`, a malformed line of an implementation item in its `problems`.
     read = item_grammar.read_file(lines, grammar.cfg.prefix, grammar.cfg.project_prefix)
     out["strays"] = [{"line": p.line, "id": p.id, "reasons": list(p.reasons)} for p in read.strays]
     for g in read.items:

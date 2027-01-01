@@ -19,7 +19,7 @@ The run is recorded in the calling session's state (`state.py`) under these keys
 - `work-target`: the id the run was started with; `work-kind`: `goal`, `change`, `implementation` or `research` (a run recorded by an earlier release holds `item`).
 - `work-commit`: the answer about committing, `ask` (not asked yet), `yes` or `no`.
 - `work-head` and `work-status`: the git `HEAD` and the `git status` (a JSON list of lines) at the start.
-- `work-change`: the change being implemented (for a goal, the one that started last); `work-item`: the item or research
+- `work-change`: the change being implemented (for a goal, the one that started last); `work-item`: the implementation item or research
   topic handed off and not yet checked.
 - `work-claimed`: a JSON list of the ids this run claimed and has not released.
 - `work-live`: a JSON list of the ids the run wrote into the live file (TC-D127), which `end-work` ends.
@@ -97,7 +97,7 @@ class Run:
         return found if isinstance(found, list) else []
 
     def live_started(self, ident):
-        """TC-D127 (1): the run took `ident` (the target, a change it works on or an item handed off): its live entry is
+        """TC-D127 (1): the run took `ident` (the target, a change it works on or an implementation item handed off): its live entry is
         `started`. A failed write prints a note and changes nothing else."""
         held = self.live_ids()
         if ident not in held:
@@ -105,7 +105,7 @@ class Run:
         live_mod.record(self.root, self.cfg, [(ident, "started")], target=self.get(TARGET) or ident)
 
     def live_done(self, ident):
-        """TC-D127 (1): the item that returned is checked `done`."""
+        """TC-D127 (1): the implementation item that returned is checked `done`."""
         live_mod.record(self.root, self.cfg, [(ident, "done")], target=self.get(TARGET) or "")
 
     def live_end(self, state):
@@ -193,8 +193,8 @@ def _porcelain_path(line):
 
 
 def _named_paths(run, model, st, ident):
-    """The file paths that `Deliverables` and `Evidence` name (TC-D106 (3)), for the item about to be handed off, the
-    target and what the target needs: the items of a change stand for it, as a change names no files of its own."""
+    """The file paths that `Deliverables` and `Evidence` name (TC-D106 (3)), for the implementation item about to be handed off, the
+    target and what the target needs: the implementation items of a change stand for it, as a change names no files of its own."""
     ids = {ident, run.get(TARGET), run.get(CHANGE)} | set(remaining(run, st))
     for cid in [i for i in ids if i in st["changes"]]:
         ids.update(st["changes"][cid]["spawned"])
@@ -224,7 +224,7 @@ def _related(path, docs, named):
 
 
 def _clean_start(run, model, st, ident):
-    """The clean start of TC-D106 (3), before the item `ident` is handed off: `git status` is looked at. Returns "" when
+    """The clean start of TC-D106 (3), before the implementation item `ident` is handed off: `git status` is looked at. Returns "" when
     the tree is clean, the next action for the parent when only related files are dirty (it commits them), and raises
     `WorkError` when a file that is not clearly related to the run is dirty (the parent asks the user)."""
     dirty = [_porcelain_path(line) for line in status_snapshot(run.root)]
@@ -244,7 +244,7 @@ def _clean_start(run, model, st, ident):
 
 
 def summary_of(st, ident, fallback=""):
-    """The `Desc:` text of the `Summary:` line of a goal, change or item, and its title when it has none (TC-D95 (4))."""
+    """The `Desc:` text of the `Summary:` line of a goal, change or implementation item, and its title when it has none (TC-D95 (4))."""
     for table in ("goals", "changes", "items"):
         rec = st[table].get(ident)
         if rec is not None:
@@ -403,7 +403,7 @@ def start(run, ident, commit=None, restart=False):
 
 
 def resume(run, commit=None):
-    """`start-work` with no id: check the item that returned, release it and go on. Returns the lines to print."""
+    """`start-work` with no id: check the implementation item that returned, release it and go on. Returns the lines to print."""
     if run.get(TARGET) is None:
         raise WorkError("no run is recorded in this session; start one with `dq-design start-work <id>`", 2)
     if commit is not None:
@@ -413,7 +413,7 @@ def resume(run, commit=None):
     item = run.get(ITEM)
     if item:
         _check_returned(run, item)
-        run.live_done(item)  # TC-D127 (1): each item finished, where it is checked `done`
+        run.live_done(item)  # TC-D127 (1): each implementation item finished, where it is checked `done`
         run.release(item)
         run.drop(ITEM)
         run.drop("implementing")
@@ -423,7 +423,7 @@ def resume(run, commit=None):
 
 
 def _check_returned(run, item):
-    """The move-on checks of TC-D97 (2): the item is `done`, `build --strict` passes and, when the user chose to commit,
+    """The move-on checks of TC-D97 (2): the implementation item is `done`, `build --strict` passes and, when the user chose to commit,
     nothing beyond the starting `git status` is uncommitted. The first that fails stops the run."""
     model = run.load_model()
     rec = show_model.locate(item, model, run.grammar)
@@ -459,7 +459,8 @@ def _focus(run, st, change_id):
 
 def remaining(run, st):
     """The unfinished implementation items and research topics of the run's target (TC-D97 (5)): the target itself for an
-    item or a research topic, the items a change spawned, the items among what a goal needs (through its changes)."""
+    implementation item or a research topic, the implementation items a change spawned,
+    the implementation items among what a goal needs (through its changes)."""
     target, kind = run.get(TARGET), run.get(KIND)
     if kind == "change":
         ids = st["changes"].get(target, {}).get("spawned", [])
@@ -556,7 +557,7 @@ def end(run, abort=False):
 
 def waiting_on(model, grammar, ident):
     """TC-D123 (2), (3): the ids of the records that wait on `ident`, found the way `blocked-by-finished` finds them: an
-    item with a `Blocked By` entry, a decision, question or research topic tagged `blocked; by`, a change `blocked; by`.
+    implementation item with a `Blocked By` entry, a decision, question or research topic tagged `blocked; by`, a change `blocked; by`.
     Sorted by id; only the records that still say `blocked` count."""
     found = set()
     for layer in model["layers"]:

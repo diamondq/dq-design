@@ -102,7 +102,7 @@ def spawned_cell(spawned, model, grammar, fmt=str):
 
 
 def is_member_finished(ident, state, grammar):
-    """True when one member of a goal is finished (MI-D25); `state` holds items, tags, changes and goals by id."""
+    """True when one member of a goal is finished (MI-D25); `state` holds implementation items, tags, changes and goals by id."""
     if ident in state["goals"]:
         return state["goals"][ident]["status"] in GOAL_FINISHED
     return _is_id_finished(ident, state["items"], state["tags"], state["changes"], grammar)
@@ -148,14 +148,14 @@ def goal_summaries(model, grammar):
     if not model.get("goals"):
         return []
     state = _analyze(model, grammar, include_git_age=False)
-    # OV-D67 (3): the changes among what each goal needs, for the items the live overlay counts
+    # OV-D67 (3): the changes among what each goal needs, for the implementation items the live overlay counts
     model["goal_changes"] = {gid: [m for m in membership(gid, state["links"])[0] if m in state["changes"]]
                              for gid in state["goals"]}
     return [_goal_summary(gid, state, grammar) for gid in state["goals"]]
 
 
 def live_items(model):
-    """The items the live overlay counts, per change and goal that has any (OV-D67): `{id: {"ids": [...], "done": [...]}}`
+    """The implementation items the live overlay counts, per change and goal that has any (OV-D67): `{id: {"ids": [...], "done": [...]}}`
     with the non-dropped implementation items a change spawned (a goal: those of all its changes) and the ones that are
     `done` now. An id that is not an implementation item, and a dropped one, is left out."""
     status = model["impl_status"]
@@ -177,7 +177,7 @@ def live_items(model):
 
 
 def run_analysis(model, grammar):
-    """The analysis `start-work` reads (TC-D97): the items, changes, goals, tags and goal links by id, with nothing taken
+    """The analysis `start-work` reads (TC-D97): the implementation items, changes, goals, tags and goal links by id, with nothing taken
     from git."""
     return _analyze(model, grammar, include_git_age=False)
 
@@ -221,7 +221,7 @@ def _resolve_blocker(ref, items, tags, changes, subs, grammar):
             "where": "%s:%d" % (c["file"], c["line"]),
         }
     if ref in subs:
-        # Bare subsystem prefix is fail-closed until an item of that subsystem exists (MI-D17).
+        # Bare subsystem prefix is fail-closed until an implementation item of that subsystem exists (MI-D17).
         s = subs[ref]
         return {
             "id": ref,
@@ -309,7 +309,7 @@ def _refine_reasons(it, tags):
 
 
 def _scan_sibling_worktrees(grammar):
-    """Return {item_id: [{worktree, branch}]} for items `in progress` in sibling local worktrees (MI-D18)."""
+    """Return {item_id: [{worktree, branch}]} for implementation items `in progress` in sibling local worktrees (MI-D18)."""
     here = os.path.abspath(grammar.repo)
     found = {}
     for wt in git.worktree_list(grammar.repo):
@@ -377,7 +377,7 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
         if it["status"] in ITEM_FINISHED:
             continue
         if not it["status"]:
-            continue  # MI-D45: an unreadable Summary line leaves the item in no list (`check` reports implementation-malformed)
+            continue  # MI-D45: an unreadable Summary line leaves the implementation item in no list (`check` reports implementation-malformed)
         resolved = [_resolve_blocker(b, items, tags, changes, subs, grammar) for b in it["blocked_by"]]
         active_blockers = [b for b in resolved if not b["finished"]]
         stale_blockers = [b for b in resolved if b["finished"]]
@@ -646,8 +646,8 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
                                                    "%s:%d" % (d["path"], d["line"]), d["until"],
                                                    items, tags, changes, subs, grammar))
 
-    # `in progress` items covering a proposed decision or unchanged in git for N days (MI-D18). Only the line of the
-    # Summary of each item is blamed, one call per file, side by side (TC-D87 (1), (3)).
+    # `in progress` implementation items covering a proposed decision or unchanged in git for N days (MI-D18). Only the line of the
+    # Summary of each implementation item is blamed, one call per file, side by side (TC-D87 (1), (3)).
     blame_at = {}
     if include_git_age and stale_days is not None and stale_days >= 0:
         wanted = {}
@@ -980,8 +980,8 @@ def _subsystem_counts(records):
 def _subsystem_state(model, layer=None, subsystem=None):
     """OV-D37: the state of each subsystem that has work not yet done, from the counters of the STATUS.md rollups.
 
-    Each row has the prefix, the percent of planned items that are done (None without items) and the number of
-    open items, open questions and proposed decisions. A subsystem with none of the three is left out."""
+    Each row has the prefix, the percent of planned implementation items that are done (None without implementation items) and the number of
+    open implementation items, open questions and proposed decisions. A subsystem with none of the three is left out."""
     rows = []
     for lay in model["layers"]:
         if layer and lay["letter"].upper() != layer.upper():
@@ -1040,7 +1040,7 @@ def query(
     held by someone else, and names what was skipped (TC-D93).
 
     `mode` is one of: 'combined', 'ready', 'blocked', 'waiting', 'order', 'tracks', 'next'. With `git_age` false the
-    review flag of an in-progress item that is old in git is left out, and no `git blame` is asked for (TC-D87 (5)).
+    review flag of an in-progress implementation item that is old in git is left out, and no `git blame` is asked for (TC-D87 (5)).
     `claims` is a `claims.View` (TC-D84 (5)), or None when the claims are not read: the result then has no claim key.
     """
     with timing.span("ready analysis"):

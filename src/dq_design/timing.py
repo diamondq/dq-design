@@ -138,7 +138,7 @@ def enable_from_config(cfg, root):
 
 def record_model(model, grammar):
     """The counts of the run, from the model and the docs folder (TC-D85 (2)); the number of design files is the files
-    that define an item, because the git calls follow it (TC-R6)."""
+    that define a design record item, because the git calls follow it (TC-R6)."""
     if _rec is None:
         return
     root = model["root"]

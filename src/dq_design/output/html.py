@@ -249,7 +249,7 @@ run();
 
 def live_script(stale_minutes, items=None):
     """The tag that loads `live-status.js` from the page's folder (a failed load does nothing) and the overlay script
-    (OV-D63 (1)); `stale_minutes` is `[live] stale_minutes`, `items` the items of each change and goal (OV-D67 (3))."""
+    (OV-D63 (1)); `stale_minutes` is `[live] stale_minutes`, `items` the implementation items of each change and goal (OV-D67 (3))."""
     data = json.dumps(items or {}, separators=(",", ":")).replace("<", "\\u003c")
     return ('<script src="live-status.js" onerror=""></script>'
             "<script>%s</script>" % LIVE_JS.replace("__STALE__", str(int(stale_minutes))).replace("__ITEMS__", data))

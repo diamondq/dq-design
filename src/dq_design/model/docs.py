@@ -29,7 +29,7 @@ EDGE_RE = re.compile(r'^\s*(\w+)\s+(-\.\s+"([^"]*)"\s+\.->|-\.->|<-->)\s+(\w+)\s
 
 # A nested list item, which ends the text of the bullet above it (OV-D17).
 LIST_ITEM_RE = re.compile(r"([-*+]|\d+[.)])\s")
-# CX-D30 (3): the id of a line that looks like an item, once its case is fixed; with a leading zero no id can be read.
+# CX-D30 (3): the id of a line that looks like a design record item, once its case is fixed; with a leading zero no id can be read.
 CANONICAL_ID_RE = re.compile(r"^([A-Z]{2,3})-[DQR][1-9]\d*$")
 # OV-D17: a sentence ends at . ? or ! (with any closing marks after it) followed by a space and a word that starts with
 # a capital, a backtick, a digit, * ( [ or a quote, or by the end of the text; never inside a code span, nor after one
@@ -40,7 +40,7 @@ ABBREVIATIONS = ("e.g", "i.e", "cf", "vs", "etc")
 FIRST_SENTENCE_MAX = 300
 
 # The words of a finished id (MI-D37): a question `done`, `dropped` or `superseded`, a decision `approved` or
-# `superseded`, an item or research topic `done`; (a change is `done`, `rejected` or `superseded`).
+# `superseded`, an implementation item or research topic `done`; (a change is `done`, `rejected` or `superseded`).
 FINISHED = {"done", "dropped", "approved", "superseded"}
 DEFERRED_FIELDS = {"c_deferred", "q_deferred", "r_deferred", "d_deferred"}
 BLOCKED_FIELDS = {"q_blocked", "r_blocked", "d_blocked"}  # MI-D35: `c_blocked` is a change's, kept in parse_change
@@ -112,7 +112,7 @@ def item_text(first, line, lines, lineno):
 
 
 def first_sentence(text):
-    """The first sentence of an item's text (OV-D17)."""
+    """The first sentence of a design record item's text (OV-D17)."""
     code = False
     i, n = 0, len(text)
     while i < n:
@@ -148,15 +148,15 @@ def _clause_ids(grammar, detail):
 
 def classify_items(path, counts, seen, waiting, files, history, grammar, tags, warn, deferred=None, blocked_tags=None,
                    malformed=None):
-    """Counts the items (decisions, questions, research) of one markdown file. `waiting[prefix]` collects
-    {ident, path, line, field, text} of every item that waits on a person: an open question, a proposed
+    """Counts the design record items (decisions, questions, research) of one markdown file. `waiting[prefix]` collects
+    {ident, path, line, field, text} of every design record item that waits on a person: an open question, a proposed
     decision, an undone research topic; `deferred[prefix]` the same, with `refs` (what reopens it), of every deferred
     one; `blocked_tags[prefix]` the same, with `blockers` (what it waits on, MI-D35), of every blocked one;
-    `files[prefix]` the files that hold a subsystem's items.
+    `files[prefix]` the files that hold a subsystem's design record items.
     A file under history/ is a preserved, superseded document: its ids are registered, so that live
-    text can still cite them, but it is not counted and its items need no tag.
+    text can still cite them, but it is not counted and its design record items need no tag.
     `malformed` collects {rule, ident, where, reasons, line} of every line that breaks the grammar (CX-D30): the checks
-    report them as `tag-malformed` and `design-record-malformed`. A bullet that only looks like an item (lower case, not
+    report them as `tag-malformed` and `design-record-malformed`. A bullet that only looks like a design record item (lower case, not
     bold, a `*` bullet, a colon) is looked for in a design file only, and only with a prefix of the README."""
     lines = read_text_lines(path)
     is_design = os.path.basename(path) == grammar.cfg.design_file
@@ -274,13 +274,13 @@ def split_title(text):
 
 
 def blockers(grammar, text):
-    """The ids a blocker list names, of any kind (an item, a decision, a question, a research topic, a change), in order
+    """The ids a blocker list names, of any kind (an implementation item, a decision, a question, a research topic, a change), in order
     and without repeats (MI-D35 (1))."""
     return list(OrderedDict.fromkeys(grammar.expand(text) + grammar.change_re.findall(text)))
 
 
 def read_tag_line(line):
-    """The grammar module's reading of one item line (MI-D36): an ItemTag, a Malformed or None."""
+    """The grammar module's reading of one design record item line (MI-D36): an ItemTag, a Malformed or None."""
     return tag_grammar.read_item_line(line)
 
 

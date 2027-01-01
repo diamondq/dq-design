@@ -13,17 +13,17 @@
 # limitations under the License.
 """The grammar of the heading, the Summary line and the fields of an implementation item (MI-D44, P-C93).
 
-An item of an `implementation.md` is
+An implementation item of an `implementation.md` is
 
     ### MI-I24 Title
 
     Summary: MI-I24 Status: blocked Blocked By: MI-Q3, MI-D9 Desc: <text>
 
-    - *Covers:* `MI-D44` (what the item takes from it)
+    - *Covers:* `MI-D44` (what the implementation item takes from it)
     - *Implementation Item Dependencies:* MI-I23
 
 This module is pure: it imports nothing of the model, so `migrate tags` (MI-I25) and the checks can use it. It reads one
-line (`read_summary`, `read_heading`), the fields of an item (`read_fields`) or a whole file (`read_file`), and each
+line (`read_summary`, `read_heading`), the fields of an implementation item (`read_fields`) or a whole file (`read_file`), and each
 returns what it read, a `Malformed` (the line is, or tries to be, one of these and breaks the grammar; it carries every
 reason, each naming the rule and the fix), or `None` (the line is not one at all). The shape is that of `change_grammar`
 (MI-D43) and `tag_grammar` (MI-D36 to MI-D38), with one deliberate difference: `Blocked By` keeps its column instead of
@@ -81,7 +81,7 @@ class Field:
 
 @dataclass
 class Item:
-    """One item read: the heading, every Summary line, the fields and every problem."""
+    """One implementation item read: the heading, every Summary line, the fields and every problem."""
     id: str
     title: str = ""
     heading_line: int = 0
@@ -96,7 +96,7 @@ class Item:
 
 @dataclass
 class File:
-    """One implementation file read: its items and the Summary lines that belong to none."""
+    """One implementation file read: its implementation items and the Summary lines that belong to none."""
     items: list = field(default_factory=list)
     strays: list = field(default_factory=list)  # Malformed, with the line (MI-D44 (4))
 
@@ -114,7 +114,7 @@ def _id_pats(prefix, project):
 
 
 def covers_none(text):
-    """MI-D47 (1): `none (<reason>)`, the `Covers:` of an item that covers no decision on purpose: the word `none`, one
+    """MI-D47 (1): `none (<reason>)`, the `Covers:` of an implementation item that covers no decision on purpose: the word `none`, one
     space, and one balanced parenthetical with a reason in it, and nothing before or after."""
     text = (text or "").strip()
     if not text.startswith("none (") or not text.endswith(")"):
@@ -145,7 +145,7 @@ def _list(text, prefix, project, bare=False, decisions=False):
     if not text:
         return (), True
     if decisions and covers_none(text):
-        return (), True  # MI-D47: an item that covers no decision on purpose
+        return (), True  # MI-D47: an implementation item that covers no decision on purpose
     out, i, n = [], 0, len(text)
     while True:
         m = one.match(text, i)
@@ -179,7 +179,7 @@ def _list(text, prefix, project, bare=False, decisions=False):
 
 
 def read_summary(line, prefix, project="P"):
-    """The Summary line of an item: a `Summary`, a `Malformed`, or None when the line is not one."""
+    """The Summary line of an implementation item: a `Summary`, a `Malformed`, or None when the line is not one."""
     if not re.match(r"^summary\s*:", line, re.I):
         return None
     line = line.rstrip()
@@ -285,7 +285,7 @@ def _looks_like_field(line):
 
 
 def read_fields(lines, prefix, project="P", first_line=1):
-    """The fields of the body of an item: (OrderedDict of name -> Field, the problems as Malformed with their line). A field
+    """The fields of the body of an implementation item: (OrderedDict of name -> Field, the problems as Malformed with their line). A field
     line is `- *Name:* text`; a nested bullet or a continuation line is part of the field above it."""
     fields, problems, cur, fence = OrderedDict(), [], None, None
     for n, line in enumerate(lines, first_line):
@@ -346,7 +346,7 @@ def read_fields(lines, prefix, project="P", first_line=1):
 
 
 def read_item(heading, lines, prefix, project="P", first_line=1):
-    """One item: `heading` is the (line number, line) of its `### ` line and `lines` are the lines under it, the first of
+    """One implementation item: `heading` is the (line number, line) of its `### ` line and `lines` are the lines under it, the first of
     which is on file line `first_line`."""
     hline, htext = heading
     h = read_heading(htext, prefix)
@@ -381,8 +381,8 @@ def read_item(heading, lines, prefix, project="P", first_line=1):
 
 
 def read_file(lines, prefix, project="P", first_line=1):
-    """A whole `implementation.md`: its items (from each `### <id>` heading to the next `## ` or item heading) and the
-    Summary lines outside every item, which are reported with the rule instead of being read (MI-D44 (4))."""
+    """A whole `implementation.md`: its implementation items (from each `### <id>` heading to the next `## ` or implementation item heading) and the
+    Summary lines outside every implementation item, which are reported with the rule instead of being read (MI-D44 (4))."""
     out = File()
     cur, fence = None, None  # cur: [heading (line, text), first body line number, body lines]
 

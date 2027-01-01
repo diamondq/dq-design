@@ -276,7 +276,7 @@ def _break_after_title(children):
 def render(text, path, docs, back, def_re, item_head_re, defined=None, id_link_re=None, whole_file_id_re=None,
            sources=None, foreign_re=None, foreign=None, archive=None):
     """The body of one copy: `text` (the Markdown of `path`) as HTML, with the anchors and links described above.
-    `def_re` matches the start of a definition's list item (`**XX-Dn**`), `item_head_re` an item's heading. When
+    `def_re` matches the start of a definition's list item (`**XX-Dn**`), `item_head_re` an implementation item's heading. When
     `defined` and `id_link_re` are given, every defined id in prose and inline code becomes a link to its definition
     (OV-D22). `sources`, when given, is the set of Markdown files that have a copy (relative to the repository): a
     relative path of one of them in prose or inline code becomes a link to its copy (OV-D23). The changelog defines

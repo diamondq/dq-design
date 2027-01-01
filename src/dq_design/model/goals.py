@@ -14,14 +14,14 @@
 """What a goal needs, computed from the links of the design (MI-D23, MI-D25, MI-D28, MI-D29).
 
 A goal names only its end points. From each the links are followed, and a link is one of two sorts. A *hard* link is
-something the source cannot do without (an item's `Blocked By`, `Implementation Item Dependencies` and `Covers:`, a question's deciding
+something the source cannot do without (an implementation item's `Blocked By`, `Implementation Item Dependencies` and `Covers:`, a question's deciding
 decisions, a folded or superseded id's successor). A *choice* is one of several things listed (what a goal or a change
-names, the items covering a decision). `Excludes:` leaves a choice out silently; an excluded id reached by a hard link
+names, the implementation items covering a decision). `Excludes:` leaves a choice out silently; an excluded id reached by a hard link
 stays a member and is reported as a violation, because the goal cannot be met without it.
 
-A decision pulls in the items that cover it only when its *whole* implementation is meant: a goal's `Needs:`, or a change
-or question named there, leads to it. Past an item's own links it is not, since covering the same decision does not make
-one item depend on another (MI-D28). A needed goal that is already done is not followed (MI-D29).
+A decision pulls in the implementation items that cover it only when its *whole* implementation is meant: a goal's `Needs:`, or a change
+or question named there, leads to it. Past an implementation item's own links it is not, since covering the same decision does not make
+one implementation item depend on another (MI-D28). A needed goal that is already done is not followed (MI-D29).
 """
 from collections import OrderedDict, deque
 
@@ -39,7 +39,7 @@ class Links:
                 self.covering.setdefault(d, []).append(ident)
 
     def is_dead(self, ident):
-        """Work that will not be done: a dropped item, question or goal, or a rejected change."""
+        """Work that will not be done: a dropped implementation item, question or goal, or a rejected change."""
         if ident in self.items:
             return self.items[ident]["status"] == "dropped"
         if ident in self.tags:
@@ -50,7 +50,7 @@ class Links:
 
     def links(self, ident, excludes, whole):
         """The (target, is_hard, excludes, whole) links out of one id; `excludes` is what applies on the way there, and
-        `whole` whether a decision reached this way pulls in the items that cover it (MI-D28)."""
+        `whole` whether a decision reached this way pulls in the implementation items that cover it (MI-D28)."""
         if ident in self.items:
             it = self.items[ident]
             hard = it["depends"] + it["blocked_by"] + it["covers"]

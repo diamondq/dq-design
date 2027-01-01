@@ -87,8 +87,8 @@ def superseded_reaches_approved(ref, state, tags, grammar):
 
 def question_ref_problem(ref, status, state, items, tags, grammar):
     """Why `ref` may not stand in a settled-by tag of a change that is `status` (CX-D15); None when it may. An accepted
-    change (and any other status that carries a tag) allows a decision (proposed or approved), an item in any state but
-    dropped, or a question in any state; a done change allows an approved decision, a done item or a settled question,
+    change (and any other status that carries a tag) allows a decision (proposed or approved), an implementation item in any state but
+    dropped, or a question in any state; a done change allows an approved decision, a done implementation item or a settled question,
     and (CX-D55) a deferred question or decision, which the user put off on purpose."""
     word = state(ref)
     if word is None:
@@ -317,7 +317,7 @@ def readme_structure(grammar, layers, adv):
 
 
 def _unblocked_status(ident, items, changes):
-    """TC-D123 (1): the status a record returns to when its last blocker is gone: an item `todo`, a change `open`, a
+    """TC-D123 (1): the status a record returns to when its last blocker is gone: an implementation item `todo`, a change `open`, a
     decision `proposed`, a question or research topic `todo`."""
     if ident in changes:
         return "`open`"
@@ -424,7 +424,7 @@ def run(model, grammar, config_path=None):
         change_question_checks(ident, c, where, state, items, tags, grammar, adv)
         if c["status"] in ("done", "rejected") and not re.sub(r"[\s`.*_]", "", c["outcome"]):
             adv("change-outcome", "%s (%s) is %s with an empty Outcome line" % (ident, where, c["status"]))
-        if c["status"] == "blocked":  # CX-D29: the same checks as an item's Blocked By
+        if c["status"] == "blocked":  # CX-D29: the same checks as an implementation item's Blocked By
             blocker_checks(ident, where, blocker_ids(grammar, c["detail"]))
         if c["status"] == "superseded":  # CX-D33 (5): by nothing, by itself or by what is not a change
             for into in c["by"]:
@@ -438,7 +438,7 @@ def run(model, grammar, config_path=None):
     with timing.span("goal checks"):
         check_goals(model, grammar, items, tags, changes, adv, config_path)  # CX-D22
 
-    # ------------------------------------------------------------------ items
+    # ------------------------------------------------------------------ implementation items
     tails = exact = roots = None
     for p, im in impls.items():
         f = subs[p]["impl"]
@@ -453,7 +453,7 @@ def run(model, grammar, config_path=None):
                 adv("header-status", "%s says not started but an implementation item is under way or done" % f)
             elif st.startswith("in progress") and all(s in ("done", "dropped") for s in statuses):
                 adv("header-status", "%s says in progress but every implementation item is done or dropped" % f)
-        for stray in im["strays"]:  # CX-D34 (1): a Summary line outside every item
+        for stray in im["strays"]:  # CX-D34 (1): a Summary line outside every implementation item
             adv("implementation-malformed", "%s (%s:%d) breaks the implementation item grammar: %s" % (
                 stray["id"] or f, f, stray["line"], "; ".join(stray["reasons"])))
         for it in im["items"]:
@@ -511,7 +511,7 @@ def run(model, grammar, config_path=None):
                         "track what is left: %s" % (it["id"], where, ", ".join(known), head))
                 if known and all(t == it["id"] for t in known):
                     adv("gap-target-self", "%s (%s): the gap is tracked by its own implementation item: %s" % (it["id"], where, head))
-            # A done item's Evidence and Deliverables name files; each must exist (a bare name matches the tail of a file).
+            # A done implementation item's Evidence and Deliverables name files; each must exist (a bare name matches the tail of a file).
             if it["status"] == "done":
                 fields = it["fields"]
                 if tails is None:
@@ -560,7 +560,7 @@ def run(model, grammar, config_path=None):
                     adv("builds-on-retired", "%s (%s) builds on %s, which is %s; review whether the implementation item still rests on it"
                         % (it["id"], where, b, word))
 
-    # Cycles among the items' dependencies.
+    # Cycles among the implementation items' dependencies.
     color, reported = {}, set()
 
     def visit(n, stack):
@@ -582,13 +582,13 @@ def run(model, grammar, config_path=None):
         if n not in color:
             visit(n, [n])
 
-    # CX-D29 (1), (2), (4): a decision, question or research topic tagged `blocked; by` is checked as an item is.
+    # CX-D29 (1), (2), (4): a decision, question or research topic tagged `blocked; by` is checked as an implementation item is.
     for ident, t in tags.items():
         if t["word"] == "blocked":
             blocker_checks(ident, t["where"], t["blocked_by"])
 
     # CX-D29 (3): a cycle of blockers across kinds, with the edges of `Blocked By` and `Implementation Item
-    # Dependencies` of items, reported once for the whole cycle. A cycle of dependencies alone is `depends-cycle`.
+    # Dependencies` of implementation items, reported once for the whole cycle. A cycle of dependencies alone is `depends-cycle`.
     block_edges, depend_edges = {}, {}
     for it in items.values():
         block_edges[it["id"]] = [b for b in it["blocked_by"] if b != it["id"]]
@@ -666,7 +666,7 @@ def run(model, grammar, config_path=None):
     # ------------------------------------------------------------------ coverage
     covered_by = defaultdict(set)  # decision -> items whose Covers names it
     for it in items.values():
-        if it["status"] == "dropped":  # a dropped item is out of coverage (CX-D19)
+        if it["status"] == "dropped":  # a dropped implementation item is out of coverage (CX-D19)
             continue
         for d, n in Counter(it["covers"]).items():  # CX-D45: a decision is named once in the Covers field
             if n > 1:
@@ -723,7 +723,8 @@ def run(model, grammar, config_path=None):
                 elif not ids and not NO_CODE_RE.match(r["tests"]):
                     adv("coverage-none-reason", "%s:%d: the row of %s says 'none' without 'no code: <reason>'"
                         % (f, r["line"], d))
-                # A dropped item is out of coverage (CX-D19): a row that lists only dropped items is a row with no item.
+                # A dropped implementation item is out of coverage (CX-D19): a row that lists only dropped implementation items
+                # is a row with no implementation item.
                 dropped_ids = [i for i in ids if i in items and items[i]["status"] == "dropped"]
                 if ids and len(dropped_ids) == len(ids) and not NO_CODE_RE.match(r["tests"]):
                     adv("coverage-none-reason", "%s:%d: the row of %s lists only dropped implementation items (%s) without 'no code: <reason>'"
@@ -742,7 +743,7 @@ def run(model, grammar, config_path=None):
                                 n.startswith(tp) or (lead and n.startswith(lead + tp)) for n in names):
                             adv("coverage-tests", "%s:%d: no test named %s* exists, though %s is done"
                                 % (f, r["line"], tp, ", ".join(known)))
-            # An item of this subsystem covering the decision must be listed; another subsystem's item need not be.
+            # An implementation item of this subsystem covering the decision must be listed; another subsystem's implementation item need not be.
             for i in sorted(x for x in covered_by.get(d, set()) - listed if x.startswith(p + "-")):
                 adv("coverage-mismatch", "%s covers %s, but the Coverage table of %s does not list it" % (i, d, f))
 
@@ -755,7 +756,7 @@ def run(model, grammar, config_path=None):
         for n in im["old_depends"]:  # the field was renamed (CX-D27, MI-D32); the tool never edits the file itself
             adv("depends-on-items-renamed", "%s:%d uses the field `Depends on items`, which was renamed `Implementation Item "
                 "Dependencies` and is no longer read: the AI should rename the field" % (subs[p]["impl"], n))
-    # ------------------------------------------------- lines that break the grammar of an item (CX-D30 (1), (2))
+    # ------------------------------------------------- lines that break the grammar of a design record item (CX-D30 (1), (2))
     for mal in model.get("malformed", []):
         shown = mal["line"] if len(mal["line"]) <= 80 else mal["line"][:77] + "..."
         if mal["rule"] == "tag-malformed":

@@ -246,7 +246,7 @@ Summary: %P-I1 Status: todo Blocked By: Desc: The example service starts and say
 
 
 def make_fixture(root):
-    """The fixture repository: what `init` writes, an approved and a proposed decision, an item, committed and built."""
+    """The fixture repository: what `init` writes, an approved and a proposed decision, an implementation item, committed and built."""
     env = _env()
     env["GIT_CONFIG_GLOBAL"] = os.devnull
     _git(root, "init", "-q")

@@ -1762,7 +1762,7 @@ def _run(args):
                                              git_age=ages)
         step = ready_out.next_step(result, target=target)
         if not ages and step["state"] != "implement":
-            # Only a review flag of an old in-progress item can change the step, and only when nothing is ready to
+            # Only a review flag of an old in-progress implementation item can change the step, and only when nothing is ready to
             # implement, so the ages are read now (TC-D87 (5)).
             result = ready_model.query(model, grammar, mode="combined", target=target, stale_days=args.stale_days)
             step = ready_out.next_step(result, target=target)
