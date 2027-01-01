@@ -1,9 +1,9 @@
 # P-C145 The InitQuestionTests hardcode the year 2026
 
-Summary: P-C145 Status: open Scope: project Desc: three tests of `InitQuestionTests` look for a file under `design/changes/2026/`, so they fail from 2027-01-01 because `init` files the example change under the current year.
+Summary: P-C145 Status: accepted Scope: project Desc: three tests of `InitQuestionTests` look for a file under `design/changes/2026/`, so they fail from 2027-01-01 because `init` files the example change under the current year.
 
 - *Created:* 2027-01-01
-- *Spawned:*
+- *Spawned:* `TC-I160`
 - *Outcome:*
 
 Observed on 2027-01-01 by the child of the `P-C139` run, and confirmed by running the tests: in `tests/test_checks.py`
@@ -25,7 +25,12 @@ the merge check of an implement run no longer has to ignore three.
 
 ## Questions to settle when accepted
 
-1. Does the test compute the year (`datetime.date.today().year`), or does `init` take a date the test can fix (an
-   environment variable or an option), so that a run at a year boundary cannot fail?
-2. Do other tests of the suite hardcode a year (`tests/test_checks.py` has 157 lines with `2026`)? A search decides
-   which are fixtures and which depend on the day.
+1. *(done; by TC-I160)* Does the test compute the year (`datetime.date.today().year`), or does `init` take a date the
+   test can fix (an environment variable or an option), so that a run at a year boundary cannot fail?
+   *Answered:* the test computes the year, as the test at line 5684 already does. `init` gets no
+   new option; the few seconds of a run across midnight on 31 December are accepted.
+2. *(done; by TC-I160)* Do other tests of the suite hardcode a year (`tests/test_checks.py` has 157 lines with `2026`)?
+   A search decides which are fixtures and which depend on the day.
+   *Answered:* the search found four places in `InitQuestionTests` that name the year of the
+   example change (one is a "file does not exist" check that would pass whatever the year). The other `changes/2026`
+   paths are fixtures with a fixed `Created:` date, and the tests that use today's date already compute it.

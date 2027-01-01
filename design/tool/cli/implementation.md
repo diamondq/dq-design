@@ -2531,6 +2531,18 @@ Summary: TC-I159 Status: blocked Blocked By: MI-I45, CX-I51 Desc: the guide, `de
   - `MI-D64` (5): the guide says when `supersedes` is written.
 - *Implementation Item Dependencies:* `MI-I45`, `CX-I51`
 
+### TC-I160 The init example tests do not depend on the year of the run
+
+Summary: TC-I160 Status: todo Blocked By: Desc: the `InitQuestionTests` that look for `P-C1-example-change.md` take the year folder from the date of the run, so the suite passes on any day.
+
+- *Covers:* none (a fix of tests that hardcode a year; the rule of `TC-D33` does not change)
+- *Deliverables:*
+  - Unit tests: `tests/test_checks.py` (one constant or helper for the path of the example change, built from `datetime.date.today().year` as the test at line 5684 already does, used by the four places of `InitQuestionTests` that write `2026`, among them `test_tc_d33_a_project_with_neither_gets_both_examples`, `test_tc_d33_a_readme_row_alone_means_the_project_has_design_documents` and `test_tc_d33_a_removed_example_comes_back_when_the_project_has_none`)
+  - Manual: `none: a fix of tests, no behaviour changes`
+- *Done when:*
+  - no test of `InitQuestionTests` names a year in the path of the example change, and the full suite shows no failure on 2027-01-01
+- *Implementation Item Dependencies:*
+
 ## Coverage
 
 | Decision | Item | Test names |
