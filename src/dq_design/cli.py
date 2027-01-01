@@ -28,7 +28,7 @@ import re
 import sys
 from collections import OrderedDict
 
-from . import agents as agents_mod, ci_workflow, config, git, hooks as hooks_mod, initq, instructions, package_version, skill
+from . import agents as agents_mod, ci_workflow, config, git, hooks as hooks_mod, initq, instructions, migration, package_version, skill
 from . import agent_hooks
 from . import atomic
 from . import claims as claims_mod
@@ -1385,6 +1385,9 @@ def add_init_options(p):
                         "it a caller that is not an agent gets the full command to run instead")
     p.add_argument("--json", action="store_true", dest="init_json", default=argparse.SUPPRESS,
                    help="print the open questions as JSON instead of text")
+    p.add_argument("--done", action="append", dest="init_done", metavar="MIGRATION-STEP-ID", default=argparse.SUPPRESS,
+                   help="on an existing project: record that the Migration Step with this id is done; only for a step "
+                        "that has no check (TC-D144 (3))")
     p.add_argument("--ci", choices=ci_workflow.ENGINES, default=argparse.SUPPRESS,
                    help="instead of the project, write the CI workflow that checks the design and builds the site "
                         "(%s) and nothing else (TC-D92)" % ci_workflow.WORKFLOW_PATH)
@@ -1412,13 +1415,36 @@ def run_init(args):
         if getattr(args, flag, False):
             print("error: --%s needs --ci" % flag.replace("_", "-"), file=sys.stderr)
             return 1
+    done_request = getattr(args, "init_done", None) or []
     known = {}
     if os.path.exists(os.path.join(root, config.CONFIG_NAME)):
+        try:
+            lenient, problems = config.load_lenient(root)
+        except config.ConfigSyntaxError as e:  # TC-D144 (4): a syntax error stops init
+            print("error: %s" % e, file=sys.stderr)
+            return 2
+        except config.ConfigError as e:
+            print("error: %s" % e, file=sys.stderr)
+            return 1
+        if os.path.isfile(os.path.join(root, *lenient.docs.split("/"), lenient.readme)):  # TC-D144 (1): a design tree
+            try:
+                current = project_state.read(root)
+                behind = (not current.present or current.target is not None
+                          or not project_state.is_release(current.version) or current.version != package_version())
+            except project_state.StateError:
+                behind = True
+            # A project already at the running version has nothing to migrate: init then keeps its earlier job, the
+            # questions of the new answers and the files that are missing (TC-D32, TC-D33).
+            if behind or done_request:
+                return run_migrate_project(root, lenient, problems, done_request)
         try:
             known = initq.known_answers(root, config.load(root))
         except config.ConfigError as e:
             print("error: %s" % e, file=sys.stderr)
             return 1
+    if done_request:
+        print("error: --done needs a project that already has a design tree", file=sys.stderr)
+        return 1
     ctx = initq.Context(root)
     turn = initq.read_turn(args, ctx, yes=getattr(args, "yes", False), known=known)
     # TC-D31: only an AI agent writes. Any other caller still goes through the whole loop, then gets the command to run.
@@ -1431,7 +1457,32 @@ def run_init(args):
         print(initq.NOT_AN_AGENT, file=sys.stderr)
         sys.stdout.write(initq.render_command(turn, root, claude=args.claude, agents=args.agents))
         return 1
-    return init_project(root, turn.answers, claude=args.claude, agents=args.agents, changed=turn.changed)
+    code = init_project(root, turn.answers, claude=args.claude, agents=args.agents, changed=turn.changed)
+    if code == 0:  # TC-D144 (1): a new project is at the running version
+        project_state.write(root, project_state.ProjectState(version=package_version(), present=True))
+    return code
+
+
+def run_migrate_project(root, cfg, problems, done_request):
+    """`init` on a project that has a design tree (TC-D144 (2)): the pending Migration Steps, then `check`.
+
+    Exit 0 with every step clean, 1 otherwise. The state file is updated before `check` runs, and `check` never changes
+    the exit code."""
+    try:
+        state, state_error = project_state.read(root), None
+    except project_state.StateError as e:
+        state, state_error = project_state.ProjectState(), str(e)
+    ctx = migration.Context(root, cfg, problems, state, state_error)
+    code = migration.migrate(ctx, package_version(), done_request)
+    if code == 0:
+        print("a finding that `check` reports as new is yours to fix; only the user baselines or disables a finding "
+              "(`baseline update`, `[checks] disable_kinds`)")
+        sys.stdout.flush()
+        try:
+            _run(build_parser(claims=False, ids=False).parse_args(["check", "--root", root]))
+        except (Exception, SystemExit):  # noqa: BLE001 - the state is written; a failing check must not change the result
+            pass
+    return code
 
 
 def _prune_state(args):
@@ -1493,7 +1544,10 @@ def _gate(args):
     A project with no state file, with an older version, or with a version that is not a dotted release (or a file that
     cannot be read) is told to run `dq-design init`; a project with a newer version is told the minimum tool version,
     which is that version. The release numbers are compared as numbers, so `0.3.10` is after `0.3.9`."""
-    root = os.path.abspath(args.root if args.root else git.default_root())
+    try:
+        root = os.path.abspath(args.root if args.root else git.default_root())
+    except SystemExit:  # no project here: nothing to compare, and the command reports its own error (or needs none)
+        return None
     running = package_version()
     try:
         state = project_state.read(root)

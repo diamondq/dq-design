@@ -6,19 +6,19 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 6 | 3 | 131 | 1 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 368 | · | · | 20 | · | 319 | · | 2 | 16 | · | 95% |
+| **P: All of dq-design** |  | 6 | 3 | 131 | 1 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 368 | · | · | 20 | · | 320 | · | 9 | 8 | · | 95% |
 | &nbsp;&nbsp;Project-scoped |  | 5 | 3 | 38 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 74 | · | · | 1 | · | 47 | · | 1 | 3 | · | 92% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 61 | · | · | 1 | · | 39 | · | 1 | 3 | · | 91% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | 13 | · | · | · | · | 8 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 6 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 72 | · | · | 2 | · | 56 | · | · | 2 | · | 97% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 5 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 58 | · | · | · | · | 45 | · | · | 2 | · | 96% |
+| **C: Checks** |  | 1 | · | 6 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 72 | · | · | 2 | · | 56 | · | 1 | 1 | · | 97% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) | `CX-` | · | · | 5 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 58 | · | · | · | · | 45 | · | 1 | 1 | · | 96% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) ([archive](checks/source/archive.md)) | `CS-` | 1 | · | 1 | · | · | · | · | 2 | · | · | · | · | 15 | 14 | · | · | 9 | · | · | 2 | · | 8 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 13 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 65 | · | · | 5 | · | 59 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) ([archive](output/overview/archive.md)) | `OV-` | · | · | 13 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 65 | · | · | 5 | · | 59 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 66 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 157 | · | · | 12 | · | 157 | · | 1 | 11 | · | 93% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | · | 64 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 136 | · | · | 10 | · | 144 | · | 1 | 11 | · | 92% |
+| **T: Tool** |  | · | · | 66 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 157 | · | · | 12 | · | 158 | · | 7 | 4 | · | 93% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | · | 64 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 136 | · | · | 10 | · | 145 | · | 7 | 4 | · | 93% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) ([archive](tool/release/archive.md)) | `TR-` | · | · | 2 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 21 | · | · | 2 | · | 13 | · | · | · | · | 100% |
 
 ## Changes: open, accepted and blocked
@@ -31,7 +31,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C138 A consolidation records what became of each old point, and of the items, rows and tests behind it](changes/2026/P-C138-consolidation-records-what-became-of-each-old-point.md) | open | project |  | a consolidation can drop a point of an old decision without saying so, and nothing says what happens to the implementation item, the Coverage row and the tests of a point that no longer holds. |
 | [P-C139 Clause points in modifies, modified by and Covers](changes/2026/P-C139-clause-points-in-modifies-modified-by-and-covers.md) | accepted | project | 5 done, `MI-I41`, `MI-I42`, `MI-I43`, `MI-I44`, `CX-I48`, `TC-I143`, `TC-I144` | a tag and a `Covers:` field name only ids, so which point of a decision is modified or implemented is written in prose that no tool reads. |
 | [P-C141 Split design.md into decisions.md, questions.md and research.md](changes/2026/P-C141-split-design-md-into-decisions-questions-and-research.md) | open | project |  | each subsystem folder holds questions, research topics and decisions all in one `design.md`; split them into `questions.md`, `research.md` and `decisions.md` (the renamed `design.md`), and migrate an existing project automatically. |
-| [P-C143 A project version and migration state, checked before every command](changes/2027/P-C143-project-version-and-migration-state-checked-before-every-command.md) | accepted | project | 11 done, `TC-I149`, `TC-I150`, `TC-I151`, `TC-I152`, `TC-I153`, `TC-I154`, `TC-I155`, `TC-I156`, `TC-I157`, `TC-I158`, `CX-I50` | a project has no record of which dq-design release its skills, tags and layout match, so a new release cannot tell a project that needs migrating from one that does not. |
+| [P-C143 A project version and migration state, checked before every command](changes/2027/P-C143-project-version-and-migration-state-checked-before-every-command.md) | accepted | project | 12 done, `TC-I150`, `TC-I151`, `TC-I152`, `TC-I153`, `TC-I154`, `TC-I155`, `TC-I156`, `TC-I157`, `TC-I158`, `CX-I50` | a project has no record of which dq-design release its skills, tags and layout match, so a new release cannot tell a project that needs migrating from one that does not. |
 | [P-C144 A superseded decision is only archived, and consolidate collapses a base and its modifiers](changes/2027/P-C144-supersede-only-archives-and-consolidate-collapses-modifiers.md) | open | project |  | the guide and the decisions reference send every decision that has a `supersedes` clause through `consolidate`, so an agent runs it after a plain supersession, which is not what it is for. |
 | [P-C145 The InitQuestionTests hardcode the year 2026](changes/2027/P-C145-init-question-tests-hardcode-the-year-2026.md) | open | project |  | three tests of `InitQuestionTests` look for a file under `design/changes/2026/`, so they fail from 2027-01-01 because `init` files the example change under the current year. |
 
@@ -45,26 +45,18 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 </details>
 
-<details><summary>Cross-file checks (<code>CX-</code>): 2 blocked</summary>
+<details><summary>Cross-file checks (<code>CX-</code>): 1 blocked</summary>
 
 - `CX-I48` waits on `MI-I41` (implementation item (todo)), `MI-I42` (implementation item (blocked)): `decision-point-unknown` reports a point that the named decision does not have, and a point on the wrong id or a malformed group is a malformed tag or field.
-- `CX-I50` waits on `TC-I149` (implementation item (todo)): the approval guard's message names `dq-design init` where it names `dq-design migrate tags`, and a test shows that the rewrite of the step `tag-spellings` passes the guard with no exemption.
 
 </details>
 
-<details><summary>Command line (<code>TC-</code>): 11 blocked</summary>
+<details><summary>Command line (<code>TC-</code>): 4 blocked</summary>
 
 - `TC-I143` waits on `MI-I41` (implementation item (todo)), `MI-I43` (implementation item (blocked)): The `modified by` that the tool adds to a base mirrors the `modifies` entry with its points, an equal one is left alone and a different one is reported, and the guard accepts that tag-only edit.
 - `TC-I144` waits on `TC-I143` (implementation item (blocked)): `consolidate` repoints a bare id as before and holds an entry that carries points, reported as a block, and `migrate tags` keeps points and the `on` form.
-- `TC-I150` waits on `TC-I149` (implementation item (todo)): creating the state file of an unversioned project and refreshing the stamped skill stubs are Migration Steps of every release, and the stale-stub warning goes.
-- `TC-I151` waits on `TC-I149` (implementation item (todo)): the step `tag-spellings` finds an old spelling of a tag, a change, a goal or an implementation item and makes the rewrite of `migrate tags`.
-- `TC-I152` waits on `TC-I149` (implementation item (todo)): the step `removed-settings` finds a removed `[ids]` letter, `[status.<kind>]` table or `[goals] word` in `dq-design.toml` and removes it when it equals the default.
-- `TC-I153` waits on `TC-I149` (implementation item (todo)): the step `agent-hooks` finds hook files without `SubagentStart` or `PostToolUseShow`, or a launcher that differs from the bundled one, and rewrites them.
-- `TC-I154` waits on `TC-I149` (implementation item (todo)): the step `ci-workflow` finds a generated `design-site.yml` pinned to an older release and regenerates it.
-- `TC-I155` waits on `TC-I149` (implementation item (todo)): the step `archive-superseded` finds the finding `decision-unarchived` and runs `dq-design archive`, after asking when the project baselined it.
-- `TC-I156` waits on `TC-I149` (implementation item (todo)): the step `renamed-finding-kinds` finds an old kind name in `[checks]` or `design-baseline.txt` and writes the new name.
-- `TC-I157` waits on `TC-I151` (implementation item (blocked)): the command, its help and every message, reference and guide line that names it are gone or name `dq-design init`.
-- `TC-I158` waits on `TC-I150` (implementation item (blocked)), `TC-I151` (implementation item (blocked)), `TC-I152` (implementation item (blocked)), `TC-I153` (implementation item (blocked)), `TC-I154` (implementation item (blocked)), `TC-I155` (implementation item (blocked)), `TC-I156` (implementation item (blocked)), `TC-I157` (implementation item (blocked)): the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
+- `TC-I157` waits on `TC-I151` (implementation item (todo)): the command, its help and every message, reference and guide line that names it are gone or name `dq-design init`.
+- `TC-I158` waits on `TC-I150` (implementation item (todo)), `TC-I151` (implementation item (todo)), `TC-I152` (implementation item (todo)), `TC-I153` (implementation item (todo)), `TC-I154` (implementation item (todo)), `TC-I155` (implementation item (todo)), `TC-I156` (implementation item (todo)), `TC-I157` (implementation item (blocked)): the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
 
 </details>
 
@@ -151,20 +143,19 @@ Nothing blocked waits on a person.
 
 | Blocker | Kind | Blocks | Items | Defined at |
 |---|---|---:|---|---|
-| `TC-I149` | implementation item (todo) | 8 | `CX-I50`, `TC-I150`, `TC-I151`, `TC-I152`, `TC-I153`, `TC-I154`, `TC-I155`, `TC-I156` |  |
 | `MI-I41` | implementation item (todo) | 4 | `MI-I42`, `MI-I43`, `CX-I48`, `TC-I143` |  |
 | `MI-I42` | implementation item (blocked) | 2 | `MI-I44`, `CX-I48` |  |
 | `MI-I43` | implementation item (blocked) | 2 | `MI-I44`, `TC-I143` |  |
 | `TC-I143` | implementation item (blocked) | 2 | `MI-I44`, `TC-I144` |  |
-| `TC-I151` | implementation item (blocked) | 2 | `TC-I157`, `TC-I158` |  |
+| `TC-I151` | implementation item (todo) | 2 | `TC-I157`, `TC-I158` |  |
 | `CX-I48` | implementation item (blocked) | 1 | `MI-I44` |  |
 | `TC-I144` | implementation item (blocked) | 1 | `MI-I44` |  |
-| `TC-I150` | implementation item (blocked) | 1 | `TC-I158` |  |
-| `TC-I152` | implementation item (blocked) | 1 | `TC-I158` |  |
-| `TC-I153` | implementation item (blocked) | 1 | `TC-I158` |  |
-| `TC-I154` | implementation item (blocked) | 1 | `TC-I158` |  |
-| `TC-I155` | implementation item (blocked) | 1 | `TC-I158` |  |
-| `TC-I156` | implementation item (blocked) | 1 | `TC-I158` |  |
+| `TC-I150` | implementation item (todo) | 1 | `TC-I158` |  |
+| `TC-I152` | implementation item (todo) | 1 | `TC-I158` |  |
+| `TC-I153` | implementation item (todo) | 1 | `TC-I158` |  |
+| `TC-I154` | implementation item (todo) | 1 | `TC-I158` |  |
+| `TC-I155` | implementation item (todo) | 1 | `TC-I158` |  |
+| `TC-I156` | implementation item (todo) | 1 | `TC-I158` |  |
 | `TC-I157` | implementation item (blocked) | 1 | `TC-I158` |  |
 
 ## Build order
@@ -174,7 +165,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Implementation items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 8 / 8 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 303 / 321 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 304 / 321 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 8 / 8 |
 
 ## Dependency view: completion by subsystem
@@ -184,7 +175,7 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 ```mermaid
 flowchart TB
   subgraph T["Tool · 93%"]
-    TC["Command line<br/>92%"]
+    TC["Command line<br/>93%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
@@ -203,8 +194,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#adeba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#aeeba2,stroke:#57606a,color:#1b1f24
+  style T fill:#aceba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#adeba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24

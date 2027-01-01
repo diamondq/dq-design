@@ -6374,6 +6374,7 @@ class ExampleTests(unittest.TestCase):
         self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
         root = os.path.join(tmp, "repo")
         shutil.copytree(os.path.join(os.path.dirname(HERE), "examples", "minimal"), root)
+        project_state_mod.write(root, project_state_mod.ProjectState(version=package_version()))  # TC-D143: gated
         git(root, "init", "-q")
         git(root, "add", "-A")
         git(root, "commit", "-q", "-m", "example")
@@ -13395,6 +13396,7 @@ class TextOnNextLineTests(unittest.TestCase):
         try:
             root = os.path.join(tmp, "repo")
             shutil.copytree(os.path.join(os.path.dirname(HERE), "examples", "minimal"), root)
+            project_state_mod.write(root, project_state_mod.ProjectState(version=package_version()))  # TC-D143: gated
             for rel in (("kinds", "example"), ("platform", "example")):
                 with open(os.path.join(root, "design", *rel, "design.md"), encoding="utf-8") as fh:
                     text = fh.read()
@@ -19232,6 +19234,232 @@ class RunningVersionTests(unittest.TestCase):
             self.assertEqual(skill_mod.stub_version_marker(), "<!-- dq-design-stub-version: %s -->" % __version__)
         with mock.patch.dict(os.environ, {"DQ_DESIGN_VERSION": "9.8.7"}):
             self.assertEqual(skill_mod.stub_version_marker(), "<!-- dq-design-stub-version: 9.8.7 -->")
+
+
+class MigrationTests(unittest.TestCase):
+    """TC-D144 and TC-D145: `init` on an existing project lists the Migration Steps, runs them and records progress."""
+
+    RUNNING = "0.4.0"  # the version the tests pretend to run (TC-D142), so that a test step of release 0.4.0 is pending
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-migrate-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def project(self, version="0.3.9", target=None, done=()):
+        """A copy of the fixture project whose state file says `version` (None: no state file)."""
+        type(self).n += 1
+        root = os.path.join(self.tmp, "case%d" % self.n, "repo")
+        shutil.copytree(os.path.dirname(self.base), os.path.dirname(root))
+        path = project_state_mod.state_path(root)
+        if version is None:
+            os.remove(path)
+        else:
+            project_state_mod.write(root, project_state_mod.ProjectState(version=version, target=target, done=list(done)))
+        return root
+
+    def steps(self, root, fixed=True):
+        """A test step of each kind, automatic, manual with a check, manual with none."""
+        from dq_design import migration
+        marker = os.path.join(root, "auto.flag")
+        manual = os.path.join(root, "manual.flag")
+
+        def auto_check(ctx):
+            return [] if os.path.exists(marker) else ["auto.flag is missing"]
+
+        def auto_fix(ctx):
+            if fixed:
+                write(marker, "x\n")
+
+        def manual_check(ctx):
+            return [] if os.path.exists(manual) else ["manual.flag is missing"]
+
+        return migration.STEPS + [
+            migration.Step("t-auto", "0.4.0", "make auto.flag", auto_check, auto_fix),
+            migration.Step("t-manual-check", "0.4.0", "MANUAL-CHECK-TEXT: make manual.flag", manual_check, None),
+            migration.Step("t-manual-none", "0.4.0", "MANUAL-NONE-TEXT: do it by hand", None, None),
+        ]
+
+    def run_init(self, root, *args, steps=None, version=None):
+        """`init --root <root>` in this process (so that the registry can be replaced): (code, stdout, stderr)."""
+        from dq_design import cli as cli_mod, migration
+        out, err = io.StringIO(), io.StringIO()
+        env = {"DQ_DESIGN_VERSION": version or self.RUNNING}
+        with mock.patch.dict(os.environ, env), mock.patch.object(migration, "STEPS", steps or migration.STEPS), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = cli_mod.main(["init", "--root", root, *args])
+        return code, out.getvalue(), err.getvalue()
+
+    def state(self, root):
+        return project_state_mod.read(root)
+
+    def test_tc_d144_a_pending_step_is_listed_in_order_and_the_run_exits_1(self):
+        root = self.project()
+        code, out, err = self.run_init(root, steps=self.steps(root))
+        self.assertEqual(code, 1, out + err)
+        at = [out.index("Migration Step %s " % s) for s in ("t-auto", "t-manual-check", "t-manual-none")]
+        self.assertEqual(at, sorted(at))
+        state = self.state(root)
+        self.assertEqual((state.version, state.target), ("0.3.9", self.RUNNING))
+
+    def test_tc_d145_an_automatic_fix_is_followed_by_its_check(self):
+        root = self.project()
+        code, out, _ = self.run_init(root, steps=self.steps(root, fixed=False))
+        self.assertEqual(code, 1)
+        self.assertIn("still found after the fix: auto.flag is missing", out)
+        self.assertNotIn("t-auto", self.state(root).done)
+        code, out, _ = self.run_init(root, steps=self.steps(root, fixed=True))
+        self.assertEqual(code, 1)
+        self.assertTrue(os.path.exists(os.path.join(root, "auto.flag")))
+        self.assertIn("t-auto", self.state(root).done)
+
+    def test_tc_d144_a_manual_step_is_printed_for_the_ai(self):
+        root = self.project()
+        _, out, _ = self.run_init(root, steps=self.steps(root))
+        self.assertIn("MANUAL-CHECK-TEXT: make manual.flag", out)
+        self.assertIn("found: manual.flag is missing", out)
+        self.assertIn("MANUAL-NONE-TEXT: do it by hand", out)
+        self.assertIn("init --done t-manual-none", out)
+        self.assertNotIn("init --done t-manual-check", out)  # a step with a check is never recorded by hand
+
+    def test_tc_d144_done_records_a_step_with_no_check_and_a_clean_run_writes_the_version(self):
+        root = self.project()
+        steps = self.steps(root)
+        self.run_init(root, steps=steps)
+        write(os.path.join(root, "manual.flag"), "x\n")
+        code, out, _ = self.run_init(root, "--done", "t-manual-none", steps=steps)
+        self.assertEqual(code, 0, out)
+        state = self.state(root)
+        self.assertEqual((state.version, state.target, state.done), (self.RUNNING, None, []))
+        with open(project_state_mod.state_path(root), encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), 'version = "%s"\n' % self.RUNNING)
+
+    def test_tc_d144_done_refuses_a_step_with_a_check_and_an_unknown_id(self):
+        root = self.project()
+        steps = self.steps(root)
+        code, out, _ = self.run_init(root, "--done", "t-auto", steps=steps)
+        self.assertEqual(code, 1)
+        self.assertIn("has a check", out)
+        code, out, _ = self.run_init(root, "--done", "nonesuch", steps=steps)
+        self.assertEqual(code, 1)
+        self.assertIn("no Migration Step with that id", out)
+
+    def test_tc_d144_target_and_done_survive_an_interrupted_run(self):
+        from dq_design import migration
+        root = self.project()
+        steps = self.steps(root)
+
+        def interrupt(ctx):
+            raise KeyboardInterrupt()
+
+        steps[-3] = migration.Step("t-auto", "0.4.0", "make auto.flag", steps[-3].check, steps[-3].fix)
+        steps[-2] = migration.Step("t-boom", "0.4.0", "boom", lambda ctx: ["boom"], interrupt)
+        with self.assertRaises(KeyboardInterrupt):
+            self.run_init(root, steps=steps)
+        state = self.state(root)
+        self.assertEqual((state.version, state.target, state.done), ("0.3.9", self.RUNNING, ["t-auto"]))
+        with open(project_state_mod.state_path(root), encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), 'version = "0.3.9"\ntarget = "%s"\ndone = ["t-auto"]\n' % self.RUNNING)
+        code, out, _ = self.run_init(root, steps=self.steps(root))  # the next run continues from the file
+        self.assertEqual(code, 1)
+        self.assertNotIn("Migration Step t-auto ", out)  # its check is clean, so it is not pending again
+
+    def test_tc_d144_a_clean_run_exits_0_and_a_step_that_is_not_done_exits_1(self):
+        root = self.project()
+        code, out, err = self.run_init(root)  # no step is registered
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(self.state(root).version, self.RUNNING)
+        root = self.project()
+        self.assertEqual(self.run_init(root, steps=self.steps(root))[0], 1)
+
+    def test_tc_d144_a_syntax_error_in_the_settings_stops_init(self):
+        root = self.project()
+        with open(os.path.join(root, "dq-design.toml"), "a", encoding="utf-8", newline="\n") as fh:
+            fh.write("[project\n")
+        code, out, err = self.run_init(root)
+        self.assertEqual(code, 2)
+        self.assertIn("dq-design.toml", err)
+        self.assertEqual(self.state(root).version, "0.3.9")  # nothing was migrated
+
+    def test_tc_d144_an_unknown_key_and_an_invalid_value_are_reported_and_take_the_default(self):
+        root = self.project()
+        with open(os.path.join(root, "dq-design.toml"), "a", encoding="utf-8", newline="\n") as fh:
+            fh.write("\n[project]\nbogus = 1\nstale_days = 0\n\n[nonesuch]\nx = 1\n")
+        code, out, err = self.run_init(root)
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("unknown key bogus in [project]", out)
+        self.assertIn("stale_days", out)
+        self.assertIn("unknown table [nonesuch]", out)
+        from dq_design import config as config_mod
+        cfg, problems = config_mod.load_lenient(root)
+        self.assertEqual(cfg.stale_days, config_mod.DEFAULTS["project"]["stale_days"])
+        self.assertEqual(len(problems), 3)
+        with self.assertRaises(config_mod.ConfigError):
+            config_mod.load(root)  # every other command still refuses the file
+
+    def test_tc_d144_check_runs_last_and_never_delays_the_state_update(self):
+        root = self.project()
+        code, out, _ = self.run_init(root)
+        self.assertEqual(code, 0)
+        self.assertLess(out.index("every Migration Step is done"), out.index("only the user baselines or disables"))
+        self.assertLess(out.index("only the user baselines or disables"), out.index(" problems; findings: "))
+        root = self.project()
+        from dq_design import cli as cli_mod
+        real, calls = cli_mod._run, []
+
+        def failing_check(args):
+            if not calls:  # the first call is `init` itself, the second the `check` that ends the migration
+                calls.append(args.command)
+                return real(args)
+            raise RuntimeError("check failed")
+
+        with mock.patch.object(cli_mod, "_run", side_effect=failing_check):
+            code, _, _ = self.run_init(root)
+        self.assertEqual(code, 0)
+        self.assertEqual(self.state(root).version, self.RUNNING)
+
+    def test_tc_d144_a_new_project_is_scaffolded_and_gets_a_state_file_at_the_running_version(self):
+        root = os.path.join(self.tmp, "fresh", "repo")
+        r = sh(self.tmp, PY, "-m", "dq_design", "init", "--yes", "--force-human", "--root", root,
+               env=dict(PKG_ENV, DQ_DESIGN_VERSION=self.RUNNING))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(os.path.exists(os.path.join(root, "design", "README.md")))
+        self.assertEqual(self.state(root).version, self.RUNNING)
+        self.assertIsNone(self.state(root).target)
+
+    def test_tc_d144_the_override_acts_as_the_running_version(self):
+        root = self.project(version="0.3.9")
+        self.assertEqual(self.run_init(root, version="0.3.20")[0], 0)
+        self.assertEqual(self.state(root).version, "0.3.20")
+        code, out, _ = self.run_init(root, version="0.3.12")  # the project is now newer than the tool
+        self.assertEqual(code, 1)
+        self.assertIn("needs dq-design 0.3.20 or later", out)
+
+    def test_tc_d144_a_project_with_no_state_file_is_unversioned_and_gets_one(self):
+        root = self.project(version=None)
+        code, out, err = self.run_init(root)
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("migrating the project from 0.3.9 to %s" % self.RUNNING, out)
+        self.assertEqual(self.state(root).version, self.RUNNING)
+
+    def test_tc_d144_a_state_file_that_cannot_be_read_is_replaced_by_the_migration(self):
+        root = self.project()
+        write(project_state_mod.state_path(root), 'version = "0.3.9\n')
+        code, out, err = self.run_init(root)
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(self.state(root).version, self.RUNNING)
+
+    def test_tc_d144_a_project_at_the_running_version_keeps_the_earlier_job_of_init(self):
+        root = self.project(version=self.RUNNING)
+        code, out, _ = self.run_init(root, "--yes", "--force-human")
+        self.assertEqual(code, 0)
+        self.assertNotIn("migrating", out)
 
 
 if __name__ == "__main__":
