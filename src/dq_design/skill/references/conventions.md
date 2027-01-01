@@ -1143,25 +1143,25 @@ without the file or scripts the page is as it was. The overlay shows:
 - a strip above the table with one line per holder and branch (`OV-D66`), however many runs and worktrees it has had:
   `▶ in progress: <target> → <started ids> · N of M implementation items done · <holder> · <branch> · run <age> · last event <age> ago`.
   Only the started items are named (several targets with a started item are joined by `;`, and the target is shown once
-  when it is the item); N and M count the items that the targets shown spawned (`OV-D67`: for a change its `Spawned:`
-  items, for a goal those of all its changes, a dropped item in neither number), N raised by an item whose live entry
+  when it is the item); N and M count the implementation items that the targets shown spawned (`OV-D67`: for a change its `Spawned:`
+  implementation items, for a goal those of all its changes, a dropped implementation item in neither number), N raised by an implementation item whose live entry
   says `done` and that the page does not yet show as done, and the live entries when the page has no such data for a
   target; the run age is since the oldest
   of their entries and the last event is the newest of the group; the worktree is in the tooltip only. An entry with no
   target is on no line, and a change or goal that is itself an entry joins the line of its items. A holder and branch with
-  nothing started says `no item in progress`, `ended` or `aborted` in place of `▶ in progress`, names its newest target,
+  nothing started says `no implementation item in progress`, `ended` or `aborted` in place of `▶ in progress`, names its newest target,
   is faded, and is hidden once its last event is older than `stale_minutes`;
 - every id in the strip is a link that copies the address of an existing link of the page to that id (plain text when
   the page has none), with the highlight of its state: a pastel green (about `#d8f3dc`, border `#74c69d`) for every
-  started id, on the page and in the strip, and for the left border of the strip while an item is in progress;
+  started id, on the page and in the strip, and for the left border of the strip while an implementation item is in progress;
 - one line `reserved: <ids>` of the reserved entries newer than `stale_minutes`, the newest 6 named and the rest as
   `+N items`, whose tooltip lists every id;
 - an item id that has an entry, wherever it appears (highlighted when `started`, struck through when `done`, muted when
   `ended` or `aborted`), with a tooltip naming the worktree, the branch and the time;
-- a progress mark ("1 of 2 in a worktree", counting the items of the change or goal as the strip does) on a change or
-  goal row whose items run in a worktree, and a count badge ("2 in
+- a progress mark ("1 of 2 in a worktree", counting the implementation items of the change or goal as the strip does) on a change or
+  goal row whose implementation items run in a worktree, and a count badge ("2 in
   progress") on a subsystem row;
-- a line "live data from N s ago · N items in progress" (or "· nothing in progress"), absent when there is no file;
+- a line "live data from N s ago · N implementation items in progress" (or "· nothing in progress"), absent when there is no file;
 - an entry (and a strip line) whose `updated` is older than `stale_minutes` in grey, with "no news for N min".
 
 The page reloads every 15 seconds (`OV-D19`) and the reload reads the file again. A page opened from `file:///` shows the
@@ -1452,7 +1452,7 @@ for one agent session (`TC-D64`, `TC-D65`, `TC-D66`).
   output for Antigravity, an unknown agent and a caller that is not an agent does not.
 - `ready --ai` reads that state. While the plain guide is in use (`implement=loaded`, no `implement-worktrees`), the
   caller is not a subagent (Claude Code or OpenCode) and `implementing-change` or `implementing-goal` names the
-  `--target` being queried, with at least one of its items ready, in progress or blocked, the instruction is `Start <id> in a
+  `--target` being queried, with at least one of its implementation items ready, in progress or blocked, the instruction is `Start <id> in a
   subagent`. Without a session or readable state it is `Start <id>`.
 
 ## The installed skill
@@ -1478,7 +1478,7 @@ a stray `{{{{` is an error; `{{{{{{{{` writes a literal `{{{{`.
 `dq-design skill --implement` prints the run an AI agent follows to implement a change or a goal: it settles the design
 with you first, asks once about committing (not at all if your prompt already says to commit), and gives the implementation items
 one at a time to a subagent (every implementation item, however many remain; a change stays with the parent, which prints
-`Implementing <change id>: <summary>` and `Handing off <item id> to a subagent: <summary>` lines). The agent
+`Implementing <change id>: <summary>` and `Handing off <implementation item id> to a subagent: <summary>` lines). The agent
 runs `dq-design start-work <id>`, does what it prints and runs `dq-design start-work` again, then `dq-design end-work`:
 the tool records the run, prints those lines and the subagent's task, checks each returned implementation item,
 and at the end lists the commits and the changes recorded.
