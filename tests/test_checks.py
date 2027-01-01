@@ -48,7 +48,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(os.path.dirname(HERE), "src")
 sys.path.insert(0, SRC)  # the fingerprint functions are tested directly, from this checkout
 from dq_design import agent_hooks as agent_hooks_mod, agents as agents_mod_tests, config, initq as initq_mod, languages  # noqa: E402
-from dq_design import notify as notify_mod, state as state_mod  # noqa: E402
+from dq_design import notify as notify_mod, project_state as project_state_mod, state as state_mod  # noqa: E402
 from dq_design.checks.baseline import fingerprint, subjects  # noqa: E402
 from dq_design.grammar import Grammar  # noqa: E402
 from dq_design.model import ready as ready_model  # noqa: E402
@@ -18974,6 +18974,92 @@ class DeferredUntilTextTests(unittest.TestCase):
             self.assertEqual(len(first), 1, ident)
             self.assertIn(title, first[0], ident)
             self.assertRegex(first[0], r"\(approved[^)]*; revised \d{4}-\d{2}-\d{2}[^)]*\)", ident)
+
+
+class ProjectStateTests(unittest.TestCase):
+    """TC-D141 (the project state file `.dq-design-state.toml`)."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="dq-state-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    def test_tc_d141_the_place_is_the_project_root_whatever_layout_says(self):
+        write(os.path.join(self.tmp, "dq-design.toml"), 'schema = 1\n\n[layout]\ndocs_dir = "elsewhere"\n')
+        self.assertEqual(project_state_mod.state_path(self.tmp), os.path.join(self.tmp, ".dq-design-state.toml"))
+        project_state_mod.write(self.tmp, project_state_mod.ProjectState(version="0.3.17"))
+        self.assertTrue(os.path.isfile(os.path.join(self.tmp, ".dq-design-state.toml")))
+        self.assertEqual(project_state_mod.read(self.tmp).version, "0.3.17")
+
+    def test_tc_d141_it_is_found_with_no_settings_read(self):
+        with mock.patch.object(config, "load", side_effect=AssertionError("settings read")):
+            self.assertEqual(project_state_mod.read(self.tmp).version, "0.3.9")
+            project_state_mod.write(self.tmp, project_state_mod.ProjectState(version="0.3.17"))
+            self.assertEqual(project_state_mod.read(self.tmp).version, "0.3.17")
+
+    def test_tc_d141_a_missing_file_reads_as_0_3_9(self):
+        state = project_state_mod.read(self.tmp)
+        self.assertEqual(state.version, "0.3.9")
+        self.assertFalse(state.present)
+        self.assertIsNone(state.target)
+        self.assertEqual(state.done, [])
+
+    def test_tc_d141_target_and_done_are_read_and_written(self):
+        state = project_state_mod.ProjectState(version="0.3.9", target="0.4.0", done=["TC-MS1", "TC-MS2"])
+        self.assertTrue(project_state_mod.write(self.tmp, state))
+        back = project_state_mod.read(self.tmp)
+        self.assertTrue(back.present)
+        self.assertEqual((back.version, back.target, back.done), ("0.3.9", "0.4.0", ["TC-MS1", "TC-MS2"]))
+        project_state_mod.write(self.tmp, project_state_mod.ProjectState(version="0.4.0"))
+        back = project_state_mod.read(self.tmp)
+        self.assertEqual((back.version, back.target, back.done), ("0.4.0", None, []))
+        with open(project_state_mod.state_path(self.tmp), encoding="utf-8") as fh:
+            self.assertNotIn("target", fh.read())
+
+    def test_tc_d141_a_file_that_is_not_valid_toml_is_reported(self):
+        write(project_state_mod.state_path(self.tmp), 'version = "0.3.9\n')
+        with self.assertRaises(project_state_mod.StateError) as caught:
+            project_state_mod.read(self.tmp)
+        self.assertIn("not valid TOML", str(caught.exception))
+
+    def test_tc_d141_another_key_or_a_wrong_value_is_reported(self):
+        for text, word in (('version = "0.3.9"\nmigrated = "2026-12-01"\n', "migrated"),
+                           ('target = "0.4.0"\n', "missing key version"),
+                           ("version = 3\n", "string"),
+                           ('version = "0.3.9"\ntarget = 4\n', "target"),
+                           ('version = "0.3.9"\ndone = [1]\n', "done")):
+            write(project_state_mod.state_path(self.tmp), text)
+            with self.assertRaises(project_state_mod.StateError, msg=text) as caught:
+                project_state_mod.read(self.tmp)
+            self.assertIn(word, str(caught.exception))
+
+    def test_tc_d141_no_date_is_written(self):
+        project_state_mod.write(self.tmp, project_state_mod.ProjectState(version="0.3.9", target="0.4.0", done=["A-MS1"]))
+        with open(project_state_mod.state_path(self.tmp), "rb") as fh:
+            raw = fh.read()
+        self.assertEqual(raw, b'version = "0.3.9"\ntarget = "0.4.0"\ndone = ["A-MS1"]\n')
+        self.assertNotRegex(raw.decode("utf-8"), r"\d{4}-\d{2}-\d{2}")
+
+    def test_tc_d141_a_second_write_of_the_same_content_changes_nothing(self):
+        state = project_state_mod.ProjectState(version="0.3.17")
+        self.assertTrue(project_state_mod.write(self.tmp, state))
+        path = project_state_mod.state_path(self.tmp)
+        os.utime(path, (1, 1))
+        self.assertFalse(project_state_mod.write(self.tmp, state))
+        self.assertEqual(os.stat(path).st_mtime, 1)
+        self.assertEqual([n for n in os.listdir(self.tmp) if n.endswith(".tmp")], [])
+
+    def test_tc_d141_the_file_keeps_lf_line_endings(self):
+        project_state_mod.write(self.tmp, project_state_mod.ProjectState(version="0.3.9", target="0.4.0"))
+        with open(project_state_mod.state_path(self.tmp), "rb") as fh:
+            self.assertNotIn(b"\r", fh.read())
+
+    def test_tc_d141_releases_compare_as_numbers(self):
+        self.assertGreater(project_state_mod.release_key("0.3.10"), project_state_mod.release_key("0.3.9"))
+        self.assertTrue(project_state_mod.is_release("0.3.17"))
+        for bad in ("dev", "0.3.x", "", "1..2", "v0.3"):
+            self.assertFalse(project_state_mod.is_release(bad), bad)
+            with self.assertRaises(ValueError):
+                project_state_mod.release_key(bad)
 
 
 if __name__ == "__main__":
