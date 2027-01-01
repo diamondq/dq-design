@@ -2553,7 +2553,7 @@ Summary: TC-I159 Status: blocked Blocked By: MI-I45, CX-I51 Desc: the guide, `de
 
 - *Covers:* `TC-D148`, `MI-D64` (5)
 - *Deliverables:*
-  - Code: `src/dq_design/skill/guide.md` (the line of "Starting point" and the text on superseding), `src/dq_design/skill/references/decisions.md` ("Superseding a decision": `replaces` and `replaced; by`, and the sentence that runs `consolidate` right after the archive goes), `src/dq_design/skill/references/consolidating.md` (the opening), `docs/conventions.md` (the clause and the status word) with its copy, `.claude/skills/dq-design/SKILL.md` and the stub text in the source that writes it, the first and last lines of the output of `consolidate`, and `CHANGELOG.md` (covered by the entry of `CX-I51`)
+  - Code (find each text by its content, not by line): `src/dq_design/skill/guide.md` (the "Starting point" bullet that says "Before you supersede or consolidate decisions", and the line of "Item types" that says "Before consolidating decisions"), `src/dq_design/skill/references/decisions.md` ("Superseding a decision": `replaces` and `replaced; by`, the paragraph that opens "To consolidate decisions", and the sentence that runs `consolidate` right after the archive goes), `src/dq_design/skill/references/consolidating.md` (the opening), `src/dq_design/skill/SKILL.md` and `docs/conventions.md` (the clause, the status word and the archive of a replaced decision) with its copy, `.claude/skills/dq-design/SKILL.md` and the stub text in the source that writes it (it says "a new decision that supersedes several"; it says instead that only the user starts a consolidation), the first and last lines of the output of `consolidate`, and `CHANGELOG.md` (covered by the entry of `CX-I51`)
   - Unit tests: `tests/test_checks.py` (`tc_d148_*`: the guide and the references name `replaces` for a plain replacement, no text tells an AI to run `consolidate` after an archive, and the copies in `src/dq_design/skill/references/` match `docs/`)
   - Manual: `docs/conventions.md`
 - *Done when:*
@@ -2740,3 +2740,4 @@ Summary: TC-I161 Status: todo Blocked By: Desc: the step `ci-workflow` names no 
 | `TC-D147` | `TC-I150`, `TC-I151`, `TC-I157`, `TC-I158` | `tc_d147_*` |
 | `TC-D148` | `TC-I159` | `tc_d148_*` |
 | `TC-D149` | `TC-I161` | `tc_d149_*` |
+| `TC-D150` | `MI-I45` | `tc_d150_*` |

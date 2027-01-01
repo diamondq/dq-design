@@ -820,10 +820,10 @@ Summary: CX-I50 Status: done Blocked By: Desc: the approval guard's message name
 
 Summary: CX-I51 Status: blocked Blocked By: MI-I45 Desc: `replaces-mismatch` and `covers-replaced` exist, the three superseded-citation kinds are silent for a replaced id, and the guard accepts the tag edit to `replaced; by`.
 
-- *Covers:* `CX-D61`
+- *Covers:* `CX-D61`, `CX-D62`
 - *Deliverables:*
-  - Code: `src/dq_design/checks/cross.py` (the matching and `covers-replaced`), `src/dq_design/checks/source.py` (`source-superseded-ref` skips a replaced id), `src/dq_design/checks/approval.py` (the edit to `replaced; by NEW`), `src/dq_design/config.py` (the two kinds), `CHANGELOG.md` (one entry for `P-C144`: the status `replaced`, the clause `replaces`, the two kinds, and that a citation of a replaced id is silent)
-  - Unit tests: `tests/test_checks.py` (`cx_d61_*`, with the false-positive cases: a done item that covers a replaced decision, and a comment that cites one)
+  - Code: `src/dq_design/checks/cross.py` (the matching, `covers-replaced`, and `decision-unarchived` and `archive-orphan` for a replaced decision), `src/dq_design/checks/source.py` (`source-superseded-ref` skips a replaced id), `src/dq_design/checks/approval.py` (the edit to `replaced; by NEW`, and the move of a replaced body into `archive.md`), `src/dq_design/config.py` (the two kinds), `CHANGELOG.md` (one entry for `P-C144`: the status `replaced`, the clause `replaces`, the two kinds, that a citation of a replaced id is silent, and that a project that writes `replaced` needs this release, `TC-D150` (3))
+  - Unit tests: `tests/test_checks.py` (`cx_d61_*`, `cx_d62_*`, with the false-positive cases: a done item that covers a replaced decision, and a comment that cites one)
   - Manual: none (`TC-I159` writes the text)
 - *Done when:*
   - `CX-D61` (1): a `replaces` with no matching `replaced; by`, and the reverse, is `replaces-mismatch`.
@@ -831,6 +831,8 @@ Summary: CX-I51 Status: blocked Blocked By: MI-I45 Desc: `replaces-mismatch` and
   - `CX-D61` (3): a `todo`, `blocked` or `in progress` implementation item that covers a replaced decision is `covers-replaced`, and a `done` or `dropped` one is not.
   - `CX-D61` (4): the edit of an approved decision to `replaced; by NEW` is accepted only when `NEW` names it in `replaces`.
   - `CX-D61` (5): the kinds are in `config.py` and the `CHANGELOG.md` entry names them.
+  - `CX-D62` (1) and (2): the guard allows the move of a replaced body when the entry equals the text at `HEAD`, a replaced decision left in `design.md` is `decision-unarchived`, and an entry whose stub is neither `superseded` nor `replaced` is `archive-orphan`.
+  - `CX-D62` (3): the guard test for `replaced; by NEW` runs the rule of `CX-D35` (1), as for `superseded; by`.
 - *Implementation Item Dependencies:* `MI-I45`
 
 ## Coverage
@@ -897,3 +899,4 @@ Summary: CX-I51 Status: blocked Blocked By: MI-I45 Desc: `replaces-mismatch` and
 | `CX-D59` | `CX-I37`, `CX-I49` | `cx_d59_*` |
 | `CX-D60` | `CX-I50` | `cx_d60_*` |
 | `CX-D61` | `CX-I51` | `cx_d61_*` |
+| `CX-D62` | `CX-I51` | `cx_d62_*` |

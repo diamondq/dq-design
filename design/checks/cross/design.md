@@ -259,7 +259,7 @@ what each one means are in `docs/conventions.md`.
   `OTHER_KINDS` (`CX-D1`), never a guard kind, so a project that has such an implementation item baselines it and is not stopped
   before `migrate tags` (`MI-D44` (5)) rewrites it. (6) *`CHANGELOG.md`* names the new kind and the replaced warnings
   (`TR-D5`).
-- **CX-D36** *(approved; modifies CX-D35)* **Only superseded decisions are archivable.** The checks and the approval guard of `CX-D35` know only `superseded`
+- **CX-D36** *(approved; modifies CX-D35; modified by CX-D62)* **Only superseded decisions are archivable.** The checks and the approval guard of `CX-D35` know only `superseded`
   decisions as archivable (`MI-D49`, `P-C115`). In `CX-D35` (1), (2) and (3), a `dropped` decision does not exist: the
   guard allows the move for a `superseded` decision only, `decision-unarchived` reports a `superseded` decision whose
   body is still in `design.md`, and `archive-orphan` reports an entry whose stub has a status other than `superseded`.
@@ -293,7 +293,7 @@ what each one means are in `docs/conventions.md`.
   decision and the fix (restore the entry from `git`, or the body of the decision into `design.md`). It complements
   `archive-orphan` of `CX-D35` (3), which reports the opposite case, an entry with no stub. `CHANGELOG.md` names the
   new kind (`TR-D5`).
-- **CX-D35** *(approved; modified by CX-D36, CX-D40)* **Checks know the archive.** The checks and the approval guard know the archive of `MI-D48` (`P-C115`). (1) *The guard.*
+- **CX-D35** *(approved; modified by CX-D36, CX-D40, CX-D62)* **Checks know the archive.** The checks and the approval guard know the archive of `MI-D48` (`P-C115`). (1) *The guard.*
   Moving the body of an approved decision into `archive.md` is allowed when the decision is `superseded` or `dropped`
   and the entry in `archive.md` is identical to the text the decision had at `HEAD`, with the stub's tag the same as
   the tag at `HEAD` (a `superseded; by` or `dropped` tag that the same working tree adds is allowed as it is today). An
@@ -506,7 +506,7 @@ what each one means are in `docs/conventions.md`.
      exemption and no bypass variable. Any other edit of an approved decision stays `approved-text-changed`.
   2. *The message.* Where the guard's message names `dq-design migrate tags`, it names `dq-design init` (`TC-D147`).
 
-- **CX-D61** *(approved; modifies CX-D38)* **Replaced decisions and their citers.**
+- **CX-D61** *(approved; modifies CX-D38; modified by CX-D62)* **Replaced decisions and their citers.**
   The checks match `replaces`, and a citation of a replaced decision is no finding (`MI-D64`, `P-C144`).
   1. *Matching.* A decision whose tag has `replaces XX-Dn` must be the `replaced; by` successor of `XX-Dn`, and a decision
      named by `replaced; by` must be named in a `replaces` clause of its successor. A mismatch is `replaces-mismatch`.
@@ -520,6 +520,18 @@ what each one means are in `docs/conventions.md`.
      names it in `replaces`, as it accepts `superseded; by` (`CX-D26`).
   5. *Kinds and changelog.* `replaces-mismatch` and `covers-replaced` are ordinary kinds held by the ratchet (`CX-D1`),
      in `config.py`, and `CHANGELOG.md` names them (`TR-D5`).
+
+- **CX-D62** *(approved; modifies CX-D35, CX-D36, CX-D61)* **A replaced decision is archivable and guarded as a superseded one.**
+  The archive checks and the approval guard treat `replaced` as they treat `superseded` (`MI-D65`, `P-C144`).
+  1. *Guard.* In `CX-D35` (1) and `CX-D36`, the move of the body of an approved decision into `archive.md` is allowed
+     for a `superseded` or a `replaced` decision, on the same terms: the entry equals the text at `HEAD`, and the stub's
+     tag equals the tag at `HEAD` or is the `replaced; by` tag that the same working tree adds.
+  2. *Findings.* `decision-unarchived` reports a `replaced` decision whose body is still in `design.md`, and
+     `archive-orphan` reports an entry whose stub is neither `superseded` nor `replaced` (`CX-D35` (2), (3)).
+  3. *Tag edit.* In `CX-D61` (4) the rule that lets an approved decision become `replaced; by NEW` is `CX-D35` (1), as
+     for `superseded; by`, and not `CX-D26`, which is the edit that adds `modifies` or `modified by`.
+  4. *Citations.* `CX-D35` (4) holds: a citation of an archived id reads the status from the stub, and `CX-D61` (2)
+     makes a citation of a replaced id silent.
 
 ## Questions
 

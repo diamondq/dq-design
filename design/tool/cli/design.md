@@ -1094,7 +1094,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `design.md` when it is not. (4) *The guides.* The skill guide and the `implement` guides tell the AI to read through
   these commands and not to open `archive.md` unless the user asks. (5) *Release.* `CHANGELOG.md` has the one entry of
   `P-C115`.
-- **TC-D108** *(approved; modified by MI-D50)* **Archive command.** A command, `dq-design archive`, moves the bodies of superseded and dropped decisions into the
+- **TC-D108** *(approved; modified by MI-D50, TC-D150)* **Archive command.** A command, `dq-design archive`, moves the bodies of superseded and dropped decisions into the
   archive, and it also converts an existing repository (`P-C115`). (1) *What it does.* For every `superseded` or
   `dropped` decision whose body is in `design.md`, it writes the entry to `archive.md` (`MI-D48`), leaves the stub, and
   checks that the entry equals the text it removed. A second run changes nothing. It edits no other text and no other
@@ -1603,7 +1603,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   5. *Not steps.* The new finding kinds, the changes of the JSON output, the generated files that `build` rewrites, the
      new settings that have defaults, and `live-status.js` with its lock file.
 
-- **TC-D146** *(approved; modified by TC-D149; settles P-C143 question 5)* **The Migration Steps of the first release.**
+- **TC-D146** *(approved; modified by TC-D149, TC-D150; settles P-C143 question 5)* **The Migration Steps of the first release.**
   After the two built-in steps, each with its check and its fix (`TC-D145`).
   1. `tag-spellings`: an old spelling of a tag, a change, a goal or an implementation item; the rewrite of `migrate tags`.
   2. `removed-settings`: a `[ids]` letter, a `[status.<kind>]` table or `[goals] word` (`TC-D81`); removed when equal to
@@ -1645,6 +1645,16 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   2. *Notice gone.* `check` no longer prints `notice[workflow-pin-old]` and no longer reads the files under
      `.github/workflows/`: the gate stops a project at an older release until `init` has run the step (`TC-D143`).
   3. *Unchanged.* A `--from-source` file has no pin and is clean, and a file this tool did not generate is left alone.
+
+- **TC-D150** *(approved; modifies TC-D108, TC-D146)* **Archive and its Migration Step take a replaced decision.**
+  `dq-design archive` and the step `archive-superseded` handle a `replaced` decision as a `superseded` one (`MI-D65`,
+  `CX-D62`, `P-C144`).
+  1. *Command.* In `TC-D108` (1), `archive` moves the body of every `superseded` or `replaced` decision whose body is in
+     `design.md`, leaves the stub with its tag, and checks that the entry equals the text it removed.
+  2. *Step.* `archive-superseded` (`TC-D146` (5)) finds `decision-unarchived` for either status and runs the same
+     command, after asking when the project baselined the finding. The name of the step does not change.
+  3. *Release.* A project that writes `replaced` needs this release: once `init` has written the state file's
+     `version`, the gate (`TC-D143`) stops an older tool on that project, and the `CHANGELOG.md` entry of `P-C144` says so.
 
 ## Research
 

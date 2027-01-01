@@ -11,7 +11,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C143](changes/2027/P-C143-project-version-and-migration-state-checked-before-every-command.md) | A project version and migration state, checked before every command | project | 2027-01-01 |  | `TC-D141`, `TC-D142`, `TC-D143`, `TC-D144`, `TC-D145`, `TC-D146`, `TC-D147`, `CX-D60`, `TC-I146`, `TC-I147`, `TC-I148`, `TC-I149`, `TC-I150`, `TC-I151`, `TC-I152`, `TC-I153`, `TC-I154`, `TC-I155`, `TC-I156`, `TC-I157`, `TC-I158`, `CX-I50`, `TC-D149`, `TC-I161` |
-| [P-C144](changes/2027/P-C144-supersede-only-archives-and-consolidate-collapses-modifiers.md) | A superseded decision is only archived, and consolidate collapses a base and its modifiers | project | 2027-01-01 |  | `MI-D64`, `CX-D61`, `TC-D148`, `MI-I45`, `CX-I51`, `TC-I159` |
+| [P-C144](changes/2027/P-C144-supersede-only-archives-and-consolidate-collapses-modifiers.md) | A superseded decision is only archived, and consolidate collapses a base and its modifiers | project | 2027-01-01 |  | `MI-D64`, `CX-D61`, `TC-D148`, `MI-D65`, `CX-D62`, `TC-D150`, `MI-I45`, `CX-I51`, `TC-I159` |
 
 ### deferred (1)
 

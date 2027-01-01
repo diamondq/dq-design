@@ -763,15 +763,18 @@ Summary: MI-I44 Status: done Blocked By: Desc: The guide and the references show
 
 Summary: MI-I45 Status: todo Blocked By: Desc: a decision can carry `replaces`, an old one `replaced; by`, and a replaced decision is not live in Coverage, the rollups, `ready`, `list`, `show` and `archive`.
 
-- *Covers:* `MI-D64`
+- *Covers:* `MI-D64`, `MI-D65`, `TC-D150`
 - *Deliverables:*
-  - Code: `src/dq_design/config.py` (the status word `replaced` of a decision, with the other fixed words), `src/dq_design/tag_grammar.py` (the clause `replaces` and the clause `by` after `replaced`), the model of `src/dq_design/model/` (a replaced decision is not live; it has one successor), `src/dq_design/cli.py` and the archive command (a replaced decision is archived as a superseded one)
-  - Unit tests: `tests/test_checks.py` (`mi_d64_*`)
+  - Code: `src/dq_design/config.py` (the status word `replaced` of a decision, with the other fixed words), `src/dq_design/tag_grammar.py` (the clause `replaces` and the clause `by` after `replaced`; a decision only), the model of `src/dq_design/model/` (a replaced decision is not live; it has one successor), `src/dq_design/cli.py`, `src/dq_design/archive_move.py` and the archive command (a replaced decision is archived as a superseded one), and the Migration Step `archive-superseded` (it finds `decision-unarchived` for either status; `CX-I51` adds the finding for a replaced decision)
+  - Unit tests: `tests/test_checks.py` (`mi_d64_*`, `mi_d65_*`, `tc_d150_*`)
   - Manual: none (`TC-I159` writes the text)
 - *Done when:*
   - `MI-D64` (1): `replaces XX-Dn, XX-Dm` and `replaced; by NEW` are read, both clauses may be in one tag for different ids, and a clause named twice is `tag-malformed`.
   - `MI-D64` (2): a replaced decision is out of Coverage, the rollups and `ready`, `archive` moves its body, and `show` prints its first line.
   - `MI-D64` (3): `consolidate` ignores `replaces` and changes nothing for it.
+  - `MI-D65` (1) and (2): `replaced` on a question or a research topic, and `replaces` on anything but a decision, is `tag-malformed`; `replaces` with points is malformed.
+  - `MI-D65` (3) and (4): a replaced decision is finished, `archive` moves its body and leaves the stub with `*(replaced; by XX-Dm)*`, and a second run changes nothing.
+  - `TC-D150` (1) and (2): `archive` handles `superseded` and `replaced` alike, and the step `archive-superseded` fixes both after asking when the project baselined the finding.
   - The status word is the one place `config.py` adds, and every comparison with `superseded` is reviewed for `replaced`.
 - *Implementation Item Dependencies:*
 
@@ -841,3 +844,4 @@ Summary: MI-I45 Status: todo Blocked By: Desc: a decision can carry `replaces`, 
 | `MI-D61` | `MI-I42`, `MI-I44` | `mi_d61_*` |
 | `MI-D62` | `MI-I41`, `MI-I43` | `mi_d62_*` |
 | `MI-D64` | `MI-I45`, `TC-I159` | `mi_d64_*` |
+| `MI-D65` | `MI-I45` | `mi_d65_*` |

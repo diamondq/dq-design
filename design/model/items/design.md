@@ -238,7 +238,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   lives. The pattern does not know the kind of the word, which clause may follow which word, or whether an id exists;
   the checks keep those (`CX-D30`). (5) The tag stays directly after the id and every word stays fixed (`MI-D3`,
   `TC-D81`); what changes is that a word may belong to two kinds (`MI-D37`).
-- **MI-D37** *(approved; modifies MI-D3, MI-D17, MI-D18, MI-D25, MI-D26, MI-D35; modified by MI-D56; revised 2026-12-31)* **Status words of the tag.** The status words of the tag are
+- **MI-D37** *(approved; modifies MI-D3, MI-D17, MI-D18, MI-D25, MI-D26, MI-D35; modified by MI-D56, MI-D65; revised 2026-12-31)* **Status words of the tag.** The status words of the tag are
   these, and each is a bare word (`MI-D36`). (1) *Decision:* `proposed`, `approved`, `superseded`, `deferred`,
   `blocked`. *Question:* `todo`, `done`, `dropped`, `superseded`, `deferred`, `blocked`. *Research topic:* `todo`,
   `done`, `deferred`, `blocked`. A decision keeps `proposed`, not `todo`: it says the decision is written and waits for
@@ -257,7 +257,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   decision `approved` or `superseded`), the waiting queue of `MI-D18` lists `todo` questions with or without
   `proposed by`, and a superseded question pulls in the question that replaced it as a folded one did (`MI-D25`,
   `MI-D26`). The words stay fixed constants in `config.py` (`TC-D81`), with no setting and no translation.
-- **MI-D38** *(approved; modifies MI-D14, MI-D20, MI-D31, MI-D35; modified by MI-D41, MI-D56, MI-D60; settles P-C86 questions 2, 3 and 10; revised 2026-12-31)* **Closed detail of words and clauses.** Each word and
+- **MI-D38** *(approved; modifies MI-D14, MI-D20, MI-D31, MI-D35; modified by MI-D41, MI-D56, MI-D60, MI-D65; settles P-C86 questions 2, 3 and 10; revised 2026-12-31)* **Closed detail of words and clauses.** Each word and
   each clause has its own closed detail, and the second pattern of `MI-D36` checks it. (1) *Clauses of a status
   word.* `by` after `done` on a question (` <ids>`: decisions or research topics), after `superseded` (one id of the
   design record item's own kind: a decision for a decision, a question for a question) and after `blocked` (` <ids>` of any kind);
@@ -408,7 +408,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   and its modifiers. A decision superseded by one decision with no modifiers keeps the present form, one
   `superseded by` tag and no clause; the clause is optional there. (4) *Archive.* The old bodies move to `archive.md`
   (`MI-D48`), so a consolidation leaves one live decision and stubs.
-- **MI-D49** *(approved; modifies MI-D48)* **Only superseded decisions are archived.** Only a `superseded` decision is archived (`P-C115`). A decision has no
+- **MI-D49** *(approved; modifies MI-D48; modified by MI-D65)* **Only superseded decisions are archived.** Only a `superseded` decision is archived (`P-C115`). A decision has no
   `dropped` status: one that is no longer relevant is superseded. So in `MI-D48` (2) and (3), read "a decision whose
   status is `superseded`" and a stub tag of `*(superseded; by XX-Dm)*`, and ignore "or dropped" in its first sentence.
 - **MI-D50** *(approved; modifies OV-D59, TC-D107, TC-D108)* **No dropped decisions.** A decision has no `dropped` status, and the archive work
@@ -417,7 +417,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   decisions, `show`, `ready` and the other commands print a superseded decision as its first line only, and
   `dq-design archive` moves the bodies of superseded decisions. The titles and text of `OV-I49`, `TC-I103` and
   `TC-I104` say the same.
-- **MI-D48** *(approved; modified by MI-D49)* **Archive of superseded decisions.** The body of a superseded or dropped decision lives in an archive file, and `design.md` keeps
+- **MI-D48** *(approved; modified by MI-D49, MI-D65)* **Archive of superseded decisions.** The body of a superseded or dropped decision lives in an archive file, and `design.md` keeps
   a one-line stub (`P-C115`). (1) *The archive.* One file per subsystem, `archive.md` in the subsystem folder next to
   `design.md`. It holds decisions only: a question, a research topic or an implementation item is never archived. Each
   entry is the whole original text of the decision, first line included, unchanged, under a `## <id>` heading, in id
@@ -583,6 +583,18 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
      for `supersedes` (`MI-D51` (2)).
   5. *Choice.* A decision that takes the place of others is written with `replaces`. `supersedes` is for a base and the
      decisions that modify it (`MI-D51` (3)), and the user asks for it.
+
+- **MI-D65** *(approved; modifies MI-D37, MI-D38, MI-D48, MI-D49)* **Replaced joins the tag tables and the archive.**
+  `replaced` and `replaces` are entered in the tables of the tag, and a replaced decision is archived as a superseded
+  one (`MI-D64`, `P-C144`).
+  1. *Word.* `replaced` is a status word of a decision only, with the required clause `by` (one decision id), as
+     `superseded` is (`MI-D37` (1), `MI-D38` (1)). On a question or a research topic it is `tag-malformed`: a question
+     that another takes the place of stays `superseded; by` (`MI-D37` (4)).
+  2. *Clause.* `replaces` is a clause of a decision only, ` <decision ids>`, once in a tag and in any order
+     (`MI-D38` (2), (3)). It takes no points (`MI-D60` (2)).
+  3. *Finished.* A `replaced` decision is finished as a `superseded` one is (`MI-D37` (5)).
+  4. *Archive.* In `MI-D48` (2) and (3) and `MI-D49`, read "`superseded` or `replaced`" for the status and
+     `*(replaced; by XX-Dm)*` as a stub tag that `archive` leaves. `MI-D48` (4) and (5) hold as they are.
 
 ## Questions
 

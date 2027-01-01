@@ -3,7 +3,7 @@
 Summary: P-C144 Status: accepted Scope: project Desc: the guide and the decisions reference send every decision that has a `supersedes` clause through `consolidate`, so an agent runs it after a plain supersession, which is not what it is for.
 
 - *Created:* 2027-01-01
-- *Spawned:* MI-D64, CX-D61, TC-D148, MI-I45, CX-I51, TC-I159
+- *Spawned:* MI-D64, CX-D61, TC-D148, MI-D65, CX-D62, TC-D150, MI-I45, CX-I51, TC-I159
 - *Outcome:*
 
 Raised by the user on 2027-01-01, while `P-C139` was implemented with a child in a worktree. A new decision of that run

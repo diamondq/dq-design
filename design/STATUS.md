@@ -6,19 +6,19 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | 3 | 133 | 2 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 373 | · | · | 21 | · | 340 | · | 2 | 2 | · | 99% |
+| **P: All of dq-design** |  | 4 | 3 | 133 | 2 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 376 | · | · | 21 | · | 340 | · | 2 | 2 | · | 99% |
 | &nbsp;&nbsp;Project-scoped |  | 3 | 3 | 40 | 2 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 75 | · | · | 1 | · | 51 | · | 1 | · | · | 98% |
-| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 62 | · | · | 1 | · | 43 | · | 1 | · | · | 98% |
+| **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 76 | · | · | 1 | · | 51 | · | 1 | · | · | 98% |
+| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 63 | · | · | 1 | · | 43 | · | 1 | · | · | 98% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | 13 | · | · | · | · | 8 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 6 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 73 | · | · | 3 | · | 59 | · | · | 1 | · | 98% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) ([archive](checks/cross/archive.md)) | `CX-` | · | · | 5 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 59 | · | · | 1 | · | 48 | · | · | 1 | · | 98% |
+| **C: Checks** |  | 1 | · | 6 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 74 | · | · | 3 | · | 59 | · | · | 1 | · | 98% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) ([archive](checks/cross/archive.md)) | `CX-` | · | · | 5 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 60 | · | · | 1 | · | 48 | · | · | 1 | · | 98% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) ([archive](checks/source/archive.md)) | `CS-` | 1 | · | 1 | · | · | · | · | 2 | · | · | · | · | 15 | 14 | · | · | 9 | · | · | 2 | · | 8 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 13 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 65 | · | · | 5 | · | 59 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) ([archive](output/overview/archive.md)) | `OV-` | · | · | 13 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 65 | · | · | 5 | · | 59 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 66 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 160 | · | · | 12 | · | 171 | · | 1 | 1 | · | 99% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | · | 64 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 139 | · | · | 10 | · | 158 | · | 1 | 1 | · | 99% |
+| **T: Tool** |  | · | · | 66 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 161 | · | · | 12 | · | 171 | · | 1 | 1 | · | 99% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | · | 64 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 140 | · | · | 10 | · | 158 | · | 1 | 1 | · | 99% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) ([archive](tool/release/archive.md)) | `TR-` | · | · | 2 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 21 | · | · | 2 | · | 13 | · | · | · | · | 100% |
 
 ## Changes: open, accepted and blocked
@@ -31,7 +31,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C138 A consolidation records what became of each old point, and of the items, rows and tests behind it](changes/2026/P-C138-consolidation-records-what-became-of-each-old-point.md) | open | project |  | a consolidation can drop a point of an old decision without saying so, and nothing says what happens to the implementation item, the Coverage row and the tests of a point that no longer holds. |
 | [P-C141 Split design.md into decisions.md, questions.md and research.md](changes/2026/P-C141-split-design-md-into-decisions-questions-and-research.md) | open | project |  | each subsystem folder holds questions, research topics and decisions all in one `design.md`; split them into `questions.md`, `research.md` and `decisions.md` (the renamed `design.md`), and migrate an existing project automatically. |
 | [P-C143 A project version and migration state, checked before every command](changes/2027/P-C143-project-version-and-migration-state-checked-before-every-command.md) | accepted | project | 23 done, `TC-I161` | a project has no record of which dq-design release its skills, tags and layout match, so a new release cannot tell a project that needs migrating from one that does not. |
-| [P-C144 A superseded decision is only archived, and consolidate collapses a base and its modifiers](changes/2027/P-C144-supersede-only-archives-and-consolidate-collapses-modifiers.md) | accepted | project | 3 done, `MI-I45`, `CX-I51`, `TC-I159` | the guide and the decisions reference send every decision that has a `supersedes` clause through `consolidate`, so an agent runs it after a plain supersession, which is not what it is for. |
+| [P-C144 A superseded decision is only archived, and consolidate collapses a base and its modifiers](changes/2027/P-C144-supersede-only-archives-and-consolidate-collapses-modifiers.md) | accepted | project | 6 done, `MI-I45`, `CX-I51`, `TC-I159` | the guide and the decisions reference send every decision that has a `supersedes` clause through `consolidate`, so an agent runs it after a plain supersession, which is not what it is for. |
 
 ## Blocked items
 
@@ -51,39 +51,39 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 <details><summary>Research todo: Items and ids (<code>MI-</code>): 17</summary>
 
-- `MI-R32` (`design/model/items/design.md:703`) YouTrack.
-- `MI-R33` (`design/model/items/design.md:706`) Shortcut.
-- `MI-R34` (`design/model/items/design.md:708`) Plane.
-- `MI-R35` (`design/model/items/design.md:711`) Asana.
-- `MI-R36` (`design/model/items/design.md:714`) ClickUp.
-- `MI-R37` (`design/model/items/design.md:717`) monday.
-- `MI-R38` (`design/model/items/design.md:720`) Height.
-- `MI-R39` (`design/model/items/design.md:722`) Notion.
-- `MI-R40` (`design/model/items/design.md:725`) Airtable.
-- `MI-R41` (`design/model/items/design.md:727`) Wrike.
-- `MI-R42` (`design/model/items/design.md:729`) Hive.
-- `MI-R46` (`design/model/items/design.md:740`) Sourcegraph.
-- `MI-R48` (`design/model/items/design.md:745`) SpecFlow.ai.
-- `MI-R49` (`design/model/items/design.md:747`) CrewPE.
-- `MI-R52` (`design/model/items/design.md:755`) Letta.
-- `MI-R53` (`design/model/items/design.md:757`) Pieces.
-- `MI-R54` (`design/model/items/design.md:759`) Supermemory.
+- `MI-R32` (`design/model/items/design.md:715`) YouTrack.
+- `MI-R33` (`design/model/items/design.md:718`) Shortcut.
+- `MI-R34` (`design/model/items/design.md:720`) Plane.
+- `MI-R35` (`design/model/items/design.md:723`) Asana.
+- `MI-R36` (`design/model/items/design.md:726`) ClickUp.
+- `MI-R37` (`design/model/items/design.md:729`) monday.
+- `MI-R38` (`design/model/items/design.md:732`) Height.
+- `MI-R39` (`design/model/items/design.md:734`) Notion.
+- `MI-R40` (`design/model/items/design.md:737`) Airtable.
+- `MI-R41` (`design/model/items/design.md:739`) Wrike.
+- `MI-R42` (`design/model/items/design.md:741`) Hive.
+- `MI-R46` (`design/model/items/design.md:752`) Sourcegraph.
+- `MI-R48` (`design/model/items/design.md:757`) SpecFlow.ai.
+- `MI-R49` (`design/model/items/design.md:759`) CrewPE.
+- `MI-R52` (`design/model/items/design.md:767`) Letta.
+- `MI-R53` (`design/model/items/design.md:769`) Pieces.
+- `MI-R54` (`design/model/items/design.md:771`) Supermemory.
 
 </details>
 
 <details><summary>Research todo: Cross-file checks (<code>CX-</code>): 11</summary>
 
-- `CX-R13` (`design/checks/cross/design.md:582`) Decision Log for Confluence.
-- `CX-R14` (`design/checks/cross/design.md:585`) SAP LeanIX.
-- `CX-R15` (`design/checks/cross/design.md:588`) Ardoq.
-- `CX-R16` (`design/checks/cross/design.md:590`) Sparx Enterprise Architect.
-- `CX-R17` (`design/checks/cross/design.md:593`) Avolution Abacus.
-- `CX-R18` (`design/checks/cross/design.md:596`) Bizzdesign.
-- `CX-R19` (`design/checks/cross/design.md:599`) Software AG ARIS.
-- `CX-R20` (`design/checks/cross/design.md:602`) MEGA HOPEX.
-- `CX-R21` (`design/checks/cross/design.md:605`) ADOIT.
-- `CX-R22` (`design/checks/cross/design.md:608`) Confluence.
-- `CX-R25` (`design/checks/cross/design.md:617`) Roadie.
+- `CX-R13` (`design/checks/cross/design.md:594`) Decision Log for Confluence.
+- `CX-R14` (`design/checks/cross/design.md:597`) SAP LeanIX.
+- `CX-R15` (`design/checks/cross/design.md:600`) Ardoq.
+- `CX-R16` (`design/checks/cross/design.md:602`) Sparx Enterprise Architect.
+- `CX-R17` (`design/checks/cross/design.md:605`) Avolution Abacus.
+- `CX-R18` (`design/checks/cross/design.md:608`) Bizzdesign.
+- `CX-R19` (`design/checks/cross/design.md:611`) Software AG ARIS.
+- `CX-R20` (`design/checks/cross/design.md:614`) MEGA HOPEX.
+- `CX-R21` (`design/checks/cross/design.md:617`) ADOIT.
+- `CX-R22` (`design/checks/cross/design.md:620`) Confluence.
+- `CX-R25` (`design/checks/cross/design.md:629`) Roadie.
 
 </details>
 
