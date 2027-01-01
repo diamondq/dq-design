@@ -22,6 +22,10 @@ covers what that release holds.
   accepts the correction of a held citation. A new reference, `consolidating.md`, holds the whole procedure for the AI;
   `dq-design skill --consolidate` prints it, and the guide, `decisions.md` and the first and last lines of the output of
   `consolidate` point to it. No finding kind changed.
+- **Consolidate leaves history files alone** (`P-C137`, `TC-D135`). `consolidate` neither edits nor lists the files of the
+  new setting `[consolidate] history_files`, whose default is the root `CHANGELOG.md`, so a project with a changelog that
+  names an old id can reach exit code 0 without an `ignore` entry. A list a project sets replaces the default; `ignore`
+  is unchanged. No finding kind changed.
 
 ## 0.3.17 (2026-12-30)
 

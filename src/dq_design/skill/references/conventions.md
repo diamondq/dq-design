@@ -336,7 +336,8 @@ and, in `archive.md`:
   untracked and not ignored) for the old ids of the `supersedes` clause, and lists under "Other files that name" each
   file that no scan read with its lines (at most 10, then a count of the rest), for you to correct by hand; it never edits
   them (`TC-D132`). A file with a NUL byte or over 1 MB, the Markdown files and the history, findings and rationale folders of the design folder (any other file there is searched), the generated outputs, the files that
-  `[consolidate] ignore` names and a citation inside a history sentence are skipped. `check` has no finding for these
+  `[consolidate] ignore` names, the `[consolidate] history_files` (the root `CHANGELOG.md` by default, `TC-D135`) and a
+  citation inside a history sentence are skipped. `check` has no finding for these
   files. The outstanding work (`TC-D133`) is computed from the repository, not from the edits of the run: the held
   citations, the other files, the rows and `Covers:` fields that hold `<id>` more than once and the test names not
   renamed, in that order, each list by relative path (with `/`), then line, then id, as plain strings, so a second run
@@ -1191,6 +1192,12 @@ ignore = ["vendor", "scripts/legacy-*.sh"]
 `dq-design consolidate <id>` leaves these paths out of its list of the other files that name an old id. An entry that is
 absolute, uses `\`, or leaves the project root with `..` stops the run with the usual configuration error, and
 `--show-config` lists the key.
+
+`[consolidate] history_files` is a list of the same kind of patterns, for the files that record what was true when they
+were written, such as a changelog (`TC-D135`). `consolidate` neither edits nor lists them, in the design tree, the
+sources and the other files. The default is `["CHANGELOG.md"]`, the file at the project root; a list that a project sets
+replaces it, so name `CHANGELOG.md` again to keep it. `ignore` is separate: setting it leaves the default history file in
+place. The entries are checked as those of `ignore` are, and `--show-config` lists the key.
 
 `[consolidate] batch` is the number of outstanding items one run shows, 5 by default (`TC-D133`); `--limit N` and
 `--all` win for one run. A value below 1, or one that is not a whole number, stops the run with the configuration error.

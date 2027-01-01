@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2026-12-31)
+*Status:* done  (as of 2026-12-31)
 
 ## Seams
 
@@ -2201,7 +2201,7 @@ Summary: TC-I135 Status: done Blocked By: Desc: a reference `consolidating.md` h
 
 ### TC-I136 The `consolidate` command leaves history files alone
 
-Summary: TC-I136 Status: todo Blocked By: Desc: `dq-design consolidate <id>` neither edits nor lists the files that match `[consolidate] history_files`, whose default is the root `CHANGELOG.md`.
+Summary: TC-I136 Status: done Blocked By: Desc: `dq-design consolidate <id>` neither edits nor lists the files that match `[consolidate] history_files`, whose default is the root `CHANGELOG.md`.
 
 - *Covers:* `TC-D135`
 - *Deliverables:*
@@ -2213,7 +2213,7 @@ Summary: TC-I136 Status: todo Blocked By: Desc: `dq-design consolidate <id>` nei
   - a consolidation of a project with a root `CHANGELOG.md` that names an old id exits 0 with nothing listed for it
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I133`
-- *Evidence:*
+- *Evidence:* `src/dq_design/config.py` (`[consolidate] history_files`, `consolidate_history_files`), `src/dq_design/consolidate.py` (`run`, `other_files`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/consolidating.md`, `CHANGELOG.md`; `tests/test_checks.py` (`TcD110Tests.test_tc_d135_*`) passes.
 
 ## Coverage
 

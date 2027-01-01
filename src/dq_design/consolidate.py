@@ -578,10 +578,10 @@ def git_files(grammar):
 def other_files(grammar, old, scanned):
     """[(path with `/`, [(line number, text)], number of lines beyond the first 10)] for the text files that name an old id
     in `old` and that the source scan and the design scan did not read (TC-D132), by path. A file with a NUL byte or over
-    1 MB, the Markdown files and the history, findings and rationale folders of the design folder, the generated outputs, a citation inside a history sentence and the
-    `ignore` paths are skipped."""
+    1 MB, the Markdown files and the history, findings and rationale folders of the design folder, the generated outputs, a citation inside a history sentence, the
+    `ignore` paths and the `history_files` (TC-D135) are skipped."""
     cfg = grammar.cfg
-    patterns = [glob_regex(p) for p in cfg.consolidate_ignore]
+    patterns = [glob_regex(p) for p in cfg.consolidate_ignore + cfg.consolidate_history_files]  # TC-D132, TC-D135
     docs = grammar.rel(grammar.docs) if grammar.docs else None
     outputs = {cfg.markdown, cfg.json, cfg.html, cfg.baseline, cfg.icon}
     read = {grammar.rel(p) for p in scanned}
@@ -664,8 +664,9 @@ def run(grammar, ident, today=None, limit=None, show_all=False):
     targets = set(modified_by(grammar, ident))
     before = modifies_map(grammar)
     pattern, collided = name_pattern(old), set()
-    docs = _doc_files(grammar)
-    sources = sorted(_source_files(grammar), key=grammar.rel)
+    history = [glob_regex(p) for p in grammar.cfg.consolidate_history_files]  # TC-D135: neither edited nor listed
+    docs = [p for p in _doc_files(grammar) if not ignored(grammar.rel(p), history)]
+    sources = sorted((p for p in _source_files(grammar) if not ignored(grammar.rel(p), history)), key=grammar.rel)
     total, files, clashes, numbered, edits = 0, 0, [], [], []
     # the sources first: the names that collide there stay in the design tree too
     for path in sources + docs:

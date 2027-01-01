@@ -36,7 +36,9 @@ the same lists and no edits. The exit code is 0 when nothing is outstanding, 1 w
 - **Possible clause reference.** A citation held only because it may be a clause reference. If the comment relies on
   part of the old decision, correct the number; otherwise replace the old id with the new one.
 - **Other files that name an old id.** Text files that no scan reads (a script, a config, a workflow). The command
-  never edits them. Open each line and correct it by hand.
+  never edits them. Open each line and correct it by hand. A file that records history, such as the root `CHANGELOG.md`,
+  is never listed: `[consolidate] history_files` names those files (`TC-D135`), and `[consolidate] ignore` leaves out
+  any other path.
 - **Rows and `Covers:` fields that hold the new id more than once.** Merge the rows of a coverage table (the items
   joined by `, `, each test prefix once) and name a decision once in a `Covers:` field; then reread the note of the
   merged row and the item's `Done when` and `Deliverables`.

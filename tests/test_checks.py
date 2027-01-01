@@ -8038,7 +8038,8 @@ class TcD110Tests(unittest.TestCase):
 
     def test_tc_d132_a_bad_ignore_value_stops_the_run_with_the_configuration_error(self):
         self.assertEqual(config.default_config().consolidate_ignore, [])
-        self.assertEqual(config.default_config().data["consolidate"], {"ignore": [], "batch": 5})
+        self.assertEqual(config.default_config().data["consolidate"],
+                         {"ignore": [], "history_files": ["CHANGELOG.md"], "batch": 5})  # TC-D135
         for bad in ('["../x"]', '["/x"]', '["a\\\\b"]', '[""]', '"x"', "[1]"):
             with self.assertRaises(config.ConfigError, msg=bad):
                 config.load_text("schema = 1\n[consolidate]\nignore = %s\n" % bad, "dq-design.toml")
@@ -8050,6 +8051,62 @@ class TcD110Tests(unittest.TestCase):
         self.assertIn("[consolidate] ignore", r.stdout + r.stderr)
         shown = self.tool(self.case(), "--show-config")
         self.assertIn("[consolidate]\nignore = []", shown.stdout)
+
+    # TC-I136: the history files are neither edited nor listed (TC-D135).
+    CHANGELOG = ("CHANGELOG.md", None, "- **A flag** (`PX-D3`) shipped in 1.0.\n")
+
+    def test_tc_d135_a_root_changelog_that_names_an_old_id_is_neither_edited_nor_listed_and_the_run_exits_0(self):
+        root = self.case(self.HEAD, self.TREE + [self.CHANGELOG])
+        self.assertEqual(self.tool(root, "archive").returncode, 0)
+        r = self.run_of(root)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("CHANGELOG.md", r.stdout)
+        self.assertEqual(self.read(root, "CHANGELOG.md"), self.CHANGELOG[2])
+
+    def test_tc_d135_a_file_a_project_adds_is_skipped_in_the_design_tree_the_sources_and_the_other_files(self):
+        root, out = self.others_run([self.CHANGELOG],
+                                    config='\n[consolidate]\nhistory_files = ["CHANGELOG.md", "%s", "%s", "scripts/*.sh"]\n'
+                                    % (IMPL, self.START))
+        part = self.other_part(out)
+        self.assertIn("PX-D3", self.read(root, IMPL))  # a design file of the list is not repointed
+        self.assertIn("// PX-D3 flag\n", self.read(root, self.START))  # nor a source file
+        self.assertNotIn("%s:" % IMPL, out.split("SHOWING", 1)[0])
+        self.assertNotIn("%s:" % self.START, out.split("SHOWING", 1)[0])
+        self.assertNotIn("scripts/check.sh", part)  # nor listed
+        self.assertNotIn("CHANGELOG.md", part)
+        self.assertRegex(part, r"(?m)^  README\.md$")  # a file that is not on the list is still listed
+        self.assertRegex(part, r"(?m)^  ci/build\.yml$")
+
+    def test_tc_d135_a_list_the_project_sets_replaces_the_default_so_the_root_changelog_is_then_listed(self):
+        _, out = self.others_run([self.CHANGELOG], config='\n[consolidate]\nhistory_files = ["other.md"]\n')
+        self.assertRegex(self.other_part(out), r"(?m)^  CHANGELOG\.md$")
+        _, out = self.others_run([self.CHANGELOG], config='\n[consolidate]\nhistory_files = []\n')
+        self.assertRegex(self.other_part(out), r"(?m)^  CHANGELOG\.md$")
+
+    def test_tc_d135_a_script_or_config_that_names_an_old_id_is_still_listed_and_ignore_alone_keeps_the_default(self):
+        _, out = self.others_run([self.CHANGELOG], config='\n[consolidate]\nignore = ["ci"]\n')
+        part = self.other_part(out)
+        self.assertNotIn("CHANGELOG.md", part)  # the default history file stays
+        self.assertNotIn("ci/build.yml", part)  # ignore works as before
+        self.assertRegex(part, r"(?m)^  scripts/check\.sh$")
+        self.assertRegex(part, r"(?m)^  README\.md$")
+
+    def test_tc_d135_a_bad_history_files_value_stops_the_run_and_show_config_prints_the_setting(self):
+        self.assertEqual(config.default_config().consolidate_history_files, ["CHANGELOG.md"])
+        self.assertEqual(config.default_config().data["consolidate"],
+                         {"ignore": [], "history_files": ["CHANGELOG.md"], "batch": 5})
+        for bad in ('["../x"]', '["/x"]', '["a\\\\b"]', '[""]', '"x"', "[1]"):
+            with self.assertRaises(config.ConfigError, msg=bad):
+                config.load_text("schema = 1\n[consolidate]\nhistory_files = %s\n" % bad, "dq-design.toml")
+        self.assertEqual(config.load_text('schema = 1\n[consolidate]\nhistory_files = ["a.md", "docs/*.md"]\n',
+                                          "dq-design.toml").consolidate_history_files, ["a.md", "docs/*.md"])
+        root = self.case()
+        with open(os.path.join(root, "dq-design.toml"), "a", encoding="utf-8", newline="") as fh:
+            fh.write('\n[consolidate]\nhistory_files = ["../x"]\n')
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("[consolidate] history_files", r.stdout + r.stderr)
+        self.assertIn('history_files = ["CHANGELOG.md"]', self.tool(self.case(), "--show-config").stdout)
 
     # TC-I134: the outstanding work is the same on every run, with an exit code and a batch (TC-D133).
     def many(self, n=8):
@@ -8132,7 +8189,8 @@ class TcD110Tests(unittest.TestCase):
         for bad in ("0", "-1", '"5"', "true"):
             with self.assertRaises(config.ConfigError, msg=bad):
                 config.load_text("schema = 1\n[consolidate]\nbatch = %s\n" % bad, "dq-design.toml")
-        self.assertIn("[consolidate]\nignore = []\nbatch = 5", self.tool(self.case(), "--show-config").stdout)
+        self.assertIn('[consolidate]\nignore = []\nhistory_files = ["CHANGELOG.md"]\nbatch = 5',
+                      self.tool(self.case(), "--show-config").stdout)
 
     def test_tc_d133_the_sections_follow_the_order_of_the_decision_and_a_block_shows_ten_places(self):
         root, out = self.named()

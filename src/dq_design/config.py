@@ -74,8 +74,10 @@ being settings (TC-D81), so a file that sets one is an unknown key.
                before each implementation item and commit after each one, without asking: `start-work` starts with the
                answer yes, and `--commit no` still wins for a run; it allows no other commit, TC-D106)
   [consolidate] ignore (glob patterns, relative to the project root with / as the separator, of the files that
-               `consolidate` does not search for the old ids; empty by default, TC-D132) and batch (the number of
-               outstanding items one run shows, 5 by default; `--limit N` and `--all` win, TC-D133)
+               `consolidate` does not search for the old ids; empty by default, TC-D132), history_files (glob patterns
+               of the same kind, of the files that `consolidate` neither edits nor lists because they record what was
+               true when written; the root CHANGELOG.md by default, a list a project sets replaces it, TC-D135) and
+               batch (the number of outstanding items one run shows, 5 by default; `--limit N` and `--all` win, TC-D133)
   [status]     git_age (true, the default, shows the "Last change" and "Oldest waiting" columns of the overview; false
                leaves them out and makes none of the git log and blame calls that fill them; the review flag of `ready`
                is not switched by it, MC-D11)
@@ -263,7 +265,8 @@ DEFAULTS = {
     "work": {"commit_per_implementation_item": False},
     # TC-D132 (4): the paths that `consolidate` leaves out when it lists the other files that name an old id.
     # TC-D133 (4): `batch` is the number of outstanding items one run shows (`--limit` and `--all` win).
-    "consolidate": {"ignore": [], "batch": 5},
+    # TC-D135: the files that `consolidate` neither edits nor lists (a record of what was true when it was written).
+    "consolidate": {"ignore": [], "history_files": ["CHANGELOG.md"], "batch": 5},
     # MC-D11: false leaves the "Last change" and "Oldest waiting" columns out of the overview, and with them the git
     # log and blame calls that fill them.
     "status": {"git_age": True},
@@ -455,6 +458,8 @@ def _validate(data):
         _rel_path("[worktree] copy entry", e)
     for e in data["consolidate"]["ignore"]:
         _rel_path("[consolidate] ignore entry", e)
+    for e in data["consolidate"]["history_files"]:
+        _rel_path("[consolidate] history_files entry", e)
     if data["consolidate"]["batch"] < 1:  # TC-D133 (4)
         raise ConfigError("[consolidate] batch must be at least 1")
     if data["perf"]["json"]:
@@ -489,6 +494,7 @@ def _merge(user, where):
     data["checks"]["unknown_prefix_skip"] = []
     data["worktree"]["copy"] = []
     data["consolidate"]["ignore"] = []
+    data["consolidate"]["history_files"] = list(DEFAULTS["consolidate"]["history_files"])
     data["notify"]["urls"] = []
     for key in ("roots", "skip_dirs", "languages", "python_tests"):
         data["source"][key] = list(DEFAULTS["source"][key])
@@ -612,6 +618,7 @@ class Config:
     work_commit_per_item = property(lambda self: self.data["work"]["commit_per_implementation_item"])
     # [consolidate]
     consolidate_ignore = property(lambda self: list(self.data["consolidate"]["ignore"]))
+    consolidate_history_files = property(lambda self: list(self.data["consolidate"]["history_files"]))
     consolidate_batch = property(lambda self: self.data["consolidate"]["batch"])
     # [perf]
     perf_timings = property(lambda self: self.data["perf"]["timings"])
