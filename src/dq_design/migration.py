@@ -189,6 +189,17 @@ def _agent_hooks_fix(ctx):
     agent_hooks.refresh(ctx.root)
 
 
+def _ci_workflow_check(ctx):
+    from . import ci_workflow
+    return ci_workflow.stale(ctx.root)
+
+
+def _ci_workflow_fix(ctx):
+    """Regenerate the workflow with the writer of `init --ci github --force` (TC-D146 (4))."""
+    from . import ci_workflow
+    ci_workflow.refresh(ctx.root)
+
+
 # The registry. The two built-in steps of every release come first (TC-D145 (3)); a step of a release is added after.
 STEPS = [
     Step("state-file", None, "create " + project_state.FILE_NAME + " at the project root", _state_file_check,
@@ -202,6 +213,10 @@ STEPS = [
     Step("agent-hooks", FIRST_RELEASE,
          "rewrite the agent hook files and the launcher from this release with `dq-design init --agent-hooks`",
          _agent_hooks_check, _agent_hooks_fix),
+    Step("ci-workflow", FIRST_RELEASE,
+         "regenerate the design-site workflow pinned to an older release with `dq-design init --ci github --force` "
+         "(add `--public` when it deploys to GitHub Pages)",
+         _ci_workflow_check, _ci_workflow_fix),
 ]
 
 

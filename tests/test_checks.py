@@ -19624,6 +19624,61 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(code, 1, out + err)
         self.assertIn("still found after the fix", out)
 
+    def workflow(self, root, text):
+        from dq_design import ci_workflow
+        write(os.path.join(root, *ci_workflow.WORKFLOW_PATH.split("/")), text)
+        return os.path.join(root, *ci_workflow.WORKFLOW_PATH.split("/"))
+
+    def test_tc_d146_no_workflow_is_clean(self):
+        from dq_design import ci_workflow
+        root = self.project()
+        self.assertEqual(ci_workflow.stale(root, "0.3.20"), [])
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("Migration Step ci-workflow", out)
+
+    def test_tc_d146_a_workflow_of_the_running_release_or_not_generated_is_clean(self):
+        from dq_design import ci_workflow
+        root = self.project()
+        path = self.workflow(root, ci_workflow.render(version="0.3.20"))
+        self.assertEqual(ci_workflow.stale(root, "0.3.20"), [])
+        write(path, "name: mine\njobs:\n  x:\n    run: pip install dq-design @ git+" + "https://github.com/diamondq/dq-design.git@v0.3.1\n")
+        self.assertEqual(ci_workflow.stale(root, "0.3.20"), [])  # another file of the project is not this tool's
+        self.assertEqual(ci_workflow.stale(root, "dev"), [])  # a running tool that is not a release compares nothing
+
+    def test_tc_d146_an_older_pin_is_found_and_regenerated(self):
+        from dq_design import ci_workflow
+        root = self.project()
+        path = self.workflow(root, ci_workflow.render(version="0.3.10"))
+        self.assertEqual(len(ci_workflow.stale(root, "0.3.20")), 1)
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("Migration Step ci-workflow", out)
+        with open(path, encoding="utf-8", newline="") as fh:
+            self.assertEqual(fh.read(), ci_workflow.render(version="0.3.20"))
+        self.assertEqual(ci_workflow.stale(root, "0.3.20"), [])
+
+    def test_tc_d146_a_public_workflow_keeps_its_pages_deployment(self):
+        from dq_design import ci_workflow
+        root = self.project()
+        path = self.workflow(root, ci_workflow.render(public=True, version="0.3.10"))
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        with open(path, encoding="utf-8", newline="") as fh:
+            self.assertEqual(fh.read(), ci_workflow.render(public=True, version="0.3.20"))
+
+    def test_tc_d146_a_from_source_workflow_keeps_its_form(self):
+        from dq_design import ci_workflow
+        root = self.project()
+        text = ci_workflow.render(from_source=True)
+        path = self.workflow(root, text)
+        self.assertEqual(ci_workflow.stale(root, "0.3.20"), [])
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("Migration Step ci-workflow", out)
+        with open(path, encoding="utf-8", newline="") as fh:
+            self.assertEqual(fh.read(), text)
+
     def test_tc_d147_no_command_prints_the_stale_stub_note(self):
         root = self.project(version=self.RUNNING)
         self.stub(root, ".claude", "---\nname: dq-design\n---\n\n<!-- dq-design-stub-version: 0.0.1 -->\n\n# old\n")
