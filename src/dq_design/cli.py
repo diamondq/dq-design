@@ -1102,7 +1102,7 @@ def add_ready_options(p, top, claims=True):
     p.add_argument("--explain", action="store_true", default=d(False),
                    help="print full derivation (blockers, refinement preconditions, wave, score, unblocks)")
     p.add_argument("--worktrees", action="store_true", default=d(False),
-                   help="show checkout branch/worktree and mark items in progress in sibling worktrees")
+                   help="show checkout branch/worktree and mark implementation items in progress in sibling worktrees")
     p.add_argument("--since", metavar="REF", default=d(None),
                    help="include readiness and status delta since a git ref or date")
     p.add_argument("--layer", metavar="LETTER", default=d(None),

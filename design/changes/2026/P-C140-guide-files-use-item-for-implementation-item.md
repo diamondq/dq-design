@@ -70,9 +70,10 @@ Process:
 2. Find each whole word `item` or `items`, case-insensitively. An underscore counts as part of a word, so
    `implementation_item` and `item_grammar` do not match; a hyphen and a slash do not, so `item-line-malformed` and
    `design/model/items/` do.
-3. Drop a match when the word before it is `change(s)`, `goal(s)`, `question(s)`, `decision(s)` or `implementation`.
-   The word before is taken over the whole text, so a line wrap does not hide it, and spaces, `` ` ``, `*`, `_`, `>`,
-   `#`, `-`, `|`, `(`, `"` and `'` between the two are skipped.
+3. Drop a match when the word before it is `change(s)`, `goal(s)`, `question(s)`, `decision(s)` or `implementation`,
+   or when the two words before it are `design record` (added 2026-12-31 once `MI-D58` made "design record item" a
+   name). The words before are taken over the whole text, so a line wrap does not hide them, and spaces, `` ` ``, `*`,
+   `_`, `>`, `#`, `-`, `|`, `(`, `"` and `'` between them are skipped.
 4. Write one `path:line: text` entry per matching line, grouped by file, and print the counts per file.
 5. Triage in this order: the bundled skill text and the user-facing docs (`src/dq_design/skill/**`, `docs/`), then the
    strings of the tool's messages and help texts (`src/dq_design/**/*.py`), then the design decisions (each needs the
@@ -118,8 +119,8 @@ with open(out_path, "w", encoding="utf-8", newline="\n") as out:
         hits = []
         for m in pat.finditer(text):
             before = text[: m.start()].rstrip(" \t\r\n`*_>#-|(\"'")
-            pm = re.search(r"(\w+)$", before)
-            if pm and pm.group(1).lower() in PREV:
+            words = re.findall(r"\w+", before[-80:].lower())
+            if words and (words[-1] in PREV or words[-2:] == ["design", "record"]):
                 continue
             hits.append(text.count("\n", 0, m.start()) + 1)
         seen = []

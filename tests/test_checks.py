@@ -12765,7 +12765,7 @@ class MeasureTests(unittest.TestCase):
         for scenario in self.measure.SCENARIOS:
             self.assertIn(scenario, rows)
         self.assertEqual(rows["what is next"][-2], "2900")  # it reads the guide once
-        self.assertEqual(rows["implement one item"][-2], str(2900 + 4 * 580))  # the guide once and 4 builds
+        self.assertEqual(rows["implement one implementation item"][-2], str(2900 + 4 * 580))  # the guide once and 4 builds
         self.assertEqual(rows["run the checks and fix findings"][-2], str(4 * 580))
         self.assertEqual(os.listdir(cwd), [])  # the report wrote no file
 
@@ -12800,7 +12800,7 @@ class MeasureTests(unittest.TestCase):
         self.assertEqual(sh(root, "git", "status", "--short").stdout, "")
 
     def test_tc_d75_the_five_scenarios_are_reported_with_the_ratio_of_their_kind(self):
-        self.assertEqual(list(self.measure.SCENARIOS), ["what is next", "implement one item", "settle a question",
+        self.assertEqual(list(self.measure.SCENARIOS), ["what is next", "implement one implementation item", "settle a question",
                                                         "run the checks and fix findings", "record a new change"])
         report = self.measure.render_report(self.sizes)
         for name in self.measure.SCENARIOS:

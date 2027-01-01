@@ -56,7 +56,7 @@ REFERENCE = "skill --reference "
 # with the tree and are the part of a session that this tool does not print.
 SCENARIOS = {
     "what is next": [("skill", 1), ("ready --ai", 1)],
-    "implement one item": [("skill", 1), ("skill --implement", 1), ("ready --next --ai", 1), ("build --strict", 4)],
+    "implement one implementation item": [("skill", 1), ("skill --implement", 1), ("ready --next --ai", 1), ("build --strict", 4)],
     "settle a question": [("skill", 1), ("build --strict", 2)],
     "run the checks and fix findings": [("build --strict", 4), ("check", 1)],
     "record a new change": [("skill", 1), (REFERENCE + "conventions.md", 1), ("build --strict", 2)],
