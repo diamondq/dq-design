@@ -138,7 +138,7 @@ clause gives. What the checks read from them:
   `tag-malformed`). The record is still deferred, not blocked: it is counted as deferred and `blocked-by-deferred` does not
   apply. It is revisitable (`MI-D56`) when every record it names is no longer `deferred`, whatever it is instead; a named
   id that does not exist makes it not revisitable. Nothing is written for that: the model derives it on every run
-  (`revisitable` in the JSON output, with the `until` ids), and the author retags the record by hand. `migrate tags` leaves
+  (`revisitable` in the JSON output, with the `until` ids), and the author retags the record by hand. the Migration Step `tag-spellings` leaves
   `deferred; until` alone, and a dependency written in the text is added to the tag by hand.
 - `proposed by` after `todo` on a question (optional): decision ids.
 - `findings` after `done` on a research topic (required): `research/<file>.md`, resolved from the folder of the file

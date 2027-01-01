@@ -8878,7 +8878,7 @@ class BlockedTagTests(unittest.TestCase):
             (C3, "Status: open", "Status: deferred until PX-Q2")])
         git(root, "add", "-A")
         git(root, "commit", "-q", "-m", "old spellings")
-        r = sh(root, PY, "-m", "dq_design", "migrate", "tags", "--root", root, "--write", env=PKG_ENV)
+        r = tag_spellings_step(root)
         self.assertEqual(r.returncode, 0, r.stderr)
         with open(os.path.join(root, DES), encoding="utf-8") as fh:
             des = fh.read()
@@ -8891,8 +8891,27 @@ class BlockedTagTests(unittest.TestCase):
         self.assertNotIn("deferred until", r.stdout.split("cannot rewrite")[-1] if "cannot rewrite" in r.stdout else "")
 
 
+def tag_spellings_step(root):
+    """Run the fix of the Migration Step `tag-spellings` on `root` (TC-D147), then its check: an object with
+    `returncode` (0, or 2 when the fix refused), `stdout` (the lines the check found before the fix, then those still
+    found after it, one per line, so the lines it cannot rewrite) and `stderr` (the reason of a refusal)."""
+    from types import SimpleNamespace
+    from dq_design import migration
+    ctx = migration.Context(root, config.load(root), [], project_state_mod.read(root))
+    step = migration.find("tag-spellings")
+    code, err = 0, ""
+    lines = list(step.check(ctx))  # what `init` prints as found, before the fix (a note that the fix makes moot too)
+    try:
+        step.fix(ctx)
+    except RuntimeError as e:
+        code, err = 2, str(e)
+    lines += [l for l in step.check(ctx) if l not in lines]
+    return SimpleNamespace(returncode=code, stdout="".join(l + "\n" for l in lines), stderr=err)
+
+
 class MigrateTagsTests(unittest.TestCase):
-    """TC-I78:`dq-design migrate tags` rewrites the old tag spellings to the new grammar (TC-D89, MI-D42)."""
+    """TC-I78, TC-I151: the rewrite of the old tag spellings to the new grammar (TC-D89, MI-D42), as the Migration Step
+    `tag-spellings` makes it (TC-D147)."""
 
     HIST = "design/platform/example/history/old.md"
     # The fixture is written in the new grammar; these give its approved decisions the date of an earlier release.
@@ -8943,31 +8962,26 @@ class MigrateTagsTests(unittest.TestCase):
         return root
 
     def migrate(self, root, *args):
-        return sh(root, PY, "-m", "dq_design", "migrate", "tags", "--root", root, *args, env=PKG_ENV)
+        return tag_spellings_step(root)
 
     def text(self, root, path):
         with open(os.path.join(root, path), encoding="utf-8", newline="") as fh:
             return fh.read()
 
-    def test_tc_d89_the_dry_run_prints_each_edit_as_a_diff_and_changes_nothing(self):
+    def test_tc_d89_the_check_lists_each_file_with_an_old_spelling_and_the_fix_writes_it(self):
         root = self.case()
-        r = self.migrate(root)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        for old, new in (("-- **PX-Q1** *(settled by PX-D2)*", "+- **PX-Q1** *(done; by PX-D2)*"),
-                         ("-- **PX-D2** *(approved 2026-12-01; extends PX-D1)*", "+- **PX-D2** *(approved; modifies PX-D1)*"),
-                         ("-- **PX-D1** *(approved 2026-12-01)*", "+- **PX-D1** *(approved; modified by PX-D2)*"),
-                         ("-1. *(settled by PX-I2)*", "+1. *(done; by PX-I2)*")):
-            self.assertIn(old, r.stdout)
-            self.assertIn(new, r.stdout)
-        self.assertIn("--- a/" + DES, r.stdout)
-        self.assertIn("would rewrite", r.stdout)
-        self.assertEqual(sh(root, "git", "status", "--porcelain").stdout, "")
+        from dq_design import migration
+        ctx = migration.Context(root, config.load(root), [], project_state_mod.read(root))
+        found = migration.find("tag-spellings").check(ctx)
+        self.assertIn("%s holds 10 line(s) with an old spelling of a tag, a change, a goal or an implementation item"
+                      % DES, found)
+        self.assertEqual(sh(root, "git", "status", "--porcelain").stdout, "")  # a check changes nothing
+        self.assertEqual(self.migrate(root).returncode, 0)
 
     def test_tc_d89_write_makes_every_rewrite_of_the_decision(self):
         root = self.case()
         r = self.migrate(root, "--write")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("rewrote", r.stdout)
         des = self.text(root, DES)
         for line in ("- **PX-D1** *(approved; modified by PX-D2)* The service starts and says so.",
                      "- **PX-D2** *(approved; modifies PX-D1)* The service stops cleanly.",
@@ -9010,7 +9024,7 @@ class MigrateTagsTests(unittest.TestCase):
     def test_tc_d89_the_lines_it_cannot_rewrite_are_listed_and_left_alone(self):
         root = self.case()
         r = self.migrate(root, "--write")
-        left = r.stdout[r.stdout.index("cannot rewrite"):]
+        left = r.stdout
         self.assertIn("%s:" % DES, left)
         self.assertNotIn("PX-D5", left)  # `deferred until` is rewritten to `blocked; by` (MI-D35 (2))
         self.assertRegex(left, r"PX-D6: .*P-C66")
@@ -9028,7 +9042,7 @@ class MigrateTagsTests(unittest.TestCase):
         root = self.case([(DES, "**PX-D2** *(approved 2026-12-01)*", "**PX-D2** *(approved 2026-12-01; extends PX-D3)*")])
         r = self.migrate(root, "--write")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertRegex(r.stdout, r"PX-D2: it modifies PX-D3, which is not approved")
+        self.assertRegex(r.stdout, r"PX-D2: cannot be rewritten.*it modifies PX-D3, which is not approved")
         des = self.text(root, DES)
         self.assertIn("**PX-D2** *(approved; modifies PX-D3)*", des)
         self.assertIn("**PX-D3** *(proposed)*", des)
@@ -9043,21 +9057,19 @@ class MigrateTagsTests(unittest.TestCase):
         again = self.migrate(root, "--write")
         self.assertEqual(again.returncode, 0, again.stderr)
         self.assertEqual(self.text(root, DES), before)
-        self.assertNotIn("--- a/", again.stdout)
 
-    def test_tc_d89_a_second_run_finds_nothing_and_a_clean_tree_says_so(self):
+    def test_tc_d89_a_second_run_finds_nothing_and_a_clean_tree_is_clean(self):
         root = self.case()
         self.assertEqual(self.migrate(root, "--write").returncode, 0)
         again = self.migrate(root)
         self.assertEqual(again.returncode, 0, again.stderr)
-        self.assertTrue(again.stdout.startswith("nothing to migrate\n"), again.stdout)
-        self.assertNotIn("--- a/", again.stdout)
+        self.assertNotIn("holds", again.stdout)  # only the lines for a person are left
         clean = self.case([(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(approved)*"),
                            (DES, "**PX-D2** *(approved 2026-12-01)*", "**PX-D2** *(approved)*"),
                            (KX_DES, "(approved 2026-12-01)", "(approved)"),
                            ("design/platform/other/design.md", "(approved 2026-12-01)", "(approved)")])
         r = self.migrate(clean, "--write")
-        self.assertEqual((r.returncode, r.stdout), (0, "nothing to migrate\n"), r.stderr)
+        self.assertEqual((r.returncode, r.stdout), (0, ""), r.stderr)
 
     def test_tc_d89_the_migrated_tree_checks_clean(self):
         root = self.case(self.OLD[:4] + [(DES, "## Questions\n", "- **PX-D4** *(superseded by PX-D1)* Archived: see archive.md.\n\n## Questions\n"),
@@ -9080,7 +9092,6 @@ class MigrateTagsTests(unittest.TestCase):
         self.assertIn(DES, r.stderr)
         self.assertEqual(self.text(root, DES), edited)
         self.assertNotEqual(before, edited)
-        self.assertEqual(self.migrate(root).returncode, 0)  # the dry run is never refused
 
     def test_tc_d89_write_ignores_uncommitted_changes_to_files_it_would_not_touch(self):
         root = self.case()
@@ -9095,10 +9106,7 @@ class MigrateTagsTests(unittest.TestCase):
             (C1, "Status: accepted Scope: PX", "Status: blocked by PX-I2, PX-Q1 Scope: PX"),
             (C2, "Status: done Scope: project", "Status: folded into P-C1  Scope: project"),
             (C3, "Status: open Scope: P", "Status:  deferred until PX-Q2 Scope:   P")])
-        r = self.migrate(root)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("+Summary: P-C1 Status: blocked; by PX-I2, PX-Q1 Scope: PX Desc:", r.stdout)
-        self.assertEqual(self.text(root, C1).count("blocked by"), 1)  # a dry run changes nothing
+        self.assertEqual(self.text(root, C1).count("blocked by"), 1)
         self.assertEqual(self.migrate(root, "--write").returncode, 0)
         self.assertIn("Summary: P-C1 Status: blocked; by PX-I2, PX-Q1 Scope: PX Desc:", self.text(root, C1))
         self.assertIn("Summary: P-C2 Status: superseded; by P-C1 Scope: project Desc:", self.text(root, C2))
@@ -9112,7 +9120,7 @@ class MigrateTagsTests(unittest.TestCase):
         r = self.migrate(root, "--write")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("Summary: P-G1 Status: planned Desc: An outcome.\n", self.text(root, "design/goals/P-G1-goal.md"))
-        left = r.stdout[r.stdout.index("cannot rewrite"):]
+        left = r.stdout
         self.assertRegex(left, r"%s:\d+: P-C3: .*MI-D43 \(1\)" % re.escape(C3))
         self.assertRegex(left, r"%s:\d+: -: .*MI-D43 \(3\).*Created" % re.escape(C1))
         self.assertIn("Status: open - later", self.text(root, C3))  # left for a person
@@ -9123,12 +9131,11 @@ class MigrateTagsTests(unittest.TestCase):
         r = self.migrate(root, "--write")
         self.assertEqual(r.returncode, 2)
         self.assertIn(C3, r.stderr)
-        self.assertEqual(self.migrate(root).returncode, 0)  # the dry run is never refused
         git(root, "add", "-A")
         git(root, "commit", "-q", "-m", "edited")
         self.assertEqual(self.migrate(root, "--write").returncode, 0)
         again = self.migrate(root)
-        self.assertTrue(again.stdout.startswith("nothing to migrate\n"), again.stdout)
+        self.assertEqual(again.stdout, "")
 
     ITEM_OLD = [
         (IMPL, "Summary: PX-I1 Status: done Blocked By: Desc:", "Summary: PX-I1  Status: done Blocked By:   Desc:  "),
@@ -9140,10 +9147,7 @@ class MigrateTagsTests(unittest.TestCase):
 
     def test_mi_d44_an_item_gets_one_space_and_no_period_or_nothing_in_an_ids_list(self):
         root = self.case(self.ITEM_OLD)
-        r = self.migrate(root)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("+Summary: PX-I1 Status: done Blocked By: Desc: The service starts.", r.stdout)
-        self.assertEqual(self.text(root, IMPL).count("Blocked By: nothing."), 1)  # a dry run changes nothing
+        self.assertEqual(self.text(root, IMPL).count("Blocked By: nothing."), 1)
         self.assertEqual(self.migrate(root, "--write").returncode, 0)
         text = self.text(root, IMPL)
         self.assertIn("Summary: PX-I1 Status: done Blocked By: Desc: The service starts.\n", text)
@@ -9154,7 +9158,7 @@ class MigrateTagsTests(unittest.TestCase):
         git(root, "add", "-A")
         git(root, "commit", "-q", "-m", "migrated")
         again = self.migrate(root)
-        self.assertTrue(again.stdout.startswith("nothing to migrate\n"), again.stdout)  # idempotent
+        self.assertEqual(again.stdout, "")  # idempotent
         rc, kinds, messages, problems, err = run(root, "--strict")
         self.assertNotIn("implementation-malformed", kinds)
 
@@ -9166,14 +9170,14 @@ class MigrateTagsTests(unittest.TestCase):
         text = self.text(root, IMPL)
         self.assertIn("- *Covers:* none\n", text)  # a reason is for a person to write
         self.assertIn("- *Implementation Item Dependencies:*\n", text)
-        self.assertRegex(r.stdout[r.stdout.index("cannot rewrite"):], r"%s:\d+: \S+: MI-D44 \(3\): `Covers:` holds decision ids" % re.escape(IMPL))
+        self.assertRegex(r.stdout, r"%s:\d+: \S+: cannot be rewritten.*MI-D44 \(3\): `Covers:` holds decision ids" % re.escape(IMPL))
 
     def test_mi_d44_a_line_it_cannot_rewrite_is_listed_and_left_alone(self):
         root = self.case([(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc:", "Summary: PX-I2 Status: wip Blocked By: Desc:"),
                           (IMPL, "- *Evidence:*\n\n## Coverage", "- *Evidence:*\n- *Mood:* fine\n\n## Coverage")])
         r = self.migrate(root, "--write")
         self.assertEqual(r.returncode, 0, r.stderr)
-        left = r.stdout[r.stdout.index("cannot rewrite"):]
+        left = r.stdout
         self.assertRegex(left, r"%s:\d+: PX-I2: .*MI-D44 \(1\).*not a status word" % re.escape(IMPL))
         self.assertRegex(left, r"%s:\d+: -: .*MI-D44 \(3\).*Mood" % re.escape(IMPL))
         self.assertIn("Status: wip", self.text(root, IMPL))
@@ -9181,14 +9185,13 @@ class MigrateTagsTests(unittest.TestCase):
     def test_mi_d44_a_fenced_example_of_an_item_is_not_rewritten_and_uncommitted_changes_refuse(self):
         fenced = "```\nSummary: PX-I2  Status: todo Blocked By: none. Desc: x\n```\n\n## Coverage"
         root = self.case([(IMPL, "## Coverage", fenced)] + self.ITEM_OLD)
-        self.assertIn("Blocked By: none. Desc: x", self.migrate(root, "--write").stdout.replace("+", "") + self.text(root, IMPL))
+        self.assertEqual(self.migrate(root, "--write").returncode, 0)
         self.assertIn("Summary: PX-I2  Status: todo Blocked By: none. Desc: x", self.text(root, IMPL))
         root = self.case(self.ITEM_OLD)
         apply(root, [(IMPL, "The service stops.", "The service stops, edited.")])
         r = self.migrate(root, "--write")
         self.assertEqual(r.returncode, 2)
         self.assertIn(IMPL, r.stderr)
-        self.assertEqual(self.migrate(root).returncode, 0)  # the dry run is never refused
 
     def test_tc_d89_a_file_with_crlf_keeps_its_line_ends(self):
         root = self.case([(DES, "x")])
@@ -10120,7 +10123,7 @@ class SkillTests(unittest.TestCase):
                            "revised", "see"):
                 self.assertRegex(conv, r"\| `%s` \|" % clause)
             for text in ("- **XX-Dn** *(word; clause; clause)* The text.", "tag-malformed", "design-record-malformed",
-                         "`approved` has no date", "`dq-design migrate tags`", "`dq-design migrate tags --write`",
+                         "`approved` has no date", "`dq-design init`", "`tag-spellings`",
                          "`dq-design build --strict`", "`\"format\"`"):
                 self.assertIn(text, conv, text)
             self.assertIn("A question is done by a decision", conv)
@@ -10128,8 +10131,9 @@ class SkillTests(unittest.TestCase):
             self.assertNotIn("| `approved-date-invalid`", conv)
             self.assertIn("`approved-date-invalid` and `approved-undated-new` are gone", conv)
             migrate = texts["migrate.md"]
-            for step in ("Upgrade", "dq-design migrate tags`", "Read the diff", "--write", "dq-design build --strict", "Commit"):
+            for step in ("Upgrade", "dq-design init`", "Read the diff", "dq-design build --strict", "Commit"):
                 self.assertIn(step, migrate, step)
+            self.assertNotIn("migrate tags", conv + migrate)  # TC-D147
             guide = texts["guide"]
             self.assertIn("`*(todo)*`; a question is done by a decision", guide)
             self.assertIn("`*(approved)*`", guide)
@@ -10137,7 +10141,8 @@ class SkillTests(unittest.TestCase):
             self.assertNotIn("settled by", guide)
             self.assertNotIn("approved DATE", guide)
             self.assertIn("`done; by XX-Dn`", guide)
-            self.assertIn("migrate tags", guide)
+            self.assertNotIn("migrate tags", guide)  # TC-D147
+            self.assertIn("older spelling (`dq-design init`)", guide)
             self.assertIn("*(done; by XX-Dn)*", texts["decisions.md"])
             for name in ("implement", "worktrees", "worktrees-orca", "decisions.md", "init.md", "readme-format.md"):
                 for old in ("*(open)*", "*(settled by", "*(approved 2"):
@@ -12686,7 +12691,7 @@ class StateCommandTests(unittest.TestCase):
                 self.assertNotIn("--parent-session", plain.stdout, command)
 
     def test_tc_d98_a_command_that_ignores_the_options_gives_the_same_output_and_exit_code(self):
-        for argv in (("show", "PX-D1"), ("show", "NOPE-D1"), ("check",), ("migrate", "tags")):
+        for argv in (("show", "PX-D1"), ("show", "NOPE-D1"), ("check",)):
             plain = self.ready(*argv)
             scoped = self.ready(*argv, "--scope", "x", "--parent-session", "p")
             self.assertEqual((scoped.returncode, scoped.stdout, scoped.stderr),
@@ -18714,7 +18719,7 @@ class LiveIdsTests(ClaimFixture):
 
 class DeferredUntilTests(unittest.TestCase):
     """MI-I34, MI-D56: `deferred; until <ids>` on a decision, a question, a research topic and a change, the ids the
-    model keeps, `revisitable`, the JSON keys and `migrate tags` leaving the clause alone."""
+    model keeps, `revisitable`, the JSON keys and the Migration Step `tag-spellings` leaving the clause alone."""
 
     # PX-Q2 is todo, so everything that names it has a named record that is not deferred.
     OPEN_Q = [
@@ -18863,11 +18868,11 @@ class DeferredUntilTests(unittest.TestCase):
         self.assertEqual((changes["P-C3"]["until"], changes["P-C3"]["revisitable"]), (["PX-D3", "PX-Q2"], False))
         self.assertEqual((changes["P-C1"]["until"], changes["P-C1"]["revisitable"]), ([], False))
 
-    def test_mi_d56_migrate_tags_leaves_the_clause_alone(self):
+    def test_mi_d56_the_step_tag_spellings_leaves_the_clause_alone(self):
         root = self.case(self.OPEN_Q + [(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(deferred until PX-D3)*")])
         git(root, "add", "-A")
         git(root, "commit", "-q", "-m", "tags")
-        r = sh(root, PY, "-m", "dq_design", "migrate", "tags", "--root", root, "--write", env=PKG_ENV)
+        r = tag_spellings_step(root)
         self.assertEqual(r.returncode, 0, r.stderr)
         with open(os.path.join(root, DES), encoding="utf-8") as fh:
             des = fh.read()
@@ -20800,6 +20805,27 @@ class MigrationTests(unittest.TestCase):
             self.assertEqual(self.run_init(root, version="0.3.20")[0], 0)
             _, kinds, messages, _, _ = run(root)
         self.assertEqual(kinds & {"approved-text-changed", "approved-removed", "approved-reopened"}, set(), messages)
+
+    def test_tc_d147_migrate_is_an_unknown_command_and_the_help_does_not_name_it(self):
+        root = self.project()
+        r = sh(root, PY, "-m", "dq_design", "migrate", "tags", "--root", root, env=PKG_ENV)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("invalid choice", r.stderr)
+        help_text = sh(root, PY, "-m", "dq_design", "--help", env=PKG_ENV).stdout
+        self.assertNotIn("migrate", help_text)
+
+    def test_tc_d147_no_source_doc_or_skill_text_names_the_removed_command(self):
+        base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        named = []
+        for folder in ("src", "docs", "skills"):
+            for dirpath, _, names in os.walk(os.path.join(base, folder)):
+                for name in names:
+                    if not name.endswith((".py", ".md")):
+                        continue
+                    with open(os.path.join(dirpath, name), encoding="utf-8") as fh:
+                        if "migrate tags" in fh.read():
+                            named.append(os.path.relpath(os.path.join(dirpath, name), base))
+        self.assertEqual(named, [])
 
     def test_tc_d144_the_override_acts_as_the_running_version(self):
         root = self.project(version="0.3.9")

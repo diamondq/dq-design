@@ -179,7 +179,7 @@ beside them (`*(approved; modifies CX-D20 (2))*` on the new decision, `*(approve
 one list are malformed (`tag-malformed` in a tag, `implementation-malformed` in a field). A point that the decision does
 not have, or a decision with no numbered list, is `decision-point-unknown` (`CX-D58`; an ordinary kind that the
 ratchet holds). A bare `modifies` id changes the base in a way it does not say, and a consolidation treats all of the
-base as affected. The tag ends at the first `)*` outside a point group. `migrate tags` keeps points and the `on` form (`TC-D139`).
+base as affected. The tag ends at the first `)*` outside a point group. The Migration Step `tag-spellings` of `dq-design init` keeps points and the `on` form (`TC-D139`).
 
 A decision that restates a base decision and the decisions that modify it takes `supersedes XX-Dn, XX-Dm` (ids separated by `, ` or ` and `, each once; a repeated id is `tag-malformed`), after `approved`. The model records the list as the `supersedes` of that decision (`MI-D51`). A decision superseded by one decision with no modifiers needs no clause.
 
@@ -226,11 +226,11 @@ The words and the id letters are the same in every project; no setting changes t
 and its tag with no single space between them. The numbered question of a change reads `*(done; by <id>)*` where it read
 `*(settled by <id>)*` (`MI-D40`). The finding kinds `approved-date-invalid` and `approved-undated-new` are gone.
 
-To bring a project over (`TC-D89`): upgrade the tool, run `dq-design migrate tags` (a dry run that prints each edit as a
-diff and changes nothing, or `nothing to migrate`), read the diff, run `dq-design migrate tags --write` (refused over
-uncommitted changes to the files it would touch, so that the commit holds the migration alone), run
-`dq-design build --strict`, and commit. A line it cannot rewrite is printed with its file, line and reason and left for a
-person to fix, or to baseline, since the baseline only shrinks. The approval dates are not kept: git holds them.
+To bring a project over (`TC-D89`, `TC-D147`): upgrade the tool and run `dq-design init`, whose Migration Step
+`tag-spellings` writes the rewrite (it refuses to write over uncommitted changes to the files it would touch, so that
+the commit holds the migration alone); read the diff with `git diff`, run `dq-design build --strict`, and commit. A line
+it cannot rewrite is printed with its file, line and reason and left for a person to fix, and the step stays pending
+until it is fixed. The approval dates are not kept: git holds them.
 
 The same command moves a change and a goal to the closed grammar (`MI-D43`, `TC-I92`): `Status: deferred until <ids>` and
 `Status: blocked by <ids>` become `Status: blocked; by <ids>`, `Status: folded into <id>` becomes `Status: superseded;
@@ -268,7 +268,7 @@ changed word, an added sentence or a number added after an id that carried none 
 an equal date is refused for every other revision. The user approves a revision; it
 cites the new decision and says which one that supersedes. A decision whose own rule changes is superseded
 instead. The third is the move to the closed grammar (`CX-D31`): the tag of an earlier release rewritten to the tag that
-`dq-design migrate tags` writes from it, with the text after the tag unchanged and no bypass variable (the date dropped,
+the Migration Step `tag-spellings` of `dq-design init` writes from it, with the text after the tag unchanged and no bypass variable (the date dropped,
 `extends` or `adds to` turned into `modifies` with the `modified by` on the decision it names, a bare `; P-C66` turned
 into `settles P-C66`); any other edit of a tag is `approved-text-changed`. A decision that newly becomes approved is
 a `notice[newly-approved]`, so whoever commits sees every approval. Moved and renamed design files — including moving
@@ -515,7 +515,7 @@ bare `none` is rejected, and the implementation item is then `ready to start`); 
 list separated by `, ` or ` and `, empty when it has nothing, with no `none`, no range and no final period, and names an id once. `Done when`,
 `Deliverables` and `Known gaps` keep their free text. What part of a decision an implementation item takes is written in its `Done when` bullets, each beginning with the reference (`CX-D20 (2)`), or left out when the points say it. The Coverage table takes no points and `coverage-mismatch` compares ids only. A line that breaks any of this is `implementation-malformed`, one finding per
 line with every reason, each naming the rule and the fix. It is an ordinary kind of the ratchet, so a project baselines it
-until `dq-design migrate tags` rewrites what it can: a final period of a list, `nothing` or `none` as the empty list, and one
+until the Migration Step `tag-spellings` of `dq-design init` rewrites what it can: a final period of a list, `nothing` or `none` as the empty list, and one
 space between the parts of a Summary line. Every other rejected line is listed with its file, line and reason for a person.
 An implementation item whose Summary line is malformed keeps its heading registered, so text that cites it is not dangling, and is not
 counted.

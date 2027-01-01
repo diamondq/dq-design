@@ -40,7 +40,6 @@ from . import timing
 from . import workrun
 from . import measure as measure_mod
 from . import archive_move, consolidate
-from . import migrate_tags as migrate_tags_mod
 from . import notify as notify_mod
 from . import worktree as worktree_mod
 from .checks import approval, baseline, cross
@@ -138,8 +137,6 @@ COMMANDS = {
             "kind, subsystem or status (TC-D119); read-only",
     "search": "find the live records whose text matches one or more terms, ranked, with where and the matching line "
               "(TC-D120); read-only",
-    "migrate": "migrate tags: rewrite the design files from the old tag spellings to the new grammar (a dry run "
-               "that prints diffs; --write applies them)",
     "archive": "move the body of every superseded decision into archive.md and leave a stub (TC-D108); run it in the "
                "same step as a supersession",
     "consolidate": "repoint the citations of the decisions that an approved decision supersedes to that decision "
@@ -173,7 +170,6 @@ COMMAND_OPTIONS = {
     "show": ("root", "config"),
     "list": ("root", "config"),
     "search": ("root", "config"),
-    "migrate": ("root", "config"),
     "archive": ("root", "config"),
     "consolidate": ("root", "config"),
     "claim": ("root", "config"),
@@ -541,22 +537,6 @@ def run_measure(args):
     else:
         sys.stdout.write(measure_mod.render_report(after))
     return 0
-
-
-def run_migrate(args):
-    """`migrate tags` (TC-D89): print the edits as diffs, or apply them with --write. Exit 0, or 2 when --write is refused
-    or the project cannot be read."""
-    root = os.path.abspath(args.root if args.root else git.default_root())
-    try:
-        cfg = config.load(root, args.config)
-    except config.ConfigError as e:
-        print("error: %s" % e, file=sys.stderr)
-        return 2
-    grammar = Grammar(cfg, root)
-    if not os.path.isfile(os.path.join(grammar.docs, cfg.readme)):
-        print("error: %s/%s does not exist" % (cfg.docs, cfg.readme), file=sys.stderr)
-        return 2
-    return migrate_tags_mod.run(grammar, args.write)
 
 
 def run_archive(args):
@@ -1186,11 +1166,6 @@ def build_parser(claims=True, ids=True):
                            help="the project root in the main checkout (default: from git's list of worktrees)")
             p.add_argument("--child", action="store_true",
                            help="accepted and does nothing (a plain worktree-setup; kept for older task texts)")
-        if command == "migrate":
-            p.add_argument("what", choices=["tags"], help="tags: the tag grammar of MI-D36 to MI-D40 (TC-D89)")
-            p.add_argument("--write", action="store_true",
-                           help="apply the edits (refused over uncommitted changes to the files it would touch); "
-                                "without it nothing is changed and each edit is printed as a diff")
         if command == "consolidate":
             p.add_argument("consolidate_id", metavar="ID",
                            help="the approved decision whose `supersedes` clause names the decisions to repoint from")
@@ -1579,8 +1554,6 @@ def _run(args):
         return run_state(args)
     if args.command == "measure":
         return run_measure(args)
-    if args.command == "migrate":
-        return run_migrate(args)
     if args.command == "archive":
         return run_archive(args)
     if args.command == "consolidate":

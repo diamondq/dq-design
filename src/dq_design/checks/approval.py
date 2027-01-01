@@ -334,7 +334,7 @@ def _trimmed(lines):
 
 def _same_entry(now, was):
     """True when the entry `now` is the entry `was` at HEAD, or `was` with the tag of its first line rewritten the way
-    `migrate tags` does (`tag_grammar.guard_rewrite`)."""
+    the Migration Step `tag-spellings` of `dq-design init` does (`tag_grammar.guard_rewrite`)."""
     now, was = _trimmed(now), _trimmed(was)
     if now == was:
         return True
@@ -494,7 +494,7 @@ def approval_guard(grammar, seen, config_path=None):
     """The approved decisions against HEAD. Returns (findings, notices), both lists of (kind, message).
     Findings: approved-text-changed (the text of an approved decision was edited: add a decision that supersedes it, or
     set the [approval] bypass_env variable to 1 when you mean to edit it), approved-removed, approved-reopened (approved
-    back to proposed or untagged); the tag of an approved decision may change only as `migrate tags` rewrites it, or
+    back to proposed or untagged); the tag of an approved decision may change only as `dq-design init` rewrites it, or
     by adding modifies / modified by (CX-D31). No date is read. Notices: newly-approved (proposed or new, now
     approved), so that the person who commits sees every approval the change makes, and newly-revised (the text of an
     approved decision that cited a superseded one was edited and its tag gained 'revised <date>', CX-D24). Compares moved/renamed files against their HEAD copies
@@ -609,7 +609,7 @@ def approval_guard(grammar, seen, config_path=None):
                 continue
             if not _tag_edit_ok(h, n, head_g, grammar):
                 findings.append(("approved-text-changed", "%s is approved and its tag was edited (%s) from *(%s)* to *(%s)*; "
-                                 "an approved decision's tag changes only as `dq-design migrate tags` writes it, or "
+                                 "an approved decision's tag changes only as `dq-design init` writes it, or "
                                  "by adding modifies or modified by, or by adding or removing rationale" % (ident, where, _tag_inner(h), _tag_inner(n))))
                 continue
             added = _added_modifications(h, n, head_g, grammar)

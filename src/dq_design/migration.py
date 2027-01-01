@@ -362,7 +362,7 @@ def _tag_spellings_check(ctx):
 
 
 def _tag_spellings_fix(ctx):
-    """Write the rewrite of `migrate tags` (TC-D147 (1)): refuse to write over uncommitted changes to the files it would
+    """Write the rewrite of the old tag spellings (TC-D147 (1)): refuse to write over uncommitted changes to the files it would
     touch, so that the diff of the migration commit is the migration (TC-D89 (1)). The lines it cannot rewrite stay for
     the check to list."""
     from . import migrate_tags

@@ -2518,7 +2518,7 @@ Summary: TC-I156 Status: done Blocked By: Desc: the step `renamed-finding-kinds`
 
 ### TC-I157 The command `migrate tags` is removed
 
-Summary: TC-I157 Status: todo Blocked By: Desc: the command, its help and every message, reference and guide line that names it are gone or name `dq-design init`.
+Summary: TC-I157 Status: done Blocked By: Desc: the command, its help and every message, reference and guide line that names it are gone or name `dq-design init`.
 
 - *Covers:* `TC-D147`
 - *Deliverables:*
@@ -2530,10 +2530,11 @@ Summary: TC-I157 Status: todo Blocked By: Desc: the command, its help and every 
   - a search of the source, the docs and the skill text finds no `migrate tags` outside `CHANGELOG.md` and history files
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I151`
+- *Evidence:* `src/dq_design/cli.py` (the command `migrate`, its options, its help and `run_migrate` are gone), `src/dq_design/migrate_tags.py` (only the rewrite the step uses is left: `plan`, `write_plan`, `uncommitted`), `src/dq_design/checks/approval.py`, `src/dq_design/tag_grammar.py`, `src/dq_design/change_grammar.py` and `src/dq_design/item_grammar.py` (the messages and comments name `dq-design init`), `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/conventions.md`, `migrate.md` and `model-files.md`, `docs/conventions.md` and `docs/model-files.md` (they name `init`); `tests/test_checks.py` (`MigrationTests`, `test_tc_d147_migrate_is_an_unknown_command_and_the_help_does_not_name_it`, `test_tc_d147_no_source_doc_or_skill_text_names_the_removed_command`; the cases of `MigrateTagsTests` now run the step) passes
 
 ### TC-I158 The text and the release notes of the project version
 
-Summary: TC-I158 Status: blocked Blocked By: TC-I157 Desc: the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
+Summary: TC-I158 Status: todo Blocked By: Desc: the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
 
 - *Covers:* `TC-D141`, `TC-D142`, `TC-D143`, `TC-D144`, `TC-D145`, `TC-D146`, `TC-D147`
 - *Deliverables:*
