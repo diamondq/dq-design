@@ -768,7 +768,7 @@ Summary: CX-I46 Status: done Blocked By: Desc: the approval guard compares an ap
 
 ### CX-I48 A named point must exist
 
-Summary: CX-I48 Status: blocked Blocked By: MI-I42 Desc: `decision-point-unknown` reports a point that the named decision does not have, and a point on the wrong id or a malformed group is a malformed tag or field.
+Summary: CX-I48 Status: todo Blocked By: Desc: `decision-point-unknown` reports a point that the named decision does not have, and a point on the wrong id or a malformed group is a malformed tag or field.
 
 - *Covers:* `CX-D58`
 - *Deliverables:*
@@ -784,7 +784,7 @@ Summary: CX-I48 Status: blocked Blocked By: MI-I42 Desc: `decision-point-unknown
 
 ### CX-I49 A repeated cover is malformed
 
-Summary: CX-I49 Status: blocked Blocked By: MI-I42 Desc: A `Covers:` or `Builds On:` field that names a decision twice is `implementation-malformed` with the fix in its message, and `coverage-repeated` reports only a decision that heads two Coverage rows.
+Summary: CX-I49 Status: todo Blocked By: Desc: A `Covers:` or `Builds On:` field that names a decision twice is `implementation-malformed` with the fix in its message, and `coverage-repeated` reports only a decision that heads two Coverage rows.
 
 - *Covers:* `CX-D59`
 - *Deliverables:*

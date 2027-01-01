@@ -2147,6 +2147,15 @@ class Checks(unittest.TestCase):
             (IMPL, "- *Covers:* `PX-D1`", "- *Covers:* none (no decision: a PX-D1 PX-D1 note)")]))
         self.assertNotIn("coverage-repeated", kinds, messages)
 
+    def test_mi_d60_covers_with_points_and_a_note_is_clean_and_a_repeat_is_implementation_malformed(self):
+        rc, kinds, messages, problems, err = run(self.copy([
+            (IMPL, "- *Covers:* `PX-D1`", "- *Covers:* `PX-D1` (1, 2) (a note), `PX-D2`")]))
+        self.assertNotIn("implementation-malformed", kinds, messages)
+        rc, kinds, messages, problems, err = run(self.copy([(IMPL, "- *Covers:* `PX-D1`", "- *Covers:* `PX-D1`, `PX-D1`")]))
+        hits = [m for m in messages if m.startswith("implementation-malformed")]
+        self.assertEqual(len(hits), 1, messages)
+        self.assertIn("named more than once", hits[0])
+
     def test_cx_d41_the_same_decision_in_the_tables_of_two_subsystems_is_not_reported(self):
         other = ("design/platform/other/implementation.md", None,
                  "# Other: implementation\n\n## Coverage\n\n| Decision | Item | Test names |\n|---|---|---|\n"
@@ -16723,6 +16732,8 @@ class ItemGrammarTests(unittest.TestCase):
         for name in ("Implementation Item Dependencies", "Builds On"):
             for text in ("PX-I1 to PX-I5", "the parser", "none", "nothing", "PX-I1.", "PX-I1; PX-I2", "PX-I1,PX-I2",
                          "PX-I1 (and more)"):
+                if name == "Builds On" and text == "PX-I1 (and more)":
+                    continue  # MI-D61 (1): a note after an id of `Builds On` is read
                 _, problems = self.fields("- *%s:* %s" % (name, text))
                 self.assertEqual(len(problems), 1, text)
                 self.assertIn("ids only", problems[0].reasons[0])
@@ -16739,7 +16750,9 @@ class ItemGrammarTests(unittest.TestCase):
         self.assertEqual(fields["Covers"].ids, ("PX-D1", "PX-D2", "PX-D3"))
         fields, problems = self.fields("- *Covers:* `PX-D1` (a long note that", "  goes on), `PX-D2`")  # joined lines
         self.assertEqual((problems, fields["Covers"].ids), ([], ("PX-D1", "PX-D2")))
-        for text in ("`PX-D1` (unbalanced", "`PX-D1` (a) (b)", "`PX-D1` (a).", "`PX-D1`.", "`PX-I1`", "`PX-D1` prose",
+        _, problems = self.fields("- *Covers:* `PX-D1` (a) (b)")  # MI-D61 (1): a second note
+        self.assertEqual(len(problems), 1)
+        for text in ("`PX-D1` (unbalanced", "`PX-D1` (a).", "`PX-D1`.", "`PX-I1`", "`PX-D1` prose",
                      "none", "`PX-D1` to `PX-D3`", "`PX-D1` (a)(b)", "`PX-D1`, "):
             _, problems = self.fields("- *Covers:* %s" % text)
             self.assertEqual(len(problems), 1, text)
@@ -19309,6 +19322,71 @@ class OneTagReaderTests(unittest.TestCase):
         read = tag_grammar_mod.read_item_line(self.line("approved; supersedes PX-D1, PX-D2; modifies PX-D4 (2), PX-D5 (1 and 3)"))
         self.assertEqual(_named(read, "modifies"), ["PX-D4", "PX-D5"])
         self.assertEqual(_named(read, "supersedes"), ["PX-D1", "PX-D2"])
+
+
+class CoversPointsTests(unittest.TestCase):
+    """MI-I42: `Covers:` and `Builds On:` read through the shared readers (MI-D60, MI-D61)."""
+
+    def read(self, name, text):
+        from dq_design import item_grammar as ig
+        fields, problems = ig.read_fields(["- *%s:* %s" % (name, text)], "[A-Z]{2,3}")
+        return fields[name], problems
+
+    def test_mi_d61_points_a_note_and_both_are_read_in_that_order(self):
+        from dq_design.refs import Ref
+        f, problems = self.read("Covers", "`CX-D1` (3, 4)")
+        self.assertEqual((f.ids, f.refs, problems), (("CX-D1",), (Ref("CX-D1", (3, 4)),), []))
+        f, problems = self.read("Covers", "`CX-D1` (the reader part)")
+        self.assertEqual((f.ids, f.refs, problems), (("CX-D1",), (Ref("CX-D1"),), []))
+        f, problems = self.read("Covers", "`CX-D1` (3, 4) (the reader part), `CX-D2` (2 and 5) (see 3, 4 and 7)")
+        self.assertEqual((f.ids, f.refs, problems), (("CX-D1", "CX-D2"), (Ref("CX-D1", (3, 4)), Ref("CX-D2", (2, 5))), []))
+
+    def test_mi_d61_the_text_of_a_note_is_never_read_as_points_or_ids(self):
+        f, problems = self.read("Covers", "`CX-D1` (the part of CX-D2 (3) and CX-D3)")
+        self.assertEqual((f.ids, problems), (("CX-D1",), []))
+
+    def test_mi_d61_a_note_before_the_points_and_a_second_note_or_points_are_refused(self):
+        for text, why in (("`CX-D1` (the reader) (3, 4)", "before its points"), ("`CX-D1` (a) (b)", "two notes"),
+                          ("`CX-D1` (3) (4)", "two groups of points")):
+            f, problems = self.read("Covers", text)
+            self.assertEqual(len(problems), 1, text)
+            self.assertIn(why, " ".join(problems[0].reasons), text)
+
+    def test_mi_d61_a_bad_point_is_refused_by_the_reader(self):
+        f, problems = self.read("Covers", "`CX-D1` (2-4)")
+        self.assertIn("not a range", " ".join(problems[0].reasons))
+        f, problems = self.read("Covers", "`CX-D1` (0)")
+        self.assertIn("leading zero", " ".join(problems[0].reasons))
+
+    def test_mi_d61_a_foreign_project_prefix_and_backticks_are_dropped(self):
+        f, problems = self.read("Covers", "`CX-D1` (2), `acme-CX-D1` (3), CX-D4")
+        self.assertEqual((f.ids, [r.id for r in f.refs], problems), (("CX-D1", "CX-D4"), ["CX-D1", "CX-D4"], []))
+
+    def test_mi_d47_none_with_a_reason_still_reads(self):
+        f, problems = self.read("Covers", "none (a cleanup, CX-D1 CX-D1)")
+        self.assertEqual((f.ids, f.refs, problems), ((), (), []))
+
+    def test_mi_d60_builds_on_takes_any_id_and_a_decisions_points(self):
+        from dq_design.refs import Ref
+        f, problems = self.read("Builds On", "CX-D1 (2, 3) (a note), CX-Q4, `MI-I5`, P-C7")
+        self.assertEqual(f.refs, (Ref("CX-D1", (2, 3)), Ref("CX-Q4"), Ref("MI-I5"), Ref("P-C7")))
+        self.assertEqual(problems, [])
+        f, problems = self.read("Builds On", "CX-Q4 (2)")
+        self.assertIn("takes no points", " ".join(problems[0].reasons))
+
+    def test_mi_d60_blocked_by_and_dependencies_stay_ids_only(self):
+        f, problems = self.read("Implementation Item Dependencies", "MI-I1 (2)")
+        self.assertEqual(len(problems), 1)
+        f, problems = self.read("Implementation Item Dependencies", "MI-I1, MI-I2")
+        self.assertEqual((f.ids, f.refs, problems), (("MI-I1", "MI-I2"), (), []))
+
+    def test_mi_d60_an_id_named_twice_is_refused_and_the_ids_stay_readable(self):
+        for name in ("Covers", "Builds On"):
+            f, problems = self.read(name, "CX-D1 (2), CX-D1 (3)")
+            self.assertEqual(len(problems), 1, name)
+            self.assertIn("named more than once", " ".join(problems[0].reasons))
+            self.assertEqual((f.ids, f.refs), (("CX-D1", "CX-D1"), ()), name)
+
 
 
 if __name__ == "__main__":

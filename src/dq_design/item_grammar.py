@@ -77,6 +77,7 @@ class Field:
     text: str
     line: int
     ids: tuple = ()
+    refs: tuple = ()  # `Ref` of `Covers` and `Builds On` (decisions with points, MI-D60); empty when the list is not read
 
 
 @dataclass
@@ -132,20 +133,15 @@ def covers_none(text):
     return depth == 0 and bool(text[6:-1].strip())
 
 
-def _list(text, prefix, project, bare=False, decisions=False):
+def _list(text, prefix, project, bare=False):
     """(the ids of a list written as `a, b and c`, plain or in backticks; whether the whole text is such a list). With
-    `bare`, a subsystem prefix on its own is an entry (`Blocked By`); with `decisions`, an entry may be followed by one
-    balanced parenthetical (`Covers`) and only decision ids are entries."""
+    `bare`, a subsystem prefix on its own is an entry (`Blocked By`). `Covers` and `Builds On` are read by `_refs`."""
     own, foreign = _id_pats(prefix, project)
-    if decisions:
-        own = r"(?:%s)-D\d+" % prefix
     one = re.compile(r"`?(?P<id>%s(?:%s))`?" % (foreign, own))
     bare_re = re.compile(r"`?(?P<id>(?:%s))`?" % prefix) if bare else None
     text = text.strip()
     if not text:
         return (), True
-    if decisions and covers_none(text):
-        return (), True  # MI-D47: an implementation item that covers no decision on purpose
     out, i, n = [], 0, len(text)
     while True:
         m = one.match(text, i)
@@ -157,7 +153,50 @@ def _list(text, prefix, project, bare=False, decisions=False):
         if bare or re.fullmatch(own, found):  # `Blocked By` keeps another project's id, which `project-id-misplaced` reports
             out.append(found)
         i = m.end()
-        if decisions and text.startswith(" (", i):
+        if i == n:
+            return tuple(out), True
+        s = re.compile(_SEP).match(text, i)
+        if s is None or s.end() == n:
+            return tuple(out), False
+        i = s.end()
+
+
+def _numbers_only(group):
+    """MI-D61 (1): a parenthetical of numbers only (with the separators `, ` and ` and `, and the range signs the reader then
+    refuses) is the points; any other is the note."""
+    rest = re.sub(r"\band\b|\bto\b", " ", group)
+    return bool(re.fullmatch(r"[\d\s,\-–]+", rest)) and any(c.isdigit() for c in rest)
+
+
+def _refs(text, prefix, project, decisions):
+    """MI-D60, MI-D61: the `Covers` (`decisions`) or `Builds On` list as (ids, refs, reasons). An entry is an id (plain or in
+    backticks, a foreign project's dropped), then the points (a parenthetical of numbers only) and then the note (any other
+    parenthetical), each at most once and in that order; the shared readers of `refs` read the rest. `ids` is every id in
+    the list, a repeat included; `refs` is empty when the list is not read; `reasons` is empty when it is."""
+    from . import refs as refs_mod
+    own, foreign = _id_pats(prefix, project)
+    proj = re.escape(project)
+    text = text.strip()
+    if not text:
+        return (), (), ()
+    if decisions and covers_none(text):
+        return (), (), ()  # MI-D47: an implementation item that covers no decision on purpose
+    one = re.compile(r"`?(?P<id>%s(?:%s))`?" % (foreign, own))
+    field = "Covers" if decisions else "Builds On"
+    what = ("`Covers:` holds decision ids" if decisions else "`Builds On:` holds ids only") + (
+        ", each optionally followed by its points (a parenthetical of numbers only) and then one note (another parenthetical),"
+        " separated by `, ` or ` and `, with nothing else and no final period (an empty list is empty); write `- *%s:* <id> "
+        "(2, 3) (the note), <id>`" % field)
+    entries, reasons, i, n = [], [], 0, len(text)
+    while True:
+        m = one.match(text, i)
+        if m is None:
+            reasons.append(what)
+            break
+        ident = m.group("id")
+        i = m.end()
+        groups = []
+        while text.startswith(" (", i):
             depth, j = 0, i + 1
             while j < n:
                 if text[j] == "(":
@@ -168,14 +207,51 @@ def _list(text, prefix, project, bare=False, decisions=False):
                         break
                 j += 1
             if j >= n:
-                return tuple(out), False  # an unbalanced parenthesis
+                break
+            groups.append(text[i + 2:j])
             i = j + 1
+        if text.startswith(" (", i):
+            reasons.append(what + " (a parenthesis is not closed)")
+            break
+        kinds = [_numbers_only(g) for g in groups]
+        if kinds.count(True) > 1:
+            reasons.append("`%s` has two groups of points; write the points once, in one group (MI-D61 (1))" % ident)
+        if kinds.count(False) > 1:
+            reasons.append("`%s` has two notes; write one note (MI-D61 (1))" % ident)
+        if False in kinds and True in kinds and kinds.index(False) < kinds.index(True):
+            reasons.append("the note of `%s` comes before its points; write the points first, then the note (MI-D61 (1))"
+                           % ident)
+        points = next((g for g, k in zip(groups, kinds) if k), None)
+        entries.append((ident, points))
         if i == n:
-            return tuple(out), True
-        s = re.compile(_SEP).match(text, i)
-        if s is None or s.end() == n:
-            return tuple(out), False
-        i = s.end()
+            break
+        sm = re.compile(_SEP).match(text, i)
+        if sm is None or sm.end() == n:
+            reasons.append(what)
+            break
+        i = sm.end()
+    # another project's id is not returned; `project-id-misplaced` reports it
+    kept = [(ident, pts) for ident, pts in entries if re.fullmatch(own, ident)]
+    if decisions:
+        only = [(ident, pts) for ident, pts in kept if re.fullmatch(r"(?:%s)-D\d+" % prefix, ident)]
+        if len(only) != len(kept):
+            reasons.append("`Covers:` holds decision ids only (MI-D44 (3))")
+        kept = only
+    ids = tuple(ident for ident, _ in kept)
+    if reasons:
+        return ids, (), tuple(reasons)
+    if not kept:
+        return ids, (), ()
+
+    def wire(ident):  # the shared readers know the project's change and goal ids as `P-`
+        return re.sub(r"^%s-" % proj, "P-", ident) if re.fullmatch(r"%s-[CG]\d+" % proj, ident) else ident
+
+    back = {wire(ident): ident for ident in ids}
+    wtext = ", ".join(wire(ident) + (" (%s)" % pts if pts is not None else "") for ident, pts in kept)
+    got = refs_mod.read_decision_refs(wtext) if decisions else refs_mod.read_any_refs(wtext)
+    if isinstance(got, refs_mod.BadRefs):
+        return ids, (), tuple(got.reasons)
+    return ids, tuple(refs_mod.Ref(back.get(r.id, r.id), r.points) for r in got), ()
 
 
 def read_summary(line, prefix, project="P"):
@@ -259,7 +335,10 @@ def rewrite_field(line, prefix, project="P"):
     text = _mechanical_list(m.group("text") or "")
     if name == "Covers" and (m.group("text") or "").strip().rstrip(".").strip().lower() in ("nothing", "none"):
         return None  # MI-D47 (4): a bare `none` or `nothing` needs a reason, which a person writes
-    if not _list(text, prefix, project, decisions=(name == "Covers"))[1]:
+    if name in ("Covers", "Builds On"):
+        if _refs(text, prefix, project, name == "Covers")[2]:
+            return None
+    elif not _list(text, prefix, project)[1]:
         return None
     out = "- *%s:*%s" % (name, " " + text if text else "")
     return None if out == line else out
@@ -329,17 +408,18 @@ def read_fields(lines, prefix, project="P", first_line=1):
     for name, f in list(fields.items()):
         if name not in ID_FIELDS:
             continue
-        ids, ok = _list(f.text, prefix, project, decisions=(name == "Covers"))
+        if name in ("Covers", "Builds On"):
+            ids, refs, reasons = _refs(f.text, prefix, project, name == "Covers")
+            fields[name] = Field(name, f.text, f.line, ids, refs)
+            if reasons:
+                problems.append(Malformed("", tuple(_rule(3, r) for r in reasons), f.line))
+            continue
+        ids, ok = _list(f.text, prefix, project)
         fields[name] = Field(name, f.text, f.line, ids)
         if not ok:
-            if name == "Covers":
-                why = ("`Covers:` holds decision ids, each optionally followed by one balanced parenthetical note, "
-                       "separated by `, ` or ` and `, with nothing else and no final period (an empty list is empty); "
-                       "write `- *Covers:* <id> (what it takes), <id>`")
-            else:
-                why = ("`%s:` holds ids only, separated by `, ` or ` and `, plain or in backticks, with no range, no "
-                       "prose, no word such as `none` and no final period (an empty list is empty); write `- *%s:* "
-                       "<id>, <id>`" % (name, name))
+            why = ("`%s:` holds ids only, separated by `, ` or ` and `, plain or in backticks, with no range, no "
+                   "prose, no word such as `none` and no final period (an empty list is empty); write `- *%s:* "
+                   "<id>, <id>`" % (name, name))
             problems.append(Malformed("", (_rule(3, why),), f.line))
     problems.sort(key=lambda p: p.line)
     return fields, problems
