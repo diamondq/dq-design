@@ -73,13 +73,12 @@ Tailor `dq-design.toml` to the repository instead of leaving defaults that do no
 
 ## A project with tags of an earlier release
 
-A project that already uses `dq-design` and has the older spellings (`approved 2026-12-03`, `open`, `settled by`, `folded into`, `superseded by`, `done: <path>`, `extends`, `adds to`, `deferred until`) moves to the closed grammar with one command:
+A project that already uses `dq-design` and has the older spellings (`approved 2026-12-03`, `open`, `settled by`, `folded into`, `superseded by`, `done: <path>`, `extends`, `adds to`, `deferred until`) moves to the closed grammar with `dq-design init`, whose Migration Step `tag-spellings` writes the rewrite:
 
-1. Upgrade `dq-design`.
-2. Run `dq-design migrate tags`. It is a dry run: it prints each edit as a diff and changes nothing, or prints `nothing to migrate`.
-3. Read the diff. The approval dates are dropped (git has them), `extends` and `adds to` become `modifies` and the decisions they name gain `modified by`, and the numbered questions of a change read `*(done; by <id>)*`.
-4. Run `dq-design migrate tags --write`. It refuses to write over uncommitted changes to the files it would touch, so that the commit holds the migration alone.
-5. Run `dq-design build --strict`.
-6. Commit.
+1. Upgrade `dq-design`, and commit or stash every change to the design files (the step refuses to write over uncommitted changes to the files it would touch, so that the commit holds the migration alone).
+2. Run `dq-design init`.
+3. Read the diff with `git diff`. The approval dates are dropped (git has them), `extends` and `adds to` become `modifies` and the decisions they name gain `modified by`, and the numbered questions of a change read `*(done; by <id>)*`.
+4. Run `dq-design build --strict`.
+5. Commit.
 
-A line the command cannot rewrite (a bare change id in a tag, a detail on a word that takes none, a missing id, a lower-case or non-bold id) is printed with its file, line and reason and left for a person to fix. Until it is fixed it is a `tag-malformed` or `design-record-malformed` finding, which the baseline may hold (it only shrinks).
+A line the step cannot rewrite (a bare change id in a tag, a detail on a word that takes none, a missing id, a lower-case or non-bold id) is printed with its file, line and reason and left for a person to fix. Until it is fixed it is a `tag-malformed` or `design-record-malformed` finding, which the baseline may hold (it only shrinks).

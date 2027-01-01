@@ -802,7 +802,7 @@ Summary: CX-I49 Status: done Blocked By: Desc: A `Covers:` or `Builds On:` field
 
 ### CX-I50 The guard's message names `init`
 
-Summary: CX-I50 Status: todo Blocked By: Desc: the approval guard's message names `dq-design init` where it names `dq-design migrate tags`, and a test shows that the rewrite of the step `tag-spellings` passes the guard with no exemption.
+Summary: CX-I50 Status: done Blocked By: Desc: the approval guard's message names `dq-design init` where it names `dq-design migrate tags`, and a test shows that the rewrite of the step `tag-spellings` passes the guard with no exemption.
 
 - *Covers:* `CX-D60`
 - *Deliverables:*
@@ -814,6 +814,7 @@ Summary: CX-I50 Status: todo Blocked By: Desc: the approval guard's message name
   - `CX-D60` (2): no message of the guard names `migrate tags`
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I149`
+- *Evidence:* `src/dq_design/checks/approval.py` (the message of `approved-text-changed` for a tag edit and the docstrings name `dq-design init`, not a command; the guard compares the tag with the rewrite of `tag_grammar.guard_rewrite` and reads no command); `tests/test_checks.py` (`test_cx_d60_the_rewrite_of_the_step_tag_spellings_passes_the_guard_with_no_exemption`, `test_cx_d60_any_other_tag_edit_is_refused_and_the_message_names_init`) passes
 
 ### CX-I51 The checks for a replaced decision
 

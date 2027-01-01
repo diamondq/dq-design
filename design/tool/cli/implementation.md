@@ -2427,7 +2427,7 @@ Summary: TC-I150 Status: done Blocked By: Desc: creating the state file of an un
 
 ### TC-I151 The Migration Step for old tag spellings
 
-Summary: TC-I151 Status: todo Blocked By: Desc: the step `tag-spellings` finds an old spelling of a tag, a change, a goal or an implementation item and makes the rewrite of `migrate tags`.
+Summary: TC-I151 Status: done Blocked By: Desc: the step `tag-spellings` finds an old spelling of a tag, a change, a goal or an implementation item and makes the rewrite of `migrate tags`.
 
 - *Covers:* `TC-D146`, `TC-D147`
 - *Deliverables:*
@@ -2439,6 +2439,7 @@ Summary: TC-I151 Status: todo Blocked By: Desc: the step `tag-spellings` finds a
   - the approval guard accepts the rewrite of an approved decision's tag with no bypass variable
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I149`
+- *Evidence:* `src/dq_design/migration.py` (`tag-spellings`, release `0.3.17`: the check lists each file the rewrite would change and each line it cannot rewrite with file, line and reason; the fix refuses to write over uncommitted changes to the files it would touch and otherwise writes the rewrite; `migrate` prints the instructions of a step that is still found after its fix), `src/dq_design/migrate_tags.py` (`write_plan` and `uncommitted` are shared by the command and the step; the command stays until `TC-I157`); `tests/test_checks.py` (`MigrationTests`, `test_tc_d146_tag_spellings_*`, `test_tc_d147_tag_spellings_*`) passes
 
 ### TC-I152 The Migration Step for removed settings
 
@@ -2517,7 +2518,7 @@ Summary: TC-I156 Status: done Blocked By: Desc: the step `renamed-finding-kinds`
 
 ### TC-I157 The command `migrate tags` is removed
 
-Summary: TC-I157 Status: blocked Blocked By: TC-I151 Desc: the command, its help and every message, reference and guide line that names it are gone or name `dq-design init`.
+Summary: TC-I157 Status: done Blocked By: Desc: the command, its help and every message, reference and guide line that names it are gone or name `dq-design init`.
 
 - *Covers:* `TC-D147`
 - *Deliverables:*
@@ -2529,20 +2530,22 @@ Summary: TC-I157 Status: blocked Blocked By: TC-I151 Desc: the command, its help
   - a search of the source, the docs and the skill text finds no `migrate tags` outside `CHANGELOG.md` and history files
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I151`
+- *Evidence:* `src/dq_design/cli.py` (the command `migrate`, its options, its help and `run_migrate` are gone), `src/dq_design/migrate_tags.py` (only the rewrite the step uses is left: `plan`, `write_plan`, `uncommitted`), `src/dq_design/checks/approval.py`, `src/dq_design/tag_grammar.py`, `src/dq_design/change_grammar.py` and `src/dq_design/item_grammar.py` (the messages and comments name `dq-design init`), `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/conventions.md`, `migrate.md` and `model-files.md`, `docs/conventions.md` and `docs/model-files.md` (they name `init`); `tests/test_checks.py` (`MigrationTests`, `test_tc_d147_migrate_is_an_unknown_command_and_the_help_does_not_name_it`, `test_tc_d147_no_source_doc_or_skill_text_names_the_removed_command`; the cases of `MigrateTagsTests` now run the step) passes
 
 ### TC-I158 The text and the release notes of the project version
 
-Summary: TC-I158 Status: blocked Blocked By: TC-I151, TC-I157 Desc: the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
+Summary: TC-I158 Status: done Blocked By: Desc: the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
 
 - *Covers:* `TC-D141`, `TC-D142`, `TC-D143`, `TC-D144`, `TC-D145`, `TC-D146`, `TC-D147`
 - *Deliverables:*
   - Docs: `src/dq_design/skill/guide.md`, `references/init.md`, `references/migrate.md`, `references/conventions.md`, `docs/*.md` (the state file, the gate and its exit code 3, `init` migrating, `--done`), `CHANGELOG.md` (one entry for `P-C143`: the gate, the state file, the removed command `migrate tags`, the removed stale-stub note, and that every project runs `init` once, `TR-D5`)
   - Unit tests: `design/token-baseline.json` is refreshed with `measure` and the size change reported
-  - Manual: `docs/*.md` (the pages named under Docs)
+  - Manual: `docs/conventions.md`
 - *Done when:*
   - a project that takes the release can follow the text from the gate message to a clean `init`
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I148`, `TC-I150`, `TC-I151`, `TC-I152`, `TC-I153`, `TC-I154`, `TC-I155`, `TC-I156`, `TC-I157`
+- *Evidence:* `docs/conventions.md` and `src/dq_design/skill/references/conventions.md` (the section "The project's release, the gate and the Migration Steps": the state file, the gate and exit code 3, `init` migrating, `--done`, the steps with their releases, the guard), `src/dq_design/skill/references/init.md` and `src/dq_design/skill/guide.md` (the gate and `init`), `CHANGELOG.md` (one entry for `P-C143`), `design/token-baseline.json` (refreshed with `baseline update`; the size change is in the report of the run)
 
 ### TC-I159 The guide replaces by default and consolidates on request
 

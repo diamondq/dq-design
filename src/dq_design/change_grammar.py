@@ -11,7 +11,7 @@ A change is
 
 and a goal is the same with `Summary: P-G1 Status: <word> Desc: <text>` and its own field names.
 
-This module is pure: it imports nothing of the model, so `migrate tags` (TC-I92) and the checks (CX-I28) can use it. It
+This module is pure: it imports nothing of the model, so the Migration Step `tag-spellings` (TC-I92) and the checks (CX-I28) can use it. It
 reads one line (`read_summary`, `read_heading`), the fields of a file (`read_fields`) or a whole file (`read_file`), and
 each returns what it read, a `Malformed` (the line is, or tries to be, one of these and breaks the grammar; it carries
 every reason, each naming the rule and the fix), or `None` (the line is not one at all).

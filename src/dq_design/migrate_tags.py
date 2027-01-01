@@ -11,17 +11,16 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""`dq-design migrate tags`: rewrite a project's design files from the old tag spellings to the new grammar (TC-D89).
+"""The rewrite of a project's design files from the old tag spellings to the new grammar (TC-D89), the work of the
+Migration Step `tag-spellings` (TC-D146, TC-D147).
 
-A dry run prints each edit as a diff and changes nothing; `--write` applies them. The pure rewrite of one line is in
-`tag_grammar.py` (MI-I20); this module is the walk over the files, the `modified by` that each decision named by an old
-`extends` or `adds to` gains, the diffs, the refusal over uncommitted changes and the list of the lines it leaves alone.
+`plan` works out the edits and lists the lines it leaves alone; `write_plan` writes them; `uncommitted` is the test of
+the refusal over uncommitted changes. The pure rewrite of one line is in `tag_grammar.py` (MI-I20); this module is the
+walk over the files and the `modified by` that each decision named by an old `extends` or `adds to` gains.
 """
-import difflib
 import glob
 import os
 import re
-import sys
 
 from . import change_grammar, git, item_grammar, tag_grammar
 from .model import docs
@@ -207,62 +206,17 @@ def plan(grammar):
     return result
 
 
-def _diff(rel, old, new):
-    a, b = old.splitlines(keepends=True), new.splitlines(keepends=True)
-    lines = list(difflib.unified_diff(a, b, "a/" + rel, "b/" + rel, n=0))
-    return "".join(l if l.endswith("\n") else l + "\n" for l in lines)
+def write_plan(result):
+    """Write the new text of every file of the plan (the fix of the Migration Step `tag-spellings`, TC-D147)."""
+    for rel in sorted(result.files):
+        path, old, new = result.files[rel]
+        with open(path, "w", encoding="utf-8", newline="") as fh:
+            fh.write(new)
 
 
-def _uncommitted(grammar, rels):
+def uncommitted(grammar, rels):
     """The files among `rels` with uncommitted changes (modified, staged or untracked), or None when git cannot say."""
     out = git.run_git(grammar.repo, "status", "--porcelain", "--", *rels)
     if out is None:
         return None
     return [l[3:].strip().strip('"') for l in out.splitlines() if l.strip()]
-
-
-def run(grammar, write, out=None, err=None):
-    """The command. Exit 0 when it printed the diffs (or `nothing to migrate`) or wrote them, 2 when `--write` was
-    refused or the files could not be written."""
-    out = out or sys.stdout
-    err = err or sys.stderr
-    result = plan(grammar)
-    if not result.files:
-        print("nothing to migrate", file=out)
-        _print_left(result, out)
-        return 0
-    if write:
-        dirty = _uncommitted(grammar, sorted(result.files))
-        if dirty is None:
-            print("error: cannot read the git status, so --write cannot tell whether the files it would touch have "
-                  "uncommitted changes", file=err)
-            return 2
-        if dirty:
-            print("error: refusing to --write: uncommitted changes to files the migration would touch (%s); commit or "
-                  "stash them first, so that the diff of the migration commit is the migration (TC-D89 (1))"
-                  % ", ".join(dirty), file=err)
-            return 2
-    for rel in sorted(result.files):
-        path, old, new = result.files[rel]
-        if not write:
-            out.write(_diff(rel, old, new))
-    if write:
-        for rel in sorted(result.files):
-            path, old, new = result.files[rel]
-            with open(path, "w", encoding="utf-8", newline="") as fh:
-                fh.write(new)
-    changed = sum(1 for _, (_, old, new) in result.files.items()
-                  for a, b in zip(old.splitlines(), new.splitlines()) if a != b)
-    print("%s %d line(s) in %d file(s)%s" % ("rewrote" if write else "would rewrite", changed, len(result.files),
-                                              "" if write else "; run with --write to apply"), file=out)
-    _print_left(result, out)
-    return 0
-
-
-def _print_left(result, out):
-    if not result.left:
-        return
-    print("%d line(s) the migration cannot rewrite and leaves for a person to fix or to baseline:" % len(result.left),
-          file=out)
-    for rel, line, ident, reason in result.left:
-        print("  %s:%d: %s: %s" % (rel, line, ident or "-", reason), file=out)

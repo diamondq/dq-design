@@ -13,8 +13,8 @@ It does not know whether an id exists, or which prefixes the project has; the ch
 The words and the closed detail of each clause live here and in `config.py` (TAG_WORDS and the tables beside it), and
 nowhere else.
 
-An old spelling is rejected with the new spelling named (TC-D91 (3)). The rewrite that `dq-design migrate tags` makes
-(TC-D89 (2)) and the approval guard uses (CX-D31) stays at the end of this module; nothing reads through it.
+An old spelling is rejected with the new spelling named (TC-D91 (3)). The rewrite that `dq-design init` makes in its
+Migration Step `tag-spellings` (TC-D89 (2), TC-D147) and the approval guard uses (CX-D31) stays at the end of this module; nothing reads through it.
 """
 import re
 from dataclasses import dataclass, field
@@ -575,7 +575,7 @@ def rewrite_change_summary(line, kind="change"):
 def guard_rewrite(inner):
     """The tag the approval guard accepts in place of the tag `inner` of an approved decision at HEAD (CX-D31 (2), MI-D42).
 
-    It is the rewrite of `migrate tags` (the date dropped, `extends` and `adds to` as `modifies`, `which supersedes` as
+    It is the rewrite of the Migration Step `tag-spellings` (the date dropped, `extends` and `adds to` as `modifies`, `which supersedes` as
     `; supersedes`, the ranges of `settles` expanded) and, for the guard only, a bare change id (`; P-C66`) as
     `settles P-C66`, which the migration lists and leaves for a person (TC-D89 (3)). Returns `inner` unchanged when
     there is nothing to rewrite.

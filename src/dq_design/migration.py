@@ -340,12 +340,59 @@ def _renamed_kinds_fix(ctx):
             fh.write(new)
 
 
+def _tag_plan(ctx):
+    from . import migrate_tags
+    from .grammar import Grammar
+    return migrate_tags.plan(Grammar(ctx.cfg, ctx.root))
+
+
+def _tag_spellings_check(ctx):
+    """The files that hold an old spelling (the rewrite of TC-D89 (2) would change them), then every line the grammar
+    rejects that the rewrite cannot fix, with file, line and reason (TC-D89 (3), TC-D147 (2))."""
+    result = _tag_plan(ctx)
+    lines = []
+    for rel in sorted(result.files):
+        _, old, new = result.files[rel]
+        changed = sum(1 for a, b in zip(old.splitlines(), new.splitlines()) if a != b)
+        lines.append("%s holds %d line(s) with an old spelling of a tag, a change, a goal or an implementation item"
+                     % (rel, changed))
+    for rel, line, ident, reason in result.left:
+        lines.append("%s:%d: %s: cannot be rewritten, fix it by hand: %s" % (rel, line, ident or "-", reason))
+    return lines
+
+
+def _tag_spellings_fix(ctx):
+    """Write the rewrite of the old tag spellings (TC-D147 (1)): refuse to write over uncommitted changes to the files it would
+    touch, so that the diff of the migration commit is the migration (TC-D89 (1)). The lines it cannot rewrite stay for
+    the check to list."""
+    from . import migrate_tags
+    from .grammar import Grammar
+    grammar = Grammar(ctx.cfg, ctx.root)
+    result = migrate_tags.plan(grammar)
+    if not result.files:
+        return
+    dirty = migrate_tags.uncommitted(grammar, sorted(result.files))
+    if dirty is None:
+        raise RuntimeError("cannot read the git status, so it cannot tell whether the files the rewrite would touch have "
+                           "uncommitted changes")
+    if dirty:
+        raise RuntimeError("refusing to rewrite: uncommitted changes to files the rewrite would touch (%s); commit or "
+                           "stash them first, so that the diff of the migration commit is the migration (TC-D89 (1))"
+                           % ", ".join(dirty))
+    migrate_tags.write_plan(result)
+
+
 # The registry. The two built-in steps of every release come first (TC-D145 (3)); a step of a release is added after.
 STEPS = [
     Step("state-file", None, "create " + project_state.FILE_NAME + " at the project root", _state_file_check,
          _state_file_fix),
     Step("skill-stubs", None, "refresh the installed skill stubs with `dq-design skill install-stub --force`",
          _stub_lines, _stub_fix),
+    Step("tag-spellings", "0.3.17",
+         "rewrite the old spellings of the tags of decisions, questions and research topics, of changes, goals and "
+         "implementation items to the tag grammar; the lines listed with a file, a line and a reason are left for a "
+         "person: fix each by hand, then run `dq-design init` again",
+         _tag_spellings_check, _tag_spellings_fix),
     Step("removed-settings", "0.3.10",
          "remove the `[ids]` letters, the `[status.<kind>]` tables and `[goals] word` from dq-design.toml (TC-D81); "
          "a value that is not the old default is the project's own: rewrite the docs to the fixed vocabulary first",
@@ -457,6 +504,7 @@ def migrate(ctx, running, done_request=(), say=print):
         if after:
             for line in after:
                 say("  still found after the fix: %s" % line)
+            say("  manual: %s" % step.instructions)  # what is left is for the AI or a person
             unresolved.append(step.id)
             continue
         say("  fixed")

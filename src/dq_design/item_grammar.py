@@ -22,7 +22,7 @@ An implementation item of an `implementation.md` is
     - *Covers:* `MI-D44` (2, 3)
     - *Implementation Item Dependencies:* MI-I23
 
-This module is pure: it imports nothing of the model, so `migrate tags` (MI-I25) and the checks can use it. It reads one
+This module is pure: it imports nothing of the model, so the Migration Step `tag-spellings` (MI-I25) and the checks can use it. It reads one
 line (`read_summary`, `read_heading`), the fields of an implementation item (`read_fields`) or a whole file (`read_file`), and each
 returns what it read, a `Malformed` (the line is, or tries to be, one of these and breaks the grammar; it carries every
 reason, each naming the rule and the fix), or `None` (the line is not one at all). The shape is that of `change_grammar`
@@ -339,7 +339,7 @@ def _mechanical_list(text):
 
 
 def rewrite_summary(line, prefix, project="P"):
-    """The Summary line as `migrate tags` writes it (MI-D44 (5)): a final period or `nothing`/`none` of `Blocked By:` taken
+    """The Summary line as the Migration Step `tag-spellings` writes it (MI-D44 (5)): a final period or `nothing`/`none` of `Blocked By:` taken
     off, and one space between the parts. None when the line is not a Summary line or nothing changes (a person fixes what
     is left)."""
     m = re.match(r"^Summary:\s*(?P<id>\S+)\s*Status:\s*(?P<status>.*?)\s*Blocked By:\s*(?P<by>.*?)\s*Desc:\s*(?P<desc>.*?)\s*$",
@@ -353,7 +353,7 @@ def rewrite_summary(line, prefix, project="P"):
 
 
 def rewrite_field(line, prefix, project="P"):
-    """A field line of ids as `migrate tags` writes it (MI-D44 (5)): no final period, and `nothing`/`none` as the empty
+    """A field line of ids as the Migration Step `tag-spellings` writes it (MI-D44 (5)): no final period, and `nothing`/`none` as the empty
     list. None when the line is not one of those fields, the result is not a list the grammar reads, or nothing changes."""
     m = _FIELD.match(line)
     if m is None or m.group("name") not in ID_FIELDS:
