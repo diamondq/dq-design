@@ -88,6 +88,19 @@ def modified_by(grammar, ident):
     return []
 
 
+def modifies_points(grammar, ident):
+    """{id: points} of the `modifies` clause of the decision `ident`, in the order written (TC-D139 (1))."""
+    for path in design_files(grammar):
+        with open(path, encoding="utf-8", newline="") as fh:
+            lines = fh.read().replace("\r\n", "\n").split("\n")
+        for found, _word, start, _end in _blocks(lines, grammar):
+            if found == ident:
+                read = read_tag_line(lines[start])
+                refs = read.refs.get("modifies", ()) if isinstance(read, ItemTag) else ()
+                return {r.id: tuple(r.points) for r in refs}
+    return {}
+
+
 def modifies_map(grammar):
     """{decision id: [ids of its `modifies` clause]} for every decision of the design files (TC-D114)."""
     out = {}
@@ -102,7 +115,8 @@ def modifies_map(grammar):
 
 def add_reverse_links(grammar, new, ids):
     """Adds `modified by <id>` to the tag of the approved decision `new` for each of `ids` it does not list yet (TC-D114),
-    none twice. Returns [(path, line number, old tag, new tag)]; writes only when it changed."""
+    none twice. An entry of `ids` is an id or an (id, points) pair: the entry gains `on (points)` (TC-D139 (1)). Returns
+    [(path, line number, old tag, new tag)]; writes only when it changed."""
     done = []
     for path in design_files(grammar):
         text = _read(path)
@@ -114,7 +128,8 @@ def add_reverse_links(grammar, new, ids):
                 continue
             was, now = lines[start], lines[start]
             for other in ids:
-                added = tag_grammar.add_modified_by(now.rstrip("\r"), other)
+                other, points = (other, ()) if isinstance(other, str) else other
+                added = tag_grammar.add_modified_by(now.rstrip("\r"), other, points)
                 if added is not None:
                     now = added + ("\r" if now.endswith("\r") else "")
             if now != was:
@@ -147,6 +162,25 @@ def repoint_clauses(inner, old, new):
         entries = [format_refs([r], on=name == "modified by") for r in kept]
         clauses[i] = (name, entries[0] if len(entries) == 1 else ", ".join(entries[:-1]) + " and " + entries[-1])
     return tag_grammar.render_inner(status, clauses), replaced
+
+
+def held_tag_entries(line, grammar, old):
+    """[(old id, [points])] for the entries of the `see`, `modifies` and `modified by` clauses of the definition tag of
+    `line` that name an old id with points: `consolidate` holds them as written (TC-D139 (2)) and reports them as a
+    block (TC-D131)."""
+    if not grammar.def_re.match(line):
+        return []
+    tag = find_tag(line)
+    if tag is None:
+        return []
+    out = []
+    for name, detail in tag_grammar.clause_parts(tag.inner)[1]:
+        if name not in RELATION_CLAUSES or not detail:
+            continue
+        read = _relation_reader(name)(detail)
+        if not isinstance(read, BadRefs):
+            out.extend((r.id, list(r.points)) for r in read if r.id in old and r.points)
+    return out
 
 
 def _relation_reader(name):
@@ -523,6 +557,7 @@ def consolidate_file(path, grammar, old, new, today, is_design, pattern=None, co
         if n in protected:
             continue
         numbered.extend((n + 1, ident, nums, line) for ident, nums in held_citations(line, grammar, old))
+        numbered.extend((n + 1, ident, nums, line) for ident, nums in held_tag_entries(line, grammar, old))
         fixed, replaced = repoint_line(line, grammar, old, new)
         if replaced:
             changes.extend((n + 1, ident, new) for ident in replaced)
@@ -537,7 +572,8 @@ def consolidate_file(path, grammar, old, new, today, is_design, pattern=None, co
         collided.update(skip)
     for ident, word, start, _end in blocks:  # TC-D113 (2): a decision that `new` modifies says `modified by new`
         if word == "approved" and ident in targets and ident != new:
-            added = tag_grammar.add_modified_by(lines[start], new)
+            points = targets.get(ident, ()) if isinstance(targets, dict) else ()
+            added = tag_grammar.add_modified_by(lines[start], new, points)
             if added is not None and added != lines[start]:
                 lines[start] = added
                 touched.add(start)
@@ -677,7 +713,7 @@ def run(grammar, ident, today=None, limit=None, show_all=False):
         return 2
     limit = limit or grammar.cfg.consolidate_batch
     designs = {os.path.normcase(os.path.abspath(p)) for p in design_files(grammar)}
-    targets = set(modified_by(grammar, ident))
+    targets = modifies_points(grammar, ident)
     before = modifies_map(grammar)
     pattern, collided = name_pattern(old), set()
     history = [glob_regex(p) for p in grammar.cfg.consolidate_history_files]  # TC-D135: neither edited nor listed
@@ -698,7 +734,8 @@ def run(grammar, ident, today=None, limit=None, show_all=False):
         total += len(changes)
         files += bool(changes)
     # TC-D114: a decision whose `modifies` clause was repointed to `ident` is listed in the `modified by` of `ident`
-    moved = [d for d, ids in modifies_map(grammar).items() if d != ident and ident in ids and ident not in before.get(d, [])]
+    moved = [(d, modifies_points(grammar, d).get(ident, ())) for d, ids in modifies_map(grammar).items()
+             if d != ident and ident in ids and ident not in before.get(d, [])]
     for path, n, was, now in add_reverse_links(grammar, ident, moved):
         rel = grammar.rel(path)
         edits.append((rel, n, was, "%s:%d: %s -> %s" % (rel, n, was, now)))

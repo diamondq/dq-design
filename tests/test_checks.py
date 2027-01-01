@@ -7831,6 +7831,52 @@ class TcD110Tests(unittest.TestCase):
         self.assertEqual(self.tag_of(root, "PX-D10"), "approved; modified by PX-D6; revised " + self.today())
         self.assertRegex(out, r"design.md:\d+: modified by \(none\) -> modified by PX-D6")
 
+    D14 = "\n- **PX-D14** *(approved; modifies PX-D3 (2))* Held."
+
+    def points_trial(self):
+        """HEAD: PX-D14 modifies PX-D3 (2). Tree: PX-D6 supersedes PX-D3 and modifies PX-D10 (1 and 3)."""
+        head = [(DES, "- " + D3_FIRST, self.T_D3 + "\n" + D3_BODY + "\n" + self.T_OTHERS + self.D14)]
+        d6 = self.T_D6.replace("modifies PX-D7, PX-D10 and PX-D11", "modifies PX-D7, PX-D10 (1, 3) and PX-D11")
+        root = self.case(head, [(DES, self.T_D3, self.T_D3_NOW), (DES, "Apart.", "Apart.\n" + d6)])
+        self.assertEqual(self.tool(root, "archive").returncode, 0)
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)
+        return root, r.stdout
+
+    def test_tc_d139_a_modifies_entry_with_points_gives_a_modified_by_entry_with_the_same_points(self):
+        root, _ = self.points_trial()
+        self.assertEqual(self.tag_of(root, "PX-D10"), "approved; modified by PX-D6 on (1, 3); revised " + self.today())
+        self.assertEqual(self.tag_of(root, "PX-D6"), "approved; supersedes PX-D3; modifies PX-D7, PX-D10 (1, 3) and PX-D11; "
+                                                     "modified by PX-D8")
+
+    def test_tc_d139_an_entry_with_points_is_held_as_written_and_reported_as_a_block(self):
+        root, out = self.points_trial()
+        self.assertEqual(self.tag_of(root, "PX-D14"), "approved; modifies PX-D3 (2)")  # held: no rule maps the point
+        listed = out.split("Held citations", 1)[1]
+        self.assertRegex(listed, r"(?m)^PX-D3 \(2\)$")
+        self.assertRegex(listed, r"%s:\d+: .*PX-D14" % re.escape(DES))
+
+    def test_tc_d139_a_held_entry_is_still_reported_as_superseded_and_a_second_run_changes_nothing(self):
+        root, _ = self.points_trial()
+        _, kinds, messages, _, _ = run(root)
+        self.assertIn("cites-superseded", kinds, messages)
+        before = self.read(root, DES)
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)
+        self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
+        self.assertEqual(self.read(root, DES), before)
+
+    def test_tc_d139_a_bare_entry_is_repointed_as_before_next_to_a_held_one(self):
+        from dq_design.consolidate import held_tag_entries, repoint_clauses
+        from dq_design.grammar import default_grammar
+        g = default_grammar()
+        inner = "approved; modifies PX-D3, PX-D2 (2) and PX-D5; modified by PX-D3 on (1)"
+        self.assertEqual(repoint_clauses(inner, {"PX-D3", "PX-D2"}, "PX-D6"),
+                         ("approved; modifies PX-D6, PX-D2 (2) and PX-D5; modified by PX-D3 on (1)", ["PX-D3"]))
+        line = "- **PX-D8** *(approved; %s)* Text." % inner
+        self.assertEqual(held_tag_entries(line, g, {"PX-D3", "PX-D2"}), [("PX-D2", [2]), ("PX-D3", [1])])
+        self.assertEqual(held_tag_entries("- **PX-D8** *(approved; see PX-D3)* Text.", g, {"PX-D3"}), [])
+
     def test_tc_d113_a_second_run_changes_nothing(self):
         root, _ = self.trial()
         before = self.read(root, DES)
@@ -8861,6 +8907,18 @@ class MigrateTagsTests(unittest.TestCase):
         des = self.text(root, DES)
         self.assertIn("**PX-D2** *(approved; modifies PX-D3)*", des)
         self.assertIn("**PX-D3** *(proposed)*", des)
+
+    def test_tc_d139_migrate_tags_keeps_points_and_the_on_form_and_a_second_run_changes_nothing(self):
+        root = self.case([(DES, "**PX-D1** *(approved 2026-12-01)*",
+                           "**PX-D1** *(approved 2026-12-01; modifies PX-D4 (2, 3); modified by PX-D3 on (2))*"),
+                          (DES, "**PX-D2** *(approved 2026-12-01)*", "**PX-D2** *(approved 2026-12-01; adds to PX-D1)*")])
+        self.assertEqual(self.migrate(root, "--write").returncode, 0)
+        self.assertIn("**PX-D1** *(approved; modifies PX-D4 (2, 3); modified by PX-D3 on (2), PX-D2)*", self.text(root, DES))
+        before = self.text(root, DES)
+        again = self.migrate(root, "--write")
+        self.assertEqual(again.returncode, 0, again.stderr)
+        self.assertEqual(self.text(root, DES), before)
+        self.assertNotIn("--- a/", again.stdout)
 
     def test_tc_d89_a_second_run_finds_nothing_and_a_clean_tree_says_so(self):
         root = self.case()

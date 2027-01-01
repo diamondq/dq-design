@@ -2313,7 +2313,7 @@ Summary: TC-I143 Status: done Blocked By: Desc: The `modified by` that the tool 
 
 ### TC-I144 Consolidate holds back an entry with points and migrate tags keeps it
 
-Summary: TC-I144 Status: todo Blocked By: Desc: `consolidate` repoints a bare id as before and holds an entry that carries points, reported as a block, and `migrate tags` keeps points and the `on` form.
+Summary: TC-I144 Status: done Blocked By: Desc: `consolidate` repoints a bare id as before and holds an entry that carries points, reported as a block, and `migrate tags` keeps points and the `on` form.
 
 - *Covers:* `TC-D139` (2, 4)
 - *Deliverables:*
@@ -2325,6 +2325,7 @@ Summary: TC-I144 Status: todo Blocked By: Desc: `consolidate` repoints a bare id
   - `TC-D139` (2): a held entry is still reported by `cites-superseded`, and a second run changes nothing.
   - `TC-D139` (4): `migrate tags` keeps points and the `on` form, and a second run changes nothing.
 - *Implementation Item Dependencies:* `TC-I143`
+- *Evidence:* `src/dq_design/consolidate.py` (`held_tag_entries`, `modifies_points`, `add_reverse_links` and `consolidate_file` pass the points of the `modifies` entry to `add_modified_by`); `src/dq_design/migrate_tags.py` needed no change (an old `extends` has no points, and a tag already in the new form passes through as written); `tests/test_checks.py` (`test_tc_d139_*`) passes.
 
 ### TC-I145 Consolidate merges a repeated cover
 
