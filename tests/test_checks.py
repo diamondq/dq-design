@@ -18961,6 +18961,20 @@ class DeferredUntilTextTests(unittest.TestCase):
         with open(docs, encoding="utf-8") as fh:
             self.assertIn(definition, fh.read())
 
+    def test_mi_d59_the_retitled_decisions_carry_the_new_names_and_a_revised_date(self):
+        root = os.path.dirname(HERE)
+        cases = (("checks/cross", "CX-D17", "**Done implementation item covering a proposed decision.**"),
+                 ("checks/cross", "CX-D19", "**Dropped implementation items are out of coverage.**"),
+                 ("checks/cross", "CX-D30", "**Malformed tag and design record item line.**"),
+                 ("model/items", "MI-D28", "**When a decision pulls in its implementation items.**"),
+                 ("model/items", "MI-D47", "**Implementation item that covers no decision.**"))
+        for folder, ident, title in cases:
+            with open(os.path.join(root, "design", *folder.split("/"), "design.md"), encoding="utf-8") as fh:
+                first = [line for line in fh.read().split("\n") if line.startswith("- **%s** " % ident)]
+            self.assertEqual(len(first), 1, ident)
+            self.assertIn(title, first[0], ident)
+            self.assertRegex(first[0], r"\(approved[^)]*; revised \d{4}-\d{2}-\d{2}[^)]*\)", ident)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

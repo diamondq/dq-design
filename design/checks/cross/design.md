@@ -67,14 +67,14 @@ what each one means are in `docs/conventions.md`.
   project is skipped (matching `dangling-ref` and `CS-D1`), so another project's ids are not reported as
   `manual-covers-unknown` (`P-C11`).
 
-- **CX-D15** *(approved; modified by CX-D30, CX-D43, CX-D55)* **More change checks.** Extends `CX-D5` and `MI-D19`, with new finding kinds in `[checks] changes` (each
+- **CX-D15** *(approved; modified by CX-D30, CX-D43, CX-D55; revised 2026-12-31)* **More change checks.** Extends `CX-D5` and `MI-D19`, with new finding kinds in `[checks] changes` (each
   with a `config.py` entry, a test and a `CHANGELOG.md` note, `CX-D1`, `TR-D5`): `change-nothing-spawned` also covers
   a `done` change; `change-questions-missing` reports a change with no `## Questions to settle when accepted` section;
   `change-question-untagged` reports an untagged question in an `accepted` or `done` change (`open`, `deferred` and
   `rejected` changes need no tag); `change-question-ref` reports a tag id that does not exist or whose status is not
-  allowed. An `accepted` change allows a decision (proposed or approved), an item in any state, or a question in any
-  state; a `done` change allows an approved decision, a `done` item, or a settled question. A tag that is present is
-  checked in every status, and a dropped item or superseded decision is always rejected (`P-C29`).
+  allowed. An `accepted` change allows a decision (proposed or approved), an implementation item in any state, or a question in any
+  state; a `done` change allows an approved decision, a `done` implementation item, or a settled question. A tag that is present is
+  checked in every status, and a dropped implementation item or superseded decision is always rejected (`P-C29`).
 - **CX-D16** *(approved; settles P-C35 questions 4 and 5)* **README structure checks.** Extends `CX-D10`: the README's structure is
   checked, where today a line that matches no pattern is skipped without a word (`P-C35`). (1) New finding kinds, in a
   new `[checks] readme` group so a project can switch them off, each with a `config.py` entry, a test with a quiet
@@ -87,24 +87,24 @@ what each one means are in `docs/conventions.md`.
   no box) are not wanted. (2) Each is a problem that fails `--strict`, not an advisory finding, and a finding names the
   fix (`CX-D9`). (3) Existing projects get them as ordinary findings: one that already has hits runs `baseline update`
   once when it upgrades, and the release note in `CHANGELOG.md` says so.
-- **CX-D17** *(approved; settles P-C35 question 7)* **Done item covering a proposed decision.** Extends `CX-D15` and `TC-D25`: a `done` implementation
+- **CX-D17** *(approved; settles P-C35 question 7; revised 2026-12-31)* **Done implementation item covering a proposed decision.** Extends `CX-D15` and `TC-D25`: a `done` implementation
   item that depends on, or covers, a decision still tagged `*(proposed)*` is a problem. The kind is new, in the
   `[checks] changes` group, with a `config.py` entry, a quiet case and a `CHANGELOG.md` note, and the finding names the
-  decision and the item (`P-C35`).
-- **CX-D18** *(approved; settles CX-Q4)* **Reuse done-covers-proposed.** Extends `CX-D17`: the kind that `CX-D17` asks for is
+  decision and the implementation item (`P-C35`).
+- **CX-D18** *(approved; settles CX-Q4; revised 2026-12-31)* **Reuse done-covers-proposed.** Extends `CX-D17`: the kind that `CX-D17` asks for is
   `done-covers-proposed`, which already exists (always on, in `OTHER_KINDS`), so no second kind is added and the kind
-  does not move into the `changes` group (`P-C35`). A `done` item that names a `*(proposed)*` decision in `Covers:` is
-  a problem, and an item cannot depend on a decision (`Depends on items:` names items only, `depends-unknown`), so
-  nothing else is checked. The finding names the decision and the item.
-- **CX-D19** *(approved; modified by CX-D25)* **Dropped items are out of coverage.** A `dropped` item is out of coverage (`P-C39`). (1) Every check on an item's
-  `Covers:` skips a dropped item: `coverage-mismatch` (both ways), `reading-missing`, `covers-unknown`,
-  `covers-superseded` and `done-covers-proposed`; its Coverage row is not required, and a dropped item that a row still
-  lists is not checked against its `Covers:`. (2) A dropped item does not count as covering: a decision whose Coverage
-  row lists only dropped items is treated as a row with no item, so it must say `none` with `no code: <reason>` or
-  `coverage-none-reason` reports it (no new kind). (3) An item may cover a decision of another subsystem: its row in
+  does not move into the `changes` group (`P-C35`). A `done` implementation item that names a `*(proposed)*` decision in `Covers:` is
+  a problem, and an implementation item cannot depend on a decision (`Depends on items:` names implementation items only, `depends-unknown`), so
+  nothing else is checked. The finding names the decision and the implementation item.
+- **CX-D19** *(approved; modified by CX-D25; revised 2026-12-31)* **Dropped implementation items are out of coverage.** A `dropped` implementation item is out of coverage (`P-C39`). (1) Every check on an implementation item's
+  `Covers:` skips a dropped implementation item: `coverage-mismatch` (both ways), `reading-missing`, `covers-unknown`,
+  `covers-superseded` and `done-covers-proposed`; its Coverage row is not required, and a dropped implementation item that a row still
+  lists is not checked against its `Covers:`. (2) A dropped implementation item does not count as covering: a decision whose Coverage
+  row lists only dropped implementation items is treated as a row with no implementation item, so it must say `none` with `no code: <reason>` or
+  `coverage-none-reason` reports it (no new kind). (3) An implementation item may cover a decision of another subsystem: its row in
   the decision's subsystem lists it or not as that subsystem chooses, and `docs/conventions.md` says so (the check
   already allows it). (4) `Depends on items`, `Blocked By`, `Evidence`, `Manual` and the test names are unchanged:
-  they already treat a dropped item as finished.
+  they already treat a dropped implementation item as finished.
 
 - **CX-D20** *(approved; settles P-C14 questions 2 and 3; modified by CX-D21 and CX-D47)* **Cited ids of other projects.** Cited ids of other projects are checked
   (`P-C14`). (1) *Against a checkout.* When the project of a `<project>-<id>` (`MI-D20`) has a `path` (`MC-D7`) and the
@@ -139,13 +139,13 @@ what each one means are in `docs/conventions.md`.
   `cites-superseded` reports (outside a sentence about replacement), and its tag keeps the approval date and gains a
   `revised <date>` that is not in the future. `build` and `check` print `notice[newly-revised]` for it. A second
   revision adds a second `revised <date>`.
-- **CX-D25** *(approved; settles P-C65; modifies CX-D19)* **Reading list checks removed.** The checks on the `Reading list` (`reading-missing`,
+- **CX-D25** *(approved; settles P-C65; modifies CX-D19; revised 2026-12-31)* **Reading list checks removed.** The checks on the `Reading list` (`reading-missing`,
   `reading-unknown`, `reading-superseded`) are removed (`MI-D30`). In their place a new finding kind,
   `reading-list-unsupported`, is always on and reports each `## Reading list` heading in an `implementation.md`, naming
   the file and line. Its message says the section is no longer supported and that the AI should delete it; the ids it
   names are not moved. The tool never deletes it itself, so a project that consumes a release with this check cleans
   itself up on its first `build --strict`. The kind stays; it is not a transition aid to be dropped later. It replaces
-  `reading-missing` in the list of checks that `CX-D19` (1) says skip a dropped item.
+  `reading-missing` in the list of checks that `CX-D19` (1) says skip a dropped implementation item.
 - **CX-D26** *(approved; settles P-C66 questions 1, 2 and 3; modifies CX-D3; modified by CX-D31)* **Guard accepts tag-only modifies edit.** The approval guard accepts a
   tag-only edit of an approved decision that adds `modifies` or `modified by` ids (`MI-D31`), only when, in the working
   tree, each id named is a decision that exists, is not dropped and names the edited one back (`modifies` and
@@ -163,18 +163,18 @@ what each one means are in `docs/conventions.md`.
   `Implementation Item Dependencies`, and says the AI should rename the field. The tool never edits the file itself, so a
   project that consumes a release with this check cleans itself up on its first `build --strict`, as for
   `reading-list-unsupported` (`CX-D25`). The kind stays; it is not a transition aid to be dropped later.
-- **CX-D28** *(approved; settles P-C72 questions 2 and 3)* **Builds On and dependency checks.** Checks of `Builds On` (`MI-D34`) and of
+- **CX-D28** *(approved; settles P-C72 questions 2 and 3; revised 2026-12-31)* **Builds On and dependency checks.** Checks of `Builds On` (`MI-D34`) and of
   `Implementation Item Dependencies` (`MI-D32`), three new always-on kinds. (1) `builds-on-unknown` reports an id in
   `Builds On` of this project that does not exist. (2) `builds-on-retired` reports an id there that is dropped (an
   implementation item, question, research topic or goal), superseded (a decision) or rejected (a change); the message
-  tells the AI to review whether the item still rests on it. It blocks nothing. (3) `depends-wrong-kind` reports each id
+  tells the AI to review whether the implementation item still rests on it. It blocks nothing. (3) `depends-wrong-kind` reports each id
   of another kind, and each word that is no id, in `Implementation Item Dependencies`, naming the file and line; its
   message says to move an id to `Builds On`. This replaces the silent drop that the field had; an empty field or `none`
   is no finding, and an id of another project is reported as `project-id-misplaced` already. The tool never edits the
   file. `CHANGELOG.md` names the three kinds as a breaking change for a project that has such ids (`TR-D5`).
-- **CX-D29** *(approved; settles P-C83 questions 1 and 3; modified by CX-D30, CX-D54)* **Blocked by checks.** Checks of the tag `blocked by` of a decision,
+- **CX-D29** *(approved; settles P-C83 questions 1 and 3; modified by CX-D30, CX-D54; revised 2026-12-31)* **Blocked by checks.** Checks of the tag `blocked by` of a decision,
   a question, a research topic or a change (`MI-D35`), new always-on kinds. (1) A blocker that does not exist, and a blocker that
-  is already finished, are reported as for an item's `Blocked By` entry (`blocked-by-unknown`, `blocked-by-finished`
+  is already finished, are reported as for an implementation item's `Blocked By` entry (`blocked-by-unknown`, `blocked-by-finished`
   already exist; the tag uses them). It replaces `change-deferred-finished`, which is retired. (2) `blocked-by-deferred` reports a blocker that is `deferred`, because waiting
   for something chosen not to do now never ends, as `goal-needs-deferred` does for an active goal. (3) A cycle of
   blockers is reported once for the whole cycle; it crosses kinds and includes the `Blocked By` and
@@ -182,9 +182,9 @@ what each one means are in `docs/conventions.md`.
   tag `deferred until` on a decision, a question, a research topic or a change is reported, with the message to write
   `blocked by` (`MI-D35`). Not checked: a research topic marked `done` while a blocker is unfinished, because the tag
   is replaced and nothing is left to compare. `CHANGELOG.md` names the change of the tag word (`TR-D5`).
-- **CX-D30** *(approved; modifies CX-D15, CX-D29; settles P-C86 questions 7 and 8; modified by CX-D54, TC-D137; rationale)* **Malformed tag and item line.** Two finding kinds report a
+- **CX-D30** *(approved; modifies CX-D15, CX-D29; settles P-C86 questions 7 and 8; modified by CX-D54, TC-D137; rationale; revised 2026-12-31)* **Malformed tag and design record item line.** Two finding kinds report a
   line that the grammar of `MI-D36` to `MI-D38` does not accept, and the checks of the tag read its clauses.
-  1. `tag-malformed` reports an item whose tag breaks the shape or the grammar of its word or clause: a word that is
+  1. `tag-malformed` reports a design record item whose tag breaks the shape or the grammar of its word or clause: a word that is
      not one of its kind's (`MI-D37`), a required clause that is missing, a clause after a word that does not take it
      or on a kind that is not listed, a clause twice, an id of the wrong kind, a detail that is not its closed form (a
      date, a list of numbers), a pair of a decision and a question in `superseded; by`, a second tag (a `(` or a `*(`
@@ -192,8 +192,8 @@ what each one means are in `docs/conventions.md`.
      line and the fix (`CX-D9`); an old spelling names the new one, and `deferred until` (also written `deferred;
      until`) says to write `blocked; by`, which replaces the separate report of `CX-D29` (5).
   2. `item-line-malformed` reports a `design.md` bullet that starts with an id of a known prefix and a `D`, `Q` or `R`
-     number (any case, bold or not, colon or not) and is not read as an item.
-  3. A malformed tag keeps its id registered, so that text that cites it is not dangling; the item is not counted. An
+     number (any case, bold or not, colon or not) and is not read as a design record item.
+  3. A malformed tag keeps its id registered, so that text that cites it is not dangling; the design record item is not counted. An
      `item-line-malformed` line registers its id when it can be read with only its case or bolding changed, and
      registers nothing when no id can be read.
   4. `research-file-missing` and `research-file-name` read `findings`; a `done` research topic with no `findings` and
@@ -241,22 +241,22 @@ what each one means are in `docs/conventions.md`.
      for them.
   6. A file that is not read keeps its id registered, as a malformed tag does (`CX-D30` (3)).
   7. The readers (`ready`, `show`, `build`, `claims`) read `blocked; by <ids>` and `superseded; by <id>`.
-- **CX-D34** *(approved; modified by TC-D137)* **Malformed implementation item.** A new finding kind, `item-malformed`, reports a heading, a Summary line or a field of an
+- **CX-D34** *(approved; modified by TC-D137; revised 2026-12-31)* **Malformed implementation item.** A new finding kind, `item-malformed`, reports a heading, a Summary line or a field of an
   implementation item that the grammar of `MI-D44` does not accept (`P-C93`). (1) *What it reports.* One finding per line
   that breaks `MI-D44`, with every reason of the line: a status word that is not one of the five or has text after it, a
   `Blocked By` that is not an ids list or is not empty exactly when the status is `blocked`, an empty `Desc:`, spacing
   other than one space, a Summary line out of order or in another case, a heading with no title or with the wrong
   spacing, a field outside the closed names, a field twice, a bullet that looks like a field and is not, an ids list
   (`Covers`, `Implementation Item Dependencies`, `Builds On`) that holds prose, a range, `none`, `nothing` or a final
-  period, a parenthetical of `Covers` that is not balanced, and a `Summary:` line outside every item. (2) *`item-summary`
+  period, a parenthetical of `Covers` that is not balanced, and a `Summary:` line outside every implementation item. (2) *`item-summary`
   is kept* for the three things it reports today (the number of Summary lines, the line not directly under the heading,
   the line naming another id), and `item-malformed` does not repeat them; `depends-wrong-kind` is kept as `CX-D28`
   defines it, so a word that is no id in `Implementation Item Dependencies` is reported by both kinds, each for its own
   rule. (3) *The message* names the rule, the line and the fix (`CX-D9`). (4) *A line that is not read.* An
-  item whose Summary line is malformed keeps its heading registered, so that text that cites it is not dangling, and is
+  implementation item whose Summary line is malformed keeps its heading registered, so that text that cites it is not dangling, and is
   not counted; the warnings of the model for an unreadable Summary line, for `blocked` with nothing in `Blocked By` and
   for a `Blocked By` on another status go, being `item-malformed`. (5) *The ratchet.* It is an ordinary kind of
-  `OTHER_KINDS` (`CX-D1`), never a guard kind, so a project that has such an item baselines it and is not stopped
+  `OTHER_KINDS` (`CX-D1`), never a guard kind, so a project that has such an implementation item baselines it and is not stopped
   before `migrate tags` (`MI-D44` (5)) rewrites it. (6) *`CHANGELOG.md`* names the new kind and the replaced warnings
   (`TR-D5`).
 - **CX-D36** *(approved; modifies CX-D35)* **Only superseded decisions are archivable.** The checks and the approval guard of `CX-D35` know only `superseded`
@@ -312,11 +312,11 @@ what each one means are in `docs/conventions.md`.
   decision as it was when the decision was superseded, and `consolidate` leaves it alone (`TC-D110` (2)). A citation in
   a `design.md` is reported as before, whether the cited decision is archived or not. `CHANGELOG.md` names the change
   (`TR-D5`).
-- **CX-D41** *(approved; modified by CX-D45)* **One Coverage row per decision.** A decision heads one row of the Coverage table (`P-C120`). (1) *The rule.* In the Coverage
-  table of a subsystem's `implementation.md`, a decision heads one row, which lists every item that implements it (or
+- **CX-D41** *(approved; modified by CX-D45; revised 2026-12-31)* **One Coverage row per decision.** A decision heads one row of the Coverage table (`P-C120`). (1) *The rule.* In the Coverage
+  table of a subsystem's `implementation.md`, a decision heads one row, which lists every implementation item that implements it (or
   `none`) and every test prefix; `conventions.md` says so. (2) *`coverage-repeated`.* A new finding kind, an ordinary
   kind of `OTHER_KINDS` (`CX-D1`) beside the other coverage kinds, on by default, reports a decision that heads more than
-  one row of one table, with the lines of the rows. Its fix says to merge them into one row, with the items joined by
+  one row of one table, with the lines of the rows. Its fix says to merge them into one row, with the implementation items joined by
   `, ` and each test prefix once, and to reread the note of the merged row, which may say something that no longer
   holds (such as `modifies` after a consolidation). It blocks like the other kinds. (3) *Existing rows.* A repository
   with such a decision merges the rows or baselines the finding; this repository merges the two rows of `OV-D22`.
@@ -327,11 +327,11 @@ what each one means are in `docs/conventions.md`.
   is not scanned by `cites-superseded`: it records an investigation as it was, and `consolidate` leaves it alone
   (`TC-D111` (2)). The research topics listed in a `design.md` are reported as before. `CHANGELOG.md` names the change
   (`TR-D5`).
-- **CX-D43** *(approved; modifies CX-D15)* **Settled question may name a superseded decision.** A settled question of a `done` change may name a superseded decision whose
+- **CX-D43** *(approved; modifies CX-D15; revised 2026-12-31)* **Settled question may name a superseded decision.** A settled question of a `done` change may name a superseded decision whose
   chain leads to a live one (`P-C120`). In `CX-D15`, `change-question-ref` accepts, in a `done` change, a question tag
   that names a superseded decision when following `superseded by` from it reaches an approved decision. A superseded
   decision whose chain ends in no approved decision, and a superseded decision in a change that is not `done`, are
-  rejected as before, and so is a dropped item. The change file is not edited: it records which decision settled the
+  rejected as before, and so is a dropped implementation item. The change file is not edited: it records which decision settled the
   question when it did. `CHANGELOG.md` names the change (`TR-D5`).
 
 - **CX-D44** *(approved; modifies CX-D24; modified by CX-D56)* **A second revision replaces the date.** A second revision replaces the date of the `revised` clause (`P-C120`). In
@@ -343,14 +343,14 @@ what each one means are in `docs/conventions.md`.
   with a repeated `revised` clause stays `tag-malformed`.
   `CHANGELOG.md` names the change (`TR-D5`).
 
-- **CX-D45** *(approved; modifies CX-D41)* **Repeated cover is reported.** An item that names a decision twice in its `Covers:` field is reported as
+- **CX-D45** *(approved; modifies CX-D41; revised 2026-12-31)* **Repeated cover is reported.** An implementation item that names a decision twice in its `Covers:` field is reported as
   `coverage-repeated` (`P-C120`). In `CX-D41` (2), `coverage-repeated` also reports an implementation item whose `Covers:` field names the same decision
-  more than once, as `consolidate` leaves it when two decisions that one item covered are replaced by one new decision
-  (`Covers: TC-D115, TC-D115`). (1) *The finding.* The same kind, with the item, the repeated decision and the line of
-  the field, in any `implementation.md`; a decision named once, or in the `Covers:` fields of two different items, is not
+  more than once, as `consolidate` leaves it when two decisions that one implementation item covered are replaced by one new decision
+  (`Covers: TC-D115, TC-D115`). (1) *The finding.* The same kind, with the implementation item, the repeated decision and the line of
+  the field, in any `implementation.md`; a decision named once, or in the `Covers:` fields of two different implementation items, is not
   reported, and `Covers: none (<reason>)` is not read as an id. (2) *The fix* in the message says to name the decision
-  once in the field and to reread the item's `Done when` and `Deliverables`, which may describe the old split. (3) *The
-  kind* is not new, so `config.py` changes nothing; a project that has such an item removes the repeat or baselines the
+  once in the field and to reread the implementation item's `Done when` and `Deliverables`, which may describe the old split. (3) *The
+  kind* is not new, so `config.py` changes nothing; a project that has such an implementation item removes the repeat or baselines the
   finding, and `CHANGELOG.md` says that `coverage-repeated` now also reports it (`TR-D5`).
 
 - **CX-D46** *(approved; modifies TC-D112, TC-D116)* **No id-gap with reservation on.** `id-gap` reports nothing when `[ids] enabled` is true (`P-C121`). It
@@ -365,7 +365,7 @@ what each one means are in `docs/conventions.md`.
   `src/dq_design/skill/references/` say that a gap is reported only when `[ids] enabled` is false, and `CHANGELOG.md`
   names the change of behaviour (`TR-D5`).
 
-- **CX-D47** *(approved; modifies CX-D20)* **A goal is a defined id.** A goal is a defined id, like a change. It modifies `CX-D20` (1), which says the cited id "must
+- **CX-D47** *(approved; modifies CX-D20; revised 2026-12-31)* **A goal is a defined id.** A goal is a defined id, like a change. It modifies `CX-D20` (1), which says the cited id "must
   be defined in that project's design tree". The model's `defined` map (id to the file that defines it, `OV-D11`) holds
   the ids of the design files, the implementation files and the changes but not the goals (`MI-D22`), so a goal cited
   as `<project>-<id>` was reported by `project-id-unresolved` although the checkout has it, and neither the HTML copies
@@ -376,7 +376,7 @@ what each one means are in `docs/conventions.md`.
   a goal file is written like that of a change file. (3) *One way to look an id up.* The places that handle a goal or
   a change on their own because `defined` lacked a goal (the goal union in `tree_ids` and the goal and change fallback
   of the `id-unreserved` text in `ids.py`, and the separate goal branch in `show`) are removed where `defined` now does
-  the same; `show` still tells the kinds apart, because a decision, an item, a change and a goal print differently. A
+  the same; `show` still tells the kinds apart, because a decision, an implementation item, a change and a goal print differently. A
   goal that fails to parse (`goal-malformed`) has no id and is not in the map, as now. (4) *The check.* A goal id
   defined in the checkout satisfies `project-id-unresolved`, whatever its status; a goal has no `superseded` state, so
   `is superseded` never applies to one; an id defined nowhere is reported as before, and a project with no checkout is
@@ -451,14 +451,14 @@ what each one means are in `docs/conventions.md`.
   4. *Changes.* `change-unfinished` (`CX-D5`) leaves out a spawned record that is `deferred` (`MI-D57`); a record that
      is taken up again after its change is `done` is reported by it from then on.
   5. *`CHANGELOG.md`.* It names the three kinds and the change of `CX-D30` (`TR-D5`).
-- **CX-D55** *(approved; modifies CX-D15; settles P-C134 question 8)* **A done change may cite a deferred question or decision.**
+- **CX-D55** *(approved; modifies CX-D15; settles P-C134 question 8; revised 2026-12-31)* **A done change may cite a deferred question or decision.**
   In `CX-D15`, `change-question-ref` accepts, in a `done` change, a question tag that names a question or a decision that is
   `deferred`, as well as a `done` question or an approved decision.
   1. *Why.* A change question that the user put off on purpose is settled by the deferred question that carries it
      forward, or by the proposed decision that the user put off (`*(done; by XX-Qn)*`, `XX-Qn` or `XX-Dn` deferred); the
      change can then be closed.
   2. *Unchanged.* A question that is `todo`, `blocked`, `dropped` or `superseded`, and a decision that is `proposed` or
-     `blocked`, are rejected in a `done` change as before; an item is never deferred; an `accepted` change allows what
+     `blocked`, are rejected in a `done` change as before; an implementation item is never deferred; an `accepted` change allows what
      it allowed.
   3. *`CHANGELOG.md`.* It names the change of `change-question-ref` (`TR-D5`).
 - **CX-D56** *(approved; modifies CX-D39 and CX-D44; settles P-C136 questions 11 and 12)* **Guard accepts the fix of a held citation.**

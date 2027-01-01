@@ -671,6 +671,21 @@ Summary: MI-I39 Status: done Blocked By: Desc: in `tests/test_checks.py`, a bare
 - *Implementation Item Dependencies:*
 - *Evidence:* `tests/test_checks.py`
 
+### MI-I40 The approved decisions say which kind "item" means
+
+Summary: MI-I40 Status: done Blocked By: Desc: the approved decisions of the design tree say "implementation item" or "design record item" where the reviewed text meant one kind, and the reworded decisions carry `revised <date>`.
+
+- *Covers:* `MI-D59`
+- *Deliverables:*
+  - Code: the `design.md` files of `tool/cli`, `output/overview`, `model/items`, `checks/cross`, `model/config`, `checks/ratchet` and `checks/source` (183 edits, each reviewed by the user as a table of the old and the new phrase), and the `revised` clause of each reworded decision
+  - Unit tests: `tests/test_checks.py` (`mi_d59_*`: the five decisions whose title changed carry the new title and a `revised` date); the reworded files were checked against `HEAD` to differ only in the reviewed phrases and the tags, and `build --strict` must be clean in the run that the user makes with the bypass variable
+  - Manual: none
+  - Docs: none
+- *Done when:*
+  - every reviewed edit is made and `build --strict` is clean in the bypass run
+- *Implementation Item Dependencies:*
+- *Evidence:* `design/tool/cli/design.md`, `design/output/overview/design.md`, `design/model/items/design.md`, `design/checks/cross/design.md`, `design/checks/source/design.md` (183 reviewed phrases, 63 decisions tagged `revised 2026-12-31`, one phrase of `TC-D106` left for the 2100 character limit of `decision_max_chars`).
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -732,3 +747,4 @@ Summary: MI-I39 Status: done Blocked By: Desc: in `tests/test_checks.py`, a bare
 | `MI-D56` | `MI-I34`, `MI-I35`, `MI-I36` | `mi_d56_*` |
 | `MI-D57` | `MI-I35`, `MI-I36` | `mi_d57_*` |
 | `MI-D58` | `MI-I37`, `MI-I38`, `MI-I39`, `TC-I137` | `mi_d58_*` |
+| `MI-D59` | `MI-I40` | `mi_d59_*` |

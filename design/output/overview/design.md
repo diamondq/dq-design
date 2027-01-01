@@ -189,14 +189,14 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   - A Markdown link keeps only its text, because a relative link in a doc does not work from the overview page.
   - Every defined id in the text, and inside a code span, is still a link to its definition (`OV-D8`, `OV-D11`).
   - An id nothing defines stays text.
-- **OV-D36** *(approved)* **Detail row of an open record.** Refines `OV-D27` and `OV-D13`: a detail row of an open question, a proposed
-  decision or a research topic that is still to do shows the item's id (a link to its definition, `OV-D11`) and its
-  text, and no longer the path and line number of the file that holds it. The link says where the item is, so the path
+- **OV-D36** *(approved; revised 2026-12-31)* **Detail row of an open record.** Refines `OV-D27` and `OV-D13`: a detail row of an open question, a proposed
+  decision or a research topic that is still to do shows the design record item's id (a link to its definition, `OV-D11`) and its
+  text, and no longer the path and line number of the file that holds it. The link says where the design record item is, so the path
   and line only used width, as the "Defined at" column of `OV-D13` did.
-- **OV-D37** *(approved; settles P-C35 question 6; modified by OV-D44)* **Compact state per subsystem.** Extends `OV-D30` and `TC-D25`: the AI no longer reads
+- **OV-D37** *(approved; settles P-C35 question 6; modified by OV-D44; revised 2026-12-31)* **Compact state per subsystem.** Extends `OV-D30` and `TC-D25`: the AI no longer reads
   `STATUS.md`, so `ready` gets a compact state per subsystem so that nothing is lost (`P-C35`). (1) The combined `ready`
-  view and `ready --ai` list, for each subsystem that has work not yet done, its prefix, the percent of its items that
-  are done and the number of open items, questions and proposed decisions, in the bounded budget of `OV-D32`.
+  view and `ready --ai` list, for each subsystem that has work not yet done, its prefix, the percent of its implementation items that
+  are done and the number of open implementation items, questions and proposed decisions, in the bounded budget of `OV-D32`.
   (2) `ready --json` carries the same figures under a new key, without removing or renaming one (`OV-D2`, `OV-D29`).
   (3) The figures come from the same model as the rollups of `STATUS.md`, so the two agree.
 - **OV-D38** *(approved)* **Accepted changes warning color.** Extends `OV-D28` and `OV-D27`: in the HTML overview, a non-zero count in the
@@ -222,14 +222,14 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   for a `done` goal: the cell is empty, so work written since it was closed never reads as unfinished work of it.
 - **OV-D43** *(approved; settles P-C66)* **Modifies links in copies.** The copies of the docs in the HTML overview (`OV-D11`) show a
   decision's `modifies` and `modified by` ids (`MI-D31`) as links to the decisions named, beside the decision.
-- **OV-D44** *(approved; settles P-C67; modifies OV-D29, OV-D30, OV-D31, OV-D32, OV-D37; modified by OV-D45, TC-D78, OV-D46)* **Compact ready --ai text.** The text output
+- **OV-D44** *(approved; settles P-C67; modifies OV-D29, OV-D30, OV-D31, OV-D32, OV-D37; modified by OV-D45, TC-D78, OV-D46; revised 2026-12-31)* **Compact ready --ai text.** The text output
   of `ready --ai` is compact, because an AI reads it after every item and each extra line costs tokens. The text
   output without `--ai` and `ready --ai --json` (the `"ai"` key of `OV-D30`) are unchanged. In `--ai` text:
   - **One instruction.** The `AI guidance [state]: ...` line and the `next:` lines are replaced by one line,
     `AI Guidance: <instruction>`, with a single instruction that names at most one id. It is the first of these that
     applies: (1) something waits on a person: `Ask the user to <actions>` (the actions of `OV-D31`, no id);
-    (2) there are open changes: `Present the open changes, and accept one`; (3) an item is in progress:
-    `Finish <id>`; (4) an item is ready to start: `Start <id>`; (5) an item is ready to refine: `Refine <id>`;
+    (2) there are open changes: `Present the open changes, and accept one`; (3) an implementation item is in progress:
+    `Finish <id>`; (4) an item is ready to start: `Start <id>`; (5) an implementation item is ready to refine: `Refine <id>`;
     (6) only blocked items remain: `Nothing is ready. Resolve the blocker of <id>`, naming the blocker that most blocked
     items name; (7) nothing is left: `This target is done. Ask the user what to do next` (`Nothing is left. Ask the user
     what to do next` when there is no target, and `Check 'Done when:' and mark <target id> done` for a target with
@@ -254,23 +254,23 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
   Claude Code or OpenCode, the two that get the `--scope` sentence (`TC-D66` (3)). When the state cannot be read there is
   no nudge and `ready` does not fail. The other instructions of `OV-D44`, `ready` without `--ai`, and `ready --ai
   --json` are unchanged.
-- **OV-D46** *(approved; modifies OV-D29, OV-D44, TC-D78; modified by OV-D70)* **AI Guidance priority.** The `AI Guidance:` line of `ready --ai` and `ready --next`
+- **OV-D46** *(approved; modifies OV-D29, OV-D44, TC-D78; modified by OV-D70; revised 2026-12-31)* **AI Guidance priority.** The `AI Guidance:` line of `ready --ai` and `ready --next`
   follow one priority over the types of work, and `--next` always returns the one item of the first row that has
   anything in scope. (1) *The rows.* The first row with something in scope decides; the rows are, in order:
   (1) *waiting on a person* (a proposed decision to approve, an open question to answer, a deferred decision to decide,
-  an item to review, a finished change or goal to close); (2) implementation items *in progress*; (3) implementation
+  an implementation item to review, a finished change or goal to close); (2) implementation items *in progress*; (3) implementation
   items and `todo` research topics *ready to start*; (4) implementation items *ready to refine*; (5) *open changes*;
   (6) *blocked* implementation items; (7) nothing is left. This moves open changes from second place of `OV-D44` to
-  after all implementation work and before blocked items; the rest of the order is that of `OV-D44`. (2) *The line.* Row 1: `Ask the user to <actions>` in the full view (the actions of `OV-D31`, no id), and
+  after all implementation work and before blocked implementation items; the rest of the order is that of `OV-D44`. (2) *The line.* Row 1: `Ask the user to <actions>` in the full view (the actions of `OV-D31`, no id), and
   `Ask the user to <action> <id>` under `--next`. Rows 2 to 4: `Finish <id>`, `Start <id>` (or `Start <id> in a subagent`,
   `OV-D45`) and `Refine <id>`. Row 5 without `--target`: `Ask the user to accept an open change` in the full view, which
   lists them, and with `Get the list via dq-design ready --ai --kind change` appended under `--next`. Row 5 with
   `--target`: `Ask the user whether to accept <id>`, an agent never accepts a change on its own. Row 6:
-  `Nothing is ready. Resolve the blocker of <id>`, where under `--next` `<id>` is the top-ranked blocked item and in
-  the full view it is the item that most blocked items name, as in `OV-D44`. Row 7 is as in `OV-D44`. (3) *`--next`.*
+  `Nothing is ready. Resolve the blocker of <id>`, where under `--next` `<id>` is the top-ranked blocked implementation item and in
+  the full view it is the item that most blocked implementation items name, as in `OV-D44`. Row 7 is as in `OV-D44`. (3) *`--next`.*
   `--next` returns one item, in the plain text, with `--ai` and in `--json`: row 1 the best waiting item (the order of
   `OV-D29`: approve, answer, decide, review, close, then the higher score, then the id), rows 2 to 4 the top-ranked item of
-  the stage, row 5 with `--target` the open change with the lowest id in scope, row 6 the top-ranked blocked item, and
+  the stage, row 5 with `--target` the open change with the lowest id in scope, row 6 the top-ranked blocked implementation item, and
   for row 5 without `--target` and row 7 no item. The line and the item come from the same row; there is no fallback
   list, which replaces (2) of `TC-D78`. (4) *`--target`.* Every row looks only inside the target's scope as `ready
   --target` scopes it (`TC-D10`); an open change is in scope only when the target is that change or a goal that holds it.
@@ -397,13 +397,13 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
      the next line (`MI-D55`) or on the same line. The anchor of the id stays on the list item.
   2. *Not changed.* `STATUS.md`, the overview page and its lists print the title alone, as before (`OV-D17`), and the
      Markdown files themselves are not rewritten.
-- **OV-D62** *(approved; modifies OV-D48; modified by OV-D68)* **The Spawned column says done.**
+- **OV-D62** *(approved; modifies OV-D48; modified by OV-D68; revised 2026-12-31)* **The Spawned column says done.**
   In the Spawned column of the table of open and accepted changes, the count of spawned ids that are not pending reads
   `<n> done`, not `<n> not-pending`, because "not-pending" is a confusing turn of phrase. The rest of `OV-D48` stands.
   1. *The cell.* `3 done, TC-D85, TC-I73`; with nothing pending `5 done`; with nothing done the plain list, with no
      `0 done`.
   2. *Meaning.* "done" here still means exactly what `OV-D48` calls not-pending (`_is_id_finished`): an approved or
-     superseded decision, a settled, folded or dropped question, a done research topic, a done or dropped item, a done,
+     superseded decision, a settled, folded or dropped question, a done research topic, a done or dropped implementation item, a done,
      rejected or folded change. It is a label, not the status word `done`.
   3. *Where.* The HTML overview and `STATUS.md`, which share one helper; the other outputs are unchanged.
 - **OV-D63** *(approved; modified by OV-D64, OV-D66, OV-D67)* **Live overlay on the overview page.**
@@ -492,14 +492,14 @@ The status overview built from the model (`src/dq_design/build_overview.py`: `bu
      Markdown table of every change (`changes.md`) still lists every id.
   4. *Strip.* M of `OV-D67` (1) is the number of items that the target spawned and that are neither `dropped` nor
      `deferred`; N does not count a deferred one.
-- **OV-D70** *(approved; settles P-C134 question 4; modifies OV-D31, OV-D46)* **`revisit` replaces `decide` among the waiting actions.**
+- **OV-D70** *(approved; settles P-C134 question 4; modifies OV-D31, OV-D46; revised 2026-12-31)* **`revisit` replaces `decide` among the waiting actions.**
   A deferred record whose `until` records have all left `deferred` is revisitable (`MI-D56` (3)) and is listed in the
   `revisit` section, not in the waiting queue, so the waiting action `decide` (`MI-D18`) no longer exists.
   1. *Actions.* The waiting actions are `approve`, `answer`, `review` and `close`. The breakdown of `ready --ai`
      (`OV-D31`) names only these, each when non-zero, and the `revisit` records are counted in a part of their own
      (`MI-D56` (4)), not as a waiting action.
   2. *Next-work choice.* Row 1 of `OV-D46` (1), waiting on a person, no longer holds "a deferred decision to decide": it
-     is a proposed decision to approve, an open question to answer, an item to review, and a finished change or goal to
+     is a proposed decision to approve, an open question to answer, an implementation item to review, and a finished change or goal to
      close. A revisitable record is not in any row of the choice.
   3. *`--next`.* The order of the best waiting item in `OV-D46` (3) is approve, answer, review, close, then the higher
      score, then the id. `--next` never returns a revisitable record.

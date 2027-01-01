@@ -42,14 +42,14 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `--next`, `--order`, `--tracks`, `--explain`, `--worktrees`, `--since <ref|date>`), filters (`--layer`,
   `--subsystem`, `--kind`, `--status`, `--target <id>` for subtree/change scoping so it does not collide with
   `--root`), and output options (`--ids`, `--json`, `--field <name>`, `--limit <n>`).
-- **TC-D11** *(approved)* **Migration guide reference.** Extends `TC-D8`: bundle a version-matched migration guide as `migrate.md` under
+- **TC-D11** *(approved; revised 2026-12-31)* **Migration guide reference.** Extends `TC-D8`: bundle a version-matched migration guide as `migrate.md` under
   `dq-design skill --reference migrate.md`, single-sourced at `src/dq_design/skill/references/migrate.md` (not
   duplicated into `docs/`; the reference-sync test only compares references that have a `docs/` manual counterpart)
   and included in `skill --references` and `skill --full`. The guide documents an end-to-end workflow for adopting
   `dq-design` in an existing repository — (1) inventory legacy docs and real source/test paths first, (2) propose
   layers (avoiding `P` when `project_prefix = "P"`), `<L><S>-` subsystems (`CX-D10`), file mapping, and up-front
   choices for human review before writing files, (3) map vision/principles to foundation decisions (noting non-code
-  subsystems need no `implementation.md`), efforts/`PLAN.md` to changes and subsystem items, spikes/findings to
+  subsystems need no `implementation.md`), efforts/`PLAN.md` to changes and subsystem implementation items, spikes/findings to
   `research/<id>-<slug>.md`, superseded decisions in place, crosswalk to `design/MIGRATION.md`, and archived originals
   to `design/history/` normalised to LF, (4) configure `dq-design.toml` (`[source]`, `[evidence]`, `[checks] manual`)
   and `.gitattributes` (`TR-D9`), and (5) verify with `build --markdown` and `check --strict`, baseline only
@@ -87,11 +87,11 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   brief "Quick read-only queries" section pointing directly to `ready --ai`, reserving `dq-design skill` for editing
   design docs or loading conventions (`P-C25`).
 
-- **TC-D18** *(approved)* **Stub triggers on any record id.** Extends `TC-D8` and `TC-D17`: the discovery stub's `description` triggers on any
+- **TC-D18** *(approved; revised 2026-12-31)* **Stub triggers on any record id.** Extends `TC-D8` and `TC-D17`: the discovery stub's `description` triggers on any
   mention of a change, decision, question, research or implementation id (such as `P-C28` or `OV-D27`) and on a request
   to implement, accept or work on one, and its body says to run `DQ_DESIGN skill` and read all of it first. The skill
   guide gains a "Taking on a change" section: accept the change, put every open question to the user and wait (never
-  answer them or start coding first), record the decisions and items and list them in `Spawned:`, implement, mark the
+  answer them or start coding first), record the decisions and implementation items and list them in `Spawned:`, implement, mark the
   change `done` last. This repository's installed stubs are regenerated with `skill install-stub --force`
   (`P-C29`).
 
@@ -134,8 +134,8 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   with what blocks them. (3) When the run also writes JSON (`--json`), the document gets a top-level `next` key with the
   state, the id and the same sentence, as `ready --json --ai` has its `ai` key (`TC-D10`). (4) The line is the output of
   the `ready` query run in process on the model already built, so a clean `check` does not build twice (`P-C32`).
-- **TC-D23** *(approved)* **Target option for the Next line.** Extends `TC-D22`: `check` (and the default command) takes `--target <id>`, which limits only
-  the `Next:` line. (1) The id is a change, item, decision or question, scoped as `ready --target` scopes it
+- **TC-D23** *(approved; revised 2026-12-31)* **Target option for the Next line.** Extends `TC-D22`: `check` (and the default command) takes `--target <id>`, which limits only
+  the `Next:` line. (1) The id is a change, implementation item, decision or question, scoped as `ready --target` scopes it
   (`TC-D10`): a change covers what it spawned and what those depend on. An unknown id is an error and exits 2, as it
   does for `ready`. (2) Nothing else changes: the checks, the findings, the baseline, the summary line and the exit
   status cover the whole repository, so `check --strict --target <id>` passes and fails exactly as `check --strict`
@@ -144,9 +144,9 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   the user. When nothing in the target is left, it says so and names the target (`Next: nothing left to implement in
   <id>.`). The line is still printed only when the run has no new findings (`TC-D22`), and the JSON `next` key follows
   the target. (4) The skill guide tells an AI that is implementing a change to run `check --strict --target <change id>`
-  after each item and follow its `Next:` line, in place of running `ready --target <change id>` (`TC-D22`).
+  after each implementation item and follow its `Next:` line, in place of running `ready --target <change id>` (`TC-D22`).
 - **TC-D24** *(superseded; by TC-D60)* **Build is the one refresh and verify command.** Archived: see archive.md.
-- **TC-D25** *(approved; modified by TC-D78, TC-D35, TC-D47)* **Skill guide covers project rules.** Extends `TC-D8`: the skill guide (`src/dq_design/skill/guide.md`) and the bundled
+- **TC-D25** *(approved; modified by TC-D78, TC-D35, TC-D47; revised 2026-12-31)* **Skill guide covers project rules.** Extends `TC-D8`: the skill guide (`src/dq_design/skill/guide.md`) and the bundled
   references cover what a project would otherwise restate in its own CLAUDE.md (`P-C35`). (1) The guide says in one
   sentence what `<docs>/README.md` is for: it names the layers and subsystems (each with its id prefix and folder) that
   the overview, the id prefixes and the checks are built on, and `readme-format.md` has the grammar. (2) The guide no
@@ -157,12 +157,12 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   project keep a map from its pre-migration ids and files to the new ones, and point to it from its CLAUDE.md. Which
   installation of the tool a project runs stays project-specific; the guide says only that a project may record such a
   rule in its own CLAUDE.md. The "only the user approves" wording is unchanged. (5) *Taking on a change* gets a step
-  before the items are implemented: the AI asks the user whether to commit the acceptance (the change set to
-  `accepted`, the answered questions, the recorded decisions and items), also when the user said "implement" in the
+  before the implementation items are implemented: the AI asks the user whether to commit the acceptance (the change set to
+  `accepted`, the answered questions, the recorded decisions and implementation items), also when the user said "implement" in the
   same turn, unless the prompt explicitly says to commit, and then it commits without asking; the commit message is
   the user's to approve. (6) *Implementing the design, item 2* drops the route that records a small gap as a
   `*(proposed)*` decision: an unclear, wrong or missing design becomes an open question or a proposed decision for the
-  user to settle, goes in the item's `Blocked By`, and stops that item; an item is not marked `done` while a proposed
+  user to settle, goes in the implementation item's `Blocked By`, and stops that implementation item; an implementation item is not marked `done` while a proposed
   decision stands behind it. `conventions.md` and `migrate.md` are cleared of the small-gap wording if they repeat it.
   (7) *Item 4* (find work) keeps `dq-design ready --ai` and `dq-design ready --ai --target <id>`, drops the other
   flags and the `grep` fallback, and adds one line that `ready --help` lists the rest.
@@ -299,11 +299,11 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   and changing no other line. Like `TC-D33` it is judged on every run: nothing is written when git already ignores that
   file name (`git check-ignore`).
 
-- **TC-D35** *(approved; modifies TC-D25; modified by TC-D38)* **A gap is recorded once.** A gap in the design found while implementing is recorded once, as
+- **TC-D35** *(approved; modifies TC-D25; modified by TC-D38; revised 2026-12-31)* **A gap is recorded once.** A gap in the design found while implementing is recorded once, as
   a proposed decision or as an open question, never both. A `*(proposed)*` decision is for when the implementer can say
   what the answer should be; the proposal is the request for approval, so no question asks for it. An open question is
   for when the implementer cannot recommend an answer (it needs facts or a preference only the user has). Its id goes in
-  the item's `Blocked By` and the item stops, as in `TC-D25` (6). The guide, `conventions.md` and the Orca companion
+  the implementation item's `Blocked By` and the implementation item stops, as in `TC-D25` (6). The guide, `conventions.md` and the Orca companion
   skill say so. No check reports a redundant pair: it cannot tell one from a question that existed before its proposal.
 - **TC-D36** *(approved; modifies TC-D8; settles P-C44 questions 1, 4 and 5; modified by TC-D125; revised 2026-12-27)* **Implement workflow is part of the skill.** The workflow for implementing a
   change or a goal is part of the `dq-design` skill, not a companion skill. Its text is package data, served by
@@ -311,31 +311,31 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   stub only say when to run that command. It replaces the guide's rule for implementing a change, including the
   instruction `TC-D23` added there; the rule for implementing everything that is ready, which has no change or goal as
   its target, stays. `dq-design-orca` does not change.
-- **TC-D37** *(approved; settles P-C44 questions 2 and 3; modified by TC-D38, TC-D125, TC-D47, TC-D56, TC-D67, TC-D68 and TC-D95; revised 2026-12-27)* **The implement run.** The run that `TC-D36` serves. The parent is the
+- **TC-D37** *(approved; settles P-C44 questions 2 and 3; modified by TC-D38, TC-D125, TC-D47, TC-D56, TC-D67, TC-D68 and TC-D95; revised 2026-12-31)* **The implement run.** The run that `TC-D36` serves. The parent is the
   session the user talks to, and it is given a change or a goal as the target.
   (1) Before any code, the parent settles everything the target needs with the user: it accepts the open changes, puts
   their open questions to the user, gets the decisions approved and records the implementation items.
-  (2) It asks once whether to commit after each item. The answer covers the whole run and the commit messages, which
+  (2) It asks once whether to commit after each implementation item. The answer covers the whole run and the commit messages, which
   the parent writes without asking again and lists at the end. With permission, the settled design is committed before
-  the first item. Without it, the run goes on, stages each finished item and proposes one commit message at the end.
-  (3) The parent takes the next item from `dq-design ready --target <id> --ai` and gives it to a subagent, which
+  the first implementation item. Without it, the run goes on, stages each finished implementation item and proposes one commit message at the end.
+  (3) The parent takes the next implementation item from `dq-design ready --target <id> --ai` and gives it to a subagent, which
   implements it with its code, tests, docs and status updates, runs the tests and `build --strict`, and returns. A
   subagent never commits.
   (4) The parent reruns `build --strict`, looks over the changed files without doing a full code review, commits or
-  stages, and takes the next item. If a commit fails, the run stops with the work staged.
+  stages, and takes the next implementation item. If a commit fails, the run stops with the work staged.
   (5) At the end, a change whose `Spawned:` work is all finished is marked `done`. Only the user marks a goal `done`, so
   the parent asks.
-  (6) When the target needs only one item, and where the agent has no subagents, the same steps run in the current
+  (6) When the target needs only one implementation item, and where the agent has no subagents, the same steps run in the current
   session.
-- **TC-D38** *(approved; modifies TC-D35 and TC-D37; modified by TC-D94)* **What an implementer does with findings.** What an implementer in a `TC-D37` run does with what it
+- **TC-D38** *(approved; modifies TC-D35 and TC-D37; modified by TC-D94; revised 2026-12-31)* **What an implementer does with findings.** What an implementer in a `TC-D37` run does with what it
   finds. (1) A gap is something the approved decisions do not settle that changes behaviour, an interface or a file
   format; choices inside the code are the implementer's own. For a gap it records what `TC-D35` says, stops and returns
   the pending ids. The parent stops too and puts them to the user, because the unfinished work is still in the tree; once
-  they are answered, a new subagent resumes the item. (2) Anything needed for the item to do what its `Covers:`
-  decisions say, including tests for its edge cases, is part of the item and is done, not recorded for later.
+  they are answered, a new subagent resumes the implementation item. (2) Anything needed for the implementation item to do what its `Covers:`
+  decisions say, including tests for its edge cases, is part of the implementation item and is done, not recorded for later.
   (3) Anything else it notices, such as a cleanup, an improvement or a bug in other code, it records as an `open` change
-  saying what was seen, where and during which item, and carries on without fixing it. The file is committed with the
-  item, it is not added to the target's `Spawned:`, and the parent lists these changes at the end. (4) A subagent may do
+  saying what was seen, where and during which implementation item, and carries on without fixing it. The file is committed with the
+  implementation item, it is not added to the target's `Spawned:`, and the parent lists these changes at the end. (4) A subagent may do
   a research topic the target needs; the parent then stops for the user to act on the result.
 - **TC-D39** *(superseded; by TC-D125)* **The worktree variant.** Archived: see archive.md.
 - **TC-D40** *(approved; settles P-C45 question 2; modified by TC-D42)* **Companion skill removed.** The `dq-design-orca` companion skill is removed, and with
@@ -452,17 +452,17 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   command, exactly as `TC-D59` says, so scripts, hooks and the skill stubs keep working, but they are hidden from the
   top-level help. (4) `--stale-days` and the `ready` options are shown in the help of the commands that take them
   (`ready`, `build`, `check`, `baseline`).
-- **TC-D63** *(approved; modifies TC-D21 and TC-D125; settles P-C63; modified by TC-D94; revised 2026-12-27)* **Implementer does not defer work to changes.** The implement guide (`skill --implement`
+- **TC-D63** *(approved; modifies TC-D21 and TC-D125; settles P-C63; modified by TC-D94; revised 2026-12-31)* **Implementer does not defer work to changes.** The implement guide (`skill --implement`
   and `--implement --worktrees`) steers an implementer away from deferring work to changes. (1) A doubt whether
-  something is a gap or an observation is treated as a gap. (2) A decision the item `Covers:` that the implementer
-  cannot meet is a gap, or part of the item, and never a change. (3) Before recording a change, the implementer looks
+  something is a gap or an observation is treated as a gap. (2) A decision the implementation item `Covers:` that the implementer
+  cannot meet is a gap, or part of the implementation item, and never a change. (3) Before recording a change, the implementer looks
   for an open one with the same cause or symptom and adds to it; the subagent's or child's task says so, since it
-  starts without the conversation. (4) A change is recorded only for something outside the item that needs a decision
+  starts without the conversation. (4) A change is recorded only for something outside the implementation item that needs a decision
   or work of its own, not for each flaky test, each cleanup or each place the same thing recurs. (5) For each change it
-  recorded, the implementer returns a one-line reason it is not part of the item, which the parent checks before the
-  commit. (6) The implementer also adds the change to the item's `Known gaps` as `[tracked: <change id>]`, so it shows
-  with the item. (7) The parent tells the user as soon as the run has recorded 3 changes (the number is written in the
-  guide text, not a setting), and asks before a third change from one item is recorded. (8) The `Known gaps` check
+  recorded, the implementer returns a one-line reason it is not part of the implementation item, which the parent checks before the
+  commit. (6) The implementer also adds the change to the implementation item's `Known gaps` as `[tracked: <change id>]`, so it shows
+  with the implementation item. (7) The parent tells the user as soon as the run has recorded 3 changes (the number is written in the
+  guide text, not a setting), and asks before a third change from one implementation item is recorded. (8) The `Known gaps` check
   accepts a change id as a `[tracked:]` target, and counts a change as finished when it is `done`, `rejected` or
   `folded into`.
 - **TC-D64** *(approved; modifies TC-D59; see TC-D21; settles P-C62; modified by TC-D69, TC-D66, TC-D68)* **The state command.** The `state`
@@ -504,21 +504,21 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   OPENCODE_SESSION_ID>`"; Antigravity, an unknown agent and a caller that is not an agent: nothing. The guide does not
   mention `DQ_DESIGN_SCOPE`. A subagent that does not follow the instruction writes into its parent's layer; that
   limit is accepted.
-- **TC-D67** *(approved; modifies TC-D37; settles P-C64)* **Tests run once per item.** In `skill --implement` (not the worktree variant, whose
-  parent runs the tests on the merged tree), the test suite runs once per item. (1) The subagent runs the full test
+- **TC-D67** *(approved; modifies TC-D37; settles P-C64; revised 2026-12-31)* **Tests run once per implementation item.** In `skill --implement` (not the worktree variant, whose
+  parent runs the tests on the merged tree), the test suite runs once per implementation item. (1) The subagent runs the full test
   suite once, at the end of its work, and reports the command and its outcome. (2) The parent does not rerun the suite:
   it trusts the reported result and runs only `dq-design build --strict`. (3) When the subagent's report names no test
   result, the parent runs the suite itself. This replaces the rerun of the checks that `TC-D37` (4) describes, for the
   suite only.
-- **TC-D68** *(approved; modifies TC-D37, TC-D64 and TC-D66; settles P-C68)* **Implementer records what it works on.** The implement guide has the AI
+- **TC-D68** *(approved; modifies TC-D37, TC-D64 and TC-D66; settles P-C68; revised 2026-12-31)* **Implementer records what it works on.** The implement guide has the AI
   record what it is working on with `dq-design state`. (1) Both guides (`skill --implement`, with or without
   `--worktrees`) carry one shared section, "Recording what you work on": on a goal, `state implementing-goal <id>` as
   soon as work starts; on a change, `state implementing-change <id>` as soon as work starts, after the goal call when the
   change is part of a goal, each later change replacing the earlier value; before each implementation item, `state
-  implementing <id>`, the value moving on with each item (a standalone item needs only this one). (2) At the very end of
+  implementing <id>`, the value moving on with each implementation item (a standalone implementation item needs only this one). (2) At the very end of
   the run the AI deletes each key it set with `state <key> --delete`, with no value. (3) When a `state` call fails, the
   AI stops and reports it. (4) In `skill --implement` the parent sets all three keys in its own layer, before it hands an
-  item to a subagent, and the subagent sets none. For Claude Code and OpenCode only (the agents that get the `--scope`
+  implementation item to a subagent, and the subagent sets none. For Claude Code and OpenCode only (the agents that get the `--scope`
   sentence of `TC-D66` (3)) the guide adds one short sentence telling the parent to say so to the subagent; Antigravity,
   an unknown agent and a caller that is not an agent get no such sentence. (5) In `skill --implement --worktrees` the
   children are separate sessions that cannot see the parent's state: the parent sets the goal and change keys in its own
@@ -581,7 +581,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   subsections) and nothing else; a heading that matches nothing or more than one prints the list of headings and exits
   2. `--references` lists the headings of each file. Without `--section` a reference is printed whole, as now. The
   option is additive: nothing that works today changes (`TC-D8`).
-- **TC-D75** *(approved; modified by TC-D86)* **Snapshot of output sizes.** A snapshot of output sizes holds each cut, for `P-C75`. (1) `design/token-baseline.json`
+- **TC-D75** *(approved; modified by TC-D86; revised 2026-12-31)* **Snapshot of output sizes.** A snapshot of output sizes holds each cut, for `P-C75`. (1) `design/token-baseline.json`
   holds the size in bytes of each measured output (a clean `build --strict`, `skill`, `skill --implement`, `ready --ai`,
   `ready --next --ai` and the like) on the test fixture, not on this repository or healthly, so that a changed number
   means a changed tool and not a changed tree. (2) A test regenerates the numbers and fails when one is above the
@@ -593,7 +593,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   repository and healthly, whose numbers drift as items are added and are not snapshotted. It is built from
   `tools/token_measure.py` and the three layout scripts. (4) An implementation item that cuts size cites the diff of
   the snapshot in its `Evidence`. (5) Real token counts are not used in the tests; they recalibrate the ratios once per
-  release. (6) Bytes only: words appear in the report only. (7) `P-C73` and `P-C74` are related work: their items count
+  release. (6) Bytes only: words appear in the report only. (7) `P-C73` and `P-C74` are related work: their implementation items count
   toward the snapshot but are not absorbed.
 - **TC-D76** *(approved)* **Design file layout stays.** `P-C75` leaves the layout of the design files and their grammar alone (`TC-R5`:
   `show` recovers most of what the layout costs, and the rest is under 2 K tokens a session). A later change to a
@@ -618,12 +618,12 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   not exist prints an error naming it and the exit code is 1, and the other ids still print. A retired id (dropped or
   superseded) prints with its status in the header, a superseded one following its successor as in (3). An id found
   only under the history folder prints headed `history, not counted`.
-- **TC-D78** *(approved; modifies TC-D17, TC-D25, OV-D44; settles P-C74 questions 1, 2, 3 and 4; modified by OV-D46)* **Ask for next with the next flag.** An agent that asks what is
+- **TC-D78** *(approved; modifies TC-D17, TC-D25, OV-D44; settles P-C74 questions 1, 2, 3 and 4; modified by OV-D46; revised 2026-12-31)* **Ask for next with the next flag.** An agent that asks what is
   next runs `dq-design ready --next --ai` (one item), not `ready --ai` (every ready, blocked and waiting item and open
   change). (1) *Wording.* Every place that names `ready --ai` as the way to find work names `ready --next --ai` instead:
   the stub quick-read section (`TC-D17` (3)), the guide and its item 4 (`TC-D25` (2) and (7)), the implement guides, the
   references, the instruction section that `init` writes, the help texts and `docs/`. A session that has a change, a goal
-  or an item assigned, in a worktree or not, runs `ready --next --ai --target <id>`. The full `ready --ai` stays, and the
+  or an implementation item assigned, in a worktree or not, runs `ready --next --ai --target <id>`. The full `ready --ai` stays, and the
   guide says when to use it: the user asks for an overview, what is blocked or what is waiting, or an open change has to
   be picked. (2) *Nothing ready.* When `ready --next --ai` finds no item to start, finish or refine, its text output
   still has the `AI Guidance:` line of `OV-D44` and then lists what that line names, as the flat list of `OV-D44` does:
@@ -632,7 +632,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   --json` and the output without `--ai` are unchanged. (3) *Stub.* The stub carries the package version as before, so
   the next release refreshes it, and a project that has an older stub gets the existing out-of-date warning; no new
   version rule is added, and the release is recorded in `CHANGELOG.md`. (4) *Worktrees.* `--next` gets no rule about
-  worktrees: a session in a worktree already has its item and passes it with `--target`, so items in progress in a
+  worktrees: a session in a worktree already has its implementation item and passes it with `--target`, so implementation items in progress in a
   sibling worktree are not its concern. (5) *Decisions.* `TC-D10`, `TC-D16` and `OV-D44` still describe the command and
   stay as they are, except that `TC-D17` (3), `TC-D25` (2) and (7) and `OV-D44` (the output of `--next --ai`) are
   modified by this decision.
@@ -681,14 +681,14 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   reports no non-default status words); `TC-D79` and `TC-D80` are modified where they call the words configurable; and
   the decisions of `design/checks/source/design.md` that build the test-name rule from `[ids]` are reviewed for the
   removed keys.
-- **TC-D82** *(approved; modifies TC-D77)* **Show follows modifies.** `show` also follows a decision back to the decisions it
+- **TC-D82** *(approved; modifies TC-D77; revised 2026-12-31)* **Show follows modifies.** `show` also follows a decision back to the decisions it
   `modifies`, since a decision written as a change to older ones cannot be read without the parts of those that still
   stand. (1) A decision with `modifies` ids in its tag also prints each of those decisions, in full, after it, headed
   `modified by <id>`, naming the decision just printed (the same style as `covered by` and `supersedes`). (2) A record that is followed to is followed on in the same way, in
   both directions: forward to what supersedes it or modifies it, and back to what it modifies. Every chain is followed
   to its end, however long; each id prints once and a cycle stops where it comes back, as in `TC-D77` (3). There is no
   cut at a fixed number of steps, because the reader would take where the output stops for the end of the chain. (3)
-  For an implementation item that covers a decision with `modifies` ids, the chain is item, decision, bases. (4)
+  For an implementation item that covers a decision with `modifies` ids, the chain is implementation item, decision, bases. (4)
   `--no-follow` stops it with the rest, `--brief` prints the bases as it prints every followed record, and `--json`
   carries the new records with the new `why`. (5) Plain citations in a decision's text are still not followed, and
   `show` is the only command that changes: `ready --ai --next` keeps its hint. (6) `docs/` and `conventions.md`
@@ -708,7 +708,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   that build the test-name rule from `[ids]` were reviewed and stand: only `[ids] prefix` still feeds the rule, and
   the decision letter in it is the fixed `D`. (7) Decisions and research that cite `MC-D3` or `MC-D4` for the roles
   keep their meaning: the roles are unchanged.
-- **TC-D84** *(approved; modifies TC-D59; settles P-C80 questions 1, 2, 3, 4, 5, 6, 7 and 8; modified by TC-D93)* **Claims through a git ref.** A claim made through a git ref
+- **TC-D84** *(approved; modifies TC-D59; settles P-C80 questions 1, 2, 3, 4, 5, 6, 7 and 8; modified by TC-D93; revised 2026-12-31)* **Claims through a git ref.** A claim made through a git ref
   keeps two sessions, on one machine or on two, from taking the same item. (1) *Commands.* `claim <id>` and `release
   <id>` are commands of their own, added to the list of `TC-D59`. `claim` pushes the ref `refs/<namespace>/<id>`
   to the remote, where the namespace is a setting (4) that defaults to `dq-design/claims`. The ref points at a commit made with `git commit-tree` on the empty tree and with signing off, so the
@@ -726,7 +726,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   parent has merged the child's branch, so a claim is never given up while the work is still outside the main
   branch); `docs/` says the same. The guide names the three kinds
   because they are the work an agent starts on; a goal is claimable, but an agent working through a goal claims the
-  changes and items it takes up. For an implementation item the claim comes before the item is marked `in progress`,
+  changes and items it takes up. For an implementation item the claim comes before the implementation item is marked `in progress`,
   and for a change before it is accepted. A claim that is refused stops that id and the agent takes the next ready
   one, or tells the user when nothing else is ready. In a worktree run the parent claims for each child's id and
   releases each one after the merge of that child's branch, and a child that is started by hand claims and releases
@@ -754,7 +754,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   one line saying that claims are switched off in `dq-design.toml`, and exit 2, and `check --claims` does the same;
   `--no-claims` is accepted and does nothing. The other `[claims]` keys are still validated, so a typo shows, and are
   unused. The `claim-stale` and `claim-finished` kinds are never produced.
-- **TC-D85** *(approved; settles P-C81 questions 1, 2, 3, 4 and 5)* **Performance tracking.** Performance is tracked by a timing report in the
+- **TC-D85** *(approved; settles P-C81 questions 1, 2, 3, 4 and 5; revised 2026-12-31)* **Performance tracking.** Performance is tracked by a timing report in the
   tool, repositories of known size, and a committed baseline that is compared by hand from time to time. Nothing about
   it is a gate. (1) *The report.* A switch turns on a timing report for `build`, `check` and `ready`; there is no
   command-line option for it, so the command surface (`TC-D59`) is unchanged. The switch is the environment variable
@@ -768,7 +768,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   table goes to stderr at the end of the run, so stdout and the JSON of `ready` are unchanged, and `check` still writes
   nothing to the repository (`TC-D2`). The hook is part of the package and adds no dependency (`TR-D13`). (3) *Fixtures.*
   `tools/perf.py generate` builds a throwaway git repository of a stated number of items (the baseline uses 100, 1,000
-  and 5,000), with a realistic mix: statuses of every kind, decisions that cite each other, changes that spawn items,
+  and 5,000), with a realistic mix: statuses of every kind, decisions that cite each other, changes that spawn implementation items,
   items that block each other, and source and test files that cite ids. The same seed gives the same repository.
   (4) *Baseline.* `design/perf-baseline.json`, beside `design/token-baseline.json` (`TC-D75`), holds for each size the
   counts, the number of git calls, each phase's share of the total, and the absolute times tagged with the machine
@@ -799,12 +799,12 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   are not enough; it never writes into the repository (`TC-D2`). (5) `check` makes no git age call unless a check needs
   the result, whatever the setting of `MC-D11` is: the columns are written by `build`, and the review flag belongs to
   `ready`. The other commands keep the calls they have today.
-- **TC-D88** *(approved; settles P-C87 question 1)* **Review flag uses the Summary line age.** The review flag of `ready` ("unchanged in git for N days")
-  for an `in progress` item uses the age of the item's `Summary:` line, which is where the status is written, and no
+- **TC-D88** *(approved; settles P-C87 question 1; revised 2026-12-31)* **Review flag uses the Summary line age.** The review flag of `ready` ("unchanged in git for N days")
+  for an `in progress` implementation item uses the age of the implementation item's `Summary:` line, which is where the status is written, and no
   longer the line after its `###` heading. The line number of the `Summary:` line comes from the implementation parser.
-  The flag of an item whose Summary is edited is renewed by that edit. This changes the output of `ready` for items whose
+  The flag of an implementation item whose Summary is edited is renewed by that edit. This changes the output of `ready` for implementation items whose
   heading is followed by a blank line, and `CHANGELOG.md` notes it.
-- **TC-D89** *(approved; settles P-C86 questions 1, 5 and 6; modified by TC-D91, MI-D42)* **Tag grammar migration command.** The migration to the new tag grammar is a command, for
+- **TC-D89** *(approved; settles P-C86 questions 1, 5 and 6; modified by TC-D91, MI-D42; revised 2026-12-31)* **Tag grammar migration command.** The migration to the new tag grammar is a command, for
   every project that uses dq-design (`MI-D36` to `MI-D40`). (1) *The command.* `dq-design migrate tags` is a command of
   its own, since it writes design files, which `build` does not do beyond the generated pages. It is a dry run that
   prints each edit as a diff and changes nothing; `--write` applies them. It is idempotent (a second run finds nothing),
@@ -826,10 +826,10 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   change files. (5) *The dates are not kept.* The approval dates are in git, and the migration commit needs no second
   copy. (6) *The way for a consumer.* Upgrade, run `dq-design migrate tags`, read the diff, run it with `--write`, run
   `build --strict`, and commit. The migration reference of the skill (`migrate.md`) and the release notes say so. (7)
-  *This repository.* It is migrated with the command, in the item that makes the tool read the new grammar, and the
+  *This repository.* It is migrated with the command, in the implementation item that makes the tool read the new grammar, and the
   user approves the tag-only edits of the approved decisions when committing them. About 230 `approved` tags lose their
   date, and the three whose tag does not fit the grammar are edited as `CX-D31` says.
-- **TC-D90** *(approved; modifies TC-D80)* **Text and release of the tag grammar.** The text and the release of `P-C86`. (1) *Text.*
+- **TC-D90** *(approved; modifies TC-D80; revised 2026-12-31)* **Text and release of the tag grammar.** The text and the release of `P-C86`. (1) *Text.*
   The status table and the "What a tag's detail holds" section of `model-files.md`, `conventions.md` (`docs/` and the
   copies under `src/dq_design/skill/references/`) and the guide say what is closed: the words of each kind, the
   clauses, the line shape and the removal of the date. `migrate.md` carries the way for a consumer (`TC-D89`). The
@@ -842,22 +842,22 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   the command `migrate tags`. (4) *The ratchet.* A project that has such a line gets a finding on its next release;
   both kinds go to its baseline, which only shrinks, so a consumer that has not migrated is not stopped
   (`CX-D30`). `healthly` is checked when it bumps its pin (`TR-D5`). (5) *Order of release.* The word `blocked` of
-  `P-C83` is written in the new spelling, `blocked; by`, and is read by the items of `P-C83` that wait for this
+  `P-C83` is written in the new spelling, `blocked; by`, and is read by the implementation items of `P-C83` that wait for this
   grammar; the rewrite of `deferred until <ids>` to `blocked; by <ids>` is added to `migrate tags` there too, and until
-  then the command lists such a line as one it leaves alone. So no release is cut between the item that makes the tool
-  read the new grammar and the item of `P-C83` that reads `blocked`. `TC-D80`'s starting status for a question is
+  then the command lists such a line as one it leaves alone. So no release is cut between the implementation item that makes the tool
+  read the new grammar and the implementation item of `P-C83` that reads `blocked`. `TC-D80`'s starting status for a question is
   modified as (1) says.
-- **TC-D91** *(approved; modifies TC-D89)* **Legacy mode while migrating.** The tool keeps checking its own tree while `P-C86` is implemented, so every
+- **TC-D91** *(approved; modifies TC-D89; revised 2026-12-31)* **Legacy mode while migrating.** The tool keeps checking its own tree while `P-C86` is implemented, so every
   commit passes `build --strict`. (1) *A legacy mode.* The grammar module (`MI-D36`) reads the old spellings as well as
   the new ones for a while: with the mode on, it rewrites an old tag to the new one (the rewrite that `migrate tags`
   makes, `TC-D89` (2)) and then reads that, so every reader of the model sees only the new words. A tree with old
   tags checks clean in this mode. (2) *This repository is migrated in a step of its own.* With the readers on the new
   words, `migrate tags --write` is run on this repository and its result committed alone, so the migration commit is
-  only the migration (`TC-D89` (1)); `TC-D89` (7) said the migration was made in the item that makes the tool read the
-  new grammar, and this decision puts it in a separate item. (3) *Then the mode goes.* The old spellings are rejected
+  only the migration (`TC-D89` (1)); `TC-D89` (7) said the migration was made in the implementation item that makes the tool read the
+  new grammar, and this decision puts it in a separate implementation item. (3) *Then the mode goes.* The old spellings are rejected
   as `tag-malformed` (`CX-D30`) and the module has no legacy mode. (4) *Never released.* The legacy mode is never in
-  a release: `TC-D90` (5) already forbids a release between the item that makes the tool read the new grammar and the
-  item of `P-C83` that reads `blocked`, and the mode is gone before that item.
+  a release: `TC-D90` (5) already forbids a release between the implementation item that makes the tool read the new grammar and the
+  implementation item of `P-C83` that reads `blocked`, and the mode is gone before that implementation item.
 - **TC-D92** *(approved; modified by TC-D96)* **CI publishing.** CI publishing (`P-C88`). (1) *The flag.* `build --site <dir>` is the site mode of `OV-D52`.
   (2) *The generator.* `init --ci github` writes `.github/workflows/design-site.yml` and is the only engine the tool
   generates; it does not overwrite an existing file without `--force`. `--public` is the choice of the Pages
@@ -878,38 +878,38 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   the stale and finished marks, the unreachable remote and `[claims] enabled = false` (10) are as `TC-D84` says; with
   claims off or not read, nothing is skipped and no note is printed. (5) *Release.* `CHANGELOG.md` notes the changed
   output of `ready` (`TR-D5`).
-- **TC-D94** *(approved; modifies TC-D38 and TC-D63; settles P-C91)* **Implementer returns observations.** An implementer returns what it notices outside its
-  item, and the parent asks the user before any change is recorded. Replaces `TC-D38` (3) and `TC-D63` (3) to (7); the
-  rest of both stands. (1) *The observation.* Something noticed that is outside the item and needs a decision or work of
+- **TC-D94** *(approved; modifies TC-D38 and TC-D63; settles P-C91; revised 2026-12-31)* **Implementer returns observations.** An implementer returns what it notices outside its
+  implementation item, and the parent asks the user before any change is recorded. Replaces `TC-D38` (3) and `TC-D63` (3) to (7); the
+  rest of both stands. (1) *The observation.* Something noticed that is outside the implementation item and needs a decision or work of
   its own (a cleanup, an improvement, a bug in other code) is not recorded by the implementer: it carries on with its
-  item, does not fix it, and returns a one-line observation saying what was seen, where and during which item, with the
-  reason it is not part of the item. A doubt whether it is a gap or an observation is still treated as a gap
+  implementation item, does not fix it, and returns a one-line observation saying what was seen, where and during which implementation item, with the
+  reason it is not part of the implementation item. A doubt whether it is a gap or an observation is still treated as a gap
   (`TC-D63` (1)), and `TC-D38` (1), (2) and (4) and `TC-D63` (2) stand. (2) *The stop.* The parent checks each reason,
-  moves back into the item anything that is a gap or part of the item, and stops the run at once, as for a gap, to
+  moves back into the implementation item anything that is a gap or part of the implementation item, and stops the run at once, as for a gap, to
   discuss the rest with the user. The unfinished work stays in the tree, so no commit is made until the user has
   answered. (3) *The change.* Only the user decides whether a change is recorded; the parent then records it as an `open`
-  change, looking first for an open one with the same cause or symptom, and the item's `Known gaps` names it as
+  change, looking first for an open one with the same cause or symptom, and the implementation item's `Known gaps` names it as
   `[tracked: <change id>]`. The parent lists the changes recorded at the end of the run. (4) *Both modes.* `implement.md`
   and `implement-worktrees.md` carry the same rule (the shared text "Part of the item, or not"), and the task given to a
   subagent or child says to return observations and record nothing. (5) *The prompt.* A short prompt such as "implement
   `P-C86` using subagents, committing between items" is enough: nothing about stopping on an observation or asking
   before a change need be said. The rule for using subagents (`P-C69`, `TC-D69`, `OV-D45`) and the mode named in the
   prompt are unchanged. (6) *Release.* `CHANGELOG.md` has the one entry of `P-C91`.
-- **TC-D95** *(approved; modifies TC-D37 and OV-D45; settles P-C94; modified by TC-D97)* **Every item goes to a subagent.** The implement run hands every item to a subagent,
+- **TC-D95** *(approved; modifies TC-D37 and OV-D45; settles P-C94; modified by TC-D97; revised 2026-12-31)* **Every implementation item goes to a subagent.** The implement run hands every implementation item to a subagent,
   prints two kinds of status line, and keeps a change in the parent. Amends `TC-D37` (3) and (6) and `OV-D45` (5); the
-  rest of both stands. (1) *Every item.* The parent gives each implementation item to a subagent, however many items
-  the target needs. Where the agent has no subagents, the parent does the item itself with the same rules (`TC-D37` (6)
+  rest of both stands. (1) *Every implementation item.* The parent gives each implementation item to a subagent, however many implementation items
+  the target needs. Where the agent has no subagents, the parent does the implementation item itself with the same rules (`TC-D37` (6)
   without its one-item case). (2) *The nudge.* `ready --ai --target <id>` says `Start <id> in a subagent` when at least
-  one item of the target remains, counted as `OV-D45` (5) counts (ready to start, ready to refine, in progress and
+  one implementation item of the target remains, counted as `OV-D45` (5) counts (ready to start, ready to refine, in progress and
   blocked, not the waiting ones and not the open changes); conditions (1) to (4) and (6) of `OV-D45` stand. (3) *A
   change stays in the parent.* The parent does everything about a change itself, including one inside a goal:
-  accepting it, settling its questions and decisions, recording its items and closing it with an `Outcome:`. Only an
+  accepting it, settling its questions and decisions, recording its implementation items and closing it with an `Outcome:`. Only an
   implementation item goes to a subagent (a subagent may still do a research topic, `TC-D38` (4)), so a change with no
-  items is done entirely in the parent. (4) *The status lines.* The parent prints each as plain text, apart from
+  implementation items is done entirely in the parent. (4) *The status lines.* The parent prints each as plain text, apart from
   `dq-design state`. When it starts a change: `Implementing <change id>: <summary>`; for a goal, first
   `Implementing goal <goal id>: <summary>`, then the change line as each of its changes starts. At each hand-off:
   `Handing off <item id> to a subagent: <summary>`. The summary is the `Desc:` text of the `Summary:` line of the change
-  or item, and its title when it has none. (5) *Both modes.* `implement.md` and `implement-worktrees.md` carry the same
+  or implementation item, and its title when it has none. (5) *Both modes.* `implement.md` and `implement-worktrees.md` carry the same
   rules; in the worktrees guide the hand-off line reads `Handing off <item id> to a child: <summary>`. (6) *Release.*
   `CHANGELOG.md` has the one entry of `P-C94`.
 - **TC-D96** *(approved; modifies TC-D92 and TR-D22)* **CI workflow from source.** `init --ci github --from-source` writes a workflow that installs
@@ -926,22 +926,22 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   installs the checkout and that a project that is not the tool itself should not use it. (5) *This repository.* Its
   workflow is regenerated with `init --ci github --public --from-source --force`. (6) *Release.* `CHANGELOG.md` has the
   one entry of `P-C97`, and `docs/ci-publishing.md` describes the option.
-- **TC-D97** *(approved; modifies TC-D95; settles P-C96 questions 1 and 2; modified by TC-D99, TC-D124)* **Start-work and end-work.** `start-work` and `end-work` run the implement cycle (`P-C96`). Adds to
+- **TC-D97** *(approved; modifies TC-D95; settles P-C96 questions 1 and 2; modified by TC-D99, TC-D124; revised 2026-12-31)* **Start-work and end-work.** `start-work` and `end-work` run the implement cycle (`P-C96`). Adds to
   `TC-D95` (4) and (5); the rest of it stands. (1) *`start-work <id>`.* With the id of a goal, change, implementation
   item or research topic, it records the run in `dq-design state` (the target, the answer about committing, the git
   `HEAD` and the `git status` at the start), does the start for that type, claims what it starts when claims are on and
   sets `state implementing`. It prints a status line and then one next action: what waits on the user, the question about
-  committing, or the subagent task for the first item. (2) *`start-work` with no id.* It continues the recorded run. It
-  checks that the item that just returned is `done`, that `build --strict` passes and, when the user chose to commit,
-  that nothing beyond the starting `git status` is uncommitted. It releases that item, finds the next item (or the next
+  committing, or the subagent task for the first implementation item. (2) *`start-work` with no id.* It continues the recorded run. It
+  checks that the implementation item that just returned is `done`, that `build --strict` passes and, when the user chose to commit,
+  that nothing beyond the starting `git status` is uncommitted. It releases that implementation item, finds the next implementation item (or the next
   change of a goal once the current change is closed with an `Outcome:`) and prints its line and task. A failed check
-  prints why and exits non-zero, as a refused `claim` does, so a blocked item, a returned observation or an unclean tree
+  prints why and exits non-zero, as a refused `claim` does, so a blocked implementation item, a returned observation or an unclean tree
   stops the run. (3) *The task text.* The subagent task of "What to tell the subagent" is printed by `start-work`, built
   by the tool, and says that only the parent runs `start-work` and `end-work`; a test checks it. (4) *The progress
-  prefix.* The hand-off line reads `<change id> stands at <n> of <m> items done. Handing off <item id> to a subagent:
-  <summary>` (`to a child` in the worktrees guide), with `m` the items the change spawned and `n` those that are `done`,
+  prefix.* The hand-off line reads `<change id> stands at <n> of <m> implementation items done. Handing off <item id> to a subagent:
+  <summary>` (`to a child` in the worktrees guide), with `m` the implementation items the change spawned and `n` those that are `done`,
   both counted by the tool and per change, also inside a goal; the goal line stays as `TC-D95` fixes it. (5)
-  *`end-work`.* It refuses while items remain, then deletes the state keys, releases any claim still held, lists the
+  *`end-work`.* It refuses while implementation items remain, then deletes the state keys, releases any claim still held, lists the
   commits since the starting `HEAD` and the changes recorded during the run, and sends the finish notification.
   `end-work --abort` does the same for a run that stopped early. (6) *A stale run.* `start-work <id>` while another run
   is recorded refuses and names it; `--restart` or `end-work --abort` clears it. (7) *Only the parent.* A change stays
@@ -969,7 +969,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   says. (4) *`end-work`.* It prints no status line and gets no note. (5) *The guides.* "Status lines" in
   `implement.md` and `implement-worktrees.md` says that the agent repeats the lines in its reply, in place of "you print
   none of them yourself". (6) *Release.* `CHANGELOG.md` has the one entry of `P-C99`.
-- **TC-D100** *(approved; modifies TC-D99)* **Status as one fenced block.** `start-work` reports its status as one fenced block, with the instruction
+- **TC-D100** *(approved; modifies TC-D99; revised 2026-12-31)* **Status as one fenced block.** `start-work` reports its status as one fenced block, with the instruction
   first (`P-C100`). Replaces (2) and (3) of `TC-D99` and adds to (5); the rest of it stands. (1) *Why.* The note of
   `TC-D99`, placed after the status lines and before a long subagent task, was not followed: the agent paraphrased the
   line and did so after another tool call. (2) *The order.* When the output starts with at least one status line,
@@ -977,9 +977,9 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   next message text and before any tool call; then the block; then the rest of the output (the next action and the
   subagent task), unchanged in content, introduced by a line saying that it is for the subagent and is not repeated to
   the user. (3) *The block.* One fenced block, three backticks and the info string `text`, holding three lines: the
-  change line (`<change id> stands at <n> of <m> items done.`), the hand-off line (`Handing off <item id> to a
-  subagent:`) and the summary line, which is the item's summary alone, without a leading space. The summary is printed
-  even when the item has no `Desc`, as it is today. Every backtick is removed from the summary before it is printed, and
+  change line (`<change id> stands at <n> of <m> implementation items done.`), the hand-off line (`Handing off <item id> to a
+  subagent:`) and the summary line, which is the implementation item's summary alone, without a leading space. The summary is printed
+  even when the implementation item has no `Desc`, as it is today. Every backtick is removed from the summary before it is printed, and
   no other character is changed, so the summary cannot close the fence. The `Implementing <change id>: <summary>` line
   that starts a change's run stays outside the block. (4) *When.* Only when the output starts with at least one status
   line; with a question or a next action alone, neither the instruction nor the block is printed. `end-work` is
@@ -1066,17 +1066,17 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   ignored after one hour, as in `TC-D101`; a shell that runs longer, or one that is killed with no event, is no longer
   seen after that. (5) *Release.* `CHANGELOG.md` has the one entry of `P-C112`; `init` writes no new event.
 
-- **TC-D106** *(approved; revised 2026-12-27)* **Commit per implementation item.** A setting makes an implement run commit a clean starting point before each implementation
+- **TC-D106** *(approved; revised 2026-12-31)* **Commit per implementation item.** A setting makes an implement run commit a clean starting point before each implementation
   item and commit after each one, without asking (`P-C114`). It applies on top of the commit question of `TC-D37` (2)
   and `TC-D125`, which stand for a project that leaves it off. (1) *The setting.* `[work] commit_per_implementation_item`
   in `dq-design.toml`, a boolean, `false` by default. The name says "implementation item" because the setting concerns
   only that kind. It is in `--show-config`, validated, and it enables this one pattern only: it allows no commit in any
   other situation. (2) *The question.* With the setting on, `start-work` starts the run with the answer `yes` and never
   asks the question about committing. An explicit `start-work --commit no` still wins for that run. (3) *The clean
-  start.* Before the first item and before each next one, the parent looks at `git status`. A dirty file is committed by
+  start.* Before the first implementation item and before each next one, the parent looks at `git status`. A dirty file is committed by
   the parent, with a message the parent writes without asking, only when it is clearly related to the run: a file under
   the design folder, or a file the target change or item names in its `Deliverables` or `Evidence`. Any other dirty file
-  stops the run and the parent asks the user what to do. (4) *After each item.* The parent commits the finished item, as
+  stops the run and the parent asks the user what to do. (4) *After each implementation item.* The parent commits the finished implementation item, as
   after a `yes` in `TC-D37` (4), and the commit messages are the parent's. (5) *Worktrees.* In a worktree run the parent
   does the check of (3) before it creates each child worktree, because a new worktree holds only committed work; each
   child commits on its own branch as in `TC-D125`, and the children do not check their own tree. (6) *The prose.* The
@@ -1118,8 +1118,8 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   covers it, and the user reviews the diff before any commit. (4) *Report.* It prints each change as file, line, old id
   and new id, and a second run changes nothing. (5) *Only chains.* A decision superseded by one decision with no
   modifiers (`MI-D51` (3)) keeps being handled as today, by hand.
-- **TC-D109** *(approved; modifies TC-D107)* **Show passes through a superseded decision.** `show` passes through a superseded decision (`P-C115`). In `TC-D107` (2),
-  a superseded decision that `show` reaches by following (from an item's `Covers`, or from another decision's
+- **TC-D109** *(approved; modifies TC-D107; revised 2026-12-31)* **Show passes through a superseded decision.** `show` passes through a superseded decision (`P-C115`). In `TC-D107` (2),
+  a superseded decision that `show` reaches by following (from an implementation item's `Covers`, or from another decision's
   `superseded by` or `modified by`) prints as its first line only, as one that was asked for does, and `show` goes on
   to follow its successors, so the chain of `TC-D77` (3) from a replaced decision to the live one that replaced or
   changed it is kept. Only the body of the superseded decision stays out of the output. With `--history` the whole text
@@ -1261,7 +1261,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      `ready --json`; the format number is unchanged (`OV-D60`).
   6. *Docs.* The guide's "Implementing the design" and the stub say to run it before writing a decision, to find the one
      to modify or supersede; `measure` counts its output (`TC-D85`); `CHANGELOG.md` has one entry (`TR-D5`).
-- **TC-D120** *(approved; settles P-C123 questions 1, 2, 3 and 4; modified by TC-D136)* **The search command.** `dq-design search <term>...` finds the live records
+- **TC-D120** *(approved; settles P-C123 questions 1, 2, 3 and 4; modified by TC-D136; revised 2026-12-31)* **The search command.** `dq-design search <term>...` finds the live records
   whose text matches, so an agent sees whether the design already settles a point before it writes a decision. `P-C123`.
   1. *Command.* A subcommand of its own, read-only, standard library only, reading through the model and never the
      files. Filters `--kind`, `--subsystem XX` and `--status <word>`; `--history` also searches superseded and dropped
@@ -1270,7 +1270,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      phrase is one term. Several terms mean any of them. There are no regular expressions.
   3. *Ids.* A term shaped like an id is a whole token (`TC-D10` never matches `TC-D100`). `search <id>` prints the record
      that defines it first, then every record that cites it.
-  4. *What is searched.* The bodies of decisions, questions, research topics, items, changes and goals, and the rationale
+  4. *What is searched.* The bodies of decisions, questions, research topics, implementation items, changes and goals, and the rationale
      file of a decision (a hit there names the decision and the file). Research findings files only with `--findings`.
   5. *Hit.* The id, the status word, the file and line range (read from the model, as `show` prints them) and the line
      that matched, cut at 100 characters. Ranked by the number of terms matched, then by a match in the first line of the
@@ -1298,11 +1298,11 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      record written with the text on the same line as the title. `show --brief` is unchanged: the title alone.
   2. *JSON.* `show --json` is unchanged: `title` and the text are separate keys (`MI-D54` (2)).
   3. *Release.* `CHANGELOG.md` has the one entry of `P-C127`.
-- **TC-D123** *(approved; settles P-C125 questions 1, 2, 3 and 4)* **Finishing a record reports what waits on it.** When a record is finished, the agent is told
+- **TC-D123** *(approved; settles P-C125 questions 1, 2, 3 and 4; revised 2026-12-31)* **Finishing a record reports what waits on it.** When a record is finished, the agent is told
   which records wait on it and how to unblock them (`P-C125`).
-  1. *Guide.* Step 6 of the workflow and "End of the run" of the implement guides say: for every record of any kind (item,
+  1. *Guide.* Step 6 of the workflow and "End of the run" of the implement guides say: for every record of any kind (implementation item,
      change, decision, question, research topic) whose `Blocked By` or `blocked; by` names the finished id, remove the
-     id; when nothing is left, an item becomes `todo`, a decision `proposed`, a question or research topic `todo`, and a
+     id; when nothing is left, an implementation item becomes `todo`, a decision `proposed`, a question or research topic `todo`, and a
      change `open`, always `open` and never the status it had before.
   2. *start-work.* Its last prompt, before the change is marked `done`, appends the ids that wait on the target (found the
      way `blocked-by-finished` finds them), as "then unblock P-C104, which waits on P-C103". Nothing is appended when
@@ -1311,7 +1311,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   4. *Tell only.* No command edits the records: the agent makes the edit, so it is in the same diff.
   5. *Finding.* The message of `blocked-by-finished` names the fix, and the finding is printed first in the summary.
   6. *Release.* `CHANGELOG.md` has one entry for `P-C125` (`TR-D5`).
-- **TC-D124** *(approved; modifies TC-D97; settles P-C126 questions 1, 2 and 3)* **A subagent runs the suite in the foreground.**
+- **TC-D124** *(approved; modifies TC-D97; settles P-C126 questions 1, 2 and 3; revised 2026-12-31)* **A subagent runs the suite in the foreground.**
   The task of `start-work` and the implement guides say how a subagent runs the test suite and leaves no background
   work behind (`P-C126`). Adds to `TC-D97` (3); the rest of it stands.
   1. *Task text.* The line about the suite says to run it in the foreground with a long timeout and to write its output
@@ -1319,7 +1319,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   2. *Fallback.* If a run cannot finish in the longest foreground time, the subagent may start it in the background; it
      then waits for it and makes sure none of it still runs before the final report.
   3. *Guides.* `skill --implement` and `--worktrees`, in the section that gives the task to a subagent, say the same,
-     and say that the parent takes no action on a repeated report of a finished item.
+     and say that the parent takes no action on a repeated report of a finished implementation item.
   4. *Release.* `CHANGELOG.md` has one entry for `P-C126` (`TR-D5`), and a test checks the printed task.
 - **TC-D125** *(approved; supersedes TC-D39, TC-D43, TC-D44, TC-D45, TC-D46; modifies TC-D36 and TC-D37; modified by TC-D41, TC-D48, TC-D51, TC-D61, TC-D63)* **One worktree per run, driven by the child.**
   Replaces the worktree variant of `P-C128`; `TC-D41`, `TC-D51`, `TC-D58`
@@ -1359,10 +1359,10 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   6. *Guides.* The guide, the `implement` guides, `decisions.md`, `conventions.md` and `docs/` tell the AI to take all the
      numbers of a change in one call, and `TC-D116` (6) keeps naming `next-id <series>` for a renumbering.
   7. *Release.* `CHANGELOG.md` has one entry for `P-C129` (`TR-D5`).
-- **TC-D127** *(approved; modified by TC-D128)* **Commands record live status.**
+- **TC-D127** *(approved; modified by TC-D128; revised 2026-12-31)* **Commands record live status.**
   The commands that record work write the live file of `OV-D63` (`P-C130`). A failed write prints one note and never
   changes the exit status.
-  1. *Events.* `start-work` (its ids and target), each item finished, `end-work` and `end-work --abort`, `next-id` (the
+  1. *Events.* `start-work` (its ids and target), each implementation item finished, `end-work` and `end-work --abort`, `next-id` (the
      reserved ids), and `claim` and `release` run by hand. An entry is keyed by item id, which a claim keeps to one
      holder (`TC-D84`); two sessions in one worktree are told apart only by their items.
   2. *Where.* Beside `[output] html` in the main worktree (the first of `git worktree list`), found from any worktree.
