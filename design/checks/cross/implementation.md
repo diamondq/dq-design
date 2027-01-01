@@ -768,7 +768,7 @@ Summary: CX-I46 Status: done Blocked By: Desc: the approval guard compares an ap
 
 ### CX-I48 A named point must exist
 
-Summary: CX-I48 Status: blocked Blocked By: MI-I41, MI-I42 Desc: `decision-point-unknown` reports a point that the named decision does not have, and a point on the wrong id or a malformed group is a malformed tag or field.
+Summary: CX-I48 Status: blocked Blocked By: MI-I42 Desc: `decision-point-unknown` reports a point that the named decision does not have, and a point on the wrong id or a malformed group is a malformed tag or field.
 
 - *Covers:* `CX-D58`
 - *Deliverables:*

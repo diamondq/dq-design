@@ -20,15 +20,10 @@ import re
 from dataclasses import dataclass, field
 
 from . import config
+from .refs import (ANY, DEC, ID, NUMBERS, QUE, RES, SEP, BadRefs, Ref, format_refs, merge_refs,  # noqa: F401
+                   read_any_refs, read_decision_refs)
 
-ID = r"[A-Z]{2,3}-[DQRI]\d+"
-DEC = r"[A-Z]{2,3}-D\d+"
-QUE = r"[A-Z]{2,3}-Q\d+"
-RES = r"[A-Z]{2,3}-R\d+"
-ANY = r"(?:[A-Z]{2,3}-[DQRI]\d+|P-[CG]\d+)"
 DATE = r"\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])"
-SEP = r"(?:,[ ]|[ ]and[ ])"
-NUMBERS = rf"\d+(?:{SEP}\d+)*"  # MI-D41 (2): single numbers, no ranges
 
 
 def _list(one):
@@ -38,18 +33,24 @@ def _list(one):
 _KIND_NAME = {"D": "decision", "Q": "question", "R": "research"}
 _WORDS = sorted({w for words in config.TAG_WORDS.values() for w in words}, key=lambda w: (-len(w), w))
 
+# MI-D60 (6), MI-D62 (1): the text of one clause, with a point group `(2, 3)` allowed in it, is defined here and nowhere
+# else. A clause holds no `;` and no parenthesis outside a group, so a tag ends at the first `)*` outside a group.
+_CLAUSE_TEXT = r"(?:[^;()]|\([^()]*\))+"
+# The whole tag, as `read_tag` reads it without its line, and as a line holds it.
+_TAG_BODY = rf"(?P<status>{'|'.join(_WORDS)})(?P<clauses>(?:;[ ]{_CLAUSE_TEXT})*)"
+_TAG = re.compile(rf"\*\({_TAG_BODY}\)\*\Z")
+# Whatever a tag holds between `*(` and `)*`, a bad one too: it tells a bad tag from a bad shape.
+_TAG_ANY = r"\*\((?:[^()]|\([^()]*\)|\()*\)\*"
+
 # MI-D36 (4): the one pattern for the line. The `clauses` group is read, in full, by CLAUSE below.
 ITEM = re.compile(rf"""
 ^(?P<indent>[ ]*)-[ ]\*\*(?P<id>(?P<prefix>[A-Z]{{2,3}})-(?P<kind>[DQR])(?P<num>[1-9]\d*))\*\*
-[ ]\*\(
-(?P<status>{"|".join(_WORDS)})
-(?P<clauses>(?:;[ ][^;)]+)*)
-\)\*
+[ ]\*\({_TAG_BODY}\)\*
 [ ](?P<text>\S.*)$
 """, re.X)
 
 # What a line that shows the id and a tag looks like, whatever the tag holds: it tells a bad tag from a bad shape.
-_ENVELOPE = re.compile(r"^(?P<indent>[ ]*)-[ ]\*\*(?P<id>[A-Z]{2,3}-[DQR][1-9]\d*)\*\*[ ]\*\((?P<inner>[^)]*)\)\*(?P<rest>.*)$")
+_ENVELOPE = re.compile(r"^(?P<indent>[ ]*)-[ ]\*\*(?P<id>[A-Z]{2,3}-[DQR][1-9]\d*)\*\*[ ]\*\((?P<inner>(?:[^()]|\([^()]*\)|\()*)\)\*(?P<rest>.*)$")
 # A line that tries to be a design record item: a bullet, the id in any case, bold or not, with or without a colon.
 _ALMOST = re.compile(r"^[ ]*[-*+][ ]+(?:\*\*|__)?(?P<id>[A-Za-z]{2,3}-[DdQqRr]\d+)(?:[ :*_]|$)")
 _SECOND_TAG = re.compile(r"^\s*\*?\(")
@@ -66,16 +67,20 @@ _DETAIL = {
               "one or more ids of a decision, a question, a research topic or a change, separated by `, ` or ` and `"),
     "settles": (rf"(?:{_list(QUE)}|P-C\d+(?:[ ]questions?[ ]{NUMBERS})?)",
                 "one or more question ids, `P-Cnn`, or `P-Cnn question[s] <numbers>` (`1, 4 and 7`, no ranges)"),
-    "modifies": (_list(DEC), "one or more decision ids, separated by `, ` or ` and `"),
-    "modified by": (_list(DEC), "one or more decision ids, separated by `, ` or ` and `"),
     "supersedes": (_list(DEC), "one or more decision ids, separated by `, ` or ` and `, each once"),  # MI-D51 (1)
     "revised": (DATE, "a date `YYYY-MM-DD`"),
-    "see": (_list(ANY), "one or more ids, separated by `, ` or ` and `"),
 }
 _DETAIL = {k: (re.compile(p + r"\Z"), d) for k, (p, d) in _DETAIL.items()}
+# The clauses whose detail is a list of references that may carry points (MI-D60 (2)), each read by `refs.py`.
+_REF_READERS = {
+    "modifies": lambda detail: read_decision_refs(detail),
+    "modified by": lambda detail: read_decision_refs(detail, on=True),
+    "see": lambda detail: read_any_refs(detail),
+}
 
 # The clause words, longest first, so `modified by` is not read as `by`. Old words are named here only to be rejected.
 _CLAUSE_NAMES = ("modified by", "proposed by", "modifies", "supersedes", "settles", "findings", "revised", "rationale", "see", "until", "by")
+_LIST_CLAUSES = ("proposed by", "until", "supersedes")  # with the three of `_REF_READERS`: the clauses that take a list
 CLAUSE = re.compile(r"^(?P<name>%s)(?:[ ](?P<detail>.*))?$" % "|".join(_CLAUSE_NAMES))
 
 # The old spellings and what replaces them (TC-D89 (2)): shown in the reason of a rejected old tag.
@@ -95,7 +100,9 @@ _OLD_STATUS = (
 
 @dataclass(frozen=True)
 class ItemTag:
-    """A well formed design record item line. `clauses` maps a clause name to its detail text; `ids` lists every id the clauses name."""
+    """A well formed design record item line. `clauses` maps a clause name to its detail text; `refs` maps it to the
+    references that the detail names, each an id and a tuple of points (MI-D62 (1)), for every clause that names ids;
+    `ids` lists every id the clauses name."""
     indent: str
     id: str
     prefix: str
@@ -105,10 +112,20 @@ class ItemTag:
     clauses: dict
     ids: tuple
     text: str
+    refs: dict = field(default_factory=dict)
 
     @property
     def kind_name(self):
         return _KIND_NAME[self.kind]
+
+
+@dataclass(frozen=True)
+class Tag:
+    """A well formed tag read without its line (`read_tag`): the same status, clauses, references and ids as an ItemTag."""
+    status: str
+    clauses: dict
+    refs: dict
+    ids: tuple
 
 
 @dataclass(frozen=True)
@@ -144,6 +161,26 @@ def read_item_line(line):
     return None
 
 
+def read_tag(tag, kind):
+    """Read a tag found without the whole line (MI-D62 (1)): `*(approved; modifies MI-D1 (2))*`, or the text between
+    `*(` and `)*`. `kind` is `decision`, `question` or `research` (or the letter D, Q or R). Returns a `Tag` or a
+    `Malformed` with no id. The tag is read as `read_item_line` reads the tag of a line."""
+    kind = _KIND_NAME.get(kind, kind)
+    letter = next((k for k, v in _KIND_NAME.items() if v == kind), None)
+    if letter is None:
+        raise ValueError("kind must be decision, question or research, not %r" % (kind,))
+    text = tag if tag.startswith("*(") else "*(%s)*" % tag
+    m = _TAG.match(text)
+    if m is None:
+        return _malformed("tag-malformed", None, [
+            "`%s` is not a tag: `*(<status>[; <clause>]*)*`, the status a word of the kind and each clause separated by `; ` "
+            "and holding no `;` or parenthesis outside a point group (MI-D36 (2))" % tag])
+    clauses, refs, ids, reasons = _read_body(m, kind, letter)
+    if reasons:
+        return _malformed("tag-malformed", None, reasons)
+    return Tag(status=m.group("status"), clauses=clauses, refs=refs, ids=tuple(ids))
+
+
 def _malformed(rule, ident, reasons):
     return Malformed(rule=rule, id=ident, reasons=list(reasons))
 
@@ -160,9 +197,9 @@ def _shape_reasons(line):
     if not re.match(r"^[ ]\*\(", after):
         reasons.append("the id must be followed by exactly one space and then the tag in italics inside parentheses "
                        "(`*(status)*`, MI-D36 (1))")
-    elif re.match(r"^[ ]\*\([^)]*\)\*\s*$", after):
+    elif re.match(r"^[ ]%s\s*$" % _TAG_ANY, after):
         reasons.append("the line has no text after the tag (MI-D36 (1))")
-    elif not re.match(r"^[ ]\*\([^)]*\)\*[ ]\S", after):
+    elif not re.match(r"^[ ]%s[ ]\S" % _TAG_ANY, after):
         reasons.append("the tag must be followed by exactly one space and a text that is not empty (MI-D36 (1))")
     return reasons or ["the line does not have the shape `- **XX-Dn** *(status)* text` (MI-D36 (1))"]
 
@@ -174,14 +211,26 @@ def _split_clauses(clauses):
 def _check_tag(m):
     """The kind-dependent rules of MI-D37 and MI-D38 for a line that matched ITEM."""
     letter = m.group("kind")
-    kind = _KIND_NAME[letter]
+    clauses, refs, ids, reasons = _read_body(m, _KIND_NAME[letter], letter)
+    if reasons:
+        return _malformed("tag-malformed", m.group("id"), reasons)
+    return ItemTag(indent=m.group("indent"), id=m.group("id"), prefix=m.group("prefix"), kind=letter,
+                   num=m.group("num"), status=m.group("status"), clauses=clauses, ids=tuple(ids), text=m.group("text"),
+                   refs=refs)
+
+
+def _read_body(m, kind, letter):
+    """The status and the clauses of a tag that matched `_TAG_BODY`: (clauses, refs, ids, reasons). The one place a tag
+    is read (MI-D62 (1)); `read_item_line` and `read_tag` both call it."""
     status = m.group("status")
     reasons = []
     if status not in config.TAG_WORDS[kind]:
         reasons.append("`%s` is not a status word of a %s; the words are %s (MI-D37)"
                        % (status, kind, ", ".join("`%s`" % w for w in config.TAG_WORDS[kind])))
     clauses = {}
+    refs = {}
     ids = []
+    repeats = {}
     for seg in _split_clauses(m.group("clauses")):
         cm = CLAUSE.match(seg)
         if cm is None:
@@ -189,14 +238,37 @@ def _check_tag(m):
             continue
         name, detail = cm.group("name"), cm.group("detail")
         if name in clauses:
-            reasons.append("the clause `%s` appears twice; give it once, with its ids in one list (MI-D38 (3))" % name)
+            repeats.setdefault(name, []).append(detail or "")
             continue
-        reasons.extend(_check_clause(kind, letter, status, name, detail, clauses, ids))
+        reasons.extend(_check_clause(kind, letter, status, name, detail, clauses, ids, refs))
+    for name, more in repeats.items():
+        reasons.append(_twice(name, status, clauses[name], more))
     reasons.extend(_missing_clause(kind, status, clauses))
-    if reasons:
-        return _malformed("tag-malformed", m.group("id"), reasons)
-    return ItemTag(indent=m.group("indent"), id=m.group("id"), prefix=m.group("prefix"), kind=letter,
-                   num=m.group("num"), status=status, clauses=clauses, ids=tuple(ids), text=m.group("text"))
+    return clauses, refs, ids, reasons
+
+
+def _twice(name, status, first, more):
+    """The reason for a clause written more than once (MI-D38 (3), MI-D62 (4)): a clause that takes a list says to merge the
+    repeats and shows the merged text, one that takes a single value says to remove one."""
+    details = [first] + more
+    if name in _REF_READERS:
+        read = [_REF_READERS[name](d) for d in details]
+        merged = None if any(isinstance(r, BadRefs) for r in read) else \
+            format_refs(merge_refs(*read), on=(name == "modified by"))
+    elif name in _LIST_CLAUSES or (name == "by" and status in ("done", "blocked")) \
+            or (name == "settles" and all(re.fullmatch(_list(QUE), d) for d in details)):
+        named = []
+        for d in details:
+            named.extend(i for i in re.findall(ANY, d) if i not in named)
+        merged = ", ".join(named)
+    else:
+        return ("the clause `%s` appears twice, and it takes one value; remove all but one (MI-D38 (3), MI-D62 (4))"
+                % name)
+    if merged is None:
+        return ("the clause `%s` appears twice; merge the repeats into one clause, with its ids and points in one "
+                "list (MI-D38 (3), MI-D62 (4))" % name)
+    return ("the clause `%s` appears twice; merge the repeats into one clause: `%s %s` (MI-D38 (3), MI-D62 (4))"
+            % (name, name, merged))
 
 
 def _unknown_clause(seg):
@@ -210,7 +282,7 @@ def _unknown_clause(seg):
         word, ", ".join("`%s`" % n for n in _CLAUSE_NAMES))
 
 
-def _check_clause(kind, letter, status, name, detail, clauses, ids):
+def _check_clause(kind, letter, status, name, detail, clauses, ids, refs):
     reasons = []
     own = config.TAG_ITEM_CLAUSES.get(name)
     status_clause = _status_clause_ok(kind, status, name)
@@ -232,12 +304,24 @@ def _check_clause(kind, letter, status, name, detail, clauses, ids):
     if detail is None or detail == "":
         reasons.append("the clause `%s` has no detail; write `%s <detail>` (MI-D38)" % (name, name))
         return reasons
+    if name in _REF_READERS:  # MI-D60 (2): the clauses whose references may carry points
+        read = _REF_READERS[name](detail)
+        if isinstance(read, BadRefs):
+            reasons.append("the detail of `%s` is not a list of references: %s (MI-D38)" % (name, "; ".join(read.reasons)))
+            return reasons
+        clauses[name] = detail
+        refs[name] = tuple(read)
+        ids.extend(r.id for r in read)
+        return reasons
     key = name
     if name == "by":
         key = "by:superseded:" + letter if status == "superseded" else "by:" + status
     pattern, what = _DETAIL[key]
     if not pattern.match(detail):
         reasons.append("the detail of `%s` must be %s, not `%s` (MI-D38)" % (name, what, detail))
+        if re.search(r"\([^()]*\)", detail):
+            reasons.append("a point group is allowed in `modifies`, `modified by` and `see` only; the clause `%s` names "
+                           "whole records (MI-D60 (2))" % name)
         return reasons
     if name == "supersedes":  # MI-D51 (1): each old decision has one successor, so an id is named once
         named = re.findall(DEC, detail)
@@ -247,7 +331,10 @@ def _check_clause(kind, letter, status, name, detail, clauses, ids):
                            % ", ".join(repeated))
             return reasons
     clauses[name] = detail
-    ids.extend(re.findall(ID + r"|P-[CG]\d+", detail))
+    named = re.findall(ID + r"|P-[CG]\d+", detail)
+    ids.extend(named)
+    if named:
+        refs[name] = tuple(Ref(i) for i in named)
     return reasons
 
 
@@ -270,7 +357,7 @@ def _diagnose(e):
     rest = e.group("rest")
     kind = _KIND_NAME[e.group("id").split("-")[1][0]]
     reasons = []
-    if re.fullmatch(r"(?:%s)(?:; [^;)]+)*" % "|".join(_WORDS), inner):
+    if re.fullmatch(r"(?:%s)(?:; %s)*" % ("|".join(_WORDS), _CLAUSE_TEXT), inner):
         # the tag itself has the grammar: check it for its kind, then say what is wrong after it
         checked = _check_tag(ITEM.match("%s- **%s** *(%s)* x" % (e.group("indent"), e.group("id"), inner)))
         if isinstance(checked, Malformed):
@@ -324,7 +411,7 @@ class Rewrite:
 
 
 _REWRITE_LINE = re.compile(
-    r"^(?P<head>[ ]*-[ ]\*\*(?P<id>[A-Z]{2,3}-(?P<k>[DQR])\d+)\*\*)\s*\*\((?P<inner>[^)]*)\)\*(?P<rest>.*)$")
+    r"^(?P<head>[ ]*-[ ]\*\*(?P<id>[A-Z]{2,3}-(?P<k>[DQR])\d+)\*\*)\s*\*\((?P<inner>(?:[^()]|\([^()]*\)|\()*)\)\*(?P<rest>.*)$")
 _IDS_OLD = _list(DEC)
 
 

@@ -18976,5 +18976,170 @@ class DeferredUntilTextTests(unittest.TestCase):
             self.assertRegex(first[0], r"\(approved[^)]*; revised \d{4}-\d{2}-\d{2}[^)]*\)", ident)
 
 
+class TagPointsTests(unittest.TestCase):
+    """MI-I41: points in `modifies`, `modified by` and `see`, and the one reader of a tag and of a list (MI-D60, MI-D62)."""
+
+    @staticmethod
+    def line(tag, ident="PX-D3"):
+        return "- **%s** *(%s)* Text (with parentheses)." % (ident, tag)
+
+    def ok(self, tag, ident="PX-D3"):
+        r = tag_grammar_mod.read_item_line(self.line(tag, ident))
+        self.assertIsInstance(r, tag_grammar_mod.ItemTag, getattr(r, "reasons", None))
+        return r
+
+    def bad(self, tag, fragment=None, ident="PX-D3"):
+        r = tag_grammar_mod.read_item_line(self.line(tag, ident))
+        self.assertIsInstance(r, tag_grammar_mod.Malformed, tag)
+        self.assertEqual(r.rule, "tag-malformed", r.reasons)
+        if fragment:
+            self.assertIn(fragment, " ".join(r.reasons))
+        return r
+
+    def test_mi_d60_a_point_group_is_read_as_numbers_and_a_bare_id_has_none(self):
+        Ref = tag_grammar_mod.Ref
+        r = self.ok("approved; modifies PX-D1 (2), PX-D2 (2, 3 and 4), PX-D4")
+        self.assertEqual(r.refs["modifies"], (Ref("PX-D1", (2,)), Ref("PX-D2", (2, 3, 4)), Ref("PX-D4", ())))
+        self.assertEqual(r.clauses["modifies"], "PX-D1 (2), PX-D2 (2, 3 and 4), PX-D4")
+        self.assertEqual(r.ids, ("PX-D1", "PX-D2", "PX-D4"))
+        self.assertEqual(self.ok("approved; modifies PX-D1 (10)").refs["modifies"], (Ref("PX-D1", (10,)),))
+
+    def test_mi_d60_a_range_an_empty_group_and_a_leading_zero_are_malformed(self):
+        self.bad("approved; modifies PX-D1 (2-4)", "not a range")
+        self.bad("approved; modifies PX-D1 (2 to 4)", "not a range")
+        self.bad("approved; modifies PX-D1 ()", "is empty")
+        self.bad("approved; modifies PX-D1 (02)", "leading zero")
+        self.bad("approved; modifies PX-D1 (0)", "leading zero")
+        self.bad("approved; modifies PX-D1 (a)", "numbers separated")
+        self.bad("approved; modifies PX-D1 (2,3)", "numbers separated")
+
+    def test_mi_d60_a_point_is_accepted_in_modifies_modified_by_with_on_and_see_only(self):
+        Ref = tag_grammar_mod.Ref
+        self.assertEqual(self.ok("approved; modified by PX-D5 on (1, 2)").refs["modified by"], (Ref("PX-D5", (1, 2)),))
+        self.assertEqual(self.ok("proposed; see PX-D1 (2), PX-Q1, P-C4").refs["see"],
+                         (Ref("PX-D1", (2,)), Ref("PX-Q1"), Ref("P-C4")))
+        self.ok("todo; see PX-D1 (2)", "PX-Q2")
+        for tag in ("proposed; supersedes PX-D1 (2)", "blocked; by PX-I1 (2)", "proposed; settles PX-Q1 (2)",
+                    "proposed; settles P-C1 questions 1 (2)", "approved; revised 2027-01-01 (2)"):
+            r = self.bad(tag)
+            self.assertTrue(r.reasons, tag)
+        self.bad("approved; modifies PX-D1 (2)", None, ident="PX-Q2")
+        self.bad("todo; proposed by PX-D1 (2)", "point group is allowed in", ident="PX-Q2")
+
+    def test_mi_d60_a_point_only_after_a_decision_and_on_belongs_to_modified_by(self):
+        self.bad("proposed; see PX-Q1 (2)", "takes no points")
+        self.bad("proposed; see P-C1 (2)", "takes no points")
+        self.bad("approved; modified by PX-D5 (2)", "follow `on`")
+        self.bad("proposed; modifies PX-D1 on (2)", "belongs to `modified by` only")
+
+    def test_mi_d60_an_id_named_twice_in_one_list_is_refused(self):
+        self.bad("approved; modifies PX-D1 (1), PX-D1 (2)", "named more than once")
+        self.bad("approved; modified by PX-D5, PX-D5 on (2)", "named more than once")
+        self.bad("proposed; see PX-D1, PX-D1", "named more than once")
+
+    def test_mi_d60_a_tag_with_a_point_group_ends_at_the_first_close_outside_the_group(self):
+        r = self.ok("approved; modifies PX-D1 (2); revised 2027-01-01")
+        self.assertEqual((r.status, r.text), ("approved", "Text (with parentheses)."))
+        self.assertEqual(r.clauses["revised"], "2027-01-01")
+        r = self.ok("approved; modifies PX-D1 (2, 3)")
+        self.assertEqual(r.text, "Text (with parentheses).")
+        # a group that is not closed is not swallowed into the text
+        r = tag_grammar_mod.read_item_line("- **PX-D3** *(approved; modifies PX-D1 (2)* Text.")
+        self.assertIsInstance(r, tag_grammar_mod.Malformed)
+
+    def test_mi_d60_a_tag_without_points_reads_as_before(self):
+        r = self.ok("approved; modifies PX-D1, PX-D2; modified by PX-D5 and PX-D6; see PX-Q1")
+        self.assertEqual(r.clauses, {"modifies": "PX-D1, PX-D2", "modified by": "PX-D5 and PX-D6", "see": "PX-Q1"})
+        self.assertEqual(r.ids, ("PX-D1", "PX-D2", "PX-D5", "PX-D6", "PX-Q1"))
+        self.bad("approved; modifies PX-Q1", "not one or more decision ids")
+        self.bad("approved; modifies", "has no detail")
+
+    def test_mi_d62_read_item_line_and_read_tag_return_each_clause_parsed(self):
+        Ref = tag_grammar_mod.Ref
+        r = tag_grammar_mod.read_item_line(self.line("approved; modifies PX-D1 (2, 3); modified by PX-D5 on (1)"))
+        self.assertEqual(r.refs, {"modifies": (Ref("PX-D1", (2, 3)),), "modified by": (Ref("PX-D5", (1,)),)})
+        t = tag_grammar_mod.read_tag("*(approved; modifies PX-D1 (2, 3); modified by PX-D5 on (1))*", "decision")
+        self.assertIsInstance(t, tag_grammar_mod.Tag)
+        self.assertEqual((t.status, t.refs, t.clauses, t.ids), (r.status, r.refs, r.clauses, r.ids))
+        self.assertEqual(tag_grammar_mod.read_tag("todo; see PX-D1 (2)", "question").refs["see"], (Ref("PX-D1", (2,)),))
+        blocked = tag_grammar_mod.read_tag("*(blocked; by PX-I1, PX-Q1)*", "D")
+        self.assertEqual(blocked.refs["by"], (Ref("PX-I1"), Ref("PX-Q1")))
+        m = tag_grammar_mod.read_tag("*(proposed; modified by PX-D5 on (1))*", "decision")
+        self.assertIsInstance(m, tag_grammar_mod.Malformed)  # follows `approved` only
+        self.assertIsNone(m.id)
+        self.assertIsInstance(tag_grammar_mod.read_tag("*(proposed; see PX-D1 (2)", "decision"), tag_grammar_mod.Malformed)
+
+    def test_mi_d62_the_refs_functions_round_trip_a_list(self):
+        from dq_design import refs
+        for text, on in (("PX-D1, PX-D2 (1, 2), PX-D3 (10)", False), ("PX-D1", False), ("PX-D1 on (2), PX-D2", True)):
+            read = refs.read_decision_refs(text, on=on)
+            self.assertEqual(refs.format_refs(read, on=on), text)
+            self.assertEqual(refs.read_decision_refs(refs.format_refs(read, on=on), on=on), read)
+        text = "PX-D1 (2), PX-Q1, P-C3, PX-I4, PX-R2, P-G1"
+        self.assertEqual(refs.format_refs(refs.read_any_refs(text)), text)
+        self.assertEqual(refs.read_decision_refs("PX-D1 and PX-D2 (2 and 3)"),
+                         [refs.Ref("PX-D1"), refs.Ref("PX-D2", (2, 3))])
+        self.assertEqual(refs.format_refs(refs.read_decision_refs("PX-D2 (2 and 3)")), "PX-D2 (2, 3)")
+
+    def test_mi_d62_a_reader_that_fails_returns_the_reasons(self):
+        from dq_design import refs
+        for call in (lambda: refs.read_decision_refs("PX-Q1"), lambda: refs.read_decision_refs("PX-D1 (2-3)"),
+                     lambda: refs.read_decision_refs("PX-D1 (2), PX-D1"), lambda: refs.read_decision_refs("PX-D1 on (2)"),
+                     lambda: refs.read_decision_refs("PX-D1 (2)", on=True), lambda: refs.read_decision_refs(""),
+                     lambda: refs.read_any_refs("PX-Q1 (2)"), lambda: refs.read_any_refs("PX-D1 and"),
+                     lambda: refs.read_any_refs("soon"), lambda: refs.read_any_refs("PX-D1 PX-D2")):
+            r = call()
+            self.assertIsInstance(r, refs.BadRefs)
+            self.assertTrue(r.reasons and all("MI-D60" in why for why in r.reasons), r)
+
+    def test_mi_d62_merge_joins_the_points_of_an_id_named_in_both(self):
+        from dq_design import refs
+        merged = refs.merge_refs(refs.read_decision_refs("PX-D1 (2), PX-D2"), refs.read_decision_refs("PX-D1 (1), PX-D3 (4)"))
+        self.assertEqual(refs.format_refs(merged), "PX-D1 (1, 2), PX-D2, PX-D3 (4)")
+
+    def test_mi_d62_a_repeated_list_clause_says_to_merge_and_shows_the_merged_text(self):
+        r = self.bad("approved; modifies PX-D1 (1); modifies PX-D1 (2)")
+        self.assertIn("merge the repeats into one clause: `modifies PX-D1 (1, 2)`", " ".join(r.reasons))
+        r = self.bad("approved; modified by PX-D5 on (1); modified by PX-D5 on (2); modified by PX-D6")
+        self.assertIn("`modified by PX-D5 on (1, 2), PX-D6`", " ".join(r.reasons))
+        r = self.bad("proposed; see PX-D1; see PX-D2")
+        self.assertIn("`see PX-D1, PX-D2`", " ".join(r.reasons))
+        r = self.bad("proposed; supersedes PX-D1; supersedes PX-D2")
+        self.assertIn("`supersedes PX-D1, PX-D2`", " ".join(r.reasons))
+        r = self.bad("todo; proposed by PX-D1; proposed by PX-D2", None, ident="PX-Q2")
+        self.assertIn("`proposed by PX-D1, PX-D2`", " ".join(r.reasons))
+        r = self.bad("blocked; by PX-I1; by PX-I2")
+        self.assertIn("`by PX-I1, PX-I2`", " ".join(r.reasons))
+        r = self.bad("proposed; settles PX-Q1; settles PX-Q2")
+        self.assertIn("`settles PX-Q1, PX-Q2`", " ".join(r.reasons))
+        # a repeat that is itself unreadable still says to merge, without the text
+        r = self.bad("proposed; see PX-D1; see PX-D2 (x)")
+        self.assertIn("merge the repeats into one clause, with its ids", " ".join(r.reasons))
+        self.assertEqual(len([w for w in r.reasons if "appears twice" in w]), 1)
+
+    def test_mi_d62_a_repeated_single_value_clause_says_to_remove_one(self):
+        cases = (("approved; revised 2027-01-01; revised 2027-01-02", "revised", "PX-D3"),
+                 ("proposed; settles P-C1; settles P-C2", "settles", "PX-D3"),
+                 ("proposed; settles PX-Q1; settles P-C2", "settles", "PX-D3"),
+                 ("approved; rationale; rationale", "rationale", "PX-D3"),
+                 ("superseded; by PX-D1; by PX-D2", "by", "PX-D3"),
+                 ("done; findings research/PX-R1-a.md; findings research/PX-R1-b.md", "findings", "PX-R1"))
+        for tag, name, ident in cases:
+            r = self.bad(tag, None, ident=ident)
+            text = " ".join(r.reasons)
+            self.assertIn("`%s` appears twice, and it takes one value; remove all but one" % name, text, tag)
+            self.assertNotIn("merge", text, tag)
+
+    def test_mi_d62_every_reader_of_a_tag_accepts_a_point_group_inside_it(self):
+        from dq_design import refs
+        self.assertIsInstance(tag_grammar_mod.read_tag("*(approved; modifies PX-D1 (2))*", "decision"), tag_grammar_mod.Tag)
+        self.assertEqual(tag_grammar_mod.read_item_line(self.line("approved; modifies PX-D1 (2)")).refs["modifies"],
+                         (refs.Ref("PX-D1", (2,)),))
+        # the rewrite and the writer of the grammar module read the same tag
+        new = tag_grammar_mod.add_modified_by(self.line("approved; modifies PX-D1 (2)"), "PX-D9")
+        self.assertIn("*(approved; modifies PX-D1 (2); modified by PX-D9)*", new)
+        self.assertIsNone(tag_grammar_mod.rewrite_line(self.line("approved; modifies PX-D1 (2)")))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

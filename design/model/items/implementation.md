@@ -688,7 +688,7 @@ Summary: MI-I40 Status: done Blocked By: Desc: the approved decisions of the des
 
 ### MI-I41 The reader of a tag and of a list of references, with points
 
-Summary: MI-I41 Status: todo Blocked By: Desc: One module reads a tag and a list of references into a model that holds points, and writes them back, and the message of a clause named twice says how to merge.
+Summary: MI-I41 Status: done Blocked By: Desc: One module reads a tag and a list of references into a model that holds points, and writes them back, and the message of a clause named twice says how to merge.
 
 - *Covers:* `MI-D60`, `MI-D62` (1, 2, 4)
 - *Deliverables:*
@@ -704,10 +704,11 @@ Summary: MI-I41 Status: todo Blocked By: Desc: One module reads a tag and a list
   - `MI-D62` (2): the three functions of `refs.py` round-trip a list, and a reader that fails returns the reasons.
   - `MI-D62` (4): the message of a repeated list clause shows the merge with the points of one id joined, and that of a repeated single-value clause says to remove one.
 - *Implementation Item Dependencies:*
+- *Evidence:* `src/dq_design/refs.py` (`Ref`, `BadRefs`, `read_decision_refs()`, `read_any_refs()`, `format_refs()`, `merge_refs()`), `src/dq_design/tag_grammar.py` (`read_tag()`, `Tag`, `ItemTag.refs`, `_CLAUSE_TEXT` and `_TAG_BODY` defined once, `_read_body()`, `_twice()`), `tests/test_checks.py` (`TagPointsTests`: `test_mi_d60_*`, `test_mi_d62_*`).
 
 ### MI-I42 Covers and Builds On take points
 
-Summary: MI-I42 Status: blocked Blocked By: MI-I41 Desc: `Covers:` and `Builds On:` are read through the shared readers, a parenthetical of numbers only is the points and any other is the note.
+Summary: MI-I42 Status: todo Blocked By: Desc: `Covers:` and `Builds On:` are read through the shared readers, a parenthetical of numbers only is the points and any other is the note.
 
 - *Covers:* `MI-D60` (2, 3, 4), `MI-D61` (1, 2, 4)
 - *Deliverables:*
@@ -724,7 +725,7 @@ Summary: MI-I42 Status: blocked Blocked By: MI-I41 Desc: `Covers:` and `Builds O
 
 ### MI-I43 Every module reads a tag through the model
 
-Summary: MI-I43 Status: blocked Blocked By: MI-I41 Desc: The modules that matched a tag with a pattern of their own call the reader and use its model, and a tag with a point group inside is accepted everywhere.
+Summary: MI-I43 Status: todo Blocked By: Desc: The modules that matched a tag with a pattern of their own call the reader and use its model, and a tag with a point group inside is accepted everywhere.
 
 - *Covers:* `MI-D62` (1, 3, 5)
 - *Deliverables:*
