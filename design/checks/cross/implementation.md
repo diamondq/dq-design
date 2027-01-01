@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2026-12-31)
+*Status:* in progress (as of 2027-01-01)
 
 ## Seams
 
@@ -766,6 +766,22 @@ Summary: CX-I46 Status: done Blocked By: Desc: the approval guard compares an ap
 - *Implementation Item Dependencies:* `TC-I131`
 - *Evidence:* `src/dq_design/checks/approval.py` (`_held_fix` masks each held citation, the old id or the new one with or without a number, with `held_citation` of `consolidate.py`; `_is_revision` accepts it and `_revised_date` takes an equal date for it only), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`; `tests/test_checks.py` (`test_cx_d56_the_correction_of_a_held_citation_passes_with_an_equal_date_and_with_a_later_one`, `test_cx_d56_the_same_edit_after_consolidate_ran_is_accepted`, `test_cx_d56_a_changed_word_an_added_sentence_or_a_number_after_an_id_without_one_is_refused`, `test_cx_d56_an_equal_date_is_refused_for_any_other_revision`) passes. `CHANGELOG.md` is left to the completion of `P-C136`.
 
+### CX-I48 A named point must exist
+
+Summary: CX-I48 Status: blocked Blocked By: MI-I41, MI-I42 Desc: `decision-point-unknown` reports a point that the named decision does not have, and a point on the wrong id or a malformed group is a malformed tag or field.
+
+- *Covers:* `CX-D58`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py` (the check, with `clause_points()`), `src/dq_design/config.py` (`OTHER_KINDS`)
+  - Unit tests: `tests/test_checks.py` (`cx_d58_*`, with the false-positive cases: a decision with no list, the points of the carrier in `modified by`, a superseded decision; `ConfigTests` still checks clean)
+  - Manual: none (`MI-I44` writes the text)
+- *Done when:*
+  - `CX-D58` (1): a point that the decision's one numbered list lacks is `decision-point-unknown`, and a decision with no list has no point.
+  - `CX-D58` (2): the check runs on `modifies`, `modified by` (against the decision that carries the tag), `see`, `Covers:` and `Builds On:`, and a superseded decision is `cites-superseded` only.
+  - `CX-D58` (3): a point after an id that is not a decision, a range, a group that is not numbers and an id named twice are `tag-malformed` or `implementation-malformed`.
+  - `CX-D58` (5): the kind is in `config.py` and a test fails without it.
+- *Implementation Item Dependencies:* `MI-I41`, `MI-I42`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -826,3 +842,4 @@ Summary: CX-I46 Status: done Blocked By: Desc: the approval guard compares an ap
 | `CX-D54` | `CX-I43`, `CX-I44` | `cx_d54_*` |
 | `CX-D55` | `CX-I45` | `cx_d55_*` |
 | `CX-D56` | `CX-I46` | `cx_d56_*` |
+| `CX-D58` | `CX-I48` | `cx_d58_*` |

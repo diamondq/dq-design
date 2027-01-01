@@ -1160,7 +1160,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   an id that was numbered by hand. (7) *Duplicates.* `check` already reports an id defined twice for every kind and
   gains no finding. (8) *Release.* `CHANGELOG.md` has one entry for `P-C119` (`TR-D5`).
 
-- **TC-D113** *(approved; modifies TC-D111; modified by TC-D114 and TC-D115)* **Consolidate repoints relation clauses.** `consolidate` repoints the relation clauses of other decisions
+- **TC-D113** *(approved; modifies TC-D111; modified by TC-D114, TC-D115 and TC-D139)* **Consolidate repoints relation clauses.** `consolidate` repoints the relation clauses of other decisions
   (`P-C120`). (1) *Clauses.* In `TC-D111` (1), a decision whose tag has a `modifies` or `modified by` clause that names a
   decision of the `supersedes` clause of `<id>` has that id replaced by `<id>`, an id then named twice in the clause
   being kept once. The clauses `supersedes`, `superseded by` and `settles`, and the tag of `<id>` itself, stay as they
@@ -1395,7 +1395,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      deletes it when it finds it, and a worktree needs no other cleanup.
   4. *Parent.* The one-turn `notify --skip-end` of `TC-D58` (1) and the parent's use of it under Orca stay, as do the
      question and permission-prompt hooks (`TC-D58` (3)).
-- **TC-D130** *(approved; modifies TC-D115; settles P-C136 questions 1, 8 and 10)* **Consolidate holds back numbered citations.**
+- **TC-D130** *(approved; modifies TC-D115; settles P-C136 questions 1, 8 and 10; modified by TC-D139)* **Consolidate holds back numbered citations.**
   `consolidate` repoints a bare id and never rewrites a citation that carries a clause number, because no rule maps an
   old clause to a new one (`P-C136`). In `TC-D115`, a held citation stays as written and still names the superseded
   decision, so `cites-superseded` and `source-superseded-ref` report it until the AI corrects it.
@@ -1513,6 +1513,20 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      kind, and `--show-config` prints the new name.
   3. *Output.* Findings are printed and written under the new name only.
   4. *Removal.* The aliases stay until a later decision removes them.
+
+- **TC-D139** *(approved; modifies CX-D26, TC-D113, TC-D130)* **Consolidate and the guard carry points.**
+  `modified by` carries points, and a consolidation holds back an entry that carries points (`MI-D60`, `P-C139`).
+  1. *Modified by.* Each decision that the `modifies` clause of `<id>` names gains `modified by <id>` (`TC-D113` (2)),
+     with `on (points)` when the entry had points. The entry mirrors the `modifies` entry exactly: one already equal is
+     left alone, so a second run changes nothing, and one that differs is not rewritten but reported by
+     `modifies-mismatch`, which now compares points.
+  2. *Held.* `TC-D113` (1) repoints a bare id as before. An entry that carries points is held as written, as a citation
+     with a clause number is (`TC-D130`), and reported as a block (`TC-D131`), because no rule maps an old point to a
+     new one. It still names the superseded decision, so `cites-superseded` reports it. This changes `TC-D130` (6).
+  3. *Guard.* The guard accepts the tag-only edit that adds `modified by <id>` with points as it accepts the id alone
+     (`CX-D26`), when the points are those of the `modifies` entry on the other side. Any other edit of points is
+     `approved-text-changed`.
+  4. *Migration.* `migrate tags` keeps points and the `on` form.
 
 ## Research
 

@@ -170,7 +170,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   names in `Covers:`. A list of the decisions to read had to name every decision the implementation items cover, so it only repeated
   the Coverage table. It replaces `Reading list` in the section names that `MI-D5` fixes. The ids a list named are not
   moved anywhere.
-- **MI-D31** *(approved; settles P-C66 question 4; modified by MI-D38)* **Modifies and modified by clauses.** A decision's status tag may carry `modifies XX-Dn`
+- **MI-D31** *(approved; settles P-C66 question 4; modified by MI-D38 and MI-D60)* **Modifies and modified by clauses.** A decision's status tag may carry `modifies XX-Dn`
   (`*(approved 2026-12-15; modifies MI-D5)*`), and a decision that another one modifies carries `modified by XX-Dn`
   (`*(approved 2026-12-06; modified by MI-D30)*`), each with several ids separated by commas. A decision that says in its
   text that it replaces, extends or changes part of an approved decision names that decision in `modifies`; the tag
@@ -191,7 +191,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   documents, the guide, the bundled references, `docs/`, the help texts and the messages of the checks follow this.
   `Spawned:` keeps its name, because it takes the ids of every kind. An approved decision whose wording is unclear is
   not edited: this decision is what a reader applies to it.
-- **MI-D34** *(approved; settles P-C72 questions 1, 2 and 4; revised 2026-12-31)* **Builds On field.** An implementation item may carry the field `Builds On`: the
+- **MI-D34** *(approved; settles P-C72 questions 1, 2 and 4; modified by MI-D60; revised 2026-12-31)* **Builds On field.** An implementation item may carry the field `Builds On`: the
   ids, of any kind (decision, question, research topic, implementation item, change, goal), that the implementation item rests on
   without covering them (`Covers:`) or waiting for them (`Blocked By`). (1) It is a permanent record, like
   `Implementation Item Dependencies` (`MI-D32`): it is not edited when what it names finishes, and it is never read
@@ -221,7 +221,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   `--order` follow the blockers, and `show` prints `blocked by ...` as it does for an implementation item. (5) *Role.*
   The role is `blocked`; there is one counter per kind (`d_blocked`, `q_blocked`, `r_blocked`, `c_blocked`, `OV-D49`).
 
-- **MI-D36** *(approved; modifies MI-D3; revised 2026-12-31)* **One shape for the first line.** The first line of a decision, a question and a research topic has one shape,
+- **MI-D36** *(approved; modifies MI-D3; modified by MI-D62; revised 2026-12-31)* **One shape for the first line.** The first line of a decision, a question and a research topic has one shape,
   and a line that breaks it is reported and not skipped (`P-C86`). (1) *The shape.* `- **<id>** *(<tag>)* <text>`: a
   dash and one space, the id in bold, exactly one space, the tag in italics inside parentheses, exactly one space, and a
   text that is not empty. The id is a prefix of two or three capitals, a hyphen, the kind letter `D`, `Q` or `R` and a
@@ -257,7 +257,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   decision `approved` or `superseded`), the waiting queue of `MI-D18` lists `todo` questions with or without
   `proposed by`, and a superseded question pulls in the question that replaced it as a folded one did (`MI-D25`,
   `MI-D26`). The words stay fixed constants in `config.py` (`TC-D81`), with no setting and no translation.
-- **MI-D38** *(approved; modifies MI-D14, MI-D20, MI-D31, MI-D35; modified by MI-D41, MI-D56; settles P-C86 questions 2, 3 and 10; revised 2026-12-31)* **Closed detail of words and clauses.** Each word and
+- **MI-D38** *(approved; modifies MI-D14, MI-D20, MI-D31, MI-D35; modified by MI-D41, MI-D56, MI-D60; settles P-C86 questions 2, 3 and 10; revised 2026-12-31)* **Closed detail of words and clauses.** Each word and
   each clause has its own closed detail, and the second pattern of `MI-D36` checks it. (1) *Clauses of a status
   word.* `by` after `done` on a question (` <ids>`: decisions or research topics), after `superseded` (one id of the
   design record item's own kind: a decision for a decision, a question for a question) and after `blocked` (` <ids>` of any kind);
@@ -346,7 +346,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   finding kinds `change-malformed` and `goal-malformed` (in the ratchet; `change-deferred-finished` and `change-folded`
   go in favour of the `superseded` rules) are a decision of `CX-`, and the `superseded` column of the overview, as for
   questions, is one of `OV-`; both are written once this decision is approved.
-- **MI-D44** *(approved; settles P-C93 questions 1, 2, 3, 4 and 5; modified by MI-D47, TC-D137; revised 2026-12-31)* **Closed implementation item grammar.** The heading, the Summary line and the fields of an implementation
+- **MI-D44** *(approved; settles P-C93 questions 1, 2, 3, 4 and 5; modified by MI-D47, TC-D137, MI-D60, MI-D61; revised 2026-12-31)* **Closed implementation item grammar.** The heading, the Summary line and the fields of an implementation
   item are closed, as those of a change and a goal are (`MI-D43`), and one pure grammar module reads them (it imports
   nothing of the model, so `migrate tags` and the checks can use it). It returns the line read, a malformed line with
   every reason (each naming the rule and the fix), or nothing. (1) *The line.* `Summary: <id> Status: <word> Blocked By:
@@ -531,6 +531,43 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   4. *Bypass.* The guard accepts the edit only in the run of `build` and the commit that the user makes with the
      variable of `[approval] bypass_env` set; an agent never sets it (`CX-D3`).
   5. *Afterwards.* `MI-D58` (3) applies again: a wording that is unclear later is not edited.
+
+- **MI-D60** *(approved; modifies MI-D31, MI-D34, MI-D38, MI-D44)* **Points in references.**
+  A reference to a decision may name points of its one numbered list (`CX-D50`), so that a relation says which part it
+  means (`P-C139`).
+  1. *Points.* `(2)` or `(2, 3 and 4)`: single numbers separated by `, ` or ` and `, no ranges (`MI-D41` (2)). A bare id
+     is the whole decision.
+  2. *Where.* `modifies`, `see`, `Covers:` and `Builds On:` write `XX-Dn (points)`. `modified by` writes `XX-Dn on
+     (points)`, and the points are those of the decision that carries the tag, not of the id beside them. Every other
+     clause and field stays ids only, because it names a whole record or waits for one.
+  3. *Only a decision.* A point after any other id is malformed.
+  4. *Bare.* A bare `Covers` id implements the whole decision. A bare `modifies` id changes the base in a way it does
+     not say, and a consolidation treats all of the base as affected. A bare `modifies` gives a bare `modified by`.
+  5. *Lists.* An entry is an id and its points in one group, each id once in a list, separated by `, ` or ` and `.
+  6. *Tag.* It ends at the first `)*` outside a point group.
+
+- **MI-D61** *(approved; modifies MI-D44)* **Covers takes points and a note stays read.**
+  `Covers:` takes points (`MI-D60`), and the free note of `MI-D44` (3) leaves the guidance (`P-C139`).
+  1. *Entry.* A decision id, then optional points, then optional one balanced note. A parenthetical of numbers only is
+     the points, any other is the note; with both, the points come first.
+  2. *Note.* It is still read, so no existing line changes, and its text is never read as points or ids. No guide,
+     reference or message tells an author to write one.
+  3. *Done when.* What part of a decision an implementation item takes is written in its `Done when` bullets, each
+     beginning with the reference (`CX-D20 (2)`), or left out when the points say it.
+  4. *Coverage.* The Coverage table takes no points; `coverage-mismatch` compares ids only.
+  5. *None.* `none (<reason>)` of `MI-D47` is unchanged.
+
+- **MI-D62** *(approved; modifies MI-D36)* **One reader of a tag and of a list of references.**
+  A tag and a list of references are read in one place, and every other module uses the model it returns (`P-C139`).
+  1. *Tag.* `read_item_line()` returns the model, and `read_tag()` the same for a tag found without its line, each
+     clause parsed, its references an id and a tuple of points. No other module matches a tag with a pattern of its own.
+  2. *Lists.* `read_decision_refs()` (with the `on` form of `modified by`), `read_any_refs()` and `format_refs()`. A
+     reader returns the references or the reasons the text is not a list; `Covers`, `Builds On`, `see`, `modifies` and
+     `modified by` use them.
+  3. *Writer.* A tag is changed by rendering it from the model, the rest of the line as it was.
+  4. *Repeat.* A clause named twice stays `tag-malformed` (`MI-D38` (3)); the message merges a list clause, joining the
+     points of one id, and says to remove one of a single-value clause.
+  5. *Tests.* Every reader of a tag is tested with a point group inside it.
 
 ## Questions
 

@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-31)
+*Status:* in progress (as of 2027-01-01)
 
 ## Seams
 
@@ -2295,6 +2295,36 @@ Summary: TC-I141 Status: done Blocked By: Desc: a baseline or a `[checks]` setti
 - *Implementation Item Dependencies:* `TC-I140`
 - *Evidence:* `src/dq_design/config.py` (`RENAMED_KINDS`, read in `disable_kinds`), `src/dq_design/checks/baseline.py` (`renamed_line`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d138_*`) passes.
 
+### TC-I143 The modified by clause carries points and the guard accepts it
+
+Summary: TC-I143 Status: blocked Blocked By: MI-I41, MI-I43 Desc: The `modified by` that the tool adds to a base mirrors the `modifies` entry with its points, an equal one is left alone and a different one is reported, and the guard accepts that tag-only edit.
+
+- *Covers:* `TC-D139` (1, 3)
+- *Deliverables:*
+  - Code: `src/dq_design/tag_grammar.py` (`add_modified_by` writes the entry with the points of the `modifies` entry, leaves an equal one alone and is idempotent), `src/dq_design/checks/cross.py` (`modifies-mismatch` compares points), `src/dq_design/checks/approval.py` (the guard compares the points with those of the `modifies` entry on the other side)
+  - Unit tests: `tests/test_checks.py` (`tc_d139_*`)
+  - Manual: none (`MI-I44` writes the text)
+- *Done when:*
+  - `TC-D139` (1): a base gains `modified by <id> on (points)` for a `modifies` entry with points, and a bare `modified by <id>` for a bare entry.
+  - `TC-D139` (1): an existing `modified by <id>` that equals the `modifies` entry is left alone and a second run changes nothing; one that differs is not rewritten and `modifies-mismatch` reports the points that disagree.
+  - `TC-D139` (3): the guard accepts that edit, and refuses a `modified by` whose points differ from those of the `modifies` entry with `approved-text-changed`.
+- *Implementation Item Dependencies:* `MI-I41`, `MI-I43`
+
+### TC-I144 Consolidate holds back an entry with points and migrate tags keeps it
+
+Summary: TC-I144 Status: blocked Blocked By: TC-I143 Desc: `consolidate` repoints a bare id as before and holds an entry that carries points, reported as a block, and `migrate tags` keeps points and the `on` form.
+
+- *Covers:* `TC-D139` (2, 4)
+- *Deliverables:*
+  - Code: `src/dq_design/consolidate.py` (an entry with points is held as `TC-D130` holds a numbered citation, and reported as a block of `TC-D131`), `src/dq_design/migrate_tags.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d139_*`)
+  - Manual: none (`MI-I44` writes the text)
+- *Done when:*
+  - `TC-D139` (2): a bare id in `modifies`, `modified by` and `see` is repointed as before, and an entry with points stays as written and is listed as a block.
+  - `TC-D139` (2): a held entry is still reported by `cites-superseded`, and a second run changes nothing.
+  - `TC-D139` (4): `migrate tags` keeps points and the `on` form, and a second run changes nothing.
+- *Implementation Item Dependencies:* `TC-I143`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -2432,3 +2462,4 @@ Summary: TC-I141 Status: done Blocked By: Desc: a baseline or a `[checks]` setti
 | `TC-D136` | `TC-I138`, `TC-I139` | `tc_d136_*` |
 | `TC-D137` | `TC-I140` | `tc_d137_*` |
 | `TC-D138` | `TC-I141` | `tc_d138_*` |
+| `TC-D139` | `TC-I143`, `TC-I144` | `tc_d139_*` |

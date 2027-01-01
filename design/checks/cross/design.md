@@ -146,7 +146,7 @@ what each one means are in `docs/conventions.md`.
   names are not moved. The tool never deletes it itself, so a project that consumes a release with this check cleans
   itself up on its first `build --strict`. The kind stays; it is not a transition aid to be dropped later. It replaces
   `reading-missing` in the list of checks that `CX-D19` (1) says skip a dropped implementation item.
-- **CX-D26** *(approved; settles P-C66 questions 1, 2 and 3; modifies CX-D3; modified by CX-D31)* **Guard accepts tag-only modifies edit.** The approval guard accepts a
+- **CX-D26** *(approved; settles P-C66 questions 1, 2 and 3; modifies CX-D3; modified by CX-D31 and TC-D139)* **Guard accepts tag-only modifies edit.** The approval guard accepts a
   tag-only edit of an approved decision that adds `modifies` or `modified by` ids (`MI-D31`), only when, in the working
   tree, each id named is a decision that exists, is not dropped and names the edited one back (`modifies` and
   `modified by` pair up). The text and the approval date stay as at `HEAD`; `build` and `check` print
@@ -182,7 +182,7 @@ what each one means are in `docs/conventions.md`.
   tag `deferred until` on a decision, a question, a research topic or a change is reported, with the message to write
   `blocked by` (`MI-D35`). Not checked: a research topic marked `done` while a blocker is unfinished, because the tag
   is replaced and nothing is left to compare. `CHANGELOG.md` names the change of the tag word (`TR-D5`).
-- **CX-D30** *(approved; modifies CX-D15, CX-D29; settles P-C86 questions 7 and 8; modified by CX-D54, TC-D137; rationale; revised 2026-12-31)* **Malformed tag and design record item line.** Two finding kinds report a
+- **CX-D30** *(approved; modifies CX-D15, CX-D29; settles P-C86 questions 7 and 8; modified by CX-D54, TC-D137, CX-D58; rationale; revised 2026-12-31)* **Malformed tag and design record item line.** Two finding kinds report a
   line that the grammar of `MI-D36` to `MI-D38` does not accept, and the checks of the tag read its clauses.
   1. `tag-malformed` reports a design record item whose tag breaks the shape or the grammar of its word or clause: a word that is
      not one of its kind's (`MI-D37`), a required clause that is missing, a clause after a word that does not take it
@@ -475,6 +475,17 @@ what each one means are in `docs/conventions.md`.
      against `HEAD`.
   5. *One function.* The guard and `consolidate` use the one function that finds a held citation, so they agree.
   6. *`CHANGELOG.md`.* It names the change of the guard (`TR-D5`).
+
+- **CX-D58** *(approved; modifies CX-D30)* **A named point must exist.**
+  A reference with points to a decision that lacks one of them is a finding (`MI-D60`, `P-C139`).
+  1. *Kind.* `decision-point-unknown`, an ordinary kind held by the ratchet (`CX-D1`, `CX-D30` (5)): the decision has no
+     such point in its one numbered list (`CX-D50`); a decision with no list has none.
+  2. *Where.* Every entry with points: `modifies`, `modified by` (the points of the decision that carries the tag),
+     `see`, `Covers:` and `Builds On:`. A reference to a superseded decision is `cites-superseded` and not also this.
+  3. *Malformed.* A point after an id that is not a decision, a range, a group that is not numbers and an id named twice
+     in `modifies` or `modified by` are `tag-malformed` (in a tag) or `implementation-malformed` (in a field).
+  4. *Not here.* That every point of an approved decision is covered by an implementation item.
+  5. *Kind and changelog.* The kind goes in `config.py`, and `CHANGELOG.md` names it (`TR-D5`).
 
 ## Questions
 
