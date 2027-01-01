@@ -2483,7 +2483,7 @@ Summary: TC-I155 Status: done Blocked By: Desc: the step `archive-superseded` fi
 
 ### TC-I156 The Migration Step for renamed finding kinds
 
-Summary: TC-I156 Status: todo Blocked By: Desc: the step `renamed-finding-kinds` finds an old kind name in `[checks]` or `design-baseline.txt` and writes the new name.
+Summary: TC-I156 Status: done Blocked By: Desc: the step `renamed-finding-kinds` finds an old kind name in `[checks]` or `design-baseline.txt` and writes the new name.
 
 - *Covers:* `TC-D146`
 - *Deliverables:*
@@ -2494,6 +2494,7 @@ Summary: TC-I156 Status: todo Blocked By: Desc: the step `renamed-finding-kinds`
   - a project with an old name in either file ends with the new name, and a second run changes nothing
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I149`
+- *Evidence:* `src/dq_design/migration.py` (`renamed-finding-kinds` of release `FIRST_RELEASE`: the check reads `[checks] disable_kinds` of `dq-design.toml` as written and the lines of the baseline file, against `RENAMED_KINDS`; the fix rewrites the names in place with `renamed_line` of `checks/baseline.py` for the baseline and keeps the comments and the rest of the toml); `tests/test_checks.py` (`MigrationTests`, `test_tc_d146_*` renamed-kind cases) passes
 
 ### TC-I157 The command `migrate tags` is removed
 
@@ -2512,7 +2513,7 @@ Summary: TC-I157 Status: blocked Blocked By: TC-I151 Desc: the command, its help
 
 ### TC-I158 The text and the release notes of the project version
 
-Summary: TC-I158 Status: blocked Blocked By: TC-I151, TC-I156, TC-I157 Desc: the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
+Summary: TC-I158 Status: blocked Blocked By: TC-I151, TC-I157 Desc: the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
 
 - *Covers:* `TC-D141`, `TC-D142`, `TC-D143`, `TC-D144`, `TC-D145`, `TC-D146`, `TC-D147`
 - *Deliverables:*

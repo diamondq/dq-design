@@ -19765,6 +19765,66 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(kinds & {"approved-text-changed", "approved-removed", "approved-reopened",
                                   "decision-unarchived", "archive-orphan"}, set(), messages)
 
+    def test_tc_d146_each_old_kind_name_in_the_configuration_is_found_and_rewritten(self):
+        from dq_design.config import RENAMED_KINDS
+        root = self.project()
+        olds = sorted(RENAMED_KINDS)
+        listed = "".join('    "%s",  # old\n' % k for k in olds)
+        path = self.toml(root, 'schema = 1\n\n[checks]\ndisable_kinds = [\n%s]\nmanual = true\n' % listed)
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("Migration Step renamed-finding-kinds", out)
+        for old in olds:
+            self.assertIn("%s, which is now %s" % (old, RENAMED_KINDS[old]), out)
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        data = tomllib.loads(text)
+        self.assertEqual(data["checks"]["disable_kinds"], [RENAMED_KINDS[k] for k in olds])
+        self.assertIs(data["checks"]["manual"], True)
+        self.assertIn("# old", text)
+
+    def test_tc_d146_each_old_kind_name_in_the_baseline_is_found_and_rewritten(self):
+        from dq_design.config import RENAMED_KINDS
+        root = self.project()
+        base = os.path.join(root, "design", "design-baseline.txt")
+        body = "".join("%s PX-I1 PX-D2\n" % k for k in sorted(RENAMED_KINDS))
+        write(base, "# dq-design baseline format: 2\n# item-malformed is only a comment here\nstill-fine PX-D1\n" + body)
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("Migration Step renamed-finding-kinds", out)
+        with open(base, encoding="utf-8", newline="") as fh:
+            text = fh.read()
+        self.assertIn("# item-malformed is only a comment here\nstill-fine PX-D1\n", text)
+        self.assertEqual(text.split("still-fine PX-D1\n")[1],
+                         "".join("%s PX-I1 PX-D2\n" % RENAMED_KINDS[k] for k in sorted(RENAMED_KINDS)))
+
+    def test_tc_d146_a_second_run_over_renamed_kinds_changes_nothing(self):
+        root = self.project()
+        path = self.toml(root, 'schema = 1\n\n[checks]\ndisable_kinds = ["item-summary"]\n')
+        base = os.path.join(root, "design", "design-baseline.txt")
+        write(base, "item-evidence PX-I1\n")
+        self.run_init(root, version="0.3.20")
+        with open(path, "rb") as fh:
+            config = fh.read()
+        with open(base, "rb") as fh:
+            baseline = fh.read()
+        project_state_mod.write(root, project_state_mod.ProjectState(version="0.3.9"))
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("renamed-finding-kinds", out)
+        with open(path, "rb") as fh:
+            self.assertEqual(fh.read(), config)
+        with open(base, "rb") as fh:
+            self.assertEqual(fh.read(), baseline)
+
+    def test_tc_d146_a_project_with_no_old_kind_name_is_clean(self):
+        root = self.project()
+        self.toml(root, 'schema = 1\n\n[checks]\ndisable_kinds = ["implementation-summary"]\n')
+        write(os.path.join(root, "design", "design-baseline.txt"), "implementation-evidence PX-I1\n")
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("renamed-finding-kinds", out)
+
     def test_tc_d147_no_command_prints_the_stale_stub_note(self):
         root = self.project(version=self.RUNNING)
         self.stub(root, ".claude", "---\nname: dq-design\n---\n\n<!-- dq-design-stub-version: 0.0.1 -->\n\n# old\n")

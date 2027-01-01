@@ -250,6 +250,95 @@ def _archive_superseded_fix(ctx):
         archive_move.archive_file(path, grammar, skip)
 
 
+def _baseline_path(ctx):
+    return os.path.join(ctx.root, *ctx.cfg.baseline.split("/"))
+
+
+def _old_kinds_in_config(ctx):
+    """The old finding kind names that `[checks] disable_kinds` of dq-design.toml holds, read as written."""
+    try:
+        with open(_config_path(ctx), "rb") as fh:
+            data = tomllib.load(fh)
+    except (OSError, tomllib.TOMLDecodeError):
+        return []
+    checks = data.get("checks")
+    kinds = checks.get("disable_kinds") if isinstance(checks, dict) else None
+    if not isinstance(kinds, list):
+        return []
+    from .config import RENAMED_KINDS
+    return [k for k in kinds if isinstance(k, str) and k in RENAMED_KINDS]
+
+
+def _old_kinds_in_baseline(ctx):
+    """[(line number, old kind)] of the baseline lines that name an old finding kind."""
+    from .config import RENAMED_KINDS
+    try:
+        with open(_baseline_path(ctx), encoding="utf-8", newline="") as fh:
+            lines = fh.read().split("\n")
+    except (OSError, UnicodeDecodeError):
+        return []
+    return [(n, l.partition(" ")[0]) for n, l in enumerate(lines, 1)
+            if not l.startswith("#") and l.partition(" ")[0] in RENAMED_KINDS]
+
+
+def _renamed_kinds_check(ctx):
+    from .config import CONFIG_NAME, RENAMED_KINDS
+    lines = ["%s [checks] disable_kinds names %s, which is now %s" % (CONFIG_NAME, k, RENAMED_KINDS[k])
+             for k in _old_kinds_in_config(ctx)]
+    rel = ctx.cfg.baseline
+    lines += ["%s:%d names the old finding kind %s, which is now %s" % (rel, n, k, RENAMED_KINDS[k])
+              for n, k in _old_kinds_in_baseline(ctx)]
+    return lines
+
+
+def _rename_in_config(text):
+    """`text` with each old kind name inside the `disable_kinds` value of `[checks]` replaced by the new one."""
+    from .config import RENAMED_KINDS
+    out, table, inside, depth = [], "", False, 0
+    for line in text.splitlines(keepends=True):
+        if not inside:
+            header = _HEADER_RE.match(line)
+            if header:
+                table = re.sub(r"\s*\.\s*", ".", header.group(1))
+            else:
+                key = _KEY_RE.match(line)
+                if table == "checks" and key and key.group(1).strip('"') == "disable_kinds":
+                    inside, depth = True, 0
+        if inside:
+            line = re.sub(r"([\"'])([A-Za-z0-9_-]+)\1",
+                          lambda m: m.group(1) + RENAMED_KINDS.get(m.group(2), m.group(2)) + m.group(1), line)
+            depth += line.count("[") - line.count("]")
+            if depth <= 0:
+                inside = False
+        out.append(line)
+    return "".join(out)
+
+
+def _renamed_kinds_fix(ctx):
+    """Write the new names into dq-design.toml and the baseline (TC-D146 (6), TC-D138); the result of the toml must
+    still be valid TOML, or the file is not touched."""
+    if _old_kinds_in_config(ctx):
+        path = _config_path(ctx)
+        with open(path, encoding="utf-8", newline="") as fh:
+            text = fh.read()
+        new = _rename_in_config(text)
+        try:
+            tomllib.loads(new)
+        except tomllib.TOMLDecodeError:
+            new = text
+        if new != text:
+            with open(path, "w", encoding="utf-8", newline="") as fh:
+                fh.write(new)
+    if _old_kinds_in_baseline(ctx):
+        from .checks.baseline import renamed_line
+        path = _baseline_path(ctx)
+        with open(path, encoding="utf-8", newline="") as fh:
+            text = fh.read()
+        new = "\n".join(l if l.startswith("#") else renamed_line(l) for l in text.split("\n"))
+        with open(path, "w", encoding="utf-8", newline="") as fh:
+            fh.write(new)
+
+
 # The registry. The two built-in steps of every release come first (TC-D145 (3)); a step of a release is added after.
 STEPS = [
     Step("state-file", None, "create " + project_state.FILE_NAME + " at the project root", _state_file_check,
@@ -271,6 +360,10 @@ STEPS = [
          "move the text of each superseded decision into archive.md with `dq-design archive`; when the project "
          "baselined the finding `decision-unarchived`, put the question to the user (the step leaves that decision)",
          _archive_superseded_check, _archive_superseded_fix),
+    Step("renamed-finding-kinds", FIRST_RELEASE,
+         "write the new finding kind names in place of the old ones in `[checks] disable_kinds` of dq-design.toml and "
+         "in the baseline file (TC-D138)",
+         _renamed_kinds_check, _renamed_kinds_fix),
 ]
 
 
