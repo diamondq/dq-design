@@ -12,6 +12,8 @@ priority, which starves everything else. This file does two things:
 import os
 import sys
 
+import pytest
+
 
 def _lower_priority() -> None:
     if os.environ.get("DQ_DESIGN_TEST_NICE", "1") == "0":
@@ -37,6 +39,35 @@ def _lower_priority() -> None:
 
 def pytest_configure(config) -> None:
     _lower_priority()
+
+
+def pytest_itemcollected(item) -> None:
+    """Puts a test that reads `Checks.case_runs()` into one xdist group, so those tests run on one worker.
+
+    `case_runs()` makes about 200 runs of the tool and caches them per process. Without the group every worker that
+    receives one of these tests makes all 200 runs again, which was a large part of the suite's time. The mark is added
+    as the item is collected.
+
+    xdist's `loadgroup` mode sorts tests by an `@<group>` suffix on the node id, which it adds by assigning
+    `item._nodeid`. Since pytest 9.2 the node id is derived from `item._id`, so that assignment does nothing and every
+    test is its own group (xdist 3.8.0). The suffix is therefore added to `_id` here, only when a `loadgroup` run is
+    on, so that a plain run keeps the plain ids."""
+    import inspect
+
+    from _pytest.nodeid import coerce_node_id
+
+    config = item.config
+    if not (getattr(config.option, "loadgroup", False) or getattr(config.option, "dist", "no") == "loadgroup"):
+        return
+    function = getattr(item, "function", None)
+    if function is None or "@" in item.nodeid:
+        return
+    try:
+        source = inspect.getsource(function)
+    except (OSError, TypeError):
+        return
+    if "case_runs(" in source:
+        item._id = coerce_node_id(item.nodeid + "@case_runs")
 
 
 def pytest_xdist_auto_num_workers(config) -> int:

@@ -36,3 +36,4 @@ dq_design = ["skill/*.md", "skill/references/*.md", "agent_files/*.py", "agent_f
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "--dist loadgroup"  # tests/conftest.py puts the tests that share `Checks.case_runs()` in one xdist group

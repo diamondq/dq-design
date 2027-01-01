@@ -37,6 +37,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import tomllib
 import unittest
@@ -659,9 +660,60 @@ def write(path, text):
             project_state_mod.write(root, project_state_mod.ProjectState(version=package_version()))
 
 
+def _in_process(cwd, args, env):
+    """Runs `dq_design.cli.main(args)` in this process, as `python -m dq_design` would, and returns a CompletedProcess.
+    Starting the interpreter and importing the package costs about 0.3 s a run, which was the largest part of the suite's
+    time. Only the main thread may do this, because the working folder, the environment and the standard streams are
+    shared by the whole process."""
+    from dq_design import cli
+    out = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="")
+    err = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="")
+    saved_env, saved_cwd, saved_argv = dict(os.environ), os.getcwd(), sys.argv
+    # The run sets attributes on the shared language adapters (`scan_source` sets `python.test_patterns`); a fresh
+    # interpreter never carried them over, so put them back.
+    saved_adapters = [(a, dict(vars(a))) for a in languages.ADAPTERS.values()]
+    os.environ.clear()
+    os.environ.update(env)
+    os.chdir(cwd)
+    sys.argv = [os.path.join(SRC, "dq_design", "__main__.py")] + list(args)
+    code = 0
+    try:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                code = cli.main(list(args))
+            except SystemExit as exc:  # argparse errors and `--version`
+                code = exc.code
+            except Exception:  # an uncaught error ends the process with traceback and status 1
+                import traceback
+                traceback.print_exc()
+                code = 1
+    finally:
+        for adapter, state in saved_adapters:
+            vars(adapter).clear()
+            vars(adapter).update(state)
+        os.chdir(saved_cwd)
+        sys.argv = saved_argv
+        os.environ.clear()
+        os.environ.update(saved_env)
+    if code is None:
+        code = 0
+    elif not isinstance(code, int):
+        err.write("%s\n" % code)
+        code = 1
+
+    def text(stream):
+        stream.flush()
+        return stream.buffer.getvalue().decode("utf-8").replace("\r\n", "\n")
+    return subprocess.CompletedProcess(list(args), code, text(out), text(err))
+
+
 def sh(cwd, *args, env=None):
     e = dict(os.environ)
     e.update(env or {})
+    if (len(args) >= 3 and args[:3] == (PY, "-m", "dq_design") and os.environ.get("DQ_DESIGN_TEST_SUBPROCESS") != "1"
+            and e.get("PYTHONPATH") == SRC  # another path (a fake module, say) needs a fresh interpreter
+            and threading.current_thread() is threading.main_thread()):
+        return _in_process(cwd, args[3:], e)
     return subprocess.run(list(args), cwd=cwd, capture_output=True, text=True, encoding="utf-8", env=e)
 
 
@@ -14912,14 +14964,50 @@ class NextIdTests(ClaimFixture):
         r = self.tool(alice, "next-id", "PX-D", "PX-Q:1")
         self.assertEqual((r.returncode, r.stdout), (0, "PX-D4\nPX-Q3\n"), r.stderr)
 
-    def test_tc_d126_a_bad_count_a_repeated_series_or_a_total_over_100_exits_2_and_reserves_nothing(self):
+    def bad_next_id(self, *argv):
+        """A bad count, a repeated series or a total over 100 exits 2, prints no id and reserves nothing. Each argument
+        list is its own test, so that the parallel run spreads them (they took 90 s as one)."""
         alice = self.worktree("Alice", "alice-tree")
-        for argv in (("PX-D:0",), ("PX-D:x",), ("PX-D:",), ("PX-D:-1",), ("PX-D:1.5",), ("PX-D", "PX-D:2"),
-                     ("PX-D:2", "PX-D:2"), ("PX-D:60", "PX-I:41"), ("PX-D:101",), ("PX-D", "bogus"), ("PX-D:2", "PX-X:2")):
-            r = self.tool(alice, "next-id", *argv)
-            self.assertEqual((r.returncode, r.stdout), (2, ""), argv)
-            self.assertIn("error:", r.stderr, argv)
+        r = self.tool(alice, "next-id", *argv)
+        self.assertEqual((r.returncode, r.stdout), (2, ""), argv)
+        self.assertIn("error:", r.stderr, argv)
         self.assertEqual(sh(self.tmp, "git", "-C", self.bare, "for-each-ref").stdout, "")
+
+    def test_tc_d126_a_zero_count_exits_2_and_reserves_nothing(self):
+        self.bad_next_id("PX-D:0")
+
+    def test_tc_d126_a_count_that_is_not_a_number_exits_2_and_reserves_nothing(self):
+        self.bad_next_id("PX-D:x")
+
+    def test_tc_d126_an_empty_count_exits_2_and_reserves_nothing(self):
+        self.bad_next_id("PX-D:")
+
+    def test_tc_d126_a_negative_count_exits_2_and_reserves_nothing(self):
+        self.bad_next_id("PX-D:-1")
+
+    def test_tc_d126_a_fractional_count_exits_2_and_reserves_nothing(self):
+        self.bad_next_id("PX-D:1.5")
+
+    def test_tc_d126_a_series_given_bare_and_with_a_count_exits_2_and_reserves_nothing(self):
+        self.bad_next_id("PX-D", "PX-D:2")
+
+    def test_tc_d126_a_series_given_twice_with_a_count_exits_2_and_reserves_nothing(self):
+        self.bad_next_id("PX-D:2", "PX-D:2")
+
+    def test_tc_d126_a_total_of_101_over_two_series_exits_2_and_reserves_nothing(self):
+        self.bad_next_id("PX-D:60", "PX-I:41")
+
+    def test_tc_d126_a_count_of_101_exits_2_and_reserves_nothing(self):
+        self.bad_next_id("PX-D:101")
+
+    def test_tc_d126_a_word_that_is_no_series_exits_2_and_reserves_nothing(self):
+        self.bad_next_id("PX-D", "bogus")
+
+    def test_tc_d126_an_unknown_series_exits_2_and_reserves_nothing(self):
+        self.bad_next_id("PX-D:2", "PX-X:2")
+
+    def test_tc_d126_a_total_of_exactly_100_is_allowed(self):
+        alice = self.worktree("Alice", "alice-tree")
         r = self.tool(alice, "next-id", "PX-D:60", "PX-I:40")  # exactly 100 is allowed
         self.assertEqual((r.returncode, len(r.stdout.splitlines())), (0, 100), r.stderr)
 
