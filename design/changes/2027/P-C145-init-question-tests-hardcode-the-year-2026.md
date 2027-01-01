@@ -1,0 +1,31 @@
+# P-C145 The InitQuestionTests hardcode the year 2026
+
+Summary: P-C145 Status: open Scope: project Desc: three tests of `InitQuestionTests` look for a file under `design/changes/2026/`, so they fail from 2027-01-01 because `init` files the example change under the current year.
+
+- *Created:* 2027-01-01
+- *Spawned:*
+- *Outcome:*
+
+Observed on 2027-01-01 by the child of the `P-C139` run, and confirmed by running the tests: in `tests/test_checks.py`
+`InitQuestionTests` has 39 tests, and 3 fail.
+
+- `test_tc_d33_a_project_with_neither_gets_both_examples`
+- `test_tc_d33_a_readme_row_alone_means_the_project_has_design_documents`
+- `test_tc_d33_a_removed_example_comes_back_when_the_project_has_none`
+
+The first reads `os.path.join(root, "design", "changes", "2026", "P-C1-example-change.md")`. `dq-design init` files the
+example change in the year folder of its `Created:` date (the year of the run), so the path has the year of the day the
+tests run. They passed until 2026-12-31 and are not a defect of `init`.
+
+## What the user wants
+
+The three tests do not depend on the date the suite runs: the expected folder comes from the year of the run (or the
+test fixes the date that `init` uses), so the suite passes on any day. The full suite then shows no known failures, and
+the merge check of an implement run no longer has to ignore three.
+
+## Questions to settle when accepted
+
+1. Does the test compute the year (`datetime.date.today().year`), or does `init` take a date the test can fix (an
+   environment variable or an option), so that a run at a year boundary cannot fail?
+2. Do other tests of the suite hardcode a year (`tests/test_checks.py` has 157 lines with `2026`)? A search decides
+   which are fixtures and which depend on the day.
