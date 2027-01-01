@@ -16,7 +16,7 @@ with its move-on checks, the progress count and the status lines.
 
 The run is recorded in the calling session's state (`state.py`) under these keys, every value on one line:
 
-- `work-target`: the id the run was started with; `work-kind`: `goal`, `change`, `item` or `research`.
+- `work-target`: the id the run was started with; `work-kind`: `goal`, `change`, `implementation` or `research` (a run recorded by an earlier release holds `item`).
 - `work-commit`: the answer about committing, `ask` (not asked yet), `yes` or `no`.
 - `work-head` and `work-status`: the git `HEAD` and the `git status` (a JSON list of lines) at the start.
 - `work-change`: the change being implemented (for a goal, the one that started last); `work-item`: the item or research
@@ -51,7 +51,7 @@ LIVE = "work-live"  # TC-D127: a JSON list of the ids the run wrote into the liv
 RUN_KEYS = (TARGET, KIND, COMMIT, HEAD, STATUS, CHANGE, ITEM, CLAIMED, LIVE)
 GUIDE_KEYS = ("implementing-goal", "implementing-change", "implementing")
 COMMIT_ANSWERS = ("yes", "no")
-HAND_OFF_KINDS = ("item", "research")  # what is handed to a subagent; a change never is (TC-D95 (3))
+HAND_OFF_KINDS = ("implementation", "research")  # what is handed to a subagent; a change never is (TC-D95 (3))
 WAITING_WORDS = {"approve": "approved", "answer": "answered", "review": "reviewed"}
 
 
@@ -178,8 +178,8 @@ PARENT_NOTE = "Note for the parent: "
 def per_item_note(run):
     """The line of the hand-off output that tells the parent the pattern of TC-D106 is on (`report_block` moves it out of
     the part that is for the subagent)."""
-    return (PARENT_NOTE + "`[work] commit_per_implementation_item` is on: when the subagent returns, check the item and "
-            "commit it with a message you write without asking, then run `dq-design start-work`. Before the next item "
+    return (PARENT_NOTE + "`[work] commit_per_implementation_item` is on: when the subagent returns, check the implementation item and "
+            "commit it with a message you write without asking, then run `dq-design start-work`. Before the next implementation item "
             "`start-work` checks `git status`: you commit what is clearly related to the run and ask the user about any "
             "other dirty file.")
 
@@ -237,7 +237,7 @@ def _clean_start(run, model, st, ident):
     if other:
         raise WorkError("`[work] commit_per_implementation_item` is on, but these changed files are not clearly related to "
                         "the run (not under %s/ and not named in the Deliverables or Evidence of the target or its "
-                        "items):\n  %s\nAsk the user what to do with them (commit, stash or leave them), then run "
+                        "implementation items):\n  %s\nAsk the user what to do with them (commit, stash or leave them), then run "
                         "`dq-design start-work`" % (docs, "\n  ".join(other[:10])), 1)
     return ("Next action: commit these changed files now with a message you write without asking (they are related to the "
             "run), before %s starts, then run `dq-design start-work`:\n  %s" % (ident, "\n  ".join(related[:10])))
@@ -253,14 +253,14 @@ def summary_of(st, ident, fallback=""):
 
 
 def progress(st, change_id):
-    """`<change id> stands at <n> of <m> items done. ` with `m` the implementation items the change spawned and `n` those
+    """`<change id> stands at <n> of <m> implementation items done. ` with `m` the implementation items the change spawned and `n` those
     that are `done`, or nothing when it spawned none (TC-D97 (4)). Counted per change, also inside a goal."""
     spawned = st["changes"][change_id]["spawned"] if change_id in st["changes"] else []
     items = [i for i in spawned if i in st["items"]]
     if not items:
         return ""
     done = sum(1 for i in items if st["items"][i]["status"] == "done")
-    return "%s stands at %d of %d items done. " % (change_id, done, len(items))
+    return "%s stands at %d of %d implementation items done. " % (change_id, done, len(items))
 
 
 def change_of(st, ident):
@@ -287,7 +287,7 @@ def is_status_line(line):
     return line.startswith("Implementing ") or line.startswith("Handing off ") or " Handing off " in line
 
 
-HAND_OFF = re.compile(r"(?:(?P<change>\S+ stands at \d+ of \d+ items done\.) )?(?P<hand>Handing off \S+ to an? \w+:) ?"
+HAND_OFF = re.compile(r"(?:(?P<change>\S+ stands at \d+ of \d+ implementation items done\.) )?(?P<hand>Handing off \S+ to an? \w+:) ?"
                       r"(?P<summary>.*)", re.DOTALL)
 REPORT_INSTRUCTION = ("Report the block below to the user exactly as it is, as the text of your next message and before "
                       "any tool call: the user does not see tool output.")
@@ -340,24 +340,25 @@ def task_lines(run, st, ident):
     if claims:
         out.append("- Claim and release nothing: the parent claimed %s before handing it over." % ident)
     out.append("- Never commit or stage anything.")
-    out += ["- A gap is something the approved decisions do not settle that changes behaviour, an interface or a file "
-            "format (choices inside the code are your own; when in doubt it is a gap; a decision the item covers that "
+    out += [t.replace("{noun}", noun) for t in (
+            "- A gap is something the approved decisions do not settle that changes behaviour, an interface or a file "
+            "format (choices inside the code are your own; when in doubt it is a gap; a decision the {noun} covers that "
             "you cannot meet is a gap too). For a gap, record one of a `*(proposed)*` decision (when you can say what "
-            "the answer should be) or an open question (when you cannot) in `design.md`, put its id in the item's "
-            "`Blocked By`, mark the item `blocked`, stop, and return the pending ids.",
-            "- Anything needed for the item to do what its `Covers:` decisions say, including tests for its edge cases, "
-            "is part of the item: do it. Anything else you notice that is outside the item and needs a decision or "
-            "work of its own is an observation: record no change for it, do not fix it, carry on with the item and "
-            "return it with a one-line reason it is not part of the item (what was seen, where, and during which "
-            "item)."]
+            "the answer should be) or an open question (when you cannot) in `design.md`, put its id in the {noun}'s "
+            "`Blocked By`, mark the {noun} `blocked`, stop, and return the pending ids.",
+            "- Anything needed for the {noun} to do what its `Covers:` decisions say, including tests for its edge cases, "
+            "is part of the {noun}: do it. Anything else you notice that is outside the {noun} and needs a decision or "
+            "work of its own is an observation: record no change for it, do not fix it, carry on with the {noun} and "
+            "return it with a one-line reason it is not part of the {noun} (what was seen, where, and during which "
+            "{noun}).")]
     if agent in ("claude", "opencode"):
         out.append("- Add `--scope %s` to every `dq-design state` and `dq-design ready` call%s. Its sets then stay in "
                    "its own layer and its gets still see the parent's." % (
                        scope, ", and add `--parent-session <the parent's OPENCODE_SESSION_ID>`" if agent == "opencode"
                        else ""))
-        out.append("- Set no `implementing` key yourself: the parent set it before handing you the item.")
+        out.append("- Set no `implementing` key yourself: the parent set it before handing you the %s." % noun)
     out.append("- Return what you did, the test result (the command you ran and the outcome), any pending ids, and any "
-               "observations, each with a one-line reason it is not part of the item.")
+               "observations, each with a one-line reason it is not part of the %s." % noun)
     return out
 
 
@@ -377,7 +378,7 @@ def start(run, ident, commit=None, restart=False):
     except claims_mod.ClaimError as e:
         raise WorkError(str(e), e.code)
     rec = show_model.locate(ident, model, run.grammar)
-    kind = {"goal": "goal", "change": "change", "item": "item", "research item": "research"}[rec["kind"]]
+    kind = {"goal": "goal", "change": "change", "implementation": "implementation", "item": "implementation", "research item": "research"}[rec["kind"]]
     if recorded:
         run.clear("aborted")  # TC-D127 (1): the run that is given up ends its live entries as aborted
     try:
@@ -526,7 +527,7 @@ def end(run, abort=False):
     if not abort:
         left = remaining(run, st)
         if left:
-            raise WorkError("%s still has %d item(s) to do (%s); finish them with `dq-design start-work`, or give the "
+            raise WorkError("%s still has %d implementation item(s) to do (%s); finish them with `dq-design start-work`, or give the "
                             "run up with `dq-design end-work --abort`" % (target, len(left), ", ".join(left)), 1)
     commits, changes = _commits_since(run), _changes_recorded(run, st)
     waiting = [] if abort else waiting_on(model, run.grammar, target)  # TC-D123 (3)
@@ -547,7 +548,7 @@ def end(run, abort=False):
     if waiting:  # TC-D123 (3), (4): tell only; the agent edits the records, so the edit is in the same diff
         lines.append("Still blocked by %s (%d):" % (target, len(waiting)))
         lines += ["  " + i for i in waiting]
-        lines.append("Unblock each: remove %s from its blockers; when none is left, an item becomes `todo`, a decision "
+        lines.append("Unblock each: remove %s from its blockers; when none is left, an implementation item becomes `todo`, a decision "
                      "`proposed`, a question or research topic `todo` and a change `open`." % target)
     comment = "%d commit(s), %d change(s) recorded" % (len(commits), len(changes))
     return lines, Finish(word, target, "aborted" if abort else "finished", comment, summary_of(st, target))
@@ -623,7 +624,7 @@ def advance(run, model, st):
                         % (ident, row.get("reason") or stage)]
     answer = run.get(COMMIT) or "ask"
     if answer == "ask":
-        return lines + ["Next action: ask the user once whether to commit after each item; say that the answer covers "
+        return lines + ["Next action: ask the user once whether to commit after each implementation item; say that the answer covers "
                         "the whole run and the commit messages, which you write without asking again. Then run "
                         "`dq-design start-work --commit yes` or `dq-design start-work --commit no`."]
     if answer == "yes" and run.cfg.work_commit_per_item:
@@ -633,7 +634,7 @@ def advance(run, model, st):
     elif answer == "yes":
         extra = beyond_start(run)
         if extra:
-            return lines + ["Next action: commit the settled design now, before the first item (changed since the start "
+            return lines + ["Next action: commit the settled design now, before the first implementation item (changed since the start "
                             "of the run:\n  %s\n), then run `dq-design start-work`." % "\n  ".join(extra[:10])]
     run.claim(ident)
     run.put(ITEM, ident)
@@ -656,5 +657,5 @@ def _waiting_action(run, st, row, model):
                 "end-work`." % ident)
     after = "dq-design start-work" if run.get(KIND) == "goal" else "dq-design end-work"
     # TC-D123 (2): the records that wait on the change are named in the same prompt, so they are unblocked in its diff.
-    return ("Next action: every item of %s is done; write its `Outcome:`, mark it done%s, run `dq-design build --strict`, "
+    return ("Next action: every implementation item of %s is done; write its `Outcome:`, mark it done%s, run `dq-design build --strict`, "
             "commit or stage it as the user chose, then run `%s`." % (ident, unblock, after))

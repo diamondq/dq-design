@@ -40,7 +40,7 @@ def md_row(label, prefix, c, show_progress=True):
     """A row of STATUS.md's table: counts and the implemented share, nothing taken from git (OV-D18)."""
     if show_progress:
         pct = percent(c)
-        prog = "no items" if pct is None else "%.0f%%" % pct
+        prog = "no implementation items" if pct is None else "%.0f%%" % pct
     else:
         prog = "·"
     cells = [label, prefix] + md_nums(c) + [prog]
@@ -174,7 +174,7 @@ def render_markdown(model, out_path, grammar):
           "Derived from the `Implementation Item Dependencies` of every implementation item, rolled up to subsystems; nothing here is "
           "written by hand. A step builds on the steps above it. Subsystems that depend on each other share a step "
           "and are built together behind their seams. Only subsystems with an `implementation.md` are listed.", "",
-          "| Step | Subsystems | Builds on | Items done |", "|---:|---|---|---:|"]
+          "| Step | Subsystems | Builds on | Implementation items done |", "|---:|---|---|---:|"]
     for k, st in enumerate(model["order"], 1):
         needs = sorted({q for m in st["members"] for q in st["needs"][m]})
         o.append("| %d | %s | %s | %d / %d |" % (
@@ -182,7 +182,7 @@ def render_markdown(model, out_path, grammar):
             st["done"], st["total"]))
     o += ["", "## Dependency view: completion by subsystem", "",
           "The layer diagram of [README.md](README.md), coloured by implemented share (red 0%, green 100%, "
-          "grey no items). A layer builds on the ones below it; the dotted and two-way arrows are the exceptions.",
+          "grey no implementation items). A layer builds on the ones below it; the dotted and two-way arrows are the exceptions.",
           "", "```mermaid", heat_mermaid(model["diagram"]), "```", ""]
     return "\n".join(o)
 

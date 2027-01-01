@@ -40,7 +40,7 @@ def _is_date(text):
     return True
 
 
-def malformed_checks(kind, rec, adv, skip=()):
+def malformed_checks(kind, rec, adv, skip=(), finding=None):
     """CX-D33 (1), (2), (3): `change-malformed` or `goal-malformed`, one finding per line of a change or goal file that
     breaks the grammar of MI-D43. Each message names the rule, the line and the fix (the reasons of the grammar module do).
     `skip` holds the rule prefixes another finding kind already reports (the heading not directly followed by the Summary
@@ -48,13 +48,13 @@ def malformed_checks(kind, rec, adv, skip=()):
     for p in rec["problems"]:
         reasons = [r for r in p["reasons"] if not r.startswith(tuple(skip))]
         if reasons:
-            adv("%s-malformed" % kind, "%s (%s:%d) breaks the %s grammar: %s" % (
+            adv(finding or "%s-malformed" % kind, "%s (%s:%d) breaks the %s grammar: %s" % (
                 p["id"] or rec["id"] or rec["file"], rec["file"], p["line"] or rec["line"], kind, "; ".join(reasons)))
 
 
 # MI-D43 (6): the heading that is not directly followed by the Summary line is the `*-summary` finding's.
 SUMMARY_FIRST = "MI-D43 (6): the heading is not directly followed"
-SUMMARY_FIRST_ITEM = "MI-D44 (4): the heading is not directly followed"  # the same for an item: `item-summary`
+SUMMARY_FIRST_ITEM = "MI-D44 (4): the heading is not directly followed"  # the same for an item: `implementation-summary`
 
 
 def _format_checks(model, grammar, adv):

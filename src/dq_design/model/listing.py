@@ -22,14 +22,21 @@ from ..tag_grammar import ItemTag
 from .docs import first_sentence, item_text, read_tag_line
 from .impl import parse_impl, read_text_lines
 
-KINDS = ("decision", "question", "research", "item", "change", "goal")
-PLURAL = {"decision": "decisions", "question": "questions", "research": "research", "item": "items",
+KINDS = ("decision", "question", "research", "implementation", "change", "goal")
+ALIASES = {"item": "implementation"}  # TC-D136 (1): the old value of `--kind`, still accepted, never shown
+PLURAL = {"decision": "decisions", "question": "questions", "research": "research", "implementation": "implementation items",
           "change": "changes", "goal": "goals"}
+SINGULAR = {"implementation": "implementation item"}  # how one record of a kind is counted
 CUT = 100  # TC-D119 (2): fixed, no setting
 HIDDEN = ("superseded", "dropped")  # left out unless `--history` (TC-D119 (1))
 PROJECT = "project"  # the subsystem of a goal, and of a change whose scope is the whole project
 ID_RE = re.compile(r"^(.+)-([A-Z])(\d+)$")
-LETTER_KIND = {"D": "decision", "Q": "question", "R": "research", "I": "item", "C": "change", "G": "goal"}
+LETTER_KIND = {"D": "decision", "Q": "question", "R": "research", "I": "implementation", "C": "change", "G": "goal"}
+
+
+def kind_arg(value):
+    """The `type` of `--kind` in `list` and `search`: the old value `item` means `implementation` (TC-D136 (1))."""
+    return ALIASES.get(value, value)
 
 
 def sort_key(ident):
@@ -83,7 +90,7 @@ def _item_records(model, grammar):
                 continue
             for it in parse_impl(os.path.join(grammar.repo, *s["impl"].split("/")), grammar)["items"]:
                 if it["id"]:
-                    out.append(_record(it["id"], "item", s["prefix"], it["status"], (), it["title"]))
+                    out.append(_record(it["id"], "implementation", s["prefix"], it["status"], (), it["title"]))
     return out
 
 
@@ -127,7 +134,7 @@ def render_counts(recs):
     for r in recs:
         row = counts.setdefault(r["subsystem"], {})
         row[r["kind"]] = row.get(r["kind"], 0) + 1
-    lines = ["%s: %s" % (sub, ", ".join("%d %s" % (row[k], k if row[k] == 1 else PLURAL[k]) for k in KINDS if k in row))
+    lines = ["%s: %s" % (sub, ", ".join("%d %s" % (row[k], SINGULAR.get(k, k) if row[k] == 1 else PLURAL[k]) for k in KINDS if k in row))
              for sub, row in sorted(counts.items())]
     lines += ["", "%d records. Narrow it with --subsystem XX, --kind %s or --status WORD; --all prints every record; "
               "--history adds the superseded and dropped ones." % (len(recs), "|".join(KINDS))]

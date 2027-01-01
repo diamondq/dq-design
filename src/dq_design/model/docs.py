@@ -156,7 +156,7 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
     A file under history/ is a preserved, superseded document: its ids are registered, so that live
     text can still cite them, but it is not counted and its items need no tag.
     `malformed` collects {rule, ident, where, reasons, line} of every line that breaks the grammar (CX-D30): the checks
-    report them as `tag-malformed` and `item-line-malformed`. A bullet that only looks like an item (lower case, not
+    report them as `tag-malformed` and `design-record-malformed`. A bullet that only looks like an item (lower case, not
     bold, a `*` bullet, a colon) is looked for in a design file only, and only with a prefix of the README."""
     lines = read_text_lines(path)
     is_design = os.path.basename(path) == grammar.cfg.design_file
@@ -172,7 +172,7 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
             if num.startswith("0"):  # no id can be read (MI-D36 (1)): reported, nothing registered
                 if malformed is not None and not history and prefix in counts:
                     read = read_tag_line(line)
-                    malformed.append({"rule": "item-line-malformed", "ident": ident, "line": line.strip(),
+                    malformed.append({"rule": "design-record-malformed", "ident": ident, "line": line.strip(),
                                       "where": "%s:%d" % (grammar.rel(path), lineno),
                                       "reasons": read.reasons if read else
                                       ["the id has a leading zero (`**XX-Dn**`, no zero before the number)"]})
@@ -181,7 +181,7 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
             if not is_design or malformed is None or history or line.lstrip()[:1] not in ("-", "*", "+"):
                 continue
             read = read_tag_line(line)
-            if not isinstance(read, tag_grammar.Malformed) or read.rule != "item-line-malformed" \
+            if not isinstance(read, tag_grammar.Malformed) or read.rule != "design-record-malformed" \
                     or read.id.split("-")[0] not in counts:
                 continue
             ident, prefix = read.id, read.id.split("-")[0]
@@ -203,9 +203,9 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
         read = read_tag_line(line)
         if not isinstance(read, tag_grammar.ItemTag):
             # MI-D36: a line that breaks the grammar is not counted; its id stays registered (CX-D30 (3)). The checks
-            # report it (`tag-malformed`, `item-line-malformed`, CX-D30 (1) and (2)).
+            # report it (`tag-malformed`, `design-record-malformed`, CX-D30 (1) and (2)).
             if malformed is not None:
-                rule = read.rule if read else "item-line-malformed"
+                rule = read.rule if read else "design-record-malformed"
                 reasons = read.reasons if read else ["the line does not have the shape `- **XX-Dn** *(status)* text` "
                                                      "(MI-D36 (1)); check the indent and the spaces"]
                 malformed.append({"rule": rule, "ident": ident, "where": "%s:%d" % (grammar.rel(path), lineno),

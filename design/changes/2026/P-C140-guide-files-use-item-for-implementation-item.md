@@ -1,10 +1,17 @@
 # P-C140 The guide files use "item" alone for an implementation item
 
-Summary: P-C140 Status: open Scope: TC Desc: the bundled skill text uses the bare word "item" for an implementation item in many places, although "item" is the parent of every kind of record (change, goal, question, decision, implementation item), so an agent reading it assumes the narrow meaning.
+Summary: P-C140 Status: done Scope: TC Desc: the bundled skill text uses the bare word "item" for an implementation item in many places, although "item" is the parent of every kind of record (change, goal, question, decision, implementation item), so an agent reading it assumes the narrow meaning.
 
 - *Created:* 2026-12-31
-- *Spawned:*
-- *Outcome:*
+- *Spawned:* `MI-D58`, `TC-D136`, `TC-D137`, `TC-D138`, `MI-I37`, `TC-I137`, `TC-I138`, `TC-I139`, `TC-I140`, `TC-I141`
+- *Outcome:* "Item" stays the generic word; a decision, question or research topic is a "design record item" and an
+  implementation item is always written in full (`MI-D58`). The bundled skill text, the docs and the tool's own messages
+  follow it (`MI-I37`, `TC-I137`). The kind of an implementation item is `implementation` in `--kind` (`item` still
+  accepted) and in the JSON output (`TC-D136`, `TC-I138`); the template conditions are `commit-per-implementation-item`
+  and `no-commit-per-implementation-item` (`TC-I139`). The finding kinds that said "item" are renamed (`TC-D137`,
+  `TC-I140`), and the old names in a baseline or a `[checks]` setting are still read (`TC-D138`, `TC-I141`). One
+  `CHANGELOG.md` entry covers the change. Not reworded, on purpose: the approved decisions, the change, research and
+  history files, and the lines the first pass could not place (listed in `MI-I37`'s report, not recorded in the tree).
 
 Raised by the user on 2026-12-31. The user has said repeatedly that "item" is the parent of a change, goal, question,
 decision and implementation item, yet the AI keeps using it for an implementation item. The cause found the same day is
@@ -37,11 +44,12 @@ are command values; this change does not rename them.
 
 ## Questions to settle when accepted
 
-1. Does the text need a one-line definition of "item" near the top of `guide.md` (the parent of every record kind),
+1. *(done; by `MI-I37`)* Does the text need a one-line definition of "item" near the top of `guide.md` (the parent of every record kind),
    beside the "Item types" heading, or is fixing the uses enough?
-2. Are the `{{item}}` placeholders and the headings such as "Implement, one item at a time" renamed, or only the prose
-   around them?
-3. Does `guide.md`'s heading "Item types" stay, given it lists every kind (which fits the parent meaning)?
+2. *(done; by `TC-D136`)* Are the `{{item}}` placeholders and the headings such as "Implement, one item at a time"
+   renamed, or only the prose around them? (Answered 2026-12-31: the template conditions change, `TC-D136` (3); the
+   headings and prose follow `MI-D58`.)
+3. *(done; by `MI-D58`)* Does `guide.md`'s heading "Item types" stay, given it lists every kind (which fits the parent meaning)?
 
 ## Earlier work
 

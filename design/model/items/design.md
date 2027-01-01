@@ -184,7 +184,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   `Blocked By`, it is read for ordering and for what a goal needs and not for readiness (`MI-D18`, `MI-D23`). An id of
   another kind is not accepted there; the other kinds go in a field of their own (`P-C72`). The decision replaces the
   one name `Depends on items` in `MI-D5`, `MI-D18`, `MI-D20` and `MI-D23`, which stand otherwise.
-- **MI-D33** *(approved; settles P-C71 question 3)* **Item is the generic word.** "Item" stays the generic word for every kind: decision, question,
+- **MI-D33** *(approved; settles P-C71 question 3; modified by MI-D58)* **Item is the generic word.** "Item" stays the generic word for every kind: decision, question,
   research topic, implementation item, change and goal (`MI-D2`, `MI-D21`). Where a sentence means only implementation
   items it says "implementation item", and where it means a kind it names the kind (decision, research topic and so on).
   A list of kinds ends with "design, research and implementation items" where that reads naturally. The design
@@ -346,7 +346,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   finding kinds `change-malformed` and `goal-malformed` (in the ratchet; `change-deferred-finished` and `change-folded`
   go in favour of the `superseded` rules) are a decision of `CX-`, and the `superseded` column of the overview, as for
   questions, is one of `OV-`; both are written once this decision is approved.
-- **MI-D44** *(approved; settles P-C93 questions 1, 2, 3, 4 and 5; modified by MI-D47)* **Closed implementation item grammar.** The heading, the Summary line and the fields of an implementation
+- **MI-D44** *(approved; settles P-C93 questions 1, 2, 3, 4 and 5; modified by MI-D47, TC-D137)* **Closed implementation item grammar.** The heading, the Summary line and the fields of an implementation
   item are closed, as those of a change and a goal are (`MI-D43`), and one pure grammar module reads them (it imports
   nothing of the model, so `migrate tags` and the checks can use it). It returns the line read, a malformed line with
   every reason (each naming the rule and the fix), or nothing. (1) *The line.* `Summary: <id> Status: <word> Blocked By:
@@ -374,7 +374,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   may cover. (7) *To follow.* The finding kind (`item-malformed`, in the ratchet, with the overlapping `item-summary`
   kept or folded in) is a decision of `CX-`, written once this decision is approved, and a change of a finding kind goes
   in `CHANGELOG.md` (`TR-D5`).
-- **MI-D45** *(approved; settles P-C101 question 1)* **Unreadable Summary has no status.** An implementation item whose Summary line is unreadable has no
+- **MI-D45** *(approved; settles P-C101 question 1; modified by TC-D137)* **Unreadable Summary has no status.** An implementation item whose Summary line is unreadable has no
   status, and `ready` does not default it to `todo`: it is left out of every list (ready, blocked and waiting, and
   `--next`) and counted nowhere, as `CX-D34` (4) says. Its heading stays registered, and `check` reports it as
   `item-malformed`, which is how the author is told. No stage of its own is added to `ready`.
@@ -507,6 +507,17 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   4. *Kept.* The record stays in `Spawned:`, on the deferred pages and in the deferred counts. An item that is blocked
      by it stays `blocked-by-deferred`, and `goal-needs-deferred` is unchanged.
   5. *Taken up again.* The record is counted again as soon as it is no longer `deferred`.
+
+- **MI-D58** *(approved; modifies MI-D33)* **A design record item is a decision, question or research topic.**
+  The word "item" alone is the generic word for every kind, as `MI-D33` says, and never means one kind (`P-C140`).
+  1. *Names.* An implementation item is always written "implementation item" (or by its `-I<n>` id). A decision,
+     question or research topic, which the tool reads from `design.md` and the other design files and which carries a
+     tag, is a "design record item" where one name is needed for the three together; where one kind is meant, its own
+     name is used.
+  2. *Where it applies.* The design documents, the guide, the bundled references, `docs/`, the help texts, the
+     messages of the checks and the bundled templates follow it, as `MI-D33` says they follow the generic word.
+  3. *Old text.* An approved decision whose wording is unclear is not edited: this decision is what a reader applies
+     to it (`MI-D33`).
 
 ## Questions
 

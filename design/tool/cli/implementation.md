@@ -2215,6 +2215,86 @@ Summary: TC-I136 Status: done Blocked By: Desc: `dq-design consolidate <id>` nei
 - *Implementation Item Dependencies:* `TC-I133`
 - *Evidence:* `src/dq_design/config.py` (`[consolidate] history_files`, `consolidate_history_files`), `src/dq_design/consolidate.py` (`run`, `other_files`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/consolidating.md`, `CHANGELOG.md`; `tests/test_checks.py` (`TcD110Tests.test_tc_d135_*`) passes.
 
+### TC-I137 The messages and help texts of the tool say which kind "item" means
+
+Summary: TC-I137 Status: done Blocked By: Desc: the strings of the tool (help, messages of the checks, the text of the commands) use "implementation item" where they mean one kind and "design record item" for a decision, question or research topic.
+
+- *Covers:* `MI-D58`
+- *Deliverables:*
+  - Code: the strings of `src/dq_design/**/*.py` that print "item" or "items" (`cli.py`, `config.py`, `checks/cross.py`, `model/ready.py`, `output/ready.py`, `workrun.py`, `output/html.py`, `agent_hooks.py`, `consolidate.py`, `claims.py` and the rest), each reviewed and reworded where one kind is meant
+  - Unit tests: `tests/test_checks.py` (`mi_d58_*`: the messages that named an implementation item as "item" now say so)
+  - Manual: `docs/conventions.md`
+  - Docs: `CHANGELOG.md` (the one entry for `P-C140`)
+- *Done when:*
+  - every message and help line that meant one kind names it
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:*
+- *Evidence:* `src/dq_design/cli.py`, `checks/cross.py`, `item_grammar.py`, `initq.py`, `model/build.py`, `output/ready.py`, `output/html.py`, `output/markdown.py`, `output/__init__.py`, `skill/__init__.py`, `workrun.py` (the strings), `src/dq_design/skill/implement.md`, `docs/conventions.md` and its reference copy, `CHANGELOG.md`; `tests/test_checks.py` (`test_mi_d58_*`) passes.
+
+### TC-I138 The kind of an implementation item is `implementation` in filters and output
+
+Summary: TC-I138 Status: done Blocked By: Desc: `--kind implementation` in `list`, `search` and `ready` (with `item` still accepted), and `"kind": "implementation"` in the JSON output and the live status file.
+
+- *Covers:* `TC-D136`
+- *Deliverables:*
+  - Code: `src/dq_design/model/listing.py` (`KINDS`, `PLURAL`, `LETTER_KIND`), `src/dq_design/model/ready.py`, `src/dq_design/model/show.py`, `src/dq_design/output/ready.py`, `src/dq_design/cli.py` (the `--kind` choices and the `item` alias), `src/dq_design/workrun.py` (`HAND_OFF_KINDS`), `src/dq_design/claims.py` (`KINDS`, `FINISHED`, and a stored old kind read as the new one), the writer of `live-status.js`
+  - Unit tests: `tests/test_checks.py` (`tc_d136_*`: `--kind implementation` and `--kind item` give the same output, help names only the new value, the JSON of `list`, `search`, `show` and `ready` and `live-status.js` carry `implementation`, a claim made with the old kind is still read)
+  - Manual: `docs/conventions.md` (the filters of `list`, `search` and `ready`, and the JSON kind)
+  - Docs: `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/guide.md`, `src/dq_design/skill/SKILL.md` and its copies (the `--kind` lists), `CHANGELOG.md` (the one entry for `P-C140`, naming the value, the JSON output and the alias, `TR-D5`)
+- *Done when:*
+  - `--kind implementation` and the old `--kind item` select the same records, and no output names the kind `item`
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:*
+- *Evidence:* `src/dq_design/model/listing.py`, `model/ready.py`, `model/show.py`, `output/ready.py`, `cli.py`, `workrun.py`, `claims.py`, `docs/conventions.md` and its reference copy, `src/dq_design/skill/guide.md`, `SKILL.md` and its copies, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d136_*`) passes. `live-status.js` holds no kind, so its writer needed no change.
+
+### TC-I139 The template conditions say `commit-per-implementation-item`
+
+Summary: TC-I139 Status: done Blocked By: Desc: the conditions `commit-per-item` and `no-commit-per-item` of the bundled templates become `commit-per-implementation-item` and `no-commit-per-implementation-item`.
+
+- *Covers:* `TC-D136`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/__init__.py` (the two condition keys), `src/dq_design/skill/guide.md`, `implement.md` and `implement-worktrees.md` (the `{{if.*}}` lines)
+  - Unit tests: `tests/test_checks.py` (`tc_d136_*`: the rendered guide and implement text with the setting on and off is unchanged, and the old condition names are gone)
+  - Manual: `docs/conventions.md` (only if it names the conditions)
+  - Docs: `CHANGELOG.md` (covered by the entry for `P-C140`)
+- *Done when:*
+  - the rendered text is the same as before, with the new condition names in the templates
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:*
+- *Evidence:* `src/dq_design/skill/__init__.py`, `guide.md`, `implement.md`, `implement-worktrees.md`; `tests/test_checks.py` (`test_tc_d136_the_template_conditions_say_implementation_item_and_the_old_names_are_gone`) passes. `docs/conventions.md` does not name the conditions; no `CHANGELOG.md` change, the rename shows in no user text.
+
+### TC-I140 The finding kinds that say "item" are renamed
+
+Summary: TC-I140 Status: done Blocked By: Desc: `item-malformed`, `item-summary`, `item-deviations`, `item-evidence`, `item-manual`, `coverage-unknown-item` and `item-line-malformed` are renamed as `TC-D137` says.
+
+- *Covers:* `TC-D137`
+- *Deliverables:*
+  - Code: `src/dq_design/config.py` (`OTHER_KINDS`, `CHECK_GROUPS`), `src/dq_design/checks/cross.py`, `src/dq_design/model/impl.py`, `src/dq_design/model/docs.py`, `src/dq_design/checks/source.py` and every other place that writes or tests a renamed kind, and the messages that name one
+  - Unit tests: `tests/test_checks.py` (`tc_d137_*`: each renamed kind is reported under the new name in the case that reported the old one; the fixture baselines and the config that name a kind are updated)
+  - Manual: `docs/conventions.md` and `docs/model-files.md` (the names in the finding lists)
+  - Docs: `src/dq_design/skill/guide.md`, `references/*.md` and `SKILL.md` and its copies (the names), `design/design-baseline.txt` (regenerated with `baseline update` only if it holds a renamed kind), `CHANGELOG.md` (the one entry for `P-C140`, listing every rename, `TR-D5`)
+- *Done when:*
+  - no finding is reported under an old name, and the new names are in `config.py`, the messages, the docs and the tests
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:*
+- *Evidence:* `src/dq_design/config.py` (`OTHER_KINDS`, `CHECK_GROUPS`), `src/dq_design/checks/cross.py`, `src/dq_design/model/docs.py`, `src/dq_design/model/impl.py`, `src/dq_design/tag_grammar.py`, `docs/conventions.md`, `docs/model-files.md`, `src/dq_design/skill/guide.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d137_*` and the renamed kinds in the case table) passes.
+
+### TC-I141 The old finding kind names are still read
+
+Summary: TC-I141 Status: done Blocked By: Desc: a baseline or a `[checks]` setting that names an old finding kind is read as the new kind, and `baseline update` writes the new names.
+
+- *Covers:* `TC-D138`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/baseline.py` (reading and writing the kind), `src/dq_design/config.py` (the old names read as the new in `[checks]`, and `--show-config`)
+  - Unit tests: `tests/test_checks.py` (`tc_d138_*`: a baseline with an old kind tolerates the finding under its new name, `baseline update` rewrites the names, a `[checks]` setting with an old kind disables the new kind, the output names only the new kind)
+  - Manual: `docs/conventions.md` (the aliases)
+  - Docs: `CHANGELOG.md` (covered by the entry for `P-C140`)
+- *Done when:*
+  - a project with an old baseline and an old `[checks]` setting checks clean after taking the release
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I140`
+- *Evidence:* `src/dq_design/config.py` (`RENAMED_KINDS`, read in `disable_kinds`), `src/dq_design/checks/baseline.py` (`renamed_line`), `docs/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`test_tc_d138_*`) passes.
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -2349,3 +2429,6 @@ Summary: TC-I136 Status: done Blocked By: Desc: `dq-design consolidate <id>` nei
 | `TC-D133` | `TC-I134` | `tc_d133_*` |
 | `TC-D134` | `TC-I135` | `tc_d134_*` |
 | `TC-D135` | `TC-I136` | `tc_d135_*` |
+| `TC-D136` | `TC-I138`, `TC-I139` | `tc_d136_*` |
+| `TC-D137` | `TC-I140` | `tc_d137_*` |
+| `TC-D138` | `TC-I141` | `tc_d138_*` |

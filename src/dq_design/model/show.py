@@ -92,7 +92,7 @@ def _impl_record(ident, model, grammar):
         if it["id"] == ident:
             lines = read_text_lines(os.path.join(grammar.repo, *rel.split("/")), errors="replace")
             block = lines[it["line"] - 1:it["line"] + len(it["body"])]
-            rec = _record(ident, "item", it["status"], rel, it["line"], block, blocked_by=it["blocked_by"])
+            rec = _record(ident, "implementation", it["status"], rel, it["line"], block, blocked_by=it["blocked_by"])
             # TC-D77 (4): the Coverage rows of the decisions the item covers, as written, after the item.
             rows = [lines[c["line"] - 1] for c in parsed["coverage"] if c["id"] in it["covers"]]
             if rows:
@@ -190,7 +190,7 @@ def show(idents, model, grammar, follow=True, history=False, rationale=False):
         out.append(rec)
         if not follow:
             return
-        if rec["kind"] == "item":
+        if rec["kind"] == "implementation":
             for d in rec.get("covers", ()):
                 add(d, "covered by %s" % ident)
         elif rec["kind"] == "decision":

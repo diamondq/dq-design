@@ -115,7 +115,7 @@ class ItemTag:
 class Malformed:
     """A line that is, or tries to be, an item and breaks the grammar.
 
-    `rule` is `tag-malformed` (the shape is right, the tag is not: the id stays registered) or `item-line-malformed`
+    `rule` is `tag-malformed` (the shape is right, the tag is not: the id stays registered) or `design-record-malformed`
     (the line is not read as an item). `id` is the id read from the line, upper-cased when only its case was wrong,
     or None when no id can be read.
     """
@@ -140,7 +140,7 @@ def read_item_line(line):
         return _diagnose(e)
     a = _ALMOST.match(line)
     if a is not None:
-        return _malformed("item-line-malformed", a.group("id").upper(), _shape_reasons(line))
+        return _malformed("design-record-malformed", a.group("id").upper(), _shape_reasons(line))
     return None
 
 
@@ -282,7 +282,7 @@ def _diagnose(e):
             reasons.append("the line has no text after the tag (MI-D36 (1))")
         else:
             reasons.append("the tag must be followed by exactly one space and a text that is not empty (MI-D36 (1))")
-        return _malformed("item-line-malformed", e.group("id"), reasons)
+        return _malformed("design-record-malformed", e.group("id"), reasons)
     for old, only, new in _OLD_STATUS:
         if inner == old or inner.startswith(old + " ") or inner.startswith(old + ";"):
             if only is None or only == kind:

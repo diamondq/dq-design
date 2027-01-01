@@ -13,6 +13,22 @@ covers what that release holds.
 
 ## Unreleased
 
+- **Finding kinds name the record they are about** (`P-C140`, `TC-D137`). **Finding kinds renamed:** `item-malformed` to
+  `implementation-malformed`, `item-summary` to `implementation-summary`, `item-deviations` to
+  `implementation-deviations`, `item-evidence` to `implementation-evidence`, `item-manual` to `implementation-manual`,
+  `coverage-unknown-item` to `coverage-unknown-implementation` and `item-line-malformed` to `design-record-malformed`.
+  `depends-on-items-renamed` keeps its name. A project whose `design-baseline.txt` or `[checks]` settings name an old kind
+  need not rename it (`TC-D138`): an old name in `design-baseline.txt` or in `[checks] disable_kinds` is read as the new
+  kind (`RENAMED_KINDS` in `config.py`), `baseline update` writes the new names, `--show-config` prints the new name, and
+  findings are reported under the new name only. The aliases stay until a later decision removes them. The bundled guide, references and manual now say "implementation
+  item" where a sentence means that kind, "design record item" where it means a decision, question or research topic,
+  and keep "item" for every kind (`MI-D58`). The help texts and the messages of the tool follow the same rule, so `start-work` prints `<n> of <m> implementation items done.` and the live strip of the overview says `N of M implementation items done`.
+  **The kind of an implementation item is `implementation`** (`TC-D136`): `--kind decision|question|research|implementation|change|goal`
+  in `list`, `search` and `ready` (the old value `--kind item` is still accepted and means `implementation`; help and docs show only the new
+  one), and `"kind": "implementation"` in the `--json` output of `list`, `search`, `show` and `ready` (it was `"item"`), so a script that
+  reads the kind must accept the new value. The kind in the plain output follows (a blocker reads `[implementation: todo]`, the counts of
+  `list` say `implementation items`). `live-status.js` holds no kind and is unchanged; a run or claim recorded by an earlier release with the
+  old kind is still read.
 - **Consolidate leaves no stale citation unreviewed** (`P-C136`, `TC-D130` to `TC-D134`, `CX-D56`). `consolidate`
   holds back a citation that carries a clause number and prints one block per held citation, so `cites-superseded` and
   `source-superseded-ref` keep reporting it until a person corrects it; it searches the other text files that git lists

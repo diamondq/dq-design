@@ -26,6 +26,8 @@ from .docs import FINISHED, blockers as blocker_ids
 from .goals import GOAL_FINISHED, Links, membership
 from .impl import parse_impl
 
+ALIASES = {"item": "implementation"}  # TC-D136 (1): the old value of `--kind`, still accepted
+
 ITEM_FINISHED = {"done", "dropped"}
 CHANGE_FINISHED = {"done", "rejected", "superseded"}
 QUESTION_FINISHED = {"done", "superseded", "dropped"}  # MI-D37 (5)
@@ -188,7 +190,7 @@ def _resolve_blocker(ref, items, tags, changes, subs, grammar):
         fin = st in ITEM_FINISHED
         return {
             "id": ref,
-            "kind": "item",
+            "kind": "implementation",
             "state": st,
             "finished": fin,
             "stale": fin,
@@ -375,7 +377,7 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
         if it["status"] in ITEM_FINISHED:
             continue
         if not it["status"]:
-            continue  # MI-D45: an unreadable Summary line leaves the item in no list (`check` reports item-malformed)
+            continue  # MI-D45: an unreadable Summary line leaves the item in no list (`check` reports implementation-malformed)
         resolved = [_resolve_blocker(b, items, tags, changes, subs, grammar) for b in it["blocked_by"]]
         active_blockers = [b for b in resolved if not b["finished"]]
         stale_blockers = [b for b in resolved if b["finished"]]
@@ -394,7 +396,7 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
             refine = []
         work[ident] = {
             "id": ident,
-            "kind": "item",
+            "kind": "implementation",
             "layer": it["layer"],
             "subsystem": it["subsystem"],
             "status": status,
@@ -650,13 +652,13 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
     if include_git_age and stale_days is not None and stale_days >= 0:
         wanted = {}
         for rec in work.values():
-            if rec["kind"] == "item" and rec["status"] == "in progress":
+            if rec["kind"] == "implementation" and rec["status"] == "in progress":
                 wanted.setdefault(rec["file"], set()).add(rec["summary_line"])
         paths = sorted(wanted)
         got = git.parallel([(git.blame_lines, (grammar.repo, p, wanted[p])) for p in paths])
         blame_at = dict(zip(paths, got))
     for ident, rec in work.items():
-        if rec["kind"] != "item" or rec["status"] != "in progress":
+        if rec["kind"] != "implementation" or rec["status"] != "in progress":
             continue
         review_reasons = []
         proposed = [d for d in rec["covers"] if d in tags and tags[d]["word"] == "proposed"]
@@ -673,7 +675,7 @@ def _analyze(model, grammar, stale_days=14, now=None, include_git_age=True):
         if review_reasons:
             waiting.append({
                 "id": ident,
-                "kind": "item",
+                "kind": "implementation",
                 "layer": rec["layer"],
                 "subsystem": rec["subsystem"],
                 "status": "in progress",
@@ -864,7 +866,7 @@ def _resolve_target(target_id, state, grammar):
         scope = _collect_upstream([target_id], items)
         return scope, {
             "id": target_id,
-            "kind": "item",
+            "kind": "implementation",
             "title": it.get("title") or it.get("desc") or target_id,
             "status": it["status"],
         }
@@ -937,7 +939,7 @@ def _matches_filters(rec, layer=None, subsystem=None, kind=None, status=None, sc
         return False
     if subsystem and (rec.get("subsystem") or "").upper() != subsystem.rstrip("-").upper():
         return False
-    if kind and rec.get("kind") != kind.lower():
+    if kind and rec.get("kind") != ALIASES.get(kind.lower(), kind.lower()):
         return False
     if status:
         norm = status.lower().replace("-", " ")

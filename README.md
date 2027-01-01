@@ -1,7 +1,7 @@
 # dq-design
 
 Manages a project's design. Builds a status overview (HTML, Markdown, JSON) of a design-docs tree and runs
-consistency checks over it: every decision, question and research item has a status tag, implementation items have
+consistency checks over it: every decision, question and research topic has a status tag, implementation items have
 `Summary:` lines, ids cited in code and tests exist, and so on. Changes (ideas and requests, one file each) record why
 the design work exists and what it led to. Python 3.11 or later; one dependency, `markdown-it-py`, which renders the
 design docs as HTML pages for the overview to link to.
@@ -43,7 +43,7 @@ targets" in `docs/conventions.md`.
 - `docs/model-files.md`: the files the model is read from, file by file: the lines and fields the parser reads, which
   are required, expected or optional, and what it ignores.
 - `docs/readme-format.md`: the layer and subsystem README, and the optional diagram.
-- `examples/minimal/`: a small tree that checks clean, with a worked `implementation.md` (one done and one blocked item)
+- `examples/minimal/`: a small tree that checks clean, with a worked `implementation.md` (one done and one blocked implementation item)
   and three change files (done, accepted, open).
 - `CHANGELOG.md`: every release lists the finding kinds and subjects that changed.
 

@@ -97,7 +97,7 @@ def known_gaps(body):
 
 def classify_impl(path, counts, seen, blocked, grammar, impl_status, warn):
     """Counts the Summary line of each item of one implementation.md; every blocked one is appended to `blocked`. A Summary
-    line the grammar does not read (MI-D44) leaves its item uncounted; `item-malformed` reports it (CX-D34)."""
+    line the grammar does not read (MI-D44) leaves its item uncounted; `implementation-malformed` reports it (CX-D34)."""
     read = item_grammar.read_file(read_text_lines(path), grammar.cfg.prefix, grammar.cfg.project_prefix)
     for it in read.items:
         s = it.summary

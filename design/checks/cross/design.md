@@ -182,7 +182,7 @@ what each one means are in `docs/conventions.md`.
   tag `deferred until` on a decision, a question, a research topic or a change is reported, with the message to write
   `blocked by` (`MI-D35`). Not checked: a research topic marked `done` while a blocker is unfinished, because the tag
   is replaced and nothing is left to compare. `CHANGELOG.md` names the change of the tag word (`TR-D5`).
-- **CX-D30** *(approved; modifies CX-D15, CX-D29; settles P-C86 questions 7 and 8; modified by CX-D54; rationale)* **Malformed tag and item line.** Two finding kinds report a
+- **CX-D30** *(approved; modifies CX-D15, CX-D29; settles P-C86 questions 7 and 8; modified by CX-D54, TC-D137; rationale)* **Malformed tag and item line.** Two finding kinds report a
   line that the grammar of `MI-D36` to `MI-D38` does not accept, and the checks of the tag read its clauses.
   1. `tag-malformed` reports an item whose tag breaks the shape or the grammar of its word or clause: a word that is
      not one of its kind's (`MI-D37`), a required clause that is missing, a clause after a word that does not take it
@@ -241,7 +241,7 @@ what each one means are in `docs/conventions.md`.
      for them.
   6. A file that is not read keeps its id registered, as a malformed tag does (`CX-D30` (3)).
   7. The readers (`ready`, `show`, `build`, `claims`) read `blocked; by <ids>` and `superseded; by <id>`.
-- **CX-D34** *(approved)* **Malformed implementation item.** A new finding kind, `item-malformed`, reports a heading, a Summary line or a field of an
+- **CX-D34** *(approved; modified by TC-D137)* **Malformed implementation item.** A new finding kind, `item-malformed`, reports a heading, a Summary line or a field of an
   implementation item that the grammar of `MI-D44` does not accept (`P-C93`). (1) *What it reports.* One finding per line
   that breaks `MI-D44`, with every reason of the line: a status word that is not one of the five or has text after it, a
   `Blocked By` that is not an ids list or is not empty exactly when the status is `blocked`, an empty `Desc:`, spacing

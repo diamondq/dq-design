@@ -17,6 +17,7 @@ import os
 import re
 
 from .. import git
+from ..config import RENAMED_KINDS
 from ..grammar import default_grammar
 from .approval import is_ephemeral
 
@@ -53,6 +54,12 @@ def fingerprint(kind, msg, version=BASELINE_FORMAT, grammar=None):
     return " ".join([kind] + subjects(msg, kind, g))
 
 
+def renamed_line(line):
+    """A baseline line whose kind is an old name (TC-D138 (1)) with the new name; any other line unchanged."""
+    kind, sep, rest = line.partition(" ")
+    return RENAMED_KINDS[kind] + sep + rest if kind in RENAMED_KINDS else line
+
+
 def read_baseline(path):
     """Returns (format, Counter of fingerprints); a finding that occurs twice is listed twice. A file with no format
     line is format 1."""
@@ -64,7 +71,7 @@ def read_baseline(path):
             if m:
                 version = int(m.group(1))
             elif line.strip() and not line.startswith("#"):
-                prints[line] += 1
+                prints[renamed_line(line)] += 1
     return version, prints
 
 
@@ -92,7 +99,7 @@ def partition(findings, baseline, version=BASELINE_FORMAT, grammar=None):
 
 
 def _entries(text):
-    return collections.Counter(l.rstrip("\r") for l in text.split("\n") if l.strip() and not l.startswith("#"))
+    return collections.Counter(renamed_line(l.rstrip("\r")) for l in text.split("\n") if l.strip() and not l.startswith("#"))
 
 
 def growth_notice(grammar, path):

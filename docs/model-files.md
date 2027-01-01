@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18, TC-I67, MI-I19, TC-I79, MI-I30, TC-I117, MI-I31, MI-I34, MI-I36 -->
+<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18, TC-I67, MI-I19, TC-I79, MI-I30, TC-I117, MI-I31, MI-I34, MI-I36, TC-I140, MI-I37 -->
 # The files the model is read from
 
 dq-design reads a tree of Markdown files into one in-memory model and checks that model. This page is the file-by-file
@@ -22,8 +22,8 @@ Three words are used throughout:
 |---|---|---|---|
 | `README.md`, in the docs folder | `[project] readme` | layers, subsystem rows, the diagram | yes: the tool stops with exit 2 without it |
 | `<subsystem>/design.md` | `[layout] design_file` | the subsystem's decisions, questions and research | expected: a subsystem without one is a problem |
-| any other `*.md` in a subsystem folder | — | more items, same grammar (`process.md`, `wasm.md`, ...) | optional |
-| `<subsystem>/implementation.md` | `[layout] implementation_file` | the status, items and Coverage table | optional |
+| any other `*.md` in a subsystem folder | — | more design record items, same grammar (`process.md`, `wasm.md`, ...) | optional |
+| `<subsystem>/implementation.md` | `[layout] implementation_file` | the status, implementation items and Coverage table | optional |
 | `<subsystem>/research/<id>-<slug>.md` | — | the findings of one research topic, named and headed after it | expected: a `done` topic names one |
 | `changes/<year>/<id>-<slug>.md`, `changes/<year>/<tracker>/...` | `[changes] folder` | one change per file, named and filed after its record | optional |
 | `history/**/*.md` | `[layout] history_dir` | preserved documents: their ids are registered, nothing is counted | optional |
@@ -33,11 +33,11 @@ Three words are used throughout:
 | the manual pages | `[manual] folder` | the `covers` block and the stub marker (a check, not the model) | optional |
 
 - "The docs folder" is `[project] docs`, here `design/`. This repository's own `docs/` is its manual instead.
-- Every `*.md` under the docs folder is read for items, except the files in `top_level_ignore` (matched by name, and only
+- Every `*.md` under the docs folder is read for design record items, except the files in `top_level_ignore` (matched by name, and only
   directly in the docs folder), the README, and any file named like `implementation.md`, in any folder.
-- Items are attributed by their prefix, not by the folder they sit in: a decision written in `wasm.md` belongs to the
+- Design record items are attributed by their prefix, not by the folder they sit in: a decision written in `wasm.md` belongs to the
   subsystem its prefix names, and the folder only decides which file the overview lists it under.
-- A subsystem folder with no `design.md` is a problem, even when its items live in another file of that folder.
+- A subsystem folder with no `design.md` is a problem, even when its design record items live in another file of that folder.
 
 ## README.md
 
@@ -55,12 +55,12 @@ view:
 
 ## design.md
 
-### Where items may live
+### Where design record items may live
 
-Items may sit in `design.md` and in any other Markdown file of the subsystem's folder. They may not sit in an
-implementation file (it is skipped by the item reader), and the files in `top_level_ignore` are not read.
+Design record items may sit in `design.md` and in any other Markdown file of the subsystem's folder. They may not sit in an
+implementation file (it is skipped by the design record item reader), and the files in `top_level_ignore` are not read.
 
-### The item line
+### The design record item line
 
 A decision, question or research topic is a bullet:
 
@@ -69,7 +69,7 @@ A decision, question or research topic is a bullet:
 ```
 
 - A `-` bullet, indented or not, then the id in double asterisks, then the status tag. `*` and `+` bullets are not
-  items.
+  design record items.
 - The id is `<prefix>-<letter><number>`: `D`, `Q` and `R` here, `I` in an implementation file, `C` in a change. The
   letters are fixed; the prefix is the one in the README row.
 - The parser reads no headings: `## Decisions` and `## Questions` are conventions, and a decision written under
@@ -87,18 +87,18 @@ A decision, question or research topic is a bullet:
 
 ### The status tag
 
-Every decision, question and research topic has exactly one tag, on the item's first line, directly after the id: `*(`
+Every decision, question and research topic has exactly one tag, on the design record item's first line, directly after the id: `*(`
 a status word, zero or more clauses, `)*`. The line is read by one pattern (`MI-D36`): a dash and one space, the id in
 bold, exactly one space, the tag, exactly one space and a text that is not empty. The id has a prefix of two or three
 capitals, the letter and a number with no leading zero. Inside the parentheses stand one status word, which comes first
 and is bare (followed by `)` or `; `), then any clauses, each after `; `. Nothing tag-like may follow the tag: a `(` or a
 `*(` directly after it, with or without spaces, is a second tag. The word must be one of the words below for that kind.
 
-A line that breaks this is not skipped. An item whose id and tag are there but whose tag breaks its grammar (a word of
+A line that breaks this is not skipped. A design record item whose id and tag are there but whose tag breaks its grammar (a word of
 another kind, an old spelling, a missing or misplaced clause, a detail that is not its form) is `tag-malformed`: the id
-stays registered (so text that cites it is not dangling), but the item is not counted and has no status. A bullet that
-starts with an id of a known prefix and a `D`, `Q` or `R` number (in any case, bold or not) and is not read as an item
-is `item-line-malformed`.
+stays registered (so text that cites it is not dangling), but the design record item is not counted and has no status. A bullet that
+starts with an id of a known prefix and a `D`, `Q` or `R` number (in any case, bold or not) and is not read as a design record item
+is `design-record-malformed`.
 
 | Kind | Tag | Means | Counted as |
 |---|---|---|---|
@@ -121,7 +121,7 @@ is `item-line-malformed`.
 | | `*(done; findings research/example-PC-R1-ports.md)*` | finished; the findings are in that file | done |
 
 The words are fixed and no setting changes them (`TC-D81`). `todo`, `done`, `deferred` and `blocked` belong to more than
-one kind, and what a word requires follows the kind of the item.
+one kind, and what a word requires follows the kind of the design record item.
 
 ### What a tag's detail holds
 
@@ -130,8 +130,8 @@ appears once, with its ids in one list separated by `, ` or ` and `. Every id it
 clause gives. What the checks read from them:
 
 - `by` after `done` on a question (required): decisions or research topics. After `superseded` (required): one id of the
-  item's own kind, a decision for a decision and a question for a question. After `blocked` (required): ids of any kind;
-  `ready` follows them, and once every one is finished the tag is stale and the item is ready again. `deferred until` is an
+  design record item's own kind, a decision for a decision and a question for a question. After `blocked` (required): ids of any kind;
+  `ready` follows them, and once every one is finished the tag is stale and the design record item is ready again. `deferred until` is an
   old spelling and is reported.
 - `until` after `deferred` (optional, on a decision, a question and a research topic; a change writes `Status: deferred;
   until P-C12`): one or more ids of a decision, a question, a research topic or a change (an id of another kind is
@@ -142,19 +142,19 @@ clause gives. What the checks read from them:
   `deferred; until` alone, and a dependency written in the text is added to the tag by hand.
 - `proposed by` after `todo` on a question (optional): decision ids.
 - `findings` after `done` on a research topic (required): `research/<file>.md`, resolved from the folder of the file
-  that holds the item; the file must exist in that `research/` folder and be named and headed after the id
+  that holds the design record item; the file must exist in that `research/` folder and be named and headed after the id
   (`research-file-missing`, `research-file-name`). A topic that is not `done` needs no path.
 - `settles` on a decision: question ids, `P-C12`, or `P-C12 questions 1, 4 and 7` (single numbers, no ranges). The question
   must name the decision in its own `done; by` or `todo; proposed by` (`settled-*`, `open-proposed-stale`).
 - `modifies`, `supersedes` (decisions; `supersedes` names one or more, each once, `MI-D51`) and `modified by`, `revised YYYY-MM-DD` (decisions, after `approved` only): decision
   ids and the one date a tag holds. `approved` itself has no date; a date after it is `tag-malformed`.
-- `see`: ids of any kind, on any item.
+- `see`: ids of any kind, on any design record item.
 
-### The text of an item
+### The text of a design record item
 
 The rest of the line after the tag, joined with the lines that continue it, whitespace collapsed:
 
-- a continuation line belongs to the item while it is indented deeper than the bullet, up to a blank line, a line
+- a continuation line belongs to the design record item while it is indented deeper than the bullet, up to a blank line, a line
   indented no deeper, or a nested list item;
 - the overview shows the first sentence (it ends at a `.`, `?` or `!` outside a code span; a text longer than 300
   characters is cut at a space, with an ellipsis);
@@ -169,7 +169,7 @@ two-way edge in the README diagram (`layer-direction`). Nothing else reads them.
 ### history/
 
 A file under any `history/` folder (`[layout] history_dir`) is a preserved, superseded document: its ids are
-registered, so live text can still cite them, but it is not counted and its items need no tag. It is not scanned for
+registered, so live text can still cite them, but it is not counted and its design record items need no tag. It is not scanned for
 dangling references, and a `design.md` in it is not a `folder-unlisted` problem.
 
 ### archive.md
@@ -185,7 +185,7 @@ is attached to nothing. An AI does not open the file unless asked; `show <id>` p
 `rationale/<decision id>.md` in a subsystem folder (beside `research/`, the folder name is fixed) is the optional
 reasoning behind one decision: the alternatives, the trade-offs and why the rule was chosen. A decision points at it with
 the bare `rationale` clause in its tag (`*(approved; rationale)*`), and the model records the file for that decision (no
-file, no entry). It is registered and not counted, defines no id, is not an item and is not guarded by the approval
+file, no entry). It is registered and not counted, defines no id, is not a design record item and is not guarded by the approval
 guard; `archive` leaves it in place (`MI-D52`). `show <id>` prints a `Rationale: <path>` line after the decision, and
 `show <id> --rationale` the file (`TC-D117`); an AI does not open it unless asked. Adding or removing the clause on an approved decision is a tag-only
 edit that the guard allows (`MI-D53`).
@@ -225,7 +225,7 @@ Summary: example-PC-I1 Status: todo Blocked By: Desc: One command model serves t
 ```
 
 - `### <id> <title>`: three hashes, one space, the implementation item id, one space and a non-empty title (`MI-D44`; a heading
-  that breaks this is `item-malformed`).
+  that breaks this is `implementation-malformed`).
 - The body runs to the next `## ` heading or the next `### <id>` heading. Another `### ` heading does not end it.
 - Implementation items are read wherever they are in the file, not only under `## Items`.
 
@@ -240,16 +240,16 @@ Summary: <id> Status: <status> Blocked By: <blocked> Desc: <description>
 The line is closed (`MI-D44`): one space between the parts, in this order only, and a non-empty `Desc:`. One grammar module,
 `item_grammar.py`, reads it (it imports nothing of the model).
 
-- `<id>` is the implementation item's own id; naming another id is `item-summary`.
+- `<id>` is the implementation item's own id; naming another id is `implementation-summary`.
 - `<status>` is one of `todo`, `blocked`, `in progress`, `done`, `dropped`, bare (nothing after the word).
 - `<blocked>` is a list of ids separated by `, ` or ` and `, plain or in backticks, or of bare subsystem prefixes when no
   implementation item of that subsystem exists yet; no `none`, no `nothing` and no final period. It is empty unless the status is
-  `blocked`, and a `blocked` implementation item must name something: both a `blocked` item with an empty list and a non-empty list on
-  any other status are `item-malformed`.
+  `blocked`, and a `blocked` implementation item must name something: both a `blocked` implementation item with an empty list and a non-empty list on
+  any other status are `implementation-malformed`.
 - `<description>` is a one-sentence outcome and must not contain `Status:` or `Blocked By:`.
-- A line that starts `Summary:` in any case and is not read, a Summary line outside the item it names, a second one, and a heading
-  not directly followed by one are reported with the rule (`item-malformed`, or `item-summary` for the number and the place),
-  instead of the item being called unreadable. A Summary line copied into prose outside every item is reported too. An item whose
+- A line that starts `Summary:` in any case and is not read, a Summary line outside the implementation item it names, a second one, and a heading
+  not directly followed by one are reported with the rule (`implementation-malformed`, or `implementation-summary` for the number and the place),
+  instead of the implementation item being called unreadable. A Summary line copied into prose outside every implementation item is reported too. An implementation item whose
   line is malformed keeps its heading registered and is not counted.
 
 | Status | `Blocked By` | Means |
@@ -275,17 +275,17 @@ not start a field: a `  - Code: ...` line under `Deliverables` is appended to th
 | `Deliverables` | `- *Deliverables:*` with nested bullets | no | its text, for the paths of a `done` implementation item (each backticked path with a known extension must exist); the labels (`Code:`, `Unit tests:`, ...) are free |
 | `Done when` | `- *Done when:*` with bullets | no | nothing |
 | `Implementation Item Dependencies` | `- *Implementation Item Dependencies:* \`example-PC-I0\`` | no | only implementation item ids are kept; they must exist, may not form a circle, and an unfinished one must also be in `Blocked By` |
-| `Builds On` | `- *Builds On:* \`example-PC-D1\`, \`example-PC-R1\`` | no | ids of any kind that the item rests on; read for what a goal pulls in, never for readiness or ordering (`MI-D34`) |
+| `Builds On` | `- *Builds On:* \`example-PC-D1\`, \`example-PC-R1\`` | no | ids of any kind that the implementation item rests on; read for what a goal pulls in, never for readiness or ordering (`MI-D34`) |
 | `Evidence` | `- *Evidence:*` | yes, for `done` and `dropped` | non-empty once spaces, backticks, `.`, `*` and `_` are ignored; for `done`, its paths must exist |
 | `Known gaps` | `- *Known gaps:*` with one bullet per gap | no | each bullet's `[tracked: ID]` or `[accepted: reason]` marker |
 | `Manual` | a `Manual:` line, normally under `Deliverables` | yes, unless `dropped`, when `[checks] manual` is on | a `[manual] folder` page, `generated`, or `none: <why>` |
 
 Only `Evidence` and `Manual` are required by a check; the others are conventions that the checks read when they are
 there. The names are closed (`MI-D44`): a field outside the table, a name written twice, and a bullet that looks like a field
-and does not match `- *Name:* text` are `item-malformed`, one finding per line. `Covers` holds decision ids, each optionally
-followed by one balanced parenthetical note, or it is `none (<reason>)` when the item covers no decision on purpose (`MI-D47`);
+and does not match `- *Name:* text` are `implementation-malformed`, one finding per line. `Covers` holds decision ids, each optionally
+followed by one balanced parenthetical note, or it is `none (<reason>)` when the implementation item covers no decision on purpose (`MI-D47`);
 `Implementation Item Dependencies` and `Builds On` hold ids only; each is a list
-separated by `, ` or ` and `, or empty, and prose, a range, a bare `none`, `nothing` or a final period in one is `item-malformed`.
+separated by `, ` or ` and `, or empty, and prose, a range, a bare `none`, `nothing` or a final period in one is `implementation-malformed`.
 `Implementation Item Dependencies` also reports an id of another kind (`depends-wrong-kind`); `Builds On` keeps ids of every
 kind (`builds-on-unknown`, `builds-on-retired`).
 
@@ -303,14 +303,14 @@ kind (`builds-on-unknown`, `builds-on-retired`).
 - One row per live decision (approved or proposed) of the subsystem; a missing row is `coverage-missing`.
 - The first cell is the decision id in backticks, the second the implementation items (or `none`), the third the test names.
 - A `none` row needs `no code: <reason>` only when `[checks] no_code_reason = true`.
-- A row may name another subsystem's decision; a row of this subsystem's implementation item must be matched by that item's `Covers`
+- A row may name another subsystem's decision; a row of this subsystem's implementation item must be matched by that implementation item's `Covers`
   and the reverse (`coverage-mismatch`).
 - With no live decision the section is not needed, and a subsystem with no Coverage section and no live decision is
   not reported.
 
 ### No Deviations
 
-A heading whose text contains `deviations`, at any level, is `item-deviations`: an implementation file records the
+A heading whose text contains `deviations`, at any level, is `implementation-deviations`: an implementation file records the
 plan and the traceability, never a departure from the design.
 
 ## goals/<id>-<slug>.md
@@ -380,8 +380,8 @@ closed since: it is a record.
 
 Every change has a `## Questions to settle when accepted` section, whatever its status, ending at the next `##` heading.
 A change with no questions says `None.` in it. The questions are a plain numbered list (`1.`, `2.`, ...; a question may
-wrap onto following lines), not separate `-Q` items, because a change can come from an outside source and its questions
-cannot be required to exist as items. A question may start, right after its number, with a tag:
+wrap onto following lines), not separate `-Q` design record items, because a change can come from an outside source and its questions
+cannot be required to exist as design record items. A question may start, right after its number, with a tag:
 
 ```
 1. *(done; by `example-PC-D9`)* Which formats does it read?
@@ -412,9 +412,9 @@ A page under `[manual] folder` (`docs/` in this repository) is read by the manua
 - it carries `<!-- covers: example-PC-I1, example-PC-I4 -->` somewhere outside Markdown code, conventionally on the first line. A page
   without it is `manual-no-covers`; an id in it whose prefix is a subsystem of the project and that does not exist or is
   dropped is `manual-covers-unknown` (non-project prefixes are skipped); one that is not done is a `manual-early`
-  warning; a `done` item whose page does not list it is `manual-covers-missing`.
+  warning; a `done` implementation item whose page does not list it is `manual-covers-missing`.
 - a page that is a placeholder carries `[manual] stub_marker` outside Markdown fenced code blocks and inline code spans;
-  a `done` item whose page still carries it is `manual-stub`.
+  a `done` implementation item whose page still carries it is `manual-stub`.
 
 ## What the parser does not read
 
@@ -432,8 +432,8 @@ A page under `[manual] folder` (`docs/` in this repository) is read by the manua
 | From | The model keeps |
 |---|---|
 | the README | each layer's letter and name, each subsystem's prefix, name and folder, and the diagram's groups and edges |
-| `design.md` and the other files | per item: its tag word, the ids in the tag, the ids it settles, its file and line; per waiting or deferred item, the first sentence of its text; per subsystem, a count of each status |
-| `implementation.md` | the header status, each item's Summary fields and body, its Covers, Depends, Evidence and Manual, and the Coverage rows |
+| `design.md` and the other files | per design record item: its tag word, the ids in the tag, the ids it settles, its file and line; per waiting or deferred design record item, the first sentence of its text; per subsystem, a count of each status |
+| `implementation.md` | the header status, each implementation item's Summary fields and body, its Covers, Depends, Evidence and Manual, and the Coverage rows |
 | `changes/**/*.md` | the id, title, status, scope, description, Created, Source, Spawned, Outcome and file |
 | `history/` | the ids, as defined, so a live citation resolves |
 | `archive.md` | per entry: its id, file, lines and text, attached to the stub of the same id (not a definition) |
@@ -448,7 +448,7 @@ The counts, the rollups, the blocker ranking and the build order are derived fro
 | Module | Reads |
 |---|---|
 | `src/dq_design/grammar.py` | the regexes and status tables, built from the settings |
-| `src/dq_design/model/docs.py` | the README, the items of `design.md` and the other files, and the change files |
+| `src/dq_design/model/docs.py` | the README, the design record items of `design.md` and the other files, and the change files |
 | `src/dq_design/model/impl.py` | `implementation.md`: sections, fields, Summary lines, Coverage rows and Known gaps |
 | `src/dq_design/model/build.py` | assembles the model, its counts, the blocker ranking and the build order |
 | `src/dq_design/checks/cross.py` | the checks that read the parsed model |

@@ -210,7 +210,7 @@ def read_summary(line, prefix, project="P"):
                                 "backticks (or bare subsystem prefixes), with no other text and no final period; write "
                                 "`Blocked By: <id>, <id>`"))
     elif word == "blocked" and not by:
-        reasons.append(_rule(1, "a `blocked` item names nothing in `Blocked By:`; write the ids it waits on, or the "
+        reasons.append(_rule(1, "a `blocked` implementation item names nothing in `Blocked By:`; write the ids it waits on, or the "
                                 "status it really has"))
     elif word is not None and word != "blocked" and by:
         reasons.append(_rule(1, "`Blocked By:` is empty unless the status is `blocked`; empty it, or write `Status: "
@@ -307,9 +307,9 @@ def read_fields(lines, prefix, project="P", first_line=1):
             cur = None
             if name not in FIELD_NAMES:
                 near = [x for x in FIELD_NAMES if x.lower() == name.lower()]
-                fix = "write `%s`" % near[0] if near else "the names of an item's fields are %s" % (
+                fix = "write `%s`" % near[0] if near else "the names of an implementation item's fields are %s" % (
                     ", ".join("`%s`" % x for x in FIELD_NAMES))
-                problems.append(Malformed("", (_rule(3, "`%s` is not a field of an item; %s" % (name, fix)),), n))
+                problems.append(Malformed("", (_rule(3, "`%s` is not a field of an implementation item; %s" % (name, fix)),), n))
             elif name in fields:
                 problems.append(Malformed("", (_rule(3, "the field `%s` is written twice (line %d); keep one"
                                                       % (name, fields[name].line)),), n))
@@ -405,8 +405,8 @@ def read_file(lines, prefix, project="P", first_line=1):
         elif not fence and not f and re.match(r"^summary\s*:", line, re.I):
             s = read_summary(line, prefix, project)
             out.strays.append(Malformed(getattr(s, "id", ""), (_rule(4, "a Summary line belongs under the `### <id>` "
-                                                                        "heading of its item; this one is outside every "
-                                                                        "item"),) + (tuple(s.reasons)
+                                                                        "heading of its implementation item; this one is outside every "
+                                                                        "implementation item"),) + (tuple(s.reasons)
                                                                                       if isinstance(s, Malformed) else ()), n))
     close()
     return out

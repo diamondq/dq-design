@@ -9,7 +9,7 @@ This guide covers adopting `dq-design` in a repository that already has code and
 Before writing any `{{setting.docs}}/` files:
 
 - Read all legacy documentation (`vision.md`, `architecture.md`, `PLAN.md`, ADRs, RFCs, findings, and checklists).
-- List the **actual** source and test file paths currently in the repository. Legacy plans often cite renamed or deleted files; verifying real paths first prevents `deliverable-missing-path` and `evidence-missing-path` findings on `done` items.
+- List the **actual** source and test file paths currently in the repository. Legacy plans often cite renamed or deleted files; verifying real paths first prevents `deliverable-missing-path` and `evidence-missing-path` findings on `done` implementation items.
 - Check the installed tool version with `dq-design --version` so you are not shadowed by an older global install.
 
 ### 2. Propose the taxonomy before writing files (human gate)
@@ -28,8 +28,8 @@ Stop and present a migration proposal for the user to approve before creating th
 
 Apply these mappings once the taxonomy is approved:
 
-- **Vision, principles, and non-goals** -> foundation subsystem decisions (e.g. `FV-D*`) and open questions (`FV-Q*`). Non-code subsystems work cleanly **without** an `implementation.md` — do not invent dummy item files for them.
-- **Efforts and `PLAN.md` files** -> change files (`{{setting.changes}}/<year>/<P>-C<n>-<slug>.md`), with concrete work items split into the owning subsystem's `implementation.md` and listed in the change's `Spawned:` line.
+- **Vision, principles, and non-goals** -> foundation subsystem decisions (e.g. `FV-D*`) and open questions (`FV-Q*`). Non-code subsystems work cleanly **without** an `implementation.md` — do not invent dummy implementation item files for them.
+- **Efforts and `PLAN.md` files** -> change files (`{{setting.changes}}/<year>/<P>-C<n>-<slug>.md`), with concrete implementation items split into the owning subsystem's `implementation.md` and listed in the change's `Spawned:` line.
 - **Spikes, findings, and surveys** -> subsystem research files at `<subsystem>/research/<L><S>-R<n>-<slug>.md` with a `# <id> <Title>` first heading, linked from `design.md` via `*(done; findings research/<id>-<slug>.md)*`.
 - **Superseded decisions** -> keep in `design.md` tagged `*(superseded; by XX-Dn)*` rather than dropping them, so historical references continue to resolve.
 - **Crosswalk** -> write `{{setting.docs}}/MIGRATION.md` (already in `[layout] top_level_ignore` by default) mapping old doc paths and ADR/plan IDs to the new `dq-design` IDs.
@@ -64,12 +64,12 @@ Tailor `dq-design.toml` to the repository instead of leaving defaults that do no
 ## Conversion gotchas to preempt
 
 - **`<L><S>-` prefix convention (`prefix-layer`):** Every subsystem prefix must begin with its parent layer's single capital letter (`## F: Foundation` -> `FV-`, not `VS-`). Mismatches fail `build --strict` with `prefix-layer`.
-- **`Implementation Item Dependencies` forces `Blocked By` (`depends-unfinished`):** When converting flat Markdown checklists into `implementation.md`, any item whose `Implementation Item Dependencies:` names an unfinished item must be `Status: blocked` with that dependency in `Blocked By:`, never `Status: todo`.
+- **`Implementation Item Dependencies` forces `Blocked By` (`depends-unfinished`):** When converting flat Markdown checklists into `implementation.md`, any implementation item whose `Implementation Item Dependencies:` names an unfinished implementation item must be `Status: blocked` with that dependency in `Blocked By:`, never `Status: todo`.
 - **Bidirectional `done; by` / `settles`:** Every question tagged `*(done; by XX-Dn)*` requires a matching `; settles YY-Qn` in `XX-Dn`'s tag, and every `settles` requires the matching `done; by` on the question.
 - **`done` changes (`change-unfinished`):** A completed effort (`Status: done`) can only list finished IDs in `Spawned:`. Open follow-up questions discovered during that effort belong in a new change or stand alone.
 - **Windows CRLF in archived files:** Legacy docs on Windows often have CRLF line endings. Normalise files moved into `{{setting.docs}}/history/` to LF and add `.gitattributes` (`{{setting.docs}}/**/*.md text eol=lf`) during migration.
 - **Approvals (`notice[newly-approved]`):** `*(approved)*` has no date, so a migrated decision carries none; git holds when it was approved. On the initial migration commit, the approval guard emits `notice[newly-approved]` for each migrated approval; these notices are expected and do not fail `build --strict`.
-- **The tag grammar is closed.** A tag is one status word, then clauses after `; ` (`*(approved; settles XX-Qn)*`, `*(done; by XX-Dn)*`, `*(blocked; by XX-In)*`), and the line is `- **XX-Dn** *(tag)* text`. Write it this way from the start; `conventions.md` ("Status tags") has the words and clauses of each kind. A line that breaks it is `tag-malformed` or `item-line-malformed`.
+- **The tag grammar is closed.** A tag is one status word, then clauses after `; ` (`*(approved; settles XX-Qn)*`, `*(done; by XX-Dn)*`, `*(blocked; by XX-In)*`), and the line is `- **XX-Dn** *(tag)* text`. Write it this way from the start; `conventions.md` ("Status tags") has the words and clauses of each kind. A line that breaks it is `tag-malformed` or `design-record-malformed`.
 
 ## A project with tags of an earlier release
 
@@ -82,4 +82,4 @@ A project that already uses `dq-design` and has the older spellings (`approved 2
 5. Run `dq-design build --strict`.
 6. Commit.
 
-A line the command cannot rewrite (a bare change id in a tag, a detail on a word that takes none, a missing id, a lower-case or non-bold id) is printed with its file, line and reason and left for a person to fix. Until it is fixed it is a `tag-malformed` or `item-line-malformed` finding, which the baseline may hold (it only shrinks).
+A line the command cannot rewrite (a bare change id in a tag, a detail on a word that takes none, a missing id, a lower-case or non-bold id) is printed with its file, line and reason and left for a person to fix. Until it is fixed it is a `tag-malformed` or `design-record-malformed` finding, which the baseline may hold (it only shrinks).

@@ -85,7 +85,7 @@ def _format_open_change(rec, ai=False):
 _WAITING_ACTIONS = (
     ("approve", "approve proposed decisions"),
     ("answer", "answer todo questions"),
-    ("review", "review in-progress items"),
+    ("review", "review in-progress implementation items"),
     ("close", "close finished changes"),
 )
 
@@ -134,40 +134,40 @@ def build_ai_guidance(result):
     if prog_n > 0 and start_n > 0:
         state = "work-available"
         summary = (
-            "%d item(s) are in progress and %d are ready to start "
+            "%d implementation item(s) are in progress and %d are ready to start "
             "(%d blocked, %s, %d open change(s))."
             % (prog_n, start_n, blocked_n, wtxt, open_c_n)
         )
         next_steps.append("Finish in-progress %s or start %s." % (
-            top_progress or "work", top_start or "the highest-ranked ready-to-start item"))
+            top_progress or "work", top_start or "the highest-ranked ready-to-start implementation item"))
     elif start_n > 0:
         state = "ready-to-start"
         summary = (
-            "%d item(s) are ready to start "
+            "%d implementation item(s) are ready to start "
             "(%d blocked, %s, %d open change(s))."
             % (start_n, blocked_n, wtxt, open_c_n)
         )
         if top_start:
             # OV-D31: the top item is named, so no `--next` follow-up is suggested.
-            next_steps.append("Start %s (highest-ranked ready-to-start item)." % top_start)
+            next_steps.append("Start %s (highest-ranked ready-to-start implementation item)." % top_start)
         else:
-            next_steps.append("Start the highest-ranked ready-to-start item (`dq-design ready --next`).")
+            next_steps.append("Start the highest-ranked ready-to-start implementation item (`dq-design ready --next`).")
     elif prog_n > 0:
         state = "in-progress"
         summary = (
-            "%d item(s) are in progress with none ready to start "
+            "%d implementation item(s) are in progress with none ready to start "
             "(%d blocked, %s, %d open change(s))."
             % (prog_n, blocked_n, wtxt, open_c_n)
         )
-        next_steps.append("Continue or finish %s." % (top_progress or "the in-progress item(s)"))
+        next_steps.append("Continue or finish %s." % (top_progress or "the in-progress implementation item(s)"))
     elif refine_n > 0:
         state = "needs-refinement"
         summary = (
-            "%d item(s) are ready to refine and none are ready to start "
+            "%d implementation item(s) are ready to refine and none are ready to start "
             "(%d blocked, %s, %d open change(s))."
             % (refine_n, blocked_n, wtxt, open_c_n)
         )
-        next_steps.append("Refine ready-to-refine items (add Covers: or get proposed decisions approved) before coding.")
+        next_steps.append("Refine ready-to-refine implementation items (add Covers: or get proposed decisions approved) before coding.")
     elif waiting_n > 0:
         state = "waiting-on-person"
         summary = (
@@ -189,11 +189,11 @@ def build_ai_guidance(result):
             "with %d open change(s) available to triage."
             % (blocked_n, open_c_n)
         )
-        next_steps.append("Present the open changes to the user and accept one to spawn decisions and items.")
+        next_steps.append("Present the open changes to the user and accept one to spawn decisions and implementation items.")
     elif blocked_n > 0:
         state = "blocked"
-        summary = "No items are ready or waiting on a person, but %d item(s) remain blocked." % blocked_n
-        next_steps.append("Inspect blocked items with `dq-design ready --blocked --explain` to resolve their blockers.")
+        summary = "No implementation items are ready or waiting on a person, but %d implementation item(s) remain blocked." % blocked_n
+        next_steps.append("Inspect blocked implementation items with `dq-design ready --blocked --explain` to resolve their blockers.")
     else:
         state = "all-clear"
         summary = "All implementation items are finished, nothing is waiting on a person, and there are no open changes."
@@ -283,15 +283,15 @@ def build_ai_instruction(result, context=None):
             else "approve proposed decisions, answer todo questions, or close finished changes")
     ident = first_id("in progress")
     if counts.get("in_progress", 0) > 0 or ident:
-        return "Finish %s" % ident if ident else "Finish the in-progress item"
+        return "Finish %s" % ident if ident else "Finish the in-progress implementation item"
     ident = first_id("ready to start")
     if counts.get("ready_to_start", 0) > 0 or ident:
         if not ident:
-            return "Start the highest-ranked ready-to-start item"
+            return "Start the highest-ranked ready-to-start implementation item"
         return "Start %s in a subagent" % ident if _wants_subagent(result, context) else "Start %s" % ident
     ident = first_id("ready to refine")
     if counts.get("ready_to_refine", 0) > 0 or ident:
-        return "Refine %s" % ident if ident else "Refine the highest-ranked ready-to-refine item"
+        return "Refine %s" % ident if ident else "Refine the highest-ranked ready-to-refine implementation item"
     if counts.get("open_changes", 0) > 0:  # OV-D46 (1): after all implementation work, before blocked items
         changes = result.get("sections", {}).get("open_changes", [])
         if result.get("target") is not None and changes:
@@ -305,7 +305,7 @@ def build_ai_instruction(result, context=None):
     if counts.get("blocked", 0) > 0 or blockers:
         if blockers:
             return "Nothing is ready. Resolve the blocker of %s" % max(blockers, key=blockers.get)
-        return "Nothing is ready. Resolve the blockers of the blocked items"
+        return "Nothing is ready. Resolve the blockers of the blocked implementation items"
     target = result.get("target")
     if target is None:
         return "Nothing is left. Ask the user what to do next"
@@ -353,10 +353,10 @@ def next_step(result, target=None):
             text = "close change %s (everything it spawned is done)." % ident
         elif kind == "goal":
             text = "the user must check goal %s and mark it done (nothing it needs is left)." % ident
-        elif kind == "item":
-            text = "the user must review in-progress item %s." % ident
+        elif kind == "implementation":
+            text = "the user must review in-progress implementation item %s." % ident
         else:
-            text = "the user must %s %s %s." % (action or "review", kind or "item", ident)
+            text = "the user must %s %s %s." % (action or "review", kind or "implementation item", ident)
         return _next("user", ident, text)
     blocked = sections["blocked"]
     if blocked:
@@ -437,7 +437,7 @@ def _format_explain(rec):
         lines.append("  blockers: " + ", ".join(parts))
     else:
         lines.append("  blockers: none")
-    if rec["kind"] == "item":
+    if rec["kind"] == "implementation":
         if rec.get("refine_reasons"):
             lines.append("  refinement: unmet (%s)" % "; ".join(rec["refine_reasons"]))
         else:
@@ -607,8 +607,8 @@ def _subsystem_state_lines(rows, budgeted):
     head = "Subsystems (%d of %d):" % (len(shown), len(rows)) if len(shown) < len(rows) else "Subsystems (%d):" % len(rows)
     lines = ["", head]
     for r in shown:
-        pct = "no items" if r["percent_done"] is None else "%d%% done" % r["percent_done"]
-        lines.append("  %s-  %s, %d open items, %d todo questions, %d proposed decisions" % (
+        pct = "no implementation items" if r["percent_done"] is None else "%d%% done" % r["percent_done"]
+        lines.append("  %s-  %s, %d open implementation items, %d todo questions, %d proposed decisions" % (
             r["subsystem"], pct, r["open_items"], r["open_questions"], r["proposed_decisions"]))
     if len(shown) < len(rows):
         lines.append("  ... %d more (dq-design ready --all)" % (len(rows) - len(shown)))

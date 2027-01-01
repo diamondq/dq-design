@@ -96,7 +96,7 @@ def heat_color(pct):
 
 
 def pct_text(node):
-    return "no items" if node["pct"] is None else "%.0f%%" % node["pct"]
+    return "no implementation items" if node["pct"] is None else "%.0f%%" % node["pct"]
 
 
 def heat_mermaid(diagram):

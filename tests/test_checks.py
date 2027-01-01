@@ -262,7 +262,7 @@ OTHER_PROJECT = [("dq-design.toml", None, 'schema = 1\n[projects.other]\npath = 
 CASES = {
     "coverage-missing": [(IMPL, "| `PX-D3` | none | no code: spelling, proposed |\n", "")],
     "coverage-unknown": [(IMPL, "| `PX-D3` | none |", "| `PX-D77` | none | x |\n| `PX-D3` | none |")],
-    "coverage-unknown-item": [(IMPL, "| `PX-D3` | none | no code", "| `PX-D3` | `PX-I77` | no code")],
+    "coverage-unknown-implementation": [(IMPL, "| `PX-D3` | none | no code", "| `PX-D3` | `PX-I77` | no code")],
     "coverage-row": [(IMPL, "| `PX-D3` | none | no code", "| `PX-D3` | soon | no code")],
     "coverage-repeated": [(IMPL, "| `PX-D3` | none | no code", "| `PX-D3` | none | no code: a |\n| `PX-D3` | none | no code")],
     # off by default: the case switches the group on in dq-design.toml
@@ -282,13 +282,13 @@ CASES = {
     "covers-unknown": [(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2`, `PX-D88`")],
     "covers-superseded": [D3_SUPERSEDED, (IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2`, `PX-D3`")],
     "done-covers-proposed": [(IMPL, "- *Covers:* `PX-D1`", "- *Covers:* `PX-D1`, `PX-D3`")],
-    "item-summary": [(IMPL, "Summary: PX-I2 Status: todo", "Summary: PX-I9 Status: todo")],
-    "item-evidence": [(IMPL, "- *Evidence:* `core/src/start.rs`, `core/tests/px_i1.rs` (1 test).", "- *Evidence:*")],
+    "implementation-summary": [(IMPL, "Summary: PX-I2 Status: todo", "Summary: PX-I9 Status: todo")],
+    "implementation-evidence": [(IMPL, "- *Evidence:* `core/src/start.rs`, `core/tests/px_i1.rs` (1 test).", "- *Evidence:*")],
     "evidence-missing-path": [(IMPL, "- *Evidence:* `core/src/start.rs`,", "- *Evidence:* `core/src/nope.rs`,")],
     "deliverable-missing-path": [(IMPL, "  - Code: `core/src/start.rs`", "  - Code: `core/src/nope.rs`")],
-    "item-deviations": [(IMPL, "## Coverage", "## Deviations\n\nNone.\n\n## Coverage")],
-    "item-manual": [(IMPL, "  - Manual: none: internal\n- *Done when:*\n  - It stops.", "- *Done when:*\n  - It stops.")],
-    "item-manual#page": [(IMPL, "  - Manual: `manual/start.md`", "  - Manual: `manual/missing.md`")],
+    "implementation-deviations": [(IMPL, "## Coverage", "## Deviations\n\nNone.\n\n## Coverage")],
+    "implementation-manual": [(IMPL, "  - Manual: none: internal\n- *Done when:*\n  - It stops.", "- *Done when:*\n  - It stops.")],
+    "implementation-manual#page": [(IMPL, "  - Manual: `manual/start.md`", "  - Manual: `manual/missing.md`")],
     "depends-unknown": [(IMPL, "- *Implementation Item Dependencies:* `PX-I1`", "- *Implementation Item Dependencies:* `PX-I55`")],
     "depends-unfinished": [(IMPL, "Summary: PX-I1 Status: done", "Summary: PX-I1 Status: todo")],
     "depends-wrong-kind": [(IMPL, "- *Implementation Item Dependencies:* `PX-I1`", "- *Implementation Item Dependencies:* `PX-D1`")],
@@ -298,18 +298,18 @@ CASES = {
                                           "- *Implementation Item Dependencies:* `PX-I1`\n- *Builds On:* `PX-D3`")],
     "depends-cycle": [(IMPL, "- *Implementation Item Dependencies:*\n- *Evidence:* `core/src/start.rs`",
                        "- *Implementation Item Dependencies:* `PX-I2`\n- *Evidence:* `core/src/start.rs`")],
-    # CX-D34, MI-D44: each way an item breaks the grammar is one finding of `item-malformed`.
-    "item-malformed": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: wip Blocked By: Desc")],
-    "item-malformed#spacing": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2  Status: todo Blocked By: Desc")],
-    "item-malformed#blocked": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: blocked Blocked By: Desc")],
-    "item-malformed#blocked by": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: todo Blocked By: PX-I1 Desc")],
-    "item-malformed#field": [(IMPL, "- *Evidence:*\n\n## Coverage", "- *Evidence:*\n- *Mood:* fine\n\n## Coverage")],
-    "item-malformed#twice": [(IMPL, "- *Evidence:*\n\n## Coverage", "- *Evidence:*\n- *Evidence:* `x`\n\n## Coverage")],
-    "item-malformed#looks like a field": [(IMPL, "- *Evidence:*\n\n## Coverage", "- *Evidence:*\n- *Known gaps*: none\n\n## Coverage")],
-    "item-malformed#none": [(IMPL, "- *Implementation Item Dependencies:* `PX-I1`", "- *Implementation Item Dependencies:* none")],
-    "item-malformed#covers": [(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2` (the stop")],
-    "item-malformed#heading": [(IMPL, "### PX-I2 Stop", "### PX-I2")],
-    "item-malformed#stray": [(IMPL, "## Seams", "Summary: PX-I7 Status: todo Blocked By: Desc: Stray.\n\n## Seams")],
+    # CX-D34, MI-D44: each way an item breaks the grammar is one finding of `implementation-malformed`.
+    "implementation-malformed": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: wip Blocked By: Desc")],
+    "implementation-malformed#spacing": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2  Status: todo Blocked By: Desc")],
+    "implementation-malformed#blocked": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: blocked Blocked By: Desc")],
+    "implementation-malformed#blocked by": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: todo Blocked By: PX-I1 Desc")],
+    "implementation-malformed#field": [(IMPL, "- *Evidence:*\n\n## Coverage", "- *Evidence:*\n- *Mood:* fine\n\n## Coverage")],
+    "implementation-malformed#twice": [(IMPL, "- *Evidence:*\n\n## Coverage", "- *Evidence:*\n- *Evidence:* `x`\n\n## Coverage")],
+    "implementation-malformed#looks like a field": [(IMPL, "- *Evidence:*\n\n## Coverage", "- *Evidence:*\n- *Known gaps*: none\n\n## Coverage")],
+    "implementation-malformed#none": [(IMPL, "- *Implementation Item Dependencies:* `PX-I1`", "- *Implementation Item Dependencies:* none")],
+    "implementation-malformed#covers": [(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2` (the stop")],
+    "implementation-malformed#heading": [(IMPL, "### PX-I2 Stop", "### PX-I2")],
+    "implementation-malformed#stray": [(IMPL, "## Seams", "Summary: PX-I7 Status: todo Blocked By: Desc: Stray.\n\n## Seams")],
     "blocked-by-finished": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: blocked Blocked By: PX-I1 Desc")],
     "blocked-by-unknown": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: blocked Blocked By: PX-I66 Desc")],
     # CX-D29: the tag `blocked; by` of a decision, a question, a research topic and a change.
@@ -364,13 +364,13 @@ CASES = {
     "tag-malformed#second tag": [(DES, "**PX-Q2** *(todo)* Which", "**PX-Q2** *(todo)* *(dropped)* Which")],
     "tag-malformed#second tag in parentheses": [(DES, "**PX-Q2** *(todo)* Which", "**PX-Q2** *(todo)* (dropped) Which")],
     # CX-D30 (2): a bullet that looks like an item and is not read as one.
-    "item-line-malformed": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2**")],
-    "item-line-malformed#lower case": [(DES, "**PX-Q2** *(todo)*", "**px-q2** *(todo)*")],
-    "item-line-malformed#not bold": [(DES, "- **PX-Q2** *(todo)*", "- PX-Q2 *(todo)*")],
-    "item-line-malformed#star bullet": [(DES, "- **PX-Q2** *(todo)*", "* **PX-Q2** *(todo)*")],
-    "item-line-malformed#colon": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2:** *(todo)*")],
-    "item-line-malformed#two spaces": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2**  *(todo)*")],
-    "item-line-malformed#no text": [(DES, "*(todo)* Which port does it use?", "*(todo)*")],
+    "design-record-malformed": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2**")],
+    "design-record-malformed#lower case": [(DES, "**PX-Q2** *(todo)*", "**px-q2** *(todo)*")],
+    "design-record-malformed#not bold": [(DES, "- **PX-Q2** *(todo)*", "- PX-Q2 *(todo)*")],
+    "design-record-malformed#star bullet": [(DES, "- **PX-Q2** *(todo)*", "* **PX-Q2** *(todo)*")],
+    "design-record-malformed#colon": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2:** *(todo)*")],
+    "design-record-malformed#two spaces": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2**  *(todo)*")],
+    "design-record-malformed#no text": [(DES, "*(todo)* Which port does it use?", "*(todo)*")],
     "settled-superseded": [D3_SUPERSEDED, (DES, "(done; by PX-D2)", "(done; by PX-D3)")],
     "settled-unapproved": [(DES, "(done; by PX-D2)", "(done; by PX-D3)")],
     "open-proposed-stale": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(todo; proposed by PX-D2)*")],
@@ -1885,53 +1885,53 @@ class Checks(unittest.TestCase):
     def test_cx_d34_each_malformed_item_is_a_finding_that_names_the_rule_and_the_fix(self):
         runs = dict(self.case_runs())
         expected = {
-            "item-malformed": "not a status word",
-            "item-malformed#spacing": "one space",
-            "item-malformed#blocked": "names nothing in `Blocked By:`",
-            "item-malformed#blocked by": "empty unless the status is `blocked`",
-            "item-malformed#field": "not a field of an item",
-            "item-malformed#twice": "written twice",
-            "item-malformed#looks like a field": "looks like a field",
-            "item-malformed#none": "holds ids only",
-            "item-malformed#covers": "`Covers:` holds decision ids",
-            "item-malformed#heading": "no title",
-            "item-malformed#stray": "outside every item",
+            "implementation-malformed": "not a status word",
+            "implementation-malformed#spacing": "one space",
+            "implementation-malformed#blocked": "names nothing in `Blocked By:`",
+            "implementation-malformed#blocked by": "empty unless the status is `blocked`",
+            "implementation-malformed#field": "not a field of an implementation item",
+            "implementation-malformed#twice": "written twice",
+            "implementation-malformed#looks like a field": "looks like a field",
+            "implementation-malformed#none": "holds ids only",
+            "implementation-malformed#covers": "`Covers:` holds decision ids",
+            "implementation-malformed#heading": "no title",
+            "implementation-malformed#stray": "outside every implementation item",
         }
         for key, fragment in expected.items():
             with self.subTest(case=key):
-                own = [m for m in runs[key][2] if m.startswith("item-malformed:")]
+                own = [m for m in runs[key][2] if m.startswith("implementation-malformed:")]
                 self.assertTrue(any(fragment in m for m in own), runs[key][2])
                 self.assertRegex(own[0], r"\.md:\d+")  # the message names the line
         # An id of another kind in the dependencies stays `depends-wrong-kind` and is not malformed.
-        self.assertNotIn("item-malformed", runs["depends-wrong-kind"][1])
-        # The Summary line's number, place and name stay `item-summary`.
-        self.assertNotIn("item-malformed", runs["item-summary"][1])
+        self.assertNotIn("implementation-malformed", runs["depends-wrong-kind"][1])
+        # The Summary line's number, place and name stay `implementation-summary`.
+        self.assertNotIn("implementation-malformed", runs["implementation-summary"][1])
 
     def test_cx_d34_the_kind_is_in_the_ratchet_and_a_baselined_item_does_not_stop_the_run(self):
-        self.assertIn("item-malformed", config.OTHER_KINDS)
-        self.assertIn("item-malformed", config.ALL_KINDS)
-        root = self.copy(CASES["item-malformed#spacing"])
+        self.assertIn("implementation-malformed", config.OTHER_KINDS)
+        self.assertIn("implementation-malformed", config.ALL_KINDS)
+        root = self.copy(CASES["implementation-malformed#spacing"])
         self.assertEqual(run(root, "--update-baseline", "--allow-new")[0], 0)
         with open(os.path.join(root, "design", "design-baseline.txt"), encoding="utf-8") as fh:
-            self.assertIn("item-malformed", fh.read())
+            self.assertIn("implementation-malformed", fh.read())
         sh(root, PY, "-m", "dq_design", "build", "--root", root, env=PKG_ENV)
         rc, kinds, messages, problems, err = run(root, "--strict")
         self.assertEqual(rc, 0, (messages, err))
 
     def test_cx_d34_a_malformed_summary_line_leaves_the_item_registered_and_uncounted(self):
-        rc, kinds, messages, problems, err = dict(self.case_runs())["item-malformed"]
+        rc, kinds, messages, problems, err = dict(self.case_runs())["implementation-malformed"]
         self.assertNotIn("dangling-ref", kinds, messages)  # PX-I2 is still a known id
         self.assertFalse([p for p in problems if "Summary" in p], problems)  # no warning of the model is left
 
     def test_mi_d45_an_item_with_an_unreadable_summary_line_is_in_no_ready_list(self):
-        root = self.copy(CASES["item-malformed"])  # PX-I2's status is `wip`, so its Summary line is unreadable
+        root = self.copy(CASES["implementation-malformed"])  # PX-I2's status is `wip`, so its Summary line is unreadable
         for view in ("--ready", "--blocked", "--waiting", "--next"):
             with self.subTest(view=view):
                 r = sh(root, PY, "-m", "dq_design", "ready", "--root", root, view, "--json", env=PKG_ENV)
                 self.assertEqual(r.returncode, 0, r.stderr)
                 self.assertNotIn("PX-I2", [it["id"] for it in json.loads(r.stdout)["items"]])
         # `check` still reports it, and a clean item is unchanged.
-        self.assertIn("item-malformed", dict(self.case_runs())["item-malformed"][1])
+        self.assertIn("implementation-malformed", dict(self.case_runs())["implementation-malformed"][1])
         clean_root = self.copy(())
         clean = sh(clean_root, PY, "-m", "dq_design", "ready", "--root", clean_root, "--ready", "--json", env=PKG_ENV)
         self.assertIn("PX-I2", [it["id"] for it in json.loads(clean.stdout)["items"]])
@@ -1954,7 +1954,7 @@ class Checks(unittest.TestCase):
         self.assertEqual(stage([(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* none (a cleanup)")]), "ready to start")
         self.assertEqual(stage([(IMPL, "- *Covers:* `PX-D2`", "- *Covers:*")]), "ready to refine")
         root = self.copy([(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* none (a cleanup)")])
-        self.assertNotIn("item-malformed", run(root)[1])
+        self.assertNotIn("implementation-malformed", run(root)[1])
 
     def test_cx_d29_an_item_cycle_of_dependencies_alone_stays_depends_cycle(self):
         rc, kinds, messages, problems, err = dict(self.case_runs())["depends-cycle"]
@@ -2017,7 +2017,7 @@ class Checks(unittest.TestCase):
         found = hits("builds-on-retired", edits)
         self.assertEqual(len(found), 1, found)
         self.assertIn("PX-D3", found[0])
-        self.assertIn("review", found[0])
+        self.assertIn("review whether the implementation item still rests on it", found[0])  # MI-D58
         # An id of another kind, and a word that is no id, in Implementation Item Dependencies: both named, with the way out.
         found = hits("depends-wrong-kind", [(IMPL, dep, "- *Implementation Item Dependencies:* `PX-I1`, `PX-D1` and later")])
         self.assertEqual(len(found), 1, found)
@@ -2697,6 +2697,58 @@ class Checks(unittest.TestCase):
         rc, _, _, _, err = run(root, "--strict")
         self.assertEqual(rc, 0, err)
         self.assertNotIn("baseline-format", err)
+
+    def _tc_d138_old_baseline(self):
+        """A copy with a finding of `implementation-malformed`, and a baseline that lists it under the old name."""
+        root = self.copy(CASES["implementation-malformed"])
+        base = os.path.join(root, "design", "design-baseline.txt")
+        self.assertEqual(run(root, "--update-baseline", "--allow-new")[0], 0)
+        with open(base, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertIn("\nimplementation-malformed ", text)
+        with open(base, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text.replace("\nimplementation-malformed ", "\nitem-malformed "))
+        return root, base
+
+    def test_tc_d138_a_baseline_with_an_old_kind_tolerates_the_finding_under_its_new_name(self):
+        root, base = self._tc_d138_old_baseline()
+        sh(root, PY, "-m", "dq_design", "build", "--root", root, env=PKG_ENV)
+        rc, kinds, messages, _, err = run(root, "--strict")
+        self.assertEqual(rc, 0, (messages, err))  # not new
+        self.assertNotIn("baseline-fixed", err)  # not fixed
+        self.assertNotIn("item-malformed", " ".join(messages) + err)
+
+    def test_tc_d138_baseline_update_writes_the_new_names(self):
+        root, base = self._tc_d138_old_baseline()
+        self.assertEqual(run(root, "--update-baseline")[0], 0, "a rename adds nothing, so it needs no --allow-new")
+        with open(base, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertIn("\nimplementation-malformed ", text)
+        self.assertNotIn("item-malformed", text)
+
+    def test_tc_d138_the_output_names_only_the_new_kind(self):
+        root = self.copy(CASES["implementation-malformed"])
+        rc, kinds, messages, _, err = run(root, "--strict")
+        self.assertIn("implementation-malformed", kinds)
+        self.assertNotIn("item-malformed", " ".join(messages) + err)
+        self.assertFalse([k for k in kinds if k in config.RENAMED_KINDS], kinds)
+        self.assertNotIn("depends-on-items-renamed", config.RENAMED_KINDS)
+
+    def test_tc_d138_an_old_kind_in_checks_disables_the_new_kind_and_show_config_prints_the_new_name(self):
+        toml = ("dq-design.toml", None, 'schema = 1\n[checks]\ndisable_kinds = ["item-malformed"]\n')
+        root = self.copy([toml] + list(CASES["implementation-malformed"]))
+        rc, kinds, messages, _, err = run(root, "--strict")
+        self.assertNotIn("implementation-malformed", kinds, messages)
+        r = sh(root, PY, "-m", "dq_design", "--root", root, "--show-config", env=PKG_ENV)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("implementation-malformed", r.stdout)
+        self.assertNotIn("item-malformed", r.stdout)
+
+    def test_tc_d138_an_unknown_kind_still_errors(self):
+        root = self.copy([("dq-design.toml", None, 'schema = 1\n[checks]\ndisable_kinds = ["no-such-kind"]\n')])
+        r = sh(root, PY, "-m", "dq_design", "--root", root, "--show-config", env=PKG_ENV)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("which is not a finding kind", r.stdout + r.stderr)
 
     def test_an_empty_headerless_baseline_gives_no_notice(self):
         root = self.copy()
@@ -3485,7 +3537,7 @@ class ProjectsConfigTests(unittest.TestCase):
 
     def test_cx_d47_show_prints_a_goal_a_change_and_an_item_each_as_its_kind(self):
         root = self.copy([goal(1, "planned", "`PX-I2`")])
-        for ident, header in (("P-G1", "== P-G1 (goal, planned);"), ("P-C1", "== P-C1 (change,"), ("PX-I1", "== PX-I1 (item,")):
+        for ident, header in (("P-G1", "== P-G1 (goal, planned);"), ("P-C1", "== P-C1 (change,"), ("PX-I1", "== PX-I1 (implementation,")):
             r = sh(root, PY, "-m", "dq_design", "--root", root, "show", ident, "--no-follow", env=PKG_ENV)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn(header, r.stdout)
@@ -5917,7 +5969,7 @@ class CommandTests(unittest.TestCase):
                          "Next: the user must answer question X-Q1.")
         self.assertEqual(step(waiting=[waiting("P-C1", "change", "close")])["text"],
                          "Next: close change P-C1 (everything it spawned is done).")
-        self.assertIn("the user must review in-progress item X-I4", step(waiting=[waiting("X-I4", "item", "review")])["text"])
+        self.assertIn("the user must review in-progress implementation item X-I4", step(waiting=[waiting("X-I4", "implementation", "review")])["text"])
         got = step(blocked=[{"id": "X-I5", "blockers": ["X-I9", "vendor release"]}])
         self.assertEqual((got["state"], got["id"]), ("blocked", "X-I5"))
         self.assertEqual(got["text"], "Next: nothing is ready; X-I5 is blocked by X-I9, vendor release.")
@@ -6416,7 +6468,7 @@ class TagReadingTests(unittest.TestCase):
         m = self.model([(DES, "**PX-Q2** *(todo)*", "**PX-Q2** (todo)")])
         self.assertNotIn("PX-Q2", m["tags"])
         self.assertIn("PX-Q2", m["seen"])  # the id stays known, so a text that cites it is not dangling (CX-D30 (3))
-        self.assertEqual([(x["ident"], x["rule"]) for x in m["malformed"]], [("PX-Q2", "item-line-malformed")])
+        self.assertEqual([(x["ident"], x["rule"]) for x in m["malformed"]], [("PX-Q2", "design-record-malformed")])
         self.assertEqual(m["problems"], [])  # the finding kinds of CX-D30 report it, not a model warning
         self.assertEqual(m["root"]["q_todo"], 0)
 
@@ -6525,7 +6577,7 @@ class TagReadingTests(unittest.TestCase):
 
 
 class CxD30Tests(unittest.TestCase):
-    """CX-I25: `tag-malformed` and `item-line-malformed`, the id of a malformed line, and the research file checks
+    """CX-I25: `tag-malformed` and `design-record-malformed`, the id of a malformed line, and the research file checks
     reading `findings` (CX-D30). One case per fault of the probe of P-C86 is in CASES (`tag-malformed#...`)."""
 
     @classmethod
@@ -6551,7 +6603,7 @@ class CxD30Tests(unittest.TestCase):
         return build(Grammar(config.default_config(), self.case(edits)), git_age=False)
 
     def test_cx_d30_every_case_of_the_probe_reports_its_kind_and_only_it(self):
-        keys = [k for k in CASES if k.split("#")[0] in ("tag-malformed", "item-line-malformed")]
+        keys = [k for k in CASES if k.split("#")[0] in ("tag-malformed", "design-record-malformed")]
         self.assertGreaterEqual(len(keys), 25)
         for key in keys:
             with self.subTest(case=key):
@@ -6573,8 +6625,8 @@ class CxD30Tests(unittest.TestCase):
         self.assertTrue(any("does not follow `todo`" in m for m in messages if m.startswith("tag-malformed")), messages)
         rc, kinds, messages, problems, err = run(self.case(CASES["tag-malformed#second tag"]))
         self.assertTrue(any("second tag" in m for m in messages if m.startswith("tag-malformed")), messages)
-        rc, kinds, messages, problems, err = run(self.case(CASES["item-line-malformed#colon"]))
-        msg = [m for m in messages if m.startswith("item-line-malformed")][0]
+        rc, kinds, messages, problems, err = run(self.case(CASES["design-record-malformed#colon"]))
+        msg = [m for m in messages if m.startswith("design-record-malformed")][0]
         self.assertIn("MI-D36", msg)
         self.assertIn("no colon", msg)
 
@@ -6589,23 +6641,23 @@ class CxD30Tests(unittest.TestCase):
         self.assertNotIn("dangling-ref", kinds)
 
     def test_cx_d30_a_line_with_only_its_case_or_bolding_changed_keeps_its_id(self):
-        for key in ("item-line-malformed", "item-line-malformed#lower case", "item-line-malformed#not bold",
-                    "item-line-malformed#star bullet", "item-line-malformed#colon", "item-line-malformed#two spaces",
-                    "item-line-malformed#no text"):
+        for key in ("design-record-malformed", "design-record-malformed#lower case", "design-record-malformed#not bold",
+                    "design-record-malformed#star bullet", "design-record-malformed#colon", "design-record-malformed#two spaces",
+                    "design-record-malformed#no text"):
             with self.subTest(case=key):
                 m = self.model(CASES[key])
                 self.assertIn("PX-Q2", m["seen"])
                 self.assertNotIn("PX-Q2", m["tags"])
-                self.assertEqual([x["rule"] for x in m["malformed"]], ["item-line-malformed"])
+                self.assertEqual([x["rule"] for x in m["malformed"]], ["design-record-malformed"])
 
     def test_cx_d30_no_id_is_registered_when_none_can_be_read(self):
         m = self.model([(DES, "**PX-Q2** *(todo)*", "**PX-Q02** *(todo)*")])
         self.assertNotIn("PX-Q02", m["seen"])
         self.assertNotIn("PX-Q2", m["seen"])
-        self.assertEqual([(x["ident"], x["rule"]) for x in m["malformed"]], [("PX-Q02", "item-line-malformed")])
+        self.assertEqual([(x["ident"], x["rule"]) for x in m["malformed"]], [("PX-Q02", "design-record-malformed")])
         m = self.model([(DES, "**PX-Q2** *(todo)*", "px-q02: *(todo)*")])
         self.assertNotIn("PX-Q02", m["seen"])
-        self.assertEqual([x["rule"] for x in m["malformed"]], ["item-line-malformed"])
+        self.assertEqual([x["rule"] for x in m["malformed"]], ["design-record-malformed"])
 
     def test_cx_d30_a_bullet_of_an_unknown_prefix_or_outside_a_design_file_is_no_item_line(self):
         m = self.model([(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(todo)* Which port does it use?\n- zz-q9 *(todo)* Another one?\n- ZZ-D1: x")])
@@ -6614,7 +6666,7 @@ class CxD30Tests(unittest.TestCase):
         self.assertEqual(m["malformed"], [])
         self.assertNotIn("PX-Q9", m["seen"])
         m = self.model([("design/platform/example/process.md", None, "# Process\n\n- **PX-Q9** (todo) Notes.\n")])
-        self.assertEqual([(x["ident"], x["rule"]) for x in m["malformed"]], [("PX-Q9", "item-line-malformed")])
+        self.assertEqual([(x["ident"], x["rule"]) for x in m["malformed"]], [("PX-Q9", "design-record-malformed")])
         self.assertIn("PX-Q9", m["seen"])
 
     def test_cx_d30_a_line_under_history_is_not_reported(self):
@@ -6640,7 +6692,7 @@ class CxD30Tests(unittest.TestCase):
 
     def test_cx_d30_the_two_kinds_are_configured_and_are_never_guard_kinds(self):
         from dq_design.checks.approval import is_ephemeral
-        for kind in ("tag-malformed", "item-line-malformed"):
+        for kind in ("tag-malformed", "design-record-malformed"):
             self.assertIn(kind, config.OTHER_KINDS)
             self.assertIn(kind, config.ALL_KINDS)
             self.assertFalse(is_ephemeral(kind, "PX-Q2 (x.md:1) message"))
@@ -6648,14 +6700,14 @@ class CxD30Tests(unittest.TestCase):
     def test_cx_d30_both_kinds_can_be_baselined_and_the_baseline_shrinks_when_they_are_fixed(self):
         root = self.case(CASES["tag-malformed"] + [(DES, "**PX-R1** *(done;", "**PX-R1** (done;")])
         rc, kinds, messages, problems, err = run(root)
-        self.assertEqual({"tag-malformed", "item-line-malformed"} <= set(kinds), True, messages)
+        self.assertEqual({"tag-malformed", "design-record-malformed"} <= set(kinds), True, messages)
         self.assertEqual(run(root, "--strict")[0], 1)
         self.assertEqual(run(root, "--update-baseline", "--allow-new")[0], 0)
         path = os.path.join(root, "design", "design-baseline.txt")
         with open(path, encoding="utf-8") as fh:
             text = fh.read()
         self.assertRegex(text, r"(?m)^tag-malformed .*\bPX-Q2\b")
-        self.assertRegex(text, r"(?m)^item-line-malformed .*\bPX-R1\b")
+        self.assertRegex(text, r"(?m)^design-record-malformed .*\bPX-R1\b")
         rc, kinds, messages, problems, err = run(root, "--markdown", "--strict")  # the pages first: the counts changed
         self.assertEqual(rc, 0, messages)
         apply(root, [(DES, "**PX-Q2** *(open)*", "**PX-Q2** *(todo)*"), (DES, "**PX-R1** (done;", "**PX-R1** *(done;")])
@@ -7715,7 +7767,7 @@ class TcD110Tests(unittest.TestCase):
         root, _ = self.trial()
         _, kinds, messages, _, err = run(root)
         self.assertEqual(kinds & {"modifies-mismatch", "cites-superseded", "tag-malformed", "approved-text-changed",
-                                  "item-line-malformed"}, set(), messages)
+                                  "design-record-malformed"}, set(), messages)
         self.assertIn("notice[newly-revised]: PX-D7", err)
         self.assertIn("notice[newly-revised]: PX-D10", err)
 
@@ -8513,12 +8565,12 @@ class BlockedTagTests(unittest.TestCase):
         blocked = {it["id"]: it for it in self.ready(root, "--blocked")["items"]}
         self.assertEqual({"PX-D3", "PX-Q2", "PX-R2", "P-C3"} - set(blocked), set())
         self.assertEqual([(b["id"], b["kind"], b["state"]) for b in blocked["PX-D3"]["blockers"]],
-                         [("PX-I2", "item", "todo")])
+                         [("PX-I2", "implementation", "todo")])
         self.assertEqual([(b["id"], b["kind"], b["state"]) for b in blocked["PX-Q2"]["blockers"]],
-                         [("PX-D3", "decision", "blocked"), ("PX-I2", "item", "todo")])
+                         [("PX-D3", "decision", "blocked"), ("PX-I2", "implementation", "todo")])
         self.assertEqual(blocked["PX-D3"]["kind"], "decision")
         self.assertEqual(blocked["P-C3"]["kind"], "change")
-        self.assertIn("PX-I2 [item: todo]", blocked["PX-D3"]["reason"])
+        self.assertIn("PX-I2 [implementation: todo]", blocked["PX-D3"]["reason"])
 
     def test_mi_d35_next_and_order_follow_the_blockers(self):
         root = self.case()
@@ -8834,7 +8886,7 @@ class MigrateTagsTests(unittest.TestCase):
         again = self.migrate(root)
         self.assertTrue(again.stdout.startswith("nothing to migrate\n"), again.stdout)  # idempotent
         rc, kinds, messages, problems, err = run(root, "--strict")
-        self.assertNotIn("item-malformed", kinds)
+        self.assertNotIn("implementation-malformed", kinds)
 
     def test_mi_d47_a_bare_none_in_covers_is_listed_but_still_rewritten_in_the_other_lists(self):
         root = self.case([(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* none"),
@@ -9293,12 +9345,12 @@ class SkillTests(unittest.TestCase):
         self.assertIn("## Effective project settings", text)
         self.assertNotIn("## Effective project settings", run("--implement", "--no-config"))
         flat = " ".join(text.split())
-        for rule in (title, "before any code", "Ask the user once whether to commit after each item",
+        for rule in (title, "before any code", "Ask the user once whether to commit after each implementation item",
                      "propose one commit message at the end", "ready --ai --target <id>", "Give the task to a subagent",
                      "build --strict", "not a full code review",
                      "If a commit fails", "only when you have no subagents",
                      "changes behaviour, an interface or a file format", "`Blocked By`",
-                     "give it to a new subagent", "is part of the item", "returns the observation",
+                     "give it to a new subagent", "is part of the implementation item", "returns the observation",
                      "research topic", "Only the user marks a goal `done`"):
             self.assertIn(rule, flat)
         # It is not a reference: neither the list nor --full has it.
@@ -9343,7 +9395,7 @@ class SkillTests(unittest.TestCase):
         for worktrees, text in ((False, plain.stdout), (True, self._worktree_run(False))):
             flat = " ".join(text.split())
             for phrase in ("stops the run at once for the rest, as for a gap", "Only the user decides on a change",
-                           "one line saying what was seen, where and during which item"):
+                           "one line saying what was seen, where and during which implementation item"):
                 self.assertIn(phrase, flat, (worktrees, phrase))
             for old in ("has recorded 3 changes", "is recorded as an `open` change", "any changes it recorded",
                         "before recording one, and to add each change it records"):
@@ -9355,7 +9407,7 @@ class SkillTests(unittest.TestCase):
         flat = " ".join(plain.stdout.split())
         for phrase in ("Implementing <change id>: <summary>",
                        "Implementing goal <goal id>: <summary>",
-                       "Handing off <item id> to a subagent: <summary>",
+                       "Handing off <implementation item id> to a subagent: <summary>",
                        "`Desc:` text of the `Summary:` line", "and its title when it has none",
                        "## A change stays in the parent", "Do everything about a change yourself",
                        "closing it with an `Outcome:`", "done entirely by you"):
@@ -9363,7 +9415,7 @@ class SkillTests(unittest.TestCase):
         self.assertIn("tem yourself, with the same rules", flat)  # the no-subagents fallback
         # No case where the parent does the item itself because the target needs only one.
         self.assertNotIn("needs only one item", flat)
-        self.assertIn("every item, however many remain", flat)
+        self.assertIn("every implementation item, however many remain", flat)
         self.assertIn("only when you have no subagents", flat)
         # The worktrees guide has no hand-off line and no item-by-item cycle: its child runs its own `start-work` (TC-D125).
         wt = " ".join(self._worktree_run(False).split())
@@ -9396,8 +9448,8 @@ class SkillTests(unittest.TestCase):
         flat = " ".join(plain.stdout.split())
         self.assertIn("`start-work` prints an instruction, then the status as one fenced `text` block of three lines", flat)
         self.assertIn("report the block exactly, as the text of your next message and before any tool call", flat)
-        self.assertIn("`<change id> stands at <n> of <m> items done. Handing off <item id> to a subagent: <summary>`", flat)
-        self.assertIn("with `m` the items the change spawned and `n` those that are `done`, counted per change, "
+        self.assertIn("`<change id> stands at <n> of <m> implementation items done. Handing off <implementation item id> to a subagent: <summary>`", flat)
+        self.assertIn("with `m` the implementation items the change spawned and `n` those that are `done`, counted per change, "
                       "also inside a goal", flat)
         self.assertIn("Give the task to a subagent", flat)
         self.assertIn("`dq-design end-work`", flat)
@@ -9541,7 +9593,7 @@ class SkillTests(unittest.TestCase):
 
     def test_tc_d125_the_target_may_be_items(self):
         flat = " ".join(self._worktree_run(False).split())
-        self.assertIn("one or several implementation items, or, when the user names none, the items that are ready", flat)
+        self.assertIn("one or several implementation items, or, when the user names none, the implementation items that are ready", flat)
 
     def test_tc_d125_one_worktree_for_the_set_of_ids_named_for_the_first(self):
         for orca in (False, True):
@@ -9565,7 +9617,7 @@ class SkillTests(unittest.TestCase):
         for orca in (False, True):
             flat = " ".join(self._worktree_run(orca).split())
             for rule in ("**Commit the settled design** first: a new worktree holds only committed work",
-                         "`yes`: commit before and after each item", "`no`: make no commit between items",
+                         "`yes`: commit before and after each implementation item", "`no`: make no commit between implementation items",
                          "make one commit, and at a gap stop with the work staged and uncommitted"):
                 self.assertIn(rule, flat, (orca, rule))
         # The setting decides whether the parent asks; `no` is a valid answer either way (the permission rule is gone).
@@ -9611,7 +9663,7 @@ class SkillTests(unittest.TestCase):
         for orca in (False, True):
             flat = " ".join(self._worktree_run(orca).split())
             for rule in ("Do not merge the branch, and keep its worktree",
-                         "a new child in that same worktree records the answers, unblocks the item and starts the run again"):
+                         "a new child in that same worktree records the answers, unblocks the implementation item and starts the run again"):
                 self.assertIn(rule, flat, (orca, rule))
 
     def test_tc_d125_without_orca_git_makes_the_worktree_and_the_user_starts_the_session(self):
@@ -9797,7 +9849,7 @@ class SkillTests(unittest.TestCase):
             for clause in ("by", "proposed by", "findings", "settles", "modifies", "modified by", "supersedes",
                            "revised", "see"):
                 self.assertRegex(conv, r"\| `%s` \|" % clause)
-            for text in ("- **XX-Dn** *(word; clause; clause)* The text.", "tag-malformed", "item-line-malformed",
+            for text in ("- **XX-Dn** *(word; clause; clause)* The text.", "tag-malformed", "design-record-malformed",
                          "`approved` has no date", "`dq-design migrate tags`", "`dq-design migrate tags --write`",
                          "`dq-design build --strict`", "`\"format\"`"):
                 self.assertIn(text, conv, text)
@@ -11389,7 +11441,7 @@ class ReadyQueryTests(unittest.TestCase):
             return sh(repo, PY, "-m", "dq_design", "ready", "--root", repo, *extra, env=PKG_ENV)
 
         txt = ready_cmd().stdout
-        self.assertRegex(txt, r"Subsystems \(\d+\):\n  " + rows[0]["subsystem"] + r"-  (\d+% done|no items), \d+ open items")
+        self.assertRegex(txt, r"Subsystems \(\d+\):\n  " + rows[0]["subsystem"] + r"-  (\d+% done|no implementation items), \d+ open implementation items")
         js = json.loads(ready_cmd("--json").stdout)
         self.assertEqual(js["subsystem_state"], json.loads(json.dumps(rows)))
         for key in ("format", "version", "mode", "counts", "checkout", "items", "sections", "sections_meta"):
@@ -12936,7 +12988,7 @@ class ShowTests(unittest.TestCase):
         self.assertEqual([i["id"] for i in data["items"]], ["PA-I2", "PA-D3"])
         self.assertEqual(data["missing"], ["PA-D77"])
         first = data["items"][0]
-        self.assertEqual((first["kind"], first["status"], first["blocked_by"]), ("item", "blocked", ["PA-Q1"]))
+        self.assertEqual((first["kind"], first["status"], first["blocked_by"]), ("implementation", "blocked", ["PA-Q1"]))
         self.assertEqual(data["items"][1]["why"], "covered by PA-I2")
 
     def test_tc_d77_an_unknown_id_is_an_error_and_the_others_still_print(self):
@@ -13069,7 +13121,48 @@ class ListTests(unittest.TestCase):
         self.assertEqual(self.ids("--subsystem", "PA", "--kind", "decision"), ["PA-D1", "PA-D3", "PA-D9", "PA-D10"])
         self.assertEqual(self.ids("--kind", "question"), ["PA-Q1"])
         self.assertEqual(self.ids("--kind", "research"), ["PA-R1"])
-        self.assertEqual(self.ids("--kind", "item"), ["PA-I1"])
+        self.assertEqual(self.ids("--kind", "implementation"), ["PA-I1"])
+
+    def test_tc_d136_kind_implementation_and_the_old_item_select_the_same_records(self):
+        self.assertEqual(self.ids("--kind", "item"), self.ids("--kind", "implementation"))
+        self.assertEqual(self.ids("--kind", "implementation", "--history"), ["PA-I1", "PA-I2"])
+        self.assertEqual(self.ids("--kind", "item", "--history"), ["PA-I1", "PA-I2"])
+
+    def test_tc_d136_help_names_only_the_new_value(self):
+        for command in ("list", "search", "ready"):
+            out = cli(self.root, command, "--help").stdout
+            flat = " ".join(out.split())
+            self.assertIn("implementation", flat, command)
+            self.assertNotIn("|item|", flat.replace(",", "|"), command)
+            self.assertNotRegex(flat[flat.index("--kind"):][:120].replace("implementation", ""), r"\bitem\b", command)
+
+    def test_tc_d136_the_json_of_list_show_and_ready_says_implementation_never_item(self):
+        data = json.loads(self.list("--kind", "item", "--json"))
+        self.assertEqual({r["kind"] for r in data}, {"implementation"})
+        shown = json.loads(cli(self.root, "show", "PA-I1", "--root", self.root, "--json").stdout)
+        self.assertEqual(shown["items"][0]["kind"], "implementation")
+        for kind in ("item", "implementation"):
+            r = cli(self.root, "ready", "--root", self.root, "--no-claims", "--json", "--kind", kind)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            found = json.loads(r.stdout)["items"]
+            self.assertEqual([i["id"] for i in found], ["PA-I1"], kind)
+            self.assertEqual({i["kind"] for i in found}, {"implementation"})
+            self.assertNotIn('"kind": "item"', r.stdout)
+
+    def test_tc_d136_the_counts_and_the_plain_output_name_implementation_items(self):
+        out = self.list()
+        self.assertIn("1 implementation item", out)
+        self.assertIn("--kind decision|question|research|implementation|change|goal", out)
+        self.assertNotIn("|item|", out)
+
+    def test_tc_d136_a_claim_kind_of_the_old_release_is_read_as_implementation(self):
+        from dq_design import claims as claims_mod
+        for kind in ("implementation", "item"):
+            self.assertIn(kind, claims_mod.KINDS)
+            self.assertEqual(claims_mod.finished_word({"kind": kind, "status": "done"}), "done", kind)
+            self.assertIsNone(claims_mod.finished_word({"kind": kind, "status": "todo"}), kind)
+        from dq_design import workrun
+        self.assertIn("implementation", workrun.HAND_OFF_KINDS)
 
     def test_tc_d119_the_status_filter_selects_one_word(self):
         self.assertEqual(self.ids("--subsystem", "PA", "--status", "proposed"), ["PA-D10"])
@@ -13096,7 +13189,7 @@ class ListTests(unittest.TestCase):
 
     def test_tc_d119_no_filter_prints_counts_and_a_hint_and_all_prints_every_record(self):
         out = self.list()
-        self.assertIn("PA: 4 decisions, 1 question, 1 research, 1 item, 1 change\n", out)
+        self.assertIn("PA: 4 decisions, 1 question, 1 research, 1 implementation item, 1 change\n", out)
         self.assertIn("PB: 1 decision\n", out)
         self.assertIn("project: 1 change, 1 goal\n", out)
         self.assertIn("--all", out)
@@ -13356,6 +13449,13 @@ class SearchTests(unittest.TestCase):
 
     def ids(self, *args):
         return [ln.split(" ")[0] for ln in self.search(*args).splitlines() if re.match(r"^\S+-[A-Z]\d+ ", ln)]
+
+    def test_tc_d136_search_takes_kind_implementation_and_the_old_item(self):
+        a = self.search("parser", "--kind", "implementation", "--json")
+        b = self.search("parser", "--kind", "item", "--json")
+        self.assertEqual(a, b)
+        data = json.loads(a)
+        self.assertEqual([(h["id"], h["kind"]) for h in data], [("PA-I1", "implementation")])
 
     def test_tc_d120_a_term_is_a_case_insensitive_substring(self):
         self.assertEqual(self.ids("SUPERSED"), ["PA-D3"])
@@ -13895,11 +13995,11 @@ class TagGrammarTests(unittest.TestCase):
         self.assertEqual(set(tag_grammar.ITEM.groupindex), {"indent", "id", "prefix", "kind", "num", "status", "clauses", "text"})
 
     def test_mi_d36_one_space_each_side_of_the_tag_and_a_text(self):
-        self.bad("- **XX-Q1***(todo)* text", "item-line-malformed")
-        self.bad("- **XX-Q1**  *(todo)* text", "item-line-malformed")
-        self.bad("- **XX-Q1** *(todo)*  text", "item-line-malformed")
-        self.bad("- **XX-D1** *(proposed)*", "item-line-malformed", "no text")
-        self.bad("- **XX-D1** *(proposed)* ", "item-line-malformed")
+        self.bad("- **XX-Q1***(todo)* text", "design-record-malformed")
+        self.bad("- **XX-Q1**  *(todo)* text", "design-record-malformed")
+        self.bad("- **XX-Q1** *(todo)*  text", "design-record-malformed")
+        self.bad("- **XX-D1** *(proposed)*", "design-record-malformed", "no text")
+        self.bad("- **XX-D1** *(proposed)* ", "design-record-malformed")
 
     def test_mi_d36_a_second_tag_is_rejected_and_other_parentheses_are_text(self):
         self.bad("- **XX-Q1** *(todo)* *(dropped)* text", fragment="second tag")
@@ -13921,7 +14021,7 @@ class TagGrammarTests(unittest.TestCase):
         self.assertIsNone(self.read("- **XX-I1** *(todo)* an item of work"))
         for line in ("- **xx-q1** *(todo)* text", "- XX-Q1 *(todo)* text", "* **XX-Q1** *(todo)* text",
                      "- **XX-Q1:** *(todo)* text", "- **XX-Q1** text with no tag"):
-            r = self.bad(line, "item-line-malformed")
+            r = self.bad(line, "design-record-malformed")
             self.assertEqual(r.id, "XX-Q1")
 
     def test_mi_d37_the_words_of_each_kind_and_no_other(self):
@@ -14055,7 +14155,7 @@ class TagGrammarTests(unittest.TestCase):
             self.assertEqual(tag_grammar.rewrite_line(old).line, new)
             self.assertIsInstance(self.read(new), tag_grammar.ItemTag, new)
             spacing = "***(" in old or "**   *(" in old  # the id and the tag are not one space apart: a bad shape
-            self.bad(old, "item-line-malformed" if spacing else "tag-malformed")  # the old spelling is rejected
+            self.bad(old, "design-record-malformed" if spacing else "tag-malformed")  # the old spelling is rejected
         self.assertIsNone(tag_grammar.rewrite_line("- **XX-D1** *(approved)* t"))
         self.assertEqual(tag_grammar.rewrite_line(cases[0][0]).modified_ids, ("XX-D2", "XX-D3"))
         self.assertEqual(tag_grammar.rewrite_line(cases[2][0]).modified_ids, ("XX-D2",))
@@ -15649,9 +15749,9 @@ class StartWorkTests(RunCase):
     def test_tc_d99_the_block_is_built_from_the_leading_status_lines_only(self):
         from dq_design import workrun
         goal, change = "Implementing goal P-G1: An outcome.", "Implementing P-C4: The service runs 4."
-        hand = "P-C4 stands at 0 of 2 items done. Handing off PX-I2 to a subagent: The `service` stops."
+        hand = "P-C4 stands at 0 of 2 implementation items done. Handing off PX-I2 to a subagent: The `service` stops."
         out = workrun.report_block([goal, change, hand, "task"])
-        self.assertEqual(out, [goal, change, workrun.REPORT_INSTRUCTION, "```text", "P-C4 stands at 0 of 2 items done.",
+        self.assertEqual(out, [goal, change, workrun.REPORT_INSTRUCTION, "```text", "P-C4 stands at 0 of 2 implementation items done.",
                                "Handing off PX-I2 to a subagent:", "The service stops.", "```", workrun.FOR_SUBAGENT,
                                "task"])
         self.assertEqual(out.count("```"), 1)
@@ -15669,7 +15769,7 @@ class StartWorkTests(RunCase):
         lines = r.stdout.splitlines()
         self.assertIn("before any tool call", lines[0])
         self.assertEqual(lines[1], "```text")
-        self.assertRegex(lines[2], r"^P-C4 stands at 0 of 2 items done\.$")
+        self.assertRegex(lines[2], r"^P-C4 stands at 0 of 2 implementation items done\.$")
         self.assertRegex(lines[3], r"^Handing off PX-I[23] to a subagent:$")
         self.assertRegex(lines[4], r"^The service (stops|pauses)\.$")
         self.assertEqual(lines[5], "```")
@@ -15685,7 +15785,7 @@ class StartWorkTests(RunCase):
         self.start(root, "P-C4")
         r = self.start(root, "--commit", "yes")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertRegex(r.stdout, r"```text\nP-C4 stands at 0 of 2 items done\.\nHanding off PX-I[23] to a subagent:\n"
+        self.assertRegex(r.stdout, r"```text\nP-C4 stands at 0 of 2 implementation items done\.\nHanding off PX-I[23] to a subagent:\n"
                                    r"The service (stops|pauses)\.\n```\n")
         item = re.search(r"PX-I[23]", r.stdout).group(0)
         self.assertEqual(self.state(root, "work-commit"), "yes")
@@ -15699,12 +15799,12 @@ class StartWorkTests(RunCase):
 
     def test_tc_d97_the_line_for_each_target_type(self):
         for ident, expected in (
-            ("PX-I2", r"```text\nP-C4 stands at 0 of 2 items done\.\nHanding off PX-I2 to a subagent:\nThe service stops\.\n```\n"),
+            ("PX-I2", r"```text\nP-C4 stands at 0 of 2 implementation items done\.\nHanding off PX-I2 to a subagent:\nThe service stops\.\n```\n"),
             ("PX-R2", r"```text\nHanding off PX-R2 to a subagent:\n.+\n```\n"),
-            ("P-C5", r"^Implementing P-C5: The service runs 5\.\n.*\n```text\nP-C5 stands at 0 of 1 items done\.\n"
+            ("P-C5", r"^Implementing P-C5: The service runs 5\.\n.*\n```text\nP-C5 stands at 0 of 1 implementation items done\.\n"
                      r"Handing off PX-I4 to a subagent:\nThe service resumes\.\n```\n"),
             ("P-G1", r"^Implementing goal P-G1: An outcome\.\nImplementing P-C[45]: The service runs [45]\.\n.*\n```text\n"
-                     r"P-C[45] stands at 0 of \d items done\.\nHanding off PX-I\d to a subagent:\n.+\n```\n"),
+                     r"P-C[45] stands at 0 of \d implementation items done\.\nHanding off PX-I\d to a subagent:\n.+\n```\n"),
         ):
             with self.subTest(ident):
                 root = self.repo()
@@ -15799,7 +15899,7 @@ class StartWorkTests(RunCase):
         self.finish(root, int(item[-1]))
         r = self.start(root)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(r.stdout.splitlines()[1:5], ["```text", "P-C4 stands at 1 of 2 items done.",
+        self.assertEqual(r.stdout.splitlines()[1:5], ["```text", "P-C4 stands at 1 of 2 implementation items done.",
                                                       "Handing off %s to a subagent:" % other,
                                                       "The service %s." % ("stops" if other == "PX-I2" else "pauses")])
         self.assertEqual(self.state(root, "work-item"), other)
@@ -15807,7 +15907,7 @@ class StartWorkTests(RunCase):
         self.finish(root, int(other[-1]))
         r = self.start(root)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("every item of P-C4 is done", r.stdout)
+        self.assertIn("every implementation item of P-C4 is done", r.stdout)
         self.assertIn("end-work", r.stdout)
         self.assertIsNone(self.state(root, "work-item"))
         self.assertIsNone(self.state(root, "implementing"))
@@ -15823,7 +15923,7 @@ class StartWorkTests(RunCase):
             self.finish(root, int(current[-1]))
             r = self.start(root)
             self.assertEqual(r.returncode, 0, r.stderr)
-            closing = re.search(r"every item of (P-C\d) is done", r.stdout)
+            closing = re.search(r"every implementation item of (P-C\d) is done", r.stdout)
             if closing:  # the parent closes the change with an Outcome, then goes on
                 path = "design/changes/2026/%s-run-%s.md" % (closing.group(1), closing.group(1)[-1])
                 apply(root, [(path, "Status: accepted", "Status: done"), (path, "- *Outcome:*", "- *Outcome:* Done.")])
@@ -15831,10 +15931,10 @@ class StartWorkTests(RunCase):
                 r = self.start(root)
                 self.assertEqual(r.returncode, 0, r.stderr)
         text = "".join(seen)
-        self.assertIn("P-C4 stands at 0 of 2 items done.", text)
-        self.assertIn("P-C4 stands at 1 of 2 items done.", text)
+        self.assertIn("P-C4 stands at 0 of 2 implementation items done.", text)
+        self.assertIn("P-C4 stands at 1 of 2 implementation items done.", text)
         self.assertIn("Implementing P-C5: The service runs 5.", text)
-        self.assertIn("P-C5 stands at 0 of 1 items done.\nHanding off PX-I4", text)
+        self.assertIn("P-C5 stands at 0 of 1 implementation items done.\nHanding off PX-I4", text)
         self.assertIn("nothing is left of goal P-G1", r.stdout)
 
     def close_prompt(self, root, blocked_item=False):
@@ -15854,7 +15954,7 @@ class StartWorkTests(RunCase):
         root = self.repo([(C3, "Status: open", "Status: blocked; by P-C4"),
                           (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(blocked; by P-C4)*")])
         out = self.close_prompt(root)
-        self.assertIn("every item of P-C4 is done", out)
+        self.assertIn("every implementation item of P-C4 is done", out)
         self.assertIn("mark it done, then unblock P-C3, PX-D3, which wait on P-C4, run", out)
         root = self.repo([(C3, "Status: open", "Status: blocked; by P-C4")])
         self.assertIn("mark it done, then unblock P-C3, which waits on P-C4, run", self.close_prompt(root))
@@ -15863,7 +15963,7 @@ class StartWorkTests(RunCase):
 
     def test_tc_d123_the_last_prompt_names_nothing_when_nothing_waits(self):
         out = self.close_prompt(self.repo())
-        self.assertIn("every item of P-C4 is done", out)
+        self.assertIn("every implementation item of P-C4 is done", out)
         self.assertNotIn("unblock", out)
 
     def test_tc_d123_end_work_lists_a_record_still_blocked_by_the_finished_target(self):
@@ -16160,7 +16260,7 @@ class EndWorkTests(RunCase):
         self.start(root, "PX-I2", "--commit", "no")
         r = self.end(root)
         self.assertEqual((r.returncode, r.stdout), (1, ""))
-        self.assertIn("PX-I2 still has 1 item(s) to do (PX-I2)", r.stderr)
+        self.assertIn("PX-I2 still has 1 implementation item(s) to do (PX-I2)", r.stderr)
         self.assertIn("end-work --abort", r.stderr)
         self.assertEqual(self.state(root, "work-target"), "PX-I2")
         self.assertIn("/PX-I2", self.claim_refs(root))
@@ -16592,7 +16692,7 @@ class ItemGrammarTests(unittest.TestCase):
         self.assertEqual(len(fields), 8)
         for name in ("Dropped", "Seam change", "Status"):
             _, problems = self.fields("- *%s:* x" % name)
-            self.assertIn("not a field of an item", problems[0].reasons[0])
+            self.assertIn("not a field of an implementation item", problems[0].reasons[0])
         _, problems = self.fields("- *Evidence:* a", "- *Evidence:* b")
         self.assertIn("written twice", problems[0].reasons[0])
         _, problems = self.fields("- *evidence:* a")
@@ -16663,7 +16763,7 @@ class ItemGrammarTests(unittest.TestCase):
                 "Summary: PX-I3 Status: todo Blocked By: Desc: after"]
         read = ig.read_file(text, self.PREFIX)
         self.assertEqual([s.line for s in read.strays], [3, 19])
-        self.assertTrue(all("outside every item" in s.reasons[0] for s in read.strays))
+        self.assertTrue(all("outside every implementation item" in s.reasons[0] for s in read.strays))
         one, two = read.items
         self.assertFalse(one.summary_first)
         self.assertTrue(any("not directly followed" in r for p in one.problems for r in p.reasons))
@@ -17375,6 +17475,16 @@ class LiveStatusTests(RunCase):
         git(root, "worktree", "add", "-q", "-b", branch, path)
         return path
 
+    def test_tc_d136_the_live_file_names_no_kind_item(self):
+        root = self.repo()
+        self.start(root, "P-C4")
+        with open(self.live_file(root), encoding="utf-8", newline="") as fh:
+            text = fh.read()
+        self.assertNotIn('"kind": "item"', text)
+        self.assertNotIn('"kind":"item"', text)
+        for entry in self.entries(root).values():
+            self.assertNotEqual(entry.get("kind"), "item")
+
     def test_tc_d127_each_event_writes_its_entry_and_end_work_ends_what_is_not_done(self):
         root = self.repo()
         self.start(root, "P-C4")
@@ -17786,9 +17896,9 @@ class LiveOverlayTests(unittest.TestCase):
         self.assertEqual(marks["P-C130"]["classes"], [])  # a change id is not an entry
         text = [line["text"] for line in res["strip"]]
         self.assertTrue(text[0].startswith("live data from "), text)
-        self.assertTrue(text[0].endswith(" · 2 items in progress"), text)
+        self.assertTrue(text[0].endswith(" · 2 implementation items in progress"), text)
         runs = {t.split(" · ")[3]: t for t in text[1:-1]}  # the lines of the runs, by branch
-        self.assertIn("▶ in progress: P-C130 → OV-I53 · 1 of 2 items done · me · feature/a", runs["feature/a"])
+        self.assertIn("▶ in progress: P-C130 → OV-I53 · 1 of 2 implementation items done · me · feature/a", runs["feature/a"])
         self.assertIn("run 30 min", runs["feature/a"])
         self.assertNotIn("OV-I52", runs["feature/a"])  # a done item is counted, not named
         self.assertEqual(text[-1], "reserved: XX-I9")
@@ -17843,10 +17953,10 @@ class LiveOverlayTests(unittest.TestCase):
             "OV-I53": self.entry("started"), "OV-I57": self.entry("started"), "OV-I52": self.entry("done"),
             "P-C130": self.entry("started")})  # the change claimed by hand joins the line of its items
         self.assertEqual(res["stripCls"], "lv lv-busy")  # the border of the strip
-        self.assertEqual(res["strip"][0]["text"].split(" · ")[1:], ["2 items in progress"])  # the claim is no item
+        self.assertEqual(res["strip"][0]["text"].split(" · ")[1:], ["2 implementation items in progress"])  # the claim is no item
         line = res["strip"][1]
         self.assertEqual(len(res["strip"]), 2)
-        self.assertTrue(line["text"].startswith("▶ in progress: P-C130 → OV-I53, OV-I57 · 1 of 3 items done · me · "
+        self.assertTrue(line["text"].startswith("▶ in progress: P-C130 → OV-I53, OV-I57 · 1 of 3 implementation items done · me · "
                                                 "feature/a · run 30 min · last event "), line["text"])
         ids = {i["text"]: i for i in line["ids"]}
         self.assertEqual(sorted(ids), ["OV-I53", "OV-I57", "P-C130"])  # OV-I52 is done and not named
@@ -17865,8 +17975,8 @@ class LiveOverlayTests(unittest.TestCase):
         self.assertEqual([line["text"].split(" · ")[0][:14] for line in res["strip"]],
                          ["live data from", "▶ in progress: OV-I55"[:14]])
         self.assertTrue(res["strip"][1]["text"].startswith("▶ in progress: OV-I55 · "))
-        self.assertIn(" · 0 of 1 items done · ", res["strip"][1]["text"])
-        self.assertTrue(res["strip"][0]["text"].endswith(" · 2 items in progress"))  # all started entries
+        self.assertIn(" · 0 of 1 implementation items done · ", res["strip"][1]["text"])
+        self.assertTrue(res["strip"][0]["text"].endswith(" · 2 implementation items in progress"))  # all started entries
 
     @unittest.skipUnless(shutil.which("node"), "needs node")
     def test_ov_d66_runs_of_one_holder_and_branch_are_one_line_and_two_branches_are_two(self):
@@ -17878,16 +17988,16 @@ class LiveOverlayTests(unittest.TestCase):
         lines = [line["text"] for line in res["strip"][1:]]
         self.assertEqual(len(lines), 2, lines)
         one = [t for t in lines if "feature/a" in t][0]
-        self.assertIn("▶ in progress: P-C902 → TC-I3; P-C901 → OV-I2 · 1 of 3 items done · me · feature/a", one)
+        self.assertIn("▶ in progress: P-C902 → TC-I3; P-C901 → OV-I2 · 1 of 3 implementation items done · me · feature/a", one)
         self.assertEqual(sum(1 for t in lines if "feature/b" in t), 1)
-        self.assertTrue(res["strip"][0]["text"].endswith(" · 3 items in progress"))
+        self.assertTrue(res["strip"][0]["text"].endswith(" · 3 implementation items in progress"))
 
     @unittest.skipUnless(shutil.which("node"), "needs node")
     def test_ov_d66_a_group_with_nothing_started_says_so_is_faded_and_goes_after_stale_minutes(self):
         entries = {"OV-I1": self.entry("done", ago=20), "OV-I2": self.entry("done", ago=10)}
         res = self.strip_of(entries)
         line = res["strip"][1]
-        self.assertTrue(line["text"].startswith("no item in progress: P-C130 · 2 of 2 items done · me · feature/a"),
+        self.assertTrue(line["text"].startswith("no implementation item in progress: P-C130 · 2 of 2 implementation items done · me · feature/a"),
                         line["text"])
         self.assertIn("lv-idle", line["cls"])
         self.assertEqual(res["stripCls"], "lv")  # no border while nothing is in progress
@@ -17913,7 +18023,7 @@ class LiveOverlayTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "needs node")
     def test_ov_d66_the_freshness_line_counts_the_items_in_progress_and_a_stale_run_stays_grey(self):
         one = self.strip_of({"OV-I53": self.entry("started")})
-        self.assertRegex(one["strip"][0]["text"], r"^live data from \d+ s ago · 1 item in progress$")
+        self.assertRegex(one["strip"][0]["text"], r"^live data from \d+ s ago · 1 implementation item in progress$")
         none = self.strip_of({})
         self.assertRegex(none["strip"][0]["text"], r"^live data from \d+ s ago · nothing in progress$")
         self.assertEqual(none["stripCls"], "lv")
@@ -17944,14 +18054,14 @@ class LiveOverlayTests(unittest.TestCase):
         items = {"P-C130": self.many(40, 5)}
         res = self.counted({items["P-C130"]["ids"][5]: self.entry("started")}, items)
         line = res["strip"][1]["text"]
-        self.assertIn("▶ in progress: P-C130 → " + items["P-C130"]["ids"][5] + " · 5 of 40 items done · ", line)
+        self.assertIn("▶ in progress: P-C130 → " + items["P-C130"]["ids"][5] + " · 5 of 40 implementation items done · ", line)
         self.assertEqual(res["progress"], [["5 of 40 in a worktree"], []])  # the progress mark counts the items too
 
     @unittest.skipUnless(shutil.which("node"), "needs node")
     def test_ov_d67_a_dropped_item_is_in_neither_number_whatever_its_live_entry_says(self):
         items = {"P-C130": {"ids": ["OV-I1", "OV-I2", "OV-I3"], "done": ["OV-I1"]}}  # OV-I4 is dropped: not embedded
         res = self.counted({"OV-I2": self.entry("started"), "OV-I4": self.entry("done")}, items)
-        self.assertIn(" · 1 of 3 items done · ", res["strip"][1]["text"])
+        self.assertIn(" · 1 of 3 implementation items done · ", res["strip"][1]["text"])
         self.assertEqual(res["progress"], [["1 of 3 in a worktree"], []])
         self.assertTrue(self.run_overlay([{"format": 1, "updated": self.stamp(0), "entries": {}}], items)[0]["strip"])
 
@@ -17959,14 +18069,14 @@ class LiveOverlayTests(unittest.TestCase):
     def test_ov_d67_a_goal_counts_the_items_of_its_changes_summed(self):
         items = {"P-G1": {"ids": ["OV-I1", "OV-I2", "TC-I1", "TC-I2", "TC-I3"], "done": ["OV-I1", "TC-I1"]}}
         res = self.counted({"OV-I2": self.entry("started", target="P-G1")}, items)
-        self.assertIn("▶ in progress: P-G1 → OV-I2 · 2 of 5 items done · ", res["strip"][1]["text"])
+        self.assertIn("▶ in progress: P-G1 → OV-I2 · 2 of 5 implementation items done · ", res["strip"][1]["text"])
 
     @unittest.skipUnless(shutil.which("node"), "needs node")
     def test_ov_d67_an_item_done_in_its_live_entry_and_todo_on_the_page_raises_n(self):
         items = {"P-C130": {"ids": ["OV-I1", "OV-I2", "OV-I3"], "done": ["OV-I1"]}}
         res = self.counted({"OV-I2": self.entry("done"), "OV-I3": self.entry("started"),
                             "OV-I1": self.entry("done")}, items)  # OV-I1 is done on the page and in the entry: once
-        self.assertIn(" · 2 of 3 items done · ", res["strip"][1]["text"])
+        self.assertIn(" · 2 of 3 implementation items done · ", res["strip"][1]["text"])
         self.assertEqual(res["progress"], [["2 of 3 in a worktree"], []])
 
     @unittest.skipUnless(shutil.which("node"), "needs node")
@@ -17974,7 +18084,7 @@ class LiveOverlayTests(unittest.TestCase):
         entries = {"OV-I53": self.entry("started"), "OV-I52": self.entry("done")}
         for items in ({}, {"P-C99": self.many(3, 0)}):
             res = self.counted(entries, items)
-            self.assertIn(" · 1 of 2 items done · ", res["strip"][1]["text"])
+            self.assertIn(" · 1 of 2 implementation items done · ", res["strip"][1]["text"])
             self.assertEqual(res["progress"], [["1 of 2 in a worktree"], []])
 
     def test_ov_d67_the_page_embeds_the_non_dropped_items_of_each_change_and_goal(self):
@@ -18763,6 +18873,24 @@ class DeferredUntilTextTests(unittest.TestCase):
         conventions = self.skill_text("references", "conventions.md")
         self.assertIn("A change does not count a\n  `deferred` record in its `Spawned:` (`MI-D57`)", conventions)
 
+    def test_tc_d137_the_renamed_kinds_are_known_under_the_new_names_and_the_old_names_are_gone(self):
+        renamed = {"item-malformed": "implementation-malformed", "item-summary": "implementation-summary",
+                   "item-deviations": "implementation-deviations", "item-evidence": "implementation-evidence",
+                   "item-manual": "implementation-manual", "coverage-unknown-item": "coverage-unknown-implementation",
+                   "item-line-malformed": "design-record-malformed"}
+        for old, new in renamed.items():
+            self.assertIn(new, config.ALL_KINDS)
+            self.assertNotIn(old, config.ALL_KINDS)
+        self.assertIn("depends-on-items-renamed", config.ALL_KINDS)
+        conventions = self.skill_text("references", "conventions.md")
+        # The old names appear only in the paragraph that describes the aliases (TC-D138).
+        alias = re.search(r"The finding kinds that said \"item\" were renamed.*?until a later decision removes them\.",
+                          conventions, re.S)
+        self.assertTrue(alias, "the aliases paragraph")
+        conventions = conventions.replace(alias.group(0), "")
+        for old in renamed:
+            self.assertNotRegex(conventions, r"(?<![\w-])%s(?![\w-])" % re.escape(old))
+
     def test_mi_d56_the_example_in_the_conventions_checks_clean(self):
         tmp = tempfile.mkdtemp(prefix="dq-d56-")
         try:
@@ -18773,6 +18901,65 @@ class DeferredUntilTextTests(unittest.TestCase):
             self.assertEqual([m for m in messages if "deferred-until" in m or "tag-malformed" in m], [], messages)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+
+    # MI-I37, MI-D58: the implement guides mean implementation items only; a bare "item" there is a reviewed phrase.
+    MI_D58_ALLOWED = ()  # no bare "item" is left; the line `start-work` prints says `<n> of <m> implementation items done.`
+
+    def test_mi_d58_the_start_work_status_line_and_the_blocker_kind_name_an_implementation_item(self):
+        from dq_design import workrun
+        from dq_design.model import build as build_model
+        st = {"changes": {"P-C4": {"spawned": ["PX-I1", "PX-I2"]}},
+              "items": {"PX-I1": {"status": "done"}, "PX-I2": {"status": "todo"}}}
+        self.assertEqual(workrun.progress(st, "P-C4"), "P-C4 stands at 1 of 2 implementation items done. ")
+        self.assertTrue(workrun.HAND_OFF.match("P-C4 stands at 1 of 2 implementation items done. Handing off PX-I2 to a subagent:"))
+        self.assertEqual(build_model.blocker_kind("PX-I1", {}, {}, {"PX-I1": "todo"}), "implementation item (todo)")
+
+    def test_mi_d58_the_help_texts_of_start_work_and_end_work_name_an_implementation_item(self):
+        from dq_design import cli
+        self.assertIn("implementation items remain", cli.COMMANDS["end-work"])
+        self.assertIn("the implementation item that returned", cli.COMMANDS["start-work"])
+        self.assertIn("(and the decisions an implementation item covers)", cli.COMMANDS["show"])
+
+    def test_mi_d58_the_implement_guides_name_an_implementation_item_in_full(self):
+        bare = re.compile(r"(?<!implementation )(?<![\w-])items?(?![\w-])")
+        for name in ("implement.md", "implement-worktrees.md"):
+            text = self.skill_text(name)
+            flat = re.sub(r"implementation\s+(items?)", r"implementation \1", text)
+            for allowed in self.MI_D58_ALLOWED:
+                flat = flat.replace(allowed, "")
+            found = [flat[max(0, m.start() - 30):m.end() + 20].replace("\n", " ") for m in bare.finditer(flat)]
+            self.assertEqual(found, [], name)
+
+    def test_tc_d136_the_template_conditions_say_implementation_item_and_the_old_names_are_gone(self):
+        from dq_design import skill
+        for name in ("guide.md", "implement.md", "implement-worktrees.md"):
+            text = self.skill_text(name)
+            self.assertNotIn("commit-per-item", text, name)
+        self.assertIn("{{if.commit-per-implementation-item}}", self.skill_text("implement.md"))
+        self.assertIn("{{if.no-commit-per-implementation-item}}", self.skill_text("implement-worktrees.md"))
+        with open(os.path.join(self.SKILL, "__init__.py"), encoding="utf-8") as fh:
+            self.assertNotIn("commit-per-item", fh.read())
+        for on in (True, False):
+            cfg = config.default_config()
+            cfg.data["work"]["commit_per_implementation_item"] = on
+            guide = skill.render_guide(cfg, None, full=True)
+            run = skill.render_implement(cfg, None)
+            trees = skill.render_implement(cfg, None, worktrees=True)
+            for text in (guide, run, trees):
+                self.assertNotIn("{{if", text)
+            self.assertEqual("`[work] commit_per_implementation_item` is on in this project" in guide, on)
+            self.assertEqual("`[work] commit_per_implementation_item` is on in this project" in trees, on)
+            self.assertEqual("Ask the user once whether to commit" in trees, not on)
+
+    def test_mi_d58_the_guide_and_the_conventions_define_the_three_names(self):
+        definition = ("Three names: an **item** is any record (a decision, question, research topic, implementation item, "
+                      "change or goal); a **design record item** is a decision, question or research topic; an "
+                      "**implementation item** is a unit of work in an `implementation.md`.")
+        self.assertIn(definition, self.skill_text("guide.md"))
+        self.assertIn(definition, self.skill_text("references", "conventions.md"))
+        docs = os.path.join(os.path.dirname(HERE), "docs", "conventions.md")
+        with open(docs, encoding="utf-8") as fh:
+            self.assertIn(definition, fh.read())
 
 
 if __name__ == "__main__":

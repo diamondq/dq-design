@@ -89,8 +89,8 @@ def _conditions(cfg, **more):
     """What the `{{if.<key>}}` markers read: `claims` and `ids` are whether the project has claims, or `next-id` (TC-D112 (5)), switched on (TC-D84 (10); the
     defaults when there is no settings file), and `more` the conditions the caller adds."""
     per_item = cfg is not None and cfg.work_commit_per_item  # TC-D106: `[work] commit_per_implementation_item`
-    return dict({"claims": cfg is None or cfg.claims_enabled, "ids": cfg is None or cfg.ids_enabled, "commit-per-item": per_item,
-                 "no-commit-per-item": not per_item}, **more)
+    return dict({"claims": cfg is None or cfg.claims_enabled, "ids": cfg is None or cfg.ids_enabled, "commit-per-implementation-item": per_item,
+                 "no-commit-per-implementation-item": not per_item}, **more)
 
 
 def load_stub():
@@ -227,7 +227,7 @@ _OPENCODE_SCOPE_SENTENCE = (
     "Its sets then stay in its own layer and its gets still see yours."
 )
 _NO_STATE_SENTENCE = (
-    "Tell it to set no `implementing` key itself: you set them before you hand it the item."
+    "Tell it to set no `implementing` key itself: you set them before you hand it the implementation item."
 )
 
 

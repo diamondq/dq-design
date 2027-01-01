@@ -106,7 +106,7 @@ def question_ref_problem(ref, status, state, items, tags, grammar):
         return "is %s, not approved" % word if done and word not in ("approved", "deferred") else None  # CX-D55
     if grammar.mq in ref:
         return "is %s, not settled" % word if done and word not in ("done", "deferred") else None  # CX-D55
-    return "is not a decision, item or question"
+    return "is not a decision, implementation item or question"
 
 
 def change_question_checks(ident, c, where, state, items, tags, grammar, adv):
@@ -443,7 +443,7 @@ def run(model, grammar, config_path=None):
     for p, im in impls.items():
         f = subs[p]["impl"]
         for n in im["deviations"]:
-            adv("item-deviations", "%s:%d has a Deviations heading (an implementation file has no such section)" % (f, n))
+            adv("implementation-deviations", "%s:%d has a Deviations heading (an implementation file has no such section)" % (f, n))
         statuses = [it["status"] for it in im["items"] if it["status"]]
         st = im["status"].lower()
         if statuses:
@@ -454,32 +454,32 @@ def run(model, grammar, config_path=None):
             elif st.startswith("in progress") and all(s in ("done", "dropped") for s in statuses):
                 adv("header-status", "%s says in progress but every implementation item is done or dropped" % f)
         for stray in im["strays"]:  # CX-D34 (1): a Summary line outside every item
-            adv("item-malformed", "%s (%s:%d) breaks the item grammar: %s" % (
+            adv("implementation-malformed", "%s (%s:%d) breaks the implementation item grammar: %s" % (
                 stray["id"] or f, f, stray["line"], "; ".join(stray["reasons"])))
         for it in im["items"]:
             where = "%s:%d" % (f, it["line"])
-            # CX-D34 (1): `item-summary` keeps the count, the place and the name of the Summary line (rule 4 of MI-D44).
+            # CX-D34 (1): `implementation-summary` keeps the count, the place and the name of the Summary line (rule 4 of MI-D44).
             malformed_checks("item", {"id": it["id"], "file": f, "line": it["line"], "problems": it["problems"]}, adv,
-                             (SUMMARY_FIRST_ITEM,))
+                             (SUMMARY_FIRST_ITEM,), "implementation-malformed")
             if it["n_summary"] != 1:
-                adv("item-summary", "%s (%s) has %d Summary lines, not one" % (it["id"], where, it["n_summary"]))
+                adv("implementation-summary", "%s (%s) has %d Summary lines, not one" % (it["id"], where, it["n_summary"]))
             elif not it["summary_first"]:
-                adv("item-summary", "%s (%s): the Summary line is not directly under the heading" % (it["id"], where))
+                adv("implementation-summary", "%s (%s): the Summary line is not directly under the heading" % (it["id"], where))
             elif it["summary_id"] and it["summary_id"] != it["id"]:
-                adv("item-summary", "%s (%s): the Summary line names %s" % (it["id"], where, it["summary_id"]))
+                adv("implementation-summary", "%s (%s): the Summary line names %s" % (it["id"], where, it["summary_id"]))
             if it["status"] in ("done", "dropped") and not it["evidence"]:
-                adv("item-evidence", "%s (%s) is %s with an empty Evidence line" % (it["id"], where, it["status"]))
+                adv("implementation-evidence", "%s (%s) is %s with an empty Evidence line" % (it["id"], where, it["status"]))
             if it["status"] != "dropped":
                 m = it["manual"]
                 if m is None:
-                    adv("item-manual", "%s (%s) has no Manual deliverable (a page, 'generated' or 'none: why')" % (it["id"], where))
+                    adv("implementation-manual", "%s (%s) has no Manual deliverable (a page, 'generated' or 'none: why')" % (it["id"], where))
                 elif not re.match(r"(generated|none)\b", m, re.I):
                     path = grammar.manual_path_re.search(m)
                     if not path:
-                        adv("item-manual", "%s (%s): Manual names no %s/ page, 'generated' or 'none: why': %s"
+                        adv("implementation-manual", "%s (%s): Manual names no %s/ page, 'generated' or 'none: why': %s"
                             % (it["id"], where, cfg.manual_folder, m[:60]))
                     elif it["status"] == "done" and not os.path.exists(os.path.join(repo, path.group(0).rstrip("."))):
-                        adv("item-manual", "%s (%s) is done but the page %s does not exist" % (it["id"], where, path.group(0)))
+                        adv("implementation-manual", "%s (%s) is done but the page %s does not exist" % (it["id"], where, path.group(0)))
             # Known gaps must each end in [tracked: ID, ...] or [accepted: reason] (docs/conventions.md, "Known gaps").
             for text, marks in known_gaps(it["body"]):
                 head = text[:70] + ("..." if len(text) > 70 else "")
@@ -521,7 +521,7 @@ def run(model, grammar, config_path=None):
                 for field, kind_ in (("evidence", "evidence-missing-path"), ("deliverables", "deliverable-missing-path")):
                     text = fields.get(field, "")
                     if field == "deliverables":
-                        text = re.sub(r"Manual:.*", "", text)  # a manual page is item-manual's business
+                        text = re.sub(r"Manual:.*", "", text)  # a manual page is implementation-manual's business
                     paths = path_tokens(text, grammar)
                     for tok in paths:
                         if not path_exists(tok, exact, tails, roots):
@@ -557,7 +557,7 @@ def run(model, grammar, config_path=None):
                     adv("builds-on-unknown", "%s (%s) builds on %s, which does not exist" % (it["id"], where, b))
                     continue
                 if word in ("dropped", "superseded", "rejected"):
-                    adv("builds-on-retired", "%s (%s) builds on %s, which is %s; review whether the item still rests on it"
+                    adv("builds-on-retired", "%s (%s) builds on %s, which is %s; review whether the implementation item still rests on it"
                         % (it["id"], where, b, word))
 
     # Cycles among the items' dependencies.
@@ -671,7 +671,7 @@ def run(model, grammar, config_path=None):
         for d, n in Counter(it["covers"]).items():  # CX-D45: a decision is named once in the Covers field
             if n > 1:
                 adv("coverage-repeated", "%s (%s:%d) names %s %d times in its Covers field: name it once, and reread the "
-                    "Done when and Deliverables of the item, which may describe the old split"
+                    "Done when and Deliverables of the implementation item, which may describe the old split"
                     % (it["id"], it["file"], it["line"], d, n))
         for d in dict.fromkeys(it["covers"]):  # once each: the repeat is reported above, not again by the checks below
             where = "%s:%d" % (it["file"], it["line"])
@@ -714,7 +714,7 @@ def run(model, grammar, config_path=None):
             listed = set()
             if len(rs) > 1:  # CX-D41: a decision heads one row
                 adv("coverage-repeated", "%s heads %d rows of the Coverage table of %s (lines %s): merge them into one row, "
-                    "with the items joined by ', ' and each test prefix once, and reread the note of the merged row"
+                    "with the implementation items joined by ', ' and each test prefix once, and reread the note of the merged row"
                     % (d, len(rs), f, ", ".join(str(r["line"]) for r in rs)))
             for r in rs:
                 ids = [i for i in grammar.expand(r["items"]) if grammar.mi in i]
@@ -731,7 +731,7 @@ def run(model, grammar, config_path=None):
                 for i in ids:
                     listed.add(i)
                     if i not in items:
-                        adv("coverage-unknown-item", "%s:%d: the row of %s names %s, which does not exist" % (f, r["line"], d, i))
+                        adv("coverage-unknown-implementation", "%s:%d: the row of %s names %s, which does not exist" % (f, r["line"], d, i))
                     elif i not in dropped_ids and d not in items[i]["covers"]:
                         adv("coverage-mismatch", "%s:%d: the table says %s implements %s, but its Covers does not name it"
                             % (f, r["line"], i, d))
@@ -750,7 +750,7 @@ def run(model, grammar, config_path=None):
     for p, im in impls.items():
         if im["reading_list"]:  # no longer supported (CX-D25, MI-D30); the tool never deletes it itself
             adv("reading-list-unsupported", "%s:%d has a Reading list section, which is no longer supported: the AI should "
-                "delete the section (an implementer starts from Seams and the decisions the next item covers)"
+                "delete the section (an implementer starts from Seams and the decisions the next implementation item covers)"
                 % (subs[p]["impl"], im["reading_list"]))
         for n in im["old_depends"]:  # the field was renamed (CX-D27, MI-D32); the tool never edits the file itself
             adv("depends-on-items-renamed", "%s:%d uses the field `Depends on items`, which was renamed `Implementation Item "
@@ -759,10 +759,10 @@ def run(model, grammar, config_path=None):
     for mal in model.get("malformed", []):
         shown = mal["line"] if len(mal["line"]) <= 80 else mal["line"][:77] + "..."
         if mal["rule"] == "tag-malformed":
-            adv("tag-malformed", "%s (%s) has a tag that breaks the grammar, so the item is not counted: %s. The line: `%s`"
+            adv("tag-malformed", "%s (%s) has a tag that breaks the grammar, so the design record item is not counted: %s. The line: `%s`"
                 % (mal["ident"], mal["where"], "; ".join(mal["reasons"]), shown))
         else:
-            adv("item-line-malformed", "%s (%s) looks like an item and is not read as one: %s. The line: `%s`"
+            adv("design-record-malformed", "%s (%s) looks like a design record item and is not read as one: %s. The line: `%s`"
                 % (mal["ident"], mal["where"], "; ".join(mal["reasons"]), shown))
 
     for q, t in tags.items():

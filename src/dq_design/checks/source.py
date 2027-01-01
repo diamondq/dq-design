@@ -211,7 +211,7 @@ def manual_checks(items, grammar, prefixes=None):
         for page in grammar.manual_path_re.findall(it["manual"]):
             page = page.rstrip(".")
             if page not in pages:
-                continue  # item-manual already reports a missing page
+                continue  # implementation-manual already reports a missing page
             covers, stub = pages[page]
             if stub:
                 out.append(("manual-stub", "%s is done but %s is a stub" % (it["id"], page)))

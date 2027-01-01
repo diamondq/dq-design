@@ -91,7 +91,7 @@ def blocker_kind(ident, prefixes, tags, impl_status):
             return "open question" if re.search(r"-Q\d+$", ident) else "research todo"
         return {"proposed": "proposed decision"}.get(t["word"], "already " + t["word"])
     if ident in impl_status:
-        return "item (%s)" % impl_status[ident]
+        return "implementation item (%s)" % impl_status[ident]
     if ident in prefixes:
         return "subsystem"
     return "other"

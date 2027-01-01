@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* done  (as of 2026-12-30)
+*Status:* done  (as of 2026-12-31)
 
 ## Seams
 
@@ -623,6 +623,22 @@ Summary: MI-I36 Status: done Blocked By: Desc: the guide, `references/convention
 - *Implementation Item Dependencies:* `MI-I34`, `MI-I35`, `CX-I43`, `CX-I44`, `OV-I59`
 - *Evidence:* `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/decisions.md`, `docs/conventions.md`, `CHANGELOG.md`, `tests/test_checks.py`
 
+### MI-I37 The bundled skill text, the docs and the design text say which kind "item" means
+
+Summary: MI-I37 Status: done Blocked By: Desc: in `src/dq_design/skill/**`, `docs/`, `README.md` and the design text, a bare "item" means every kind, an implementation item is named "implementation item", and a decision, question or research topic is a "design record item" where one name is needed.
+
+- *Covers:* `MI-D58`
+- *Deliverables:*
+  - Code: `src/dq_design/skill/SKILL.md` and its copies in `skills/`, `.agents/skills/` and `.claude/skills/`, `src/dq_design/skill/guide.md` (with a one-line definition of the three names beside the "Item types" heading, which keeps its name), `implement.md`, `implement-worktrees.md` and every file of `src/dq_design/skill/references/` (each bare use of the word reviewed and reworded where it means one kind), `README.md`, `design/README.md`
+  - Unit tests: `tests/test_checks.py` (`mi_d58_*`: a test that the bundled text has no bare "item" next to the words of an implementation item's rules, built from the list of reviewed lines)
+  - Manual: `docs/conventions.md`, `docs/model-files.md` and `docs/readme-format.md` (the same rewording, and the three names in "Items and ids")
+  - Docs: `CHANGELOG.md` (the one entry for `P-C140`)
+- *Done when:*
+  - every bare "item" in the files above is generic, or is reworded to the kind it means
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:*
+- *Evidence:* `src/dq_design/skill/guide.md`, `src/dq_design/skill/implement.md`, `src/dq_design/skill/implement-worktrees.md`, `src/dq_design/skill/references/conventions.md`, `src/dq_design/skill/references/model-files.md`, `docs/conventions.md`, `docs/model-files.md`, `README.md`, `CHANGELOG.md`, `tests/test_checks.py`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -683,3 +699,4 @@ Summary: MI-I36 Status: done Blocked By: Desc: the guide, `references/convention
 | `MI-D55` | `MI-I33` | `mi_d55_*` |
 | `MI-D56` | `MI-I34`, `MI-I35`, `MI-I36` | `mi_d56_*` |
 | `MI-D57` | `MI-I35`, `MI-I36` | `mi_d57_*` |
+| `MI-D58` | `MI-I37`, `TC-I137` | `mi_d58_*` |

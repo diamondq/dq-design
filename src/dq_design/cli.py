@@ -110,7 +110,7 @@ Summary: {id} Status: open Scope: project Desc: Replace this with an idea or req
 - *Outcome:*
 
 A change records an idea or a request for later; it is open until someone takes it on. Then it becomes accepted and
-Spawned names the questions, decisions and items it led to. Its Scope is the project, a layer letter or a subsystem
+Spawned names the questions, decisions and implementation items it led to. Its Scope is the project, a layer letter or a subsystem
 prefix. The file sits in the folder of the year it was created; one imported from a tracker sits under that tracker's
 folder and names it in a Source line.
 
@@ -132,7 +132,7 @@ COMMANDS = {
     "notify": "send a message to the [notify] URLs, now or after a delay that can be cancelled",
     "state": "get, set or delete a small piece of state kept for this agent session",
     "measure": "print the size of what an AI agent reads from dq-design, and compare it with an earlier run",
-    "show": "print the definition of one or more ids (and the decisions an item covers); read-only",
+    "show": "print the definition of one or more ids (and the decisions an implementation item covers); read-only",
     "list": "print one line per decision, question, research topic, implementation item, change or goal, filtered by "
             "kind, subsystem or status (TC-D119); read-only",
     "search": "find the live records whose text matches one or more terms, ranked, with where and the matching line "
@@ -150,8 +150,8 @@ COMMANDS = {
                "through git refs, so that no other worktree or clone gets them; a reservation is never given back",
     "live": "live refresh: drop the entries of live-status.js whose branch is merged or whose worktree is gone (TC-D127)",
     "start-work": "start an implement run for a goal, change, implementation item or research topic, or with no id "
-                  "check the item that returned and go on to the next",
-    "end-work": "end the recorded implement run: refuse while items remain, delete the run's state, list its commits "
+                  "check the implementation item that returned and go on to the next",
+    "end-work": "end the recorded implement run: refuse while implementation items remain, delete the run's state, list its commits "
                 "and changes and send the finish notification (--abort: for a run that stopped early)",
 }
 
@@ -1110,7 +1110,7 @@ def add_ready_options(p, top, claims=True):
     p.add_argument("--subsystem", metavar="PREFIX", default=d(None),
                    help="filter by subsystem prefix (e.g. MI, OV)")
     p.add_argument("--kind", metavar="KIND", default=d(None),
-                   help="filter by kind (item for implementation items, research, decision, question, change)")
+                   help="filter by kind (decision, question, research, implementation, change, goal)")
     p.add_argument("--status", metavar="STATUS", default=d(None),
                    help="filter by status or stage (todo, in-progress, blocked, ready-to-start, ready-to-refine, ...)")
     p.add_argument("--target", metavar="ID", default=d(None),
@@ -1210,7 +1210,7 @@ def build_parser(claims=True, ids=True):
         if command == "next-id":
             p.add_argument("series", nargs="+", metavar="SERIES[:COUNT]",
                            help="a series: an id prefix and a kind letter, such as TC-D (a decision of the subsystem TC), "
-                                "TC-I (an item), P-C (a change) or P-G (a goal), with an optional count (TC-D:3, default 1); "
+                                "TC-I (an implementation item), P-C (a change) or P-G (a goal), with an optional count (TC-D:3, default 1); "
                                 "give every series of a change in one call (at most 100 numbers in all)")
         if command == "live":
             p.add_argument("action", choices=["refresh"], help="refresh: drop the entries whose branch is merged into main "
@@ -1223,13 +1223,13 @@ def build_parser(claims=True, ids=True):
                            help="a goal, change, implementation item or research topic that is not finished; without "
                                 "it the recorded run goes on")
             p.add_argument("--commit", choices=list(workrun.COMMIT_ANSWERS),
-                           help="the user's answer to whether to commit after each item, recorded for the run; with "
+                           help="the user's answer to whether to commit after each implementation item, recorded for the run; with "
                                 "[work] commit_per_implementation_item on the run starts with yes, and --commit no wins")
             p.add_argument("--restart", action="store_true",
                            help="with an id: clear the run that is recorded and start this one")
         if command == "end-work":
             p.add_argument("--abort", action="store_true",
-                           help="end a run that stopped early: do not refuse while items remain")
+                           help="end a run that stopped early: do not refuse while implementation items remain")
         if command == "notify":
             add_notify_options(p)
         if command == "state":
@@ -1264,7 +1264,7 @@ def build_parser(claims=True, ids=True):
         if command == "ready":
             add_ready_options(p, False, claims)
         if command == "list":
-            p.add_argument("--kind", choices=listing_model.KINDS, help="only this kind of record")
+            p.add_argument("--kind", type=listing_model.kind_arg, choices=listing_model.KINDS, help="only this kind of record")
             p.add_argument("--subsystem", metavar="XX", help="only the records of this subsystem prefix (a change at "
                            "a layer or at the project: the layer letter or `project`)")
             p.add_argument("--status", metavar="WORD", help="only the records with this status word")
@@ -1280,7 +1280,7 @@ def build_parser(claims=True, ids=True):
                            help="a case-insensitive substring (quote a phrase); several terms match any of them; an "
                                 "id such as TC-D10 matches as a whole token")
             p.add_argument("--word", action="store_true", help="match the terms as whole words")
-            p.add_argument("--kind", choices=listing_model.KINDS, help="only this kind of record")
+            p.add_argument("--kind", type=listing_model.kind_arg, choices=listing_model.KINDS, help="only this kind of record")
             p.add_argument("--subsystem", metavar="XX", help="only the records of this subsystem prefix (a change at "
                            "a layer or at the project: the layer letter or `project`)")
             p.add_argument("--status", metavar="WORD", help="only the records with this status word")
@@ -1298,7 +1298,7 @@ def build_parser(claims=True, ids=True):
             p.add_argument("--brief", action="store_true",
                            help="print only the header, the heading and the first paragraph of each id")
             p.add_argument("--no-follow", action="store_true",
-                           help="print only the ids asked for (by default an item also prints the decisions it covers, "
+                           help="print only the ids asked for (by default an implementation item also prints the decisions it covers, "
                                 "and a decision the decisions that replace or change it)")
             p.add_argument("--json", action="store_true", dest="show_json", help="print JSON instead of text")
             p.add_argument("--history", action="store_true", default=False, help=HISTORY_HELP)

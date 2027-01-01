@@ -174,7 +174,7 @@ CANON_WORD = {k: {role: word for word, role in table.items()} for k, table in ST
 CHECK_GROUPS = {
     "approval_guard": ["approved-text-changed", "approved-removed", "approved-reopened", "approval-git-error"],
     "manual": ["manual-no-covers", "manual-covers-missing", "manual-covers-unknown", "manual-stub", "manual-early",
-               "item-manual"],
+               "implementation-manual"],
     "source": ["source-unknown-ref", "source-superseded-ref", "test-not-a-test", "test-ignored", "coverage-tests"],
     "known_gaps": ["gap-untracked", "gap-target-unknown", "gap-target-finished", "gap-target-self"],
     "layout": ["changes-stale", "folder-unlisted", "id-gap", "line-endings", "prefix-layer", "status-stale"],
@@ -193,10 +193,10 @@ CHECK_GROUPS = {
                "readme-row-malformed", "readme-row-before-layer", "readme-folder-missing"],
 }
 OTHER_KINDS = [
-    "coverage-missing", "coverage-unknown", "coverage-unknown-item", "coverage-row", "coverage-mismatch",
+    "coverage-missing", "coverage-unknown", "coverage-unknown-implementation", "coverage-row", "coverage-mismatch",
     "coverage-repeated",  # CX-D41
     "covers-unknown", "covers-superseded", "done-covers-proposed",
-    "item-summary", "item-malformed", "item-evidence", "evidence-missing-path", "deliverable-missing-path", "item-deviations",
+    "implementation-summary", "implementation-malformed", "implementation-evidence", "evidence-missing-path", "deliverable-missing-path", "implementation-deviations",
     "depends-unknown", "depends-unfinished", "depends-cycle", "blocked-by-finished", "blocked-by-unknown",
     "blocked-by-deferred", "blocked-by-cycle", "blocked-by-self",  # CX-D29
     "deferred-until-unknown", "deferred-until-self", "deferred-until-cycle",  # CX-D54
@@ -205,7 +205,7 @@ OTHER_KINDS = [
     "modifies-mismatch", "builds-on-unknown", "builds-on-retired", "depends-wrong-kind",
     "supersedes-mismatch",  # CX-D38 (1)
     "settled-superseded", "settled-unapproved", "settled-wrong-kind", "settled-no-settler", "open-proposed-stale",
-    "tag-malformed", "item-line-malformed",  # CX-D30
+    "tag-malformed", "design-record-malformed",  # CX-D30
     "decision-unarchived", "archive-orphan",  # CX-D35, CX-D36
     "stub-without-entry",  # CX-D37
     "decision-too-long",  # CX-D49: held by the baseline; the limit is [checks] decision_max_chars
@@ -215,6 +215,18 @@ OTHER_KINDS = [
     "done-open-question", "layer-direction", "local-config-tracked", "notify-url-committed", "project-id-misplaced",
 ]
 ALL_KINDS = sorted(set(OTHER_KINDS).union(*CHECK_GROUPS.values()))
+# The old finding kind names that TC-D137 renamed, read as the new kind in design-baseline.txt and in [checks]
+# disable_kinds (TC-D138). The aliases stay until a later decision removes them. Findings are only ever reported under the
+# new name. `depends-on-items-renamed` is not here: it keeps its name.
+RENAMED_KINDS = {
+    "item-malformed": "implementation-malformed",
+    "item-summary": "implementation-summary",
+    "item-deviations": "implementation-deviations",
+    "item-evidence": "implementation-evidence",
+    "item-manual": "implementation-manual",
+    "coverage-unknown-item": "coverage-unknown-implementation",
+    "item-line-malformed": "design-record-malformed",
+}
 
 # The [output] files that live in the docs folder: unless a project sets them, they follow [project] docs.
 IN_DOCS = {"markdown": "STATUS.md", "baseline": "design-baseline.txt", "icon": "favicon.svg"}
@@ -478,7 +490,13 @@ def _validate(data):
     limit = data["checks"]["decision_max_chars"]
     if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
         raise ConfigError("[checks] decision_max_chars must be a whole number of at least 1, not %r" % (limit,))
+    kinds = []
     for k in data["checks"]["disable_kinds"]:
+        k = RENAMED_KINDS.get(k, k)  # TC-D138 (2): an old name is read as the new kind
+        if k not in kinds:
+            kinds.append(k)
+    data["checks"]["disable_kinds"] = kinds
+    for k in kinds:
         if k not in ALL_KINDS:
             raise ConfigError("[checks] disable_kinds names %r, which is not a finding kind" % k)
 

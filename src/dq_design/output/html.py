@@ -153,7 +153,7 @@ function model(live,now,stale){
   if(!g.busy){
    shown=ord.slice(0,1);
    var ns=newest?newest.state:'';
-   g.word=ns==='ended'||ns==='aborted'?ns:'no item in progress';
+   g.word=ns==='ended'||ns==='aborted'?ns:'no implementation item in progress';
   }
   g.shown=shown;g.last=last;g.wts=wts;g.since=null;g.done=0;g.total=0;
   shown.forEach(function(b){
@@ -192,7 +192,7 @@ function draw(o,now){
  }
  var n=o.busy;
  if(o.fresh!==null)box.appendChild(el('div','lv-fresh','live data from '+o.fresh+' s ago · '+
-  (n?n+(n===1?' item':' items')+' in progress':'nothing in progress')));
+  (n?n+(n===1?' implementation item':' implementation items')+' in progress':'nothing in progress')));
  o.groups.forEach(function(g){
   var p=[g.busy?'▶ in progress: ':g.word+': '];
   g.shown.forEach(function(b,i){
@@ -204,7 +204,7 @@ function draw(o,now){
    }
   });
   var t=[];
-  if(g.total)t.push(g.done+' of '+g.total+' items done');
+  if(g.total)t.push(g.done+' of '+g.total+' implementation items done');
   if(g.holder)t.push(g.holder);
   if(g.branch)t.push(g.branch);
   if(g.since!==null)t.push('run '+age(Math.round((now-g.since)/1000)));
@@ -289,7 +289,7 @@ def cell(field, value, first, toggle=None, href=None):
     if toggle and field in toggle:
         # `toggle` maps a field to the id of the detail row its number opens; the number is a label for the checkbox
         # in that row, which CSS alone turns into showing it (OV-D19).
-        return '<td class="%s"><label class="tog" for="cb-%s" title="show the items">%d</label></td>' % (
+        return '<td class="%s"><label class="tog" for="cb-%s" title="show the implementation items">%d</label></td>' % (
             " ".join(cls), toggle[field], value)
     if href and field in href:  # `href` maps a field to the page its number opens (OV-D15, OV-D27), in a new tab (OV-D8);
         # deferred-page links carry class="pg" so a no-script viewer shows them as plain text (OV-D21)
@@ -302,7 +302,7 @@ def cell(field, value, first, toggle=None, href=None):
 def progress(c):
     pct = percent(c)
     if pct is None:
-        return '<td class="g z">no items</td>'
+        return '<td class="g z">no implementation items</td>'
     return ('<td class="g"><span class="pct">%.0f%%</span> <span class="bar"><i style="width:%.1f%%"></i></span></td>'
             % (pct, pct))
 
@@ -786,11 +786,11 @@ def render_html(model, out_path, stale_days, grammar, live_stale_minutes=None):
              "these numbers to list the items (for a blocked one, what it waits on). A blocked change, question, "
              "research topic or decision (tagged <code>blocked by</code>) is counted in its group's blocked column "
              "and not in the column it came from. &middot; = zero. &ldquo;Implemented&rdquo; is done / "
-             "(done + active + todo + blocked), cancelled (dropped) items excluded. &ldquo;later&rdquo; counts "
+             "(done + active + todo + blocked), cancelled (dropped) implementation items excluded. &ldquo;later&rdquo; counts "
              "the deferred items; its header, and its numbers in the top and layer rows, open a page that lists "
              "them. On a narrow window the column headers show their first letter; hover for the "
              "name. A subsystem with no "
-             "<code>implementation.md</code> shows no items rather than 0%.")
+             "<code>implementation.md</code> shows no implementation items rather than 0%.")
     if git_age:
         h.append("<br>&ldquo;Last change&rdquo; is "
                  "the newest commit touching the subsystem's design.md or implementation.md. &ldquo;Oldest "
@@ -850,7 +850,7 @@ def render_html(model, out_path, stale_days, grammar, live_stale_minutes=None):
     h.append('<div class="hm">%s</div>' % "".join(heat_html(g) for g in model["diagram"]["groups"]))
     h.append('<div class="leg">The layer diagram of <code>' + html.escape(grammar.cfg.docs + "/" + grammar.cfg.readme) +
              "</code>; a layer builds on the ones below it. Colour = implemented share, from red (0%%) to green (100%%); "
-             '<span class="key" style="background:#e3e6ea"></span> grey = no items. Exceptions to '
+             '<span class="key" style="background:#e3e6ea"></span> grey = no implementation items. Exceptions to '
              "&ldquo;builds on the layer below&rdquo;: %s.</div>"
              % "; ".join(edge_text(e) for e in model["diagram"]["edges"]))
     if live_stale_minutes is not None:  # OV-D63 (1): after the page, before the reload script; each load draws it again

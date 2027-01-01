@@ -1,4 +1,4 @@
-<!-- {{setting.covers}}: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103, TC-I106, MI-I29, CX-I31, TC-I105, TC-I107, CX-I32, CX-I33, TC-I108, CX-I34, CX-I35, TC-I112, CX-I36, TC-I113, TC-I114, CX-I37, CX-I38, TC-I109, TC-I110, TC-I111, TC-I115, TC-I116, CX-I39, MI-I30, CX-I40, TC-I117, TC-I118, TC-I119, TC-I120, CX-I41, TC-I121, MI-I33, TC-I127, TC-I128, OV-I53, OV-I57, OV-I58, TC-I130, MI-I35, CX-I43, CX-I44, CX-I45, OV-I59, MI-I36, OV-I60, TC-I131, TC-I132, TC-I133, TC-I134, TC-I135, CX-I46 -->
+<!-- {{setting.covers}}: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103, TC-I106, MI-I29, CX-I31, TC-I105, TC-I107, CX-I32, CX-I33, TC-I108, CX-I34, CX-I35, TC-I112, CX-I36, TC-I113, TC-I114, CX-I37, CX-I38, TC-I109, TC-I110, TC-I111, TC-I115, TC-I116, CX-I39, MI-I30, CX-I40, TC-I117, TC-I118, TC-I119, TC-I120, CX-I41, TC-I121, MI-I33, TC-I127, TC-I128, OV-I53, OV-I57, OV-I58, TC-I130, MI-I35, CX-I43, CX-I44, CX-I45, OV-I59, MI-I36, OV-I60, TC-I131, TC-I132, TC-I133, TC-I134, TC-I135, CX-I46, TC-I136, TC-I140, MI-I37, TC-I137, TC-I138, TC-I139, TC-I141 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -28,11 +28,11 @@ and the shape of each file (what the parser reads, and what is required) is in `
 The folder and file names, the docs folder and the output files are settings (`[project]`, `[layout]`, `[output]`). The
 docs folder is `{{setting.docs}}/` here (its own folder, so that a project's `docs/` can stay free for its documentation); `[project] docs`
 moves it, and `STATUS.md` and the baseline move with it unless `[output]` names them.
-Items may sit in `design.md` and in any other Markdown file of a subsystem's folder (`wasm.md`, `process.md`, ...), except
-the files in `[layout] top_level_ignore` and the README. An item belongs to the subsystem its prefix names, wherever it is
+Design record items may sit in `design.md` and in any other Markdown file of a subsystem's folder (`wasm.md`, `process.md`, ...), except
+the files in `[layout] top_level_ignore` and the README. A design record item belongs to the subsystem its prefix names, wherever it is
 written.
 
-The files directly in the docs folder that the tool does not read as items are, by default, the README (the subsystem
+The files directly in the docs folder that the tool does not read as design record items are, by default, the README (the subsystem
 tables and diagram, see `readme-format.md`), `IMPLEMENTATION.md` (the project's own working rules and conventions, the
 project's copy of this document), `MIGRATION.md` (a map from old ids and files to the current ones, for a project that
 renumbered or moved its docs), `STATUS.md` (the generated overview) and `changes.md` (the generated change index, see
@@ -40,6 +40,8 @@ renumbered or moved its docs), `STATUS.md` (the generated overview) and `changes
 adds its name to `top_level_ignore`.
 
 ## Items and ids
+
+Three names: an **item** is any record (a decision, question, research topic, implementation item, change or goal); a **design record item** is a decision, question or research topic; an **implementation item** is a unit of work in an `implementation.md`.
 
 An item has an id `<prefix>-<kind letter><number>`: `example-PC-D5` is decision 5 of the subsystem whose prefix is `PC` (`P` for
 the layer `## P: Platform`, `C` for the Control subsystem). The prefix is the one in the README table (`[ids] prefix` is
@@ -117,10 +119,10 @@ has one shape (`MI-D36`):
   not words. What a word must name is a clause.
 - Nothing tag-like follows the tag: a `(` or a `*(` directly after it, with or without spaces, is a second tag and is
   rejected. Once the text starts with anything else, the rest of the line is only text.
-- A line that breaks this is reported, never skipped. `tag-malformed` is an item whose id and tag are there but whose
-  tag breaks its grammar (the id stays registered, so text that cites it is not dangling, but the item is not counted).
-  `item-line-malformed` is a bullet that starts with an id of a known prefix and a `D`, `Q` or `R` number (in any case,
-  bold or not) and is not read as an item. The message names the rule and the fix. Both kinds go to the baseline as any
+- A line that breaks this is reported, never skipped. `tag-malformed` is a design record item whose id and tag are there but whose
+  tag breaks its grammar (the id stays registered, so text that cites it is not dangling, but the design record item is not counted).
+  `design-record-malformed` is a bullet that starts with an id of a known prefix and a `D`, `Q` or `R` number (in any case,
+  bold or not) and is not read as a design record item. The message names the rule and the fix. Both kinds go to the baseline as any
   finding does.
 
 The words are fixed per kind and no setting changes them (`TC-D81`). A word may belong to two kinds: `todo` and `done`
@@ -148,7 +150,7 @@ Each clause has its own closed detail (`MI-D38`, `MI-D41`). Ids in a list are se
 | Clause | Where | Detail |
 |---|---|---|
 | `by` | after `done` on a question, required | one or more decision or research topic ids |
-| | after `superseded`, required | one id of the item's own kind: a decision for a decision, a question for a question |
+| | after `superseded`, required | one id of the design record item's own kind: a decision for a decision, a question for a question |
 | | after `blocked`, required | one or more ids of any kind |
 | `proposed by` | after `todo` on a question, optional | one or more decision ids |
 | `findings` | after `done` on a research topic, required | `research/<file>.md` |
@@ -158,7 +160,7 @@ Each clause has its own closed detail (`MI-D38`, `MI-D41`). Ids in a list are se
 | `supersedes` | a decision, after any word | one or more decision ids, each once (`MI-D51`) |
 | `revised` | a decision, after `approved` only | a date `YYYY-MM-DD`; the only date a tag holds |
 | `rationale` | a decision, after any word | none: the clause stands alone, and the decision has a file `rationale/<id>.md` (`MI-D52`) |
-| `see` | any item, after any word | one or more ids |
+| `see` | any design record item, after any word | one or more ids |
 
 A word that needs a clause carries exactly one of it, and no other word takes it. A clause appears once in a tag, with
 its ids in one list, and the clauses may stand in any order. A clause on a kind that does not list it, a clause after a
@@ -167,14 +169,14 @@ in `superseded; by`, and a clause twice are `tag-malformed`.
 
 A decision that restates a base decision and the decisions that modify it takes `supersedes XX-Dn, XX-Dm` (ids separated by `, ` or ` and `, each once; a repeated id is `tag-malformed`), after `approved`. The model records the list as the `supersedes` of that decision (`MI-D51`). A decision superseded by one decision with no modifiers needs no clause.
 
-A decision may take the bare clause `rationale` (`*(approved; rationale)*`, no detail) when it has a rationale file (`MI-D52`). The file is `rationale/<decision id>.md` in the subsystem's folder, beside `research/`. It holds the alternatives considered, the trade-offs and why the rule was chosen; it is not an item (no id series, no status, no row in the overview) and not research, and the decision is the rule, so the approval guard does not apply to the file and it stays editable. The model records the file for the decision whose tag says `rationale`, and no file means no entry. The folder is registered and not counted, like `archive.md`, and holds no definition. Superseding a decision does not move its rationale file. The approval guard allows a tag-only edit that adds or removes `rationale` on an approved decision, as it does for `modified by` (`MI-D53`); any other edit is still refused. A decision holds the rule only: the reasons, the alternatives and the history go in the rationale file, the change file or the research file.
+A decision may take the bare clause `rationale` (`*(approved; rationale)*`, no detail) when it has a rationale file (`MI-D52`). The file is `rationale/<decision id>.md` in the subsystem's folder, beside `research/`. It holds the alternatives considered, the trade-offs and why the rule was chosen; it is not a design record item (no id series, no status, no row in the overview) and not research, and the decision is the rule, so the approval guard does not apply to the file and it stays editable. The model records the file for the decision whose tag says `rationale`, and no file means no entry. The folder is registered and not counted, like `archive.md`, and holds no definition. Superseding a decision does not move its rationale file. The approval guard allows a tag-only edit that adds or removes `rationale` on an approved decision, as it does for `modified by` (`MI-D53`); any other edit is still refused. A decision holds the rule only: the reasons, the alternatives and the history go in the rationale file, the change file or the research file.
 
 The checks match the clause (`CX-D38`). A decision that says `supersedes XX-Dn` must be the `superseded; by` successor of `XX-Dn`, and a decision that two or more decisions name in `superseded; by` must carry a `supersedes` clause naming all of them; a mismatch is `supersedes-mismatch`. An approved decision with at least `[checks] modification_chain_depth` `modified by` tags (default 2, `0` turns it off) gets `notice[modification-chain-deep]`, a hint to consolidate it. The notice is not a finding: it fails nothing and goes in no baseline, and it is on by default. A project that never consolidates can silence it with `[checks] modification_chain_depth = 0` in `dq-design.toml`; that turns off only this notice.
 
 A research topic that is `done` names its findings file in the clause `findings`: `*(done; findings research/example-PC-R1-ports.md)*`. The path is
 relative to the folder of the file that holds the topic and stays in that subsystem's `research/` folder, and the file's
-first heading names the same id (`# example-PC-R1 Port survey`). A file that holds exactly one item is named `<id>-<slug>.md`,
-with the full id and a lowercase ASCII slug fixed when the file is created; a file that holds many items is named by its
+first heading names the same id (`# example-PC-R1 Port survey`). A file that holds exactly one research topic is named `<id>-<slug>.md`,
+with the full id and a lowercase ASCII slug fixed when the file is created; a file that holds many research topics is named by its
 subject. The tool checks that the named file exists (`research-file-missing`) and that it is a `research/<id>-<slug>.md`
 file whose heading names the id (`research-file-name`); both are in the `[checks] research` group, on by default. A
 topic that is not `done` needs no findings file, and a `done` one with no `findings` is `tag-malformed`.
@@ -291,7 +293,7 @@ and, in `archive.md`:
   entry whose id has no stub in the `design.md` of the same folder is not attached to anything.
 - *The command:* `dq-design archive` moves the body of every superseded decision whose text is still in `design.md` into
   the `archive.md` next to it (entries in id order), checks that each entry equals the text it removed, and leaves the
-  stub. A second run changes nothing, and it edits no other text and no other kind of item. It also converts a
+  stub. A second run changes nothing, and it edits no other text and no other kind of design record item. It also converts a
   repository that has such decisions already (`TC-D108`). Run it in the same step as a supersession, then review the
   diff before committing; `build` never runs it.
 - *Consolidating:* `dq-design consolidate <id>` repoints the citations of the decisions that the approved decision `<id>`
@@ -378,9 +380,9 @@ and, in `archive.md`:
 them. If building shows that a decision is wrong, unclear or missing, the implementer records one of two things in
 `design.md`, never both for the same gap: a proposed decision when there is an answer to recommend (the proposal is the
 request for approval, so no question asks for it), or an open question when there is none. The implementer puts its id
-in the implementation item's `Blocked By` and stops that item; an implementation item is not marked `done` while a proposed decision stands behind
+in the implementation item's `Blocked By` and stops that implementation item; an implementation item is not marked `done` while a proposed decision stands behind
 it. There is no "Deviations" section
-(`item-deviations`). A worked file, with a done and a blocked implementation item, is
+(`implementation-deviations`). A worked file, with a done and a blocked implementation item, is
 `examples/minimal/design/platform/example/implementation.md`.
 
 ````markdown
@@ -431,12 +433,12 @@ What the checks read from it:
 - **No `Depends on items`**: the field was renamed `Implementation Item Dependencies` (`MI-D32`), and a bullet with the
   old name is reported (`depends-on-items-renamed`) and not read. Rename it; the ids stay as they are.
 - **Coverage**: a row for every live (approved or proposed) decision of the subsystem, `none` or the implementation item that implements
-  it, and the test-name prefix (`coverage-missing`, `coverage-unknown`, `coverage-unknown-item`, `coverage-row`,
-  `coverage-mismatch`). A decision heads one row, which lists every item that implements it (or `none`) and every test
+  it, and the test-name prefix (`coverage-missing`, `coverage-unknown`, `coverage-unknown-implementation`, `coverage-row`,
+  `coverage-mismatch`). A decision heads one row, which lists every implementation item that implements it (or `none`) and every test
   prefix; a decision that heads more than one row of a table is reported (`coverage-repeated`, `CX-D41`): merge the rows,
-  with the items joined by `, ` and each test prefix once, and reread the note of the merged row. The `Covers:` field of an item names a decision once; a repeat (as `consolidate` leaves it when one item covered two superseded decisions) is reported under the same kind (`CX-D45`): name it once, and reread the item's `Done when` and `Deliverables`. A row for another subsystem's decision is allowed. With `[checks] no_code_reason = true` a `none`
+  with the implementation items joined by `, ` and each test prefix once, and reread the note of the merged row. The `Covers:` field of an implementation item names a decision once; a repeat (as `consolidate` leaves it when one implementation item covered two superseded decisions) is reported under the same kind (`CX-D45`): name it once, and reread the implementation item's `Done when` and `Deliverables`. A row for another subsystem's decision is allowed. With `[checks] no_code_reason = true` a `none`
   row must say `no code: <reason>` (`coverage-none-reason`; off by default). A `dropped` implementation item is out of coverage: it need
-  not be listed, and a row that lists only dropped items counts as a row with no item, so it needs the same `no code:
+  not be listed, and a row that lists only dropped implementation items counts as a row with no implementation item, so it needs the same `no code:
   <reason>`. An implementation item may cover a decision of another subsystem (`example-PD-I4` implements `example-PM-D6`); that subsystem's table
   lists it or not.
 - **Covers**: the decisions an implementation item implements; they must exist, not be superseded, and a `done` implementation item may not cover a
@@ -458,8 +460,8 @@ What the checks read from it:
   (`builds-on-retired`; review whether the implementation item still rests on it). Neither blocks anything. An id of
   another kind, or a word that is no id, in `Implementation Item Dependencies` is reported too
   (`depends-wrong-kind`): move the id to `Builds On` (`CX-D28`).
-- **Evidence** (and **Deliverables**): a `done` or `dropped` implementation item has a non-empty Evidence (`item-evidence`). For a `done`
-  item, a file named in backticks in Evidence or Deliverables must exist (`evidence-missing-path`,
+- **Evidence** (and **Deliverables**): a `done` or `dropped` implementation item has a non-empty Evidence (`implementation-evidence`). For a `done`
+  implementation item, a file named in backticks in Evidence or Deliverables must exist (`evidence-missing-path`,
   `deliverable-missing-path`): a path starting at a top-level entry of the repository must be exactly there, a bare or
   partial one must match the end of some file; patterns, type paths, operating-system paths and build output are not
   checked. `[evidence]` says which extensions make a bare token a path and which folders are not checked.
@@ -485,16 +487,16 @@ The line is closed (`MI-D44`, `CX-D34`): one space between the parts, in this or
 - `<description>` is a one-sentence outcome. It never contains `Status:` or `Blocked By:`.
 
 The heading is `### <id> <title>`, one space each side of the id and a non-empty title. A field is `- *Name:* text`, once per
-item, and the names are closed: `Covers`, `Deliverables`, `Done when`, `Implementation Item Dependencies`, `Builds On`,
+implementation item, and the names are closed: `Covers`, `Deliverables`, `Done when`, `Implementation Item Dependencies`, `Builds On`,
 `Evidence`, `Known gaps` and `Manual` (there is no setting to add one). `Covers` holds decision ids, each optionally followed by
-one balanced parenthetical note and nothing else, or is `none (<reason>)` for an item that covers no decision on purpose (`MI-D47`; a
-bare `none` is rejected, and the item is then `ready to start`); `Implementation Item Dependencies` and `Builds On` hold ids only; each is a
+one balanced parenthetical note and nothing else, or is `none (<reason>)` for an implementation item that covers no decision on purpose (`MI-D47`; a
+bare `none` is rejected, and the implementation item is then `ready to start`); `Implementation Item Dependencies` and `Builds On` hold ids only; each is a
 list separated by `, ` or ` and `, empty when it has nothing, with no `none`, no range and no final period. `Done when`,
-`Deliverables` and `Known gaps` keep their free text. A line that breaks any of this is `item-malformed`, one finding per
+`Deliverables` and `Known gaps` keep their free text. A line that breaks any of this is `implementation-malformed`, one finding per
 line with every reason, each naming the rule and the fix. It is an ordinary kind of the ratchet, so a project baselines it
 until `dq-design migrate tags` rewrites what it can: a final period of a list, `nothing` or `none` as the empty list, and one
 space between the parts of a Summary line. Every other rejected line is listed with its file, line and reason for a person.
-An item whose Summary line is malformed keeps its heading registered, so text that cites it is not dangling, and is not
+An implementation item whose Summary line is malformed keeps its heading registered, so text that cites it is not dangling, and is not
 counted.
 
 | Status | `Blocked By` |
@@ -508,8 +510,8 @@ counted.
 An entry clears when an implementation item is `done`, a question or research topic is done, a decision is approved, or a bare
 subsystem gets the implementation item that provides what is needed (the entry is then replaced by that id). An entry that names an id
 that does not exist, or one already finished, is reported (`blocked-by-unknown`, `-finished`, `-deferred`, `-cycle`, `-self`; also for the tag `blocked; by`, `CX-D29`). A wrong number
-of Summary lines, one not directly under the heading, or one naming another id is `item-summary`; every other break of the
-grammar above is `item-malformed`. To find the work, use
+of Summary lines, one not directly under the heading, or one naming another id is `implementation-summary`; every other break of the
+grammar above is `implementation-malformed`. To find the work, use
 the read-only `dq-design ready` (see "Querying ready work" below).
 
 ### Querying ready work
@@ -521,7 +523,7 @@ one line per item:
   waiting items, and `open` changes (one line per change: id, scope, title) under a summary header, so one command
   answers "what's next?".
 - **Ready (`--ready`)**: unfinished `todo` / `in progress` implementation items whose `Blocked By` entries are all
-  finished, plus `todo` research topics. Ready `todo` items are split into `ready to refine` (missing or empty `Covers:`, or
+  finished, plus `todo` research topics. Ready `todo` implementation items are split into `ready to refine` (missing or empty `Covers:`, or
   covering a `*(proposed)*` decision; `Covers: none (<reason>)` has no precondition left) and `ready to start` (design preconditions met). Unknown ids and bare subsystem
   prefixes in `Blocked By` fail closed (blocking); already-finished entries do not block readiness and are reported as
   stale.
@@ -538,7 +540,7 @@ one line per item:
   is no longer `deferred`.
 - **Modes and guidance**: `--ready` (ready items only), `--blocked` (complement with per-blocker kind and live state),
   `--waiting` (proposed decisions to approve, todo questions to answer, stale or
-  proposed-covering `in progress` items to review, and `accepted` changes whose `Spawned:` work is all finished without
+  proposed-covering `in progress` implementation items to review, and `accepted` changes whose `Spawned:` work is all finished without
   an `Outcome:` to close), `--next` (one item: the first of waiting, in progress, ready to start, ready to refine, open change, blocked), `--order` (dependency waves from
   `Implementation Item Dependencies`), `--tracks` (by subsystem), `--ai` (compact text: one `AI Guidance:` line, then a flat `- ` list
   without headings, subsystems or wave; `--json` carries top-level `"ai": {"state", "summary",
@@ -547,7 +549,7 @@ one line per item:
   markers without merging state), `--since <ref|date>` (readiness and status delta since a git ref or date).
 - **Goals**: within a wave, work needed by more active goals comes first (see "Goals"), and `--target <goal id>`
   limits the list to what one goal needs.
-- **Filters and outputs**: `--layer`, `--subsystem`, `--kind`, `--status`, `--target <id>` (upstream subtree of an item,
+- **Filters and outputs**: `--layer`, `--subsystem`, `--kind` (`decision`, `question`, `research`, `implementation`, `change` or `goal`; the `kind` of an implementation item in the output is `implementation`), `--status`, `--target <id>` (upstream subtree of an implementation item,
   decision or change, with `Spawned:` `done/total` progress for a change), `--ids`, `--field <name>`, `--limit <n>` (a per-section cap), `--all` (no row budgets), and
   `--json` (a versioned query JSON shape starting with `"format": 1` and `"version"`; combined JSON is
   uncapped by default and adds `sections_meta` with `total`, `shown` and `truncated` per section).
@@ -620,7 +622,7 @@ Free text: the request, its background, the discussion.
   superseded or closed since: it is a record.
 - **Questions to settle when accepted**: every change has a `## Questions to settle when accepted` section, whatever
   its status; a change with no questions says `None.` there. The questions are a plain numbered list, not separate `-Q`
-  items, because a change can come from an outside source. A question may start, after its number, with a
+  design record items, because a change can come from an outside source. A question may start, after its number, with a
   `*(done; by <id>)*` tag naming one or several decisions, implementation items or questions that answer it (the ids may be in
   backticks), as in `1. *(done; by example-PC-D9)* Which formats?`.
 
@@ -708,10 +710,10 @@ goal `done`: that nothing is left does not show that `Done when:` is met.
 
 What a goal needs, starting from `Needs:`:
 
-- an item pulls in its `Implementation Item Dependencies`, `Blocked By` and the decisions it covers, and its
+- an implementation item pulls in its `Implementation Item Dependencies`, `Blocked By` and the decisions it covers, and its
   `Builds On` ids as links that are not hard (`MI-D34`);
-- a decision pulls in the items that cover it when `Needs:`, or a change or question named there, leads to it, and
-  not when it is reached from an item's `Covers:` or `Blocked By`; a superseded one pulls in its successor;
+- a decision pulls in the implementation items that cover it when `Needs:`, or a change or question named there, leads to it, and
+  not when it is reached from an implementation item's `Covers:` or `Blocked By`; a superseded one pulls in its successor;
 - a question pulls in what answers it (the decisions of `done; by` or `todo; proposed by`, or the question that
   replaced it with `superseded; by`), never what it blocks; a research topic pulls in nothing;
 - a change pulls in what it spawned (a superseded one, the change that superseded it);
@@ -719,7 +721,7 @@ What a goal needs, starting from `Needs:`:
   followed.
 
 Dropped and rejected work reached through a link is skipped; named in `Needs:`, it counts as finished. `Excludes:`
-leaves out an id that is one choice among several (something a goal or change lists, or one of the items covering a
+leaves out an id that is one choice among several (something a goal or change lists, or one of the implementation items covering a
 decision). An excluded id that something needed depends on stays in the goal.
 
 `ready --target P-G1` limits the list to the goal and shows its progress (finished members out of all) and next
@@ -763,17 +765,17 @@ reported only in a goal file, so other pages may write one as an example.
 ## Manual pages
 
 Checked under `[checks] manual` (on by default; switch it off if the project keeps no user manual in the repository). Each
-item that is not dropped names the manual page it changes in its `Manual:` line: a page under the `[manual] folder`, `generated`, or
-`none: <why>` (`item-manual`; a `done` item's page must exist). A page starts with a comment naming what it covers:
+implementation item that is not dropped names the manual page it changes in its `Manual:` line: a page under the `[manual] folder`, `generated`, or
+`none: <why>` (`implementation-manual`; a `done` implementation item's page must exist). A page starts with a comment naming what it covers:
 
 ```
 <!-- {{setting.covers}}: example-PC-I1, example-PC-I4 -->
 ```
 
 (the keyword is `[manual] covers_keyword`). A page with no such block is `manual-no-covers`; one that covers an id that
-does not exist or is dropped is `manual-covers-unknown`; one that covers an item not yet done is a `manual-early`
-warning; a `done` item whose page does not list it is `manual-covers-missing`. A page that is a placeholder carries the
-`[manual] stub_marker` (`<!-- stub -->`); a `done` item whose page still carries it is `manual-stub`. Covers blocks and
+does not exist or is dropped is `manual-covers-unknown`; one that covers an implementation item not yet done is a `manual-early`
+warning; a `done` implementation item whose page does not list it is `manual-covers-missing`. A page that is a placeholder carries the
+`[manual] stub_marker` (`<!-- stub -->`); a `done` implementation item whose page still carries it is `manual-stub`. Covers blocks and
 stub markers inside Markdown fenced code blocks or inline code spans are ignored so quoted examples are not taken for
 the page's own, and ids in a covers block whose prefix is not a subsystem of the project are skipped.
 
@@ -792,7 +794,7 @@ Findings: `source-unknown-ref` (an id in a comment, doc comment or function name
 `source-superseded-ref` (it is superseded, unless the sentence talks about the replacement), `test-not-a-test` (a
 function named after a decision is not a test, so it would satisfy a Coverage row without testing anything),
 `test-ignored` (a test is skipped with no reason: `#[ignore]` bare is a finding, `#[ignore = "needs root"]` is not; Java
-`@Disabled` likewise), `coverage-tests` (a Coverage row of a `done` item names a test prefix that matches no test).
+`@Disabled` likewise), `coverage-tests` (a Coverage row of a `done` implementation item names a test prefix that matches no test).
 The group is `[checks] source`.
 
 ## Cross-references
@@ -815,7 +817,7 @@ The group is `[checks] source`.
   fix: the `git mv` target, the clause to add or the file to write.
 - `decision-too-long` (`CX-D49`): a decision longer than `[checks] decision_max_chars` characters (default 1400,
   about 12 lines of 120 columns). The count is the text of the decision from its first line to the line before the
-  next item, each line trimmed and the lines joined by one space, so a decision counts the same wrapped or on one
+  next design record item, each line trimmed and the lines joined by one space, so a decision counts the same wrapped or on one
   line; blank lines add nothing. A superseded stub never fires. It is an ordinary finding that the baseline holds:
   keep the rule and move the reasons to `rationale/<id>.md`. The count starts after the title (`CX-D52`), so titling a
   decision never makes it too long.
@@ -872,11 +874,19 @@ hooks" under "Notification targets".
 A kind can be turned off alone (`[checks] disable_kinds`) or as a group (`[checks] approval_guard`, `manual`, `source`,
 `known_gaps`, `layout`, `changes`, `goals`, `readme`, `no_code_reason`, `modifications`). `--show-config` prints the effective settings.
 
+The finding kinds that said "item" were renamed (`TC-D137`): `item-malformed`, `item-summary`, `item-deviations`,
+`item-evidence`, `item-manual`, `coverage-unknown-item` and `item-line-malformed` are now `implementation-malformed`,
+`implementation-summary`, `implementation-deviations`, `implementation-evidence`, `implementation-manual`,
+`coverage-unknown-implementation` and `design-record-malformed`. The old names are aliases (`TC-D138`): a baseline line
+or a `[checks] disable_kinds` entry that names an old kind is read as the new kind, so a project need not edit either.
+Findings are printed and written under the new name only, `baseline update` rewrites the baseline with the new names,
+and `--show-config` prints the new name. The aliases stay until a later decision removes them.
+
 ### Reading one id (`show`)
 
 `dq-design show <id> [<id>...]` prints each id's definition (`TC-D77`), read-only, under a header
-`== ID (kind, status); file:first-last ==`: a bullet to the next one, an item with its `Coverage` rows, a change or goal
-whole. It follows forward: an item prints the decisions it `Covers`, and a decision `superseded by` or `modified by`
+`== ID (kind, status); file:first-last ==`: a bullet to the next one, an implementation item with its `Coverage` rows, a change or goal
+whole. It follows forward: an implementation item prints the decisions it `Covers`, and a decision `superseded by` or `modified by`
 another prints that one too, once each, the header saying why (`covered by`, `supersedes`, `modifies`). It also follows
 a decision back to the decisions it `modifies` (`TC-D82`), printed in full after it under `modified by <id>`, since a
 decision written as a change to older ones cannot be read without the parts that still stand; every chain is followed to
@@ -893,7 +903,7 @@ the others still print. `ready --ai --next` ends with a `read it with: dq-design
 
 `dq-design measure` prints the size in bytes of each output an AI agent reads (`build --strict`, `check`, `skill`,
 `skill --implement`, `skill --implement --worktrees`, `ready --ai`, `ready --next --ai`, `ready --json`, each
-`skill --reference` file), then the five scenarios of `P-C75` (what is next, implement one item, settle a question, run
+`skill --reference` file), then the five scenarios of `P-C75` (what is next, implement one implementation item, settle a question, run
 the checks and fix findings, record a new change), each the sum of its outputs, in bytes and tokens (`TC-D75`). Tokens
 are bytes divided by 2.2 for `build`, 2.9 for the guide and 2.6 for any other output (for the report only). Design
 files an agent opens are not counted.
@@ -936,7 +946,7 @@ writes nothing to the repository (a JSON path you name is the one file written).
 - the git subprocess calls on a line of their own, with their count and seconds, split into `blame_times`,
   `last_change` and `other`. They are inside the phases, not a row that adds up with them;
 - the counts of the run: decisions, questions, research topics, changes, implementation items, design files (the files
-  that define an item), files and bytes (every Markdown file under the docs folder), and, for `build`, the HTML copies
+  that define a design record item), files and bytes (every Markdown file under the docs folder), and, for `build`, the HTML copies
   written and skipped, so that a cold run and a warm one show apart.
 
 The JSON has the same numbers (`format`, `command`, `python`, `platform`, `total_seconds`, `phases`, `git`, `counts`).
@@ -961,7 +971,7 @@ the folder name of the worktree, never an email address.
 - With no remote at all, the claim is a local ref in the same namespace, which the worktrees of the repository share.
   A repository that has remotes but not the one named by `remote` stops with exit 2.
 - The `implement` guides tell the agent to claim the change, research topic or implementation item it starts on (a change
-  before it is accepted, an item before it is marked `in progress`) and to release it when it is done, and, when a claim
+  before it is accepted, an implementation item before it is marked `in progress`) and to release it when it is done, and, when a claim
   is refused, to take the next ready id. In a worktree run the child makes the claims through its own `start-work` and `end-work`; a worktree
   that is deleted before `end-work` leaves them held, and the parent releases each requested id.
 
@@ -1096,7 +1106,7 @@ not switched by it. `--show-config` lists the key, and a value that is not a boo
 
 ### The live status file
 
-The commands that record work write `live-status.js` (`TC-D127`, `OV-D63`, `P-C130`): `start-work` (its ids), each item
+The commands that record work write `live-status.js` (`TC-D127`, `OV-D63`, `P-C130`): `start-work` (its ids), each implementation item
 that is checked `done`, `end-work` and `end-work --abort` (the entries of the run that are not `done` become `ended` or
 `aborted`), and the commands that reserve ids or take an item by hand. The file is
 `window.DQ_LIVE = ` and a JSON object with `"format": 1`, `"updated"` and `"entries"`, an entry per item id with `state` (`reserved`,
@@ -1131,7 +1141,7 @@ file with `<script src="live-status.js" onerror="">` from its own folder and dra
 without the file or scripts the page is as it was. The overlay shows:
 
 - a strip above the table with one line per holder and branch (`OV-D66`), however many runs and worktrees it has had:
-  `▶ in progress: <target> → <started ids> · N of M items done · <holder> · <branch> · run <age> · last event <age> ago`.
+  `▶ in progress: <target> → <started ids> · N of M implementation items done · <holder> · <branch> · run <age> · last event <age> ago`.
   Only the started items are named (several targets with a started item are joined by `;`, and the target is shown once
   when it is the item); N and M count the items that the targets shown spawned (`OV-D67`: for a change its `Spawned:`
   items, for a goal those of all its changes, a dropped item in neither number), N raised by an item whose live entry
@@ -1169,10 +1179,10 @@ commit_per_implementation_item = true
 
 With `true` an implement run (`dq-design skill --implement`, with or without worktrees) does not ask whether to commit:
 `start-work` starts the run with the answer `yes`, and `dq-design start-work --commit no` still wins for that run. Before
-the first item and before each next one, the parent looks at `git status`. It commits a changed file with a message it
+the first implementation item and before each next one, the parent looks at `git status`. It commits a changed file with a message it
 writes without asking only when the file is clearly related to the run, meaning it is under the design folder or is named
-in the `Deliverables` or `Evidence` of the target or of its items; any other changed file stops the run and the parent asks
-you what to do with it. The parent commits each finished item too. In a worktree run the child does all of this in its own
+in the `Deliverables` or `Evidence` of the target or of its implementation items; any other changed file stops the run and the parent asks
+you what to do with it. The parent commits each finished implementation item too. In a worktree run the child does all of this in its own
 worktree, and the parent only commits the settled design before it makes the worktree. The setting allows this one pattern and no
 other commit: the step of `decisions.md` that asks whether to commit an accepted change is unchanged. With `false` the
 guides and the output of `start-work` and `end-work` say what they always did. `--show-config` lists the key, and a value
@@ -1284,7 +1294,7 @@ an empty alias. Nothing else imports it, and only when a message is sent.
 
 - Every URL of `[notify] urls` gets the message, as markdown, whatever the service (`TC-D103`). A service that shows
   text only shows the markdown as written. The argument of `notify` is the *comment*; the word summary is the `Summary:`
-  line of an item. A message goes through a third-party service: keep the comment short, and put no code or file
+  line of an implementation item. A message goes through a third-party service: keep the comment short, and put no code or file
   contents in it (`TC-D52`).
 - The layout of a message, each part only when there is one:
 
@@ -1388,13 +1398,13 @@ reads the model, never the files.
   and its first column feeds `show <id>...`. An implementation item, a change and a goal print its title. `show` prints
   the title in the header after the id and as the whole of `--brief` for a titled record, and `ready` uses it as the
   summary of a question, a decision or a research topic. To write one, see "Writing a title" in `decisions.md`.
-- *Filters:* `--kind decision|question|research|item|change|goal`, `--subsystem XX` (a prefix of the README; a change
+- *Filters:* `--kind decision|question|research|implementation|change|goal`, `--subsystem XX` (a prefix of the README; a change
   whose scope is a layer or the whole project belongs to the layer letter or to `project`, and so does a goal) and
   `--status <word>`. A superseded or dropped record is left out unless `--history` is given, or `--status` names
   `superseded` or `dropped`.
 - *No filter:* with no `--kind` and no `--subsystem`, `list` prints the count of records per subsystem and kind and a
   hint; `--all` prints every record instead.
-- *`--json`:* a flat list of `id`, `kind`, `subsystem`, `status` and `summary` for the records the filters select
+- *`--json`:* a flat list of `id`, `kind`, `subsystem`, `status` and `summary` for the records the filters select (`kind` is `implementation` for an implementation item)
   (every live record when none is given). It is not the item list of `ready --json`.
 
 ## Searching records (`search`)
@@ -1408,9 +1418,9 @@ citers of an id.
   phrase is one term. Several terms mean any of them. There are no regular expressions.
 - *Ids:* a term shaped like an id is a whole token (`TC-D10` never matches `TC-D100`). `search <id>` prints the record
   that defines it first, then every record that cites it.
-- *Searched:* the bodies of decisions, questions, research topics, items, changes and goals, and the rationale file of a
+- *Searched:* the bodies of decisions, questions, research topics, implementation items, changes and goals, and the rationale file of a
   decision (a hit there names the decision and the file). Research findings files only with `--findings`.
-- *Filters:* `--kind decision|question|research|item|change|goal`, `--subsystem XX` and `--status <word>`;
+- *Filters:* `--kind decision|question|research|implementation|change|goal`, `--subsystem XX` and `--status <word>`;
   `--history` also searches superseded and dropped records.
 - *Hit:* the id, the status word, the file and line range and the matching line cut at 100 characters, ranked by the
   number of terms matched, then by a match in the first line of the record, then by id. `--limit N` sets the number of
@@ -1466,22 +1476,22 @@ a stray `{{{{` is an error; `{{{{{{{{` writes a literal `{{{{`.
 ## Implementing with worktrees
 
 `dq-design skill --implement` prints the run an AI agent follows to implement a change or a goal: it settles the design
-with you first, asks once about committing (not at all if your prompt already says to commit), and gives the items
-one at a time to a subagent (every item, however many remain; a change stays with the parent, which prints
+with you first, asks once about committing (not at all if your prompt already says to commit), and gives the implementation items
+one at a time to a subagent (every implementation item, however many remain; a change stays with the parent, which prints
 `Implementing <change id>: <summary>` and `Handing off <item id> to a subagent: <summary>` lines). The agent
 runs `dq-design start-work <id>`, does what it prints and runs `dq-design start-work` again, then `dq-design end-work`:
-the tool records the run, prints those lines and the subagent's task, checks each returned item,
+the tool records the run, prints those lines and the subagent's task, checks each returned implementation item,
 and at the end lists the commits and the changes recorded.
 `dq-design skill --implement --worktrees` prints the variant that does the whole run in one git worktree (`TC-D125`).
 Ask your agent to implement with worktrees. It differs as follows.
 
-- The target may also be one or several implementation items, or the ready items when you name none. One worktree and
+- The target may also be one or several implementation items, or the ready implementation items when you name none. One worktree and
   branch serve the whole set, named for the first id unless you name another; the agent asks you when it exists.
 - A child, an agent of the same kind as the parent, runs `dq-design worktree-setup` in that worktree (see
   "Setting up a new worktree"), then `dq-design skill --implement`, and runs `start-work` and `end-work` itself.
 - The parent settles the design with you, commits it, and starts the child with your answer about committing
   (`--commit yes` or `--commit no` on the child's first `start-work`). With `no` the child makes no commit between
-  items, one commit when the work is complete, and stops with its work staged at a gap.
+  implementation items, one commit when the work is complete, and stops with its work staged at a gap.
 - A child's questions are relayed to you.
 - The parent merges only into a clean tree. It deletes the worktree and the branch (`git branch -d`) once the merge has
   no conflicts (or only in generated files, which it regenerates) and `build --strict` and the full build with tests
@@ -1516,13 +1526,13 @@ copy = [".env", "certs/*.pem"]
 
 ## Working rules for an implementer (human or agent)
 
-1. Read the subsystem's Seams, then the decisions the next item covers, and nothing else first.
-2. Take the next item whose Summary says `todo` (or `in progress` with nothing in `Blocked By`), and say which decisions
+1. Read the subsystem's Seams, then the decisions the next implementation item covers, and nothing else first.
+2. Take the next implementation item whose Summary says `todo` (or `in progress` with nothing in `Blocked By`), and say which decisions
    it covers before changing code.
 3. Write code, tests and docs together; cite the decision in the test name and in a comment.
-4. Update the Summary line, the Evidence and the Coverage table in the same change, and clear the item from the
-   `Blocked By` (or `blocked; by`) of every record that waits on it, of any kind; when nothing is left, an item becomes
+4. Update the Summary line, the Evidence and the Coverage table in the same change, and clear the implementation item from the
+   `Blocked By` (or `blocked; by`) of every record that waits on it, of any kind; when nothing is left, an implementation item becomes
    `todo`, a decision `proposed`, a question or research topic `todo` and a change `open`. Run `dq-design build --strict`, which regenerates the overview and checks.
 5. If the design is silent or wrong, record a proposed decision or an open question in `design.md`, never both, as
-   "The implementation file" says; block the item and report it. Do not decide a design question inside code.
+   "The implementation file" says; block the implementation item and report it. Do not decide a design question inside code.
 6. Propose a commit message and stop.

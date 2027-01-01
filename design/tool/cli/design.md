@@ -1246,7 +1246,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      bypass_env`). The AI never sets the variable and never commits. This is written in `decisions.md` only.
   5. *Size.* The text added to `guide.md` and `SKILL.md` is small, and `dq-design measure` shows what it added.
   6. *Release.* `CHANGELOG.md` has one entry (`TR-D5`).
-- **TC-D119** *(approved; settles P-C122 questions 1, 2, 3 and 4; modified by TC-D121)* **The list command.** `dq-design list` prints one line per record, so an agent
+- **TC-D119** *(approved; settles P-C122 questions 1, 2, 3 and 4; modified by TC-D121, TC-D136)* **The list command.** `dq-design list` prints one line per record, so an agent
   sees what a subsystem already settles without opening `design.md`. `P-C122`.
   1. *Command.* A subcommand of its own, read-only, writing nothing, reading through the model and never the files.
      Filters `--kind decision|question|research|item|change|goal`, `--subsystem XX` and `--status <word>`; `--history`
@@ -1261,7 +1261,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      `ready --json`; the format number is unchanged (`OV-D60`).
   6. *Docs.* The guide's "Implementing the design" and the stub say to run it before writing a decision, to find the one
      to modify or supersede; `measure` counts its output (`TC-D85`); `CHANGELOG.md` has one entry (`TR-D5`).
-- **TC-D120** *(approved; settles P-C123 questions 1, 2, 3 and 4)* **The search command.** `dq-design search <term>...` finds the live records
+- **TC-D120** *(approved; settles P-C123 questions 1, 2, 3 and 4; modified by TC-D136)* **The search command.** `dq-design search <term>...` finds the live records
   whose text matches, so an agent sees whether the design already settles a point before it writes a decision. `P-C123`.
   1. *Command.* A subcommand of its own, read-only, standard library only, reading through the model and never the
      files. Filters `--kind`, `--subsystem XX` and `--status <word>`; `--history` also searches superseded and dropped
@@ -1484,6 +1484,35 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   4. *Validation.* `config.py` checks the entries as it does those of `ignore`, and `--show-config` prints the setting.
   5. *Text.* `consolidating.md` and `conventions.md` ("Consolidating") name the setting, and `CHANGELOG.md` says that
      the root file is no longer listed (`TR-D5`).
+
+- **TC-D136** *(approved; modifies TC-D119, TC-D120)* **The kind of an implementation item is `implementation`.**
+  A record that is an implementation item has the kind `implementation`, not `item` (`MI-D58`, `P-C140`).
+  1. *Filter.* `--kind decision|question|research|implementation|change|goal` in `list`, `search` and `ready`. The old
+     value `item` is still accepted and means `implementation`; help and docs show only the new value.
+  2. *Output.* Wherever a command prints or writes the kind of a record (the `"kind"` of the `--json` output of
+     `list`, `search`, `show` and `ready`, the kind in the plain output and the entries of `live-status.js`), an
+     implementation item is `implementation`. A stored value that holds the old kind (a claim) is read as the new one.
+  3. *Templates.* The conditions of the bundled templates are `commit-per-implementation-item` and
+     `no-commit-per-implementation-item`, as the setting `[work] commit_per_implementation_item` is named.
+  4. *Release.* `CHANGELOG.md` names the new value, the JSON output and the alias (`TR-D5`).
+
+- **TC-D137** *(approved; modifies CX-D30, CX-D34, MI-D44, MI-D45)* **Finding kinds name the record they are about.**
+  The finding kinds that say "item" are renamed for what they mean (`MI-D58`, `P-C140`):
+  `item-malformed` to `implementation-malformed`, `item-summary` to `implementation-summary`, `item-deviations` to
+  `implementation-deviations`, `item-evidence` to `implementation-evidence`, `item-manual` to `implementation-manual`,
+  `coverage-unknown-item` to `coverage-unknown-implementation`, and `item-line-malformed` (a `design.md` bullet that is
+  not read as a design record item) to `design-record-malformed`. `depends-on-items-renamed` keeps its name, because it
+  reports the old field name. The messages, `config.py`, the guide, the references, `docs/` and the tests use the new
+  names, and `CHANGELOG.md` lists every rename (`TR-D5`).
+
+- **TC-D138** *(approved)* **The old finding kind names keep working.**
+  A project that has a baseline or a configuration naming an old finding kind (`TC-D137`) is not broken by the rename.
+  1. *Baseline.* A line of `design-baseline.txt` that names an old kind is read as the new kind; `baseline update`
+     writes the new names.
+  2. *Configuration.* `[checks]` settings that name an old kind (a disabled kind or group member) are read as the new
+     kind, and `--show-config` prints the new name.
+  3. *Output.* Findings are printed and written under the new name only.
+  4. *Removal.* The aliases stay until a later decision removes them.
 
 ## Research
 
