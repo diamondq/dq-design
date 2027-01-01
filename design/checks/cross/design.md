@@ -215,7 +215,7 @@ what each one means are in `docs/conventions.md`.
   3. `notice[newly-approved]` stays a notice: it compares with `HEAD` and does not read the date.
   4. `CX-D3` loses "approved without a valid date", `CX-D24` its tag that keeps the approval date, and `CX-D26` its
      sentence that the approval date stays as at `HEAD`; the rest of each stands.
-- **CX-D32** *(approved)* **Outdated workflow pin.** A generated workflow whose pin is older than the installed tool is reported (`P-C88`). (1)
+- **CX-D32** *(approved; modified by TC-D149)* **Outdated workflow pin.** A generated workflow whose pin is older than the installed tool is reported (`P-C88`). (1)
   *What is read.* Each `*.yml` and `*.yaml` under `.github/workflows/` is searched for the pin of `TR-D22`
   (`dq-design.git@v<X.Y.Z>`); a file that has none is not a generated one and is not looked at. (2) *The note.* When
   the pin is older than the installed tool, `check` prints `notice[workflow-pin-old]`, naming the file, the pin, the

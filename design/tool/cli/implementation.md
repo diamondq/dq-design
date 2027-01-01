@@ -2576,6 +2576,22 @@ Summary: TC-I160 Status: done Blocked By: Desc: the `InitQuestionTests` that loo
 - *Evidence:* `example_change_path` in `tests/test_checks.py`; `pytest -n auto -q` on 2027-01-01: 1188 passed, 1 failed (`test_tc_d127_two_writers_lose_no_update`, a lock race under load, passes alone); `InitQuestionTests` 40 passed
 - *Implementation Item Dependencies:*
 
+### TC-I161 The CI workflow step runs in every release
+
+Summary: TC-I161 Status: todo Blocked By: Desc: the step `ci-workflow` names no release, so each migration refreshes a stale workflow pin, and the notice `workflow-pin-old` and the function that prints it are removed.
+
+- *Covers:* `TC-D149`
+- *Deliverables:*
+  - Code: `src/dq_design/migration.py` (`ci-workflow` with no release), `src/dq_design/checks/cross.py` (`workflow_pin_notices` and its call in `check` go), `src/dq_design/ci_workflow.py` (`stale` stays the check of the step)
+  - Unit tests: `tests/test_checks.py` (`tc_d149_*`: a project migrating between two recent releases gets its workflow pin refreshed; `check` prints no `workflow-pin-old`; the `--public` and `--from-source` forms are kept; a file the tool did not generate is left alone)
+  - Manual: `docs/conventions.md` (the section on Migration Steps names `ci-workflow` as a step of every release), and the `CHANGELOG.md` entry of `P-C143` says the notice is removed
+- *Done when:*
+  - `TC-D149` (1): a project at the previous release ends `init` with the workflow pinned to the running release.
+  - `TC-D149` (2): no code path prints `workflow-pin-old`, and `check` reads nothing under `.github/workflows/`.
+  - `TC-D149` (3): the `--from-source` and not-generated cases stay clean.
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -2723,3 +2739,4 @@ Summary: TC-I160 Status: done Blocked By: Desc: the `InitQuestionTests` that loo
 | `TC-D146` | `TC-I151`, `TC-I152`, `TC-I153`, `TC-I154`, `TC-I155`, `TC-I156`, `TC-I158` | `tc_d146_*` |
 | `TC-D147` | `TC-I150`, `TC-I151`, `TC-I157`, `TC-I158` | `tc_d147_*` |
 | `TC-D148` | `TC-I159` | `tc_d148_*` |
+| `TC-D149` | `TC-I161` | `tc_d149_*` |

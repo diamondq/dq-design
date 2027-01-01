@@ -1,15 +1,10 @@
 # P-C143 A project version and migration state, checked before every command
 
-Summary: P-C143 Status: done Scope: project Desc: a project has no record of which dq-design release its skills, tags and layout match, so a new release cannot tell a project that needs migrating from one that does not.
+Summary: P-C143 Status: accepted Scope: project Desc: a project has no record of which dq-design release its skills, tags and layout match, so a new release cannot tell a project that needs migrating from one that does not.
 
 - *Created:* 2027-01-01
-- *Spawned:* `TC-D141`, `TC-D142`, `TC-D143`, `TC-D144`, `TC-D145`, `TC-D146`, `TC-D147`, `CX-D60`, `TC-I146`, `TC-I147`, `TC-I148`, `TC-I149`, `TC-I150`, `TC-I151`, `TC-I152`, `TC-I153`, `TC-I154`, `TC-I155`, `TC-I156`, `TC-I157`, `TC-I158`, `CX-I50`
-- *Outcome:* a project records its release in `.dq-design-state.toml`; every command but `init`, `--version`, `--help`,
-  `skill`, `agent-hook` and `notify` refuses to run with exit code 3 until `dq-design init` has run the Migration Steps
-  between the project's version and the running one (`TC-D141` to `TC-D146`). The steps are the two built-in ones and
-  `tag-spellings` (0.3.17), `removed-settings` and `ci-workflow` (0.3.10), `agent-hooks` (0.3.11),
-  `archive-superseded` (0.3.12) and `renamed-finding-kinds` (0.3.18); `migrate tags` is gone (`TC-D147`). The approval
-  guard is content-based and names `init` (`CX-D60`).
+- *Spawned:* `TC-D141`, `TC-D142`, `TC-D143`, `TC-D144`, `TC-D145`, `TC-D146`, `TC-D147`, `CX-D60`, `TC-I146`, `TC-I147`, `TC-I148`, `TC-I149`, `TC-I150`, `TC-I151`, `TC-I152`, `TC-I153`, `TC-I154`, `TC-I155`, `TC-I156`, `TC-I157`, `TC-I158`, `CX-I50`, `TC-D149`, `TC-I161`
+- *Outcome:*
 
 Raised by the user on 2027-01-01. Each release changes at least the version stamped into the installed skills, and
 some releases change the layout or the spelling of the design files. Today the tool only warns on stderr about a stale
@@ -88,6 +83,13 @@ migrated to the release that is running.
   Not Migration Steps: the new always-on finding kinds (the project fixes, baselines or disables them; `check` reports
   them), the changes of the JSON output (`c_folded`, `q_open`, `"kind": "item"`, `decide`), the generated files that
   `build` rewrites, and the new settings that have defaults.
+
+- **(j) The CI workflow step runs in every release** (added after the first merge, 2027-01-01). A pin of the generated
+  workflow goes stale with every release, not once, so `ci-workflow` cannot be tied to the release that introduced the
+  workflow (0.3.10): a project that migrates from 0.3.17 to 0.3.18 would keep a workflow pinned to 0.3.17. Like the
+  refresh of the skill stubs, it names no release and runs in each migration. The notice `workflow-pin-old` of `check`
+  (`CX-D32`) then has nothing left to say, because the gate stops a project at an older release until `init` has
+  refreshed the pin, so it goes (`TC-D149`, `TC-I161`).
 
 ## Not in this change
 

@@ -1603,7 +1603,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   5. *Not steps.* The new finding kinds, the changes of the JSON output, the generated files that `build` rewrites, the
      new settings that have defaults, and `live-status.js` with its lock file.
 
-- **TC-D146** *(approved; settles P-C143 question 5)* **The Migration Steps of the first release.**
+- **TC-D146** *(approved; modified by TC-D149; settles P-C143 question 5)* **The Migration Steps of the first release.**
   After the two built-in steps, each with its check and its fix (`TC-D145`).
   1. `tag-spellings`: an old spelling of a tag, a change, a goal or an implementation item; the rewrite of `migrate tags`.
   2. `removed-settings`: a `[ids]` letter, a `[status.<kind>]` table or `[goals] word` (`TC-D81`); removed when equal to
@@ -1635,6 +1635,16 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      `decisions.md` name replacing and consolidating apart, the second as the user's. The sentence of `decisions.md` that
      runs `consolidate` right after the archive goes. `consolidating.md`, its output and the stub open by saying that
      only the user starts it, and that it collapses a base decision and the decisions that modify it.
+
+- **TC-D149** *(approved; modifies TC-D146, CX-D32)* **The CI workflow pin is a Migration Step of every release.**
+  The step `ci-workflow` (`TC-D146` (4)) is a step of every release like the refresh of the skill stubs (`TC-D145` (3)),
+  and the notice of an outdated pin goes (`P-C143`).
+  1. *Every release.* `ci-workflow` names no release of its own. Each migration compares the pin of a generated
+     `.github/workflows/design-site.yml` with the running release, and its fix regenerates the file as
+     `init --ci github --force` does, keeping the Pages deployment or the `--from-source` form the file has.
+  2. *Notice gone.* `check` no longer prints `notice[workflow-pin-old]` and no longer reads the files under
+     `.github/workflows/`: the gate stops a project at an older release until `init` has run the step (`TC-D143`).
+  3. *Unchanged.* A `--from-source` file has no pin and is clean, and a file this tool did not generate is left alone.
 
 ## Research
 
