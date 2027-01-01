@@ -81,8 +81,8 @@ Still hard-coded on purpose: the README grammar and the section and field names 
   the output on an existing project, and each project checks a release when it takes it.
 - `CHANGELOG.md` gets one entry per completed change (or per standalone decision), never one per implementation item; the
   rule is at the top of that file.
-- To create a release, follow [RELEASE-INSTRUCTIONS.md](RELEASE-INSTRUCTIONS.md) step by step (including refreshing the
-  editable install, so the installed version matches `pyproject.toml`).
+- To create a release, follow [RELEASE-INSTRUCTIONS.md](RELEASE-INSTRUCTIONS.md) step by step (the version is the one
+  constant `__version__` in `src/dq_design/__init__.py`, so no reinstall is needed).
 - LF line endings in every text file.
 - Every project's docs guard approved decisions; never set a project's approval-guard bypass variable
   (`[approval] bypass_env`, `DQ_DESIGN_ALLOW_APPROVED_EDIT` in this repository). It is for the user.

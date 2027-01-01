@@ -2346,7 +2346,7 @@ Summary: TC-I145 Status: done Blocked By: Desc: `consolidate` merges the entries
 
 ### TC-I146 The project state file is read and written
 
-Summary: TC-I146 Status: todo Blocked By: Desc: a module reads, validates and writes `.dq-design-state.toml` at the project root, with `version`, `target` and `done`.
+Summary: TC-I146 Status: done Blocked By: Desc: a module reads, validates and writes `.dq-design-state.toml` at the project root, with `version`, `target` and `done`.
 
 - *Covers:* `TC-D141`
 - *Deliverables:*
@@ -2358,10 +2358,11 @@ Summary: TC-I146 Status: todo Blocked By: Desc: a module reads, validates and wr
   - a second write of the same content changes nothing
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:*
+- *Evidence:* `src/dq_design/project_state.py` (`read`, `write`, `render`, `state_path`, `release_key`); `tests/test_checks.py` (`ProjectStateTests`, `test_tc_d141_*`) passes.
 
 ### TC-I147 The running version is one constant
 
-Summary: TC-I147 Status: todo Blocked By: Desc: `__version__` is the one version, `pyproject.toml` reads it, and `DQ_DESIGN_VERSION` overrides it for the gate and `init`.
+Summary: TC-I147 Status: done Blocked By: Desc: `__version__` is the one version, `pyproject.toml` reads it, and `DQ_DESIGN_VERSION` overrides it for the gate and `init`.
 
 - *Covers:* `TC-D142`
 - *Deliverables:*
@@ -2374,10 +2375,11 @@ Summary: TC-I147 Status: todo Blocked By: Desc: `__version__` is the one version
   - the override is read by `package_version()` and by nothing else
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:*
+- *Evidence:* `src/dq_design/__init__.py` (`__version__`, `package_version`), `pyproject.toml` (dynamic version), `src/dq_design/output/html.py` (`tool_origin` reads the constant), `RELEASE-INSTRUCTIONS.md`, `CLAUDE.md`; `tests/test_checks.py` (`RunningVersionTests`, `test_tc_d142_*`) passes.
 
 ### TC-I148 Every command checks the project's version first
 
-Summary: TC-I148 Status: blocked Blocked By: TC-I146, TC-I147 Desc: before any settings are read, a command is refused with exit code 3 when the state file does not match the running version, except the commands that are not gated.
+Summary: TC-I148 Status: done Blocked By: Desc: before any settings are read, a command is refused with exit code 3 when the state file does not match the running version, except the commands that are not gated.
 
 - *Covers:* `TC-D143`
 - *Deliverables:*
@@ -2389,10 +2391,11 @@ Summary: TC-I148 Status: blocked Blocked By: TC-I146, TC-I147 Desc: before any s
   - the fixture projects of the tests hold a state file at the running version
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I146`, `TC-I147`
+- *Evidence:* `src/dq_design/cli.py` (`_gate`, `UNGATED_COMMANDS`, `GATE_EXIT`, run first in `_run`), `.dq-design-state.toml` at this repository's root (`version = "0.3.17"`, written by `project_state.write`); `tests/test_checks.py` (`GateTests`, `test_tc_d143_*`, and `tools/perf.py` writes one into a generated project; the shared helper `write` is the one place that gives a fixture project a state file at the running version, when its `dq-design.toml` is written, so tests that merge later and run commands on fixtures need nothing of their own) passes.
 
 ### TC-I149 `init` migrates, with Migration Steps
 
-Summary: TC-I149 Status: blocked Blocked By: TC-I146, TC-I147 Desc: `init` on an existing project lists the pending Migration Steps, runs the automatic fixes, prints the manual ones, records progress in the state file and ends by running `check`.
+Summary: TC-I149 Status: done Blocked By: Desc: `init` on an existing project lists the pending Migration Steps, runs the automatic fixes, prints the manual ones, records progress in the state file and ends by running `check`.
 
 - *Covers:* `TC-D144`, `TC-D145`
 - *Deliverables:*
@@ -2404,10 +2407,11 @@ Summary: TC-I149 Status: blocked Blocked By: TC-I146, TC-I147 Desc: `init` on an
   - a new project is scaffolded as before and gets a state file at the running version
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I146`, `TC-I147`
+- *Evidence:* `src/dq_design/migration.py` (`Step`, `Context`, `STEPS`, `migrate`), `src/dq_design/cli.py` (`run_init` chooses migrating for a design tree whose state file is missing, unreadable, at another version or holds `target`, or when `--done` is given; `run_migrate_project`; `--done`; a new project gets its state file from `run_init`), `src/dq_design/config.py` (`load_lenient`, `ConfigSyntaxError`); `tests/test_checks.py` (`MigrationTests`, `test_tc_d144_*`, `test_tc_d145_*`) passes. A project already at the running version keeps the earlier job of `init` (`TC-D32`, `TC-D33`: the questions of new answers, the missing files). `STEPS` is empty: the two built-in steps are `TC-I150`.
 
 ### TC-I150 The built-in Migration Steps
 
-Summary: TC-I150 Status: blocked Blocked By: TC-I149 Desc: creating the state file of an unversioned project and refreshing the stamped skill stubs are Migration Steps of every release, and the stale-stub warning goes.
+Summary: TC-I150 Status: done Blocked By: Desc: creating the state file of an unversioned project and refreshing the stamped skill stubs are Migration Steps of every release, and the stale-stub warning goes.
 
 - *Covers:* `TC-D145`, `TC-D147`
 - *Deliverables:*
@@ -2419,10 +2423,11 @@ Summary: TC-I150 Status: blocked Blocked By: TC-I149 Desc: creating the state fi
   - no code path prints the stale-stub note
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I149`
+- *Evidence:* `src/dq_design/migration.py` (`STEPS`: `state-file` and `skill-stubs`, both of every release, each with a check and an automatic fix), `src/dq_design/skill/__init__.py` (`find_stale_stubs` is the check of `skill-stubs`; `format_stale_stub_warnings` is gone), `src/dq_design/cli.py` (`_warn_stale_stubs` and its two calls are gone); `tests/test_checks.py` (`MigrationTests`, `test_tc_d145_*`, `test_tc_d147_*`; `test_tc_d13_skill_stub_version_stamping_and_staleness_check` now asserts no note) passes
 
 ### TC-I151 The Migration Step for old tag spellings
 
-Summary: TC-I151 Status: blocked Blocked By: TC-I149 Desc: the step `tag-spellings` finds an old spelling of a tag, a change, a goal or an implementation item and makes the rewrite of `migrate tags`.
+Summary: TC-I151 Status: todo Blocked By: Desc: the step `tag-spellings` finds an old spelling of a tag, a change, a goal or an implementation item and makes the rewrite of `migrate tags`.
 
 - *Covers:* `TC-D146`, `TC-D147`
 - *Deliverables:*
@@ -2437,7 +2442,7 @@ Summary: TC-I151 Status: blocked Blocked By: TC-I149 Desc: the step `tag-spellin
 
 ### TC-I152 The Migration Step for removed settings
 
-Summary: TC-I152 Status: blocked Blocked By: TC-I149 Desc: the step `removed-settings` finds a removed `[ids]` letter, `[status.<kind>]` table or `[goals] word` in `dq-design.toml` and removes it when it equals the default.
+Summary: TC-I152 Status: done Blocked By: Desc: the step `removed-settings` finds a removed `[ids]` letter, `[status.<kind>]` table or `[goals] word` in `dq-design.toml` and removes it when it equals the default.
 
 - *Covers:* `TC-D146`
 - *Deliverables:*
@@ -2448,10 +2453,11 @@ Summary: TC-I152 Status: blocked Blocked By: TC-I149 Desc: the step `removed-set
   - a project that sets the removed keys reaches `init` and ends clean or with only the manual instruction
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I149`
+- *Evidence:* `src/dq_design/migration.py` (`removed-settings` of release `FIRST_RELEASE`: the check reads `dq-design.toml` as it is and finds each `[ids]` letter, `[status.<kind>]` table and `[goals] word`; the fix removes, line by line, those equal to the old default and leaves a value of the project's own, which the check then reports as manual); `tests/test_checks.py` (`MigrationTests`, `test_tc_d146_*`) passes
 
 ### TC-I153 The Migration Step for agent hooks
 
-Summary: TC-I153 Status: blocked Blocked By: TC-I149 Desc: the step `agent-hooks` finds hook files without `SubagentStart` or `PostToolUseShow`, or a launcher that differs from the bundled one, and rewrites them.
+Summary: TC-I153 Status: done Blocked By: Desc: the step `agent-hooks` finds hook files without `SubagentStart` or `PostToolUseShow`, or a launcher that differs from the bundled one, and rewrites them.
 
 - *Covers:* `TC-D146`
 - *Deliverables:*
@@ -2462,10 +2468,11 @@ Summary: TC-I153 Status: blocked Blocked By: TC-I149 Desc: the step `agent-hooks
   - a project that ran `init --agent-hooks` on 0.3.10 ends with the launcher and every event of the running release
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I149`
+- *Evidence:* `src/dq_design/agent_hooks.py` (`stale` finds, for each agent with a launcher copy, a launcher that differs from the bundled one, a Claude Code event or `PostToolUseShow` hook the settings lack, a missing OpenCode plugin or Antigravity entry; `refresh` rewrites the launchers and calls the writer of `init --agent-hooks`); `src/dq_design/migration.py` (`agent-hooks` of release `FIRST_RELEASE`); `tests/test_checks.py` (`MigrationTests`, `test_tc_d146_*` hooks cases) passes
 
 ### TC-I154 The Migration Step for the CI workflow
 
-Summary: TC-I154 Status: blocked Blocked By: TC-I149 Desc: the step `ci-workflow` finds a generated `design-site.yml` pinned to an older release and regenerates it.
+Summary: TC-I154 Status: done Blocked By: Desc: the step `ci-workflow` finds a generated `design-site.yml` pinned to an older release and regenerates it.
 
 - *Covers:* `TC-D146`
 - *Deliverables:*
@@ -2476,10 +2483,11 @@ Summary: TC-I154 Status: blocked Blocked By: TC-I149 Desc: the step `ci-workflow
   - a project with an older workflow ends with the pin of the running release
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I149`
+- *Evidence:* `src/dq_design/ci_workflow.py` (`stale` finds a workflow this tool generated whose pin is older than the running release, and is clean for no file, a file not generated by the tool, a `--from-source` file and a running tool that is not a release; `refresh` regenerates it with the writer of `init --ci github --force`, keeping the Pages deployment when the file has one); `src/dq_design/migration.py` (`ci-workflow` of release `FIRST_RELEASE`); `tests/test_checks.py` (`MigrationTests`, `test_tc_d146_*` workflow cases) passes
 
 ### TC-I155 The Migration Step for superseded decisions
 
-Summary: TC-I155 Status: blocked Blocked By: TC-I149 Desc: the step `archive-superseded` finds the finding `decision-unarchived` and runs `dq-design archive`, after asking when the project baselined it.
+Summary: TC-I155 Status: done Blocked By: Desc: the step `archive-superseded` finds the finding `decision-unarchived` and runs `dq-design archive`, after asking when the project baselined it.
 
 - *Covers:* `TC-D146`
 - *Deliverables:*
@@ -2490,10 +2498,11 @@ Summary: TC-I155 Status: blocked Blocked By: TC-I149 Desc: the step `archive-sup
   - a project with superseded decisions in `design.md` ends with none, and a second run changes nothing
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I149`
+- *Evidence:* `src/dq_design/migration.py` (`archive-superseded` of release `FIRST_RELEASE`: the check lists each superseded decision whose text is still in a `design.md`, and for one that `design-baseline.txt` holds as `decision-unarchived` it says to ask the user; the fix archives the others and leaves the baselined one, so the step stays pending); `src/dq_design/archive_move.py` (`unarchived`, and `archive_file` takes the ids to skip); `tests/test_checks.py` (`MigrationTests`, `test_tc_d146_*` archive cases) passes
 
 ### TC-I156 The Migration Step for renamed finding kinds
 
-Summary: TC-I156 Status: blocked Blocked By: TC-I149 Desc: the step `renamed-finding-kinds` finds an old kind name in `[checks]` or `design-baseline.txt` and writes the new name.
+Summary: TC-I156 Status: done Blocked By: Desc: the step `renamed-finding-kinds` finds an old kind name in `[checks]` or `design-baseline.txt` and writes the new name.
 
 - *Covers:* `TC-D146`
 - *Deliverables:*
@@ -2504,6 +2513,7 @@ Summary: TC-I156 Status: blocked Blocked By: TC-I149 Desc: the step `renamed-fin
   - a project with an old name in either file ends with the new name, and a second run changes nothing
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I149`
+- *Evidence:* `src/dq_design/migration.py` (`renamed-finding-kinds` of release `FIRST_RELEASE`: the check reads `[checks] disable_kinds` of `dq-design.toml` as written and the lines of the baseline file, against `RENAMED_KINDS`; the fix rewrites the names in place with `renamed_line` of `checks/baseline.py` for the baseline and keeps the comments and the rest of the toml); `tests/test_checks.py` (`MigrationTests`, `test_tc_d146_*` renamed-kind cases) passes
 
 ### TC-I157 The command `migrate tags` is removed
 
@@ -2522,7 +2532,7 @@ Summary: TC-I157 Status: blocked Blocked By: TC-I151 Desc: the command, its help
 
 ### TC-I158 The text and the release notes of the project version
 
-Summary: TC-I158 Status: blocked Blocked By: TC-I148, TC-I150, TC-I151, TC-I152, TC-I153, TC-I154, TC-I155, TC-I156, TC-I157 Desc: the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
+Summary: TC-I158 Status: blocked Blocked By: TC-I151, TC-I157 Desc: the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
 
 - *Covers:* `TC-D141`, `TC-D142`, `TC-D143`, `TC-D144`, `TC-D145`, `TC-D146`, `TC-D147`
 - *Deliverables:*

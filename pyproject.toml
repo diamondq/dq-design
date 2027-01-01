@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dq-design"
-version = "0.3.17"
+dynamic = ["version"]  # TC-D142: read from `__version__` in src/dq_design/__init__.py
 description = "Manages a project's design: status overview and consistency checks over a design-docs tree (decisions, questions, research, implementation items)."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -24,6 +24,9 @@ test = ["pytest>=8", "pytest-xdist>=3"]
 
 [project.scripts]
 dq-design = "dq_design.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "dq_design.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -320,6 +320,10 @@ class ConfigError(Exception):
     """A config file that cannot be used; the message names the file and the key."""
 
 
+class ConfigSyntaxError(ConfigError):
+    """A config file that is not valid TOML (TC-D144 (4): `init` stops on it, where it reads the rest leniently)."""
+
+
 def _check_type(where, value, default):
     if isinstance(default, bool):
         ok = isinstance(value, bool)
@@ -693,7 +697,7 @@ def _parse(text, where):
     try:
         return tomllib.loads(text)
     except tomllib.TOMLDecodeError as e:
-        raise ConfigError("%s: %s" % (where, e))
+        raise ConfigSyntaxError("%s: %s" % (where, e))
 
 
 def _deep_merge(base, local):
@@ -771,6 +775,74 @@ def load(root, path=None):
         return default_config()
     local_text = _read(local_where) if os.path.isfile(local_where) else None
     return load_text(_read(where), where, local_text, local_where, local_where)
+
+
+def _usable(table, key, value, where):
+    """None when the setting `[table] key = value` alone is accepted, else the reason it is not (TC-D144 (4))."""
+    user = {table: {key: value}}
+    if table not in ("projects", "init") and key not in DEFAULTS[table]:
+        return "unknown key %s in [%s]" % (key, table)
+    try:
+        _validate(_merge(user, where))
+    except ConfigError as e:
+        text = str(e)
+        return text[len(where) + 2:] if text.startswith(where + ": ") else text
+    return None
+
+
+def _sanitize(user, where, problems):
+    """`user` without the tables and keys that are unknown or invalid, each one named in `problems` (TC-D144 (4))."""
+    out = {}
+    for table, body in user.items():
+        if table == "schema":
+            if body != SCHEMA or isinstance(body, bool):
+                problems.append("%s: schema must be %d" % (where, SCHEMA))
+            out[table] = SCHEMA
+            continue
+        if table not in DEFAULTS:
+            problems.append("%s: unknown table [%s]" % (where, table))
+            continue
+        if not isinstance(body, dict):
+            problems.append("%s: [%s] must be a table" % (where, table))
+            continue
+        kept = {}
+        for key, value in body.items():
+            reason = _usable(table, key, value, where)
+            if reason:
+                problems.append("%s: [%s] %s: %s" % (where, table, key, reason))
+            else:
+                kept[key] = value
+        out[table] = kept
+    return out
+
+
+def load_lenient(root, path=None):
+    """(config, problems) of the project at `root`, for `init` (TC-D144 (4)): an unknown table or key, or a value that is
+    invalid, takes its default and is named in `problems`. A TOML syntax error is still a ConfigError, and so is a
+    combination of valid settings that cannot be used together."""
+    where = path or os.path.join(root, CONFIG_NAME)
+    local_where = os.path.join(os.path.dirname(os.path.abspath(where)), LOCAL_NAME)
+    if not os.path.exists(where):
+        if path:
+            raise ConfigError("%s does not exist" % path)
+        return default_config(), []
+    problems = []
+    user = _sanitize(_parse(_read(where), where), where, problems)
+    local_text = _read(local_where) if os.path.isfile(local_where) else None
+    local_keys = ()
+    if local_text is not None:
+        local = _sanitize(_parse(local_text, local_where), local_where, problems)
+        local_keys = set(_leaf_paths({k: v for k, v in local.items() if k != "schema"}))
+        user = _deep_merge(user, local)
+    notify = user.get("notify")
+    urls = notify.get("urls") if isinstance(notify, dict) else None
+    data = _merge(user, where)
+    try:
+        _validate(data)
+    except ConfigError as e:
+        raise ConfigError("%s: %s" % (where, e))
+    return Config(data, local_where, local_keys, where, len(urls) if isinstance(urls, list) else 0,
+                  "icon" in user.get("output", {})), problems
 
 
 def _key(k):

@@ -802,7 +802,7 @@ Summary: CX-I49 Status: done Blocked By: Desc: A `Covers:` or `Builds On:` field
 
 ### CX-I50 The guard's message names `init`
 
-Summary: CX-I50 Status: blocked Blocked By: TC-I149 Desc: the approval guard's message names `dq-design init` where it names `dq-design migrate tags`, and a test shows that the rewrite of the step `tag-spellings` passes the guard with no exemption.
+Summary: CX-I50 Status: todo Blocked By: Desc: the approval guard's message names `dq-design init` where it names `dq-design migrate tags`, and a test shows that the rewrite of the step `tag-spellings` passes the guard with no exemption.
 
 - *Covers:* `CX-D60`
 - *Deliverables:*

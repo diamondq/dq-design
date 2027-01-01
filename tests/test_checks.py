@@ -48,7 +48,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(os.path.dirname(HERE), "src")
 sys.path.insert(0, SRC)  # the fingerprint functions are tested directly, from this checkout
 from dq_design import agent_hooks as agent_hooks_mod, agents as agents_mod_tests, config, initq as initq_mod, languages  # noqa: E402
-from dq_design import notify as notify_mod, state as state_mod  # noqa: E402
+from dq_design import notify as notify_mod, package_version, project_state as project_state_mod, state as state_mod  # noqa: E402
 from dq_design.checks.baseline import fingerprint, subjects  # noqa: E402
 from dq_design.grammar import Grammar  # noqa: E402
 from dq_design.model import ready as ready_model  # noqa: E402
@@ -649,6 +649,14 @@ def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)
+    # TC-D143: the gate refuses a project with no state file, so a fixture project gets one at the running version, here and
+    # nowhere else, when its `dq-design.toml` is written. A test of the gate removes or rewrites it.
+    # A project with no `dq-design.toml` keeps the default settings, so the README of its default design folder marks it too.
+    folder, name = os.path.dirname(path), os.path.basename(path)
+    if name == "dq-design.toml" or (name == "README.md" and os.path.basename(folder) == "design"):
+        root = folder if name == "dq-design.toml" else os.path.dirname(folder)
+        if not os.path.exists(project_state_mod.state_path(root)):
+            project_state_mod.write(root, project_state_mod.ProjectState(version=package_version()))
 
 
 def sh(cwd, *args, env=None):
@@ -6442,6 +6450,7 @@ class ExampleTests(unittest.TestCase):
         self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
         root = os.path.join(tmp, "repo")
         shutil.copytree(os.path.join(os.path.dirname(HERE), "examples", "minimal"), root)
+        project_state_mod.write(root, project_state_mod.ProjectState(version=package_version()))  # TC-D143: gated
         git(root, "init", "-q")
         git(root, "add", "-A")
         git(root, "commit", "-q", "-m", "example")
@@ -10281,6 +10290,7 @@ class SkillTests(unittest.TestCase):
             env[variable] = ""  # sh() merges os.environ, so blank what an agent running the tests has set
         tmp = tempfile.mkdtemp(prefix="dq-showcfg-")
         self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        project_state_mod.write(tmp, project_state_mod.ProjectState(version=package_version()))  # TC-D143: gated
         r = sh(tmp, PY, "-m", "dq_design", "--root", tmp, "--show-config", env=env)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("# agents installed: claude, antigravity", r.stdout)
@@ -10367,7 +10377,9 @@ class SkillTests(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r.stdout.strip(), "dq-design %s" % expected_version)
 
-        # --show-config starts with `# dq-design <version>` and remains valid TOML.
+        # --show-config starts with `# dq-design <version>` and remains valid TOML. It is gated (TC-D143), so the project
+        # is at the running version.
+        project_state_mod.write(tmp, project_state_mod.ProjectState(version=expected_version))
         r = sh(tmp, PY, "-m", "dq_design", "--root", tmp, "--show-config", env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(r.stdout.splitlines()[0], "# dq-design %s" % expected_version)
@@ -10665,35 +10677,22 @@ class SkillTests(unittest.TestCase):
         claude_stub = os.path.join(repo, ".claude", "skills", "dq-design", "SKILL.md")
         write(claude_stub, "---\nname: dq-design\n---\n\n<!-- dq-design-stub-version: 0.0.1 -->\n\n# old\n")
 
-        # Advisory goes to stderr on check, ready --json (keeping stdout valid JSON), and skill; exit code stays 0.
-        r = sh(repo, PY, "-m", "dq_design", "check", "--strict", "--root", repo, env=PKG_ENV)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn(".agents/skills/dq-design/SKILL.md", r.stderr)
-        self.assertIn("missing version marker", r.stderr)
-        self.assertIn(".claude/skills/dq-design/SKILL.md", r.stderr)
-        self.assertIn("version 0.0.1", r.stderr)
-        self.assertIn("dq-design skill install-stub --force", r.stderr)
+        # TC-D147 (3): the stale stubs are found (the check of the Migration Step `skill-stubs`) and no note is printed.
+        self.assertEqual(skill_mod.find_stale_stubs(repo),
+                         [(".agents/skills/dq-design/SKILL.md", None), (".claude/skills/dq-design/SKILL.md", "0.0.1")])
+        for cmd in (["check", "--strict", "--root", repo], ["ready", "--root", repo], ["ready", "--json", "--root", repo],
+                    ["skill", "--root", repo]):
+            r = sh(repo, PY, "-m", "dq_design", *cmd, env=PKG_ENV)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertNotIn("out of date", r.stderr)
+            self.assertNotIn("install-stub --force", r.stderr)
+        self.assertFalse(hasattr(skill_mod, "format_stale_stub_warnings"))
 
-        r = sh(repo, PY, "-m", "dq_design", "ready", "--json", "--root", repo, env=PKG_ENV)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(json.loads(r.stdout)["format"], 1)
-        self.assertIn(".agents/skills/dq-design/SKILL.md", r.stderr)
-        self.assertIn("dq-design skill install-stub --force", r.stderr)
-
-        r = sh(repo, PY, "-m", "dq_design", "skill", "--root", repo, env=PKG_ENV)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn(".agents/skills/dq-design/SKILL.md", r.stderr)
-        self.assertIn("dq-design skill install-stub --force", r.stderr)
-
-        # Refreshing with install-stub --force clears the .agents/skills warning without self-warning.
+        # Refreshing with install-stub --force still works.
         r = sh(repo, PY, "-m", "dq_design", "skill", "install-stub", "--root", repo, "--force",
                "--target", os.path.join(repo, ".agents", "skills"), env=PKG_ENV)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertNotIn("out of date", r.stderr)
-        r = sh(repo, PY, "-m", "dq_design", "check", "--strict", "--root", repo, env=PKG_ENV)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertNotIn(".agents/skills/dq-design/SKILL.md", r.stderr)
-        self.assertIn(".claude/skills/dq-design/SKILL.md", r.stderr)
+        self.assertEqual(skill_mod.find_stale_stubs(repo), [(".claude/skills/dq-design/SKILL.md", "0.0.1")])
 
 
 class ReadyQueryTests(unittest.TestCase):
@@ -13598,6 +13597,7 @@ class TextOnNextLineTests(unittest.TestCase):
         try:
             root = os.path.join(tmp, "repo")
             shutil.copytree(os.path.join(os.path.dirname(HERE), "examples", "minimal"), root)
+            project_state_mod.write(root, project_state_mod.ProjectState(version=package_version()))  # TC-D143: gated
             for rel in (("kinds", "example"), ("platform", "example")):
                 with open(os.path.join(root, "design", *rel, "design.md"), encoding="utf-8") as fh:
                     text = fh.read()
@@ -19723,6 +19723,891 @@ class PointsGuidanceTests(unittest.TestCase):
                 self.assertIn(form, text, (rel, form))
         self.assertIn("(`CX-D20 (2, 3)`;", self.text("src/dq_design/skill/guide.md"))
 
+
+class ProjectStateTests(unittest.TestCase):
+    """TC-D141 (the project state file `.dq-design-state.toml`)."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="dq-state-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    def test_tc_d141_the_place_is_the_project_root_whatever_layout_says(self):
+        write(os.path.join(self.tmp, "dq-design.toml"), 'schema = 1\n\n[layout]\ndocs_dir = "elsewhere"\n')
+        self.assertEqual(project_state_mod.state_path(self.tmp), os.path.join(self.tmp, ".dq-design-state.toml"))
+        project_state_mod.write(self.tmp, project_state_mod.ProjectState(version="0.3.17"))
+        self.assertTrue(os.path.isfile(os.path.join(self.tmp, ".dq-design-state.toml")))
+        self.assertEqual(project_state_mod.read(self.tmp).version, "0.3.17")
+
+    def test_tc_d141_it_is_found_with_no_settings_read(self):
+        with mock.patch.object(config, "load", side_effect=AssertionError("settings read")):
+            self.assertEqual(project_state_mod.read(self.tmp).version, "0.3.9")
+            project_state_mod.write(self.tmp, project_state_mod.ProjectState(version="0.3.17"))
+            self.assertEqual(project_state_mod.read(self.tmp).version, "0.3.17")
+
+    def test_tc_d141_a_missing_file_reads_as_0_3_9(self):
+        state = project_state_mod.read(self.tmp)
+        self.assertEqual(state.version, "0.3.9")
+        self.assertFalse(state.present)
+        self.assertIsNone(state.target)
+        self.assertEqual(state.done, [])
+
+    def test_tc_d141_target_and_done_are_read_and_written(self):
+        state = project_state_mod.ProjectState(version="0.3.9", target="0.4.0", done=["TC-MS1", "TC-MS2"])
+        self.assertTrue(project_state_mod.write(self.tmp, state))
+        back = project_state_mod.read(self.tmp)
+        self.assertTrue(back.present)
+        self.assertEqual((back.version, back.target, back.done), ("0.3.9", "0.4.0", ["TC-MS1", "TC-MS2"]))
+        project_state_mod.write(self.tmp, project_state_mod.ProjectState(version="0.4.0"))
+        back = project_state_mod.read(self.tmp)
+        self.assertEqual((back.version, back.target, back.done), ("0.4.0", None, []))
+        with open(project_state_mod.state_path(self.tmp), encoding="utf-8") as fh:
+            self.assertNotIn("target", fh.read())
+
+    def test_tc_d141_a_file_that_is_not_valid_toml_is_reported(self):
+        write(project_state_mod.state_path(self.tmp), 'version = "0.3.9\n')
+        with self.assertRaises(project_state_mod.StateError) as caught:
+            project_state_mod.read(self.tmp)
+        self.assertIn("not valid TOML", str(caught.exception))
+
+    def test_tc_d141_another_key_or_a_wrong_value_is_reported(self):
+        for text, word in (('version = "0.3.9"\nmigrated = "2026-12-01"\n', "migrated"),
+                           ('target = "0.4.0"\n', "missing key version"),
+                           ("version = 3\n", "string"),
+                           ('version = "0.3.9"\ntarget = 4\n', "target"),
+                           ('version = "0.3.9"\ndone = [1]\n', "done")):
+            write(project_state_mod.state_path(self.tmp), text)
+            with self.assertRaises(project_state_mod.StateError, msg=text) as caught:
+                project_state_mod.read(self.tmp)
+            self.assertIn(word, str(caught.exception))
+
+    def test_tc_d141_no_date_is_written(self):
+        project_state_mod.write(self.tmp, project_state_mod.ProjectState(version="0.3.9", target="0.4.0", done=["A-MS1"]))
+        with open(project_state_mod.state_path(self.tmp), "rb") as fh:
+            raw = fh.read()
+        self.assertEqual(raw, b'version = "0.3.9"\ntarget = "0.4.0"\ndone = ["A-MS1"]\n')
+        self.assertNotRegex(raw.decode("utf-8"), r"\d{4}-\d{2}-\d{2}")
+
+    def test_tc_d141_a_second_write_of_the_same_content_changes_nothing(self):
+        state = project_state_mod.ProjectState(version="0.3.17")
+        self.assertTrue(project_state_mod.write(self.tmp, state))
+        path = project_state_mod.state_path(self.tmp)
+        os.utime(path, (1, 1))
+        self.assertFalse(project_state_mod.write(self.tmp, state))
+        self.assertEqual(os.stat(path).st_mtime, 1)
+        self.assertEqual([n for n in os.listdir(self.tmp) if n.endswith(".tmp")], [])
+
+    def test_tc_d141_the_file_keeps_lf_line_endings(self):
+        project_state_mod.write(self.tmp, project_state_mod.ProjectState(version="0.3.9", target="0.4.0"))
+        with open(project_state_mod.state_path(self.tmp), "rb") as fh:
+            self.assertNotIn(b"\r", fh.read())
+
+    def test_tc_d141_releases_compare_as_numbers(self):
+        self.assertGreater(project_state_mod.release_key("0.3.10"), project_state_mod.release_key("0.3.9"))
+        self.assertTrue(project_state_mod.is_release("0.3.17"))
+        for bad in ("dev", "0.3.x", "", "1..2", "v0.3"):
+            self.assertFalse(project_state_mod.is_release(bad), bad)
+            with self.assertRaises(ValueError):
+                project_state_mod.release_key(bad)
+
+
+class GateTests(unittest.TestCase):
+    """TC-D143 (every command checks the project's version first)."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="dq-gate-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.env = dict(PKG_ENV, DQ_DESIGN_VERSION="0.3.17")
+        write(os.path.join(self.tmp, "dq-design.toml"), "schema = 1\n")
+
+    def state(self, text):
+        with open(project_state_mod.state_path(self.tmp), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+
+    def run_tool(self, *args, env=None):
+        return sh(self.tmp, PY, "-m", "dq_design", *args, env=dict(self.env, **(env or {})))
+
+    def refused(self, *args, env=None):
+        r = self.run_tool(*args, env=env)
+        self.assertEqual(r.returncode, 3, (args, r.stdout, r.stderr))
+        self.assertEqual(len(r.stderr.strip().splitlines()), 1, r.stderr)  # one message
+        return r.stderr
+
+    def test_tc_d143_no_file_is_refused_with_init_and_exit_code_3(self):
+        os.remove(project_state_mod.state_path(self.tmp))
+        for command in (("check",), ("build",), ("ready",), ("list",), ("worktree-setup",), ("state", "k")):
+            self.assertIn("dq-design init", self.refused(*command, "--root", self.tmp), command)
+        self.assertIn("dq-design init", self.refused("--root", self.tmp))  # no command: `ready`
+
+    def test_tc_d143_an_older_version_is_refused_with_init(self):
+        self.state('version = "0.3.16"\n')
+        message = self.refused("check", "--root", self.tmp)
+        self.assertIn("dq-design init", message)
+        self.assertIn("0.3.16", message)
+
+    def test_tc_d143_a_newer_version_names_the_minimum_tool_version(self):
+        self.state('version = "0.4.0"\n')
+        message = self.refused("check", "--root", self.tmp)
+        self.assertIn("0.4.0 or later", message)
+        self.assertNotIn("dq-design init", message)
+
+    def test_tc_d143_an_unreadable_version_is_refused_with_init(self):
+        for text in ('version = "dev"\n', 'version = "0.3.x"\n', 'version = ""\n', "version = 3\n", 'version = "0.3.17\n',
+                     'version = "0.3.17"\nwhen = "2027-01-01"\n', ""):
+            self.state(text)
+            self.assertIn("dq-design init", self.refused("check", "--root", self.tmp), text)
+
+    def test_tc_d143_a_matching_version_passes(self):
+        self.state('version = "0.3.17"\n')
+        r = self.run_tool("--show-config", "--root", self.tmp)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_tc_d143_0_3_10_is_after_0_3_9(self):
+        self.state('version = "0.3.9"\n')
+        message = self.refused("check", "--root", self.tmp, env={"DQ_DESIGN_VERSION": "0.3.10"})
+        self.assertIn("dq-design init", message)  # 0.3.9 is older than 0.3.10, though "0.3.9" > "0.3.10" as text
+        self.state('version = "0.3.10"\n')
+        message = self.refused("check", "--root", self.tmp, env={"DQ_DESIGN_VERSION": "0.3.9"})
+        self.assertIn("0.3.10 or later", message)
+        self.assertEqual(self.run_tool("--show-config", "--root", self.tmp, env={"DQ_DESIGN_VERSION": "0.3.10"}).returncode, 0)
+
+    def test_tc_d143_the_commands_that_are_not_gated_pass(self):
+        os.remove(project_state_mod.state_path(self.tmp))
+        for args in (("--version",), ("-V",), ("--help",), ("check", "--help"), ("skill", "--root", self.tmp),
+                     ("notify", "--root", self.tmp, "a comment"), ("init", "--help")):
+            r = self.run_tool(*args)
+            self.assertNotEqual(r.returncode, 3, (args, r.stderr))
+        r = self.run_tool("agent-hook", "--help")
+        self.assertNotEqual(r.returncode, 3, r.stderr)
+        self.assertFalse(os.path.exists(project_state_mod.state_path(self.tmp)))
+
+    def test_tc_d143_a_broken_settings_file_does_not_stop_the_gate_from_refusing(self):
+        os.remove(project_state_mod.state_path(self.tmp))
+        with open(os.path.join(self.tmp, "dq-design.toml"), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("schema = [\n")
+        self.assertIn("dq-design init", self.refused("check", "--root", self.tmp))
+        self.state('version = "0.3.17"\n')
+        r = self.run_tool("check", "--root", self.tmp)
+        self.assertEqual(r.returncode, 2, r.stderr)  # the gate passes and the settings are then read
+
+    def test_tc_d143_the_gate_reads_no_settings(self):
+        from dq_design import cli
+        os.remove(project_state_mod.state_path(self.tmp))
+        args = cli.build_parser().parse_args(["check", "--root", self.tmp])
+        with mock.patch.object(config, "load", side_effect=AssertionError("settings read")):
+            self.assertIn("dq-design init", cli._gate(args))
+
+    def test_tc_d143_the_fixture_helper_writes_a_state_file_at_the_running_version(self):
+        base = os.path.join(self.tmp, "fx")
+        write(os.path.join(base, "dq-design.toml"), "schema = 1\n")
+        self.assertEqual(project_state_mod.read(base).version, package_version())
+
+
+class RunningVersionTests(unittest.TestCase):
+    """TC-D142 (the running version is one constant)."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="dq-version-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        # The override is set by a test only; one in the environment of the run would change every answer.
+        self.env = {"DQ_DESIGN_VERSION": ""}
+        write(os.path.join(self.tmp, "dq-design.toml"), "schema = 1\n")
+
+    def outputs(self, env):
+        """The three places that print the version: -V, the --show-config header and the skill header. The project is
+        at the version that the run acts as, so the gate (TC-D143) lets `--show-config` through."""
+        from dq_design import __version__
+        project_state_mod.write(self.tmp, project_state_mod.ProjectState(version=env.get("DQ_DESIGN_VERSION") or __version__))
+        version = sh(self.tmp, PY, "-m", "dq_design", "-V", env=env)
+        show = sh(self.tmp, PY, "-m", "dq_design", "--root", self.tmp, "--show-config", env=env)
+        skill = sh(self.tmp, PY, "-m", "dq_design", "skill", "--root", self.tmp, env=env)
+        for r in (version, show, skill):
+            self.assertEqual(r.returncode, 0, r.stderr)
+        return version.stdout.strip(), show.stdout.splitlines()[0], skill.stdout.splitlines()[0]
+
+    def test_tc_d142_the_constant_is_the_version_and_there_is_no_dev(self):
+        from dq_design import __version__, package_version
+        self.assertRegex(__version__, r"^\d+\.\d+\.\d+$")
+        with mock.patch.dict(os.environ, {"DQ_DESIGN_VERSION": ""}):
+            self.assertEqual(package_version(), __version__)
+
+    def test_tc_d142_pyproject_reads_the_constant(self):
+        with open(os.path.join(os.path.dirname(HERE), "pyproject.toml"), "rb") as fh:
+            data = tomllib.load(fh)
+        self.assertIn("version", data["project"]["dynamic"])
+        self.assertNotIn("version", data["project"])
+        self.assertEqual(data["tool"]["setuptools"]["dynamic"]["version"], {"attr": "dq_design.__version__"})
+
+    def test_tc_d142_version_show_config_and_the_skill_header_print_the_constant(self):
+        from dq_design import __version__
+        env = dict(PKG_ENV, **self.env)
+        self.assertEqual(self.outputs(env), ("dq-design %s" % __version__, "# dq-design %s" % __version__,
+                                             "**dq-design version:** `%s`" % __version__))
+
+    def test_tc_d142_the_override_changes_all_three(self):
+        env = dict(PKG_ENV, DQ_DESIGN_VERSION="9.8.7")
+        self.assertEqual(self.outputs(env), ("dq-design 9.8.7", "# dq-design 9.8.7", "**dq-design version:** `9.8.7`"))
+
+    def test_tc_d142_the_override_is_read_by_package_version_and_by_nothing_else(self):
+        found = []
+        for folder, _, files in os.walk(os.path.join(SRC, "dq_design")):
+            for name in (f for f in files if f.endswith(".py")):
+                with open(os.path.join(folder, name), encoding="utf-8") as fh:
+                    if "DQ_DESIGN_VERSION" in fh.read():
+                        found.append(name)
+        self.assertEqual(found, ["__init__.py"])
+
+    def test_tc_d142_an_installed_package_needs_no_metadata(self):
+        import importlib.metadata
+        from dq_design import __version__, package_version
+        with mock.patch.dict(os.environ, {"DQ_DESIGN_VERSION": ""}), \
+                mock.patch.object(importlib.metadata, "version", side_effect=importlib.metadata.PackageNotFoundError):
+            self.assertEqual(package_version(), __version__)
+
+    def test_tc_d142_a_stub_is_stamped_with_the_constant_or_the_override(self):
+        from dq_design import __version__, skill as skill_mod
+        with mock.patch.dict(os.environ, {"DQ_DESIGN_VERSION": ""}):
+            self.assertEqual(skill_mod.stub_version_marker(), "<!-- dq-design-stub-version: %s -->" % __version__)
+        with mock.patch.dict(os.environ, {"DQ_DESIGN_VERSION": "9.8.7"}):
+            self.assertEqual(skill_mod.stub_version_marker(), "<!-- dq-design-stub-version: 9.8.7 -->")
+
+
+class MigrationTests(unittest.TestCase):
+    """TC-D144 and TC-D145: `init` on an existing project lists the Migration Steps, runs them and records progress."""
+
+    RUNNING = "0.4.0"  # the version the tests pretend to run (TC-D142), so that a test step of release 0.4.0 is pending
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-migrate-")
+        cls.base = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.base)
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def project(self, version="0.3.9", target=None, done=()):
+        """A copy of the fixture project whose state file says `version` (None: no state file)."""
+        type(self).n += 1
+        root = os.path.join(self.tmp, "case%d" % self.n, "repo")
+        shutil.copytree(os.path.dirname(self.base), os.path.dirname(root))
+        path = project_state_mod.state_path(root)
+        if version is None:
+            os.remove(path)
+        else:
+            project_state_mod.write(root, project_state_mod.ProjectState(version=version, target=target, done=list(done)))
+        return root
+
+    def steps(self, root, fixed=True):
+        """A test step of each kind, automatic, manual with a check, manual with none."""
+        from dq_design import migration
+        marker = os.path.join(root, "auto.flag")
+        manual = os.path.join(root, "manual.flag")
+
+        def auto_check(ctx):
+            return [] if os.path.exists(marker) else ["auto.flag is missing"]
+
+        def auto_fix(ctx):
+            if fixed:
+                write(marker, "x\n")
+
+        def manual_check(ctx):
+            return [] if os.path.exists(manual) else ["manual.flag is missing"]
+
+        return migration.STEPS + [
+            migration.Step("t-auto", "0.4.0", "make auto.flag", auto_check, auto_fix),
+            migration.Step("t-manual-check", "0.4.0", "MANUAL-CHECK-TEXT: make manual.flag", manual_check, None),
+            migration.Step("t-manual-none", "0.4.0", "MANUAL-NONE-TEXT: do it by hand", None, None),
+        ]
+
+    def run_init(self, root, *args, steps=None, version=None):
+        """`init --root <root>` in this process (so that the registry can be replaced): (code, stdout, stderr)."""
+        from dq_design import cli as cli_mod, migration
+        out, err = io.StringIO(), io.StringIO()
+        env = {"DQ_DESIGN_VERSION": version or self.RUNNING}
+        with mock.patch.dict(os.environ, env), mock.patch.object(migration, "STEPS", steps or migration.STEPS), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = cli_mod.main(["init", "--root", root, *args])
+        return code, out.getvalue(), err.getvalue()
+
+    def state(self, root):
+        return project_state_mod.read(root)
+
+    def test_tc_d144_a_pending_step_is_listed_in_order_and_the_run_exits_1(self):
+        root = self.project()
+        code, out, err = self.run_init(root, steps=self.steps(root))
+        self.assertEqual(code, 1, out + err)
+        at = [out.index("Migration Step %s " % s) for s in ("t-auto", "t-manual-check", "t-manual-none")]
+        self.assertEqual(at, sorted(at))
+        state = self.state(root)
+        self.assertEqual((state.version, state.target), ("0.3.9", self.RUNNING))
+
+    def test_tc_d145_an_automatic_fix_is_followed_by_its_check(self):
+        root = self.project()
+        code, out, _ = self.run_init(root, steps=self.steps(root, fixed=False))
+        self.assertEqual(code, 1)
+        self.assertIn("still found after the fix: auto.flag is missing", out)
+        self.assertNotIn("t-auto", self.state(root).done)
+        code, out, _ = self.run_init(root, steps=self.steps(root, fixed=True))
+        self.assertEqual(code, 1)
+        self.assertTrue(os.path.exists(os.path.join(root, "auto.flag")))
+        self.assertIn("t-auto", self.state(root).done)
+
+    def test_tc_d144_a_manual_step_is_printed_for_the_ai(self):
+        root = self.project()
+        _, out, _ = self.run_init(root, steps=self.steps(root))
+        self.assertIn("MANUAL-CHECK-TEXT: make manual.flag", out)
+        self.assertIn("found: manual.flag is missing", out)
+        self.assertIn("MANUAL-NONE-TEXT: do it by hand", out)
+        self.assertIn("init --done t-manual-none", out)
+        self.assertNotIn("init --done t-manual-check", out)  # a step with a check is never recorded by hand
+
+    def test_tc_d144_done_records_a_step_with_no_check_and_a_clean_run_writes_the_version(self):
+        root = self.project()
+        steps = self.steps(root)
+        self.run_init(root, steps=steps)
+        write(os.path.join(root, "manual.flag"), "x\n")
+        code, out, _ = self.run_init(root, "--done", "t-manual-none", steps=steps)
+        self.assertEqual(code, 0, out)
+        state = self.state(root)
+        self.assertEqual((state.version, state.target, state.done), (self.RUNNING, None, []))
+        with open(project_state_mod.state_path(root), encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), 'version = "%s"\n' % self.RUNNING)
+
+    def test_tc_d144_done_refuses_a_step_with_a_check_and_an_unknown_id(self):
+        root = self.project()
+        steps = self.steps(root)
+        code, out, _ = self.run_init(root, "--done", "t-auto", steps=steps)
+        self.assertEqual(code, 1)
+        self.assertIn("has a check", out)
+        code, out, _ = self.run_init(root, "--done", "nonesuch", steps=steps)
+        self.assertEqual(code, 1)
+        self.assertIn("no Migration Step with that id", out)
+
+    def test_tc_d144_target_and_done_survive_an_interrupted_run(self):
+        from dq_design import migration
+        root = self.project()
+        steps = self.steps(root)
+
+        def interrupt(ctx):
+            raise KeyboardInterrupt()
+
+        steps[-3] = migration.Step("t-auto", "0.4.0", "make auto.flag", steps[-3].check, steps[-3].fix)
+        steps[-2] = migration.Step("t-boom", "0.4.0", "boom", lambda ctx: ["boom"], interrupt)
+        with self.assertRaises(KeyboardInterrupt):
+            self.run_init(root, steps=steps)
+        state = self.state(root)
+        self.assertEqual((state.version, state.target, state.done), ("0.3.9", self.RUNNING, ["t-auto"]))
+        with open(project_state_mod.state_path(root), encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), 'version = "0.3.9"\ntarget = "%s"\ndone = ["t-auto"]\n' % self.RUNNING)
+        code, out, _ = self.run_init(root, steps=self.steps(root))  # the next run continues from the file
+        self.assertEqual(code, 1)
+        self.assertNotIn("Migration Step t-auto ", out)  # its check is clean, so it is not pending again
+
+    def test_tc_d144_a_clean_run_exits_0_and_a_step_that_is_not_done_exits_1(self):
+        root = self.project()
+        code, out, err = self.run_init(root)  # no step is registered
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(self.state(root).version, self.RUNNING)
+        root = self.project()
+        self.assertEqual(self.run_init(root, steps=self.steps(root))[0], 1)
+
+    def test_tc_d144_a_syntax_error_in_the_settings_stops_init(self):
+        root = self.project()
+        with open(os.path.join(root, "dq-design.toml"), "a", encoding="utf-8", newline="\n") as fh:
+            fh.write("[project\n")
+        code, out, err = self.run_init(root)
+        self.assertEqual(code, 2)
+        self.assertIn("dq-design.toml", err)
+        self.assertEqual(self.state(root).version, "0.3.9")  # nothing was migrated
+
+    def test_tc_d144_an_unknown_key_and_an_invalid_value_are_reported_and_take_the_default(self):
+        root = self.project()
+        with open(os.path.join(root, "dq-design.toml"), "a", encoding="utf-8", newline="\n") as fh:
+            fh.write("\n[project]\nbogus = 1\nstale_days = 0\n\n[nonesuch]\nx = 1\n")
+        code, out, err = self.run_init(root)
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("unknown key bogus in [project]", out)
+        self.assertIn("stale_days", out)
+        self.assertIn("unknown table [nonesuch]", out)
+        from dq_design import config as config_mod
+        cfg, problems = config_mod.load_lenient(root)
+        self.assertEqual(cfg.stale_days, config_mod.DEFAULTS["project"]["stale_days"])
+        self.assertEqual(len(problems), 3)
+        with self.assertRaises(config_mod.ConfigError):
+            config_mod.load(root)  # every other command still refuses the file
+
+    def test_tc_d144_check_runs_last_and_never_delays_the_state_update(self):
+        root = self.project()
+        code, out, _ = self.run_init(root)
+        self.assertEqual(code, 0)
+        self.assertLess(out.index("every Migration Step is done"), out.index("only the user baselines or disables"))
+        self.assertLess(out.index("only the user baselines or disables"), out.index(" problems; findings: "))
+        root = self.project()
+        from dq_design import cli as cli_mod
+        real, calls = cli_mod._run, []
+
+        def failing_check(args):
+            if not calls:  # the first call is `init` itself, the second the `check` that ends the migration
+                calls.append(args.command)
+                return real(args)
+            raise RuntimeError("check failed")
+
+        with mock.patch.object(cli_mod, "_run", side_effect=failing_check):
+            code, _, _ = self.run_init(root)
+        self.assertEqual(code, 0)
+        self.assertEqual(self.state(root).version, self.RUNNING)
+
+    def test_tc_d144_a_new_project_is_scaffolded_and_gets_a_state_file_at_the_running_version(self):
+        root = os.path.join(self.tmp, "fresh", "repo")
+        r = sh(self.tmp, PY, "-m", "dq_design", "init", "--yes", "--force-human", "--root", root,
+               env=dict(PKG_ENV, DQ_DESIGN_VERSION=self.RUNNING))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(os.path.exists(os.path.join(root, "design", "README.md")))
+        self.assertEqual(self.state(root).version, self.RUNNING)
+        self.assertIsNone(self.state(root).target)
+
+    def stub(self, root, folder, text):
+        path = os.path.join(root, folder, "skills", "dq-design", "SKILL.md")
+        write(path, text)
+        return path
+
+    def test_tc_d145_an_unversioned_project_gets_its_state_file(self):
+        root = self.project(version=None)
+        self.assertFalse(os.path.exists(project_state_mod.state_path(root)))
+        code, out, err = self.run_init(root)
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("Migration Step state-file", out)
+        state = self.state(root)
+        self.assertEqual((state.present, state.version, state.target), (True, self.RUNNING, None))
+
+    def test_tc_d145_a_project_with_a_state_file_has_no_pending_state_file_step(self):
+        root = self.project()
+        code, out, err = self.run_init(root)
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("Migration Step state-file", out)
+
+    def test_tc_d145_a_broken_state_file_is_replaced_by_the_step(self):
+        root = self.project()
+        write(project_state_mod.state_path(root), "version = \n")
+        code, out, err = self.run_init(root)
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(self.state(root).version, self.RUNNING)
+
+    def test_tc_d145_the_state_file_step_is_built_in_for_every_release(self):
+        from dq_design import migration
+        built_in = [s for s in migration.STEPS if s.release is None]
+        self.assertEqual([s.id for s in built_in], ["state-file", "skill-stubs"])
+        self.assertEqual(migration.STEPS[:2], built_in)  # the built-in steps come first (TC-D145 (3))
+        self.assertTrue(all(s.check and s.fix for s in migration.STEPS))
+
+    def test_tc_d147_a_stale_stub_is_refreshed_and_a_current_one_is_left(self):
+        from dq_design import skill as skill_mod
+        root = self.project()
+        old = self.stub(root, ".claude", "---\nname: dq-design\n---\n\n<!-- dq-design-stub-version: 0.0.1 -->\n\n# old\n")
+        bare = self.stub(root, ".agents", "---\nname: dq-design\n---\n\n# no marker\n")
+        with mock.patch.dict(os.environ, {"DQ_DESIGN_VERSION": self.RUNNING}):
+            current = os.path.join(root, "skills", "dq-design", "SKILL.md")
+            write(current, skill_mod.stamp_stub("---\nname: dq-design\n---\n\n# mine\n", version=self.RUNNING))
+            code, out, err = self.run_init(root)
+            self.assertEqual(code, 0, out + err)
+            self.assertIn("Migration Step skill-stubs", out)
+            self.assertEqual(skill_mod.find_stale_stubs(root), [])
+        for path in (old, bare):
+            with open(path, encoding="utf-8") as fh:
+                self.assertEqual(skill_mod.parse_stub_version(fh.read()), self.RUNNING)
+        with open(current, encoding="utf-8") as fh:
+            self.assertIn("# mine", fh.read())  # a current stub is not rewritten
+        self.assertEqual(self.state(root).version, self.RUNNING)
+
+    def test_tc_d147_no_stale_stub_no_step_and_no_note(self):
+        root = self.project()
+        code, out, err = self.run_init(root)
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("Migration Step skill-stubs", out)
+        self.assertNotIn("out of date", out + err)
+
+    def toml(self, root, text):
+        write(os.path.join(root, "dq-design.toml"), text)
+        return os.path.join(root, "dq-design.toml")
+
+    def test_tc_d146_each_removed_key_at_its_default_is_found_and_removed(self):
+        root = self.project()
+        path = self.toml(root, 'schema = 1\n\n[ids]\nprefix = "[A-Z]{2,3}"\ndecision = "D"\nquestion = "Q"\n'
+                               'research = "R"\nimplementation = "I"\nchange = "C"\ngoal = "G"\n\n[goals]\nword = "goal"\n'
+                               '\n[status]\ngit_age = true\n\n[status.goal]\nplanned = "planned"\nactive = "active"\n'
+                               'done = "done"\ndropped = "dropped"\n\n[status.research]\ntodo = "todo"\n'
+                               'deferred = "deferred"\ndone = "done"\n')
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertIn("Migration Step removed-settings", out)
+        self.assertIn("[ids] decision", out)
+        self.assertIn("[goals] word", out)
+        self.assertIn("[status.goal]", out)
+        with open(path, encoding="utf-8") as fh:
+            data = tomllib.loads(fh.read())
+        data.pop("checks", None)  # a later step of `init` may add its own settings
+        self.assertEqual(data, {"schema": 1, "ids": {"prefix": "[A-Z]{2,3}"}, "goals": {}, "status": {"git_age": True}})
+        self.assertEqual(self.state(root).version, "0.3.20")
+
+    def test_tc_d146_a_default_status_table_is_removed_and_the_run_ends_clean(self):
+        root = self.project()
+        self.toml(root, 'schema = 1\n\n[status.decision]\nproposed = "proposed"\napproved = "approved"\n'
+                        'deferred = "deferred"\n"superseded by" = "superseded"\n')
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("fixed", out)
+
+    def test_tc_d146_a_non_default_value_is_left_and_reported_as_manual(self):
+        root = self.project()
+        path = self.toml(root, 'schema = 1\n\n[ids]\ndecision = "X"\nquestion = "Q"\n\n[goals]\nword = "aim"\n\n'
+                               '[status.goal]\nplanned = "plan"\n')
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("still found after the fix", out)
+        self.assertIn("project's own value", out)
+        self.assertIn("[ids] decision = 'X'", out)
+        self.assertNotIn("still found after the fix: [ids] question", out)
+        with open(path, encoding="utf-8") as fh:
+            data = tomllib.loads(fh.read())
+        data.pop("checks", None)
+        self.assertEqual(data, {"schema": 1, "ids": {"decision": "X"}, "goals": {"word": "aim"},
+                                "status": {"goal": {"planned": "plan"}}})
+        state = self.state(root)
+        self.assertEqual((state.version, state.target, state.done), ("0.3.9", "0.3.20", []))
+
+    def test_tc_d146_a_project_that_never_set_them_is_clean(self):
+        root = self.project()
+        self.toml(root, 'schema = 1\n\n[ids]\nprefix = "[A-Z]{2,3}"\n\n[status]\ngit_age = false\n')
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("Migration Step removed-settings", out)
+
+    def test_tc_d146_the_step_is_not_asked_of_a_project_already_at_its_release(self):
+        root = self.project(version="0.3.20")
+        self.toml(root, 'schema = 1\n\n[goals]\nword = "goal"\n')
+        code, out, _ = self.run_init(root, version="0.3.20")
+        self.assertNotIn("Migration Step removed-settings", out)
+
+    def test_tc_d146_a_comment_and_an_unrelated_key_survive_the_removal(self):
+        root = self.project()
+        path = self.toml(root, 'schema = 1\n# keep me\n[ids]\n# letters\ndecision = "D"  # the letter\nprefix = "[A-Z]{2,3}"\n')
+        self.run_init(root, version="0.3.20")
+        with open(path, encoding="utf-8") as fh:
+            self.assertTrue(fh.read().startswith('schema = 1\n# keep me\n[ids]\n# letters\nprefix = "[A-Z]{2,3}"\n'))
+
+    def hooked(self, agents=("claude", "opencode", "antigravity")):
+        """A project that ran `init --agent-hooks`, at 0.3.9."""
+        root = self.project()
+        with contextlib.redirect_stdout(io.StringIO()):
+            agent_hooks_mod.install(root, list(agents))
+        return root
+
+    def test_tc_d146_a_project_without_hooks_is_clean(self):
+        root = self.project()
+        self.assertEqual(agent_hooks_mod.stale(root), [])
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("Migration Step agent-hooks", out)
+
+    def test_tc_d146_hooks_of_the_running_release_are_clean(self):
+        root = self.hooked()
+        self.assertEqual(agent_hooks_mod.stale(root), [])
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("Migration Step agent-hooks", out)
+
+    def test_tc_d146_an_old_launcher_and_missing_events_are_fixed_and_a_second_run_changes_nothing(self):
+        root = self.hooked()
+        launcher = os.path.join(root, ".claude", "hooks", "dq_design_hook.py")
+        settings = os.path.join(root, ".claude", "settings.json")
+        write(launcher, "# the launcher of 0.3.10\n")
+        with open(settings, encoding="utf-8") as fh:
+            data = json.load(fh)
+        data["hooks"].pop("SubagentStart")
+        data["hooks"]["PostToolUse"] = data["hooks"]["PostToolUse"][:1]  # no PostToolUseShow
+        data["other"] = {"keep": 1}
+        write(settings, json.dumps(data))
+        found = agent_hooks_mod.stale(root)
+        self.assertEqual(len(found), 3, found)
+        self.assertTrue(any("SubagentStart" in line for line in found))
+        self.assertTrue(any(agent_hooks_mod.SHOW in line for line in found))
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("Migration Step agent-hooks", out)
+        self.assertEqual(agent_hooks_mod.stale(root), [])
+        with open(launcher, encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), agent_hooks_mod._resource(agent_hooks_mod.LAUNCHER))
+        with open(settings, encoding="utf-8") as fh:
+            fixed = json.load(fh)
+        self.assertEqual(fixed["other"], {"keep": 1})
+        self.assertIn("SubagentStart", fixed["hooks"])
+        self.assertEqual(len(fixed["hooks"]["PostToolUse"]), 2)
+        before = {p: open(p, "rb").read() for p in (launcher, settings)}
+        agent_hooks_mod.refresh(root)  # a second run
+        self.assertEqual(agent_hooks_mod.stale(root), [])
+        self.assertEqual({p: open(p, "rb").read() for p in before}, before)
+
+    def test_tc_d146_other_launchers_and_a_missing_antigravity_entry_are_found(self):
+        root = self.hooked()
+        write(os.path.join(root, ".opencode", "hooks", "dq_design_hook.py"), "old\n")
+        write(os.path.join(root, ".agents", "hooks.json"), "{}")
+        found = agent_hooks_mod.stale(root)
+        self.assertEqual(len(found), 2, found)
+        agent_hooks_mod.refresh(root)
+        self.assertEqual(agent_hooks_mod.stale(root), [])
+
+    def test_tc_d146_a_launcher_with_other_line_endings_is_the_bundled_one(self):
+        root = self.hooked(("opencode",))
+        path = os.path.join(root, ".opencode", "hooks", "dq_design_hook.py")
+        text = agent_hooks_mod._resource(agent_hooks_mod.LAUNCHER)
+        with open(path, "w", encoding="utf-8", newline="") as fh:
+            fh.write(text.replace("\n", "\r\n"))
+        self.assertEqual(agent_hooks_mod.stale(root), [])
+
+    def test_tc_d146_a_settings_file_that_cannot_be_added_to_stays_found(self):
+        root = self.hooked(("claude",))
+        write(os.path.join(root, ".claude", "settings.json"), "{not json")
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("still found after the fix", out)
+
+    def workflow(self, root, text):
+        from dq_design import ci_workflow
+        write(os.path.join(root, *ci_workflow.WORKFLOW_PATH.split("/")), text)
+        return os.path.join(root, *ci_workflow.WORKFLOW_PATH.split("/"))
+
+    def test_tc_d146_no_workflow_is_clean(self):
+        from dq_design import ci_workflow
+        root = self.project()
+        self.assertEqual(ci_workflow.stale(root, "0.3.20"), [])
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("Migration Step ci-workflow", out)
+
+    def test_tc_d146_a_workflow_of_the_running_release_or_not_generated_is_clean(self):
+        from dq_design import ci_workflow
+        root = self.project()
+        path = self.workflow(root, ci_workflow.render(version="0.3.20"))
+        self.assertEqual(ci_workflow.stale(root, "0.3.20"), [])
+        write(path, "name: mine\njobs:\n  x:\n    run: pip install dq-design @ git+" + "https://github.com/diamondq/dq-design.git@v0.3.1\n")
+        self.assertEqual(ci_workflow.stale(root, "0.3.20"), [])  # another file of the project is not this tool's
+        self.assertEqual(ci_workflow.stale(root, "dev"), [])  # a running tool that is not a release compares nothing
+
+    def test_tc_d146_an_older_pin_is_found_and_regenerated(self):
+        from dq_design import ci_workflow
+        root = self.project()
+        path = self.workflow(root, ci_workflow.render(version="0.3.10"))
+        self.assertEqual(len(ci_workflow.stale(root, "0.3.20")), 1)
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("Migration Step ci-workflow", out)
+        with open(path, encoding="utf-8", newline="") as fh:
+            self.assertEqual(fh.read(), ci_workflow.render(version="0.3.20"))
+        self.assertEqual(ci_workflow.stale(root, "0.3.20"), [])
+
+    def test_tc_d146_a_public_workflow_keeps_its_pages_deployment(self):
+        from dq_design import ci_workflow
+        root = self.project()
+        path = self.workflow(root, ci_workflow.render(public=True, version="0.3.10"))
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        with open(path, encoding="utf-8", newline="") as fh:
+            self.assertEqual(fh.read(), ci_workflow.render(public=True, version="0.3.20"))
+
+    def test_tc_d146_a_from_source_workflow_keeps_its_form(self):
+        from dq_design import ci_workflow
+        root = self.project()
+        text = ci_workflow.render(from_source=True)
+        path = self.workflow(root, text)
+        self.assertEqual(ci_workflow.stale(root, "0.3.20"), [])
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("Migration Step ci-workflow", out)
+        with open(path, encoding="utf-8", newline="") as fh:
+            self.assertEqual(fh.read(), text)
+
+    def superseded(self, root):
+        """PX-D3 superseded, its text still in design.md; returns the path of that design.md."""
+        apply(root, [D3_SUPERSEDED])
+        return os.path.join(root, DES)
+
+    def test_tc_d146_a_superseded_decision_in_design_md_is_found_and_archived(self):
+        root = self.project()
+        path = self.superseded(root)
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("Migration Step archive-superseded", out)
+        self.assertIn("PX-D3", out)
+        with open(path, encoding="utf-8", newline="") as fh:
+            self.assertIn("**PX-D3** *(superseded; by PX-D1)* Archived: see archive.md.", fh.read())
+        with open(os.path.join(root, ARCHIVE), encoding="utf-8", newline="") as fh:
+            self.assertIn("## PX-D3", fh.read())
+        _, kinds, messages, _, _ = run(root)
+        self.assertNotIn("decision-unarchived", kinds, messages)
+
+    def test_tc_d146_a_second_run_changes_nothing(self):
+        root = self.project()
+        path = self.superseded(root)
+        self.run_init(root, version="0.3.20")
+        with open(path, "rb") as fh:
+            design = fh.read()
+        with open(os.path.join(root, ARCHIVE), "rb") as fh:
+            archive = fh.read()
+        project_state_mod.write(root, project_state_mod.ProjectState(version="0.3.9"))  # migrate again
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("archive-superseded", out)
+        with open(path, "rb") as fh:
+            self.assertEqual(fh.read(), design)
+        with open(os.path.join(root, ARCHIVE), "rb") as fh:
+            self.assertEqual(fh.read(), archive)
+
+    def test_tc_d146_a_project_with_none_is_clean(self):
+        root = self.project()
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("archive-superseded", out)
+
+    def test_tc_d146_a_baselined_finding_is_left_and_reported_for_the_user(self):
+        root = self.project()
+        path = self.superseded(root)
+        write(os.path.join(root, "design", "design-baseline.txt"), "decision-unarchived PX-D3\n")
+        with open(path, "rb") as fh:
+            before = fh.read()
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("ask the user", out)
+        self.assertIn("PX-D3", out)
+        self.assertIn("archive-superseded", out.splitlines()[-1])
+        with open(path, "rb") as fh:
+            self.assertEqual(fh.read(), before)
+        self.assertFalse(os.path.exists(os.path.join(root, ARCHIVE)))
+
+    def test_tc_d146_a_baselined_decision_stays_while_another_is_archived(self):
+        root = self.project()
+        apply(root, [D3_SUPERSEDED])
+        path = os.path.join(root, DES)
+        with open(path, encoding="utf-8", newline="") as fh:
+            text = fh.read()
+        text += "\n- **PX-D7** *(superseded; by PX-D1)* Another gone rule.\n"
+        with open(path, "w", encoding="utf-8", newline="") as fh:
+            fh.write(text)
+        write(os.path.join(root, "design", "design-baseline.txt"), "decision-unarchived PX-D3\n")
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 1, out + err)
+        with open(path, encoding="utf-8", newline="") as fh:
+            result = fh.read()
+        self.assertIn("A flag is spelled `--quiet`.", result)  # PX-D3 stays whole
+        self.assertIn("**PX-D7** *(superseded; by PX-D1)* Archived: see archive.md.", result)
+
+    def test_tc_d146_the_approval_guard_accepts_the_move(self):
+        root = self.project()
+        apply(root, [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(approved)*")])
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "approve")
+        apply(root, [(DES, "**PX-D3** *(approved)*", "**PX-D3** *(superseded; by PX-D1)*")])
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        _, kinds, messages, _, _ = run(root)
+        self.assertEqual(kinds & {"approved-text-changed", "approved-removed", "approved-reopened",
+                                  "decision-unarchived", "archive-orphan"}, set(), messages)
+
+    def test_tc_d146_each_old_kind_name_in_the_configuration_is_found_and_rewritten(self):
+        from dq_design.config import RENAMED_KINDS
+        root = self.project()
+        olds = sorted(RENAMED_KINDS)
+        listed = "".join('    "%s",  # old\n' % k for k in olds)
+        path = self.toml(root, 'schema = 1\n\n[checks]\ndisable_kinds = [\n%s]\nmanual = true\n' % listed)
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("Migration Step renamed-finding-kinds", out)
+        for old in olds:
+            self.assertIn("%s, which is now %s" % (old, RENAMED_KINDS[old]), out)
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        data = tomllib.loads(text)
+        self.assertEqual(data["checks"]["disable_kinds"], [RENAMED_KINDS[k] for k in olds])
+        self.assertIs(data["checks"]["manual"], True)
+        self.assertIn("# old", text)
+
+    def test_tc_d146_each_old_kind_name_in_the_baseline_is_found_and_rewritten(self):
+        from dq_design.config import RENAMED_KINDS
+        root = self.project()
+        base = os.path.join(root, "design", "design-baseline.txt")
+        body = "".join("%s PX-I1 PX-D2\n" % k for k in sorted(RENAMED_KINDS))
+        write(base, "# dq-design baseline format: 2\n# item-malformed is only a comment here\nstill-fine PX-D1\n" + body)
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("Migration Step renamed-finding-kinds", out)
+        with open(base, encoding="utf-8", newline="") as fh:
+            text = fh.read()
+        self.assertIn("# item-malformed is only a comment here\nstill-fine PX-D1\n", text)
+        self.assertEqual(text.split("still-fine PX-D1\n")[1],
+                         "".join("%s PX-I1 PX-D2\n" % RENAMED_KINDS[k] for k in sorted(RENAMED_KINDS)))
+
+    def test_tc_d146_a_second_run_over_renamed_kinds_changes_nothing(self):
+        root = self.project()
+        path = self.toml(root, 'schema = 1\n\n[checks]\ndisable_kinds = ["item-summary"]\n')
+        base = os.path.join(root, "design", "design-baseline.txt")
+        write(base, "item-evidence PX-I1\n")
+        self.run_init(root, version="0.3.20")
+        with open(path, "rb") as fh:
+            config = fh.read()
+        with open(base, "rb") as fh:
+            baseline = fh.read()
+        project_state_mod.write(root, project_state_mod.ProjectState(version="0.3.9"))
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("renamed-finding-kinds", out)
+        with open(path, "rb") as fh:
+            self.assertEqual(fh.read(), config)
+        with open(base, "rb") as fh:
+            self.assertEqual(fh.read(), baseline)
+
+    def test_tc_d146_a_project_with_no_old_kind_name_is_clean(self):
+        root = self.project()
+        self.toml(root, 'schema = 1\n\n[checks]\ndisable_kinds = ["implementation-summary"]\n')
+        write(os.path.join(root, "design", "design-baseline.txt"), "implementation-evidence PX-I1\n")
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("renamed-finding-kinds", out)
+
+    def test_tc_d147_no_command_prints_the_stale_stub_note(self):
+        root = self.project(version=self.RUNNING)
+        self.stub(root, ".claude", "---\nname: dq-design\n---\n\n<!-- dq-design-stub-version: 0.0.1 -->\n\n# old\n")
+        for cmd in (["check", "--root", root], ["ready", "--root", root], ["skill", "--root", root]):
+            r = sh(root, PY, "-m", "dq_design", *cmd, env=dict(PKG_ENV, DQ_DESIGN_VERSION=self.RUNNING))
+            self.assertNotIn("out of date", r.stderr)
+            self.assertNotIn("install-stub --force", r.stderr)
+
+    def test_tc_d144_the_override_acts_as_the_running_version(self):
+        root = self.project(version="0.3.9")
+        self.assertEqual(self.run_init(root, version="0.3.20")[0], 0)
+        self.assertEqual(self.state(root).version, "0.3.20")
+        code, out, _ = self.run_init(root, version="0.3.12")  # the project is now newer than the tool
+        self.assertEqual(code, 1)
+        self.assertIn("needs dq-design 0.3.20 or later", out)
+
+    def test_tc_d144_a_project_with_no_state_file_is_unversioned_and_gets_one(self):
+        root = self.project(version=None)
+        code, out, err = self.run_init(root)
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("migrating the project from 0.3.9 to %s" % self.RUNNING, out)
+        self.assertEqual(self.state(root).version, self.RUNNING)
+
+    def test_tc_d144_a_state_file_that_cannot_be_read_is_replaced_by_the_migration(self):
+        root = self.project()
+        write(project_state_mod.state_path(root), 'version = "0.3.9\n')
+        code, out, err = self.run_init(root)
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(self.state(root).version, self.RUNNING)
+
+    def test_tc_d144_a_project_at_the_running_version_keeps_the_earlier_job_of_init(self):
+        root = self.project(version=self.RUNNING)
+        code, out, _ = self.run_init(root, "--yes", "--force-human")
+        self.assertEqual(code, 0)
+        self.assertNotIn("migrating", out)
 
 
 if __name__ == "__main__":
