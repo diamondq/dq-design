@@ -239,7 +239,7 @@ def _held_fix(ident, h, n, consolidated, grammar):
 
 def _is_revision(ident, h, n, superseded, head_g, grammar, today, consolidated=None):
     """True when the edit of an approved decision from `h` (at HEAD) to `n` is a revision (CX-D24): at HEAD it cited a
-    superseded decision, and its tag is otherwise as at HEAD (or as the migration rewrites it) and gains a
+    superseded decision, and its tag is otherwise as at HEAD (or as the grammar rewrites it, CX-D60) and gains a
     `revised <date>` up to today. When it cites a decision that a live approved decision supersedes, the text may change
     only by the id that decision replaces (CX-D39), and by the correction of a held citation (CX-D56), for which the
     `revised` date may equal the one at HEAD."""
@@ -598,7 +598,7 @@ def approval_guard(grammar, seen, config_path=None):
                                  "decision changes only by a new decision that supersedes it, or, when it cites a "
                                  "superseded one, by a revision that adds 'revised <date>' to its tag" % (ident, where)))
         elif n["word"] == "approved":
-            # CX-D31 (2): a tag-only edit is the tag at HEAD, or the migration's rewrite of it, with `modifies` or
+            # CX-D31 (2): a tag-only edit is the tag at HEAD, or the rewrite of the grammar (CX-D60, whatever wrote it), with `modifies` or
             # `modified by` ids that the decisions they name back (CX-D26). Any other edit of the tag is refused.
             where = now_all.get(ident, ("",))[0]
             if _consolidation_tag_edit(ident, h, n, consolidated, now_all, head_g, grammar, today):

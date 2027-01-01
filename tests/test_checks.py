@@ -2557,6 +2557,35 @@ class Checks(unittest.TestCase):
         self.assertIn("notice[newly-approved]: PX-D3", err)
         self.assertFalse({"approved-date-invalid", "approved-undated-new"} & set(config.ALL_KINDS), config.ALL_KINDS)
 
+    def test_cx_d60_the_rewrite_of_the_step_tag_spellings_passes_the_guard_with_no_exemption(self):
+        """CX-D60 (1): the guard compares the tag with the rewrite of the grammar, not with the command that wrote it."""
+        old = [(DES, "**PX-D1** *(approved)*", "**PX-D1** *(approved 2026-12-01)*"),
+               (DES, "**PX-D2** *(approved)*", "**PX-D2** *(approved 2026-12-01; extends PX-D1, which supersedes PX-D3)*"),
+               (KX_DES, "**KX-D1** *(approved)*", "**KX-D1** *(approved 2026-12-01; settles P-C1 questions 1 to 3)*")]
+        root = self.copy(old)
+        git(root, "commit", "--allow-empty", "-am", "tags of an earlier release")
+        self.assertNotIn("DQ_DESIGN_ALLOW_APPROVED_EDIT", os.environ)  # no bypass variable
+        r = tag_spellings_step(root)  # the fix of the step, as `dq-design init` runs it
+        self.assertEqual((r.returncode, r.stdout.count("cannot be rewritten")), (0, 0), r.stderr + r.stdout)
+        with open(os.path.join(root, DES), encoding="utf-8") as fh:
+            des = fh.read()
+        self.assertIn("**PX-D2** *(approved; modifies PX-D1; supersedes PX-D3)*", des)
+        self.assertIn("**PX-D1** *(approved; modified by PX-D2)*", des)
+        _, kinds, messages, _, err = run(root)
+        self.assertNotIn("approved-text-changed", kinds, messages)
+        self.assertIn("notice[newly-modified]: PX-D2", err)
+
+    def test_cx_d60_any_other_tag_edit_is_refused_and_the_message_names_init(self):
+        """CX-D60 (1), (2): every other edit of an approved decision's tag stays `approved-text-changed`."""
+        root = self.copy([(DES, "**PX-D1** *(approved)*", "**PX-D1** *(approved 2026-12-01)*")])
+        git(root, "commit", "--allow-empty", "-am", "tag of an earlier release")
+        apply(root, [(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(approved; settles P-C1)*")])
+        _, kinds, messages, _, _ = run(root)
+        self.assertIn("approved-text-changed", kinds, messages)
+        text = " ".join(messages)
+        self.assertIn("`dq-design init`", text)
+        self.assertNotIn("migrate", text)
+
     def test_cx_d31_the_guard_reads_an_and_list_of_ids_in_modifies_and_modified_by(self):
         """P-C89 (1): MI-D38 separates the ids by `, ` or ` and `, and the guard reads both."""
         d1, d2, d3 = "**PX-D1** *(approved)*", "**PX-D2** *(approved)*", "**PX-D3** *(proposed)*"
