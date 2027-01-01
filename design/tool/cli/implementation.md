@@ -2427,7 +2427,7 @@ Summary: TC-I150 Status: done Blocked By: Desc: creating the state file of an un
 
 ### TC-I151 The Migration Step for old tag spellings
 
-Summary: TC-I151 Status: todo Blocked By: Desc: the step `tag-spellings` finds an old spelling of a tag, a change, a goal or an implementation item and makes the rewrite of `migrate tags`.
+Summary: TC-I151 Status: done Blocked By: Desc: the step `tag-spellings` finds an old spelling of a tag, a change, a goal or an implementation item and makes the rewrite of `migrate tags`.
 
 - *Covers:* `TC-D146`, `TC-D147`
 - *Deliverables:*
@@ -2439,6 +2439,7 @@ Summary: TC-I151 Status: todo Blocked By: Desc: the step `tag-spellings` finds a
   - the approval guard accepts the rewrite of an approved decision's tag with no bypass variable
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I149`
+- *Evidence:* `src/dq_design/migration.py` (`tag-spellings`, release `0.3.17`: the check lists each file the rewrite would change and each line it cannot rewrite with file, line and reason; the fix refuses to write over uncommitted changes to the files it would touch and otherwise writes the rewrite; `migrate` prints the instructions of a step that is still found after its fix), `src/dq_design/migrate_tags.py` (`write_plan` and `uncommitted` are shared by the command and the step; the command stays until `TC-I157`); `tests/test_checks.py` (`MigrationTests`, `test_tc_d146_tag_spellings_*`, `test_tc_d147_tag_spellings_*`) passes
 
 ### TC-I152 The Migration Step for removed settings
 
@@ -2517,7 +2518,7 @@ Summary: TC-I156 Status: done Blocked By: Desc: the step `renamed-finding-kinds`
 
 ### TC-I157 The command `migrate tags` is removed
 
-Summary: TC-I157 Status: blocked Blocked By: TC-I151 Desc: the command, its help and every message, reference and guide line that names it are gone or name `dq-design init`.
+Summary: TC-I157 Status: todo Blocked By: Desc: the command, its help and every message, reference and guide line that names it are gone or name `dq-design init`.
 
 - *Covers:* `TC-D147`
 - *Deliverables:*
@@ -2532,7 +2533,7 @@ Summary: TC-I157 Status: blocked Blocked By: TC-I151 Desc: the command, its help
 
 ### TC-I158 The text and the release notes of the project version
 
-Summary: TC-I158 Status: blocked Blocked By: TC-I151, TC-I157 Desc: the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
+Summary: TC-I158 Status: blocked Blocked By: TC-I157 Desc: the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
 
 - *Covers:* `TC-D141`, `TC-D142`, `TC-D143`, `TC-D144`, `TC-D145`, `TC-D146`, `TC-D147`
 - *Deliverables:*

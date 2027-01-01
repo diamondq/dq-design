@@ -20669,6 +20669,138 @@ class MigrationTests(unittest.TestCase):
             self.assertNotIn("out of date", r.stderr)
             self.assertNotIn("install-stub --force", r.stderr)
 
+    def old_project(self, edits=None, commit=True):
+        """A project at 0.3.9 whose design files hold the old spellings of `MigrateTagsTests` (TC-D146 (1))."""
+        root = self.project()
+        cases = MigrateTagsTests
+        apply(root, cases.DATED + (cases.OLD if edits is None else edits))
+        if commit:
+            git(root, "add", "-A")
+            git(root, "commit", "-q", "--allow-empty", "-m", "old spellings")
+        return root
+
+    def text(self, root, path):
+        with open(os.path.join(root, path), encoding="utf-8", newline="") as fh:
+            return fh.read()
+
+    def test_tc_d146_tag_spellings_rewrites_every_kind_of_record(self):
+        root = self.old_project()
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 1, out + err)  # the lines it cannot rewrite keep the step pending
+        self.assertIn("Migration Step tag-spellings (release 0.3.17)", out)
+        des = self.text(root, DES)
+        for line in ("- **PX-D1** *(approved; modified by PX-D2)* The service starts and says so.",
+                     "- **PX-D2** *(approved; modifies PX-D1)* The service stops cleanly.",
+                     "- **PX-D4** *(superseded; by PX-D1)* Archived: see archive.md.",  # the later step archived it
+                     "- **PX-D5** *(blocked; by PX-I2)* Later.",
+                     "- **PX-Q1** *(done; by PX-D2)* How does the service stop?",
+                     "- **PX-Q2** *(todo)* Which port does it use?",
+                     "- **PX-Q3** *(superseded; by PX-Q2)* Same port?",
+                     "- **PX-Q4** *(todo; proposed by PX-D3)* Which flag?",
+                     "- **PX-R1** *(done; findings research/PX-R1-ports.md)* Port survey, asked for by P-C1."):
+            self.assertIn(line + "\n", des)
+        self.assertIn("1. *(done; by PX-I2)* How is the service stopped?", self.text(root, C1))
+        self.assertIn("**KX-D1** *(approved; settles P-C1 questions 1, 2 and 3)*", self.text(root, KX_DES))
+        self.assertIn("- **PX-D9** *(approved)* Old thing.\n", self.text(root, MigrateTagsTests.HIST))
+        self.assertIn("- **PX-D7** *(approved 2026-12-01)* In a code block.\n", des)  # a fence is left alone
+        self.assertIn("- **PX-D8** *(approved)* Already new.\n", des)
+
+    def test_tc_d146_tag_spellings_lists_what_it_cannot_rewrite_with_file_line_and_reason(self):
+        root = self.old_project()
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 1, out + err)
+        self.assertRegex(out, r"%s:\d+: PX-D6: cannot be rewritten.*P-C66" % re.escape(DES))
+        self.assertIn("- **PX-D6** *(approved; P-C66)* A bare change id.\n", self.text(root, DES))
+        self.assertNotIn("PX-D7:", out)  # in a code block
+        self.assertNotIn("PX-D8:", out)  # already new
+        self.assertNotIn("PX-D10:", out)  # an untagged design record item under history/
+        self.assertIn("tag-spellings", out.splitlines()[-1])
+        self.assertIn("fix each by hand", out)
+        self.assertEqual(self.state(root).version, "0.3.9")
+
+    def test_tc_d146_tag_spellings_ends_clean_when_nothing_is_left_for_a_person(self):
+        cases = MigrateTagsTests
+        root = self.old_project(cases.OLD[:4] + [
+            (DES, "## Questions\n", "- **PX-D4** *(superseded by PX-D1)* Archived: see archive.md.\n\n## Questions\n"),
+            ("design/platform/example/archive.md", None,
+             "# Archive\n\n## PX-D4\n\n- **PX-D4** *(superseded by PX-D1)* Old way to start.\n")])
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(self.state(root).version, "0.3.20")
+        rc, kinds, messages, problems, err = run(root, "--strict")
+        self.assertEqual(kinds & {"tag-malformed", "design-record-malformed", "modifies-mismatch"}, set(), messages)
+
+    def test_tc_d146_tag_spellings_on_a_clean_project_is_not_pending(self):
+        root = self.project()
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("tag-spellings", out)
+
+    def test_tc_d146_tag_spellings_second_run_changes_nothing(self):
+        cases = MigrateTagsTests
+        root = self.old_project(cases.OLD[:4])
+        self.assertEqual(self.run_init(root, version="0.3.20")[0], 0)
+        before = self.text(root, DES)
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "migrated")
+        project_state_mod.write(root, project_state_mod.ProjectState(version="0.3.9"))
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("tag-spellings", out)
+        self.assertEqual(self.text(root, DES), before)
+
+    def test_tc_d147_tag_spellings_keeps_points_and_the_on_form(self):
+        root = self.old_project([(DES, "**PX-D1** *(approved 2026-12-01)*",
+                                  "**PX-D1** *(approved 2026-12-01; modifies PX-D4 (2, 3); modified by PX-D3 on (2))*"),
+                                 (DES, "**PX-D2** *(approved 2026-12-01)*",
+                                  "**PX-D2** *(approved 2026-12-01; adds to PX-D1)*")])
+        self.run_init(root, version="0.3.20")
+        self.assertIn("**PX-D1** *(approved; modifies PX-D4 (2, 3); modified by PX-D3 on (2), PX-D2)*",
+                      self.text(root, DES))
+
+    def test_tc_d147_tag_spellings_rewrites_changes_and_goals(self):
+        root = self.old_project([
+            (C1, "Status: accepted Scope: PX", "Status: blocked by PX-I2, PX-Q1 Scope: PX"),
+            (C2, "Status: done Scope: project", "Status: folded into P-C1  Scope: project"),
+            (C3, "Status: open Scope: P", "Status:  deferred until PX-Q2 Scope:   P"),
+            goal(1, "planned", "`PX-I2`"),
+            ("design/goals/P-G1-goal.md", "Status: planned Desc", "Status: planned   Desc")])
+        self.run_init(root, version="0.3.20")
+        self.assertIn("Summary: P-C1 Status: blocked; by PX-I2, PX-Q1 Scope: PX Desc:", self.text(root, C1))
+        self.assertIn("Summary: P-C2 Status: superseded; by P-C1 Scope: project Desc:", self.text(root, C2))
+        self.assertIn("Summary: P-C3 Status: blocked; by PX-Q2 Scope: P Desc:", self.text(root, C3))
+        self.assertIn("Summary: P-G1 Status: planned Desc: An outcome.\n", self.text(root, "design/goals/P-G1-goal.md"))
+
+    def test_tc_d147_tag_spellings_refuses_to_write_over_uncommitted_changes(self):
+        root = self.old_project()
+        apply(root, [(DES, "The service stops cleanly.", "The service stops cleanly and quickly.")])
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("fix failed: refusing to rewrite: uncommitted changes", out)
+        self.assertIn(DES, out)
+        des = self.text(root, DES)
+        self.assertIn("(settled by PX-D2)", des)  # the old spelling is still there
+        self.assertIn("The service stops cleanly and quickly.", des)
+        self.assertEqual(self.state(root).version, "0.3.9")
+
+    def test_tc_d147_tag_spellings_ignores_uncommitted_changes_to_other_files(self):
+        cases = MigrateTagsTests
+        root = self.old_project(cases.OLD[:4])
+        write(os.path.join(root, "notes.txt"), "scratch\n")
+        apply(root, [("design/README.md", "# Fixture docs", "# Fixture docs, edited")])
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("**PX-Q1** *(done; by PX-D2)*", self.text(root, DES))
+
+    def test_tc_d146_tag_spellings_the_approval_guard_accepts_the_rewrite_with_no_bypass(self):
+        cases = MigrateTagsTests
+        root = self.old_project(cases.OLD[:4])
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("DQ_DESIGN_ALLOW_APPROVED_EDIT", None)
+            self.assertEqual(self.run_init(root, version="0.3.20")[0], 0)
+            _, kinds, messages, _, _ = run(root)
+        self.assertEqual(kinds & {"approved-text-changed", "approved-removed", "approved-reopened"}, set(), messages)
+
     def test_tc_d144_the_override_acts_as_the_running_version(self):
         root = self.project(version="0.3.9")
         self.assertEqual(self.run_init(root, version="0.3.20")[0], 0)

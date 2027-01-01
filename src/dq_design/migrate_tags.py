@@ -213,7 +213,16 @@ def _diff(rel, old, new):
     return "".join(l if l.endswith("\n") else l + "\n" for l in lines)
 
 
-def _uncommitted(grammar, rels):
+def write_plan(result):
+    """Write the new text of every file of the plan (the command with `--write`, and the Migration Step
+    `tag-spellings`, TC-D147)."""
+    for rel in sorted(result.files):
+        path, old, new = result.files[rel]
+        with open(path, "w", encoding="utf-8", newline="") as fh:
+            fh.write(new)
+
+
+def uncommitted(grammar, rels):
     """The files among `rels` with uncommitted changes (modified, staged or untracked), or None when git cannot say."""
     out = git.run_git(grammar.repo, "status", "--porcelain", "--", *rels)
     if out is None:
@@ -232,7 +241,7 @@ def run(grammar, write, out=None, err=None):
         _print_left(result, out)
         return 0
     if write:
-        dirty = _uncommitted(grammar, sorted(result.files))
+        dirty = uncommitted(grammar, sorted(result.files))
         if dirty is None:
             print("error: cannot read the git status, so --write cannot tell whether the files it would touch have "
                   "uncommitted changes", file=err)
@@ -247,10 +256,7 @@ def run(grammar, write, out=None, err=None):
         if not write:
             out.write(_diff(rel, old, new))
     if write:
-        for rel in sorted(result.files):
-            path, old, new = result.files[rel]
-            with open(path, "w", encoding="utf-8", newline="") as fh:
-                fh.write(new)
+        write_plan(result)
     changed = sum(1 for _, (_, old, new) in result.files.items()
                   for a, b in zip(old.splitlines(), new.splitlines()) if a != b)
     print("%s %d line(s) in %d file(s)%s" % ("rewrote" if write else "would rewrite", changed, len(result.files),
