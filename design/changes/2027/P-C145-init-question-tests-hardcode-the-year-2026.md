@@ -1,10 +1,10 @@
 # P-C145 The InitQuestionTests hardcode the year 2026
 
-Summary: P-C145 Status: accepted Scope: project Desc: three tests of `InitQuestionTests` look for a file under `design/changes/2026/`, so they fail from 2027-01-01 because `init` files the example change under the current year.
+Summary: P-C145 Status: done Scope: project Desc: three tests of `InitQuestionTests` look for a file under `design/changes/2026/`, so they fail from 2027-01-01 because `init` files the example change under the current year.
 
 - *Created:* 2027-01-01
 - *Spawned:* `TC-I160`
-- *Outcome:*
+- *Outcome:* Done on 2027-01-01 through TC-I160. `tests/test_checks.py` has one helper, `example_change_path`, that builds the path of the example change from the year of the run, and the five places of `InitQuestionTests` that named 2026 use it. `init` is unchanged.
 
 Observed on 2027-01-01 by the child of the `P-C139` run, and confirmed by running the tests: in `tests/test_checks.py`
 `InitQuestionTests` has 39 tests, and 3 fail.
