@@ -614,25 +614,30 @@ def _rewrite_status(first, kind):
     return [first]
 
 
-def add_modified_by(line, ident):
+def add_modified_by(line, ident, points=()):
     """The line of an approved decision with `modified by <ident>` in its tag (TC-D89 (2)), or None when it cannot take
-    one (not a decision line, not approved: `modified by` follows `approved` only, MI-D38 (2)). A line that already
-    names `ident` in its `modified by` comes back unchanged; one that has a `modified by` gets the id at the end of
-    its list, else the clause is added at the end of the tag."""
+    one (not a decision line, not approved: `modified by` follows `approved` only, MI-D38 (2)); a line that needs no
+    change comes back as it was.
+    `points` are those of the `modifies` entry on the other side: the entry is written `<ident> on (points)`
+    (TC-D139 (1)). A line that already names `ident` in its `modified by` is left alone, whether its points are equal
+    or not (`modifies-mismatch` reports a difference); one that has a `modified by` gets the entry at the end of its
+    list, else the clause is added at the end of the tag."""
     m = _REWRITE_LINE.match(line)
     if m is None or m.group("k") != "D":
         return None
     if clause_parts(m.group("inner"))[0] != "approved":
         return None
 
+    entry = format_refs([Ref(ident, tuple(points))], on=True)
+
     def add(status, clauses):
         for i, (name, detail) in enumerate(clauses):
             if name == "modified by":
                 if ident in (r.id for r in modification_refs("; modified by %s" % detail)["modified by"]):
                     return None
-                clauses[i] = (name, "%s, %s" % (detail, ident))
+                clauses[i] = (name, "%s, %s" % (detail, entry))
                 return status, clauses
-        return status, clauses + [("modified by", ident)]
+        return status, clauses + [("modified by", entry)]
     return edit_line_tag(line, add)
 
 

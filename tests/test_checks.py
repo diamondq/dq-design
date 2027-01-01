@@ -2270,6 +2270,54 @@ class Checks(unittest.TestCase):
         kinds, messages, err = guard(*both, (DES, "The service stops cleanly.", "The service stops cleanly (see PX-D1)."))
         self.assertNotIn("modifies-mismatch", kinds, messages)
 
+    def _tc_d139_guard(self, *edits, head=()):
+        root = self.copy()
+        apply(root, [(DES, "- **PX-D3** *(proposed)*", "- **PX-D3** *(approved)*")])
+        if head:
+            apply(root, list(head))
+        git(root, "commit", "--allow-empty", "-am", "approved at head")
+        apply(root, list(edits))
+        _, kinds, messages, _, err = run(root)
+        return kinds, messages, err
+
+    def test_tc_d139_the_guard_accepts_modified_by_with_the_points_of_the_modifies_entry(self):
+        d1, d2 = "**PX-D1** *(approved)*", "**PX-D2** *(approved)*"
+        kinds, messages, err = self._tc_d139_guard((DES, d1, "**PX-D1** *(approved; modified by PX-D2 on (2))*"),
+                                                   (DES, d2, "**PX-D2** *(approved; modifies PX-D1 (2))*"))
+        self.assertNotIn("approved-text-changed", kinds, messages)
+        self.assertNotIn("modifies-mismatch", kinds, messages)
+        self.assertIn("notice[newly-modified]: PX-D1", err)
+
+    def test_tc_d139_a_modified_by_whose_points_differ_from_the_modifies_entry_is_refused_and_reported(self):
+        d1, d2 = "**PX-D1** *(approved)*", "**PX-D2** *(approved)*"
+        for by, mod in (("PX-D2 on (3)", "PX-D1 (2)"), ("PX-D2", "PX-D1 (2)"), ("PX-D2 on (2)", "PX-D1")):
+            kinds, messages, err = self._tc_d139_guard((DES, d1, "**PX-D1** *(approved; modified by %s)*" % by),
+                                                       (DES, d2, "**PX-D2** *(approved; modifies %s)*" % mod))
+            self.assertIn("approved-text-changed", kinds, (by, mod, messages))
+            self.assertIn("modifies-mismatch", kinds, (by, mod, messages))
+            self.assertNotIn("notice[newly-modified]", err)
+
+    def test_tc_d139_the_guard_refuses_to_edit_the_points_of_an_entry_at_head(self):
+        head = ((DES, "**PX-D1** *(approved)*", "**PX-D1** *(approved; modified by PX-D2 on (2))*"),
+                (DES, "**PX-D2** *(approved)*", "**PX-D2** *(approved; modifies PX-D1 (2))*"))
+        kinds, messages, _ = self._tc_d139_guard(head=head)
+        self.assertNotIn("approved-text-changed", kinds, messages)
+        kinds, messages, _ = self._tc_d139_guard((DES, "modified by PX-D2 on (2)", "modified by PX-D2 on (3)"),
+                                                 (DES, "modifies PX-D1 (2)", "modifies PX-D1 (3)"), head=head)
+        self.assertIn("approved-text-changed", kinds, messages)
+
+    def test_tc_d139_add_modified_by_mirrors_the_points_and_leaves_an_existing_entry_alone(self):
+        add = tag_grammar_mod.add_modified_by
+        line = "- **PX-D1** *(approved)* **Title.** Text."
+        self.assertEqual(add(line, "PX-D9", (2, 3)), "- **PX-D1** *(approved; modified by PX-D9 on (2, 3))* **Title.** Text.")
+        self.assertEqual(add(line, "PX-D9"), "- **PX-D1** *(approved; modified by PX-D9)* **Title.** Text.")
+        once = add(line, "PX-D9", (2,))
+        self.assertEqual(add(once, "PX-D9", (2,)), once)  # an equal entry: nothing changes
+        self.assertEqual(add(once, "PX-D9", (3,)), once)  # a different one is not rewritten
+        self.assertEqual(add(once, "PX-D9"), once)
+        more = add(once, "PX-D10", (1, 4))
+        self.assertIn("modified by PX-D9 on (2), PX-D10 on (1, 4))*", more)
+
     def test_cx_d26_modification_untagged_is_off_by_default_and_quiet_when_the_decision_names_the_base(self):
         text = (DES, "A flag is spelled `--quiet`.", "A flag is spelled `--quiet`. It extends PX-D1.")
         _, kinds, messages, _, _ = run(self.copy([text]))

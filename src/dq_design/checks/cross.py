@@ -52,6 +52,13 @@ CHANGE_SOURCE = re.compile(r"^([a-z][a-z0-9]*):(\S+)$")
 CHANGE_DATE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
 
 
+def _points_text(points, on):
+    """` (2, 3)` (` on (2, 3)` for a `modified by` entry) or the words for no points, for a finding message."""
+    if not points:
+        return " (no points)"
+    return "%s (%s)" % (" on" if on else "", ", ".join(str(p) for p in points))
+
+
 def _done_by_details(line):
     """The text after `done; by` of each `*(done; by ...)*` tag of a line, found by the one reader of a tag (MI-D62 (1))."""
     out, pos = [], 0
@@ -819,6 +826,14 @@ def run(model, grammar, config_path=None):
                 elif tt["word"] != "superseded" and ident not in tt[back]:
                     adv("modifies-mismatch", "%s (%s) says %s %s, but %s does not say %s %s in its tag" % (
                         ident, t["where"], phrase, target, target, "modified by" if field == "modifies" else "modifies", ident))
+                elif tt["word"] != "superseded":  # TC-D139 (1): the points of the two entries are the same
+                    mine, theirs = t[field + "_points"].get(target, ()), tt[back + "_points"].get(ident, ())
+                    if mine != theirs:
+                        adv("modifies-mismatch", "%s (%s) says %s %s%s, but %s says %s %s%s in its tag; the points of the two "
+                            "entries must be the same (TC-D139 (1))" % (
+                                ident, t["where"], phrase, target, _points_text(mine, field == "modified_by"), target,
+                                "modified by" if field == "modifies" else "modifies", ident,
+                                _points_text(theirs, field == "modifies")))
     # ------------------------------------------------- the supersedes clause (MI-D51, CX-D38 (1))
     for ident, t in tags.items():
         for target in t["supersedes"]:

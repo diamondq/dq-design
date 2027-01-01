@@ -2297,7 +2297,7 @@ Summary: TC-I141 Status: done Blocked By: Desc: a baseline or a `[checks]` setti
 
 ### TC-I143 The modified by clause carries points and the guard accepts it
 
-Summary: TC-I143 Status: todo Blocked By: Desc: The `modified by` that the tool adds to a base mirrors the `modifies` entry with its points, an equal one is left alone and a different one is reported, and the guard accepts that tag-only edit.
+Summary: TC-I143 Status: done Blocked By: Desc: The `modified by` that the tool adds to a base mirrors the `modifies` entry with its points, an equal one is left alone and a different one is reported, and the guard accepts that tag-only edit.
 
 - *Covers:* `TC-D139` (1, 3)
 - *Deliverables:*
@@ -2309,10 +2309,11 @@ Summary: TC-I143 Status: todo Blocked By: Desc: The `modified by` that the tool 
   - `TC-D139` (1): an existing `modified by <id>` that equals the `modifies` entry is left alone and a second run changes nothing; one that differs is not rewritten and `modifies-mismatch` reports the points that disagree.
   - `TC-D139` (3): the guard accepts that edit, and refuses a `modified by` whose points differ from those of the `modifies` entry with `approved-text-changed`.
 - *Implementation Item Dependencies:* `MI-I41`, `MI-I43`
+- *Evidence:* `src/dq_design/tag_grammar.py` (`add_modified_by`), `src/dq_design/model/docs.py` (`modifies_points`, `modified_by_points`), `src/dq_design/checks/cross.py` (`modifies-mismatch`), `src/dq_design/checks/approval.py` (`_mod_points`, `_tag_edit_ok`, `_unbacked_modification`); `tests/test_checks.py` (`test_tc_d139_*`) passes.
 
 ### TC-I144 Consolidate holds back an entry with points and migrate tags keeps it
 
-Summary: TC-I144 Status: blocked Blocked By: TC-I143 Desc: `consolidate` repoints a bare id as before and holds an entry that carries points, reported as a block, and `migrate tags` keeps points and the `on` form.
+Summary: TC-I144 Status: todo Blocked By: Desc: `consolidate` repoints a bare id as before and holds an entry that carries points, reported as a block, and `migrate tags` keeps points and the `on` form.
 
 - *Covers:* `TC-D139` (2, 4)
 - *Deliverables:*

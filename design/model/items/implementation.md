@@ -744,7 +744,7 @@ Summary: MI-I43 Status: done Blocked By: Desc: The modules that matched a tag wi
 
 ### MI-I44 The guidance, the references and the changelog name points
 
-Summary: MI-I44 Status: blocked Blocked By: CX-I48, CX-I49, TC-I143, TC-I144, TC-I145 Desc: The guide and the references show the forms with points and no longer mention the note of `Covers`, and `CHANGELOG.md` has one entry for `P-C139`.
+Summary: MI-I44 Status: blocked Blocked By: CX-I48, CX-I49, TC-I144, TC-I145 Desc: The guide and the references show the forms with points and no longer mention the note of `Covers`, and `CHANGELOG.md` has one entry for `P-C139`.
 
 - *Covers:* `MI-D60`, `MI-D61` (2, 3)
 - *Deliverables:*

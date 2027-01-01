@@ -147,6 +147,11 @@ def _clause_ids(read, name):
     return list(OrderedDict.fromkeys(r.id for r in read.refs.get(name, ())))
 
 
+def _clause_points(read, name):
+    """{id: points} of the references of the clause `name` of the tag `read` (TC-D139 (1))."""
+    return {r.id: tuple(r.points) for r in read.refs.get(name, ())}
+
+
 def classify_items(path, counts, seen, waiting, files, history, grammar, tags, warn, deferred=None, blocked_tags=None,
                    malformed=None):
     """Counts the design record items (decisions, questions, research) of one markdown file. `waiting[prefix]` collects
@@ -240,6 +245,9 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
                        "settles": [i for i in grammar.id_any.findall(read.clauses.get("settles", "")) if grammar.mq in i],
                        "modifies": _clause_ids(read, "modifies"),
                        "modified_by": _clause_ids(read, "modified by"),
+                       # TC-D139 (1): the points of each entry, {id: points}, to compare the two sides
+                       "modifies_points": _clause_points(read, "modifies"),
+                       "modified_by_points": _clause_points(read, "modified by"),
                        # MI-D51 (1): the decisions a consolidating decision supersedes, in the order written.
                        "supersedes": _clause_ids(read, "supersedes")}
         # TC-D121 (1): `ready` summarises a record by its title, or by its first sentence when it has none

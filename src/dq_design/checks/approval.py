@@ -101,7 +101,10 @@ def _tag_edit_ok(h, n, head_g, grammar):
             continue
         want = _mod_ids(base, head_g)
         if all(i in have[w] for w in want for i in want[w]):
-            return True
+            # TC-D139 (3): an entry at HEAD keeps its points; any other edit of points is refused
+            kept, was = _mod_points(new, grammar), _mod_points(base, head_g)
+            if all(kept[w].get(i) == was[w][i] for w in was for i in was[w]):
+                return True
     return False
 
 
@@ -261,6 +264,11 @@ def _mod_ids(detail, g):
     return {word: [r.id for r in refs] for word, refs in tag_grammar.modification_refs(detail).items()}
 
 
+def _mod_points(detail, g):
+    """{'modifies': {id: points}, 'modified by': {id: points}} that the tag detail names (TC-D139 (3))."""
+    return {word: {r.id: tuple(r.points) for r in refs} for word, refs in tag_grammar.modification_refs(detail).items()}
+
+
 def _added_modifications(h, n, head_g, grammar):
     """[(word, id)] that the tag of `n` names and the tag of `h` (at HEAD) did not (CX-D26)."""
     before, after = _mod_ids(h["detail"], head_g), _mod_ids(n["detail"], grammar)
@@ -276,9 +284,16 @@ def _unbacked_modification(ident, added, now_all, grammar):
             return "%s does not exist" % other
         if entry[1]["word"] != "approved":
             return "%s is %s, not approved" % (other, entry[1]["word"] or "untagged")
-        back = _mod_ids(entry[1]["detail"], grammar)["modified by" if word == "modifies" else "modifies"]
+        back_word = "modified by" if word == "modifies" else "modifies"
+        back = _mod_ids(entry[1]["detail"], grammar)[back_word]
         if ident not in back:
-            return "%s does not say '%s %s' in its tag" % (other, "modified by" if word == "modifies" else "modifies", ident)
+            return "%s does not say '%s %s' in its tag" % (other, back_word, ident)
+        # TC-D139 (3): the points are those of the entry on the other side
+        mine = _mod_points(now_all[ident][1]["detail"], grammar)[word].get(other, ()) if ident in now_all else ()
+        theirs = _mod_points(entry[1]["detail"], grammar)[back_word].get(ident, ())
+        if mine != theirs:
+            return "the points of %s in the tag of %s (%s) are not those of %s in the tag of %s (%s)" % (
+                other, ident, ", ".join(map(str, mine)) or "none", ident, other, ", ".join(map(str, theirs)) or "none")
     return ""
 
 
