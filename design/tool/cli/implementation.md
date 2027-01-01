@@ -2325,6 +2325,22 @@ Summary: TC-I144 Status: blocked Blocked By: TC-I143 Desc: `consolidate` repoint
   - `TC-D139` (4): `migrate tags` keeps points and the `on` form, and a second run changes nothing.
 - *Implementation Item Dependencies:* `TC-I143`
 
+### TC-I145 Consolidate merges a repeated cover
+
+Summary: TC-I145 Status: todo Blocked By: Desc: `consolidate` merges the entries of a `Covers:` or `Builds On:` field that name the new decision more than once, joining their points, and lists only Coverage rows as repeated.
+
+- *Covers:* `TC-D140`
+- *Deliverables:*
+  - Code: `src/dq_design/consolidate.py` (the merge of the entries, a bare entry absorbing entries with points, held entries left alone, the report lines and the list of `TC-D111` (3) cut to rows)
+  - Unit tests: `tests/test_checks.py` (`tc_d140_*`)
+  - Manual: none (`MI-I44` writes the text)
+- *Done when:*
+  - `TC-D140` (1): two bare entries become one, entries with points become one with each number once and in order, and a bare entry with an entry with points becomes the bare one.
+  - `TC-D140` (2): an entry with points to a superseded decision stays as written and is never merged with an entry of `<id>`.
+  - `TC-D140` (3): each merge is printed as file, line, old field and new field, a second run changes nothing, and only Coverage rows are listed as repeated.
+  - `TC-D140` (4): the text around the entries is unchanged and the report says to reread `Done when` and `Deliverables`.
+- *Implementation Item Dependencies:* `MI-I41`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -2463,3 +2479,4 @@ Summary: TC-I144 Status: blocked Blocked By: TC-I143 Desc: `consolidate` repoint
 | `TC-D137` | `TC-I140` | `tc_d137_*` |
 | `TC-D138` | `TC-I141` | `tc_d138_*` |
 | `TC-D139` | `TC-I143`, `TC-I144` | `tc_d139_*` |
+| `TC-D140` | `TC-I145` | `tc_d140_*` |

@@ -680,7 +680,7 @@ def run(model, grammar, config_path=None):
     for it in items.values():
         if it["status"] == "dropped":  # a dropped implementation item is out of coverage (CX-D19)
             continue
-        for d, n in Counter(it["covers"]).items():  # CX-D45: a decision is named once in the Covers field
+        for d, n in Counter(it["covers"]).items():  # CX-D59: a decision is named once in the Covers field
             if n > 1:
                 adv("coverage-repeated", "%s (%s:%d) names %s %d times in its Covers field: name it once, and reread the "
                     "Done when and Deliverables of the implementation item, which may describe the old split"

@@ -710,7 +710,7 @@ Summary: MI-I41 Status: done Blocked By: Desc: One module reads a tag and a list
 
 Summary: MI-I42 Status: todo Blocked By: Desc: `Covers:` and `Builds On:` are read through the shared readers, a parenthetical of numbers only is the points and any other is the note.
 
-- *Covers:* `MI-D60` (2, 3, 4), `MI-D61` (1, 2, 4)
+- *Covers:* `MI-D60` (2, 3, 4, 5), `MI-D61` (1, 2, 4)
 - *Deliverables:*
   - Code: `src/dq_design/item_grammar.py` (`_list()` replaced by `read_decision_refs()` for `Covers` and `read_any_refs()` for `Builds On`, keeping `none (<reason>)` of `MI-D47`), `src/dq_design/model/impl.py` and the checks that read `covers` (the model holds references with points; a Coverage row is compared by id)
   - Unit tests: `tests/test_checks.py` (`mi_d60_*`, `mi_d61_*`)
@@ -721,6 +721,7 @@ Summary: MI-I42 Status: todo Blocked By: Desc: `Covers:` and `Builds On:` are re
   - `MI-D61` (4): `coverage-mismatch` compares ids only.
   - `MI-D60` (2): `Builds On` takes any id, a decision's with points; `Blocked By` and `Implementation Item Dependencies` stay ids only.
   - `MI-D47`: `none (<reason>)` still reads.
+  - `MI-D60` (5): an id named twice in `Covers:` or `Builds On:` is refused by the reader and the line is `implementation-malformed`, as `CX-D59` says; `CX-I49` writes the message, and `TC-I145` makes `consolidate` merge the repeat.
 - *Implementation Item Dependencies:* `MI-I41`
 
 ### MI-I43 Every module reads a tag through the model
@@ -742,7 +743,7 @@ Summary: MI-I43 Status: done Blocked By: Desc: The modules that matched a tag wi
 
 ### MI-I44 The guidance, the references and the changelog name points
 
-Summary: MI-I44 Status: blocked Blocked By: MI-I42, CX-I48, TC-I143, TC-I144 Desc: The guide and the references show the forms with points and no longer mention the note of `Covers`, and `CHANGELOG.md` has one entry for `P-C139`.
+Summary: MI-I44 Status: blocked Blocked By: MI-I42, CX-I48, CX-I49, TC-I143, TC-I144, TC-I145 Desc: The guide and the references show the forms with points and no longer mention the note of `Covers`, and `CHANGELOG.md` has one entry for `P-C139`.
 
 - *Covers:* `MI-D60`, `MI-D61` (2, 3)
 - *Deliverables:*
@@ -754,7 +755,7 @@ Summary: MI-I44 Status: blocked Blocked By: MI-I42, CX-I48, TC-I143, TC-I144 Des
   - `MI-D61` (3): the references say that what part of a decision an implementation item takes goes in its `Done when` bullets.
   - `MI-D60`: the references show the forms with points for each place that takes them.
   - The `CHANGELOG.md` entry names each change of a finding kind (`TR-D5`).
-- *Implementation Item Dependencies:* `MI-I42`, `MI-I43`, `CX-I48`, `TC-I143`, `TC-I144`
+- *Implementation Item Dependencies:* `MI-I42`, `MI-I43`, `CX-I48`, `CX-I49`, `TC-I143`, `TC-I144`, `TC-I145`
 
 ## Coverage
 

@@ -1124,7 +1124,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   to follow its successors, so the chain of `TC-D77` (3) from a replaced decision to the live one that replaced or
   changed it is kept. Only the body of the superseded decision stays out of the output. With `--history` the whole text
   prints, as before, and `--no-follow` still prints only the ids asked for.
-- **TC-D111** *(approved; modifies TC-D110; modified by TC-D113)* **Consolidate tags and history files.** `consolidate` repoints a citation in a tag and leaves the history files
+- **TC-D111** *(approved; modifies TC-D110; modified by TC-D113, TC-D140)* **Consolidate tags and history files.** `consolidate` repoints a citation in a tag and leaves the history files
   alone (`P-C120`). (1) *Tags.* In `TC-D110` (2), a citation in the tag of a decision, in a clause that the tool does not
   read as a relation (`see`), of a decision named by the `supersedes` clause becomes a citation of `<id>`. The clauses
   the tool reads (`supersedes`, `superseded by`, `modifies`, `modified by`, `settles`) and the tag of `<id>` itself stay
@@ -1160,7 +1160,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   an id that was numbered by hand. (7) *Duplicates.* `check` already reports an id defined twice for every kind and
   gains no finding. (8) *Release.* `CHANGELOG.md` has one entry for `P-C119` (`TR-D5`).
 
-- **TC-D113** *(approved; modifies TC-D111; modified by TC-D114, TC-D115 and TC-D139)* **Consolidate repoints relation clauses.** `consolidate` repoints the relation clauses of other decisions
+- **TC-D113** *(approved; modifies TC-D111; modified by TC-D114, TC-D115, TC-D139 and TC-D140)* **Consolidate repoints relation clauses.** `consolidate` repoints the relation clauses of other decisions
   (`P-C120`). (1) *Clauses.* In `TC-D111` (1), a decision whose tag has a `modifies` or `modified by` clause that names a
   decision of the `supersedes` clause of `<id>` has that id replaced by `<id>`, an id then named twice in the clause
   being kept once. The clauses `supersedes`, `superseded by` and `settles`, and the tag of `<id>` itself, stay as they
@@ -1527,6 +1527,22 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      (`CX-D26`), when the points are those of the `modifies` entry on the other side. Any other edit of points is
      `approved-text-changed`.
   4. *Migration.* `migrate tags` keeps points and the `on` form.
+
+- **TC-D140** *(approved; modifies TC-D111, TC-D113)* **Consolidate merges a repeated cover.**
+  `consolidate` leaves no `Covers:` field that names one decision twice (`CX-D59`, `P-C139`). It changes `TC-D111` (3),
+  whose report listed such fields, and `TC-D113`.
+  1. *Merge.* When `consolidate` repoints the ids of a `Covers:` or `Builds On:` field and the result names `<id>` more
+     than once, it merges the entries into one at the place of the first. Entries with points are joined, each number
+     once and in order (`` `CX-D20` (3), `CX-D20` (2) `` becomes `` `CX-D20` (2, 3) ``). An entry with no points names
+     the whole decision, so it absorbs the entries with points: the merged entry is the bare one.
+  2. *Held entries.* An entry that carries points to a superseded decision is held as written (`TC-D130`, `TC-D139` (2))
+     and still names the old id, so it is never part of a repeat of `<id>`; it stays a block for the AI. When the AI
+     corrects it to `<id>` and that makes a repeat, `implementation-malformed` reports it (`CX-D59`).
+  3. *Report.* Each merge is printed as file, line, the field as it was and as it is now, and a second run changes
+     nothing. The list of `TC-D111` (3) names only the Coverage rows that now hold `<id>` more than once.
+  4. *Only the field.* The text around the entries and the other fields of the implementation item stay as they were.
+     The report says for each merged field to reread the `Done when` and `Deliverables` of the implementation item, which
+     may describe the old split.
 
 ## Research
 

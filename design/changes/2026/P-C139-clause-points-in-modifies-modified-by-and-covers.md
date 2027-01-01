@@ -3,7 +3,7 @@
 Summary: P-C139 Status: accepted Scope: project Desc: a tag and a `Covers:` field name only ids, so which point of a decision is modified or implemented is written in prose that no tool reads.
 
 - *Created:* 2026-12-31
-- *Spawned:* `MI-D60`, `MI-D61`, `MI-D62`, `CX-D58`, `TC-D139`, `MI-I41`, `MI-I42`, `MI-I43`, `MI-I44`, `CX-I48`, `TC-I143`, `TC-I144`
+- *Spawned:* `MI-D60`, `MI-D61`, `MI-D62`, `CX-D58`, `TC-D139`, `CX-D59`, `TC-D140`, `MI-I41`, `MI-I42`, `MI-I43`, `MI-I44`, `CX-I48`, `CX-I49`, `TC-I143`, `TC-I144`, `TC-I145`
 - *Outcome:*
 
 Raised by the user on 2026-12-31, in a review of the consolidation of a new decision (never committed) that superseded
