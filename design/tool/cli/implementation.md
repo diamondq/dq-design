@@ -2438,7 +2438,7 @@ Summary: TC-I152 Status: done Blocked By: Desc: the step `removed-settings` find
 
 ### TC-I153 The Migration Step for agent hooks
 
-Summary: TC-I153 Status: todo Blocked By: Desc: the step `agent-hooks` finds hook files without `SubagentStart` or `PostToolUseShow`, or a launcher that differs from the bundled one, and rewrites them.
+Summary: TC-I153 Status: done Blocked By: Desc: the step `agent-hooks` finds hook files without `SubagentStart` or `PostToolUseShow`, or a launcher that differs from the bundled one, and rewrites them.
 
 - *Covers:* `TC-D146`
 - *Deliverables:*
@@ -2449,6 +2449,7 @@ Summary: TC-I153 Status: todo Blocked By: Desc: the step `agent-hooks` finds hoo
   - a project that ran `init --agent-hooks` on 0.3.10 ends with the launcher and every event of the running release
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I149`
+- *Evidence:* `src/dq_design/agent_hooks.py` (`stale` finds, for each agent with a launcher copy, a launcher that differs from the bundled one, a Claude Code event or `PostToolUseShow` hook the settings lack, a missing OpenCode plugin or Antigravity entry; `refresh` rewrites the launchers and calls the writer of `init --agent-hooks`); `src/dq_design/migration.py` (`agent-hooks` of release `FIRST_RELEASE`); `tests/test_checks.py` (`MigrationTests`, `test_tc_d146_*` hooks cases) passes
 
 ### TC-I154 The Migration Step for the CI workflow
 
@@ -2509,7 +2510,7 @@ Summary: TC-I157 Status: blocked Blocked By: TC-I151 Desc: the command, its help
 
 ### TC-I158 The text and the release notes of the project version
 
-Summary: TC-I158 Status: blocked Blocked By: TC-I151, TC-I153, TC-I154, TC-I155, TC-I156, TC-I157 Desc: the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
+Summary: TC-I158 Status: blocked Blocked By: TC-I151, TC-I154, TC-I155, TC-I156, TC-I157 Desc: the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
 
 - *Covers:* `TC-D141`, `TC-D142`, `TC-D143`, `TC-D144`, `TC-D145`, `TC-D146`, `TC-D147`
 - *Deliverables:*

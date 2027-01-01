@@ -178,6 +178,17 @@ def _removed_settings_fix(ctx):
             fh.write(new)
 
 
+def _agent_hooks_check(ctx):
+    from . import agent_hooks
+    return agent_hooks.stale(ctx.root)
+
+
+def _agent_hooks_fix(ctx):
+    """Rewrite the launcher copies and add the missing events, with the writer of `init --agent-hooks` (TC-D146 (3))."""
+    from . import agent_hooks
+    agent_hooks.refresh(ctx.root)
+
+
 # The registry. The two built-in steps of every release come first (TC-D145 (3)); a step of a release is added after.
 STEPS = [
     Step("state-file", None, "create " + project_state.FILE_NAME + " at the project root", _state_file_check,
@@ -188,6 +199,9 @@ STEPS = [
          "remove the `[ids]` letters, the `[status.<kind>]` tables and `[goals] word` from dq-design.toml (TC-D81); "
          "a value that is not the old default is the project's own: rewrite the docs to the fixed vocabulary first",
          _removed_settings_check, _removed_settings_fix),
+    Step("agent-hooks", FIRST_RELEASE,
+         "rewrite the agent hook files and the launcher from this release with `dq-design init --agent-hooks`",
+         _agent_hooks_check, _agent_hooks_fix),
 ]
 
 

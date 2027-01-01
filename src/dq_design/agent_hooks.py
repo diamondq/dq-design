@@ -24,6 +24,7 @@ detached `dq-design agent-hook send ROOT MARKER SECONDS SUMMARY ID` for a delaye
 JSON object with a `systemMessage` for the `PostToolUseShow` event of Claude Code (TC-D102), and always exits 0. A message carries the project name, an id named in the question and a fixed summary, never the question's text.
 """
 import contextlib
+import io
 import json
 import os
 import re
@@ -517,6 +518,71 @@ def present(agent, root):
         return data is not None and _names_launcher(data.get("hooks"))
     data = _read_object(root, ANTIGRAVITY_HOOKS)
     return data is not None and _has_antigravity(data)
+
+
+def _same_text(a, b):
+    """Whether two texts are equal apart from the line endings (a checkout may have changed them)."""
+    return a.replace("\r\n", "\n") == b.replace("\r\n", "\n")
+
+
+def _launcher_lines(root, agent):
+    """What is wrong with one agent's launcher copy, as lines (empty when it is the bundled one)."""
+    try:
+        with open(_path(root, LAUNCHERS[agent]), "rb") as fh:
+            have = fh.read().decode("utf-8", "replace")
+    except OSError as e:
+        return ["%s cannot be read: %s" % (LAUNCHERS[agent], e)]
+    if _same_text(have.lstrip("﻿"), _resource(LAUNCHER)):
+        return []
+    return ["%s differs from the launcher bundled with this release" % LAUNCHERS[agent]]
+
+
+def stale(root):
+    """The installed agent hooks that differ from what `install` writes now, as lines (TC-D146 (3)): a launcher that
+    is not the bundled one, a Claude Code settings file that lacks an event (`SubagentStart`, `PostToolUseShow` or
+    any other of `claude_entries`), an OpenCode plugin or an Antigravity entry that is missing. A project with no
+    launcher copy has no hooks and is clean. Reads the files and changes nothing."""
+    lines = []
+    for agent in AGENTS:
+        if not os.path.isfile(_path(root, LAUNCHERS[agent])):
+            continue
+        lines += _launcher_lines(root, agent)
+        if agent == "claude":
+            data = _read_object(root, CLAUDE_SETTINGS)
+            if data is None:
+                lines.append("%s is missing, unreadable or not an object, and lacks the hooks" % CLAUDE_SETTINGS)
+                continue
+            have = data.get("hooks", {})
+            for event, groups in claude_entries().items():
+                current = have.get(event, []) if isinstance(have, dict) else []
+                for number, group in enumerate(groups):
+                    command = group["hooks"][0]["command"]
+                    ok = isinstance(current, list) and (_names_launcher(current) if number == 0 else
+                                                        any(command in text for text in _strings(current)))
+                    if not ok:
+                        lines.append("%s lacks the %s hook" % (CLAUDE_SETTINGS, SHOW if number else event))
+        elif agent == "opencode":
+            if not os.path.isfile(_path(root, OPENCODE_PLUGIN)):
+                lines.append("%s is missing" % OPENCODE_PLUGIN)
+        else:
+            data = _read_object(root, ANTIGRAVITY_HOOKS)
+            if data is None or not _has_antigravity(data):
+                lines.append("%s lacks the %s entry" % (ANTIGRAVITY_HOOKS, ANTIGRAVITY_KEY))
+    return lines
+
+
+def refresh(root):
+    """Rewrites what `stale` finds: the launcher copies that differ, and the hooks a settings file lacks (TC-D146 (3)).
+    It reuses the writers of `install`, so what is already right is kept. A file that cannot be added to is left, and
+    `stale` goes on finding it."""
+    for agent in AGENTS:
+        if not os.path.isfile(_path(root, LAUNCHERS[agent])):
+            continue
+        if _launcher_lines(root, agent):
+            _write(root, LAUNCHERS[agent], _resource(LAUNCHER))
+    names = [a for a in AGENTS if os.path.isfile(_path(root, LAUNCHERS[a]))]
+    with contextlib.redirect_stdout(io.StringIO()):  # the steps report through their own lines
+        install(root, names)
 
 
 def install(root, names):

@@ -19548,6 +19548,82 @@ class MigrationTests(unittest.TestCase):
         with open(path, encoding="utf-8") as fh:
             self.assertTrue(fh.read().startswith('schema = 1\n# keep me\n[ids]\n# letters\nprefix = "[A-Z]{2,3}"\n'))
 
+    def hooked(self, agents=("claude", "opencode", "antigravity")):
+        """A project that ran `init --agent-hooks`, at 0.3.9."""
+        root = self.project()
+        with contextlib.redirect_stdout(io.StringIO()):
+            agent_hooks_mod.install(root, list(agents))
+        return root
+
+    def test_tc_d146_a_project_without_hooks_is_clean(self):
+        root = self.project()
+        self.assertEqual(agent_hooks_mod.stale(root), [])
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("Migration Step agent-hooks", out)
+
+    def test_tc_d146_hooks_of_the_running_release_are_clean(self):
+        root = self.hooked()
+        self.assertEqual(agent_hooks_mod.stale(root), [])
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("Migration Step agent-hooks", out)
+
+    def test_tc_d146_an_old_launcher_and_missing_events_are_fixed_and_a_second_run_changes_nothing(self):
+        root = self.hooked()
+        launcher = os.path.join(root, ".claude", "hooks", "dq_design_hook.py")
+        settings = os.path.join(root, ".claude", "settings.json")
+        write(launcher, "# the launcher of 0.3.10\n")
+        with open(settings, encoding="utf-8") as fh:
+            data = json.load(fh)
+        data["hooks"].pop("SubagentStart")
+        data["hooks"]["PostToolUse"] = data["hooks"]["PostToolUse"][:1]  # no PostToolUseShow
+        data["other"] = {"keep": 1}
+        write(settings, json.dumps(data))
+        found = agent_hooks_mod.stale(root)
+        self.assertEqual(len(found), 3, found)
+        self.assertTrue(any("SubagentStart" in line for line in found))
+        self.assertTrue(any(agent_hooks_mod.SHOW in line for line in found))
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("Migration Step agent-hooks", out)
+        self.assertEqual(agent_hooks_mod.stale(root), [])
+        with open(launcher, encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), agent_hooks_mod._resource(agent_hooks_mod.LAUNCHER))
+        with open(settings, encoding="utf-8") as fh:
+            fixed = json.load(fh)
+        self.assertEqual(fixed["other"], {"keep": 1})
+        self.assertIn("SubagentStart", fixed["hooks"])
+        self.assertEqual(len(fixed["hooks"]["PostToolUse"]), 2)
+        before = {p: open(p, "rb").read() for p in (launcher, settings)}
+        agent_hooks_mod.refresh(root)  # a second run
+        self.assertEqual(agent_hooks_mod.stale(root), [])
+        self.assertEqual({p: open(p, "rb").read() for p in before}, before)
+
+    def test_tc_d146_other_launchers_and_a_missing_antigravity_entry_are_found(self):
+        root = self.hooked()
+        write(os.path.join(root, ".opencode", "hooks", "dq_design_hook.py"), "old\n")
+        write(os.path.join(root, ".agents", "hooks.json"), "{}")
+        found = agent_hooks_mod.stale(root)
+        self.assertEqual(len(found), 2, found)
+        agent_hooks_mod.refresh(root)
+        self.assertEqual(agent_hooks_mod.stale(root), [])
+
+    def test_tc_d146_a_launcher_with_other_line_endings_is_the_bundled_one(self):
+        root = self.hooked(("opencode",))
+        path = os.path.join(root, ".opencode", "hooks", "dq_design_hook.py")
+        text = agent_hooks_mod._resource(agent_hooks_mod.LAUNCHER)
+        with open(path, "w", encoding="utf-8", newline="") as fh:
+            fh.write(text.replace("\n", "\r\n"))
+        self.assertEqual(agent_hooks_mod.stale(root), [])
+
+    def test_tc_d146_a_settings_file_that_cannot_be_added_to_stays_found(self):
+        root = self.hooked(("claude",))
+        write(os.path.join(root, ".claude", "settings.json"), "{not json")
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("still found after the fix", out)
+
     def test_tc_d147_no_command_prints_the_stale_stub_note(self):
         root = self.project(version=self.RUNNING)
         self.stub(root, ".claude", "---\nname: dq-design\n---\n\n<!-- dq-design-stub-version: 0.0.1 -->\n\n# old\n")
