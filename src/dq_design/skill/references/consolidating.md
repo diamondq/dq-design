@@ -32,7 +32,11 @@ the same lists and no edits. The exit code is 0 when nothing is outstanding, 1 w
 - **Clause numbers to review.** A citation that kept a clause number (`TC-D33 (2)`), where the new decision numbers its
   clauses differently. The report shows the new decision's points. Read the old text (`dq-design show <old id>
   --history`) and the new one, find the point that carries what the comment relies on, and correct the number; when the
-  new decision has no points, cite the decision alone.
+  new decision has no points, cite the decision alone. An entry with points in `modifies`, `modified by`, `see`,
+  `Covers:` or `Builds On:` (`CX-D20 (2)`, `CX-D20 on (2)`) is held the same way, as written, because no rule maps an old
+  point to a new one; `cites-superseded` keeps reporting it. Correct it to the new id and its points; where that makes
+  the field name the new id twice, `check` reports `implementation-malformed`, so name it once with the points joined.
+  `modified by` on a base gains `on (points)` when the `modifies` entry had points (`TC-D139`).
 - **Possible clause reference.** A citation held only because it may be a clause reference. If the comment relies on
   part of the old decision, correct the number; otherwise replace the old id with the new one.
 - **Other files that name an old id.** Text files that no scan reads (a script, a config, a workflow). The command

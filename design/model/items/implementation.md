@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* in progress (as of 2027-01-01)
+*Status:* done  (as of 2027-01-01)
 
 ## Seams
 
@@ -744,7 +744,7 @@ Summary: MI-I43 Status: done Blocked By: Desc: The modules that matched a tag wi
 
 ### MI-I44 The guidance, the references and the changelog name points
 
-Summary: MI-I44 Status: todo Blocked By: Desc: The guide and the references show the forms with points and no longer mention the note of `Covers`, and `CHANGELOG.md` has one entry for `P-C139`.
+Summary: MI-I44 Status: done Blocked By: Desc: The guide and the references show the forms with points and no longer mention the note of `Covers`, and `CHANGELOG.md` has one entry for `P-C139`.
 
 - *Covers:* `MI-D60`, `MI-D61` (2, 3)
 - *Deliverables:*
@@ -757,6 +757,7 @@ Summary: MI-I44 Status: todo Blocked By: Desc: The guide and the references show
   - `MI-D60`: the references show the forms with points for each place that takes them.
   - The `CHANGELOG.md` entry names each change of a finding kind (`TR-D5`).
 - *Implementation Item Dependencies:* `MI-I42`, `MI-I43`, `CX-I48`, `CX-I49`, `TC-I143`, `TC-I144`, `TC-I145`
+- *Evidence:* `docs/conventions.md` and `docs/model-files.md` (the forms with points in the tag clause table, the `modifies` and `modified by` text, the consolidating entry, the `Covers` bullets and the field text), their copies `src/dq_design/skill/references/conventions.md` and `src/dq_design/skill/references/model-files.md`, `src/dq_design/skill/references/consolidating.md` (held entries with points), `src/dq_design/skill/guide.md`, `src/dq_design/item_grammar.py` (the docstring and the messages of a `Covers:` or `Builds On:` list no longer tell an author to write a note), `CHANGELOG.md` (one entry for `P-C139`), `tests/test_checks.py` (`PointsGuidanceTests`: `test_mi_d61_*`, `test_mi_d60_*`).
 
 ## Coverage
 

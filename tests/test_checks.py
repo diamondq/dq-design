@@ -19675,6 +19675,50 @@ class CoversPointsTests(unittest.TestCase):
             self.assertEqual((f.ids, f.refs), (("CX-D1", "CX-D1"), ()), name)
 
 
+class PointsGuidanceTests(unittest.TestCase):
+    """MI-I44: the guide, the references and the messages show the forms with points and tell no one to write a note."""
+    ROOT = os.path.dirname(HERE)
+    PAIRS = (("docs/conventions.md", "src/dq_design/skill/references/conventions.md"),
+             ("docs/model-files.md", "src/dq_design/skill/references/model-files.md"))
+
+    def text(self, rel):
+        with open(os.path.join(self.ROOT, *rel.split("/")), encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_mi_d61_the_references_name_no_note_for_covers(self):
+        rels = [r for pair in self.PAIRS for r in pair] + ["src/dq_design/skill/guide.md",
+                                                           "src/dq_design/skill/references/consolidating.md"]
+        for rel in rels:
+            text = self.text(rel)
+            self.assertNotIn("parenthetical note", text, rel)
+            self.assertIsNone(re.search(r"Covers[^\n]{0,300}\bnotes?\b", text), rel)
+
+    def test_mi_d61_no_message_of_a_covers_field_tells_an_author_to_write_a_note(self):
+        from dq_design import item_grammar as ig
+        for text in ("`CX-D1` (2) (the reader) , `CX-D2`", "`CX-D1` nonsense", "`CX-D1` (a) (b)", "`CX-D1` (the reader) (3)",
+                     "`CX-D1` (2), `CX-D1` (3)"):
+            fields, problems = ig.read_fields(["- *Covers:* %s" % text], "[A-Z]{2,3}")
+            for reason in problems[0].reasons:
+                self.assertNotRegex(reason, r"write (?:one|the) note|then one note|\(the note\)", text)
+
+    def test_mi_d61_the_references_say_that_the_part_taken_goes_in_done_when(self):
+        for pair in self.PAIRS:
+            for rel in pair:
+                self.assertIn("in its `Done when` bullets", self.text(rel), rel)
+
+    def test_mi_d60_the_references_show_the_forms_with_points_of_each_place(self):
+        for rel in self.PAIRS[0]:
+            text = self.text(rel)
+            for form in ("`XX-Dn (2, 3)`", "`XX-Dn on (2, 3)`", "`modifies example-PC-D20 (1, 2)`", "`CX-D20 (2, 3)`",
+                         "`decision-point-unknown`", "`implementation-malformed` (`CX-D59`)"):
+                self.assertIn(form, text, (rel, form))
+        for rel in self.PAIRS[1]:
+            text = self.text(rel)
+            for form in ("modifies example-PC-D20 (2, 3)", "on (points)", "see example-PC-D20 (2)", "(2, 3)"):
+                self.assertIn(form, text, (rel, form))
+        self.assertIn("(`CX-D20 (2, 3)`;", self.text("src/dq_design/skill/guide.md"))
+
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

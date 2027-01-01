@@ -13,6 +13,34 @@ covers what that release holds.
 
 ## Unreleased
 
+- **A reference to a decision may name its points** (`P-C139`, `MI-D60`, `MI-D61`, `MI-D62`, `CX-D58`, `CX-D59`,
+  `TC-D139`, `TC-D140`). **Forms:** `modifies XX-Dn (2, 3)`, `see XX-Dn (2)`, `modified by XX-Dn on (2, 3)` (the points
+  are those of the decision that carries the tag), and `XX-Dn (2, 3)` in `Covers:` and `Builds On:`; single numbers
+  separated by `, ` or ` and `, no ranges, and a bare id is the whole decision as before. A tag now ends at the first
+  `)*` outside a point group. A project that writes none of these sees no change. **Finding kind added:**
+  `decision-point-unknown` (on by default, an ordinary kind that a baseline holds; its subjects are the decision that
+  names the point and the decision it names), for a reference with a point that the decision does not have or a decision
+  with no numbered list. **Read as points:** a parenthetical of numbers only after an id in `Covers:` (`CX-D20 (2)`) is
+  now read as its points, where it was a free note; a project that wrote such a note gets `decision-point-unknown` if the
+  numbers are not points of the decision, and any other parenthetical is still a note that is read and ignored (no guide
+  or message tells an author to write one any more). **`modified by` and the guard:** the approval guard accepts the
+  tag-only edit that adds `modified by <id> on (points)` when the points are those of the `modifies` entry on the other
+  side, and `modifies-mismatch` now compares points. **`consolidate` and `migrate tags`:** `consolidate` holds back an
+  entry that carries points (in `modifies`, `modified by`, `see`, `Covers:` or `Builds On:`) as it holds a citation with
+  a clause number, reports it as a block, and `cites-superseded` keeps reporting it; `migrate tags` keeps points and the
+  `on` form. **Changes that come from `CX-D59` (it supersedes `CX-D45`):** a repeated id in `Covers:` or `Builds On:` is
+  now `implementation-malformed`, one finding per field, with the implementation item, the repeated decision and the
+  line of the field as subjects; `coverage-repeated` no longer reports a `Covers:` field and reports only a decision
+  that heads more than one row of a Coverage table (the kind stays, its subjects for a `Covers:` field are gone); and
+  `consolidate` now merges such a repeat itself (the points joined, a bare entry absorbing the others) and prints each
+  merge, so it no longer lists the field for you to merge by hand. A project that has such a field (healthly,
+  `design/trust/signing/implementation.md` line 304, repeats one id) names the decision once, or baselines the
+  `implementation-malformed` finding. **Message changed:** a tag that names a clause twice is still `tag-malformed`
+  (`MI-D38` (3)), and its message now shows the merged clause for a clause that takes a list (joining the points of an id
+  named in both) and says to remove one for a clause that takes one value (`MI-D62` (4)); the subjects do not change.
+  The reference, manual and guide texts (`conventions.md`, `model-files.md`, `consolidating.md` and the guide) show the
+  forms with points and say that what part of a decision an implementation item takes goes in its `Done when` bullets.
+  The Coverage table takes no points and `coverage-mismatch` compares ids only.
 - **Finding kinds name the record they are about** (`P-C140`, `TC-D137`). **Finding kinds renamed:** `item-malformed` to
   `implementation-malformed`, `item-summary` to `implementation-summary`, `item-deviations` to
   `implementation-deviations`, `item-evidence` to `implementation-evidence`, `item-manual` to `implementation-manual`,

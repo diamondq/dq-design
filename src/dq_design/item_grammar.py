@@ -19,7 +19,7 @@ An implementation item of an `implementation.md` is
 
     Summary: MI-I24 Status: blocked Blocked By: MI-Q3, MI-D9 Desc: <text>
 
-    - *Covers:* `MI-D44` (what the implementation item takes from it)
+    - *Covers:* `MI-D44` (2, 3)
     - *Implementation Item Dependencies:* MI-I23
 
 This module is pure: it imports nothing of the model, so `migrate tags` (MI-I25) and the checks can use it. It reads one
@@ -39,7 +39,7 @@ from dataclasses import dataclass, field
 WORDS = ("todo", "blocked", "in progress", "done", "dropped")
 FIELD_NAMES = ("Covers", "Deliverables", "Done when", "Implementation Item Dependencies", "Builds On", "Evidence",
                "Known gaps", "Manual")
-ID_FIELDS = ("Covers", "Implementation Item Dependencies", "Builds On")  # MI-D44 (3): ids only (Covers: with a note)
+ID_FIELDS = ("Covers", "Implementation Item Dependencies", "Builds On")  # MI-D44 (3): ids only (Covers: with points)
 
 _SEP = r"(?:,[ ]|[ ]and[ ])"
 _FIELD = re.compile(r"^- \*(?P<name>[A-Za-z][A-Za-z ]*):\*(?:[ ](?P<text>\S.*?))?[ \t]*$")
@@ -187,7 +187,7 @@ def _repeat_reason(field, kept, repeated, wire, back, refs_mod):
     merged = refs_mod.merge_refs(*lists)
     text = ", ".join("`%s`%s" % (back.get(r.id, r.id), " (%s)" % ", ".join(str(p) for p in r.points) if r.points else "")
                      for r in merged)
-    return head + ", with its points joined: `- *%s:* %s` (keep each note)%s" % (field, text, tail)
+    return head + ", with its points joined: `- *%s:* %s` (keep anything else written after an id)%s" % (field, text, tail)
 
 
 def _refs(text, prefix, project, decisions):
@@ -206,9 +206,9 @@ def _refs(text, prefix, project, decisions):
     one = re.compile(r"`?(?P<id>%s(?:%s))`?" % (foreign, own))
     field = "Covers" if decisions else "Builds On"
     what = ("`Covers:` holds decision ids" if decisions else "`Builds On:` holds ids only") + (
-        ", each optionally followed by its points (a parenthetical of numbers only) and then one note (another parenthetical),"
+        ", each optionally followed by its points (a parenthetical of numbers only),"
         " separated by `, ` or ` and `, with nothing else and no final period (an empty list is empty); write `- *%s:* <id> "
-        "(2, 3) (the note), <id>`" % field)
+        "(2, 3), <id>`" % field)
     entries, reasons, i, n = [], [], 0, len(text)
     while True:
         m = one.match(text, i)
@@ -239,9 +239,9 @@ def _refs(text, prefix, project, decisions):
         if kinds.count(True) > 1:
             reasons.append("`%s` has two groups of points; write the points once, in one group (MI-D61 (1))" % ident)
         if kinds.count(False) > 1:
-            reasons.append("`%s` has two notes; write one note (MI-D61 (1))" % ident)
+            reasons.append("`%s` has two notes; remove one (MI-D61 (1))" % ident)
         if False in kinds and True in kinds and kinds.index(False) < kinds.index(True):
-            reasons.append("the note of `%s` comes before its points; write the points first, then the note (MI-D61 (1))"
+            reasons.append("the text in parentheses of `%s` comes before its points; write the points first, directly after the id (MI-D61 (1))"
                            % ident)
         points = next((g for g, k in zip(groups, kinds) if k), None)
         entries.append((ident, points))

@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103, TC-I106, MI-I29, CX-I31, TC-I105, TC-I107, CX-I32, CX-I33, TC-I108, CX-I34, CX-I35, TC-I112, CX-I36, TC-I113, TC-I114, CX-I37, CX-I38, TC-I109, TC-I110, TC-I111, TC-I115, TC-I116, CX-I39, MI-I30, CX-I40, TC-I117, TC-I118, TC-I119, TC-I120, CX-I41, TC-I121, MI-I33, TC-I127, TC-I128, OV-I53, OV-I57, OV-I58, TC-I130, MI-I35, CX-I43, CX-I44, CX-I45, OV-I59, MI-I36, OV-I60, TC-I131, TC-I132, TC-I133, TC-I134, TC-I135, CX-I46, TC-I136, TC-I140, MI-I37, TC-I137, TC-I138, TC-I139, TC-I141 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103, TC-I106, MI-I29, CX-I31, TC-I105, TC-I107, CX-I32, CX-I33, TC-I108, CX-I34, CX-I35, TC-I112, CX-I36, TC-I113, TC-I114, CX-I37, CX-I38, TC-I109, TC-I110, TC-I111, TC-I115, TC-I116, CX-I39, MI-I30, CX-I40, TC-I117, TC-I118, TC-I119, TC-I120, CX-I41, TC-I121, MI-I33, TC-I127, TC-I128, OV-I53, OV-I57, OV-I58, TC-I130, MI-I35, CX-I43, CX-I44, CX-I45, OV-I59, MI-I36, OV-I60, TC-I131, TC-I132, TC-I133, TC-I134, TC-I135, CX-I46, TC-I136, TC-I140, MI-I37, TC-I137, TC-I138, TC-I139, TC-I141, MI-I44 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -155,17 +155,31 @@ Each clause has its own closed detail (`MI-D38`, `MI-D41`). Ids in a list are se
 | `proposed by` | after `todo` on a question, optional | one or more decision ids |
 | `findings` | after `done` on a research topic, required | `research/<file>.md` |
 | `settles` | a decision, after any word | question ids, `P-C12`, or `P-C12 questions 1, 4 and 7` (single numbers, no ranges) |
-| `modifies` | a decision, after any word | one or more decision ids |
-| `modified by` | a decision, after `approved` only | one or more decision ids |
+| `modifies` | a decision, after any word | one or more decision ids, each optionally followed by the points it changes: `XX-Dn (2, 3)` (`MI-D60`) |
+| `modified by` | a decision, after `approved` only | one or more decision ids, each optionally followed by `on (points)`: `XX-Dn on (2, 3)`, the points of the decision that carries the tag (`MI-D60`) |
 | `supersedes` | a decision, after any word | one or more decision ids, each once (`MI-D51`) |
 | `revised` | a decision, after `approved` only | a date `YYYY-MM-DD`; the only date a tag holds |
 | `rationale` | a decision, after any word | none: the clause stands alone, and the decision has a file `rationale/<id>.md` (`MI-D52`) |
-| `see` | any design record item, after any word | one or more ids |
+| `see` | any design record item, after any word | one or more ids, a decision's optionally followed by its points: `XX-Dn (2)` (`MI-D60`) |
 
 A word that needs a clause carries exactly one of it, and no other word takes it. A clause appears once in a tag, with
 its ids in one list, and the clauses may stand in any order. A clause on a kind that does not list it, a clause after a
 word that does not take it, an id of the wrong kind, a detail that is not its form, a pair of a decision and a question
-in `superseded; by`, and a clause twice are `tag-malformed`.
+in `superseded; by`, and a clause twice are `tag-malformed`. The message of a clause given twice says how to fix it: for a
+clause that takes a list it shows the merged clause, joining the points of an id named in both (`modifies example-PC-D20 (1);
+modifies example-PC-D20 (2)` becomes `modifies example-PC-D20 (1, 2)`), and for a clause that takes one value (`by` after `superseded`,
+`settles P-C12`, `findings`, `revised`) it says to remove one of them (`MI-D62` (4)).
+
+**Points.** A reference to a decision may name the points of its one numbered list, so that a relation says which part it
+means (`MI-D60`). The points are single numbers in parentheses, separated by `, ` or ` and `, with no range: `(2)`,
+`(2, 3 and 4)`. A bare id is the whole decision. `modifies`, `see`, `Covers:` and `Builds On:` write `XX-Dn (points)`;
+`modified by` writes `XX-Dn on (points)`, and the points are those of the decision that carries the tag, not of the id
+beside them (`*(approved; modifies CX-D20 (2))*` on the new decision, `*(approved; modified by CX-D47 on (2))*` on
+`CX-D20`). A point after any id that is not a decision, a range, a group that is not numbers, and an id named twice in
+one list are malformed (`tag-malformed` in a tag, `implementation-malformed` in a field). A point that the decision does
+not have, or a decision with no numbered list, is `decision-point-unknown` (`CX-D58`; an ordinary kind that the
+ratchet holds). A bare `modifies` id changes the base in a way it does not say, and a consolidation treats all of the
+base as affected. The tag ends at the first `)*` outside a point group. `migrate tags` keeps points and the `on` form (`TC-D139`).
 
 A decision that restates a base decision and the decisions that modify it takes `supersedes XX-Dn, XX-Dm` (ids separated by `, ` or ` and `, each once; a repeated id is `tag-malformed`), after `approved`. The model records the list as the `supersedes` of that decision (`MI-D51`). A decision superseded by one decision with no modifiers needs no clause.
 
@@ -193,7 +207,9 @@ one changes it back to `proposed`, `todo` or `open` (a change).
 
 A decision that changes part of an approved decision, without superseding it, says so in its tag with
 `modifies XX-Dn` (`*(approved; modifies example-PC-D5)*`), and the approved decision it changes carries
-`modified by XX-Dn` (`*(approved; modified by example-PC-D30)*`); several ids are separated by `, ` or ` and `. Use
+`modified by XX-Dn` (`*(approved; modified by example-PC-D30)*`); several ids are separated by `, ` or ` and `. When only
+some points of the base change, `modifies` names them (`modifies example-PC-D5 (2)`) and `modified by` on the base carries
+the same points (`modified by example-PC-D30 on (2)`). Use
 the tags when a new decision replaces, extends or amends part of an approved one, and not only a sentence in its text;
 `extends` and `adds to` are not clauses, they are written `modifies`. The tags leave the status word alone: the decision
 stays `approved`, and its role in Coverage, rollups and the ready query is as before (`MI-D31`).
@@ -300,12 +316,14 @@ and, in `archive.md`:
   supersedes (its `supersedes` clause, `MI-D51`) to `<id>`, in the design tree and in the sources (`TC-D110`). Run it by
   hand after the user approved `<id>` and `dq-design archive` ran; `build` never runs it. It repoints a citation in the
   `see`, `modifies` and `modified by` clauses of a tag (`TC-D111`, `TC-D113`; a run of old ids becomes one `<id>` and
-  an id then named twice in a clause is kept once), and leaves alone the other clauses of a tag (`supersedes`,
+  an id then named twice in a clause is kept once). An entry that carries points (`CX-D20 (2)`, `CX-D20 on (2)`) is held
+  back as written, like a citation with a clause number, because no rule maps an old point to a new one; it is reported
+  as a block, and `cites-superseded` keeps reporting it until a person corrects it (`TC-D139`). It leaves alone the other clauses of a tag (`supersedes`,
   `superseded by`, `settles`), the tag of `<id>` itself, the text of `<id>` and of a superseded decision, `archive.md`,
   the history folder, the change and goal files, the findings files under a `research/` folder, and a citation inside a
   history sentence (one with a word such as `supersedes`, `replaced` or `previously`). The research topics listed in a
   `design.md` are repointed. Each approved decision that the `modifies` clause of `<id>` names and that lacks it gains
-  `modified by <id>` in its tag (`TC-D113`). The tag of `<id>` gains `modified by <decision>` for each decision whose
+  `modified by <id>` in its tag (`TC-D113`), with `on (points)` when the `modifies` entry had points (`TC-D139`). The tag of `<id>` gains `modified by <decision>` for each decision whose
   `modifies` clause was repointed to it, none twice, so that `modifies-mismatch` does not fire (`TC-D114`); the guard
   accepts it for an `<id>` approved at `HEAD` as any `modified by` that the named decision's `modifies` clause backs
   (`CX-D26`), and a new `<id>` needs none. An approved decision whose citation (in the text or in one of those
@@ -318,8 +336,11 @@ and, in `archive.md`:
   without the `test_` prefix (`tc_d108_flag` becomes `tc_d110_flag`), and each place that cites the name, including the
   test names of a coverage row (`tc_d108_*`), outside the text of the decisions. A name whose new spelling already exists
   in the same file is not renamed; the report lists it. After the changes the report lists, for you to merge by hand,
-  each coverage row of an id that now has two rows and each `Covers:` field that now names `<id>` twice, and says that
-  `check` reports them (`coverage-repeated`, `CX-D41`, for the rows; `implementation-malformed`, `CX-D59`, for the `Covers:` field). It leaves as written (holds back) a citation that carries a clause number, since no rule maps an old clause to a
+  each coverage row of an id that now has two rows, and says that `check` reports them (`coverage-repeated`, `CX-D41`). A
+  `Covers:` or `Builds On:` field that would now name `<id>` twice is merged into one entry at the place of the first (the
+  points joined, each number once and in order; an entry with no points is the whole decision and absorbs the others),
+  printed as the field as it was and as it is, with a reminder to reread the `Done when` and `Deliverables` of the
+  implementation item (`TC-D140`). It leaves as written (holds back) a citation that carries a clause number, since no rule maps an old clause to a
   new one (`TC-D130`): a number right after the id (`TC-D33 (2)`, `(1), (2)`, `(1) to (3)`); numbers before it with `of`
   or `in` (`(2) of TC-D33`, `rule 4 of TC-D33`, which also holds every id of the run that follows); or a clause word
   (clause, part, step, rule, point, instruction, condition, item, section), `§` or an ordinal word (first to tenth,
@@ -436,12 +457,12 @@ What the checks read from it:
   it, and the test-name prefix (`coverage-missing`, `coverage-unknown`, `coverage-unknown-implementation`, `coverage-row`,
   `coverage-mismatch`). A decision heads one row, which lists every implementation item that implements it (or `none`) and every test
   prefix; a decision that heads more than one row of a table is reported (`coverage-repeated`, `CX-D41`): merge the rows,
-  with the implementation items joined by `, ` and each test prefix once, and reread the note of the merged row. The `Covers:` field of an implementation item names a decision once; a repeat (as `consolidate` leaves it when one implementation item covered two superseded decisions) is `implementation-malformed` (`CX-D59`), not `coverage-repeated`: name it once, with the points joined, and reread the implementation item's `Done when` and `Deliverables`. A row for another subsystem's decision is allowed. With `[checks] no_code_reason = true` a `none`
+  with the implementation items joined by `, ` and each test prefix once, and reread the note of the merged row. `coverage-repeated` reads only the Coverage table, never a `Covers:` field. The `Covers:` or `Builds On:` field of an implementation item names a decision once; a repeat is `implementation-malformed` (`CX-D59`): name it once, with the points joined (`` `CX-D20` (2), `CX-D20` (3) `` becomes `` `CX-D20` (2, 3) ``), and reread the implementation item's `Done when` and `Deliverables`. `consolidate` merges a repeat that it makes itself (`TC-D140`). A project whose field already repeats an id names the decision once or baselines the finding. A row for another subsystem's decision is allowed. With `[checks] no_code_reason = true` a `none`
   row must say `no code: <reason>` (`coverage-none-reason`; off by default). A `dropped` implementation item is out of coverage: it need
   not be listed, and a row that lists only dropped implementation items counts as a row with no implementation item, so it needs the same `no code:
   <reason>`. An implementation item may cover a decision of another subsystem (`example-PD-I4` implements `example-PM-D6`); that subsystem's table
   lists it or not.
-- **Covers**: the decisions an implementation item implements; they must exist, not be superseded, and a `done` implementation item may not cover a
+- **Covers**: the decisions an implementation item implements, each optionally with the points it takes (`CX-D20 (2, 3)`; a bare id is the whole decision, `MI-D60`, `MI-D61`); they must exist, not be superseded, the points must exist (`decision-point-unknown`), and a `done` implementation item may not cover a
   decision that is still proposed (`covers-unknown`, `covers-superseded`, `done-covers-proposed`). A `done` implementation item whose
   decision depends on a still-open question is reported (`done-open-question`). A decision covered in the table must be
   in the implementation item's `Covers` and the reverse (`coverage-mismatch`). A `dropped` implementation item's `Covers` is not checked by any of
@@ -489,10 +510,10 @@ The line is closed (`MI-D44`, `CX-D34`): one space between the parts, in this or
 The heading is `### <id> <title>`, one space each side of the id and a non-empty title. A field is `- *Name:* text`, once per
 implementation item, and the names are closed: `Covers`, `Deliverables`, `Done when`, `Implementation Item Dependencies`, `Builds On`,
 `Evidence`, `Known gaps` and `Manual` (there is no setting to add one). `Covers` holds decision ids, each optionally followed by
-one balanced parenthetical note and nothing else, or is `none (<reason>)` for an implementation item that covers no decision on purpose (`MI-D47`; a
-bare `none` is rejected, and the implementation item is then `ready to start`); `Implementation Item Dependencies` and `Builds On` hold ids only; each is a
-list separated by `, ` or ` and `, empty when it has nothing, with no `none`, no range and no final period. `Done when`,
-`Deliverables` and `Known gaps` keep their free text. A line that breaks any of this is `implementation-malformed`, one finding per
+its points (`CX-D20 (2, 3)`, a parenthetical of numbers only; a bare id implements the whole decision, `MI-D60`, `MI-D61`), or is `none (<reason>)` for an implementation item that covers no decision on purpose (`MI-D47`; a
+bare `none` is rejected, and the implementation item is then `ready to start`); `Implementation Item Dependencies` holds implementation item ids only and `Builds On` ids of any kind (a decision's with its points); each is a
+list separated by `, ` or ` and `, empty when it has nothing, with no `none`, no range and no final period, and names an id once. `Done when`,
+`Deliverables` and `Known gaps` keep their free text. What part of a decision an implementation item takes is written in its `Done when` bullets, each beginning with the reference (`CX-D20 (2)`), or left out when the points say it. The Coverage table takes no points and `coverage-mismatch` compares ids only. A line that breaks any of this is `implementation-malformed`, one finding per
 line with every reason, each naming the rule and the fix. It is an ordinary kind of the ratchet, so a project baselines it
 until `dq-design migrate tags` rewrites what it can: a final period of a list, `nothing` or `none` as the empty list, and one
 space between the parts of a Summary line. Every other rejected line is listed with its file, line and reason for a person.
