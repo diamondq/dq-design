@@ -1,10 +1,10 @@
 # P-C137 Consolidate leaves history files alone
 
-Summary: P-C137 Status: accepted Scope: TC Desc: `consolidate` keeps listing the root `CHANGELOG.md` for a hand correction that would falsify its history, so the command never reaches exit code 0.
+Summary: P-C137 Status: done Scope: TC Desc: `consolidate` keeps listing the root `CHANGELOG.md` for a hand correction that would falsify its history, so the command never reaches exit code 0.
 
 - *Created:* 2026-12-31
 - *Spawned:* `TC-D135`, `TC-I136`
-- *Outcome:*
+- *Outcome:* `consolidate` neither edits nor lists the files of the new setting `[consolidate] history_files` (`TC-D135`), whose default is the root `CHANGELOG.md`, in the design tree, the sources and the other files; a list a project sets replaces the default and `ignore` is unchanged. Item `TC-I136` is done. The ordinal-word rule of `TC-D130` (3) is kept as it was.
 
 Raised by the user on 2026-12-31, in a review of the consolidation of a new decision (never committed) that superseded
 `CX-D20`, `CX-D21` and `CX-D47`. One `CHANGELOG.md` entry covers the change (`TR-D5`).
