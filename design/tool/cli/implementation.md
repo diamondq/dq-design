@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2026-12-31)
+*Status:* in progress  (as of 2026-12-31)
 
 ## Seams
 
@@ -2199,6 +2199,22 @@ Summary: TC-I135 Status: done Blocked By: Desc: a reference `consolidating.md` h
 - *Implementation Item Dependencies:* `TC-I134`
 - *Evidence:* `src/dq_design/skill/references/consolidating.md`, `src/dq_design/skill/__init__.py` (`REFERENCES`), `src/dq_design/skill/SKILL.md`, `src/dq_design/cli.py` (`--consolidate`), `src/dq_design/skill/guide.md`, `src/dq_design/skill/references/decisions.md`, `src/dq_design/consolidate.py` (`GUIDE_LINE`, `run`), `docs/conventions.md`, `src/dq_design/skill/references/conventions.md`, `CHANGELOG.md`; `tests/test_checks.py` (`TcD134Tests.test_tc_d134_*`, `TcD110Tests.test_tc_d134_*`) passes.
 
+### TC-I136 The `consolidate` command leaves history files alone
+
+Summary: TC-I136 Status: todo Blocked By: Desc: `dq-design consolidate <id>` neither edits nor lists the files that match `[consolidate] history_files`, whose default is the root `CHANGELOG.md`.
+
+- *Covers:* `TC-D135`
+- *Deliverables:*
+  - Code: `src/dq_design/config.py` (`[consolidate] history_files`, default `["CHANGELOG.md"]`, a list the project sets replaces it, entries validated as those of `ignore`, shown by `--show-config`, property `consolidate_history_files`), `src/dq_design/consolidate.py` (the files that match are left out of `_doc_files`, `_source_files` and `other_files`, with the glob syntax of `ignore`)
+  - Unit tests: `tests/test_checks.py` (`tc_d135_*`: a root `CHANGELOG.md` that names an old id is neither edited nor listed and the run exits 0; a file a project adds to the list is skipped in the design tree, the sources and the other files; a list the project sets replaces the default, so the root `CHANGELOG.md` is then listed; a script or config that names an old id is still listed; `ignore` set alone keeps the default history file; a bad entry stops the run with the usual configuration error; `--show-config` prints the setting)
+  - Manual: `docs/conventions.md` (the setting and the default)
+  - Docs: `src/dq_design/skill/references/conventions.md` and `src/dq_design/skill/references/consolidating.md` (the setting, and that the list of other files no longer holds a history file), `CHANGELOG.md` (the one entry for `P-C137`, naming the setting and that the root `CHANGELOG.md` is no longer listed)
+- *Done when:*
+  - a consolidation of a project with a root `CHANGELOG.md` that names an old id exits 0 with nothing listed for it
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I133`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -2332,3 +2348,4 @@ Summary: TC-I135 Status: done Blocked By: Desc: a reference `consolidating.md` h
 | `TC-D132` | `TC-I133` | `tc_d132_*` |
 | `TC-D133` | `TC-I134` | `tc_d133_*` |
 | `TC-D134` | `TC-I135` | `tc_d134_*` |
+| `TC-D135` | `TC-I136` | `tc_d135_*` |

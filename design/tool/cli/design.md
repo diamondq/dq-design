@@ -1424,7 +1424,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      decision alone when it has no points.
   4. *Possible clause reference.* A weak signal (`TC-D130` (3)) is a block with that heading: correct the number if the
      comment relies on part of the old decision, otherwise replace the id.
-- **TC-D132** *(approved; modifies TC-D110; settles P-C136 questions 2, 3, 4, 5 and 15)* **Consolidate lists the other files that name an old id.**
+- **TC-D132** *(approved; modifies TC-D110; settles P-C136 questions 2, 3, 4, 5 and 15; modified by TC-D135)* **Consolidate lists the other files that name an old id.**
   `consolidate` also searches the repository for the old ids and lists the files it did not read, for the AI to correct;
   it never edits them (`P-C136`). In `TC-D110` (2), the sources and the design tree are repointed as before.
   1. *Files.* Every text file that git lists (tracked, or untracked and not ignored) that the source scan and the design
@@ -1471,6 +1471,19 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      batches of `consolidate` and not from `build --strict`, and checks that a repointed comment still says what the new
      decision supports. When no point carries what a comment relied on, it leaves the comment and lists it, with file
      and line, for the user to decide.
+- **TC-D135** *(approved; modifies TC-D132)* **Consolidate leaves history files alone.**
+  A history file records what was true when it was written, so `consolidate` neither edits it nor lists it (`P-C137`).
+  It adds to the files that `TC-D132` (3) skips:
+  1. *Setting.* `[consolidate] history_files`: a list of glob patterns relative to the project root, with `/` as the
+     separator and the syntax of `ignore`. The default is `["CHANGELOG.md"]`, the root file alone, the name and place
+     that already get an HTML copy. A list a project sets replaces the default.
+  2. *Effect.* A file that matches is not rewritten and not listed, wherever the command would have read it: the
+     design tree, the sources and the other files. The other checks are as before.
+  3. *Not `ignore`.* `ignore` stays the project's own list of files that are not searched for other files, empty by
+     default, so a project that sets it keeps the default history file.
+  4. *Validation.* `config.py` checks the entries as it does those of `ignore`, and `--show-config` prints the setting.
+  5. *Text.* `consolidating.md` and `conventions.md` ("Consolidating") name the setting, and `CHANGELOG.md` says that
+     the root file is no longer listed (`TR-D5`).
 
 ## Research
 
