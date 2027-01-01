@@ -341,7 +341,7 @@ and, in `archive.md`:
   `[consolidate] ignore` names, the `[consolidate] history_files` (the root `CHANGELOG.md` by default, `TC-D135`) and a
   citation inside a history sentence are skipped. `check` has no finding for these
   files. The outstanding work (`TC-D133`) is computed from the repository, not from the edits of the run: the held
-  citations, the other files, the rows and `Covers:` fields that hold `<id>` more than once and the test names not
+  citations, the other files, the coverage rows that hold `<id>` more than once and the test names not
   renamed, in that order, each list by relative path (with `/`), then line, then id, as plain strings, so a second run
   prints the same lists and no edits. The exit code is 0 when nothing is outstanding, 1 while items remain and 2 on an
   error. One run shows a batch of 5 items (a group of held citations, a file, a row or field, a test name; a group or

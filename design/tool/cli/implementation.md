@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress (as of 2027-01-01)
+*Status:* done  (as of 2027-01-01)
 
 ## Seams
 
@@ -2329,7 +2329,7 @@ Summary: TC-I144 Status: done Blocked By: Desc: `consolidate` repoints a bare id
 
 ### TC-I145 Consolidate merges a repeated cover
 
-Summary: TC-I145 Status: todo Blocked By: Desc: `consolidate` merges the entries of a `Covers:` or `Builds On:` field that name the new decision more than once, joining their points, and lists only Coverage rows as repeated.
+Summary: TC-I145 Status: done Blocked By: Desc: `consolidate` merges the entries of a `Covers:` or `Builds On:` field that name the new decision more than once, joining their points, and lists only Coverage rows as repeated.
 
 - *Covers:* `TC-D140`
 - *Deliverables:*
@@ -2342,6 +2342,7 @@ Summary: TC-I145 Status: todo Blocked By: Desc: `consolidate` merges the entries
   - `TC-D140` (3): each merge is printed as file, line, old field and new field, a second run changes nothing, and only Coverage rows are listed as repeated.
   - `TC-D140` (4): the text around the entries is unchanged and the report says to reread `Done when` and `Deliverables`.
 - *Implementation Item Dependencies:* `MI-I41`
+- *Evidence:* `src/dq_design/consolidate.py` (`merge_field` merges the entries of the new id in a `Covers:` or `Builds On:` field that the run repointed, `consolidate_file` returns the merges and `run` prints each with the reread line, `repeated_rows` lists only Coverage rows); `src/dq_design/skill/references/consolidating.md` and `conventions.md` (with `docs/conventions.md`) no longer say that the list holds `Covers:` fields; `tests/test_checks.py` (`test_tc_d140_*`) passes.
 
 ## Coverage
 

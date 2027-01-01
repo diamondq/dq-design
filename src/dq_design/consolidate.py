@@ -35,7 +35,8 @@ from .checks.source import HISTORY_WORDS, SENTENCE_END, sentence_at
 from .grammar import ARCHIVE_FILE, RATIONALE_DIR
 from .model.docs import change_files, goal_files, parse_archive_lines, read_tag_line
 from . import tag_grammar
-from .refs import BadRefs, Ref, format_refs, read_any_refs, read_decision_refs
+from .item_grammar import _numbers_only
+from .refs import BadRefs, Ref, format_refs, merge_refs, read_any_refs, read_decision_refs
 from .tag_grammar import ItemTag
 
 RESEARCH_DIR = "research"
@@ -511,22 +512,97 @@ def rename_names(line, pattern, new, skip):
 
 
 def repeated_rows(path, grammar, new):
-    """The coverage rows and `Covers:` fields of a design file that hold `new` more than once: [(line number, text)]."""
+    """The coverage rows of a design file that hold `new` more than once: [(line number, text)] (TC-D140 (3): a `Covers:`
+    field is merged by the command, so it is no longer listed)."""
     text = _read(path)
     if text is None:
         return []
-    lines = text.split("\n")
-    out, rows = [], []
-    for n, line in enumerate(lines, 1):
+    rows = []
+    for n, line in enumerate(text.split("\n"), 1):
         row = grammar.cov_row_re.match(line.rstrip("\r"))
         if row and row.group(1) == new:
             rows.append((n, line.strip()))
-        elif re.search(r"\bCovers:", line) and sum(1 for m in grammar.id_re.finditer(line)
-                                                  if "%s-%s%s" % m.groups() == new) > 1:
-            out.append((n, line.strip()))
-    if len(rows) > 1:
-        out = rows + out
-    return sorted(out)
+    return rows if len(rows) > 1 else []
+
+
+FIELD_LINE = re.compile(r"^(\s*-\s+\*(?:Covers|Builds On):\*\s+)(.*?)(\s*)$")
+_ENTRY = re.compile(r"(`?)([\w-]+?-[A-Z]\d+)\1")
+_SEPARATOR = re.compile(r", | and ")
+
+
+def _paren_groups(text, pos):
+    """([contents of each ` (...)` group that starts at `pos`], end offset), a nested parenthesis kept inside its group;
+    None when a group is not closed."""
+    groups, n = [], len(text)
+    while text.startswith(" (", pos):
+        depth, j = 0, pos + 1
+        while j < n:
+            if text[j] == "(":
+                depth += 1
+            elif text[j] == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+        if j >= n:
+            return None
+        groups.append(text[pos + 2:j])
+        pos = j + 1
+    return groups, pos
+
+
+def merge_field(line, new):
+    """The `Covers:` or `Builds On:` field line with the entries of `new` merged into one at the place of the first, or None
+    when the line is no such field, names `new` at most once or is not a list that can be read (TC-D140 (1)). The points are
+    joined, each number once and in order; a bare entry absorbs the entries with points; the notes of the entries become one
+    note; the text around the entries stays."""
+    m = FIELD_LINE.match(line.rstrip("\r"))
+    if not m:
+        return None
+    lead, body = m.group(1), m.group(2)
+    entries, pos, prev_sep = [], 0, ""  # (separator before, entry text, id, ticks, point groups, note groups)
+    while True:
+        em = _ENTRY.match(body, pos)
+        if em is None:
+            return None
+        got = _paren_groups(body, em.end())
+        if got is None:
+            return None
+        groups, end = got
+        points = [g for g in groups if _numbers_only(g)]
+        entries.append([prev_sep, body[em.start():end], em.group(2), em.group(1), points,
+                        [g for g in groups if not _numbers_only(g)]])
+        if end == len(body):
+            break
+        sm = _SEPARATOR.match(body, end)
+        if sm is None or sm.end() == len(body):
+            return None
+        prev_sep, pos = sm.group(0), sm.end()
+    same = [e for e in entries if e[2] == new]
+    if len(same) < 2:
+        return None
+    lists = []
+    for e in same:
+        if len(e[4]) > 1:
+            return None
+        read = read_decision_refs(new + (" (%s)" % e[4][0] if e[4] else ""))
+        if isinstance(read, BadRefs):
+            return None
+        lists.append(read)
+    merged = merge_refs(*lists)[0]
+    notes = []
+    for e in same:
+        notes.extend(g for g in e[5] if g not in notes)
+    first = same[0]
+    text = first[3] + new + first[3] + (" (%s)" % ", ".join(str(p) for p in merged.points) if merged.points else "")
+    if notes:
+        text += " (%s)" % "; ".join(notes)
+    out = ""
+    for e in entries:
+        if any(e is s for s in same[1:]):
+            continue
+        out += e[0] + (text if e is first else e[1])
+    return lead + out + m.group(3) + line[len(line.rstrip("\r")):]
 
 
 def consolidate_file(path, grammar, old, new, today, is_design, pattern=None, collided=None, is_source=False,
@@ -537,7 +613,7 @@ def consolidate_file(path, grammar, old, new, today, is_design, pattern=None, co
     outside the decisions (the approval guard accepts only an id as the edit of an approved one)."""
     text = _read(path)
     if text is None:
-        return [], [], [], []
+        return [], [], [], [], []
     lines = text.split("\n")
     blocks = _blocks([l.rstrip("\r") for l in lines], grammar) if is_design else []
     protected = set()
@@ -552,7 +628,7 @@ def consolidate_file(path, grammar, old, new, today, is_design, pattern=None, co
             was = m.group(0)
             if m.group(3) and is_source and m.group(1) + spelling(new) + m.group(3) in taken:
                 skip.add(was)
-    changes, touched, clashes, numbered = [], set(), [], []
+    changes, touched, clashes, numbered, merges = [], set(), [], [], []
     for n, line in enumerate(lines):
         if n in protected:
             continue
@@ -562,6 +638,10 @@ def consolidate_file(path, grammar, old, new, today, is_design, pattern=None, co
         if replaced:
             changes.extend((n + 1, ident, new) for ident in replaced)
             touched.add(n)
+            merged = merge_field(fixed, new)  # TC-D140 (1): a field that now names `new` twice
+            if merged is not None:
+                merges.append((n + 1, line.strip(), merged.strip()))
+                fixed = merged
         if pattern and n not in in_block:
             fixed, names, left = rename_names(fixed, pattern, new, skip)
             changes.extend((n + 1, was, now) for was, now in names)
@@ -585,7 +665,7 @@ def consolidate_file(path, grammar, old, new, today, is_design, pattern=None, co
             revised.append(ident)
     if changes:
         _write(path, "\n".join(lines))
-    return changes, revised, clashes, numbered
+    return changes, revised, clashes, numbered, merges
 
 
 MAX_PLACES = 10  # the lines listed for one file (TC-D132 (5))
@@ -723,9 +803,12 @@ def run(grammar, ident, today=None, limit=None, show_all=False):
     # the sources first: the names that collide there stay in the design tree too
     for path in sources + docs:
         is_design = os.path.normcase(os.path.abspath(path)) in designs
-        changes, revised, left, nums = consolidate_file(path, grammar, old, ident, today, is_design, pattern, collided,
-                                                        path in sources, targets)
+        changes, revised, left, nums, merges = consolidate_file(path, grammar, old, ident, today, is_design, pattern,
+                                                                collided, path in sources, targets)
         rel = grammar.rel(path)
+        edits.extend((rel, n, was, "%s:%d: merged the repeated entries of %s: %s -> %s\n  reread the `Done when` and "
+                      "`Deliverables` of this implementation item, which may describe the old split (TC-D140 (4))"
+                      % (rel, n, ident, was, now)) for n, was, now in merges)
         numbered.extend((rel, n, held, numbers, text) for n, held, numbers, text in nums)
         edits.extend((rel, n, was, "%s:%d: %s -> %s" % (rel, n, was, now)) for n, was, now in changes)
         edits.extend((rel, 0, r, "%s: %s is approved; its tag gains `revised %s`" % (rel, r, today.isoformat()))

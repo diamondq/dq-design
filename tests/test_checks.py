@@ -7585,12 +7585,76 @@ class TcD110Tests(unittest.TestCase):
         _, kinds, messages, _, _ = run(root)
         self.assertEqual(sum("px_d3_" in m and "function" in m for m in messages), 1, messages)  # only the colliding one
 
-    def test_tc_d110_two_coverage_rows_and_a_covers_field_that_hold_the_id_twice_are_listed(self):
+    def test_tc_d110_two_coverage_rows_that_hold_the_id_twice_are_listed_and_a_covers_field_is_merged_not_listed(self):
         root, out = self.named()
         self.assertIn("Rows that now hold PX-D6 more than once (merge them by hand;", out)
         after = out.split("Rows that now hold")[1]
         self.assertEqual(len(re.findall(r"implementation.md:\d+: \| `PX-D6`", after)), 2, after)
-        self.assertRegex(after, r"implementation.md:\d+: - \*Covers:\* `PX-D6`, `PX-D1`, `PX-D6`")
+        self.assertNotIn("Covers", after)  # TC-D140 (3)
+        self.assertIn("- *Covers:* `PX-D6`, `PX-D1`\n", self.read(root, IMPL))
+
+    # TC-I145: a repeated cover is merged (TC-D140).
+    def covers(self, field, *more):
+        """The implementation file after a consolidation of PX-D6 with the Covers field of PX-I2 set to `field`."""
+        root = self.case(in_tree=self.TREE + [(IMPL, "- *Covers:* `PX-D2`\n", field + "\n")] + list(more))
+        self.assertEqual(self.tool(root, "archive").returncode, 0)
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)
+        return root, r.stdout
+
+    def field_of(self, root):
+        return [l for l in self.read(root, IMPL).split("\n") if l.startswith("- *Covers:*")][-1]  # PX-I2's
+
+    def test_tc_d140_two_bare_entries_become_one_at_the_place_of_the_first(self):
+        root, out = self.covers("- *Covers:* `PX-D1`, `PX-D3`, `PX-D2`, `PX-D6`")
+        self.assertEqual(self.field_of(root), "- *Covers:* `PX-D1`, `PX-D6`, `PX-D2`")
+        self.assertRegex(out, r"implementation.md:\d+: merged the repeated entries of PX-D6: - \*Covers:\* `PX-D1`, `PX-D3`, "
+                              r"`PX-D2`, `PX-D6` -> - \*Covers:\* `PX-D1`, `PX-D6`, `PX-D2`")
+
+    def test_tc_d140_entries_with_points_join_each_number_once_and_in_order(self):
+        from dq_design.consolidate import merge_field
+        self.assertEqual(merge_field("- *Covers:* `PX-D6` (3), `PX-D1`, `PX-D6` (2, 3)", "PX-D6"),
+                         "- *Covers:* `PX-D6` (2, 3), `PX-D1`")
+        self.assertEqual(merge_field("- *Covers:* `PX-D6` (3) and `PX-D6` (1) and `PX-D6` (3)", "PX-D6"),
+                         "- *Covers:* `PX-D6` (1, 3)")
+        root, _ = self.covers("- *Covers:* `PX-D6` (3), `PX-D1`, `PX-D3`, `PX-D6` (2)")
+        # the entry of PX-D3 is bare once repointed, so it absorbs the points of the two others
+        self.assertEqual(self.field_of(root), "- *Covers:* `PX-D6`, `PX-D1`")
+
+    def test_tc_d140_a_bare_entry_absorbs_an_entry_with_points(self):
+        from dq_design.consolidate import merge_field
+        self.assertEqual(merge_field("- *Covers:* `PX-D6` (2), `PX-D1`, `PX-D6`", "PX-D6"), "- *Covers:* `PX-D6`, `PX-D1`")
+        self.assertEqual(merge_field("- *Covers:* `PX-D6`, `PX-D6` (2)", "PX-D6"), "- *Covers:* `PX-D6`")
+
+    def test_tc_d140_builds_on_and_a_note_are_merged_and_the_text_around_stays(self):
+        from dq_design.consolidate import merge_field
+        self.assertEqual(merge_field("- *Builds On:* `PX-Q1`, `PX-D6` (1) (why), `PX-D6` (2) (again)  ", "PX-D6"),
+                         "- *Builds On:* `PX-Q1`, `PX-D6` (1, 2) (why; again)  ")
+        self.assertIsNone(merge_field("- *Covers:* `PX-D6` (the stop", "PX-D6"))
+        self.assertIsNone(merge_field("- *Covers:* `PX-D6`, `PX-D1`", "PX-D6"))
+        self.assertIsNone(merge_field("- *Deliverables:* `PX-D6`, `PX-D6`", "PX-D6"))
+
+    def test_tc_d140_an_entry_with_points_to_a_superseded_decision_is_held_and_not_merged(self):
+        root, out = self.covers("- *Covers:* `PX-D3` (2), `PX-D3`, `PX-D6`")
+        self.assertEqual(self.field_of(root), "- *Covers:* `PX-D3` (2), `PX-D6`")
+        root, out = self.covers("- *Covers:* `PX-D3` (2), `PX-D1`")
+        self.assertEqual(self.field_of(root), "- *Covers:* `PX-D3` (2), `PX-D1`")
+        self.assertNotIn("merged the repeated", out)
+
+    def test_tc_d140_a_second_run_changes_nothing_and_the_report_says_to_reread_done_when_and_deliverables(self):
+        root, out = self.covers("- *Covers:* `PX-D1`, `PX-D3`, `PX-D6`")
+        self.assertIn("reread the `Done when` and `Deliverables`", out)
+        before = self.read(root, IMPL)
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertNotIn("merged the repeated", r.stdout)
+        self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
+        self.assertEqual(self.read(root, IMPL), before)
+        self.assertEqual(before.count("\n- *Covers:*"), self.read(root, IMPL).count("\n- *Covers:*"))
+
+    def test_tc_d140_a_field_that_repeated_the_id_before_the_run_is_left_alone(self):
+        root, out = self.covers("- *Covers:* `PX-D6`, `PX-D1`, `PX-D6`")
+        self.assertEqual(self.field_of(root), "- *Covers:* `PX-D6`, `PX-D1`, `PX-D6`")
+        self.assertNotIn("merged the repeated", out)
 
     def test_tc_d110_a_second_run_renames_nothing_and_a_repository_without_repeats_prints_no_second_part(self):
         root, _ = self.named(rows=False)

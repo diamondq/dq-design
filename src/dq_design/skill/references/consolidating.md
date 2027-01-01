@@ -39,9 +39,11 @@ the same lists and no edits. The exit code is 0 when nothing is outstanding, 1 w
   never edits them. Open each line and correct it by hand. A file that records history, such as the root `CHANGELOG.md`,
   is never listed: `[consolidate] history_files` names those files (`TC-D135`), and `[consolidate] ignore` leaves out
   any other path.
-- **Rows and `Covers:` fields that hold the new id more than once.** Merge the rows of a coverage table (the implementation items
-  joined by `, `, each test prefix once) and name a decision once in a `Covers:` field; then reread the note of the
-  merged row and the implementation item's `Done when` and `Deliverables`.
+- **Rows that hold the new id more than once.** Merge the rows of a coverage table (the implementation items
+  joined by `, `, each test prefix once); then reread the note of the merged row and the implementation item's
+  `Done when` and `Deliverables`. The command merges a `Covers:` or `Builds On:` field that names the new id more than
+  once (`TC-D140`) and prints each merge as file, line, the field as it was and as it is; reread the `Done when` and
+  `Deliverables` of that implementation item too, which may describe the old split.
 - **Test names not renamed.** A test function whose new name already exists in the same file is left. Merge the two
   or rename one by hand.
 
