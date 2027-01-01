@@ -19449,8 +19449,10 @@ class MigrationTests(unittest.TestCase):
 
     def test_tc_d145_the_state_file_step_is_built_in_for_every_release(self):
         from dq_design import migration
-        self.assertEqual([s.id for s in migration.STEPS], ["state-file", "skill-stubs"])
-        self.assertTrue(all(s.release is None and s.check and s.fix for s in migration.STEPS))
+        built_in = [s for s in migration.STEPS if s.release is None]
+        self.assertEqual([s.id for s in built_in], ["state-file", "skill-stubs"])
+        self.assertEqual(migration.STEPS[:2], built_in)  # the built-in steps come first (TC-D145 (3))
+        self.assertTrue(all(s.check and s.fix for s in migration.STEPS))
 
     def test_tc_d147_a_stale_stub_is_refreshed_and_a_current_one_is_left(self):
         from dq_design import skill as skill_mod
@@ -19477,6 +19479,74 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(code, 0, out + err)
         self.assertNotIn("Migration Step skill-stubs", out)
         self.assertNotIn("out of date", out + err)
+
+    def toml(self, root, text):
+        write(os.path.join(root, "dq-design.toml"), text)
+        return os.path.join(root, "dq-design.toml")
+
+    def test_tc_d146_each_removed_key_at_its_default_is_found_and_removed(self):
+        root = self.project()
+        path = self.toml(root, 'schema = 1\n\n[ids]\nprefix = "[A-Z]{2,3}"\ndecision = "D"\nquestion = "Q"\n'
+                               'research = "R"\nimplementation = "I"\nchange = "C"\ngoal = "G"\n\n[goals]\nword = "goal"\n'
+                               '\n[status]\ngit_age = true\n\n[status.goal]\nplanned = "planned"\nactive = "active"\n'
+                               'done = "done"\ndropped = "dropped"\n\n[status.research]\ntodo = "todo"\n'
+                               'deferred = "deferred"\ndone = "done"\n')
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertIn("Migration Step removed-settings", out)
+        self.assertIn("[ids] decision", out)
+        self.assertIn("[goals] word", out)
+        self.assertIn("[status.goal]", out)
+        with open(path, encoding="utf-8") as fh:
+            data = tomllib.loads(fh.read())
+        data.pop("checks", None)  # a later step of `init` may add its own settings
+        self.assertEqual(data, {"schema": 1, "ids": {"prefix": "[A-Z]{2,3}"}, "goals": {}, "status": {"git_age": True}})
+        self.assertEqual(self.state(root).version, "0.3.20")
+
+    def test_tc_d146_a_default_status_table_is_removed_and_the_run_ends_clean(self):
+        root = self.project()
+        self.toml(root, 'schema = 1\n\n[status.decision]\nproposed = "proposed"\napproved = "approved"\n'
+                        'deferred = "deferred"\n"superseded by" = "superseded"\n')
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("fixed", out)
+
+    def test_tc_d146_a_non_default_value_is_left_and_reported_as_manual(self):
+        root = self.project()
+        path = self.toml(root, 'schema = 1\n\n[ids]\ndecision = "X"\nquestion = "Q"\n\n[goals]\nword = "aim"\n\n'
+                               '[status.goal]\nplanned = "plan"\n')
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("still found after the fix", out)
+        self.assertIn("project's own value", out)
+        self.assertIn("[ids] decision = 'X'", out)
+        self.assertNotIn("still found after the fix: [ids] question", out)
+        with open(path, encoding="utf-8") as fh:
+            data = tomllib.loads(fh.read())
+        data.pop("checks", None)
+        self.assertEqual(data, {"schema": 1, "ids": {"decision": "X"}, "goals": {"word": "aim"},
+                                "status": {"goal": {"planned": "plan"}}})
+        state = self.state(root)
+        self.assertEqual((state.version, state.target, state.done), ("0.3.9", "0.3.20", []))
+
+    def test_tc_d146_a_project_that_never_set_them_is_clean(self):
+        root = self.project()
+        self.toml(root, 'schema = 1\n\n[ids]\nprefix = "[A-Z]{2,3}"\n\n[status]\ngit_age = false\n')
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("Migration Step removed-settings", out)
+
+    def test_tc_d146_the_step_is_not_asked_of_a_project_already_at_its_release(self):
+        root = self.project(version="0.3.20")
+        self.toml(root, 'schema = 1\n\n[goals]\nword = "goal"\n')
+        code, out, _ = self.run_init(root, version="0.3.20")
+        self.assertNotIn("Migration Step removed-settings", out)
+
+    def test_tc_d146_a_comment_and_an_unrelated_key_survive_the_removal(self):
+        root = self.project()
+        path = self.toml(root, 'schema = 1\n# keep me\n[ids]\n# letters\ndecision = "D"  # the letter\nprefix = "[A-Z]{2,3}"\n')
+        self.run_init(root, version="0.3.20")
+        with open(path, encoding="utf-8") as fh:
+            self.assertTrue(fh.read().startswith('schema = 1\n# keep me\n[ids]\n# letters\nprefix = "[A-Z]{2,3}"\n'))
 
     def test_tc_d147_no_command_prints_the_stale_stub_note(self):
         root = self.project(version=self.RUNNING)

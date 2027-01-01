@@ -19,6 +19,8 @@ lines, empty when clean), is idempotent and reads the files as they are. `steps(
 steps run; a later implementation item adds its steps to `STEPS`."""
 
 import os
+import re
+import tomllib
 from dataclasses import dataclass
 from typing import Callable, Optional
 
@@ -82,12 +84,110 @@ def _stub_fix(ctx):
         skill.install_stub(os.path.join(ctx.root, *rel_path.split("/")), force=True, root=ctx.root)
 
 
+FIRST_RELEASE = "0.3.18"  # TC-D146: the release that brings the Migration Steps; the steps below are introduced by it
+
+# TC-D146 (2), TC-D81: the settings removed from `dq-design.toml`, each with the value the tool used to default to. A
+# value equal to it is removed automatically; any other value is the project's own and is left for the AI.
+_OLD_LETTERS = {"decision": "D", "question": "Q", "research": "R", "implementation": "I", "change": "C", "goal": "G"}
+_OLD_GOAL_WORD = "goal"
+_OLD_STATUS = {
+    "decision": {"proposed": "proposed", "approved": "approved", "deferred": "deferred", "superseded by": "superseded"},
+    "question": {"open": "open", "open proposed by": "open-proposed", "deferred": "deferred", "settled by": "settled",
+                 "folded into": "folded", "dropped": "dropped"},
+    "research": {"todo": "todo", "deferred": "deferred", "done": "done"},
+    "implementation": {"todo": "todo", "blocked": "blocked", "in progress": "active", "done": "done",
+                       "dropped": "dropped"},
+    "change": {"open": "open", "accepted": "accepted", "deferred": "deferred", "done": "done", "rejected": "rejected",
+               "folded into": "folded"},
+    "goal": {"planned": "planned", "active": "active", "done": "done", "dropped": "dropped"},
+}
+_HEADER_RE = re.compile(r"^\s*\[\s*([^\[\]]+?)\s*\]\s*(#.*)?$")
+_KEY_RE = re.compile(r"^\s*([A-Za-z0-9_-]+|\"[^\"]*\")\s*=")
+
+
+def _config_path(ctx):
+    from . import config
+    return os.path.join(ctx.root, config.CONFIG_NAME)
+
+
+def _removed_settings(ctx):
+    """The removed settings that `dq-design.toml` sets, read as it is: [(where, is_default, shown value)]."""
+    try:
+        with open(_config_path(ctx), "rb") as fh:
+            data = tomllib.load(fh)
+    except (OSError, tomllib.TOMLDecodeError):
+        return []  # a missing or unreadable file is not this step's business; the run reports it
+    found = []
+    ids = data.get("ids")
+    if isinstance(ids, dict):
+        for kind, letter in _OLD_LETTERS.items():
+            if kind in ids:
+                found.append(("[ids] %s" % kind, ids[kind] == letter, repr(ids[kind])))
+    goals = data.get("goals")
+    if isinstance(goals, dict) and "word" in goals:
+        found.append(("[goals] word", goals["word"] == _OLD_GOAL_WORD, repr(goals["word"])))
+    status = data.get("status")
+    if isinstance(status, dict):
+        for kind, table in status.items():
+            if isinstance(table, dict) or kind in _OLD_STATUS:
+                found.append(("[status.%s]" % kind, kind in _OLD_STATUS and table == _OLD_STATUS[kind],
+                              "%d word(s)" % len(table) if isinstance(table, dict) else repr(table)))
+    return found
+
+
+def _removed_settings_check(ctx):
+    lines = []
+    for where, default, shown in _removed_settings(ctx):
+        if default:
+            lines.append("%s = %s is a removed setting and equals the old default; remove it" % (where, shown))
+        else:
+            lines.append("%s = %s is a removed setting with the project's own value; move the project to the fixed "
+                         "letters, status words and goal word (TC-D81), then delete the setting" % (where, shown))
+    return lines
+
+
+def _removed_settings_fix(ctx):
+    """Remove, line by line, the removed settings whose value is the default, and leave the rest (TC-D146 (2)). The
+    result must still be valid TOML, or the file is not touched."""
+    path = _config_path(ctx)
+    with open(path, encoding="utf-8", newline="") as fh:
+        text = fh.read()
+    gone = {where for where, default, _ in _removed_settings(ctx) if default}
+    out, table, skipping = [], "", False
+    for line in text.splitlines(keepends=True):
+        header = _HEADER_RE.match(line)
+        if header:
+            table = re.sub(r"\s*\.\s*", ".", header.group(1))
+            skipping = "[%s]" % table in gone
+            if skipping:
+                continue
+        elif skipping:
+            continue
+        else:
+            key = _KEY_RE.match(line)
+            if key and "[%s] %s" % (table, key.group(1).strip('"')) in gone:
+                continue
+        out.append(line)
+    new = "".join(out)
+    try:
+        tomllib.loads(new)
+    except tomllib.TOMLDecodeError:
+        return
+    if new != text:
+        with open(path, "w", encoding="utf-8", newline="") as fh:
+            fh.write(new)
+
+
 # The registry. The two built-in steps of every release come first (TC-D145 (3)); a step of a release is added after.
 STEPS = [
     Step("state-file", None, "create " + project_state.FILE_NAME + " at the project root", _state_file_check,
          _state_file_fix),
     Step("skill-stubs", None, "refresh the installed skill stubs with `dq-design skill install-stub --force`",
          _stub_lines, _stub_fix),
+    Step("removed-settings", FIRST_RELEASE,
+         "remove the `[ids]` letters, the `[status.<kind>]` tables and `[goals] word` from dq-design.toml (TC-D81); "
+         "a value that is not the old default is the project's own: rewrite the docs to the fixed vocabulary first",
+         _removed_settings_check, _removed_settings_fix),
 ]
 
 

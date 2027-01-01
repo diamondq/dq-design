@@ -2423,7 +2423,7 @@ Summary: TC-I151 Status: todo Blocked By: Desc: the step `tag-spellings` finds a
 
 ### TC-I152 The Migration Step for removed settings
 
-Summary: TC-I152 Status: todo Blocked By: Desc: the step `removed-settings` finds a removed `[ids]` letter, `[status.<kind>]` table or `[goals] word` in `dq-design.toml` and removes it when it equals the default.
+Summary: TC-I152 Status: done Blocked By: Desc: the step `removed-settings` finds a removed `[ids]` letter, `[status.<kind>]` table or `[goals] word` in `dq-design.toml` and removes it when it equals the default.
 
 - *Covers:* `TC-D146`
 - *Deliverables:*
@@ -2434,6 +2434,7 @@ Summary: TC-I152 Status: todo Blocked By: Desc: the step `removed-settings` find
   - a project that sets the removed keys reaches `init` and ends clean or with only the manual instruction
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I149`
+- *Evidence:* `src/dq_design/migration.py` (`removed-settings` of release `FIRST_RELEASE`: the check reads `dq-design.toml` as it is and finds each `[ids]` letter, `[status.<kind>]` table and `[goals] word`; the fix removes, line by line, those equal to the old default and leaves a value of the project's own, which the check then reports as manual); `tests/test_checks.py` (`MigrationTests`, `test_tc_d146_*`) passes
 
 ### TC-I153 The Migration Step for agent hooks
 
@@ -2508,7 +2509,7 @@ Summary: TC-I157 Status: blocked Blocked By: TC-I151 Desc: the command, its help
 
 ### TC-I158 The text and the release notes of the project version
 
-Summary: TC-I158 Status: blocked Blocked By: TC-I151, TC-I152, TC-I153, TC-I154, TC-I155, TC-I156, TC-I157 Desc: the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
+Summary: TC-I158 Status: blocked Blocked By: TC-I151, TC-I153, TC-I154, TC-I155, TC-I156, TC-I157 Desc: the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
 
 - *Covers:* `TC-D141`, `TC-D142`, `TC-D143`, `TC-D144`, `TC-D145`, `TC-D146`, `TC-D147`
 - *Deliverables:*
