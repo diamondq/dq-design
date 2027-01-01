@@ -6,7 +6,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2026
 
-### open (4)
+### open (5)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
@@ -14,6 +14,7 @@ Every change, by the year of its `Created:` date and then by status. The id link
 | [P-C118](changes/2026/P-C118-code-edits-must-wait-for-an-approved-decision.md) | Code edits must wait for an approved decision, and a hook enforces it | project | 2026-12-23 |  |  |
 | [P-C138](changes/2026/P-C138-consolidation-records-what-became-of-each-old-point.md) | A consolidation records what became of each old point, and of the items, rows and tests behind it | project | 2026-12-31 |  |  |
 | [P-C139](changes/2026/P-C139-clause-points-in-modifies-modified-by-and-covers.md) | Clause points in modifies, modified by and Covers | project | 2026-12-31 |  |  |
+| [P-C140](changes/2026/P-C140-guide-files-use-item-for-implementation-item.md) | The guide files use "item" alone for an implementation item | TC | 2026-12-31 |  |  |
 
 ### accepted (1)
 

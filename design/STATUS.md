@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | 1 | 130 | 1 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 350 | · | · | 20 | · | 307 | · | · | · | · | 100% |
+| **P: All of dq-design** |  | 5 | 1 | 130 | 1 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 350 | · | · | 20 | · | 307 | · | · | · | · | 100% |
 | &nbsp;&nbsp;Project-scoped |  | 3 | 1 | 38 | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 69 | · | · | 1 | · | 43 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 56 | · | · | 1 | · | 35 | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 13 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 65 | · | · | 5 | · | 59 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) ([archive](output/overview/archive.md)) | `OV-` | · | · | 13 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 65 | · | · | 5 | · | 59 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 65 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 146 | · | · | 12 | · | 149 | · | · | · | · | 100% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | · | 63 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 125 | · | · | 10 | · | 136 | · | · | · | · | 100% |
+| **T: Tool** |  | 1 | · | 65 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 146 | · | · | 12 | · | 149 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | 1 | · | 63 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 125 | · | · | 10 | · | 136 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) ([archive](tool/release/archive.md)) | `TR-` | · | · | 2 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 21 | · | · | 2 | · | 13 | · | · | · | · | 100% |
 
 ## Changes: open, accepted and blocked
@@ -30,6 +30,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C118 Code edits must wait for an approved decision, and a hook enforces it](changes/2026/P-C118-code-edits-must-wait-for-an-approved-decision.md) | open | project |  | An agent wrote code, tests and a manual page for a decision that was still `proposed`; a hook that reads the text of an edit for ids of decisions that are not approved, and a claim that refuses an item whose decisions are not approved, would stop it before the first edit. |
 | [P-C138 A consolidation records what became of each old point, and of the items, rows and tests behind it](changes/2026/P-C138-consolidation-records-what-became-of-each-old-point.md) | open | project |  | a consolidation can drop a point of an old decision without saying so, and nothing says what happens to the implementation item, the Coverage row and the tests of a point that no longer holds. |
 | [P-C139 Clause points in modifies, modified by and Covers](changes/2026/P-C139-clause-points-in-modifies-modified-by-and-covers.md) | open | project |  | a tag and a `Covers:` field name only ids, so which point of a decision is modified or implemented is written in prose that no tool reads. |
+| [P-C140 The guide files use "item" alone for an implementation item](changes/2026/P-C140-guide-files-use-item-for-implementation-item.md) | open | TC |  | the bundled skill text uses the bare word "item" for an implementation item in many places, although "item" is the parent of every kind of record (change, goal, question, decision, implementation item), so an agent reading it assumes the narrow meaning. |
 
 ## Blocked items
 

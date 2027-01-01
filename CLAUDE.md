@@ -20,6 +20,8 @@ Repo-specific rules on top of the skill:
 - Always run the tool from the source tree (`PYTHONPATH=src python -m dq_design`) so the repo checks itself, not an
   installed release.
 - When the tool misbehaves on this repository, record it as an open change rather than working around it silently.
+- Wording: "item" is the parent term for every kind of record (change, goal, question, decision, implementation item).
+  Never use "item" alone to mean an implementation item; write "implementation item" (or its `-I<n>` id) for that.
 - `design/history/TODO.md` is the old hand-off file, kept as a record and not maintained.
 
 ## Commands
