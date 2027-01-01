@@ -84,7 +84,8 @@ def _stub_fix(ctx):
         skill.install_stub(os.path.join(ctx.root, *rel_path.split("/")), force=True, root=ctx.root)
 
 
-FIRST_RELEASE = "0.3.18"  # TC-D146: the release that brings the Migration Steps; the steps below are introduced by it
+# TC-D145 (1), TC-D146: each Migration Step below names the release in which the change it migrates arrived (the
+# CHANGELOG entry), so a project at an older version runs it and one at or past that release does not.
 
 # TC-D146 (2), TC-D81: the settings removed from `dq-design.toml`, each with the value the tool used to default to. A
 # value equal to it is removed automatically; any other value is the project's own and is left for the AI.
@@ -345,22 +346,22 @@ STEPS = [
          _state_file_fix),
     Step("skill-stubs", None, "refresh the installed skill stubs with `dq-design skill install-stub --force`",
          _stub_lines, _stub_fix),
-    Step("removed-settings", FIRST_RELEASE,
+    Step("removed-settings", "0.3.10",
          "remove the `[ids]` letters, the `[status.<kind>]` tables and `[goals] word` from dq-design.toml (TC-D81); "
          "a value that is not the old default is the project's own: rewrite the docs to the fixed vocabulary first",
          _removed_settings_check, _removed_settings_fix),
-    Step("agent-hooks", FIRST_RELEASE,
+    Step("agent-hooks", "0.3.11",
          "rewrite the agent hook files and the launcher from this release with `dq-design init --agent-hooks`",
          _agent_hooks_check, _agent_hooks_fix),
-    Step("ci-workflow", FIRST_RELEASE,
+    Step("ci-workflow", "0.3.10",
          "regenerate the design-site workflow pinned to an older release with `dq-design init --ci github --force` "
          "(add `--public` when it deploys to GitHub Pages)",
          _ci_workflow_check, _ci_workflow_fix),
-    Step("archive-superseded", FIRST_RELEASE,
+    Step("archive-superseded", "0.3.12",
          "move the text of each superseded decision into archive.md with `dq-design archive`; when the project "
          "baselined the finding `decision-unarchived`, put the question to the user (the step leaves that decision)",
          _archive_superseded_check, _archive_superseded_fix),
-    Step("renamed-finding-kinds", FIRST_RELEASE,
+    Step("renamed-finding-kinds", "0.3.18",
          "write the new finding kind names in place of the old ones in `[checks] disable_kinds` of dq-design.toml and "
          "in the baseline file (TC-D138)",
          _renamed_kinds_check, _renamed_kinds_fix),
