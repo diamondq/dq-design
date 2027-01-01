@@ -258,10 +258,7 @@ def _is_revision(ident, h, n, superseded, head_g, grammar, today, consolidated=N
 
 def _mod_ids(detail, g):
     """{'modifies': [ids], 'modified by': [ids]} that the tag detail names (MI-D31)."""
-    out = {}
-    for word, regex in (("modifies", g.modifies_re), ("modified by", g.modified_by_re)):
-        out[word] = [i for m in regex.finditer(detail) for i in g.decision_id_re.findall(m.group(1))]
-    return out
+    return {word: [r.id for r in refs] for word, refs in tag_grammar.modification_refs(detail).items()}
 
 
 def _added_modifications(h, n, head_g, grammar):
@@ -285,7 +282,15 @@ def _unbacked_modification(ident, added, now_all, grammar):
     return ""
 
 
-TAG_RE = re.compile(r"\*\(.*?\)\*")
+def find_tag(line):
+    """The `tag_grammar.TagSpan` of the first tag in `line`, or None (MI-D62 (1))."""
+    return tag_grammar.find_tag(line, search=True)
+
+
+def blank_tag(line):
+    """`line` with its first tag replaced by `*()*`, so that two lines compare by all but their tags."""
+    span = find_tag(line)
+    return line if span is None else line[:span.start] + "*()*" + line[span.end:]
 
 
 def _is_archive(path):
@@ -320,12 +325,12 @@ def _same_entry(now, was):
         return True
     if not now or not was:
         return False
-    mine, theirs = TAG_RE.search(now[0]), TAG_RE.search(was[0])
+    mine, theirs = find_tag(now[0]), find_tag(was[0])
     if not mine or not theirs:
         return False
-    rewritten = "*(%s)*" % tag_grammar.guard_rewrite(theirs.group(0)[2:-2])
-    return mine.group(0) == rewritten and now[1:] == was[1:] and now[0].replace(
-        mine.group(0), theirs.group(0), 1) == was[0]
+    rewritten = "*(%s)*" % tag_grammar.guard_rewrite(theirs.inner)
+    return mine.text == rewritten and now[1:] == was[1:] and now[0].replace(
+        mine.text, theirs.text, 1) == was[0]
 
 
 def _entry_is_identical(entry, h, stub):
@@ -335,12 +340,11 @@ def _entry_is_identical(entry, h, stub):
     lines, was = _trimmed(entry["lines"]), _trimmed(h["lines"])
     if not lines or not was:
         return lines == was
-    mine, theirs = TAG_RE.search(lines[0]), TAG_RE.search(was[0])
+    mine, theirs = find_tag(lines[0]), find_tag(was[0])
     if not mine or not theirs:
         return lines == was
-    allowed = {theirs.group(0), "*(%s)*" % _tag_inner(stub)}
-    return mine.group(0) in allowed and [TAG_RE.sub("*()*", lines[0], 1)] + lines[1:] == [
-        TAG_RE.sub("*()*", was[0], 1)] + was[1:]
+    allowed = {theirs.text, "*(%s)*" % _tag_inner(stub)}
+    return mine.text in allowed and [blank_tag(lines[0])] + lines[1:] == [blank_tag(was[0])] + was[1:]
 
 
 def _archive_findings(head, now, now_all, head_arch, now_arch, seen):

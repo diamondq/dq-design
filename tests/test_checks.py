@@ -8743,6 +8743,17 @@ class MigrateTagsTests(unittest.TestCase):
         self.assertIn("**PX-D2** *(approved; modifies PX-D1; supersedes PX-D3)*", des)
         self.assertIn("**PX-D1** *(approved; modified by PX-D2)*", des)
 
+    def test_mi_d62_migrate_tags_reads_a_tag_with_a_point_group_inside_it(self):
+        root = self.case([(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(approved 2026-12-01; modified by PX-D3 on (2))*"),
+                          (DES, "**PX-D2** *(approved 2026-12-01)*",
+                           "**PX-D2** *(approved 2026-12-01; adds to PX-D1; see PX-D5 (2, 3))*"),
+                          (C1, "(done; by PX-I2)", "(settled by PX-I2 (2))")])
+        self.assertEqual(self.migrate(root, "--write").returncode, 0)
+        des = self.text(root, DES)
+        self.assertIn("**PX-D1** *(approved; modified by PX-D3 on (2), PX-D2)*", des)
+        self.assertIn("**PX-D2** *(approved; modifies PX-D1; see PX-D5 (2, 3))*", des)
+        self.assertIn("1. *(done; by PX-I2 (2))* How is the service stopped?", self.text(root, C1))
+
     def test_tc_d89_an_existing_modified_by_gets_the_new_id_once(self):
         root = self.case([(DES, "**PX-D1** *(approved 2026-12-01)*", "**PX-D1** *(approved 2026-12-01; modified by PX-D3)*"),
                           (DES, "**PX-D2** *(approved 2026-12-01)*", "**PX-D2** *(approved 2026-12-01; adds to PX-D1)*")])
@@ -19139,6 +19150,165 @@ class TagPointsTests(unittest.TestCase):
         new = tag_grammar_mod.add_modified_by(self.line("approved; modifies PX-D1 (2)"), "PX-D9")
         self.assertIn("*(approved; modifies PX-D1 (2); modified by PX-D9)*", new)
         self.assertIsNone(tag_grammar_mod.rewrite_line(self.line("approved; modifies PX-D1 (2)")))
+
+
+class OneTagReaderTests(unittest.TestCase):
+    """MI-I43: every module reads a tag through the one reader, so a tag with a point group inside it is accepted everywhere
+    and gives the result it gives without the points (MI-D62 (1), (3), (5))."""
+
+    PLAIN = "approved; modifies PX-D1, PX-D2; see PX-D4"
+    POINTS = "approved; modifies PX-D1 (2), PX-D2 (1, 3 and 4); see PX-D4 (2)"
+
+    @staticmethod
+    def line(tag, ident="PX-D3", text="**A title.** The rule (see below)."):
+        return "- **%s** *(%s)* %s" % (ident, tag, text)
+
+    @staticmethod
+    def grammar():
+        from dq_design.grammar import default_grammar
+        return default_grammar()
+
+    def test_mi_d62_no_module_outside_the_reader_matches_a_tag_with_a_pattern_of_its_own(self):
+        src = os.path.join(SRC, "dq_design")
+        found = []
+        for folder, _dirs, names in os.walk(src):
+            for name in names:
+                if not name.endswith(".py") or name == "java.py":  # java.py reads annotations, not tags
+                    continue
+                path = os.path.join(folder, name)
+                with open(path, encoding="utf-8") as fh:
+                    for n, text in enumerate(fh, 1):
+                        # `[^)]*` and `[^;)]+` stop a tag at an inner `)`: the one reader is the only place that finds it
+                        if "[^)]*" in text or "[^;)]+" in text:
+                            found.append("%s:%d" % (os.path.relpath(path, src), n))
+        self.assertEqual(found, [])
+
+    def test_mi_d62_the_guard_reads_the_status_and_clauses_of_a_tag_with_points(self):
+        g = self.grammar()
+        for tag, text in ((self.PLAIN, "Rule."), (self.POINTS, "Rule.")):
+            t = g.guard_tag("*(%s)*  %s" % (tag, text))
+            self.assertEqual(t[:2], ("approved", tag[len("approved"):]))
+            self.assertEqual(("*(%s)*  %s" % (tag, text))[t[2]:], text)
+        self.assertIsNone(g.guard_tag("*(maybe; modifies PX-D1 (2))* Rule."))
+
+    def test_mi_d62_parse_decisions_and_the_archive_blocks_read_a_tag_with_points(self):
+        from dq_design.archive_move import _blocks, _stub
+        from dq_design.model.docs import parse_decisions
+        g = self.grammar()
+        lines = {}
+        for tag in (self.PLAIN, self.POINTS):
+            lines[tag] = [self.line(tag), "  more text.", ""]
+        plain, points = (parse_decisions(lines[t], g)["PX-D3"] for t in (self.PLAIN, self.POINTS))
+        self.assertEqual((points["word"], points["text"]), (plain["word"], plain["text"]))
+        self.assertEqual(points["detail"], self.POINTS[len("approved"):])
+        self.assertEqual(_blocks(lines[self.POINTS], g)[0][1], "approved")
+        stub = _stub(self.line("superseded; by PX-D9; see PX-D4 (2)"), "PX-D3")
+        self.assertEqual(stub, "- **PX-D3** *(superseded; by PX-D9; see PX-D4 (2))* **A title.** Archived: see archive.md.")
+
+    def test_mi_d62_a_change_question_reads_a_tag_with_points(self):
+        from dq_design.model.docs import change_questions
+        g = self.grammar()
+        body = ["## Questions to settle when accepted", "", "1. *(done; by PX-D1 (2), PX-D2)* Which flag?", "2. *(done; by PX-D1)* Which?"]
+        q = change_questions(body, g)
+        self.assertEqual([(x["tagged"], x["settled"], x["text"]) for x in q],
+                         [(True, ["PX-D1", "PX-D2"], "Which flag?"), (True, ["PX-D1"], "Which?")])
+
+    def test_mi_d62_show_splits_the_title_of_a_line_whose_tag_has_points(self):
+        from dq_design.model.show import split_titled_line
+        for tag in (self.PLAIN, self.POINTS):
+            self.assertEqual(split_titled_line(self.line(tag)), (self.line(tag, text="**A title.**"), "The rule (see below)."))
+        self.assertIsNone(split_titled_line(self.line(self.POINTS, text="No title here.")))
+        self.assertEqual(split_titled_line(self.line(self.POINTS, text="**A title.**")), (self.line(self.POINTS, text="**A title.**"), None))
+
+    def test_mi_d62_the_guard_reads_the_modifications_of_a_tag_with_points(self):
+        from dq_design.checks.approval import _mod_ids
+        g = self.grammar()
+        self.assertEqual(_mod_ids(self.POINTS, g), {"modifies": ["PX-D1", "PX-D2"], "modified by": []})
+        self.assertEqual(_mod_ids(self.PLAIN, g), _mod_ids(self.POINTS, g))
+        self.assertEqual(_mod_ids("; modified by PX-D5 on (2), PX-D6", g), {"modifies": [], "modified by": ["PX-D5", "PX-D6"]})
+        # a clause that is not a list still gives the ids in it, as the guard always read them
+        self.assertEqual(_mod_ids("approved; modifies PX-D1 (x), PX-D2", g)["modifies"], ["PX-D1", "PX-D2"])
+
+    def test_mi_d62_the_guard_compares_the_tags_of_an_entry_with_points(self):
+        from dq_design.checks.approval import _entry_is_identical, _same_entry
+        was = [self.line(self.POINTS), "  body."]
+        self.assertTrue(_same_entry(list(was), was))
+        self.assertFalse(_same_entry([self.line(self.POINTS + "; revised 2027-01-01"), "  body."], was))
+        self.assertTrue(_entry_is_identical({"lines": list(was)}, {"lines": was}, {"word": "approved", "detail": "; x"}))
+        self.assertFalse(_entry_is_identical({"lines": [self.line("approved; modifies PX-D1 (3)"), "  body."]},
+                                             {"lines": was}, {"word": "approved", "detail": "; x"}))
+
+    def test_mi_d62_the_done_by_tags_of_a_line_are_found_with_points_in_them(self):
+        from dq_design.checks.cross import _done_by_details
+        self.assertEqual(_done_by_details("1. *(done; by PX-D1)* then *(done; by PX-D2 (3), PX-D4)* and *(todo)*."),
+                         [" PX-D1", " PX-D2 (3), PX-D4"])
+
+    def test_mi_d62_repointing_an_id_renders_the_clause_from_the_model_and_leaves_the_rest(self):
+        from dq_design.consolidate import repoint_clauses
+        old = {"PX-D3", "PX-D2"}
+        # a bare entry is repointed, its neighbours (with points too) and the other clauses stay as written
+        self.assertEqual(repoint_clauses("approved; modifies PX-D1 (2), PX-D3 and PX-D2; see PX-D5 (1); supersedes PX-D3", old, "PX-D6"),
+                         ("approved; modifies PX-D1 (2) and PX-D6; see PX-D5 (1); supersedes PX-D3", ["PX-D3", "PX-D2"]))
+        self.assertEqual(repoint_clauses("approved; modified by PX-D3 on (2), PX-D2; revised 2027-01-01", old, "PX-D6"),
+                         ("approved; modified by PX-D3 on (2) and PX-D6; revised 2027-01-01", ["PX-D2"]))
+        # an entry that carries points is held as written, as a citation with a clause number is (TC-D139 (2))
+        held = "approved; modifies PX-D3 (2); see PX-D2 (1, 3)"
+        self.assertEqual(repoint_clauses(held, old, "PX-D6"), (held, []))
+        # without points the same tag gives the same result as before
+        self.assertEqual(repoint_clauses("approved; modifies PX-D1, PX-D3 and PX-D2; modified by PX-D3, PX-D2", old, "PX-D6")[0],
+                         "approved; modifies PX-D1 and PX-D6; modified by PX-D6")
+
+    def test_mi_d62_repointing_a_line_reads_the_tag_with_points_and_repoints_the_text(self):
+        from dq_design.consolidate import repoint_line
+        g = self.grammar()
+        line = "- **PX-D8** *(approved; modifies PX-D3 (2), PX-D5)* Quiet mode follows PX-D3."
+        self.assertEqual(repoint_line(line, g, {"PX-D3"}, "PX-D6")[0],
+                         "- **PX-D8** *(approved; modifies PX-D3 (2), PX-D5)* Quiet mode follows PX-D6.")
+        line = "- **PX-D8** *(approved; modifies PX-D3, PX-D5 (2))* Quiet mode follows PX-D3."
+        self.assertEqual(repoint_line(line, g, {"PX-D3"}, "PX-D6")[0],
+                         "- **PX-D8** *(approved; modifies PX-D6 and PX-D5 (2))* Quiet mode follows PX-D6.")
+
+    def test_mi_d62_marking_a_revision_renders_the_tag_and_leaves_the_rest_byte_for_byte(self):
+        import datetime
+        from dq_design.consolidate import _mark_revised
+        today = datetime.date(2027, 1, 2)
+        for tag in (self.PLAIN, self.POINTS):
+            line = self.line(tag, text="**A  title.**  Text   with (odd)  spacing.")
+            marked = _mark_revised(line, "PX-D3", today)
+            self.assertEqual(marked, line.replace(")* **A", "; revised 2027-01-02)* **A", 1))
+            self.assertEqual(_mark_revised(marked, "PX-D3", today), marked)
+            again = _mark_revised(marked, "PX-D3", datetime.date(2027, 1, 3))
+            self.assertEqual(again, marked.replace("2027-01-02", "2027-01-03"))
+        self.assertEqual(_mark_revised(self.line(self.POINTS), "PX-D9", today), self.line(self.POINTS))
+
+    def test_mi_d62_adding_modified_by_renders_the_tag_and_leaves_the_rest_byte_for_byte(self):
+        line = self.line("approved; modifies PX-D1 (2)", text="**A  title.**  Text   (odd).")
+        new = tag_grammar_mod.add_modified_by(line, "PX-D9")
+        self.assertEqual(new, line.replace("(2))*", "(2); modified by PX-D9)*"))
+        self.assertEqual(tag_grammar_mod.add_modified_by(new, "PX-D9"), new)  # once only
+        more = tag_grammar_mod.add_modified_by(new, "PX-D10")
+        self.assertIn("*(approved; modifies PX-D1 (2); modified by PX-D9, PX-D10)*", more)
+        held = self.line("approved; modified by PX-D8 on (2)")
+        self.assertIn("modified by PX-D8 on (2), PX-D9)*", tag_grammar_mod.add_modified_by(held, "PX-D9"))
+        self.assertEqual(tag_grammar_mod.add_modified_by(held, "PX-D8"), held)  # named already, with points
+        self.assertIsNone(tag_grammar_mod.add_modified_by(self.line("proposed; modifies PX-D1 (2)"), "PX-D9"))
+
+    def test_mi_d62_the_tag_model_renders_back_as_it_was(self):
+        for tag in (self.PLAIN, self.POINTS, "superseded; by PX-D9", "approved; rationale; revised 2027-01-01",
+                    "approved; odd clause; see "):
+            status, clauses = tag_grammar_mod.clause_parts(tag)
+            self.assertEqual(tag_grammar_mod.render_inner(status, clauses), tag)
+        self.assertEqual(tag_grammar_mod.clause_parts(self.POINTS)[1][0], ("modifies", "PX-D1 (2), PX-D2 (1, 3 and 4)"))
+        span = tag_grammar_mod.find_tag("x *(a; see PX-D1 (2))* y *(b)*")
+        self.assertIsNone(span)
+        span = tag_grammar_mod.find_tag("x *(a; see PX-D1 (2))* y *(b)*", search=True)
+        self.assertEqual((span.inner, span.text, span.start, span.end), ("a; see PX-D1 (2)", "*(a; see PX-D1 (2))*", 2, 22))
+
+    def test_mi_d62_the_reference_map_of_a_consolidation_reads_points(self):
+        from dq_design.consolidate import _named
+        read = tag_grammar_mod.read_item_line(self.line("approved; supersedes PX-D1, PX-D2; modifies PX-D4 (2), PX-D5 (1 and 3)"))
+        self.assertEqual(_named(read, "modifies"), ["PX-D4", "PX-D5"])
+        self.assertEqual(_named(read, "supersedes"), ["PX-D1", "PX-D2"])
 
 
 if __name__ == "__main__":

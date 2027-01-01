@@ -20,7 +20,7 @@ import os
 import re
 from collections import OrderedDict
 
-from . import config
+from . import config, tag_grammar
 
 TEST_LEAD = "test_"  # what the default test-name rule allows before the id (CS-D8)
 # MI-D48 (1), (2): the archive file of a subsystem, next to its design.md, and the text that follows the tag on the stub of an
@@ -115,7 +115,7 @@ class Grammar:
             cfg.test_name or r"^(?:%s)?(?P<prefix>%s)_%s(?P<number>\d+)_" % (TEST_LEAD, config.lower_regex(p), kd.lower()))
         self.test_prefix_re = re.compile(r"`?(\w+)\*")
         self.guard_item_re = re.compile(r"^\s*-\s+\*\*(%s-%s\d+)\*\*\s*(.*)$" % (p, kd))
-        self.guard_tag_re = re.compile(r"^\*\((%s)([^)]*)\)\*\s*" % config.alt(cfg.status_words("decision")))
+        self._guard_word_re = re.compile(config.alt(cfg.status_words("decision")))
         self.item_head_re = re.compile(r"^### (%s-%s\d+)\b" % (p, ki))
         self.manual_id_re = re.compile(r"%s%s-[%s%s]\d+" % (nf, p, kd, ki))
         self.manual_path_re = re.compile(re.escape(cfg.manual_folder) + r"/[^\s),;]+")
@@ -142,6 +142,16 @@ class Grammar:
             "layer-direction": re.compile(r"\b%s\b" % p),
             "prefix-layer": re.compile(r"\b%s\b" % p),  # CX-D10
         }
+
+    def guard_tag(self, text):
+        """(status word, the clauses after it as written, offset after the tag and the spaces that follow it) of the tag at
+        the start of `text` (a decision's first line without its id), or None when it holds none or starts with no status
+        word of a decision (MI-D62 (1): the tag is found by `tag_grammar.find_tag`)."""
+        span = tag_grammar.find_tag(text)
+        word = self._guard_word_re.match(span.inner) if span else None
+        if word is None:
+            return None
+        return word.group(0), span.inner[word.end():], len(text) - len(text[span.end:].lstrip())
 
     def foreign_refs(self, text):
         """The ids of other projects a text names, as (project, id) pairs in order: `healthly-PS-D21` (MI-D20)."""

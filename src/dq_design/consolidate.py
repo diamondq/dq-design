@@ -30,15 +30,16 @@ import re
 
 from . import git, languages
 from .archive_move import _blocks, design_files
-from .checks.approval import TAG_RE
+from .checks.approval import find_tag
 from .checks.source import HISTORY_WORDS, SENTENCE_END, sentence_at
 from .grammar import ARCHIVE_FILE, RATIONALE_DIR
 from .model.docs import change_files, goal_files, parse_archive_lines, read_tag_line
 from . import tag_grammar
+from .refs import BadRefs, Ref, format_refs, read_any_refs, read_decision_refs
 from .tag_grammar import ItemTag
 
 RESEARCH_DIR = "research"
-RELATION_CLAUSES = ("see ", "modifies ", "modified by ")  # the clauses of a tag that `consolidate` repoints (TC-D111, TC-D113)
+RELATION_CLAUSES = ("see", "modifies", "modified by")  # the clauses of a tag that `consolidate` repoints (TC-D111, TC-D113)
 SEPARATOR = re.compile(r"\s*,\s*|\s+and\s+")
 # a clause number right after a citation, with at most a closing backtick and one space between: `(2)`, `(1), (2)`,
 # `(2) to (6)` (TC-D115 (1))
@@ -47,6 +48,11 @@ CLAUSE_NUMBER = re.compile(r"`?[ ]?\(\d+\)(?:(?:, | to | and )\(\d+\))*")
 
 class ConsolidateError(Exception):
     """A decision that cannot be consolidated (unknown, not approved, no `supersedes` clause)."""
+
+
+def _named(read, clause):
+    """The decision ids that the clause of a tag read by `read_tag_line` names, each once, in the order written."""
+    return list(dict.fromkeys(r.id for r in read.refs.get(clause, ()))) if isinstance(read, ItemTag) else []
 
 
 def superseded_by(grammar, ident):
@@ -63,8 +69,7 @@ def superseded_by(grammar, ident):
                 raise ConsolidateError("%s is %s, not approved; only an approved decision is consolidated"
                                        % (ident, word or "untagged"))
             read = read_tag_line(lines[start])
-            clause = read.clauses.get("supersedes", "") if isinstance(read, ItemTag) else ""
-            old = list(dict.fromkeys(grammar.decision_id_re.findall(clause)))
+            old = _named(read, "supersedes")
             if not old:
                 raise ConsolidateError("%s has no `supersedes` clause in its tag; there is nothing to repoint" % ident)
             return old
@@ -79,8 +84,7 @@ def modified_by(grammar, ident):
         for found, _word, start, _end in _blocks(lines, grammar):
             if found == ident:
                 read = read_tag_line(lines[start])
-                clause = read.clauses.get("modifies", "") if isinstance(read, ItemTag) else ""
-                return list(dict.fromkeys(grammar.decision_id_re.findall(clause)))
+                return _named(read, "modifies")
     return []
 
 
@@ -92,8 +96,7 @@ def modifies_map(grammar):
             lines = fh.read().replace("\r\n", "\n").split("\n")
         for ident, _word, start, _end in _blocks(lines, grammar):
             read = read_tag_line(lines[start])
-            clause = read.clauses.get("modifies", "") if isinstance(read, ItemTag) else ""
-            out.setdefault(ident, list(dict.fromkeys(grammar.decision_id_re.findall(clause))))
+            out.setdefault(ident, _named(read, "modifies"))
     return out
 
 
@@ -116,7 +119,7 @@ def add_reverse_links(grammar, new, ids):
                     now = added + ("\r" if now.endswith("\r") else "")
             if now != was:
                 lines[start] = now
-                done.append((path, start + 1, TAG_RE.search(was).group(0), TAG_RE.search(now).group(0)))
+                done.append((path, start + 1, find_tag(was).text, find_tag(now).text))
         if done and done[-1][0] == path:
             _write(path, "\n".join(lines))
     return done
@@ -126,23 +129,30 @@ def repoint_clauses(inner, old, new):
     """(new tag text, [old ids replaced]) for the text between `*(` and `)*` of a tag (or the `; `-joined clauses of
     one). In a `see`, `modifies` or `modified by` clause an old id becomes `new`, a run of them and an id then named
     twice being kept once (TC-D111 (1), TC-D113 (1)); the other clauses (`supersedes`, `superseded by`, `settles`) stay."""
-    parts, replaced = inner.split("; "), []
-    for i, part in enumerate(parts):
-        prefix = next((p for p in RELATION_CLAUSES if part.startswith(p)), None)
-        if prefix is None:
+    status, clauses = tag_grammar.clause_parts(inner)
+    replaced = []
+    for i, (name, detail) in enumerate(clauses):
+        if name not in RELATION_CLAUSES or not detail:
             continue
-        ids = SEPARATOR.split(part[len(prefix):])
-        if not any(x in old for x in ids):
-            continue
+        read = _relation_reader(name)(detail)
+        if isinstance(read, BadRefs) or not any(r.id in old and not r.points for r in read):
+            continue  # not a list of references, or nothing to repoint
         kept = []
-        for x in ids:
-            if x in old:
-                replaced.append(x)
-                x = new
-            if x not in kept:
-                kept.append(x)
-        parts[i] = prefix + (kept[0] if len(kept) == 1 else ", ".join(kept[:-1]) + " and " + kept[-1])
-    return "; ".join(parts), replaced
+        for r in read:
+            if r.id in old and not r.points:  # an entry with points is held as written (TC-D139 (2)): no rule maps its points
+                replaced.append(r.id)
+                r = Ref(new)
+            if r.id not in [k.id for k in kept]:
+                kept.append(r)
+        entries = [format_refs([r], on=name == "modified by") for r in kept]
+        clauses[i] = (name, entries[0] if len(entries) == 1 else ", ".join(entries[:-1]) + " and " + entries[-1])
+    return tag_grammar.render_inner(status, clauses), replaced
+
+
+def _relation_reader(name):
+    """The reader of the list of references of a relation clause (MI-D62 (2))."""
+    return {"see": read_any_refs, "modifies": read_decision_refs,
+            "modified by": lambda text: read_decision_refs(text, on=True)}[name]
 
 
 CLAUSE_NOUNS = r"(?:clause|part|step|rule|point|instruction|condition|item|section)s?"
@@ -221,13 +231,13 @@ def _eligible(line, grammar, old):
     """([(match, old id)] of the citations of `line` that are repointed in its text, the tag of a definition or None,
     [(match, old id)] of the citations that are held, TC-D130)."""
     defined = grammar.def_re.match(line)
-    tag = TAG_RE.search(line) if defined else None
+    tag = find_tag(line) if defined else None
     eligible, held = [], []
     for m in grammar.id_re.finditer(line):
         ident = "%s-%s%s" % m.groups()
         if ident not in old or (defined and m.start() == defined.start(1)):
             continue
-        if tag and tag.start() <= m.start() < tag.end():
+        if tag and tag.start <= m.start() < tag.end:
             continue  # the clauses of the tag are handled below
         if HISTORY_WORDS.search(sentence_at(line, m.start())):
             continue
@@ -370,8 +380,8 @@ def repoint_line(line, grammar, old, new):
         out = out[:run[0][0].start()] + new + out[run[-1][0].end():]
     replaced = [ident for run in runs for _m, ident in run]
     if tag:  # the tag lies before the text, so the edits of the text did not move it
-        inner, in_tag = repoint_clauses(line[tag.start() + 2:tag.end() - 2], old, new)
-        out = out[:tag.start() + 2] + inner + out[tag.end() - 2:]
+        inner, in_tag = repoint_clauses(tag.inner, old, new)
+        out = out[:tag.start + 2] + inner + out[tag.end - 2:]
         replaced = in_tag + replaced
     return out, replaced
 
@@ -422,13 +432,19 @@ def _source_files(grammar):
 def _mark_revised(line, ident, today):
     """The first line of an approved decision with `; revised <today>` added to its tag, or, when the tag has the clause
     already, with its date replaced by today's (CX-D44)."""
-    if re.search(r"^\s*-\s+\*\*%s\*\*\s*\*\([^)]*; revised %s\)\*" % (re.escape(ident), today.isoformat()), line):
-        return line  # marked already today
-    again = r"^(\s*-\s+\*\*%s\*\*\s*\*\([^)]*; revised )\d{4}-\d{2}-\d{2}" % re.escape(ident)
-    if re.search(again, line):
-        return re.sub(again, lambda m: m.group(1) + today.isoformat(), line, count=1)
-    pattern = r"^(\s*-\s+\*\*%s\*\*\s*\*\([^)]*)\)\*" % re.escape(ident)
-    return re.sub(pattern, lambda m: "%s; revised %s)*" % (m.group(1), today.isoformat()), line, count=1)
+    if not re.match(r"^\s*-\s+\*\*%s\*\*" % re.escape(ident), line):
+        return line
+
+    def mark(status, clauses):  # the tag is rendered from its parts, the rest of the line stays (MI-D62 (3))
+        date = today.isoformat()
+        for i, (name, detail) in enumerate(clauses):
+            if name == "revised" and re.fullmatch(r"\d{4}-\d{2}-\d{2}", detail or ""):
+                if detail == date:
+                    return None  # marked already today
+                clauses[i] = (name, date)
+                return status, clauses
+        return status, clauses + [("revised", date)]
+    return tag_grammar.edit_line_tag(line, mark) or line
 
 
 def spelling(ident):

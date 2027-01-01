@@ -28,7 +28,7 @@ from .model import docs
 
 _ITEM_HEAD = re.compile(r"^[ ]*-[ ]\*\*(?P<id>[A-Z]{2,3}-(?P<kind>[DQR])\d+)\*\*")
 _FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
-_CHANGE_QUESTION = re.compile(r"^(?P<lead>\s{0,3}\d+[.)]\s+)\*\((?P<inner>settled by [^)]*)\)\*")
+_CHANGE_QUESTION = re.compile(r"^(?P<lead>\s{0,3}\d+[.)]\s+)")  # the tag after it is found by `tag_grammar.find_tag`
 
 
 class Plan:
@@ -133,10 +133,11 @@ def plan(grammar):
                     in_questions = False
                 if in_questions:
                     m = _CHANGE_QUESTION.match(line)
-                    if m:
-                        r = tag_grammar.rewrite_tag(m.group("inner"), "change-question")
+                    span = tag_grammar.find_tag(line, m.end()) if m else None
+                    if span is not None and span.inner.startswith("settled by "):
+                        r = tag_grammar.rewrite_tag(span.inner, "change-question")
                         if r is not None:
-                            lines[i] = "%s*(%s)*%s" % (m.group("lead"), r[0], line[m.end():])
+                            lines[i] = "%s*(%s)*%s" % (m.group("lead"), r[0], line[span.end:])
                     continue
             head = _ITEM_HEAD.match(line)
             if head is None:

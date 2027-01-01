@@ -39,8 +39,78 @@ _CLAUSE_TEXT = r"(?:[^;()]|\([^()]*\))+"
 # The whole tag, as `read_tag` reads it without its line, and as a line holds it.
 _TAG_BODY = rf"(?P<status>{'|'.join(_WORDS)})(?P<clauses>(?:;[ ]{_CLAUSE_TEXT})*)"
 _TAG = re.compile(rf"\*\({_TAG_BODY}\)\*\Z")
-# Whatever a tag holds between `*(` and `)*`, a bad one too: it tells a bad tag from a bad shape.
-_TAG_ANY = r"\*\((?:[^()]|\([^()]*\)|\()*\)\*"
+# Whatever a tag holds between `*(` and `)*`, a bad one too: it tells a bad tag from a bad shape. A tag ends at the
+# first `)*` outside a point group (MI-D60 (6)); this is the one place that says where a tag is (MI-D62 (1)).
+_INNER = r"(?:[^()]|\([^()]*\)|\()*"
+_TAG_ANY = rf"\*\({_INNER}\)\*"
+_FIND = re.compile(rf"\*\((?P<inner>{_INNER})\)\*")
+
+
+@dataclass(frozen=True)
+class TagSpan:
+    """Where a tag stands in a text (`find_tag`): `text` is the tag with its `*(` and `)*`, `inner` what lies between."""
+    inner: str
+    start: int
+    end: int
+
+    @property
+    def text(self):
+        return "*(%s)*" % self.inner
+
+
+def find_tag(text, pos=0, search=False):
+    """The `TagSpan` of the tag that starts at `pos` of `text` (with `search`, the first one at or after `pos`), or None.
+    The tag is found whatever it holds, a bad one too; `read_tag` judges it (MI-D62 (1))."""
+    m = _FIND.search(text, pos) if search else _FIND.match(text, pos)
+    return TagSpan(m.group("inner"), m.start(), m.end()) if m else None
+
+
+def clause_parts(inner):
+    """The text between `*(` and `)*` as (status text, [(name, detail)]), read as far as it goes and not judged: a clause is
+    split at `; `, and one with no known name has the name None and the whole segment as its detail. `render_inner` is its
+    inverse, byte for byte (MI-D62 (3))."""
+    segs = inner.split("; ")
+    out = []
+    for seg in segs[1:]:
+        m = CLAUSE.match(seg)
+        out.append((m.group("name"), m.group("detail")) if m else (None, seg))
+    return segs[0], out
+
+
+def render_inner(status, clauses):
+    """The text between `*(` and `)*` of a status and a list of (name, detail) pairs, as `clause_parts` reads it."""
+    out = [status]
+    for name, detail in clauses:
+        out.append(detail if name is None else name if detail is None else "%s %s" % (name, detail))
+    return "; ".join(out)
+
+
+def edit_line_tag(line, edit):
+    """The line of a design record item with its tag changed by `edit(status, clauses)`, which returns the new status and
+    list of (name, detail) pairs, or None for no change; the rest of the line stays as it was (MI-D62 (3)). Returns the
+    line, or None when it has no design record item head and tag. `edit` may look at the model of the tag only."""
+    h = _HEAD.match(line)
+    span = find_tag(line, h.end()) if h else None
+    if span is None:
+        return None
+    status, clauses = clause_parts(span.inner)
+    changed = edit(status, clauses)
+    if changed is None:
+        return line
+    return line[:span.start] + "*(%s)*" % render_inner(*changed) + line[span.end:]
+
+
+def modification_refs(inner, names=("modifies", "modified by")):
+    """{name: [Ref]} for the list clauses `names` of the tag text `inner` (with or without its status), as far as it can be
+    read: a clause that is not a list of references gives the decision ids it holds, each bare (the tag guard reads a
+    tag that `check` reports as malformed too)."""
+    out = {name: [] for name in names}
+    for name, detail in clause_parts(inner)[1]:
+        if name not in out or not detail:
+            continue
+        read = _REF_READERS[name](detail)
+        out[name].extend(read if not isinstance(read, BadRefs) else [Ref(i) for i in re.findall(DEC, detail)])
+    return out
 
 # MI-D36 (4): the one pattern for the line. The `clauses` group is read, in full, by CLAUSE below.
 ITEM = re.compile(rf"""
@@ -50,7 +120,9 @@ ITEM = re.compile(rf"""
 """, re.X)
 
 # What a line that shows the id and a tag looks like, whatever the tag holds: it tells a bad tag from a bad shape.
-_ENVELOPE = re.compile(r"^(?P<indent>[ ]*)-[ ]\*\*(?P<id>[A-Z]{2,3}-[DQR][1-9]\d*)\*\*[ ]\*\((?P<inner>(?:[^()]|\([^()]*\)|\()*)\)\*(?P<rest>.*)$")
+_ENVELOPE = re.compile(rf"^(?P<indent>[ ]*)-[ ]\*\*(?P<id>[A-Z]{{2,3}}-[DQR][1-9]\d*)\*\*[ ]\*\((?P<inner>{_INNER})\)\*(?P<rest>.*)$")
+# The head of a design record item line, up to where its tag starts (for `edit_line_tag`).
+_HEAD = re.compile(r"^[ ]*-[ ]\*\*[A-Z]{2,3}-[DQR]\d+\*\*\s*")
 # A line that tries to be a design record item: a bullet, the id in any case, bold or not, with or without a colon.
 _ALMOST = re.compile(r"^[ ]*[-*+][ ]+(?:\*\*|__)?(?P<id>[A-Za-z]{2,3}-[DdQqRr]\d+)(?:[ :*_]|$)")
 _SECOND_TAG = re.compile(r"^\s*\*?\(")
@@ -411,7 +483,7 @@ class Rewrite:
 
 
 _REWRITE_LINE = re.compile(
-    r"^(?P<head>[ ]*-[ ]\*\*(?P<id>[A-Z]{2,3}-(?P<k>[DQR])\d+)\*\*)\s*\*\((?P<inner>(?:[^()]|\([^()]*\)|\()*)\)\*(?P<rest>.*)$")
+    rf"^(?P<head>[ ]*-[ ]\*\*(?P<id>[A-Z]{{2,3}}-(?P<k>[DQR])\d+)\*\*)\s*\*\((?P<inner>{_INNER})\)\*(?P<rest>.*)$")
 _IDS_OLD = _list(DEC)
 
 
@@ -550,18 +622,18 @@ def add_modified_by(line, ident):
     m = _REWRITE_LINE.match(line)
     if m is None or m.group("k") != "D":
         return None
-    parts = m.group("inner").split("; ")
-    if parts[0] != "approved":
+    if clause_parts(m.group("inner"))[0] != "approved":
         return None
-    for i, seg in enumerate(parts):
-        if seg.startswith("modified by "):
-            if ident in re.findall(DEC, seg):
-                return line
-            parts[i] = "%s, %s" % (seg, ident)
-            break
-    else:
-        parts.append("modified by " + ident)
-    return "%s *(%s)*%s" % (m.group("head"), "; ".join(parts), m.group("rest"))
+
+    def add(status, clauses):
+        for i, (name, detail) in enumerate(clauses):
+            if name == "modified by":
+                if ident in (r.id for r in modification_refs("; modified by %s" % detail)["modified by"]):
+                    return None
+                clauses[i] = (name, "%s, %s" % (detail, ident))
+                return status, clauses
+        return status, clauses + [("modified by", ident)]
+    return edit_line_tag(line, add)
 
 
 def rewrite_line(line):

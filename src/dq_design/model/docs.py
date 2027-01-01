@@ -141,9 +141,10 @@ def first_sentence(text):
     return text[:cut if cut > 0 else FIRST_SENTENCE_MAX].rstrip() + "…"
 
 
-def _clause_ids(grammar, detail):
-    """The decision ids that the detail of a `modifies` or `modified by` clause names (MI-D31, MI-D38)."""
-    return list(OrderedDict.fromkeys(grammar.decision_id_re.findall(detail)))
+def _clause_ids(read, name):
+    """The decision ids that the clause `name` of the tag `read` names (MI-D31, MI-D38), from the references the reader
+    found in it (MI-D62 (2)), each once, in the order written."""
+    return list(OrderedDict.fromkeys(r.id for r in read.refs.get(name, ())))
 
 
 def classify_items(path, counts, seen, waiting, files, history, grammar, tags, warn, deferred=None, blocked_tags=None,
@@ -237,10 +238,10 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
                        "findings": read.clauses.get("findings", ""),
                        "rationale": "rationale" in read.clauses,  # MI-D52 (2)
                        "settles": [i for i in grammar.id_any.findall(read.clauses.get("settles", "")) if grammar.mq in i],
-                       "modifies": _clause_ids(grammar, read.clauses.get("modifies", "")),
-                       "modified_by": _clause_ids(grammar, read.clauses.get("modified by", "")),
+                       "modifies": _clause_ids(read, "modifies"),
+                       "modified_by": _clause_ids(read, "modified by"),
                        # MI-D51 (1): the decisions a consolidating decision supersedes, in the order written.
-                       "supersedes": _clause_ids(grammar, read.clauses.get("supersedes", ""))}
+                       "supersedes": _clause_ids(read, "supersedes")}
         # TC-D121 (1): `ready` summarises a record by its title, or by its first sentence when it has none
         summary = title or first_sentence(item_text(read.text, line, lines, lineno))
         if field in ("d_proposed", "q_todo", "r_todo"):
@@ -321,9 +322,9 @@ def parse_decisions(lines, grammar):
             block.append(nxt)
             j += 1
         text = " ".join(" ".join(block).split())
-        t = grammar.guard_tag_re.match(text)
-        out[m.group(1)] = {"word": t.group(1) if t else None, "detail": t.group(2) if t else "",
-                           "text": text[t.end():] if t else text, "lines": lines[i:j]}
+        t = grammar.guard_tag(text)
+        out[m.group(1)] = {"word": t[0] if t else None, "detail": t[1] if t else "",
+                           "text": text[t[2]:] if t else text, "lines": lines[i:j]}
     return out
 
 
@@ -414,7 +415,7 @@ QUESTIONS_HEAD_RE = re.compile(r"^##\s+Questions to settle when accepted\s*$", r
 QUESTION_RE = re.compile(r"^\s{0,3}(\d+)[.)]\s+(.*)$")
 # MI-D40: the tag of an answered question of a change is `*(done; by <ids>)*`; the old `*(settled by <ids>)*` is no
 # longer read (TC-D91 (3)).
-QUESTION_TAG_RE = re.compile(r"^\*\(done; by ([^)]*)\)\*\s*")
+QUESTION_TAG_HEAD = "done; by "  # the tag is found by `tag_grammar.find_tag` (MI-D62 (1))
 
 
 def change_questions(body, grammar):
@@ -444,11 +445,13 @@ def change_questions(body, grammar):
     out = []
     for q in questions:
         text = " ".join(q.pop("parts")).strip()
-        t = QUESTION_TAG_RE.match(text)
+        t = tag_grammar.find_tag(text)
+        t = t if t is not None and t.inner.startswith(QUESTION_TAG_HEAD) else None
         ids = []
         if t:
-            ids = list(OrderedDict.fromkeys(grammar.expand(t.group(1)) + grammar.change_re.findall(t.group(1))))
-            text = text[t.end():]
+            detail = t.inner[len(QUESTION_TAG_HEAD):]
+            ids = list(OrderedDict.fromkeys(grammar.expand(detail) + grammar.change_re.findall(detail)))
+            text = text[t.end:].lstrip()
         out.append({"n": q["n"], "line": q["line"], "text": text, "tagged": bool(t), "settled": ids})
     return out
 

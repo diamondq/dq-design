@@ -725,7 +725,7 @@ Summary: MI-I42 Status: todo Blocked By: Desc: `Covers:` and `Builds On:` are re
 
 ### MI-I43 Every module reads a tag through the model
 
-Summary: MI-I43 Status: todo Blocked By: Desc: The modules that matched a tag with a pattern of their own call the reader and use its model, and a tag with a point group inside is accepted everywhere.
+Summary: MI-I43 Status: done Blocked By: Desc: The modules that matched a tag with a pattern of their own call the reader and use its model, and a tag with a point group inside is accepted everywhere.
 
 - *Covers:* `MI-D62` (1, 3, 5)
 - *Deliverables:*
@@ -738,10 +738,11 @@ Summary: MI-I43 Status: todo Blocked By: Desc: The modules that matched a tag wi
   - `MI-D62` (5): each module, run on a line whose tag has a point group, gives the result it gives on the same line without points.
   - The whole suite passes and the output on an existing project does not change (`TR-D5`).
 - *Implementation Item Dependencies:* `MI-I41`
+- *Evidence:* `src/dq_design/tag_grammar.py` (`find_tag()`, `TagSpan`, `clause_parts()`, `render_inner()`, `edit_line_tag()`, `modification_refs()`; `add_modified_by()` renders through them), `src/dq_design/grammar.py` (`guard_tag()` in place of `guard_tag_re`), `src/dq_design/model/docs.py` (`_clause_ids()` reads the references of the model, `QUESTION_TAG_HEAD`), `src/dq_design/model/show.py` (`split_titled_line()`), `src/dq_design/archive_move.py`, `src/dq_design/migrate_tags.py`, `src/dq_design/checks/cross.py` (`_done_by_details()`), `src/dq_design/checks/approval.py` (`_mod_ids()`, `find_tag()`, `blank_tag()`), `src/dq_design/consolidate.py` (`repoint_clauses()`, `_mark_revised()`, `_named()`); `tests/test_checks.py` (`OneTagReaderTests`: `test_mi_d62_*`, `MigrateTagsTests.test_mi_d62_*`). An entry with points is held as written by `repoint_clauses()` (`TC-D139` (2)); reporting it as a block is `TC-I144`.
 
 ### MI-I44 The guidance, the references and the changelog name points
 
-Summary: MI-I44 Status: blocked Blocked By: MI-I42, MI-I43, CX-I48, TC-I143, TC-I144 Desc: The guide and the references show the forms with points and no longer mention the note of `Covers`, and `CHANGELOG.md` has one entry for `P-C139`.
+Summary: MI-I44 Status: blocked Blocked By: MI-I42, CX-I48, TC-I143, TC-I144 Desc: The guide and the references show the forms with points and no longer mention the note of `Covers`, and `CHANGELOG.md` has one entry for `P-C139`.
 
 - *Covers:* `MI-D60`, `MI-D61` (2, 3)
 - *Deliverables:*

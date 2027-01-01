@@ -23,6 +23,7 @@ import glob
 import os
 import re
 
+from . import tag_grammar
 from .grammar import ARCHIVE_FILE, STUB_TEXT
 from .model.docs import parse_archive_lines, split_title
 
@@ -62,18 +63,19 @@ def _blocks(lines, grammar):
         end = j
         while end > i + 1 and not lines[end - 1].strip():
             end -= 1
-        t = grammar.guard_tag_re.match(" ".join(m.group(2).split()))
-        out.append((m.group(1), t.group(1) if t else None, i, end))
+        t = grammar.guard_tag(" ".join(m.group(2).split()))
+        out.append((m.group(1), t[0] if t else None, i, end))
     return out
 
 
 def _stub(line, ident):
     """The first line of a decision with its tag as it was and the stub text in place of the rest."""
-    m = re.match(r"^(\s*-\s+\*\*%s\*\*\s*\*\([^)]*\)\*)\s*(.*)$" % re.escape(ident), line)
-    if not m:
+    head = re.match(r"^\s*-\s+\*\*%s\*\*\s*" % re.escape(ident), line)
+    span = tag_grammar.find_tag(line, head.end()) if head else None
+    if span is None:
         raise ArchiveError("%s: the first line has no tag that can be kept" % ident)
-    title, _rest = split_title(m.group(2))  # MI-D54 (3): the stub keeps the title
-    return "%s %s%s" % (m.group(1), title and "**%s** " % title or "", STUB_TEXT)
+    title, _rest = split_title(line[span.end:].lstrip())  # MI-D54 (3): the stub keeps the title
+    return "%s %s%s" % (line[:span.end], title and "**%s** " % title or "", STUB_TEXT)
 
 
 def _number(ident):

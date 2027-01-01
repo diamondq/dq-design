@@ -2297,7 +2297,7 @@ Summary: TC-I141 Status: done Blocked By: Desc: a baseline or a `[checks]` setti
 
 ### TC-I143 The modified by clause carries points and the guard accepts it
 
-Summary: TC-I143 Status: blocked Blocked By: MI-I43 Desc: The `modified by` that the tool adds to a base mirrors the `modifies` entry with its points, an equal one is left alone and a different one is reported, and the guard accepts that tag-only edit.
+Summary: TC-I143 Status: todo Blocked By: Desc: The `modified by` that the tool adds to a base mirrors the `modifies` entry with its points, an equal one is left alone and a different one is reported, and the guard accepts that tag-only edit.
 
 - *Covers:* `TC-D139` (1, 3)
 - *Deliverables:*

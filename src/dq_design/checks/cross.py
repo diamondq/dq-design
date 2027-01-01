@@ -19,7 +19,7 @@ import re
 import unicodedata
 from collections import Counter, OrderedDict, defaultdict
 
-from .. import git, timing
+from .. import git, tag_grammar, timing
 from ..grammar import ARCHIVE_FILE, RATIONALE_DIR, TEST_LEAD
 from ..model.docs import FINISHED, LAYER_RE, blockers as blocker_ids, change_files, goal_files, parse_decisions, split_title
 from ..config import CHANGES_INDEX, GOALS_INDEX
@@ -50,6 +50,18 @@ CHANGE_SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 CHANGE_TRACKER = re.compile(r"^[a-z][a-z0-9]*$")
 CHANGE_SOURCE = re.compile(r"^([a-z][a-z0-9]*):(\S+)$")
 CHANGE_DATE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
+
+
+def _done_by_details(line):
+    """The text after `done; by` of each `*(done; by ...)*` tag of a line, found by the one reader of a tag (MI-D62 (1))."""
+    out, pos = [], 0
+    while True:
+        span = tag_grammar.find_tag(line, pos, search=True)
+        if span is None:
+            return out
+        if span.inner.startswith("done; by"):
+            out.append(span.inner[len("done; by"):])
+        pos = span.end
 
 
 def slug_for(text):
@@ -1050,7 +1062,6 @@ def run(model, grammar, config_path=None):
     if grammar.foreign_re:
         field_re = re.compile(r"^\s*-\s+\*(Covers|Implementation Item Dependencies|Spawned):\*(.*)$")
         blocked_re = re.compile(r"^Summary:.*?Blocked By:(.*?)(?:Desc:|$)")
-        settled_re = re.compile(r"\*\(done; by([^)]*)\)\*")
         paths = [p for s in subs.values() for p in (s["design"], s["impl"]) if p]
         paths += [c["file"] for c in model.get("change_files", [])]
         goal_field_re = re.compile(r"^\s*-\s+\*(Needs|Excludes):\*(.*)$")
@@ -1070,7 +1081,7 @@ def run(model, grammar, config_path=None):
                     if mb:
                         spans = [("Blocked By", mb.group(1))]
                 spans = [x if isinstance(x, tuple) else (field, x) for x in spans]
-                spans += [("a done; by tag", t.group(1)) for t in settled_re.finditer(line)]
+                spans += [("a done; by tag", t) for t in _done_by_details(line)]
                 for name, text in spans:
                     for project, ident in grammar.foreign_refs(text):
                         adv("project-id-misplaced", "%s:%d: %s-%s is an id of the project %s, but %s holds ids of this "
