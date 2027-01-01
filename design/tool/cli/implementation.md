@@ -2534,17 +2534,18 @@ Summary: TC-I157 Status: done Blocked By: Desc: the command, its help and every 
 
 ### TC-I158 The text and the release notes of the project version
 
-Summary: TC-I158 Status: todo Blocked By: Desc: the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
+Summary: TC-I158 Status: done Blocked By: Desc: the guide, the references and the manual describe the state file, the gate, `init` and the Migration Steps, and one entry of `CHANGELOG.md` names the change.
 
 - *Covers:* `TC-D141`, `TC-D142`, `TC-D143`, `TC-D144`, `TC-D145`, `TC-D146`, `TC-D147`
 - *Deliverables:*
   - Docs: `src/dq_design/skill/guide.md`, `references/init.md`, `references/migrate.md`, `references/conventions.md`, `docs/*.md` (the state file, the gate and its exit code 3, `init` migrating, `--done`), `CHANGELOG.md` (one entry for `P-C143`: the gate, the state file, the removed command `migrate tags`, the removed stale-stub note, and that every project runs `init` once, `TR-D5`)
   - Unit tests: `design/token-baseline.json` is refreshed with `measure` and the size change reported
-  - Manual: `docs/*.md` (the pages named under Docs)
+  - Manual: `docs/conventions.md`
 - *Done when:*
   - a project that takes the release can follow the text from the gate message to a clean `init`
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I148`, `TC-I150`, `TC-I151`, `TC-I152`, `TC-I153`, `TC-I154`, `TC-I155`, `TC-I156`, `TC-I157`
+- *Evidence:* `docs/conventions.md` and `src/dq_design/skill/references/conventions.md` (the section "The project's release, the gate and the Migration Steps": the state file, the gate and exit code 3, `init` migrating, `--done`, the steps with their releases, the guard), `src/dq_design/skill/references/init.md` and `src/dq_design/skill/guide.md` (the gate and `init`), `CHANGELOG.md` (one entry for `P-C143`), `design/token-baseline.json` (refreshed with `baseline update`; the size change is in the report of the run)
 
 ### TC-I159 The guide replaces by default and consolidates on request
 

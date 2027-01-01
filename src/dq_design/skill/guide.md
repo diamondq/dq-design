@@ -8,6 +8,7 @@ Start at `<docs>/README.md`, which names the layers and subsystems (each with it
 - Files under `[layout] history_dir` (`history/`) are registered but not counted, and a reference to an id found only there is reported.
 - A superseded decision's body may sit in `archive.md` next to its `design.md`, with a one-line stub (`Archived: see archive.md.`) left in `design.md`. The stub is the decision; read it through `show` and `ready`, which print a superseded decision as its first line only (`--history` prints the whole text), and do not open `archive.md` unless the user asks. When you supersede a decision, run `dq-design archive` in the same step (it moves the body and leaves the stub), and leave the diff for the user to review before any commit. Before you supersede or consolidate decisions (a new decision whose tag says `supersedes`), run `dq-design skill --consolidate` and follow it: it holds the whole procedure, including `dq-design consolidate <new id>`.
 - A project may record its own rules, such as which installation to run, in its own `CLAUDE.md`.
+- A command that exits 3 says the project is not at this release (no `.dq-design-state.toml`, or an older `version`): run `dq-design init`, which runs the Migration Steps of the releases since, fixes what it can and prints the rest as instructions; do them and run `init` again until it exits 0. A newer `version` means install that release or a newer one. Never edit the state file by hand; `init.md` (see below) has the details.
 
 ## Item types
 

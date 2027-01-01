@@ -13,6 +13,28 @@ covers what that release holds.
 
 ## Unreleased
 
+- **The project records its release, and `init` migrates it** (`P-C143`, `TC-D141` to `TC-D147`, `CX-D60`). **State
+  file:** `.dq-design-state.toml` at the project root holds the release the project was last migrated to (`version`, and
+  `target` and `done` while a migration is in progress); it is committed and only `init` writes it, and a project with
+  none is treated as being at 0.3.9. **The gate:** every command except `init`, `skill`, `notify`, `agent-hook`,
+  `--version` and `--help` compares that version with the running release before it reads any setting, and refuses a
+  project that is not at the running release with "run `dq-design init`" and exit code 3 (a code of its own; 1 is a
+  finding and 2 an error), or a project at a newer release with the minimum tool version. **Every project runs
+  `dq-design init` once** after taking this release (`TR-D5`), and again after each later release that adds a
+  Migration Step. **`init` migrates:** on a project with a design tree it runs the Migration Steps of the releases after
+  the project's version, fixes what it can, prints the rest as instructions for the AI, and exits 0 when every step is
+  clean (1 otherwise); `init --done <step-id>` records a step that has no check. **The steps** (the release is the one in
+  which the change arrived): `state-file` and `skill-stubs` (every release), `removed-settings` and `ci-workflow`
+  (0.3.10), `agent-hooks` (0.3.11), `archive-superseded` (0.3.12), `tag-spellings` (0.3.17) and
+  `renamed-finding-kinds` (0.3.18). **Removed:** the command `migrate tags`; its rewrite is the step `tag-spellings`,
+  which keeps the points and the `on` form, refuses to write over uncommitted changes to the files it would touch, and
+  prints the lines it cannot rewrite with file, line and reason (the step stays pending until they are fixed), and the
+  approval guard accepts that rewrite with no bypass variable and a message that names `dq-design init`. The note that a
+  skill stub is out of date is gone: the gate refuses the run and the step `skill-stubs` refreshes the stubs. The
+  version of the tool is the one constant `__version__`, and `DQ_DESIGN_VERSION` makes it act as another release.
+  **Findings:** no finding kind added, removed or renamed; the messages of the approval guard and of the checks that
+  reject an old spelling name `dq-design init` in place of `dq-design migrate tags`, and their subjects do not change.
+
 - **A reference to a decision may name its points** (`P-C139`, `MI-D60`, `MI-D61`, `MI-D62`, `CX-D58`, `CX-D59`,
   `TC-D139`, `TC-D140`). **Forms:** `modifies XX-Dn (2, 3)`, `see XX-Dn (2)`, `modified by XX-Dn on (2, 3)` (the points
   are those of the decision that carries the tag), and `XX-Dn (2, 3)` in `Covers:` and `Builds On:`; single numbers

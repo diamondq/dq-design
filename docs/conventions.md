@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103, TC-I106, MI-I29, CX-I31, TC-I105, TC-I107, CX-I32, CX-I33, TC-I108, CX-I34, CX-I35, TC-I112, CX-I36, TC-I113, TC-I114, CX-I37, CX-I38, TC-I109, TC-I110, TC-I111, TC-I115, TC-I116, CX-I39, MI-I30, CX-I40, TC-I117, TC-I118, TC-I119, TC-I120, CX-I41, TC-I121, MI-I33, TC-I127, TC-I128, OV-I53, OV-I57, OV-I58, TC-I130, MI-I35, CX-I43, CX-I44, CX-I45, OV-I59, MI-I36, OV-I60, TC-I131, TC-I132, TC-I133, TC-I134, TC-I135, CX-I46, TC-I136, TC-I140, MI-I37, TC-I137, TC-I138, TC-I139, TC-I141, MI-I44 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103, TC-I106, MI-I29, CX-I31, TC-I105, TC-I107, CX-I32, CX-I33, TC-I108, CX-I34, CX-I35, TC-I112, CX-I36, TC-I113, TC-I114, CX-I37, CX-I38, TC-I109, TC-I110, TC-I111, TC-I115, TC-I116, CX-I39, MI-I30, CX-I40, TC-I117, TC-I118, TC-I119, TC-I120, CX-I41, TC-I121, MI-I33, TC-I127, TC-I128, OV-I53, OV-I57, OV-I58, TC-I130, MI-I35, CX-I43, CX-I44, CX-I45, OV-I59, MI-I36, OV-I60, TC-I131, TC-I132, TC-I133, TC-I134, TC-I135, CX-I46, TC-I136, TC-I140, MI-I37, TC-I137, TC-I138, TC-I139, TC-I141, MI-I44, TC-I158 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -1474,10 +1474,57 @@ for one agent session (`TC-D64`, `TC-D65`, `TC-D66`).
   `--target` being queried, with at least one of its implementation items ready, in progress or blocked, the instruction is `Start <id> in a
   subagent`. Without a session or readable state it is `Start <id>`.
 
+## The project's release, the gate and the Migration Steps
+
+A project records the release it was last migrated to in `.dq-design-state.toml` at its root, beside `dq-design.toml`
+(`TC-D141`). The file holds `version` and, while a migration is in progress, `target` and `done`; it holds no dates, it
+is committed, and only `dq-design init` writes it. A project with no such file is unversioned and reads as 0.3.9, the
+oldest release in use.
+
+Every command except `init`, `skill`, `notify`, `agent-hook`, `--version` and `--help` compares `version` with the running
+release first, as numbers (`0.3.10` is after `0.3.9`), before it reads any setting (`TC-D143`). A project with no state
+file or an older `version` is refused with "run `dq-design init`"; a project with a newer `version` is refused with the
+minimum tool version; a `version` that is not a dotted release is refused the same way. The exit code is 3, a code of its
+own (1 is a finding and 2 an error). `DQ_DESIGN_VERSION=<release>` makes the tool act as that release.
+
+`dq-design init` on a project that has a design tree migrates it (`TC-D144`). A **Migration Step** is one unit of work that
+a release asks of a project: an id, the release whose change it migrates, instructions for the AI, an optional check (what
+is wrong, empty when clean) and an optional automatic fix (`TC-D145`). `init` runs, in order, the steps of the releases
+after `version` that are still pending: an automatic fix is followed by its check, which must be clean, and a step that
+cannot be fixed by the tool is printed as instructions with the lines it found. With every step clean it writes `version`
+at the running release and exits 0, then runs `check`; otherwise it keeps `target` and `done` in the file, exits 1, and is
+run again once the instructions are done. `init --done <step-id>` records a step that has no check. A syntax error in
+`dq-design.toml` stops `init` with exit 2; an unknown key or an invalid value takes the default and is reported.
+
+The steps, with the release of the change each one migrates (`TC-D146`):
+
+| Step | Release | What it finds and does |
+|---|---|---|
+| `state-file` | every release | creates the state file of an unversioned project |
+| `skill-stubs` | every release | refreshes the installed skill stubs whose version marker is missing or older (`TC-D13`) |
+| `removed-settings` | 0.3.10 | a `[ids]` letter, a `[status.<kind>]` table or `[goals] word` (`TC-D81`): removed when equal to the old default, left for the AI when the project set its own words |
+| `ci-workflow` | 0.3.10 | a generated `design-site.yml` pinned to an older release; regenerated |
+| `agent-hooks` | 0.3.11 | hooks that lack `SubagentStart` or `PostToolUseShow`, or a launcher that differs from the bundled one; rewritten |
+| `archive-superseded` | 0.3.12 | a superseded decision whose text is still in `design.md` (`decision-unarchived`); `dq-design archive`, after asking the user when the project baselined the finding |
+| `tag-spellings` | 0.3.17 | an old spelling of a tag, a change, a goal or an implementation item; rewritten (the work of the old tag migration command, which is removed) |
+| `renamed-finding-kinds` | 0.3.18 | an old finding kind name in `[checks] disable_kinds` or in the baseline file (`TC-D138`); rewritten |
+
+`tag-spellings` keeps the rewrite of `TC-D89` (2) with the points and the `on` form of `TC-D139`. It refuses to write over
+uncommitted changes to the files it would touch, so that the diff of the migration commit is the migration. The lines it
+cannot rewrite (a bare change id in a tag, a detail on a word that takes none, a missing id, a lower-case or non-bold id)
+are printed with file, line and reason, and the step stays pending until they are fixed by hand. The approval guard
+accepts its rewrite of an approved decision's tag with no bypass variable (`CX-D60`); no step ever sets that variable, and
+any other edit of an approved decision is left to the user. `dq-design migrate` is not a command any more.
+
+The gate replaces the note that a skill stub is out of date: a project whose stubs are older is refused until `init`
+refreshes them. The new finding kinds, the changes of the JSON output, the pages `build` rewrites and the new settings
+that have defaults are not steps.
+
 ## The installed skill
 
 `dq-design skill install-stub` and `dq-design init` install one skill, `dq-design`: a short `SKILL.md` that points an AI
-agent at `dq-design skill`. An existing file is kept unless `install-stub --force` is given. The skill, its description
+agent at `dq-design skill`. An existing file is kept unless `install-stub --force` is given (the Migration Step
+`skill-stubs` of `init` refreshes a stub whose version marker is older). The skill, its description
 included, also names `skill --implement --worktrees`, so that asking for worktrees leads to those instructions. It says
 the same under Orca and outside it (`TC-D41`).
 
