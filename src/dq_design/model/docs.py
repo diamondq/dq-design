@@ -248,6 +248,7 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
                        # TC-D139 (1): the points of each entry, {id: points}, to compare the two sides
                        "modifies_points": _clause_points(read, "modifies"),
                        "modified_by_points": _clause_points(read, "modified by"),
+                       "see_points": _clause_points(read, "see"),  # CX-D58 (2): a point named by a `see` entry must exist
                        # MI-D51 (1): the decisions a consolidating decision supersedes, in the order written.
                        "supersedes": _clause_ids(read, "supersedes")}
         # TC-D121 (1): `ready` summarises a record by its title, or by its first sentence when it has none

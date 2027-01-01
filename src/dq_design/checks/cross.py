@@ -52,6 +52,25 @@ CHANGE_SOURCE = re.compile(r"^([a-z][a-z0-9]*):(\S+)$")
 CHANGE_DATE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
 
 
+LIST_ITEM = re.compile(r"^[ \t]+(\d+)\.[ \t]")
+
+
+def clause_points(lines):
+    """The set of points of a decision whose lines are `lines` (CX-D58 (1), CX-D50): the numbers of its one numbered list,
+    an indented `1.`, `2.`, ... in sequence after the first line. Empty for a decision with no list."""
+    points = set()
+    for ln in lines[1:]:
+        m = LIST_ITEM.match(ln)
+        if m and int(m.group(1)) == len(points) + 1:
+            points.add(len(points) + 1)
+    return points
+
+
+def _missing_points(asked, have):
+    """The points of `asked` that a decision lacks, given its set of points `have` (None when its lists are not known)."""
+    return [] if have is None else [p for p in asked if p not in have]
+
+
 def _points_text(points, on):
     """` (2, 3)` (` on (2, 3)` for a `modified by` entry) or the words for no points, for a finding message."""
     if not points:
@@ -886,6 +905,7 @@ def run(model, grammar, config_path=None):
         elif len(t["title"]) > TITLE_MAX_CHARS:
             adv("title-too-long", "%s (%s) has a title of %d characters, over the limit of %d; shorten the bold lead-in "
                 "(CX-D52)" % (ident, t["where"], len(t["title"]), TITLE_MAX_CHARS))
+    decision_points = {}  # CX-D58: the points of each live decision, read from its one numbered list
     for path in sorted(glob.glob(os.path.join(docs, "**", "*.md"), recursive=True)):
         r = os.path.relpath(path, docs).replace("\\", "/")
         if r in grammar.top_level or "/%s/" % cfg.history_dir in "/" + r:
@@ -894,6 +914,7 @@ def run(model, grammar, config_path=None):
             t = tags.get(ident)
             if t is None or t["word"] == "superseded":
                 continue
+            decision_points[ident] = clause_points(d["lines"])
             # CX-D49 (1): lines trimmed and joined by one space, blanks add nothing; CX-D52 (3): counted after the title
             length = len(" ".join(split_title(" ".join(d["text"].split()))[1].split()))
             if length > cfg.decision_max_chars:
@@ -915,6 +936,31 @@ def run(model, grammar, config_path=None):
                     adv("modification-untagged", "%s (%s) says it changes part of %s: the AI should add 'modifies %s' to the "
                         "tag of %s, and 'modified by %s' to the tag of %s (a tag-only edit, which the approval guard allows "
                         "once both are written)" % (ident, t["where"], base, base, ident, ident, base))
+
+    # ------------------------------------------------- a named point must exist (CX-D58)
+    def point_finding(where, target, asked):
+        have = decision_points.get(target)  # None: not a live decision (unknown, superseded: other findings)
+        lacking = _missing_points(asked, have)
+        if lacking:
+            shown = ", ".join(str(p) for p in lacking)
+            adv("decision-point-unknown", "%s names %s of %s, but %s %s; name a point of its numbered list, or the whole "
+                "decision with no points (CX-D58)" % (where, ("point %s" if len(lacking) == 1 else "points %s") % shown,
+                                                        target, target, "has no numbered list" if not have else
+                                                        "has only the points 1 to %d" % len(have)))
+
+    for ident, t in tags.items():
+        for clause, field in (("modifies", "modifies_points"), ("see", "see_points")):
+            for target, asked in t[field].items():
+                point_finding("%s (%s), its `%s` clause," % (ident, t["where"], clause), target, asked)
+        for asked in t["modified_by_points"].values():  # the points are those of the decision that carries the tag
+            point_finding("%s (%s), its `modified by` clause," % (ident, t["where"]), ident, asked)
+    for p, im in impls.items():
+        for it in im["items"]:
+            for field, refs in (("Covers", it.get("covers_refs", [])), ("Builds On", it.get("builds_on_refs", []))):
+                for ref in refs:
+                    if ref.points:
+                        point_finding("%s:%d: %s, its `%s` field," % (subs[p]["impl"], it["line"], it["id"], field),
+                                      ref.id, ref.points)
 
     # ------------------------------------------------- research findings files (MI-D13, MI-D14)
     # A done research topic names its findings file in the `findings` clause of its tag ("done; findings research/<file>.md",

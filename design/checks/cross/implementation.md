@@ -768,7 +768,7 @@ Summary: CX-I46 Status: done Blocked By: Desc: the approval guard compares an ap
 
 ### CX-I48 A named point must exist
 
-Summary: CX-I48 Status: todo Blocked By: Desc: `decision-point-unknown` reports a point that the named decision does not have, and a point on the wrong id or a malformed group is a malformed tag or field.
+Summary: CX-I48 Status: done Blocked By: Desc: `decision-point-unknown` reports a point that the named decision does not have, and a point on the wrong id or a malformed group is a malformed tag or field.
 
 - *Covers:* `CX-D58`
 - *Deliverables:*
@@ -781,6 +781,7 @@ Summary: CX-I48 Status: todo Blocked By: Desc: `decision-point-unknown` reports 
   - `CX-D58` (3): a point after an id that is not a decision, a range, a group that is not numbers and an id named twice are `tag-malformed` or `implementation-malformed`.
   - `CX-D58` (5): the kind is in `config.py` and a test fails without it.
 - *Implementation Item Dependencies:* `MI-I41`, `MI-I42`
+- *Evidence:* `src/dq_design/checks/cross.py` (`clause_points` reads the one numbered list; the check runs on the `modifies`, `modified by` (against the carrier), `see`, `Covers:` and `Builds On:` points of live decisions only), `src/dq_design/model/docs.py` (`see_points` of a tag), `src/dq_design/config.py` (`decision-point-unknown` in `OTHER_KINDS`); `tests/test_checks.py` (`test_cx_d58_*` in `CxD58Tests`) passes and the variant fixture of `ConfigTests` checks clean. The malformed forms (a point after a non-decision, a range, a non-number group, an id named twice) are read by `refs.py` (`MI-I41`, `MI-I42`). `CHANGELOG.md` is left to `MI-I44`.
 
 ### CX-I49 A repeated cover is malformed
 

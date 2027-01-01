@@ -624,6 +624,8 @@ UNTESTED = {
     "stub-without-entry",
     # CX-D48 to CX-D50: they need a rationale file or a long decision; `CxI40Tests` makes them.
     "rationale-orphan", "rationale-missing", "decision-too-long", "decision-multiple-lists",
+    # CX-D58: it needs a decision with a numbered list; `CxD58Tests` makes it.
+    "decision-point-unknown",
 }
 
 
@@ -17156,6 +17158,104 @@ class CxI41Tests(unittest.TestCase):
         messages = self.check([self.ON])
         for m in self.of(messages, "title-missing"):
             self.assertRegex(m, r"^title-missing: [A-Z]{2}-[DQR]\d+ ", m)
+
+
+class CxD58Tests(unittest.TestCase):
+    """CX-I48: `decision-point-unknown` (CX-D58) and the malformed forms that go with it (CX-D58 (3), CX-D59)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-cxd58-")
+        build_base(os.path.join(cls.tmp, "base", "repo"))
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    FIRST = "- " + D3_FIRST
+    LISTED = "- **PX-D3** *(proposed)* A flag.\n  1. First.\n  2. Second."
+    COVERS = "- *Covers:* `PX-D2`"
+
+    def check(self, edits=()):
+        type(self).n += 1
+        top = os.path.join(self.tmp, "case%d" % self.n)
+        shutil.copytree(os.path.join(self.tmp, "base"), top)
+        root = os.path.join(top, "repo")
+        apply(root, list(edits))
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "--allow-empty", "-m", "head")
+        return run(root)[2]
+
+    def of(self, messages, kind):
+        return [m for m in messages if m.startswith(kind + ":")]
+
+    def listed(self):
+        return (DES, self.FIRST, self.LISTED)
+
+    def covers(self, text):
+        return (IMPL, self.COVERS, self.COVERS + text)
+
+    def test_cx_d58_a_point_the_list_lacks_is_reported_in_covers_and_builds_on(self):
+        found = self.of(self.check([self.listed(), self.covers(", `PX-D3` (2, 3)")]), "decision-point-unknown")
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("point 3 of PX-D3", found[0])
+        self.assertIn("PX-I2", found[0])
+        found = self.of(self.check([self.listed(), (IMPL, self.COVERS, self.COVERS + "\n- *Builds On:* `PX-D3` (5)")]),
+                        "decision-point-unknown")
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("Builds On", found[0])
+
+    def test_cx_d58_points_the_list_has_and_a_bare_id_are_not_reported(self):
+        messages = self.check([self.listed(), self.covers(", `PX-D3` (1, 2)\n- *Builds On:* `PX-D3`, `PX-I1`")])
+        self.assertEqual(self.of(messages, "decision-point-unknown"), [], messages)
+
+    def test_cx_d58_a_decision_with_no_list_has_no_point(self):
+        found = self.of(self.check([self.covers(", `PX-D3` (1)")]), "decision-point-unknown")
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("no numbered list", found[0])
+
+    def test_cx_d58_modifies_and_see_are_checked(self):
+        tag = (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; modifies PX-D2 (4); see PX-D1 (2))*")
+        found = self.of(self.check([tag]), "decision-point-unknown")
+        self.assertEqual(len(found), 2, found)
+        self.assertTrue([m for m in found if "`modifies`" in m and "PX-D2" in m], found)
+        self.assertTrue([m for m in found if "`see`" in m and "PX-D1" in m], found)
+
+    def test_cx_d58_modified_by_points_are_those_of_the_carrier(self):
+        old = "- **PX-D2** *(approved)* The service stops cleanly."
+        new = "- **PX-D2** *(approved; modified by PX-D3 on (%d))* The service stops cleanly.\n  1. First.\n  2. Second."
+        found = self.of(self.check([(DES, old, new % 4)]), "decision-point-unknown")
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("point 4 of PX-D2", found[0])
+        # PX-D3 has no list, yet the points are read against PX-D2, the carrier
+        self.assertEqual(self.of(self.check([(DES, old, new % 2)]), "decision-point-unknown"), [])
+
+    def test_cx_d58_a_superseded_decision_is_cites_superseded_only(self):
+        edits = list(D3_ARCHIVED) + [self.covers(", `PX-D3` (9)")]
+        messages = self.check(edits)
+        self.assertEqual(self.of(messages, "decision-point-unknown"), [], messages)
+
+    def test_cx_d58_a_point_after_a_non_decision_a_range_and_a_non_number_are_malformed(self):
+        tag = (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; see PX-Q1 (2))*")
+        self.assertTrue(self.of(self.check([tag]), "tag-malformed"))
+        for bad in ("(1-2)", "(a)", "(1, x)"):
+            tag = (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; modifies PX-D2 %s)*" % bad)
+            self.assertTrue(self.of(self.check([tag]), "tag-malformed"), bad)
+        messages = self.check([self.covers(", `PX-D3` (1-2)")])
+        self.assertTrue(self.of(messages, "implementation-malformed"), messages)
+
+    def test_cx_d58_an_id_named_twice_is_malformed_in_a_tag_and_in_covers(self):
+        tag = (DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; modifies PX-D2 (1), PX-D2 (2))*")
+        self.assertTrue(self.of(self.check([tag]), "tag-malformed"))
+        messages = self.check([self.covers(", `PX-D2`")])
+        self.assertTrue(self.of(messages, "implementation-malformed"), messages)
+        messages = self.check([self.covers(", `PX-D1`")])
+        self.assertEqual(self.of(messages, "implementation-malformed"), [], messages)
+
+    def test_cx_d58_the_kind_is_an_ordinary_kind_of_the_config(self):
+        self.assertIn("decision-point-unknown", config.OTHER_KINDS)
+        self.assertIn("decision-point-unknown", config.ALL_KINDS)
 
 
 class CxI40Tests(unittest.TestCase):
