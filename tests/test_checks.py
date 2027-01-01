@@ -298,7 +298,7 @@ CASES = {
                                           "- *Implementation Item Dependencies:* `PX-I1`\n- *Builds On:* `PX-D3`")],
     "depends-cycle": [(IMPL, "- *Implementation Item Dependencies:*\n- *Evidence:* `core/src/start.rs`",
                        "- *Implementation Item Dependencies:* `PX-I2`\n- *Evidence:* `core/src/start.rs`")],
-    # CX-D34, MI-D44: each way an item breaks the grammar is one finding of `implementation-malformed`.
+    # CX-D34, MI-D44: each way an implementation item breaks the grammar is one finding of `implementation-malformed`.
     "implementation-malformed": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: wip Blocked By: Desc")],
     "implementation-malformed#spacing": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2  Status: todo Blocked By: Desc")],
     "implementation-malformed#blocked": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: blocked Blocked By: Desc")],
@@ -363,7 +363,7 @@ CASES = {
     "tag-malformed#until after todo": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(todo; until PX-Q1)*")],
     "tag-malformed#second tag": [(DES, "**PX-Q2** *(todo)* Which", "**PX-Q2** *(todo)* *(dropped)* Which")],
     "tag-malformed#second tag in parentheses": [(DES, "**PX-Q2** *(todo)* Which", "**PX-Q2** *(todo)* (dropped) Which")],
-    # CX-D30 (2): a bullet that looks like an item and is not read as one.
+    # CX-D30 (2): a bullet that looks like a design record item and is not read as one.
     "design-record-malformed": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2**")],
     "design-record-malformed#lower case": [(DES, "**PX-Q2** *(todo)*", "**px-q2** *(todo)*")],
     "design-record-malformed#not bold": [(DES, "- **PX-Q2** *(todo)*", "- PX-Q2 *(todo)*")],
@@ -505,7 +505,7 @@ QUIET = {
     "no-code reason: a qualifier between 'no code' and the colon is fine": [
         NO_CODE_ON, (IMPL, "| `PX-D3` | none | no code: spelling, proposed |",
                      "| `PX-D3` | none | No code in `PX`: spelling, proposed |")],
-    "no-code reason: a row that names an item needs none": [
+    "no-code reason: a row that names an implementation item needs none": [
         NO_CODE_ON, (IMPL, "| `PX-D2` | `PX-I2` |", "| `PX-D2` | `PX-I2` |")],
     "no-code reason: off by default, a bare 'none' passes": [
         (IMPL, "| `PX-D3` | none | no code: spelling, proposed |", "| `PX-D3` | none | spelling, proposed |")],
@@ -529,7 +529,7 @@ QUIET = {
         (IMPL, "  - Code: `core/src/start.rs`", "  - Code: `core/src/start.rs`, which reads `/etc/machine-id`")],
     "paths: an Evidence that is only a test run names no file and is fine": [
         (IMPL, EVIDENCE, "- *Evidence:* `cargo test` and `cargo clippy --all-targets -- -D warnings` pass on Windows (2026-12-01).")],
-    "paths: a path in the Evidence of an item that is not done is not checked": [
+    "paths: a path in the Evidence of an implementation item that is not done is not checked": [
         (IMPL, "- *Evidence:*\n\n## Coverage", "- *Evidence:* `core/src/stop.rs` is planned.\n\n## Coverage")],
     # Exemptions of other checks.
     "a sentence about a replaced decision may cite it": [
@@ -563,10 +563,10 @@ QUIET = {
         (C1, "Status: accepted", "Status: done"), (C1, "- *Outcome:*\n", "- *Outcome:* Replaced by `PX-D1`.\n"),
         (C1, "done; by PX-I2", "done; by PX-I1")],
     "an open change may leave a question untagged": [(C3, "None.", "1. Which one?")],
-    "an accepted change may name an item or a question in any state": [
+    "an accepted change may name an implementation item or a question in any state": [
         (C1, "1. *(done; by PX-I2)* How is the service stopped?",
          "1. *(done; by PX-I1)* How is it started?\n2. *(done; by PX-Q2, PX-D3)* Which port?")],
-    "a done change may name an approved decision, a done item and a settled question": [
+    "a done change may name an approved decision, a done implementation item and a settled question": [
         (C2, "None.", "1. *(done; by `PX-D1`)* A?\n2. *(done; by PX-I1)* B?\n3. *(done; by PX-Q1)* C?")],
     "a done change with no questions says None": [(C2, "None.", "None.")],
     "a README in the changes folder is not a change": [("design/changes/README.md", None, "# Changes\n\nSee P-C1.\n")],
@@ -576,7 +576,7 @@ QUIET = {
     # CX-D30 (1), (6): a parenthesis later in the text is no second tag, and what the text says is not checked.
     "a parenthesis later in the text is no second tag": [
         (DES, "Which port does it use?", "Which port (the default) does it use? *(open)* is only text here.")],
-    "a bullet that cites an id in code or text is no item line": [
+    "a bullet that cites an id in code or text is no design record item line": [
         (DES, "- **PX-Q2** *(todo)* Which port does it use?\n",
          "- **PX-Q2** *(todo)* Which port does it use?\n- `PX-D1` is cited here, and so is PX-D2.\n- See PX-Q1 for more.\n")],
     # Research files: only a done topic names one.
@@ -1221,7 +1221,7 @@ class Checks(unittest.TestCase):
         self.assertLessEqual(len(cut), 301)
 
     def test_wrapped_items_show_their_first_sentence(self):
-        """OV-D17: a waiting or deferred item wrapped over several lines shows its whole first sentence, in STATUS.md,
+        """OV-D17: a waiting or deferred design record item wrapped over several lines shows its whole first sentence, in STATUS.md,
         the overview's lists and the deferred pages; a nested list item is not part of it."""
         root = self.copy([
             (DES, "- **PX-Q2** *(todo)* Which port does it use?\n",
@@ -1376,7 +1376,7 @@ class Checks(unittest.TestCase):
 
     def test_ids_link_to_their_definition_in_a_rendered_copy(self):
         """OV-D11: every link to a file opens its rendered copy; an id links to the element that defines it (a
-        decision's list item, an item's heading)."""
+        decision's list item, an implementation item's heading)."""
         out = os.path.join(self.base, "..")
         with open(os.path.join(out, "status.html"), encoding="utf-8") as fh:
             page = fh.read()
@@ -1773,7 +1773,7 @@ class Checks(unittest.TestCase):
         rc, kinds, messages, problems, err = runs["done-covers-proposed"]
         hits = [m for m in messages if m.startswith("done-covers-proposed")]
         self.assertEqual(len(hits), 1, messages)
-        self.assertIn("PX-I1", hits[0])  # names the item
+        self.assertIn("PX-I1", hits[0])  # names the implementation item
         self.assertIn("PX-D3", hits[0])  # and the decision
         # Quiet: the unchanged fixture covers approved decisions only.
         quiet = run(self.copy(()))
@@ -1930,7 +1930,7 @@ class Checks(unittest.TestCase):
                 r = sh(root, PY, "-m", "dq_design", "ready", "--root", root, view, "--json", env=PKG_ENV)
                 self.assertEqual(r.returncode, 0, r.stderr)
                 self.assertNotIn("PX-I2", [it["id"] for it in json.loads(r.stdout)["items"]])
-        # `check` still reports it, and a clean item is unchanged.
+        # `check` still reports it, and a clean implementation item is unchanged.
         self.assertIn("implementation-malformed", dict(self.case_runs())["implementation-malformed"][1])
         clean_root = self.copy(())
         clean = sh(clean_root, PY, "-m", "dq_design", "ready", "--root", clean_root, "--ready", "--json", env=PKG_ENV)
@@ -2012,7 +2012,7 @@ class Checks(unittest.TestCase):
         found = hits("builds-on-unknown", [(IMPL, dep, dep + "\n- *Builds On:* `PX-D99`")])
         self.assertEqual(len(found), 1, found)
         self.assertIn("PX-D99", found[0])
-        # A retired id: a superseded decision. It blocks nothing, so it is the only finding about the item.
+        # A retired id: a superseded decision. It blocks nothing, so it is the only finding about the implementation item.
         edits = [D3_SUPERSEDED, (IMPL, dep, dep + "\n- *Builds On:* `PX-D3`")]
         found = hits("builds-on-retired", edits)
         self.assertEqual(len(found), 1, found)
@@ -2076,23 +2076,23 @@ class Checks(unittest.TestCase):
     def test_cx_d19_a_dropped_item_is_out_of_the_covers_and_coverage_checks(self):
         gone = (IMPL, "| `PX-D2` | `PX-I2` | `px_d2_*` |", "| `PX-D2` | none | no code: moved to another subsystem |")
         covers = ("coverage-mismatch", "covers-unknown", "covers-superseded", "done-covers-proposed")
-        # The dropped item is not in the table and its Covers still names PX-D2.
+        # The dropped implementation item is not in the table and its Covers still names PX-D2.
         rc, kinds, messages, problems, err = run(self.copy(self.DROP_I2 + [gone]))
         self.assertFalse(set(covers) & set(kinds), messages)
         # Still listed in the table, with a Covers that does not name the decision: not checked either.
         rc, kinds, messages, problems, err = run(self.copy(self.DROP_I2 + [
             (IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D1`")]))
         self.assertNotIn("coverage-mismatch", kinds, messages)
-        # The same, with the item live: the table and Covers must agree.
+        # The same, with the implementation item live: the table and Covers must agree.
         rc, kinds, messages, problems, err = run(self.copy([(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D1`")]))
         self.assertIn("coverage-mismatch", kinds, messages)
-        # A dropped item that covers a proposed decision while done items cannot: no done-covers-proposed either.
+        # A dropped implementation item that covers a proposed decision while done implementation items cannot: no done-covers-proposed either.
         rc, kinds, messages, problems, err = run(self.copy(self.DROP_I2 + [
             (IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2`, `PX-D3`")]))
         self.assertNotIn("done-covers-proposed", kinds, messages)
 
     def test_cx_d19_a_row_with_only_dropped_items_needs_none_and_a_reason(self):
-        # With no_code_reason on, a row whose items are all dropped is reported like a bare 'none'.
+        # With no_code_reason on, a row whose implementation items are all dropped is reported like a bare 'none'.
         rc, kinds, messages, problems, err = run(self.copy([NO_CODE_ON] + self.DROP_I2))
         hits = [m for m in messages if m.startswith("coverage-none-reason")]
         self.assertEqual(len(hits), 1, messages)
@@ -2114,7 +2114,7 @@ class Checks(unittest.TestCase):
         self.assertRegex(hits[0], r"lines \d+, \d+")
         self.assertIn("merge them into one row", hits[0])
         self.assertIn("reread the note", hits[0])
-        # A 'none' row beside an item row is two rows too.
+        # A 'none' row beside an implementation item row is two rows too.
         rc, kinds, messages, problems, err = run(self.copy([
             (IMPL, "| `PX-D2` | `PX-I2` | `px_d2_*` |", "| `PX-D2` | `PX-I2` | `px_d2_*` |\n| `PX-D2` | none | no code: x |")]))
         self.assertEqual(len([m for m in messages if m.startswith("coverage-repeated")]), 1, messages)
@@ -2945,7 +2945,7 @@ CHECK_SWITCHES = [
     ("manual-stub", "[checks]\nmanual = false\n"),
     ("id-unknown-prefix", "[checks]\nprojects = false\n"),
     ("project-id-unresolved", '[checks]\nprojects = false\n[projects.other]\npath = "other"\n'),
-    # the case adds a decision that no item covers, so that finding goes off too
+    # the case adds a decision that no implementation item covers, so that finding goes off too
     ("id-gap", '[checks]\nlayout = false\ndisable_kinds = ["coverage-missing"]\n'),
     ("readme-row-malformed", "[checks]\nreadme = false\n"),
     ("change-outcome", "[checks]\nchanges = false\n"),  # an Outcome is not in STATUS.md, so it stays current
@@ -5912,7 +5912,7 @@ class CommandTests(unittest.TestCase):
         # Everything above the last line is the same with and without the target.
         self.assertEqual(scoped.stdout.splitlines()[:-1], plain.stdout.splitlines()[:-1])
         self.assertEqual(scoped.stderr, plain.stderr)
-        # An item as the target names itself, and `build` takes the option too.
+        # An implementation item as the target names itself, and `build` takes the option too.
         for args in (("check", "--target", "PX-I2"), ("build", "--strict", "--target", "PX-I2")):
             r = cli(root, "--root", root, *args)
             self.assertIn("implement PX-I2", r.stdout.splitlines()[-1], args)
@@ -5957,7 +5957,7 @@ class CommandTests(unittest.TestCase):
 
         item = lambda ident, stage: {"id": ident, "stage": stage}
         waiting = lambda ident, kind, action: {"id": ident, "kind": kind, "action": action, "stage": "waiting"}
-        # An item to implement beats a person to act, and `ready to start` beats one in progress.
+        # An implementation item to implement beats a person to act, and `ready to start` beats one in progress.
         got = step(ready=[item("X-I2", "in progress"), item("X-I1", "ready to start")], waiting=[waiting("X-D1", "decision", "approve")])
         self.assertEqual((got["state"], got["id"]), ("implement", "X-I1"))
         self.assertEqual(got["text"], "Next: implement X-I1 (run ready --next for details).")
@@ -6172,7 +6172,7 @@ class PerfGeneratorTests(unittest.TestCase):
             self.assertRegex(text, r"Summary: P-C\d+ Status: %s Scope:" % status)
         self.assertRegex(text, r"It follows [A-Z]+-D\d+")  # decisions cite each other
         self.assertRegex(text, r"Status: blocked Blocked By: [A-Z]+-[IQ]\d+")  # items block each other
-        self.assertRegex(text, r"\*Spawned:\* `[A-Z]+-[DI]\d+`")  # changes spawn items and decisions
+        self.assertRegex(text, r"\*Spawned:\* `[A-Z]+-[DI]\d+`")  # changes spawn implementation items and decisions
         self.assertRegex(text, r"(?m)^// [A-Z]+-D\d+")  # source and test files cite ids
 
     def test_tc_d85_one_seed_gives_the_same_files_and_another_gives_different_ones(self):
@@ -6383,7 +6383,7 @@ class ExampleTests(unittest.TestCase):
         self.assertEqual(list(data)[0], "format")  # a reader finds the version first
         self.assertEqual([l["letter"] for l in data["layers"]], ["K", "P"])
         self.assertEqual([b["id"] for b in data["diagram"]["boxes"]], ["P", "K"])
-        # the worked implementation file is read: one item done, one blocked on a question
+        # the worked implementation file is read: one implementation item done, one blocked on a question
         px = data["layers"][1]["subsystems"][0]
         self.assertEqual((px["counts"]["i_done"], px["counts"]["i_blocked"]), (1, 1))
         self.assertEqual([(b["id"], b["blocked_by"]) for b in px["blocked"]], [("PX-I2", ["PX-Q1"])])
@@ -6437,7 +6437,7 @@ class QuestionRoleTests(unittest.TestCase):
 
 
 class TagReadingTests(unittest.TestCase):
-    """MI-I21: the model reads the first line and the tag of an item with the grammar module, (MI-D36 to MI-D40); an old spelling is
+    """MI-I21: the model reads the first line and the tag of a design record item with the grammar module, (MI-D36 to MI-D40); an old spelling is
     not read (TC-D91 (3))."""
 
     @classmethod
@@ -8758,7 +8758,7 @@ class MigrateTagsTests(unittest.TestCase):
         self.assertRegex(left, r"PX-D6: .*P-C66")
         self.assertNotIn("PX-D7", left)  # in a code block
         self.assertNotIn("PX-D8", left)  # already new
-        self.assertNotIn("PX-D10", left)  # an untagged item under history/
+        self.assertNotIn("PX-D10", left)  # an untagged design record item under history/
         des = self.text(root, DES)
         self.assertIn("- **PX-D5** *(blocked; by PX-I2)* Later.\n", des)
         self.assertIn("- **PX-D6** *(approved; P-C66)* A bare change id.\n", des)  # the date is dropped, the rest is a person's
@@ -9413,11 +9413,11 @@ class SkillTests(unittest.TestCase):
                        "closing it with an `Outcome:`", "done entirely by you"):
             self.assertIn(phrase, flat, phrase)
         self.assertIn("tem yourself, with the same rules", flat)  # the no-subagents fallback
-        # No case where the parent does the item itself because the target needs only one.
+        # No case where the parent does the implementation item itself because the target needs only one.
         self.assertNotIn("needs only one item", flat)
         self.assertIn("every implementation item, however many remain", flat)
         self.assertIn("only when you have no subagents", flat)
-        # The worktrees guide has no hand-off line and no item-by-item cycle: its child runs its own `start-work` (TC-D125).
+        # The worktrees guide has no hand-off line and no cycle of one implementation item at a time: its child runs its own `start-work` (TC-D125).
         wt = " ".join(self._worktree_run(False).split())
         for gone in ("Handing off <item id>", "to a child:", "Every item gets its own child worktree",
                      "Where you cannot start a child", "## Status lines", "## A change stays in the parent"):
@@ -9476,7 +9476,7 @@ class SkillTests(unittest.TestCase):
                          "git branch -d", "changes behaviour, an interface or a file format",
                          "a new child in that same worktree", "one line saying what was seen"):
                 self.assertIn(step, flat, orca)
-            # The old item-by-item cycle is gone (TC-D125 supersedes TC-D39, TC-D43, TC-D44, TC-D45 and TC-D46).
+            # The old cycle of one implementation item at a time is gone (TC-D125 supersedes TC-D39, TC-D43, TC-D44, TC-D45 and TC-D46).
             for old in ("`todo` implementation item", "## 3. Implement, one item at a time", "**never to commit",
                         "ready --order", "run in parallel", "after that one is merged", "Wait** until every child",
                         "Ask the user to review", "Remove no worktree or branch before", "give it to a new subagent",
@@ -9785,8 +9785,8 @@ class SkillTests(unittest.TestCase):
         return tag.replace("P-Cnn", "P-C12").replace("YYYY-MM-DD", "2026-12-03")
 
     def _item_tags(self, text):
-        """The tags of the text that are an item's: not the numbered question of a change, and not one that names
-        an id in backticks (a change's question may name an implementation item, which an item's tag may not)."""
+        """The tags of the text that are a design record item's: not the numbered question of a change, and not one that names
+        an id in backticks (a change's question may name an implementation item, which a design record item's tag may not)."""
         out = []
         for ln in text.splitlines():
             if re.match(r"\s*\d+\.\s", ln) or "`" in ln.replace("`*(", "").replace(")*`", ""):
@@ -10697,7 +10697,7 @@ class ReadyQueryTests(unittest.TestCase):
         self.assertEqual(by_id["PA-I4"]["stage"], "ready to refine")
         self.assertIn("covers proposed decision PA-D2", by_id["PA-I4"]["refine_reasons"])
         self.assertEqual(by_id["PA-I5"]["stage"], "ready to start")
-        self.assertEqual([b["id"] for b in by_id["PA-I5"]["stale_blockers"]], [])  # MI-D44: `todo` takes no Blocked By, so a stale blocker is no longer written on an item
+        self.assertEqual([b["id"] for b in by_id["PA-I5"]["stale_blockers"]], [])  # MI-D44: `todo` takes no Blocked By, so a stale blocker is no longer written on an implementation item
         self.assertEqual(by_id["PA-I8"]["stage"], "in progress")
         self.assertEqual(by_id["PA-R1"]["kind"], "research")
         self.assertEqual(by_id["PA-R1"]["stage"], "ready to start")
@@ -10787,14 +10787,14 @@ class ReadyQueryTests(unittest.TestCase):
             data = self._ready_json(repo, "--target", "P-G%d" % number)
             return {it["id"] for rs in data["sections"].values() for it in rs}, data["target"]
 
-        # An item pulls in what it depends on and what blocks it, and the decisions it covers.
+        # An implementation item pulls in what it depends on and what blocks it, and the decisions it covers.
         self._goal(repo, 1, "active", "`SC-I1`")
         ids, target = scope(1)
         self.assertTrue({"SC-I1", "PB-I1", "PA-I2"} <= ids, ids)
         # SC-I1, PB-I1, PA-I2, PA-I1 (done), SC-D1, PB-D1, PA-D1, and nothing else that covers those (MI-D28).
         self.assertNotIn("PB-I2", ids)
         self.assertNotIn("PA-Q1", ids)
-        # A question pulls in only what answers it, not the item it blocks.
+        # A question pulls in only what answers it, not the implementation item it blocks.
         self._goal(repo, 2, "active", "`PA-Q1`")
         ids, target = scope(2)
         self.assertEqual((ids, target["done"], target["total"]), ({"PA-Q1"}, 0, 1))
@@ -10834,7 +10834,7 @@ class ReadyQueryTests(unittest.TestCase):
             self._goal(repo, 1, "active", needs)
             return self._scope(repo, 1)[0]
 
-        # PB-I1 and PB-I2 both cover PB-D1: from an item the decision brings no other item with it.
+        # PB-I1 and PB-I2 both cover PB-D1: from an implementation item the decision brings no other implementation item with it.
         self.assertNotIn("PB-I2", members("`PB-I1`"))
         self.assertTrue({"PB-I1", "PB-I2"} <= members("`PB-D1`"))
         # Reached both ways, whichever is followed first.
@@ -10844,7 +10844,7 @@ class ReadyQueryTests(unittest.TestCase):
         write(os.path.join(repo, "design", "changes", "2026", "P-C5-beta.md"),
               "# P-C5 Beta\n\nSummary: P-C5 Status: accepted Scope: project Desc: x.\n\n- *Spawned:* `PB-D1`\n")
         self.assertTrue({"PB-I1", "PB-I2"} <= members("`P-C5`"))
-        # A question named in Needs does too; the same question behind an item's Blocked By does not.
+        # A question named in Needs does too; the same question behind an implementation item's Blocked By does not.
         self.assertIn("PA-I2", members("`PA-Q2`"))
         apply(repo, [("design/platform/alpha/implementation.md", "Summary: PA-I5 Status: todo Blocked By: Desc",
                       "Summary: PA-I5 Status: blocked Blocked By: PA-Q2 Desc")])
@@ -10862,7 +10862,7 @@ class ReadyQueryTests(unittest.TestCase):
 
     def test_mi_d29_a_done_goal_another_goal_needs_is_one_finished_member(self):
         _, repo = self._make_repo("dq-mi-d29-")
-        self._goal(repo, 1, "done", "`PB-D1`")  # its items are unfinished
+        self._goal(repo, 1, "done", "`PB-D1`")  # its implementation items are unfinished
         self._goal(repo, 2, "active", "`P-G1`")
         ids, target = self._scope(repo, 2)
         self.assertEqual((ids & {"PB-I1", "PB-I2"}, target["done"], target["total"]), (set(), 1, 1))
@@ -10885,7 +10885,7 @@ class ReadyQueryTests(unittest.TestCase):
         self.assertEqual(first, "PA-I2")
         self._goal(repo, 1, "planned", "`PA-I5`")
         self.assertEqual(self._ready_json(repo, "--next", "--status", "ready-to-start")["items"][0]["id"], "PA-I2")
-        # PA-I5 covers PA-D1, which every covering item shares, so PA-I2 is left out to tell the two apart.
+        # PA-I5 covers PA-D1, which every covering implementation item shares, so PA-I2 is left out to tell the two apart.
         self._goal(repo, 1, "active", "`PA-I5`", excludes="`PA-I2`")
         item = self._ready_json(repo, "--next", "--status", "ready-to-start")["items"][0]
         self.assertEqual((item["id"], item["goals"]), ("PA-I5", ["P-G1"]))
@@ -10893,14 +10893,14 @@ class ReadyQueryTests(unittest.TestCase):
 
     def test_mi_d25_settled_and_dropped_ids_and_progress(self):
         _, repo = self._make_repo("dq-mi-d25-")
-        # PA-Q2 is settled by PA-D1: it pulls in the decision and the items that cover it.
+        # PA-Q2 is settled by PA-D1: it pulls in the decision and the implementation items that cover it.
         self._goal(repo, 1, "active", "`PA-Q2`")
         data = self._ready_json(repo, "--target", "P-G1")
         ids = {it["id"] for rs in data["sections"].values() for it in rs}
         self.assertTrue({"PA-I2", "PA-I5"} <= ids, ids)
         self.assertGreater(data["target"]["done"], 0)
         self.assertGreater(data["target"]["total"], data["target"]["done"])
-        # A dropped item is skipped when reached through a link, and counted as finished when named.
+        # A dropped implementation item is skipped when reached through a link, and counted as finished when named.
         path = os.path.join(repo, "design", "platform", "alpha", "implementation.md")
         apply(repo, [(os.path.relpath(path, repo), "Summary: PA-I1 Status: done", "Summary: PA-I1 Status: dropped")])
         self._goal(repo, 2, "active", "`PA-I2`")
@@ -10914,7 +10914,7 @@ class ReadyQueryTests(unittest.TestCase):
         _, repo = self._make_repo("dq-ov-d39-")
         self.assertNotIn("goals", self._ready_json(repo))
         self._goal(repo, 1, "active", "`SC-I1`, `PB-I2`")  # PB-I2 is blocked by the open PA-Q1
-        self._goal(repo, 2, "planned", "`PA-D1`")  # items covering it are not finished
+        self._goal(repo, 2, "planned", "`PA-D1`")  # implementation items covering it are not finished
         self._goal(repo, 3, "done", "`PA-I2`")
         data = self._ready_json(repo)
         goals = {g["id"]: g for g in data["goals"]}
@@ -11382,7 +11382,7 @@ class ReadyQueryTests(unittest.TestCase):
                 "subs": {},
             }
 
-        # The top item is named: no `--next` follow-up, a waiting breakdown, and a drill-down instruction.
+        # The top implementation item is named: no `--next` follow-up, a waiting breakdown, and a drill-down instruction.
         g = ready_out.build_ai_guidance(result([rec("PA-I2", "ready to start")], {"approve": 2, "answer": 1}, 1))
         text = g["summary"] + " " + " ".join(g["next_steps"])
         self.assertNotIn("--next", text)
@@ -12526,7 +12526,7 @@ class StateCommandTests(unittest.TestCase):
             "unknown agent": text(result(), dict(ctx, agent=None)),
         }.items():
             self.assertEqual(got, "Start PA-I2", name)
-        self.assertEqual(text(result(blocked=0), ctx), "Start PA-I2 in a subagent")  # one item suffices (TC-D95 (2))
+        self.assertEqual(text(result(blocked=0), ctx), "Start PA-I2 in a subagent")  # one implementation item suffices (TC-D95 (2))
         no_target = result()
         del no_target["target"]
         self.assertEqual(text(no_target, ctx), "Start PA-I2")
@@ -12548,10 +12548,10 @@ class StateCommandTests(unittest.TestCase):
 
         ctx = {"agent": "claude", "implement": True, "worktrees": False, "subagent": False, "implementing": ["P-C9"]}
         self.assertEqual(ready_out.build_ai_instruction(result(1, 0), ctx), "Start PA-I2 in a subagent")
-        self.assertTrue(ready_out._wants_subagent(result(0, 1), ctx))  # one blocked item is enough (TC-D95 (2))
+        self.assertTrue(ready_out._wants_subagent(result(0, 1), ctx))  # one blocked implementation item is enough (TC-D95 (2))
         self.assertTrue(ready_out._wants_subagent(result(1, 0), ctx))
         self.assertFalse(ready_out._wants_subagent(result(0, 0), ctx))  # none remaining
-        # The other conditions of OV-D45 still switch it off with one item left.
+        # The other conditions of OV-D45 still switch it off with one implementation item left.
         self.assertEqual(ready_out.build_ai_instruction(result(1, 0), dict(ctx, subagent=True)), "Start PA-I2")
         for name, other in {"worktrees": dict(ctx, worktrees=True), "antigravity": dict(ctx, agent="antigravity"),
                             "another target": dict(ctx, implementing=["P-C1"]),
@@ -15045,7 +15045,7 @@ class ClaimReadTests(ClaimFixture):
         guidance = [ln for ln in r.stdout.splitlines() if ln.startswith("AI Guidance:")][0]
         self.assertNotIn("PX-I2", guidance)
         self.assertIn("note: skipped, held by someone else: PX-I2", r.stdout)
-        # The list keeps the item and its mark.
+        # The list keeps the implementation item and its mark.
         self.assertIn("PX-I2  [ready to start]  Stop  (unblocks 0; held by Alice (alice-tree) since %s)" % today,
                       r.stdout)
         data = json.loads(self.tool(bob, "ready", "--kind", "item", "--json", "--ai").stdout)
@@ -15056,7 +15056,7 @@ class ClaimReadTests(ClaimFixture):
         r = self.tool(bob, "ready", "--ready", "--kind", "item", "--ai")
         self.assertNotIn("Start PX-I2", r.stdout)
         self.assertIn("note: skipped, held by someone else: PX-I2", r.stdout)
-        # The holder is still sent to the item, and the note is not printed.
+        # The holder is still sent to the implementation item, and the note is not printed.
         r = self.tool(alice, "ready", "--kind", "item", "--ai")
         self.assertIn("Start PX-I2", r.stdout)
         self.assertNotIn("skipped", r.stdout)
@@ -15070,7 +15070,7 @@ class ClaimReadTests(ClaimFixture):
         self.assertIn("Start PX-I2", r.stdout)
         self.assertNotIn("skipped", r.stdout)
         self.assertNotIn("held by", r.stdout)
-        # Released, the item is named again.
+        # Released, the implementation item is named again.
         self.assertEqual(self.tool(alice, "release", "PX-I2").returncode, 0)
         r = self.tool(bob, "ready", "--kind", "item", "--ai")
         self.assertIn("Start PX-I2", r.stdout)
@@ -15714,7 +15714,7 @@ class RunCase(unittest.TestCase):
         tests = "core/tests/px_i%d.rs" % number
         block = text[head:end].replace("- *Evidence:*\n", "- *Evidence:* `%s`, `%s`\n" % (code, tests))
         text = text[:head] + block + text[end:]
-        if "Status: todo" not in text:  # the last item done: the header of the file follows (header-status)
+        if "Status: todo" not in text:  # the last implementation item done: the header of the file follows (header-status)
             text = text.replace("*Status:* in progress  (as of 2026-12-01)", "*Status:* done")
         write(path, text)
         write(os.path.join(root, *code.split("/")), "// PX-D2\n")
@@ -15938,7 +15938,7 @@ class StartWorkTests(RunCase):
         self.assertIn("nothing is left of goal P-G1", r.stdout)
 
     def close_prompt(self, root, blocked_item=False):
-        """Runs P-C4 to the end of its items and returns the output of the last `start-work`. With `blocked_item`,
+        """Runs P-C4 to the end of its implementation items and returns the output of the last `start-work`. With `blocked_item`,
         PX-I4 waits on P-C4, so the header of the file stays `in progress`."""
         self.start(root, "P-C4", "--commit", "yes")
         for n in range(2):
@@ -15986,7 +15986,7 @@ class StartWorkTests(RunCase):
         self.assertEqual((r.returncode, r.stdout), (1, ""))
         self.assertIn("PX-I2 is todo, not done", r.stderr)
         self.assertEqual(self.state(root, "work-item"), "PX-I2")  # the run stays where it was
-        # a blocked item names what blocks it
+        # a blocked implementation item names what blocks it
         root = self.repo()
         self.start(root, "PX-I2", "--commit", "no")
         path = os.path.join(root, *IMPL.split("/"))
@@ -16109,7 +16109,7 @@ class StartWorkTests(RunCase):
 
 
 class CommitPerItemTests(RunCase):
-    """TC-D106, TC-I102: `[work] commit_per_implementation_item` makes an implement run commit before and after each item."""
+    """TC-D106, TC-I102: `[work] commit_per_implementation_item` makes an implement run commit before and after each implementation item."""
 
     ON = [("dq-design.toml", None, "schema = 1\n\n[work]\ncommit_per_implementation_item = true\n")]
     NOTE = "Note for the parent:"
@@ -16348,7 +16348,7 @@ class EndWorkTests(RunCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         with open(log, encoding="utf-8") as fh:
             sent = [json.loads(line) for line in fh]
-        # TC-D103: the lead line, the item's text as a quote, a blank line and the comment; markdown for Apprise
+        # TC-D103: the lead line, the implementation item's text as a quote, a blank line and the comment; markdown for Apprise
         self.assertEqual([m["body"] for m in sent],
                          ["✅ Finished PX-I2\n> The service stops.\n\n1 commit(s), 0 change(s) recorded"])
         self.assertEqual(sent[0]["format"], "markdown")
@@ -16848,7 +16848,7 @@ class TcD107Tests(unittest.TestCase):
         self.assertNotIn("== PX-D3", r.stdout)
 
     def test_tc_d109_a_chain_through_two_superseded_decisions_reaches_the_live_one(self):
-        # PX-D3 superseded by PX-D2, PX-D2 superseded by PX-D1 (live); the item covers PX-D3
+        # PX-D3 superseded by PX-D2, PX-D2 superseded by PX-D1 (live); the implementation item covers PX-D3
         chain = [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(superseded; by PX-D2)*"),
                  (DES, "**PX-D2** *(approved)* The service stops cleanly.",
                   "**PX-D2** *(superseded; by PX-D1)* The service stops cleanly.\n  Second line.")]
@@ -17501,7 +17501,7 @@ class LiveStatusTests(RunCase):
         first = int(self.state(root, "work-item")[-1])
         self.assertEqual(self.entries(root)["PX-I%d" % first]["state"], "started")
         self.finish(root, first)
-        self.assertEqual(self.start(root).returncode, 0)  # the returned item is checked done here
+        self.assertEqual(self.start(root).returncode, 0)  # the returned implementation item is checked done here
         second = int(self.state(root, "work-item")[-1])
         e = self.entries(root)
         self.assertEqual((e["PX-I%d" % first]["state"], e["PX-I%d" % second]["state"]), ("done", "started"))
@@ -17518,7 +17518,7 @@ class LiveStatusTests(RunCase):
         self.assertEqual(self.start(root).returncode, 0)
         self.assertEqual(self.entries(root)["PX-I2"]["state"], "done")
         self.assertEqual(self.tool(root, "end-work").returncode, 0)
-        self.assertEqual(self.entries(root)["PX-I2"]["state"], "done")  # a finished item stays done
+        self.assertEqual(self.entries(root)["PX-I2"]["state"], "done")  # a finished implementation item stays done
         root = self.repo()
         self.start(root, "P-C4", "--commit", "yes")
         for _ in range(2):
@@ -17854,7 +17854,7 @@ class LiveOverlayTests(unittest.TestCase):
 
     def run_overlay(self, cases, items=None):
         """The overlay script of a built page, run in node against a DOM stub, once per case (a `window.DQ_LIVE`).
-        `items` replaces the items of the changes and goals that the page embeds (OV-D67)."""
+        `items` replaces the implementation items of the changes and goals that the page embeds (OV-D67)."""
         script = self.overlay_script(self.page(self.build(self.copy())))
         if items is not None:
             script, n = re.subn(r"ITEMS=\{.*?\},OK=", lambda m: "ITEMS=%s,OK=" % json.dumps(items), script, count=1,
@@ -17900,7 +17900,7 @@ class LiveOverlayTests(unittest.TestCase):
         runs = {t.split(" · ")[3]: t for t in text[1:-1]}  # the lines of the runs, by branch
         self.assertIn("▶ in progress: P-C130 → OV-I53 · 1 of 2 implementation items done · me · feature/a", runs["feature/a"])
         self.assertIn("run 30 min", runs["feature/a"])
-        self.assertNotIn("OV-I52", runs["feature/a"])  # a done item is counted, not named
+        self.assertNotIn("OV-I52", runs["feature/a"])  # a done implementation item is counted, not named
         self.assertEqual(text[-1], "reserved: XX-I9")
         stale = [line for line in res["strip"] if "no news for 12" in line["text"]]  # 120 min, over the 60 of the default
         self.assertEqual(len(stale), 1)
@@ -17951,9 +17951,9 @@ class LiveOverlayTests(unittest.TestCase):
     def test_ov_d66_a_started_item_is_named_a_done_one_is_not_and_each_id_is_a_link_or_plain_text(self):
         res = self.strip_of({
             "OV-I53": self.entry("started"), "OV-I57": self.entry("started"), "OV-I52": self.entry("done"),
-            "P-C130": self.entry("started")})  # the change claimed by hand joins the line of its items
+            "P-C130": self.entry("started")})  # the change claimed by hand joins the line of its implementation items
         self.assertEqual(res["stripCls"], "lv lv-busy")  # the border of the strip
-        self.assertEqual(res["strip"][0]["text"].split(" · ")[1:], ["2 implementation items in progress"])  # the claim is no item
+        self.assertEqual(res["strip"][0]["text"].split(" · ")[1:], ["2 implementation items in progress"])  # the claim is no implementation item
         line = res["strip"][1]
         self.assertEqual(len(res["strip"]), 2)
         self.assertTrue(line["text"].startswith("▶ in progress: P-C130 → OV-I53, OV-I57 · 1 of 3 implementation items done · me · "
@@ -18055,7 +18055,7 @@ class LiveOverlayTests(unittest.TestCase):
         res = self.counted({items["P-C130"]["ids"][5]: self.entry("started")}, items)
         line = res["strip"][1]["text"]
         self.assertIn("▶ in progress: P-C130 → " + items["P-C130"]["ids"][5] + " · 5 of 40 implementation items done · ", line)
-        self.assertEqual(res["progress"], [["5 of 40 in a worktree"], []])  # the progress mark counts the items too
+        self.assertEqual(res["progress"], [["5 of 40 in a worktree"], []])  # the progress mark counts the implementation items too
 
     @unittest.skipUnless(shutil.which("node"), "needs node")
     def test_ov_d67_a_dropped_item_is_in_neither_number_whatever_its_live_entry_says(self):
@@ -18096,7 +18096,7 @@ class LiveOverlayTests(unittest.TestCase):
         self.assertEqual(json.loads(json.dumps(ready_model.live_items(model))), {
             "P-C1": {"ids": ["A-I1", "A-I2"], "done": ["A-I1"]},
             "P-C2": {"ids": ["A-I1", "B-I1"], "done": ["A-I1", "B-I1"]},
-            "P-G1": {"ids": ["A-I1", "A-I2", "B-I1"], "done": ["A-I1", "B-I1"]}})  # dropped and non-items left out
+            "P-G1": {"ids": ["A-I1", "A-I2", "B-I1"], "done": ["A-I1", "B-I1"]}})  # dropped and non-implementation items left out
 
     def test_ov_d67_the_built_page_carries_the_data_and_the_script_counts_it(self):
         script = self.overlay_script(self.page(self.build(self.copy())))
@@ -18440,7 +18440,7 @@ class DeferredUntilTests(unittest.TestCase):
                                       (DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(deferred; until PX-D3)*")]))
             self.assertTrue(self.deferred(m)["PX-Q2"]["revisitable"], tag)
         m = self.model(self.case([(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(deferred; until PX-I2)*")]))
-        self.assertNotIn("PX-Q2", m["tags"])  # an item id is not allowed
+        self.assertNotIn("PX-Q2", m["tags"])  # an implementation item id is not allowed
 
     def test_mi_d56_a_record_that_names_an_unknown_id_is_not_revisitable(self):
         m = self.model(self.case([(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(deferred; until PX-Q2, PX-Q99)*"),

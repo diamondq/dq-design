@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* done  (as of 2026-12-31)
+*Status:* done
 
 ## Seams
 
@@ -655,6 +655,22 @@ Summary: MI-I38 Status: done Blocked By: Desc: in the comments and docstrings of
 - *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/checks/cross.py`, `src/dq_design/checks/goals.py`, `src/dq_design/checks/source.py`, `src/dq_design/cli.py`, `src/dq_design/config.py`, `src/dq_design/item_grammar.py`, `src/dq_design/measure.py`, `src/dq_design/migrate_tags.py`, `src/dq_design/model/build.py`, `src/dq_design/model/docs.py`, `src/dq_design/model/goals.py`, `src/dq_design/model/impl.py`, `src/dq_design/model/ready.py`, `src/dq_design/model/show.py`, `src/dq_design/output/copies.py`, `src/dq_design/output/html.py`, `src/dq_design/output/ready.py`, `src/dq_design/tag_grammar.py`, `src/dq_design/timing.py`, `src/dq_design/workrun.py`
 
+### MI-I39 The comments, docstrings and case labels of the tests say which kind "item" means
+
+Summary: MI-I39 Status: done Blocked By: Desc: in `tests/test_checks.py`, a bare "item" in a comment, a docstring or the label of a test case that means an implementation item says "implementation item", one that means a decision, question or research topic says "design record item", and the generic word stays.
+
+- *Covers:* `MI-D58`
+- *Deliverables:*
+  - Code: `tests/test_checks.py` (the 75 comments and 18 docstrings, and the five labels of cases that name an implementation item or a design record item), each read in context before it is reworded; no assertion, fixture text, expected output, identifier or test logic changes
+  - Unit tests: none; the check is that the syntax tree of the file, docstrings left out, differs only in the five labels
+  - Manual: none
+  - Docs: none
+- *Done when:*
+  - every reworded comment, docstring or label was judged from its context, and the ones that could not be placed are listed and left
+  - the unit tests pass and `build --strict` is clean
+- *Implementation Item Dependencies:*
+- *Evidence:* `tests/test_checks.py`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -715,4 +731,4 @@ Summary: MI-I38 Status: done Blocked By: Desc: in the comments and docstrings of
 | `MI-D55` | `MI-I33` | `mi_d55_*` |
 | `MI-D56` | `MI-I34`, `MI-I35`, `MI-I36` | `mi_d56_*` |
 | `MI-D57` | `MI-I35`, `MI-I36` | `mi_d57_*` |
-| `MI-D58` | `MI-I37`, `MI-I38`, `TC-I137` | `mi_d58_*` |
+| `MI-D58` | `MI-I37`, `MI-I38`, `MI-I39`, `TC-I137` | `mi_d58_*` |
