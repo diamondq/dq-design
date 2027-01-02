@@ -11,10 +11,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""`dq-design archive`: move the body of every superseded decision into `archive.md`, leave the stub (TC-D108, MI-D48,
-MI-D49).
+"""`dq-design archive`: move the body of every superseded or replaced decision into `archive.md`, leave the stub (TC-D108,
+MI-D48, MI-D49, MI-D65 (3), TC-D150).
 
-For each `design.md` it finds the superseded decisions whose text is still there, writes each one under a `## <id>`
+For each `design.md` it finds the superseded and replaced decisions whose text is still there, writes each one under a `## <id>`
 entry of the `archive.md` next to it (in id order), checks that the entry equals the text it removes, and only then
 replaces the decision with its first line's tag and the stub text. A second run finds nothing to move and writes
 nothing. It edits no other text and no other kind of item; `build` never calls it.
@@ -26,6 +26,9 @@ import re
 from . import tag_grammar
 from .grammar import ARCHIVE_FILE, STUB_TEXT
 from .model.docs import parse_archive_lines, split_title
+
+
+ARCHIVED_WORDS = ("superseded", "replaced")  # TC-D150 (1), MI-D65 (3): the decisions whose body `archive` moves
 
 
 class ArchiveError(Exception):
@@ -89,19 +92,25 @@ def design_files(grammar):
     return sorted(p for p in found if hist not in "/" + grammar.rel(p))
 
 
-def unarchived(design_path, grammar):
-    """[(id, line number)] of the superseded decisions of one design.md whose text is still there."""
+def unarchived_words(design_path, grammar):
+    """[(id, line number, status word)] of the superseded and replaced decisions of one design.md whose text is still
+    there (TC-D150 (1): the two words are handled alike)."""
     lines = _read(design_path)
-    return [(b[0], b[2] + 1) for b in _blocks(lines, grammar)
-            if b[1] == "superseded" and " ".join(lines[b[2]].split()).find(STUB_TEXT) < 0]
+    return [(b[0], b[2] + 1, b[1]) for b in _blocks(lines, grammar)
+            if b[1] in ARCHIVED_WORDS and " ".join(lines[b[2]].split()).find(STUB_TEXT) < 0]
+
+
+def unarchived(design_path, grammar):
+    """[(id, line number)] of the superseded and replaced decisions of one design.md whose text is still there."""
+    return [(i, n) for i, n, _word in unarchived_words(design_path, grammar)]
 
 
 def archive_file(design_path, grammar, skip=()):
-    """Moves the superseded decisions of one design.md, except the ids in `skip`. Returns the ids moved (empty: nothing
-    was written)."""
+    """Moves the superseded and replaced decisions of one design.md, except the ids in `skip`. Returns the ids moved
+    (empty: nothing was written)."""
     lines = _read(design_path)
     todo = [b for b in _blocks(lines, grammar)
-            if b[1] == "superseded" and b[0] not in skip and " ".join(lines[b[2]].split()).find(STUB_TEXT) < 0]
+            if b[1] in ARCHIVED_WORDS and b[0] not in skip and " ".join(lines[b[2]].split()).find(STUB_TEXT) < 0]
     if not todo:
         return []
     apath = os.path.join(os.path.dirname(design_path), ARCHIVE_FILE)

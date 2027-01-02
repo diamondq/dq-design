@@ -31,7 +31,7 @@ ALIASES = {"item": "implementation"}  # TC-D136 (1): the old value of `--kind`, 
 ITEM_FINISHED = {"done", "dropped"}
 CHANGE_FINISHED = {"done", "rejected", "superseded"}
 QUESTION_FINISHED = {"done", "superseded", "dropped"}  # MI-D37 (5)
-DECISION_FINISHED = {"approved", "superseded"}
+DECISION_FINISHED = {"approved", "superseded", "replaced"}  # MI-D64 (2)
 RESEARCH_FINISHED = {"done"}
 
 

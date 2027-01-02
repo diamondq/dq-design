@@ -213,7 +213,7 @@ def _baselined_ids(ctx):
 
 
 def _unarchived(ctx):
-    """[(id, file, line, baselined)] of the superseded decisions whose text is still in a design.md."""
+    """[(id, file, line, baselined, word)] of the superseded and replaced decisions whose text is still in a design.md."""
     from . import archive_move
     from .grammar import Grammar
     grammar = Grammar(ctx.cfg, ctx.root)
@@ -221,8 +221,8 @@ def _unarchived(ctx):
     found = []
     for path in archive_move.design_files(grammar):
         try:
-            for ident, line in archive_move.unarchived(path, grammar):
-                found.append((ident, grammar.rel(path), line, ident in baselined))
+            for ident, line, word in archive_move.unarchived_words(path, grammar):
+                found.append((ident, grammar.rel(path), line, ident in baselined, word))
         except (archive_move.ArchiveError, OSError, UnicodeDecodeError):
             continue  # a file that cannot be read safely is reported by `check` and by `archive`
     return found
@@ -230,8 +230,8 @@ def _unarchived(ctx):
 
 def _archive_superseded_check(ctx):
     lines = []
-    for ident, rel, line, baselined in _unarchived(ctx):
-        where = "%s (%s:%d) is superseded and its text is still in design.md" % (ident, rel, line)
+    for ident, rel, line, baselined, word in _unarchived(ctx):
+        where = "%s (%s:%d) is %s and its text is still in design.md" % (ident, rel, line, word)
         if baselined:
             lines.append("%s, and the project baselined that finding: ask the user whether to archive it now (then run "
                          "`dq-design archive`, and `dq-design baseline update` to drop the entry); do not decide it"
@@ -246,7 +246,7 @@ def _archive_superseded_fix(ctx):
     from . import archive_move
     from .grammar import Grammar
     grammar = Grammar(ctx.cfg, ctx.root)
-    skip = {ident for ident, _, _, baselined in _unarchived(ctx) if baselined}
+    skip = {ident for ident, _, _, baselined, _w in _unarchived(ctx) if baselined}
     for path in archive_move.design_files(grammar):
         archive_move.archive_file(path, grammar, skip)
 
@@ -405,7 +405,7 @@ STEPS = [
          "(add `--public` when it deploys to GitHub Pages)",
          _ci_workflow_check, _ci_workflow_fix),
     Step("archive-superseded", "0.3.12",
-         "move the text of each superseded decision into archive.md with `dq-design archive`; when the project "
+         "move the text of each superseded or replaced decision into archive.md with `dq-design archive`; when the project "
          "baselined the finding `decision-unarchived`, put the question to the user (the step leaves that decision)",
          _archive_superseded_check, _archive_superseded_fix),
     Step("renamed-finding-kinds", "0.3.18",

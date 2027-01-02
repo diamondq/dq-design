@@ -618,7 +618,7 @@ def consolidate_file(path, grammar, old, new, today, is_design, pattern=None, co
     blocks = _blocks([l.rstrip("\r") for l in lines], grammar) if is_design else []
     protected = set()
     for ident, word, start, end in blocks:
-        if ident == new or word == "superseded":
+        if ident == new or word in ("superseded", "replaced"):  # MI-D64 (3): a replaced body is history, as a superseded one
             protected.update(range(start, end))
     in_block = {n for _i, _w, start, end in blocks for n in range(start, end)}
     taken = set(re.findall(r"\w+", text)) if is_source and pattern else set()

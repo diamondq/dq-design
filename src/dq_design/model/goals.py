@@ -61,9 +61,9 @@ class Links:
             out = []
             # A question pulls in only what answers it, never what it blocks; a superseded decision its successor.
             # (`done; by`, `todo; proposed by` and `superseded; by`; MI-D37 (5)).
-            if t["word"] in ("done", "todo", "superseded"):
+            if t["word"] in ("done", "todo", "superseded", "replaced"):  # MI-D64 (2): a replaced one too
                 out = [(r, True, excludes, whole) for r in t["by"] + t["proposed_by"]]
-            if whole and self.grammar.md in ident and t["word"] != "superseded":
+            if whole and self.grammar.md in ident and t["word"] not in ("superseded", "replaced"):
                 out += [(i, False, excludes, whole) for i in self.covering.get(ident, [])]
             return out
         if ident in self.changes:

@@ -137,8 +137,8 @@ COMMANDS = {
             "kind, subsystem or status (TC-D119); read-only",
     "search": "find the live records whose text matches one or more terms, ranked, with where and the matching line "
               "(TC-D120); read-only",
-    "archive": "move the body of every superseded decision into archive.md and leave a stub (TC-D108); run it in the "
-               "same step as a supersession",
+    "archive": "move the body of every superseded or replaced decision into archive.md and leave a stub (TC-D108, "
+               "TC-D150); run it in the same step as a supersession or a replacement",
     "consolidate": "repoint the citations of the decisions that an approved decision supersedes to that decision "
                    "(TC-D110); run it after the archive, in the same step",
     "claim": "take an unfinished implementation item, change, research topic or goal by pushing a git ref named after "
@@ -540,7 +540,8 @@ def run_measure(args):
 
 
 def run_archive(args):
-    """`archive` (TC-D108): move the body of every superseded decision into its archive.md. Exit 0, or 2 on an error."""
+    """`archive` (TC-D108, TC-D150): move the body of every superseded or replaced decision into its archive.md. Exit 0,
+    or 2 on an error."""
     root = os.path.abspath(args.root if args.root else git.default_root())
     try:
         cfg = config.load(root, args.config)
@@ -1050,7 +1051,7 @@ def add_option(p, name, top, claims=True):
                        if claims else argparse.SUPPRESS)
 
 
-HISTORY_HELP = ("print the whole text of a superseded decision, read from archive.md when it is archived (by default "
+HISTORY_HELP = ("print the whole text of a superseded or replaced decision, read from archive.md when it is archived (by default "
                 "it prints as its first line only)")
 
 
@@ -1240,7 +1241,7 @@ def build_parser(claims=True, ids=True):
             p.add_argument("--all", action="store_true",
                            help="with no --kind and no --subsystem: print every record instead of the counts")
             p.add_argument("--history", action="store_true", default=False,
-                           help="also list the superseded and dropped records, which are left out otherwise")
+                           help="also list the superseded, replaced and dropped records, which are left out otherwise")
             p.add_argument("--json", action="store_true", dest="list_json",
                            help="print a flat JSON list (id, kind, subsystem, status, summary) of the records the "
                                 "filters select, whatever the filters")
@@ -1254,7 +1255,7 @@ def build_parser(claims=True, ids=True):
                            "a layer or at the project: the layer letter or `project`)")
             p.add_argument("--status", metavar="WORD", help="only the records with this status word")
             p.add_argument("--history", action="store_true", default=False,
-                           help="also search the superseded and dropped records, which are left out otherwise")
+                           help="also search the superseded, replaced and dropped records, which are left out otherwise")
             p.add_argument("--findings", action="store_true",
                            help="also search the findings files of the research topics")
             p.add_argument("--limit", type=int, default=searching_model.DEFAULT_LIMIT, metavar="N",

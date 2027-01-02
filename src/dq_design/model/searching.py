@@ -62,7 +62,7 @@ def _sources(model, grammar, history):
         file, _, line = t["where"].rpartition(":")
         lineno = int(line)
         entry = archive.get(ident)
-        if t["word"] == "superseded" and entry and history:  # MI-D48 (4), TC-D107 (3)
+        if t["word"] in ("superseded", "replaced") and entry and history:  # MI-D48 (4), TC-D107 (3)
             out[ident] = (entry["file"], entry["body_line"], _trim(entry["lines"]))
             continue
         lines = _read(cache, grammar, file)

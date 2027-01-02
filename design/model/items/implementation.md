@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* in progress (as of 2027-01-01)
+*Status:* done  (as of 2027-01-01)
 
 ## Seams
 
@@ -761,7 +761,7 @@ Summary: MI-I44 Status: done Blocked By: Desc: The guide and the references show
 
 ### MI-I45 The clause `replaces` and the status `replaced`
 
-Summary: MI-I45 Status: todo Blocked By: Desc: a decision can carry `replaces`, an old one `replaced; by`, and a replaced decision is not live in Coverage, the rollups, `ready`, `list`, `show` and `archive`.
+Summary: MI-I45 Status: done Blocked By: Desc: a decision can carry `replaces`, an old one `replaced; by`, and a replaced decision is not live in Coverage, the rollups, `ready`, `list`, `show` and `archive`.
 
 - *Covers:* `MI-D64`, `MI-D65`, `TC-D150`
 - *Deliverables:*
@@ -777,6 +777,7 @@ Summary: MI-I45 Status: todo Blocked By: Desc: a decision can carry `replaces`, 
   - `TC-D150` (1) and (2): `archive` handles `superseded` and `replaced` alike, and the step `archive-superseded` fixes both after asking when the project baselined the finding.
   - The status word is the one place `config.py` adds, and every comparison with `superseded` is reviewed for `replaced`.
 - *Implementation Item Dependencies:*
+- *Evidence:* `src/dq_design/config.py` (the word `replaced`, the clause `replaces`, the counter shared with `d_superseded`), `src/dq_design/tag_grammar.py` (`replaces`, `by:replaced`, an id named once and never in both `supersedes` and `replaces`, no points), `src/dq_design/archive_move.py` (`ARCHIVED_WORDS`, `unarchived_words()`), `src/dq_design/migration.py` (the step `archive-superseded` names the word), `src/dq_design/model/docs.py`, `src/dq_design/model/ready.py`, `src/dq_design/model/goals.py`, `src/dq_design/model/listing.py`, `src/dq_design/model/searching.py`, `src/dq_design/model/show.py`, `src/dq_design/consolidate.py`; `tests/test_checks.py` (`mi_d64_*`, `mi_d65_*`, `tc_d150_*`) passes. The comparisons of `src/dq_design/checks/` with `superseded` are left to `CX-I51`.
 
 ## Coverage
 

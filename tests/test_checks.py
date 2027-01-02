@@ -6581,7 +6581,7 @@ class QuestionRoleTests(unittest.TestCase):
                           "dropped": "dropped", "blocked": "blocked"})
         self.assertEqual(config.STATUS_DEFAULTS["decision"],
                          {"proposed": "proposed", "approved": "approved", "deferred": "deferred",
-                          "superseded": "superseded", "blocked": "blocked"})
+                          "superseded": "superseded", "replaced": "replaced", "blocked": "blocked"})  # MI-D64 (2)
 
     def test_mc_d12_the_counters_are_q_todo_q_done_q_deferred_and_q_superseded(self):
         self.assertEqual(config.COUNTERS["question"],
@@ -7394,6 +7394,127 @@ class TcD108Tests(unittest.TestCase):
         self.assertEqual([l for l in text.split("\n") if l.startswith("## ")], ["## PX-D3", "## PX-D19", "## PX-D20"])
         self.assertTrue(text.startswith("# Archive\n\n## PX-D3\n"))
         self.assertIn("## PX-D20\n\n" + d20 + "\n", text)
+
+
+D3_REPLACED = "**PX-D3** *(replaced; by PX-D1)* A flag is spelled `--quiet`."
+D3_REPLACED_STUB = "**PX-D3** *(replaced; by PX-D1)* Archived: see archive.md."
+D1_REPLACES = (DES, "- **PX-D1** *(approved)*", "- **PX-D1** *(approved; replaces PX-D3)*")
+
+
+class MiD64Tests(unittest.TestCase):
+    """MI-I45: a decision may be replaced (MI-D64, MI-D65, TC-D150): not live, archived as a superseded one."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-mid64-")
+        build_base(os.path.join(cls.tmp, "base", "repo"))
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def case(self, edits):
+        type(self).n += 1
+        root = os.path.join(self.tmp, "case%d" % self.n, "repo")
+        shutil.copytree(os.path.join(self.tmp, "base"), os.path.dirname(root))
+        apply(root, edits)
+        return root
+
+    def read(self, root, rel):
+        with open(os.path.join(root, rel), encoding="utf-8", newline="") as fh:
+            return fh.read()
+
+    def model(self, root):
+        from dq_design import config
+        from dq_design.grammar import Grammar
+        from dq_design.model import build as build_model
+        return build_model.build(Grammar(config.load(root, None), root))
+
+    REPLACED = [(DES, D3_FIRST, D3_REPLACED + "\n" + D3_BODY), D1_REPLACES]
+    ARCHIVED = [(DES, D3_FIRST, D3_REPLACED_STUB), (ARCHIVE, None,
+                "# Archive\n\n## PX-D3\n\n- " + D3_REPLACED + "\n" + D3_BODY + "\n"), D1_REPLACES]
+
+    def test_mi_d64_the_model_reads_both_clauses_and_a_replaced_decision_is_not_live(self):
+        plain = self.model(self.case([]))
+        model = self.model(self.case(self.REPLACED))
+        self.assertEqual(model["tags"]["PX-D1"]["replaces"], ["PX-D3"])
+        self.assertEqual(model["tags"]["PX-D1"]["supersedes"], [])
+        self.assertEqual(model["tags"]["PX-D3"]["word"], "replaced")
+        self.assertEqual(model["tags"]["PX-D3"]["by"], ["PX-D1"])
+        self.assertEqual(plain["tags"]["PX-D3"]["replaces"], [])
+        self.assertEqual(model["root"]["d_proposed"], plain["root"]["d_proposed"] - 1)
+        self.assertEqual(model["root"]["d_superseded"], plain["root"]["d_superseded"] + 1)
+        self.assertEqual(model["problems"], [])
+
+    def test_mi_d64_a_replaced_decision_is_out_of_coverage_and_out_of_ready(self):
+        root = self.case([(DES, D3_FIRST, D3_REPLACED + "\n" + D3_BODY), D1_REPLACES,
+                          (IMPL, "| `PX-D3` | none | no code: spelling, proposed |\n", "")])
+        _, kinds, messages, _, _ = run(root)
+        self.assertNotIn("coverage-missing", kinds, messages)  # the row of a live decision would be needed
+        base = self.case([])
+        self.assertIn("PX-D3", cli(base, "ready", "--root", base, "--ai").stdout)
+        r = cli(root, "ready", "--root", root, "--ai")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("PX-D3", r.stdout)
+
+    def test_mi_d64_list_hides_a_replaced_decision_and_history_shows_it_with_its_successor(self):
+        root = self.case(self.REPLACED)
+        r = cli(root, "list", "--root", root, "--kind", "decision")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("PX-D3", r.stdout)
+        r = cli(root, "list", "--root", root, "--kind", "decision", "--history")
+        self.assertIn("PX-D3", r.stdout)
+        self.assertIn("replaced by PX-D1", r.stdout)
+        r = cli(root, "list", "--root", root, "--kind", "decision", "--status", "replaced")
+        self.assertIn("PX-D3", r.stdout)
+
+    def test_mi_d64_show_prints_the_first_line_of_a_replaced_decision_and_history_the_whole_text(self):
+        for edits, line in ((self.REPLACED, "- " + D3_REPLACED), (self.ARCHIVED, "- " + D3_REPLACED_STUB)):
+            root = self.case(edits)
+            r = cli(root, "show", "--root", root, "PX-D3", "--no-follow")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(r.stdout.splitlines()[1:], [line])
+            r = cli(root, "show", "--root", root, "PX-D3", "--no-follow", "--history")
+            self.assertEqual(r.stdout.splitlines()[1:], ["- " + D3_REPLACED, D3_BODY])
+
+    def test_mi_d65_archive_moves_a_replaced_body_leaves_the_stub_and_a_second_run_changes_nothing(self):
+        root = self.case(self.REPLACED)
+        r = cli(root, "archive", "--root", root)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("archived PX-D3", r.stdout)
+        self.assertEqual(self.read(root, ARCHIVE), "## PX-D3\n\n- " + D3_REPLACED + "\n" + D3_BODY + "\n")
+        design = self.read(root, DES)
+        self.assertIn("- " + D3_REPLACED_STUB + "\n", design)
+        self.assertNotIn(D3_BODY, design)
+        before = (design, self.read(root, ARCHIVE))
+        r = cli(root, "archive", "--root", root)
+        self.assertIn("0 decisions archived", r.stdout)
+        self.assertEqual((self.read(root, DES), self.read(root, ARCHIVE)), before)
+        model = self.model(root)
+        self.assertTrue(model["tags"]["PX-D3"]["stub"] and model["tags"]["PX-D3"]["archived"])
+
+    def test_tc_d150_archive_handles_a_superseded_and_a_replaced_decision_alike_in_one_run(self):
+        d20 = "- **PX-D20** *(superseded; by PX-D1)* Twentieth.\n  More of it."
+        d21 = "- **PX-D21** *(replaced; by PX-D1)* Twenty-first.\n  More of it."
+        root = self.case([(DES, D3_FIRST, D3_REPLACED + "\n" + D3_BODY + "\n" + d20 + "\n" + d21), D1_REPLACES])
+        r = cli(root, "archive", "--root", root)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("3 decisions archived", r.stdout)
+        text = self.read(root, ARCHIVE)
+        self.assertEqual([l for l in text.split("\n") if l.startswith("## ")], ["## PX-D3", "## PX-D20", "## PX-D21"])
+        self.assertIn("## PX-D21\n\n" + d21 + "\n", text)
+        design = self.read(root, DES)
+        self.assertIn("*(replaced; by PX-D1)* Archived: see archive.md.", design)
+        self.assertIn("*(superseded; by PX-D1)* Archived: see archive.md.", design)
+
+    def test_mi_d64_consolidate_ignores_replaces_and_changes_nothing_for_it(self):
+        root = self.case(self.ARCHIVED)
+        before = {p: self.read(root, p) for p in (DES, IMPL, ARCHIVE)}
+        r = cli(root, "consolidate", "PX-D1", "--root", root)
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        self.assertIn("no `supersedes` clause", r.stdout + r.stderr)
+        self.assertEqual({p: self.read(root, p) for p in (DES, IMPL, ARCHIVE)}, before)
 
 
 class MiD54Tests(unittest.TestCase):
@@ -14418,6 +14539,40 @@ class TagGrammarTests(unittest.TestCase):
         self.bad("- **XX-D1** *(approved; supersedes XX-D2; supersedes XX-D3)* t", fragment="twice")
         self.bad("- **XX-D1** *(approved; supersedes)* t", fragment="no detail")
 
+    def test_mi_d64_replaces_and_replaced_by_are_read_in_one_tag_for_different_ids(self):
+        r = self.ok("- **XX-D1** *(approved; replaces XX-D2)* t", clauses={"replaces": "XX-D2"})
+        self.assertEqual(r.ids, ("XX-D2",))
+        r = self.ok("- **XX-D1** *(approved; replaces XX-D2, XX-D3 and XX-D4; modifies XX-D5)* t")
+        self.assertEqual(r.ids, ("XX-D2", "XX-D3", "XX-D4", "XX-D5"))
+        r = self.ok("- **XX-D1** *(approved; supersedes XX-D6; replaces XX-D2)* t")
+        self.assertEqual(r.ids, ("XX-D6", "XX-D2"))
+        r = self.ok("- **XX-D1** *(proposed; replaces XX-D2)* t")
+        self.assertEqual(r.clauses, {"replaces": "XX-D2"})
+        r = self.ok("- **XX-D2** *(replaced; by XX-D1)* t", status="replaced", clauses={"by": "XX-D1"})
+        self.assertEqual(r.ids, ("XX-D1",))
+        # the replaced decision can itself replace another one, each clause for its own ids
+        self.ok("- **XX-D2** *(replaced; by XX-D1; replaces XX-D7)* t")
+        self.bad("- **XX-D1** *(approved; supersedes XX-D2; replaces XX-D2)* t", fragment="both name XX-D2")
+        self.bad("- **XX-D1** *(approved; replaces XX-D2; supersedes XX-D3 and XX-D2)* t", fragment="both name XX-D2")
+
+    def test_mi_d64_a_clause_named_twice_or_a_bad_detail_is_tag_malformed(self):
+        self.bad("- **XX-D1** *(approved; replaces XX-D2; replaces XX-D3)* t", fragment="twice")
+        self.bad("- **XX-D1** *(approved; replaces XX-D2, XX-D2)* t", fragment="more than once")
+        self.bad("- **XX-D1** *(approved; replaces)* t", fragment="no detail")
+        self.bad("- **XX-D1** *(approved; replaces XX-Q2)* t")
+        self.bad("- **XX-D1** *(approved; replaces XX-D2,XX-D3)* t")
+        self.bad("- **XX-D2** *(replaced; by XX-D1; by XX-D3)* t", fragment="twice")
+        self.bad("- **XX-D2** *(replaced; by XX-D1, XX-D3)* t", fragment="one decision id")
+        self.bad("- **XX-D2** *(replaced)* t", fragment="needs the clause `by")
+
+    def test_mi_d65_replaced_is_for_a_decision_and_replaces_takes_no_points_and_no_other_kind(self):
+        self.bad("- **XX-Q1** *(replaced; by XX-Q2)* t", fragment="not a status word of a question")
+        self.bad("- **XX-R1** *(replaced; by XX-D2)* t", fragment="not a status word of a research")
+        self.bad("- **XX-Q1** *(todo; replaces XX-D2)* t", fragment="for a decision only")
+        self.bad("- **XX-R1** *(todo; replaces XX-D2)* t", fragment="for a decision only")
+        self.bad("- **XX-D1** *(approved; replaces XX-D2 (2))* t", fragment="no points")
+        self.bad("- **XX-D1** *(approved; replaces XX-D2 (2, 3), XX-D3)* t", fragment="no points")
+
     def test_mi_d38_extends_and_adds_to_are_gone(self):
         self.bad("- **XX-D1** *(approved; extends XX-D2)* t", fragment="`modifies`")
         self.bad("- **XX-D1** *(approved; adds to XX-D2)* t", fragment="`modifies`")
@@ -20533,6 +20688,29 @@ class MigrationTests(unittest.TestCase):
             self.assertIn("## PX-D3", fh.read())
         _, kinds, messages, _, _ = run(root)
         self.assertNotIn("decision-unarchived", kinds, messages)
+
+    def test_tc_d150_a_replaced_decision_in_design_md_is_found_and_archived_like_a_superseded_one(self):
+        root = self.project()
+        apply(root, [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(replaced; by PX-D1)*")])
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("Migration Step archive-superseded", out)
+        self.assertIn("PX-D3", out)
+        with open(os.path.join(root, DES), encoding="utf-8", newline="") as fh:
+            self.assertIn("**PX-D3** *(replaced; by PX-D1)* Archived: see archive.md.", fh.read())
+        with open(os.path.join(root, ARCHIVE), encoding="utf-8", newline="") as fh:
+            self.assertIn("## PX-D3", fh.read())
+
+    def test_tc_d150_a_baselined_replaced_decision_is_left_and_reported_for_the_user(self):
+        root = self.project()
+        apply(root, [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(replaced; by PX-D1)*")])
+        write(os.path.join(root, "design", "design-baseline.txt"), "decision-unarchived PX-D3\n")
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("PX-D3", out)
+        self.assertIn("is replaced", out)
+        self.assertIn("ask the user", out)
+        self.assertFalse(os.path.exists(os.path.join(root, ARCHIVE)))
 
     def test_tc_d146_a_second_run_changes_nothing(self):
         root = self.project()

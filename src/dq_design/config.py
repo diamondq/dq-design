@@ -120,7 +120,7 @@ STATUS_DEFAULTS = {
     # MI-D37: the words of the tag. The old spellings (`settled by`, `open`, `folded into`, ...) are not read (TC-D91 (3)).
     # MI-D35: `blocked` is a word of every kind but an implementation item and a goal; a change is `blocked; by` too (MI-D43).
     "decision": {"proposed": "proposed", "approved": "approved", "deferred": "deferred", "superseded": "superseded",
-                 "blocked": "blocked"},
+                 "replaced": "replaced", "blocked": "blocked"},  # MI-D64 (2): `replaced` is a fixed word of a decision only
     "question": {"todo": "todo", "deferred": "deferred", "done": "done", "superseded": "superseded",
                  "dropped": "dropped", "blocked": "blocked"},
     "research": {"todo": "todo", "deferred": "deferred", "done": "done", "blocked": "blocked"},
@@ -133,14 +133,14 @@ STATUS_DEFAULTS = {
 # MI-D37: the bare status words of the tag of a decision, a question and a research topic (the grammar of MI-D36), fixed
 # like the others (TC-D81). `todo` and `done` belong to a question and to a research topic; what each requires follows the kind.
 TAG_WORDS = {
-    "decision": ("proposed", "approved", "superseded", "deferred", "blocked"),
+    "decision": ("proposed", "approved", "superseded", "replaced", "deferred", "blocked"),
     "question": ("todo", "done", "dropped", "superseded", "deferred", "blocked"),
     "research": ("todo", "done", "deferred", "blocked"),
 }
 # MI-D38 (1): the clause a word requires of a kind, as (kind, word) -> clause name. A word not listed requires none.
 TAG_REQUIRED_CLAUSE = {
     ("question", "done"): "by", ("research", "done"): "findings",
-    ("decision", "superseded"): "by", ("question", "superseded"): "by",
+    ("decision", "superseded"): "by", ("question", "superseded"): "by", ("decision", "replaced"): "by",
     ("decision", "blocked"): "by", ("question", "blocked"): "by", ("research", "blocked"): "by",
 }
 # MI-D38 (1): the optional clause of a word (`proposed by` after `todo` on a question).
@@ -150,6 +150,7 @@ TAG_OPTIONAL_CLAUSE = {("question", "todo"): "proposed by", ("decision", "deferr
 # MI-D38 (2): the clauses that describe the design record item, by the kinds that take them. `modified by` and `revised` follow `approved` only.
 TAG_ITEM_CLAUSES = {
     "settles": ("decision",), "modifies": ("decision",), "modified by": ("decision",), "supersedes": ("decision",),
+    "replaces": ("decision",),  # MI-D64 (1)
     "revised": ("decision",), "see": ("decision", "question", "research"),
     "rationale": ("decision",),  # MI-D52 (2): the decision has a file `rationale/<id>.md`
 }
@@ -158,7 +159,8 @@ TAG_APPROVED_ONLY = ("modified by", "revised")
 # The counter each role adds to (see FIELDS in build_overview.py).
 COUNTERS = {
     "decision": {"proposed": "d_proposed", "approved": "d_approved", "deferred": "d_deferred",
-                 "superseded": "d_superseded", "blocked": "d_blocked"},
+                 "superseded": "d_superseded", "replaced": "d_superseded",  # MI-D64 (2): counted with the decisions that are not live
+                 "blocked": "d_blocked"},
     "question": {"todo": "q_todo", "deferred": "q_deferred", "done": "q_done",
                  "superseded": "q_superseded", "dropped": "q_done", "blocked": "q_blocked"},  # MC-D12
     "research": {"todo": "r_todo", "deferred": "r_deferred", "done": "r_done", "blocked": "r_blocked"},

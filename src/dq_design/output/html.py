@@ -556,7 +556,7 @@ def render_archive(model, out_path, grammar):
     title = "%s: archived decisions" % html.escape(grammar.name)
     h = ["<!DOCTYPE html><html lang=en><meta charset=utf-8>" + icon_out.link(getattr(grammar, "icon", None))
          + "<title>%s</title>" % title, "<style>%s</style><body>" % CSS, "<h1>%s</h1>" % title,
-         '<div class="sub">Every decision that is superseded and archived, from the <code>archive.md</code> of its '
+         '<div class="sub">Every decision that is superseded or replaced and archived, from the <code>archive.md</code> of its '
          'subsystem; back to the <a href="%s">overview</a>.</div>'
          % html.escape(urllib.parse.quote(os.path.basename(out_path)))]
     total = 0

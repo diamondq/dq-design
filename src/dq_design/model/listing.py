@@ -28,7 +28,7 @@ PLURAL = {"decision": "decisions", "question": "questions", "research": "researc
           "change": "changes", "goal": "goals"}
 SINGULAR = {"implementation": "implementation item"}  # how one record of a kind is counted
 CUT = 100  # TC-D119 (2): fixed, no setting
-HIDDEN = ("superseded", "dropped")  # left out unless `--history` (TC-D119 (1))
+HIDDEN = ("superseded", "replaced", "dropped")  # left out unless `--history` (TC-D119 (1), MI-D64 (2))
 PROJECT = "project"  # the subsystem of a goal, and of a change whose scope is the whole project
 ID_RE = re.compile(r"^(.+)-([A-Z])(\d+)$")
 LETTER_KIND = {"D": "decision", "Q": "question", "R": "research", "I": "implementation", "C": "change", "G": "goal"}
@@ -57,7 +57,7 @@ def summarize(text):
 
 
 def _status(word, by):
-    return "%s by %s" % (word, ", ".join(by)) if word == "superseded" and by else (word or "")
+    return "%s by %s" % (word, ", ".join(by)) if word in ("superseded", "replaced") and by else (word or "")
 
 
 def _record(ident, kind, subsystem, word, by, text, title=None):
@@ -137,7 +137,7 @@ def render_counts(recs):
     lines = ["%s: %s" % (sub, ", ".join("%d %s" % (row[k], SINGULAR.get(k, k) if row[k] == 1 else PLURAL[k]) for k in KINDS if k in row))
              for sub, row in sorted(counts.items())]
     lines += ["", "%d records. Narrow it with --subsystem XX, --kind %s or --status WORD; --all prints every record; "
-              "--history adds the superseded and dropped ones." % (len(recs), "|".join(KINDS))]
+              "--history adds the superseded, replaced and dropped ones." % (len(recs), "|".join(KINDS))]
     return "\n".join(lines) + "\n"
 
 

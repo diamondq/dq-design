@@ -141,6 +141,8 @@ def _successors(rec, model):
     out = []
     if t["word"] == "superseded":
         out += [(r, "supersedes %s" % rec["id"]) for r in t["by"]]
+    if t["word"] == "replaced":  # MI-D64 (2)
+        out += [(r, "replaces %s" % rec["id"]) for r in t["by"]]
     out += [(r, "modifies %s" % rec["id"]) for r in t["modified_by"]]
     # TC-D82 (1), (2): and back to the decisions it modifies, whose unchanged parts it depends on.
     out += [(r, "modified by %s" % rec["id"]) for r in t["modifies"]]
@@ -148,8 +150,9 @@ def _successors(rec, model):
 
 
 def _hidden(rec):
-    """A superseded decision, which prints as its first line only unless `--history` is given (TC-D107 (2))."""
-    return rec["kind"] == "decision" and bool(rec["status"]) and rec["status"].startswith("superseded")
+    """A superseded or replaced decision, which prints as its first line only unless `--history` is given (TC-D107 (2),
+    MI-D64 (2))."""
+    return rec["kind"] == "decision" and bool(rec["status"]) and rec["status"].startswith(("superseded", "replaced"))
 
 
 def _attach_rationale(rec, model, grammar, with_text):

@@ -818,7 +818,7 @@ Summary: CX-I50 Status: done Blocked By: Desc: the approval guard's message name
 
 ### CX-I51 The checks for a replaced decision
 
-Summary: CX-I51 Status: blocked Blocked By: MI-I45 Desc: `replaces-mismatch` and `covers-replaced` exist, the three superseded-citation kinds are silent for a replaced id, and the guard accepts the tag edit to `replaced; by`.
+Summary: CX-I51 Status: todo Blocked By: Desc: `replaces-mismatch` and `covers-replaced` exist, the three superseded-citation kinds are silent for a replaced id, and the guard accepts the tag edit to `replaced; by`.
 
 - *Covers:* `CX-D61`, `CX-D62`
 - *Deliverables:*

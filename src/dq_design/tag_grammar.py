@@ -132,6 +132,7 @@ _DETAIL = {
     "by:done": (_list(rf"(?:{DEC}|{RES})"), "one or more decision or research topic ids, separated by `, ` or ` and `"),
     "by:superseded:D": (DEC, "one decision id"),
     "by:superseded:Q": (QUE, "one question id"),
+    "by:replaced": (DEC, "one decision id"),  # MI-D64 (1): each replaced decision has one successor
     "by:blocked": (_list(ANY), "one or more ids, separated by `, ` or ` and `"),
     "proposed by": (_list(DEC), "one or more decision ids, separated by `, ` or ` and `"),
     "findings": (r"research/[^\s;)/]+\.md", "a path of the form `research/<file>.md`"),
@@ -140,6 +141,7 @@ _DETAIL = {
     "settles": (rf"(?:{_list(QUE)}|P-C\d+(?:[ ]questions?[ ]{NUMBERS})?)",
                 "one or more question ids, `P-Cnn`, or `P-Cnn question[s] <numbers>` (`1, 4 and 7`, no ranges)"),
     "supersedes": (_list(DEC), "one or more decision ids, separated by `, ` or ` and `, each once"),  # MI-D51 (1)
+    "replaces": (_list(DEC), "one or more decision ids, separated by `, ` or ` and `, each once"),  # MI-D64 (1)
     "revised": (DATE, "a date `YYYY-MM-DD`"),
 }
 _DETAIL = {k: (re.compile(p + r"\Z"), d) for k, (p, d) in _DETAIL.items()}
@@ -151,8 +153,8 @@ _REF_READERS = {
 }
 
 # The clause words, longest first, so `modified by` is not read as `by`. Old words are named here only to be rejected.
-_CLAUSE_NAMES = ("modified by", "proposed by", "modifies", "supersedes", "settles", "findings", "revised", "rationale", "see", "until", "by")
-_LIST_CLAUSES = ("proposed by", "until", "supersedes")  # with the three of `_REF_READERS`: the clauses that take a list
+_CLAUSE_NAMES = ("modified by", "proposed by", "modifies", "supersedes", "replaces", "settles", "findings", "revised", "rationale", "see", "until", "by")
+_LIST_CLAUSES = ("proposed by", "until", "supersedes", "replaces")  # with the three of `_REF_READERS`: the clauses that take a list
 CLAUSE = re.compile(r"^(?P<name>%s)(?:[ ](?P<detail>.*))?$" % "|".join(_CLAUSE_NAMES))
 
 # The old spellings and what replaces them (TC-D89 (2)): shown in the reason of a rejected old tag.
@@ -389,18 +391,27 @@ def _check_clause(kind, letter, status, name, detail, clauses, ids, refs):
     if name == "by":
         key = "by:superseded:" + letter if status == "superseded" else "by:" + status
     pattern, what = _DETAIL[key]
+    if name == "replaces" and "(" in detail:  # MI-D65 (2): the whole decision is replaced, never a point of it
+        reasons.append("the clause `replaces` names whole decisions, so it takes no points; write `replaces XX-Dn` (MI-D65 (2))")
+        return reasons
     if not pattern.match(detail):
         reasons.append("the detail of `%s` must be %s, not `%s` (MI-D38)" % (name, what, detail))
         if re.search(r"\([^()]*\)", detail):
             reasons.append("a point group is allowed in `modifies`, `modified by` and `see` only; the clause `%s` names "
                            "whole records (MI-D60 (2))" % name)
         return reasons
-    if name == "supersedes":  # MI-D51 (1): each old decision has one successor, so an id is named once
+    if name in ("supersedes", "replaces"):  # MI-D51 (1), MI-D64 (1): each old decision has one successor, so an id is named once
         named = re.findall(DEC, detail)
         repeated = sorted({i for i in named if named.count(i) > 1})
         if repeated:
-            reasons.append("the clause `supersedes` names %s more than once; give each id once (MI-D51 (1))"
-                           % ", ".join(repeated))
+            reasons.append("the clause `%s` names %s more than once; give each id once (MI-D51 (1), MI-D64 (1))"
+                           % (name, ", ".join(repeated)))
+            return reasons
+        other = clauses.get("replaces" if name == "supersedes" else "supersedes")
+        both = sorted(set(named) & set(re.findall(DEC, other or "")))
+        if both:  # MI-D64 (1): one tag may carry both clauses when they name different ids
+            reasons.append("`supersedes` and `replaces` both name %s; one tag carries both clauses only for different "
+                           "ids (MI-D64 (1))" % ", ".join(both))
             return reasons
     clauses[name] = detail
     named = re.findall(ID + r"|P-[CG]\d+", detail)

@@ -41,7 +41,7 @@ FIRST_SENTENCE_MAX = 300
 
 # The words of a finished id (MI-D37): a question `done`, `dropped` or `superseded`, a decision `approved` or
 # `superseded`, an implementation item or research topic `done`; (a change is `done`, `rejected` or `superseded`).
-FINISHED = {"done", "dropped", "approved", "superseded"}
+FINISHED = {"done", "dropped", "approved", "superseded", "replaced"}  # MI-D64 (2): a replaced decision is finished
 DEFERRED_FIELDS = {"c_deferred", "q_deferred", "r_deferred", "d_deferred"}
 BLOCKED_FIELDS = {"q_blocked", "r_blocked", "d_blocked"}  # MI-D35: `c_blocked` is a change's, kept in parse_change
 
@@ -250,7 +250,9 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
                        "modified_by_points": _clause_points(read, "modified by"),
                        "see_points": _clause_points(read, "see"),  # CX-D58 (2): a point named by a `see` entry must exist
                        # MI-D51 (1): the decisions a consolidating decision supersedes, in the order written.
-                       "supersedes": _clause_ids(read, "supersedes")}
+                       "supersedes": _clause_ids(read, "supersedes"),
+                       # MI-D64 (1): the decisions a new decision replaces, in the order written.
+                       "replaces": _clause_ids(read, "replaces")}
         # TC-D121 (1): `ready` summarises a record by its title, or by its first sentence when it has none
         summary = title or first_sentence(item_text(read.text, line, lines, lineno))
         if field in ("d_proposed", "q_todo", "r_todo"):
