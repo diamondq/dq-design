@@ -17977,6 +17977,48 @@ class TcD134Tests(unittest.TestCase):
         self.assertEqual(a.returncode, 0, a.stderr)
         self.assertEqual(a.stdout, b.stdout)
 
+    def test_tc_d148_the_guide_and_decisions_name_replaces_for_a_plain_replacement(self):
+        """TC-D148 (1), MI-D64 (5): `replaces`, `replaced; by`, `archive`, stop; `supersedes` only for a consolidation."""
+        for parts in (("guide.md",), ("references", "decisions.md")):
+            text = self.read("src", "dq_design", "skill", *parts)
+            for word in ("`replaces`", "`replaced; by`" if parts[0] == "guide.md" else "*(replaced; by XX-D4)*",
+                         "dq-design archive", "supersedes"):
+                self.assertIn(word, text, "%s: %s" % (parts[-1], word))
+            self.assertIn("in that turn", text, parts[-1])
+
+    def test_tc_d148_no_text_tells_an_ai_to_consolidate_after_an_archive_or_unasked(self):
+        decisions = self.read("src", "dq_design", "skill", "references", "decisions.md")
+        self.assertNotIn("right after the archive", decisions)
+        self.assertNotIn("After a consolidation (a new decision with `supersedes`), run", decisions)
+        guide = self.read("src", "dq_design", "skill", "guide.md")
+        self.assertNotIn("Before you supersede or consolidate", guide)
+        self.assertNotIn("Before consolidating decisions", guide)
+        for path in (("src", "dq_design", "skill", "SKILL.md"), (".claude", "skills", "dq-design", "SKILL.md"),
+                     (".agents", "skills", "dq-design", "SKILL.md"),
+                     ("skills", "dq-design", "SKILL.md")):
+            stub = self.read(*path)
+            self.assertNotIn("a new decision that supersedes several", stub, path)
+            self.assertIn("Only when the user asks you in that turn", stub, path)
+        r = subprocess.run([PY, "-m", "dq_design", "consolidate", "--help"], cwd=self.ROOT, capture_output=True,
+                           text=True, encoding="utf-8", env=dict(os.environ, **PKG_ENV))
+        self.assertNotRegex(r.stdout, r"--(yes|force|confirm|user)\b")
+
+    def test_tc_d148_the_reference_and_the_report_open_with_who_starts_it_and_what_it_collapses(self):
+        from dq_design import consolidate as consolidate_mod
+        text = self.skill("--consolidate").stdout
+        self.assertIn("Only the user starts a consolidation", text)
+        self.assertIn("a base decision and the decisions that modify it", text)
+        self.assertIn("Only the user starts a consolidation", consolidate_mod.GUIDE_LINE)
+        self.assertIn("a base decision and the decisions that modify it", consolidate_mod.GUIDE_LINE)
+
+    def test_tc_d148_the_copies_of_the_references_match_the_manual(self):
+        """The bundled `conventions.md` is the manual page with its settings as placeholders: the same lines otherwise."""
+        docs = self.read("docs", "conventions.md")
+        ref = self.read("src", "dq_design", "skill", "references", "conventions.md")
+        for needle in ("`*(replaced; by XX-Dn)*`", "| `replaces` |", "`replaces XX-Dn, XX-Dm`", "only when the user asks"):
+            self.assertIn(needle.lower(), docs.lower(), needle)
+            self.assertIn(needle.lower(), ref.lower(), needle)
+
     def test_tc_d134_the_stub_the_guide_and_decisions_name_it(self):
         self.assertIn("DQ_DESIGN skill --consolidate", self.read("src", "dq_design", "skill", "SKILL.md"))
         self.assertIn("skill --consolidate", self.read("src", "dq_design", "skill", "guide.md"))

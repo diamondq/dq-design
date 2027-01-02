@@ -777,7 +777,8 @@ def sections(held, others, repeated, clashes, grammar, ident, old, pattern):
     ]
 
 
-GUIDE_LINE = "The procedure for a consolidation is in `dq-design skill --consolidate` (TC-D134)."
+GUIDE_LINE = ("Only the user starts a consolidation, which collapses a base decision and the decisions that modify it; "
+              "the procedure is in `dq-design skill --consolidate` (TC-D134, TC-D148).")
 
 
 def run(grammar, ident, today=None, limit=None, show_all=False):

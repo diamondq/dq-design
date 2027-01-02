@@ -10,13 +10,15 @@ A change records an idea, not every piece of work. An idea or request the user w
 
 ## Superseding a decision
 
-To consolidate decisions, run `dq-design skill --consolidate` and follow it (`TC-D134`); it holds the whole procedure. In short: write the new decision with every part that still holds, tag it `*(approved; supersedes XX-D2, XX-D3)*` (new id XX-D4) once the user approves it (`MI-D51`), and give each old decision `*(superseded; by XX-D4)*`; the user reviews the new text, which the tool cannot check. Archive the old bodies as below.
+A new decision that takes the place of others is written with `replaces` (`MI-D64`, `TC-D148`): tag it `*(approved; replaces XX-D2, XX-D3)*` (new id XX-D4) once the user approves it, give each old decision `*(replaced; by XX-D4)*`, run `dq-design archive` as below and stop. Correct no citation of an old id and do not run `dq-design consolidate`.
+
+A consolidation collapses a base decision and the decisions that modify it, and only the user starts one: when the user asks for it in that turn (an earlier request carries over to nothing), run `dq-design skill --consolidate` and follow it (`TC-D134`); it holds the whole procedure. In short: write the new decision with every part that still holds, tag it `*(approved; supersedes XX-D2, XX-D3)*` (new id XX-D4) once the user approves it (`MI-D51`), and give each old decision `*(superseded; by XX-D4)*`; the user reviews the new text, which the tool cannot check. Archive the old bodies as below.
 
 When you supersede a decision, review every decision that cites it (`dq-design search <id>` lists the citers), and run a topic search (`dq-design search <word>...`, `--history` included) for decisions that depend on it without citing it. A decision whose own rule would change is superseded too, and the decisions citing it are reviewed the same way. An approved decision that only needs its citation corrected (`cites-superseded`) may be revised, only with the user's approval: show them the new text, and once they approve, make the edit so that it cites the new decision and says which one that supersedes, and add `; revised YYYY-MM-DD` (today's date) to its tag, or, when the tag has the clause already, replace its date by today's (`CX-D44`).
 
-When a decision becomes `superseded`, run `dq-design archive` in the same step: it moves the body of the superseded decision into `archive.md` and leaves the stub (`TC-D108`). Show the user the diff and do not commit until they have reviewed it (the approval guard allows the move only because the text is identical).
+When a decision becomes `superseded` or `replaced`, run `dq-design archive` in the same step: it moves the body of that decision into `archive.md` and leaves the stub (`TC-D108`). Show the user the diff and do not commit until they have reviewed it (the approval guard allows the move only because the text is identical).
 
-After a consolidation (a new decision with `supersedes`), run `dq-design consolidate <new id>` right after the archive and work through its report as `dq-design skill --consolidate` says (`TC-D134`). Leave the diff for the user to review before any commit.
+Leave the diff for the user to review before any commit.
 
 ## Modifying part of a decision
 

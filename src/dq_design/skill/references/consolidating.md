@@ -1,7 +1,8 @@
 # Consolidating decisions: the procedure
 
-Read this before you consolidate decisions: one new decision that takes the place of a base decision and the decisions
-that modify it (`TC-D134`, `P-C136`). It covers what no tool can check. The command `dq-design consolidate` repoints
+Only the user starts a consolidation: run nothing here unless the user asked for it in this turn (`TC-D148`). It
+collapses a base decision and the decisions that modify it into one new decision (`TC-D134`, `P-C136`). A decision that
+merely takes the place of others is written with `replaces` and needs none of this. It covers what no tool can check. The command `dq-design consolidate` repoints
 the citations it can prove, and leaves the rest to you, listed in a report.
 
 ## Before the command

@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress (as of 2027-01-01)
+*Status:* done (as of 2027-01-01)
 
 ## Seams
 
@@ -2549,7 +2549,7 @@ Summary: TC-I158 Status: done Blocked By: Desc: the guide, the references and th
 
 ### TC-I159 The guide replaces by default and consolidates on request
 
-Summary: TC-I159 Status: todo Blocked By: Desc: the guide, `decisions.md`, `consolidating.md`, the stub and the output of `consolidate` say that an AI replaces and archives, and that only the user starts a consolidation.
+Summary: TC-I159 Status: done Blocked By: Desc: the guide, `decisions.md`, `consolidating.md`, the stub and the output of `consolidate` say that an AI replaces and archives, and that only the user starts a consolidation.
 
 - *Covers:* `TC-D148`, `MI-D64` (5)
 - *Deliverables:*
@@ -2562,6 +2562,7 @@ Summary: TC-I159 Status: todo Blocked By: Desc: the guide, `decisions.md`, `cons
   - `TC-D148` (3): the pointers of `TC-D134` (2) are split as the decision says, and `consolidating.md`, its output and the stub open with what it collapses and who starts it.
   - `MI-D64` (5): the guide says when `supersedes` is written.
 - *Implementation Item Dependencies:* `MI-I45`, `CX-I51`
+- *Evidence:* `src/dq_design/skill/guide.md`, `src/dq_design/skill/SKILL.md` and its three installed copies, `src/dq_design/skill/references/decisions.md`, `consolidating.md` and `conventions.md`, `docs/conventions.md`, `src/dq_design/consolidate.py` (`GUIDE_LINE`); `tests/test_checks.py` (`tc_d148_*`).
 
 ### TC-I160 The init example tests do not depend on the year of the run
 

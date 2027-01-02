@@ -72,7 +72,7 @@ DQ_DESIGN skill --reference decisions.md
 DQ_DESIGN skill --reference init.md
 ```
 
-Before you consolidate decisions (a new decision that supersedes several), run this and follow it:
+Only when the user asks you in that turn to consolidate decisions (a base decision and the decisions that modify it), run this and follow it. A new decision that merely takes the place of others uses `replaces`, and you archive and stop:
 
 ```text
 DQ_DESIGN skill --consolidate
