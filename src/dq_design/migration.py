@@ -400,7 +400,7 @@ STEPS = [
     Step("agent-hooks", "0.3.11",
          "rewrite the agent hook files and the launcher from this release with `dq-design init --agent-hooks`",
          _agent_hooks_check, _agent_hooks_fix),
-    Step("ci-workflow", "0.3.10",
+    Step("ci-workflow", None,
          "regenerate the design-site workflow pinned to an older release with `dq-design init --ci github --force` "
          "(add `--public` when it deploys to GitHub Pages)",
          _ci_workflow_check, _ci_workflow_fix),

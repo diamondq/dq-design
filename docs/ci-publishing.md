@@ -59,23 +59,21 @@ dq-design init --ci github [--public] --from-source [--force]
 changes one thing in the file: the install step is `pip install .`, run in the checkout, in place of the tagged git
 dependency (`TC-D96`). Everything else stays as above (the full history, `check --strict`, `build --site`, the artifact
 and, with `--public`, the Pages job), so each run tests the tool of the commit it checks out, for a push and for a pull
-request. The file holds no pin, so an untagged tool is not refused and `check` prints no `workflow-pin-old` notice for
-it. The command stops when the repository root has no `pyproject.toml`; it does not detect which project it runs on.
-Use it only in the `dq-design` repository itself, never in a project that merely uses the tool: that project would try
+request. The file holds no pin, so an untagged tool is not refused and the Migration Step `ci-workflow` leaves it alone. The command stops when the repository
+root has no `pyproject.toml`; it does not detect which project it runs on. Use it only in the `dq-design` repository itself, never in a project that merely uses the tool: that project would try
 to install itself. The comment at the top of the file says so.
 
 ### An old pin
 
-`dq-design check` reads each `*.yml` and `*.yaml` under `.github/workflows/` for a pin of the form above. When the pin is
-older than the installed tool it prints
+The pin goes stale with every release, so `dq-design init` refreshes it every time a project migrates to a new release
+(`TC-D149`). The Migration Step `ci-workflow` is one of every release, like the refresh of the skill stubs: its check
+reads the pin of `.github/workflows/design-site.yml`, a file this tool generated, and when it is older than the running
+tool the step regenerates the file as `init --ci github --force` does, keeping the Pages deployment when the file has
+one and the `--from-source` form. A file with no pin, and a workflow this tool did not generate, are left alone.
 
-```text
-notice[workflow-pin-old]: .github/workflows/design-site.yml pins dq-design 0.3.8, older than the installed 0.3.9; run python -m dq_design init --ci github --force to regenerate it
-```
-
-It is a notice, never a finding: it does not fail `--strict` and is not baselined. A pin that is equal or newer prints
-nothing, and a file with no pin is not looked at. Regenerate with `init --ci github --force` (add `--public` again if the
-file had the deployment, since the flag is not remembered); read a diff first if you edited the file.
+`check` no longer reads `.github/workflows/`. The notice of an old pin that it printed before is gone: a project
+that is behind the running release is stopped by the gate until `init` has run the step, so the pin cannot lag a
+release. Read a diff after `init` if you edited the generated file.
 
 ## GitLab Pages
 

@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | 3 | 133 | 2 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 376 | · | · | 21 | · | 340 | · | 2 | 2 | · | 99% |
+| **P: All of dq-design** |  | 4 | 3 | 133 | 2 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 376 | · | · | 21 | · | 341 | · | 1 | 2 | · | 99% |
 | &nbsp;&nbsp;Project-scoped |  | 3 | 3 | 40 | 2 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 76 | · | · | 1 | · | 51 | · | 1 | · | · | 98% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 63 | · | · | 1 | · | 43 | · | 1 | · | · | 98% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 13 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 65 | · | · | 5 | · | 59 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) ([archive](output/overview/archive.md)) | `OV-` | · | · | 13 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 65 | · | · | 5 | · | 59 | · | · | · | · | 100% |
-| **T: Tool** |  | · | · | 66 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 161 | · | · | 12 | · | 171 | · | 1 | 1 | · | 99% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | · | 64 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 140 | · | · | 10 | · | 158 | · | 1 | 1 | · | 99% |
+| **T: Tool** |  | · | · | 66 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 161 | · | · | 12 | · | 172 | · | · | 1 | · | 99% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | · | · | 64 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 140 | · | · | 10 | · | 159 | · | · | 1 | · | 99% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) ([archive](tool/release/archive.md)) | `TR-` | · | · | 2 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 21 | · | · | 2 | · | 13 | · | · | · | · | 100% |
 
 ## Changes: open, accepted and blocked
@@ -30,7 +30,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C118 Code edits must wait for an approved decision, and a hook enforces it](changes/2026/P-C118-code-edits-must-wait-for-an-approved-decision.md) | open | project |  | An agent wrote code, tests and a manual page for a decision that was still `proposed`; a hook that reads the text of an edit for ids of decisions that are not approved, and a claim that refuses an item whose decisions are not approved, would stop it before the first edit. |
 | [P-C138 A consolidation records what became of each old point, and of the items, rows and tests behind it](changes/2026/P-C138-consolidation-records-what-became-of-each-old-point.md) | open | project |  | a consolidation can drop a point of an old decision without saying so, and nothing says what happens to the implementation item, the Coverage row and the tests of a point that no longer holds. |
 | [P-C141 Split design.md into decisions.md, questions.md and research.md](changes/2026/P-C141-split-design-md-into-decisions-questions-and-research.md) | open | project |  | each subsystem folder holds questions, research topics and decisions all in one `design.md`; split them into `questions.md`, `research.md` and `decisions.md` (the renamed `design.md`), and migrate an existing project automatically. |
-| [P-C143 A project version and migration state, checked before every command](changes/2027/P-C143-project-version-and-migration-state-checked-before-every-command.md) | accepted | project | 23 done, `TC-I161` | a project has no record of which dq-design release its skills, tags and layout match, so a new release cannot tell a project that needs migrating from one that does not. |
+| [P-C143 A project version and migration state, checked before every command](changes/2027/P-C143-project-version-and-migration-state-checked-before-every-command.md) | accepted | project | 24 done | a project has no record of which dq-design release its skills, tags and layout match, so a new release cannot tell a project that needs migrating from one that does not. |
 | [P-C144 A superseded decision is only archived, and consolidate collapses a base and its modifiers](changes/2027/P-C144-supersede-only-archives-and-consolidate-collapses-modifiers.md) | accepted | project | 6 done, `MI-I45`, `CX-I51`, `TC-I159` | the guide and the decisions reference send every decision that has a `supersedes` clause through `consolidate`, so an agent runs it after a plain supersession, which is not what it is for. |
 
 ## Blocked items
@@ -140,7 +140,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Implementation items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 8 / 8 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 324 / 328 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 325 / 328 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 8 / 8 |
 
 ## Dependency view: completion by subsystem
@@ -169,8 +169,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a4eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a4eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#a3eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#a3eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24

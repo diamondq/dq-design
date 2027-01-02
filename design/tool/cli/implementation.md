@@ -2578,9 +2578,9 @@ Summary: TC-I160 Status: done Blocked By: Desc: the `InitQuestionTests` that loo
 
 ### TC-I161 The CI workflow step runs in every release
 
-Summary: TC-I161 Status: todo Blocked By: Desc: the step `ci-workflow` names no release, so each migration refreshes a stale workflow pin, and the notice `workflow-pin-old` and the function that prints it are removed.
+Summary: TC-I161 Status: done Blocked By: Desc: the step `ci-workflow` names no release, so each migration refreshes a stale workflow pin, and the notice `workflow-pin-old` and the function that prints it are removed.
 
-- *Covers:* `TC-D149`
+- *Covers:* `TC-D149`, `CX-D32`
 - *Deliverables:*
   - Code: `src/dq_design/migration.py` (`ci-workflow` with no release), `src/dq_design/checks/cross.py` (`workflow_pin_notices` and its call in `check` go), `src/dq_design/ci_workflow.py` (`stale` stays the check of the step)
   - Unit tests: `tests/test_checks.py` (`tc_d149_*`: a project migrating between two recent releases gets its workflow pin refreshed; `check` prints no `workflow-pin-old`; the `--public` and `--from-source` forms are kept; a file the tool did not generate is left alone)
@@ -2590,6 +2590,7 @@ Summary: TC-I161 Status: todo Blocked By: Desc: the step `ci-workflow` names no 
   - `TC-D149` (2): no code path prints `workflow-pin-old`, and `check` reads nothing under `.github/workflows/`.
   - `TC-D149` (3): the `--from-source` and not-generated cases stay clean.
   - `build --strict` is clean and the unit tests pass
+- *Evidence:* `src/dq_design/migration.py` (`ci-workflow` names no release, so `applies` is true at every migration); `src/dq_design/checks/cross.py` (`workflow_pin_notices` removed) and `src/dq_design/cli.py` (its call in `check` removed, so `check` reads nothing under `.github/workflows/`); `docs/ci-publishing.md` ("An old pin" now describes the step) and `CHANGELOG.md` (the entry of `P-C143`); `tests/test_checks.py` (`MigrationTests`, `test_tc_d149_*`; the `WorkflowPinNoticeTests` cases of the notice are removed with it, and the manual-page, untagged-tool and built-in-step tests are rewritten) passes
 - *Implementation Item Dependencies:*
 
 ## Coverage

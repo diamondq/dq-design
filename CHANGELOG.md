@@ -24,15 +24,17 @@ covers what that release holds.
   Migration Step. **`init` migrates:** on a project with a design tree it runs the Migration Steps of the releases after
   the project's version, fixes what it can, prints the rest as instructions for the AI, and exits 0 when every step is
   clean (1 otherwise); `init --done <step-id>` records a step that has no check. **The steps** (the release is the one in
-  which the change arrived): `state-file` and `skill-stubs` (every release), `removed-settings` and `ci-workflow`
-  (0.3.10), `agent-hooks` (0.3.11), `archive-superseded` (0.3.12), `tag-spellings` (0.3.17) and
+  which the change arrived): `state-file`, `skill-stubs` and `ci-workflow` (every release: the
+  pin of the generated workflow goes stale with each one), `removed-settings` (0.3.10), `agent-hooks` (0.3.11), `archive-superseded` (0.3.12), `tag-spellings` (0.3.17) and
   `renamed-finding-kinds` (0.3.18). **Removed:** the command `migrate tags`; its rewrite is the step `tag-spellings`,
   which keeps the points and the `on` form, refuses to write over uncommitted changes to the files it would touch, and
   prints the lines it cannot rewrite with file, line and reason (the step stays pending until they are fixed), and the
   approval guard accepts that rewrite with no bypass variable and a message that names `dq-design init`. The note that a
   skill stub is out of date is gone: the gate refuses the run and the step `skill-stubs` refreshes the stubs. The
   version of the tool is the one constant `__version__`, and `DQ_DESIGN_VERSION` makes it act as another release.
-  **Findings:** no finding kind added, removed or renamed; the messages of the approval guard and of the checks that
+  **The pin notice is gone** (`TC-D149`): `check` no longer prints `notice[workflow-pin-old]` or reads
+  `.github/workflows/`, because the step `ci-workflow` refreshes the pin at every migration. **Findings:** no finding
+  kind added, removed or renamed (`workflow-pin-old` was a notice, never a finding); the messages of the approval guard and of the checks that
   reject an old spelling name `dq-design init` in place of `dq-design migrate tags`, and their subjects do not change.
 
 - **A reference to a decision may name its points** (`P-C139`, `MI-D60`, `MI-D61`, `MI-D62`, `CX-D58`, `CX-D59`,

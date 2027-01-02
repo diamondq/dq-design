@@ -2948,7 +2948,7 @@ class Checks(unittest.TestCase):
         src = "\n".join(open(os.path.join(checks_dir, f), encoding="utf-8").read()
                         for f in sorted(os.listdir(checks_dir)) if f.endswith(".py"))
         emitted = set(re.findall(r'\(\(?"([a-z]+(?:-[a-z]+)+)"\s*,', src))
-        emitted -= {"newly-approved", "newly-revised", "newly-modified", "workflow-pin-old",
+        emitted -= {"newly-approved", "newly-revised", "newly-modified",
                      "modification-chain-deep"}  # notices, not findings; their own tests cover them
         tested = {k.split("#")[0] for k in CASES} | {"status-stale"}
         missing = sorted(emitted - tested - UNTESTED)
@@ -3198,7 +3198,7 @@ class ConfigTests(unittest.TestCase):
                         for f in sorted(os.listdir(checks_dir)) if f.endswith(".py"))
         emitted = set(re.findall(r'\(\(?"([a-z]+(?:-[a-z]+)+)"\s*,', src)) | {"evidence-missing-path",
                                                                                 "deliverable-missing-path", "status-stale"}
-        emitted -= {"newly-approved", "newly-revised", "newly-modified", "workflow-pin-old",
+        emitted -= {"newly-approved", "newly-revised", "newly-modified",
                      "modification-chain-deep"}  # notices, not findings
         self.assertEqual(sorted(emitted - set(config.ALL_KINDS)), [], "kinds the code reports that the config does not know")
         tested = {k.split("#")[0] for k in CASES} | {"status-stale"}
@@ -15681,83 +15681,6 @@ class WorkflowPinTests(unittest.TestCase):
             self.assertIsNone(workflow_pin.read_pin(text), text)
 
 
-class WorkflowPinNoticeTests(unittest.TestCase):
-    """CX-D32: a generated workflow whose pin is older than the installed tool is a notice."""
-
-    @classmethod
-    def setUpClass(cls):
-        cls.tmp = tempfile.mkdtemp(prefix="cx-d32-")
-        cls.base = os.path.join(cls.tmp, "base", "repo")
-        build_base(cls.base)
-        cls.n = 0
-
-    @classmethod
-    def tearDownClass(cls):
-        shutil.rmtree(cls.tmp, ignore_errors=True)
-
-    @classmethod
-    def copy(cls, files):
-        cls.n += 1
-        root = os.path.join(cls.tmp, "case%d" % cls.n, "repo")
-        shutil.copytree(os.path.join(cls.tmp, "base", "repo"), root)
-        for name, text in files.items():
-            write(os.path.join(root, ".github", "workflows", name), text)
-        return root
-
-    @staticmethod
-    def flow(version):
-        return "steps:\n  - run: pip install 'dq-design @ git+https://github.com/diamondq/dq-design.git@v%s'\n" % version
-
-    def installed(self):
-        from dq_design import package_version
-        version = package_version()
-        if not re.fullmatch(r"\d+\.\d+\.\d+", version):
-            self.skipTest("the installed version %r is not a release" % version)
-        return version
-
-    def test_cx_d32_an_older_pin_prints_the_note_once_per_file_and_changes_nothing_else(self):
-        installed = self.installed()
-        clean = run(self.base, "--strict")
-        root = self.copy({"a.yml": self.flow("0.0.1"), "b.yaml": self.flow("0.0.2")})
-        rc, kinds, messages, problems, err = run(root, "--strict")
-        self.assertEqual((rc, kinds, messages, problems), (clean[0], clean[1], clean[2], clean[3]), err)
-        self.assertEqual(err.count("notice[workflow-pin-old]"), 2, err)
-        self.assertIn(".github/workflows/a.yml pins dq-design 0.0.1, older than the installed %s" % installed, err)
-        self.assertIn(".github/workflows/b.yaml pins dq-design 0.0.2", err)
-        self.assertIn("init --ci github --force", err)
-
-    def test_cx_d32_an_equal_or_newer_pin_a_missing_pin_and_no_workflows_print_nothing(self):
-        installed = self.installed()
-        root = self.copy({"eq.yml": self.flow(installed), "new.yml": self.flow("999.0.0"),
-                          "none.yml": "steps:\n  - run: pip install dq-design\n",
-                          "other.txt": self.flow("0.0.1")})
-        rc, kinds, messages, problems, err = run(root, "--strict")
-        self.assertEqual(rc, 0, err)
-        self.assertNotIn("workflow-pin-old", err)
-        rc, kinds, messages, problems, err = run(self.base, "--strict")
-        self.assertNotIn("workflow-pin-old", err)
-
-    def test_cx_d32_it_is_not_a_finding_and_the_baseline_does_not_hold_it(self):
-        self.installed()
-        root = self.copy({"a.yml": self.flow("0.0.1")})
-        rc, kinds, messages, problems, err = run(root, "--strict")
-        self.assertEqual((rc, kinds), (0, set()), err)
-        rc, _, _, _, err = run(root, "--update-baseline")
-        self.assertEqual(rc, 0, err)
-        path = os.path.join(root, "design-baseline.txt")
-        if os.path.exists(path):
-            with open(path, encoding="utf-8") as fh:
-                self.assertNotIn("workflow-pin", fh.read())
-
-    def test_cx_d32_the_function_compares_numbers_not_text(self):
-        from dq_design.checks import cross
-        root = self.copy({"a.yml": self.flow("0.3.9")})
-        self.assertEqual(len(cross.workflow_pin_notices(root, "0.3.10")), 1)
-        self.assertEqual(cross.workflow_pin_notices(root, "0.3.9"), [])
-        self.assertEqual(cross.workflow_pin_notices(root, "0.3.8"), [])
-        self.assertEqual(cross.workflow_pin_notices(root, "dev"), [])
-
-
 class CiWorkflowTests(unittest.TestCase):
     """`init --ci github` (TC-D92)."""
 
@@ -15895,14 +15818,13 @@ class CiWorkflowTests(unittest.TestCase):
 
     def test_tc_d96_an_untagged_tool_writes_the_file_and_check_prints_no_note(self):
         from dq_design import ci_workflow
-        from dq_design.checks import cross
         root = self.fresh()
         with mock.patch("dq_design.workflow_pin.package_version", return_value="0.3.10.dev1"):
             write(os.path.join(root, "pyproject.toml"), "[project]\nname = 'x'\n")
             code, message = ci_workflow.write(root, from_source=True)
         self.assertEqual(code, 0, message)
         self.assertTrue(os.path.exists(os.path.join(root, ".github", "workflows", "design-site.yml")))
-        self.assertEqual(cross.workflow_pin_notices(root, "99.0.0"), [])
+        self.assertEqual(ci_workflow.stale(root, "99.0.0"), [])  # no pin, so nothing is older (TC-D149 (3))
 
     def test_tc_d96_no_pyproject_is_refused_and_writes_nothing(self):
         root = self.fresh()
@@ -15940,8 +15862,9 @@ class CiWorkflowTests(unittest.TestCase):
             text = fh.read()
         self.assertTrue(text.startswith("<!-- covers: "))
         for word in ("GitLab Pages", "Azure DevOps", "Jenkins", "public", "build --site", "init --ci github",
-                     "workflow-pin-old"):
+                     "ci-workflow"):
             self.assertIn(word, text)
+        self.assertNotIn("workflow-pin-old", text)  # TC-D149 (2): the notice is gone
         r = cli(root, "check", "--root", root)
         self.assertNotIn("ci-publishing", r.stdout + r.stderr)
 
@@ -20319,8 +20242,9 @@ class MigrationTests(unittest.TestCase):
 
     def test_tc_d145_the_state_file_step_is_built_in_for_every_release(self):
         from dq_design import migration
-        built_in = [s for s in migration.STEPS if s.release is None]
-        self.assertEqual([s.id for s in built_in], ["state-file", "skill-stubs"])
+        every = [s for s in migration.STEPS if s.release is None]
+        built_in = every[:2]
+        self.assertEqual([s.id for s in every], ["state-file", "skill-stubs", "ci-workflow"])  # the third: TC-D149
         self.assertEqual(migration.STEPS[:2], built_in)  # the built-in steps come first (TC-D145 (3))
         self.assertTrue(all(s.check and s.fix for s in migration.STEPS))
 
@@ -20548,6 +20472,48 @@ class MigrationTests(unittest.TestCase):
         self.assertNotIn("Migration Step ci-workflow", out)
         with open(path, encoding="utf-8", newline="") as fh:
             self.assertEqual(fh.read(), text)
+
+    def test_tc_d149_the_step_names_no_release_so_every_migration_runs_it(self):
+        from dq_design import migration
+        step = migration.find("ci-workflow")
+        self.assertIsNone(step.release)
+        self.assertTrue(migration.applies(step, "0.3.19", "0.3.20"))
+        self.assertTrue(migration.applies(step, "0.3.9", "0.3.20"))
+
+    def test_tc_d149_a_project_one_release_behind_gets_its_pin_refreshed(self):
+        from dq_design import ci_workflow
+        root = self.project(version="0.3.19")
+        path = self.workflow(root, ci_workflow.render(version="0.3.19"))
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("Migration Step ci-workflow", out)
+        with open(path, encoding="utf-8", newline="") as fh:
+            self.assertEqual(fh.read(), ci_workflow.render(version="0.3.20"))
+        self.assertEqual(self.state(root).version, "0.3.20")
+
+    def test_tc_d149_check_prints_no_pin_notice_and_reads_no_workflow(self):
+        from dq_design import ci_workflow, package_version
+        from dq_design.checks import cross
+        root = self.project(version=package_version())
+        self.workflow(root, ci_workflow.render(version="0.0.1"))
+        write(os.path.join(root, ".github", "workflows", "other.yml"),
+              "steps:\n  - run: pip install 'dq-design @ git+https://github.com/diamondq/dq-design.git@v0.0.1'\n")
+        r = cli(root, "check", "--root", root, "--strict")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("workflow-pin-old", r.stdout + r.stderr)
+        self.assertFalse(hasattr(cross, "workflow_pin_notices"))
+
+    def test_tc_d149_a_file_the_tool_did_not_generate_is_left_alone(self):
+        from dq_design import ci_workflow
+        root = self.project(version="0.3.19")
+        text = "name: mine\njobs:\n  x:\n    run: pip install dq-design @ git+" + "https://github.com/diamondq/dq-design.git@v0.3.1\n"
+        path = self.workflow(root, text)
+        code, out, err = self.run_init(root, version="0.3.20")
+        self.assertEqual(code, 0, out + err)
+        self.assertNotIn("Migration Step ci-workflow", out)
+        with open(path, encoding="utf-8", newline="") as fh:
+            self.assertEqual(fh.read(), text)
+        self.assertEqual(ci_workflow.stale(root, "0.3.20"), [])
 
     def superseded(self, root):
         """PX-D3 superseded, its text still in design.md; returns the path of that design.md."""
