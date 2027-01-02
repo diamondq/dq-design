@@ -1751,6 +1751,24 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   5. *`CHANGELOG.md`.* One entry for `P-C138` names the three calls, the map, the new status, the new clause and the
      new finding kind (`TR-D5`).
 
+- **TC-D158** *(proposed; rationale)* **Finalize and the points of an old decision.**
+  What `--finalize` does with an entry or a citation of an old decision that carries points (`P-C147`). It modifies
+  `TC-D152`, `TC-D155` and `TC-D156`; on approval the tag gains `modifies TC-D152, TC-D155, TC-D156` and each gains
+  `modified by TC-D158`.
+  1. *Inside the set.* An entry `modifies OLD (points)` or `modified by OLD on (points)` in a decision of the set goes
+     away with it, as every decision of the set is superseded (`TC-D153` (1)), and `--finalize` rewrites none of them.
+     This changes `TC-D155` (2) for these entries.
+  2. *Outside the set.* A decision left out of the set (`TC-D153` (3)) that carries `modified by OLD on (points)` has
+     points of its own, not of OLD, so the map does not apply and is never read for them. The entry is held as a block
+     with that reason, for the AI to put to the user.
+  3. *Other citations.* Every other numbered citation of a point of an old decision, such as `see OLD (2)`, is rewritten
+     through the map (`TC-D155` (1), (2)).
+  4. *Left listed.* A bare `Covers:` entry and the Coverage row of an old decision that has a dropped point are not
+     rewritten, so `TC-D156` (1) and (2) keep listing them. This changes `TC-D155` (1).
+  5. *Whole decision dropped.* A bare citation of a decision whose row is `OLD -> dropped: <reason>`, with no point, is
+     not rewritten and is listed as a block with the reason, as a dropped point is (`TC-D155` (3)).
+  6. *One group.* `--finalize` takes new decisions of one group; ids of two groups are refused (`TC-D152` (3)).
+
 ## Research
 
 - **TC-R1** *(done; findings research/TC-R1-agent-detection-signals.md)* **How a process knows its agent.** Which environment variables and process facts tell a

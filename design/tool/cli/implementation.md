@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2027-01-01)
+*Status:* in progress  (as of 2027-01-02)
 
 ## Seams
 
@@ -2707,6 +2707,22 @@ Summary: TC-I168 Status: done Blocked By: Desc: no page tells the AI to run `con
 - *Implementation Item Dependencies:* `TC-I167`, `MI-I47`, `CX-I53`, `CX-I54`
 - *Evidence:* `src/dq_design/cli.py` (the help of `consolidate` names the user and the guide); `src/dq_design/consolidate.py` and `src/dq_design/consolidate_plan.py` (each call opens with `GUIDE_LINE` and ends with what to run next); `src/dq_design/skill/references/consolidating.md`, `guide.md`, `references/decisions.md`, `references/conventions.md` with `docs/conventions.md`, `src/dq_design/skill/SKILL.md` with `skills/`, `.agents` and `.claude` copies (the stub version is bumped at a release, not here); `CHANGELOG.md` (one entry for `P-C138`); `tests/test_checks.py` (`test_tc_d157_*`)
 
+### TC-I169 Finalize leaves the points of an old decision as the decision says
+
+Summary: TC-I169 Status: blocked Blocked By: TC-D158 Desc: `--finalize` does not rewrite the relation entries inside the set, holds a `modified by OLD on (points)` outside it, and keeps what rests on a dropped point or a dropped decision listed.
+
+- *Covers:* `TC-D158`
+- *Deliverables:*
+  - Code: `src/dq_design/consolidate.py`, `src/dq_design/consolidate_map.py`, `src/dq_design/cli.py` (one group), `src/dq_design/checks/approval.py` (the guard computes the same rewrite)
+  - Manual: `src/dq_design/skill/references/consolidating.md`, `docs/conventions.md` and its copy, and one entry of `CHANGELOG.md`
+  - Unit tests: `tests/test_checks.py` (`tc_d158_*`)
+- *Done when:*
+  - `TC-D158` (1), (2): an entry of `modifies` or `modified by ... on (points)` between decisions of the set is not rewritten; one outside the set is held as a block with its reason and the map is not read for its points.
+  - `TC-D158` (3), (4), (5): another numbered citation goes through the map; a bare `Covers:` entry and the Coverage row of an old decision with a dropped point stay listed; a bare citation of a wholly dropped decision is a block with the reason.
+  - `TC-D158` (6): ids of two groups are refused.
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I165`, `TC-I166`, `TC-I167`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -2863,3 +2879,4 @@ Summary: TC-I168 Status: done Blocked By: Desc: no page tells the AI to run `con
 | `TC-D155` | `TC-I165` | `tc_d155_*` |
 | `TC-D156` | `TC-I166` | `tc_d156_*` |
 | `TC-D157` | `TC-I168` | `tc_d157_*` |
+| `TC-D158` | `TC-I169` | `tc_d158_*` |
