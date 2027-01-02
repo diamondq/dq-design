@@ -1094,7 +1094,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   `design.md` when it is not. (4) *The guides.* The skill guide and the `implement` guides tell the AI to read through
   these commands and not to open `archive.md` unless the user asks. (5) *Release.* `CHANGELOG.md` has the one entry of
   `P-C115`.
-- **TC-D108** *(approved; modified by MI-D50, TC-D150)* **Archive command.** A command, `dq-design archive`, moves the bodies of superseded and dropped decisions into the
+- **TC-D108** *(approved; modified by MI-D50, TC-D150, TC-D151)* **Archive command.** A command, `dq-design archive`, moves the bodies of superseded and dropped decisions into the
   archive, and it also converts an existing repository (`P-C115`). (1) *What it does.* For every `superseded` or
   `dropped` decision whose body is in `design.md`, it writes the entry to `archive.md` (`MI-D48`), leaves the stub, and
   checks that the entry equals the text it removed. A second run changes nothing. It edits no other text and no other
@@ -1655,6 +1655,12 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      command, after asking when the project baselined the finding. The name of the step does not change.
   3. *Release.* A project that writes `replaced` needs this release: once `init` has written the state file's
      `version`, the gate (`TC-D143`) stops an older tool on that project, and the `CHANGELOG.md` entry of `P-C144` says so.
+
+- **TC-D151** *(approved; modifies TC-D108)* **The manual says a replaced decision is archived as a superseded one.**
+  `docs/conventions.md`, in the section "The archive of superseded decisions", and every other manual page that names
+  only `superseded` for the archive, name `replaced` as well, and say that an agent replaces and archives while only the
+  user starts a consolidation (`TC-D148`, `P-C144`). The heading of the section may keep its words.
+  The archive page of the HTML output says "superseded or replaced and archived".
 
 ## Research
 

@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done (as of 2027-01-01)
+*Status:* in progress
 
 ## Seams
 
@@ -836,6 +836,22 @@ Summary: CX-I51 Status: done Blocked By: Desc: `replaces-mismatch` and `covers-r
 - *Implementation Item Dependencies:* `MI-I45`
 - *Evidence:* `src/dq_design/checks/cross.py` (`replaces-mismatch` both ways, `covers-replaced` for an implementation item that is not done or dropped, `decision-unarchived` and `archive-orphan` for a replaced decision, and a replaced decision is not live for `decision-point-unknown`, `decision-too-long`, `decision-multiple-lists` and `modifies-mismatch`; `cites-superseded`, `covers-superseded` and `source-superseded-ref` already read only the word `superseded`, so `src/dq_design/checks/source.py` needed no edit), `src/dq_design/checks/approval.py` (`_unbacked_replacement` for the edit to `replaced; by NEW`, and the archive move of a replaced body), `src/dq_design/config.py` (the two kinds); `tests/test_checks.py` (`CxD61Tests`, `test_cx_d61_*` and `test_cx_d62_*`, with the false-positive cases of a done or dropped implementation item that covers a replaced decision and of a comment, a test name and a `Builds On:` that cite one) passes. `CHANGELOG.md` is left to the parent, and `docs/` to `TC-I159`.
 
+### CX-I52 The checks for a question or change citing a replaced decision, and for an unapproved successor
+
+Summary: CX-I52 Status: todo Blocked By: Desc: `settled-superseded` and the change citation checks read `replaced` as `superseded`, and a `replaced; by` successor that is not approved is `replaced-unapproved`.
+
+- *Covers:* `CX-D63`, `CX-D64`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py` (`settled-superseded` and `question_ref_problem` for a replaced decision, the change check, and `replaced-unapproved`), `src/dq_design/config.py` (the kind), `CHANGELOG.md` (the entry of `P-C144` names the kind)
+  - Unit tests: `tests/test_checks.py` (`cx_d63_*`, `cx_d64_*`, with the false-positive cases of a comment, a test name and a finished implementation item that cite a replaced id)
+  - Manual: none (`TC-I162` writes the text)
+- *Done when:*
+  - `CX-D63` (1) and (2): a question `done; by` a replaced decision is `settled-superseded`, and a change that names one is reported as for a superseded one.
+  - `CX-D63` (3): a tag, a `Covers:` or `Builds On:` of a finished implementation item, a comment or a test that cites a replaced id stays silent.
+  - `CX-D64`: a decision `replaced; by NEW` whose `NEW` is not `approved` is `replaced-unapproved`, and the kind is in `config.py` and the `CHANGELOG.md` entry.
+- *Implementation Item Dependencies:* `CX-I51`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -901,3 +917,5 @@ Summary: CX-I51 Status: done Blocked By: Desc: `replaces-mismatch` and `covers-r
 | `CX-D60` | `CX-I50` | `cx_d60_*` |
 | `CX-D61` | `CX-I51` | `cx_d61_*` |
 | `CX-D62` | `CX-I51` | `cx_d62_*` |
+| `CX-D63` | `CX-I52` | `cx_d63_*` |
+| `CX-D64` | `CX-I52` | `cx_d64_*` |

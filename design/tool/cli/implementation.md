@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done (as of 2027-01-01)
+*Status:* in progress
 
 ## Seams
 
@@ -2594,6 +2594,19 @@ Summary: TC-I161 Status: done Blocked By: Desc: the step `ci-workflow` names no 
 - *Evidence:* `src/dq_design/migration.py` (`ci-workflow` names no release, so `applies` is true at every migration); `src/dq_design/checks/cross.py` (`workflow_pin_notices` removed) and `src/dq_design/cli.py` (its call in `check` removed, so `check` reads nothing under `.github/workflows/`); `docs/ci-publishing.md` ("An old pin" now describes the step) and `CHANGELOG.md` (the entry of `P-C143`); `tests/test_checks.py` (`MigrationTests`, `test_tc_d149_*`; the `WorkflowPinNoticeTests` cases of the notice are removed with it, and the manual-page, untagged-tool and built-in-step tests are rewritten) passes
 - *Implementation Item Dependencies:*
 
+### TC-I162 The manual names a replaced decision wherever it names a superseded one in the archive
+
+Summary: TC-I162 Status: todo Blocked By: Desc: `docs/conventions.md` and the other manual pages that name only `superseded` for the archive name `replaced` too, and the archive page says so.
+
+- *Covers:* `TC-D151`
+- *Deliverables:*
+  - Code: `src/dq_design/output/html.py` (its archive page wording is already changed; check it only)
+  - Manual: `docs/conventions.md` (the section "The archive of superseded decisions") and every other page under `docs/` that names only `superseded` for the archive, with its copy under `src/dq_design/skill/references/`
+- *Done when:*
+  - `TC-D151`: each page names `replaced` with `superseded` for the archive, and says an agent replaces and archives while only the user starts a consolidation.
+- *Implementation Item Dependencies:* `TC-I159`
+- *Evidence:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -2743,3 +2756,4 @@ Summary: TC-I161 Status: done Blocked By: Desc: the step `ci-workflow` names no 
 | `TC-D148` | `TC-I159` | `tc_d148_*` |
 | `TC-D149` | `TC-I161` | `tc_d149_*` |
 | `TC-D150` | `MI-I45` | `tc_d150_*` |
+| `TC-D151` | `TC-I162` | `tc_d151_*` |

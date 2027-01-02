@@ -506,7 +506,7 @@ what each one means are in `docs/conventions.md`.
      exemption and no bypass variable. Any other edit of an approved decision stays `approved-text-changed`.
   2. *The message.* Where the guard's message names `dq-design migrate tags`, it names `dq-design init` (`TC-D147`).
 
-- **CX-D61** *(approved; modifies CX-D38; modified by CX-D62)* **Replaced decisions and their citers.**
+- **CX-D61** *(approved; modifies CX-D38; modified by CX-D62, CX-D63, CX-D64)* **Replaced decisions and their citers.**
   The checks match `replaces`, and a citation of a replaced decision is no finding (`MI-D64`, `P-C144`).
   1. *Matching.* A decision whose tag has `replaces XX-Dn` must be the `replaced; by` successor of `XX-Dn`, and a decision
      named by `replaced; by` must be named in a `replaces` clause of its successor. A mismatch is `replaces-mismatch`.
@@ -532,6 +532,20 @@ what each one means are in `docs/conventions.md`.
      for `superseded; by`, and not `CX-D26`, which is the edit that adds `modifies` or `modified by`.
   4. *Citations.* `CX-D35` (4) holds: a citation of an archived id reads the status from the stub, and `CX-D61` (2)
      makes a citation of a replaced id silent.
+
+- **CX-D63** *(approved; modifies CX-D61)* **A question or change citing a replaced decision is reported.**
+  `settled-superseded` and the question and change citation checks in `checks/cross.py` read the status `replaced` as
+  they read `superseded` (`CX-D61`, `P-C144`).
+  1. *Question.* A question that is `done; by` a decision that is `replaced` is `settled-superseded`: the answer now
+     stands in the successor named by `replaced; by`, and the question is corrected by hand to name it.
+  2. *Change.* A change that names a replaced decision in `Spawned:` or its text is reported as for a superseded one.
+  3. *Unchanged.* `CX-D61` (2) stands: a tag, a `Covers:` or `Builds On:` of a finished implementation item, a comment
+     or a test that cites a replaced id is still no finding.
+
+- **CX-D64** *(approved; modifies CX-D61)* **The successor of a replaced decision must be approved.**
+  A decision tagged `replaced; by NEW` is reported when `NEW` is not `approved`, as `replaced-unapproved` (`CX-D61`,
+  `P-C144`). `replaced-unapproved` is an ordinary kind held by the ratchet (`CX-D1`), in `config.py`, and
+  `CHANGELOG.md` names it (`TR-D5`). A `superseded; by` decision keeps the check it has today.
 
 ## Questions
 
