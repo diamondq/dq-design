@@ -169,3 +169,76 @@ def check_group(grammar, group, old):
     old_points = {i: _points(grammar, i, cache) for i in set(old) | {r["old"] for rs in rows.values() for r in rs}}
     new_points = {i: _points(grammar, i, cache) for i in group}
     return out + check_rows(rows, list(old), list(group), old_points, new_points)
+
+
+class ClauseMap:
+    """The rows of the clause maps of a group, as `consolidate --finalize` reads them (TC-D155): {new id: [row]} in the order
+    of `group`. Empty (`bool` false) when no row was written."""
+
+    def __init__(self, rows, group):
+        self.group = list(group)
+        self.rows = {new: list(rs) for new, rs in rows.items()}
+        self._by_key = {}
+        for new in self.group:
+            for r in self.rows.get(new, ()):
+                self._by_key.setdefault((r["old"], r["point"]), []).append((new, r))
+
+    def __bool__(self):
+        return bool(self._by_key)
+
+    def row(self, old, n):
+        """(new id of the file, row) of the first row for the point `n` of `old` (None: the whole decision), or None."""
+        found = self._by_key.get((old, n))
+        return found[0] if found else None
+
+    def drop_reason(self, old, n):
+        """The reason of the drop of the point `n` of `old`, or None when the point is not dropped or has no row."""
+        for _new, r in self._by_key.get((old, n), ()):
+            if r["drop"] is not None:
+                return r["drop"]
+        return None
+
+    def news_of(self, old):
+        """The new decisions that take a point of `old` (or the whole of it), each once, in the order of the group (TC-D155
+        (1)); empty when the map has none."""
+        found = {t for rs in self.rows.values() for r in rs if r["old"] == old and r["drop"] is None for t, _m in r["targets"]}
+        return sorted(found, key=self._rank)
+
+    def _rank(self, ident):
+        return (self.group.index(ident) if ident in self.group else len(self.group), ident)
+
+    def targets(self, old, numbers):
+        """[(new id, (points))] that the points `numbers` of `old` map to, joined per new decision (each point once, in order),
+        the decisions in order of first appearance; a target with no point has `()`. None when `numbers` is empty or a number
+        has no row or is dropped (TC-D155 (1), (3), (4))."""
+        if not numbers:
+            return None
+        points = {}
+        for n in numbers:
+            rows = [r for _new, r in self._by_key.get((old, n), ()) if r["drop"] is None]
+            if not rows:
+                return None
+            for r in rows:
+                for tid, m in r["targets"]:
+                    points.setdefault(tid, set())
+                    if m is not None:
+                        points[tid].add(m)
+        return [(tid, tuple(sorted(points[tid]))) for tid in sorted(points, key=self._rank)]
+
+    def describe(self, old, n):
+        """The map row of the point `n` of `old` as text, for a block, or None when there is none."""
+        found = self._by_key.get((old, n))
+        if not found:
+            return None
+        new, r = found[0]
+        name = old if n is None else "%s (%d)" % (old, n)
+        if r["drop"] is not None:
+            return "%s -> dropped: %s (%s line %d)" % (name, r["drop"], new, r["line"])
+        return "%s -> %s (%s line %d)" % (name, ", ".join(t if m is None else "%s (%d)" % (t, m) for t, m in r["targets"]),
+                                          new, r["line"])
+
+
+def load_map(grammar, group):
+    """The `ClauseMap` of the new decisions `group`, read from their rationale files."""
+    rows, _problems = read_group(grammar, list(group))
+    return ClauseMap(rows, group)

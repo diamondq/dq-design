@@ -108,9 +108,26 @@ def _tag_edit_ok(h, n, head_g, grammar):
     return False
 
 
+class _Consolidated(dict):
+    """{old id: [new ids]} that also holds, once read, the clause maps of the new decisions (TC-D155): the guard accepts the
+    rewrite that `consolidate --finalize` makes of a numbered citation, which it computes with the same map."""
+    clause_map = None
+
+
+def _clause_map(consolidated, grammar):
+    """The `ClauseMap` of the new decisions of `consolidated`, read once; None when there is none or no row."""
+    if not isinstance(consolidated, _Consolidated):
+        return None
+    if consolidated.clause_map is None:
+        from ..consolidate_map import load_map
+        news = sorted({n for ns in consolidated.values() for n in ns})
+        consolidated.clause_map = load_map(grammar, news) or False
+    return consolidated.clause_map or None
+
+
 def _consolidated(now_all, grammar):
     """{old id: [ids of the live approved decisions that name it in their `supersedes` clause]} (CX-D39 (1))."""
-    out = {}
+    out = _Consolidated()
     for new, (_, d) in sorted(now_all.items()):
         if d["word"] != "approved":
             continue
@@ -135,9 +152,10 @@ def _repointed(ident, text, consolidated, grammar):
     live approved decision supersedes replaced by that decision, a run of such ids collapsing to one, as `consolidate`
     writes it (TC-D110, CX-D39 (1))."""
     from ..consolidate import repoint_line  # the same rewrite, so the guard accepts what the command writes
+    cmap = _clause_map(consolidated, grammar)
     for new in sorted({n for news in consolidated.values() for n in news}):
         old = {o for o, news in consolidated.items() if news[0] == new and o != ident}
-        text = repoint_line(text, grammar, old, new)[0]
+        text = repoint_line(text, grammar, old, new, cmap)[0]
     return text
 
 
@@ -146,9 +164,10 @@ def _repointed_tag(ident, detail, consolidated, grammar):
     replaced by that decision in the `see`, `modifies` and `modified by` clauses, as `consolidate` writes it (TC-D111 (1),
     TC-D113 (1)); the other clauses stay."""
     from ..consolidate import repoint_clauses  # the same rewrite, so the guard accepts what the command writes
+    cmap = _clause_map(consolidated, grammar)
     for new in sorted({n for news in consolidated.values() for n in news}):
         old = {o for o, news in consolidated.items() if news[0] == new and o != ident}
-        detail = repoint_clauses(detail, old, new)[0]
+        detail = repoint_clauses(detail, old, new, cmap)[0]
     return detail
 
 

@@ -9036,6 +9036,139 @@ class TcD110Tests(unittest.TestCase):
         self.assertEqual(_mark_revised("- **PX-D5** *(approved)* Text.", "PX-D5", today),
                          "- **PX-D5** *(approved; revised 2026-12-20)* Text.")
 
+    # TC-I165: a numbered citation is rewritten by the clause map (TC-D155).
+    @staticmethod
+    def cmap(rows, group=("AA-D9",)):
+        """A ClauseMap of rows (old id, point or None, [(new id, point or None)], drop reason or None), all in the file of the
+        first decision of `group`."""
+        from dq_design.consolidate_map import ClauseMap
+        return ClauseMap({group[0]: [{"old": o, "point": p, "targets": t, "drop": d, "line": 5 + i}
+                                     for i, (o, p, t, d) in enumerate(rows)]}, group)
+
+    TWO = [("AA-D1", 1, [("AA-D9", 1)], None), ("AA-D1", 2, [("AA-D8", 1), ("AA-D9", 2)], None),
+           ("AA-D1", 3, [("AA-D9", 3)], None), ("AA-D1", 4, [], "no longer wanted")]
+
+    def mapped(self, line, rows=None, group=("AA-D8", "AA-D9")):
+        from dq_design import consolidate
+        from dq_design.grammar import default_grammar
+        return consolidate.repoint_line(line, default_grammar(), {"AA-D1", "AA-D2"}, "AA-D9",
+                                        self.cmap(rows or self.TWO, group))[0]
+
+    def test_tc_d155_a_number_after_the_id_becomes_the_points_of_its_row_one_citation_per_new_decision(self):
+        self.assertEqual(self.mapped("// AA-D1 (2) flag"), "// AA-D8 (1), AA-D9 (2) flag")
+        self.assertEqual(self.mapped("// `AA-D1` (2) flag"), "// `AA-D8` (1), `AA-D9` (2) flag")
+        self.assertEqual(self.mapped("// AA-D1 (1) flag"), "// AA-D9 (1) flag")
+
+    def test_tc_d155_the_points_of_one_new_decision_join_and_a_list_or_a_range_is_read(self):
+        for line in ("// AA-D1 (1), (3)", "// AA-D1 (1) and (3)", "// AA-D1 (1, 3)", "// AA-D1 (1 and 3)"):
+            self.assertEqual(self.mapped(line), "// AA-D9 (1, 3)", line)
+        self.assertEqual(self.mapped("// AA-D1 (1) to (3)"), "// AA-D8 (1), AA-D9 (1, 2, 3)")
+
+    def test_tc_d155_a_number_before_the_id_is_rewritten_with_its_noun_and_style(self):
+        self.assertEqual(self.mapped("// (2) of AA-D1"), "// (1) of AA-D8, (2) of AA-D9")
+        self.assertEqual(self.mapped("// rule 3 of AA-D1"), "// rule 3 of AA-D9")
+        self.assertEqual(self.mapped("// points 1 and 3 in `AA-D1`"), "// points 1, 3 in `AA-D9`")
+        self.assertEqual(self.mapped("// (2) of `AA-D1`"), "// (1) of `AA-D8`, (2) of `AA-D9`")
+
+    def test_tc_d155_a_bare_id_becomes_the_new_id_or_every_part_that_takes_a_point_of_it(self):
+        self.assertEqual(self.mapped("// per AA-D1 here"), "// per AA-D8 and AA-D9 here")
+        rows = self.TWO + [("AA-D2", None, [("AA-D9", None)], None)]
+        self.assertEqual(self.mapped("// per AA-D2", rows), "// per AA-D9")
+        self.assertEqual(self.mapped("// per AA-D1 and AA-D2", rows), "// per AA-D8 and AA-D9")
+        self.assertEqual(self.mapped("// per `AA-D1`"), "// per `AA-D8` and `AA-D9`")
+        self.assertEqual(self.mapped("// per AA-D2"), "// per AA-D9")  # no row: the decision itself, as before
+
+    def test_tc_d155_a_target_with_no_numbered_points_is_named_alone(self):
+        rows = [("AA-D1", 2, [("AA-D9", None)], None)]
+        self.assertEqual(self.mapped("// AA-D1 (2) flag", rows), "// AA-D9 flag")
+        self.assertEqual(self.mapped("// `AA-D1` (2) flag", rows), "// `AA-D9` flag")
+        self.assertEqual(self.mapped("// rule 2 of AA-D1", rows), "// AA-D9")
+
+    def test_tc_d155_a_dropped_point_a_number_with_no_row_and_a_weak_signal_stay_held(self):
+        for line in ("// AA-D1 (4) flag", "// AA-D1 (1), (4)", "// AA-D1 (7) flag", "// (4) of AA-D1", "// the second case of AA-D1",
+                     "// (2) of AA-D1, AA-D2"):
+            self.assertEqual(self.mapped(line), line, line)
+
+    def test_tc_d155_without_a_map_every_numbered_citation_is_held_as_before(self):
+        from dq_design import consolidate
+        from dq_design.grammar import default_grammar
+        for line in ("// AA-D1 (2) flag", "// AA-D1 (2, 3) flag", "// (2) of AA-D1"):
+            self.assertEqual(consolidate.repoint_line(line, default_grammar(), {"AA-D1"}, "AA-D9")[0], line)
+
+    def test_tc_d155_the_entries_with_points_of_a_tag_are_repointed_and_joined(self):
+        from dq_design import consolidate
+        cmap = self.cmap(self.TWO, ("AA-D8", "AA-D9"))
+        old = {"AA-D1"}
+        self.assertEqual(consolidate.repoint_clauses("approved; modifies AA-D1 (1, 2) and AA-D5", old, "AA-D9", cmap)[0],
+                         "approved; modifies AA-D8 (1), AA-D9 (1, 2) and AA-D5")
+        self.assertEqual(consolidate.repoint_clauses("approved; modifies AA-D9 (1), AA-D1 (3)", old, "AA-D9", cmap)[0],
+                         "approved; modifies AA-D9 (1, 3)")
+        self.assertEqual(consolidate.repoint_clauses("approved; see AA-D1 (2)", old, "AA-D9", cmap)[0],
+                         "approved; see AA-D8 (1) and AA-D9 (2)")
+        self.assertEqual(consolidate.repoint_clauses("approved; modified by AA-D1 on (3)", old, "AA-D9", cmap)[0],
+                         "approved; modified by AA-D9 on (3)")
+        self.assertEqual(consolidate.repoint_clauses("approved; modifies AA-D1", old, "AA-D9", cmap)[0],
+                         "approved; modifies AA-D8 and AA-D9")
+        held = "approved; modifies AA-D1 (4); see AA-D1 (1, 4)"
+        self.assertEqual(consolidate.repoint_clauses(held, old, "AA-D9", cmap), (held, []))
+
+    def test_tc_d155_the_entries_of_a_covers_field_are_repointed_and_merged(self):
+        from dq_design import consolidate
+        from dq_design.grammar import default_grammar
+        cmap = self.cmap([("AA-D1", 2, [("AA-D9", 2)], None)])
+        line = "- *Covers:* `AA-D1` (2), `AA-D9` (1)"
+        fixed, replaced = consolidate.repoint_line(line, default_grammar(), {"AA-D1"}, "AA-D9", cmap)
+        self.assertEqual(replaced, ["AA-D1"])
+        self.assertEqual(consolidate.merge_field(fixed, "AA-D9"), "- *Covers:* `AA-D9` (1, 2)")
+        self.assertEqual(consolidate.repoint_line("- *Builds On:* `AA-D1` (2)", default_grammar(), {"AA-D1"}, "AA-D9", cmap)[0],
+                         "- *Builds On:* `AA-D9` (2)")
+
+    MAP_FILE = MAP_DIR + "PX-D6.md"
+    MAP_ROWS = "# PX-D6\n\n## Clause map\n\n- PX-D3 (1) -> PX-D6 (2)\n- PX-D3 (2) -> dropped: folded into the manual\n"
+
+    def mapped_run(self, start_text, rows=None, impl_text=""):
+        d5 = "- **PX-D5** *(approved)* Quiet mode follows PX-D3 (1)."
+        head = [(DES, "- " + D3_FIRST, self.D3_RUNIN + "\n" + d5)]
+        tree = [(DES, self.D3_RUNIN, self.D3_RUNIN.replace("(approved)", "(superseded; by PX-D6)") + "\n" + self.D6_RUNIN),
+                (IMPL, self.SUMMARY + ".", self.SUMMARY + impl_text + "."), (self.START, "// PX-D1\n", "// PX-D1\n" + start_text),
+                (self.MAP_FILE, None, self.MAP_ROWS if rows is None else rows)]
+        root = self.case(head, tree)
+        self.assertEqual(self.tool(root, "archive").returncode, 0)
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)
+        return root, r.stdout
+
+    def test_tc_d155_the_run_rewrites_a_mapped_citation_in_design_files_and_sources_and_blocks_a_dropped_one(self):
+        root, out = self.mapped_run("// PX-D3 (1) flag\n// PX-D3 (2) gone\n// rule 1 of PX-D3\n", impl_text=", per `PX-D3` (1)")
+        source = self.read(root, self.START)
+        self.assertIn("// PX-D6 (2) flag\n// PX-D3 (2) gone\n// rule 2 of PX-D6\n", source)
+        self.assertIn(", per `PX-D6` (2).", self.read(root, IMPL))
+        self.assertIn("Quiet mode follows PX-D6 (2).", self.read(root, DES))
+        block = out.split("Held citations", 1)[1]
+        self.assertEqual(len(re.findall(r"(?m)^PX-D3 \(\d\)$", block)), 1, block)
+        self.assertIn("Clause map: PX-D3 (2) -> dropped: folded into the manual (PX-D6 line 6)", block)
+        self.assertIn("DROPPED", block)
+        self.assertRegex(block, r"%s:\d+: // PX-D3 \(2\) gone" % re.escape(self.START))
+
+    def test_tc_d155_a_second_run_changes_nothing_and_the_guard_accepts_the_approved_decision_edit(self):
+        root, _ = self.mapped_run("// PX-D3 (1) flag\n// PX-D3 (2) gone\n")
+        before = (self.read(root, DES), self.read(root, IMPL), self.read(root, self.START))
+        r = self.tool(root, "consolidate", "PX-D6")
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)  # the dropped citation is still outstanding
+        self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
+        self.assertEqual((self.read(root, DES), self.read(root, IMPL), self.read(root, self.START)), before)
+        self.assertIn("*(approved; revised %s)* Quiet mode follows PX-D6 (2)." % self.today(), before[0])
+        _, kinds, messages, _, _ = run(root)
+        self.assertNotIn("approved-text-changed", kinds, messages)
+
+    def test_tc_d155_a_map_with_no_row_for_a_number_holds_it_and_no_map_holds_every_number(self):
+        root, out = self.mapped_run("// PX-D3 (1) flag\n", rows="# PX-D6\n\n## Clause map\n\n- PX-D3 (2) -> PX-D6 (1)\n")
+        self.assertIn("// PX-D3 (1) flag\n", self.read(root, self.START))
+        self.assertRegex(out.split("Held citations", 1)[1], r"(?m)^PX-D3 \(1\)$")
+        root, out = self.mapped_run("// PX-D3 (1) flag\n", rows="")
+        self.assertIn("// PX-D3 (1) flag\n", self.read(root, self.START))
+        self.assertNotIn("Clause map:", out)
+
 
 class OvD59Tests(unittest.TestCase):
     """OV-I49: the overview leads to the archive of superseded decisions (OV-D59, MI-D48)."""

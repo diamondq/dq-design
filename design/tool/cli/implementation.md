@@ -2642,7 +2642,7 @@ Summary: TC-I164 Status: todo Blocked By: Desc: `--plan <id>...` finds the set t
 
 ### TC-I165 `consolidate --finalize` repoints numbered citations by the map
 
-Summary: TC-I165 Status: todo Blocked By: Desc: a citation with a point is rewritten to the points of its map row, joined as the decision says, and a citation of a dropped point stays with its reason.
+Summary: TC-I165 Status: done Blocked By: Desc: a citation with a point is rewritten to the points of its map row, joined as the decision says, and a citation of a dropped point stays with its reason.
 
 - *Covers:* `TC-D155`
 - *Deliverables:*
@@ -2655,10 +2655,11 @@ Summary: TC-I165 Status: todo Blocked By: Desc: a citation with a point is rewri
   - The approval guard accepts the edits as it does for `TC-D110` (3).
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I163`
+- *Evidence:* `src/dq_design/consolidate.py` (`repoint_line`, `repoint_clauses` and `run` take the map; `_numbered_rewrite`; `held_groups` names the map row and the reason of a drop); `src/dq_design/consolidate_map.py` (`ClauseMap`, `load_map`); `src/dq_design/checks/approval.py` (the guard computes the same rewrite with the map); `tests/test_checks.py` (`test_tc_d155_*`)
 
 ### TC-I166 `consolidate --finalize` lists what rests on a dropped point
 
-Summary: TC-I166 Status: blocked Blocked By: TC-I165 Desc: the report lists the implementation items, Coverage rows and tests that rest on a dropped point, until the AI deals with each.
+Summary: TC-I166 Status: todo Blocked By: Desc: the report lists the implementation items, Coverage rows and tests that rest on a dropped point, until the AI deals with each.
 
 - *Covers:* `TC-D156`
 - *Deliverables:*
@@ -2673,7 +2674,7 @@ Summary: TC-I166 Status: blocked Blocked By: TC-I165 Desc: the report lists the 
 
 ### TC-I167 The three calls: `--plan`, `--check-map` and `--finalize`
 
-Summary: TC-I167 Status: blocked Blocked By: TC-I164, TC-I165, TC-I166, CX-I55 Desc: `consolidate` takes one of three parameters, replaces the bare form, and refuses as the decision says.
+Summary: TC-I167 Status: blocked Blocked By: TC-I164, TC-I166, CX-I55 Desc: `consolidate` takes one of three parameters, replaces the bare form, and refuses as the decision says.
 
 - *Covers:* `TC-D152` (1, 2, 3, 4, 5)
 - *Deliverables:*
