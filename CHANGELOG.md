@@ -11,7 +11,7 @@ completed, naming the change. A new standalone decision that belongs to no chang
 entry may refer to the implementation items for details. If a release goes out before a change is completed, its entry
 covers what that release holds.
 
-## Unreleased
+## 0.3.18 (2027-01-02)
 
 - **A consolidation is three calls, may take in replaced decisions and may be a group** (`P-C138`, `MI-D66`, `MI-D67`,
   `MI-D68`, `CX-D65`, `TC-D152` to `TC-D157`). **Command:** the bare `consolidate <id>` is gone (it prints the usage and

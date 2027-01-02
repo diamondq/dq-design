@@ -14,7 +14,7 @@
 """dq-design: manages a project's design (status overview and consistency checks over a design-docs tree)."""
 import os
 
-__version__ = "0.3.17"  # TC-D142: the one version; `pyproject.toml` reads it as its dynamic version
+__version__ = "0.3.18"  # TC-D142: the one version; `pyproject.toml` reads it as its dynamic version
 
 VERSION_ENV = "DQ_DESIGN_VERSION"  # TC-D142: makes the tool act as that version, for the gate and for `init`
 
