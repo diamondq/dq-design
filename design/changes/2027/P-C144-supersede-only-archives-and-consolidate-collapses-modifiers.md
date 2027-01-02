@@ -1,10 +1,10 @@
 # P-C144 A superseded decision is only archived, and consolidate collapses a base and its modifiers
 
-Summary: P-C144 Status: accepted Scope: project Desc: the guide and the decisions reference send every decision that has a `supersedes` clause through `consolidate`, so an agent runs it after a plain supersession, which is not what it is for.
+Summary: P-C144 Status: done Scope: project Desc: the guide and the decisions reference send every decision that has a `supersedes` clause through `consolidate`, so an agent runs it after a plain supersession, which is not what it is for.
 
 - *Created:* 2027-01-01
 - *Spawned:* MI-D64, CX-D61, TC-D148, MI-D65, CX-D62, TC-D150, MI-I45, CX-I51, TC-I159, CX-D63, CX-D64, TC-D151, CX-I52, TC-I162
-- *Outcome:*
+- *Outcome:* a plain replacement of a decision has its own relation: `replaces` on the new decision and `replaced; by` on the old one (`MI-D64`, `MI-D65`, `MI-I45`). `replaced` is a status word of a decision only; a replaced decision is not live in Coverage, the rollups, `ready`, `list`, `show` and `archive`, and `archive` moves its body like a superseded one. `replaces-mismatch`, `covers-replaced` and `replaced-unapproved` are new finding kinds, the three superseded-citation kinds stay silent for a replaced id, a question settled by a replaced decision is `settled-superseded`, and the approval guard accepts the edit to `replaced; by` (`CX-D61`, `CX-D62`, `CX-D63`, `CX-D64`, `CX-I51`, `CX-I52`). The guide, `decisions.md`, `consolidating.md`, the stub and the output of `consolidate` say that an AI replaces and archives, and that only the user starts a consolidation, and the manual pages name a replaced decision wherever they describe the archive (`TC-D148`, `TC-D150`, `TC-D151`, `TC-I159`, `TC-I162`).
 
 Raised by the user on 2027-01-01, while `P-C139` was implemented with a child in a worktree. A new decision of that run
 supersedes one decision (`CX-D45`), and both the parent and the child read the guide as saying they must run
