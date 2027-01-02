@@ -139,8 +139,8 @@ COMMANDS = {
               "(TC-D120); read-only",
     "archive": "move the body of every superseded or replaced decision into archive.md and leave a stub (TC-D108, "
                "TC-D150); run it in the same step as a supersession or a replacement",
-    "consolidate": "repoint the citations of the decisions that an approved decision supersedes to that decision "
-                   "(TC-D110); run it after the archive, in the same step",
+    "consolidate": "a consolidation in three calls: --plan finds the set, --check-map checks the clause map, --finalize "
+                   "repoints the citations of the decisions that an approved decision supersedes (TC-D152)",
     "claim": "take an unfinished implementation item, change, research topic or goal by pushing a git ref named after "
              "it; refused, with who and since when, when someone else holds it",
     "release": "give a claim back by deleting its ref; another holder's claim needs --force",
@@ -555,12 +555,24 @@ def run_archive(args):
     return archive_move.run(grammar)
 
 
+CONSOLIDATE_USAGE = ("usage: dq-design consolidate (--plan ID [ID ...] | --check-map ID [ID ...] | --finalize ID [ID ...]) "
+                     "[--limit N | --all]\n  1. --plan: the set that goes together   2. --check-map: the clause map   "
+                     "3. --finalize: repoint the citations")
+
+
 def run_consolidate(args):
-    """`consolidate <id>` (TC-D110, TC-D133): repoint the citations of the decisions that `<id>` supersedes. Exit 0 when
-    nothing is outstanding, 1 when items remain, 2 on an error (also a `--limit` below 1). `--plan <id>...` prints the set
-    to consolidate together (TC-D153)."""
-    if bool(args.plan) == bool(args.consolidate_id):
-        print("error: give one decision id to consolidate, or `--plan <id>...`", file=sys.stderr)
+    """`consolidate` takes one parameter (TC-D152): `--plan <id>...` prints the set to consolidate together (TC-D153),
+    `--check-map <new id>...` checks the clause map and edits nothing (TC-D154), `--finalize <new id>...` repoints the
+    citations (TC-D110, TC-D133; exit 0 when nothing is outstanding, 1 when items remain). Exit 2 on an error, and with no
+    parameter (or the old bare `consolidate <id>`), which prints the usage (TC-D152 (5))."""
+    calls = [name for name in ("plan", "check_map", "finalize") if getattr(args, name)]
+    if len(calls) != 1 or args.consolidate_id:
+        print(CONSOLIDATE_USAGE, file=sys.stderr)
+        print("error: give one of `--plan <id>...`, `--check-map <new id>...` or `--finalize <new id>...`; the bare "
+              "`consolidate <id>` is gone (TC-D152)", file=sys.stderr)
+        return 2
+    if calls[0] != "finalize" and (args.limit is not None or args.all):
+        print("error: --limit and --all go with --finalize", file=sys.stderr)
         return 2
     if args.limit is not None and args.limit < 1:
         print("error: --limit must be at least 1", file=sys.stderr)
@@ -577,7 +589,9 @@ def run_consolidate(args):
         return 2
     if args.plan:
         return consolidate_plan.run(grammar, args.plan)
-    return consolidate.run(grammar, args.consolidate_id, limit=args.limit, show_all=args.all)
+    if args.check_map:
+        return consolidate.check_map(grammar, args.check_map)
+    return consolidate.finalize(grammar, args.finalize, limit=args.limit, show_all=args.all)
 
 
 def run_claim(args):
@@ -1174,11 +1188,18 @@ def build_parser(claims=True, ids=True):
             p.add_argument("--child", action="store_true",
                            help="accepted and does nothing (a plain worktree-setup; kept for older task texts)")
         if command == "consolidate":
-            p.add_argument("consolidate_id", nargs="?", metavar="ID",
-                           help="the approved decision whose `supersedes` clause names the decisions to repoint from")
+            p.add_argument("consolidate_id", nargs="*", metavar="ID", help=argparse.SUPPRESS)  # the bare form: usage, exit 2
             p.add_argument("--plan", nargs="+", metavar="ID", default=None,
-                           help="print the set of decisions that must be consolidated together with the decisions "
-                                "named, and the instruction (TC-D153); writes nothing")
+                           help="call 1: print the set of decisions that must be consolidated together with the "
+                                "decisions named, and the instruction (TC-D153); writes nothing")
+            p.add_argument("--check-map", dest="check_map", nargs="+", metavar="ID", default=None,
+                           help="call 2: check the clause map of the new decision and its parts (a head and every part "
+                                "that says `part of` it; proposed or approved); edits nothing, exit 0 when complete "
+                                "(TC-D152, TC-D154)")
+            p.add_argument("--finalize", nargs="+", metavar="ID", default=None,
+                           help="call 3: repoint the citations of the decisions that the approved head supersedes, by "
+                                "the clause map, and list the outstanding work; refuses an unapproved decision, no "
+                                "`supersedes` clause, a failing map and a group that lacks a part (TC-D152 (3))")
             batch = p.add_mutually_exclusive_group()
             batch.add_argument("--limit", type=int, metavar="N", default=None,
                                help="show N outstanding items (default: [consolidate] batch, 5; TC-D133)")

@@ -7957,7 +7957,7 @@ class MiD64Tests(unittest.TestCase):
     def test_mi_d64_consolidate_ignores_replaces_and_changes_nothing_for_it(self):
         root = self.case(self.ARCHIVED)
         before = {p: self.read(root, p) for p in (DES, IMPL, ARCHIVE)}
-        r = cli(root, "consolidate", "PX-D1", "--root", root)
+        r = cli(root, "consolidate", "--finalize", "PX-D1", "--root", root)
         self.assertNotEqual(r.returncode, 0, r.stdout)
         self.assertIn("no `supersedes` clause", r.stdout + r.stderr)
         self.assertEqual({p: self.read(root, p) for p in (DES, IMPL, ARCHIVE)}, before)
@@ -8301,9 +8301,44 @@ class MiD54Tests(unittest.TestCase):
         self.assertIn("approved-text-changed", kinds, messages)
 
 
+def write_map(root, head, drop=False):
+    """The clause map that `consolidate --finalize` needs (TC-D152 (3)), for a fixture that has none: one row for each point
+    of each decision the head supersedes, to the first point of the head (or dropped with `drop`). A rationale file that
+    has a map is kept."""
+    from dq_design import config, consolidate, consolidate_map
+    from dq_design.grammar import Grammar
+    try:
+        g = Grammar(config.load(root, None), root)
+        old = consolidate.superseded_by(g, head)
+    except (consolidate.ConsolidateError, config.ConfigError):
+        return
+    path = consolidate_map.rationale_path(g, head)
+    text = ""
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8", newline="") as fh:
+            text = fh.read()
+        if consolidate_map.SECTION in text:
+            return
+    cache = {}
+    new_points = consolidate_map._points(g, head, cache)
+    target = "%s (%d)" % (head, min(new_points)) if new_points else head
+    rows = []
+    for o in old:
+        points = consolidate_map._points(g, o, cache)
+        if points is None:
+            continue
+        if points:
+            rows.extend("- %s (%d) -> %s" % (o, n, "dropped: test" if drop else target) for n in sorted(points))
+        else:
+            rows.append("- %s -> %s" % (o, target))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        fh.write((text or "# %s\n" % head) + "\n%s\n\n%s\n" % (consolidate_map.SECTION, "\n".join(rows)))
+
+
 class TcD110Tests(unittest.TestCase):
-    """TC-I105: `dq-design consolidate <id>` repoints the citations of the decisions that `<id>` supersedes (TC-D110).
-    No test sets the approval-guard bypass variable."""
+    """TC-I105: `dq-design consolidate --finalize <id>` repoints the citations of the decisions that `<id>` supersedes
+    (TC-D110, TC-D152). No test sets the approval-guard bypass variable."""
 
     @classmethod
     def setUpClass(cls):
@@ -8349,13 +8384,18 @@ class TcD110Tests(unittest.TestCase):
             return fh.read()
 
     def tool(self, root, *args):
+        if args[:2] == ("consolidate", "--finalize"):
+            write_map(root, args[2])
+        return self.raw(root, *args)
+
+    def raw(self, root, *args):
         env = {k: v for k, v in os.environ.items() if k != "DQ_DESIGN_ALLOW_APPROVED_EDIT"}
         return sh(root, PY, "-m", "dq_design", *args, "--root", root, env=dict(env, **PKG_ENV))
 
     def consolidated(self):
         root = self.case()
         self.assertEqual(self.tool(root, "archive").returncode, 0)
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         return root, r.stdout
 
@@ -8364,6 +8404,112 @@ class TcD110Tests(unittest.TestCase):
         lines = out.splitlines()
         self.assertIn("dq-design skill --consolidate", lines[0])
         self.assertIn("dq-design skill --consolidate", lines[-1])
+
+    # TC-I167: the three calls (TC-D152).
+    D6_PROPOSED = D6.replace("(approved;", "(proposed;")
+    D7 = "- **PX-D7** *(approved; part of PX-D6)* **Second part.** Quiet mode: the short form is `-q`."
+    MAP_D3 = "# PX-D6\n\n## Clause map\n\n- PX-D3 -> PX-D6\n"
+
+    def status(self, root):
+        return sh(root, "git", "status", "--porcelain").stdout
+
+    def proposed_case(self, rows=None):
+        tree = [(DES, D3_HEAD, D3_HEAD + "\n" + self.D6_PROPOSED)]
+        if rows is not None:
+            tree.append((MAP_DIR + "PX-D6.md", None, rows))
+        return self.case(self.HEAD, tree)
+
+    def grouped_case(self, d7=None):
+        tree = [(DES, D3_HEAD, "- **PX-D3** *(superseded; by PX-D6)* A flag is spelled `--quiet`.\n" + D3_BODY + "\n" + self.D6
+                 + "\n" + (d7 or self.D7)), (MAP_DIR + "PX-D6.md", None, self.MAP_D3)]
+        root = self.case(self.HEAD, tree)
+        self.assertEqual(self.tool(root, "archive").returncode, 0)
+        return root
+
+    def test_tc_d152_check_map_on_a_proposed_decision_says_what_to_write_and_edits_nothing(self):
+        root = self.proposed_case()
+        before = self.status(root)
+        r = self.raw(root, "consolidate", "--check-map", "PX-D6")
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("PX-D3 has no row in the clause map", r.stdout)
+        self.assertIn("- PX-D3 -> <new id> (<m>)", r.stdout)
+        self.assertIn("`dq-design consolidate --check-map PX-D6` again", r.stdout)
+        self.assertEqual(self.status(root), before)
+        root = self.proposed_case(self.MAP_D3)
+        before = self.status(root)
+        r = self.raw(root, "consolidate", "--check-map", "PX-D6")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("`dq-design archive`", r.stdout)
+        self.assertIn("`dq-design consolidate --finalize PX-D6`", r.stdout)
+        self.assertEqual(self.status(root), before)
+
+    def test_tc_d152_check_map_works_on_an_approved_decision_and_refuses_another_status(self):
+        root = self.case(self.HEAD, self.TREE + [(MAP_DIR + "PX-D6.md", None, self.MAP_D3)])
+        self.assertEqual(self.raw(root, "consolidate", "--check-map", "PX-D6").returncode, 0)
+        for ident in ("PX-D3", "PX-D99"):  # superseded, and not a decision of the project
+            r = self.raw(root, "consolidate", "--check-map", ident)
+            self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+            self.assertIn("error:", r.stdout)
+
+    def test_tc_d152_finalize_refuses_a_decision_that_is_not_approved_and_changes_nothing(self):
+        root = self.proposed_case(self.MAP_D3)
+        before = (self.status(root), self.read(root, DES))
+        r = self.raw(root, "consolidate", "--finalize", "PX-D6")
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn("not approved", r.stdout)
+        self.assertEqual((self.status(root), self.read(root, DES)), before)
+
+    def test_tc_d152_a_group_is_checked_and_finalized_with_every_part(self):
+        root = self.grouped_case()
+        for call in ("--check-map", "--finalize"):
+            lacking = self.raw(root, "consolidate", call, "PX-D6")
+            self.assertEqual(lacking.returncode, 2, lacking.stdout + lacking.stderr)
+            self.assertIn("PX-D7", lacking.stdout, call)
+            headless = self.raw(root, "consolidate", call, "PX-D7")
+            self.assertEqual(headless.returncode, 2, headless.stdout + headless.stderr)
+            self.assertIn("0 heads", headless.stdout, call)
+        self.assertEqual(self.raw(root, "consolidate", "--check-map", "PX-D6", "PX-D7").returncode, 0)
+        r = self.raw(root, "consolidate", "--finalize", "PX-D7", "PX-D6")  # the head is found whatever the order
+        self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)
+        self.assertNotIn("error:", r.stdout)
+
+    def test_tc_d152_a_part_whose_status_differs_from_the_head_is_refused(self):
+        root = self.grouped_case(self.D7.replace("(approved;", "(proposed;"))
+        r = self.raw(root, "consolidate", "--finalize", "PX-D6", "PX-D7")
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn("PX-D7 is proposed, not approved", r.stdout)
+
+    def test_tc_d152_the_bare_form_and_no_parameter_print_the_usage_and_exit_2(self):
+        root = self.case()
+        for args in (("consolidate", "PX-D6"), ("consolidate",), ("consolidate", "--plan", "PX-D3", "--finalize", "PX-D6"),
+                     ("consolidate", "PX-D6", "--all")):
+            r = self.raw(root, *args)
+            self.assertEqual(r.returncode, 2, args)
+            self.assertIn("--plan", r.stderr, args)
+            self.assertIn("--check-map", r.stderr, args)
+            self.assertIn("--finalize", r.stderr, args)
+        r = self.raw(root, "consolidate", "--check-map", "PX-D6", "--limit", "3")
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+
+    def test_tc_d152_the_whole_order_runs_to_exit_0_and_a_second_run_changes_nothing(self):
+        d5_tree = "- **PX-D5** *(approved; revised %s)* Quiet mode follows PX-D6. PX-D3 replaced the old flag." % self.today()
+        root = self.proposed_case()
+        self.assertEqual(self.raw(root, "consolidate", "--plan", "PX-D3").returncode, 0)
+        self.assertEqual(self.raw(root, "consolidate", "--check-map", "PX-D6").returncode, 1)
+        apply(root, [(MAP_DIR + "PX-D6.md", None, self.MAP_D3)])
+        self.assertEqual(self.raw(root, "consolidate", "--check-map", "PX-D6").returncode, 0)
+        apply(root, [(DES, self.D6_PROPOSED, self.D6),  # the user approves; the old decision is tagged
+                     (DES, D3_HEAD, "- **PX-D3** *(superseded; by PX-D6)* A flag is spelled `--quiet`.\n" + D3_BODY)])
+        self.assertEqual(self.raw(root, "archive").returncode, 0)
+        self.assertEqual(self.raw(root, "consolidate", "--check-map", "PX-D6").returncode, 0)
+        first = self.raw(root, "consolidate", "--finalize", "PX-D6")
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        self.assertIn(d5_tree, self.read(root, DES))
+        after = (self.status(root), self.read(root, DES))
+        second = self.raw(root, "consolidate", "--finalize", "PX-D6")
+        self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
+        self.assertIn("0 citations repointed to PX-D6 in 0 files", second.stdout)
+        self.assertEqual((self.status(root), self.read(root, DES)), after)
 
     def test_tc_d110_a_citation_in_a_design_file_an_item_and_a_source_comment_is_repointed(self):
         root, out = self.consolidated()
@@ -8424,7 +8570,7 @@ class TcD110Tests(unittest.TestCase):
     def test_tc_d110_a_second_run_changes_nothing(self):
         root, _ = self.consolidated()
         before = {p: self.read(root, p) for p in (DES, IMPL, self.RES, self.START, ARCHIVE)}
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
         self.assertEqual({p: self.read(root, p) for p in before}, before)
@@ -8433,12 +8579,12 @@ class TcD110Tests(unittest.TestCase):
         root = self.case()
         for ident, why in (("PX-D3", "is superseded, not approved"), ("PX-D2", "no `supersedes` clause"),
                            ("PX-D9", "is not a decision of this project"), ("PX-I1", "is not a decision id")):
-            r = self.tool(root, "consolidate", ident)
+            r = self.tool(root, "consolidate", "--finalize", ident)
             self.assertEqual(r.returncode, 2, ident)
             self.assertIn(why, r.stdout, ident)
         apply(root, [(DES, "**PX-D6** *(approved; supersedes PX-D3)*", "**PX-D6** *(proposed; supersedes PX-D3)*")])
         before = {p: self.read(root, p) for p in (DES, IMPL, self.RES, self.START)}
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertEqual(r.returncode, 2)
         self.assertIn("is proposed, not approved", r.stdout)
         self.assertEqual({p: self.read(root, p) for p in before}, before)
@@ -8448,7 +8594,7 @@ class TcD110Tests(unittest.TestCase):
         apply(root, [(DES, self.D6, "- **PX-D6** *(approved; supersedes PX-D3 and PX-D2)* Quiet mode.\n"
                       "- **PX-D7** *(proposed)* Both PX-D3 and PX-D2 hold here.\n"),
                      (DES, "**PX-D2** *(approved)*", "**PX-D2** *(superseded; by PX-D6)*")])
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         d7 = [l for l in self.read(root, DES).split("\n") if l.startswith("- **PX-D7**")]
         self.assertEqual(d7, ["- **PX-D7** *(proposed)* Both PX-D6 hold here."])  # a proposed decision gets no mark
@@ -8464,7 +8610,7 @@ class TcD110Tests(unittest.TestCase):
     def named(self, rows=True):
         root = self.case(in_tree=self.TREE + [(self.NAMES, None, self.RUST)] + (self.ROWS if rows else []))
         self.assertEqual(self.tool(root, "archive").returncode, 0)
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         return root, r.stdout
 
@@ -8503,7 +8649,7 @@ class TcD110Tests(unittest.TestCase):
         """The implementation file after a consolidation of PX-D6 with the Covers field of PX-I2 set to `field`."""
         root = self.case(in_tree=self.TREE + [(IMPL, "- *Covers:* `PX-D2`\n", field + "\n")] + list(more))
         self.assertEqual(self.tool(root, "archive").returncode, 0)
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)
         return root, r.stdout
 
@@ -8550,7 +8696,7 @@ class TcD110Tests(unittest.TestCase):
         root, out = self.covers("- *Covers:* `PX-D1`, `PX-D3`, `PX-D6`")
         self.assertIn("reread the `Done when` and `Deliverables`", out)
         before = self.read(root, IMPL)
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertNotIn("merged the repeated", r.stdout)
         self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
         self.assertEqual(self.read(root, IMPL), before)
@@ -8563,7 +8709,7 @@ class TcD110Tests(unittest.TestCase):
 
     def test_tc_d110_a_second_run_renames_nothing_and_a_repository_without_repeats_prints_no_second_part(self):
         root, _ = self.named(rows=False)
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
         self.assertNotIn("Rows that now hold", r.stdout)
         self.assertIn("fn px_d6_flag() {}", self.read(root, self.NAMES))
@@ -8643,7 +8789,7 @@ class TcD110Tests(unittest.TestCase):
                          [(DES, D3_HEAD, "- **PX-D3** *(superseded; by PX-D6)* A flag is spelled `--quiet`.\n" + D3_BODY +
                            "\n- **PX-D6** *(approved; supersedes PX-D3)* Quiet mode.")])
         self.assertEqual(self.tool(root, "archive").returncode, 0)
-        self.tool(root, "consolidate", "PX-D6")
+        self.tool(root, "consolidate", "--finalize", "PX-D6")
         text = self.read(root, DES)
         self.assertIn("PX-D3 (2)", text)  # held back
         self.assertIn("the flag of PX-D6", text)
@@ -8682,7 +8828,7 @@ class TcD110Tests(unittest.TestCase):
                    (self.RES, None, "# PX-R1 Port survey\n\nSee PX-D3 for the flag.\n")]
         root = self.case(at_head, in_tree)
         self.assertEqual(self.tool(root, "archive").returncode, 0)
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         return root, r.stdout
 
@@ -8719,7 +8865,7 @@ class TcD110Tests(unittest.TestCase):
     def test_tc_d111_a_second_run_changes_nothing(self):
         root, _ = self.seen()
         before = {p: self.read(root, p) for p in (DES, IMPL, self.RES, ARCHIVE)}
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
         self.assertEqual({p: self.read(root, p) for p in before}, before)
@@ -8767,7 +8913,7 @@ class TcD110Tests(unittest.TestCase):
         tree = [(DES, self.T_D3, self.T_D3_NOW), (DES, "Apart.", "Apart.\n" + self.T_D6)]
         root = self.case(head, tree)
         self.assertEqual(self.tool(root, "archive").returncode, 0)
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         return root, r.stdout
 
@@ -8808,7 +8954,7 @@ class TcD110Tests(unittest.TestCase):
         d6 = self.T_D6.replace("modifies PX-D7, PX-D10 and PX-D11", "modifies PX-D7, PX-D10 (1, 3) and PX-D11")
         root = self.case(head, [(DES, self.T_D3, self.T_D3_NOW), (DES, "Apart.", "Apart.\n" + d6)])
         self.assertEqual(self.tool(root, "archive").returncode, 0)
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)
         return root, r.stdout
 
@@ -8830,7 +8976,7 @@ class TcD110Tests(unittest.TestCase):
         _, kinds, messages, _, _ = run(root)
         self.assertIn("cites-superseded", kinds, messages)
         before = self.read(root, DES)
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)
         self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
         self.assertEqual(self.read(root, DES), before)
@@ -8849,7 +8995,7 @@ class TcD110Tests(unittest.TestCase):
     def test_tc_d113_a_second_run_changes_nothing(self):
         root, _ = self.trial()
         before = self.read(root, DES)
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
         self.assertEqual(self.read(root, DES), before)
@@ -8908,7 +9054,7 @@ class TcD110Tests(unittest.TestCase):
             tree = [(DES, d3, self.T_D3_NOW), (DES, "Later.", "Later.\n" + d6)]
         root = self.case(head, tree)
         self.assertEqual(self.tool(root, "archive").returncode, 0)
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         return root, r.stdout
 
@@ -8923,7 +9069,7 @@ class TcD110Tests(unittest.TestCase):
     def test_tc_d114_a_second_run_changes_nothing_and_the_check_reports_no_mismatch(self):
         root, _ = self.reverse()
         before = self.read(root, DES)
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
         self.assertEqual(self.read(root, DES), before)
@@ -8947,7 +9093,7 @@ class TcD110Tests(unittest.TestCase):
         tree += [(IMPL, self.SUMMARY + ".", self.SUMMARY + impl_text), (self.START, "// PX-D1\n", "// PX-D1\n" + start_text)]
         root = self.case(self.HEAD, tree)
         self.assertEqual(self.tool(root, "archive").returncode, 0)
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         return root, r.stdout
 
@@ -8969,14 +9115,14 @@ class TcD110Tests(unittest.TestCase):
         self.assertIn("source-superseded-ref", kinds, messages)
         self.assertIn("cites-superseded", kinds, messages)
         before = (self.read(root, IMPL), self.read(root, self.START))
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
         self.assertEqual((self.read(root, IMPL), self.read(root, self.START)), before)
 
     def test_tc_d115_a_second_run_lists_no_repointed_citation_and_the_held_ones_stay_as_written(self):
         root, _ = self.numbered()
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         self.assertNotRegex(r.stdout, r"-> PX-D6")
         self.assertIn(", per `PX-D3` (2) to (3).", self.read(root, IMPL))
@@ -9000,7 +9146,8 @@ class TcD110Tests(unittest.TestCase):
                 (IMPL, self.SUMMARY + ".", self.SUMMARY + impl_text + "."), (self.START, "// PX-D1\n", "// PX-D1\n" + start_text)]
         root = self.case(head, tree)
         self.assertEqual(self.tool(root, "archive").returncode, 0)
-        r = self.tool(root, "consolidate", "PX-D6")
+        write_map(root, "PX-D6", drop=True)  # a dropped point keeps its citation as a block (TC-D155 (3))
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         return r.stdout.split("Held citations", 1)[1]
 
@@ -9116,7 +9263,7 @@ class TcD110Tests(unittest.TestCase):
             with open(os.path.join(root, "dq-design.toml"), "a", encoding="utf-8", newline="") as fh:
                 fh.write(config)
         self.assertEqual(self.tool(root, "archive").returncode, 0)
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         return root, r.stdout
 
@@ -9131,7 +9278,7 @@ class TcD110Tests(unittest.TestCase):
             self.assertEqual(self.read(root, rel), text)  # never edited
         self.assertRegex(part, r"(?m)^    2: # see PX-D3 for the flag$")
         self.assertNotIn("echo ok", part)  # only the lines that name the id
-        self.assertEqual(self.tool(root, "consolidate", "PX-D6").stdout.count("scripts/check.sh"), 1)  # the same on every run
+        self.assertEqual(self.tool(root, "consolidate", "--finalize", "PX-D6").stdout.count("scripts/check.sh"), 1)  # the same on every run
 
     def test_tc_d132_a_file_that_a_scan_read_is_not_listed(self):
         _, out = self.others_run()
@@ -9175,7 +9322,7 @@ class TcD110Tests(unittest.TestCase):
     def test_tc_d132_nothing_is_listed_when_no_other_file_names_an_old_id(self):
         root = self.case()
         self.assertEqual(self.tool(root, "archive").returncode, 0)
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         self.assertNotIn("Other files that name", r.stdout)
 
@@ -9189,7 +9336,7 @@ class TcD110Tests(unittest.TestCase):
         root = self.case()
         with open(os.path.join(root, "dq-design.toml"), "a", encoding="utf-8", newline="") as fh:
             fh.write('\n[consolidate]\nignore = ["../x"]\n')
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("[consolidate] ignore", r.stdout + r.stderr)
         shown = self.tool(self.case(), "--show-config")
@@ -9246,7 +9393,7 @@ class TcD110Tests(unittest.TestCase):
         root = self.case()
         with open(os.path.join(root, "dq-design.toml"), "a", encoding="utf-8", newline="") as fh:
             fh.write('\n[consolidate]\nhistory_files = ["../x"]\n')
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("[consolidate] history_files", r.stdout + r.stderr)
         self.assertIn('history_files = ["CHANGELOG.md"]', self.tool(self.case(), "--show-config").stdout)
@@ -9257,7 +9404,7 @@ class TcD110Tests(unittest.TestCase):
         return [("tools/f%02d.txt" % i, None, "see PX-D3\n") for i in range(n)]
 
     def run_of(self, root, *args):
-        return self.tool(root, "consolidate", "PX-D6", *args)
+        return self.tool(root, "consolidate", "--finalize", "PX-D6", *args)
 
     def test_tc_d133_a_second_run_prints_the_same_lists_as_the_first_and_no_edits(self):
         root, first = self.named()
@@ -9295,7 +9442,7 @@ class TcD110Tests(unittest.TestCase):
             self.assertIn("SHOWING", out)
             self.assertEqual(self.run_of(root).returncode, 1)  # still outstanding on a second run
         self.assertEqual(self.run_of(self.case(), "--limit", "0").returncode, 2)
-        self.assertEqual(self.tool(self.case(), "consolidate", "PX-D9").returncode, 2)
+        self.assertEqual(self.tool(self.case(), "consolidate", "--finalize", "PX-D9").returncode, 2)
 
     def test_tc_d133_one_run_shows_a_batch_of_5_items_and_the_first_and_last_lines_count_the_rest(self):
         root, out = self.others_run(self.many(8))  # 3 + 8 files
@@ -9305,7 +9452,7 @@ class TcD110Tests(unittest.TestCase):
         last = lines[-1]
         self.assertTrue(last.startswith(first + "."), last)
         self.assertIn("11 items need review before `build --strict` passes", last)
-        self.assertIn("run `dq-design consolidate PX-D6` again", last)
+        self.assertIn("run `dq-design consolidate --finalize PX-D6` again", last)
         self.assertEqual(len(re.findall(r"(?m)^  \S+\.\w+$", out)), 5, out)
         self.assertEqual(self.run_of(root).returncode, 1)
 
@@ -9364,7 +9511,7 @@ class TcD110Tests(unittest.TestCase):
                          [(DES, D3_HEAD, "- **PX-D3** *(superseded; by PX-D6)* A flag is spelled `--quiet`.\n" + D3_BODY +
                            "\n- **PX-D6** *(approved; supersedes PX-D3)* Quiet mode.")])
         self.assertEqual(self.tool(root, "archive").returncode, 0)
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)  # 1 while anything is outstanding (TC-D133 (3))
         self.assertEqual(self.tag_of(root, "PX-D5"), "approved; see PX-D6; revised " + self.today())
         _, kinds, messages, _, err = run(root)
@@ -9486,7 +9633,7 @@ class TcD110Tests(unittest.TestCase):
                 (self.MAP_FILE, None, self.MAP_ROWS if rows is None else rows)] + list(extra)
         root = self.case(head, tree)
         self.assertEqual(self.tool(root, "archive").returncode, 0)
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)
         return root, r.stdout
 
@@ -9505,7 +9652,7 @@ class TcD110Tests(unittest.TestCase):
     def test_tc_d155_a_second_run_changes_nothing_and_the_guard_accepts_the_approved_decision_edit(self):
         root, _ = self.mapped_run("// PX-D3 (1) flag\n// PX-D3 (2) gone\n")
         before = (self.read(root, DES), self.read(root, IMPL), self.read(root, self.START))
-        r = self.tool(root, "consolidate", "PX-D6")
+        r = self.tool(root, "consolidate", "--finalize", "PX-D6")
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)  # the dropped citation is still outstanding
         self.assertIn("0 citations repointed to PX-D6 in 0 files", r.stdout)
         self.assertEqual((self.read(root, DES), self.read(root, IMPL), self.read(root, self.START)), before)
@@ -9513,13 +9660,25 @@ class TcD110Tests(unittest.TestCase):
         _, kinds, messages, _, _ = run(root)
         self.assertNotIn("approved-text-changed", kinds, messages)
 
-    def test_tc_d155_a_map_with_no_row_for_a_number_holds_it_and_no_map_holds_every_number(self):
-        root, out = self.mapped_run("// PX-D3 (1) flag\n", rows="# PX-D6\n\n## Clause map\n\n- PX-D3 (2) -> PX-D6 (1)\n")
-        self.assertIn("// PX-D3 (1) flag\n", self.read(root, self.START))
-        self.assertRegex(out.split("Held citations", 1)[1], r"(?m)^PX-D3 \(1\)$")
-        root, out = self.mapped_run("// PX-D3 (1) flag\n", rows="")
-        self.assertIn("// PX-D3 (1) flag\n", self.read(root, self.START))
-        self.assertNotIn("Clause map:", out)
+    def test_tc_d155_a_number_that_is_no_row_of_the_map_stays_held(self):
+        root, out = self.mapped_run("// PX-D3 (1) flag\n// PX-D3 (7) flag\n")
+        source = self.read(root, self.START)
+        self.assertIn("// PX-D6 (2) flag\n// PX-D3 (7) flag\n", source)
+        self.assertRegex(out.split("Held citations", 1)[1], r"(?m)^PX-D3 \(7\)$")
+
+    def test_tc_d152_a_map_with_no_row_for_a_point_is_refused_and_nothing_is_changed(self):
+        for rows in ("# PX-D6\n\n## Clause map\n\n- PX-D3 (2) -> PX-D6 (1)\n", "# PX-D6\n\n## Clause map\n"):
+            head = [(DES, "- " + D3_FIRST, self.D3_RUNIN)]
+            tree = [(DES, self.D3_RUNIN, self.D3_RUNIN.replace("(approved)", "(superseded; by PX-D6)") + "\n" + self.D6_RUNIN),
+                    (self.START, "// PX-D1\n", "// PX-D1\n// PX-D3 (1) flag\n"), (self.MAP_FILE, None, rows)]
+            root = self.case(head, tree)
+            self.assertEqual(self.tool(root, "archive").returncode, 0)
+            before = (self.read(root, DES), self.read(root, self.START))
+            r = self.raw(root, "consolidate", "--finalize", "PX-D6")
+            self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+            self.assertIn("fails `--check-map`", r.stdout)
+            self.assertIn("PX-D3 (1) has no row in the clause map", r.stdout)
+            self.assertEqual((self.read(root, DES), self.read(root, self.START)), before)
 
     # TC-I166: `consolidate` lists what rests on a dropped point (TC-D156).
     DROPPED_HEAD = "Implementation items that rest on a dropped point"
@@ -9552,7 +9711,7 @@ class TcD110Tests(unittest.TestCase):
             path = os.path.join(root, IMPL)
             with open(path, "w", encoding="utf-8", newline="") as fh:
                 fh.write(self.read(root, IMPL).replace(was, now))
-            again = self.tool(root, "consolidate", "PX-D6").stdout
+            again = self.tool(root, "consolidate", "--finalize", "PX-D6").stdout
             self.assertNotIn("PX-I2 (", again, label)
 
     def test_tc_d156_a_coverage_row_of_a_decision_with_a_dropped_point_is_listed_with_its_items_and_tests(self):
@@ -9562,7 +9721,7 @@ class TcD110Tests(unittest.TestCase):
         self.assertIn("| `PX-D3` | none | no code: spelling, proposed |", self.read(root, IMPL))
         with open(os.path.join(root, IMPL), "w", encoding="utf-8", newline="") as fh:
             fh.write(self.read(root, IMPL).replace("| `PX-D3` | none | no code: spelling, proposed |\n", ""))
-        self.assertNotIn("Coverage rows of a decision", self.tool(root, "consolidate", "PX-D6").stdout)
+        self.assertNotIn("Coverage rows of a decision", self.tool(root, "consolidate", "--finalize", "PX-D6").stdout)
 
     def test_tc_d156_a_test_with_the_old_prefix_is_not_renamed_and_is_listed_until_renamed_or_deleted(self):
         root, out = self.dropped_run("`PX-D3` (2)")
@@ -9571,7 +9730,7 @@ class TcD110Tests(unittest.TestCase):
         for now in ("fn px_d6_old() {}", ""):
             with open(os.path.join(root, self.START), "w", encoding="utf-8", newline="") as fh:
                 fh.write("// PX-D1\n" + now + "\n")
-            self.assertNotIn("px_d3_old", self.tool(root, "consolidate", "PX-D6").stdout)
+            self.assertNotIn("px_d3_old", self.tool(root, "consolidate", "--finalize", "PX-D6").stdout)
 
     def test_tc_d156_without_a_dropped_point_a_test_is_renamed_as_before(self):
         root, out = self.mapped_run("", rows="# PX-D6\n\n## Clause map\n\n- PX-D3 (1) -> PX-D6 (2)\n- PX-D3 (2) -> PX-D6 (1)\n",
@@ -9581,18 +9740,18 @@ class TcD110Tests(unittest.TestCase):
 
     def test_tc_d156_the_lists_join_the_outstanding_work_in_order_and_the_exit_code_and_a_second_run_is_the_same(self):
         root, out = self.dropped_run("`PX-D3` (2)")
-        first = self.tool(root, "consolidate", "PX-D6", "--all")
+        first = self.tool(root, "consolidate", "--finalize", "PX-D6", "--all")
         self.assertEqual(first.returncode, 1, first.stdout)
         self.assertLess(first.stdout.index(self.DROPPED_HEAD), first.stdout.index("Coverage rows of a decision"))
         self.assertLess(first.stdout.index("Coverage rows of a decision"), first.stdout.index("Tests with the old prefix"))
         self.assertIn("SHOWING 4 OF 4 OUTSTANDING ITEMS", first.stdout)  # the held citation of the Covers too
-        second = self.tool(root, "consolidate", "PX-D6", "--all")
+        second = self.tool(root, "consolidate", "--finalize", "PX-D6", "--all")
         self.assertEqual(second.stdout, first.stdout)
         for path, was, now in ((IMPL, "`PX-D2`, `PX-D3` (2)", "`PX-D2`"), (IMPL, "| `PX-D3` | none | no code: spelling, proposed |\n", ""),
                                (self.START, "fn px_d3_old() {}\n", "")):
             with open(os.path.join(root, path), "w", encoding="utf-8", newline="") as fh:
                 fh.write(self.read(root, path).replace(was, now))
-        done = self.tool(root, "consolidate", "PX-D6", "--all")
+        done = self.tool(root, "consolidate", "--finalize", "PX-D6", "--all")
         self.assertEqual(done.returncode, 0, done.stdout)
         self.assertNotIn("SHOWING", done.stdout)
 
@@ -18757,14 +18916,14 @@ class CxI40Tests(unittest.TestCase):
 
     def test_cx_d51_consolidate_leaves_a_rationale_file_alone(self):
         rat = "design/platform/example/rationale/PX-D6.md"
-        text = "# PX-D6\n\nThe flag of PX-D3 was chosen because of the old tools.\n"
+        text = "# PX-D6\n\nThe flag of PX-D3 was chosen because of the old tools.\n\n## Clause map\n\n- PX-D3 -> PX-D6\n"
         tree = list(TcD110Tests.TREE) + [(rat, None, text)]
         tree.append((DES, "supersedes PX-D3)*", "supersedes PX-D3; rationale)*"))
         root = self.case(TcD110Tests.HEAD)
         apply(root, tree)
         env = dict({k: v for k, v in os.environ.items() if k != "DQ_DESIGN_ALLOW_APPROVED_EDIT"}, **PKG_ENV)
         self.assertEqual(sh(root, PY, "-m", "dq_design", "archive", "--root", root, env=env).returncode, 0)
-        r = sh(root, PY, "-m", "dq_design", "consolidate", "PX-D6", "--root", root, env=env)
+        r = sh(root, PY, "-m", "dq_design", "consolidate", "--finalize", "PX-D6", "--root", root, env=env)
         self.assertIn(r.returncode, (0, 1), r.stdout + r.stderr)
         with open(os.path.join(root, rat), encoding="utf-8", newline="") as fh:
             self.assertEqual(fh.read(), text)

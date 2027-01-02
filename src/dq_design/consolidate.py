@@ -56,8 +56,9 @@ def _named(read, clause):
     return list(dict.fromkeys(r.id for r in read.refs.get(clause, ()))) if isinstance(read, ItemTag) else []
 
 
-def superseded_by(grammar, ident):
-    """The decisions that the `supersedes` clause of the approved decision `ident` names, in the order written."""
+def superseded_by(grammar, ident, words=("approved",)):
+    """The decisions that the `supersedes` clause of the decision `ident` names, in the order written. `ident` must be
+    approved, or have one of the status `words` (`--check-map` takes a `proposed` one too, TC-D152 (2))."""
     if not grammar.decision_id_re.fullmatch(ident):
         raise ConsolidateError("%s is not a decision id" % ident)
     for path in design_files(grammar):
@@ -66,9 +67,11 @@ def superseded_by(grammar, ident):
         for found, word, start, _end in _blocks(lines, grammar):
             if found != ident:
                 continue
-            if word != "approved":
-                raise ConsolidateError("%s is %s, not approved; only an approved decision is consolidated"
-                                       % (ident, word or "untagged"))
+            if word not in words:
+                raise ConsolidateError("%s is %s, not %s; only %s decision is %s"
+                                       % (ident, word or "untagged", " or ".join(words),
+                                          "an approved" if words == ("approved",) else "a " + " or ".join(words),
+                                          "consolidated" if words == ("approved",) else "checked"))
             read = read_tag_line(lines[start])
             old = _named(read, "supersedes")
             if not old:
@@ -963,6 +966,108 @@ GUIDE_LINE = ("Only the user starts a consolidation, which collapses a base deci
               "the procedure is in `dq-design skill --consolidate` (TC-D134, TC-D148).")
 
 
+def read_decisions(grammar):
+    """{id: (status word, `part of` head or "", names a `supersedes` clause)} of every decision of the design files."""
+    out = {}
+    for path in design_files(grammar):
+        with open(path, encoding="utf-8", newline="") as fh:
+            lines = fh.read().replace("\r\n", "\n").split("\n")
+        for ident, word, start, _end in _blocks(lines, grammar):
+            read = read_tag_line(lines[start])
+            head = (_named(read, "part of") or [""])[0]
+            out.setdefault(ident, (word or "", head, bool(_named(read, "supersedes"))))
+    return out
+
+
+def resolve_group(grammar, ids):
+    """The group (`[head, part, ...]`, the head first, the parts in the order named) of the new decisions `ids` that
+    `--check-map` and `--finalize` take (TC-D152 (2), (3), MI-D67 (4)). Raises `ConsolidateError` for an id that is no
+    decision, for more or fewer than one head, for a part whose head is not named, and for a group that lacks a part."""
+    ids = list(dict.fromkeys(ids))
+    known = read_decisions(grammar)
+    for ident in ids:
+        if not grammar.decision_id_re.fullmatch(ident):
+            raise ConsolidateError("%s is not a decision id" % ident)
+        if ident not in known:
+            raise ConsolidateError("%s is not a decision of this project" % ident)
+    heads = [i for i in ids if not known[i][1]]
+    if len(heads) != 1:
+        raise ConsolidateError("name the head of one consolidation and every part of it (a part says `part of <head>`); "
+                               "%s name%s %d heads" % (", ".join(ids), "" if len(ids) == 1 else "d", len(heads)))
+    head = heads[0]
+    for ident in ids:
+        if known[ident][1] and known[ident][1] != head:
+            raise ConsolidateError("%s is a part of %s, not of %s; one call takes one group" % (ident, known[ident][1], head))
+    lacking = sorted(i for i, (_w, h, _s) in known.items() if h == head and i not in ids)
+    if lacking:
+        raise ConsolidateError("%s is the head of a group that has more parts: name %s as well (MI-D67 (4))"
+                               % (head, ", ".join(lacking)))
+    return [head] + [i for i in ids if i != head]
+
+
+def _group_old(grammar, group, words):
+    """The old decisions named by the `supersedes` clause of the head of `group`, after the status of every member is
+    checked against `words`. Raises `ConsolidateError`."""
+    known = read_decisions(grammar)
+    for member in group[1:]:
+        if known[member][0] not in words:
+            raise ConsolidateError("%s is %s, not %s; a group has one status (MI-D67 (3))"
+                                   % (member, known[member][0] or "untagged", " or ".join(words)))
+    return superseded_by(grammar, group[0], words)
+
+
+def check_map(grammar, ids):
+    """`dq-design consolidate --check-map <new id>...` (TC-D152 (2), TC-D154): checks the clause map of the group of `ids`
+    on a `proposed` or `approved` decision and edits nothing. Exit 0 when the map is complete, 1 when not, 2 on an error."""
+    from .consolidate_map import check_group, MISSING
+    try:
+        group = resolve_group(grammar, ids)
+        old = _group_old(grammar, group, ("proposed", "approved"))
+    except ConsolidateError as e:
+        print("error: %s" % e)
+        return 2
+    names = " ".join(group)
+    print(GUIDE_LINE)
+    problems = check_group(grammar, group, old)
+    if not problems:
+        print("The clause map of %s is complete for %s. Next: the user reviews the decisions and the map and approves them; "
+              "then tag the old decisions and run `dq-design archive`, and run `dq-design consolidate --finalize %s`."
+              % (names, ", ".join(old), names))
+        return 0
+    for message in problems:
+        print(message)
+    missing = [m[:-len(MISSING)] for m in problems if m.endswith(MISSING)]
+    if missing:
+        print("Write in `## Clause map` of `rationale/<id>.md` of the new decision that takes the point, one row each "
+              "(the file of a part lists only the rows for its own points):")
+        for name in missing:
+            print("- %s -> <new id> (<m>)    or    - %s -> dropped: <reason>" % (name, name))
+    print("%d problem%s in the clause map of %s. Correct the map, then run `dq-design consolidate --check-map %s` again."
+          % (len(problems), "" if len(problems) == 1 else "s", names, names))
+    return 1
+
+
+def finalize(grammar, ids, today=None, limit=None, show_all=False):
+    """`dq-design consolidate --finalize <new id>...` (TC-D152 (3)): refuses a decision that is not approved, a head with no
+    `supersedes` clause, a map that fails `--check-map` and a group that lacks a part; else repoints the citations of the
+    group (`run`). Exit code as `run`: 0, 1 or 2."""
+    from .consolidate_map import check_group
+    try:
+        group = resolve_group(grammar, ids)
+        old = _group_old(grammar, group, ("approved",))
+    except ConsolidateError as e:
+        print("error: %s" % e)
+        return 2
+    problems = check_group(grammar, group, old)
+    if problems:
+        print("error: the clause map of %s fails `--check-map`; nothing was changed" % " ".join(group))
+        for message in problems:
+            print(message)
+        print("Correct the map, then run `dq-design consolidate --check-map %s` until it exits 0." % " ".join(group))
+        return 2
+    return run(grammar, group[0], today=today, limit=limit, show_all=show_all, group=group)
+
+
 def run(grammar, ident, today=None, limit=None, show_all=False, group=None):
     """`dq-design consolidate <id>` (TC-D110, TC-D133): repoints the citations and prints each change as file, line, old id
     and new id, then the outstanding work, which is computed from the repository and so is the same on every run, as a
@@ -1043,6 +1148,6 @@ def run(grammar, ident, today=None, limit=None, show_all=False, group=None):
             print("\n".join(item))
         left -= min(left, len(items))
     print("%s. The edits were applied; %d item%s need%s review before `build --strict` passes. Correct the shown items, "
-          "then run `dq-design consolidate %s` again. %s" % (summary, count, "" if count == 1 else "s",
-                                                                 "s" if count == 1 else "", ident, GUIDE_LINE))
+          "then run `dq-design consolidate --finalize %s` again. %s"
+          % (summary, count, "" if count == 1 else "s", "s" if count == 1 else "", " ".join(members), GUIDE_LINE))
     return 1

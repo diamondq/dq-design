@@ -2676,7 +2676,7 @@ Summary: TC-I166 Status: done Blocked By: Desc: the report lists the implementat
 
 ### TC-I167 The three calls: `--plan`, `--check-map` and `--finalize`
 
-Summary: TC-I167 Status: todo Blocked By: Desc: `consolidate` takes one of three parameters, replaces the bare form, and refuses as the decision says.
+Summary: TC-I167 Status: done Blocked By: Desc: `consolidate` takes one of three parameters, replaces the bare form, and refuses as the decision says.
 
 - *Covers:* `TC-D152` (1, 2, 3, 4, 5)
 - *Deliverables:*
@@ -2689,10 +2689,11 @@ Summary: TC-I167 Status: todo Blocked By: Desc: `consolidate` takes one of three
   - The existing tests that call `consolidate <id>` are moved to `--finalize`.
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I163`, `TC-I164`, `TC-I165`, `TC-I166`, `CX-I55`
+- *Evidence:* `src/dq_design/cli.py` (`run_consolidate`, `CONSOLIDATE_USAGE`, the parameters `--plan`, `--check-map`, `--finalize`; the bare form prints the usage and exits 2); `src/dq_design/consolidate.py` (`read_decisions`, `resolve_group`, `check_map`, `finalize`; `superseded_by` takes the status words; `run` names `--finalize` in its last line); `src/dq_design/consolidate_map.py` (`MISSING`); `tests/test_checks.py` (`test_tc_d152_*`, and `write_map`, which gives the older `consolidate` fixtures the clause map that `--finalize` needs)
 
 ### TC-I168 The guides, the manual, the help text and the changelog name the three calls
 
-Summary: TC-I168 Status: blocked Blocked By: TC-I167 Desc: no page tells the AI to run `consolidate <id>`, and one `CHANGELOG.md` entry records the change.
+Summary: TC-I168 Status: todo Blocked By: Desc: no page tells the AI to run `consolidate <id>`, and one `CHANGELOG.md` entry records the change.
 
 - *Covers:* `TC-D157`, `TC-D152` (6)
 - *Deliverables:*

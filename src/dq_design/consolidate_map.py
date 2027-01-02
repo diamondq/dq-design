@@ -27,6 +27,7 @@ from .consolidate import clause_points, decision_lines, _read
 from .grammar import RATIONALE_DIR
 
 SECTION = "## Clause map"
+MISSING = " has no row in the clause map"  # the ending of the message of a point with no row (`--check-map` says what to write)
 _ID = r"[A-Z]{2,3}-D[1-9]\d*"
 ROW_RE = re.compile(r"^-\s+(?P<old>%s)(?:\s+\((?P<n>\d+)\))?\s*->\s*(?P<rest>.*?)\s*$" % _ID)
 TARGET_RE = re.compile(r"^(?P<id>%s)(?:\s+\((?P<m>\d+)\))?$" % _ID)
@@ -152,7 +153,7 @@ def check_rows(rows, old, group, old_points, new_points):
             continue
         for n in (sorted(pts) if pts else [None]):
             if (ident, n) not in carried and (ident, n) not in dropped:
-                out.append("%s has no row in the clause map" % _name((ident, n)))
+                out.append(_name((ident, n)) + MISSING)
     return out
 
 
