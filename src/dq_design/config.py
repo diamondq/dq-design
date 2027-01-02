@@ -198,6 +198,7 @@ OTHER_KINDS = [
     "coverage-missing", "coverage-unknown", "coverage-unknown-implementation", "coverage-row", "coverage-mismatch",
     "coverage-repeated",  # CX-D41
     "covers-unknown", "covers-superseded", "done-covers-proposed",
+    "covers-replaced",  # CX-D61 (3)
     "implementation-summary", "implementation-malformed", "implementation-evidence", "evidence-missing-path", "deliverable-missing-path", "implementation-deviations",
     "depends-unknown", "depends-unfinished", "depends-cycle", "blocked-by-finished", "blocked-by-unknown",
     "blocked-by-deferred", "blocked-by-cycle", "blocked-by-self",  # CX-D29
@@ -206,6 +207,7 @@ OTHER_KINDS = [
     "dangling-ref", "cites-superseded", "cites-closed", "reading-list-unsupported", "depends-on-items-renamed",
     "modifies-mismatch", "builds-on-unknown", "builds-on-retired", "depends-wrong-kind",
     "supersedes-mismatch",  # CX-D38 (1)
+    "replaces-mismatch",  # CX-D61 (1)
     "settled-superseded", "settled-unapproved", "settled-wrong-kind", "settled-no-settler", "open-proposed-stale",
     "tag-malformed", "design-record-malformed",  # CX-D30
     "decision-unarchived", "archive-orphan",  # CX-D35, CX-D36

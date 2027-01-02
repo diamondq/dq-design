@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress (as of 2027-01-01)
+*Status:* done (as of 2027-01-01)
 
 ## Seams
 
@@ -818,7 +818,7 @@ Summary: CX-I50 Status: done Blocked By: Desc: the approval guard's message name
 
 ### CX-I51 The checks for a replaced decision
 
-Summary: CX-I51 Status: todo Blocked By: Desc: `replaces-mismatch` and `covers-replaced` exist, the three superseded-citation kinds are silent for a replaced id, and the guard accepts the tag edit to `replaced; by`.
+Summary: CX-I51 Status: done Blocked By: Desc: `replaces-mismatch` and `covers-replaced` exist, the three superseded-citation kinds are silent for a replaced id, and the guard accepts the tag edit to `replaced; by`.
 
 - *Covers:* `CX-D61`, `CX-D62`
 - *Deliverables:*
@@ -834,6 +834,7 @@ Summary: CX-I51 Status: todo Blocked By: Desc: `replaces-mismatch` and `covers-r
   - `CX-D62` (1) and (2): the guard allows the move of a replaced body when the entry equals the text at `HEAD`, a replaced decision left in `design.md` is `decision-unarchived`, and an entry whose stub is neither `superseded` nor `replaced` is `archive-orphan`.
   - `CX-D62` (3): the guard test for `replaced; by NEW` runs the rule of `CX-D35` (1), as for `superseded; by`.
 - *Implementation Item Dependencies:* `MI-I45`
+- *Evidence:* `src/dq_design/checks/cross.py` (`replaces-mismatch` both ways, `covers-replaced` for an implementation item that is not done or dropped, `decision-unarchived` and `archive-orphan` for a replaced decision, and a replaced decision is not live for `decision-point-unknown`, `decision-too-long`, `decision-multiple-lists` and `modifies-mismatch`; `cites-superseded`, `covers-superseded` and `source-superseded-ref` already read only the word `superseded`, so `src/dq_design/checks/source.py` needed no edit), `src/dq_design/checks/approval.py` (`_unbacked_replacement` for the edit to `replaced; by NEW`, and the archive move of a replaced body), `src/dq_design/config.py` (the two kinds); `tests/test_checks.py` (`CxD61Tests`, `test_cx_d61_*` and `test_cx_d62_*`, with the false-positive cases of a done or dropped implementation item that covers a replaced decision and of a comment, a test name and a `Builds On:` that cite one) passes. `CHANGELOG.md` is left to the parent, and `docs/` to `TC-I159`.
 
 ## Coverage
 

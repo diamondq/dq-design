@@ -715,6 +715,9 @@ def run(model, grammar, config_path=None):
             word = tags[d]["word"]
             if word == "superseded":
                 adv("covers-superseded", "%s (%s) covers %s, which is superseded" % (it["id"], where, d))
+            if word == "replaced" and it["status"] not in ("done", "dropped"):  # CX-D61 (2), (3): a finished one is history
+                adv("covers-replaced", "%s (%s) covers %s, which is replaced; new work covers a live decision"
+                    % (it["id"], where, d))
             if word == "proposed" and it["status"] == "done":
                 adv("done-covers-proposed", "%s (%s) is done but covers %s, which is still proposed" % (it["id"], where, d))
             covered_by[d].add(it["id"])
@@ -837,10 +840,10 @@ def run(model, grammar, config_path=None):
                 if tt is None:
                     if target not in seen:
                         adv("modifies-mismatch", "%s (%s) says %s %s, which does not exist" % (ident, t["where"], phrase, target))
-                elif tt["word"] != "superseded" and ident not in tt[back]:
+                elif tt["word"] not in ("superseded", "replaced") and ident not in tt[back]:
                     adv("modifies-mismatch", "%s (%s) says %s %s, but %s does not say %s %s in its tag" % (
                         ident, t["where"], phrase, target, target, "modified by" if field == "modifies" else "modifies", ident))
-                elif tt["word"] != "superseded":  # TC-D139 (1): the points of the two entries are the same
+                elif tt["word"] not in ("superseded", "replaced"):  # TC-D139 (1): the points of the two entries are the same
                     mine, theirs = t[field + "_points"].get(target, ()), tt[back + "_points"].get(ident, ())
                     if mine != theirs:
                         adv("modifies-mismatch", "%s (%s) says %s %s%s, but %s says %s %s%s in its tag; the points of the two "
@@ -875,11 +878,30 @@ def run(model, grammar, config_path=None):
             adv("supersedes-mismatch", "%s (%s) is the successor of %s but its tag has no `supersedes` clause naming %s; add "
                 "`supersedes %s` to the tag (MI-D51)" % (successor, tags[successor]["where"], ", ".join(olds),
                                                          ", ".join(missing), ", ".join(olds)))
-    # ------------------------------------------------- the archive of superseded decisions (CX-D35, CX-D36)
+    # ------------------------------------------------- the replaces clause (MI-D64, CX-D61 (1))
     for ident, t in tags.items():
-        if t["word"] == "superseded" and grammar.md in ident and not t["stub"]:
-            adv("decision-unarchived", "%s (%s) is superseded and its text is still in design.md; run dq-design archive"
-                % (ident, t["where"]))
+        for target in t["replaces"]:
+            tt = tags.get(target)
+            if tt is None:
+                if target not in seen:
+                    adv("replaces-mismatch", "%s (%s) says replaces %s, which does not exist" % (ident, t["where"], target))
+            elif tt["word"] != "replaced":
+                adv("replaces-mismatch", "%s (%s) says replaces %s, but %s is %s, not replaced" % (
+                    ident, t["where"], target, target, tt["word"]))
+            elif ident not in tt["by"]:
+                adv("replaces-mismatch", "%s (%s) says replaces %s, but %s is replaced by %s, not by %s" % (
+                    ident, t["where"], target, target, ", ".join(tt["by"]) or "nothing", ident))
+    for ident, t in tags.items():
+        if t["word"] == "replaced" and grammar.md in ident:
+            for successor in OrderedDict.fromkeys(t["by"]):
+                if successor in tags and ident not in tags[successor]["replaces"]:
+                    adv("replaces-mismatch", "%s (%s) is replaced by %s but its tag has no `replaces` clause naming %s; add "
+                        "`replaces %s` to the tag (MI-D64)" % (ident, t["where"], successor, ident, ident))
+    # ------------------------------------------------- the archive of superseded and replaced decisions (CX-D35, CX-D36, CX-D62)
+    for ident, t in tags.items():
+        if t["word"] in ("superseded", "replaced") and grammar.md in ident and not t["stub"]:
+            adv("decision-unarchived", "%s (%s) is %s and its text is still in design.md; run dq-design archive"
+                % (ident, t["where"], t["word"]))
     for ident, t in tags.items():  # CX-D37: a stub whose body is missing from the archive of the same folder
         if t["stub"] and not t["archived"]:
             adv("stub-without-entry", "%s (%s) is a stub (`Archived: see archive.md.`) and the archive.md of the same folder has "
@@ -889,9 +911,9 @@ def run(model, grammar, config_path=None):
         adv("archive-orphan", "%s:%d has an entry for %s, which has no stub in the design.md of the same folder"
             % (o["file"], o["line"], o["id"]))
     for ident, e in model.get("archive", {}).items():
-        if tags[ident]["word"] != "superseded":
-            adv("archive-orphan", "%s:%d has an entry for %s, whose stub is %s, not superseded; only a superseded decision "
-                "is archived" % (e["file"], e["line"], ident, tags[ident]["word"] or "untagged"))
+        if tags[ident]["word"] not in ("superseded", "replaced"):
+            adv("archive-orphan", "%s:%d has an entry for %s, whose stub is %s, not superseded or replaced; only a superseded "
+                "or replaced decision is archived" % (e["file"], e["line"], ident, tags[ident]["word"] or "untagged"))
     # ------------------------------------------------- the titles of decisions, questions and research topics (CX-D52)
     for ident, t in tags.items():
         if t.get("title") is None:
@@ -907,7 +929,7 @@ def run(model, grammar, config_path=None):
             continue
         for ident, d in parse_decisions(read_text_lines(path, errors="replace"), grammar).items():
             t = tags.get(ident)
-            if t is None or t["word"] == "superseded":
+            if t is None or t["word"] in ("superseded", "replaced"):  # MI-D64 (2): a replaced decision is not live
                 continue
             decision_points[ident] = clause_points(d["lines"])
             # CX-D49 (1): lines trimmed and joined by one space, blanks add nothing; CX-D52 (3): counted after the title

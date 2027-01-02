@@ -275,6 +275,10 @@ CASES = {
                                                "| `PX-D3` | none |  |")],
     "modifies-mismatch": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; modifies PX-D1)*")],
     "supersedes-mismatch": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; supersedes PX-D1)*")],  # CX-D38
+    "replaces-mismatch": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; replaces PX-D1)*")],  # CX-D61 (1)
+    "covers-replaced": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(replaced; by PX-D1)*"),  # CX-D61 (3)
+                        (DES, "- **PX-D1** *(approved)*", "- **PX-D1** *(approved; replaces PX-D3)*"),
+                        (IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2`, `PX-D3`")],
     "modifies-mismatch#unknown": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; modifies PX-D77)*")],
     # off by default: the case switches the group on in dq-design.toml
     "modification-untagged": [MODIFICATIONS_ON, (DES, "A flag is spelled `--quiet`.", "A flag is spelled `--quiet`. It extends PX-D1.")],
@@ -7515,6 +7519,149 @@ class MiD64Tests(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0, r.stdout)
         self.assertIn("no `supersedes` clause", r.stdout + r.stderr)
         self.assertEqual({p: self.read(root, p) for p in (DES, IMPL, ARCHIVE)}, before)
+
+
+class CxD61Tests(unittest.TestCase):
+    """CX-I51: the checks and the approval guard for a replaced decision (CX-D61, CX-D62)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-cxd61-")
+        build_base(os.path.join(cls.tmp, "base", "repo"))
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def check(self, at_head, in_tree=()):
+        """Commits `at_head` edits, applies `in_tree` ones on top, and runs `check`: (kinds, messages)."""
+        type(self).n += 1
+        top = os.path.join(self.tmp, "case%d" % self.n)
+        shutil.copytree(os.path.join(self.tmp, "base"), top)
+        root = os.path.join(top, "repo")
+        apply(root, at_head)
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "--allow-empty", "-m", "head")
+        apply(root, in_tree)
+        _, kinds, messages, _, _ = run(root)
+        return kinds, messages
+
+    REPLACED = [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(replaced; by PX-D1)*"),
+                (DES, "- **PX-D1** *(approved)*", "- **PX-D1** *(approved; replaces PX-D3)*")]
+    ARCHIVED = [(DES, "- " + D3_FIRST, "- " + D3_REPLACED_STUB), (ARCHIVE, None,
+                "# Archive\n\n## PX-D3\n\n- " + D3_REPLACED + "\n" + D3_BODY + "\n"),
+                (DES, "- **PX-D1** *(approved)*", "- **PX-D1** *(approved; replaces PX-D3)*")]
+    GUARD = {"approved-text-changed", "approved-removed", "approved-reopened"}
+
+    @staticmethod
+    def of(kind, messages):
+        return [m for m in messages if m.startswith(kind)]
+
+    def test_cx_d61_a_matched_replaces_is_clean(self):
+        kinds, messages = self.check(self.REPLACED)
+        self.assertNotIn("replaces-mismatch", kinds, messages)
+
+    def test_cx_d61_a_replaces_clause_with_no_replaced_decision_is_reported(self):
+        kinds, messages = self.check([(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; replaces PX-D1)*")])
+        self.assertIn("not replaced", " ".join(self.of("replaces-mismatch", messages)), messages)
+        kinds, messages = self.check([(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; replaces PX-D77)*")])
+        self.assertIn("does not exist", " ".join(self.of("replaces-mismatch", messages)), messages)
+        # replaced by another decision than the one that names it
+        kinds, messages = self.check([(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(replaced; by PX-D2)*"),
+                                      (DES, "- **PX-D1** *(approved)*", "- **PX-D1** *(approved; replaces PX-D3)*")])
+        self.assertIn("replaced by PX-D2, not by PX-D1", " ".join(self.of("replaces-mismatch", messages)), messages)
+
+    def test_cx_d61_a_replaced_decision_whose_successor_has_no_clause_is_reported(self):
+        kinds, messages = self.check([(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(replaced; by PX-D1)*")])
+        hits = self.of("replaces-mismatch", messages)
+        self.assertEqual(len(hits), 1, messages)
+        self.assertIn("no `replaces` clause naming PX-D3", hits[0])
+
+    def test_cx_d61_a_citation_of_a_replaced_id_raises_no_superseded_kind(self):
+        cited = [(DES, "The service stops cleanly.", "The service stops cleanly, like PX-D3 says."),
+                 ("core/src/start.rs", "// PX-D1", "// PX-D1 and PX-D3"),
+                 ("core/tests/px_i1.rs", "#[test]", "#[test]\nfn px_d3_quiet() {}\n\n#[test]"),
+                 (IMPL, "- *Implementation Item Dependencies:*\n- *Evidence:* `core/src/start.rs`",
+                  "- *Implementation Item Dependencies:*\n- *Builds On:* `PX-D3`\n- *Evidence:* `core/src/start.rs`")]
+        for live in (self.REPLACED, self.ARCHIVED):
+            kinds, messages = self.check(live + cited)
+            self.assertEqual(kinds & {"cites-superseded", "covers-superseded", "source-superseded-ref", "builds-on-retired",
+                                      "cites-closed", "dangling-ref"}, set(), messages)
+        # the same citations of a superseded decision are reported
+        kinds, messages = self.check(D3_ARCHIVED + cited[:2])
+        self.assertIn("cites-superseded", kinds, messages)
+        self.assertIn("source-superseded-ref", kinds, messages)
+
+    COVERS = (IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2`, `PX-D3`")
+
+    def test_cx_d61_an_unfinished_implementation_item_covering_a_replaced_decision_is_reported(self):
+        for status in ("todo", "in progress"):
+            edits = self.ARCHIVED + [self.COVERS, (IMPL, "Summary: PX-I2 Status: todo", "Summary: PX-I2 Status: %s" % status)]
+            kinds, messages = self.check(edits)
+            self.assertIn("covers-replaced", kinds, messages)
+            self.assertNotIn("covers-superseded", kinds, messages)
+            self.assertIn("PX-I2", " ".join(self.of("covers-replaced", messages)))
+        edits = self.ARCHIVED + [self.COVERS, (IMPL, "Summary: PX-I2 Status: todo Blocked By:",
+                                               "Summary: PX-I2 Status: blocked Blocked By: PX-Q2")]
+        kinds, messages = self.check(edits)
+        self.assertIn("covers-replaced", kinds, messages)
+
+    def test_cx_d61_a_done_or_dropped_implementation_item_covering_a_replaced_decision_is_not_reported(self):
+        covers = (IMPL, "- *Covers:* `PX-D1`", "- *Covers:* `PX-D1`, `PX-D3`")  # PX-I1 is done
+        kinds, messages = self.check(self.ARCHIVED + [covers])
+        self.assertNotIn("covers-replaced", kinds, messages)
+        self.assertNotIn("covers-superseded", kinds, messages)
+        kinds, messages = self.check(self.ARCHIVED + [self.COVERS, (IMPL, "Summary: PX-I2 Status: todo", "Summary: PX-I2 Status: dropped")])
+        self.assertNotIn("covers-replaced", kinds, messages)
+
+    def test_cx_d61_the_two_kinds_are_known_to_the_configuration(self):
+        self.assertIn("replaces-mismatch", config.OTHER_KINDS)
+        self.assertIn("covers-replaced", config.OTHER_KINDS)
+
+    HEAD_SIDE = [(DES, "- " + D3_FIRST, D3_HEAD), (DES, "- **PX-D1** *(approved)*", "- **PX-D1** *(approved; replaces PX-D3)*")]
+
+    def test_cx_d61_the_guard_accepts_the_edit_to_replaced_by_when_the_successor_names_it(self):
+        kinds, messages = self.check(self.HEAD_SIDE, [(DES, "- **PX-D3** *(approved)*", "- **PX-D3** *(replaced; by PX-D1)*")])
+        self.assertEqual(kinds & self.GUARD, set(), messages)
+
+    def test_cx_d61_the_guard_refuses_the_edit_to_replaced_by_when_the_successor_does_not_name_it(self):
+        head = [(DES, "- " + D3_FIRST, D3_HEAD)]
+        kinds, messages = self.check(head, [(DES, "- **PX-D3** *(approved)*", "- **PX-D3** *(replaced; by PX-D1)*")])
+        self.assertIn("approved-text-changed", kinds, messages)
+        self.assertIn("does not say 'replaces PX-D3'", " ".join(self.of("approved-text-changed", messages)), messages)
+
+    def test_cx_d62_the_guard_allows_the_move_of_a_replaced_body_and_refuses_an_entry_that_differs(self):
+        entry = "# Archive\n\n## PX-D3\n\n" + D3_HEAD.replace("(approved)", "(replaced; by PX-D1)") + "\n"
+        stub = (DES, D3_HEAD, "- " + D3_REPLACED_STUB)
+        kinds, messages = self.check(self.HEAD_SIDE, [stub, (ARCHIVE, None, entry)])
+        self.assertEqual(kinds & (self.GUARD | {"decision-unarchived", "archive-orphan", "dangling-ref"}), set(), messages)
+        kinds, messages = self.check(self.HEAD_SIDE, [stub, (ARCHIVE, None, entry.replace("quiet", "quiet."))])
+        self.assertIn("approved-text-changed", kinds, messages)
+        # the entry keeps the tag it had at HEAD, as a superseded one may
+        kinds, messages = self.check(self.HEAD_SIDE, [stub, (ARCHIVE, None, "# Archive\n\n## PX-D3\n\n" + D3_HEAD + "\n")])
+        self.assertEqual(kinds & self.GUARD, set(), messages)
+        # a stub whose tag was edited after the move is refused
+        moved = self.HEAD_SIDE + [stub, (ARCHIVE, None, entry)]
+        kinds, messages = self.check(moved, [(DES, "*(replaced; by PX-D1)* Archived", "*(replaced; by PX-D2)* Archived")])
+        self.assertIn("approved-text-changed", kinds, messages)
+
+    def test_cx_d62_a_replaced_decision_in_design_md_is_unarchived_and_an_archive_is_clean(self):
+        kinds, messages = self.check(self.REPLACED)
+        hits = self.of("decision-unarchived", messages)
+        self.assertTrue([m for m in hits if "PX-D3" in m and "replaced" in m], messages)
+        kinds, messages = self.check(self.ARCHIVED)
+        self.assertEqual(kinds & {"decision-unarchived", "archive-orphan", "stub-without-entry"}, set(), messages)
+
+    def test_cx_d62_an_entry_whose_stub_is_neither_superseded_nor_replaced_is_an_orphan(self):
+        stub = "- **PX-D3** *(proposed)* Archived: see archive.md."
+        kinds, messages = self.check([(DES, "- " + D3_FIRST, stub), (ARCHIVE, None, "# Archive\n\n## PX-D3\n\n- " + D3_REPLACED + "\n")])
+        self.assertTrue([m for m in self.of("archive-orphan", messages) if "not superseded or replaced" in m], messages)
+
+    def test_cx_d62_a_replaced_decision_is_not_counted_by_the_live_decision_checks(self):
+        long_body = "  " + "word " * 400
+        kinds, messages = self.check([(DES, "- " + D3_FIRST, "- " + D3_REPLACED + "\n" + long_body)] + self.REPLACED[1:])
+        self.assertEqual(kinds & {"decision-too-long", "decision-multiple-lists"}, set(), messages)
 
 
 class MiD54Tests(unittest.TestCase):

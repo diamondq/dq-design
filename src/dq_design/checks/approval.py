@@ -297,6 +297,23 @@ def _unbacked_modification(ident, added, now_all, grammar):
     return ""
 
 
+def _unbacked_replacement(ident, n, now_all):
+    """CX-D61 (4): why the approved decision `ident`, now tagged `replaced; by NEW`, may not be so tagged; None when the
+    tag of `NEW` names `ident` in its `replaces` clause."""
+    successors = re.findall(tag_grammar.DEC, " ".join(
+        v for k, v in tag_grammar.clause_parts(_tag_inner(n))[1] if k == "by"))
+    if not successors:
+        return "it names no decision in `by`"
+    for new in successors:
+        entry = now_all.get(new)
+        if entry is None:
+            return "%s does not exist" % new
+        named = [v for k, v in tag_grammar.clause_parts(_tag_inner(entry[1]))[1] if k == "replaces"]
+        if ident not in re.findall(tag_grammar.DEC, " ".join(named)):
+            return "%s does not say 'replaces %s' in its tag" % (new, ident)
+    return None
+
+
 def find_tag(line):
     """The `tag_grammar.TagSpan` of the first tag in `line`, or None (MI-D62 (1))."""
     return tag_grammar.find_tag(line, search=True)
@@ -383,12 +400,12 @@ def _archive_findings(head, now, now_all, head_arch, now_arch, seen):
     for ident, n in sorted(now_arch.items()):
         h = head.get(ident)
         stub = now.get(ident) or (now_all.get(ident) or (None, None))[1]
-        if ident in head_arch or h is None or stub is None or h["word"] not in ("approved", "superseded"):
+        if ident in head_arch or h is None or stub is None or h["word"] not in ("approved", "superseded", "replaced"):
             continue
         if not _entry_is_identical(n, h, stub):
             findings.append(("approved-text-changed", "%s moved into archive.md and its entry is not identical to the text "
                              "it had at HEAD; an archive entry is a copy of the decision, to the character" % ident))
-        elif h["word"] == "superseded" and _tag_inner(h) != _tag_inner(stub):
+        elif h["word"] in ("superseded", "replaced") and _tag_inner(h) != _tag_inner(stub):
             findings.append(("approved-text-changed", "%s moved into archive.md and the tag of its stub was edited, from "
                              "*(%s)* to *(%s)*" % (ident, _tag_inner(h), _tag_inner(stub))))
     return findings
@@ -588,6 +605,12 @@ def approval_guard(grammar, seen, config_path=None):
                 findings.append(("approved-removed", "%s was approved and is gone; supersede it instead of deleting it" % ident))
         elif n["word"] in ("proposed", None):
             findings.append(("approved-reopened", "%s was approved and is now %s" % (ident, n["word"] or "untagged")))
+        elif n["word"] == "replaced":
+            # CX-D61 (4), CX-D62 (3): as `superseded; by`, the edit is accepted when the successor names it in `replaces`
+            bad = _unbacked_replacement(ident, n, now_all)
+            if bad:
+                findings.append(("approved-text-changed", "%s is approved and its tag was edited (%s) to *(%s)*, which is "
+                                 "not allowed: %s" % (ident, now_all.get(ident, ("",))[0], _tag_inner(n), bad)))
         elif n["word"] == "approved" and n["text"] != h["text"]:
             where = now_all.get(ident, ("",))[0]
             if _is_revision(ident, h, n, superseded, head_g, grammar, today, consolidated):

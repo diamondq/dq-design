@@ -2549,7 +2549,7 @@ Summary: TC-I158 Status: done Blocked By: Desc: the guide, the references and th
 
 ### TC-I159 The guide replaces by default and consolidates on request
 
-Summary: TC-I159 Status: blocked Blocked By: CX-I51 Desc: the guide, `decisions.md`, `consolidating.md`, the stub and the output of `consolidate` say that an AI replaces and archives, and that only the user starts a consolidation.
+Summary: TC-I159 Status: todo Blocked By: Desc: the guide, `decisions.md`, `consolidating.md`, the stub and the output of `consolidate` say that an AI replaces and archives, and that only the user starts a consolidation.
 
 - *Covers:* `TC-D148`, `MI-D64` (5)
 - *Deliverables:*
