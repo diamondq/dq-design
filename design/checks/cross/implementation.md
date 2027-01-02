@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress
+*Status:* done  (as of 2027-01-01)
 
 ## Seams
 
@@ -838,7 +838,7 @@ Summary: CX-I51 Status: done Blocked By: Desc: `replaces-mismatch` and `covers-r
 
 ### CX-I52 The checks for a question or change citing a replaced decision, and for an unapproved successor
 
-Summary: CX-I52 Status: todo Blocked By: Desc: `settled-superseded` and the change citation checks read `replaced` as `superseded`, and a `replaced; by` successor that is not approved is `replaced-unapproved`.
+Summary: CX-I52 Status: done Blocked By: Desc: `settled-superseded` and the change citation checks read `replaced` as `superseded`, and a `replaced; by` successor that is not approved is `replaced-unapproved`.
 
 - *Covers:* `CX-D63`, `CX-D64`
 - *Deliverables:*
@@ -850,7 +850,7 @@ Summary: CX-I52 Status: todo Blocked By: Desc: `settled-superseded` and the chan
   - `CX-D63` (3): a tag, a `Covers:` or `Builds On:` of a finished implementation item, a comment or a test that cites a replaced id stays silent.
   - `CX-D64`: a decision `replaced; by NEW` whose `NEW` is not `approved` is `replaced-unapproved`, and the kind is in `config.py` and the `CHANGELOG.md` entry.
 - *Implementation Item Dependencies:* `CX-I51`
-- *Evidence:*
+- *Evidence:* `src/dq_design/checks/cross.py` (`settled-superseded` reads `replaced` as `superseded`, `question_ref_problem` and `superseded_reaches_approved` read it the same for a change, and `replaced-unapproved` for a `replaced; by` successor that is not approved; the citation kinds stay silent for a replaced id as `CX-I51` made them), `src/dq_design/config.py` (`replaced-unapproved`), `CHANGELOG.md` (the `P-C144` entry names the kind and the silent and reported rules); `tests/test_checks.py` (`CxD61Tests`, `test_cx_d63_*` and `test_cx_d64_*`, plus the kind cases `settled-superseded#replaced`, `change-question-ref#replaced` and `replaced-unapproved`, with the false-positive cases of a comment, a test name, a tag and a finished implementation item that cite a replaced id) passes.
 
 ## Coverage
 

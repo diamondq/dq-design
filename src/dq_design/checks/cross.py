@@ -118,7 +118,7 @@ def superseded_reaches_approved(ref, state, tags, grammar):
         word = state(step)
         if word == "approved":
             return True
-        if word == "superseded" and step in tags:
+        if word in ("superseded", "replaced") and step in tags:  # CX-D63
             todo.extend(tags[step]["by"])
     return False
 
@@ -137,10 +137,10 @@ def question_ref_problem(ref, status, state, items, tags, grammar):
             return "is dropped"
         return "is %s, not done" % word if done and word != "done" else None
     if grammar.md in ref:
-        if word == "superseded":
+        if word in ("superseded", "replaced"):  # CX-D63 (2): a replaced decision is read as a superseded one
             if done and superseded_reaches_approved(ref, state, tags, grammar):  # CX-D43
                 return None
-            return "is superseded"
+            return "is %s" % word
         return "is %s, not approved" % word if done and word not in ("approved", "deferred") else None  # CX-D55
     if grammar.mq in ref:
         return "is %s, not settled" % word if done and word not in ("done", "deferred") else None  # CX-D55
@@ -814,8 +814,9 @@ def run(model, grammar, config_path=None):
             if grammar.mq in d or grammar.mi in d:
                 adv("settled-wrong-kind", "%s (%s) is settled by %s, which is not a decision or research topic" % (q, t["where"], d))
         for d in t["by"]:
-            if d in tags and tags[d]["word"] == "superseded":
-                adv("settled-superseded", "%s (%s) is settled by %s, which is superseded; point it at the replacement" % (q, t["where"], d))
+            if d in tags and tags[d]["word"] in ("superseded", "replaced"):  # CX-D63 (1)
+                adv("settled-superseded", "%s (%s) is settled by %s, which is %s; point it at the replacement" % (
+                    q, t["where"], d, tags[d]["word"]))
             elif d in tags and tags[d]["word"] == "proposed":
                 adv("settled-unapproved", "%s (%s) is settled by %s, which is still proposed" % (q, t["where"], d))
 
@@ -897,6 +898,13 @@ def run(model, grammar, config_path=None):
                 if successor in tags and ident not in tags[successor]["replaces"]:
                     adv("replaces-mismatch", "%s (%s) is replaced by %s but its tag has no `replaces` clause naming %s; add "
                         "`replaces %s` to the tag (MI-D64)" % (ident, t["where"], successor, ident, ident))
+    # ------------------------------------------------- the successor of a replaced decision is approved (CX-D64)
+    for ident, t in tags.items():
+        if t["word"] == "replaced" and grammar.md in ident:
+            for successor in OrderedDict.fromkeys(t["by"]):
+                if successor in tags and tags[successor]["word"] != "approved":
+                    adv("replaced-unapproved", "%s (%s) is replaced by %s, which is %s, not approved" % (
+                        ident, t["where"], successor, tags[successor]["word"]))
     # ------------------------------------------------- the archive of superseded and replaced decisions (CX-D35, CX-D36, CX-D62)
     for ident, t in tags.items():
         if t["word"] in ("superseded", "replaced") and grammar.md in ident and not t["stub"]:

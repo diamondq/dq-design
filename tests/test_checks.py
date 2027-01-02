@@ -279,6 +279,8 @@ CASES = {
     "covers-replaced": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(replaced; by PX-D1)*"),  # CX-D61 (3)
                         (DES, "- **PX-D1** *(approved)*", "- **PX-D1** *(approved; replaces PX-D3)*"),
                         (IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2`, `PX-D3`")],
+    "replaced-unapproved": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(replaced; by PX-D1)*"),  # CX-D64
+                            (DES, "- **PX-D1** *(approved)*", "- **PX-D1** *(proposed; replaces PX-D3)*")],
     "modifies-mismatch#unknown": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; modifies PX-D77)*")],
     # off by default: the case switches the group on in dq-design.toml
     "modification-untagged": [MODIFICATIONS_ON, (DES, "A flag is spelled `--quiet`.", "A flag is spelled `--quiet`. It extends PX-D1.")],
@@ -377,6 +379,9 @@ CASES = {
     "design-record-malformed#two spaces": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2**  *(todo)*")],
     "design-record-malformed#no text": [(DES, "*(todo)* Which port does it use?", "*(todo)*")],
     "settled-superseded": [D3_SUPERSEDED, (DES, "(done; by PX-D2)", "(done; by PX-D3)")],
+    "settled-superseded#replaced": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(replaced; by PX-D1)*"),  # CX-D63 (1)
+                                    (DES, "- **PX-D1** *(approved)*", "- **PX-D1** *(approved; replaces PX-D3)*"),
+                                    (DES, "(done; by PX-D2)", "(done; by PX-D3)")],
     "settled-unapproved": [(DES, "(done; by PX-D2)", "(done; by PX-D3)")],
     "open-proposed-stale": [(DES, "**PX-Q2** *(todo)*", "**PX-Q2** *(todo; proposed by PX-D2)*")],
     "manual-no-covers": [("manual/start.md", "<!-- covers: PX-I1 -->\n", "")],
@@ -452,6 +457,9 @@ CASES = {
     "change-question-untagged#done": [(C2, "None.", "1. How does it start?")],
     "change-question-ref": [(C1, "done; by PX-I2", "done; by PX-D99")],
     "change-question-ref#superseded": [D3_SUPERSEDED, (C1, "done; by PX-I2", "done; by PX-D3")],
+    "change-question-ref#replaced": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(replaced; by PX-D1)*"),  # CX-D63 (2)
+                                     (DES, "- **PX-D1** *(approved)*", "- **PX-D1** *(approved; replaces PX-D3)*"),
+                                     (C1, "done; by PX-I2", "done; by PX-D3")],
     "change-question-ref#done-proposed": [(C2, "None.", "1. *(done; by PX-D3)* How does it start?")],
     "change-question-ref#done-item": [(C2, "None.", "1. *(done; by PX-I2)* How does it start?")],
     "change-question-ref#done-question": [(C2, "None.", "1. *(done; by PX-Q2)* How does it start?")],
@@ -7657,6 +7665,50 @@ class CxD61Tests(unittest.TestCase):
         stub = "- **PX-D3** *(proposed)* Archived: see archive.md."
         kinds, messages = self.check([(DES, "- " + D3_FIRST, stub), (ARCHIVE, None, "# Archive\n\n## PX-D3\n\n- " + D3_REPLACED + "\n")])
         self.assertTrue([m for m in self.of("archive-orphan", messages) if "not superseded or replaced" in m], messages)
+
+    def test_cx_d63_a_question_settled_by_a_replaced_decision_is_settled_superseded(self):
+        settled = (DES, "(done; by PX-D2)", "(done; by PX-D3)")
+        for live in (self.REPLACED, self.ARCHIVED):
+            kinds, messages = self.check(live + [settled])
+            hits = self.of("settled-superseded", messages)
+            self.assertTrue([m for m in hits if "PX-D3" in m and "replaced" in m], messages)
+        kinds, messages = self.check(self.REPLACED + [(DES, "(done; by PX-D2)", "(done; by PX-D1)")])
+        self.assertNotIn("settled-superseded", kinds, messages)
+
+    def test_cx_d63_a_change_naming_a_replaced_decision_is_reported_as_for_a_superseded_one(self):
+        named = (C1, "done; by PX-I2", "done; by PX-D3")
+        kinds, messages = self.check(self.REPLACED + [named])
+        self.assertTrue([m for m in self.of("change-question-ref", messages) if "PX-D3" in m and "is replaced" in m], messages)
+        kinds, messages = self.check([D3_SUPERSEDED, (DES, "- **PX-D1** *(approved)*", "- **PX-D1** *(approved; supersedes PX-D3)*"), named])
+        self.assertTrue([m for m in self.of("change-question-ref", messages) if "is superseded" in m], messages)
+
+    def test_cx_d63_a_tag_a_comment_a_test_and_a_finished_implementation_item_citing_a_replaced_id_stay_silent(self):
+        cited = [(DES, "The service stops cleanly.", "The service stops cleanly, like PX-D3 says."),
+                 ("core/src/start.rs", "// PX-D1", "// PX-D1 and PX-D3"),
+                 ("core/tests/px_i1.rs", "#[test]", "#[test]\nfn px_d3_quiet() {}\n\n#[test]"),
+                 (IMPL, "- *Covers:* `PX-D1`", "- *Covers:* `PX-D1`, `PX-D3`")]  # PX-I1 is done
+        for live in (self.REPLACED, self.ARCHIVED):
+            kinds, messages = self.check(live + cited)
+            self.assertEqual(kinds & {"cites-superseded", "covers-superseded", "covers-replaced", "source-superseded-ref",
+                                      "settled-superseded", "change-question-ref", "replaced-unapproved"}, set(), messages)
+
+    def test_cx_d64_a_replaced_decision_whose_successor_is_not_approved_is_reported(self):
+        head = [self.REPLACED[0], (DES, "- **PX-D1** *(approved)*", "- **PX-D1** *(proposed; replaces PX-D3)*")]
+        kinds, messages = self.check(head)
+        hits = self.of("replaced-unapproved", messages)
+        self.assertEqual(len(hits), 1, messages)
+        self.assertIn("PX-D3", hits[0])
+        self.assertIn("PX-D1, which is proposed, not approved", hits[0])
+
+    def test_cx_d64_an_approved_successor_and_a_superseded_decision_with_a_proposed_successor_are_not_reported(self):
+        for live in (self.REPLACED, self.ARCHIVED):
+            kinds, messages = self.check(live)
+            self.assertNotIn("replaced-unapproved", kinds, messages)
+        kinds, messages = self.check([D3_SUPERSEDED, (DES, "- **PX-D1** *(approved)*", "- **PX-D1** *(proposed; supersedes PX-D3)*")])
+        self.assertNotIn("replaced-unapproved", kinds, messages)
+
+    def test_cx_d64_the_kind_is_known_to_the_configuration(self):
+        self.assertIn("replaced-unapproved", config.OTHER_KINDS)
 
     def test_cx_d62_a_replaced_decision_is_not_counted_by_the_live_decision_checks(self):
         long_body = "  " + "word " * 400
