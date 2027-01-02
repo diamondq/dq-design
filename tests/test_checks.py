@@ -2305,6 +2305,18 @@ class Checks(unittest.TestCase):
         self.assertNotIn("PX-I2", cli(root, "search", "--root", root, "stops", "--kind", "implementation").stdout)
         self.assertIn("PX-I2", cli(root, "search", "--root", root, "stops", "--kind", "implementation", "--history").stdout)
 
+    def test_cx_d65_show_prints_a_superseded_item_with_history_as_it_does_a_dropped_one(self):
+        root = self.copy(self.SUPER_I2)
+        shown = cli(root, "show", "--root", root, "PX-I2", "--history")
+        self.assertEqual(shown.returncode, 0, shown.stderr)
+        self.assertIn("PX-I2", shown.stdout)
+        self.assertIn("superseded", shown.stdout.lower())
+        dropped = cli(self.copy(self.DROP_I2), "show", "--root", self.copy(self.DROP_I2), "PX-I2", "--history")
+        self.assertEqual(dropped.returncode, 0, dropped.stderr)
+        plain = cli(root, "show", "--root", root, "PX-I2")
+        self.assertEqual(plain.returncode, 0, plain.stderr)
+        self.assertIn("PX-I2", plain.stdout)
+
     def test_cx_d65_the_live_overlay_leaves_a_superseded_item_out_like_a_dropped_one(self):
         from dq_design.model import ready
         model = {"impl_status": {"PX-I1": "done", "PX-I2": "superseded", "PX-I3": "dropped"},
@@ -8825,6 +8837,20 @@ class TcD110Tests(unittest.TestCase):
                          ("an id the clause does not name", " Quiet mode follows PX-D2 (3) and the flag of PX-D6.")):
             refused, _ = self.guard(head, self.d5(now, tag))
             self.assertTrue(refused, why)
+
+    def test_tc_d155_two_new_decisions_joined_by_a_comma_or_and_are_one_citation_for_the_guard(self):
+        from dq_design.checks import approval
+        g = Grammar(config.default_config(), None)
+        ids = {"PX-D3", "PX-D6", "PX-D7"}
+        joined = {"PX-D6", "PX-D7"}
+        for text in ("Follows PX-D6 (1), PX-D7 (2) here.", "Follows PX-D6 (1) and PX-D7 (2) here.",
+                     "Follows (1) of PX-D6, (2) of PX-D7 here."):
+            spans = approval._citation_spans(text, ids, "PX-D5", g, joined)
+            self.assertEqual(len(spans), 1, text)
+        spans = approval._citation_spans("Follows PX-D6 (1) and the flag of PX-D7.", ids, "PX-D5", g, joined)
+        self.assertEqual(len(spans), 2)  # text between them that is not a joiner keeps them apart
+        spans = approval._citation_spans("Follows PX-D6 (1), PX-D7 (2) here.", ids, "PX-D5", g)
+        self.assertEqual(len(spans), 2)  # with no joined ids, as before
 
     def test_cx_d56_an_equal_date_is_refused_for_any_other_revision(self):
         tag = "approved; revised " + self.today()

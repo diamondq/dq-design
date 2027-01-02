@@ -211,9 +211,14 @@ def _revision_bases(ident, h, consolidated, grammar):
 HELD_MASK = "\x00held\x00"
 
 
-def _citation_spans(text, ids, ident, grammar):
+JOINED = re.compile(r"(?:, | and |, and )(?:\(\d+(?:(?:, | and )\d+)*\)\s+(?:of|in)\s+)?`?")
+
+
+def _citation_spans(text, ids, ident, grammar, joined=()):
     """[(start, end, cited id)] of the citations in `text` of an id in `ids` other than `ident`, each with the clause
-    number after it or before it (`TC-D110 (3)`, `(2) of TC-D33`), in order (CX-D56 (2))."""
+    number after it or before it (`TC-D110 (3)`, `(2) of TC-D33`), in order (CX-D56 (2)). Citations of the ids in
+    `joined` (the new decisions) that follow one another, joined by a comma or `and`, are one span: `consolidate` writes
+    `A (2)` as `D (1), E (2)` when the point went to two new decisions, so that is one citation (TC-D155 (1))."""
     from ..consolidate import CLAUSE_NUMBER, NUMBER_BEFORE
     out = []
     for m in grammar.id_re.finditer(text):
@@ -227,6 +232,10 @@ def _citation_spans(text, ids, ident, grammar):
         before = NUMBER_BEFORE.search(text[:start])
         if before:
             start = before.start()
+        if (out and cited in joined and out[-1][2] in joined
+                and JOINED.fullmatch(text[out[-1][1]:m.start()])):
+            out[-1] = (out[-1][0], end, out[-1][2], out[-1][3])
+            continue
         out.append((start, end, cited, m))
     return out
 
@@ -243,7 +252,9 @@ def _held_fix(ident, h, n, consolidated, grammar):
     if n["text"] == repointed:
         return False
     ids = set(consolidated) | {x for news in consolidated.values() for x in news}
-    was, now = _citation_spans(repointed, ids, ident, grammar), _citation_spans(n["text"], ids, ident, grammar)
+    news = {x for ns in consolidated.values() for x in ns} - set(consolidated)
+    was = _citation_spans(repointed, ids, ident, grammar, news)
+    now = _citation_spans(n["text"], ids, ident, grammar, news)
     held = [i for i, (_, _, cited, m) in enumerate(was) if cited in consolidated and held_citation(repointed, m, grammar)
             and not HISTORY_WORDS.search(sentence_at(repointed, m.start()))]
     if not held or len(was) != len(now):
