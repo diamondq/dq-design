@@ -2692,7 +2692,7 @@ Summary: TC-I167 Status: todo Blocked By: Desc: `consolidate` takes one of three
 
 ### TC-I168 The guides, the manual, the help text and the changelog name the three calls
 
-Summary: TC-I168 Status: blocked Blocked By: TC-I167, CX-I53, CX-I54 Desc: no page tells the AI to run `consolidate <id>`, and one `CHANGELOG.md` entry records the change.
+Summary: TC-I168 Status: blocked Blocked By: TC-I167, CX-I54 Desc: no page tells the AI to run `consolidate <id>`, and one `CHANGELOG.md` entry records the change.
 
 - *Covers:* `TC-D157`, `TC-D152` (6)
 - *Deliverables:*

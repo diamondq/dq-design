@@ -879,6 +879,21 @@ def run(model, grammar, config_path=None):
             adv("supersedes-mismatch", "%s (%s) is the successor of %s but its tag has no `supersedes` clause naming %s; add "
                 "`supersedes %s` to the tag (MI-D51)" % (successor, tags[successor]["where"], ", ".join(olds),
                                                          ", ".join(missing), ", ".join(olds)))
+    # ------------------------------------------------- the part of clause (MI-D67 (3))
+    for ident, t in tags.items():
+        head = t.get("part_of", "")
+        if not head:
+            continue
+        ht = tags.get(head)
+        if ht is None:
+            if head not in seen:
+                adv("part-of-mismatch", "%s (%s) says part of %s, which does not exist" % (ident, t["where"], head))
+        elif ht["word"] != t["word"]:
+            adv("part-of-mismatch", "%s (%s) is %s but its head %s is %s; a head and its parts have the same status word "
+                "(MI-D67 (3))" % (ident, t["where"], t["word"] or "untagged", head, ht["word"] or "untagged"))
+        elif ht["word"] in ("proposed", "approved") and not ht["supersedes"]:
+            adv("part-of-mismatch", "%s (%s) says part of %s, but %s is %s and has no `supersedes` clause, so it is not a "
+                "head (MI-D67 (3))" % (ident, t["where"], head, head, ht["word"]))
     # ------------------------------------------------- the replaces clause (MI-D64, CX-D61 (1))
     for ident, t in tags.items():
         for target in t["replaces"]:

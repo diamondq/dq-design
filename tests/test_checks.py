@@ -276,6 +276,7 @@ CASES = {
     "modifies-mismatch": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; modifies PX-D1)*")],
     "supersedes-mismatch": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; supersedes PX-D1)*")],  # CX-D38
     "replaces-mismatch": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; replaces PX-D1)*")],  # CX-D61 (1)
+    "part-of-mismatch": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; part of PX-D1)*")],  # MI-D67 (3)
     "covers-replaced": [(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(replaced; by PX-D1)*"),  # CX-D61 (3)
                         (DES, "- **PX-D1** *(approved)*", "- **PX-D1** *(approved; replaces PX-D3)*"),
                         (IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2`, `PX-D3`")],
@@ -7431,6 +7432,55 @@ class MiD67Tests(unittest.TestCase):
         self.assertEqual(model["tags"]["PX-D1"]["part_of"], "PX-D2")
         self.assertEqual(model["tags"]["PX-D2"]["part_of"], "")
         self.assertEqual(model["tags"]["PX-D1"]["supersedes"], [])
+
+    n = 0
+
+    def check(self, edits):
+        """Applies `edits` to a copy of the base fixture and runs `check`: the messages."""
+        type(self).n += 1
+        top = os.path.join(self.tmp, "chk%d" % self.n)
+        shutil.copytree(os.path.join(self.tmp, "base"), top)
+        root = os.path.join(top, "repo")
+        apply(root, edits)
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "--allow-empty", "-m", "head")
+        _, kinds, messages, _, _ = run(root)
+        return [m for m in messages if m.startswith("part-of-mismatch")]
+
+    GROUP = [(DES, "- **PX-D2** *(approved)*", "- **PX-D2** *(superseded; by PX-D3)*"),
+             (DES, "- **PX-D3** *(proposed)*",
+              "- **PX-D4** *(proposed; part of PX-D3)* Part four.\n- **PX-D5** *(proposed; part of PX-D3)* Part five.\n"
+              "- **PX-D3** *(proposed; supersedes PX-D2)*")]
+
+    def test_mi_d67_a_head_and_two_parts_in_the_same_status_are_clean(self):
+        self.assertEqual(self.check(self.GROUP), [])
+
+    def test_mi_d67_a_part_whose_head_is_missing_is_reported_once(self):
+        hits = self.check([(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; part of PX-D77)*")])
+        self.assertEqual(len(hits), 1, hits)
+        self.assertIn("PX-D3", hits[0])
+        self.assertIn("PX-D77", hits[0])
+
+    def test_mi_d67_a_part_whose_head_has_another_status_word_is_reported(self):
+        hits = self.check([(DES, "**PX-D3** *(proposed)*", "**PX-D3** *(proposed; part of PX-D1)*")])
+        self.assertEqual(len(hits), 1, hits)
+        self.assertIn("PX-D3", hits[0])
+        self.assertIn("PX-D1", hits[0])
+
+    def test_mi_d67_an_approved_head_without_supersedes_is_reported_for_each_part(self):
+        hits = self.check([(DES, "- **PX-D3** *(proposed)*",
+                            "- **PX-D4** *(approved; part of PX-D1)* Four.\n- **PX-D5** *(approved; part of PX-D1)* Five.\n"
+                            "- **PX-D3** *(proposed)*")])
+        self.assertEqual(len(hits), 2, hits)
+        self.assertTrue(all("PX-D1" in h and "supersedes" in h for h in hits), hits)
+
+    def test_mi_d67_a_group_that_is_all_superseded_is_clean(self):
+        hits = self.check([(DES, "- **PX-D2** *(approved)*", "- **PX-D2** *(superseded; by PX-D1; part of PX-D3)*"),
+                           (DES, "- **PX-D3** *(proposed)*", "- **PX-D3** *(superseded; by PX-D1)*")])
+        self.assertEqual(hits, [])
+
+    def test_mi_d67_a_decision_with_no_part_of_is_not_reported(self):
+        self.assertEqual(self.check([]), [])
 
 
 MAP_DIR = "design/platform/example/rationale/"

@@ -209,6 +209,7 @@ OTHER_KINDS = [
     "modifies-mismatch", "builds-on-unknown", "builds-on-retired", "depends-wrong-kind",
     "supersedes-mismatch",  # CX-D38 (1)
     "replaces-mismatch",  # CX-D61 (1)
+    "part-of-mismatch",  # MI-D67 (3), (7)
     "replaced-unapproved",  # CX-D64
     "settled-superseded", "settled-unapproved", "settled-wrong-kind", "settled-no-settler", "open-proposed-stale",
     "tag-malformed", "design-record-malformed",  # CX-D30

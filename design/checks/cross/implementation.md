@@ -854,7 +854,7 @@ Summary: CX-I52 Status: done Blocked By: Desc: `settled-superseded` and the chan
 
 ### CX-I53 The finding `part-of-mismatch`
 
-Summary: CX-I53 Status: todo Blocked By: Desc: a part whose head is missing or has another status word, and a head that is `proposed` or `approved` without `supersedes`, are reported.
+Summary: CX-I53 Status: done Blocked By: Desc: a part whose head is missing or has another status word, and a head that is `proposed` or `approved` without `supersedes`, are reported.
 
 - *Covers:* `MI-D67` (3, 7)
 - *Deliverables:*
@@ -866,6 +866,7 @@ Summary: CX-I53 Status: todo Blocked By: Desc: a part whose head is missing or h
   - `MI-D67` (7): the kind is an ordinary one held by the ratchet (`CX-D1`), a test fails without its entry in `config.py`, and the `CHANGELOG.md` entry of `P-C138` (made by `TC-I168`) names it.
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `MI-I46`
+- *Evidence:* `src/dq_design/checks/cross.py` (the `part of` check beside the `supersedes` checks: a missing head, a head with another status word, and a `proposed` or `approved` head without `supersedes`, each reported once per part), `src/dq_design/config.py` (`part-of-mismatch` in `OTHER_KINDS`); `tests/test_checks.py` (`MiD67Tests`, `test_mi_d67_*`, and the kind case `part-of-mismatch`) passes.
 
 ### CX-I54 A superseded implementation item is read as a dropped one
 
