@@ -1662,7 +1662,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   user starts a consolidation (`TC-D148`, `P-C144`). The heading of the section may keep its words.
   The archive page of the HTML output says "superseded or replaced and archived".
 
-- **TC-D152** *(approved; modifies TC-D110, TC-D134)* **A consolidation is three calls.**
+- **TC-D152** *(approved; modifies TC-D110, TC-D134; modified by TC-D158)* **A consolidation is three calls.**
   `consolidate` takes one parameter per call, and the three calls replace the bare `consolidate <id>` (`P-C138`). Each
   is computed from the repository, stores nothing and can be repeated.
   1. *Plan.* `--plan <id>...` is read-only and finds the set that goes together (`TC-D153`).
@@ -1679,7 +1679,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   6. *Guide.* `consolidating.md`, its output and the stub (`TC-D134`) name the three calls in that order, and each call
      ends with what to run next. Only the user starts a consolidation (`TC-D148`).
 
-- **TC-D153** *(approved)* **Plan finds the set to consolidate.**
+- **TC-D153** *(approved; modified by TC-D158)* **Plan finds the set to consolidate.**
   `consolidate --plan <id>...` reads the ids the user named and returns the whole set that must go together
   (`TC-D152` (1), `P-C138`).
   1. *Set.* The connected group of decisions linked by `modifies`, `modified by`, `replaces`, `replaced by` and
@@ -1709,7 +1709,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   5. *Not checked.* That a reason is true, or that a carried point carries the meaning. The user reviews the map with
      the new decision before approving, and samples the drops.
 
-- **TC-D155** *(approved; modifies TC-D130, TC-D131, TC-D139)* **Finalize repoints numbered citations by the map.**
+- **TC-D155** *(approved; modifies TC-D130, TC-D131, TC-D139; modified by TC-D158)* **Finalize repoints numbered citations by the map.**
   `consolidate --finalize` repoints a citation that carries a point, which `TC-D130` held back, because the map gives
   the new point (`TC-D152` (3), `TC-D154`, `P-C138`).
   1. *Rewrite.* `<old id> (n)` becomes the targets of its row, `<new id> (m), <new id> (k)`; targets in one decision
@@ -1721,7 +1721,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   4. *Not in the map.* A number that is no row, and a weak signal (`TC-D130` (3)), stay held as blocks (`TC-D131`),
      with the map row when there is one.
 
-- **TC-D156** *(approved; modifies TC-D133)* **Finalize lists what rests on a dropped point.**
+- **TC-D156** *(approved; modifies TC-D133; modified by TC-D158)* **Finalize lists what rests on a dropped point.**
   For each dropped point `--finalize` lists what rests on it, for the AI to decide; the tool changes none of it
   (`P-C138`).
   1. *Items.* An implementation item whose `Covers:` names the dropped point, or names the old decision whole while it
@@ -1751,10 +1751,8 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   5. *`CHANGELOG.md`.* One entry for `P-C138` names the three calls, the map, the new status, the new clause and the
      new finding kind (`TR-D5`).
 
-- **TC-D158** *(proposed; rationale)* **Finalize and the points of an old decision.**
-  What `--finalize` does with an entry or a citation of an old decision that carries points (`P-C147`). It modifies
-  `TC-D152`, `TC-D153`, `TC-D155` and `TC-D156`; on approval the tag gains `modifies TC-D152, TC-D153, TC-D155,
-  TC-D156` and each gains `modified by TC-D158`.
+- **TC-D158** *(approved; modifies TC-D152, TC-D153, TC-D155, TC-D156; rationale)* **Finalize and the points of an old decision.**
+  What `--finalize` does with an entry or a citation of an old decision that carries points (`P-C147`).
   1. *Inside the set.* An entry `modifies OLD (points)` or `modified by OLD on (points)` in a decision of the set goes
      away with it, as every decision of the set is superseded (`TC-D153` (1)), and `--finalize` rewrites none of them.
      This changes `TC-D155` (2) for these entries.

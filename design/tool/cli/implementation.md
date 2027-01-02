@@ -2709,7 +2709,7 @@ Summary: TC-I168 Status: done Blocked By: Desc: no page tells the AI to run `con
 
 ### TC-I169 Finalize leaves the points of an old decision as the decision says
 
-Summary: TC-I169 Status: blocked Blocked By: TC-D158 Desc: `--finalize` does not rewrite the relation entries inside the set, refuses a set that lacks a linked decision, and keeps what rests on a dropped point or a dropped decision listed.
+Summary: TC-I169 Status: todo Blocked By: Desc: `--finalize` does not rewrite the relation entries inside the set, refuses a set that lacks a linked decision, and keeps what rests on a dropped point or a dropped decision listed.
 
 - *Covers:* `TC-D158`
 - *Deliverables:*
