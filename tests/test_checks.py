@@ -7551,6 +7551,115 @@ class TcD154Tests(unittest.TestCase):
         self.assertIn("is not `- <old id>", out[0])
 
 
+PLAN_HEAD = "# Example\n\n"
+PLAN_DES = PLAN_HEAD + """- **PX-D1** *(replaced; by PX-D2)* **Old rule.**
+  The old rule.
+- **PX-D2** *(approved; replaces PX-D1; modified by PX-D3, PX-D4, PX-D12)* **Base rule.**
+  The base rule.
+  1. First.
+  2. Second.
+- **PX-D3** *(approved; modifies PX-D2)* **Change one.**
+  Changes the base.
+- **PX-D4** *(approved; modifies PX-D2; part of PX-D7)* **Change two.**
+  Another modifier, and a part of a group.
+- **PX-D7** *(approved)* **Head of a group.**
+  The head.
+- **PX-D8** *(approved; part of PX-D7)* **Other part.**
+  A part that nothing else names.
+- **PX-D9** *(approved; see PX-D2)* **Only cites.**
+  A `see` and a plain citation of PX-D2 add nothing.
+- **PX-D12** *(superseded; by PX-D30)* Archived: see archive.md.
+- **PX-D13** *(proposed; modifies PX-D2)* **Still proposed.**
+  Not settled yet.
+- **PX-D30** *(approved; supersedes PX-D12)* **Took the place.**
+  The successor of PX-D12.
+- **PX-D40** *(proposed; supersedes PX-D3, PX-D2)* **Half done.**
+  A new decision that already names some of the set.
+"""
+
+
+class TcD153Tests(unittest.TestCase):
+    """TC-I164: `consolidate --plan` finds the set that must be consolidated together (TC-D153)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-tcd153-")
+        cls.root = os.path.join(cls.tmp, "base", "repo")
+        build_base(cls.root)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def plan(self, text, *ids):
+        apply(self.root, [(DES, None, text)])
+        return cli(self.root, "consolidate", "--plan", *ids, "--root", self.root)
+
+    def listed(self, r):
+        return [l.split()[0] for l in r.stdout.splitlines() if l.startswith("  PX-D")]
+
+    def test_tc_d153_the_example_gives_the_set_of_three_from_the_modifier(self):
+        text = PLAN_HEAD + ("- **PX-D1** *(replaced; by PX-D2)* **A.**\n  a\n- **PX-D2** *(approved; replaces PX-D1)* **B.**\n"
+                            "  b\n- **PX-D3** *(approved; modifies PX-D2)* **C.**\n  c\n")
+        r = self.plan(text, "PX-D3")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.listed(r), ["PX-D1", "PX-D2", "PX-D3"])
+        self.assertIn("3 decisions to consolidate together", r.stdout)
+
+    def test_tc_d153_another_modifier_and_a_whole_group_join_and_the_output_lists_each(self):
+        r = self.plan(PLAN_DES, "PX-D3")
+        self.assertEqual(self.listed(r), ["PX-D1", "PX-D2", "PX-D3", "PX-D4", "PX-D7", "PX-D8", "PX-D13"])
+        self.assertIn("  PX-D2  Base rule.  approved  2 points", r.stdout)
+        self.assertIn("  PX-D3  Change one.  approved  0 points", r.stdout)
+
+    def test_tc_d153_a_superseded_decision_a_see_and_a_citation_add_nothing(self):
+        r = self.plan(PLAN_DES, "PX-D2")
+        got = self.listed(r)
+        self.assertNotIn("PX-D12", got)
+        self.assertNotIn("PX-D9", got)
+        self.assertNotIn("PX-D30", got)
+
+    def test_tc_d153_a_proposed_member_is_named(self):
+        r = self.plan(PLAN_DES, "PX-D2")
+        self.assertIn("PX-D13 is proposed: it is settled first", r.stdout)
+        self.assertNotIn("PX-D2 is proposed", r.stdout)
+
+    def test_tc_d153_the_instruction_says_to_show_wait_and_write_proposed(self):
+        r = self.plan(PLAN_DES, "PX-D2")
+        self.assertIn("Show the user this set and wait", r.stdout)
+        self.assertIn("as `proposed`", r.stdout)
+        self.assertIn("Write nothing before the user answers", r.stdout)
+
+    def test_tc_d153_a_pending_new_decision_is_reported(self):
+        r = self.plan(PLAN_DES, "PX-D2")
+        self.assertIn("PX-D2 is already named by the `supersedes` clause of PX-D40", r.stdout)
+        self.assertIn("PX-D3 is already named by the `supersedes` clause of PX-D40", r.stdout)
+        self.assertNotIn("PX-D4 is already named", r.stdout)
+
+    def test_tc_d153_a_set_over_any_size_is_not_refused(self):
+        lines = ["- **PX-D1** *(approved)* **Base.**\n  base\n"]
+        lines += ["- **PX-D%d** *(approved; modifies PX-D1)* **Mod %d.**\n  m\n" % (n, n) for n in range(2, 62)]
+        r = self.plan(PLAN_HEAD + "".join(lines), "PX-D1")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(len(self.listed(r)), 61)
+        self.assertIn("61 decisions to consolidate together", r.stdout)
+
+    def test_tc_d153_several_ids_are_read_together_and_an_unknown_id_exits_2(self):
+        r = self.plan(PLAN_DES, "PX-D7", "PX-D1")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("PX-D3", self.listed(r))
+        r = self.plan(PLAN_DES, "PX-D7", "PX-D99")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("PX-D99 is not a decision of this project", r.stdout)
+
+    def test_tc_d153_nothing_is_written(self):
+        apply(self.root, [(DES, None, PLAN_DES)])
+        before = sh(self.root, "git", "status", "--porcelain").stdout
+        r = cli(self.root, "consolidate", "--plan", "PX-D2", "--root", self.root)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(sh(self.root, "git", "status", "--porcelain").stdout, before)
+
+
 D3_REPLACED = "**PX-D3** *(replaced; by PX-D1)* A flag is spelled `--quiet`."
 D3_REPLACED_STUB = "**PX-D3** *(replaced; by PX-D1)* Archived: see archive.md."
 D1_REPLACES = (DES, "- **PX-D1** *(approved)*", "- **PX-D1** *(approved; replaces PX-D3)*")

@@ -39,7 +39,7 @@ from . import state as state_mod
 from . import timing
 from . import workrun
 from . import measure as measure_mod
-from . import archive_move, consolidate
+from . import archive_move, consolidate, consolidate_plan
 from . import notify as notify_mod
 from . import worktree as worktree_mod
 from .checks import approval, baseline, cross
@@ -557,7 +557,11 @@ def run_archive(args):
 
 def run_consolidate(args):
     """`consolidate <id>` (TC-D110, TC-D133): repoint the citations of the decisions that `<id>` supersedes. Exit 0 when
-    nothing is outstanding, 1 when items remain, 2 on an error (also a `--limit` below 1)."""
+    nothing is outstanding, 1 when items remain, 2 on an error (also a `--limit` below 1). `--plan <id>...` prints the set
+    to consolidate together (TC-D153)."""
+    if bool(args.plan) == bool(args.consolidate_id):
+        print("error: give one decision id to consolidate, or `--plan <id>...`", file=sys.stderr)
+        return 2
     if args.limit is not None and args.limit < 1:
         print("error: --limit must be at least 1", file=sys.stderr)
         return 2
@@ -571,6 +575,8 @@ def run_consolidate(args):
     if not os.path.isfile(os.path.join(grammar.docs, cfg.readme)):
         print("error: %s/%s does not exist" % (cfg.docs, cfg.readme), file=sys.stderr)
         return 2
+    if args.plan:
+        return consolidate_plan.run(grammar, args.plan)
     return consolidate.run(grammar, args.consolidate_id, limit=args.limit, show_all=args.all)
 
 
@@ -1168,8 +1174,11 @@ def build_parser(claims=True, ids=True):
             p.add_argument("--child", action="store_true",
                            help="accepted and does nothing (a plain worktree-setup; kept for older task texts)")
         if command == "consolidate":
-            p.add_argument("consolidate_id", metavar="ID",
+            p.add_argument("consolidate_id", nargs="?", metavar="ID",
                            help="the approved decision whose `supersedes` clause names the decisions to repoint from")
+            p.add_argument("--plan", nargs="+", metavar="ID", default=None,
+                           help="print the set of decisions that must be consolidated together with the decisions "
+                                "named, and the instruction (TC-D153); writes nothing")
             batch = p.add_mutually_exclusive_group()
             batch.add_argument("--limit", type=int, metavar="N", default=None,
                                help="show N outstanding items (default: [consolidate] batch, 5; TC-D133)")

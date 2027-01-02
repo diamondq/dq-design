@@ -2626,7 +2626,7 @@ Summary: TC-I163 Status: done Blocked By: Desc: a module reads the `## Clause ma
 
 ### TC-I164 `consolidate --plan`
 
-Summary: TC-I164 Status: todo Blocked By: Desc: `--plan <id>...` finds the set that must go together and prints it with the instruction.
+Summary: TC-I164 Status: done Blocked By: Desc: `--plan <id>...` finds the set that must go together and prints it with the instruction.
 
 - *Covers:* `TC-D153`
 - *Deliverables:*
@@ -2639,6 +2639,7 @@ Summary: TC-I164 Status: todo Blocked By: Desc: `--plan <id>...` finds the set t
   - `TC-D153` (4), (5): the pending case and the exit codes hold.
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `MI-I46`
+- *Evidence:* `src/dq_design/consolidate_plan.py` (`read_decisions`, `plan_set`, `pending`, `run`); `src/dq_design/cli.py` (`consolidate --plan`); `tests/test_checks.py` (`test_tc_d153_*`)
 
 ### TC-I165 `consolidate --finalize` repoints numbered citations by the map
 
@@ -2674,7 +2675,7 @@ Summary: TC-I166 Status: todo Blocked By: Desc: the report lists the implementat
 
 ### TC-I167 The three calls: `--plan`, `--check-map` and `--finalize`
 
-Summary: TC-I167 Status: blocked Blocked By: TC-I164, TC-I166 Desc: `consolidate` takes one of three parameters, replaces the bare form, and refuses as the decision says.
+Summary: TC-I167 Status: blocked Blocked By: TC-I166 Desc: `consolidate` takes one of three parameters, replaces the bare form, and refuses as the decision says.
 
 - *Covers:* `TC-D152` (1, 2, 3, 4, 5)
 - *Deliverables:*
