@@ -23,7 +23,9 @@ covers what that release holds.
   `change-question-ref` (a change that names one). **Silent for a replaced id:** the three superseded-citation kinds
   (a tag, a `Covers:` or `Builds On:` of a finished implementation item, a comment or a test), and the approval guard
   accepts the edit to `replaced; by`. **Migration:** the step `archive-superseded` finds and fixes both words.
-  **Guide:** an AI replaces and archives; `supersedes` and `consolidate` are started only by the user.
+  **Guide:** an AI replaces and archives; `supersedes` and `consolidate` are started only by the user. **Manual:** the
+  archive sections of `conventions.md` and `model-files.md` name `replaced` wherever they name `superseded`
+  (`TC-D151`).
 
 - **The project records its release, and `init` migrates it** (`P-C143`, `TC-D141` to `TC-D147`, `CX-D60`). **State
   file:** `.dq-design-state.toml` at the project root holds the release the project was last migrated to (`version`, and

@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress
+*Status:* done  (as of 2027-01-01)
 
 ## Seams
 
@@ -2596,7 +2596,7 @@ Summary: TC-I161 Status: done Blocked By: Desc: the step `ci-workflow` names no 
 
 ### TC-I162 The manual names a replaced decision wherever it names a superseded one in the archive
 
-Summary: TC-I162 Status: todo Blocked By: Desc: `docs/conventions.md` and the other manual pages that name only `superseded` for the archive name `replaced` too, and the archive page says so.
+Summary: TC-I162 Status: done Blocked By: Desc: `docs/conventions.md` and the other manual pages that name only `superseded` for the archive name `replaced` too, and the archive page says so.
 
 - *Covers:* `TC-D151`
 - *Deliverables:*
@@ -2605,7 +2605,7 @@ Summary: TC-I162 Status: todo Blocked By: Desc: `docs/conventions.md` and the ot
 - *Done when:*
   - `TC-D151`: each page names `replaced` with `superseded` for the archive, and says an agent replaces and archives while only the user starts a consolidation.
 - *Implementation Item Dependencies:* `TC-I159`
-- *Evidence:*
+- *Evidence:* `docs/conventions.md` and `docs/model-files.md` (the archive sections, the findings, the Migration Step table) with their copies under `src/dq_design/skill/references/`; `src/dq_design/output/html.py` (wording already "superseded or replaced and archived"); `tests/test_checks.py` (`test_tc_d151_*`)
 
 ## Coverage
 

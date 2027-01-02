@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103, TC-I106, MI-I29, CX-I31, TC-I105, TC-I107, CX-I32, CX-I33, TC-I108, CX-I34, CX-I35, TC-I112, CX-I36, TC-I113, TC-I114, CX-I37, CX-I38, TC-I109, TC-I110, TC-I111, TC-I115, TC-I116, CX-I39, MI-I30, CX-I40, TC-I117, TC-I118, TC-I119, TC-I120, CX-I41, TC-I121, MI-I33, TC-I127, TC-I128, OV-I53, OV-I57, OV-I58, TC-I130, MI-I35, CX-I43, CX-I44, CX-I45, OV-I59, MI-I36, OV-I60, TC-I131, TC-I132, TC-I133, TC-I134, TC-I135, CX-I46, TC-I136, TC-I140, MI-I37, TC-I137, TC-I138, TC-I139, TC-I141, MI-I44, TC-I158, TC-I159, TC-I161 -->
+<!-- covers: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103, TC-I106, MI-I29, CX-I31, TC-I105, TC-I107, CX-I32, CX-I33, TC-I108, CX-I34, CX-I35, TC-I112, CX-I36, TC-I113, TC-I114, CX-I37, CX-I38, TC-I109, TC-I110, TC-I111, TC-I115, TC-I116, CX-I39, MI-I30, CX-I40, TC-I117, TC-I118, TC-I119, TC-I120, CX-I41, TC-I121, MI-I33, TC-I127, TC-I128, OV-I53, OV-I57, OV-I58, TC-I130, MI-I35, CX-I43, CX-I44, CX-I45, OV-I59, MI-I36, OV-I60, TC-I131, TC-I132, TC-I133, TC-I134, TC-I135, CX-I46, TC-I136, TC-I140, MI-I37, TC-I137, TC-I138, TC-I139, TC-I141, MI-I44, TC-I158, TC-I159, TC-I161, TC-I162 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -16,7 +16,7 @@ design/<folder>/<subsystem>/design.md   what and why: decisions, questions, rese
 design/<folder>/<subsystem>/implementation.md   what to build, in what order, how to know it is done (optional)
 design/<folder>/<subsystem>/research/<id>-<slug>.md   the findings of one research topic
 design/<folder>/<subsystem>/history/    preserved, superseded documents: registered, not counted, need no tags
-design/<folder>/<subsystem>/archive.md    the bodies of superseded decisions: registered, not counted, defines no id (see "The archive of superseded decisions")
+design/<folder>/<subsystem>/archive.md    the bodies of superseded and replaced decisions: registered, not counted, defines no id (see "The archive of superseded decisions")
 design/<folder>/<subsystem>/rationale/<decision id>.md   the reasoning behind one decision: registered, not counted, defines no id (see the `rationale` clause)
 design/changes/<year>/<id>-<slug>.md    one change each: an idea or request the design answers (see "Changes")
 design/changes/<year>/<tracker>/...     the same, for a change imported from a tracker
@@ -283,8 +283,10 @@ off with `[checks] approval_guard = false`.
 
 ### The archive of superseded decisions
 
-The body of a superseded decision lives in `archive.md`, next to the `design.md` it came from, and `design.md` keeps a
-one-line stub (`MI-D48`):
+The body of a superseded or replaced decision lives in `archive.md`, next to the `design.md` it came from, and `design.md` keeps a
+one-line stub (`MI-D48`, `TC-D151`). A decision that a new decision takes the place of (its `replaces` clause) is archived like a
+superseded one, and the stub keeps its tag (`*(replaced; by example-PC-D40)*`). An agent replaces and archives; only the user
+starts a consolidation (`TC-D148`, `P-C144`):
 
 ```
 - **example-PC-D12** *(superseded; by example-PC-D40)* Archived: see archive.md.
@@ -305,11 +307,11 @@ and, in `archive.md`:
 - *The stub* is the first line of the decision with its tag exactly as it was and the text `Archived: see archive.md.`.
   It is counted as the decision it stands for, so the counts, the rollups and the Coverage rows are the same before and
   after archiving. The file name and the stub text are fixed, not settings.
-- *Which decisions:* those whose status is `superseded`, in any subsystem. Questions, research topics and implementation
+- *Which decisions:* those whose status is `superseded` or `replaced`, in any subsystem. Questions, research topics and implementation
   items are never archived.
 - *Registration:* `archive.md` is registered and not counted. `show <id>` prints the entry of an archived decision. An
   entry whose id has no stub in the `design.md` of the same folder is not attached to anything.
-- *The command:* `dq-design archive` moves the body of every superseded decision whose text is still in `design.md` into
+- *The command:* `dq-design archive` moves the body of every superseded or replaced decision whose text is still in `design.md` into
   the `archive.md` next to it (entries in id order), checks that each entry equals the text it removed, and leaves the
   stub. A second run changes nothing, and it edits no other text and no other kind of design record item. It also converts a
   repository that has such decisions already (`TC-D108`). Run it in the same step as a supersession, then review the
@@ -388,9 +390,9 @@ and, in `archive.md`:
   the text the decision had at `HEAD`, character for character (its first line may carry the tag it had at `HEAD` or the
   tag of the stub). An entry that differs, a stub that is removed, a stub whose tag is edited and a decision that leaves
   the archive are `approved-text-changed` or `approved-removed` (`CX-D35`).
-- *Findings:* `decision-unarchived` reports a superseded decision whose text is still in `design.md` (the fix is
+- *Findings:* `decision-unarchived` reports a superseded or replaced decision whose text is still in `design.md` (the fix is
   `dq-design archive`; a project that does not archive them baselines the finding), and `archive-orphan` reports an
-  entry in `archive.md` whose stub is not in the `design.md` of the same folder, or whose stub is not superseded
+  entry in `archive.md` whose stub is not in the `design.md` of the same folder, or whose stub is neither superseded nor replaced
   (`CX-D35`, `CX-D36`); `stub-without-entry` reports the opposite case, a stub in `design.md` whose `## <id>` entry is
   missing from the `archive.md` of the same folder (restore the entry from git, or the body into `design.md`;
   `CX-D37`). A citation of an archived id is not `dangling-ref`, and `cites-superseded` and the other checks
@@ -823,8 +825,8 @@ The group is `[checks] source`.
 ## Cross-references
 
 - `dangling-ref`: text names an id that does not exist.
-- `decision-unarchived`, `archive-orphan`: a superseded decision whose text is still in `design.md`, and an entry of
-  `archive.md` with no superseded stub in the `design.md` of the same folder (see "The archive of superseded
+- `decision-unarchived`, `archive-orphan`: a superseded or replaced decision whose text is still in `design.md`, and an entry of
+  `archive.md` with no superseded or replaced stub in the `design.md` of the same folder (see "The archive of superseded
   decisions").
 - `stub-without-entry`: a stub (`Archived: see archive.md.`) in `design.md` with no `## <id>` entry in the `archive.md`
   of the same folder.
@@ -1507,7 +1509,7 @@ The steps, with the release of the change each one migrates (`TC-D146`):
 | `removed-settings` | 0.3.10 | a `[ids]` letter, a `[status.<kind>]` table or `[goals] word` (`TC-D81`): removed when equal to the old default, left for the AI when the project set its own words |
 | `ci-workflow` | every release | a generated `design-site.yml` pinned to an older release (a pin goes stale with every release, `TC-D149`); regenerated |
 | `agent-hooks` | 0.3.11 | hooks that lack `SubagentStart` or `PostToolUseShow`, or a launcher that differs from the bundled one; rewritten |
-| `archive-superseded` | 0.3.12 | a superseded decision whose text is still in `design.md` (`decision-unarchived`); `dq-design archive`, after asking the user when the project baselined the finding |
+| `archive-superseded` | 0.3.12 | a superseded or replaced decision whose text is still in `design.md` (`decision-unarchived`); `dq-design archive`, after asking the user when the project baselined the finding |
 | `tag-spellings` | 0.3.17 | an old spelling of a tag, a change, a goal or an implementation item; rewritten (the work of the old tag migration command, which is removed) |
 | `renamed-finding-kinds` | 0.3.18 | an old finding kind name in `[checks] disable_kinds` or in the baseline file (`TC-D138`); rewritten |
 

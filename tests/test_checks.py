@@ -18071,6 +18071,23 @@ class TcD134Tests(unittest.TestCase):
             self.assertIn(needle.lower(), docs.lower(), needle)
             self.assertIn(needle.lower(), ref.lower(), needle)
 
+    def test_tc_d151_the_manual_pages_and_their_copies_name_replaced_for_the_archive(self):
+        """TC-D151: each page that names `superseded` for the archive names `replaced` too, and who starts what."""
+        needles = {"conventions.md": ("superseded or replaced decision lives in `archive.md`",
+                                      "`superseded` or `replaced`, in any subsystem",
+                                      "An agent replaces and archives; only the user",
+                                      "starts a consolidation", "superseded or replaced decision whose text is still"),
+                   "model-files.md": ("superseded and replaced decisions, one `## <id>` entry each",
+                                      "or `replaced; by` for a replaced one")}
+        for name, words in needles.items():
+            for text in (self.read("docs", name), self.read("src", "dq_design", "skill", "references", name)):
+                flat = " ".join(text.split())
+                for word in words:
+                    self.assertIn(" ".join(word.split()), flat, "%s: %s" % (name, word))
+
+    def test_tc_d151_the_archive_page_says_superseded_or_replaced(self):
+        self.assertIn("superseded or replaced and archived", self.read("src", "dq_design", "output", "html.py"))
+
     def test_tc_d134_the_stub_the_guide_and_decisions_name_it(self):
         self.assertIn("DQ_DESIGN skill --consolidate", self.read("src", "dq_design", "skill", "SKILL.md"))
         self.assertIn("skill --consolidate", self.read("src", "dq_design", "skill", "guide.md"))
