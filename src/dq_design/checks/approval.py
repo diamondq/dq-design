@@ -333,6 +333,16 @@ def _unbacked_replacement(ident, n, now_all):
     return None
 
 
+def _taken_in(ident, h, n, consolidated):
+    """MI-D66 (4): True when the decision `ident`, `replaced` at HEAD (`h`), is now `superseded; by NEW` (`n`, its stub or
+    its tag) and a live approved decision `NEW` names it in its `supersedes` clause."""
+    if h["word"] != "replaced" or n["word"] != "superseded":
+        return False
+    successors = re.findall(tag_grammar.DEC, " ".join(
+        v for k, v in tag_grammar.clause_parts(_tag_inner(n))[1] if k == "by"))
+    return bool(successors) and all(s in consolidated.get(ident, ()) for s in successors)
+
+
 def find_tag(line):
     """The `tag_grammar.TagSpan` of the first tag in `line`, or None (MI-D62 (1))."""
     return tag_grammar.find_tag(line, search=True)
@@ -398,7 +408,7 @@ def _entry_is_identical(entry, h, stub):
     return mine.text in allowed and [blank_tag(lines[0])] + lines[1:] == [blank_tag(was[0])] + was[1:]
 
 
-def _archive_findings(head, now, now_all, head_arch, now_arch, seen):
+def _archive_findings(head, now, now_all, head_arch, now_arch, seen, consolidated=None):
     """The approval guard for the archive of `MI-D48` (CX-D35 (1), CX-D36): a body moves into archive.md only as an
     identical copy, and an archived decision never leaves, changes or loses its stub. Returns [(kind, message)]."""
     findings = []
@@ -413,7 +423,8 @@ def _archive_findings(head, now, now_all, head_arch, now_arch, seen):
         if ident not in now_all and ident not in seen:
             findings.append(("approved-removed", "%s was archived and its stub is gone from design.md" % ident))
         elif ident in head and ident in now and _tag_inner(now[ident]) not in (
-                _tag_inner(head[ident]), tag_grammar.guard_rewrite(_tag_inner(head[ident]))):
+                _tag_inner(head[ident]), tag_grammar.guard_rewrite(_tag_inner(head[ident]))) and not _taken_in(
+                ident, head[ident], now[ident], consolidated or {}):
             findings.append(("approved-text-changed", "%s is archived and the tag of its stub was edited, from *(%s)* to "
                              "*(%s)*" % (ident, _tag_inner(head[ident]), _tag_inner(now[ident]))))
     for ident, n in sorted(now_arch.items()):
@@ -424,7 +435,8 @@ def _archive_findings(head, now, now_all, head_arch, now_arch, seen):
         if not _entry_is_identical(n, h, stub):
             findings.append(("approved-text-changed", "%s moved into archive.md and its entry is not identical to the text "
                              "it had at HEAD; an archive entry is a copy of the decision, to the character" % ident))
-        elif h["word"] in ("superseded", "replaced") and _tag_inner(h) != _tag_inner(stub):
+        elif h["word"] in ("superseded", "replaced") and _tag_inner(h) != _tag_inner(stub) and not _taken_in(
+                ident, h, stub, consolidated or {}):
             findings.append(("approved-text-changed", "%s moved into archive.md and the tag of its stub was edited, from "
                              "*(%s)* to *(%s)*" % (ident, _tag_inner(h), _tag_inner(stub))))
     return findings
@@ -616,6 +628,14 @@ def approval_guard(grammar, seen, config_path=None):
     superseded = {ident for ident, (_, d) in now_all.items() if d["word"] == "superseded"}
     consolidated = _consolidated(now_all, grammar)
     for ident, h in sorted(head.items()):
+        if h["word"] == "replaced":
+            # MI-D66 (4): a replaced decision may become `superseded; by NEW` when NEW's `supersedes` clause names it
+            n = now.get(ident)
+            if n is not None and n["word"] == "superseded" and not _taken_in(ident, h, n, consolidated):
+                findings.append(("approved-text-changed", "%s was replaced and its tag was edited (%s) from *(%s)* to *(%s)*, "
+                                 "which is not allowed: no approved decision names it in a `supersedes` clause as its "
+                                 "successor" % (ident, now_all.get(ident, ("",))[0], _tag_inner(h), _tag_inner(n))))
+            continue
         if h["word"] != "approved":
             continue
         n = now.get(ident)
@@ -671,5 +691,5 @@ def approval_guard(grammar, seen, config_path=None):
         where = now_all.get(ident, ("?",))[0]
         notices.append(("newly-approved", "%s (%s) is now approved (was %s)" % (
             ident, where, h["word"] if h else "not in HEAD")))
-    findings.extend(_archive_findings(head, now, now_all, head_arch, now_arch, seen))
+    findings.extend(_archive_findings(head, now, now_all, head_arch, now_arch, seen, consolidated))
     return findings, notices

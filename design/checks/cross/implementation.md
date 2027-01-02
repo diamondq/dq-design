@@ -886,7 +886,7 @@ Summary: CX-I54 Status: todo Blocked By: Desc: every place that reads `dropped` 
 
 ### CX-I55 A consolidation takes in a replaced decision
 
-Summary: CX-I55 Status: todo Blocked By: Desc: the approval guard accepts a replaced stub that becomes `superseded; by <new>` with its archive entry unchanged, and the supersedes and replaces checks stay clean.
+Summary: CX-I55 Status: done Blocked By: Desc: the approval guard accepts a replaced stub that becomes `superseded; by <new>` with its archive entry unchanged, and the supersedes and replaces checks stay clean.
 
 - *Covers:* `MI-D66`
 - *Deliverables:*
@@ -898,6 +898,7 @@ Summary: CX-I55 Status: todo Blocked By: Desc: the approval guard accepts a repl
   - `MI-D66` (4): the guard accepts the stub change only when the new decision's `supersedes` clause names the id, and a change for an id it does not name is `approved-text-changed`.
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:*
+- *Evidence:* `src/dq_design/checks/approval.py` (`_taken_in`: a decision `replaced` at `HEAD` may become `superseded; by NEW` when a live approved `NEW` names it in `supersedes`, applied to an archived stub, to a stub moved in the same tree and to a replaced decision left in `design.md`; any other such change is `approved-text-changed`), with no edit to `src/dq_design/checks/cross.py` (the test showed no finding from `supersedes-mismatch` or `replaces-mismatch`); `tests/test_checks.py` (`MiD66Tests`, `test_mi_d66_*`: the clean consolidation of a replaced pair, an edited archive entry, a clause that does not name the id, a stub that names another successor, and the unarchived case) passes.
 
 ## Coverage
 

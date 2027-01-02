@@ -7859,6 +7859,67 @@ class CxD61Tests(unittest.TestCase):
         self.assertEqual(kinds & {"decision-too-long", "decision-multiple-lists"}, set(), messages)
 
 
+class MiD66Tests(unittest.TestCase):
+    """CX-I55: the guard accepts a replaced stub that becomes `superseded; by NEW` (MI-D66)."""
+
+    ARCHIVED = CxD61Tests.ARCHIVED
+    REPLACED = CxD61Tests.REPLACED
+    GUARD = CxD61Tests.GUARD
+    check = CxD61Tests.check
+    of = staticmethod(CxD61Tests.of)
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-mid66-")
+        build_base(os.path.join(cls.tmp, "base", "repo"))
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    D1_LINE = "- **PX-D1** *(approved; replaces PX-D3)* The service starts and says so."
+    D1_STUB = "- **PX-D1** *(superseded; by PX-D4)* Archived: see archive.md."
+    A_ENTRY = "- " + D3_REPLACED + "\n" + D3_BODY + "\n"
+    B_ENTRY = "- **PX-D1** *(approved; replaces PX-D3)* The service starts and says so.\n"
+    BAD = {"approved-text-changed", "approved-removed", "approved-reopened", "supersedes-mismatch", "replaces-mismatch"}
+
+    def tree(self, clause="supersedes PX-D3, PX-D1", a_tag="superseded; by PX-D4", entry_a=None):
+        """The working tree on top of the head `ARCHIVED`: A and B become stubs, and PX-D2 consolidates them."""
+        entry = "# Archive\n\n## PX-D1\n\n%s\n## PX-D3\n\n%s" % (self.B_ENTRY, entry_a or self.A_ENTRY)
+        return [(DES, "**PX-D3** *(replaced; by PX-D1)* Archived", "**PX-D3** *(%s)* Archived" % a_tag),
+                (DES, "- **PX-D1** *(approved; replaces PX-D3)* The service starts and says so.", self.D1_STUB),
+                (DES, "- **PX-D2** *(approved)* The service stops cleanly.", "- **PX-D2** *(approved)* The service stops cleanly.\n- **PX-D4** *(approved; %s)* A consolidated text." % clause),
+                (ARCHIVE, None, entry)]
+
+    def test_mi_d66_a_consolidation_of_a_replaced_pair_is_clean(self):
+        kinds, messages = self.check(self.ARCHIVED, self.tree())
+        self.assertEqual(kinds & self.BAD, set(), messages)
+
+    def test_mi_d66_an_edit_of_the_archive_entry_is_still_refused(self):
+        kinds, messages = self.check(self.ARCHIVED, self.tree(entry_a=self.A_ENTRY.replace("quiet", "quiet.")))
+        self.assertIn("approved-text-changed", kinds, messages)
+
+    def test_mi_d66_a_stub_change_for_an_id_the_clause_does_not_name_is_refused(self):
+        kinds, messages = self.check(self.ARCHIVED, self.tree(clause="supersedes PX-D1"))
+        self.assertTrue([m for m in self.of("approved-text-changed", messages) if "PX-D3" in m], messages)
+
+    def test_mi_d66_a_stub_that_names_another_successor_is_refused(self):
+        kinds, messages = self.check(self.ARCHIVED, self.tree(a_tag="superseded; by PX-D1"))
+        self.assertTrue([m for m in self.of("approved-text-changed", messages) if "PX-D3" in m], messages)
+
+    def test_mi_d66_an_unarchived_replaced_decision_follows_the_same_rule(self):
+        head = [self.REPLACED[0], (DES, "- **PX-D1** *(approved)*", "- **PX-D1** *(approved; replaces PX-D3)*")]
+        edits = [(DES, "**PX-D3** *(replaced; by PX-D1)*", "**PX-D3** *(superseded; by PX-D4)*"),
+                 (DES, "- **PX-D1** *(approved; replaces PX-D3)*", "- **PX-D1** *(superseded; by PX-D4)*"),
+                 (DES, "- **PX-D2** *(approved)* The service stops cleanly.", "- **PX-D2** *(approved)* The service stops cleanly.\n- **PX-D4** *(approved; supersedes PX-D3, PX-D1)* A consolidated text.")]
+        kinds, messages = self.check(head, edits)
+        self.assertEqual(kinds & self.GUARD, set(), messages)
+        unnamed = (edits[2][0], edits[2][1], edits[2][2].replace("supersedes PX-D3, PX-D1", "supersedes PX-D1"))
+        kinds, messages = self.check(head, edits[:2] + [unnamed])
+        self.assertTrue([m for m in self.of("approved-text-changed", messages) if "PX-D3" in m], messages)
+
+
 class MiD54Tests(unittest.TestCase):
     """MI-I31: the model reads the bold lead-in title of a decision, question or research topic (MI-D54)."""
 

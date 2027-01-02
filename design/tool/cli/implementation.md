@@ -2674,7 +2674,7 @@ Summary: TC-I166 Status: todo Blocked By: Desc: the report lists the implementat
 
 ### TC-I167 The three calls: `--plan`, `--check-map` and `--finalize`
 
-Summary: TC-I167 Status: blocked Blocked By: TC-I164, TC-I166, CX-I55 Desc: `consolidate` takes one of three parameters, replaces the bare form, and refuses as the decision says.
+Summary: TC-I167 Status: blocked Blocked By: TC-I164, TC-I166 Desc: `consolidate` takes one of three parameters, replaces the bare form, and refuses as the decision says.
 
 - *Covers:* `TC-D152` (1, 2, 3, 4, 5)
 - *Deliverables:*
