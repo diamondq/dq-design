@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* done  (as of 2027-01-01)
+*Status:* in progress  (as of 2027-01-01)
 
 ## Seams
 
@@ -2607,6 +2607,100 @@ Summary: TC-I162 Status: done Blocked By: Desc: `docs/conventions.md` and the ot
 - *Implementation Item Dependencies:* `TC-I159`
 - *Evidence:* `docs/conventions.md` and `docs/model-files.md` (the archive sections, the findings, the Migration Step table) with their copies under `src/dq_design/skill/references/`; `src/dq_design/output/html.py` (wording already "superseded or replaced and archived"); `tests/test_checks.py` (`test_tc_d151_*`)
 
+### TC-I163 The clause map: reading and checking it
+
+Summary: TC-I163 Status: blocked Blocked By: MI-I46 Desc: a module reads the `## Clause map` of the rationale files of a group and checks it against the points of the old decisions.
+
+- *Covers:* `TC-D154`
+- *Deliverables:*
+  - Code: `src/dq_design/consolidate_map.py` (new: the reader, the rows, the checks), using `clause_points()` for the points and the archive for the old text
+  - Unit tests: `tests/test_checks.py` (`tc_d154_*`: a complete map is clean; a missing point, a target that is no point of the named decision, a drop with no reason, a drop listed twice, a point both carried and dropped, a decision with no numbered points mapped as a whole, many-to-one, one-to-many, and a group whose maps together cover the points are each handled as the decision says)
+  - Manual: none: the pages are updated together by `TC-I168`
+- *Done when:*
+  - `TC-D154` (1), (2): rows are read from the section `## Clause map` of `rationale/<id>.md`, in both forms.
+  - `TC-D154` (3), (4): across a group, every old point has a row, each target exists, each drop has a reason and appears once, and no point is carried and dropped.
+  - `TC-D154` (5): the module makes no claim about whether a reason is true.
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `MI-I46`
+
+### TC-I164 `consolidate --plan`
+
+Summary: TC-I164 Status: blocked Blocked By: MI-I46 Desc: `--plan <id>...` finds the set that must go together and prints it with the instruction.
+
+- *Covers:* `TC-D153`
+- *Deliverables:*
+  - Code: `src/dq_design/consolidate_plan.py` (new: the connected group over `modifies`, `modified by`, `replaces`, `replaced by` and `part of`)
+  - Unit tests: `tests/test_checks.py` (`tc_d153_*`: the example of `P-C138` (`A` replaced by `B`, `C` modifying `B`) gives the set of three from `C`; another modifier of `B` joins; a group joins whole; an already superseded decision is left out; `see` and plain citations add nothing; a `proposed` member is named; a set over any size is not refused; a pending new decision is reported; an unknown id exits 2)
+  - Manual: none: the pages are updated together by `TC-I168`
+- *Done when:*
+  - `TC-D153` (1), (2): the set and the output (count, id, title, status, points) match the fixture.
+  - `TC-D153` (3): the instruction says to show the user the set, wait, and write the decision and the map as `proposed`.
+  - `TC-D153` (4), (5): the pending case and the exit codes hold.
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `MI-I46`
+
+### TC-I165 `consolidate --finalize` repoints numbered citations by the map
+
+Summary: TC-I165 Status: blocked Blocked By: TC-I163 Desc: a citation with a point is rewritten to the points of its map row, joined as the decision says, and a citation of a dropped point stays with its reason.
+
+- *Covers:* `TC-D155`
+- *Deliverables:*
+  - Code: `src/dq_design/consolidate.py` (the rewrite, where it held a numbered citation back), using `src/dq_design/consolidate_map.py`
+  - Unit tests: `tests/test_checks.py` (`tc_d155_*`: `A (2)` becomes `D (1), E (2)` for two new decisions and `D (1, 3)` for one; a bare id becomes the new id, or every part that takes a point of it; the entries with points of `modifies`, `modified by`, `see`, `Covers:` and `Builds On:` are joined as `TC-D140` says; a dropped point is not rewritten and its block names the reason; a number that is no row and a weak signal stay held; a second run changes nothing)
+  - Manual: none: the pages are updated together by `TC-I168`
+- *Done when:*
+  - `TC-D155` (1), (2): the rewrites above hold in design files, sources and tests.
+  - `TC-D155` (3), (4): a dropped point and a number outside the map are blocks, with the map row where there is one.
+  - The approval guard accepts the edits as it does for `TC-D110` (3).
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I163`
+
+### TC-I166 `consolidate --finalize` lists what rests on a dropped point
+
+Summary: TC-I166 Status: blocked Blocked By: TC-I165, MI-I47 Desc: the report lists the implementation items, Coverage rows and tests that rest on a dropped point, until the AI deals with each.
+
+- *Covers:* `TC-D156`
+- *Deliverables:*
+  - Code: `src/dq_design/consolidate.py` (the three lists in the outstanding work of `TC-D133`; tests with the old prefix of a decision that has a dropped point are not renamed)
+  - Unit tests: `tests/test_checks.py` (`tc_d156_*`: an item whose `Covers:` names the dropped point, and one that names the decision whole, are listed and stop being listed when corrected or set `dropped` or `superseded`; a Coverage row is listed; a test with the old prefix is not renamed and is listed until renamed or deleted; the batch, the order and the exit code follow `TC-D133`)
+  - Manual: none: the pages are updated together by `TC-I168`
+- *Done when:*
+  - `TC-D156` (1), (2), (3): each list matches the fixture and is computed from the repository, so a second run prints the same.
+  - `TC-D156` (4): the exit code is 1 while any list has an entry and 0 when none has.
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I165`, `MI-I47`
+
+### TC-I167 The three calls: `--plan`, `--check-map` and `--finalize`
+
+Summary: TC-I167 Status: blocked Blocked By: TC-I163, TC-I164, TC-I165, TC-I166, CX-I55 Desc: `consolidate` takes one of three parameters, replaces the bare form, and refuses as the decision says.
+
+- *Covers:* `TC-D152` (1, 2, 3, 4, 5)
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py` (the parameters, the usage and exit 2 with none), `src/dq_design/consolidate.py` (`--check-map` on a `proposed` or `approved` decision, `--finalize` refusing an unapproved decision, one with no `supersedes` clause, or a map that fails `--check-map`, and a group that lacks a part)
+  - Unit tests: `tests/test_checks.py` (`tc_d152_*`: each call on the fixture of the example; the refusals; `--check-map` edits nothing; the old bare form prints the usage and exits 2; the whole order of point (4) runs to exit 0 on a fixture and a second run changes nothing)
+  - Manual: none: the pages are updated together by `TC-I168`
+- *Done when:*
+  - `TC-D152` (1), (2), (3): each call does what the decision says, and stores nothing.
+  - `TC-D152` (4), (5): the order runs end to end on the fixture, and the bare form no longer runs.
+  - The existing tests that call `consolidate <id>` are moved to `--finalize`.
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I163`, `TC-I164`, `TC-I165`, `TC-I166`, `CX-I55`
+
+### TC-I168 The guides, the manual, the help text and the changelog name the three calls
+
+Summary: TC-I168 Status: blocked Blocked By: TC-I167, MI-I47, CX-I53, CX-I54 Desc: no page tells the AI to run `consolidate <id>`, and one `CHANGELOG.md` entry records the change.
+
+- *Covers:* `TC-D157`, `TC-D152` (6)
+- *Deliverables:*
+  - Code: `src/dq_design/cli.py` (`consolidate --help` and the first and last lines of each call)
+  - Manual: `src/dq_design/skill/references/consolidating.md` (the whole procedure and a line for each list), `guide.md`, `references/decisions.md`, `references/conventions.md` with its copy `docs/conventions.md`, the stub `src/dq_design/skill/SKILL.md` with the installed copies under `.agents` and `.claude` and the stub version as `RELEASE-INSTRUCTIONS.md` says, and `CHANGELOG.md` (one entry for `P-C138`: the three calls, the map, the status, the clause and the two finding kinds, `TR-D5`)
+  - Unit tests: `tests/test_checks.py` (`tc_d157_*`: no page still names the bare `consolidate <id>`; each page names the three calls in order)
+- *Done when:*
+  - `TC-D157` (1), (2), (3): every page named there says how a consolidation now runs, that only the user starts it, and that it may take in replaced decisions and be a group.
+  - `TC-D157` (4), (5): the test and the `CHANGELOG.md` entry exist.
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `TC-I167`, `MI-I47`, `CX-I53`, `CX-I54`
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -2757,3 +2851,9 @@ Summary: TC-I162 Status: done Blocked By: Desc: `docs/conventions.md` and the ot
 | `TC-D149` | `TC-I161` | `tc_d149_*` |
 | `TC-D150` | `MI-I45` | `tc_d150_*` |
 | `TC-D151` | `TC-I162` | `tc_d151_*` |
+| `TC-D152` | `TC-I167`, `TC-I168` | `tc_d152_*` |
+| `TC-D153` | `TC-I164` | `tc_d153_*` |
+| `TC-D154` | `TC-I163` | `tc_d154_*` |
+| `TC-D155` | `TC-I165` | `tc_d155_*` |
+| `TC-D156` | `TC-I166` | `tc_d156_*` |
+| `TC-D157` | `TC-I168` | `tc_d157_*` |

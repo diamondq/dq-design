@@ -96,7 +96,7 @@ what each one means are in `docs/conventions.md`.
   does not move into the `changes` group (`P-C35`). A `done` implementation item that names a `*(proposed)*` decision in `Covers:` is
   a problem, and an implementation item cannot depend on a decision (`Depends on items:` names implementation items only, `depends-unknown`), so
   nothing else is checked. The finding names the decision and the implementation item.
-- **CX-D19** *(approved; modified by CX-D25; revised 2026-12-31)* **Dropped implementation items are out of coverage.** A `dropped` implementation item is out of coverage (`P-C39`). (1) Every check on an implementation item's
+- **CX-D19** *(approved; modified by CX-D25 and CX-D65; revised 2026-12-31)* **Dropped implementation items are out of coverage.** A `dropped` implementation item is out of coverage (`P-C39`). (1) Every check on an implementation item's
   `Covers:` skips a dropped implementation item: `coverage-mismatch` (both ways), `reading-missing`, `covers-unknown`,
   `covers-superseded` and `done-covers-proposed`; its Coverage row is not required, and a dropped implementation item that a row still
   lists is not checked against its `Covers:`. (2) A dropped implementation item does not count as covering: a decision whose Coverage
@@ -163,7 +163,7 @@ what each one means are in `docs/conventions.md`.
   `Implementation Item Dependencies`, and says the AI should rename the field. The tool never edits the file itself, so a
   project that consumes a release with this check cleans itself up on its first `build --strict`, as for
   `reading-list-unsupported` (`CX-D25`). The kind stays; it is not a transition aid to be dropped later.
-- **CX-D28** *(approved; settles P-C72 questions 2 and 3; revised 2026-12-31)* **Builds On and dependency checks.** Checks of `Builds On` (`MI-D34`) and of
+- **CX-D28** *(approved; settles P-C72 questions 2 and 3; modified by CX-D65; revised 2026-12-31)* **Builds On and dependency checks.** Checks of `Builds On` (`MI-D34`) and of
   `Implementation Item Dependencies` (`MI-D32`), three new always-on kinds. (1) `builds-on-unknown` reports an id in
   `Builds On` of this project that does not exist. (2) `builds-on-retired` reports an id there that is dropped (an
   implementation item, question, research topic or goal), superseded (a decision) or rejected (a change); the message
@@ -546,6 +546,22 @@ what each one means are in `docs/conventions.md`.
   A decision tagged `replaced; by NEW` is reported when `NEW` is not `approved`, as `replaced-unapproved` (`CX-D61`,
   `P-C144`). `replaced-unapproved` is an ordinary kind held by the ratchet (`CX-D1`), in `config.py`, and
   `CHANGELOG.md` names it (`TR-D5`). A `superseded; by` decision keeps the check it has today.
+
+- **CX-D65** *(approved; modifies CX-D19, CX-D28)* **A superseded implementation item is read as a dropped one.**
+  A `superseded` implementation item (`MI-D68`) is read as a `dropped` one wherever the tool reads that status, with
+  the exceptions below (`P-C138`).
+  1. *Same as dropped.* Out of coverage (`CX-D19` (1), (2)): its `Covers:` is not checked, a Coverage row that lists only
+     superseded or dropped items needs `no code: <reason>`. Finished for `Blocked By` and dependencies, skipped by
+     `ready` and the blocker rankings, and a claim on it is finished (`claim-finished`). `builds-on-retired` reports it
+     in `Builds On` (`CX-D28` (2)). `search`, `show` and `list` print it only with `--history`.
+  2. *Not the same.* A dropped item gives its reason in `Evidence`; a superseded one names its replacement in
+     `Superseded By`. The overview counts them apart.
+  3. *Kind.* `item-superseded-by` reports a `superseded` item whose `Superseded By` is missing, is no implementation
+     item of this project, or names the item itself, and a `Superseded By` on an item that is not superseded. It is an
+     ordinary kind held by the ratchet (`CX-D1`), in `config.py`, and `CHANGELOG.md` names it (`TR-D5`).
+  4. *Finding the places.* The implementation item of this decision finds each place that reads `dropped` of an
+     implementation item by searching the source for the word, and says for each whether it reads `superseded` the
+     same.
 
 ## Questions
 

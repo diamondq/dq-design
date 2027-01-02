@@ -18,7 +18,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
 - **MI-D3** *(approved; modified by MI-D36, MI-D37)* **One status tag per record.** Every decision, question and research topic carries exactly one status tag in
   italics directly after its id. The status words differ per kind, so a word is never ambiguous, and each word plays a
   fixed role that the checks understand (`MC-D3`).
-- **MI-D4** *(approved)* **Implementation item heading and Summary.** An implementation item is a heading followed directly by exactly one single-line
+- **MI-D4** *(approved; modified by MI-D68)* **Implementation item heading and Summary.** An implementation item is a heading followed directly by exactly one single-line
   `Summary:` line (id, status, `Blocked By`, description), so that plain `grep` finds the work. Its statuses are todo,
   blocked, in progress, done and dropped.
 - **MI-D5** *(approved; modified by MI-D30, MI-D32)* **Fixed section and field names.** The section and field names of the implementation file (`Reading list`, `Coverage`,
@@ -257,7 +257,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   decision `approved` or `superseded`), the waiting queue of `MI-D18` lists `todo` questions with or without
   `proposed by`, and a superseded question pulls in the question that replaced it as a folded one did (`MI-D25`,
   `MI-D26`). The words stay fixed constants in `config.py` (`TC-D81`), with no setting and no translation.
-- **MI-D38** *(approved; modifies MI-D14, MI-D20, MI-D31, MI-D35; modified by MI-D41, MI-D56, MI-D60, MI-D65; settles P-C86 questions 2, 3 and 10; revised 2026-12-31)* **Closed detail of words and clauses.** Each word and
+- **MI-D38** *(approved; modifies MI-D14, MI-D20, MI-D31, MI-D35; modified by MI-D41, MI-D56, MI-D60, MI-D65 and MI-D67; settles P-C86 questions 2, 3 and 10; revised 2026-12-31)* **Closed detail of words and clauses.** Each word and
   each clause has its own closed detail, and the second pattern of `MI-D36` checks it. (1) *Clauses of a status
   word.* `by` after `done` on a question (` <ids>`: decisions or research topics), after `superseded` (one id of the
   design record item's own kind: a decision for a decision, a question for a question) and after `blocked` (` <ids>` of any kind);
@@ -346,7 +346,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   finding kinds `change-malformed` and `goal-malformed` (in the ratchet; `change-deferred-finished` and `change-folded`
   go in favour of the `superseded` rules) are a decision of `CX-`, and the `superseded` column of the overview, as for
   questions, is one of `OV-`; both are written once this decision is approved.
-- **MI-D44** *(approved; settles P-C93 questions 1, 2, 3, 4 and 5; modified by MI-D47, TC-D137, MI-D60, MI-D61; revised 2026-12-31)* **Closed implementation item grammar.** The heading, the Summary line and the fields of an implementation
+- **MI-D44** *(approved; settles P-C93 questions 1, 2, 3, 4 and 5; modified by MI-D47, TC-D137, MI-D60, MI-D61 and MI-D68; revised 2026-12-31)* **Closed implementation item grammar.** The heading, the Summary line and the fields of an implementation
   item are closed, as those of a change and a goal are (`MI-D43`), and one pure grammar module reads them (it imports
   nothing of the model, so `migrate tags` and the checks can use it). It returns the line read, a malformed line with
   every reason (each naming the rule and the fix), or nothing. (1) *The line.* `Summary: <id> Status: <word> Blocked By:
@@ -398,7 +398,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   line. It still rewrites them in `Implementation Item Dependencies` and `Builds On`, and in a `Blocked By` list.
   (5) *Text.* `conventions.md`, `model-files.md` and the guide name the form, and `CHANGELOG.md` has one entry for
   `P-C103`.
-- **MI-D51** *(approved)* **One decision may supersede several.** One decision may supersede several (`P-C116`). (1) *The clause.* A decision that restates a
+- **MI-D51** *(approved; modified by MI-D66 and MI-D67)* **One decision may supersede several.** One decision may supersede several (`P-C116`). (1) *The clause.* A decision that restates a
   base decision and the decisions that modify it carries `supersedes XX-Dn, XX-Dm` in its tag
   (`*(approved; supersedes XX-Dn, XX-Dm)*`), ids separated by `, ` or ` and `. Each decision it names takes the tag
   `*(superseded; by NEW)*`, as today, so each old decision still has exactly one successor. (2) *Approval.* The user's
@@ -569,7 +569,7 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
      points of one id, and says to remove one of a single-value clause.
   5. *Tests.* Every reader of a tag is tested with a point group inside it.
 
-- **MI-D64** *(approved; modifies TC-D81)* **A decision may be replaced.**
+- **MI-D64** *(approved; modifies TC-D81; modified by MI-D66)* **A decision may be replaced.**
   A decision may be replaced by a new one, a relation beside `supersedes` that repoints nothing (`P-C144`).
   1. *Clauses.* The new decision's tag carries `replaces XX-Dn, XX-Dm` (`*(approved; replaces XX-Dn)*`), ids separated by
      `, ` or ` and `. Each decision it names takes `*(replaced; by NEW)*`, so each old decision has one successor. One tag
@@ -595,6 +595,52 @@ user-facing description is `docs/conventions.md` and `docs/readme-format.md`; th
   3. *Finished.* A `replaced` decision is finished as a `superseded` one is (`MI-D37` (5)).
   4. *Archive.* In `MI-D48` (2) and (3) and `MI-D49`, read "`superseded` or `replaced`" for the status and
      `*(replaced; by XX-Dm)*` as a stub tag that `archive` leaves. `MI-D48` (4) and (5) hold as they are.
+
+- **MI-D66** *(approved; modifies MI-D51, MI-D64)* **A consolidation may take in a replaced decision.**
+  A `supersedes` clause may name a `replaced` decision (`P-C138`).
+  1. *Why.* Nothing repoints the citations of a replaced id (`MI-D64` (3), `TC-D148` (1)), so a consolidation is the
+     first place they are repointed, by the clause map (`TC-D154`).
+  2. *Tag.* The stub of the old decision becomes `*(superseded; by <new id>)*`, the whole tag replaced as `MI-D51` (1)
+     says. So does the stub of the decision that replaced it, when it is in the set. The entry in `archive.md` keeps
+     the tag it had at `HEAD`, which `CX-D35` (1) allows.
+  3. *Checks.* `supersedes-mismatch` and `replaces-mismatch` read the stubs, so they hold as they are: after the
+     consolidation no live tag says `replaces` or `replaced; by` for these ids.
+  4. *Guard.* The approval guard accepts a stub that changes from `replaced; by <id>` to `superseded; by <new id>` when
+     the new decision's `supersedes` clause names it (`MI-D51` (2)), with the archive entry unchanged.
+  5. *Set.* `MI-D51` (3) ("only chains") is read as the set that `consolidate --plan` returns (`TC-D153`), not only a
+     base and its modifiers.
+
+- **MI-D67** *(approved; modifies MI-D38, MI-D51)* **A consolidation may be several decisions.**
+  A consolidation whose result does not fit `decision_max_chars` (`CX-D49`) is written as a head and parts
+  (`P-C138`).
+  1. *Head.* The first new decision carries `supersedes <set>`, and each old decision is `superseded; by <head>`, so
+     each has one successor (`MI-D51` (1)).
+  2. *Parts.* Each further decision carries the clause `part of <head>` (one decision id) and no `supersedes`. The
+     clause is valid in any status, and a later retag keeps it (`superseded; by <id>; part of <head>`).
+  3. *One status.* The head and its parts have the same status word: all `proposed`, all `approved`, all `deferred`,
+     all `superseded` or all `replaced`. A later consolidation that takes in one takes in all (`TC-D153` (1)).
+     `part-of-mismatch` reports a part whose head is missing or has another status word, and a head that is `proposed`
+     or `approved` without `supersedes`.
+  4. *Groups.* The head and the decisions that say `part of <head>` are the group. `consolidate --check-map` and
+     `--finalize` take the head and every part, and refuse a group that lacks a part (`TC-D152`).
+  5. *Split.* By topic, not by old decision, each within the limit, and each with the rows for its own points
+     (`TC-D154` (3)).
+  6. *Approval.* The user approves the group in one answer, and it is approval of each part.
+  7. *Tables.* `part of` enters the tag tables of `MI-D38` and `config.py`, as does the ordinary kind
+     `part-of-mismatch` (`CX-D1`), and `CHANGELOG.md` names both (`TR-D5`).
+
+- **MI-D68** *(approved; modifies MI-D4, MI-D44)* **An implementation item may be superseded.**
+  `superseded` is a status of an implementation item: built, later replaced by another implementation item (`P-C138`).
+  1. *Word.* `superseded` joins `todo`, `blocked`, `in progress`, `done` and `dropped`, bare in the Summary line with
+     an empty `Blocked By` (`MI-D44` (1), `TC-D81`).
+  2. *Field.* The field `Superseded By` (`MI-D44` (3)) holds one implementation item id, required with the status and
+     not allowed without it.
+  3. *Who.* An item that is `done`. One never built is `dropped`. Only the status line and the field change: the
+     `Done when`, `Deliverables` and `Evidence` stay as they were, as history.
+  4. *Replacement.* It must exist, be an implementation item of this project, and not be the item itself (`CX-D65`).
+  5. *By the AI.* The AI sets it when a consolidation leaves a `done` item whose code implements a dropped point
+     (`TC-D156`); the tool never sets it.
+  6. *Migration.* None: no item has the word today. The word is a fixed constant and no setting names it (`TC-D81`).
 
 ## Questions
 

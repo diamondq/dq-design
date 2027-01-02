@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* done  (as of 2027-01-01)
+*Status:* in progress  (as of 2027-01-01)
 
 ## Seams
 
@@ -852,6 +852,53 @@ Summary: CX-I52 Status: done Blocked By: Desc: `settled-superseded` and the chan
 - *Implementation Item Dependencies:* `CX-I51`
 - *Evidence:* `src/dq_design/checks/cross.py` (`settled-superseded` reads `replaced` as `superseded`, `question_ref_problem` and `superseded_reaches_approved` read it the same for a change, and `replaced-unapproved` for a `replaced; by` successor that is not approved; the citation kinds stay silent for a replaced id as `CX-I51` made them), `src/dq_design/config.py` (`replaced-unapproved`), `CHANGELOG.md` (the `P-C144` entry names the kind and the silent and reported rules); `tests/test_checks.py` (`CxD61Tests`, `test_cx_d63_*` and `test_cx_d64_*`, plus the kind cases `settled-superseded#replaced`, `change-question-ref#replaced` and `replaced-unapproved`, with the false-positive cases of a comment, a test name, a tag and a finished implementation item that cite a replaced id) passes.
 
+### CX-I53 The finding `part-of-mismatch`
+
+Summary: CX-I53 Status: blocked Blocked By: MI-I46 Desc: a part whose head is missing or has another status word, and a head that is `proposed` or `approved` without `supersedes`, are reported.
+
+- *Covers:* `MI-D67` (3, 7)
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py` (the check, beside the `supersedes` checks), `src/dq_design/config.py` (`OTHER_KINDS`)
+  - Unit tests: `tests/test_checks.py` (`mi_d67_*`: a head and two parts in the same status are clean; a part whose head is missing, a part whose head has another status word, and an approved head with no `supersedes` are each reported; a group that is all `superseded` is clean; no false positive on a decision with no `part of`)
+  - Manual: none: the pages are updated together by `TC-I168`
+- *Done when:*
+  - `MI-D67` (3): each of the three cases is reported once per part, with the id of the part and of its head.
+  - `MI-D67` (7): the kind is an ordinary one held by the ratchet (`CX-D1`), a test fails without its entry in `config.py`, and the `CHANGELOG.md` entry of `P-C138` (made by `TC-I168`) names it.
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `MI-I46`
+
+### CX-I54 A superseded implementation item is read as a dropped one
+
+Summary: CX-I54 Status: blocked Blocked By: MI-I47 Desc: every place that reads `dropped` of an implementation item reads `superseded` the same, and `item-superseded-by` checks the replacement.
+
+- *Covers:* `CX-D65`, `MI-D68` (4, 5)
+- *Deliverables:*
+  - Code: `src/dq_design/checks/cross.py`, `src/dq_design/claims.py`, `src/dq_design/model/ready.py`, `src/dq_design/model/listing.py`, `src/dq_design/output/` and any other place that a search for `dropped` of an implementation item finds; `src/dq_design/config.py` (`OTHER_KINDS`: `item-superseded-by`)
+  - Unit tests: `tests/test_checks.py` (`cx_d65_*`: for each place, the same case as for a dropped item; `item-superseded-by` for a missing, unknown and self `Superseded By`, and for one on an item that is not superseded; a Coverage row of superseded items only needs `no code: <reason>`; `search`, `show` and `list` print it only with `--history`)
+  - Manual: none: the pages are updated together by `TC-I168`
+- *Done when:*
+  - `CX-D65` (1): each place is either changed or named in `Evidence` as different, with the reason.
+  - `CX-D65` (2): the overview counts `superseded` apart from `dropped`.
+  - `CX-D65` (3): the kind is an ordinary one held by the ratchet.
+  - `MI-D68` (4): the replacement must exist, be an implementation item of this project and not be the item itself.
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:* `MI-I47`
+
+### CX-I55 A consolidation takes in a replaced decision
+
+Summary: CX-I55 Status: todo Blocked By: Desc: the approval guard accepts a replaced stub that becomes `superseded; by <new>` with its archive entry unchanged, and the supersedes and replaces checks stay clean.
+
+- *Covers:* `MI-D66`
+- *Deliverables:*
+  - Code: `src/dq_design/checks/approval.py` (the guard), `src/dq_design/checks/cross.py` (only if a test shows a finding)
+  - Unit tests: `tests/test_checks.py` (`mi_d66_*`: a fixture with `A` replaced by `B`, `B` superseded by the consolidating `D` with `supersedes A, B`: the stubs of `A` and `B` say `superseded; by D`, their archive entries keep `replaced; by B` and `replaces A`, and `check` reports no `supersedes-mismatch`, `replaces-mismatch` or `approved-text-changed`; an edit of the archive entry is still `approved-text-changed`)
+  - Manual: none: the pages are updated together by `TC-I168`
+- *Done when:*
+  - `MI-D66` (2), (3): the fixture above is clean.
+  - `MI-D66` (4): the guard accepts the stub change only when the new decision's `supersedes` clause names the id, and a change for an id it does not name is `approved-text-changed`.
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -919,3 +966,4 @@ Summary: CX-I52 Status: done Blocked By: Desc: `settled-superseded` and the chan
 | `CX-D62` | `CX-I51` | `cx_d62_*` |
 | `CX-D63` | `CX-I52` | `cx_d63_*` |
 | `CX-D64` | `CX-I52` | `cx_d64_*` |
+| `CX-D65` | `CX-I54` | `cx_d65_*` |

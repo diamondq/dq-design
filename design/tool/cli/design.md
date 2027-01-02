@@ -1105,7 +1105,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   that is still unarchived (`decision-unarchived`, `CX-D35`), so it is not forgotten; `build` does not edit
   `design.md`. (5) *The guides* tell the AI to run the command when it supersedes a decision, in the same step as the
   supersession. (6) *Release.* `CHANGELOG.md` has the one entry of `P-C115`.
-- **TC-D110** *(approved; modified by TC-D111, TC-D132 and TC-D133)* **Consolidate command.** A command, `dq-design consolidate <id>`, repoints the citations of the decisions that a
+- **TC-D110** *(approved; modified by TC-D111, TC-D132, TC-D133 and TC-D152)* **Consolidate command.** A command, `dq-design consolidate <id>`, repoints the citations of the decisions that a
   consolidation supersedes (`P-C116`). (1) *When.* The AI runs it by hand after the user has approved the new decision
   `<id>` and run `dq-design archive`; `build` never runs it, and it refuses a decision that is not `approved` or has no
   `supersedes` clause. (2) *What it rewrites.* In the design tree and in the comments and tests of the source, every
@@ -1395,7 +1395,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      deletes it when it finds it, and a worktree needs no other cleanup.
   4. *Parent.* The one-turn `notify --skip-end` of `TC-D58` (1) and the parent's use of it under Orca stay, as do the
      question and permission-prompt hooks (`TC-D58` (3)).
-- **TC-D130** *(approved; modifies TC-D115; settles P-C136 questions 1, 8 and 10; modified by TC-D139)* **Consolidate holds back numbered citations.**
+- **TC-D130** *(approved; modifies TC-D115; settles P-C136 questions 1, 8 and 10; modified by TC-D139 and TC-D155)* **Consolidate holds back numbered citations.**
   `consolidate` repoints a bare id and never rewrites a citation that carries a clause number, because no rule maps an
   old clause to a new one (`P-C136`). In `TC-D115`, a held citation stays as written and still names the superseded
   decision, so `cites-superseded` and `source-superseded-ref` report it until the AI corrects it.
@@ -1410,7 +1410,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   5. *A heuristic.* A phrasing it does not recognise is repointed. The tests use the lines of this repository that carry
      numbers.
   6. *Tags.* Tag clauses carry no clause number, so `TC-D113` (1) is unchanged.
-- **TC-D131** *(approved; modifies TC-D115; settles P-C136 question 9)* **Consolidate reports held citations as blocks.**
+- **TC-D131** *(approved; modifies TC-D115; settles P-C136 question 9; modified by TC-D155)* **Consolidate reports held citations as blocks.**
   `consolidate` lists each held citation (`TC-D130`) for the AI to correct, one block per old id and number, in place of
   the "Clause numbers to review" list of `TC-D115` (2) (`P-C136`).
   1. *Block.* The old clause text, the numbered points of `<id>`, and under "Cited at" each file and line with its
@@ -1437,7 +1437,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   5. *List.* One item per file with its lines, at most 10 of them: the second kind of outstanding work of `TC-D133`.
   6. *No finding.* `check` gains no kind, so a project that never consolidates has no check for these files.
   7. *`CHANGELOG.md`.* It names the setting (`TR-D5`).
-- **TC-D133** *(approved; modifies TC-D110; settles P-C136 questions 7, 13, 14, 18 and 19)* **Consolidate prints the same outstanding work on every run.**
+- **TC-D133** *(approved; modifies TC-D110; settles P-C136 questions 7, 13, 14, 18 and 19; modified by TC-D156)* **Consolidate prints the same outstanding work on every run.**
   The outstanding work is computed from the repository, not from the edits of the run, and one run shows a batch of it
   (`P-C136`). In `TC-D110` (4):
   1. *Outstanding work.* The held citations (`TC-D131`), the files that name an old id (`TC-D132`), the rows and
@@ -1455,7 +1455,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
      list, and the last tells the AI to correct the shown items and run the command again. Only the report is limited:
      the first run repoints every bare id.
   6. *`CHANGELOG.md`.* It names the exit code and the setting (`TR-D5`).
-- **TC-D134** *(approved; settles P-C136 questions 6, 16 and 17; modified by TC-D148)* **A guide to read before consolidating.**
+- **TC-D134** *(approved; settles P-C136 questions 6, 16 and 17; modified by TC-D148, TC-D152 and TC-D157)* **A guide to read before consolidating.**
   The AI reads one guide before it consolidates decisions, and it covers what no tool can check (`P-C136`).
   1. *Reference.* `references/consolidating.md`, in `REFERENCES` and in the stub `SKILL.md`; `skill --consolidate`
      prints the same file, as `--implement` prints its workflow. `consolidate` has no flag for it.
@@ -1514,7 +1514,7 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   3. *Output.* Findings are printed and written under the new name only.
   4. *Removal.* The aliases stay until a later decision removes them.
 
-- **TC-D139** *(approved; modifies CX-D26, TC-D113, TC-D130; modified by TC-D147)* **Consolidate and the guard carry points.**
+- **TC-D139** *(approved; modifies CX-D26, TC-D113, TC-D130; modified by TC-D147 and TC-D155)* **Consolidate and the guard carry points.**
   `modified by` carries points, and a consolidation holds back an entry that carries points (`MI-D60`, `P-C139`).
   1. *Modified by.* Each decision that the `modifies` clause of `<id>` names gains `modified by <id>` (`TC-D113` (2)),
      with `on (points)` when the entry had points. The entry mirrors the `modifies` entry exactly: one already equal is
@@ -1656,11 +1656,100 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
   3. *Release.* A project that writes `replaced` needs this release: once `init` has written the state file's
      `version`, the gate (`TC-D143`) stops an older tool on that project, and the `CHANGELOG.md` entry of `P-C144` says so.
 
-- **TC-D151** *(approved; modifies TC-D108)* **The manual says a replaced decision is archived as a superseded one.**
+- **TC-D151** *(approved; modifies TC-D108; modified by TC-D157)* **The manual says a replaced decision is archived as a superseded one.**
   `docs/conventions.md`, in the section "The archive of superseded decisions", and every other manual page that names
   only `superseded` for the archive, name `replaced` as well, and say that an agent replaces and archives while only the
   user starts a consolidation (`TC-D148`, `P-C144`). The heading of the section may keep its words.
   The archive page of the HTML output says "superseded or replaced and archived".
+
+- **TC-D152** *(approved; modifies TC-D110, TC-D134)* **A consolidation is three calls.**
+  `consolidate` takes one parameter per call, and the three calls replace the bare `consolidate <id>` (`P-C138`). Each
+  is computed from the repository, stores nothing and can be repeated.
+  1. *Plan.* `--plan <id>...` is read-only and finds the set that goes together (`TC-D153`).
+  2. *Check the map.* `--check-map <new id>...` works on a `proposed` or `approved` decision, edits nothing, and checks
+     the clause map (`TC-D154`). It prints what is wrong and what to write. Exit 0 when the map is complete, 1 when not.
+  3. *Finalize.* `--finalize <new id>...` refuses a decision that is not `approved`, has no `supersedes` clause
+     (`MI-D51`) or whose map fails `--check-map`. It repoints (`TC-D155`) and lists the outstanding work (`TC-D156`,
+     `TC-D133`); `TC-D110` (2), (3) and (4) hold.
+  4. *Order.* Plan; the user answers; write the new decision and its map as `proposed`; `--check-map` until it exits
+     0; the user reviews both and approves; tag the old decisions and run `archive`; `--finalize` until it exits 0;
+     `build --strict`; leave the diff.
+  5. *No parameter.* `consolidate` alone prints the usage, which names `--plan`, and exits 2. `TC-D110` (1) no longer
+     applies.
+  6. *Guide.* `consolidating.md`, its output and the stub (`TC-D134`) name the three calls in that order, and each call
+     ends with what to run next. Only the user starts a consolidation (`TC-D148`).
+
+- **TC-D153** *(approved)* **Plan finds the set to consolidate.**
+  `consolidate --plan <id>...` reads the ids the user named and returns the whole set that must go together
+  (`TC-D152` (1), `P-C138`).
+  1. *Set.* The connected group of decisions linked by `modifies`, `modified by`, `replaces`, `replaced by` and
+     `part of`, up to the base and down to every other modifier; a decision that is in a group (`MI-D67`) brings in
+     the whole group. It includes `approved` and `replaced` decisions, leaves out a decision that is already
+     `superseded`, and ignores `see` and plain citations. A member that is `proposed` is named, with the note that it
+     is settled first.
+  2. *Output.* The count, and for each decision its id, title, status and number of points, in id order. It never
+     refuses because the set is large.
+  3. *Instruction.* Show the user the set and wait for the answer: they may narrow it or name more starting ids. Then
+     write the new decision, with one `supersedes` clause naming the set and a clause map (`TC-D154`), as `proposed`,
+     carrying every part of the set that still holds. Nothing is written before the user answers.
+  4. *Pending.* A decision of the set that a new decision's `supersedes` clause already names is reported with that
+     new id, so a second plan after a stop says where the work is.
+  5. *Exit.* 0, or 2 on an unknown id.
+
+- **TC-D154** *(approved)* **A consolidation carries a clause map.**
+  Each old point is mapped to a point of the new decision, or dropped with a reason (`P-C138`).
+  1. *Where.* Section `## Clause map` of `rationale/<new id>.md`; the tag carries `rationale` (`CX-D51`).
+  2. *Rows.* `- <old id> (<n>) -> <new id> (<m>), <new id> (<k>)` or `- <old id> (<n>) -> dropped: <reason>`. A decision
+     with no numbered points has one row, `- <old id> -> ...`. Many-to-one and one-to-many are allowed.
+  3. *Group.* Each decision of a group (`MI-D67`) lists only the rows that go to its own points; a drop is listed in
+     one file, and once across the group.
+  4. *Checks.* Across the group: every point of every old decision of the set (read from `design.md` or `archive.md`)
+     has a row; each target is a point of the named new decision; each drop has a reason; no point is both carried
+     and dropped.
+  5. *Not checked.* That a reason is true, or that a carried point carries the meaning. The user reviews the map with
+     the new decision before approving, and samples the drops.
+
+- **TC-D155** *(approved; modifies TC-D130, TC-D131, TC-D139)* **Finalize repoints numbered citations by the map.**
+  `consolidate --finalize` repoints a citation that carries a point, which `TC-D130` held back, because the map gives
+  the new point (`TC-D152` (3), `TC-D154`, `P-C138`).
+  1. *Rewrite.* `<old id> (n)` becomes the targets of its row, `<new id> (m), <new id> (k)`; targets in one decision
+     join, `<new id> (1, 3)`. A bare old id becomes the new id, and with a group every part that takes a point of it.
+  2. *Where.* Where `TC-D110` (2) repoints a bare id, and the entries with points of `modifies`, `modified by`, `see`,
+     `Covers:` and `Builds On:` (`TC-D139` (2)), joined as `TC-D140` says.
+  3. *Dropped.* A citation of a dropped point is not rewritten. It is listed as a block with the reason from the map,
+     for the AI to fix or to put to the user (`TC-D156`).
+  4. *Not in the map.* A number that is no row, and a weak signal (`TC-D130` (3)), stay held as blocks (`TC-D131`),
+     with the map row when there is one.
+
+- **TC-D156** *(approved; modifies TC-D133)* **Finalize lists what rests on a dropped point.**
+  For each dropped point `--finalize` lists what rests on it, for the AI to decide; the tool changes none of it
+  (`P-C138`).
+  1. *Items.* An implementation item whose `Covers:` names the dropped point, or names the old decision whole while it
+     has a dropped point. The AI corrects the `Covers:`, or sets the item `dropped` or `superseded` (`MI-D68`); it is
+     listed no more once it does either.
+  2. *Rows.* Each Coverage row of an old decision that has a dropped point, with its items and test prefixes.
+  3. *Tests.* The tests with the old prefix of such a decision are not renamed (`TC-D110`). They are listed until the
+     AI renames or deletes them.
+  4. *Outstanding.* These lists join the outstanding work of `TC-D133` (1), computed from the repository, in the
+     batches and the exit code of `TC-D133`; the AI runs `--finalize` again until the exit code is 0.
+  5. *Guide.* `consolidating.md` has a line for each of item, row and test.
+
+- **TC-D157** *(approved; modifies TC-D134, TC-D151)* **Every guide and manual page names the three calls.**
+  The skill, the guides and the manual say how a consolidation now runs (`TC-D152`, `P-C138`), in the same change
+  as the code, so that no page still tells the AI to run `consolidate <id>`.
+  1. *Pages.* `references/consolidating.md` (the whole procedure: plan, the set shown to the user, the map, check the
+     map, review and approval, tags and archive, finalize, and a line for each list of the report), `guide.md`,
+     `references/decisions.md` ("Superseding a decision"), `references/conventions.md` and its copy
+     `docs/conventions.md` (the entries "The archive of superseded decisions" and "Consolidating"), and the stub
+     `skill/SKILL.md`, whose installed copies (`.agents`, `.claude`) and stub version follow the release steps.
+  2. *Command.* `consolidate --help` and the first and last lines of each call name the next call and the guide
+     (`TC-D134` (2)).
+  3. *What stays.* Only the user starts a consolidation, and an agent replaces and archives by default (`TC-D148`).
+     A page names `replaces` and `supersedes` apart, and says a consolidation may take in replaced decisions
+     (`MI-D66`) and may be a group (`MI-D67`).
+  4. *Tests.* A test reads each page and fails when it still names the bare `consolidate <id>`.
+  5. *`CHANGELOG.md`.* One entry for `P-C138` names the three calls, the map, the new status, the new clause and the
+     new finding kind (`TR-D5`).
 
 ## Research
 

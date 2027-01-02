@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* done  (as of 2027-01-01)
+*Status:* in progress  (as of 2027-01-01)
 
 ## Seams
 
@@ -779,6 +779,37 @@ Summary: MI-I45 Status: done Blocked By: Desc: a decision can carry `replaces`, 
 - *Implementation Item Dependencies:*
 - *Evidence:* `src/dq_design/config.py` (the word `replaced`, the clause `replaces`, the counter shared with `d_superseded`), `src/dq_design/tag_grammar.py` (`replaces`, `by:replaced`, an id named once and never in both `supersedes` and `replaces`, no points), `src/dq_design/archive_move.py` (`ARCHIVED_WORDS`, `unarchived_words()`), `src/dq_design/migration.py` (the step `archive-superseded` names the word), `src/dq_design/model/docs.py`, `src/dq_design/model/ready.py`, `src/dq_design/model/goals.py`, `src/dq_design/model/listing.py`, `src/dq_design/model/searching.py`, `src/dq_design/model/show.py`, `src/dq_design/consolidate.py`; `tests/test_checks.py` (`mi_d64_*`, `mi_d65_*`, `tc_d150_*`) passes. The comparisons of `src/dq_design/checks/` with `superseded` are left to `CX-I51`.
 
+### MI-I46 The tag clause `part of`
+
+Summary: MI-I46 Status: todo Blocked By: Desc: the tag grammar reads `part of <head>` on a decision in any status, and keeps it when a decision is retagged.
+
+- *Covers:* `MI-D67` (2, 7)
+- *Deliverables:*
+  - Code: `src/dq_design/tag_grammar.py` (the clause), `src/dq_design/config.py` (the tag tables; no setting), `src/dq_design/model/docs.py` (the clause on the decision, as `supersedes` is)
+  - Unit tests: `tests/test_checks.py` (`mi_d67_*`: `*(approved; part of XX-Dn)*` and `*(superseded; by XX-Dm; part of XX-Dn)*` are read; two ids, or the clause on a question or a research topic, is `tag-malformed`; a tag with `part of` and `supersedes` is `tag-malformed`)
+  - Manual: `docs/model-files.md` and `docs/conventions.md` (the tag tables), with their copies under `src/dq_design/skill/references/`
+- *Done when:*
+  - `MI-D67` (2): the clause is read in every status of a decision, once, with one decision id, and the decision model exposes it.
+  - `MI-D67` (7): the tag tables name `part of`; `migrate tags` leaves it as written.
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:*
+
+### MI-I47 The implementation item status `superseded` and the field `Superseded By`
+
+Summary: MI-I47 Status: todo Blocked By: Desc: the Summary line reads `Status: superseded`, and the field `Superseded By` names the replacement.
+
+- *Covers:* `MI-D68` (1, 2, 3, 6)
+- *Deliverables:*
+  - Code: `src/dq_design/item_grammar.py` (the word and the field), `src/dq_design/config.py` (the fixed word, no setting, `TC-D81`), `src/dq_design/model/impl.py` (the status and the field on the implementation item)
+  - Unit tests: `tests/test_checks.py` (`mi_d68_*`: `Status: superseded` with an empty `Blocked By` is read; a non-empty `Blocked By` is malformed; `Superseded By` is read once and a second one is malformed; a field name outside the closed list is still rejected; the text of `Done when` and `Evidence` is untouched)
+  - Manual: `docs/model-files.md` and `docs/conventions.md` (the Summary line, the status words, the fields), with their copies under `src/dq_design/skill/references/`
+- *Done when:*
+  - `MI-D68` (1): `superseded` is a status word of an implementation item, bare, with an empty `Blocked By`.
+  - `MI-D68` (2): the field `Superseded By` holds one implementation item id and is in the closed field list.
+  - `MI-D68` (3), (6): only the status line and the field change for an item, and `migrate tags` needs no step.
+  - `build --strict` is clean and the unit tests pass
+- *Implementation Item Dependencies:*
+
 ## Coverage
 
 | Decision | Item | Test names |
@@ -846,3 +877,6 @@ Summary: MI-I45 Status: done Blocked By: Desc: a decision can carry `replaces`, 
 | `MI-D62` | `MI-I41`, `MI-I43` | `mi_d62_*` |
 | `MI-D64` | `MI-I45`, `TC-I159` | `mi_d64_*` |
 | `MI-D65` | `MI-I45` | `mi_d65_*` |
+| `MI-D66` | `CX-I55` | `mi_d66_*` |
+| `MI-D67` | `MI-I46`, `CX-I53` | `mi_d67_*` |
+| `MI-D68` | `MI-I47`, `CX-I54` | `mi_d68_*` |
