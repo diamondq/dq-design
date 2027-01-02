@@ -6,7 +6,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | I superseded | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 4 | 1 | 136 | 2 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 390 | · | · | 21 | · | 357 | · | 1 | · | · | · | 100% |
+| **P: All of dq-design** |  | 4 | 1 | 136 | 2 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 390 | · | · | 21 | · | 358 | · | · | · | · | · | 100% |
 | &nbsp;&nbsp;Project-scoped |  | 2 | 1 | 43 | 2 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 79 | · | · | 1 | · | 54 | · | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 66 | · | · | 1 | · | 46 | · | · | · | · | · | 100% |
@@ -17,8 +17,8 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 13 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 65 | · | · | 5 | · | 59 | · | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Overview](output/overview/design.md) ([impl](output/overview/implementation.md)) ([archive](output/overview/archive.md)) | `OV-` | · | · | 13 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 65 | · | · | 5 | · | 59 | · | · | · | · | · | 100% |
-| **T: Tool** |  | 1 | · | 66 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 169 | · | · | 12 | · | 180 | · | 1 | · | · | · | 99% |
-| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | 1 | · | 64 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 148 | · | · | 10 | · | 167 | · | 1 | · | · | · | 99% |
+| **T: Tool** |  | 1 | · | 66 | · | 1 | · | · | 10 | · | · | · | · | 11 | · | · | · | 169 | · | · | 12 | · | 181 | · | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Command line](tool/cli/design.md) ([impl](tool/cli/implementation.md)) ([archive](tool/cli/archive.md)) | `TC-` | 1 | · | 64 | · | 1 | · | · | 5 | · | · | · | · | 11 | · | · | · | 148 | · | · | 10 | · | 168 | · | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Packaging and release](tool/release/design.md) ([impl](tool/release/implementation.md)) ([archive](tool/release/archive.md)) | `TR-` | · | · | 2 | · | · | · | · | 5 | · | · | · | · | · | · | · | · | 21 | · | · | 2 | · | 13 | · | · | · | · | · | 100% |
 
 ## Changes: open, accepted and blocked
@@ -29,7 +29,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | accepted | project | 30 done, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R46`, `MI-R48`, `MI-R49`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R25`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15` | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C118 Code edits must wait for an approved decision, and a hook enforces it](changes/2026/P-C118-code-edits-must-wait-for-an-approved-decision.md) | open | project |  | An agent wrote code, tests and a manual page for a decision that was still `proposed`; a hook that reads the text of an edit for ids of decisions that are not approved, and a claim that refuses an item whose decisions are not approved, would stop it before the first edit. |
 | [P-C141 Split design.md into decisions.md, questions.md and research.md](changes/2026/P-C141-split-design-md-into-decisions-questions-and-research.md) | open | project |  | each subsystem folder holds questions, research topics and decisions all in one `design.md`; split them into `questions.md`, `research.md` and `decisions.md` (the renamed `design.md`), and migrate an existing project automatically. |
-| [P-C147 Finalize and the points of an old decision](changes/2027/P-C147-finalize-and-the-points-of-an-old-decision.md) | open | TC | 1 done, `TC-I169` | rulings of the user on what `consolidate --finalize` does with the points of an old decision, which depart from or fill gaps in `TC-D152`, `TC-D155` and `TC-D156`. |
+| [P-C147 Finalize and the points of an old decision](changes/2027/P-C147-finalize-and-the-points-of-an-old-decision.md) | open | TC | 2 done | rulings of the user on what `consolidate --finalize` does with the points of an old decision, which depart from or fill gaps in `TC-D152`, `TC-D155` and `TC-D156`. |
 
 ## Blocked items
 
@@ -121,7 +121,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Implementation items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 8 / 8 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 341 / 342 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 342 / 342 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 8 / 8 |
 
 ## Dependency view: completion by subsystem
@@ -130,8 +130,8 @@ The layer diagram of [README.md](README.md), coloured by implemented share (red 
 
 ```mermaid
 flowchart TB
-  subgraph T["Tool · 99%"]
-    TC["Command line<br/>99%"]
+  subgraph T["Tool · 100%"]
+    TC["Command line<br/>100%"]
     TR["Packaging and release<br/>100%"]
   end
   subgraph O["Output · 100%"]
@@ -150,8 +150,8 @@ flowchart TB
   O --> C
   C --> M
 
-  style T fill:#a3eba2,stroke:#57606a,color:#1b1f24
-  style TC fill:#a3eba2,stroke:#57606a,color:#1b1f24
+  style T fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style TC fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style TR fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style O fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style OV fill:#a2eba2,stroke:#57606a,color:#1b1f24

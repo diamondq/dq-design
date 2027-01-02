@@ -199,6 +199,10 @@ class ClauseMap:
                 return r["drop"]
         return None
 
+    def whole_dropped(self, old):
+        """True when the row of `old` with no point is a drop (`OLD -> dropped: <reason>`, TC-D158 (5))."""
+        return self.drop_reason(old, None) is not None
+
     def dropped(self):
         """{old id: {points dropped}} of the rows that drop a point (None stands for the whole decision); only the old
         decisions that have a dropped point are keys (TC-D156)."""

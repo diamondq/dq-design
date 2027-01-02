@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2027-01-02)
+*Status:* done  (as of 2027-01-02)
 
 ## Seams
 
@@ -2709,7 +2709,7 @@ Summary: TC-I168 Status: done Blocked By: Desc: no page tells the AI to run `con
 
 ### TC-I169 Finalize leaves the points of an old decision as the decision says
 
-Summary: TC-I169 Status: todo Blocked By: Desc: `--finalize` does not rewrite the relation entries inside the set, refuses a set that lacks a linked decision, and keeps what rests on a dropped point or a dropped decision listed.
+Summary: TC-I169 Status: done Blocked By: Desc: `--finalize` does not rewrite the relation entries inside the set, refuses a set that lacks a linked decision, and keeps what rests on a dropped point or a dropped decision listed.
 
 - *Covers:* `TC-D158`
 - *Deliverables:*
@@ -2723,6 +2723,7 @@ Summary: TC-I169 Status: todo Blocked By: Desc: `--finalize` does not rewrite th
   - `TC-D158` (6): ids of two groups are refused.
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I165`, `TC-I166`, `TC-I167`
+- *Evidence:* `src/dq_design/consolidate.py` (`consolidate_file` protects the decisions of the set, `lacking_from_set` and `finalize` refuse a clause that lacks a linked decision, `dropped_bare` and `held_groups` list a bare citation of a wholly dropped decision, `resolve_group` refuses two groups, `repoint_line` and `repoint_clauses` leave that citation as written); `src/dq_design/consolidate_map.py` (`whole_dropped`); `src/dq_design/consolidate_plan.py` (the instruction); `src/dq_design/checks/approval.py` (`_held_fix` accepts the fix of such a citation); `src/dq_design/skill/references/consolidating.md`, `references/conventions.md` with `docs/conventions.md`, `CHANGELOG.md` (in the entry of `P-C138`); `tests/test_checks.py` (`test_tc_d158_*`)
 
 ## Coverage
 

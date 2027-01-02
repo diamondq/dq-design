@@ -255,7 +255,9 @@ def _held_fix(ident, h, n, consolidated, grammar):
     news = {x for ns in consolidated.values() for x in ns} - set(consolidated)
     was = _citation_spans(repointed, ids, ident, grammar, news)
     now = _citation_spans(n["text"], ids, ident, grammar, news)
-    held = [i for i, (_, _, cited, m) in enumerate(was) if cited in consolidated and held_citation(repointed, m, grammar)
+    cmap = _clause_map(consolidated, grammar)  # a bare citation of a wholly dropped decision is held too (TC-D158 (5))
+    held = [i for i, (_, _, cited, m) in enumerate(was) if cited in consolidated
+            and (held_citation(repointed, m, grammar) or (cmap and cmap.whole_dropped(cited)))
             and not HISTORY_WORDS.search(sentence_at(repointed, m.start()))]
     if not held or len(was) != len(now):
         return False

@@ -112,7 +112,7 @@ def run(grammar, ids):
     for ident in members:
         if ident in waiting:
             print("%s is already named by the `supersedes` clause of %s." % (ident, ", ".join(waiting[ident])))
-    print("Show the user this set and wait for the answer: they may narrow it or name more starting ids. Then write the "
+    print("Show the user this set and wait for the answer: they may name more starting ids but never narrow the set (TC-D158 (2)). Then write the "
           "new decision, with one `supersedes` clause naming the set and a clause map (`rationale/<new id>.md`, TC-D154), "
           "as `proposed`, carrying every part of the set that still holds. Write nothing before the user answers. Next: once the new decision and its map are written as `proposed`, "
           "run `dq-design consolidate --check-map <new id>` until it exits 0. %s" % GUIDE_LINE)

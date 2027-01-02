@@ -31,7 +31,12 @@ covers what that release holds.
   `superseded` counts them apart from the `dropped` ones. **Approval guard:** it accepts a `replaced; by <new>` stub that becomes
   `superseded; by <new>` with its archive entry unchanged. **Guide:** `consolidating.md`, the stub `SKILL.md` and its
   copies, `guide.md`, `decisions.md` and `conventions.md` (and `docs/conventions.md`) name the three calls in order;
-  only the user starts a consolidation (`TC-D157`).
+  only the user starts a consolidation (`TC-D157`). **Finalize and the points of an old decision** (`P-C147`,
+  `TC-D158`): `--finalize` does not rewrite the `modifies` and `modified by ... on (points)` entries of the decisions of
+  the set, and refuses a `supersedes` clause that lacks a decision linked by `modifies` or `modified by` to one it names
+  (exit 2, naming the missing decision; the set is never narrowed, only added to); a bare `Covers:` entry and the
+  Coverage row of an old decision with a dropped point are not rewritten and stay listed; a bare citation of a decision
+  whose map row is `dropped` is not rewritten and is listed as a block with the reason; ids of two groups are refused.
 
 - **A replaced decision is archived, and only the user consolidates** (`P-C144`, `MI-D64`, `MI-D65`, `CX-D61`,
   `CX-D62`, `TC-D148`, `TC-D150`). **Tag:** a decision can carry `replaces <decision ids>` and the old one is tagged

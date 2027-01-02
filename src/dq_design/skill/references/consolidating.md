@@ -23,8 +23,9 @@ title, status and number of points. A decision of the set that is already `super
 is named, and it is settled first. A decision that a new decision's `supersedes` clause already names is reported with
 that new id.
 
-**Show the user the set and wait for the answer.** They may narrow it or name more starting ids. Write nothing before
-they answer.
+**Show the user the set and wait for the answer.** They may name more starting ids, but never narrow the set: the
+`supersedes` clause names every decision of it, and `--finalize` refuses a clause that lacks a decision linked by
+`modifies` or `modified by` to one it names (`TC-D158`). Write nothing before they answer.
 
 ## Write the new decision and its map
 
@@ -54,11 +55,14 @@ superseded decisions into `archive.md`.
 ## Call 3: finalize
 
 Run `dq-design consolidate --finalize <new id>...`. It refuses a decision that is not `approved`, a head with no
-`supersedes` clause, a map that fails `--check-map`, and a group that lacks a part. Otherwise it repoints each bare
-citation of an old id in the design files and the sources to the new id, and a citation with a point to the new point
-or points of its map row (`TC-D155`); it marks an approved decision it edits `revised`, and leaves the history
-sentences, the clauses that name the old ids on purpose, the change, goal and research findings files and the archive
-alone. What each rewrite and each exception is, is in `conventions.md` (`dq-design skill --reference conventions.md`,
+`supersedes` clause, a map that fails `--check-map`, a group that lacks a part, ids of two groups, and a clause that
+lacks a decision linked by `modifies` or `modified by` to one it names (it names the missing decision, `TC-D158`).
+Otherwise it repoints each bare citation of an old id in the design files and the sources to the new id, and a citation
+with a point to the new point or points of its map row (`TC-D155`); it marks an approved decision it edits `revised`,
+and leaves the history sentences, the clauses that name the old ids on purpose, the `modifies` and `modified by`
+entries of the decisions of the set (they go away with it), the change, goal and research findings files and the archive
+alone. A bare `Covers:` entry and the Coverage row of an old decision that has a dropped point, and a bare citation of a
+decision whose map row is `dropped`, are not rewritten (`TC-D158`). What each rewrite and each exception is, is in `conventions.md` (`dq-design skill --reference conventions.md`,
 the entry "Consolidating").
 
 It prints each edit, then the outstanding work in batches (5 by default; `--limit N` or `--all` shows more, and
@@ -74,6 +78,9 @@ the same lists and no edits. The exit code is 0 when nothing is outstanding, 1 w
   held the same way; correct it to the new id and its points; where that makes the field name the new id twice,
   `check` reports `implementation-malformed`, so name it once with the points joined. `modified by` on a base gains `on
   (points)` when the `modifies` entry had points (`TC-D139`).
+- **A citation of a dropped decision.** A bare citation of a decision whose row is `<old id> -> dropped: <reason>` is
+  not rewritten. It is a block with the reason from the map: correct the citation, or put it to the user
+  (`TC-D158`).
 - **Other files that name an old id.** Text files that no scan reads (a script, a config, a workflow). The command
   never edits them. Open each line and correct it by hand. A file that records history, such as the root `CHANGELOG.md`,
   is never listed: `[consolidate] history_files` names those files (`TC-D135`), and `[consolidate] ignore` leaves out

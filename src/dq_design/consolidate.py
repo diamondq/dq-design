@@ -163,6 +163,9 @@ def repoint_clauses(inner, old, new, cmap=None):
         for r in read:
             if r.id in old:
                 if not r.points:
+                    if cmap and cmap.whole_dropped(r.id):
+                        refs.append(r)  # TC-D158 (5): a wholly dropped decision is not rewritten, and is listed
+                        continue
                     done.append(r.id)
                     refs.extend([Ref(n) for n in (cmap.news_of(r.id) if cmap else []) or [new]])
                     continue
@@ -197,6 +200,24 @@ def held_tag_entries(line, grammar, old):
         read = _relation_reader(name)(detail)
         if not isinstance(read, BadRefs):
             out.extend((r.id, list(r.points)) for r in read if r.id in old and r.points)
+    return out
+
+
+def dropped_bare(line, grammar, old, cmap):
+    """[old id] for the bare citations of `line` (in its text, and in the `see`, `modifies` and `modified by` clauses of the
+    tag of a definition) of a decision whose row of the clause map is `OLD -> dropped: <reason>`: `consolidate` does not
+    rewrite them and lists each as a block with the reason (TC-D158 (5))."""
+    if not cmap:
+        return []
+    out = [ident for _m, ident in _eligible(line, grammar, old)[0] if cmap.whole_dropped(ident)]
+    if grammar.def_re.match(line):
+        tag = find_tag(line)
+        for name, detail in tag_grammar.clause_parts(tag.inner)[1] if tag else ():
+            if name not in RELATION_CLAUSES or not detail:
+                continue
+            read = _relation_reader(name)(detail)
+            if not isinstance(read, BadRefs):
+                out.extend(r.id for r in read if r.id in old and not r.points and cmap.whole_dropped(r.id))
     return out
 
 
@@ -406,7 +427,13 @@ def held_groups(held, grammar, new, cmap=None):
         return out
 
     blocks = []
-    for (ident, k) in sorted(numbered):
+    for (ident, k) in sorted(numbered, key=lambda key: (key[0], key[1] or 0)):
+        if k is None:  # TC-D158 (5): a bare citation of a wholly dropped decision
+            out = [ident, "  Clause map: %s" % cmap.describe(ident, None),
+                   "  DROPPED: the decision was dropped, so the citation is not rewritten. Fix it, or put it to the user "
+                   "(TC-D156)."]
+            blocks.append(out + show_new() + show_places(numbered[(ident, k)]))
+            continue
         old = points_of(ident).get(k)
         out = ["%s (%d)" % (ident, k)]
         row = cmap.describe(ident, k) if cmap else None
@@ -483,7 +510,9 @@ def repoint_line(line, grammar, old, new, cmap=None):
     with the clause map `cmap`, the new decisions that take a point of them; a held citation with numbers is rewritten to the
     points of its map rows (TC-D155)."""
     eligible, tag, held = _eligible(line, grammar, old)
-    runs = [[eligible[0]]] if eligible else []
+    if cmap:  # TC-D158 (5): a bare citation of a wholly dropped decision is not rewritten
+        eligible = [e for e in eligible if not cmap.whole_dropped(e[1])]
+    runs =[[eligible[0]]] if eligible else []
     for item in eligible[1:]:
         prev = runs[-1][-1][0]
         if SEPARATOR.fullmatch(line[prev.end():item[0].start()]):
@@ -731,7 +760,9 @@ def consolidate_file(path, grammar, old, new, today, is_design, pattern=None, co
     blocks = _blocks([l.rstrip("\r") for l in lines], grammar) if is_design else []
     protected = set()
     for ident, word, start, end in blocks:
-        if ident == new or ident in (cmap.group if cmap else ()) or word in ("superseded", "replaced"):  # MI-D64 (3): a replaced body is history, as a superseded one
+        # MI-D64 (3): a replaced body is history, as a superseded one; a decision of the set goes away with it, so its
+        # `modifies` and `modified by` entries are not rewritten (TC-D158 (1))
+        if ident == new or ident in (cmap.group if cmap else ()) or ident in old or word in ("superseded", "replaced"):
             protected.update(range(start, end))
     in_block = {n for _i, _w, start, end in blocks for n in range(start, end)}
     taken = set(re.findall(r"\w+", text)) if is_source and pattern else set()
@@ -756,6 +787,8 @@ def consolidate_file(path, grammar, old, new, today, is_design, pattern=None, co
         left = fixed if cmap else line  # with a map, what is still held is what the rewrite left (TC-D155 (3), (4))
         numbered.extend((n + 1, ident, nums, left) for ident, nums in held_citations(left, grammar, old))
         numbered.extend((n + 1, ident, nums, left) for ident, nums in held_tag_entries(left, grammar, old))
+        if not held_bare:  # a `Covers:` entry is listed with the items of a dropped point (TC-D156 (1))
+            numbered.extend((n + 1, ident, [None], left) for ident in dict.fromkeys(dropped_bare(left, grammar, old, cmap)))
         if replaced:
             changes.extend((n + 1, ident, new) for ident in replaced)
             touched.add(n)
@@ -990,6 +1023,10 @@ def resolve_group(grammar, ids):
             raise ConsolidateError("%s is not a decision id" % ident)
         if ident not in known:
             raise ConsolidateError("%s is not a decision of this project" % ident)
+    tops = list(dict.fromkeys(known[i][1] or i for i in ids))
+    if len(tops) > 1:  # TC-D158 (6): one call takes one group
+        raise ConsolidateError("%s are the ids of %d groups (%s); one call takes one group (TC-D152 (3)): run the call "
+                               "for each group apart" % (", ".join(ids), len(tops), ", ".join(tops)))
     heads = [i for i in ids if not known[i][1]]
     if len(heads) != 1:
         raise ConsolidateError("name the head of one consolidation and every part of it (a part says `part of <head>`); "
@@ -1047,6 +1084,23 @@ def check_map(grammar, ids):
     return 1
 
 
+def lacking_from_set(grammar, group, old):
+    """[(decision, old id)] for each decision outside the set that is linked by `modifies` or `modified by` to a decision
+    the `supersedes` clause names, in the order of the design files (TC-D158 (2)). The set is the old decisions, the new
+    decisions of `group` and a decision that is already `superseded` (TC-D153 (1))."""
+    lacking = []
+    for path in design_files(grammar):
+        with open(path, encoding="utf-8", newline="") as fh:
+            lines = fh.read().replace("\r\n", "\n").split("\n")
+        for ident, word, start, _end in _blocks(lines, grammar):
+            if ident in old or ident in group or word == "superseded":
+                continue
+            read = read_tag_line(lines[start])
+            for clause in ("modifies", "modified by"):
+                lacking.extend((ident, o) for o in _named(read, clause) if o in old)
+    return sorted(set(lacking))
+
+
 def finalize(grammar, ids, today=None, limit=None, show_all=False):
     """`dq-design consolidate --finalize <new id>...` (TC-D152 (3)): refuses a decision that is not approved, a head with no
     `supersedes` clause, a map that fails `--check-map` and a group that lacks a part; else repoints the citations of the
@@ -1057,6 +1111,22 @@ def finalize(grammar, ids, today=None, limit=None, show_all=False):
         old = _group_old(grammar, group, ("approved",))
     except ConsolidateError as e:
         print("error: %s" % e)
+        return 2
+    every = list(old)  # a part names the old decisions it takes from too
+    for member in group[1:]:
+        try:
+            every.extend(o for o in superseded_by(grammar, member) if o not in every)
+        except ConsolidateError:
+            pass
+    lacking = lacking_from_set(grammar, group, every)
+    if lacking:  # TC-D158 (2): the set is never narrowed
+        print("error: the `supersedes` clause of %s lacks %s; nothing was changed"
+              % (group[0], ", ".join(sorted({d for d, _o in lacking}))))
+        for d, o in lacking:
+            print("  %s is linked by `modifies` or `modified by` to %s, which the clause names." % (d, o))
+        print("The set is never narrowed, only added to (TC-D158 (2)): run `dq-design consolidate --plan %s %s` for the whole "
+              "set, and write the new decision with a `supersedes` clause that names every decision of it and a map row "
+              "for every point." % (" ".join(every), " ".join(sorted({d for d, _o in lacking}))))
         return 2
     problems = check_group(grammar, group, old)
     if problems:
