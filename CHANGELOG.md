@@ -13,6 +13,15 @@ covers what that release holds.
 
 ## Unreleased
 
+- **A replaced decision is archived, and only the user consolidates** (`P-C144`, `MI-D64`, `MI-D65`, `CX-D61`,
+  `CX-D62`, `TC-D148`, `TC-D150`). **Tag:** a decision can carry `replaces <decision ids>` and the old one is tagged
+  `*(replaced; by XX-Dn)*`; `replaced` is a status word of a decision only, and a replaced decision is not live in
+  Coverage, the rollups, `ready`, `list`, `show` and `archive`. `archive` moves its body like a superseded one.
+  **Finding kinds added:** `replaces-mismatch` and `covers-replaced`. **Messages changed:** `archive-orphan` now reads
+  "not superseded or replaced". The three superseded-citation kinds stay silent for a replaced id, and the approval
+  guard accepts the edit to `replaced; by`. **Migration:** the step `archive-superseded` finds and fixes both words.
+  **Guide:** an AI replaces and archives; `supersedes` and `consolidate` are started only by the user.
+
 - **The project records its release, and `init` migrates it** (`P-C143`, `TC-D141` to `TC-D147`, `CX-D60`). **State
   file:** `.dq-design-state.toml` at the project root holds the release the project was last migrated to (`version`, and
   `target` and `done` while a migration is in progress); it is committed and only `init` writes it, and a project with
