@@ -2609,7 +2609,7 @@ Summary: TC-I162 Status: done Blocked By: Desc: `docs/conventions.md` and the ot
 
 ### TC-I163 The clause map: reading and checking it
 
-Summary: TC-I163 Status: todo Blocked By: Desc: a module reads the `## Clause map` of the rationale files of a group and checks it against the points of the old decisions.
+Summary: TC-I163 Status: done Blocked By: Desc: a module reads the `## Clause map` of the rationale files of a group and checks it against the points of the old decisions.
 
 - *Covers:* `TC-D154`
 - *Deliverables:*
@@ -2622,6 +2622,7 @@ Summary: TC-I163 Status: todo Blocked By: Desc: a module reads the `## Clause ma
   - `TC-D154` (5): the module makes no claim about whether a reason is true.
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `MI-I46`
+- *Evidence:* `src/dq_design/consolidate_map.py` (`read_rows`, `check_rows`, `check_group`); `tests/test_checks.py` (`test_tc_d154_*`)
 
 ### TC-I164 `consolidate --plan`
 
@@ -2641,7 +2642,7 @@ Summary: TC-I164 Status: todo Blocked By: Desc: `--plan <id>...` finds the set t
 
 ### TC-I165 `consolidate --finalize` repoints numbered citations by the map
 
-Summary: TC-I165 Status: blocked Blocked By: TC-I163 Desc: a citation with a point is rewritten to the points of its map row, joined as the decision says, and a citation of a dropped point stays with its reason.
+Summary: TC-I165 Status: todo Blocked By: Desc: a citation with a point is rewritten to the points of its map row, joined as the decision says, and a citation of a dropped point stays with its reason.
 
 - *Covers:* `TC-D155`
 - *Deliverables:*
@@ -2672,7 +2673,7 @@ Summary: TC-I166 Status: blocked Blocked By: TC-I165, MI-I47 Desc: the report li
 
 ### TC-I167 The three calls: `--plan`, `--check-map` and `--finalize`
 
-Summary: TC-I167 Status: blocked Blocked By: TC-I163, TC-I164, TC-I165, TC-I166, CX-I55 Desc: `consolidate` takes one of three parameters, replaces the bare form, and refuses as the decision says.
+Summary: TC-I167 Status: blocked Blocked By: TC-I164, TC-I165, TC-I166, CX-I55 Desc: `consolidate` takes one of three parameters, replaces the bare form, and refuses as the decision says.
 
 - *Covers:* `TC-D152` (1, 2, 3, 4, 5)
 - *Deliverables:*

@@ -7433,6 +7433,124 @@ class MiD67Tests(unittest.TestCase):
         self.assertEqual(model["tags"]["PX-D1"]["supersedes"], [])
 
 
+MAP_DIR = "design/platform/example/rationale/"
+MAP_DES = """# Example
+
+- **PX-D10** *(superseded; by PX-D20)* Archived: see archive.md.
+- **PX-D11** *(superseded; by PX-D20)* Archived: see archive.md.
+- **PX-D12** *(superseded; by PX-D20)* Archived: see archive.md.
+- **PX-D20** *(proposed; supersedes PX-D10, PX-D11, PX-D12; rationale)*
+  The new rule.
+  1. First.
+  2. Second.
+- **PX-D21** *(proposed; part of PX-D20; rationale)*
+  A part with no numbered points.
+"""
+MAP_ARCHIVE = """# Archive
+
+## PX-D10
+
+- **PX-D10** *(superseded; by PX-D20)*
+  Old ten.
+  1. One.
+  2. Two.
+
+## PX-D11
+
+- **PX-D11** *(superseded; by PX-D20)* Old eleven, with no points.
+
+## PX-D12
+
+- **PX-D12** *(superseded; by PX-D20)* Old twelve has a flag (1) and a name (2).
+"""
+MAP_OK = """# PX-D20
+
+## Clause map
+
+- PX-D10 (1) -> PX-D20 (1), PX-D20 (2)
+- PX-D10 (2) -> PX-D20 (2)
+- PX-D11 -> PX-D21
+- PX-D12 (1) -> PX-D20 (1)
+- PX-D12 (2) -> dropped: no longer needed
+"""
+
+
+class TcD154Tests(unittest.TestCase):
+    """TC-I163: reading and checking the clause map of a consolidation (TC-D154)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-tcd154-")
+        build_base(os.path.join(cls.tmp, "base", "repo"))
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def messages(self, rows20, rows21=None):
+        """The messages of the map of the group PX-D20, PX-D21 against the three old decisions, in a fresh copy."""
+        from dq_design import consolidate_map
+        root = os.path.join(self.tmp, "case%d" % len(os.listdir(self.tmp)), "repo")
+        shutil.copytree(os.path.join(self.tmp, "base"), os.path.dirname(root))
+        edits = [(DES, None, MAP_DES), (ARCHIVE, None, MAP_ARCHIVE), (MAP_DIR + "PX-D20.md", None, rows20)]
+        if rows21 is not None:
+            edits.append((MAP_DIR + "PX-D21.md", None, rows21))
+        apply(root, edits)
+        grammar = Grammar(config.load(root, None), root)
+        return consolidate_map.check_group(grammar, ["PX-D20", "PX-D21"], ["PX-D10", "PX-D11", "PX-D12"])
+
+    def test_tc_d154_a_complete_map_is_clean_in_both_row_forms(self):
+        self.assertEqual(self.messages(MAP_OK), [])
+
+    def test_tc_d154_a_missing_point_is_reported(self):
+        out = self.messages(MAP_OK.replace("- PX-D10 (2) -> PX-D20 (2)\n", ""))
+        self.assertEqual(len(out), 1)
+        self.assertIn("PX-D10 (2) has no row", out[0])
+
+    def test_tc_d154_a_target_that_is_no_point_is_reported(self):
+        out = self.messages(MAP_OK.replace("PX-D10 (2) -> PX-D20 (2)", "PX-D10 (2) -> PX-D20 (3)"))
+        self.assertEqual(len(out), 1)
+        self.assertIn("PX-D20 has no point (3)", out[0])
+
+    def test_tc_d154_a_drop_with_no_reason_is_reported(self):
+        out = self.messages(MAP_OK.replace("dropped: no longer needed", "dropped:"))
+        self.assertEqual(len(out), 1)
+        self.assertIn("has no reason", out[0])
+
+    def test_tc_d154_a_drop_listed_twice_is_reported_across_the_group(self):
+        out = self.messages(MAP_OK, "# PX-D21\n\n## Clause map\n\n- PX-D12 (2) -> dropped: again\n")
+        self.assertEqual(len(out), 1)
+        self.assertIn("PX-D12 (2)", out[0])
+        self.assertIn("also listed", out[0])
+
+    def test_tc_d154_a_point_both_carried_and_dropped_is_reported(self):
+        out = self.messages(MAP_OK + "- PX-D12 (1) -> dropped: gone\n")
+        self.assertEqual(len(out), 1)
+        self.assertIn("both carried", out[0])
+
+    def test_tc_d154_a_decision_with_no_points_is_mapped_as_a_whole(self):
+        out = self.messages(MAP_OK.replace("- PX-D11 -> PX-D21", "- PX-D11 (1) -> PX-D21"))
+        self.assertTrue(any("PX-D11 has no numbered points" in m for m in out))
+        self.assertTrue(any("PX-D11 has no row" in m for m in out))
+
+    def test_tc_d154_many_to_one_and_one_to_many_are_allowed(self):
+        rows = MAP_OK.replace("- PX-D12 (1) -> PX-D20 (1)", "- PX-D12 (1) -> PX-D20 (1), PX-D20 (2)")
+        self.assertEqual(self.messages(rows), [])
+
+    def test_tc_d154_the_maps_of_a_group_together_cover_the_points(self):
+        part = MAP_OK.replace("- PX-D11 -> PX-D21\n", "")
+        out = self.messages(part)
+        self.assertEqual(len(out), 1)
+        self.assertIn("PX-D11 has no row", out[0])
+        self.assertEqual(self.messages(part, "# PX-D21\n\n## Clause map\n\n- PX-D11 -> PX-D21\n"), [])
+
+    def test_tc_d154_a_reason_is_not_judged_and_a_malformed_row_is_reported(self):
+        self.assertEqual(self.messages(MAP_OK.replace("no longer needed", "anything at all")), [])
+        out = self.messages(MAP_OK + "- PX-D10 (1) to PX-D20 (1)\n")
+        self.assertEqual(len(out), 1)
+        self.assertIn("is not `- <old id>", out[0])
+
+
 D3_REPLACED = "**PX-D3** *(replaced; by PX-D1)* A flag is spelled `--quiet`."
 D3_REPLACED_STUB = "**PX-D3** *(replaced; by PX-D1)* Archived: see archive.md."
 D1_REPLACES = (DES, "- **PX-D1** *(approved)*", "- **PX-D1** *(approved; replaces PX-D3)*")
