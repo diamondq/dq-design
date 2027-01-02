@@ -6,25 +6,20 @@ Every change, by the year of its `Created:` date and then by status. The id link
 
 ## 2027
 
-### open (1)
-
-| Change | Title | Scope | Created | Source | Spawned |
-|---|---|---|---|---|---|
-| [P-C147](changes/2027/P-C147-finalize-and-the-points-of-an-old-decision.md) | Finalize and the points of an old decision | TC | 2027-01-02 |  | `TC-D158`, `TC-I169` |
-
 ### deferred (1)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C146](changes/2027/P-C146-refs-py-hardcodes-two-or-three-letter-id-prefixes.md) | The common reader of references accepts only two or three letter subsystem prefixes | project | 2027-01-01 |  |  |
 
-### done (3)
+### done (4)
 
 | Change | Title | Scope | Created | Source | Spawned |
 |---|---|---|---|---|---|
 | [P-C143](changes/2027/P-C143-project-version-and-migration-state-checked-before-every-command.md) | A project version and migration state, checked before every command | project | 2027-01-01 |  | `TC-D141`, `TC-D142`, `TC-D143`, `TC-D144`, `TC-D145`, `TC-D146`, `TC-D147`, `CX-D60`, `TC-I146`, `TC-I147`, `TC-I148`, `TC-I149`, `TC-I150`, `TC-I151`, `TC-I152`, `TC-I153`, `TC-I154`, `TC-I155`, `TC-I156`, `TC-I157`, `TC-I158`, `CX-I50`, `TC-D149`, `TC-I161` |
 | [P-C144](changes/2027/P-C144-supersede-only-archives-and-consolidate-collapses-modifiers.md) | A superseded decision is only archived, and consolidate collapses a base and its modifiers | project | 2027-01-01 |  | `MI-D64`, `CX-D61`, `TC-D148`, `MI-D65`, `CX-D62`, `TC-D150`, `MI-I45`, `CX-I51`, `TC-I159`, `CX-D63`, `CX-D64`, `TC-D151`, `CX-I52`, `TC-I162` |
 | [P-C145](changes/2027/P-C145-init-question-tests-hardcode-the-year-2026.md) | The InitQuestionTests hardcode the year 2026 | project | 2027-01-01 |  | `TC-I160` |
+| [P-C147](changes/2027/P-C147-finalize-and-the-points-of-an-old-decision.md) | Finalize and the points of an old decision | TC | 2027-01-02 |  | `TC-D158`, `TC-I169` |
 
 ## 2026
 

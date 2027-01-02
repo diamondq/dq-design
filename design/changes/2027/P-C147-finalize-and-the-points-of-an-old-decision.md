@@ -1,10 +1,13 @@
 # P-C147 Finalize and the points of an old decision
 
-Summary: P-C147 Status: open Scope: TC Desc: rulings of the user on what `consolidate --finalize` does with the points of an old decision, which depart from or fill gaps in `TC-D152`, `TC-D155` and `TC-D156`.
+Summary: P-C147 Status: done Scope: TC Desc: rulings of the user on what `consolidate --finalize` does with the points of an old decision, which depart from or fill gaps in `TC-D152`, `TC-D155` and `TC-D156`.
 
 - *Created:* 2027-01-02
 - *Spawned:* `TC-D158`, `TC-I169`
-- *Outcome:*
+- *Outcome:* The user approved `TC-D158` on 2027-01-02, and `TC-I169` carries it out. `--finalize` leaves the
+  relation entries inside the set, refuses a `supersedes` clause that lacks a linked decision, keeps what rests on a
+  dropped point or a dropped decision listed, and refuses ids of two groups. The set is no longer narrowed at the plan
+  step (`TC-D153` (3)).
 
 Raised by the user on 2027-01-02, after the run of `P-C138` reported six observations. `P-C138` is done, so this change
 carries the rulings instead of its `Spawned:` list.
@@ -24,7 +27,7 @@ The decision is `TC-D158` (proposed); the work waits for the user to approve it 
 
 ## Questions to settle when accepted
 
-1. Does the user approve `TC-D158` as written, in particular that the set can no longer be narrowed (a change to
+1. *(done; by `TC-D158`)* Does the user approve `TC-D158` as written, in particular that the set can no longer be narrowed (a change to
    `TC-D153` (3))?
 
 Two small fixes that need no decision were made in the same follow-up: the approval guard counts `D (1), E (2)` as one
