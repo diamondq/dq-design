@@ -1,10 +1,15 @@
 # P-C138 Consolidation v2: the tool plans it, a map records each old point, and the tool finalizes it
 
-Summary: P-C138 Status: accepted Scope: project Desc: rework consolidation into plan, check-map and finalize, so that no old point is dropped without a word and the implementation items, Coverage rows and tests behind a dropped point are found.
+Summary: P-C138 Status: done Scope: project Desc: rework consolidation into plan, check-map and finalize, so that no old point is dropped without a word and the implementation items, Coverage rows and tests behind a dropped point are found.
 
 - *Created:* 2026-12-31
 - *Spawned:* `TC-D152`, `TC-D153`, `TC-D154`, `TC-D155`, `TC-D156`, `TC-D157`, `MI-D66`, `MI-D67`, `MI-D68`, `CX-D65`, `MI-I46`, `MI-I47`, `CX-I53`, `CX-I54`, `CX-I55`, `TC-I163`, `TC-I164`, `TC-I165`, `TC-I166`, `TC-I167`, `TC-I168`
-- *Outcome:*
+- *Outcome:* Consolidation now runs as three calls, `consolidate --plan`, `--check-map` and `--finalize` (`TC-D152`,
+  `TC-I163` to `TC-I168`), with a clause map that gives every old point a row or a reason for dropping it. The tool
+  rewrites citations through the map and lists the implementation items, Coverage rows and tests behind a dropped
+  point. The tag clause `part of`, the implementation item status `superseded` with `Superseded By`, the kinds
+  `part-of-mismatch` and `item-superseded-by`, and the approval guard's acceptance of a replaced decision that becomes
+  superseded are in (`MI-I46`, `MI-I47`, `CX-I53`, `CX-I54`, `CX-I55`). `CHANGELOG.md` has the one entry.
 
 Raised by the user on 2026-12-31, in a review of the consolidation of a new decision (never committed) that superseded
 `CX-D20`, `CX-D21` and `CX-D47`. It works at the level of a decision and its numbered points, and needs nothing from `P-C139`.
