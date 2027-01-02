@@ -13,6 +13,26 @@ covers what that release holds.
 
 ## Unreleased
 
+- **A consolidation is three calls, may take in replaced decisions and may be a group** (`P-C138`, `MI-D66`, `MI-D67`,
+  `MI-D68`, `CX-D65`, `TC-D152` to `TC-D157`). **Command:** the bare `consolidate <id>` is gone (it prints the usage and
+  exits 2); `consolidate --plan <id>...` prints the set of decisions that go together and writes nothing,
+  `--check-map <new id>...` checks the clause map of a `proposed` or `approved` decision and edits nothing (exit 0 when
+  complete), and `--finalize <new id>...` repoints the citations and lists the outstanding work (exit 0, 1 or 2 as the
+  bare form did). **Clause map:** section `## Clause map` of `rationale/<new id>.md`, one row for each old point
+  (`- <old id> (<n>) -> <new id> (<m>)` or `-> dropped: <reason>`); `--finalize` repoints a citation that carries a
+  point by the map, and lists the implementation items, Coverage rows and tests that rest on a dropped point.
+  **Tag:** a new clause `part of <head>` on a decision in any status, kept when the decision is retagged (`MI-D67`).
+  **Finding kind added:** `part-of-mismatch` (a part whose head is missing, in another status, or does not supersede,
+  and a head that is `proposed` or `approved` without `supersedes`). **Status:** an implementation item may be
+  `superseded`, with a new field `Superseded By` in its Summary line; every place that reads `dropped` of an
+  implementation item reads `superseded` the same. **Finding kind added:** `item-superseded-by` (a `superseded`
+  implementation item whose `Superseded By` is missing, names no implementation item of the project or names the item
+  itself, and a `Superseded By` on an implementation item that is not superseded). **Overview:** a new column
+  `superseded` counts them apart from the `dropped` ones. **Approval guard:** it accepts a `replaced; by <new>` stub that becomes
+  `superseded; by <new>` with its archive entry unchanged. **Guide:** `consolidating.md`, the stub `SKILL.md` and its
+  copies, `guide.md`, `decisions.md` and `conventions.md` (and `docs/conventions.md`) name the three calls in order;
+  only the user starts a consolidation (`TC-D157`).
+
 - **A replaced decision is archived, and only the user consolidates** (`P-C144`, `MI-D64`, `MI-D65`, `CX-D61`,
   `CX-D62`, `TC-D148`, `TC-D150`). **Tag:** a decision can carry `replaces <decision ids>` and the old one is tagged
   `*(replaced; by XX-Dn)*`; `replaced` is a status word of a decision only, and a replaced decision is not live in

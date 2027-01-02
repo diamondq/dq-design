@@ -1133,7 +1133,8 @@ def run(grammar, ident, today=None, limit=None, show_all=False, group=None):
     parts = sections(numbered, others, repeated, clashes, grammar, ident, old, pattern, cmap, rests)
     count = sum(len(items) for _n, _h, items in parts)
     if not count:
-        print("The edits were applied; nothing needs review. %s" % GUIDE_LINE)
+        print("The edits were applied; nothing needs review. Next: run `dq-design build --strict`, and leave the diff "
+              "for the user. %s" % GUIDE_LINE)
         return 0
     shown = count if show_all else min(limit, count)
     detail = ", ".join("%d %s" % (len(items), name) for name, _h, items in parts if items)

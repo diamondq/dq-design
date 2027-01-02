@@ -72,7 +72,7 @@ DQ_DESIGN skill --reference decisions.md
 DQ_DESIGN skill --reference init.md
 ```
 
-Only when the user asks you in that turn to consolidate decisions (a base decision and the decisions that modify it), run this and follow it. A new decision that merely takes the place of others uses `replaces`, and you archive and stop:
+Only when the user asks you in that turn to consolidate decisions (a base decision and the decisions that modify it; it may take in replaced decisions and be a group), run this and follow it: it names the three calls in order, `consolidate --plan`, `--check-map` and `--finalize`. A new decision that merely takes the place of others uses `replaces`, and you archive and stop:
 
 ```text
 DQ_DESIGN skill --consolidate

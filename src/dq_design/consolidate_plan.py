@@ -19,7 +19,7 @@ decisions and leaves out a decision that is already superseded; `see` and plain 
 reads: it prints the set and the instruction, and writes nothing.
 """
 from .archive_move import _blocks, design_files
-from .consolidate import _named, _read, clause_points
+from .consolidate import GUIDE_LINE, _named, _read, clause_points
 from .model.docs import read_tag_line, split_title
 from .tag_grammar import ItemTag
 
@@ -100,6 +100,7 @@ def run(grammar, ids):
         print("error: %s" % e)
         return 2
     waiting = pending(decisions, set(members))
+    print(GUIDE_LINE)  # TC-D134 (2): the first line
     print("%d decision%s to consolidate together:" % (len(members), "" if len(members) == 1 else "s"))
     for ident in members:
         rec = decisions[ident]
@@ -113,5 +114,6 @@ def run(grammar, ids):
             print("%s is already named by the `supersedes` clause of %s." % (ident, ", ".join(waiting[ident])))
     print("Show the user this set and wait for the answer: they may narrow it or name more starting ids. Then write the "
           "new decision, with one `supersedes` clause naming the set and a clause map (`rationale/<new id>.md`, TC-D154), "
-          "as `proposed`, carrying every part of the set that still holds. Write nothing before the user answers.")
+          "as `proposed`, carrying every part of the set that still holds. Write nothing before the user answers. Next: once the new decision and its map are written as `proposed`, "
+          "run `dq-design consolidate --check-map <new id>` until it exits 0. %s" % GUIDE_LINE)
     return 0

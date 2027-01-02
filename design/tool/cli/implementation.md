@@ -2,7 +2,7 @@
 
 *Subsystem `TC` (command line). Design: `design.md`. Implementation item IDs are `TC-I<n>`.*
 
-*Status:* in progress  (as of 2027-01-01)
+*Status:* done  (as of 2027-01-01)
 
 ## Seams
 
@@ -2693,7 +2693,7 @@ Summary: TC-I167 Status: done Blocked By: Desc: `consolidate` takes one of three
 
 ### TC-I168 The guides, the manual, the help text and the changelog name the three calls
 
-Summary: TC-I168 Status: todo Blocked By: Desc: no page tells the AI to run `consolidate <id>`, and one `CHANGELOG.md` entry records the change.
+Summary: TC-I168 Status: done Blocked By: Desc: no page tells the AI to run `consolidate <id>`, and one `CHANGELOG.md` entry records the change.
 
 - *Covers:* `TC-D157`, `TC-D152` (6)
 - *Deliverables:*
@@ -2705,6 +2705,7 @@ Summary: TC-I168 Status: todo Blocked By: Desc: no page tells the AI to run `con
   - `TC-D157` (4), (5): the test and the `CHANGELOG.md` entry exist.
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I167`, `MI-I47`, `CX-I53`, `CX-I54`
+- *Evidence:* `src/dq_design/cli.py` (the help of `consolidate` names the user and the guide); `src/dq_design/consolidate.py` and `src/dq_design/consolidate_plan.py` (each call opens with `GUIDE_LINE` and ends with what to run next); `src/dq_design/skill/references/consolidating.md`, `guide.md`, `references/decisions.md`, `references/conventions.md` with `docs/conventions.md`, `src/dq_design/skill/SKILL.md` with `skills/`, `.agents` and `.claude` copies (the stub version is bumped at a release, not here); `CHANGELOG.md` (one entry for `P-C138`); `tests/test_checks.py` (`test_tc_d157_*`)
 
 ## Coverage
 

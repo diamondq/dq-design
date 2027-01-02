@@ -140,7 +140,8 @@ COMMANDS = {
     "archive": "move the body of every superseded or replaced decision into archive.md and leave a stub (TC-D108, "
                "TC-D150); run it in the same step as a supersession or a replacement",
     "consolidate": "a consolidation in three calls: --plan finds the set, --check-map checks the clause map, --finalize "
-                   "repoints the citations of the decisions that an approved decision supersedes (TC-D152)",
+                   "repoints the citations of the decisions that an approved decision supersedes (TC-D152); only the "
+                   "user starts one, and the procedure is `dq-design skill --consolidate` (TC-D134, TC-D148)",
     "claim": "take an unfinished implementation item, change, research topic or goal by pushing a git ref named after "
              "it; refused, with who and since when, when someone else holds it",
     "release": "give a claim back by deleting its ref; another holder's claim needs --force",

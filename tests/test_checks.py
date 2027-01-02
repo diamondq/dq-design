@@ -8405,6 +8405,24 @@ class TcD110Tests(unittest.TestCase):
         self.assertIn("dq-design skill --consolidate", lines[0])
         self.assertIn("dq-design skill --consolidate", lines[-1])
 
+    def test_tc_d157_each_call_opens_with_the_guide_and_ends_with_what_to_run_next(self):
+        root = self.proposed_case()
+        r = self.tool(root, "consolidate", "--plan", "PX-D3")
+        lines = r.stdout.splitlines()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("dq-design skill --consolidate", lines[0])
+        self.assertIn("dq-design skill --consolidate", lines[-1])
+        self.assertIn("--check-map", lines[-1])
+        r = self.tool(root, "consolidate", "--check-map", "PX-D6")
+        lines = r.stdout.splitlines()
+        self.assertIn("dq-design skill --consolidate", lines[0])
+        self.assertIn("dq-design consolidate --check-map PX-D6", lines[-1])
+        _, out = self.consolidated()
+        if "nothing needs review" in out:
+            self.assertIn("build --strict", out.splitlines()[-1])
+        else:
+            self.assertIn("--finalize PX-D6", out.splitlines()[-1])
+
     # TC-I167: the three calls (TC-D152).
     D6_PROPOSED = D6.replace("(approved;", "(proposed;")
     D7 = "- **PX-D7** *(approved; part of PX-D6)* **Second part.** Quiet mode: the short form is `-q`."
@@ -18949,7 +18967,8 @@ class TcD134Tests(unittest.TestCase):
         self.assertIn("consolidating.md", skill_mod.list_references())
         r = self.skill("--reference", "consolidating")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("## Before the command", r.stdout)
+        for heading in ("## Call 1: plan", "## Call 2: check the map", "## Call 3: finalize"):
+            self.assertIn(heading, r.stdout)
         self.assertIn("## The finish", r.stdout)
 
     def test_tc_d134_skill_consolidate_prints_the_same_text(self):
@@ -18990,6 +19009,45 @@ class TcD134Tests(unittest.TestCase):
         self.assertIn("a base decision and the decisions that modify it", text)
         self.assertIn("Only the user starts a consolidation", consolidate_mod.GUIDE_LINE)
         self.assertIn("a base decision and the decisions that modify it", consolidate_mod.GUIDE_LINE)
+
+    D157_PAGES = (("src", "dq_design", "skill", "guide.md"), ("src", "dq_design", "skill", "SKILL.md"),
+                  ("src", "dq_design", "skill", "references", "consolidating.md"),
+                  ("src", "dq_design", "skill", "references", "decisions.md"),
+                  ("src", "dq_design", "skill", "references", "conventions.md"), ("docs", "conventions.md"),
+                  ("skills", "dq-design", "SKILL.md"), (".claude", "skills", "dq-design", "SKILL.md"),
+                  (".agents", "skills", "dq-design", "SKILL.md"))
+
+    def test_tc_d157_no_page_still_tells_the_ai_to_run_the_bare_consolidate(self):
+        for path in self.D157_PAGES:
+            for n, line in enumerate(self.read(*path).splitlines(), 1):
+                if re.search(r"consolidate <(new )?id>(?!\.\.\.)", line):
+                    self.assertRegex(line, r"no longer|\bbare\b|\bgone\b", "%s:%d: %s" % ("/".join(path), n, line))
+
+    def test_tc_d157_each_page_names_the_three_calls_in_order(self):
+        for path in self.D157_PAGES:
+            text = self.read(*path)
+            at = [text.find(call) for call in ("--plan", "--check-map", "--finalize")]
+            self.assertTrue(all(i >= 0 for i in at), ("/".join(path), at))
+            self.assertEqual(at, sorted(at), "/".join(path))
+
+    def test_tc_d157_the_pages_say_who_starts_it_and_that_it_may_take_in_replaced_decisions_and_be_a_group(self):
+        text = self.read("src", "dq_design", "skill", "references", "consolidating.md")
+        self.assertIn("Only the user starts a consolidation", text)
+        self.assertIn("replaced", text)
+        self.assertIn("group", text)
+        for heading in ("Implementation items that rest on a dropped point", "Coverage rows of a dropped point",
+                        "Tests of a dropped point"):
+            self.assertIn(heading, text)
+        for path in (("src", "dq_design", "skill", "guide.md"), ("src", "dq_design", "skill", "references", "decisions.md")):
+            self.assertIn("replaced decisions", self.read(*path), "/".join(path))
+
+    def test_tc_d157_the_changelog_entry_names_the_three_calls_the_clause_the_status_and_the_kinds(self):
+        text = self.read("CHANGELOG.md")
+        entry = text[text.index("`P-C138`"):]
+        entry = entry[:entry.index("\n\n")]
+        for word in ("--plan", "--check-map", "--finalize", "Clause map", "part of", "part-of-mismatch", "superseded",
+                     "Superseded By", "item-superseded-by", "`superseded` counts", "approval guard".capitalize()):
+            self.assertIn(word, entry)
 
     def test_tc_d148_the_copies_of_the_references_match_the_manual(self):
         """The bundled `conventions.md` is the manual page with its settings as placeholders: the same lines otherwise."""
