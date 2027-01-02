@@ -2709,15 +2709,16 @@ Summary: TC-I168 Status: done Blocked By: Desc: no page tells the AI to run `con
 
 ### TC-I169 Finalize leaves the points of an old decision as the decision says
 
-Summary: TC-I169 Status: blocked Blocked By: TC-D158 Desc: `--finalize` does not rewrite the relation entries inside the set, holds a `modified by OLD on (points)` outside it, and keeps what rests on a dropped point or a dropped decision listed.
+Summary: TC-I169 Status: blocked Blocked By: TC-D158 Desc: `--finalize` does not rewrite the relation entries inside the set, refuses a set that lacks a linked decision, and keeps what rests on a dropped point or a dropped decision listed.
 
 - *Covers:* `TC-D158`
 - *Deliverables:*
-  - Code: `src/dq_design/consolidate.py`, `src/dq_design/consolidate_map.py`, `src/dq_design/cli.py` (one group), `src/dq_design/checks/approval.py` (the guard computes the same rewrite)
+  - Code: `src/dq_design/consolidate.py`, `src/dq_design/consolidate_map.py`, `src/dq_design/consolidate_plan.py` (the instruction), `src/dq_design/cli.py` (one group), `src/dq_design/checks/approval.py` (the guard computes the same rewrite)
   - Manual: `src/dq_design/skill/references/consolidating.md`, `docs/conventions.md` and its copy, and one entry of `CHANGELOG.md`
   - Unit tests: `tests/test_checks.py` (`tc_d158_*`)
 - *Done when:*
-  - `TC-D158` (1), (2): an entry of `modifies` or `modified by ... on (points)` between decisions of the set is not rewritten; one outside the set is held as a block with its reason and the map is not read for its points.
+  - `TC-D158` (1): an entry of `modifies` or `modified by ... on (points)` between decisions of the set is not rewritten.
+  - `TC-D158` (2): `--finalize` refuses a `supersedes` clause that lacks a decision linked by `modifies` or `modified by` to one it names, and names it; `consolidating.md` and the plan instruction say the set is not narrowed (`TC-D153` (3)).
   - `TC-D158` (3), (4), (5): another numbered citation goes through the map; a bare `Covers:` entry and the Coverage row of an old decision with a dropped point stay listed; a bare citation of a wholly dropped decision is a block with the reason.
   - `TC-D158` (6): ids of two groups are refused.
   - `build --strict` is clean and the unit tests pass

@@ -35,7 +35,7 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 <details><summary>Command line (<code>TC-</code>): 1 blocked</summary>
 
-- `TC-I169` waits on `TC-D158` (proposed decision): `--finalize` does not rewrite the relation entries inside the set, holds a `modified by OLD on (points)` outside it, and keeps what rests on a dropped point or a dropped decision listed.
+- `TC-I169` waits on `TC-D158` (proposed decision): `--finalize` does not rewrite the relation entries inside the set, refuses a set that lacks a linked decision, and keeps what rests on a dropped point or a dropped decision listed.
 
 </details>
 

@@ -1753,14 +1753,14 @@ The `dq-design` command and `python -m dq_design` (`src/dq_design/build_overview
 
 - **TC-D158** *(proposed; rationale)* **Finalize and the points of an old decision.**
   What `--finalize` does with an entry or a citation of an old decision that carries points (`P-C147`). It modifies
-  `TC-D152`, `TC-D155` and `TC-D156`; on approval the tag gains `modifies TC-D152, TC-D155, TC-D156` and each gains
-  `modified by TC-D158`.
+  `TC-D152`, `TC-D153`, `TC-D155` and `TC-D156`; on approval the tag gains `modifies TC-D152, TC-D153, TC-D155,
+  TC-D156` and each gains `modified by TC-D158`.
   1. *Inside the set.* An entry `modifies OLD (points)` or `modified by OLD on (points)` in a decision of the set goes
      away with it, as every decision of the set is superseded (`TC-D153` (1)), and `--finalize` rewrites none of them.
      This changes `TC-D155` (2) for these entries.
-  2. *Outside the set.* A decision left out of the set (`TC-D153` (3)) that carries `modified by OLD on (points)` has
-     points of its own, not of OLD, so the map does not apply and is never read for them. The entry is held as a block
-     with that reason, for the AI to put to the user.
+  2. *The whole set.* The user may add starting ids at the plan step but never narrow the set; this changes `TC-D153`
+     (3). `--finalize` refuses a `supersedes` clause that lacks a decision linked by `modifies` or `modified by` to one
+     it names, and names the missing decision. So no decision outside the set carries an entry that names one in it.
   3. *Other citations.* Every other numbered citation of a point of an old decision, such as `see OLD (2)`, is rewritten
      through the map (`TC-D155` (1), (2)).
   4. *Left listed.* A bare `Covers:` entry and the Coverage row of an old decision that has a dropped point are not
