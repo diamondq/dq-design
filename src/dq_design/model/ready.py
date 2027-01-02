@@ -28,7 +28,7 @@ from .impl import parse_impl
 
 ALIASES = {"item": "implementation"}  # TC-D136 (1): the old value of `--kind`, still accepted
 
-ITEM_FINISHED = {"done", "dropped"}
+ITEM_FINISHED = {"done", "dropped", "superseded"}  # CX-D65 (1)
 CHANGE_FINISHED = {"done", "rejected", "superseded"}
 QUESTION_FINISHED = {"done", "superseded", "dropped"}  # MI-D37 (5)
 DECISION_FINISHED = {"approved", "superseded", "replaced"}  # MI-D64 (2)
@@ -160,7 +160,7 @@ def live_items(model):
     `done` now. An id that is not an implementation item, and a dropped one, is left out."""
     status = model["impl_status"]
     # OV-D68 (4): M and N leave a deferred id out too (a deferred record is no implementation item, so it has no status)
-    spawned = {c["id"]: [i for i in c["spawned"] if status.get(i) not in (None, "dropped", "deferred")]
+    spawned = {c["id"]: [i for i in c["spawned"] if status.get(i) not in (None, "dropped", "superseded", "deferred")]
                for c in model.get("changes", []) if c["id"]}
     groups = dict(spawned)
     for gid, cids in (model.get("goal_changes") or {}).items():

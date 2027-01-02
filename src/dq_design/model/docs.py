@@ -42,7 +42,8 @@ FIRST_SENTENCE_MAX = 300
 # The words of a finished id (MI-D37): a question `done`, `dropped` or `superseded`, a decision `approved` or
 # `superseded`, an implementation item or research topic `done`; (a change is `done`, `rejected` or `superseded`).
 FINISHED = {"done", "dropped", "approved", "superseded", "replaced"}  # MI-D64 (2): a replaced decision is finished
-DEFERRED_FIELDS = {"c_deferred", "q_deferred", "r_deferred", "d_deferred"}
+ITEM_RETIRED = ("dropped", "superseded")  # CX-D65 (1): an implementation item out of coverage; `superseded` is read as `dropped`
+DEFERRED_FIELDS ={"c_deferred", "q_deferred", "r_deferred", "d_deferred"}
 BLOCKED_FIELDS = {"q_blocked", "r_blocked", "d_blocked"}  # MI-D35: `c_blocked` is a change's, kept in parse_change
 
 

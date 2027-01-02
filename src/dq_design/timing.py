@@ -146,7 +146,7 @@ def record_model(model, grammar):
     count("questions", sum(root[k] for k in ("q_done", "q_todo", "q_deferred", "q_superseded")))
     count("research topics", sum(root[k] for k in ("r_done", "r_todo", "r_deferred")))
     count("changes", len(model["changes"]))
-    count("implementation items", sum(root[k] for k in ("i_done", "i_active", "i_todo", "i_blocked", "i_dropped")))
+    count("implementation items", sum(root[k] for k in ("i_done", "i_active", "i_todo", "i_blocked", "i_dropped", "i_superseded")))
     count("design files", len(set(model["defined"].values())))
     files = size = 0
     for dirpath, _, names in os.walk(grammar.docs):

@@ -31,7 +31,8 @@ COLUMNS = [
     ("Decisions", [("d_approved", "approved"), ("d_proposed", "proposed"), ("d_deferred", "later"),
                    ("d_superseded", "superseded"), ("d_blocked", "blocked")]),
     ("Implementation", [("i_done", "done"), ("i_active", "active"), ("i_todo", "todo"),
-                        ("i_blocked", "blocked"), ("i_dropped", "cancelled")]),
+                        ("i_blocked", "blocked"), ("i_dropped", "cancelled"),
+                        ("i_superseded", "superseded")]),  # CX-D65 (2)
 ]
 # What a label that is not the status word counts, for the tooltip.
 LABEL_MEANS = {"later": "deferred", "cancelled": "dropped", "active": "in progress"}

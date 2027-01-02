@@ -201,8 +201,8 @@ def manual_checks(items, grammar, prefixes=None):
                     continue
             if grammar.mi in c and c not in items:
                 out.append(("manual-covers-unknown", "%s covers %s, which does not exist" % (page, c)))
-            elif grammar.mi in c and items[c]["status"] == "dropped":
-                out.append(("manual-covers-unknown", "%s covers %s, which is dropped" % (page, c)))
+            elif grammar.mi in c and items[c]["status"] in ("dropped", "superseded"):  # CX-D65 (1)
+                out.append(("manual-covers-unknown", "%s covers %s, which is %s" % (page, c, items[c]["status"])))
             elif grammar.mi in c and items[c]["status"] != "done":
                 out.append(("manual-early", "%s covers %s, which is %s (a warning)" % (page, c, items[c]["status"])))
     for it in items.values():

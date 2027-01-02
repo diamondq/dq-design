@@ -2,7 +2,7 @@
 
 *Subsystem `CX` (cross-file checks). Design: `design.md`. Implementation item IDs are `CX-I<n>`.*
 
-*Status:* in progress  (as of 2027-01-01)
+*Status:* done  (as of 2027-01-01)
 
 ## Seams
 
@@ -870,7 +870,7 @@ Summary: CX-I53 Status: done Blocked By: Desc: a part whose head is missing or h
 
 ### CX-I54 A superseded implementation item is read as a dropped one
 
-Summary: CX-I54 Status: todo Blocked By: Desc: every place that reads `dropped` of an implementation item reads `superseded` the same, and `item-superseded-by` checks the replacement.
+Summary: CX-I54 Status: done Blocked By: Desc: every place that reads `dropped` of an implementation item reads `superseded` the same, and `item-superseded-by` checks the replacement.
 
 - *Covers:* `CX-D65`, `MI-D68` (4, 5)
 - *Deliverables:*
@@ -884,6 +884,7 @@ Summary: CX-I54 Status: todo Blocked By: Desc: every place that reads `dropped` 
   - `MI-D68` (4): the replacement must exist, be an implementation item of this project and not be the item itself.
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `MI-I47`
+- *Evidence:* Changed to read `superseded` as `dropped` (`CX-D65` (1)): `src/dq_design/checks/cross.py` (out of coverage, the Coverage row rule, `header-status`, the Manual check, `depends-unfinished`, `covers-replaced`, the settled-by reference), `src/dq_design/checks/source.py` (`manual-covers-unknown`), `src/dq_design/claims.py` (`claim-finished`), `src/dq_design/model/ready.py` (`ITEM_FINISHED`, the live overlay), `src/dq_design/model/goals.py` (`is_dead`), `src/dq_design/model/docs.py` (`ITEM_RETIRED`). Counted apart (`CX-D65` (2)): `src/dq_design/config.py`, `src/dq_design/model/impl.py`, `src/dq_design/model/build.py`, `src/dq_design/output/__init__.py` (the column `superseded`), `src/dq_design/timing.py`, `src/dq_design/output/html.py` (the note). The kind `item-superseded-by` (`CX-D65` (3)) is in `src/dq_design/config.py` (`OTHER_KINDS`) and `src/dq_design/checks/cross.py`. Already the same, so not changed: `src/dq_design/model/listing.py` (`HIDDEN` lists `superseded`), `src/dq_design/model/searching.py` and `src/dq_design/model/show.py` (they follow `HIDDEN`), `builds-on-retired` and `gap-target-finished` (already name `superseded`), `src/dq_design/consolidate.py` (already reads both). Different on purpose: `implementation-evidence` and the `done`-only Evidence and Deliverables path checks do not apply to a superseded one (its Evidence stays as history, `MI-D68` (3)), and `percent` in `src/dq_design/model/build.py` counts only `done`, `active`, `todo` and `blocked`, so a superseded one is left out as a dropped one is. `tests/test_checks.py` (`test_cx_d65_*` and the kind cases `item-superseded-by`) passes.
 
 ### CX-I55 A consolidation takes in a replaced decision
 

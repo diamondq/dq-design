@@ -21,7 +21,7 @@ from collections import OrderedDict, defaultdict
 
 from .. import git, tag_grammar, timing
 from ..grammar import ARCHIVE_FILE, RATIONALE_DIR, TEST_LEAD
-from ..model.docs import FINISHED, LAYER_RE, blockers as blocker_ids, change_files, goal_files, parse_decisions, split_title
+from ..model.docs import FINISHED, ITEM_RETIRED, LAYER_RE, blockers as blocker_ids, change_files, goal_files, parse_decisions, split_title
 from ..config import CHANGES_INDEX, GOALS_INDEX
 from ..model.impl import known_gaps, parse_impl, read_text_lines
 from ..model.ready import CHANGE_FINISHED, ITEM_FINISHED, _is_tag_finished
@@ -133,8 +133,8 @@ def question_ref_problem(ref, status, state, items, tags, grammar):
         return "does not exist"
     done = status == "done"
     if ref in items:
-        if word == "dropped":
-            return "is dropped"
+        if word in ITEM_RETIRED:  # CX-D65 (1)
+            return "is %s" % word
         return "is %s, not done" % word if done and word != "done" else None
     if grammar.md in ref:
         if word in ("superseded", "replaced"):  # CX-D63 (2): a replaced decision is read as a superseded one
@@ -485,12 +485,12 @@ def run(model, grammar, config_path=None):
         statuses = [it["status"] for it in im["items"] if it["status"]]
         st = im["status"].lower()
         if statuses:
-            if st.startswith("done") and any(s not in ("done", "dropped") for s in statuses):
+            if st.startswith("done") and any(s not in ("done",) + ITEM_RETIRED for s in statuses):
                 adv("header-status", "%s says the subsystem is done but some implementation items are not" % f)
             elif st.startswith("not started") and any(s in ("done", "in progress") for s in statuses):
                 adv("header-status", "%s says not started but an implementation item is under way or done" % f)
-            elif st.startswith("in progress") and all(s in ("done", "dropped") for s in statuses):
-                adv("header-status", "%s says in progress but every implementation item is done or dropped" % f)
+            elif st.startswith("in progress") and all(s in ("done",) + ITEM_RETIRED for s in statuses):
+                adv("header-status", "%s says in progress but every implementation item is done, dropped or superseded" % f)
         for stray in im["strays"]:  # CX-D34 (1): a Summary line outside every implementation item
             adv("implementation-malformed", "%s (%s:%d) breaks the implementation item grammar: %s" % (
                 stray["id"] or f, f, stray["line"], "; ".join(stray["reasons"])))
@@ -505,9 +505,27 @@ def run(model, grammar, config_path=None):
                 adv("implementation-summary", "%s (%s): the Summary line is not directly under the heading" % (it["id"], where))
             elif it["summary_id"] and it["summary_id"] != it["id"]:
                 adv("implementation-summary", "%s (%s): the Summary line names %s" % (it["id"], where, it["summary_id"]))
+            # CX-D65 (3), MI-D68 (2), (4): a superseded implementation item names an existing other one, and only it has the field.
+            has_field = "superseded by" in it["fields"]
+            if it["status"] == "superseded":
+                by = it["superseded_by"]
+                if not has_field:
+                    adv("item-superseded-by", "%s (%s) is superseded but has no `Superseded By` field; add `- *Superseded By:* <id>` "
+                        "with the implementation item that replaced it" % (it["id"], where))
+                elif by is None:
+                    pass  # an unreadable field is `implementation-malformed` already
+                elif by == it["id"]:
+                    adv("item-superseded-by", "%s (%s) is superseded by itself; name the implementation item that replaced it"
+                        % (it["id"], where))
+                elif by not in items:
+                    adv("item-superseded-by", "%s (%s) is superseded by %s, which is no implementation item of this project"
+                        % (it["id"], where, by))
+            elif has_field and it["status"]:
+                adv("item-superseded-by", "%s (%s) is %s and has a `Superseded By` field; only a superseded implementation item "
+                    "has one, so delete it or set the status `superseded`" % (it["id"], where, it["status"]))
             if it["status"] in ("done", "dropped") and not it["evidence"]:
                 adv("implementation-evidence", "%s (%s) is %s with an empty Evidence line" % (it["id"], where, it["status"]))
-            if it["status"] != "dropped":
+            if it["status"] not in ITEM_RETIRED:  # CX-D65 (1): a superseded one keeps its Manual as history
                 m = it["manual"]
                 if m is None:
                     adv("implementation-manual", "%s (%s) has no Manual deliverable (a page, 'generated' or 'none: why')" % (it["id"], where))
@@ -569,7 +587,7 @@ def run(model, grammar, config_path=None):
             for d in it["depends"]:
                 if d not in items:
                     adv("depends-unknown", "%s (%s) depends on %s, which does not exist" % (it["id"], where, d))
-                elif it["status"] in ("todo", "in progress", "done") and items[d]["status"] not in ("done", "dropped") \
+                elif it["status"] in ("todo", "in progress", "done") and items[d]["status"] not in ITEM_FINISHED \
                         and d not in it["blocked_by"]:
                     adv("depends-unfinished", "%s (%s) is %s but depends on %s, which is %s and not in Blocked By"
                         % (it["id"], where, it["status"], d, items[d]["status"]))
@@ -704,7 +722,7 @@ def run(model, grammar, config_path=None):
     # ------------------------------------------------------------------ coverage
     covered_by = defaultdict(set)  # decision -> items whose Covers names it
     for it in items.values():
-        if it["status"] == "dropped":  # a dropped implementation item is out of coverage (CX-D19)
+        if it["status"] in ITEM_RETIRED:  # a dropped or superseded implementation item is out of coverage (CX-D19, CX-D65)
             continue
         for d in dict.fromkeys(it["covers"]):  # once each: a repeat is `implementation-malformed` (CX-D59), not reported again here
             where = "%s:%d" % (it["file"], it["line"])
@@ -715,7 +733,7 @@ def run(model, grammar, config_path=None):
             word = tags[d]["word"]
             if word == "superseded":
                 adv("covers-superseded", "%s (%s) covers %s, which is superseded" % (it["id"], where, d))
-            if word == "replaced" and it["status"] not in ("done", "dropped"):  # CX-D61 (2), (3): a finished one is history
+            if word == "replaced" and it["status"] not in ("done",) + ITEM_RETIRED:  # CX-D61 (2), (3): a finished one is history
                 adv("covers-replaced", "%s (%s) covers %s, which is replaced; new work covers a live decision"
                     % (it["id"], where, d))
             if word == "proposed" and it["status"] == "done":
@@ -761,9 +779,9 @@ def run(model, grammar, config_path=None):
                         % (f, r["line"], d))
                 # A dropped implementation item is out of coverage (CX-D19): a row that lists only dropped implementation items
                 # is a row with no implementation item.
-                dropped_ids = [i for i in ids if i in items and items[i]["status"] == "dropped"]
+                dropped_ids = [i for i in ids if i in items and items[i]["status"] in ITEM_RETIRED]
                 if ids and len(dropped_ids) == len(ids) and not NO_CODE_RE.match(r["tests"]):
-                    adv("coverage-none-reason", "%s:%d: the row of %s lists only dropped implementation items (%s) without 'no code: <reason>'"
+                    adv("coverage-none-reason", "%s:%d: the row of %s lists only dropped or superseded implementation items (%s) without 'no code: <reason>'"
                         % (f, r["line"], d, ", ".join(dropped_ids)))
                 for i in ids:
                     listed.add(i)

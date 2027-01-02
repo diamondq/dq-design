@@ -29,7 +29,7 @@ FIELDS = [
     "r_done", "r_todo", "r_deferred", "r_blocked",
     "q_done", "q_todo", "q_deferred", "q_superseded", "q_blocked",
     "d_approved", "d_proposed", "d_deferred", "d_superseded", "d_blocked",
-    "i_done", "i_active", "i_todo", "i_blocked", "i_dropped",
+    "i_done", "i_active", "i_todo", "i_blocked", "i_dropped", "i_superseded",
 ]
 # The counter of each change status (by the fixed word of its role).
 CHANGE_FIELD = {config.CANON_WORD["change"][role]: field for role, field in config.COUNTERS["change"].items()}

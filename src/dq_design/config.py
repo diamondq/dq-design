@@ -166,7 +166,7 @@ COUNTERS = {
                  "superseded": "q_superseded", "dropped": "q_done", "blocked": "q_blocked"},  # MC-D12
     "research": {"todo": "r_todo", "deferred": "r_deferred", "done": "r_done", "blocked": "r_blocked"},
     "implementation": {"todo": "i_todo", "blocked": "i_blocked", "active": "i_active", "done": "i_done",
-                       "dropped": "i_dropped", "superseded": "i_dropped"},  # MI-D68: counted with dropped until CX-D65 (2)
+                       "dropped": "i_dropped", "superseded": "i_superseded"},  # CX-D65 (2): counted apart from dropped
     "change": {"open": "c_open", "accepted": "c_accepted", "deferred": "c_deferred", "done": "c_done",
                "rejected": "c_rejected", "superseded": "c_superseded", "blocked": "c_blocked"},  # OV-D55
     "goal": {"planned": "g_planned", "active": "g_active", "done": "g_done", "dropped": "g_dropped"},
@@ -211,6 +211,7 @@ OTHER_KINDS = [
     "replaces-mismatch",  # CX-D61 (1)
     "part-of-mismatch",  # MI-D67 (3), (7)
     "replaced-unapproved",  # CX-D64
+    "item-superseded-by",  # CX-D65 (3)
     "settled-superseded", "settled-unapproved", "settled-wrong-kind", "settled-no-settler", "open-proposed-stale",
     "tag-malformed", "design-record-malformed",  # CX-D30
     "decision-unarchived", "archive-orphan",  # CX-D35, CX-D36

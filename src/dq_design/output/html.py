@@ -786,7 +786,7 @@ def render_html(model, out_path, stale_days, grammar, live_stale_minutes=None):
              "these numbers to list the items (for a blocked one, what it waits on). A blocked change, question, "
              "research topic or decision (tagged <code>blocked by</code>) is counted in its group's blocked column "
              "and not in the column it came from. &middot; = zero. &ldquo;Implemented&rdquo; is done / "
-             "(done + active + todo + blocked), cancelled (dropped) implementation items excluded. &ldquo;later&rdquo; counts "
+             "(done + active + todo + blocked), cancelled (dropped) and superseded implementation items excluded. &ldquo;later&rdquo; counts "
              "the deferred items; its header, and its numbers in the top and layer rows, open a page that lists "
              "them. On a narrow window the column headers show their first letter; hover for the "
              "name. A subsystem with no "

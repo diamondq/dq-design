@@ -304,6 +304,13 @@ CASES = {
                            "- *Implementation Item Dependencies:* `PX-I1`\n- *Builds On:* `PX-D99`")],
     "builds-on-retired": [D3_SUPERSEDED, (IMPL, "- *Implementation Item Dependencies:* `PX-I1`",
                                           "- *Implementation Item Dependencies:* `PX-I1`\n- *Builds On:* `PX-D3`")],
+    # CX-D65 (3), MI-D68 (4): a superseded implementation item names an existing other one; only it has the field.
+    "item-superseded-by": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: superseded Blocked By: Desc")],
+    "item-superseded-by#self": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: superseded Blocked By: Desc"),
+                                (IMPL, "- *Evidence:*\n\n## Coverage", "- *Evidence:*\n- *Superseded By:* `PX-I2`\n\n## Coverage")],
+    "item-superseded-by#unknown": [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: superseded Blocked By: Desc"),
+                                   (IMPL, "- *Evidence:*\n\n## Coverage", "- *Evidence:*\n- *Superseded By:* `PX-I99`\n\n## Coverage")],
+    "item-superseded-by#not superseded": [(IMPL, "- *Evidence:*\n\n## Coverage", "- *Evidence:*\n- *Superseded By:* `PX-I1`\n\n## Coverage")],
     "depends-cycle": [(IMPL, "- *Implementation Item Dependencies:*\n- *Evidence:* `core/src/start.rs`",
                        "- *Implementation Item Dependencies:* `PX-I2`\n- *Evidence:* `core/src/start.rs`")],
     # CX-D34, MI-D44: each way an implementation item breaks the grammar is one finding of `implementation-malformed`.
@@ -2179,6 +2186,131 @@ class Checks(unittest.TestCase):
         self.assertNotIn("coverage-none-reason", kinds, messages)
         rc, kinds, messages, problems, err = run(self.copy(self.DROP_I2))
         self.assertNotIn("coverage-none-reason", kinds, messages)
+
+    SUPER_I2 = [(IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc: The service stops.",
+                 "Summary: PX-I2 Status: superseded Blocked By: Desc: The service stops."),
+                (IMPL, "- *Evidence:*\n\n## Coverage", "- *Evidence:*\n- *Superseded By:* `PX-I1`\n\n## Coverage")]
+    SUPER_I1 = [(IMPL, "Summary: PX-I1 Status: done", "Summary: PX-I1 Status: superseded"),
+                (IMPL, "- *Evidence:* `core/src/start.rs`, `core/tests/px_i1.rs` (1 test).",
+                 "- *Evidence:* `core/src/start.rs`, `core/tests/px_i1.rs` (1 test).\n- *Superseded By:* `PX-I2`")]
+
+    def kinds_of(self, edits, *args):
+        rc, kinds, messages, problems, err = run(self.copy(edits), *args)
+        return kinds, messages
+
+    def test_cx_d65_a_superseded_item_is_out_of_the_covers_and_coverage_checks(self):
+        gone = (IMPL, "| `PX-D2` | `PX-I2` | `px_d2_*` |", "| `PX-D2` | none | no code: moved to another subsystem |")
+        covers = ("coverage-mismatch", "covers-unknown", "covers-superseded", "done-covers-proposed", "item-superseded-by")
+        kinds, messages = self.kinds_of(self.SUPER_I2 + [gone])
+        self.assertFalse(set(covers) & set(kinds), messages)
+        kinds, messages = self.kinds_of(self.SUPER_I2 + [(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D1`")])
+        self.assertNotIn("coverage-mismatch", kinds, messages)
+        kinds, messages = self.kinds_of(self.SUPER_I2 + [(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2`, `PX-D3`")])
+        self.assertNotIn("done-covers-proposed", kinds, messages)
+        # An empty Evidence and a missing Manual deliverable are no finding for a superseded implementation item.
+        kinds, messages = self.kinds_of(self.SUPER_I2 + [(IMPL, "  - Manual: none: internal\n- *Done when:*\n  - It stops.", "- *Done when:*\n  - It stops.")])
+        self.assertNotIn("implementation-manual", kinds, messages)
+        self.assertNotIn("implementation-evidence", kinds, messages)
+
+    def test_cx_d65_a_row_with_only_superseded_items_needs_none_and_a_reason(self):
+        kinds, messages = self.kinds_of([NO_CODE_ON] + self.SUPER_I2)
+        hits = [m for m in messages if m.startswith("coverage-none-reason")]
+        self.assertEqual(len(hits), 1, messages)
+        self.assertIn("PX-I2", hits[0])
+        kinds, messages = self.kinds_of([NO_CODE_ON] + self.SUPER_I2 + [
+            (IMPL, "| `PX-D2` | `PX-I2` | `px_d2_*` |", "| `PX-D2` | `PX-I2` | no code: superseded by PX-I1 |")])
+        self.assertNotIn("coverage-none-reason", kinds, messages)
+
+    def test_cx_d65_a_superseded_item_is_finished_for_blocked_by_and_dependencies(self):
+        # PX-I2 depends on PX-I1: a superseded PX-I1 is finished, so the dependency is no finding, and a Blocked By on it is stale.
+        kinds, messages = self.kinds_of(self.SUPER_I1)
+        self.assertNotIn("depends-unfinished", kinds, messages)
+        kinds, messages = self.kinds_of(self.SUPER_I1 + [
+            (IMPL, "Summary: PX-I2 Status: todo Blocked By: Desc", "Summary: PX-I2 Status: blocked Blocked By: PX-I1 Desc")])
+        hits = [m for m in messages if m.startswith("blocked-by-finished")]
+        self.assertEqual(len(hits), 1, messages)
+        self.assertIn("superseded", hits[0])
+
+    def test_cx_d65_builds_on_retired_reports_a_superseded_item(self):
+        kinds, messages = self.kinds_of(self.SUPER_I1 + [
+            (IMPL, "- *Implementation Item Dependencies:* `PX-I1`", "- *Implementation Item Dependencies:* `PX-I1`\n- *Builds On:* `PX-I1`")])
+        hits = [m for m in messages if m.startswith("builds-on-retired")]
+        self.assertEqual(len(hits), 1, messages)
+        self.assertIn("superseded", hits[0])
+
+    def test_cx_d65_the_header_status_reads_superseded_as_dropped(self):
+        # Every implementation item done or superseded: an `in progress` header is reported, a `done` one is not.
+        only = self.SUPER_I2
+        kinds, messages = self.kinds_of(only)  # the fixture header says in progress, PX-I1 done, PX-I2 superseded
+        hits = [m for m in messages if m.startswith("header-status")]
+        self.assertEqual(len(hits), 1, messages)
+        self.assertIn("superseded", hits[0])
+        kinds, messages = self.kinds_of(only + [(IMPL, "*Status:* in progress", "*Status:* done")])
+        self.assertNotIn("header-status", kinds, messages)
+        from dq_design import claims
+        self.assertIn("superseded", claims.FINISHED["implementation"])  # a claim on it is finished (claim-finished)
+
+    def test_cx_d65_a_change_may_not_settle_on_a_superseded_item(self):
+        from dq_design.checks.cross import question_ref_problem
+        items = {"PX-I1": {"status": "superseded"}, "PX-I2": {"status": "dropped"}}
+        state = lambda ident: items[ident]["status"] if ident in items else None
+        for ident, word in (("PX-I1", "superseded"), ("PX-I2", "dropped")):
+            self.assertEqual(question_ref_problem(ident, "accepted", state, items, {}, None), "is %s" % word)
+
+    def test_cx_d65_the_item_superseded_by_kind_reports_each_fault_once(self):
+        def hits(edits):
+            return [m for m in self.kinds_of(edits)[1] if m.startswith("item-superseded-by")]
+
+        self.assertEqual(hits(self.SUPER_I2), [])  # a replacement that exists: quiet
+        missing = hits([self.SUPER_I2[0]])
+        self.assertEqual(len(missing), 1, missing)
+        self.assertIn("no `Superseded By` field", missing[0])
+        own = hits([self.SUPER_I2[0], (IMPL, "- *Evidence:*\n\n## Coverage", "- *Evidence:*\n- *Superseded By:* `PX-I2`\n\n## Coverage")])
+        self.assertEqual(len(own), 1, own)
+        self.assertIn("by itself", own[0])
+        unknown = hits([self.SUPER_I2[0], (IMPL, "- *Evidence:*\n\n## Coverage", "- *Evidence:*\n- *Superseded By:* `PX-I99`\n\n## Coverage")])
+        self.assertEqual(len(unknown), 1, unknown)
+        self.assertIn("PX-I99", unknown[0])
+        stray = hits([self.SUPER_I2[1]])  # the field on an item that is todo
+        self.assertEqual(len(stray), 1, stray)
+        self.assertIn("todo", stray[0])
+
+    def test_cx_d65_the_kind_is_an_ordinary_one_held_by_the_ratchet(self):
+        from dq_design import config
+        self.assertIn("item-superseded-by", config.OTHER_KINDS)
+        for group in config.CHECK_GROUPS.values():
+            self.assertNotIn("item-superseded-by", group)
+
+    def test_cx_d65_the_overview_counts_superseded_apart_from_dropped(self):
+        from dq_design import config
+        from dq_design.model import build as build_model, impl
+        from dq_design.grammar import Grammar
+        self.assertEqual(impl.STATUS_FIELD["superseded"], "i_superseded")
+        self.assertEqual(config.COUNTERS["implementation"]["superseded"], "i_superseded")
+        root = self.copy(self.DROP_I2[:1] + [(IMPL, "Summary: PX-I1 Status: done", "Summary: PX-I1 Status: superseded")])
+        model = build_model.build(Grammar(config.load(root, None), root))
+        total = build_model.zero()
+        for layer in model["layers"]:
+            for s in layer["subsystems"]:
+                build_model.add(total, s["c"])
+        self.assertEqual((total["i_dropped"], total["i_superseded"]), (1, 1))
+
+    def test_cx_d65_a_superseded_item_is_listed_only_with_history(self):
+        root = self.copy(self.SUPER_I2)
+        out = cli(root, "list", "--root", root, "--kind", "implementation").stdout
+        self.assertNotIn("PX-I2", out)
+        out = cli(root, "list", "--root", root, "--kind", "implementation", "--history").stdout
+        self.assertIn("PX-I2 (superseded)", out)
+        self.assertIn("PX-I1", cli(root, "search", "--root", root, "stops", "--history").stdout.replace("PX-I2", "PX-I1"))
+        self.assertNotIn("PX-I2", cli(root, "search", "--root", root, "stops", "--kind", "implementation").stdout)
+        self.assertIn("PX-I2", cli(root, "search", "--root", root, "stops", "--kind", "implementation", "--history").stdout)
+
+    def test_cx_d65_the_live_overlay_leaves_a_superseded_item_out_like_a_dropped_one(self):
+        from dq_design.model import ready
+        model = {"impl_status": {"PX-I1": "done", "PX-I2": "superseded", "PX-I3": "dropped"},
+                 "changes": [{"id": "P-C1", "spawned": ["PX-I1", "PX-I2", "PX-I3"]}]}
+        self.assertEqual(ready.live_items(model)["P-C1"]["ids"], ["PX-I1"])
+        self.assertIn("superseded", ready.ITEM_FINISHED)
 
     def test_cx_d41_a_decision_heading_two_rows_is_reported_with_both_lines_and_the_fix(self):
         two = [(IMPL, "| `PX-D2` | `PX-I2` | `px_d2_*` |", "| `PX-D2` | `PX-I2` | `px_d2_*` |\n| `PX-D2` | `PX-I1` | `px_d2_*` |")]
@@ -17887,6 +18019,7 @@ class ItemGrammarTests(unittest.TestCase):
         from dq_design.model import impl
         self.assertEqual(config.STATUS_DEFAULTS["implementation"]["superseded"], "superseded")
         self.assertEqual(config.COUNTERS["implementation"]["superseded"], impl.STATUS_FIELD["superseded"])  # TC-D81, MI-D68 (6)
+        self.assertNotEqual(impl.STATUS_FIELD["superseded"], impl.STATUS_FIELD["dropped"])  # CX-D65 (2)
 
     def test_mi_d44_the_status_is_one_of_the_five_words_and_bare(self):
         for status in ("blocked-ish", "done by bob", "in  progress", "wip", "", "in-progress"):

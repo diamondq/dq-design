@@ -41,7 +41,7 @@ class Links:
     def is_dead(self, ident):
         """Work that will not be done: a dropped implementation item, question or goal, or a rejected change."""
         if ident in self.items:
-            return self.items[ident]["status"] == "dropped"
+            return self.items[ident]["status"] in ("dropped", "superseded")  # CX-D65 (1)
         if ident in self.tags:
             return self.tags[ident]["word"] == "dropped"
         if ident in self.changes:

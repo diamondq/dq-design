@@ -25,7 +25,7 @@ STATUS_FIELD = {
     "todo": "i_todo",
     "blocked": "i_blocked",
     "dropped": "i_dropped",
-    "superseded": "i_dropped",  # MI-D68: counted with dropped until CX-D65 (2)
+    "superseded": "i_superseded",  # CX-D65 (2): counted apart from dropped
 }
 
 
