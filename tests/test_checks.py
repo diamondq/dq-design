@@ -9296,12 +9296,12 @@ class TcD110Tests(unittest.TestCase):
     MAP_FILE = MAP_DIR + "PX-D6.md"
     MAP_ROWS = "# PX-D6\n\n## Clause map\n\n- PX-D3 (1) -> PX-D6 (2)\n- PX-D3 (2) -> dropped: folded into the manual\n"
 
-    def mapped_run(self, start_text, rows=None, impl_text=""):
+    def mapped_run(self, start_text, rows=None, impl_text="", extra=()):
         d5 = "- **PX-D5** *(approved)* Quiet mode follows PX-D3 (1)."
         head = [(DES, "- " + D3_FIRST, self.D3_RUNIN + "\n" + d5)]
         tree = [(DES, self.D3_RUNIN, self.D3_RUNIN.replace("(approved)", "(superseded; by PX-D6)") + "\n" + self.D6_RUNIN),
                 (IMPL, self.SUMMARY + ".", self.SUMMARY + impl_text + "."), (self.START, "// PX-D1\n", "// PX-D1\n" + start_text),
-                (self.MAP_FILE, None, self.MAP_ROWS if rows is None else rows)]
+                (self.MAP_FILE, None, self.MAP_ROWS if rows is None else rows)] + list(extra)
         root = self.case(head, tree)
         self.assertEqual(self.tool(root, "archive").returncode, 0)
         r = self.tool(root, "consolidate", "PX-D6")
@@ -9338,6 +9338,81 @@ class TcD110Tests(unittest.TestCase):
         root, out = self.mapped_run("// PX-D3 (1) flag\n", rows="")
         self.assertIn("// PX-D3 (1) flag\n", self.read(root, self.START))
         self.assertNotIn("Clause map:", out)
+
+    # TC-I166: `consolidate` lists what rests on a dropped point (TC-D156).
+    DROPPED_HEAD = "Implementation items that rest on a dropped point"
+
+    def dropped_run(self, covers, rows=None):
+        extra = [(IMPL, "- *Covers:* `PX-D2`", "- *Covers:* `PX-D2`, " + covers),
+                 (self.START, "// PX-D1\n", "// PX-D1\nfn px_d3_old() {}\n")]
+        return self.mapped_run("", rows=rows, extra=extra)
+
+    def test_tc_d156_an_item_whose_covers_names_the_dropped_point_or_the_decision_whole_is_listed_and_left_as_written(self):
+        for covers, said in (("`PX-D3` (2)", "PX-I2 (todo) names PX-D3 (2), dropped"),
+                             ("`PX-D3` (1, 2)", "PX-I2 (todo) names PX-D3 (2), dropped"),
+                             ("`PX-D3`", "PX-I2 (todo) names PX-D3 whole, which has a dropped point (2)")):
+            root, out = self.dropped_run(covers)
+            self.assertIn(self.DROPPED_HEAD, out, covers)
+            self.assertIn(said, out, covers)
+            self.assertIn("- *Covers:* `PX-D2`, " + covers + "\n", self.read(root, IMPL), covers)
+
+    def test_tc_d156_a_carried_point_in_covers_is_rewritten_and_not_listed(self):
+        root, out = self.dropped_run("`PX-D3` (1)")
+        self.assertIn("- *Covers:* `PX-D2`, `PX-D6` (2)\n", self.read(root, IMPL))
+        self.assertNotIn(self.DROPPED_HEAD, out)
+
+    def test_tc_d156_an_item_is_listed_no_more_when_corrected_dropped_or_superseded(self):
+        for label, was, now in (("corrected", "`PX-D2`, `PX-D3` (2)", "`PX-D2`, `PX-D6` (2)"),
+                                ("dropped", "Summary: PX-I2 Status: todo", "Summary: PX-I2 Status: dropped"),
+                                ("superseded", "Summary: PX-I2 Status: todo", "Summary: PX-I2 Status: superseded")):
+            root, out = self.dropped_run("`PX-D3` (2)")
+            self.assertIn("PX-I2 (todo)", out)
+            path = os.path.join(root, IMPL)
+            with open(path, "w", encoding="utf-8", newline="") as fh:
+                fh.write(self.read(root, IMPL).replace(was, now))
+            again = self.tool(root, "consolidate", "PX-D6").stdout
+            self.assertNotIn("PX-I2 (", again, label)
+
+    def test_tc_d156_a_coverage_row_of_a_decision_with_a_dropped_point_is_listed_with_its_items_and_tests(self):
+        root, out = self.dropped_run("`PX-D3` (2)")
+        self.assertIn("Coverage rows of a decision with a dropped point", out)
+        self.assertRegex(out, r"%s:\d+: PX-D3 has a dropped point; items none; tests no code: spelling, proposed" % re.escape(IMPL))
+        self.assertIn("| `PX-D3` | none | no code: spelling, proposed |", self.read(root, IMPL))
+        with open(os.path.join(root, IMPL), "w", encoding="utf-8", newline="") as fh:
+            fh.write(self.read(root, IMPL).replace("| `PX-D3` | none | no code: spelling, proposed |\n", ""))
+        self.assertNotIn("Coverage rows of a decision", self.tool(root, "consolidate", "PX-D6").stdout)
+
+    def test_tc_d156_a_test_with_the_old_prefix_is_not_renamed_and_is_listed_until_renamed_or_deleted(self):
+        root, out = self.dropped_run("`PX-D3` (2)")
+        self.assertIn("fn px_d3_old() {}", self.read(root, self.START))
+        self.assertRegex(out, r"%s:\d+: px_d3_old is not renamed" % re.escape(self.START))
+        for now in ("fn px_d6_old() {}", ""):
+            with open(os.path.join(root, self.START), "w", encoding="utf-8", newline="") as fh:
+                fh.write("// PX-D1\n" + now + "\n")
+            self.assertNotIn("px_d3_old", self.tool(root, "consolidate", "PX-D6").stdout)
+
+    def test_tc_d156_without_a_dropped_point_a_test_is_renamed_as_before(self):
+        root, out = self.mapped_run("", rows="# PX-D6\n\n## Clause map\n\n- PX-D3 (1) -> PX-D6 (2)\n- PX-D3 (2) -> PX-D6 (1)\n",
+                                    extra=[(self.START, "// PX-D1\n", "// PX-D1\nfn px_d3_old() {}\n")])
+        self.assertIn("fn px_d6_old() {}", self.read(root, self.START))
+        self.assertNotIn(self.DROPPED_HEAD, out)
+
+    def test_tc_d156_the_lists_join_the_outstanding_work_in_order_and_the_exit_code_and_a_second_run_is_the_same(self):
+        root, out = self.dropped_run("`PX-D3` (2)")
+        first = self.tool(root, "consolidate", "PX-D6", "--all")
+        self.assertEqual(first.returncode, 1, first.stdout)
+        self.assertLess(first.stdout.index(self.DROPPED_HEAD), first.stdout.index("Coverage rows of a decision"))
+        self.assertLess(first.stdout.index("Coverage rows of a decision"), first.stdout.index("Tests with the old prefix"))
+        self.assertIn("SHOWING 4 OF 4 OUTSTANDING ITEMS", first.stdout)  # the held citation of the Covers too
+        second = self.tool(root, "consolidate", "PX-D6", "--all")
+        self.assertEqual(second.stdout, first.stdout)
+        for path, was, now in ((IMPL, "`PX-D2`, `PX-D3` (2)", "`PX-D2`"), (IMPL, "| `PX-D3` | none | no code: spelling, proposed |\n", ""),
+                               (self.START, "fn px_d3_old() {}\n", "")):
+            with open(os.path.join(root, path), "w", encoding="utf-8", newline="") as fh:
+                fh.write(self.read(root, path).replace(was, now))
+        done = self.tool(root, "consolidate", "PX-D6", "--all")
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertNotIn("SHOWING", done.stdout)
 
 
 class OvD59Tests(unittest.TestCase):

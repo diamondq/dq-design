@@ -2660,7 +2660,7 @@ Summary: TC-I165 Status: done Blocked By: Desc: a citation with a point is rewri
 
 ### TC-I166 `consolidate --finalize` lists what rests on a dropped point
 
-Summary: TC-I166 Status: todo Blocked By: Desc: the report lists the implementation items, Coverage rows and tests that rest on a dropped point, until the AI deals with each.
+Summary: TC-I166 Status: done Blocked By: Desc: the report lists the implementation items, Coverage rows and tests that rest on a dropped point, until the AI deals with each.
 
 - *Covers:* `TC-D156`
 - *Deliverables:*
@@ -2672,10 +2672,11 @@ Summary: TC-I166 Status: todo Blocked By: Desc: the report lists the implementat
   - `TC-D156` (4): the exit code is 1 while any list has an entry and 0 when none has.
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:* `TC-I165`, `MI-I47`
+- *Evidence:* `src/dq_design/consolidate.py` (`dropped_work`, `impl_files`, `hold_bare`; `run` and `sections` add the three lists; `consolidate_file` leaves the Coverage row and the bare `Covers:` entry of a decision with a dropped point as written, and no test name of such a decision is renamed); `src/dq_design/consolidate_map.py` (`ClauseMap.dropped`); `tests/test_checks.py` (`test_tc_d156_*`)
 
 ### TC-I167 The three calls: `--plan`, `--check-map` and `--finalize`
 
-Summary: TC-I167 Status: blocked Blocked By: TC-I166 Desc: `consolidate` takes one of three parameters, replaces the bare form, and refuses as the decision says.
+Summary: TC-I167 Status: todo Blocked By: Desc: `consolidate` takes one of three parameters, replaces the bare form, and refuses as the decision says.
 
 - *Covers:* `TC-D152` (1, 2, 3, 4, 5)
 - *Deliverables:*

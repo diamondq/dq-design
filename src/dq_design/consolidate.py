@@ -697,8 +697,26 @@ def merge_field(line, new):
     return lead + out + m.group(3) + line[len(line.rstrip("\r")):]
 
 
+COVERS_LINE = re.compile(r"^\s*-\s+\*Covers:\*")
+HOLD = "⁠"  # a word joiner put inside an id so that the rewrite does not see it
+
+
+def hold_bare(line, dropped):
+    """`line` with the bare citations of the decisions in `dropped` masked (TC-D156 (1): a `Covers:` that names a decision with a
+    dropped point whole is left as written and listed); `unhold` takes the mask off again."""
+    for ident in dropped:
+        prefix, rest = ident.split("-", 1)
+        line = re.sub(r"(?<![\w-])%s-%s(?![\w-])(?!`?[ ]?\(\d)" % (re.escape(prefix), re.escape(rest)),
+                      prefix + "-" + HOLD + rest, line)
+    return line
+
+
+def unhold(line):
+    return line.replace(HOLD, "")
+
+
 def consolidate_file(path, grammar, old, new, today, is_design, pattern=None, collided=None, is_source=False,
-                     targets=(), cmap=None):
+                     targets=(), cmap=None, dropped=()):
     """Repoints one file. Returns ([(line number, old, new)], [approved decisions revised], [(line number, name)]
     collisions, [(line number, old id with its clause numbers)] to review, TC-D115); writes only when it changed. A test name carrying an old spelling is renamed (TC-D110); in a source
     file a name whose new spelling already exists in the same file is left and reported; a design file renames a name
@@ -724,7 +742,14 @@ def consolidate_file(path, grammar, old, new, today, is_design, pattern=None, co
     for n, line in enumerate(lines):
         if n in protected:
             continue
-        fixed, replaced = repoint_line(line, grammar, old, new, cmap)
+        if dropped and not is_source:
+            row = grammar.cov_row_re.match(line.rstrip("\r"))
+            if row and row.group(1) in dropped:
+                continue  # TC-D156 (2): the row of a decision with a dropped point is listed, not rewritten
+        held_bare = bool(dropped) and not is_source and COVERS_LINE.match(line) is not None
+        fixed, replaced = repoint_line(hold_bare(line, dropped) if held_bare else line, grammar, old, new, cmap)
+        if held_bare:
+            fixed = unhold(fixed)
         left = fixed if cmap else line  # with a map, what is still held is what the rewrite left (TC-D155 (3), (4))
         numbered.extend((n + 1, ident, nums, left) for ident, nums in held_citations(left, grammar, old))
         numbered.extend((n + 1, ident, nums, left) for ident, nums in held_tag_entries(left, grammar, old))
@@ -845,7 +870,61 @@ def other_files(grammar, old, scanned):
     return found
 
 
-def sections(held, others, repeated, clashes, grammar, ident, old, pattern, cmap=None):
+def impl_files(grammar):
+    """The implementation files of the design tree, history excluded, sorted by path."""
+    hist = "/%s/" % grammar.cfg.history_dir
+    found = glob.glob(os.path.join(grammar.docs, "**", grammar.cfg.implementation_file), recursive=True)
+    return sorted((p for p in found if hist not in "/" + grammar.rel(p)), key=grammar.rel)
+
+
+def dropped_work(grammar, dropped, sources, history=()):
+    """(items, rows, tests): what rests on a dropped point of the old decisions `dropped` {id: {points; None is the whole
+    decision}}, read from the repository and not from the edits of the run (TC-D156). `items` are the implementation items
+    whose `Covers:` names a dropped point, or the decision whole, and that are not `dropped` or `superseded`; `rows` the
+    Coverage rows of those decisions; `tests` the test names with their old prefix, which are not renamed (TC-D110). Each is
+    [(path, line number, id or name, text)] sorted as plain strings."""
+    from .model.impl import parse_impl
+    items, rows, tests = [], [], []
+    for path in impl_files(grammar):
+        rel = grammar.rel(path)
+        if ignored(rel, history):
+            continue
+        parsed = parse_impl(path, grammar)
+        for it in parsed["items"]:
+            if it["status"] in ("dropped", "superseded"):
+                continue
+            named = []
+            for ref in it["covers_refs"]:
+                points = dropped.get(ref.id)
+                if points is None:
+                    continue
+                if not ref.points:
+                    named.append("%s whole, which has a dropped point (%s)" % (ref.id, ", ".join(
+                        str(n) for n in sorted(p for p in points if p is not None)) or "the decision"))
+                else:
+                    gone = [n for n in ref.points if n in points]
+                    if gone:
+                        named.append("%s (%s), dropped" % (ref.id, ", ".join(str(n) for n in gone)))
+            if named:
+                items.append((rel, it["line"], it["id"], "%s (%s) names %s; correct its `Covers:`, or set it `dropped` or "
+                              "`superseded`" % (it["id"], it["status"], "; ".join(named))))
+        for row in parsed["coverage"]:
+            if row["id"] in dropped:
+                rows.append((rel, row["line"], row["id"], "%s has a dropped point; items %s; tests %s" % (
+                    row["id"], row["items"] or "none", row["tests"] or "none")))
+    pattern = name_pattern(sorted(dropped)) if dropped else None
+    for path in sources:
+        text = _read(path)
+        rel = grammar.rel(path)
+        if text is None or pattern is None:
+            continue
+        for n, line in enumerate(text.split("\n"), 1):
+            for m in pattern.finditer(line):
+                tests.append((rel, n, m.group(0), "%s is not renamed" % m.group(0)))
+    return [sorted(set(x)) for x in (items, rows, tests)]
+
+
+def sections(held, others, repeated, clashes, grammar, ident, old, pattern, cmap=None, dropped=()):
     """The outstanding work, computed from the state of the repository (TC-D133 (1)): [(name, heading, [item])] in the
     order of the decision, each item a list of lines, each list sorted by path, line and id as plain strings (TC-D133
     (2))."""
@@ -860,6 +939,7 @@ def sections(held, others, repeated, clashes, grammar, ident, old, pattern, cmap
     name_items = ["  %s:%d: %s (%s)" % (rel, n, name,
                                         pattern.sub(lambda m: m.group(1) + spelling(ident) + m.group(3), name))
                   for rel, n, name in sorted(set(clashes))]
+    dropped_items, dropped_rows, dropped_tests = dropped if dropped else ([], [], [])
     return [
         ("held citations", "Held citations (left as written; correct each by hand, `source-superseded-ref` and "
                            "`cites-superseded` report them until then):", held_items),
@@ -868,6 +948,14 @@ def sections(held, others, repeated, clashes, grammar, ident, old, pattern, cmap
         ("rows and fields", "Rows that now hold %s more than once (merge them by hand; `check` reports them as "
                             "`coverage-repeated`, CX-D41):" % ident, [[x] for x in row_items]),
         ("test names", "Not renamed, because the new name already exists in the same file:", [[x] for x in name_items]),
+        ("items on a dropped point", "Implementation items that rest on a dropped point (not edited; correct the `Covers:`, or "
+                                     "set the implementation item `dropped` or `superseded`, TC-D156):",
+         [["  %s:%d: %s" % (rel, n, text)] for rel, n, _i, text in dropped_items]),
+        ("rows of a dropped point", "Coverage rows of a decision with a dropped point (not edited; correct or remove each "
+                                    "row, TC-D156):", [["  %s:%d: %s" % (rel, n, text)] for rel, n, _i, text in dropped_rows]),
+        ("tests of a dropped point", "Tests with the old prefix of a decision with a dropped point (not renamed; rename or "
+                                     "delete each, TC-D110, TC-D156):",
+         [["  %s:%d: %s" % (rel, n, text)] for rel, n, _i, text in dropped_tests]),
     ]
 
 
@@ -898,7 +986,9 @@ def run(grammar, ident, today=None, limit=None, show_all=False, group=None):
     designs = {os.path.normcase(os.path.abspath(p)) for p in design_files(grammar)}
     targets = modifies_points(grammar, ident)
     before = modifies_map(grammar)
-    pattern, collided = name_pattern(old), set()
+    dropped = cmap.dropped() if cmap else {}  # TC-D156: the old decisions that have a dropped point
+    kept = [o for o in old if o not in dropped]  # their tests are not renamed (TC-D156 (3))
+    pattern, collided = (name_pattern(kept) if kept else None), set()
     history = [glob_regex(p) for p in grammar.cfg.consolidate_history_files]  # TC-D135: neither edited nor listed
     docs = [p for p in _doc_files(grammar) if not ignored(grammar.rel(p), history)]
     sources = sorted((p for p in _source_files(grammar) if not ignored(grammar.rel(p), history)), key=grammar.rel)
@@ -907,7 +997,7 @@ def run(grammar, ident, today=None, limit=None, show_all=False, group=None):
     for path in sources + docs:
         is_design = os.path.normcase(os.path.abspath(path)) in designs
         changes, revised, left, nums, merges = consolidate_file(path, grammar, old, ident, today, is_design, pattern,
-                                                                collided, path in sources, targets, cmap)
+                                                                collided, path in sources, targets, cmap, dropped)
         rel = grammar.rel(path)
         edits.extend((rel, n, was, "%s:%d: merged the repeated entries of %s: %s -> %s\n  reread the `Done when` and "
                       "`Deliverables` of this implementation item, which may describe the old split (TC-D140 (4))"
@@ -934,7 +1024,8 @@ def run(grammar, ident, today=None, limit=None, show_all=False, group=None):
                                                           "" if files == 1 else "s"))
     repeated = [(grammar.rel(p), n, text) for p in docs for n, text in repeated_rows(p, grammar, ident)]
     others = other_files(grammar, old, sources + docs)  # TC-D132: files that no scan reads; never edited
-    parts = sections(numbered, others, repeated, clashes, grammar, ident, old, pattern, cmap)
+    rests = dropped_work(grammar, dropped, sources, history) if dropped else None  # TC-D156
+    parts = sections(numbered, others, repeated, clashes, grammar, ident, old, pattern, cmap, rests)
     count = sum(len(items) for _n, _h, items in parts)
     if not count:
         print("The edits were applied; nothing needs review. %s" % GUIDE_LINE)

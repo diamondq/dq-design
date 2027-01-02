@@ -198,6 +198,15 @@ class ClauseMap:
                 return r["drop"]
         return None
 
+    def dropped(self):
+        """{old id: {points dropped}} of the rows that drop a point (None stands for the whole decision); only the old
+        decisions that have a dropped point are keys (TC-D156)."""
+        out = {}
+        for (old, n), found in self._by_key.items():
+            if any(r["drop"] is not None for _new, r in found):
+                out.setdefault(old, set()).add(n)
+        return out
+
     def news_of(self, old):
         """The new decisions that take a point of `old` (or the whole of it), each once, in the order of the group (TC-D155
         (1)); empty when the map has none."""
