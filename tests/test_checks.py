@@ -17421,7 +17421,44 @@ class ItemGrammarTests(unittest.TestCase):
         self.assertEqual((got.status, got.blocked_by, got.desc), ("blocked", ("PX-I1", "PX-Q2", "P-C4"), "A: b."))
         self.assertEqual(self.read("Summary: PX-I3 Status: blocked Blocked By: PX, PY Desc: d").blocked_by, ("PX", "PY"))
         self.assertIsNone(self.read("Some other line"))
-        self.assertEqual(ig.WORDS, ("todo", "blocked", "in progress", "done", "dropped"))  # TC-D81
+        self.assertEqual(ig.WORDS, ("todo", "blocked", "in progress", "done", "dropped", "superseded"))  # TC-D81, MI-D68 (1)
+
+    def test_mi_d68_superseded_is_a_bare_word_with_an_empty_blocked_by(self):
+        got = self.read("Summary: PX-I3 Status: superseded Blocked By: Desc: Something.")
+        self.assertEqual((got.id, got.status, got.blocked_by), ("PX-I3", "superseded", ()))
+        self.bad("Summary: PX-I3 Status: superseded Blocked By: PX-I1 Desc: d", "empty unless")
+        self.bad("Summary: PX-I3 Status: superseded by PX-I4 Blocked By: Desc: d", "not a status word")
+        self.bad("Summary: PX-I3 Status: Superseded Blocked By: Desc: d", "lower case")
+        self.bad("Summary: PX-I3 Status: superseded; by PX-I4 Blocked By: Desc: d", "not a status word")
+
+    def test_mi_d68_superseded_by_is_read_once_and_holds_one_implementation_item_id(self):
+        fields, problems = self.fields("- *Superseded By:* PX-I4")
+        self.assertEqual((problems, fields["Superseded By"].ids), ([], ("PX-I4",)))
+        fields, problems = self.fields("- *Superseded By:* `PX-I4`")
+        self.assertEqual((problems, fields["Superseded By"].ids), ([], ("PX-I4",)))
+        _, problems = self.fields("- *Superseded By:* PX-I4", "- *Superseded By:* PX-I5")
+        self.assertIn("written twice", problems[0].reasons[0])
+        for text in ("", "PX-I4, PX-I5", "PX-D4", "P-C4", "PX-I4.", "the parser", "PX-I4 (soon)", "none"):
+            _, problems = self.fields("- *Superseded By:* %s" % text if text else "- *Superseded By:*")
+            self.assertEqual(len(problems), 1, text)
+            self.assertIn("holds one implementation item id", problems[0].reasons[0], text)
+
+    def test_mi_d68_a_name_outside_the_closed_list_is_still_rejected_and_free_text_is_untouched(self):
+        _, problems = self.fields("- *Superseded:* PX-I4")
+        self.assertIn("not a field of an implementation item", problems[0].reasons[0])
+        _, problems = self.fields("- *superseded by:* PX-I4")
+        self.assertIn("write `Superseded By`", problems[0].reasons[0])
+        fields, problems = self.fields("- *Done when:* replaced by PX-I4, later; text: anything.", "- *Evidence:* a, b.",
+                                       "- *Superseded By:* PX-I4")
+        self.assertEqual(problems, [])
+        self.assertEqual((fields["Done when"].text, fields["Evidence"].text),
+                         ("replaced by PX-I4, later; text: anything.", "a, b."))
+
+    def test_mi_d68_the_model_counts_a_superseded_item_and_keeps_its_replacement(self):
+        from dq_design import config
+        from dq_design.model import impl
+        self.assertEqual(config.STATUS_DEFAULTS["implementation"]["superseded"], "superseded")
+        self.assertEqual(config.COUNTERS["implementation"]["superseded"], impl.STATUS_FIELD["superseded"])  # TC-D81, MI-D68 (6)
 
     def test_mi_d44_the_status_is_one_of_the_five_words_and_bare(self):
         for status in ("blocked-ish", "done by bob", "in  progress", "wip", "", "in-progress"):

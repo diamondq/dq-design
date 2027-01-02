@@ -36,9 +36,9 @@ import re
 from collections import OrderedDict
 from dataclasses import dataclass, field
 
-WORDS = ("todo", "blocked", "in progress", "done", "dropped")
+WORDS = ("todo", "blocked", "in progress", "done", "dropped", "superseded")  # MI-D68 (1): `superseded` is bare
 FIELD_NAMES = ("Covers", "Deliverables", "Done when", "Implementation Item Dependencies", "Builds On", "Evidence",
-               "Known gaps", "Manual")
+               "Known gaps", "Manual", "Superseded By")  # MI-D68 (2): `Superseded By` holds one implementation item id
 ID_FIELDS = ("Covers", "Implementation Item Dependencies", "Builds On")  # MI-D44 (3): ids only (Covers: with points)
 
 _SEP = r"(?:,[ ]|[ ]and[ ])"
@@ -433,6 +433,15 @@ def read_fields(lines, prefix, project="P", first_line=1):
         else:
             cur = None
     for name, f in list(fields.items()):
+        if name == "Superseded By":  # MI-D68 (2): one implementation item id, plain or in backticks, and nothing else
+            ids, ok = _list(f.text, prefix, project)
+            ids = tuple(i for i in ids if re.fullmatch(r"(?:%s)-I\d+" % prefix, i))
+            fields[name] = Field(name, f.text, f.line, ids)
+            if not ok or len(ids) != 1 or not re.fullmatch(r"`?(?:%s)-I\d+`?" % prefix, f.text.strip()):
+                problems.append(Malformed("", (_rule(3, "`Superseded By:` holds one implementation item id of this project, plain or "
+                                                        "in backticks, with no other text and no final period; write "
+                                                        "`- *Superseded By:* <id>` (MI-D68 (2))"),), f.line))
+            continue
         if name not in ID_FIELDS:
             continue
         if name in ("Covers", "Builds On"):

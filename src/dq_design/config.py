@@ -125,7 +125,7 @@ STATUS_DEFAULTS = {
                  "dropped": "dropped", "blocked": "blocked"},
     "research": {"todo": "todo", "deferred": "deferred", "done": "done", "blocked": "blocked"},
     "implementation": {"todo": "todo", "blocked": "blocked", "in progress": "active", "done": "done",
-                       "dropped": "dropped"},
+                       "dropped": "dropped", "superseded": "superseded"},  # MI-D68 (1)
     "change": {"open": "open", "accepted": "accepted", "deferred": "deferred", "done": "done", "rejected": "rejected",
                "superseded": "superseded", "blocked": "blocked"},
     "goal": {"planned": "planned", "active": "active", "done": "done", "dropped": "dropped"},
@@ -166,7 +166,7 @@ COUNTERS = {
                  "superseded": "q_superseded", "dropped": "q_done", "blocked": "q_blocked"},  # MC-D12
     "research": {"todo": "r_todo", "deferred": "r_deferred", "done": "r_done", "blocked": "r_blocked"},
     "implementation": {"todo": "i_todo", "blocked": "i_blocked", "active": "i_active", "done": "i_done",
-                       "dropped": "i_dropped"},
+                       "dropped": "i_dropped", "superseded": "i_dropped"},  # MI-D68: counted with dropped until CX-D65 (2)
     "change": {"open": "c_open", "accepted": "c_accepted", "deferred": "c_deferred", "done": "c_done",
                "rejected": "c_rejected", "superseded": "c_superseded", "blocked": "c_blocked"},  # OV-D55
     "goal": {"planned": "g_planned", "active": "g_active", "done": "g_done", "dropped": "g_dropped"},

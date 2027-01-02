@@ -1,4 +1,4 @@
-<!-- {{setting.covers}}: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103, TC-I106, MI-I29, CX-I31, TC-I105, TC-I107, CX-I32, CX-I33, TC-I108, CX-I34, CX-I35, TC-I112, CX-I36, TC-I113, TC-I114, CX-I37, CX-I38, TC-I109, TC-I110, TC-I111, TC-I115, TC-I116, CX-I39, MI-I30, CX-I40, TC-I117, TC-I118, TC-I119, TC-I120, CX-I41, TC-I121, MI-I33, TC-I127, TC-I128, OV-I53, OV-I57, OV-I58, TC-I130, MI-I35, CX-I43, CX-I44, CX-I45, OV-I59, MI-I36, OV-I60, TC-I131, TC-I132, TC-I133, TC-I134, TC-I135, CX-I46, TC-I136, TC-I140, MI-I37, TC-I137, TC-I138, TC-I139, TC-I141, MI-I44, TC-I158, TC-I159, TC-I161, TC-I162, MI-I46 -->
+<!-- {{setting.covers}}: MI-I1, MI-I3, MI-I4, MI-I5, MI-I6, MI-I7, MI-I8, MI-I9, MI-I11, CX-I2, CX-I3, CX-I4, CX-I5, CX-I6, CX-I7, CX-I8, CX-I9, CR-I1, CR-I2, CR-I3, TC-I24, TC-I25, TC-I26, TC-I27, TC-I28, OV-I1, OV-I3, OV-I10, OV-I17, OV-I19, OV-I20, OV-I21, OV-I22, OV-I23, OV-I24, TC-I6, TC-I12, TC-I21, OV-I26, CX-I10, CX-I11, CX-I12, MC-I3, MC-I4, MC-I5, MI-I10, CX-I13, TC-I29, CX-I14, TC-I30, CX-I15, MI-I12, OV-I28, OV-I29, MI-I13, CX-I16, OV-I30, TC-I32, TC-I33, TC-I34, TC-I35, TC-I36, TC-I37, TC-I38, TC-I39, TC-I40, TC-I41, TC-I42, CX-I17, MI-I14, MI-I15, CX-I20, OV-I31, CX-I19, TC-I43, TC-I44, TC-I45, TC-I47, OV-I32, TC-I57, OV-I33, MI-I16, CX-I21, MI-I17, MI-I18, CX-I22, CX-I23, TC-I59, TC-I60, TC-I62, TC-I63, OV-I34, TC-I64, OV-I35, OV-I36, OV-I37, TC-I65, TC-I68, TC-I67, TC-I73, MC-I6, MI-I19, TC-I79, TC-I70, TC-I71, TC-I83, TC-I75, OV-I48, OV-I49, MC-I8, TC-I99, TC-I100, TR-I13, TC-I102, MI-I28, CX-I29, TC-I104, CX-I30, TC-I103, TC-I106, MI-I29, CX-I31, TC-I105, TC-I107, CX-I32, CX-I33, TC-I108, CX-I34, CX-I35, TC-I112, CX-I36, TC-I113, TC-I114, CX-I37, CX-I38, TC-I109, TC-I110, TC-I111, TC-I115, TC-I116, CX-I39, MI-I30, CX-I40, TC-I117, TC-I118, TC-I119, TC-I120, CX-I41, TC-I121, MI-I33, TC-I127, TC-I128, OV-I53, OV-I57, OV-I58, TC-I130, MI-I35, CX-I43, CX-I44, CX-I45, OV-I59, MI-I36, OV-I60, TC-I131, TC-I132, TC-I133, TC-I134, TC-I135, CX-I46, TC-I136, TC-I140, MI-I37, TC-I137, TC-I138, TC-I139, TC-I141, MI-I44, TC-I158, TC-I159, TC-I161, TC-I162, MI-I46, MI-I47 -->
 # The conventions dq-design checks
 
 dq-design reads a tree of Markdown design docs and checks that it follows these conventions. This page is the whole
@@ -505,7 +505,7 @@ Summary: <id> Status: <status> Blocked By: <blocked_items> Desc: <description>
 The line is closed (`MI-D44`, `CX-D34`): one space between the parts, in this order only, and a non-empty `Desc:`.
 
 - `<id>` is the implementation item's own id.
-- `<status>` is `todo`, `blocked`, `in progress`, `done` or `dropped`, bare: `in progress` is the one word with a space, and
+- `<status>` is `todo`, `blocked`, `in progress`, `done`, `dropped` or `superseded`, bare: `in progress` is the one word with a space, and
   `blocked-ish` or `done by bob` are not words.
 - `<blocked_items>` is a list separated by `, ` or ` and `: each entry an id (`example-KC-Q4`, `example-KC-I2`), plain or in backticks, or a
   bare subsystem prefix (`TS`) when no implementation item of it exists yet. Empty is written as nothing: `Blocked By: Desc: ...`
@@ -514,7 +514,7 @@ The line is closed (`MI-D44`, `CX-D34`): one space between the parts, in this or
 
 The heading is `### <id> <title>`, one space each side of the id and a non-empty title. A field is `- *Name:* text`, once per
 implementation item, and the names are closed: `Covers`, `Deliverables`, `Done when`, `Implementation Item Dependencies`, `Builds On`,
-`Evidence`, `Known gaps` and `Manual` (there is no setting to add one). `Covers` holds decision ids, each optionally followed by
+`Evidence`, `Known gaps`, `Manual` and `Superseded By` (there is no setting to add one; `Superseded By` holds one implementation item id and goes with the status `superseded`, `MI-D68`). `Covers` holds decision ids, each optionally followed by
 its points (`CX-D20 (2, 3)`, a parenthetical of numbers only; a bare id implements the whole decision, `MI-D60`, `MI-D61`), or is `none (<reason>)` for an implementation item that covers no decision on purpose (`MI-D47`; a
 bare `none` is rejected, and the implementation item is then `ready to start`); `Implementation Item Dependencies` holds implementation item ids only and `Builds On` ids of any kind (a decision's with its points); each is a
 list separated by `, ` or ` and `, empty when it has nothing, with no `none`, no range and no final period, and names an id once. `Done when`,
@@ -532,6 +532,7 @@ counted.
 | `in progress` | empty while work goes on; not empty if work found a new dependency |
 | `done` | empty; code, tests and docs exist (see Evidence) |
 | `dropped` | empty; the reason goes in Evidence |
+| `superseded` | empty; a `done` implementation item later replaced by the one in `Superseded By` |
 
 An entry clears when an implementation item is `done`, a question or research topic is done, a decision is approved, or a bare
 subsystem gets the implementation item that provides what is needed (the entry is then replaced by that id). An entry that names an id

@@ -2,7 +2,7 @@
 
 *Subsystem `MI` (items and ids). Design: `design.md`. Implementation item IDs are `MI-I<n>`.*
 
-*Status:* in progress  (as of 2027-01-01)
+*Status:* done  (as of 2027-01-01)
 
 ## Seams
 
@@ -797,7 +797,7 @@ Summary: MI-I46 Status: done Blocked By: Desc: the tag grammar reads `part of <h
 
 ### MI-I47 The implementation item status `superseded` and the field `Superseded By`
 
-Summary: MI-I47 Status: todo Blocked By: Desc: the Summary line reads `Status: superseded`, and the field `Superseded By` names the replacement.
+Summary: MI-I47 Status: done Blocked By: Desc: the Summary line reads `Status: superseded`, and the field `Superseded By` names the replacement.
 
 - *Covers:* `MI-D68` (1, 2, 3, 6)
 - *Deliverables:*
@@ -810,6 +810,7 @@ Summary: MI-I47 Status: todo Blocked By: Desc: the Summary line reads `Status: s
   - `MI-D68` (3), (6): only the status line and the field change for an item, and `migrate tags` needs no step.
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:*
+- *Evidence:* `src/dq_design/item_grammar.py` (`WORDS`, `FIELD_NAMES`, one implementation item id for `Superseded By`), `src/dq_design/config.py` (the word and its counter, shared with `i_dropped` until `CX-I54`), `src/dq_design/model/impl.py` (`STATUS_FIELD`, `superseded_by` on the implementation item); `docs/conventions.md`, `docs/model-files.md` and their copies under `src/dq_design/skill/references/`; `tests/test_checks.py` (`mi_d68_*`) passes. The presence of `Superseded By` with the status, the replacement checks and the separate overview count are left to `CX-I54`; `CHANGELOG.md` is left to the entry of the change (`P-C138`).
 
 ## Coverage
 

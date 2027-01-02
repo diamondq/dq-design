@@ -1,4 +1,4 @@
-<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18, TC-I67, MI-I19, TC-I79, MI-I30, TC-I117, MI-I31, MI-I34, MI-I36, TC-I140, MI-I37, MI-I44, MI-I46 -->
+<!-- covers: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18, TC-I67, MI-I19, TC-I79, MI-I30, TC-I117, MI-I31, MI-I34, MI-I36, TC-I140, MI-I37, MI-I44, MI-I46, MI-I47 -->
 # The files the model is read from
 
 dq-design reads a tree of Markdown files into one in-memory model and checks that model. This page is the file-by-file
@@ -242,7 +242,7 @@ The line is closed (`MI-D44`): one space between the parts, in this order only, 
 `item_grammar.py`, reads it (it imports nothing of the model).
 
 - `<id>` is the implementation item's own id; naming another id is `implementation-summary`.
-- `<status>` is one of `todo`, `blocked`, `in progress`, `done`, `dropped`, bare (nothing after the word).
+- `<status>` is one of `todo`, `blocked`, `in progress`, `done`, `dropped`, `superseded`, bare (nothing after the word).
 - `<blocked>` is a list of ids separated by `, ` or ` and `, plain or in backticks, or of bare subsystem prefixes when no
   implementation item of that subsystem exists yet; no `none`, no `nothing` and no final period. It is empty unless the status is
   `blocked`, and a `blocked` implementation item must name something: both a `blocked` implementation item with an empty list and a non-empty list on
@@ -260,6 +260,7 @@ The line is closed (`MI-D44`): one space between the parts, in this order only, 
 | `in progress` | empty (work that found a dependency becomes `blocked`, which is the only status that may list one) | under way |
 | `done` | empty | code, tests and docs exist (see Evidence) |
 | `dropped` | empty | will not be built; the reason goes in Evidence |
+| `superseded` | empty | built, later replaced by another implementation item named in `Superseded By` (`MI-D68`) |
 
 An entry clears when the thing it names finishes. An entry that names nothing, or something already finished, is
 `blocked-by-unknown` or `blocked-by-finished`.
@@ -280,6 +281,7 @@ not start a field: a `  - Code: ...` line under `Deliverables` is appended to th
 | `Evidence` | `- *Evidence:*` | yes, for `done` and `dropped` | non-empty once spaces, backticks, `.`, `*` and `_` are ignored; for `done`, its paths must exist |
 | `Known gaps` | `- *Known gaps:*` with one bullet per gap | no | each bullet's `[tracked: ID]` or `[accepted: reason]` marker |
 | `Manual` | a `Manual:` line, normally under `Deliverables` | yes, unless `dropped`, when `[checks] manual` is on | a `[manual] folder` page, `generated`, or `none: <why>` |
+| `Superseded By` | `- *Superseded By:* \`example-PC-I4\`` | with the status `superseded`, and not without it (`MI-D68`) | one implementation item id of this project, plain or in backticks; an empty field, a list or another kind of id is `implementation-malformed` |
 
 Only `Evidence` and `Manual` are required by a check; the others are conventions that the checks read when they are
 there. The names are closed (`MI-D44`): a field outside the table, a name written twice, and a bullet that looks like a field

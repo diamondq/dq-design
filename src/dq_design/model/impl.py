@@ -25,6 +25,7 @@ STATUS_FIELD = {
     "todo": "i_todo",
     "blocked": "i_blocked",
     "dropped": "i_dropped",
+    "superseded": "i_dropped",  # MI-D68: counted with dropped until CX-D65 (2)
 }
 
 
@@ -180,6 +181,7 @@ def parse_impl(path, grammar):
         it["depends_raw"] = text("Implementation Item Dependencies")
         it["builds_on"] = ids("Builds On")  # any kind of id; blocks nothing (MI-D34)
         it["builds_on_refs"] = refs("Builds On")  # MI-D60: a decision's with its points
+        it["superseded_by"] = (ids("Superseded By") or [None])[0]  # MI-D68 (2): the replacement; CX-D65 checks it
         it["evidence"] = re.sub(r"[\s`.*_]", "", text("Evidence") or "")
         it["fields"] = OrderedDict((name.lower(), x.text) for name, x in f.items())
         mm = re.search(r"\*?Manual:\*?\s*(.*)", "\n".join(body))

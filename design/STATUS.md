@@ -6,13 +6,13 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 
 | Layer / subsystem | Prefix | C open | C accepted | C done | C later | C rejected | C superseded | C blocked | Q done | Q todo | Q later | Q superseded | Q blocked | R done | R todo | R later | R blocked | D approved | D proposed | D later | D superseded | D blocked | I done | I active | I todo | I blocked | I cancelled | Implemented |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **P: All of dq-design** |  | 3 | 2 | 135 | 2 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 389 | · | · | 21 | · | 348 | · | 5 | 4 | · | 97% |
+| **P: All of dq-design** |  | 3 | 2 | 135 | 2 | 3 | · | · | 20 | · | 3 | · | · | 81 | 53 | · | · | 389 | · | · | 21 | · | 349 | · | 5 | 3 | · | 98% |
 | &nbsp;&nbsp;Project-scoped |  | 2 | 2 | 42 | 2 | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 79 | · | · | 1 | · | 53 | · | 1 | · | · | 98% |
-| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 66 | · | · | 1 | · | 45 | · | 1 | · | · | 98% |
+| **M: Model** |  | · | · | 8 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 79 | · | · | 1 | · | 54 | · | · | · | · | 100% |
+| &nbsp;&nbsp;[Items and ids](model/items/design.md) ([impl](model/items/implementation.md)) ([archive](model/items/archive.md)) | `MI-` | · | · | 7 | · | · | · | · | 2 | · | 2 | · | · | 37 | 17 | · | · | 66 | · | · | 1 | · | 46 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Configuration](model/config/design.md) ([impl](model/config/implementation.md)) | `MC-` | · | · | 1 | · | · | · | · | · | · | · | · | · | · | · | · | · | 13 | · | · | · | · | 8 | · | · | · | · | 100% |
-| **C: Checks** |  | 1 | · | 6 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 77 | · | · | 3 | · | 61 | · | 2 | 1 | · | 95% |
-| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) ([archive](checks/cross/archive.md)) | `CX-` | · | · | 5 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 63 | · | · | 1 | · | 50 | · | 2 | 1 | · | 94% |
+| **C: Checks** |  | 1 | · | 6 | · | · | · | · | 6 | · | 1 | · | · | 29 | 25 | · | · | 77 | · | · | 3 | · | 61 | · | 3 | · | · | 95% |
+| &nbsp;&nbsp;[Cross-file checks](checks/cross/design.md) ([impl](checks/cross/implementation.md)) ([archive](checks/cross/archive.md)) | `CX-` | · | · | 5 | · | · | · | · | 4 | · | · | · | · | 14 | 11 | · | · | 63 | · | · | 1 | · | 50 | · | 3 | · | · | 94% |
 | &nbsp;&nbsp;[Source traceability](checks/source/design.md) ([impl](checks/source/implementation.md)) ([archive](checks/source/archive.md)) | `CS-` | 1 | · | 1 | · | · | · | · | 2 | · | · | · | · | 15 | 14 | · | · | 9 | · | · | 2 | · | 8 | · | · | · | · | 100% |
 | &nbsp;&nbsp;[Ratchet](checks/ratchet/design.md) ([impl](checks/ratchet/implementation.md)) | `CR-` | · | · | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · | 5 | · | · | · | · | 3 | · | · | · | · | 100% |
 | **O: Output** |  | · | · | 13 | · | 2 | · | · | 2 | · | · | · | · | 4 | 11 | · | · | 65 | · | · | 5 | · | 59 | · | · | · | · | 100% |
@@ -28,22 +28,16 @@ C = changes, Q = questions, R = research, D = decisions, I = implementation item
 | [P-C10 JavaScript and TypeScript tests](changes/2026/P-C10-javascript-and-typescript-tests.md) | open | CS |  | A JS/TS adapter finds tests (it, test, .skip) whose decision id sits in the test's name string, not in a function name. |
 | [P-C20 Survey commercial tools that overlap dq-design](changes/2026/P-C20-survey-commercial-tools.md) | accepted | project | 30 done, `MI-R32`, `MI-R33`, `MI-R34`, `MI-R35`, `MI-R36`, `MI-R37`, `MI-R38`, `MI-R39`, `MI-R40`, `MI-R41`, `MI-R42`, `MI-R46`, `MI-R48`, `MI-R49`, `MI-R52`, `MI-R53`, `MI-R54`, `CX-R13`, `CX-R14`, `CX-R15`, `CX-R16`, `CX-R17`, `CX-R18`, `CX-R19`, `CX-R20`, `CX-R21`, `CX-R22`, `CX-R25`, `CS-R14`, `CS-R15`, `CS-R16`, `CS-R17`, `CS-R18`, `CS-R19`, `CS-R20`, `CS-R21`, `CS-R24`, `CS-R25`, `CS-R26`, `CS-R27`, `CS-R28`, `CS-R29`, `OV-R5`, `OV-R6`, `OV-R7`, `OV-R8`, `OV-R9`, `OV-R10`, `OV-R11`, `OV-R12`, `OV-R13`, `OV-R14`, `OV-R15` | Work through closed-source and paid products that overlap dq-design, creating research items to compare their approaches and identify ideas worth adopting. |
 | [P-C118 Code edits must wait for an approved decision, and a hook enforces it](changes/2026/P-C118-code-edits-must-wait-for-an-approved-decision.md) | open | project |  | An agent wrote code, tests and a manual page for a decision that was still `proposed`; a hook that reads the text of an edit for ids of decisions that are not approved, and a claim that refuses an item whose decisions are not approved, would stop it before the first edit. |
-| [P-C138 Consolidation v2: the tool plans it, a map records each old point, and the tool finalizes it](changes/2026/P-C138-consolidation-v2-plan-map-finalize.md) | accepted | project | 12 done, `MI-I47`, `CX-I53`, `CX-I54`, `CX-I55`, `TC-I164`, `TC-I165`, `TC-I166`, `TC-I167`, `TC-I168` | rework consolidation into plan, check-map and finalize, so that no old point is dropped without a word and the implementation items, Coverage rows and tests behind a dropped point are found. |
+| [P-C138 Consolidation v2: the tool plans it, a map records each old point, and the tool finalizes it](changes/2026/P-C138-consolidation-v2-plan-map-finalize.md) | accepted | project | 13 done, `CX-I53`, `CX-I54`, `CX-I55`, `TC-I164`, `TC-I165`, `TC-I166`, `TC-I167`, `TC-I168` | rework consolidation into plan, check-map and finalize, so that no old point is dropped without a word and the implementation items, Coverage rows and tests behind a dropped point are found. |
 | [P-C141 Split design.md into decisions.md, questions.md and research.md](changes/2026/P-C141-split-design-md-into-decisions-questions-and-research.md) | open | project |  | each subsystem folder holds questions, research topics and decisions all in one `design.md`; split them into `questions.md`, `research.md` and `decisions.md` (the renamed `design.md`), and migrate an existing project automatically. |
 
 ## Blocked items
 
-<details><summary>Cross-file checks (<code>CX-</code>): 1 blocked</summary>
-
-- `CX-I54` waits on `MI-I47` (implementation item (todo)): every place that reads `dropped` of an implementation item reads `superseded` the same, and `item-superseded-by` checks the replacement.
-
-</details>
-
 <details><summary>Command line (<code>TC-</code>): 3 blocked</summary>
 
-- `TC-I166` waits on `TC-I165` (implementation item (todo)), `MI-I47` (implementation item (todo)): the report lists the implementation items, Coverage rows and tests that rest on a dropped point, until the AI deals with each.
+- `TC-I166` waits on `TC-I165` (implementation item (todo)): the report lists the implementation items, Coverage rows and tests that rest on a dropped point, until the AI deals with each.
 - `TC-I167` waits on `TC-I164` (implementation item (todo)), `TC-I165` (implementation item (todo)), `TC-I166` (implementation item (blocked)), `CX-I55` (implementation item (todo)): `consolidate` takes one of three parameters, replaces the bare form, and refuses as the decision says.
-- `TC-I168` waits on `TC-I167` (implementation item (blocked)), `MI-I47` (implementation item (todo)), `CX-I53` (implementation item (todo)), `CX-I54` (implementation item (blocked)): no page tells the AI to run `consolidate <id>`, and one `CHANGELOG.md` entry records the change.
+- `TC-I168` waits on `TC-I167` (implementation item (blocked)), `CX-I53` (implementation item (todo)), `CX-I54` (implementation item (todo)): no page tells the AI to run `consolidate <id>`, and one `CHANGELOG.md` entry records the change.
 
 </details>
 
@@ -130,10 +124,9 @@ Nothing blocked waits on a person.
 
 | Blocker | Kind | Blocks | Items | Defined at |
 |---|---|---:|---|---|
-| `MI-I47` | implementation item (todo) | 3 | `CX-I54`, `TC-I166`, `TC-I168` |  |
 | `TC-I165` | implementation item (todo) | 2 | `TC-I166`, `TC-I167` |  |
 | `CX-I53` | implementation item (todo) | 1 | `TC-I168` |  |
-| `CX-I54` | implementation item (blocked) | 1 | `TC-I168` |  |
+| `CX-I54` | implementation item (todo) | 1 | `TC-I168` |  |
 | `CX-I55` | implementation item (todo) | 1 | `TC-I167` |  |
 | `TC-I164` | implementation item (todo) | 1 | `TC-I167` |  |
 | `TC-I166` | implementation item (blocked) | 1 | `TC-I167` |  |
@@ -146,7 +139,7 @@ Derived from the `Implementation Item Dependencies` of every implementation item
 | Step | Subsystems | Builds on | Implementation items done |
 |---:|---|---|---:|
 | 1 | `MC` | nothing | 8 / 8 |
-| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 332 / 341 |
+| 2 | `CR` + `CX` + `MI` + `OV` + `TC` + `TR` | `MC` | 333 / 341 |
 | 3 | `CS` | `CX`, `MC`, `TC` | 8 / 8 |
 
 ## Dependency view: completion by subsystem
@@ -167,8 +160,8 @@ flowchart TB
     CS["Source traceability<br/>100%"]
     CR["Ratchet<br/>100%"]
   end
-  subgraph M["Model · 98%"]
-    MI["Items and ids<br/>98%"]
+  subgraph M["Model · 100%"]
+    MI["Items and ids<br/>100%"]
     MC["Configuration<br/>100%"]
   end
   T --> O
@@ -184,7 +177,7 @@ flowchart TB
   style CX fill:#abeba2,stroke:#57606a,color:#1b1f24
   style CS fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style CR fill:#a2eba2,stroke:#57606a,color:#1b1f24
-  style M fill:#a5eba2,stroke:#57606a,color:#1b1f24
-  style MI fill:#a6eba2,stroke:#57606a,color:#1b1f24
+  style M fill:#a2eba2,stroke:#57606a,color:#1b1f24
+  style MI fill:#a2eba2,stroke:#57606a,color:#1b1f24
   style MC fill:#a2eba2,stroke:#57606a,color:#1b1f24
 ```

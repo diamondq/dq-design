@@ -2658,7 +2658,7 @@ Summary: TC-I165 Status: todo Blocked By: Desc: a citation with a point is rewri
 
 ### TC-I166 `consolidate --finalize` lists what rests on a dropped point
 
-Summary: TC-I166 Status: blocked Blocked By: TC-I165, MI-I47 Desc: the report lists the implementation items, Coverage rows and tests that rest on a dropped point, until the AI deals with each.
+Summary: TC-I166 Status: blocked Blocked By: TC-I165 Desc: the report lists the implementation items, Coverage rows and tests that rest on a dropped point, until the AI deals with each.
 
 - *Covers:* `TC-D156`
 - *Deliverables:*
@@ -2689,7 +2689,7 @@ Summary: TC-I167 Status: blocked Blocked By: TC-I164, TC-I165, TC-I166, CX-I55 D
 
 ### TC-I168 The guides, the manual, the help text and the changelog name the three calls
 
-Summary: TC-I168 Status: blocked Blocked By: TC-I167, MI-I47, CX-I53, CX-I54 Desc: no page tells the AI to run `consolidate <id>`, and one `CHANGELOG.md` entry records the change.
+Summary: TC-I168 Status: blocked Blocked By: TC-I167, CX-I53, CX-I54 Desc: no page tells the AI to run `consolidate <id>`, and one `CHANGELOG.md` entry records the change.
 
 - *Covers:* `TC-D157`, `TC-D152` (6)
 - *Deliverables:*

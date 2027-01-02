@@ -869,7 +869,7 @@ Summary: CX-I53 Status: todo Blocked By: Desc: a part whose head is missing or h
 
 ### CX-I54 A superseded implementation item is read as a dropped one
 
-Summary: CX-I54 Status: blocked Blocked By: MI-I47 Desc: every place that reads `dropped` of an implementation item reads `superseded` the same, and `item-superseded-by` checks the replacement.
+Summary: CX-I54 Status: todo Blocked By: Desc: every place that reads `dropped` of an implementation item reads `superseded` the same, and `item-superseded-by` checks the replacement.
 
 - *Covers:* `CX-D65`, `MI-D68` (4, 5)
 - *Deliverables:*
