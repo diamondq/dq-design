@@ -7408,6 +7408,31 @@ class TcD108Tests(unittest.TestCase):
         self.assertIn("## PX-D20\n\n" + d20 + "\n", text)
 
 
+class MiD67Tests(unittest.TestCase):
+    """MI-I46: the model exposes the clause `part of` of a decision (MI-D67 (2))."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="dq-mid67-")
+        build_base(os.path.join(cls.tmp, "base", "repo"))
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def test_mi_d67_the_model_holds_the_head_a_decision_is_part_of(self):
+        from dq_design import config
+        from dq_design.grammar import Grammar
+        from dq_design.model import build as build_model
+        root = os.path.join(self.tmp, "case", "repo")
+        shutil.copytree(os.path.join(self.tmp, "base"), os.path.dirname(root))
+        apply(root, [(DES, "- **PX-D1** *(approved)*", "- **PX-D1** *(approved; part of PX-D2)*")])
+        model = build_model.build(Grammar(config.load(root, None), root))
+        self.assertEqual(model["tags"]["PX-D1"]["part_of"], "PX-D2")
+        self.assertEqual(model["tags"]["PX-D2"]["part_of"], "")
+        self.assertEqual(model["tags"]["PX-D1"]["supersedes"], [])
+
+
 D3_REPLACED = "**PX-D3** *(replaced; by PX-D1)* A flag is spelled `--quiet`."
 D3_REPLACED_STUB = "**PX-D3** *(replaced; by PX-D1)* Archived: see archive.md."
 D1_REPLACES = (DES, "- **PX-D1** *(approved)*", "- **PX-D1** *(approved; replaces PX-D3)*")
@@ -14771,6 +14796,34 @@ class TagGrammarTests(unittest.TestCase):
         self.bad("- **XX-R1** *(todo; replaces XX-D2)* t", fragment="for a decision only")
         self.bad("- **XX-D1** *(approved; replaces XX-D2 (2))* t", fragment="no points")
         self.bad("- **XX-D1** *(approved; replaces XX-D2 (2, 3), XX-D3)* t", fragment="no points")
+
+    def test_mi_d67_part_of_is_read_in_every_status_of_a_decision_with_one_decision_id(self):
+        r = self.ok("- **XX-D2** *(approved; part of XX-D1)* t", clauses={"part of": "XX-D1"})
+        self.assertEqual(r.ids, ("XX-D1",))
+        self.ok("- **XX-D2** *(proposed; part of XX-D1)* t")
+        self.ok("- **XX-D2** *(deferred; part of XX-D1)* t")
+        r = self.ok("- **XX-D2** *(superseded; by XX-D3; part of XX-D1)* t")
+        self.assertEqual(r.clauses, {"by": "XX-D3", "part of": "XX-D1"})
+        self.ok("- **XX-D2** *(replaced; by XX-D3; part of XX-D1)* t")
+        self.ok("- **XX-D2** *(blocked; by XX-I3; part of XX-D1)* t")
+        self.ok("- **XX-D2** *(approved; modifies XX-D5; part of XX-D1)* t")
+
+    def test_mi_d67_part_of_with_two_ids_no_id_or_another_kind_or_supersedes_is_tag_malformed(self):
+        self.bad("- **XX-D2** *(approved; part of XX-D1, XX-D3)* t", fragment="one decision id")
+        self.bad("- **XX-D2** *(approved; part of XX-D1 and XX-D3)* t", fragment="one decision id")
+        self.bad("- **XX-D2** *(approved; part of XX-Q1)* t", fragment="one decision id")
+        self.bad("- **XX-D2** *(approved; part of)* t", fragment="no detail")
+        self.bad("- **XX-D2** *(approved; part of XX-D1; part of XX-D3)* t", fragment="twice")
+        self.bad("- **XX-Q2** *(todo; part of XX-D1)* t", fragment="for a decision only")
+        self.bad("- **XX-R2** *(todo; part of XX-D1)* t", fragment="for a decision only")
+        self.bad("- **XX-D2** *(approved; part of XX-D1; supersedes XX-D3)* t", fragment="`part of` and `supersedes`")
+        self.bad("- **XX-D2** *(approved; supersedes XX-D3; part of XX-D1)* t", fragment="`part of` and `supersedes`")
+
+    def test_mi_d67_migrate_tags_leaves_part_of_as_written(self):
+        from dq_design import tag_grammar
+        for line in ("- **XX-D2** *(approved; part of XX-D1)* t",
+                     "- **XX-D2** *(superseded; by XX-D3; part of XX-D1)* t"):
+            self.assertIsNone(tag_grammar.rewrite_line(line), line)
 
     def test_mi_d38_extends_and_adds_to_are_gone(self):
         self.bad("- **XX-D1** *(approved; extends XX-D2)* t", fragment="`modifies`")

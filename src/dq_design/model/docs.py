@@ -252,7 +252,9 @@ def classify_items(path, counts, seen, waiting, files, history, grammar, tags, w
                        # MI-D51 (1): the decisions a consolidating decision supersedes, in the order written.
                        "supersedes": _clause_ids(read, "supersedes"),
                        # MI-D64 (1): the decisions a new decision replaces, in the order written.
-                       "replaces": _clause_ids(read, "replaces")}
+                       "replaces": _clause_ids(read, "replaces"),
+                       # MI-D67 (2): the head of the consolidation this decision is a part of, or "" (one id)
+                       "part_of": (_clause_ids(read, "part of") or [""])[0]}
         # TC-D121 (1): `ready` summarises a record by its title, or by its first sentence when it has none
         summary = title or first_sentence(item_text(read.text, line, lines, lineno))
         if field in ("d_proposed", "q_todo", "r_todo"):

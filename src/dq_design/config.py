@@ -151,6 +151,7 @@ TAG_OPTIONAL_CLAUSE = {("question", "todo"): "proposed by", ("decision", "deferr
 TAG_ITEM_CLAUSES = {
     "settles": ("decision",), "modifies": ("decision",), "modified by": ("decision",), "supersedes": ("decision",),
     "replaces": ("decision",),  # MI-D64 (1)
+    "part of": ("decision",),  # MI-D67 (2): any status of a decision
     "revised": ("decision",), "see": ("decision", "question", "research"),
     "rationale": ("decision",),  # MI-D52 (2): the decision has a file `rationale/<id>.md`
 }

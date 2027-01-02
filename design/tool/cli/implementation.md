@@ -2609,7 +2609,7 @@ Summary: TC-I162 Status: done Blocked By: Desc: `docs/conventions.md` and the ot
 
 ### TC-I163 The clause map: reading and checking it
 
-Summary: TC-I163 Status: blocked Blocked By: MI-I46 Desc: a module reads the `## Clause map` of the rationale files of a group and checks it against the points of the old decisions.
+Summary: TC-I163 Status: todo Blocked By: Desc: a module reads the `## Clause map` of the rationale files of a group and checks it against the points of the old decisions.
 
 - *Covers:* `TC-D154`
 - *Deliverables:*
@@ -2625,7 +2625,7 @@ Summary: TC-I163 Status: blocked Blocked By: MI-I46 Desc: a module reads the `##
 
 ### TC-I164 `consolidate --plan`
 
-Summary: TC-I164 Status: blocked Blocked By: MI-I46 Desc: `--plan <id>...` finds the set that must go together and prints it with the instruction.
+Summary: TC-I164 Status: todo Blocked By: Desc: `--plan <id>...` finds the set that must go together and prints it with the instruction.
 
 - *Covers:* `TC-D153`
 - *Deliverables:*

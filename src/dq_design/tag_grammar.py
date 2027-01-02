@@ -142,6 +142,7 @@ _DETAIL = {
                 "one or more question ids, `P-Cnn`, or `P-Cnn question[s] <numbers>` (`1, 4 and 7`, no ranges)"),
     "supersedes": (_list(DEC), "one or more decision ids, separated by `, ` or ` and `, each once"),  # MI-D51 (1)
     "replaces": (_list(DEC), "one or more decision ids, separated by `, ` or ` and `, each once"),  # MI-D64 (1)
+    "part of": (DEC, "one decision id"),  # MI-D67 (2): the head of the consolidation the decision is a part of
     "revised": (DATE, "a date `YYYY-MM-DD`"),
 }
 _DETAIL = {k: (re.compile(p + r"\Z"), d) for k, (p, d) in _DETAIL.items()}
@@ -153,7 +154,7 @@ _REF_READERS = {
 }
 
 # The clause words, longest first, so `modified by` is not read as `by`. Old words are named here only to be rejected.
-_CLAUSE_NAMES = ("modified by", "proposed by", "modifies", "supersedes", "replaces", "settles", "findings", "revised", "rationale", "see", "until", "by")
+_CLAUSE_NAMES = ("modified by", "proposed by", "modifies", "supersedes", "replaces", "part of", "settles", "findings", "revised", "rationale", "see", "until", "by")
 _LIST_CLAUSES = ("proposed by", "until", "supersedes", "replaces")  # with the three of `_REF_READERS`: the clauses that take a list
 CLAUSE = re.compile(r"^(?P<name>%s)(?:[ ](?P<detail>.*))?$" % "|".join(_CLAUSE_NAMES))
 
@@ -413,6 +414,10 @@ def _check_clause(kind, letter, status, name, detail, clauses, ids, refs):
             reasons.append("`supersedes` and `replaces` both name %s; one tag carries both clauses only for different "
                            "ids (MI-D64 (1))" % ", ".join(both))
             return reasons
+    if (name == "part of" and "supersedes" in clauses) or (name == "supersedes" and "part of" in clauses):
+        reasons.append("`part of` and `supersedes` are not in one tag: the head supersedes, a part says `part of <head>` "
+                       "(MI-D67 (2))")
+        return reasons
     clauses[name] = detail
     named = re.findall(ID + r"|P-[CG]\d+", detail)
     ids.extend(named)

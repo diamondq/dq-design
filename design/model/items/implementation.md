@@ -781,7 +781,7 @@ Summary: MI-I45 Status: done Blocked By: Desc: a decision can carry `replaces`, 
 
 ### MI-I46 The tag clause `part of`
 
-Summary: MI-I46 Status: todo Blocked By: Desc: the tag grammar reads `part of <head>` on a decision in any status, and keeps it when a decision is retagged.
+Summary: MI-I46 Status: done Blocked By: Desc: the tag grammar reads `part of <head>` on a decision in any status, and keeps it when a decision is retagged.
 
 - *Covers:* `MI-D67` (2, 7)
 - *Deliverables:*
@@ -793,6 +793,7 @@ Summary: MI-I46 Status: todo Blocked By: Desc: the tag grammar reads `part of <h
   - `MI-D67` (7): the tag tables name `part of`; `migrate tags` leaves it as written.
   - `build --strict` is clean and the unit tests pass
 - *Implementation Item Dependencies:*
+- *Evidence:* `src/dq_design/tag_grammar.py` (`part of`, one decision id, never with `supersedes`), `src/dq_design/config.py` (`TAG_ITEM_CLAUSES`), `src/dq_design/model/docs.py` (`part_of` on the decision); `docs/conventions.md`, `docs/model-files.md` and their copies under `src/dq_design/skill/references/`; `tests/test_checks.py` (`mi_d67_*`) passes. `CHANGELOG.md` is left to the entry of the change (`P-C138`).
 
 ### MI-I47 The implementation item status `superseded` and the field `Superseded By`
 

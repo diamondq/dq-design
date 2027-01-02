@@ -854,7 +854,7 @@ Summary: CX-I52 Status: done Blocked By: Desc: `settled-superseded` and the chan
 
 ### CX-I53 The finding `part-of-mismatch`
 
-Summary: CX-I53 Status: blocked Blocked By: MI-I46 Desc: a part whose head is missing or has another status word, and a head that is `proposed` or `approved` without `supersedes`, are reported.
+Summary: CX-I53 Status: todo Blocked By: Desc: a part whose head is missing or has another status word, and a head that is `proposed` or `approved` without `supersedes`, are reported.
 
 - *Covers:* `MI-D67` (3, 7)
 - *Deliverables:*

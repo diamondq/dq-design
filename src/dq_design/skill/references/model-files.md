@@ -1,4 +1,4 @@
-<!-- {{setting.covers}}: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18, TC-I67, MI-I19, TC-I79, MI-I30, TC-I117, MI-I31, MI-I34, MI-I36, TC-I140, MI-I37, MI-I44 -->
+<!-- {{setting.covers}}: MI-I1, MI-I2, MI-I3, MI-I6, MI-I9, CX-I5, CX-I8, MI-I14, MI-I16, MI-I17, MI-I18, TC-I67, MI-I19, TC-I79, MI-I30, TC-I117, MI-I31, MI-I34, MI-I36, TC-I140, MI-I37, MI-I44, MI-I46 -->
 # The files the model is read from
 
 dq-design reads a tree of Markdown files into one in-memory model and checks that model. This page is the file-by-file
@@ -148,6 +148,7 @@ clause gives. What the checks read from them:
   must name the decision in its own `done; by` or `todo; proposed by` (`settled-*`, `open-proposed-stale`).
 - `modifies`, `supersedes` (decisions; `supersedes` names one or more, each once, `MI-D51`) and `modified by`, `revised YYYY-MM-DD` (decisions, after `approved` only): decision
   ids and the one date a tag holds. `modifies` may follow an id with the points it changes (`modifies example-PC-D20 (2, 3)`) and `modified by` with `on (points)` (`modified by example-PC-D47 on (2)`), the points of the decision that carries the tag (`MI-D60`); a point the decision does not have is `decision-point-unknown`. `approved` itself has no date; a date after it is `tag-malformed`.
+- `part of <head>` (a decision, in any status): one decision id, the head of a consolidation written as a head and parts (`MI-D67`). It is not in a tag with `supersedes`, the decision model holds it as `part_of`, and a retag keeps it (`superseded; by XX-Dn; part of XX-Dm`).
 - `see`: ids of any kind, on any design record item; a decision's may be followed by its points (`see example-PC-D20 (2)`).
 
 ### The text of a design record item
